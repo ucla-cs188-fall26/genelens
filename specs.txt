@@ -140,3 +140,5 @@ I(\text{person }p\text{ has a usable guide})
 \ge .99.
 \]
 That combines population genetics + CRISPR + combinatorial optimization, and gives you real datasets from resources such as gnomAD/1000 Genomes.
+
+also show some sort of 3d representation of crispr on the specific dna that it chooses.
