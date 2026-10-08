@@ -1,0 +1,116 @@
+import crypto from "node:crypto";
+import { buildAlphaFold3 } from "../shared/alphafold.js";
+
+const cache = new Map();
+const terminal = new Set(["completed", "failed", "cancelled"]);
+const statuses = new Set(["queued", "running", ...terminal]);
+function fail(message, status = 400) {
+  const error = new Error(message);
+  error.status = status;
+  throw error;
+}
+function endpoint() {
+  if (!process.env.BIOLENS_AF3_URL) return null;
+  let url;
+  try { url = new URL(process.env.BIOLENS_AF3_URL); } catch { fail("Invalid server AlphaFold3 endpoint configuration.", 503); }
+  if (url.username || url.password || url.search || url.hash ||
+      !(url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))))
+    fail("AlphaFold3 endpoint must use HTTPS, or HTTP on localhost, without URL credentials or query parameters.", 503);
+  return url.href.replace(/\/$/, "");
+}
+export function alphaFoldConfig() {
+  return { configured: Boolean(endpoint()), adapter: "alphafold3-job-adapter", consentRequired: true, database: "AlphaFold Protein Structure Database", pollIntervalMs: 5000 };
+}
+async function jsonRequest(url, options = {}, fetcher = fetch) {
+  let response;
+  try {
+    response = await fetcher(url, { ...options, redirect: "error", signal: AbortSignal.timeout(15000) });
+  } catch { fail("AlphaFold service could not be reached within 15 seconds.", 502); }
+  if (!response.ok) fail(`AlphaFold service returned HTTP ${response.status}.`, response.status === 404 ? 404 : 502);
+  if (Number(response.headers.get("content-length")) > 2_000_000) fail("AlphaFold service response is too large.", 502);
+  const reader = response.body.getReader();
+  let size = 0;
+  const chunks = [];
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 2_000_000) { await reader.cancel(); fail("AlphaFold service response is too large.", 502); }
+      chunks.push(value);
+    }
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch (error) {
+    if (error.status) throw error;
+    fail("AlphaFold service returned invalid or incomplete JSON.", 502);
+  }
+}
+export async function lookupAlphaFold(accession, fetcher = fetch) {
+  const id = String(accession || "").toUpperCase();
+  if (!/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-[1-9][0-9]{0,2})?$/.test(id))
+    fail("Enter a valid UniProt accession, such as P04637. DNA sequences cannot be searched in the protein database.");
+  const cached = cache.get(id);
+  if (cached && Date.now() - cached.time < 300000) return cached.result;
+  const result = await jsonRequest("https://alphafold.ebi.ac.uk/api/prediction/" + encodeURIComponent(id), { headers: { Accept: "application/json", "User-Agent": "BioLens/1.0" } }, fetcher);
+  if (!Array.isArray(result)) fail("AlphaFold database returned an unexpected response.", 502);
+  if (cache.size >= 200) cache.delete(cache.keys().next().value);
+  cache.set(id, { time: Date.now(), result });
+  return result;
+}
+function adapterHeaders() {
+  return { "Content-Type": "application/json", ...(process.env.BIOLENS_AF3_TOKEN ? { Authorization: "Bearer " + process.env.BIOLENS_AF3_TOKEN } : {}) };
+}
+function adapterStatus(result) {
+  if (!result || !statuses.has(result.status)) fail("AlphaFold3 adapter returned an unsupported job status.", 502);
+  return result.status;
+}
+export async function submitAlphaFoldJob(workspace, body, userId, persist, fetcher = fetch) {
+  if (body?.consent !== true) fail("Explicit consent is required before sending sequences to the configured AlphaFold3 backend.");
+  const base = endpoint();
+  if (!base) fail("No AlphaFold3 backend is configured. Export an input JSON instead.", 503);
+  const input = buildAlphaFold3(body.input);
+  workspace.alphafoldJobs ||= [];
+  if (workspace.alphafoldJobs.filter(job => !terminal.has(job.status)).length >= 5)
+    fail("Five AlphaFold3 jobs are already active in this workspace.", 429);
+  if (workspace.alphafoldJobs.length >= 200) fail("This workspace has reached its 200-job history limit. Export inputs or use a new workspace.", 409);
+  const job = { id: crypto.randomUUID(), status: "submitting", userId, input, backendKey: crypto.createHash("sha256").update(base).digest("hex"), createdAt: Date.now(), updatedAt: Date.now() };
+  workspace.alphafoldJobs.push(job);
+  await persist();
+  try {
+    const result = await jsonRequest(base + "/jobs", { method: "POST", headers: adapterHeaders(), body: JSON.stringify({ input }) }, fetcher);
+    if (!result || typeof result.id !== "string" || !/^[A-Za-z0-9_-]{1,200}$/.test(result.id)) fail("AlphaFold3 adapter returned an invalid job identifier.", 502);
+    job.status = adapterStatus(result);
+    job.remoteId = result.id;
+    job.results = result.results ?? null;
+  } catch (error) {
+    // A timeout can occur after the remote service accepted a job; never automatically resubmit.
+    job.status = "failed";
+    job.error = error.message + " Submission may have reached the backend; check it before retrying.";
+  }
+  job.updatedAt = Date.now();
+  await persist();
+  return job;
+}
+const polling = new Map();
+export async function pollAlphaFoldJob(workspace, id, persist, fetcher = fetch) {
+  const job = workspace.alphafoldJobs?.find(item => item.id === id);
+  if (!job) fail("AlphaFold3 job not found.", 404);
+  if (terminal.has(job.status) || !job.remoteId || Date.now() - (job.lastPolledAt || 0) < 5000) return job;
+  const key = workspace.id + ":" + id;
+  if (polling.has(key)) return polling.get(key);
+  const request = (async () => {
+    const base = endpoint();
+    if (!base) fail("No AlphaFold3 backend is configured.", 503);
+    if (job.backendKey !== crypto.createHash("sha256").update(base).digest("hex"))
+      fail("This job belongs to a different AlphaFold3 backend. Restore the original server configuration to poll it.", 409);
+    const result = await jsonRequest(base + "/jobs/" + encodeURIComponent(job.remoteId), { headers: adapterHeaders() }, fetcher);
+    job.status = adapterStatus(result);
+    job.results = result.results ?? null;
+    job.error = job.status === "failed" ? "The AlphaFold3 backend reported a failed job. Check its logs." : null;
+    job.lastPolledAt = job.updatedAt = Date.now();
+    await persist();
+    return job;
+  })();
+  polling.set(key, request);
+  try { return await request; } finally { polling.delete(key); }
+}

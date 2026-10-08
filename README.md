@@ -67,6 +67,8 @@ The included synthetic restriction-site / peptide-encoding examples verify the s
 
 ## Research projects from `problems/`
 
+For AlphaFold Database lookups, native AlphaFold3 input export and connecting a full GPU job backend, see the [AlphaFold integration guide](problems/alphafold/README.md). Database lookup is not new inference; backend credentials stay on the BioLens server.
+
 All three projects have standalone implementations and a browser **Research prototypes** panel: rare-disease reanalysis scheduling, joint tissue/RNA-sequencing depth design, and adaptive nanopore structural-variant sampling. See [the research guide](research/README.md) for installation, mathematical reports, benchmark reproduction, synthetic-data provenance, tests and generated CSV/PNG/PDF artifacts.
 
 Actual GPU function-to-DNA verification metrics are in [artifacts/function-dna-metrics.json](artifacts/function-dna-metrics.json). A 100-step run reduced training loss from 5.0864 to 0.0863 but held-out loss remained 5.4465; its EcoRI output reproduced a training sequence. This establishes a functioning training/inference pipeline, not general functional sequence design. The shorter default is not claimed to solve overfitting.

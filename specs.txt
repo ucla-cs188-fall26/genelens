@@ -144,5 +144,5 @@ That combines population genetics + CRISPR + combinatorial optimization, and giv
 also show some sort of 3d representation of crispr on the specific dna that it chooses.
 
 
-AlphaFold2 integration
-Also general upload of DNA sequences that can be edited or checked with alphafold2
+AlphaFold3 integration
+Also general upload of DNA sequences that can be edited or checked with AlphaFold3

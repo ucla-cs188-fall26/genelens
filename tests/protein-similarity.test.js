@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseProteinHits, submitProteinSearch, pollProteinSearch } from "../server/protein-similarity.js";
+const sequence = "MEEPQSDPSVEPPLSQETFSDLWKLLPEN";
+const sample = "BLASTP\n>sp|P04637|P53_HUMAN Cellular tumor antigen p53\n Score = 120.5 bits (300), Expect = 2e-30\n Identities = 38/40 (95%), Positives = 40/40 (100%)\n>sp|Q9Y6K9|OTHER Other protein\n Score = 40 bits (90), Expect = e-10\n Identities = 10/20 (50%)\n";
+test("protein report parses first-HSP statistics without implying whole-query identity", () => {
+  const { hits } = parseProteinHits(sample);
+  assert.equal(hits.length, 2);
+  assert.equal(hits[0].accession, "P04637");
+  assert.equal(hits[0].identityPercent, 95);
+  assert.equal(hits[0].evalue, 2e-30);
+  assert.equal(hits[1].evalue, 1e-10);
+  assert.match(hits[0].statisticsScope, /not whole-query/);
+  assert.equal(parseProteinHits("***** No hits found *****").noHits, true);
+  assert.match(parseProteinHits("unexpected format").parsingWarning, /not a confirmed no-hit/);
+});
+test("protein submission validates consent, email and sequence before network", async () => {
+  const workspace = { id: "validation" }, persist = async () => {}, fetcher = () => { throw new Error("unexpected network"); };
+  await assert.rejects(submitProteinSearch(workspace, { sequence, email: "a@example.com" }, "u", persist, fetcher), /consent/);
+  await assert.rejects(submitProteinSearch(workspace, { sequence, email: "bad", consent: true }, "u", persist, fetcher), /email/);
+  await assert.rejects(submitProteinSearch(workspace, { sequence: "M", email: "a@example.com", consent: true }, "u", persist, fetcher), /10/);
+  assert.equal(workspace.proteinSearchJobs, undefined);
+});
+test("protein search submits fixed BLAST parameters and persists completed results", async () => {
+  const workspace = { id: "complete" };
+  let saves = 0;
+  const calls = [];
+  const fetcher = async (url, options) => { calls.push({ url, options }); return new Response(url.endsWith("/run") ? "ncbiblast-test-1" : url.includes("/status/") ? "FINISHED" : sample); };
+  const persist = async () => { saves++; };
+  const job = await submitProteinSearch(workspace, { sequence: ">query\n" + sequence, email: "a@example.com", consent: true }, "u", persist, fetcher);
+  assert.equal(job.status, "queued");
+  assert.equal(saves, 2);
+  const params = new URLSearchParams(calls[0].options.body);
+  assert.equal(params.get("sequence"), sequence);
+  assert.equal(params.get("database"), "uniprotkb_swissprot");
+  assert.equal(params.get("program"), "blastp");
+  assert.equal(calls[0].options.redirect, "error");
+  const result = await pollProteinSearch(workspace, job.id, persist, fetcher);
+  assert.equal(result.status, "completed");
+  assert.equal(result.hits[0].accession, "P04637");
+  assert.equal(result.result, sample.trim());
+  assert.equal(saves, 3);
+  await pollProteinSearch(workspace, job.id, persist, fetcher);
+  assert.equal(calls.length, 3);
+});
+test("poll errors retain retriable state and throttle repeated calls", async () => {
+  const workspace = { id: "transient", proteinSearchJobs: [{ id: "j", remoteId: "valid-id", status: "queued" }] };
+  let calls = 0, saves = 0;
+  const fetcher = async () => { calls++; return new Response("unavailable", { status: 503 }); };
+  await assert.rejects(pollProteinSearch(workspace, "j", async () => { saves++; }, fetcher), /503/);
+  assert.equal(workspace.proteinSearchJobs[0].status, "queued");
+  await pollProteinSearch(workspace, "j", async () => { saves++; }, fetcher);
+  assert.equal(calls, 1);
+  assert.equal(saves, 1);
+});
+test("ambiguous submission failure is persisted without automatic retry", async () => {
+  const workspace = { id: "ambiguous" };
+  let calls = 0;
+  const job = await submitProteinSearch(workspace, { sequence, email: "a@example.com", consent: true }, "u", async () => {}, async () => { calls++; throw new Error("timeout"); });
+  assert.equal(job.status, "failed");
+  assert.match(job.error, /may have reached/);
+  await pollProteinSearch(workspace, job.id, async () => {}, async () => { calls++; });
+  assert.equal(calls, 1);
+});
+test("oversized provider responses and unsupported statuses are rejected", async () => {
+  const workspace = { id: "bounded", proteinSearchJobs: [{ id: "j", remoteId: "valid-id", status: "queued" }] };
+  await assert.rejects(pollProteinSearch(workspace, "j", async () => {}, async () => new Response("RUNNING", { headers: { "content-length": "2000001" } })), /too large/);
+  workspace.proteinSearchJobs[0].lastPolledAt = 0;
+  await assert.rejects(pollProteinSearch(workspace, "j", async () => {}, async () => new Response("SURPRISE")), /unsupported/);
+});

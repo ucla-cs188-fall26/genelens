@@ -61,7 +61,8 @@ import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
   TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
-  ResearchPanel = lazy(() => import("./ResearchPanel.jsx"));
+  ResearchPanel = lazy(() => import("./ResearchPanel.jsx")),
+  AlphaFoldPanel = lazy(() => import("./AlphaFoldPanel.jsx"));
 const formatSpan = (n) =>
   n >= 1e9
     ? (n / 1e9).toFixed(2) + " Gb"
@@ -730,6 +731,7 @@ export default function App() {
     ["edit", Scissors, "Sequence editor"],
     ["analysis", FlaskConical, "Optimization studio"],
     ["training", BrainCircuit, "Inverse design lab"],
+    ["alphafold", Dna, "AlphaFold"],
     ["research", LineChart, "Research prototypes"],
     ["history", History, "Version history"],
   ];
@@ -1076,7 +1078,13 @@ export default function App() {
               <button onClick={() => { setPlaying(false); setHistoryIndex(null); }}>Return to live</button>
             </div>
           )}
-          {shownPanel === "research" ? (
+          {shownPanel === "alphafold" ? (
+            <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
+              <AlphaFoldPanel key={(historyIndex === null ? "live-" : "replay-") + work.id}
+                work={{ ...work, state }} readOnly={historyIndex !== null} onError={fail}
+                onCreate={(sequence, name) => { setNewSequence(sequence); setNewName(name); setModal("new"); }} />
+            </Suspense>
+          ) : shownPanel === "research" ? (
             <Suspense
               fallback={
                 <div className="loading-panel">

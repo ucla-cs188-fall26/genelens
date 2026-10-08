@@ -32,7 +32,27 @@ import {
 } from "./training.js";
 import { runResearch, researchArtifacts, artifactPath } from "./research.js";
 import { stopAllPython } from "./python.js";
+import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob } from "./alphafold.js";
+import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
 await init();
+// A restart must not blindly resubmit a request that the remote GPU may have accepted.
+for (const w of Object.values(db.workspaces)) {
+  for (const job of w.alphafoldJobs || []) {
+    if (job.status === "submitting") {
+      job.status = "failed";
+      job.error = "BioLens restarted during submission. The job may have reached the backend; check it before retrying.";
+      job.updatedAt = Date.now();
+    }
+  }
+  for (const job of w.proteinSearchJobs || []) {
+    if (job.status === "submitting") {
+      job.status = "failed";
+      job.error = "BioLens restarted during protein search submission. Check the remote service before retrying.";
+      job.updatedAt = Date.now();
+    }
+  }
+}
+await save();
 const app = express(),
   server = http.createServer(app),
   wss = new WebSocketServer({ noServer: true, maxPayload: 20000 }),
@@ -392,6 +412,32 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   res.json({ event, workspace: data(w) });
 });
 app.get("/api/organisms", (req, res) => res.json(organisms));
+app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConfig()));
+app.get("/api/alphafold/database/:accession", authorize, limited, async (req, res) =>
+  res.json(await lookupAlphaFold(req.params.accession)),
+);
+app.get("/api/workspaces/:id/alphafold/jobs", authorize, (req, res) =>
+  res.json(workspace(req).alphafoldJobs || []),
+);
+app.post("/api/workspaces/:id/alphafold/jobs", authorize, limited, async (req, res) =>
+  res.status(202).json(await submitAlphaFoldJob(workspace(req), req.body, req.auth.userId, save)),
+);
+app.get("/api/workspaces/:id/alphafold/jobs/:jobId", authorize, limited, async (req, res) =>
+  res.json(await pollAlphaFoldJob(workspace(req), req.params.jobId, save)),
+);
+app.get("/api/workspaces/:id/alphafold/similarity", authorize, (req, res) =>
+  res.json(workspace(req).proteinSearchJobs || []),
+);
+app.post("/api/workspaces/:id/alphafold/similarity", authorize, limited, async (req, res) => {
+  const w = workspace(req);
+  const activeCount = Object.values(db.workspaces).reduce((count, item) =>
+    count + (item.proteinSearchJobs || []).filter(job => !["completed", "failed"].includes(job.status)).length, 0);
+  if (activeCount >= 30) return res.status(429).json({ error: "Thirty protein searches are already active on this server. Wait for existing jobs to finish." });
+  res.status(202).json(await submitProteinSearch(w, req.body, req.auth.userId, save));
+});
+app.get("/api/workspaces/:id/alphafold/similarity/:jobId", authorize, limited, async (req, res) =>
+  res.json(await pollProteinSearch(workspace(req), req.params.jobId, save)),
+);
 app.get("/api/research/artifacts", authorize, async (req, res) =>
   res.json(await researchArtifacts()),
 );
