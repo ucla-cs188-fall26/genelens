@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { tools, examples } from "../shared/examples.js";
 import { api, download } from "./api.js";
+import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
 export default function OptimizationPanel({
   state,
   onRecord,
@@ -20,6 +21,8 @@ export default function OptimizationPanel({
   const [kind, setKind] = useState("crispr"),
     [input, setInput] = useState(JSON.stringify(examples.crispr, null, 2)),
     [result, setResult] = useState(null),
+    [resultInput, setResultInput] = useState(null),
+    [resultSource, setResultSource] = useState(null),
     [busy, setBusy] = useState(false),
     [showModel, setShowModel] = useState(false);
   const change = (k) => {
@@ -32,7 +35,10 @@ export default function OptimizationPanel({
     setResult(null);
     try {
       const data = JSON.parse(input),
+        source = { genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source },
         r = await api("/optimize/" + kind, data);
+      setResultInput(data);
+      setResultSource(source);
       setResult(r);
       await onRecord("analysis", { kind, input: data, result: r });
     } catch (e) {
@@ -291,11 +297,15 @@ export default function OptimizationPanel({
               {result.selected?.some(
                 (g) => g.sequence && Number.isFinite(g.position),
               ) && (
-                <button onClick={() => onShowGuides(result.selected)}>
+                <button disabled={!guidesMatchWorkspace(result.selected, resultSource, state)}
+                  title="Guides must match the loaded or captured reference DNA, strand and PAM; synthetic examples are not genomic evidence."
+                  onClick={() => { if (guidesMatchWorkspace(result.selected, resultSource, state)) onShowGuides(result.selected); }}>
                   <Dna size={15} />
                   View selected CRISPR guides in 3D
                 </button>
               )}
+              {result.selected?.some(g => g.sequence && Number.isFinite(g.position)) && !guidesMatchWorkspace(result.selected, resultSource, state) &&
+                <p className="assumption">3D display unavailable: guide sequence, strand, PAM and genomic coordinates are not verified against this workspace. Use open sequence to discover real matching candidates; example guide coordinates are synthetic.</p>}
               {result.selected && (
                 <div className="result-table">
                   <div className="table-row header">
@@ -327,17 +337,18 @@ export default function OptimizationPanel({
                 <>
                   <p>{result.hits.length} motif matches on both strands.</p>
                   <button
+                    disabled={!motifMatchesWorkspace(resultInput, resultSource, state)}
                     onClick={async () => {
-                      for (const hit of result.hits.slice(0, 100))
-                        await onAnnotate({
-                          ...hit,
-                          label: `Motif ${result.pattern} (${hit.strand})`,
-                          color: "#d2a5fa",
-                        });
+                      if (!motifMatchesWorkspace(resultInput, resultSource, state)) return;
+                      try {
+                        for (const hit of result.hits.slice(0, 100))
+                          await onAnnotate({ ...hit, label: `Motif ${result.pattern} (${hit.strand})`, color: "#d2a5fa" });
+                      } catch (error) { onError(error.message); }
                     }}
                   >
                     Annotate matches (up to 100)
                   </button>
+                  {!motifMatchesWorkspace(resultInput, resultSource, state) && <p className="assumption">Annotation disabled: these matches are from another sequence or locus. Use open sequence and rerun the analysis.</p>}
                 </>
               )}
               {result.scores?.map((s) => (

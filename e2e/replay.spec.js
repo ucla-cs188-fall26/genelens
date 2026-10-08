@@ -46,6 +46,9 @@ test("queued edits retain their originating revision and rebase through our own 
     await route.fulfill({ json: { workspace: work, event } });
   });
   await page.goto("/");
+  if (!(await page.getByRole("button", { name: "Advanced range editor", exact: true }).isVisible()))
+    await page.getByRole("button", { name: "Toggle sequence dock" }).click();
+  await page.getByRole("button", { name: "Advanced range editor", exact: true }).click();
   await expect(page.getByLabel("Replacement DNA")).toBeVisible();
   await page.getByLabel("Edit start").fill("2");
   await page.getByLabel("Replacement DNA").fill("AAA");
@@ -82,6 +85,7 @@ test("historical panel, collaborator cursor and training state come from recorde
   await page.route("**/api/workspaces/*/models", async (route) => { modelPolls++;await route.fulfill({json:[]}); });
   await page.goto("/");
   await expect(page.getByLabel("History revision")).toBeVisible();
+  await page.getByRole("button", { name: "Toggle sequence dock" }).click();
   await page.getByLabel("History revision").fill("1");
   await expect(page.locator(".sequence-svg")).toContainText(user.name);
   await expect(page.getByRole("region",{name:"Historical playback"})).toContainText("Recorded edit panel");
@@ -111,7 +115,7 @@ test("a zoom-out-and-back gesture records both samples before switching panels",
   await page.evaluate(()=>{
     document.querySelector('[aria-label="Zoom out"]').click();
     document.querySelector('[aria-label="Zoom in"]').click();
-    [...document.querySelectorAll("nav button")].find(button=>button.textContent.includes("Version history")).click();
+    document.querySelector('nav button[aria-label="Version history"]').click();
   });
   await expect.poll(()=>requests.length).toBe(2);
   expect(requests[0].payload.samples).toHaveLength(2);
@@ -130,10 +134,42 @@ test("dense signal tracks aggregate with source details and gene overflow remain
     await route.fulfill({json:{workspace:work,event}});
   });
   await page.goto("/");
+  if (!(await page.getByRole("button", { name: "Toggle sequence dock" }).getAttribute("aria-pressed") === "true"))
+    await page.getByRole("button", { name: "Toggle sequence dock" }).click();
   await expect.poll(()=>page.locator('.track-feature[data-kind="acetylation"]').count()).toBeLessThanOrEqual(140);
   await expect(page.locator('.track-feature[data-kind="genes"]')).toHaveCount(300);
   await page.getByRole("button",{name:"Inspect 100 additional genes features"}).click();
   await expect(page.locator(".inspection")).toContainText("100 additional Gene isoforms features");
+  await page.getByRole("button", { name: "Close inspector" }).click();
   await page.locator('.track-feature[data-kind="acetylation"]').last().hover();
   await expect(page.locator(".molecule-tooltip")).toContainText("Maximum signal");
+});
+
+test("2D graph wheel zoom preserves the genomic coordinate under the pointer", async ({ page }) => {
+  const work = fixture(), requests = [];
+  await mockWorkspace(page, work, async route => {
+    const body = route.request().postDataJSON(); requests.push(body);
+    const event = { ...body, revision: work.revision + 1, time: Date.now(), userId: user.id, userName: user.name, color: user.color };
+    work.events.push(event); work.state = applyAction(work.state, event); work.revision++;
+    await route.fulfill({ json: { workspace: work, event } });
+  });
+  await page.goto("/");
+  await expect(page.locator(".sequence-svg")).toBeVisible();
+  const before = { center: work.state.view.center, span: work.state.view.span };
+  const fraction = .7;
+  const result = await page.locator(".sequence-svg").evaluate((svg, fraction) => {
+    const rect = svg.getBoundingClientRect();
+    const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 80,
+      clientX: rect.left + rect.width * (144 + 836 * fraction) / 1000, clientY: rect.top + 20 });
+    svg.dispatchEvent(event);
+    return { prevented: event.defaultPrevented, pageScroll: window.scrollY,
+      fraction: (((event.clientX - rect.left) / rect.width) * 1000 - 144) / 836 };
+  }, fraction);
+  expect(result.prevented).toBe(true);
+  expect(result.pageScroll).toBe(0);
+  await expect.poll(() => requests.filter(request => request.type === "view").length).toBeGreaterThan(0);
+  const after = work.state.view;
+  expect(after.span).toBeGreaterThan(before.span);
+  const anchor = before.center + (result.fraction - .5) * before.span;
+  expect(after.center + (result.fraction - .5) * after.span).toBeCloseTo(anchor, 4);
 });

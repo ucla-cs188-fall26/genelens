@@ -75,6 +75,7 @@ test("queued typing stops instead of applying stale coordinates after a collabor
   } });
   await page.goto("/");
   const editor = page.getByRole("textbox", { name: "Edit DNA bases directly" });
+  await page.getByRole("button", { name: "Toggle sequence dock" }).click();
   await expect(editor).toHaveValue("A".repeat(120));
   await editor.focus();
   await editor.evaluate(element => element.setSelectionRange(1, 1));

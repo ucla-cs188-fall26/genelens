@@ -1,6 +1,6 @@
 # BioLens
 
-The [3D-first workspace guide](problems/3d-workspace/README.md) describes chromosome/genome navigation, direct typing, drag annotations, and measured loading/zoom improvements.
+The [Blender-inspired workspace guide](problems/blender-workspace/README.md) describes the immersive viewport, dynamic menus, genomic context, and both annotation tools. The [feature sanity check](problems/blender-workspace/sanity-check.md) documents correctness fixes and scientific limitations.
 
 React / React Three Fiber genome workbench with live UCSC data, sequence editing, event replay, collaborative workspaces, HiGHS optimization and function-to-DNA language-model fine-tuning.
 
@@ -25,9 +25,10 @@ Production runs at http://127.0.0.1:3001. Set `HOST`, `PORT`, `PUBLIC_ORIGIN`, a
 ## Workspace
 
 - Search genes or `chr17:7668921-7669220`; displayed coordinates are 1-based, while edit ranges and API ranges are 0-based / end-exclusive.
-- Zoom from labelled complementary bases to the helix, gene-scale structure, a whole-chromosome coordinate schematic, or selectable chromosomes in the genome overview. The 3D canvas is the centerpiece; direct typing and optional 2D tracks sit below it, with tools in side drawers. Detailed DNA requests are limited to 100,000 bases; chromosome overview does not download entire genomes.
+- The nearly full-window 3D editor has compact workspace tabs, a tool shelf, right-click actions, and optional properties/tool panels. The **2D tracks** button opens companion sequence tracks. Gene view frames annotated transcript/exon structure; chromosome regions use distinct gene-identity colors. Detailed DNA requests are limited to 100,000 bases, while annotation-only chromosome summaries retain wide-zoom genomic context without downloading full genomes.
 - Toggle UCSC gene, histone-acetylation, methylation and conservation tracks, or add another track from the assembly catalog. Features include original UCSC metadata and outbound browser links. Probe-site tracks mark assay locations, not measured methylation percentages. Missing tracks and empty intervals are distinguished.
 - Edit the open sequence anywhere, insert or delete ranges, annotate it, import FASTA/DNA, or start with an empty custom sequence. Browsing a different streamed interval does not replace your edits until you explicitly open it for editing.
+- **Select DNA** snaps multi-base ranges while dragging. **Free-form annotation** draws viewport ink and supports double-click text notes without snapping. Viewport notes are not base-coordinate annotations. Annotated sequence/locus snapshots are retained across navigation and restored only for identical DNA at the same locus.
 - Version history stores actions, authors and timestamps. Replay uses original inter-action timing (or selectable accelerated playback); diffs show additions and deletions; restoring creates a new revision.
 - Share an invitation to collaborate. Authenticated WebSocket clients receive edits and named cursors. Nonoverlapping concurrent edits rebase; overlapping edits are rejected with the current revision for review.
 - Export sequence FASTA, full workspace JSON, solver inputs, solutions and language-model artifacts.
@@ -56,7 +57,9 @@ Generated guide scores assess only local sequence heuristics and local uniquenes
 
 ## Function-to-DNA training
 
-The inverse design lab fine-tunes the existing `HuggingFaceTB/SmolLM2-135M` causal language model using PyTorch, Transformers and PEFT LoRA adapters. Install the separate Python runtime:
+The Training workspace includes a pretrained playground: choose **Chat (Instruct)** or **Base completion**, enter a prompt, and click **Run pretrained model**. No training or adapter is required. These tiny local models can produce weak or repetitive answers; they are not validated biological assistants. The first use downloads the selected model; cold startup can take minutes (the cached base-model CUDA smoke test took about 104 seconds). Inference runs in the Python backend, not inside the browser.
+
+The inverse design lab also fine-tunes the existing `HuggingFaceTB/SmolLM2-135M` causal language model using PyTorch, Transformers and PEFT LoRA adapters. Both pretrained inference and fine-tuning use the separate Python runtime:
 
 ```powershell
 py -3.13 -m venv --system-site-packages .venv

@@ -12,11 +12,13 @@ from pathlib import Path
 
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM, LogitsProcessor, LogitsProcessorList
+from transformers import AutoTokenizer, AutoModelForCausalLM, AutoConfig, LogitsProcessor, LogitsProcessorList
 from peft import LoraConfig, get_peft_model, PeftModel
 
 BASE_MODEL = "HuggingFaceTB/SmolLM2-135M"
 BASE_REVISION = "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+INSTRUCT_MODEL = "HuggingFaceTB/SmolLM2-135M-Instruct"
+INSTRUCT_REVISION = "12fd25f77366fa6b3b4b768ec3050bf629380bac"
 
 def report(**data):
     print(json.dumps(data), flush=True)
@@ -124,15 +126,66 @@ def generate(config, checkpoint):
     sequence = tokenizer.decode(output[0][encoded.input_ids.shape[1]:], skip_special_tokens=True)
     report(status="complete", sequence=sequence, function=config["function"], limitations="Model-generated candidate; requested biological function has not been experimentally verified.")
 
+def pretrained(config, output):
+    """Unmodified pretrained text generation; no LoRA and no DNA token mask."""
+    mode = config.get("mode")
+    if mode not in ("base", "chat"):
+        raise ValueError("Choose base or chat pretrained inference.")
+    model_id, revision = (INSTRUCT_MODEL, INSTRUCT_REVISION) if mode == "chat" else (BASE_MODEL, BASE_REVISION)
+    if config.get("model", model_id) != model_id:
+        raise ValueError("Unsupported pretrained model.")
+    text = config.get("prompt")
+    messages = config.get("messages") or []
+    if not isinstance(text, str) or not text.strip() or len(text) > 12000:
+        raise ValueError("Prompt must contain 1–12,000 characters.")
+    if not isinstance(messages, list) or len(messages) > 16 or any(not isinstance(message, dict) or message.get("role") not in ("system", "user", "assistant") or not isinstance(message.get("content"), str) or not message["content"].strip() for message in messages):
+        raise ValueError("Invalid bounded chat messages.")
+    if sum(len(message["content"]) for message in messages) + len(text) > 12000:
+        raise ValueError("Chat history and prompt exceed 12,000 characters.")
+    max_tokens = config.get("maxTokens", 128)
+    temperature = config.get("temperature", 0)
+    if not isinstance(max_tokens, int) or isinstance(max_tokens, bool) or not 1 <= max_tokens <= 256:
+        raise ValueError("Generation length must be 1–256 tokens.")
+    if not isinstance(temperature, (int, float)) or not math.isfinite(temperature) or not 0 <= temperature <= 2:
+        raise ValueError("Temperature must be 0–2.")
+    torch.set_num_threads(min(8, os.cpu_count() or 1))
+    torch.manual_seed(42)
+    report(status="loading", model=model_id, message="Loading cached pretrained weights; first use may download public Hugging Face model files.")
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision, trust_remote_code=False)
+    tokenizer.pad_token = tokenizer.eos_token
+    metadata = AutoConfig.from_pretrained(model_id, revision=revision, trust_remote_code=False)
+    context_limit = int(metadata.max_position_embeddings)
+    if mode == "chat":
+        if not tokenizer.chat_template:
+            raise ValueError("The selected instruction tokenizer has no chat template.")
+        formatted = tokenizer.apply_chat_template(messages + [{"role": "user", "content": text}], tokenize=False, add_generation_prompt=True)
+        encoded = tokenizer(formatted, return_tensors="pt", add_special_tokens=False, truncation=False)
+    else:
+        if messages:
+            raise ValueError("Base completion does not accept chat messages.")
+        encoded = tokenizer(text, return_tensors="pt", truncation=False)
+    prompt_tokens = int(encoded.input_ids.shape[1])
+    if prompt_tokens + max_tokens > context_limit:
+        raise ValueError(f"Prompt uses {prompt_tokens} tokens; prompt plus requested {max_tokens} output tokens exceeds the {context_limit}-token model context. Shorten the prompt; it is never silently truncated.")
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision, torch_dtype=torch.float32, trust_remote_code=False).to(device).eval()
+    encoded = encoded.to(device)
+    with torch.inference_mode():
+        tokens = model.generate(**encoded, max_new_tokens=max_tokens, do_sample=temperature > 0, **({"temperature": temperature} if temperature > 0 else {}), pad_token_id=tokenizer.eos_token_id)
+    generated = tokens[0][prompt_tokens:]
+    response = tokenizer.decode(generated, skip_special_tokens=True)
+    report(status="complete", text=response, model=model_id, revision=revision, mode=mode, device=device, promptTokens=prompt_tokens, generatedTokens=int(generated.shape[0]), contextLimit=context_limit,
+           limitations="Unmodified small pretrained language model. Responses may be inaccurate; this is not a biological design validator, a DNA function predictor, or an experimentally validated sequence generator.")
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["train", "generate"])
+    parser.add_argument("command", choices=["train", "generate", "pretrained"])
     parser.add_argument("--config", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     try:
         config = json.loads(Path(args.config).read_text())
-        (train if args.command == "train" else generate)(config, args.output)
+        {"train": train, "generate": generate, "pretrained": pretrained}[args.command](config, args.output)
     except Exception as error:
         report(status="failed", error=str(error))
         raise

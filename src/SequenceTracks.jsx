@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from "react";
+import React, { useRef, useMemo,useEffect } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
 import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
+import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 export const TRACK_COLORS = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -15,11 +16,31 @@ function SequenceTracks({
   onSelect,
   onHover,
   onRange,
+  selectedRange,
   peers,
+  onZoom,
 }) {
+  const scroll=useRef(),zoom=useRef(onZoom),windowView=useRef(view);
+  zoom.current=onZoom;windowView.current=view;
+  useEffect(()=>{
+    const element=scroll.current;
+    if(!element)return;
+    const wheel=event=>{
+      if(event.shiftKey||!zoom.current)return;
+      event.preventDefault();event.stopPropagation();
+      const svg=element.querySelector("svg"),rect=svg?.getBoundingClientRect();
+      if(!rect?.width)return;
+      const fraction=Math.max(0,Math.min(1,(((event.clientX-rect.left)/rect.width)*1000-144)/836));
+      const current=windowView.current,coordinate=current.center-current.span/2+fraction*current.span;
+      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?element.clientHeight:1);
+      zoom.current(Math.exp(Math.max(-250,Math.min(250,delta))*.0018),coordinate);
+    };
+    element.addEventListener("wheel",wheel,{passive:false});
+    return()=>element.removeEventListener("wheel",wheel);
+  },[]);
   const min = view.center - view.span / 2,
     max = view.center + view.span / 2,
-    [anchor, setAnchor] = useState(null),
+    anchor = useRef(null),
     width = 1000,
     left = 144,
     right = 980,
@@ -58,27 +79,33 @@ function SequenceTracks({
       ),
     );
   };
+  const publishRange = (event, final = false) => {
+    if (anchor.current === null || !state.sequence.length) return;
+    const end = Math.min(state.sequence.length - 1, point(event));
+    onRange({ start: Math.min(anchor.current, end), end: Math.max(anchor.current, end) + 1 }, final);
+  };
   return (
-    <div className="track-scroll">
+    <div className="track-scroll" ref={scroll}>
       <svg
         className="sequence-svg"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label="DNA sequence and UCSC annotation tracks"
         onPointerDown={(e) => {
-          if (e.target.dataset.base) {
-            setAnchor(point(e));
+          if (e.button === 0 && e.target.dataset.base && state.sequence.length) {
+            e.preventDefault();
+            anchor.current = Math.min(state.sequence.length - 1, point(e));
             e.currentTarget.setPointerCapture(e.pointerId);
+            publishRange(e);
           }
         }}
+        onPointerMove={(e) => publishRange(e)}
+        onPointerCancel={() => { anchor.current = null; }}
         onPointerUp={(e) => {
-          if (anchor !== null) {
-            const end = point(e);
-            onRange({
-              start: Math.min(anchor, end),
-              end: Math.min(state.sequence.length, Math.max(anchor, end) + 1),
-            });
-            setAnchor(null);
+          if (anchor.current !== null) {
+            publishRange(e, true);
+            anchor.current = null;
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
           }
         }}
       >
@@ -110,6 +137,10 @@ function SequenceTracks({
         <text x="14" y="45" className="svg-label">
           {baseVisible ? (data?.genome==="custom"||(data===state&&state.sequence!==state.reference)?"Working DNA":"Reference DNA") : "Sequence interval"}
         </text>
+        {selectedRange?.end > selectedRange?.start && selectedRange.end + state.start > min && selectedRange.start + state.start < max &&
+          <rect x={Math.max(left, x(selectedRange.start + state.start))} y="32"
+            width={Math.max(0, Math.min(right, x(selectedRange.end + state.start)) - Math.max(left, x(selectedRange.start + state.start)))}
+            height="19" fill="#f6bd60" fillOpacity=".28" stroke="#f6bd60" strokeWidth=".7" pointerEvents="none" />}
         {baseVisible ? (
           Array.from({ length: Math.ceil(view.span) }, (_, i) => {
             const p = Math.ceil(min) + i,
@@ -154,7 +185,7 @@ function SequenceTracks({
           return (
           <g key={t.id}>
             <text x="14" y={top + row * rowHeight + 12} className="svg-label">
-              {t.label || t.kind}
+              {t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Methylation array probes" : t.label || t.kind}
             </text>
             <line
               x1={left}
@@ -169,20 +200,33 @@ function SequenceTracks({
                   fw = Math.max(2, x(Math.min(max, f.end)) - fx),
                   value = signal ? normalizedSignal(f.value,t.kind==="conservation"?1:maxima.get(t.id)) : 1,
                   y = top + row * rowHeight;
+                const exons=t.kind==="genes"?geneExons(f).filter(exon=>exon.end>min&&exon.start<max):[];
                 return (
                   <g
                     key={i}
                     className="track-feature"
                     data-kind={t.kind}
                     onPointerOver={() =>
-                      onHover({ ...f, kind: t.kind, track: t.id })
+                      onHover({ ...f, kind: t.kind, track: t.id,
+                        description: t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description })
                     }
                     onPointerOut={() => onHover(null)}
                     onClick={() =>
-                      onSelect({ ...f, kind: t.kind, track: t.id, url: t.url })
+                      onSelect({ ...f, kind: t.kind, track: t.id, url: t.url,
+                        description: t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description })
                     }
                   >
-                    <rect
+                    {t.kind==="genes"?<>
+                      <line x1={fx} x2={Math.min(right,fx+fw)} y1={y+9} y2={y+9} stroke={TRACK_COLORS.genes} strokeWidth="2"/>
+                      {exons.slice(0,128).map(exon=>{
+                        const start=Math.max(min,exon.start),end=Math.min(max,exon.end);
+                        const feature={...f,kind:"Exon",name:`${f.name} · exon ${exon.start+1}–${exon.end}`,start:exon.start,end:exon.end,track:t.id,description:"Reference exon interval; representative annotated transcript. DNA edits do not recompute this model."};
+                        return <rect key={exon.start} data-exon="true" x={x(start)} y={y+4} width={Math.max(.8,x(end)-x(start))} height="10" fill={TRACK_COLORS.genes}
+                          onPointerOver={event=>{event.stopPropagation();onHover(feature);}} onClick={event=>{event.stopPropagation();onSelect({...feature,url:t.url});}}/>;
+                      })}
+                      {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
+                      {fw>65&&<text x={fx+3} y={y+24} fill="#a4dbbe" fontSize="10" pointerEvents="none">{f.name} · {geneWindowContext(f,min,max)}</text>}
+                    </>:<rect
                       x={fx}
                       y={y + (t.kind === "genes" ? 4 : 16 - value * 14)}
                       width={fw}
@@ -190,12 +234,7 @@ function SequenceTracks({
                       rx="2"
                       fill={TRACK_COLORS[t.kind] || TRACK_COLORS.custom}
                       opacity=".85"
-                    />
-                    {t.kind === "genes" && fw > 65 && (
-                      <text x={fx + 5} y={y + 13} fill="#092118" fontSize="10">
-                        {f.name}
-                      </text>
-                    )}
+                    />}
                   </g>
                 );
               })}
@@ -294,7 +333,7 @@ function SequenceTracks({
           ))}
       </svg>
       <span className="track-hint">
-        Drag across base labels to select a range · UCSC coordinates are 1-based
+        Wheel to zoom around the pointer · Shift-wheel scrolls track lanes · drag base labels to select · UCSC coordinates are 1-based
         in the ruler
       </span>
     </div>

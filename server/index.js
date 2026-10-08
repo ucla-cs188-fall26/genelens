@@ -10,6 +10,7 @@ import { db, init, save } from "./store.js";
 import {
   organisms,
   chromosomes,
+  chromosomeOverview,
   catalog,
   region,
   search,
@@ -28,6 +29,7 @@ import {
   startTraining,
   progress,
   generate,
+  generatePretrained,
   checkpointDirectory,
 } from "./training.js";
 import { runResearch, researchArtifacts, artifactPath } from "./research.js";
@@ -314,7 +316,7 @@ function presence(id) {
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
-  if (!["edit", "annotation", "removeAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
+  if (!["edit", "annotation", "removeAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
     return res.status(400).json({ error: "This action is not client-writable." });
   if (!Number.isInteger(revision) || revision < 0 || revision > w.revision)
     return res.status(400).json({ error: "Invalid revision." });
@@ -484,6 +486,10 @@ app.post("/api/workspaces/:id/train", authorize, limited, async (req, res) => {
   await recordModelEvent(w, user, "training", { ...job, status: "loading" });
   res.status(202).json(job);
 });
+app.post("/api/workspaces/:id/pretrained-generate", authorize, limited, async (req, res) => {
+  const w = workspace(req);
+  res.json(await generatePretrained(w.id, req.body));
+});
 app.post(
   "/api/workspaces/:id/generate",
   authorize,
@@ -525,6 +531,9 @@ app.get(
 );
 app.get("/api/genome/:genome/chromosomes", async (req, res) =>
   res.json(await chromosomes(req.params.genome)),
+);
+app.get("/api/genome/:genome/chromosome-overview",async(req,res)=>
+  res.json(await chromosomeOverview(req.params.genome,req.query.chrom)),
 );
 app.get("/api/genome/:genome/tracks", async (req, res) =>
   res.json(await catalog(req.params.genome)),

@@ -3,9 +3,11 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   page,
   browser,
 }) => {
+  page.setDefaultTimeout(20000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
+  await page.getByRole("button", { name: "Toggle sequence dock" }).click();
   await expect(
     page.getByText("Watson–Crick pairing", { exact: true }),
   ).toBeVisible();
@@ -24,9 +26,10 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
     path: "artifacts/genome-desktop.png",
     fullPage: true,
   });
-  await page.locator('.track-feature[data-kind="genes"]').last().hover();
+  const inspectedGene = page.locator('.track-feature[data-kind="genes"] [data-exon="true"]').last();
+  await inspectedGene.hover({ timeout: 20000 });
   await expect(page.locator(".molecule-tooltip")).toContainText("TP53");
-  await page.locator('.track-feature[data-kind="genes"]').last().click();
+  await inspectedGene.click({ timeout: 20000 });
   await expect(page.locator(".inspection")).toContainText(
     "UCSC feature details",
   );
@@ -34,6 +37,8 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
     path: "artifacts/gene-inspector.png",
     fullPage: true,
   });
+  await page.getByRole("button", { name: "Close inspector" }).click();
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
   await page
     .getByRole("button", { name: "Genes & transcripts", exact: true })
     .click();
@@ -43,6 +48,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page
     .getByRole("button", { name: "Genes & transcripts", exact: true })
     .click();
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
   await page.getByRole("button", { name: "Chromosome", exact: true }).click();
   await expect(page.locator(".scene-heading")).toContainText(
     "WHOLE CHROMOSOME",
@@ -51,6 +57,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page.screenshot({ path: "artifacts/chromosomes.png", fullPage: true });
   await page.getByRole("button", { name: "Bases", exact: true }).click();
   await expect(page.locator(".zoom-level")).toContainText("72 bp");
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
   await page.getByRole("button", { name: "Create DNA from scratch" }).click();
   await page
     .getByRole("dialog")
@@ -68,6 +75,8 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
     }),
   ).toBeVisible();
   await expect(page.locator(".region-summary")).toContainText("120 bp open");
+  await page.getByRole("button", { name: "Sequence editor", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced range editor", exact: true }).click();
   await page.getByLabel("Edit start").fill("3");
   await page.getByLabel("Edit end").fill("6");
   await page.getByLabel("Replacement DNA").fill("AAA");
@@ -94,6 +103,8 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
     p2.getByRole("heading", { name: "Browser collaboration test" }),
   ).toBeVisible();
   await expect(page.locator(".collaborator")).toHaveCount(2);
+  await p2.getByRole("button", { name: "Sequence editor", exact: true }).click();
+  await p2.getByRole("button", { name: "Advanced range editor", exact: true }).click();
   await p2.getByLabel("Edit start").fill("10");
   await p2.getByLabel("Edit end").fill("12");
   await p2.getByLabel("Replacement DNA").fill("TT");
@@ -111,6 +122,8 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await expect(page.locator(".history-events")).toContainText("edited DNA");
   await page.getByLabel("History revision").fill("1");
   await expect(page.locator(".replay-controls")).toContainText("Revision 1");
+  if (await page.getByRole("button", { name: "Dismiss notice" }).isVisible())
+    await page.getByRole("button", { name: "Dismiss notice" }).click();
   await page.getByRole("button", { name: "Restore this version" }).click();
   await expect(page.getByRole("status")).toContainText("Version restored");
   await page.getByLabel("Replay speed").selectOption("1");
@@ -118,6 +131,8 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await expect(page.getByRole("region", { name: "Historical playback" })).toContainText("Revision");
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await page.screenshot({ path: "artifacts/history.png", fullPage: true });
+  if (await page.getByRole("button", { name: "Dismiss notice" }).isVisible())
+    await page.getByRole("button", { name: "Dismiss notice" }).click();
   await page.getByRole("button", { name: "Return to live" }).click();
   await page
     .getByRole("button", { name: "Optimization studio", exact: true })
@@ -178,6 +193,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
 test("gene and chromosome search navigate to appropriate scales", async ({
   page,
 }) => {
+  page.setDefaultTimeout(20000);
   await page.goto("/");
   await expect(page.locator(".region-summary")).toContainText("UCSC");
   await page.getByLabel("Search genome").fill("TP53");
@@ -189,10 +205,13 @@ test("gene and chromosome search navigate to appropriate scales", async ({
   await page.locator(".search-results button").first().click();
   await expect(page.locator(".zoom-level")).toContainText("kb");
   await page.getByLabel("Search genome").fill("chr17");
+  const chromosomeSearch = page.waitForResponse(response => response.url().includes("/search?q=chr17"));
   await page
     .locator(".search-form")
     .getByRole("button", { name: "Search", exact: true })
     .click();
+  expect((await chromosomeSearch).ok()).toBeTruthy();
+  await expect(page.locator(".search-results button").first()).toContainText("Genomic coordinates");
   await page.locator(".search-results button").first().click();
   await expect(page.locator(".scene-heading")).toContainText(
     "WHOLE CHROMOSOME",

@@ -150,6 +150,54 @@ export async function defaultTracks(genome) {
     find("conservation", /phastCons/i, "phastCons100way"),
   ].filter((t) => t.id);
 }
+export function summarizeChromosomeGenes(raw,size,binCount=128){
+  const named=new Map();
+  for(const row of raw){
+    const start=Math.max(0,Number(row.chromStart??row.txStart??row.start)),end=Math.min(size,Number(row.chromEnd??row.txEnd??row.end));
+    if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)continue;
+    const name=String(row.name2||row.geneName||row.name||"Unnamed annotation");
+    const key=name+":"+(row.strand||".");
+    const previous=named.get(key);
+    const details={};
+    for(const field of ["txStart","txEnd","cdsStart","cdsEnd","chromStart","chromEnd","exonStarts","exonEnds","exonCount","blockStarts","blockSizes","blockCount"]){
+      const value=row[field];
+      if(typeof value==="number")details[field]=value;
+      else if(typeof value==="string")details[field]=value.slice(0,8192);
+      else if(Array.isArray(value))details[field]=value.slice(0,512);
+    }
+    if(previous){
+      if(end-start>previous.transcriptLength){previous.details=details;previous.transcriptLength=end-start;}
+      previous.start=Math.min(previous.start,start);previous.end=Math.max(previous.end,end);
+    }
+    else named.set(key,{name,start,end,strand:row.strand||".",details,transcriptLength:end-start});
+  }
+  const genes=[...named.values()].sort((a,b)=>a.start-b.start);
+  const bins=Array.from({length:binCount},(_,index)=>{
+    const start=Math.floor(index*size/binCount),end=Math.floor((index+1)*size/binCount);
+    const overlaps=genes.filter(gene=>gene.end>start&&gene.start<end);
+    const intervals=overlaps.map(gene=>[Math.max(start,gene.start),Math.min(end,gene.end)]).sort((a,b)=>a[0]-b[0]);
+    let covered=0,lastStart=-1,lastEnd=-1;
+    for(const [a,b] of intervals){if(a>lastEnd){if(lastEnd>=0)covered+=lastEnd-lastStart;lastStart=a;lastEnd=b;}else lastEnd=Math.max(lastEnd,b);}
+    if(lastEnd>=0)covered+=lastEnd-lastStart;
+    return {start,end,geneCount:overlaps.length,coverage:end>start?covered/(end-start):0};
+  });
+  const representatives=genes.filter((_,index)=>index%Math.max(1,Math.ceil(genes.length/32))===0).slice(0,32);
+  return {bins,genes:genes.slice(0,4000).map(({transcriptLength,...gene})=>gene),representativeLabels:representatives.map(({transcriptLength,...gene})=>gene),geneCount:genes.length,genesTruncated:genes.length>4000};
+}
+export async function chromosomeOverview(genome,chrom){
+  genomeId(genome);
+  const chromosome=(await chromosomes(genome)).find(item=>item.name===chrom);
+  if(!chromosome)throw new Error("Chromosome not found.");
+  const definition=(await defaultTracks(genome)).find(track=>track.kind==="genes");
+  if(!definition)return {genome,chrom,size:chromosome.size,bins:[],genes:[],geneCount:0,truncated:false,source:"UCSC",warnings:["No gene annotation track is available for this assembly."]};
+  const result=await ucsc("getData/track",{genome,chrom,track:definition.id,start:0,end:chromosome.size,maxItemsOutput:20000});
+  const raw=rows(result,definition.id,chrom);
+  const truncated=Boolean(result.maxItemsLimit)||raw.length>=20000;
+  const summary=summarizeChromosomeGenes(raw,chromosome.size);
+  return {genome,chrom,size:chromosome.size,track:{id:definition.id,label:definition.label},...summary,
+    truncated:truncated||summary.genesTruncated,source:"UCSC",metric:"Gene colors encode annotated identity; coverage bins describe observed gene spans (not expression or activity)",
+    warnings:[...(truncated?["Partial annotation: upstream row limit reached; unobserved regions are not evidence of absent genes."]:[]),...(summary.genesTruncated?["Gene interval display capped at 4,000 named regions; coverage bins summarize all returned annotations."]:[])]};
+}
 function rows(j, id, chrom) {
   const x = j[id];
   return Array.isArray(x) ? x : Array.isArray(x?.[chrom]) ? x[chrom] : [];

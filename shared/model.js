@@ -34,6 +34,8 @@ export const initialState = () => ({
   reference: "",
   source: "empty",
   annotations: [],
+  annotationLibrary: [],
+  freeformAnnotations: [],
   tracks: [],
   overlays: {
     genes: true,
@@ -135,6 +137,33 @@ export function applyAction(state, action) {
     case "removeAnnotation":
       s.annotations = s.annotations.filter((a) => a.id !== p.id);
       break;
+    case "freeformAnnotation": {
+      const anchor = p.anchor;
+      if (!anchor || typeof anchor.genome !== "string" || !anchor.genome || anchor.genome.length > 80 ||
+        typeof anchor.chrom !== "string" || !anchor.chrom || anchor.chrom.length > 80 ||
+        !["sequence", "chromosome", "genome"].includes(anchor.sceneLevel) ||
+        !Number.isFinite(anchor.center) || Math.abs(anchor.center) > 1e12 ||
+        !Number.isFinite(anchor.span) || anchor.span < 12 || anchor.span > 5e9)
+        throw new Error("Freeform annotations require a valid viewport anchor.");
+      if (!Array.isArray(p.points) || p.points.length < 2 || p.points.length > 1024 ||
+        !p.points.every(point => Array.isArray(point) && point.length === 2 && point.every(value => Number.isFinite(value) && value >= 0 && value <= 1)))
+        throw new Error("Freeform strokes require 2–1024 normalized viewport points.");
+      if (p.label !== undefined && (typeof p.label !== "string" || p.label.length > 200))
+        throw new Error("Freeform annotation labels must be at most 200 characters.");
+      if (typeof p.color !== "string" || !/^#[\da-f]{6}$/i.test(p.color))
+        throw new Error("Freeform annotations require a hex color.");
+      if ((s.freeformAnnotations || []).length >= 200)
+        throw new Error("Maximum 200 freeform annotations per workspace.");
+      s.freeformAnnotations = [...(s.freeformAnnotations || []), {
+        id: action.id, author: action.userId, color: p.color, label: (p.label || "").trim(),
+        points: p.points.map(point => [...point]),
+        anchor: Object.fromEntries(["genome", "chrom", "sceneLevel", "center", "span"].map(key => [key, anchor[key]])),
+      }];
+      break;
+    }
+    case "removeFreeformAnnotation":
+      s.freeformAnnotations = (s.freeformAnnotations || []).filter(annotation => annotation.id !== p.id);
+      break;
     case "overlay":
       if (
         (!(p.key in s.overlays) && !s.tracks.some((t) => t.id === p.key)) ||
@@ -159,6 +188,7 @@ export function applyAction(state, action) {
       };
       break;
     case "view": {
+      if (p.geneView !== undefined && typeof p.geneView !== "boolean") throw new Error("Invalid gene view.");
       if (p.sceneLevel !== undefined && !["sequence", "chromosome", "genome"].includes(p.sceneLevel)) throw new Error("Invalid scene level.");
       if (p.camera != null && (!["position", "target"].every(key => Array.isArray(p.camera[key]) && p.camera[key].length === 3 && p.camera[key].every(value => Number.isFinite(value) && Math.abs(value) < 100000)))) throw new Error("Invalid camera view.");
       if (p.samples !== undefined) {
@@ -184,7 +214,7 @@ export function applyAction(state, action) {
         ...s.view,
         ...Object.fromEntries(
           Object.entries(p).filter(([k]) =>
-            ["center", "span", "rotation", "sequence2d", "panel", "sceneLevel", "camera"].includes(k),
+            ["center", "span", "rotation", "sequence2d", "panel", "sceneLevel", "camera", "geneView"].includes(k),
           ),
         ),
       };
@@ -192,6 +222,18 @@ export function applyAction(state, action) {
       break;
     }
     case "load": {
+      const library = [...(s.annotationLibrary || [])];
+      const previousRegion = library.findIndex(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence);
+      if (s.annotations.length || previousRegion >= 0) {
+        const saved = { genome: s.genome, chrom: s.chrom, start: s.start, sequence: s.sequence, annotations: structuredClone(s.annotations) };
+        const existing = previousRegion;
+        if (existing >= 0) library[existing] = saved;
+        else {
+          if (library.length >= 50) throw new Error("Saved annotation region limit reached. Export your workspace before opening another annotated region.");
+          library.push(saved);
+        }
+      }
+      s.annotationLibrary = library;
       s.sequence = dna(p.sequence, true);
       s.reference = s.sequence;
       s.genome = p.genome;
@@ -200,11 +242,12 @@ export function applyAction(state, action) {
       s.end = p.start + s.sequence.length;
       s.source = p.source;
       s.tracks = p.tracks || [];
-      s.annotations = [];
+      s.annotations = structuredClone(library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence)?.annotations || []);
       s.view = {
         ...s.view,
         center: s.start + s.sequence.length / 2,
         span: Math.max(12, s.sequence.length),
+        geneView: false,
       };
       break;
     }

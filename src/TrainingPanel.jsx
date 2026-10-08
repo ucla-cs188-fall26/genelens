@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   BrainCircuit,
   Play,
@@ -21,6 +21,24 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     [result, setResult] = useState(null),
     [busy, setBusy] = useState(false),
     [temperature, setTemperature] = useState(0);
+  const [pretrainedMode, setPretrainedMode] = useState("chat"), [pretrainedPrompt, setPretrainedPrompt] = useState("Explain what a gene is in two sentences."),
+    [pretrainedResult, setPretrainedResult] = useState(null), [pretrainedBusy, setPretrainedBusy] = useState(false), [pretrainedMessages, setPretrainedMessages] = useState([]);
+  const pretrainedEpoch = useRef(0);
+  useEffect(() => { pretrainedEpoch.current++; setPretrainedResult(null); setPretrainedBusy(false); setPretrainedMessages([]); return () => { pretrainedEpoch.current++; }; }, [work.id]);
+  async function runPretrained() {
+    if (readOnly || pretrainedBusy) return;
+    const epoch = pretrainedEpoch.current;
+    setPretrainedBusy(true); setPretrainedResult(null);
+    try {
+      const response = await api(`/workspaces/${work.id}/pretrained-generate`, { mode: pretrainedMode, prompt: pretrainedPrompt,
+        ...(pretrainedMode === "chat" ? { messages: pretrainedMessages } : {}), maxTokens: 128, temperature: 0 });
+      if (epoch === pretrainedEpoch.current) {
+        setPretrainedResult(response);
+        if (pretrainedMode === "chat" && response.text) setPretrainedMessages([...pretrainedMessages, { role: "user", content: pretrainedPrompt }, { role: "assistant", content: response.text }]);
+      }
+    } catch (error) { if (epoch === pretrainedEpoch.current) onError(error.message); }
+    finally { if (epoch === pretrainedEpoch.current) setPretrainedBusy(false); }
+  }
   useEffect(() => {
     if (readOnly) {
       setModels(work.state.models || []);
@@ -49,7 +67,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     };
   }, [work.id, readOnly, readOnly ? work.state : null]);
   async function train() {
-    if (readOnly) return;
+    if (readOnly || pretrainedBusy) return;
     setBusy(true);
     try {
       const job = await api(
@@ -64,7 +82,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     }
   }
   async function generate() {
-    if (readOnly) return;
+    if (readOnly || pretrainedBusy) return;
     setBusy(true);
     try {
       setResult(
@@ -105,6 +123,22 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         biological design capability. Upload curated function/DNA pairs and an
         independent validation set for your intended task.
       </p>
+      <section className="studio-input pretrained-playground" aria-label="Pretrained model playground">
+        <h3>Pretrained model playground · no training required</h3>
+        <p>Run the original pretrained weights locally on the server. Chat uses SmolLM2-135M-Instruct; base completion uses SmolLM2-135M. These are small language models, not DNA design validators.</p>
+        <label className="field-label" htmlFor="pretrained-mode">Pretrained mode</label>
+        <select id="pretrained-mode" value={pretrainedMode} disabled={pretrainedBusy} onChange={event => { setPretrainedMode(event.target.value); setPretrainedResult(null); setPretrainedMessages([]); }}>
+          <option value="chat">Pretrained chat · SmolLM2-135M-Instruct</option><option value="base">Base text completion · SmolLM2-135M</option>
+        </select>
+        <label className="field-label" htmlFor="pretrained-prompt">Pretrained model prompt</label>
+        <textarea id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => setPretrainedPrompt(event.target.value)} />
+        <button type="button" disabled={readOnly || busy || active || pretrainedBusy || !pretrainedPrompt.trim() || (pretrainedMode === "chat" && pretrainedMessages.length > 16)} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
+        {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
+          <small>{pretrainedMessages.length / 2} turns retained locally in this panel. Clear the conversation if message or context limits are reached; history is never silently trimmed.</small></>}
+        <p>First use downloads and caches public Hugging Face weights; later runs reuse them. CUDA is used if available, otherwise CPU. One model job runs at a time, with a five-minute limit. Prompts exceeding model context are rejected, never silently truncated.</p>
+        {pretrainedResult && <div aria-label="Pretrained model response"><pre className="sequence-result">{pretrainedResult.text || "Model ended without additional text."}</pre>
+          <p>{pretrainedResult.model} · {pretrainedResult.device} · {pretrainedResult.promptTokens} input / {pretrainedResult.generatedTokens} generated tokens</p><p className="assumption">{pretrainedResult.limitations}</p></div>}
+      </section>
       <div className="studio-grid">
         <div className="studio-input">
           <div className="panel-header">
@@ -153,7 +187,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
           />
           <button
             className="primary run-solver"
-            disabled={readOnly || busy || active}
+            disabled={readOnly || busy || active || pretrainedBusy}
             onClick={train}
           >
             <Play size={15} />
@@ -315,7 +349,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
           </label>
           <button
             className="primary"
-            disabled={readOnly || !modelId || busy || active}
+            disabled={readOnly || !modelId || busy || active || pretrainedBusy}
             onClick={generate}
           >
             {busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />}

@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 test("direct DNA typing queues edits, native highlight creates annotations, and invalid bases are rejected", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".save-state")).toContainText("all changes saved");
+  await page.getByRole("button", { name: "Toggle sequence dock" }).click();
   const editor = page.getByRole("textbox", { name: "Edit DNA bases directly" });
   await expect(editor).toBeVisible();
   await expect(editor).toHaveValue(/[ACGTN]{5}/);

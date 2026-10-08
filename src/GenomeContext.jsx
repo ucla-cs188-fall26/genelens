@@ -1,0 +1,40 @@
+import React from "react";
+import { Layers, ChevronDown } from "lucide-react";
+import { TRACK_COLORS } from "./SequenceTracks.jsx";
+import { isSignalTrack } from "./track-projection.js";
+
+/** Visible metadata context; absence is not interpreted as a negative assay. */
+export default function GenomeContext({ state, view, data, level, overview, loadingOverview, onTracks }) {
+  const minimum = view.center - view.span / 2, maximum = view.center + view.span / 2;
+  const tracks = (data?.tracks || []).filter(track => state.overlays[track.kind] !== false && state.overlays[track.id] !== false);
+  const genes = tracks.filter(track => track.kind === "genes").flatMap(track => track.features || [])
+    .filter(feature => feature.start < maximum && feature.end > minimum);
+  const geneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))].slice(0, 5);
+  return <details className="genome-context" open>
+    <summary><Layers size={12} /> GENOMIC CONTEXT <ChevronDown size={12} /></summary>
+    <div className="genome-context-body">
+      {level === "chromosome" ? <>
+        <strong>Annotated gene regions</strong>
+        <div className="gene-identity-legend" aria-label="Gene region colors">{["#b789c5", "#72bac8", "#cdae70", "#82bc82", "#c58d85"].map(color => <i key={color} style={{ background: color }} />)}</div>
+        <small>Distinct colors identify genes · not gene expression</small><small>Neutral regions: intergenic or unobserved when data is partial.</small>
+        <p>{loadingOverview ? "Loading chromosome gene map…" : overview ? `${overview.track?.label || "Gene annotations"}${overview.truncated ? " · partial data" : ""}` : "Gene map unavailable"}</p>
+        {overview?.warnings?.map((warning, index) => <small key={index}>{warning}</small>)}
+      </> : level === "genome" ? <>
+        <strong>Reference chromosome atlas</strong><small>Length scaled to base pairs; not physical folding.</small><small>Choose a chromosome to see its gene map.</small>
+      </> : <>
+        <div className="context-gene-names"><i style={{ background: TRACK_COLORS.genes }} /> <strong>{geneNames.length ? geneNames.join(" · ") : "No named genes in loaded tracks"}</strong></div>
+        {tracks.slice(0, 6).map(track => {
+          const features = (track.features || []).filter(feature => feature.start < maximum && feature.end > minimum);
+          return <div className="context-track-row" key={track.id}>
+            <i style={{ background: TRACK_COLORS[track.kind] || TRACK_COLORS.custom }} />
+            <span title={track.label || track.id}>{track.label || track.id}</span>
+            <small>{features.length ? `${features.length} ${isSignalTrack(track) ? "signal bins" : track.kind === "methylation" ? "sites" : "regions"}` : "No records here"}</small>
+          </div>;
+        })}
+        {!tracks.length && <small>Reference tracks are loading or unavailable. DNA alone does not show gene activity.</small>}
+        {data?.warnings?.length > 0 && <small>{data.warnings.join(" · ")}</small>}
+      </>}
+      <button onClick={onTracks}>Open genome tracks</button>
+    </div>
+  </details>;
+}

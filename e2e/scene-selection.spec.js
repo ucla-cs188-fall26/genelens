@@ -6,6 +6,7 @@ test("drag actual 3D base meshes to highlight DNA and annotate the selected rang
   await page.goto("/");
   await expect(page.locator(".scene canvas")).toBeVisible();
   await expect(page.locator(".save-state")).toContainText("all changes saved");
+  await page.getByRole("button", { name: "Toggle sequence dock" }).click();
   await page.getByRole("button",{name:"Bases",exact:true}).click();
   await page.getByRole("button",{name:"Select DNA in 3D",exact:true}).click();
   await expect(page.getByRole("button",{name:"Select DNA in 3D",exact:true})).toContainText("Selecting DNA");

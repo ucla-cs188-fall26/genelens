@@ -60,6 +60,9 @@ import {
 } from "../shared/model.js";
 import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
+import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
+import AnnotationOverlay from "./AnnotationOverlay.jsx";
+import GenomeContext from "./GenomeContext.jsx";
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
   TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
@@ -154,7 +157,14 @@ export default function App() {
     [diffFrom, setDiffFrom] = useState(0),
     [menuOpen, setMenuOpen] = useState(false),
     [loadingTiles, setLoadingTiles] = useState(false),
-    [interactionMode, setInteractionMode] = useState("orbit");
+    [interactionMode, setInteractionMode] = useState("orbit"),
+    [dockOpen, setDockOpen] = useState(false),
+    [propertiesOpen, setPropertiesOpen] = useState(false),
+    [advancedEditing, setAdvancedEditing] = useState(false),
+    [contextMenu, setContextMenu] = useState(null),
+    [chromosomeOverview, setChromosomeOverview] = useState(null),
+    [loadingOverview, setLoadingOverview] = useState(false);
+  const contextGesture = useRef(null);
   const workRef = useRef(work),
     socket = useRef(null),
     queue = useRef(Promise.resolve()),
@@ -184,7 +194,21 @@ export default function App() {
   const shownView = historyIndex === null ? view : replayView || state.view;
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
+  const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
+  useEffect(() => {
+    if (state.genome === "custom" || !wideTrackView || sceneLevel === "genome") return;
+    let cancelled = false;
+    setLoadingOverview(true);
+    api(`/genome/${encodeURIComponent(state.genome)}/chromosome-overview?` + new URLSearchParams({ chrom: state.chrom }))
+      .then(result => { if (!cancelled) setChromosomeOverview(result); })
+      .catch(error => { if (!cancelled) setChromosomeOverview({ genome: state.genome, chrom: state.chrom, genes: [], bins: [], warnings: [error.message] }); })
+      .finally(() => { if (!cancelled) setLoadingOverview(false); });
+    return () => { cancelled = true; };
+  }, [state.genome, state.chrom, wideTrackView, sceneLevel]);
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
+  useEffect(() => {
+    if (shownPanel === "edit") setDockOpen(true);
+  }, [shownPanel, work?.id]);
   useEffect(() => {
     if (shownPanel === "explore") document.querySelector(".browser-main")?.scrollTo({ top: 0 });
   }, [shownPanel]);
@@ -232,6 +256,13 @@ export default function App() {
         gestureSamples.current = [];
         viewDirty.current = false;
         setPanel(w.state.view.panel || "explore");
+        setSelected(null);
+        setHover(null);
+        setPropertiesOpen(false);
+        setDockOpen(false);
+        setAdvancedEditing(false);
+        setContextMenu(null);
+        setInteractionMode("orbit");
       }
       workRef.current = w;
       setWork(w);
@@ -593,6 +624,25 @@ export default function App() {
     return () => element.removeEventListener("wheel", wheel);
   }, [work?.id]);
   const data = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
+  const matchingOverview = chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
+  const trackData = useMemo(() => {
+    if (!wideTrackView || !matchingOverview) return data;
+    return { ...data, sequence: "", start: 0, end: matchingOverview.size || state.end,
+      warnings: matchingOverview.warnings || [], tracks: [
+        { id: "chromosome-genes", kind: "genes", label: matchingOverview.track?.label || "Chromosome gene regions", type: "genePred", features: matchingOverview.genes || [], truncated: matchingOverview.truncated },
+        ...(data.tracks || []).filter(track => track.kind !== "genes").map(track => ({ ...track,
+          label: `${track.label || track.id} (loaded interval only)`, scope: { start: data.start, end: data.end }, truncated: true })),
+        { id: "gene-span-coverage", kind: "custom", label: "Observed gene-span coverage (not expression)", type: "bigWig", features: (matchingOverview.bins || []).map(bin => ({ ...bin, value: bin.coverage, name: `${Math.round(bin.coverage * 100)}% observed coverage` })), truncated: matchingOverview.truncated },
+      ] };
+  }, [wideTrackView, matchingOverview, data, state.end]);
+  const annotationAnchor = { genome: state.genome, chrom: state.chrom, sceneLevel, center: shownView.center, span: shownView.span };
+  function frameGene() {
+    const candidates = (trackData.tracks || []).filter(track => track.kind === "genes").flatMap(track => track.features || []);
+    const chosen = selected?.kind?.toLowerCase().includes("gene") ? selected : candidates.find(gene => gene.start <= shownView.center && gene.end >= shownView.center) ||
+      candidates.slice().sort((a, b) => Math.abs((a.start + a.end) / 2 - shownView.center) - Math.abs((b.start + b.end) / 2 - shownView.center))[0];
+    if (!chosen) { setNotice("No annotated gene is loaded here. Search for a gene or open a gene annotation track first."); return; }
+    updateView({ center: (chosen.start + chosen.end) / 2, span: Math.max(72, (chosen.end - chosen.start) * 1.2), sceneLevel: "sequence", geneView: true, camera: null });
+  }
   function updateView(p) {
     if (historyIndex !== null) return;
     const v = { ...viewRef.current, ...p };
@@ -620,14 +670,18 @@ export default function App() {
     if (gestureSamples.current.length === 256) flush();
     else viewTimer.current = setTimeout(flush, 350);
   }
-  function zoom(factor) {
+  function zoom(factor, anchorCoordinate) {
     const span = viewRef.current.span * factor;
+    const center = Number.isFinite(anchorCoordinate)
+      ? anchorCoordinate + (viewRef.current.center - anchorCoordinate) * factor
+      : viewRef.current.center;
     const size = chromosomes.find(c => c.name === state.chrom)?.size;
-    updateView({ span, sceneLevel: span >= 5e6 ? size && span > size * 1.05 ? "genome" : "chromosome" : "sequence" });
+    updateView({ span, center, sceneLevel: span >= 5e6 ? size && span > size * 1.05 ? "genome" : "chromosome" : "sequence" });
   }
   function selectFeature(f) {
     if (historyIndex !== null) return;
     setSelected(f);
+    setPropertiesOpen(true);
     if (f.start >= state.start && f.end <= state.end) {
       const r = {
         start: Math.max(0, f.start - state.start),
@@ -657,6 +711,7 @@ export default function App() {
       end: r.end + state.start,
     });
     if (!persist) return;
+    setDockOpen(true);
     socket.current?.readyState === 1 &&
       socket.current.send(
         JSON.stringify({ type: "cursor", position: r.start }),
@@ -794,6 +849,45 @@ export default function App() {
     ["research", LineChart, "Research prototypes"],
     ["history", History, "Version history"],
   ];
+  function activatePanel(id) {
+    setPanel(id);
+    setMenuOpen(false);
+    setContextMenu(null);
+    if (id === "edit") setDockOpen(true);
+    if (id !== "history") {
+      setHistoryIndex(null);
+      setPlaying(false);
+    }
+    if (historyIndex === null || id !== "history")
+      action("view", { panel: id }, true).catch(() => {});
+  }
+  function frameOpenedDNA() {
+    updateView({ center: state.start + state.sequence.length / 2, span: 72,
+      rotation: 0, sceneLevel: "sequence", geneView: false, camera: null });
+  }
+  useEffect(() => {
+    const closePopups = event => {
+      if (!event.target.closest(".viewport-context-menu")) setContextMenu(null);
+      document.querySelectorAll(".studio-menu[open]").forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+    };
+    const shortcuts = event => {
+      if (event.key === "Escape") {
+        setContextMenu(null); setMenuOpen(false); setPropertiesOpen(false); setModal(null); setAdvancedEditing(false);
+        document.querySelectorAll(".studio-menu[open]").forEach(menu => { menu.open = false; });
+        if (toolOpen) activatePanel("explore");
+        return;
+      }
+      if (event.target.closest("input, textarea, select, [contenteditable=true]") || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "F3") { event.preventDefault(); document.querySelector('[aria-label="Search genome"]')?.focus(); }
+      if (event.key.toLowerCase() === "n") { event.preventDefault(); setPropertiesOpen(open => !open); }
+      if (event.key === "Home" && historyIndex === null) { event.preventDefault(); frameOpenedDNA(); }
+    };
+    window.addEventListener("pointerdown", closePopups);
+    window.addEventListener("keydown", shortcuts);
+    return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
+  }, [toolOpen, historyIndex, state.start, state.sequence.length]);
   const diff = useMemo(() => {
     if (!work) return [];
     const from = replay(
@@ -815,7 +909,7 @@ export default function App() {
       </div>
     );
   return (
-    <div className="app">
+    <div className={`app studio-app${propertiesOpen ? " has-properties" : ""}`}>
       <header className="topbar">
         <button
           className="mobile-menu"
@@ -829,7 +923,34 @@ export default function App() {
             <Dna size={23} />
           </span>
           <strong>BioLens</strong>
-          <span className="brand-sub">GENOME WORKSPACE</span>
+          <span className="brand-sub">STUDIO</span>
+        </div>
+        <div className="studio-menubar">
+          <StudioMenu label="File">
+            <button onClick={() => { setNewSequence(""); setModal("new"); }}><FilePlus size={14} />New DNA workspace</button>
+            <button onClick={() => setMenuOpen(true)}><Layers size={14} />Open workspace controls</button>
+            <button onClick={() => download("biolens-workspace.json", JSON.stringify(work, null, 2))}><Download size={14} />Export workspace</button>
+            <button onClick={() => download("sequence.fasta", ">" + state.name + "\n" + state.sequence + "\n")}><Dna size={14} />Export DNA FASTA</button>
+          </StudioMenu>
+          <StudioMenu label="Edit">
+            <button onClick={() => activatePanel("edit")}><Scissors size={14} />Edit DNA directly</button>
+            <button onClick={() => { activatePanel("edit"); setAdvancedEditing(true); }}><Settings2 size={14} />Advanced range editor</button>
+            <button onClick={() => activatePanel("history")}><History size={14} />History & replay</button>
+          </StudioMenu>
+          <StudioMenu label="View">
+            <button onClick={frameOpenedDNA}><Maximize2 size={14} />Frame opened DNA</button>
+            <button onClick={() => setPropertiesOpen(open => !open)}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
+            <button onClick={() => setDockOpen(open => !open)}><Scissors size={14} />Sequence dock</button>
+            <button onClick={() => setMenuOpen(open => !open)}><Layers size={14} />Scene collection</button>
+          </StudioMenu>
+          <StudioMenu label="Tools">
+            {nav.filter(([id]) => ["analysis", "training", "alphafold", "research"].includes(id)).map(([id, Icon, label]) =>
+              <button key={id} onClick={() => activatePanel(id)}><Icon size={14} />{label}</button>)}
+          </StudioMenu>
+          <StudioMenu label="Annotate">
+            <button disabled={!!busy} onClick={() => { setInteractionMode("select"); frameOpenedDNA(); }}><MousePointer2 size={14} />Base-snapped range</button>
+            <button disabled={!!busy} onClick={() => setInteractionMode("draw")}><Tag size={14} />Free-form pen & notes</button>
+          </StudioMenu>
         </div>
         <form className="search-form" onSubmit={searchGenome}>
           <Search size={17} />
@@ -899,6 +1020,16 @@ export default function App() {
           </button>
         </div>
       </header>
+      <div className="studio-modebar">
+        <span className="studio-session-label"><Dna size={13} /> Genome Studio</span>
+        <nav className="studio-workspaces" aria-label="Workspace modes">
+          {nav.map(([id, Icon, label]) => <button key={id} aria-label={label}
+            className={shownPanel === id ? "active" : ""} onClick={() => activatePanel(id)}>
+            <Icon size={13} /><span>{{ explore: "Layout", edit: "Sequence", analysis: "Design", training: "Training", alphafold: "AlphaFold", research: "Research", history: "History" }[id]}</span>
+          </button>)}
+        </nav>
+        <span className="studio-project-name">{state.name}</span>
+      </div>
       <div className="app-body">
         <aside className={"sidebar " + (menuOpen ? "open" : "")}>
           <div className="workspace-picker">
@@ -922,37 +1053,14 @@ export default function App() {
                 </option>
               ))}
             </select>
-            <div className="save-state">
+            <div className="collection-status">
               <span className={"status-dot " + (!online ? "offline" : "")} />
               {online
                 ? "Live · all changes saved"
                 : "Reconnecting collaboration…"}
             </div>
           </div>
-          <nav>
-            {nav.map(([id, Icon, label]) => (
-              <button
-                key={id}
-                className={shownPanel === id ? "active" : ""}
-                onClick={() => {
-                  setPanel(id);
-                  setMenuOpen(false);
-                  if (id !== "history") {
-                    setHistoryIndex(null);
-                    setPlaying(false);
-                  }
-                  if (historyIndex === null || id !== "history")
-                    action("view", { panel: id }, true).catch(() => {});
-                }}
-              >
-                <Icon size={18} />
-                {label}
-                {id === "history" && (
-                  <span className="nav-count">{work.revision}</span>
-                )}
-              </button>
-            ))}
-          </nav>
+          <div className="panel-header"><h3><Layers size={14} /> Scene collection</h3><button aria-label="Close workspace controls" onClick={() => setMenuOpen(false)}><X size={14} /></button></div>
           <div className="sidebar-section">
             <div className="sidebar-heading">
               <span className="eyebrow">ORGANISM</span>
@@ -990,7 +1098,7 @@ export default function App() {
                   {
                     genes: "Genes & transcripts",
                     acetylation: "Histone acetylation",
-                    methylation: "DNA methylation",
+                    methylation: "Methylation probe locations",
                     crispr: "CRISPR guide designs",
                     conservation: "Conservation",
                   }[key] ||
@@ -1055,7 +1163,7 @@ export default function App() {
           </div>
         </aside>
         <main className="main">
-          <div className="workspace-top">
+          <div className="workspace-top viewport-title">
             <div>
               <div className="breadcrumb">
                 {organisms.find((o) => o.id === state.genome)?.name ||
@@ -1229,19 +1337,23 @@ export default function App() {
             <div className="browser-layout">
               <div className="browser-main">
                 <section className="browser-card">
+                  <StudioToolShelf busy={!!busy} mode={interactionMode} onMode={mode => { setInteractionMode(mode); if (mode === "select") frameOpenedDNA(); }}
+                    onDock={() => setDockOpen(open => !open)} dockOpen={dockOpen}
+                    onLayers={() => setMenuOpen(open => !open)}
+                    onProperties={() => setPropertiesOpen(open => !open)} propertiesOpen={propertiesOpen}
+                    onHistory={() => activatePanel("history")} onFrame={frameOpenedDNA} />
                   <div className="viewer-toolbar">
                     <div className="viewer-tabs">
                       <span className="active">
                         <Dna size={16} />
                         3D genome workspace
                       </span>
-                      <button aria-label="Select DNA in 3D" className={interactionMode === "select" ? "active" : ""}
-                        onClick={() => setInteractionMode(mode => mode === "select" ? "orbit" : "select")}> {interactionMode === "select" ? "Selecting DNA" : "Select DNA"}</button>
+                      <span className="viewport-interaction-mode">{interactionMode === "select" ? "Selecting DNA · base snap" : interactionMode === "draw" ? "Free-form annotation" : "Object Mode"}</span>
                       <button
                         onClick={() => {
-                          action("view", {
-                            sequence2d: !state.view.sequence2d,
-                          }).catch(() => {});
+                          setDockOpen(true);
+                          if (dockOpen) setDockOpen(false);
+                          else if (!state.view.sequence2d) action("view", { sequence2d: true }).catch(() => {});
                         }}
                       >
                         {state.view.sequence2d ? (
@@ -1305,20 +1417,26 @@ export default function App() {
                       </button>
                     </div>
                   </div>
-                  {state.view.sequence2d && sceneLevel === "sequence" && (
-                    <SequenceTracks
-                      state={state}
-                      view={shownView}
-                      data={data}
-                      onSelect={selectFeature}
-                      onHover={setHover}
-                      onRange={selectRange}
-                      peers={shownPeers}
-                    />
-                  )}
                   <div
                     className="scene"
                     ref={sceneElement}
+                    tabIndex={0}
+                    aria-label="3D genome viewport"
+                    onContextMenu={event => event.preventDefault()}
+                    onPointerDown={event => { if (event.button === 2) contextGesture.current = { x: event.clientX, y: event.clientY }; }}
+                    onPointerUp={event => {
+                      const start = contextGesture.current;
+                      if (event.button === 2 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5)
+                        setContextMenu({ x: event.clientX, y: event.clientY });
+                      contextGesture.current = null;
+                    }}
+                    onKeyDown={event => {
+                      if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+                        event.preventDefault();
+                        const bounds = event.currentTarget.getBoundingClientRect();
+                        setContextMenu({ x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 });
+                      }
+                    }}
                   >
                     <div className="scene-heading">
                       <span className="eyebrow">
@@ -1355,14 +1473,16 @@ export default function App() {
                         <GenomeScene
                           state={state}
                           view={shownView}
-                          data={data}
+                          data={trackData}
+                          chromosomeOverview={matchingOverview}
+                          geneView={!!shownView.geneView}
                           chromosomes={chromosomes}
                           sceneLevel={sceneLevel}
                           interactionMode={interactionMode}
                           selectedRange={range}
                           onRange={(r, final) => selectRange(r, final)}
                           onCameraChange={camera => updateView({ camera })}
-                          onNavigate={(center, span) => updateView({ center, span, sceneLevel: "sequence" })}
+                          onNavigate={(center, span) => updateView({ center, span, sceneLevel: "sequence", geneView: false })}
                           onSelect={selectFeature}
                           onHover={setHover}
                           peers={shownPeers}
@@ -1370,6 +1490,12 @@ export default function App() {
                         />
                       </Suspense>
                     </SceneBoundary>
+                    <AnnotationOverlay key={work.id} annotations={state.freeformAnnotations || []}
+                      active={interactionMode === "draw" && historyIndex === null && !busy} anchor={annotationAnchor}
+                      onCreate={payload => {
+                        if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
+                        return action("freeformAnnotation", payload);
+                      }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
                     {hover && (
                       <div className="molecule-tooltip">
                         <span>{hover.kind}</span>
@@ -1398,6 +1524,16 @@ export default function App() {
                       <span>Wheel: zoom · Drag: orbit · Right-drag: pan</span>
                     </div>
                   </div>
+                  <GenomeContext state={state} view={shownView} data={trackData}
+                    level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview}
+                    onTracks={() => setDockOpen(true)} />
+                  {interactionMode === "draw" && <div className="annotation-help">
+                    <strong>FREE-FORM PEN</strong><span>Draw anywhere · double-click to type a note · no base snapping</span>
+                    <small>Viewport notes, not genomic coordinates. Bound to this region and zoom.</small>
+                    <button onClick={() => setInteractionMode("orbit")}>Done</button>
+                    {(state.freeformAnnotations || []).slice(-6).map(ink => <button key={ink.id} aria-label={`Remove freeform annotation ${ink.id}`}
+                      onClick={() => action("removeFreeformAnnotation", { id: ink.id }).catch(() => {})}>Remove {ink.label || "ink stroke"}</button>)}
+                  </div>}
                   <div className="view-footer">
                     <div className="lod-switch">
                       {[
@@ -1412,17 +1548,15 @@ export default function App() {
                           className={
                             (label === "Genome" && sceneLevel === "genome") ||
                             (label === "Chromosome" && sceneLevel === "chromosome") ||
-                            (span === 72 && sceneLevel === "sequence" && shownView.span <= 180) ||
-                            (span === 500 && sceneLevel === "sequence" &&
+                            (span === 72 && !shownView.geneView && sceneLevel === "sequence" && shownView.span <= 180) ||
+                            (span === 500 && !shownView.geneView && sceneLevel === "sequence" &&
                               shownView.span > 180 &&
                               shownView.span <= 3000) ||
-                            (span === 20000 && sceneLevel === "sequence" &&
-                              shownView.span > 3000 &&
-                              shownView.span < 5e6)
+                            (label === "Gene" && !!shownView.geneView)
                               ? "active"
                               : ""
                           }
-                          onClick={() => updateView({ span,
+                          onClick={() => label === "Gene" ? frameGene() : updateView({ span, geneView: false,
                             ...(sceneLevel !== "sequence" && !["Chromosome", "Genome"].includes(label) && state.sequence.length ? { center: state.start + state.sequence.length / 2 } : {}),
                             ...(label === "Chromosome" ? { center: span / 2, sceneLevel: "chromosome" } : { sceneLevel: label === "Genome" ? "genome" : "sequence" }),
                           })}
@@ -1446,6 +1580,11 @@ export default function App() {
                       />
                     </label>
                   </div>
+                  <div className="studio-bottom-dock" hidden={!dockOpen}>
+                    <div className="dock-header"><span><Scissors size={13} /> SEQUENCE EDITOR</span>
+                      <button aria-pressed={advancedEditing} onClick={() => { setAdvancedEditing(open => !open); setPanel("edit"); }}>Advanced range editor</button>
+                      <button aria-label="Close sequence dock" onClick={() => { setDockOpen(false); setAdvancedEditing(false); }}><X size={14} /></button>
+                    </div>
                   {sceneLevel === "sequence" && <InlineSequenceEditor key={work.id}
                     state={state} range={range} readOnly={historyIndex !== null}
                     onRange={r => setRange(r)} onEdit={(payload, { expectedSequence }) => {
@@ -1454,6 +1593,10 @@ export default function App() {
                       return action("edit", payload);
                     }}
                     onAnnotate={payload => action("annotation", payload)} onError={fail} />}
+                  {state.view.sequence2d && <SequenceTracks
+                    state={state} view={shownView} data={trackData} onSelect={selectFeature}
+                    onHover={setHover} onRange={selectRange} onZoom={zoom} selectedRange={range} peers={shownPeers} />}
+                  </div>
                   {stream && (
                     <div className="stream-note">
                       Browsing a streamed reference region.{" "}
@@ -1478,6 +1621,7 @@ export default function App() {
                       >
                         Return to live
                       </button>
+                      <button aria-label="Close history panel" onClick={() => activatePanel("explore")}><X size={14} /></button>
                     </div>
                     <div className="replay-controls">
                       <button
@@ -1624,7 +1768,7 @@ export default function App() {
                         ))}
                     </div>
                   </section>
-                ) : (
+                ) : shownPanel === "edit" && advancedEditing ? (
                   <section className="editor-panel">
                     <div className="panel-header">
                       <div>
@@ -1639,6 +1783,7 @@ export default function App() {
                             : "Sequence & annotations"}
                         </h2>
                       </div>
+                      <button aria-label="Close advanced editor" onClick={() => setAdvancedEditing(false)}><X size={14} /></button>
                       <button
                         onClick={() =>
                           download(
@@ -1840,9 +1985,9 @@ export default function App() {
                       </div>
                     </div>
                   </section>
-                )}
+                ) : null}
               </div>
-              <aside className={"inspector" + (selected ? " has-selection" : "")}>
+              <aside className={"inspector" + (propertiesOpen ? " open" : "") + (selected ? " has-selection" : "")}>
                 <div className="panel-header">
                   <h3>
                     <MousePointer2 size={15} />
@@ -1851,7 +1996,7 @@ export default function App() {
                   <span className="chip">
                     {selected ? "SELECTED" : "EXPLORE"}
                   </span>
-                  {selected && <button aria-label="Close inspector" onClick={() => setSelected(null)}><X size={14} /></button>}
+                  <button aria-label="Close inspector" onClick={() => setPropertiesOpen(false)}><X size={14} /></button>
                 </div>
                 {selected ? (
                   <div className="inspection">
@@ -1931,6 +2076,14 @@ export default function App() {
                 )}
                 <div className="inspector-section">
                   <span className="eyebrow">OPEN SEQUENCE</span>
+                  {(state.annotationLibrary || []).length > 0 && <details>
+                    <summary>Saved annotation regions ({state.annotationLibrary.length})</summary>
+                    <small>Retained across navigation. Reopening identical DNA at the same locus restores its annotations.</small>
+                    {state.annotationLibrary.map((region, index) => <div key={index} className="saved-annotation-region">
+                      <strong>{region.genome} · {region.chrom}:{region.start + 1}</strong>
+                      <small>{region.annotations.map(item => item.label).join(" · ") || "No active annotations"}</small>
+                    </div>)}
+                  </details>}
                   <div className="stat-row">
                     <span>Length</span>
                     <strong>{state.sequence.length.toLocaleString()} bp</strong>
@@ -2006,11 +2159,13 @@ export default function App() {
                 </div>
               </aside>
             </div>
-          <footer className="app-footer">
-            <span>
+        </main>
+      </div>
+          <footer className="app-footer studio-statusbar">
+            <span className="save-state">
               <span className={"status-dot " + (!online ? "offline" : "")} />
               {online
-                ? "Collaboration connected"
+                ? "Live · all changes saved"
                 : "Collaboration reconnecting"}
             </span>
             <span>
@@ -2021,8 +2176,12 @@ export default function App() {
               {state.sequence.length.toLocaleString()} bp
             </span>
           </footer>
-        </main>
-      </div>
+      <StudioContextMenu position={contextMenu} onClose={() => setContextMenu(null)}
+        onFrame={frameOpenedDNA} onSelect={() => setInteractionMode("select")}
+        onEdit={() => activatePanel("edit")}
+        onAnnotate={() => { setDockOpen(true); setTimeout(() => document.querySelector('[aria-label="Name highlighted DNA annotation"]')?.focus(), 0); }}
+        onProperties={() => setPropertiesOpen(true)}
+        onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
       {modal === "new" && (
         <Modal title="Create a DNA sequence" onClose={() => setModal(null)}>
           <p>

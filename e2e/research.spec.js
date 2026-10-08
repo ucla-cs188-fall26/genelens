@@ -32,9 +32,34 @@ test('population CRISPR design renders selected guide Cas9 complexes',async({pag
  await page.getByRole('button',{name:'Population-aware CRISPR',exact:true}).click();
  await page.getByRole('button',{name:'Run optimization',exact:true}).click();
  await expect(page.locator('.solver-status')).toBeVisible();
- await page.getByRole('button',{name:'View selected CRISPR guides in 3D',exact:true}).click();
+ const showGuides=page.getByRole('button',{name:'View selected CRISPR guides in 3D',exact:true});
+ await expect(showGuides).toBeDisabled();
+ await expect(page.getByText(/example guide coordinates are synthetic/)).toBeVisible();
+ await page.getByRole('button',{name:'Use open sequence',exact:true}).click();
+ await expect.poll(async()=>JSON.parse(await page.locator('#solver-input').inputValue()).candidates?.every(guide=>guide.id?.startsWith('g')&&guide.sequence&&Number.isFinite(guide.position)&&guide.pam&&guide.strand)).toBeTruthy();
+ const input=JSON.parse(await page.locator('#solver-input').inputValue());
+ expect(input.candidates.length).toBeGreaterThan(0);
+ expect(input.candidates.every(guide=>guide.sequence&&Number.isFinite(guide.position)&&guide.pam&&guide.strand)).toBeTruthy();
+ await page.getByRole('button',{name:'Run optimization',exact:true}).click();
+ await expect(showGuides).toBeEnabled();
+ await showGuides.click();
  await expect(page.locator('.scene canvas')).toBeVisible();
  await expect(page.locator('.save-state')).toContainText('all changes saved');
  await page.waitForTimeout(1200);
+ const bounds=await page.locator('.scene canvas').boundingBox();
+ let actualComplex=false;
+ const raycastEvidence = new Set();
+ for(const dy of [-135,-130,-125,-120,-115,-110,-105,-100,-95,-90]){
+  for(const dx of [-80,-60,-40,-20,0,20,40,60,80]){
+   await page.mouse.move(bounds.x+bounds.width/2+dx,bounds.y+bounds.height/2+dy);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const tooltip=await page.locator('.molecule-tooltip').textContent({timeout:150}).catch(()=>'');
+   if(tooltip)raycastEvidence.add(tooltip);
+   if(tooltip.includes('Sequence/PAM matches displayed reference')){actualComplex=true;break;}
+  }
+  if(actualComplex)break;
+ }
+ if(!actualComplex)console.log('Cas9 raycast evidence',JSON.stringify([...raycastEvidence]));
+ expect(actualComplex,'A rendered Cas9 complex must expose a matching sequence/PAM through actual raycasting').toBeTruthy();
  await page.screenshot({path:'artifacts/population-crispr-3d.png',fullPage:true});
 });
