@@ -1,0 +1,335 @@
+Build a research prototype for:
+
+**Online Adaptive Nanopore Sampling Optimized for Structural-Variant Discovery**
+
+## Goal
+
+Simulate Nanopore adaptive sequencing where a DNA molecule begins sequencing and the algorithm must decide in real time whether to:
+
+- continue sequencing the molecule,
+or
+- eject/reject it and free the pore.
+
+Unlike existing approaches that primarily optimize coverage or SNP/genotype information, optimize specifically for information about structural variants such as:
+
+- deletions
+- insertions
+- inversions
+- duplications
+- translocations
+
+The first implementation should be simulation-based and should NOT require real Nanopore hardware.
+
+## Tech stack
+
+Use:
+- Python 3.12+
+- numpy
+- pandas
+- scipy
+- networkx if useful
+- scikit-learn
+- matplotlib
+- pysam if appropriate
+- intervaltree if useful
+- pytest
+
+Optional:
+- msprime
+- pysam
+- pysamstats
+- simulated BAM/PAF generation
+
+Avoid requiring GPU hardware.
+
+## Core conceptual model
+
+Maintain a set of candidate structural-variant hypotheses.
+
+Example:
+
+- H0: no SV
+- H1: 20 kb deletion from A to B
+- H2: inversion from C to D
+- H3: tandem duplication from E to F
+
+Maintain posterior probabilities:
+
+`P(H_k | observed data)`
+
+When the prefix of a new DNA molecule has been sequenced, estimate:
+
+1. where the molecule started
+2. strand/orientation
+3. approximate fragment length distribution
+4. probability that continuing this molecule will cross an informative breakpoint
+5. expected information gain if sequencing continues
+6. sequencing time required
+
+Then make an accept/reject decision.
+
+## Phase 1: Genome/SV simulator
+
+Build a simplified configurable genome simulator.
+
+Create:
+- reference chromosome
+- structural variants
+- haplotypes if useful
+- long-read molecules with realistic length distributions
+- sequencing errors
+
+Initially support:
+- deletion
+- inversion
+- duplication
+
+Later add:
+- insertion
+- translocation
+
+Each simulated read should know its ground-truth source and SV state.
+
+## Phase 2: Streaming sequencing simulator
+
+Simulate a fixed number of Nanopore pores.
+
+Each pore receives DNA molecules.
+
+For every molecule:
+- sequence an initial prefix, such as 500–2,000 bp
+- reveal enough information to approximate mapping location
+- invoke a policy
+- either continue or reject
+
+If continued:
+- consume sequencing time proportional to read length
+- generate all remaining observations
+
+If rejected:
+- incur a configurable unblock/recovery penalty
+- move to the next molecule
+
+Track total sequencing time.
+
+## Phase 3: Structural-variant hypotheses
+
+Represent SV candidates explicitly.
+
+For each candidate SV store:
+- type
+- breakpoint(s)
+- prior probability
+- size
+- confidence
+- required evidence types
+
+Maintain a posterior over hypotheses.
+
+Start with a simple Bayesian model.
+
+Do not require a fully realistic SV caller initially.
+
+The point is to test optimization policies.
+
+## Phase 4: Information-gain calculation
+
+For a candidate read prefix `r`, calculate:
+
+`expected_information_gain(r)`
+
+where information is reduction in entropy over SV hypotheses.
+
+Conceptually:
+
+`IG = H(SV | current_data) - E[H(SV | current_data + completed_read)]`
+
+Then normalize by cost:
+
+`utility = expected_information_gain / expected_additional_sequencing_time`
+
+The policy should retain reads with high expected value.
+
+Implement an efficient approximation so this can be computed repeatedly.
+
+## Phase 5: Baseline policies
+
+Compare against:
+
+1. Sequence every read
+2. Random accept/reject
+3. Accept reads overlapping fixed target intervals
+4. Accept reads near known candidate breakpoints
+5. Coverage-balancing policy
+6. SNP/sitewise information policy approximation
+7. SV-information-gain policy
+
+## Phase 6: Important distinction
+
+The SV-aware policy should value reads that may cross breakpoints.
+
+For example, suppose a read prefix maps upstream of a suspected deletion breakpoint.
+
+Even if the prefix itself contains little new information, the full read may cross the breakpoint.
+
+Model:
+
+`P(cross breakpoint | prefix position, orientation, read-length distribution)`
+
+and use this probability in expected utility.
+
+Do this for:
+- deletions
+- inversions
+- duplications
+
+## Phase 7: Online Bayesian updating
+
+After every completed informative read:
+
+update
+
+`P(H_k | D)`
+
+where `D` is accumulated sequencing evidence.
+
+Demonstrate posterior convergence over time.
+
+Track how quickly the algorithm identifies the correct SV.
+
+## Phase 8: Multiple competing SV hypotheses
+
+Include difficult scenarios such as:
+
+- deletion versus reference
+- deletion versus inversion
+- duplication versus normal
+- two possible breakpoint locations
+- heterozygous SV
+- low allele-fraction SV
+
+Evaluate whether adaptive sampling can resolve these hypotheses faster than baseline sequencing.
+
+## Phase 9: Resource constraints
+
+Simulate:
+- fixed sequencing duration
+- finite number of pores
+- read-length variation
+- rejection overhead
+- mapping delay
+- decision-computation delay
+
+Objective examples:
+
+maximize
+
+`expected SV information discovered`
+
+or minimize:
+
+`time until posterior(correct SV) >= 0.95`
+
+or minimize:
+
+`bases sequenced until correct SV is identified`
+
+## Phase 10: Evaluation metrics
+
+Measure:
+
+- time to correct SV identification
+- bases sequenced
+- informative reads obtained
+- fraction of sequencing spent on irrelevant DNA
+- posterior probability of correct hypothesis over time
+- breakpoint coverage
+- sensitivity
+- precision
+- computational overhead
+- information gained per megabase
+- information gained per sequencing minute
+
+Run experiments varying:
+
+- SV size
+- breakpoint uncertainty
+- allele fraction
+- genome size
+- read-length distribution
+- sequencing error
+- number of candidate SVs
+- initial prior quality
+- number of pores
+
+## Phase 11: Visualization
+
+Create plots for:
+
+1. posterior probability versus sequencing time
+2. information gain versus time
+3. accepted/rejected read locations across the genome
+4. breakpoint coverage
+5. bases sequenced to reach a confidence threshold
+6. comparison of policies
+7. effect of read length
+8. effect of rare/heterozygous variants
+
+Provide a genome-track-like visualization showing which molecules were accepted.
+
+## Phase 12: Optional realism
+
+Once the simplified simulator works, optionally add:
+
+- minimap2-generated alignments
+- realistic Nanopore error profiles
+- pysam/BAM processing
+- simulated FASTQ files
+- integration with NanoSim or another long-read simulator
+
+Keep these optional.
+
+The core experiment must work without external executables.
+
+## Deliverables
+
+Produce:
+
+1. modular Python package
+2. genome/SV simulator
+3. streaming Nanopore simulator
+4. Bayesian SV hypothesis model
+5. information-gain policy
+6. baseline policies
+7. experiment runner
+8. unit tests
+9. reproducible configuration files
+10. README
+11. mathematical derivation
+12. benchmark results
+13. figures
+14. CSV output
+15. discussion of assumptions and limitations
+
+## Development order
+
+Do NOT attempt the full biological model immediately.
+
+Implement in this order:
+
+1. small synthetic chromosome
+2. single deletion hypothesis
+3. simulate reads
+4. implement continue/reject logic
+5. posterior updating
+6. compare against sequence-all
+7. multiple SV hypotheses
+8. other SV types
+9. realistic noise
+10. optional real-data integration
+
+At every stage, include tests validating that the algorithm behaves as expected.
+
+The central research question is:
+
+**Can an online sequencing policy that optimizes expected structural-variant information identify structural variants using less sequencing time or fewer sequenced bases than non-adaptive or position-based strategies?**

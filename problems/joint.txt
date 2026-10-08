@@ -1,0 +1,279 @@
+Build a complete research prototype for:
+
+**Joint Tissue and Sequencing-Depth Optimization for Diagnostic RNA Sequencing**
+
+## Goal
+
+Given a patient with candidate disease genes, determine:
+
+- which tissue or tissues should be sampled,
+- how deeply each tissue should be RNA-sequenced,
+
+in order to maximize expected diagnostic information under constraints involving:
+
+- sequencing budget,
+- tissue invasiveness,
+- number of samples,
+- turnaround time,
+- minimum expression/coverage needed to detect abnormal splicing or expression.
+
+This is an experimental-design/optimization problem.
+
+## Tech stack
+
+Use:
+- Python 3.12+
+- pandas
+- numpy
+- scipy
+- scikit-learn
+- OR-Tools or Pyomo
+- HiGHS
+- matplotlib
+- pytest
+
+Use real public expression data when practical, but make the system runnable with synthetic data as well.
+
+## Phase 1: Data representation
+
+Represent:
+
+### Genes
+Each candidate gene `g` has:
+- prior probability of causing the patient's disease
+- disease relevance weight
+- expected type of abnormality:
+  - splicing
+  - expression
+  - allele-specific expression
+- minimum reads/coverage required for useful detection
+
+### Tissues
+For each tissue `t`:
+- expected expression for gene g
+- invasiveness score
+- collection cost
+- feasibility
+- sample-preparation cost
+- optional clinical-risk penalty
+
+Possible tissues:
+- blood
+- fibroblasts
+- muscle
+- lymphoblastoid cells
+- other configurable tissues
+
+### Sequencing depths
+Use discrete depth options such as:
+- 30M
+- 50M
+- 100M
+- 200M
+- 500M reads
+
+For each `(gene, tissue, depth)`, estimate:
+
+`P(useful observation of gene g | tissue t, depth d)`
+
+The probability should increase with:
+- expression,
+- read depth,
+- transcript abundance,
+
+and exhibit diminishing returns.
+
+Make the probability model modular.
+
+## Phase 2: Optimization formulation
+
+Decision variable:
+
+`x[t,d] = 1`
+
+if tissue `t` is sequenced at depth `d`.
+
+At most one depth may be selected per tissue.
+
+Compute expected diagnostic utility for each gene.
+
+For independent tissue observations, a useful approximation is:
+
+`P(g observed at least once) = 1 - product_(selected t,d) (1 - p[g,t,d])`
+
+The objective should maximize something like:
+
+`sum_g prior[g] * clinical_weight[g] * P(g observed)`
+
+subject to:
+
+- sequencing budget
+- maximum number of tissues
+- tissue-collection feasibility
+- maximum invasiveness
+- at most one sequencing depth per tissue
+
+Because the probability expression is nonlinear, implement at least two approaches:
+
+1. exact or approximate nonlinear formulation if practical
+2. MILP-compatible linearization or discrete coverage approximation
+
+Document the tradeoffs.
+
+## Phase 3: Baselines
+
+Compare the optimizer with:
+
+1. Blood only
+2. Fibroblast only
+3. Muscle only
+4. Highest-expressing tissue
+5. Cheapest tissue
+6. Deepest sequencing affordable on one tissue
+7. Equal budget split across tissues
+8. Greedy marginal information gain
+
+## Phase 4: Expression data
+
+Support two modes:
+
+### Synthetic mode
+Generate realistic gene-by-tissue expression matrices.
+
+### Public-data mode
+Create an import pipeline compatible with GTEx-style gene expression data.
+
+Do not require downloading the entire GTEx dataset for the project to run.
+
+Allow a smaller prepared input CSV with columns such as:
+
+- gene
+- tissue
+- median_TPM
+- expression_variability
+
+Use expression to construct detection probabilities.
+
+## Phase 5: Sequencing-depth model
+
+Implement several models.
+
+Example:
+
+Expected number of reads for gene g:
+
+`lambda[g,t,d] proportional to TPM[g,t] * total_reads[d]`
+
+Then approximate probability of getting sufficient evidence using:
+- Poisson,
+- negative binomial,
+or an empirical sigmoid model.
+
+For splice-event detection, allow a higher minimum-read requirement than simple gene-expression detection.
+
+Support configurable thresholds.
+
+## Phase 6: Patient-specific optimization
+
+Create a patient input format such as:
+
+```json
+{
+  "candidate_genes": [
+    {"gene": "GENE1", "prior": 0.35},
+    {"gene": "GENE2", "prior": 0.20},
+    {"gene": "GENE3", "prior": 0.10}
+  ],
+  "budget": 1500,
+  "max_tissues": 2,
+  "max_invasiveness": 5
+}
+```
+
+Return:
+
+- selected tissue(s)
+- selected sequencing depth(s)
+- estimated cost
+- expected diagnostic utility
+- per-gene detection probabilities
+- explanation of why the selected design dominates alternatives
+
+## Phase 7: Multiobjective optimization
+
+Explore tradeoffs among:
+
+1. diagnostic utility
+2. monetary cost
+3. invasiveness
+4. turnaround time
+
+Generate a Pareto frontier.
+
+Example:
+
+`maximize utility - lambda1*cost - lambda2*invasiveness`
+
+Also support hard constraints.
+
+## Phase 8: Evaluation
+
+Create synthetic patient cohorts and evaluate:
+
+- expected diagnostic coverage
+- realized diagnostic success in simulation
+- cost per diagnosis
+- expected utility per dollar
+- gene coverage
+- number of tissues sampled
+- invasiveness
+- solver runtime
+
+Run experiments varying:
+- budget
+- number of candidate genes
+- candidate-gene uncertainty
+- expression heterogeneity
+- sequencing cost
+- tissue collection penalties
+
+Generate publication-quality plots.
+
+## Phase 9: Sensitivity analysis
+
+Study how the optimal strategy changes when:
+
+- the top candidate gene changes
+- expression estimates are noisy
+- tissue availability changes
+- sequencing becomes cheaper
+- muscle biopsy is heavily penalized
+- one tissue is unavailable
+
+Include robustness analysis for uncertain expression estimates.
+
+## Deliverables
+
+Produce:
+
+1. Python package
+2. synthetic dataset generator
+3. optional GTEx-compatible importer
+4. probability/detection model
+5. optimization model
+6. baseline policies
+7. experiment runner
+8. tests
+9. README
+10. mathematical formulation
+11. example patient cases
+12. Pareto-frontier plots
+13. comparison figures
+14. CSV results
+15. limitations section
+
+Keep biological assumptions explicit and configurable.
+
+Do not claim clinical validity.
+
+The purpose is to demonstrate whether globally optimizing tissue selection and sequencing depth can outperform standard heuristics.

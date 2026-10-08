@@ -1,0 +1,226 @@
+Build a complete research prototype for a genetics optimization project called:
+
+**Resource-Constrained Rare-Disease Reanalysis Scheduling**
+
+## Goal
+
+Create a system that decides which previously unsolved rare-disease genetic cases should be reanalyzed at each time step when analyst resources are limited.
+
+The central optimization problem is:
+
+Given:
+- a set of unresolved patients/cases,
+- limited analyst hours per month,
+- changing probability that each case will become diagnosable over time,
+- different clinical value/severity,
+- different expected review times,
+- newly emerging genetic evidence,
+
+choose which cases to reanalyze each month to maximize total expected diagnostic/clinical benefit over a time horizon.
+
+This should be implemented as an optimization/research prototype, not as a production medical system.
+
+## Tech stack
+
+Use:
+- Python 3.12+
+- pandas
+- numpy
+- scipy
+- scikit-learn
+- OR-Tools or Pyomo
+- HiGHS as the MILP solver where appropriate
+- matplotlib for plots
+- pytest
+- Jupyter notebooks only for experiments; core logic must be normal Python modules
+
+Organize the project cleanly with `src/`, `tests/`, `data/`, `notebooks/`, and `results/`.
+
+## Phase 1: Formal model
+
+Represent each patient `i` at month `t` with:
+
+- `diagnosis_probability[i,t]`
+- `clinical_value[i]`
+- `review_hours[i]`
+- `time_since_last_analysis[i,t]`
+- phenotype/disease category
+- optional demographic/group label for fairness experiments
+- optional evidence-change features
+
+Decision variable:
+
+`x[i,t] = 1` if case i is reanalyzed at time t.
+
+Start with a static monthly optimization:
+
+maximize
+
+`sum_i diagnosis_probability[i,t] * clinical_value[i] * x[i,t]`
+
+subject to
+
+`sum_i review_hours[i] * x[i,t] <= monthly_analyst_hours`
+
+Then extend to a multi-period formulation.
+
+A case that is reanalyzed can:
+- become diagnosed probabilistically,
+- remain unresolved,
+- have its probability change in future months.
+
+## Phase 2: Synthetic simulator
+
+Because real clinical data may be unavailable, create a realistic configurable simulator.
+
+Simulate:
+- 1,000–100,000 unresolved cases
+- 12–60 months
+- new gene-disease discoveries
+- ClinVar-like reclassification events
+- phenotype updates
+- increasing probability of diagnosis over time
+- different disease categories
+- heterogeneous manual review cost
+
+Create several probability dynamics, such as:
+
+1. Slow linear evidence accumulation
+2. Sudden evidence jump after a gene discovery
+3. Diminishing returns with time
+4. Disease-specific discovery rates
+5. Random evidence shocks
+
+Make the simulator reproducible with seeds.
+
+## Phase 3: Baselines
+
+Implement at least these policies:
+
+1. Random selection
+2. Oldest case first
+3. Highest diagnosis probability first
+4. Highest clinical severity first
+5. Highest expected benefit:
+   `p * value`
+6. Highest benefit per analyst hour:
+   `(p * value) / hours`
+7. Fixed-interval reanalysis, such as every 12 or 24 months
+
+## Phase 4: Optimization approaches
+
+Implement and compare several methods.
+
+### A. Greedy policy
+Rank cases by expected benefit per unit cost.
+
+### B. Static knapsack/MILP
+Optimize each month independently.
+
+### C. Multi-period MILP
+Optimize selections jointly over several months.
+
+Include:
+- monthly analyst capacity
+- cooldown/reanalysis interval constraints
+- maximum number of times a patient can be reanalyzed
+- optional urgency constraints
+
+### D. Dynamic optimization
+Explore a dynamic approach such as:
+- contextual bandit,
+- restless multi-armed bandit approximation,
+- approximate dynamic programming,
+or another computationally feasible approach.
+
+Do not overcomplicate this initially. Get the MILP and simulator working first.
+
+## Phase 5: Fairness constraints
+
+Add optional fairness-aware optimization.
+
+Examples:
+
+Require minimum reanalysis allocation or diagnostic opportunity across patient groups.
+
+Implement metrics such as:
+- expected diagnoses per group
+- average waiting time per group
+- worst-group diagnosis probability
+- allocation disparity
+- benefit lost due to fairness constraints
+
+Create an optimization option that maximizes expected benefit while constraining disparities.
+
+## Phase 6: Evaluation
+
+Measure:
+
+- total expected diagnoses
+- realized diagnoses in simulation
+- analyst hours used
+- diagnoses per 1,000 analyst hours
+- average time-to-diagnosis
+- median time-to-diagnosis
+- worst-case waiting time
+- group-level outcomes
+- computational runtime
+- solver gap for MILP models
+
+Run experiments varying:
+
+- analyst capacity
+- number of cases
+- horizon length
+- rate of new genetic discoveries
+- uncertainty level
+- clinical-value weighting
+- review-cost distribution
+
+Generate plots comparing all methods.
+
+## Phase 7: Robustness
+
+The true probability of a diagnosis is uncertain.
+
+Add experiments where the optimizer sees an estimated probability `p_hat`, while simulation uses a different true probability.
+
+Investigate:
+- noisy probabilities
+- systematic calibration bias
+- uncertainty intervals
+
+Optionally implement robust optimization such that probabilities lie in an interval.
+
+## Deliverables
+
+Produce:
+
+1. Complete Python package
+2. Reproducible synthetic-data generator
+3. Optimization implementations
+4. Baselines
+5. Experiment runner
+6. Unit tests
+7. README with setup and commands
+8. Mathematical formulation in Markdown/LaTeX
+9. Benchmark results
+10. Figures suitable for a research report
+11. CSV output of experimental results
+12. Short discussion of limitations
+
+## Important implementation rules
+
+Do not fake results.
+
+If a dataset is simulated, label it clearly as simulated.
+
+Keep the optimization model separate from simulation.
+
+Use configuration files or dataclasses rather than hard-coded values.
+
+Make every experiment reproducible.
+
+Start with a minimal working implementation and then progressively add complexity.
+
+At the end, identify which method performs best, under which conditions, and whether multi-period optimization provides a meaningful advantage over simple greedy ranking.
