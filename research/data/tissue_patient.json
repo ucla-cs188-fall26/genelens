@@ -1,0 +1,9 @@
+{
+  "candidate_genes": [
+    {"gene":"GENE1","prior":0.45,"clinical_weight":1,"abnormality":"splicing","min_reads":20},
+    {"gene":"GENE2","prior":0.30,"clinical_weight":1.2,"abnormality":"expression","min_reads":10},
+    {"gene":"GENE3","prior":0.15,"abnormality":"allele-specific expression","min_reads":15}
+  ],
+  "budget":1500,"max_tissues":2,"max_invasiveness":5,"max_turnaround":30,
+  "depth_options":[30,50,100,200,500],"detection_model":"negative_binomial"
+}

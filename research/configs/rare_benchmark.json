@@ -1,0 +1,1 @@
+{"cases":1000,"months":12,"capacity":120,"seed":42,"time_limit":0.5,"planning_horizon":2,"fairness_min_share":0.2,"max_allocation_disparity":0.03,"robust_radius":0.12,"forecast_mode":"trend","solver_warmstart":false}

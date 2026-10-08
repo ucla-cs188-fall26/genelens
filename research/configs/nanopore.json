@@ -1,0 +1,4 @@
+{
+  "simulation": {"seed":42,"genome_size":200000,"pores":4,"duration":120,"speed":450,"prefix":800,"read_median":12000,"read_sigma":0.6,"error":0.08,"mapping_delay":0.05,"decision_delay":0.002,"recovery":0.4,"threshold":0.95,"utility_threshold":0.001,"accept_probability":0.3,"mapping_sd":100},
+  "seeds":[42,43,44]
+}

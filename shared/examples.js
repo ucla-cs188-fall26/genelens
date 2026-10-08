@@ -1,5 +1,9 @@
 export const tools = [
-  ['population-crispr','Population-aware CRISPR','Minimize a guide library usable by at least 99% of a variant-aware cohort.'],
+  [
+    "population-crispr",
+    "Population-aware CRISPR",
+    "Minimize a guide library usable by at least 99% of a variant-aware cohort.",
+  ],
   [
     "crispr",
     "CRISPR guide selection",
@@ -131,7 +135,22 @@ const primers = {
   requireAll: true,
 };
 export const examples = {
-  'population-crispr':{...guides,targets:[{id:'TP53',coverage:1}],minEfficiency:.5,populationCoverage:.99,individuals:Array.from({length:100},(_,i)=>({id:'person-'+i,compatibility:{'guide-1':i<80,'guide-2':i>=70,'guide-3':i<50,'guide-4':false}})),candidates:guides.candidates.slice(0,4)},
+  "population-crispr": {
+    ...guides,
+    targets: [{ id: "TP53", coverage: 1 }],
+    minEfficiency: 0.5,
+    populationCoverage: 0.99,
+    individuals: Array.from({ length: 100 }, (_, i) => ({
+      id: "person-" + i,
+      compatibility: {
+        "guide-1": i < 80,
+        "guide-2": i >= 70,
+        "guide-3": i < 50,
+        "guide-4": false,
+      },
+    })),
+    candidates: guides.candidates.slice(0, 4),
+  },
   crispr: guides,
   "minimal-guides": guides,
   "multiplex-crispr": { ...guides, conflicts: [["guide-1", "guide-6"]] },

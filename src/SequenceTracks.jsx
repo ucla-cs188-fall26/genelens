@@ -155,13 +155,28 @@ export default function SequenceTracks({
               .map((f, i) => {
                 const fx = x(Math.max(min, f.start)),
                   fw = Math.max(2, x(Math.min(max, f.end)) - fx),
-                  signal = /wig/i.test(t.type||'') || t.kind==='conservation'||t.kind==='acetylation',
-                  value = signal ? Math.max(0,Math.min(1,f.value/(t.kind==='conservation'?1:Math.max(1,...t.features.map(f=>f.value))))) : 1,
+                  signal =
+                    /wig/i.test(t.type || "") ||
+                    t.kind === "conservation" ||
+                    t.kind === "acetylation",
+                  value = signal
+                    ? Math.max(
+                        0,
+                        Math.min(
+                          1,
+                          f.value /
+                            (t.kind === "conservation"
+                              ? 1
+                              : Math.max(1, ...t.features.map((f) => f.value))),
+                        ),
+                      )
+                    : 1,
                   y = top + row * rowHeight;
                 return (
                   <g
                     key={i}
                     className="track-feature"
+                    data-kind={t.kind}
                     onPointerOver={() =>
                       onHover({ ...f, kind: t.kind, track: t.id })
                     }

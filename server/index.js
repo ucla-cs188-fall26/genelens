@@ -24,7 +24,13 @@ import {
   dna,
 } from "../shared/model.js";
 import { discoverGuides, primerCandidates } from "./optimization.js";
-import {startTraining,progress,generate,checkpointDirectory} from './training.js';
+import {
+  startTraining,
+  progress,
+  generate,
+  checkpointDirectory,
+} from "./training.js";
+import { runResearch, researchArtifacts, artifactPath } from "./research.js";
 await init();
 const app = express(),
   server = http.createServer(app),
@@ -181,11 +187,9 @@ app.post("/api/auth/register", limited, async (req, res) => {
     !name.trim() ||
     name.length > 60
   )
-    return res
-      .status(400)
-      .json({
-        error: "Use a valid email, name, and a password of 10–100 characters.",
-      });
+    return res.status(400).json({
+      error: "Use a valid email, name, and a password of 10–100 characters.",
+    });
   const normalized = email.toLowerCase();
   if (Object.values(db.users).some((u) => u.email === normalized))
     return res
@@ -289,6 +293,8 @@ function presence(id) {
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
+  if (!["edit", "annotation", "removeAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
+    return res.status(400).json({ error: "This action is not client-writable." });
   if (!Number.isInteger(revision) || revision < 0 || revision > w.revision)
     return res.status(400).json({ error: "Invalid revision." });
   if (typeof id !== "string" || id.length > 80)
@@ -320,19 +326,24 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   }
   if (revision < w.revision) {
     const later = w.events.slice(revision);
-    if (type === "edit") {try {p = transformEdit(p, later);}catch(e){return res.status(409).json({error:e.message,workspace:data(w)});}}
-    else if (type === "annotation") {
+    if (type === "edit") {
+      try {
+        p = transformEdit(p, later);
+      } catch (e) {
+        return res.status(409).json({ error: e.message, workspace: data(w) });
+      }
+    } else if (type === "annotation") {
       const transformed = transformEdit({ ...p, sequence: "" }, later);
       p = { ...p, start: transformed.start, end: transformed.end };
     } else if (
-      ["load", "restore", "removeAnnotation", "analysis", "track"].includes(type)
+      ["load", "restore", "removeAnnotation", "analysis", "track"].includes(
+        type,
+      )
     )
-      return res
-        .status(409)
-        .json({
-          error: "Workspace changed. Review the latest revision and retry.",
-          workspace: data(w),
-        });
+      return res.status(409).json({
+        error: "Workspace changed. Review the latest revision and retry.",
+        workspace: data(w),
+      });
   }
   if (type === "load") {
     if (
@@ -351,12 +362,10 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
         end: p.start + p.sequence.length,
       });
       if (w.revision !== revision)
-        return res
-          .status(409)
-          .json({
-            error: "Workspace changed while loading. Retry.",
-            workspace: data(w),
-          });
+        return res.status(409).json({
+          error: "Workspace changed while loading. Retry.",
+          workspace: data(w),
+        });
       p = trusted;
     } else {
       p = { ...p, source: "Custom sequence", tracks: [] };
@@ -382,11 +391,84 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   res.json({ event, workspace: data(w) });
 });
 app.get("/api/organisms", (req, res) => res.json(organisms));
-async function recordModelEvent(w,user,type,payload){const event={id:crypto.randomUUID(),type,payload,userId:user.id,userName:user.name,color:user.color,time:Date.now(),revision:w.revision+1};w.state=applyAction(w.state,event);w.events.push(event);w.revision++;w.updatedAt=event.time;await save();broadcast(w.id,{type:'event',event,revision:w.revision});}
-app.get('/api/workspaces/:id/models',authorize,(req,res)=>res.json(progress(workspace(req).state.models||[])));
-app.post('/api/workspaces/:id/train',authorize,limited,async(req,res)=>{const w=workspace(req),user=req.auth.user;const job=await startTraining(w.id,req.body,completed=>recordModelEvent(w,user,'training',completed));await recordModelEvent(w,user,'training',{...job,status:'loading'});res.status(202).json(job);});
-app.post('/api/workspaces/:id/generate',authorize,limited,async(req,res)=>{const w=workspace(req),model=progress(w.state.models||[]).find(m=>m.id===req.body.modelId);if(!model)throw new Error('Training run not found.');const result=await generate(w.id,model,req.body);await recordModelEvent(w,req.auth.user,'generation',{...result,modelId:model.id});res.json(result);});
-app.get('/api/workspaces/:id/models/:modelId/:file',authorize,async(req,res)=>{const w=workspace(req),model=(w.state.models||[]).find(m=>m.id===req.params.modelId);if(!model||!['adapter_model.safetensors','adapter_config.json','metrics.json','dataset.json'].includes(req.params.file))return res.status(404).json({error:'Artifact not found.'});res.download(path.join(checkpointDirectory(w.id,model.id),req.params.file));});
+app.get("/api/research/artifacts", authorize, async (req, res) =>
+  res.json(await researchArtifacts()),
+);
+app.get("/api/research/artifacts/:file", authorize, (req, res) =>
+  res.sendFile(artifactPath(req.params.file)),
+);
+app.post("/api/research/:kind", authorize, limited, async (req, res) =>
+  res.json(await runResearch(req.params.kind, req.body)),
+);
+async function recordModelEvent(w, user, type, payload) {
+  const event = {
+    id: crypto.randomUUID(),
+    type,
+    payload,
+    userId: user.id,
+    userName: user.name,
+    color: user.color,
+    time: Date.now(),
+    revision: w.revision + 1,
+  };
+  w.state = applyAction(w.state, event);
+  w.events.push(event);
+  w.revision++;
+  w.updatedAt = event.time;
+  await save();
+  broadcast(w.id, { type: "event", event, revision: w.revision });
+}
+app.get("/api/workspaces/:id/models", authorize, (req, res) =>
+  res.json(progress(workspace(req).state.models || [])),
+);
+app.post("/api/workspaces/:id/train", authorize, limited, async (req, res) => {
+  const w = workspace(req),
+    user = req.auth.user;
+  const job = await startTraining(w.id, req.body, (completed) =>
+    recordModelEvent(w, user, "training", completed),
+  );
+  await recordModelEvent(w, user, "training", { ...job, status: "loading" });
+  res.status(202).json(job);
+});
+app.post(
+  "/api/workspaces/:id/generate",
+  authorize,
+  limited,
+  async (req, res) => {
+    const w = workspace(req),
+      model = progress(w.state.models || []).find(
+        (m) => m.id === req.body.modelId,
+      );
+    if (!model) throw new Error("Training run not found.");
+    const result = await generate(w.id, model, req.body);
+    await recordModelEvent(w, req.auth.user, "generation", {
+      ...result,
+      modelId: model.id,
+    });
+    res.json(result);
+  },
+);
+app.get(
+  "/api/workspaces/:id/models/:modelId/:file",
+  authorize,
+  async (req, res) => {
+    const w = workspace(req),
+      model = (w.state.models || []).find((m) => m.id === req.params.modelId);
+    if (
+      !model ||
+      ![
+        "adapter_model.safetensors",
+        "adapter_config.json",
+        "metrics.json",
+        "dataset.json",
+      ].includes(req.params.file)
+    )
+      return res.status(404).json({ error: "Artifact not found." });
+    res.download(
+      path.join(checkpointDirectory(w.id, model.id), req.params.file),
+    );
+  },
+);
 app.get("/api/genome/:genome/chromosomes", async (req, res) =>
   res.json(await chromosomes(req.params.genome)),
 );

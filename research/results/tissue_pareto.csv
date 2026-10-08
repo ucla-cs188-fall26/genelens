@@ -1,0 +1,11 @@
+utility,cost,invasiveness,turnaround,risk,objective,gene_coverage,tissues,selection
+0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,[]
+0.018996642922116343,650.0,2.0,14.0,0.0,0.018996642922116343,0.0,1,"[{""tissue"": ""lymphoblastoid"", ""depth"": 100.0, ""cost"": 650, ""invasiveness"": 2, ""turnaround"": 14, ""risk"": 0}]"
+0.06473921156363181,950.0,2.0,14.0,0.0,0.06473921156363181,0.08333333333333333,1,"[{""tissue"": ""lymphoblastoid"", ""depth"": 200.0, ""cost"": 950, ""invasiveness"": 2, ""turnaround"": 14, ""risk"": 0}]"
+4.4764422275768045e-08,220.0,1.0,2.0,0.0,4.4764422275768045e-08,0.0,1,"[{""tissue"": ""blood"", ""depth"": 30.0, ""cost"": 220, ""invasiveness"": 1, ""turnaround"": 2, ""risk"": 0}]"
+0.06473925632079887,1170.0,3.0,14.0,0.0,0.06473925632079887,0.08333333333333333,2,"[{""tissue"": ""blood"", ""depth"": 30.0, ""cost"": 220, ""invasiveness"": 1, ""turnaround"": 2, ""risk"": 0}, {""tissue"": ""lymphoblastoid"", ""depth"": 200.0, ""cost"": 950, ""invasiveness"": 2, ""turnaround"": 14, ""risk"": 0}]"
+2.0854360329628603e-05,280.0,1.0,2.0,0.0,2.0854360329628603e-05,0.0,1,"[{""tissue"": ""blood"", ""depth"": 50.0, ""cost"": 280, ""invasiveness"": 1, ""turnaround"": 2, ""risk"": 0}]"
+0.06476006226582937,1230.0,3.0,14.0,0.0,0.06476006226582937,0.08333333333333333,2,"[{""tissue"": ""blood"", ""depth"": 50.0, ""cost"": 280, ""invasiveness"": 1, ""turnaround"": 2, ""risk"": 0}, {""tissue"": ""lymphoblastoid"", ""depth"": 200.0, ""cost"": 950, ""invasiveness"": 2, ""turnaround"": 14, ""risk"": 0}]"
+0.003377420587515783,430.0,1.0,2.0,0.0,0.003377420587515783,0.0,1,"[{""tissue"": ""blood"", ""depth"": 100.0, ""cost"": 430, ""invasiveness"": 1, ""turnaround"": 2, ""risk"": 0}]"
+0.049611449089511726,730.0,1.0,2.0,0.0,0.049611449089511726,0.0,1,"[{""tissue"": ""blood"", ""depth"": 200.0, ""cost"": 730, ""invasiveness"": 1, ""turnaround"": 2, ""risk"": 0}]"
+0.06860483089897115,1380.0,3.0,14.0,0.0,0.06860483089897115,0.0,2,"[{""tissue"": ""blood"", ""depth"": 200.0, ""cost"": 730, ""invasiveness"": 1, ""turnaround"": 2, ""risk"": 0}, {""tissue"": ""lymphoblastoid"", ""depth"": 100.0, ""cost"": 650, ""invasiveness"": 2, ""turnaround"": 14, ""risk"": 0}]"

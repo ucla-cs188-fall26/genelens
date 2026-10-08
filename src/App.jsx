@@ -9,6 +9,7 @@ import React, {
 import {
   Dna,
   BrainCircuit,
+  LineChart,
   Search,
   ChevronDown,
   ChevronLeft,
@@ -51,13 +52,16 @@ import {
   initialState,
   replay,
   applyAction,
+  transformEdit,
+  gestureView,
   BASE_COLORS,
   complement,
 } from "../shared/model.js";
 import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
-  TrainingPanel = lazy(() => import('./TrainingPanel.jsx'));
+  TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
+  ResearchPanel = lazy(() => import("./ResearchPanel.jsx"));
 const formatSpan = (n) =>
   n >= 1e9
     ? (n / 1e9).toFixed(2) + " Gb"
@@ -142,6 +146,7 @@ export default function App() {
     [auth, setAuth] = useState({ name: "", email: "", password: "" }),
     [historyIndex, setHistoryIndex] = useState(null),
     [playing, setPlaying] = useState(false),
+    [replayView, setReplayView] = useState(null),
     [speed, setSpeed] = useState(1),
     [diffFrom, setDiffFrom] = useState(0),
     [menuOpen, setMenuOpen] = useState(false),
@@ -151,7 +156,9 @@ export default function App() {
     queue = useRef(Promise.resolve()),
     viewTimer = useRef(null),
     viewRef = useRef(view),
-    playTimer = useRef(null);
+    playTimer = useRef(null),
+    gestureSamples = useRef([]),
+    submittedActions = useRef(new Set());
   workRef.current = work;
   viewRef.current = view;
   const state = useMemo(
@@ -163,7 +170,35 @@ export default function App() {
         : initialState(),
     [work, historyIndex],
   );
-  const shownView = historyIndex === null ? view : state.view;
+  const shownView = historyIndex === null ? view : replayView || state.view;
+  const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
+  const shownPeers = useMemo(() => {
+    if (historyIndex === null) return peers;
+    const cursors = new Map();
+    let regionStart = work?.initial.start || 0;
+    for (const event of work?.events.slice(0, historyIndex) || []) {
+      if (["load", "restore"].includes(event.type)) {
+        cursors.clear();
+        regionStart = event.type === "load" ? event.payload.start : event.payload.state.start;
+      } else if (event.type === "selection") {
+        cursors.set(event.userId, {
+          connectionId: "recorded-" + event.userId,
+          position: event.payload.start,
+          user: { id: event.userId, name: event.userName, color: event.color },
+        });
+      } else if (event.type === "edit") {
+        const { start, end, sequence } = event.payload;
+        for (const cursor of cursors.values()) {
+          const local = cursor.position - regionStart;
+          if (local >= end) cursor.position += sequence.length - (end - start);
+          else if (local > start) cursor.position = regionStart + start;
+        }
+      }
+    }
+    return [...cursors.values()].map(({ position, ...cursor }) => ({
+      ...cursor, cursor: position - state.start,
+    }));
+  }, [historyIndex, work, peers, state.start]);
   function fail(message) {
     setError(message);
     setTimeout(() => setError(""), 12000);
@@ -174,6 +209,8 @@ export default function App() {
       w.id !== workRef.current.id ||
       w.revision >= workRef.current.revision
     ) {
+      if (!workRef.current || w.id !== workRef.current.id)
+        setPanel(w.state.view.panel || "explore");
       workRef.current = w;
       setWork(w);
       setView(w.state.view);
@@ -186,19 +223,47 @@ export default function App() {
       fail(e.message);
     }
   }
-  function action(type, payload) {
+  function action(type, payload, allowHistorical = false) {
+    if (historyIndex !== null && type !== "restore" && !allowHistorical) {
+      const message = "Return to live before changing this workspace.";
+      fail(message);
+      return Promise.reject(new Error(message));
+    }
     const id = crypto.randomUUID(),
-      workspaceId = workRef.current?.id;
+      workspaceId = workRef.current?.id,
+      originatingRevision = workRef.current?.revision,
+      originatingStart = workRef.current?.state.start,
+      capturedPayload = structuredClone(payload);
+    submittedActions.current.add(id);
     const promise = queue.current
       .catch(() => {})
       .then(async () => {
         if (!workRef.current || workspaceId !== workRef.current.id)
           throw new Error("Workspace switched. Retry the action.");
         try {
+          const later = workRef.current.events.slice(originatingRevision);
+          // Coordinate edits retain their original revision: the server transforms
+          // them through both our queued edits and collaborator edits exactly once.
+          // Metadata actions can advance over our own harmless queued view events.
+          const revision = !["edit", "annotation", "selection"].includes(type) &&
+            later.every((event) => submittedActions.current.has(event.id) &&
+              !["edit", "load", "restore"].includes(event.type))
+            ? workRef.current.revision : originatingRevision;
+          let outgoingPayload = capturedPayload;
+          if (type === "selection" && later.length) {
+            const transformed = transformEdit({
+              start: capturedPayload.start - originatingStart,
+              end: capturedPayload.end - originatingStart,
+              sequence: "",
+            }, later);
+            outgoingPayload = { ...capturedPayload,
+              start: transformed.start + workRef.current.state.start,
+              end: transformed.end + workRef.current.state.start };
+          }
           const r = await api("/workspaces/" + workspaceId + "/events", {
-            revision: workRef.current.revision,
+            revision,
             type,
-            payload,
+            payload: outgoingPayload,
             id,
           });
           accept(r.workspace);
@@ -361,14 +426,15 @@ export default function App() {
     const timer = setTimeout(async () => {
       setLoadingTiles(true);
       try {
-        const start = Math.max(
+          const tileSize = Math.min(100000, 2 ** Math.ceil(Math.log2(Math.max(256, view.span * 1.5)))),
+            start = Math.max(
             0,
-            Math.floor(view.center - Math.min(100000, view.span * 1.5) / 2),
+            Math.floor(view.center - tileSize / 2),
           ),
           chr = chromosomes.find((c) => c.name === state.chrom),
           end = Math.min(
             chr?.size || 1e12,
-            start + Math.min(100000, Math.ceil(view.span * 1.5)),
+            start + tileSize,
           );
         const r = await api(
           "/region?" +
@@ -377,9 +443,20 @@ export default function App() {
               chrom: state.chrom,
               start,
               end,
+              tracks: "false",
             }),
         );
-        if (!dead) setStream(r);
+        if (!dead) {
+          setStream(r);
+          setLoadingTiles(false);
+          // Sequence arrives before optional overlay requests; late responses
+          // remain scoped to this tile by the effect's cancellation flag.
+          api("/region?" + new URLSearchParams({
+            genome: state.genome, chrom: state.chrom, start, end, tracks: "true",
+          })).then((withTracks) => {
+            if (!dead) setStream({ ...r, tracks: withTracks.tracks, warnings: withTracks.warnings });
+          }).catch((e) => { if (!dead) fail(e.message); });
+        }
       } catch (e) {
         if (!dead) fail(e.message);
       } finally {
@@ -401,6 +478,7 @@ export default function App() {
     chromosomes,
   ]);
   useEffect(() => {
+    setReplayView(null);
     if (!playing || !work) return;
     const index = historyIndex ?? 0;
     if (index >= work.events.length) {
@@ -414,8 +492,28 @@ export default function App() {
             1,
             (work.events[index].time - work.events[index - 1].time) / speed,
           );
-    playTimer.current = setTimeout(() => setHistoryIndex(index + 1), delay);
-    return () => clearTimeout(playTimer.current);
+    const nextEvent = work.events[index];
+    const samples = nextEvent.type === "view" ? nextEvent.payload.samples : null;
+    const gestureDuration = samples?.length ? samples.at(-1).time - samples[0].time : 0;
+    const visibleDuration = Math.min(gestureDuration / speed, delay);
+    const started = performance.now();
+    let frame;
+    if (samples?.length) {
+      const animate = () => {
+        const elapsed = performance.now() - started;
+        if (elapsed >= delay - visibleDuration)
+          setReplayView(gestureView(samples,
+            visibleDuration > 0 ? Math.min(1,(elapsed - delay + visibleDuration)/visibleDuration)*gestureDuration : gestureDuration,
+            state.view));
+        if (elapsed < delay) frame = requestAnimationFrame(animate);
+      };
+      frame = requestAnimationFrame(animate);
+    }
+    playTimer.current = setTimeout(() => {
+      setReplayView(null);
+      setHistoryIndex(index + 1);
+    }, delay);
+    return () => { clearTimeout(playTimer.current); cancelAnimationFrame(frame); };
   }, [playing, historyIndex, speed, work?.events.length]);
   useEffect(() => () => clearTimeout(viewTimer.current), []);
   const data = historyIndex !== null ? state : stream || state;
@@ -433,16 +531,22 @@ export default function App() {
     );
     setView(v);
     viewRef.current = v;
+    gestureSamples.current.push({ time: Date.now(), center: v.center, span: v.span, rotation: v.rotation });
     clearTimeout(viewTimer.current);
-    viewTimer.current = setTimeout(
-      () => action("view", v).catch(() => {}),
-      350,
-    );
+    const flush = () => {
+      const samples = gestureSamples.current;
+      gestureSamples.current = [];
+      if (samples.length) action("view", { ...v, samples }).catch(() => {});
+    };
+    // Flush full chunks instead of dropping any samples during long wheel gestures.
+    if (gestureSamples.current.length === 256) flush();
+    else viewTimer.current = setTimeout(flush, 350);
   }
   function zoom(factor) {
     updateView({ span: viewRef.current.span * factor });
   }
   function selectFeature(f) {
+    if (historyIndex !== null) return;
     setSelected(f);
     if (f.start >= state.start && f.end <= state.end) {
       const r = {
@@ -463,6 +567,7 @@ export default function App() {
     }).catch(() => {});
   }
   function selectRange(r) {
+    if (historyIndex !== null) return;
     setRange(r);
     setEditSequence(state.sequence.slice(r.start, r.end));
     setSelected({
@@ -607,7 +712,8 @@ export default function App() {
     ["explore", BookOpen, "Genome browser"],
     ["edit", Scissors, "Sequence editor"],
     ["analysis", FlaskConical, "Optimization studio"],
-    ['training',BrainCircuit,'Inverse design lab'],
+    ["training", BrainCircuit, "Inverse design lab"],
+    ["research", LineChart, "Research prototypes"],
     ["history", History, "Version history"],
   ];
   const diff = useMemo(() => {
@@ -749,7 +855,7 @@ export default function App() {
             {nav.map(([id, Icon, label]) => (
               <button
                 key={id}
-                className={panel === id ? "active" : ""}
+                className={shownPanel === id ? "active" : ""}
                 onClick={() => {
                   setPanel(id);
                   setMenuOpen(false);
@@ -757,7 +863,8 @@ export default function App() {
                     setHistoryIndex(null);
                     setPlaying(false);
                   }
-                  action("view", { panel: id }).catch(() => {});
+                  if (historyIndex === null || id !== "history")
+                    action("view", { panel: id }, true).catch(() => {});
                 }}
               >
                 <Icon size={18} />
@@ -806,7 +913,7 @@ export default function App() {
                     genes: "Genes & transcripts",
                     acetylation: "Histone acetylation",
                     methylation: "DNA methylation",
-                    crispr:'CRISPR guide designs',
+                    crispr: "CRISPR guide designs",
                     conservation: "Conservation",
                   }[key] ||
                   key;
@@ -908,7 +1015,7 @@ export default function App() {
               </strong>
               <span>
                 {state.source} · {formatSpan(state.sequence.length)} open ·
-                revision {work.revision}
+                revision {historyIndex ?? work.revision}
               </span>
             </div>
           </div>
@@ -930,7 +1037,57 @@ export default function App() {
               </button>
             </div>
           )}
-          {panel === "training" ? <Suspense fallback={<div className="loading-panel">Loading inverse design lab…</div>}><TrainingPanel work={work} onError={fail} onCreate={(sequence,name)=>{setNewSequence(sequence);setNewName(name);setModal('new');}}/></Suspense> : panel === "analysis" ? (
+          {historyIndex !== null && (
+            <div className="replay-controls" role="region" aria-label="Historical playback">
+              <span>Recorded {shownPanel} panel · Revision {historyIndex} of {work.revision}</span>
+              <button onClick={() => setPlaying((value) => !value)}>
+                {playing ? <Pause size={15} /> : <Play size={15} />}
+                {playing ? "Pause" : "Continue replay"}
+              </button>
+              <input aria-label="History revision" type="range" min="0" max={work.revision}
+                value={historyIndex} onChange={(e) => { setPlaying(false); setHistoryIndex(Number(e.target.value)); }} />
+              <select aria-label="Replay speed" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
+                {[1,5,20,100].map((value) => <option key={value} value={value}>{value}×</option>)}
+              </select>
+              <button onClick={async () => {
+                try {
+                  await action("restore", { revision: historyIndex });
+                  setHistoryIndex(null); setPlaying(false);
+                  setNotice("Version restored as a new revision.");
+                } catch { /* action displays the conflict message */ }
+              }}>Restore this version</button>
+              <button onClick={() => { setPlaying(false); setHistoryIndex(null); }}>Return to live</button>
+            </div>
+          )}
+          {shownPanel === "research" ? (
+            <Suspense
+              fallback={
+                <div className="loading-panel">
+                  Loading research prototypes…
+                </div>
+              }
+            >
+              <ResearchPanel state={state} onRecord={action} onError={fail} />
+            </Suspense>
+          ) : shownPanel === "training" ? (
+            <Suspense
+              fallback={
+                <div className="loading-panel">Loading inverse design lab…</div>
+              }
+            >
+              <TrainingPanel
+                key={historyIndex === null ? "live-" + work.id : "replay-" + work.id}
+                work={{ ...work, state }}
+                readOnly={historyIndex !== null}
+                onError={fail}
+                onCreate={(sequence, name) => {
+                  setNewSequence(sequence);
+                  setNewName(name);
+                  setModal("new");
+                }}
+              />
+            </Suspense>
+          ) : shownPanel === "analysis" ? (
             <Suspense
               fallback={
                 <div className="loading-panel">
@@ -943,7 +1100,40 @@ export default function App() {
                 onRecord={action}
                 onAnnotate={annotate}
                 onError={fail}
-                onShowGuides={async guides=>{const g=guides.find(g=>Number.isFinite(g.position)&&(!g.chrom||g.chrom===state.chrom))||guides[0];if(!g||!Number.isFinite(g.position))return fail('Selected guides need genomic positions to display them.');if(g.chrom&&g.chrom!==state.chrom||g.position<state.start||g.position+23>state.end){if(state.genome==='custom')return fail('This guide is outside the custom sequence.');await loadRegion(state.genome,g.chrom||state.chrom,Math.max(0,g.position-30),g.position+100,72);}await action('view',{center:g.position+11,span:72,rotation:0});await action('overlay',{key:'crispr',enabled:true});setPanel('explore');}}
+                onShowGuides={async (guides) => {
+                  const g =
+                    guides.find(
+                      (g) =>
+                        Number.isFinite(g.position) &&
+                        (!g.chrom || g.chrom === state.chrom),
+                    ) || guides[0];
+                  if (!g || !Number.isFinite(g.position))
+                    return fail(
+                      "Selected guides need genomic positions to display them.",
+                    );
+                  if (
+                    (g.chrom && g.chrom !== state.chrom) ||
+                    g.position < state.start ||
+                    g.position + 23 > state.end
+                  ) {
+                    if (state.genome === "custom")
+                      return fail("This guide is outside the custom sequence.");
+                    await loadRegion(
+                      state.genome,
+                      g.chrom || state.chrom,
+                      Math.max(0, g.position - 30),
+                      g.position + 100,
+                      72,
+                    );
+                  }
+                  await action("view", {
+                    center: g.position + 11,
+                    span: 72,
+                    rotation: 0,
+                  });
+                  await action("overlay", { key: "crispr", enabled: true });
+                  setPanel("explore");
+                }}
               />
             </Suspense>
           ) : (
@@ -1030,7 +1220,7 @@ export default function App() {
                       onSelect={selectFeature}
                       onHover={setHover}
                       onRange={selectRange}
-                      peers={peers}
+                      peers={shownPeers}
                     />
                   )}
                   <div
@@ -1076,7 +1266,7 @@ export default function App() {
                           chromosomes={chromosomes}
                           onSelect={selectFeature}
                           onHover={setHover}
-                          peers={peers}
+                          peers={shownPeers}
                           onChromosome={(c) =>
                             navigate({ chrom: c.name, start: 0, end: c.size })
                           }
@@ -1163,7 +1353,7 @@ export default function App() {
                     </div>
                   )}
                 </section>
-                {panel === "history" ? (
+                {shownPanel === "history" && historyIndex === null ? (
                   <section className="history-panel">
                     <div className="panel-header">
                       <div>
@@ -1329,12 +1519,12 @@ export default function App() {
                     <div className="panel-header">
                       <div>
                         <span className="eyebrow">
-                          {panel === "edit"
+                          {shownPanel === "edit"
                             ? "EDIT THE GENOME"
                             : "YOUR WORKING SEQUENCE"}
                         </span>
                         <h2>
-                          {panel === "edit"
+                          {shownPanel === "edit"
                             ? "Sequence editor"
                             : "Sequence & annotations"}
                         </h2>

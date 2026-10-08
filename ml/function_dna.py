@@ -55,6 +55,14 @@ def train(config, output):
     optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=float(config.get("learningRate", 0.001)))
     steps = int(config.get("steps", 20))
     losses = []
+    def baseline(rows):
+        if not rows:
+            return None
+        model.eval()
+        with torch.no_grad():
+            return sum(float(model(input_ids=torch.tensor([x], device=device), labels=torch.tensor([y], device=device)).loss.cpu()) for x, y in rows) / len(rows)
+    initial_train_loss = baseline(encoded)
+    initial_validation_loss = baseline(validation)
     model.train()
     for step in range(steps):
         x, y = encoded[step % len(encoded)]
@@ -84,6 +92,7 @@ def train(config, output):
     model.save_pretrained(out)
     tokenizer.save_pretrained(out)
     metrics = {"baseModel": BASE_MODEL, "parameters": parameters, "trainableParameters": trainable, "steps": steps, "pairs": len(pairs), "validationPairs": len(held_out), "losses": losses, "trainLoss": train_loss, "validationLoss": validation_loss, "validationPerplexity": math.exp(min(50, validation_loss)) if validation_loss is not None else None, "device": device, "seed": seed, "method": "Supervised causal language modelling with LoRA on function → DNA pairs", "limitations": "Example training data is synthetic. Training loss does not establish function, safety, or generalization. Assess held-out sequence and functional performance with validated datasets."}
+    metrics.update(initialTrainLoss=initial_train_loss, initialValidationLoss=initial_validation_loss, baseModelRevision=getattr(base.config, "_commit_hash", None), torchVersion=torch.__version__)
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
     (out / "dataset.json").write_text(json.dumps(config, indent=2))
     report(status="complete", metrics=metrics)

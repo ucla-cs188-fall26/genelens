@@ -1,0 +1,103 @@
+export const researchProjects = [
+  [
+    "rare",
+    "Rare-disease reanalysis",
+    "Schedule unresolved genetic cases under limited analyst capacity.",
+  ],
+  [
+    "tissue",
+    "Tissue & depth design",
+    "Choose tissues and RNA-sequencing depths for expected diagnostic information.",
+  ],
+  [
+    "nanopore",
+    "Adaptive nanopore sampling",
+    "Accept or eject molecules to resolve competing structural-variant hypotheses.",
+  ],
+];
+export const researchExamples = {
+  rare: {
+    policy: "greedy",
+    config: {
+      cases: 1000,
+      months: 12,
+      capacity: 120,
+      seed: 42,
+      dynamics: "mixed",
+      cooldown: 3,
+      max_reviews: 3,
+      planning_horizon: 4,
+      time_limit: 2,
+      uncertainty: 0.08,
+      discovery_rate: 0.08,
+      fairness_min_share: 0.15,
+      max_allocation_disparity: 0.15,
+      robust_radius: 0.05,
+    },
+  },
+  tissue: {
+    method: "exact",
+    patient: {
+      candidate_genes: [
+        {
+          gene: "GENE1",
+          prior: 0.35,
+          clinical_weight: 1.5,
+          abnormality: "splicing",
+          min_reads: 20,
+        },
+        {
+          gene: "GENE2",
+          prior: 0.2,
+          clinical_weight: 1,
+          abnormality: "expression",
+          min_reads: 10,
+        },
+        {
+          gene: "GENE3",
+          prior: 0.1,
+          clinical_weight: 1,
+          abnormality: "allele-specific expression",
+          min_reads: 15,
+        },
+      ],
+      budget: 1500,
+      max_tissues: 2,
+      max_invasiveness: 5,
+      max_turnaround: 30,
+      detection_model: "negative_binomial",
+      seed: 42,
+    },
+  },
+  nanopore: {
+    policy: "sv_information",
+    config: {
+      seed: 42,
+      genome_size: 200000,
+      pores: 4,
+      duration: 240,
+      speed: 450,
+      prefix: 800,
+      read_median: 12000,
+      read_sigma: 0.6,
+      error: 0.08,
+      recovery: 0.4,
+      mapping_delay: 0.05,
+      decision_delay: 0.002,
+      threshold: 0.95,
+      utility_threshold: 0.001,
+    },
+    hypotheses: [
+      { kind: "reference", start: 60000, end: 80000, prior: 0.5 },
+      {
+        kind: "deletion",
+        start: 60000,
+        end: 80000,
+        prior: 0.3,
+        allele_fraction: 0.5,
+      },
+      { kind: "inversion", start: 60000, end: 80000, prior: 0.2 },
+    ],
+    truth: 1,
+  },
+};

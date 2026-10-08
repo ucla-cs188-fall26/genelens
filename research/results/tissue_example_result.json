@@ -1,0 +1,49 @@
+{
+  "selected": [
+    {
+      "tissue": "blood",
+      "depth": 200.0,
+      "cost": 730,
+      "invasiveness": 1,
+      "turnaround": 2,
+      "risk": 0
+    },
+    {
+      "tissue": "lymphoblastoid",
+      "depth": 100.0,
+      "cost": 650,
+      "invasiveness": 2,
+      "turnaround": 14,
+      "risk": 0
+    }
+  ],
+  "utility": 0.06860483089897115,
+  "cost": 1380.0,
+  "invasiveness": 3.0,
+  "turnaround": 14.0,
+  "risk": 0.0,
+  "objective": 0.06860483089897115,
+  "per_gene": {
+    "GENE1": 0.17960422828552802,
+    "GENE2": 0.0003473350431587585,
+    "GENE3": 1.9830892483696516e-10,
+    "GENE4": 1.9232726522488974e-11,
+    "GENE5": 1.291189377639057e-13,
+    "GENE6": 0.0037892291159217217,
+    "GENE7": 0.02033919851185917,
+    "GENE8": 1.4860046804177074e-07,
+    "GENE9": 0.046958253619623025,
+    "GENE10": 0.3865187112479723,
+    "GENE11": 0.0,
+    "GENE12": 0.29988721189072043
+  },
+  "gene_coverage": 0.0,
+  "tissues": 2,
+  "status": "optimal",
+  "optimal": true,
+  "feasible": true,
+  "method": "Exact discrete nonlinear enumeration",
+  "runtime": 0.03794429998379201,
+  "designs_evaluated": 62,
+  "explanation": "Evaluated every feasible tissue/depth combination with the exact independent-observation union probability; this is optimal for the supplied discrete model."
+}

@@ -1,0 +1,4 @@
+{
+  "candidate_genes":[{"gene":"GENE1","prior":0.6,"abnormality":"expression","min_reads":10},{"gene":"GENE2","prior":0.3}],
+  "budget":800,"max_tissues":1,"max_invasiveness":1,"max_turnaround":3,"detection_model":"poisson"
+}

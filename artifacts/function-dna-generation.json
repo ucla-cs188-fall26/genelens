@@ -1,0 +1,1 @@
+{"function":"DNA containing the EcoRI recognition site GAATTC","sequence":"TTAGGAATTCGGAT","containsRequestedMotif":true,"trainingSteps":100,"seed":42,"interpretation":"Matches a training sequence; this shows fitting and constrained inference, not novel design or biological generalization."}

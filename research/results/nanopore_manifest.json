@@ -1,0 +1,93 @@
+{
+  "simulation": {
+    "seed": 42,
+    "genome_size": 200000,
+    "pores": 4,
+    "duration": 120,
+    "speed": 450,
+    "prefix": 800,
+    "read_median": 12000,
+    "read_sigma": 0.6,
+    "error": 0.08,
+    "mapping_delay": 0.05,
+    "decision_delay": 0.002,
+    "recovery": 0.4,
+    "threshold": 0.95,
+    "utility_threshold": 0.001,
+    "accept_probability": 0.3,
+    "mapping_sd": 100
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "quick": false,
+  "sweeps": {
+    "sv_size": [
+      1000,
+      10000,
+      30000
+    ],
+    "breakpoint_uncertainty": [
+      0,
+      1000,
+      5000
+    ],
+    "allele_fraction": [
+      0.1,
+      0.5,
+      1.0
+    ],
+    "genome_size": [
+      100000,
+      200000,
+      500000
+    ],
+    "read_median": [
+      4000,
+      12000,
+      30000
+    ],
+    "read_sigma": [
+      0.3,
+      0.6,
+      1.0
+    ],
+    "error": [
+      0.02,
+      0.08,
+      0.2
+    ],
+    "candidate_count": [
+      2,
+      4,
+      8
+    ],
+    "prior_quality": [
+      0.05,
+      0.5,
+      0.9
+    ],
+    "pores": [
+      1,
+      4,
+      8
+    ],
+    "recovery": [
+      0.1,
+      0.4,
+      2.0
+    ],
+    "mapping_delay": [
+      0.01,
+      0.05,
+      0.5
+    ],
+    "decision_delay": [
+      0.001,
+      0.002,
+      0.1
+    ]
+  }
+}

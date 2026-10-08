@@ -1,6 +1,6 @@
 import loadHighs from "highs";
 import { dna, reverseComplement } from "../shared/model.js";
-import {compatibility} from './population.js';
+import { compatibility } from "./population.js";
 let highs;
 const number = (x, fallback = 0) => {
   const n = x ?? fallback;
@@ -41,7 +41,7 @@ class Model {
   row(terms, op, rhs) {
     if (!["<=", ">=", "="].includes(op)) throw new Error("Invalid constraint");
     this.rows.push(expr(terms) + " " + op + " " + number(rhs));
-    this.constraints.push({terms,op,rhs});
+    this.constraints.push({ terms, op, rhs });
   }
   async solve() {
     if (!this.vars.length)
@@ -78,9 +78,14 @@ class Model {
           values[v.v] <= v.upper + 1e-6 &&
           (!v.integer ||
             Math.abs(values[v.v] - Math.round(values[v.v])) < 1e-6),
-      ) && this.constraints.every(({terms,op,rhs})=>{
-        const value=terms.reduce((sum,[c,v])=>sum+c*values[v],0);
-        return op==='='?Math.abs(value-rhs)<1e-5:op==='<='?value<=rhs+1e-5:value>=rhs-1e-5;
+      ) &&
+      this.constraints.every(({ terms, op, rhs }) => {
+        const value = terms.reduce((sum, [c, v]) => sum + c * values[v], 0);
+        return op === "="
+          ? Math.abs(value - rhs) < 1e-5
+          : op === "<="
+            ? value <= rhs + 1e-5
+            : value >= rhs - 1e-5;
       });
     return {
       status: r.Status,
@@ -118,7 +123,10 @@ export function discoverGuides(
 ) {
   sequence = dna(sequence);
   const counts = new Map();
-  for(let i=0;i+20<=sequence.length;i++){const s=sequence.slice(i,i+20);counts.set(s,(counts.get(s)||0)+1);}
+  for (let i = 0; i + 20 <= sequence.length; i++) {
+    const s = sequence.slice(i, i + 20);
+    counts.set(s, (counts.get(s) || 0) + 1);
+  }
   const guides = [];
   for (const strand of ["+", "-"]) {
     const seq = strand === "+" ? sequence : reverseComplement(sequence);
@@ -127,7 +135,8 @@ export function discoverGuides(
         pam = seq.slice(i + 20, i + 23);
       if (!/^[ACGT]GG$/.test(pam) || s.includes("N")) continue;
       const gc = (s.match(/[GC]/g) || []).length / 20;
-      const rc=reverseComplement(s),count=(counts.get(s)||0)+(rc===s?0:counts.get(rc)||0);
+      const rc = reverseComplement(s),
+        count = (counts.get(s) || 0) + (rc === s ? 0 : counts.get(rc) || 0);
       guides.push({
         id: `g${guides.length + 1}`,
         sequence: s,
@@ -142,6 +151,9 @@ export function discoverGuides(
           1 - Math.abs(gc - 0.5) * 2 - (s.includes("TTTT") ? 0.3 : 0),
         ),
         offTarget: Math.min(1, Math.max(0, count - 1) * 0.25),
+        localMatches: count,
+        localUnique: count === 1,
+        genomeWideUniqueness: "unknown",
         motifs: /TTTT|AAAA/.test(s) ? ["homopolymer"] : [],
       });
     }
@@ -160,7 +172,12 @@ async function cover(input, kind) {
       gc >= number(input.gcMin, 0.4) &&
       gc <= number(input.gcMax, 0.6) &&
       off <= number(input.maxOffTarget, 0.3) &&
-      (kind!=='population-crispr'||number(g.efficiency,0)>=number(input.minEfficiency,.5)) &&
+      g.unique !== false &&
+      g.localUnique !== false &&
+      (g.localMatches === undefined || number(g.localMatches) === 1) &&
+      (input.requireGenomeWideUnique !== true || g.genomeWideUnique === true) &&
+      (kind !== "population-crispr" ||
+        number(g.efficiency, 0) >= number(input.minEfficiency, 0.5)) &&
       !(g.motifs || []).some((m) => (input.avoidMotifs || []).includes(m)) &&
       (!g.pam || /^[ACGT]GG$/.test(g.pam))
     );
@@ -217,7 +234,7 @@ async function cover(input, kind) {
       j++
     )
       add(sorted[i].index, sorted[j].index);
-  if (kind === "multiplex-crispr"||kind==='population-crispr') {
+  if (kind === "multiplex-crispr" || kind === "population-crispr") {
     const byOff = new Map();
     candidates.forEach((g, i) =>
       (g.offTargets || []).forEach((o) => {
@@ -237,21 +254,72 @@ async function cover(input, kind) {
       1,
     );
   }
-  let population=null;
-  if(kind==='population-crispr'){
-    const people=list(input.individuals,'individuals',10000);ids(people);
-    const fraction=number(input.populationCoverage,.99);if(fraction<=0||fraction>1)throw new Error('Population coverage must be greater than zero and at most one.');
-    const matrix=people.map(person=>candidates.map(g=>compatibility(g,person,number(input.minEfficiency,.5))));
-    const usable=people.map(()=>m.variable(0));
-    people.forEach((person,p)=>targets.forEach(t=>m.row([...candidates.flatMap((g,i)=>matrix[p][i]&&(g.targets||[]).includes(t.id)?[[1,vars[i]]]:[]),[-number(t.coverage,1),usable[p]]],'>=',0)));
-    const totalWeight=people.reduce((sum,p)=>sum+number(p.weight,1),0);if(totalWeight<=0||people.some(p=>number(p.weight,1)<=0))throw new Error('Population weights must be positive.');
-    m.row(people.map((p,i)=>[number(p.weight,1),usable[i]]),'>=',fraction*totalWeight);
-    population={people,matrix,fraction,totalWeight};
+  let population = null;
+  if (kind === "population-crispr") {
+    const people = list(input.individuals, "individuals", 10000);
+    ids(people);
+    const fraction = number(input.populationCoverage, 0.99);
+    if (fraction <= 0 || fraction > 1)
+      throw new Error(
+        "Population coverage must be greater than zero and at most one.",
+      );
+    const matrix = people.map((person) =>
+      candidates.map((g) =>
+        compatibility(g, person, number(input.minEfficiency, 0.5)),
+      ),
+    );
+    const usable = people.map(() => m.variable(0));
+    people.forEach((person, p) =>
+      targets.forEach((t) =>
+        m.row(
+          [
+            ...candidates.flatMap((g, i) =>
+              matrix[p][i] && (g.targets || []).includes(t.id)
+                ? [[1, vars[i]]]
+                : [],
+            ),
+            [-number(t.coverage, 1), usable[p]],
+          ],
+          ">=",
+          0,
+        ),
+      ),
+    );
+    const totalWeight = people.reduce((sum, p) => sum + number(p.weight, 1), 0);
+    if (totalWeight <= 0 || people.some((p) => number(p.weight, 1) <= 0))
+      throw new Error("Population weights must be positive.");
+    m.row(
+      people.map((p, i) => [number(p.weight, 1), usable[i]]),
+      ">=",
+      fraction * totalWeight,
+    );
+    population = { people, matrix, fraction, totalWeight };
   }
   const r = await m.solve(),
     chosen = selected(candidates, vars, r);
-  let populationResult={};
-  if(population){const covered=population.people.filter((p,i)=>targets.every(t=>chosen.filter(g=>population.matrix[i][candidates.indexOf(g)]&&g.targets.includes(t.id)).length>=number(t.coverage,1)));populationResult={populationCoverage:covered.reduce((sum,p)=>sum+number(p.weight,1),0)/population.totalWeight,requiredPopulationCoverage:population.fraction,coveredIndividuals:covered.map(p=>p.id),uncoveredIndividuals:population.people.filter(p=>!covered.includes(p)).map(p=>p.id)};}
+  let populationResult = {};
+  if (population) {
+    const covered = population.people.filter((p, i) =>
+      targets.every(
+        (t) =>
+          chosen.filter(
+            (g) =>
+              population.matrix[i][candidates.indexOf(g)] &&
+              g.targets.includes(t.id),
+          ).length >= number(t.coverage, 1),
+      ),
+    );
+    populationResult = {
+      populationCoverage:
+        covered.reduce((sum, p) => sum + number(p.weight, 1), 0) /
+        population.totalWeight,
+      requiredPopulationCoverage: population.fraction,
+      coveredIndividuals: covered.map((p) => p.id),
+      uncoveredIndividuals: population.people
+        .filter((p) => !covered.includes(p))
+        .map((p) => p.id),
+    };
+  }
   return {
     ...r,
     ...populationResult,
@@ -267,10 +335,10 @@ async function cover(input, kind) {
     ),
     excluded: guides.length - candidates.length,
     assumptions:
-      "Scores are provided by the user, or explicit local sequence heuristics. Local uniqueness is not a genome-wide off-target assessment.",
+      "Scores are user supplied or local sequence heuristics. Explicitly nonunique guides and guides with multiple supplied local matches are excluded. Unknown uniqueness is accepted unless requireGenomeWideUnique is true, which requires genomeWideUnique:true. Local uniqueness is not a genome-wide off-target assessment.",
   };
 }
-const populationGuides=input=>cover(input,'population-crispr');
+const populationGuides = (input) => cover(input, "population-crispr");
 const tm = (s) =>
   2 * (s.match(/[AT]/g) || []).length + 4 * (s.match(/[GC]/g) || []).length;
 function dimer(a, b) {
@@ -337,10 +405,38 @@ async function primers(input, multiplex) {
     1000,
   );
   ids(all);
-  const ps=all.filter(p=>{
-    const forward=dna(p.forward),reverse=dna(p.reverse),length=number(p.end,0)-number(p.start,0);
-    const valid=s=>{const gc=(s.match(/[GC]/g)||[]).length/s.length;return !s.includes('N')&&gc>=number(input.gcMin,.35)&&gc<=number(input.gcMax,.65)&&tm(s)>=number(input.tmMin,50)&&tm(s)<=number(input.tmMax,70)&&!(input.avoidMotifs||[]).some(m=>s.includes(m));};
-    return valid(forward)&&valid(reverse)&&Math.abs(tm(forward)-tm(reverse))<=number(input.tmTolerance,4)&&!dimer(forward,reverse)&&(input.avoidSelfDimers===false||!dimer(forward,forward)&&!dimer(reverse,reverse))&&(input.ampliconMin===undefined||length>=input.ampliconMin)&&(input.ampliconMax===undefined||length<=input.ampliconMax);
+  const ps = all.map(p=>({
+    ...p,
+    forward:dna(p.forward),
+    reverse:dna(p.reverse),
+    tm:(tm(dna(p.forward))+tm(dna(p.reverse)))/2,
+    forwardTm:tm(dna(p.forward)),
+    reverseTm:tm(dna(p.reverse)),
+  })).filter((p) => {
+    const forward = dna(p.forward),
+      reverse = dna(p.reverse),
+      length = number(p.end, 0) - number(p.start, 0);
+    const valid = (s) => {
+      const gc = (s.match(/[GC]/g) || []).length / s.length;
+      return (
+        !s.includes("N") &&
+        gc >= number(input.gcMin, 0.35) &&
+        gc <= number(input.gcMax, 0.65) &&
+        tm(s) >= number(input.tmMin, 50) &&
+        tm(s) <= number(input.tmMax, 70) &&
+        !(input.avoidMotifs || []).some((m) => s.includes(m))
+      );
+    };
+    return (
+      valid(forward) &&
+      valid(reverse) &&
+      Math.abs(tm(forward) - tm(reverse)) <= number(input.tmTolerance, 4) &&
+      !dimer(forward, reverse) &&
+      (input.avoidSelfDimers === false ||
+        (!dimer(forward, forward) && !dimer(reverse, reverse))) &&
+      (input.ampliconMin === undefined || length >= input.ampliconMin) &&
+      (input.ampliconMax === undefined || length <= input.ampliconMax)
+    );
   });
   const targets = targetRequirements(input),
     m = new Model(multiplex),
@@ -363,7 +459,8 @@ async function primers(input, multiplex) {
         const a = ps[i],
           b = ps[j];
         const conflict =
-          Math.abs(number(a.tm, 60) - number(b.tm, 60)) >
+          Math.max(a.forwardTm,a.reverseTm,b.forwardTm,b.reverseTm) -
+            Math.min(a.forwardTm,a.reverseTm,b.forwardTm,b.reverseTm) >
             number(input.tmTolerance, 3) ||
           [a.forward, a.reverse].some((x) =>
             [b.forward, b.reverse].some((y) => dimer(x, y)),
@@ -412,7 +509,7 @@ async function primers(input, multiplex) {
         : 1,
     })),
     assumptions:
-      "Wallace melting-temperature estimate; conservative 4-base complement dimer screen. Supply calibrated primer candidates for experimental design.",
+      "Wallace melting-temperature estimate computed from supplied forward/reverse sequences; every primer in a shared pool must lie within tmTolerance of every other primer. Supplied tm metadata cannot override this estimate. Conservative 4-base complement dimer screen. Supply experimentally calibrated candidates for research evaluation.",
   };
 }
 async function sequencing(input) {
@@ -421,13 +518,26 @@ async function sequencing(input) {
     m = new Model(true),
     options = [],
     vars = [];
+  ids(candidates);
+  const minSamples=number(input.minSamples,0),maxSamples=number(input.maxSamples,candidates.length);
+  if (!Number.isInteger(minSamples)||!Number.isInteger(maxSamples)||minSamples<0||maxSamples<minSamples)
+    throw new Error("Sample limits must be nonnegative integers with minSamples <= maxSamples.");
+  const coverageInput=input.requiredCoverage ?? input.coverage ?? {};
+  const requested=Array.isArray(coverageInput)
+    ? coverageInput.map(c=>({id:c.variant ?? c.id,minimum:c.minCoverage ?? c.coverage ?? 1}))
+    : Object.entries(coverageInput).map(([id,minimum])=>({id,minimum}));
+  for(const target of input.targets || [])requested.push(typeof target==='string'?{id:target,minimum:1}:{id:target.id,minimum:target.coverage ?? 1});
+  if(requested.some(c=>typeof c.id!=="string"||!c.id||number(c.minimum)<0))throw new Error("Coverage requires variant IDs and nonnegative finite minimum expected observations.");
   for (const person of candidates)
     for (const depth of depths) {
       const d = number(depth.depth);
       if (d <= 0) throw new Error("Depth must be positive.");
       const cost = number(person.cost) * number(depth.costMultiplier, d);
-      const quality = 1 - Math.exp(-d / number(input.qualityScale, 10));
+      const scale=number(input.qualityScale,10);
+      if(cost<0||scale<=0)throw new Error("Sequencing costs must be nonnegative and qualityScale positive.");
+      const quality = 1 - Math.exp(-d / scale);
       const known = number(person.existingQuality, 0);
+      if(known<0||known>1||Object.values(person.variants||{}).some(p=>number(p)<0||number(p)>1))throw new Error("Variant probabilities and existingQuality must be between zero and one.");
       const info = Object.entries(person.variants || {}).reduce(
         (a, [v, p]) =>
           a +
@@ -436,7 +546,8 @@ async function sequencing(input) {
             Math.max(0, quality - known),
         0,
       );
-      options.push({ id: person.id, depth: d, cost, information: info });
+      options.push({ id: person.id, depth: d, cost, information: info,
+        expectedCoverage:Object.fromEntries(Object.entries(person.variants||{}).map(([id,p])=>[id,number(p)*quality])) });
       vars.push(m.variable(info));
     }
   candidates.forEach((p) =>
@@ -451,6 +562,9 @@ async function sequencing(input) {
     "<=",
     number(input.budget, 10000),
   );
+  m.row(vars.map(v=>[1,v]),">=",minSamples);
+  m.row(vars.map(v=>[1,v]),"<=",maxSamples);
+  for(const c of requested)m.row(options.map((o,i)=>[o.expectedCoverage[c.id]||0,vars[i]]),">=",c.minimum);
   for (const [a, b, relatedness] of input.relatedness || [])
     if (relatedness >= number(input.maxRelatedness, 0.9))
       m.row(
@@ -466,8 +580,10 @@ async function sequencing(input) {
     ...r,
     selected: chosen,
     totalCost: chosen.reduce((a, x) => a + x.cost, 0),
+    sampleCount:chosen.length,
+    coverage:Object.fromEntries(requested.map(c=>[c.id,{required:c.minimum,actual:chosen.reduce((sum,o)=>sum+(o.expectedCoverage[c.id]||0),0)}])),
     assumptions:
-      "Quality = 1 − exp(−depth / qualityScale); information is weighted incremental variant quality. Related pairs above the threshold cannot both be chosen.",
+      "Quality = 1 − exp(−depth / qualityScale); information is weighted incremental variant quality. Related pairs above the threshold cannot both be chosen. minSamples/maxSamples bound sample count. requiredCoverage (or coverage) maps variant IDs to minimum expected observations, summing presence probability × quality over selected individuals; an array of {variant,minCoverage} or targets {id,coverage} is also accepted. Coverage is expected, not guaranteed realized coverage.",
   };
 }
 async function variants(input) {
@@ -514,7 +630,8 @@ async function variants(input) {
     ...r,
     selected: selected(snps, vars, r),
     pairs: (samples.length * (samples.length - 1)) / 2,
-    assumptions:'Minimum-cost SNP set distinguishes every pair of supplied samples. Missing genotypes do not distinguish a pair; linkage conflicts forbid redundant combinations.',
+    assumptions:
+      "Minimum-cost SNP set distinguishes every pair of supplied samples. Missing genotypes do not distinguish a pair; linkage conflicts forbid redundant combinations.",
   };
 }
 async function metabolic(input) {
@@ -957,6 +1074,7 @@ function breeding(input) {
       );
   });
   const generations = number(input.generations, 3),
+    maxCrosses=number(input.maxCrosses,Number.MAX_SAFE_INTEGER),
     beamWidth = number(input.beamWidth, 12),
     draws = number(input.draws, 128);
   if (
@@ -967,12 +1085,14 @@ function breeding(input) {
     beamWidth > 30 ||
     draws < 1 ||
     draws > 1024
+    || !Number.isInteger(maxCrosses) || maxCrosses<0
   )
-    throw new Error("Use 1–5 generations, beam width 2–30, draws 1–1024.");
+    throw new Error("Use 1–5 generations, beam width 2–30, draws 1–1024, and a nonnegative integer maxCrosses.");
   const random = rng(number(input.seed, 42));
-  const probabilities=new Map();
-  const probability = (p,haplotype=target) => {
-    const key=p.haplotypes.join('/')+':'+haplotype;if(probabilities.has(key))return probabilities.get(key);
+  const probabilities = new Map();
+  const probability = (p, haplotype = target) => {
+    const key = p.haplotypes.join("/") + ":" + haplotype;
+    if (probabilities.has(key)) return probabilities.get(key);
     let weights = p.haplotypes.map((h) => (h[0] === haplotype[0] ? 0.5 : 0));
     for (let i = 1; i < loci; i++) {
       const r = recombination[i - 1];
@@ -982,7 +1102,9 @@ function breeding(input) {
           : 0,
       );
     }
-    const result=weights[0]+weights[1];probabilities.set(key,result);return result;
+    const result = weights[0] + weights[1];
+    probabilities.set(key, result);
+    return result;
   };
   const gamete = (p) => {
     let h = random() < 0.5 ? 0 : 1,
@@ -994,7 +1116,8 @@ function breeding(input) {
     return s;
   };
   let beam = parents.map((p) => ({ ...p, route: [], generation: 0 })),
-    best = null;
+    best = parents.some(p=>p.haplotypes.every(h=>h===target))
+      ? {route:[],objective:0,probability:1,generations:0}:null;
   for (let gen = 1; gen <= generations; gen++) {
     const offspring = new Map();
     for (let i = 0; i < beam.length; i++)
@@ -1005,6 +1128,7 @@ function breeding(input) {
         const inherited = [
           ...new Map([...a.route, ...b.route].map((x) => [x.id, x])).values(),
         ];
+        if(inherited.length+1>maxCrosses)continue;
         if (p > 0) {
           const route = [
             ...inherited,
@@ -1021,7 +1145,8 @@ function breeding(input) {
             number(input.generationWeight, 1) * gen +
             number(input.crossWeight, 1) * route.length +
             number(input.offspringWeight, 0.01) *
-              route.reduce((sum, r) => sum + r.expectedOffspring, 0) - number(input.probabilityWeight,1)*Math.log(p);
+              route.reduce((sum, r) => sum + r.expectedOffspring, 0) -
+            number(input.probabilityWeight, 1) * Math.log(p);
           if (!best || score < best.objective)
             best = {
               route,
@@ -1033,10 +1158,15 @@ function breeding(input) {
         for (let k = 0; k < draws; k++) {
           const h = [gamete(a), gamete(b)].sort(),
             key = h.join("/");
-          const probabilityOfOffspring=probability(a,h[0])*probability(b,h[1])+(h[0]===h[1]?0:probability(a,h[1])*probability(b,h[0]));
-          if(probabilityOfOffspring<=0)continue;
-          const routeCost=inherited.reduce((sum,r)=>sum+r.expectedOffspring,0)+1/probabilityOfOffspring;
-          if (offspring.has(key)&&offspring.get(key).routeCost<=routeCost) continue;
+          const probabilityOfOffspring =
+            probability(a, h[0]) * probability(b, h[1]) +
+            (h[0] === h[1] ? 0 : probability(a, h[1]) * probability(b, h[0]));
+          if (probabilityOfOffspring <= 0) continue;
+          const routeCost =
+            inherited.reduce((sum, r) => sum + r.expectedOffspring, 0) +
+            1 / probabilityOfOffspring;
+          if (offspring.has(key) && offspring.get(key).routeCost <= routeCost)
+            continue;
           const desired = h.reduce(
             (n, x) => n + [...x].filter((v, l) => v === target[l]).length,
             0,
@@ -1048,7 +1178,7 @@ function breeding(input) {
               offspring: h,
               generation: gen,
               probability: probabilityOfOffspring,
-              expectedOffspring: 1/probabilityOfOffspring,
+              expectedOffspring: 1 / probabilityOfOffspring,
             };
           offspring.set(key, {
             id,
@@ -1063,9 +1193,7 @@ function breeding(input) {
     beam = [
       ...parents.map((p) => ({ ...p, route: [], generation: 0 })),
       ...[...offspring.values()]
-        .sort(
-          (a, b) => b.desired - a.desired || a.routeCost-b.routeCost,
-        )
+        .sort((a, b) => b.desired - a.desired || a.routeCost - b.routeCost)
         .slice(0, beamWidth),
     ];
   }
@@ -1076,7 +1204,7 @@ function breeding(input) {
     solver: "Seeded stochastic beam search with linked meiosis",
     ...best,
     assumptions:
-      "Target is homozygous for the requested haplotype. Gamete and offspring probabilities are exact under the supplied linked recombination model; expected offspring = 1 / probability at each cross. Candidate intermediate offspring are sampled. Minimize weighted generations, crosses, expected offspring and negative log target probability. Search does not prove global optimality.",
+      "Target is homozygous for the requested haplotype. Gamete and offspring probabilities are exact under the supplied linked recombination model; expected offspring = 1 / probability at each cross. maxCrosses bounds distinct crosses in the complete inherited route. Candidate intermediate offspring are sampled. Minimize weighted generations, crosses, expected offspring and negative log target probability. Search does not prove global optimality.",
   };
 }
 export function motifs(input) {
@@ -1173,7 +1301,8 @@ export async function optimize(kind, input) {
   if (!input || typeof input !== "object")
     throw new Error("Supply a JSON input object.");
   switch (kind) {
-    case 'population-crispr': return populationGuides(input);
+    case "population-crispr":
+      return populationGuides(input);
     case "crispr":
     case "minimal-guides":
     case "multiplex-crispr":

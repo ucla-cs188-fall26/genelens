@@ -48,7 +48,9 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
       Array.from({ length: count }, (_, i) => {
         const coord = min + i * step,
           x = (i / (count - 1) - 0.5) * 22,
-          angle = detailed ? (coord / 10.5) * Math.PI * 2 : i/(count-1)*Math.PI*16;
+          angle = detailed
+            ? (coord / 10.5) * Math.PI * 2
+            : (i / (count - 1)) * Math.PI * 16;
         return {
           coord,
           x,
@@ -85,6 +87,92 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
           lineWidth={skeleton ? 3 : 5}
         />
       ))}
+      {state.overlays.crispr !== false &&
+        (
+          state.analyses.findLast((a) =>
+            a.result?.selected?.some(
+              (g) => g.sequence && Number.isFinite(g.position),
+            ),
+          )?.result.selected || []
+        )
+          .filter(
+            (g) =>
+              (!g.chrom || g.chrom === state.chrom) &&
+              g.position + 23 > min &&
+              g.position < max,
+          )
+          .slice(0, 12)
+          .map((g) => {
+            const x = ((g.position + 10 - view.center) / span) * 22,
+              width = Math.min(22, (20 / span) * 22);
+            return (
+              <group
+                key={g.id}
+                position={[x, 0, 0]}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  onHover({
+                    kind: "CRISPR–Cas9 complex",
+                    name: g.id,
+                    start: g.position,
+                    end: g.position + 23,
+                    description: `Guide ${g.sequence} · PAM ${g.pam || "NGG"} · strand ${g.strand || "+"}`,
+                  });
+                }}
+                onPointerOut={() => onHover(null)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect({
+                    kind: "CRISPR guide",
+                    name: g.id,
+                    start: g.position,
+                    end: g.position + 23,
+                    description: "Selected by the guide library optimizer",
+                    details: g,
+                  });
+                }}
+              >
+                <mesh
+                  position={[0, 0.5, -0.3]}
+                  scale={[Math.max(0.7, width / 2), 1.7, 1.3]}
+                >
+                  <icosahedronGeometry args={[1, 2]} />
+                  <meshStandardMaterial
+                    color="#d2a5fa"
+                    transparent
+                    opacity={0.2}
+                    roughness={0.6}
+                    depthWrite={false}
+                  />
+                </mesh>
+                <Line
+                  points={[
+                    [-width / 2, 1.6, 0.3],
+                    [width / 2, 1.6, 0.3],
+                  ]}
+                  color="#f3b776"
+                  lineWidth={6}
+                />
+                <Text position={[0, 3.2, 0]} fontSize={0.3} color="#d2a5fa">
+                  Cas9 · {g.id}
+                </Text>
+                <mesh
+                  position={[
+                    ((g.position + 21.5 - view.center) / span) * 22 - x,
+                    0,
+                    0,
+                  ]}
+                >
+                  <sphereGeometry args={[0.22, 12, 8]} />
+                  <meshStandardMaterial
+                    color="#f3b776"
+                    emissive="#f3b776"
+                    emissiveIntensity={0.3}
+                  />
+                </mesh>
+              </group>
+            );
+          })}
       {!skeleton &&
         points.map((p, i) => (
           <group
@@ -154,7 +242,10 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
           </group>
         ))}
       {data?.tracks
-        ?.filter((t) => state.overlays[t.kind] !== false&&state.overlays[t.id]!==false)
+        ?.filter(
+          (t) =>
+            state.overlays[t.kind] !== false && state.overlays[t.id] !== false,
+        )
         .flatMap((t, row) =>
           t.features
             .filter((f) => f.end > min && f.start < max)

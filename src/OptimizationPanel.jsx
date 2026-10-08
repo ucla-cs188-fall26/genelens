@@ -43,7 +43,14 @@ export default function OptimizationPanel({
   }
   async function useRegion() {
     try {
-      if (["crispr", "minimal-guides", "multiplex-crispr",'population-crispr'].includes(kind)) {
+      if (
+        [
+          "crispr",
+          "minimal-guides",
+          "multiplex-crispr",
+          "population-crispr",
+        ].includes(kind)
+      ) {
         const cs = await api("/guides", {
           sequence: state.sequence,
           offset: state.start,
@@ -57,7 +64,18 @@ export default function OptimizationPanel({
               ...examples[kind],
               targets: [{ id: t, coverage: 2 }],
               candidates: cs,
-              ...(kind==='population-crispr'?{targets:[{id:t,coverage:1}],individuals:[{id:'reference-individual',sequence:state.sequence,start:state.start}]}:{}),
+              ...(kind === "population-crispr"
+                ? {
+                    targets: [{ id: t, coverage: 1 }],
+                    individuals: [
+                      {
+                        id: "reference-individual",
+                        sequence: state.sequence,
+                        start: state.start,
+                      },
+                    ],
+                  }
+                : {}),
             },
             null,
             2,
@@ -258,8 +276,25 @@ export default function OptimizationPanel({
                   {result.assumptions}
                 </p>
               )}
-              {result.populationCoverage!==undefined&&<div className="result-metric"><span>COHORT COVERED · REQUIRED {(result.requiredPopulationCoverage*100).toFixed(1)}%</span><strong>{(result.populationCoverage*100).toFixed(1)}%</strong></div>}
-              {result.selected?.some(g=>g.sequence&&Number.isFinite(g.position))&&<button onClick={()=>onShowGuides(result.selected)}><Dna size={15}/>View selected CRISPR guides in 3D</button>}
+              {result.populationCoverage !== undefined && (
+                <div className="result-metric">
+                  <span>
+                    COHORT COVERED · REQUIRED{" "}
+                    {(result.requiredPopulationCoverage * 100).toFixed(1)}%
+                  </span>
+                  <strong>
+                    {(result.populationCoverage * 100).toFixed(1)}%
+                  </strong>
+                </div>
+              )}
+              {result.selected?.some(
+                (g) => g.sequence && Number.isFinite(g.position),
+              ) && (
+                <button onClick={() => onShowGuides(result.selected)}>
+                  <Dna size={15} />
+                  View selected CRISPR guides in 3D
+                </button>
+              )}
               {result.selected && (
                 <div className="result-table">
                   <div className="table-row header">

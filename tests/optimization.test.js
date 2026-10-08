@@ -16,3 +16,43 @@ test('200-individual sequencing design stays within budget and selects only one 
 test('variant panel distinguishes every sample pair',async()=>{const r=await optimize('variant-panel',examples['variant-panel']);assert.equal(r.selected.length,2);const ss=examples['variant-panel'].samples;for(let i=0;i<ss.length;i++)for(let j=i+1;j<ss.length;j++)assert.ok(r.selected.some(s=>s.genotypes[ss[i]]!==s.genotypes[ss[j]]));});
 test('regulatory trajectory follows dynamics unless a clamp is applied',async()=>{const input=examples.regulatory,r=await optimize('regulatory',input);assert.equal(r.trajectory.at(-1).C,1);assert.equal(r.objective,1);for(let t=1;t<r.trajectory.length;t++)for(const n of input.nodes){const control=r.interventions.find(c=>c.step===t&&c.node===n.id),sum=input.edges.filter(e=>e.to===n.id).reduce((s,e)=>s+r.trajectory[t-1][e.from]*e.weight,0);assert.equal(r.trajectory[t][n.id],control?.value??(sum>=n.threshold?1:0));}});
 test('motif scan overlaps and reverse-strand positions; ancestry requires comparable reference markers',()=>{const m=motifs({sequence:'AAAAATTTT',pattern:'AAA'});assert.equal(m.hits.filter(h=>h.strand==='+').length,3);assert.ok(m.hits.some(h=>h.strand==='-'&&h.start===5));const a=ancestry(examples.ancestry);assert.ok(Math.abs(a.scores.reduce((s,p)=>s+p.relativeLikelihood,0)-1)<1e-10);assert.ok(a.scores[0].relativeLikelihood>a.scores[1].relativeLikelihood);assert.throws(()=>ancestry({...examples.ancestry,populations:[{name:'bad',frequencies:{}}]}),/All populations/);});
+
+test('CRISPR excludes explicit and locally repeated guides, while unknown genome-wide uniqueness is honest',async()=>{
+  const base={targets:['gene'],gc:.5,efficiency:1,offTarget:0,pam:'AGG'};
+  const candidates=[{...base,id:'good'},{...base,id:'explicit',unique:false},{...base,id:'repeat',localMatches:2},{...base,id:'local',localUnique:false}];
+  const result=await optimize('crispr',{targets:['gene'],candidates,maxGuides:4});
+  assert.deepEqual(result.selected.map(g=>g.id),['good']);assert.equal(result.excluded,3);
+  assert.match(result.assumptions,/Unknown uniqueness is accepted/);
+  const strict=await optimize('crispr',{targets:['gene'],candidates:[{...base,id:'known',genomeWideUnique:true},{...base,id:'unknown'}],requireGenomeWideUnique:true});
+  assert.deepEqual(strict.selected.map(g=>g.id),['known']);
+  const repeated=discoverGuides('ACGTCAGTCAGTACGTCAGTAGGACGTCAGTCAGTACGTCAGTAGG');
+  assert.ok(repeated.some(g=>g.localMatches>1&&!g.localUnique));
+  assert.ok(repeated.every(g=>g.genomeWideUniqueness==='unknown'));
+});
+
+test('multiplex PCR computes pool compatibility from primer sequences, ignoring spoofed Tm metadata',async()=>{
+  const a='AAAAGGAAAAGGAAAAGGAA',b='AAGGAAGGAAGGAAGGAAGG';
+  const input={targets:['A','B'],candidates:[{id:'A',forward:a,reverse:a,targets:['A'],tm:60},{id:'B',forward:b,reverse:b,targets:['B'],tm:60}],gcMin:0,tmMin:40,tmMax:80,tmTolerance:3,requireAll:true,pools:1};
+  assert.equal((await optimize('multiplex-pcr',input)).feasible,false);
+  const result=await optimize('multiplex-pcr',{...input,pools:2});
+  assert.equal(result.feasible,true);assert.equal(new Set(result.selected.map(p=>p.pool)).size,2);
+});
+
+test('sequencing enforces sample bounds and requested expected variant coverage',async()=>{
+  const input={individuals:[{id:'a',cost:1,variants:{x:1}},{id:'b',cost:1,variants:{x:1}}],depths:[{depth:10}],budget:100};
+  assert.equal((await optimize('sequencing',{...input,maxSamples:1})).selected.length,1);
+  const covered=await optimize('sequencing',{...input,minSamples:2,requiredCoverage:{x:1.2}});
+  assert.equal(covered.sampleCount,2);assert.ok(covered.coverage.x.actual>=1.2);
+  assert.equal((await optimize('sequencing',{...input,maxSamples:1,requiredCoverage:[{variant:'x',minCoverage:1.2}]})).feasible,false);
+  assert.equal((await optimize('sequencing',{...input,targets:[{id:'absent',coverage:.1}]})).feasible,false);
+  await assert.rejects(()=>optimize('sequencing',{...input,minSamples:2,maxSamples:1}),/Sample limits/);
+});
+
+test('breeding caps the complete route cross count and recognizes already achieved founders',async()=>{
+  const blocked=await optimize('breeding',{...examples.breeding,maxCrosses:0});assert.equal(blocked.feasible,false);
+  const limited=await optimize('breeding',{...examples.breeding,maxCrosses:2});
+  if(limited.feasible)assert.ok(limited.route.length<=2);
+  const founder=await optimize('breeding',{parents:[{id:'done',haplotypes:['11','11']}],target:'11',maxCrosses:0});
+  assert.equal(founder.feasible,true);assert.deepEqual(founder.route,[]);assert.equal(founder.generations,0);
+  await assert.rejects(()=>optimize('breeding',{...examples.breeding,maxCrosses:-1}),/maxCrosses/);
+});
