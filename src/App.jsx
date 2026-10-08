@@ -1,0 +1,1940 @@
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  lazy,
+  Suspense,
+  useMemo,
+} from "react";
+import {
+  Dna,
+  BrainCircuit,
+  Search,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Minus,
+  Layers,
+  MousePointer2,
+  GitBranch,
+  History,
+  Users,
+  FlaskConical,
+  ArrowUpRight,
+  Download,
+  Share2,
+  Settings2,
+  RotateCcw,
+  Play,
+  Pause,
+  Square,
+  Check,
+  X,
+  Eye,
+  EyeOff,
+  BookOpen,
+  Menu,
+  Loader2,
+  Wifi,
+  WifiOff,
+  FilePlus,
+  LogIn,
+  Save,
+  Scissors,
+  Tag,
+  Maximize2,
+} from "lucide-react";
+import { diffChars } from "diff";
+import { api, download } from "./api.js";
+import {
+  initialState,
+  replay,
+  applyAction,
+  BASE_COLORS,
+  complement,
+} from "../shared/model.js";
+import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
+const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
+  OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
+  TrainingPanel = lazy(() => import('./TrainingPanel.jsx'));
+const formatSpan = (n) =>
+  n >= 1e9
+    ? (n / 1e9).toFixed(2) + " Gb"
+    : n >= 1e6
+      ? (n / 1e6).toFixed(2) + " Mb"
+      : n >= 1000
+        ? (n / 1000).toFixed(1) + " kb"
+        : Math.round(n) + " bp";
+const decode = (s) =>
+  String(s || "")
+    .replace(/&#x2F;/g, "/")
+    .replace(/&amp;/g, "&");
+function Modal({ title, onClose, children }) {
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <section
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="panel-header">
+          <h2>{title}</h2>
+          <button aria-label="Close dialog" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+        {children}
+      </section>
+    </div>
+  );
+}
+class SceneBoundary extends React.Component {
+  constructor(p) {
+    super(p);
+    this.state = { error: false };
+  }
+  static getDerivedStateFromError() {
+    return { error: true };
+  }
+  render() {
+    return this.state.error ? (
+      <div className="scene-fallback">
+        3D rendering failed. The 2D sequence browser remains available.
+      </div>
+    ) : (
+      this.props.children
+    );
+  }
+}
+export default function App() {
+  const [user, setUser] = useState(null),
+    [work, setWork] = useState(null),
+    [workspaces, setWorkspaces] = useState([]),
+    [organisms, setOrganisms] = useState([]),
+    [chromosomes, setChromosomes] = useState([]),
+    [view, setView] = useState(initialState().view),
+    [stream, setStream] = useState(null),
+    [panel, setPanel] = useState("explore"),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [busy, setBusy] = useState("Opening workspace"),
+    [search, setSearch] = useState(""),
+    [matches, setMatches] = useState([]),
+    [searching, setSearching] = useState(false),
+    [selected, setSelected] = useState(null),
+    [hover, setHover] = useState(null),
+    [peers, setPeers] = useState([]),
+    [online, setOnline] = useState(false),
+    [modal, setModal] = useState(null),
+    [range, setRange] = useState({ start: 0, end: 1 }),
+    [editSequence, setEditSequence] = useState(""),
+    [annotation, setAnnotation] = useState(""),
+    [color, setColor] = useState("#66dfb1"),
+    [newSequence, setNewSequence] = useState(""),
+    [newName, setNewName] = useState("My sequence"),
+    [invite, setInvite] = useState(""),
+    [catalog, setCatalog] = useState([]),
+    [trackFilter, setTrackFilter] = useState(""),
+    [authMode, setAuthMode] = useState("register"),
+    [auth, setAuth] = useState({ name: "", email: "", password: "" }),
+    [historyIndex, setHistoryIndex] = useState(null),
+    [playing, setPlaying] = useState(false),
+    [speed, setSpeed] = useState(1),
+    [diffFrom, setDiffFrom] = useState(0),
+    [menuOpen, setMenuOpen] = useState(false),
+    [loadingTiles, setLoadingTiles] = useState(false);
+  const workRef = useRef(work),
+    socket = useRef(null),
+    queue = useRef(Promise.resolve()),
+    viewTimer = useRef(null),
+    viewRef = useRef(view),
+    playTimer = useRef(null);
+  workRef.current = work;
+  viewRef.current = view;
+  const state = useMemo(
+    () =>
+      work
+        ? historyIndex === null
+          ? work.state
+          : replay(work.initial, work.events, historyIndex)
+        : initialState(),
+    [work, historyIndex],
+  );
+  const shownView = historyIndex === null ? view : state.view;
+  function fail(message) {
+    setError(message);
+    setTimeout(() => setError(""), 12000);
+  }
+  function accept(w) {
+    if (
+      !workRef.current ||
+      w.id !== workRef.current.id ||
+      w.revision >= workRef.current.revision
+    ) {
+      workRef.current = w;
+      setWork(w);
+      setView(w.state.view);
+    }
+  }
+  async function refreshList() {
+    try {
+      setWorkspaces(await api("/workspaces"));
+    } catch (e) {
+      fail(e.message);
+    }
+  }
+  function action(type, payload) {
+    const id = crypto.randomUUID(),
+      workspaceId = workRef.current?.id;
+    const promise = queue.current
+      .catch(() => {})
+      .then(async () => {
+        if (!workRef.current || workspaceId !== workRef.current.id)
+          throw new Error("Workspace switched. Retry the action.");
+        try {
+          const r = await api("/workspaces/" + workspaceId + "/events", {
+            revision: workRef.current.revision,
+            type,
+            payload,
+            id,
+          });
+          accept(r.workspace);
+          return r.event;
+        } catch (e) {
+          if (e.workspace) accept(e.workspace);
+          fail(e.message);
+          throw e;
+        }
+      });
+    queue.current = promise;
+    return promise;
+  }
+  async function loadRegion(genome, chrom, start, end, span = end - start) {
+    setBusy("Streaming UCSC region");
+    try {
+      const r = await api(
+        "/region?" +
+          new URLSearchParams({
+            genome,
+            chrom,
+            start: Math.max(0, Math.round(start)),
+            end: Math.max(Math.round(start) + 1, Math.round(end)),
+          }),
+      );
+      await action("load", r);
+      await action("view", { center: (start + end) / 2, span });
+      setStream(null);
+      setSelected(null);
+      setRange({ start: 0, end: 1 });
+      if (r.warnings.length)
+        setNotice("Some tracks unavailable: " + r.warnings.join(" · "));
+    } catch (e) {
+      fail(e.message);
+    } finally {
+      setBusy("");
+    }
+  }
+  useEffect(() => {
+    let dead = false;
+    (async () => {
+      try {
+        const [{ user: u }, os] = await Promise.all([
+          api("/auth/me"),
+          api("/organisms"),
+        ]);
+        if (dead) return;
+        setOrganisms(os);
+        const me = u || (await api("/auth/guest", {})).user;
+        if (dead) return;
+        setUser(me);
+        let ws = await api("/workspaces"),
+          w;
+        const join = new URLSearchParams(location.search).get("invite");
+        if (join) {
+          w = await api("/join", { invite: join });
+          history.replaceState(null, "", location.pathname);
+        } else if (ws.length) w = await api("/workspaces/" + ws[0].id);
+        else w = await api("/workspaces", { name: "TP53 · Human reference" });
+        if (dead) return;
+        accept(w);
+        setWorkspaces(ws);
+        setBusy("");
+        if (!w.state.sequence && !w.events.length) {
+          await loadRegion("hg38", "chr17", 7668920, 7669220, 72);
+          await refreshList();
+        }
+      } catch (e) {
+        fail(e.message);
+        setBusy("");
+      }
+    })();
+    return () => {
+      dead = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (!work?.id || !user) return;
+    let stopped = false,
+      retry;
+    function connect() {
+      const ws = new WebSocket(
+        `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}`,
+      );
+      socket.current = ws;
+      ws.onopen = () => setOnline(true);
+      ws.onmessage = (e) => {
+        try {
+          const m = JSON.parse(e.data);
+          if (m.type === "sync") accept(m.workspace);
+          if (m.type === "presence") setPeers(m.peers);
+          if (m.type === "members")
+            setWork((w) => ({ ...w, members: m.members }));
+          if (m.type === "event") {
+            const w = workRef.current;
+            if (!w || w.id !== work.id) return;
+            if (m.revision === w.revision + 1) {
+              const next = {
+                ...w,
+                state: applyAction(w.state, m.event),
+                events: [...w.events, m.event],
+                revision: m.revision,
+                updatedAt: m.event.time,
+              };
+              accept(next);
+            } else if (m.revision > w.revision)
+              api("/workspaces/" + work.id)
+                .then(accept)
+                .catch((e) => fail(e.message));
+          }
+        } catch (err) {
+          fail(err.message);
+        }
+      };
+      ws.onclose = () => {
+        setOnline(false);
+        if (!stopped) retry = setTimeout(connect, 1500);
+      };
+    }
+    connect();
+    return () => {
+      stopped = true;
+      clearTimeout(retry);
+      socket.current?.close();
+      setPeers([]);
+    };
+  }, [work?.id, user?.id]);
+  useEffect(() => {
+    if (!state.genome || state.genome === "custom") {
+      setChromosomes([
+        { name: "sequence", size: Math.max(1, state.sequence.length) },
+      ]);
+      return;
+    }
+    let dead = false;
+    api("/genome/" + state.genome + "/chromosomes")
+      .then((cs) => {
+        if (!dead) setChromosomes(cs);
+      })
+      .catch((e) => {
+        if (!dead) fail(e.message);
+      });
+    return () => {
+      dead = true;
+    };
+  }, [state.genome]);
+  useEffect(() => {
+    if (!work || historyIndex !== null || state.genome === "custom") return;
+    const min = Math.max(0, Math.floor(view.center - view.span / 2)),
+      max = Math.ceil(view.center + view.span / 2);
+    if (
+      view.span > 100000 ||
+      (min >= state.start && max <= state.end && state.sequence)
+    ) {
+      setStream(null);
+      setLoadingTiles(false);
+      return;
+    }
+    let dead = false;
+    const timer = setTimeout(async () => {
+      setLoadingTiles(true);
+      try {
+        const start = Math.max(
+            0,
+            Math.floor(view.center - Math.min(100000, view.span * 1.5) / 2),
+          ),
+          chr = chromosomes.find((c) => c.name === state.chrom),
+          end = Math.min(
+            chr?.size || 1e12,
+            start + Math.min(100000, Math.ceil(view.span * 1.5)),
+          );
+        const r = await api(
+          "/region?" +
+            new URLSearchParams({
+              genome: state.genome,
+              chrom: state.chrom,
+              start,
+              end,
+            }),
+        );
+        if (!dead) setStream(r);
+      } catch (e) {
+        if (!dead) fail(e.message);
+      } finally {
+        if (!dead) setLoadingTiles(false);
+      }
+    }, 350);
+    return () => {
+      dead = true;
+      clearTimeout(timer);
+    };
+  }, [
+    view.center,
+    view.span,
+    state.genome,
+    state.chrom,
+    state.start,
+    state.end,
+    historyIndex,
+    chromosomes,
+  ]);
+  useEffect(() => {
+    if (!playing || !work) return;
+    const index = historyIndex ?? 0;
+    if (index >= work.events.length) {
+      setPlaying(false);
+      return;
+    }
+    const delay =
+      index === 0
+        ? 0
+        : Math.max(
+            1,
+            (work.events[index].time - work.events[index - 1].time) / speed,
+          );
+    playTimer.current = setTimeout(() => setHistoryIndex(index + 1), delay);
+    return () => clearTimeout(playTimer.current);
+  }, [playing, historyIndex, speed, work?.events.length]);
+  useEffect(() => () => clearTimeout(viewTimer.current), []);
+  const data = historyIndex !== null ? state : stream || state;
+  function updateView(p) {
+    if (historyIndex !== null) return;
+    const v = { ...viewRef.current, ...p };
+    const chr = chromosomes.find((c) => c.name === state.chrom);
+    v.span = Math.max(12, Math.min(4e9, v.span));
+    v.center = Math.max(
+      v.span / 2,
+      Math.min(
+        chr?.size ? Math.max(v.span / 2, chr.size - v.span / 2) : 1e12,
+        v.center,
+      ),
+    );
+    setView(v);
+    viewRef.current = v;
+    clearTimeout(viewTimer.current);
+    viewTimer.current = setTimeout(
+      () => action("view", v).catch(() => {}),
+      350,
+    );
+  }
+  function zoom(factor) {
+    updateView({ span: viewRef.current.span * factor });
+  }
+  function selectFeature(f) {
+    setSelected(f);
+    if (f.start >= state.start && f.end <= state.end) {
+      const r = {
+        start: Math.max(0, f.start - state.start),
+        end: Math.min(state.sequence.length, f.end - state.start),
+      };
+      setRange(r);
+      setEditSequence(state.sequence.slice(r.start, r.end));
+      socket.current?.readyState === 1 &&
+        socket.current.send(
+          JSON.stringify({ type: "cursor", position: r.start }),
+        );
+    }
+    action("selection", {
+      start: f.start,
+      end: f.end,
+      name: f.name || f.label,
+    }).catch(() => {});
+  }
+  function selectRange(r) {
+    setRange(r);
+    setEditSequence(state.sequence.slice(r.start, r.end));
+    setSelected({
+      name: "Selected sequence",
+      kind: "Selection",
+      start: r.start + state.start,
+      end: r.end + state.start,
+    });
+    socket.current?.readyState === 1 &&
+      socket.current.send(
+        JSON.stringify({ type: "cursor", position: r.start }),
+      );
+    action("selection", {
+      start: r.start + state.start,
+      end: r.end + state.start,
+      name: "Sequence range",
+    }).catch(() => {});
+  }
+  async function searchGenome(e) {
+    e?.preventDefault();
+    setSearching(true);
+    try {
+      setMatches(
+        await api(
+          "/genome/" + state.genome + "/search?q=" + encodeURIComponent(search),
+        ),
+      );
+    } catch (e) {
+      fail(e.message);
+    } finally {
+      setSearching(false);
+    }
+  }
+  async function navigate(m) {
+    setMatches([]);
+    setSearch("");
+    if (m.end - m.start <= 100000)
+      await loadRegion(
+        state.genome,
+        m.chrom,
+        m.start,
+        m.end,
+        Math.max(72, m.end - m.start),
+      );
+    else {
+      const start = Math.max(0, Math.floor((m.start + m.end) / 2) - 150);
+      await loadRegion(
+        state.genome,
+        m.chrom,
+        start,
+        start + 300,
+        m.end - m.start,
+      );
+    }
+    setSelected({ ...m, kind: "Search result" });
+  }
+  async function organismChange(id) {
+    const o = organisms.find((o) => o.id === id);
+    await loadRegion(id, o.defaultChrom, o.start, o.start + 300, 72);
+  }
+  async function applyEdit(mode) {
+    try {
+      await action("edit", {
+        start: range.start,
+        end: mode === "insert" ? range.start : range.end,
+        sequence: mode === "delete" ? "" : editSequence.replace(/\s/g, ""),
+      });
+      setNotice("Sequence edit saved to version history.");
+    } catch {}
+  }
+  async function annotate(p) {
+    try {
+      await action("annotation", p || { ...range, label: annotation, color });
+      setAnnotation("");
+    } catch {}
+  }
+  async function newDocument() {
+    try {
+      const w = await api("/workspaces", { name: newName });
+      accept(w);
+      await action("load", {
+        sequence: newSequence.replace(/\s/g, ""),
+        genome: "custom",
+        chrom: "sequence",
+        start: 0,
+        source: "Custom sequence",
+      });
+      await action("view", {
+        center: Math.max(36, newSequence.replace(/\s/g, "").length / 2),
+        span: Math.max(12, Math.min(72, newSequence.replace(/\s/g, "").length)),
+      });
+      setModal(null);
+      await refreshList();
+    } catch (e) {
+      fail(e.message);
+    }
+  }
+  async function signIn(e) {
+    e.preventDefault();
+    try {
+      const r = await api("/auth/" + authMode, auth);
+      setUser(r.user);
+      setModal(null);
+      setAuth({ name: "", email: "", password: "" });
+      const ws = await api("/workspaces");
+      setWorkspaces(ws);
+      if (authMode === "login") {
+        if (ws.length) accept(await api("/workspaces/" + ws[0].id));
+        else accept(await api("/workspaces", { name: "My genome workspace" }));
+      }
+      setNotice(
+        "Account saved. Your workspaces are available when you sign in.",
+      );
+    } catch (e) {
+      fail(e.message);
+    }
+  }
+  async function share() {
+    try {
+      const r = await api("/workspaces/" + work.id + "/invite", {});
+      setInvite(location.origin + "/?invite=" + r.invite);
+      setModal("share");
+    } catch (e) {
+      fail(e.message);
+    }
+  }
+  async function browseTracks() {
+    setModal("tracks");
+    try {
+      setCatalog(await api("/genome/" + state.genome + "/tracks"));
+    } catch (e) {
+      fail(e.message);
+    }
+  }
+  async function openStream() {
+    if (stream) {
+      await action("load", stream);
+      setStream(null);
+    }
+  }
+  const nav = [
+    ["explore", BookOpen, "Genome browser"],
+    ["edit", Scissors, "Sequence editor"],
+    ["analysis", FlaskConical, "Optimization studio"],
+    ['training',BrainCircuit,'Inverse design lab'],
+    ["history", History, "Version history"],
+  ];
+  const diff = useMemo(() => {
+    if (!work) return [];
+    const from = replay(
+      work.initial,
+      work.events,
+      Math.min(diffFrom, work.revision),
+    );
+    return diffChars(from.sequence, state.sequence);
+  }, [work, state.sequence, diffFrom]);
+  if (!work)
+    return (
+      <div className="boot">
+        <Dna size={42} />
+        <h1>BioLens</h1>
+        <p>{busy || error || "Opening genome workspace…"}</p>
+        {error && (
+          <button onClick={() => location.reload()}>Retry connection</button>
+        )}
+      </div>
+    );
+  return (
+    <div className="app">
+      <header className="topbar">
+        <button
+          className="mobile-menu"
+          aria-label="Toggle navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <Menu size={20} />
+        </button>
+        <div className="brand">
+          <span className="brand-mark">
+            <Dna size={23} />
+          </span>
+          <strong>BioLens</strong>
+          <span className="brand-sub">GENOME WORKSPACE</span>
+        </div>
+        <form className="search-form" onSubmit={searchGenome}>
+          <Search size={17} />
+          <input
+            aria-label="Search genome"
+            placeholder="Search a gene, chromosome or location…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <button aria-label="Search" disabled={searching}>
+            {searching ? (
+              <Loader2 size={14} className="spin" />
+            ) : (
+              <span className="keycap">↵</span>
+            )}
+          </button>
+          {matches.length > 0 && (
+            <div className="search-results">
+              {matches.map((m, i) => (
+                <button type="button" key={i} onClick={() => navigate(m)}>
+                  <strong>{decode(m.name)}</strong>
+                  <small>
+                    {m.chrom}:{(m.start + 1).toLocaleString()}–
+                    {m.end.toLocaleString()}
+                  </small>
+                  <span>{decode(m.description)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </form>
+        <div className="header-actions">
+          <div className="avatars">
+            {[
+              user,
+              ...peers.map((p) => p.user).filter((p) => p.id !== user?.id),
+            ]
+              .filter((u, i, a) => a.findIndex((x) => x.id === u.id) === i)
+              .slice(0, 4)
+              .map((u) => (
+                <span
+                  key={u.id}
+                  title={u.name}
+                  style={{
+                    background: u.color + "25",
+                    color: u.color,
+                    borderColor: u.color + "50",
+                  }}
+                >
+                  {u.name[0].toUpperCase()}
+                </span>
+              ))}
+          </div>
+          <button className="share-button" onClick={share}>
+            <Share2 size={14} />
+            Share workspace
+          </button>
+          <button
+            className="account-button"
+            aria-label="Account"
+            onClick={() => {
+              setModal("auth");
+              setAuthMode(user.guest ? "register" : "login");
+            }}
+          >
+            <span style={{ background: user?.color }}>{user?.name[0]}</span>
+          </button>
+        </div>
+      </header>
+      <div className="app-body">
+        <aside className={"sidebar " + (menuOpen ? "open" : "")}>
+          <div className="workspace-picker">
+            <span className="eyebrow">WORKSPACE</span>
+            <select
+              aria-label="Select workspace"
+              value={work.id}
+              onFocus={refreshList}
+              onChange={async (e) => {
+                setHistoryIndex(null);
+                accept(await api("/workspaces/" + e.target.value));
+                setStream(null);
+              }}
+            >
+              {!workspaces.some((w) => w.id === work.id) && (
+                <option value={work.id}>{work.state.name}</option>
+              )}
+              {workspaces.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+            <div className="save-state">
+              <span className={"status-dot " + (!online ? "offline" : "")} />
+              {online
+                ? "Live · all changes saved"
+                : "Reconnecting collaboration…"}
+            </div>
+          </div>
+          <nav>
+            {nav.map(([id, Icon, label]) => (
+              <button
+                key={id}
+                className={panel === id ? "active" : ""}
+                onClick={() => {
+                  setPanel(id);
+                  setMenuOpen(false);
+                  if (id !== "history") {
+                    setHistoryIndex(null);
+                    setPlaying(false);
+                  }
+                  action("view", { panel: id }).catch(() => {});
+                }}
+              >
+                <Icon size={18} />
+                {label}
+                {id === "history" && (
+                  <span className="nav-count">{work.revision}</span>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="sidebar-section">
+            <div className="sidebar-heading">
+              <span className="eyebrow">ORGANISM</span>
+            </div>
+            <select
+              aria-label="Select organism"
+              value={state.genome}
+              onChange={(e) => organismChange(e.target.value)}
+            >
+              {state.genome === "custom" && (
+                <option value="custom">Custom DNA</option>
+              )}
+              {organisms.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name} · {o.assembly}
+                </option>
+              ))}
+            </select>
+            <small>
+              {organisms.find((o) => o.id === state.genome)?.scientific ||
+                "User-created sequence"}
+            </small>
+          </div>
+          <div className="sidebar-section">
+            <div className="sidebar-heading">
+              <span className="eyebrow">ANNOTATION LAYERS</span>
+              <button aria-label="Add UCSC track" onClick={browseTracks}>
+                <Plus size={15} />
+              </button>
+            </div>
+            {Object.entries(state.overlays).map(([key, enabled]) => {
+              const track = state.tracks.find((t) => t.id === key),
+                label =
+                  track?.label ||
+                  {
+                    genes: "Genes & transcripts",
+                    acetylation: "Histone acetylation",
+                    methylation: "DNA methylation",
+                    crispr:'CRISPR guide designs',
+                    conservation: "Conservation",
+                  }[key] ||
+                  key;
+              return (
+                <button
+                  key={key}
+                  className="layer-toggle"
+                  onClick={() =>
+                    action("overlay", { key, enabled: !enabled }).catch(
+                      () => {},
+                    )
+                  }
+                >
+                  <span
+                    className="layer-color"
+                    style={{
+                      background:
+                        TRACK_COLORS[track?.kind || key] || TRACK_COLORS.custom,
+                    }}
+                  />
+                  <span>{label}</span>
+                  <span className={"toggle " + (enabled ? "on" : "")} />
+                </button>
+              );
+            })}
+            <button className="text-button add-track" onClick={browseTracks}>
+              <Plus size={13} /> Add UCSC data track
+            </button>
+            <small>
+              Track availability depends on the assembly and selected interval.
+            </small>
+          </div>
+          <div className="sidebar-bottom">
+            <button onClick={() => setModal("new")}>
+              <FilePlus size={17} />
+              Create DNA from scratch
+            </button>
+            <button
+              onClick={() =>
+                download(
+                  "biolens-workspace.json",
+                  JSON.stringify(work, null, 2),
+                )
+              }
+            >
+              <Download size={17} />
+              Export workspace
+            </button>
+            <div className="source-note">
+              <span className="status-dot" />
+              Connected to UCSC Genome Browser
+              <br />
+              <a
+                href="https://genome.ucsc.edu/goldenPath/help/api.html"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Data & coordinate reference <ArrowUpRight size={11} />
+              </a>
+            </div>
+          </div>
+        </aside>
+        <main className="main">
+          <div className="workspace-top">
+            <div>
+              <div className="breadcrumb">
+                {organisms.find((o) => o.id === state.genome)?.name ||
+                  "Custom DNA"}{" "}
+                <ChevronRight size={12} /> {state.genome}{" "}
+                <ChevronRight size={12} /> {state.chrom}
+              </div>
+              <div className="workspace-title">
+                <h1>{state.name}</h1>
+                <button
+                  title="Rename workspace"
+                  onClick={() => {
+                    setNewName(state.name);
+                    setModal("rename");
+                  }}
+                >
+                  <Settings2 size={15} />
+                </button>
+                <span className="chip mint">
+                  {historyIndex !== null ? "REPLAY" : "LIVE WORKSPACE"}
+                </span>
+              </div>
+            </div>
+            <div className="region-summary">
+              <strong>
+                {state.chrom}:
+                {Math.max(
+                  1,
+                  Math.round(shownView.center - shownView.span / 2) + 1,
+                ).toLocaleString()}
+                –
+                {Math.round(
+                  shownView.center + shownView.span / 2,
+                ).toLocaleString()}
+              </strong>
+              <span>
+                {state.source} · {formatSpan(state.sequence.length)} open ·
+                revision {work.revision}
+              </span>
+            </div>
+          </div>
+          {error && (
+            <div className="toast error" role="alert">
+              <X size={15} />
+              {error}
+              <button aria-label="Dismiss error" onClick={() => setError("")}>
+                <X size={14} />
+              </button>
+            </div>
+          )}
+          {notice && (
+            <div className="toast notice" role="status">
+              <Check size={15} />
+              {notice}
+              <button aria-label="Dismiss notice" onClick={() => setNotice("")}>
+                <X size={14} />
+              </button>
+            </div>
+          )}
+          {panel === "training" ? <Suspense fallback={<div className="loading-panel">Loading inverse design lab…</div>}><TrainingPanel work={work} onError={fail} onCreate={(sequence,name)=>{setNewSequence(sequence);setNewName(name);setModal('new');}}/></Suspense> : panel === "analysis" ? (
+            <Suspense
+              fallback={
+                <div className="loading-panel">
+                  Loading optimization studio…
+                </div>
+              }
+            >
+              <OptimizationPanel
+                state={state}
+                onRecord={action}
+                onAnnotate={annotate}
+                onError={fail}
+                onShowGuides={async guides=>{const g=guides.find(g=>Number.isFinite(g.position)&&(!g.chrom||g.chrom===state.chrom))||guides[0];if(!g||!Number.isFinite(g.position))return fail('Selected guides need genomic positions to display them.');if(g.chrom&&g.chrom!==state.chrom||g.position<state.start||g.position+23>state.end){if(state.genome==='custom')return fail('This guide is outside the custom sequence.');await loadRegion(state.genome,g.chrom||state.chrom,Math.max(0,g.position-30),g.position+100,72);}await action('view',{center:g.position+11,span:72,rotation:0});await action('overlay',{key:'crispr',enabled:true});setPanel('explore');}}
+              />
+            </Suspense>
+          ) : (
+            <div className="browser-layout">
+              <div className="browser-main">
+                <section className="browser-card">
+                  <div className="viewer-toolbar">
+                    <div className="viewer-tabs">
+                      <span className="active">
+                        <Dna size={16} />
+                        Genome view
+                      </span>
+                      <button
+                        onClick={() => {
+                          action("view", {
+                            sequence2d: !state.view.sequence2d,
+                          }).catch(() => {});
+                        }}
+                      >
+                        {state.view.sequence2d ? (
+                          <Eye size={15} />
+                        ) : (
+                          <EyeOff size={15} />
+                        )}
+                        2D tracks
+                      </button>
+                    </div>
+                    <div className="viewer-tools">
+                      <button
+                        aria-label="Pan left"
+                        disabled={historyIndex !== null}
+                        onClick={() =>
+                          updateView({ center: view.center - view.span * 0.3 })
+                        }
+                      >
+                        <ChevronLeft size={15} />
+                      </button>
+                      <button
+                        aria-label="Pan right"
+                        disabled={historyIndex !== null}
+                        onClick={() =>
+                          updateView({ center: view.center + view.span * 0.3 })
+                        }
+                      >
+                        <ChevronRight size={15} />
+                      </button>
+                      <span className="divider" />
+                      <button
+                        aria-label="Zoom out"
+                        disabled={historyIndex !== null}
+                        onClick={() => zoom(2)}
+                      >
+                        <Minus size={15} />
+                      </button>
+                      <span className="zoom-level">
+                        {formatSpan(shownView.span)}
+                      </span>
+                      <button
+                        aria-label="Zoom in"
+                        disabled={historyIndex !== null}
+                        onClick={() => zoom(0.5)}
+                      >
+                        <Plus size={15} />
+                      </button>
+                      <button
+                        title="Reset horizontal view"
+                        onClick={() =>
+                          updateView({
+                            center: state.start + state.sequence.length / 2,
+                            span: 72,
+                            rotation: 0,
+                          })
+                        }
+                      >
+                        <RotateCcw size={14} />
+                      </button>
+                    </div>
+                  </div>
+                  {state.view.sequence2d && (
+                    <SequenceTracks
+                      state={state}
+                      view={shownView}
+                      data={data}
+                      onSelect={selectFeature}
+                      onHover={setHover}
+                      onRange={selectRange}
+                      peers={peers}
+                    />
+                  )}
+                  <div
+                    className="scene"
+                    onWheel={(e) => zoom(Math.exp(e.deltaY * 0.002))}
+                  >
+                    <div className="scene-heading">
+                      <span className="eyebrow">
+                        {shownView.span >= 5e6
+                          ? "CHROMOSOME OVERVIEW"
+                          : shownView.span > 3000
+                            ? "DNA STRUCTURE · COARSE LEVEL OF DETAIL"
+                            : "MOLECULAR VIEW"}
+                      </span>
+                      <span className="scene-live">
+                        {loadingTiles || busy ? (
+                          <>
+                            <Loader2 size={11} className="spin" />
+                            {busy || "Streaming region"}
+                          </>
+                        ) : (
+                          <>
+                            <span className="status-dot" />{" "}
+                            {shownView.span <= 180
+                              ? "Base-pair detail"
+                              : "Adaptive level of detail"}
+                          </>
+                        )}
+                      </span>
+                    </div>
+                    <SceneBoundary>
+                      <Suspense
+                        fallback={
+                          <div className="scene-fallback">
+                            Loading 3D genome…
+                          </div>
+                        }
+                      >
+                        <GenomeScene
+                          state={state}
+                          view={shownView}
+                          data={data}
+                          chromosomes={chromosomes}
+                          onSelect={selectFeature}
+                          onHover={setHover}
+                          peers={peers}
+                          onChromosome={(c) =>
+                            navigate({ chrom: c.name, start: 0, end: c.size })
+                          }
+                        />
+                      </Suspense>
+                    </SceneBoundary>
+                    {hover && (
+                      <div className="molecule-tooltip">
+                        <span>{hover.kind}</span>
+                        <strong>{hover.name || hover.label}</strong>
+                        <small>
+                          {hover.description ||
+                            `${state.chrom}:${(hover.start + 1).toLocaleString()}–${hover.end.toLocaleString()}`}
+                        </small>
+                        <small>Click to inspect</small>
+                      </div>
+                    )}
+                    <div className="scene-bottom">
+                      <div className="base-legend">
+                        {Object.entries(BASE_COLORS)
+                          .filter(([b]) => b !== "N")
+                          .map(([b, c]) => (
+                            <span key={b}>
+                              <i style={{ background: c }} />
+                              {b}
+                            </span>
+                          ))}
+                        <span className="legend-detail">
+                          Watson–Crick pairing
+                        </span>
+                      </div>
+                      <span>Scroll to zoom · rotate with the slider</span>
+                    </div>
+                  </div>
+                  <div className="view-footer">
+                    <div className="lod-switch">
+                      {[
+                        ["Bases", 72],
+                        ["Helix", 500],
+                        ["Gene", 20000],
+                        ["Chromosomes", 300000000],
+                      ].map(([label, span]) => (
+                        <button
+                          key={label}
+                          className={
+                            (span === 72 && shownView.span <= 180) ||
+                            (span === 500 &&
+                              shownView.span > 180 &&
+                              shownView.span <= 3000) ||
+                            (span === 20000 &&
+                              shownView.span > 3000 &&
+                              shownView.span < 5e6) ||
+                            (span === 300000000 && shownView.span >= 5e6)
+                              ? "active"
+                              : ""
+                          }
+                          onClick={() => updateView({ span })}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="rotate-control">
+                      Rotation{" "}
+                      <input
+                        aria-label="Rotate DNA"
+                        type="range"
+                        min="-3.14"
+                        max="3.14"
+                        step=".03"
+                        value={shownView.rotation}
+                        onChange={(e) =>
+                          updateView({ rotation: Number(e.target.value) })
+                        }
+                      />
+                    </label>
+                  </div>
+                  {stream && (
+                    <div className="stream-note">
+                      Browsing a streamed reference region.{" "}
+                      <button onClick={openStream}>
+                        Open this region for editing
+                      </button>
+                    </div>
+                  )}
+                </section>
+                {panel === "history" ? (
+                  <section className="history-panel">
+                    <div className="panel-header">
+                      <div>
+                        <span className="eyebrow">EVERY CHANGE, CAPTURED</span>
+                        <h2>Version history & replay</h2>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setHistoryIndex(null);
+                          setPlaying(false);
+                        }}
+                      >
+                        Return to live
+                      </button>
+                    </div>
+                    <div className="replay-controls">
+                      <button
+                        className="primary"
+                        onClick={() => {
+                          if (playing) setPlaying(false);
+                          else {
+                            if (
+                              historyIndex === null ||
+                              historyIndex >= work.events.length
+                            )
+                              setHistoryIndex(0);
+                            setPlaying(true);
+                          }
+                        }}
+                      >
+                        {playing ? <Pause size={15} /> : <Play size={15} />}{" "}
+                        {playing ? "Pause" : "Play replay"}
+                      </button>
+                      <button
+                        aria-label="Stop replay"
+                        onClick={() => {
+                          setPlaying(false);
+                          setHistoryIndex(0);
+                        }}
+                      >
+                        <Square size={14} />
+                      </button>
+                      <select
+                        aria-label="Replay speed"
+                        value={speed}
+                        onChange={(e) => setSpeed(Number(e.target.value))}
+                      >
+                        <option value="1">1× real time</option>
+                        <option value="5">5×</option>
+                        <option value="20">20×</option>
+                        <option value="100">100×</option>
+                      </select>
+                      <span>
+                        Revision {historyIndex ?? work.revision} of{" "}
+                        {work.revision}
+                      </span>
+                    </div>
+                    <input
+                      className="timeline-slider"
+                      aria-label="History revision"
+                      type="range"
+                      min="0"
+                      max={work.revision}
+                      value={historyIndex ?? work.revision}
+                      onChange={(e) => {
+                        setHistoryIndex(Number(e.target.value));
+                        setPlaying(false);
+                      }}
+                    />
+                    <div className="diff-toolbar">
+                      <h3>Sequence changes</h3>
+                      <label>
+                        Compare against revision{" "}
+                        <input
+                          aria-label="Diff base revision"
+                          type="number"
+                          min="0"
+                          max={work.revision}
+                          value={diffFrom}
+                          onChange={(e) => setDiffFrom(Number(e.target.value))}
+                        />
+                      </label>
+                      <button
+                        disabled={historyIndex === null}
+                        onClick={async () => {
+                          await action("restore", { revision: historyIndex });
+                          setHistoryIndex(null);
+                          setPlaying(false);
+                          setNotice("Version restored as a new revision.");
+                        }}
+                      >
+                        Restore this version
+                      </button>
+                    </div>
+                    <div className="diff-view">
+                      {diff.length ? (
+                        diff.map((p, i) => (
+                          <span
+                            key={i}
+                            className={
+                              p.added
+                                ? "diff-added"
+                                : p.removed
+                                  ? "diff-removed"
+                                  : ""
+                            }
+                          >
+                            {p.value}
+                          </span>
+                        ))
+                      ) : (
+                        <span>No sequence changes.</span>
+                      )}
+                    </div>
+                    <div className="history-events">
+                      {work.events
+                        .slice()
+                        .reverse()
+                        .map((e) => (
+                          <button
+                            className={
+                              historyIndex === e.revision ? "active" : ""
+                            }
+                            key={e.id}
+                            onClick={() => {
+                              setHistoryIndex(e.revision);
+                              setPlaying(false);
+                            }}
+                          >
+                            <span
+                              className="event-dot"
+                              style={{ background: e.color }}
+                            />
+                            <span>
+                              <strong>{e.userName}</strong>{" "}
+                              {{
+                                load: "opened a sequence",
+                                edit: "edited DNA",
+                                annotation: "added an annotation",
+                                removeAnnotation: "removed an annotation",
+                                overlay: "changed a layer",
+                                view: "changed the view",
+                                analysis: "ran an analysis",
+                                restore: "restored a version",
+                                rename: "renamed the workspace",
+                                track: "added a UCSC track",
+                                selection: "selected a range",
+                              }[e.type] || e.type}
+                              <small>
+                                {new Date(e.time).toLocaleString()} · revision{" "}
+                                {e.revision}
+                                {e.type === "edit" &&
+                                  ` · ${e.payload.end - e.payload.start} bases replaced by ${e.payload.sequence.length}`}
+                              </small>
+                            </span>
+                            <ChevronRight size={14} />
+                          </button>
+                        ))}
+                    </div>
+                  </section>
+                ) : (
+                  <section className="editor-panel">
+                    <div className="panel-header">
+                      <div>
+                        <span className="eyebrow">
+                          {panel === "edit"
+                            ? "EDIT THE GENOME"
+                            : "YOUR WORKING SEQUENCE"}
+                        </span>
+                        <h2>
+                          {panel === "edit"
+                            ? "Sequence editor"
+                            : "Sequence & annotations"}
+                        </h2>
+                      </div>
+                      <button
+                        onClick={() =>
+                          download(
+                            "biolens-sequence.fasta",
+                            ">" +
+                              state.name +
+                              " " +
+                              state.genome +
+                              " " +
+                              state.chrom +
+                              ":" +
+                              (state.start + 1) +
+                              "-" +
+                              state.end +
+                              "\n" +
+                              (state.sequence.match(/.{1,80}/g) || []).join(
+                                "\n",
+                              ),
+                            "text/plain",
+                          )
+                        }
+                      >
+                        <Download size={14} />
+                        FASTA
+                      </button>
+                    </div>
+                    <div className="sequence-preview">
+                      {state.sequence
+                        .slice(
+                          Math.max(0, range.start - 20),
+                          Math.min(state.sequence.length, range.end + 60),
+                        )
+                        .split("")
+                        .map((b, i) => {
+                          const index = Math.max(0, range.start - 20) + i;
+                          return (
+                            <button
+                              title={"Position " + (state.start + index + 1)}
+                              key={index}
+                              style={{ color: BASE_COLORS[b] }}
+                              className={
+                                index >= range.start && index < range.end
+                                  ? "selected"
+                                  : ""
+                              }
+                              onClick={() =>
+                                selectRange({ start: index, end: index + 1 })
+                              }
+                            >
+                              {b}
+                            </button>
+                          );
+                        })}
+                      {!state.sequence && (
+                        <p>
+                          Open a UCSC region or create your own sequence to
+                          start editing.
+                        </p>
+                      )}
+                    </div>
+                    <div className="editor-grid">
+                      <div>
+                        <div className="range-fields">
+                          <label>
+                            Start (local, 0-based)
+                            <input
+                              aria-label="Edit start"
+                              type="number"
+                              min="0"
+                              max={state.sequence.length}
+                              value={range.start}
+                              onChange={(e) =>
+                                setRange((r) => ({
+                                  ...r,
+                                  start: Number(e.target.value),
+                                }))
+                              }
+                            />
+                          </label>
+                          <label>
+                            End (exclusive)
+                            <input
+                              aria-label="Edit end"
+                              type="number"
+                              min="0"
+                              max={state.sequence.length}
+                              value={range.end}
+                              onChange={(e) =>
+                                setRange((r) => ({
+                                  ...r,
+                                  end: Number(e.target.value),
+                                }))
+                              }
+                            />
+                          </label>
+                        </div>
+                        <label className="field-label">
+                          Replacement / inserted sequence
+                        </label>
+                        <textarea
+                          aria-label="Replacement DNA"
+                          className="dna-input"
+                          placeholder="ACGT… (empty replacement deletes selection)"
+                          value={editSequence}
+                          onChange={(e) =>
+                            setEditSequence(e.target.value.toUpperCase())
+                          }
+                        />
+                        <div className="inline-actions">
+                          <button
+                            className="primary"
+                            onClick={() => applyEdit("replace")}
+                            disabled={historyIndex !== null}
+                          >
+                            <Save size={14} />
+                            Replace
+                          </button>
+                          <button
+                            onClick={() => applyEdit("insert")}
+                            disabled={historyIndex !== null}
+                          >
+                            <Plus size={14} />
+                            Insert
+                          </button>
+                          <button
+                            onClick={() => applyEdit("delete")}
+                            disabled={historyIndex !== null}
+                          >
+                            <Scissors size={14} />
+                            Delete
+                          </button>
+                        </div>
+                        <small>
+                          Edits apply to the open sequence and are saved with
+                          your identity and timestamp.
+                        </small>
+                      </div>
+                      <div className="annotation-form">
+                        <label className="field-label">
+                          Annotate selected range
+                        </label>
+                        <input
+                          aria-label="Annotation label"
+                          placeholder="e.g. Promoter candidate"
+                          value={annotation}
+                          onChange={(e) => setAnnotation(e.target.value)}
+                        />
+                        <div className="inline-actions">
+                          <input
+                            aria-label="Annotation color"
+                            type="color"
+                            value={color}
+                            onChange={(e) => setColor(e.target.value)}
+                          />
+                          <button
+                            onClick={() => annotate()}
+                            disabled={!annotation || historyIndex !== null}
+                          >
+                            <Tag size={14} />
+                            Add annotation
+                          </button>
+                        </div>
+                        <div className="annotation-list">
+                          {state.annotations.map((a) => (
+                            <div key={a.id}>
+                              <span
+                                className="layer-color"
+                                style={{ background: a.color }}
+                              />
+                              <button
+                                onClick={() =>
+                                  selectRange({ start: a.start, end: a.end })
+                                }
+                              >
+                                {a.label}{" "}
+                                <small>
+                                  {a.start}–{a.end}
+                                </small>
+                              </button>
+                              <button
+                                title="Remove annotation"
+                                onClick={() =>
+                                  action("removeAnnotation", {
+                                    id: a.id,
+                                  }).catch(() => {})
+                                }
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          ))}
+                          {!state.annotations.length && (
+                            <p>
+                              Your annotations appear in both the 2D and 3D
+                              views.
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                )}
+              </div>
+              <aside className="inspector">
+                <div className="panel-header">
+                  <h3>
+                    <MousePointer2 size={15} />
+                    Inspector
+                  </h3>
+                  <span className="chip">
+                    {selected ? "SELECTED" : "EXPLORE"}
+                  </span>
+                </div>
+                {selected ? (
+                  <div className="inspection">
+                    <span className="eyebrow">{selected.kind}</span>
+                    <h2>{decode(selected.name || selected.label)}</h2>
+                    <p>
+                      {decode(
+                        selected.description ||
+                          "Genomic feature in the selected interval.",
+                      )}
+                    </p>
+                    <dl>
+                      <dt>Assembly</dt>
+                      <dd>{state.genome}</dd>
+                      <dt>Chromosome</dt>
+                      <dd>{state.chrom}</dd>
+                      <dt>Start</dt>
+                      <dd>{(selected.start + 1).toLocaleString()}</dd>
+                      <dt>End</dt>
+                      <dd>{selected.end.toLocaleString()}</dd>
+                      {selected.strand && (
+                        <>
+                          <dt>Strand</dt>
+                          <dd>{selected.strand}</dd>
+                        </>
+                      )}
+                    </dl>
+                    {selected.details && (
+                      <details open>
+                        <summary>UCSC feature details</summary>
+                        <div className="feature-details">
+                          {Object.entries(selected.details).map(([k, v]) => (
+                            <div key={k}>
+                              <span>{k}</span>
+                              <code>{String(v)}</code>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                    <a
+                      className="button ucsc-link"
+                      href={
+                        selected.url ||
+                        `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${state.genome}&position=${state.chrom}:${selected.start + 1}-${selected.end}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open in UCSC
+                      <ArrowUpRight size={14} />
+                    </a>
+                    <button
+                      onClick={() => {
+                        if (selected.end - selected.start <= 100000)
+                          loadRegion(
+                            state.genome,
+                            state.chrom,
+                            selected.start,
+                            selected.end,
+                            Math.max(12, selected.end - selected.start),
+                          );
+                      }}
+                    >
+                      Open feature sequence
+                    </button>
+                  </div>
+                ) : (
+                  <div className="inspector-empty">
+                    <MousePointer2 size={28} />
+                    <h3>Follow your curiosity</h3>
+                    <p>
+                      Hover over a base or track for a quick look. Click a
+                      feature to inspect its coordinates and UCSC metadata.
+                    </p>
+                  </div>
+                )}
+                <div className="inspector-section">
+                  <span className="eyebrow">OPEN SEQUENCE</span>
+                  <div className="stat-row">
+                    <span>Length</span>
+                    <strong>{state.sequence.length.toLocaleString()} bp</strong>
+                  </div>
+                  <div className="stat-row">
+                    <span>GC content</span>
+                    <strong>
+                      {state.sequence.length
+                        ? (
+                            ((state.sequence.match(/[GC]/g) || []).length /
+                              state.sequence.length) *
+                            100
+                          ).toFixed(1)
+                        : "0"}
+                      %
+                    </strong>
+                  </div>
+                  <div className="stat-row">
+                    <span>Annotations</span>
+                    <strong>{state.annotations.length}</strong>
+                  </div>
+                  <div className="stat-row">
+                    <span>Data source</span>
+                    <strong>{state.source}</strong>
+                  </div>
+                </div>
+                <div className="inspector-section">
+                  <span className="eyebrow">COLLABORATORS</span>
+                  {[user, ...peers.map((p) => p.user)]
+                    .filter(
+                      (u, i, a) => a.findIndex((x) => x.id === u.id) === i,
+                    )
+                    .map((u) => (
+                      <div key={u.id} className="collaborator">
+                        <span
+                          style={{ background: u.color + "25", color: u.color }}
+                        >
+                          {u.name[0]}
+                        </span>
+                        <div>
+                          <strong>
+                            {u.name}
+                            {u.id === user.id ? " (you)" : ""}
+                          </strong>
+                          <small>
+                            {u.guest
+                              ? "Guest researcher"
+                              : "Signed-in researcher"}
+                          </small>
+                        </div>
+                        <span className="status-dot" />
+                      </div>
+                    ))}
+                  <small>
+                    Edits, annotations and view changes are recorded in the
+                    shared timeline.
+                  </small>
+                </div>
+                <div className="inspector-tip">
+                  <GitBranch size={18} />
+                  <strong>Every idea has a history.</strong>
+                  <p>
+                    Compare revisions, replay your work, or return to an earlier
+                    version.
+                  </p>
+                  <button
+                    className="text-button"
+                    onClick={() => setPanel("history")}
+                  >
+                    Explore version history
+                    <ChevronRight size={13} />
+                  </button>
+                </div>
+              </aside>
+            </div>
+          )}
+          <footer className="app-footer">
+            <span>
+              <span className={"status-dot " + (!online ? "offline" : "")} />
+              {online
+                ? "Collaboration connected"
+                : "Collaboration reconnecting"}
+            </span>
+            <span>
+              UCSC reference data · edited sequences are workspace copies
+            </span>
+            <span>
+              {state.genome} · {state.chrom} ·{" "}
+              {state.sequence.length.toLocaleString()} bp
+            </span>
+          </footer>
+        </main>
+      </div>
+      {modal === "new" && (
+        <Modal title="Create a DNA sequence" onClose={() => setModal(null)}>
+          <p>
+            Start with a blank molecule or paste DNA / FASTA. Your original
+            reference work stays in its workspace.
+          </p>
+          <label className="field-label">Workspace name</label>
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <label className="field-label">DNA sequence (optional)</label>
+          <textarea
+            className="dna-input tall"
+            aria-label="New DNA sequence"
+            value={newSequence}
+            onChange={(e) =>
+              setNewSequence(
+                e.target.value
+                  .replace(/^>.*$/gm, "")
+                  .replace(/\s/g, "")
+                  .toUpperCase(),
+              )
+            }
+            placeholder="ACGTACGT…"
+          />
+          <button className="primary" onClick={newDocument}>
+            <FilePlus size={15} />
+            Create workspace
+          </button>
+        </Modal>
+      )}
+      {modal === "rename" && (
+        <Modal title="Rename workspace" onClose={() => setModal(null)}>
+          <input
+            aria-label="Workspace name"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+          />
+          <button
+            className="primary"
+            onClick={async () => {
+              await action("rename", { name: newName });
+              setModal(null);
+              refreshList();
+            }}
+          >
+            Save name
+          </button>
+        </Modal>
+      )}
+      {modal === "share" && (
+        <Modal
+          title="Collaborate on this genome"
+          onClose={() => setModal(null)}
+        >
+          <p>
+            Anyone with this invitation can join and edit this workspace. Each
+            participant gets a named cursor, and every change is attributed in
+            the timeline.
+          </p>
+          <label className="field-label">Workspace invitation</label>
+          <input readOnly aria-label="Invitation link" value={invite} />
+          <button
+            className="primary"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(invite);
+                setNotice("Invitation copied.");
+              } catch {
+                setNotice("Select and copy the invitation link above.");
+              }
+            }}
+          >
+            <Share2 size={15} />
+            Copy invitation
+          </button>
+          <small>
+            Creating a new invitation replaces the previous link. Existing
+            members keep access.
+          </small>
+        </Modal>
+      )}
+      {modal === "auth" && (
+        <Modal
+          title={user.guest ? "Save your research" : "Your account"}
+          onClose={() => setModal(null)}
+        >
+          {!user.guest && (
+            <>
+              <p>Signed in as {user.name}.</p>
+              <button
+                onClick={async () => {
+                  await api("/auth/logout", {});
+                  location.reload();
+                }}
+              >
+                Sign out
+              </button>
+            </>
+          )}
+          <div className="auth-tabs">
+            <button
+              className={authMode === "register" ? "active" : ""}
+              onClick={() => setAuthMode("register")}
+            >
+              Create account
+            </button>
+            <button
+              className={authMode === "login" ? "active" : ""}
+              onClick={() => setAuthMode("login")}
+            >
+              Sign in
+            </button>
+          </div>
+          <p>
+            {authMode === "register"
+              ? "Your guest workspace, edits and history will be saved to your account."
+              : "Open your saved sequences and version history."}
+          </p>
+          <form onSubmit={signIn}>
+            {authMode === "register" && (
+              <>
+                <label className="field-label">Name</label>
+                <input
+                  required
+                  aria-label="Your name"
+                  value={auth.name}
+                  onChange={(e) => setAuth({ ...auth, name: e.target.value })}
+                />
+              </>
+            )}
+            <label className="field-label">Email</label>
+            <input
+              type="email"
+              required
+              aria-label="Email"
+              value={auth.email}
+              onChange={(e) => setAuth({ ...auth, email: e.target.value })}
+            />
+            <label className="field-label">
+              Password (at least 10 characters)
+            </label>
+            <input
+              type="password"
+              minLength={10}
+              required
+              aria-label="Password"
+              value={auth.password}
+              onChange={(e) => setAuth({ ...auth, password: e.target.value })}
+            />
+            <button className="primary" type="submit">
+              <LogIn size={15} />
+              {authMode === "register" ? "Create account & save" : "Sign in"}
+            </button>
+          </form>
+        </Modal>
+      )}
+      {modal === "tracks" && (
+        <Modal title="UCSC track catalog" onClose={() => setModal(null)}>
+          <p>
+            Add an annotation or signal track for the open sequence.
+            Availability and values come directly from UCSC.
+          </p>
+          <input
+            aria-label="Filter tracks"
+            placeholder="Search tracks (e.g. H3K27ac, methylation)…"
+            value={trackFilter}
+            onChange={(e) => setTrackFilter(e.target.value)}
+          />
+          <div className="catalog-list">
+            {catalog
+              .filter((t) =>
+                (t.id + " " + t.label + " " + t.description)
+                  .toLowerCase()
+                  .includes(trackFilter.toLowerCase()),
+              )
+              .slice(0, 100)
+              .map((t) => (
+                <button
+                  key={t.id}
+                  onClick={async () => {
+                    setBusy("Loading UCSC track");
+                    try {
+                      await action("track", {
+                        id: t.id,
+                        kind: /h3k27ac/i.test(t.id)
+                          ? "acetylation"
+                          : /meth/i.test(t.id)
+                            ? "methylation"
+                            : /genePred/i.test(t.type)
+                              ? "genes"
+                              : /cons/i.test(t.id)
+                                ? "conservation"
+                                : "custom",
+                      });
+                      setModal(null);
+                    } finally {
+                      setBusy("");
+                    }
+                  }}
+                >
+                  <div>
+                    <strong>{t.label}</strong>
+                    <small>
+                      {t.id} · {t.type}
+                    </small>
+                    <p>{t.description}</p>
+                  </div>
+                  <Plus size={17} />
+                </button>
+              ))}
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}

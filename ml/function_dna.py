@@ -1,0 +1,128 @@
+"""Supervised function-to-DNA LoRA training and constrained inference.
+
+Small example pairs verify the training pipeline, not biological generalization.
+Use independently validated, held-out function/DNA pairs for research evaluation.
+"""
+import argparse
+import json
+import math
+import os
+import random
+from pathlib import Path
+
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM, LogitsProcessor, LogitsProcessorList
+from peft import LoraConfig, get_peft_model, PeftModel
+
+BASE_MODEL = "HuggingFaceTB/SmolLM2-135M"
+
+def report(**data):
+    print(json.dumps(data), flush=True)
+
+def prompt(function):
+    return "Function: " + function.strip() + "\nDNA: "
+
+def pair_encoding(tokenizer, pair, max_tokens):
+    prefix = tokenizer.encode(prompt(pair["function"]), add_special_tokens=False)
+    output = tokenizer.encode(pair["dna"].upper() + tokenizer.eos_token, add_special_tokens=False)
+    if len(prefix) + len(output) > max_tokens:
+        raise ValueError("A pair exceeds maxTokens. Increase maxTokens or provide a shorter complete sequence; targets are never silently truncated.")
+    return prefix + output, [-100] * len(prefix) + output
+
+def load_base():
+    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
+    tokenizer.pad_token = tokenizer.eos_token
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = AutoModelForCausalLM.from_pretrained(BASE_MODEL, torch_dtype=torch.float32)
+    return tokenizer, model.to(device), device
+
+def train(config, output):
+    seed = int(config.get("seed", 42))
+    random.seed(seed)
+    torch.manual_seed(seed)
+    torch.set_num_threads(min(8, os.cpu_count() or 1))
+    report(status="loading", message="Loading SmolLM2-135M pretrained causal language model")
+    tokenizer, base, device = load_base()
+    model = get_peft_model(base, LoraConfig(r=8, lora_alpha=16, lora_dropout=0.0, target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM"))
+    pairs = config["pairs"]
+    held_out = config.get("validationPairs", [])
+    encoded = [pair_encoding(tokenizer, p, int(config.get("maxTokens", 512))) for p in pairs]
+    validation = [pair_encoding(tokenizer, p, int(config.get("maxTokens", 512))) for p in held_out]
+    parameters = sum(p.numel() for p in model.parameters())
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    report(status="training", parameters=parameters, trainableParameters=trainable, device=device)
+    optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=float(config.get("learningRate", 0.001)))
+    steps = int(config.get("steps", 20))
+    losses = []
+    model.train()
+    for step in range(steps):
+        x, y = encoded[step % len(encoded)]
+        optimizer.zero_grad()
+        loss = model(input_ids=torch.tensor([x], device=device), labels=torch.tensor([y], device=device)).loss
+        if not torch.isfinite(loss):
+            raise ValueError("Training loss is not finite; reduce the learning rate.")
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        optimizer.step()
+        value = float(loss.detach().cpu())
+        losses.append(value)
+        report(status="training", step=step+1, steps=steps, loss=value)
+    model.eval()
+    def evaluate(rows):
+        if not rows:
+            return None
+        values = []
+        with torch.no_grad():
+            for x, y in rows:
+                values.append(float(model(input_ids=torch.tensor([x], device=device), labels=torch.tensor([y], device=device)).loss.cpu()))
+        return sum(values)/len(values)
+    train_loss = evaluate(encoded)
+    validation_loss = evaluate(validation)
+    out = Path(output)
+    out.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(out)
+    tokenizer.save_pretrained(out)
+    metrics = {"baseModel": BASE_MODEL, "parameters": parameters, "trainableParameters": trainable, "steps": steps, "pairs": len(pairs), "validationPairs": len(held_out), "losses": losses, "trainLoss": train_loss, "validationLoss": validation_loss, "validationPerplexity": math.exp(min(50, validation_loss)) if validation_loss is not None else None, "device": device, "seed": seed, "method": "Supervised causal language modelling with LoRA on function → DNA pairs", "limitations": "Example training data is synthetic. Training loss does not establish function, safety, or generalization. Assess held-out sequence and functional performance with validated datasets."}
+    (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    (out / "dataset.json").write_text(json.dumps(config, indent=2))
+    report(status="complete", metrics=metrics)
+
+class DNAOnly(LogitsProcessor):
+    def __init__(self, tokenizer, device):
+        allowed = []
+        for i in range(len(tokenizer)):
+            text = tokenizer.decode([i], skip_special_tokens=False)
+            if text and all(c in "ACGT" for c in text):
+                allowed.append(i)
+        if not allowed:
+            raise ValueError("Tokenizer has no DNA tokens.")
+        self.allowed = torch.tensor(allowed + [tokenizer.eos_token_id], device=device)
+    def __call__(self, input_ids, scores):
+        mask = torch.full_like(scores, -float("inf"))
+        mask[:, self.allowed] = 0
+        return scores + mask
+
+def generate(config, checkpoint):
+    torch.set_num_threads(min(8, os.cpu_count() or 1))
+    tokenizer, base, device = load_base()
+    model = PeftModel.from_pretrained(base, checkpoint).eval()
+    torch.manual_seed(int(config.get("seed", 42)))
+    encoded = tokenizer(prompt(config["function"]), return_tensors="pt").to(device)
+    with torch.no_grad():
+        output = model.generate(**encoded, max_new_tokens=int(config.get("maxTokens", 100)), do_sample=config.get("temperature", 0.0)>0, **({"temperature":config["temperature"]} if config.get("temperature",0)>0 else {}), logits_processor=LogitsProcessorList([DNAOnly(tokenizer, device)]), pad_token_id=tokenizer.eos_token_id)
+    sequence = tokenizer.decode(output[0][encoded.input_ids.shape[1]:], skip_special_tokens=True)
+    report(status="complete", sequence=sequence, function=config["function"], limitations="Model-generated candidate; requested biological function has not been experimentally verified.")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=["train", "generate"])
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    try:
+        config = json.loads(Path(args.config).read_text())
+        (train if args.command == "train" else generate)(config, args.output)
+    except Exception as error:
+        report(status="failed", error=str(error))
+        raise

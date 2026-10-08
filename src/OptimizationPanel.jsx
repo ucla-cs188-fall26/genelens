@@ -1,0 +1,375 @@
+import React, { useState } from "react";
+import {
+  FlaskConical,
+  Play,
+  Download,
+  ChevronDown,
+  CheckCircle2,
+  AlertCircle,
+  Dna,
+} from "lucide-react";
+import { tools, examples } from "../shared/examples.js";
+import { api, download } from "./api.js";
+export default function OptimizationPanel({
+  state,
+  onRecord,
+  onAnnotate,
+  onError,
+  onShowGuides,
+}) {
+  const [kind, setKind] = useState("crispr"),
+    [input, setInput] = useState(JSON.stringify(examples.crispr, null, 2)),
+    [result, setResult] = useState(null),
+    [busy, setBusy] = useState(false),
+    [showModel, setShowModel] = useState(false);
+  const change = (k) => {
+    setKind(k);
+    setInput(JSON.stringify(examples[k], null, 2));
+    setResult(null);
+  };
+  async function run() {
+    setBusy(true);
+    setResult(null);
+    try {
+      const data = JSON.parse(input),
+        r = await api("/optimize/" + kind, data);
+      setResult(r);
+      await onRecord("analysis", { kind, input: data, result: r });
+    } catch (e) {
+      onError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function useRegion() {
+    try {
+      if (["crispr", "minimal-guides", "multiplex-crispr",'population-crispr'].includes(kind)) {
+        const cs = await api("/guides", {
+          sequence: state.sequence,
+          offset: state.start,
+          target: state.chrom + ":" + (state.start + 1) + "-" + state.end,
+          chrom: state.chrom,
+        });
+        const t = state.chrom + ":" + (state.start + 1) + "-" + state.end;
+        setInput(
+          JSON.stringify(
+            {
+              ...examples[kind],
+              targets: [{ id: t, coverage: 2 }],
+              candidates: cs,
+              ...(kind==='population-crispr'?{targets:[{id:t,coverage:1}],individuals:[{id:'reference-individual',sequence:state.sequence,start:state.start}]}:{}),
+            },
+            null,
+            2,
+          ),
+        );
+      } else if (["primer", "multiplex-pcr"].includes(kind)) {
+        const center = Math.floor(state.sequence.length / 2);
+        const p = {
+          sequence: state.sequence,
+          targets: [
+            {
+              id: "region",
+              start: Math.max(0, center - 10),
+              end: Math.min(state.sequence.length, center + 10),
+            },
+          ],
+          length: 20,
+          step: 5,
+          ampliconMin: 70,
+          ampliconMax: 180,
+          tmMin: 50,
+          tmMax: 70,
+          gcMin: 0.35,
+          gcMax: 0.65,
+          pools: 2,
+          requireAll: true,
+        };
+        const candidates = await api("/primers", p);
+        setInput(
+          JSON.stringify({ ...p, candidates, targets: ["region"] }, null, 2),
+        );
+      } else if (kind === "motif")
+        setInput(
+          JSON.stringify(
+            { sequence: state.sequence, pattern: "CANNTG" },
+            null,
+            2,
+          ),
+        );
+      else if (kind === "codon")
+        setInput(
+          JSON.stringify(
+            {
+              sequence: state.sequence.slice(
+                0,
+                Math.min(600, Math.floor(state.sequence.length / 3) * 3),
+              ),
+              avoidMotifs: ["GAATTC"],
+              gcMin: 0.3,
+              gcMax: 0.7,
+            },
+            null,
+            2,
+          ),
+        );
+      else
+        onError(
+          "This tool needs structured biological inputs. Edit the example or import a JSON file.",
+        );
+    } catch (e) {
+      onError(e.message);
+    }
+  }
+  return (
+    <section className="optimization">
+      <div className="section-title">
+        <div>
+          <span className="eyebrow">COMPUTATIONAL DESIGN</span>
+          <h2>Optimization studio</h2>
+          <p>
+            Explicit constraints. Reproducible inputs. Inspectable solutions.
+          </p>
+        </div>
+        <span className="chip">
+          <FlaskConical size={14} /> HiGHS + graph & dynamic programming
+        </span>
+      </div>
+      <div className="tool-strip">
+        {tools.map(([id, label]) => (
+          <button
+            key={id}
+            className={kind === id ? "active" : ""}
+            onClick={() => change(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="studio-grid">
+        <div className="studio-input">
+          <div className="panel-header">
+            <h3>{tools.find((t) => t[0] === kind)[1]}</h3>
+            <button
+              className="text-button"
+              onClick={() => setInput(JSON.stringify(examples[kind], null, 2))}
+            >
+              Reset example
+            </button>
+          </div>
+          <p>{tools.find((t) => t[0] === kind)[2]}</p>
+          <div className="inline-actions">
+            <button onClick={useRegion}>
+              <Dna size={14} /> Use open sequence
+            </button>
+            <label className="button">
+              Import JSON
+              <input
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={async (e) => {
+                  try {
+                    const text = await e.target.files[0].text();
+                    JSON.parse(text);
+                    setInput(text);
+                  } catch (err) {
+                    onError(err.message);
+                  }
+                }}
+              />
+            </label>
+          </div>
+          <label className="field-label" htmlFor="solver-input">
+            Input model · editable JSON
+          </label>
+          <textarea
+            id="solver-input"
+            className="json-editor"
+            spellCheck="false"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <button className="primary run-solver" disabled={busy} onClick={run}>
+            <Play size={15} />
+            {busy ? "Solving…" : "Run optimization"}
+          </button>
+          <small>
+            Examples are illustrative. Generated scores are local heuristics;
+            replace them with validated measurements.
+          </small>
+        </div>
+        <div className="studio-output">
+          <div className="panel-header">
+            <h3>Solution</h3>
+            {result && (
+              <button
+                title="Export solution"
+                onClick={() =>
+                  download(
+                    "biolens-" + kind + ".json",
+                    JSON.stringify(
+                      { kind, input: JSON.parse(input), result },
+                      null,
+                      2,
+                    ),
+                  )
+                }
+              >
+                <Download size={15} />
+              </button>
+            )}
+          </div>
+          {!result ? (
+            <div className="empty-solution">
+              <FlaskConical size={38} />
+              <h3>{busy ? "Finding a solution" : "Ready when you are"}</h3>
+              <p>
+                {busy
+                  ? "The solver runs in a separate worker so browsing and collaboration stay responsive."
+                  : "Review the input, then run the model to see its status, decisions and assumptions."}
+              </p>
+            </div>
+          ) : (
+            <>
+              <div
+                className={
+                  "solver-status " + (result.feasible === false ? "bad" : "")
+                }
+              >
+                <CheckCircle2 size={18} />
+                <div>
+                  <strong>{result.status}</strong>
+                  <span>
+                    {result.solver || "Population likelihood model"}
+                    {result.optimal ? " · optimality proven" : ""}
+                  </span>
+                </div>
+              </div>
+              {result.objective !== undefined && (
+                <div className="result-metric">
+                  <span>OBJECTIVE VALUE</span>
+                  <strong>{Number(result.objective).toFixed(4)}</strong>
+                </div>
+              )}
+              {result.assumptions && (
+                <p className="assumption">
+                  <AlertCircle size={15} />
+                  {result.assumptions}
+                </p>
+              )}
+              {result.populationCoverage!==undefined&&<div className="result-metric"><span>COHORT COVERED · REQUIRED {(result.requiredPopulationCoverage*100).toFixed(1)}%</span><strong>{(result.populationCoverage*100).toFixed(1)}%</strong></div>}
+              {result.selected?.some(g=>g.sequence&&Number.isFinite(g.position))&&<button onClick={()=>onShowGuides(result.selected)}><Dna size={15}/>View selected CRISPR guides in 3D</button>}
+              {result.selected && (
+                <div className="result-table">
+                  <div className="table-row header">
+                    <span>Selected candidate</span>
+                    <span>Position / pool</span>
+                  </div>
+                  {result.selected.map((s, i) => (
+                    <div key={i} className="table-row">
+                      <span>{typeof s === "string" ? s : s.id}</span>
+                      <span>
+                        {s.pool
+                          ? "Pool " + s.pool
+                          : s.position?.toLocaleString() ||
+                            (s.depth && s.depth + "×") ||
+                            "—"}
+                      </span>
+                    </div>
+                  ))}
+                  {!result.selected.length && <p>No feasible selection.</p>}
+                </div>
+              )}
+              {result.sequence && (
+                <>
+                  <label className="field-label">Optimized sequence</label>
+                  <pre className="sequence-result">{result.sequence}</pre>
+                </>
+              )}
+              {result.hits && (
+                <>
+                  <p>{result.hits.length} motif matches on both strands.</p>
+                  <button
+                    onClick={async () => {
+                      for (const hit of result.hits.slice(0, 100))
+                        await onAnnotate({
+                          ...hit,
+                          label: `Motif ${result.pattern} (${hit.strand})`,
+                          color: "#d2a5fa",
+                        });
+                    }}
+                  >
+                    Annotate matches (up to 100)
+                  </button>
+                </>
+              )}
+              {result.scores?.map((s) => (
+                <div className="ancestry-row" key={s.population}>
+                  <span>{s.population}</span>
+                  <strong>
+                    {(s.relativeLikelihood * 100).toFixed(1)}% relative
+                    likelihood
+                  </strong>
+                  <div style={{ width: s.relativeLikelihood * 100 + "%" }} />
+                </div>
+              ))}
+              {[
+                "fluxes",
+                "coverage",
+                "haplotypes",
+                "assignment",
+                "route",
+                "trajectory",
+                "interventions",
+              ].map(
+                (k) =>
+                  result[k] && (
+                    <details
+                      key={k}
+                      open={[
+                        "fluxes",
+                        "haplotypes",
+                        "route",
+                        "interventions",
+                      ].includes(k)}
+                    >
+                      <summary>
+                        {k.replace(/^[a-z]/, (s) => s.toUpperCase())}
+                      </summary>
+                      <pre>{JSON.stringify(result[k], null, 2)}</pre>
+                    </details>
+                  ),
+              )}
+              <details>
+                <summary>Full result and solver model</summary>
+                <pre>{JSON.stringify(result, null, 2)}</pre>
+              </details>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="saved-analyses">
+        <h3>
+          Saved runs <span className="count">{state.analyses.length}</span>
+        </h3>
+        {state.analyses
+          .slice(-8)
+          .reverse()
+          .map((a) => (
+            <button
+              key={a.id}
+              onClick={() => {
+                setKind(a.kind);
+                setInput(JSON.stringify(a.input, null, 2));
+                setResult(a.result);
+              }}
+            >
+              {tools.find((t) => t[0] === a.kind)?.[1]}{" "}
+              <span>{a.result.status}</span>
+            </button>
+          ))}
+      </div>
+    </section>
+  );
+}

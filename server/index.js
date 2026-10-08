@@ -1,0 +1,562 @@
+import express from "express";
+import http from "node:http";
+import crypto from "node:crypto";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { Worker } from "node:worker_threads";
+import { WebSocketServer, WebSocket } from "ws";
+import bcrypt from "bcryptjs";
+import { db, init, save } from "./store.js";
+import {
+  organisms,
+  chromosomes,
+  catalog,
+  region,
+  search,
+  trackData,
+  stats,
+} from "./genome.js";
+import {
+  initialState,
+  applyAction,
+  replay,
+  transformEdit,
+  dna,
+} from "../shared/model.js";
+import { discoverGuides, primerCandidates } from "./optimization.js";
+import {startTraining,progress,generate,checkpointDirectory} from './training.js';
+await init();
+const app = express(),
+  server = http.createServer(app),
+  wss = new WebSocketServer({ noServer: true, maxPayload: 20000 }),
+  peers = new Map(),
+  rates = new Map();
+const port = Number(process.env.PORT || 3001),
+  host = process.env.HOST || "127.0.0.1";
+app.disable("x-powered-by");
+app.use(express.json({ limit: "12mb" }));
+const allowedOrigin = (origin) =>
+  !origin ||
+  [
+    process.env.PUBLIC_ORIGIN,
+    `http://localhost:${port}`,
+    `http://127.0.0.1:${port}`,
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+  ]
+    .filter(Boolean)
+    .includes(origin);
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "same-origin");
+  if (!allowedOrigin(req.headers.origin))
+    return res.status(403).json({ error: "Origin not allowed." });
+  if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
+  next();
+});
+function session(req) {
+  const match = (req.headers.cookie || "").match(
+      /(?:^|;\s*)biolens=([a-f0-9]{64})/,
+    ),
+    s = match && db.sessions[match[1]];
+  return s && s.expires > Date.now() && db.users[s.userId]
+    ? { ...s, token: match[1], user: db.users[s.userId] }
+    : null;
+}
+function publicUser(u) {
+  return { id: u.id, name: u.name, color: u.color, guest: u.guest };
+}
+function authorize(req, res, next) {
+  const s = session(req);
+  if (!s)
+    return res.status(401).json({ error: "Sign in to open this workspace." });
+  req.auth = s;
+  next();
+}
+function limited(req, res, next) {
+  const k = req.ip + ":" + req.path,
+    n = rates.get(k) || { time: Date.now(), count: 0 };
+  if (Date.now() - n.time > 60000) {
+    n.time = Date.now();
+    n.count = 0;
+  }
+  n.count++;
+  rates.set(k, n);
+  if (n.count > 30)
+    return res
+      .status(429)
+      .json({ error: "Too many requests. Try again shortly." });
+  next();
+}
+function workspace(req) {
+  const w = db.workspaces[req.params.id];
+  if (!w || !w.members.includes(req.auth.userId)) {
+    const e = new Error("Workspace not found.");
+    e.status = 404;
+    throw e;
+  }
+  return w;
+}
+async function issueSession(res, u) {
+  const token = crypto.randomBytes(32).toString("hex");
+  db.sessions[token] = { userId: u.id, expires: Date.now() + 30 * 86400000 };
+  res.cookie("biolens", token, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.COOKIE_SECURE === "1",
+    maxAge: 30 * 86400000,
+    path: "/",
+  });
+  await save();
+}
+function createUser(name, guest = true) {
+  const u = {
+    id: crypto.randomUUID(),
+    name: name.slice(0, 60),
+    color: ["#66dfb1", "#ad9cfa", "#f6b96b", "#6bbdf7"][
+      Object.keys(db.users).length % 4
+    ],
+    guest,
+  };
+  db.users[u.id] = u;
+  return u;
+}
+function newWorkspace(u, name = "Untitled genome") {
+  const id = crypto.randomUUID(),
+    initial = { ...initialState(), name };
+  const w = {
+    id,
+    owner: u.id,
+    members: [u.id],
+    initial,
+    state: structuredClone(initial),
+    events: [],
+    revision: 0,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    invite: null,
+  };
+  db.workspaces[id] = w;
+  return w;
+}
+function summary(w) {
+  return {
+    id: w.id,
+    name: w.state.name,
+    revision: w.revision,
+    updatedAt: w.updatedAt,
+    owner: w.owner,
+    members: w.members.length,
+  };
+}
+function data(w) {
+  return {
+    ...w,
+    invite: undefined,
+    members: w.members.map((id) => publicUser(db.users[id])),
+  };
+}
+app.get("/api/health", (req, res) => res.json({ status: "ok", cache: stats }));
+app.get("/api/auth/me", (req, res) => {
+  const s = session(req);
+  res.json({ user: s ? publicUser(s.user) : null });
+});
+app.post("/api/auth/guest", limited, async (req, res) => {
+  let s = session(req);
+  if (s) return res.json({ user: publicUser(s.user) });
+  const u = createUser("Researcher " + (Object.keys(db.users).length + 1));
+  await issueSession(res, u);
+  res.json({ user: publicUser(u) });
+});
+app.post("/api/auth/register", limited, async (req, res) => {
+  const { email, password, name } = req.body;
+  if (
+    typeof email !== "string" ||
+    !/^\S+@\S+\.\S+$/.test(email) ||
+    email.length > 254 ||
+    typeof password !== "string" ||
+    password.length < 10 ||
+    password.length > 100 ||
+    typeof name !== "string" ||
+    !name.trim() ||
+    name.length > 60
+  )
+    return res
+      .status(400)
+      .json({
+        error: "Use a valid email, name, and a password of 10–100 characters.",
+      });
+  const normalized = email.toLowerCase();
+  if (Object.values(db.users).some((u) => u.email === normalized))
+    return res
+      .status(409)
+      .json({ error: "An account with this email already exists." });
+  const s = session(req),
+    u = s?.user.guest ? s.user : createUser(name, false);
+  u.name = name;
+  u.guest = false;
+  u.email = normalized;
+  u.passwordHash = await bcrypt.hash(password, 12);
+  await issueSession(res, u);
+  res.json({ user: publicUser(u) });
+});
+app.post("/api/auth/login", limited, async (req, res) => {
+  const { email, password } = req.body;
+  const u = Object.values(db.users).find(
+    (u) => u.email === String(email).toLowerCase(),
+  );
+  if (
+    typeof password !== "string" ||
+    password.length > 100 ||
+    !u ||
+    !(await bcrypt.compare(password, u.passwordHash || ""))
+  )
+    return res.status(401).json({ error: "Email or password is incorrect." });
+  await issueSession(res, u);
+  res.json({ user: publicUser(u) });
+});
+app.post("/api/auth/logout", async (req, res) => {
+  const s = session(req);
+  if (s) {
+    delete db.sessions[s.token];
+    for (const peer of peers.values())
+      if (peer.token === s.token) peer.socket.close(4001, "Signed out");
+    await save();
+  }
+  res.clearCookie("biolens", { path: "/" });
+  res.json({ ok: true });
+});
+app.get("/api/workspaces", authorize, (req, res) =>
+  res.json(
+    Object.values(db.workspaces)
+      .filter((w) => w.members.includes(req.auth.userId))
+      .map(summary)
+      .sort((a, b) => b.updatedAt - a.updatedAt),
+  ),
+);
+app.post("/api/workspaces", authorize, async (req, res) => {
+  const name =
+    typeof req.body.name === "string"
+      ? req.body.name.trim().slice(0, 120)
+      : "Untitled genome";
+  const w = newWorkspace(req.auth.user, name || "Untitled genome");
+  await save();
+  res.status(201).json(data(w));
+});
+app.get("/api/workspaces/:id", authorize, (req, res) =>
+  res.json(data(workspace(req))),
+);
+app.post("/api/workspaces/:id/invite", authorize, async (req, res) => {
+  const w = workspace(req);
+  if (w.owner !== req.auth.userId)
+    return res
+      .status(403)
+      .json({ error: "Only the owner can create invitations." });
+  w.invite = crypto.randomBytes(24).toString("hex");
+  await save();
+  res.json({ invite: w.invite });
+});
+app.post("/api/join", authorize, limited, async (req, res) => {
+  const w = Object.values(db.workspaces).find(
+    (w) => w.invite && w.invite === req.body.invite,
+  );
+  if (!w)
+    return res
+      .status(404)
+      .json({ error: "Invitation is invalid or was replaced." });
+  if (!w.members.includes(req.auth.userId)) w.members.push(req.auth.userId);
+  await save();
+  broadcast(w.id, {
+    type: "members",
+    members: w.members.map((id) => publicUser(db.users[id])),
+  });
+  res.json(data(w));
+});
+function broadcast(id, message) {
+  for (const p of peers.values())
+    if (p.workspaceId === id && p.socket.readyState === WebSocket.OPEN)
+      p.socket.send(JSON.stringify(message));
+}
+function presence(id) {
+  return [...peers.values()]
+    .filter((p) => p.workspaceId === id)
+    .map((p) => ({
+      connectionId: p.id,
+      user: publicUser(db.users[p.userId]),
+      cursor: p.cursor,
+    }));
+}
+app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
+  const w = workspace(req),
+    { revision, type, payload, id } = req.body;
+  if (!Number.isInteger(revision) || revision < 0 || revision > w.revision)
+    return res.status(400).json({ error: "Invalid revision." });
+  if (typeof id !== "string" || id.length > 80)
+    return res.status(400).json({ error: "An action id is required." });
+  const existing = w.events.find((e) => e.id === id);
+  if (existing) return res.json({ event: existing, workspace: data(w) });
+  let p = payload || {};
+  if (type === "restore") {
+    if (
+      !Number.isInteger(p.revision) ||
+      p.revision < 0 ||
+      p.revision > w.revision
+    )
+      throw new Error("Invalid version.");
+    p = {
+      revision: p.revision,
+      state: replay(w.initial, w.events, p.revision),
+    };
+  }
+  if (type === "track") {
+    p = await trackData(
+      w.state.genome,
+      w.state.chrom,
+      w.state.start,
+      w.state.end,
+      p.id,
+      p.kind || "custom",
+    );
+  }
+  if (revision < w.revision) {
+    const later = w.events.slice(revision);
+    if (type === "edit") {try {p = transformEdit(p, later);}catch(e){return res.status(409).json({error:e.message,workspace:data(w)});}}
+    else if (type === "annotation") {
+      const transformed = transformEdit({ ...p, sequence: "" }, later);
+      p = { ...p, start: transformed.start, end: transformed.end };
+    } else if (
+      ["load", "restore", "removeAnnotation", "analysis", "track"].includes(type)
+    )
+      return res
+        .status(409)
+        .json({
+          error: "Workspace changed. Review the latest revision and retry.",
+          workspace: data(w),
+        });
+  }
+  if (type === "load") {
+    if (
+      typeof p.genome !== "string" ||
+      typeof p.chrom !== "string" ||
+      !Number.isInteger(p.start) ||
+      p.start < 0
+    )
+      throw new Error("Invalid region.");
+    dna(p.sequence, true);
+    if (p.source === "UCSC") {
+      const trusted = await region({
+        genome: p.genome,
+        chrom: p.chrom,
+        start: p.start,
+        end: p.start + p.sequence.length,
+      });
+      if (w.revision !== revision)
+        return res
+          .status(409)
+          .json({
+            error: "Workspace changed while loading. Retry.",
+            workspace: data(w),
+          });
+      p = trusted;
+    } else {
+      p = { ...p, source: "Custom sequence", tracks: [] };
+    }
+  }
+  const event = {
+    id,
+    type,
+    payload: p,
+    userId: req.auth.userId,
+    userName: req.auth.user.name,
+    color: req.auth.user.color,
+    time: Date.now(),
+    revision: w.revision + 1,
+  };
+  const next = applyAction(w.state, event);
+  w.state = next;
+  w.events.push(event);
+  w.revision++;
+  w.updatedAt = event.time;
+  await save();
+  broadcast(w.id, { type: "event", event, revision: w.revision });
+  res.json({ event, workspace: data(w) });
+});
+app.get("/api/organisms", (req, res) => res.json(organisms));
+async function recordModelEvent(w,user,type,payload){const event={id:crypto.randomUUID(),type,payload,userId:user.id,userName:user.name,color:user.color,time:Date.now(),revision:w.revision+1};w.state=applyAction(w.state,event);w.events.push(event);w.revision++;w.updatedAt=event.time;await save();broadcast(w.id,{type:'event',event,revision:w.revision});}
+app.get('/api/workspaces/:id/models',authorize,(req,res)=>res.json(progress(workspace(req).state.models||[])));
+app.post('/api/workspaces/:id/train',authorize,limited,async(req,res)=>{const w=workspace(req),user=req.auth.user;const job=await startTraining(w.id,req.body,completed=>recordModelEvent(w,user,'training',completed));await recordModelEvent(w,user,'training',{...job,status:'loading'});res.status(202).json(job);});
+app.post('/api/workspaces/:id/generate',authorize,limited,async(req,res)=>{const w=workspace(req),model=progress(w.state.models||[]).find(m=>m.id===req.body.modelId);if(!model)throw new Error('Training run not found.');const result=await generate(w.id,model,req.body);await recordModelEvent(w,req.auth.user,'generation',{...result,modelId:model.id});res.json(result);});
+app.get('/api/workspaces/:id/models/:modelId/:file',authorize,async(req,res)=>{const w=workspace(req),model=(w.state.models||[]).find(m=>m.id===req.params.modelId);if(!model||!['adapter_model.safetensors','adapter_config.json','metrics.json','dataset.json'].includes(req.params.file))return res.status(404).json({error:'Artifact not found.'});res.download(path.join(checkpointDirectory(w.id,model.id),req.params.file));});
+app.get("/api/genome/:genome/chromosomes", async (req, res) =>
+  res.json(await chromosomes(req.params.genome)),
+);
+app.get("/api/genome/:genome/tracks", async (req, res) =>
+  res.json(await catalog(req.params.genome)),
+);
+app.get("/api/genome/:genome/search", async (req, res) =>
+  res.json(await search(req.params.genome, req.query.q)),
+);
+app.get("/api/region", async (req, res) =>
+  res.json(
+    await region({ ...req.query, tracks: req.query.tracks !== "false" }),
+  ),
+);
+app.get("/api/track", async (req, res) => {
+  const { genome, chrom, id, kind } = req.query,
+    start = Number(req.query.start),
+    end = Number(req.query.end);
+  if (
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    end <= start ||
+    end - start > 1000000
+  )
+    throw new Error("Track range must be 1–1,000,000 bases.");
+  res.json(await trackData(genome, chrom, start, end, id, kind));
+});
+app.post("/api/guides", authorize, (req, res) =>
+  res.json(
+    discoverGuides(
+      req.body.sequence,
+      req.body.offset,
+      req.body.target,
+      req.body.chrom,
+    ),
+  ),
+);
+app.post("/api/primers", authorize, (req, res) =>
+  res.json(primerCandidates(req.body)),
+);
+let activeSolvers = 0;
+app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
+  if (activeSolvers >= 2)
+    return res
+      .status(429)
+      .json({ error: "Two solver jobs are running. Try again shortly." });
+  activeSolvers++;
+  const worker = new Worker(new URL("./solver-worker.js", import.meta.url));
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () =>
+          reject(
+            new Error("Solver time limit exceeded; reduce the problem size."),
+          ),
+        35000,
+      );
+      worker.once("message", (m) => {
+        clearTimeout(timer);
+        m.error ? reject(new Error(m.error)) : resolve(m.result);
+      });
+      worker.once("error", (e) => {
+        clearTimeout(timer);
+        reject(e);
+      });
+      worker.postMessage({ kind: req.params.kind, input: req.body });
+    });
+    res.json(result);
+  } finally {
+    activeSolvers--;
+    await worker.terminate();
+  }
+});
+server.on("upgrade", (req, socket, head) => {
+  const s = session(req);
+  let url;
+  try {
+    url = new URL(req.url, "http://localhost");
+  } catch {
+    socket.destroy();
+    return;
+  }
+  const w = db.workspaces[url.searchParams.get("workspace")];
+  if (
+    url.pathname !== "/socket" ||
+    !allowedOrigin(req.headers.origin) ||
+    !s ||
+    !w?.members.includes(s.userId)
+  ) {
+    socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+    socket.destroy();
+    return;
+  }
+  wss.handleUpgrade(req, socket, head, (ws) => {
+    const id = crypto.randomUUID(),
+      peer = {
+        id,
+        socket: ws,
+        userId: s.userId,
+        token: s.token,
+        workspaceId: w.id,
+        cursor: null,
+        alive: true,
+      };
+    peers.set(id, peer);
+    ws.send(JSON.stringify({ type: "sync", workspace: data(w) }));
+    broadcast(w.id, { type: "presence", peers: presence(w.id) });
+    ws.on("pong", () => (peer.alive = true));
+    let lastCursor = 0;
+    ws.on("message", (raw) => {
+      try {
+        const m = JSON.parse(raw);
+        if (m.type === "cursor" && Date.now() - lastCursor > 50) {
+          lastCursor = Date.now();
+          const pos = Number(m.position);
+          if (
+            Number.isFinite(pos) &&
+            pos >= 0 &&
+            pos <= w.state.sequence.length
+          ) {
+            peer.cursor = pos;
+            broadcast(w.id, { type: "presence", peers: presence(w.id) });
+          }
+        }
+      } catch {}
+    });
+    ws.on("close", () => {
+      peers.delete(id);
+      broadcast(w.id, { type: "presence", peers: presence(w.id) });
+    });
+  });
+});
+const heartbeat = setInterval(() => {
+  for (const p of peers.values()) {
+    if (
+      !db.sessions[p.token] ||
+      db.sessions[p.token].expires < Date.now() ||
+      !p.alive
+    ) {
+      p.socket.terminate();
+      continue;
+    }
+    p.alive = false;
+    p.socket.ping();
+  }
+  for (const [k, v] of rates) if (Date.now() - v.time > 120000) rates.delete(k);
+}, 20000);
+heartbeat.unref();
+const dist = path.resolve("dist");
+try {
+  await fs.access(path.join(dist, "index.html"));
+  app.use(express.static(dist));
+  app.get("/{*splat}", (req, res) =>
+    res.sendFile(path.join(dist, "index.html")),
+  );
+} catch {}
+app.use((err, req, res, next) => {
+  console.error(req.path, err.message);
+  res
+    .status(err.status || 400)
+    .json({ error: err.message || "Request failed." });
+});
+server.listen(port, host, () =>
+  console.log(`BioLens server listening on http://${host}:${port}`),
+);
+for (const sig of ["SIGTERM", "SIGINT"])
+  process.on(sig, async () => {
+    for (const p of peers.values()) p.socket.close();
+    await save();
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 1000).unref();
+  });
