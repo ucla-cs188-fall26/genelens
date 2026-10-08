@@ -146,3 +146,8 @@ also show some sort of 3d representation of crispr on the specific dna that it c
 
 AlphaFold3 integration
 Also general upload of DNA sequences that can be edited or checked with AlphaFold3
+
+
+For gene editing, i should be able to simply type. Typing in the base pairs rather then requiring a seperate menu to do so.
+
+Also for annotaitons, let me drag and highlight sequences of dna
