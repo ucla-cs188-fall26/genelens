@@ -23,7 +23,10 @@ BioLens: A 3D genome browser and gene editing tool in react with React Three Fib
         There should be a collaboration feature, mutiple users can work in the same workspace editing the same DNA molecule at a time. There should be user tags like in google docs to see who is editing what. Just like google docs and this should all be captured in the timeline feature.
     Server
         Server needs to do caching, requesting data from UCSC in real time and sending parts of that to web clients. It also needs to have an authentication system to save user data like version history or custom made dna sequences or any edits they made.
+    Reverse AlphaFold2
+        Train an LLM to go from functions to dna sequences. Unlike alphafold2 where it goes from dna sequences to functions.
     Optimization problems
+        Add everything below.
                 Problem	Optimize	Constraints / inputs	Good method
         CRISPR guide selection	Maximize on-target efficiency, minimize off-targets	Must cover target genes/regions; GC%, PAM, uniqueness	MILP / weighted set cover
         Minimal CRISPR guide set	Use the fewest guides	Every desired gene/variant must be hit	Set cover / ILP
