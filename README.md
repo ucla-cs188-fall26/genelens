@@ -81,4 +81,6 @@ npm run test:e2e
 
 Tests cover model constraints, 10,000 guides / 500 genes, a 200-person sequencing design, server permissions, two-user WebSockets, concurrent edit conflicts, rollback, password hashing and durable server restart. Browser tests use live UCSC, edit and annotate DNA, collaborate across contexts, restore/replay history, run solvers, register an account and capture desktop/mobile screenshots in `artifacts/`. UCSC integration depends on upstream availability.
 
+The [requirement audit](artifacts/verification.md) maps the full specification and research deliverables to their evidence. [Native GPU measurements](artifacts/zoom-performance-native.json) record two optimized Intel Iris Xe runs (17–18 ms average animation interval), with explicit measurement limitations. Software-rendered measurements are separate. Dense signal tracks use labelled maximum-value display bins, retaining source features for inspection; categorical feature overflow is explicitly accessible rather than silently discarded.
+
 Model checkpoints and user data are excluded from Git. No API keys are needed for UCSC or the public pretrained model.

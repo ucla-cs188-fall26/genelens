@@ -1,4 +1,8 @@
 {
+  "data_source": "SIMULATED",
+  "accounting_revision": "Rejected molecules stop at prefix even when recovery extends beyond deadline; accepted partial reads continue sequencing.",
+  "coverage_revision": "reads counts every physically crossed junction including unfinished deadline segments; completed_reads separately counts completed processing; Bayesian evidence remains one event per completed read.",
+  "regeneration": "Full 1008-run suite executed after both accounting and coverage corrections; prior CSVs and figures overwritten with actual regenerated results.",
   "simulation": {
     "seed": 42,
     "genome_size": 200000,

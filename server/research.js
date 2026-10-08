@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { pythonRuntime } from "./python.js";
+import { pythonRuntime, trackPython, stopPython } from "./python.js";
 let active = 0;
 export async function runResearch(kind, payload) {
   if (!["rare", "tissue", "nanopore"].includes(kind))
@@ -27,8 +27,9 @@ export async function runResearch(kind, payload) {
       );
       let output = "",
         errors = "";
+      trackPython(child);
       const timer = setTimeout(() => {
-        child.kill();
+        void stopPython(child);
         reject(
           new Error(
             "Research job exceeded three minutes. Reduce case count, horizon or solver time limit.",
@@ -38,7 +39,7 @@ export async function runResearch(kind, payload) {
       child.stdout.on("data", (data) => {
         output += data;
         if (output.length > 12000000) {
-          child.kill();
+          void stopPython(child);
           reject(
             new Error(
               "Research output exceeded 12 MB. Use the standalone experiment runner for large cohorts.",

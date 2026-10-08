@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
+import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
 export const TRACK_COLORS = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -24,6 +25,8 @@ export default function SequenceTracks({
     right = 980,
     w = right - left,
     x = (p) => left + ((p - min) / view.span) * w;
+  const maxima = useMemo(() => new Map((data?.tracks || []).map((track) =>
+    [track.id, signalMaximum(track.features)])),[data?.tracks]);
   const rows = (data?.tracks || []).filter(
       (t) => state.overlays[t.kind] !== false && state.overlays[t.id] !== false,
     ),
@@ -96,7 +99,7 @@ export default function SequenceTracks({
           );
         })}
         <text x="14" y="45" className="svg-label">
-          {baseVisible ? "Reference DNA" : "Sequence interval"}
+          {baseVisible ? (data?.genome==="custom"||(data===state&&state.sequence!==state.reference)?"Working DNA":"Reference DNA") : "Sequence interval"}
         </text>
         {baseVisible ? (
           Array.from({ length: Math.ceil(view.span) }, (_, i) => {
@@ -137,7 +140,14 @@ export default function SequenceTracks({
             </text>
           </>
         )}
-        {rows.map((t, row) => (
+        {rows.map((t, row) => {
+          const signal = isSignalTrack(t);
+          const visible=t.features.filter(feature=>feature.end>min&&feature.start<max);
+          let displayed=visible;
+          if(signal)displayed=projectSignal(visible,min,max,140);
+          const overflow=!signal&&displayed.length>300?displayed.length-300:0;
+          if(overflow)displayed=displayed.slice(0,300);
+          return (
           <g key={t.id}>
             <text x="14" y={top + row * rowHeight + 12} className="svg-label">
               {t.label || t.kind}
@@ -149,28 +159,11 @@ export default function SequenceTracks({
               y2={top + row * rowHeight + 18}
               stroke="#22323c"
             />
-            {t.features
-              .filter((f) => f.end > min && f.start < max)
-              .slice(0, 1000)
+            {displayed
               .map((f, i) => {
                 const fx = x(Math.max(min, f.start)),
                   fw = Math.max(2, x(Math.min(max, f.end)) - fx),
-                  signal =
-                    /wig/i.test(t.type || "") ||
-                    t.kind === "conservation" ||
-                    t.kind === "acetylation",
-                  value = signal
-                    ? Math.max(
-                        0,
-                        Math.min(
-                          1,
-                          f.value /
-                            (t.kind === "conservation"
-                              ? 1
-                              : Math.max(1, ...t.features.map((f) => f.value))),
-                        ),
-                      )
-                    : 1,
+                  value = signal ? normalizedSignal(f.value,t.kind==="conservation"?1:maxima.get(t.id)) : 1,
                   y = top + row * rowHeight;
                 return (
                   <g
@@ -202,6 +195,14 @@ export default function SequenceTracks({
                   </g>
                 );
               })}
+            {overflow>0&&<text x={right} y={top+row*rowHeight+12} textAnchor="end" fill="#f3b776" fontSize="10"
+              stroke="#0d171d" strokeWidth="3" paintOrder="stroke"
+              role="button" tabIndex="0" aria-label={`Inspect ${overflow} additional ${t.kind} features`}
+              onKeyDown={(event)=>{if(["Enter"," "].includes(event.key)){event.preventDefault();event.currentTarget.dispatchEvent(new MouseEvent("click",{bubbles:true}));}}}
+              onClick={()=>onSelect({kind:"Track overflow",name:`${overflow} additional ${t.label||t.kind} features`,start:min,end:max,
+                details:{visibleFeatureCount:visible.length,displayedFeatureCount:300,additionalFeatures:visible.slice(300)}})}>
+              Showing 300 / {visible.length} · click for additional features
+            </text>}
             {!t.features.length && (
               <text
                 x={left + 10}
@@ -213,7 +214,7 @@ export default function SequenceTracks({
               </text>
             )}
           </g>
-        ))}
+        );})}
         <text
           x="14"
           y={top + rows.length * rowHeight + 12}

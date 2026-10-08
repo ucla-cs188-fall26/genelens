@@ -31,6 +31,7 @@ import {
   checkpointDirectory,
 } from "./training.js";
 import { runResearch, researchArtifacts, artifactPath } from "./research.js";
+import { stopAllPython } from "./python.js";
 await init();
 const app = express(),
   server = http.createServer(app),
@@ -639,6 +640,7 @@ for (const sig of ["SIGTERM", "SIGINT"])
   process.on(sig, async () => {
     for (const p of peers.values()) p.socket.close();
     await save();
+    await stopAllPython();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 1000).unref();
   });

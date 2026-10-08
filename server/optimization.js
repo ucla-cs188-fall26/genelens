@@ -441,7 +441,9 @@ async function primers(input, multiplex) {
   const targets = targetRequirements(input),
     m = new Model(multiplex),
     vars = ps.map((p) =>
-      m.variable(multiplex ? number(p.value, 1) : number(p.cost, 1)),
+      m.variable(multiplex
+        ? number(p.value, 1) * new Set(p.targets.filter(id=>targets.some(t=>t.id===id))).size
+        : number(p.cost, 1)),
     );
   const pools = number(input.pools, 1);
   if (!Number.isInteger(pools) || pools < 1 || pools > 12)
@@ -509,7 +511,10 @@ async function primers(input, multiplex) {
         : 1,
     })),
     assumptions:
-      "Wallace melting-temperature estimate computed from supplied forward/reverse sequences; every primer in a shared pool must lie within tmTolerance of every other primer. Supplied tm metadata cannot override this estimate. Conservative 4-base complement dimer screen. Supply experimentally calibrated candidates for research evaluation.",
+      (multiplex
+        ? "Multiplex objective counts distinct requested loci covered (optionally weighted by candidate value); at most one selected pair covers each requested locus, preventing double-counting. Every primer in a shared pool must lie within tmTolerance of every other primer. "
+        : "Minimize selected primer-pair cost while meeting required locus coverage. ") +
+      "Wallace melting-temperature estimate computed from supplied forward/reverse sequences; supplied tm metadata cannot override this estimate. Conservative 4-base complement dimer screen. Supply experimentally calibrated candidates for research evaluation.",
   };
 }
 async function sequencing(input) {

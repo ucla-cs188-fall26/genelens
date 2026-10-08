@@ -1,8 +1,9 @@
-import React, { useMemo, useRef, useState, useEffect } from "react";
+import React, { useMemo, useRef, useState, useLayoutEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Text, Line, Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { BASE_COLORS, complement } from "../shared/model.js";
+import { BASE_COLORS, complement, reverseComplement } from "../shared/model.js";
+import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
 const colors = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -10,26 +11,73 @@ const colors = {
   conservation: "#71baf5",
   custom: "#b4bece",
 };
-function Bond({ a, b, color, opacity = 1, radius = 0.035 }) {
-  const { mid, q, len } = useMemo(() => {
-    const va = new THREE.Vector3(...a),
-      vb = new THREE.Vector3(...b),
-      delta = vb.clone().sub(va);
-    return {
-      mid: va.clone().add(vb).multiplyScalar(0.5),
-      q: new THREE.Quaternion().setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        delta.clone().normalize(),
-      ),
-      len: delta.length(),
-    };
-  }, [...a, ...b]);
-  return (
-    <mesh position={mid} quaternion={q}>
-      <cylinderGeometry args={[radius, radius, len, 6]} />
-      <meshStandardMaterial color={color} transparent opacity={opacity} />
-    </mesh>
-  );
+const INSTANCE_CAPACITY = 384;
+function BasePairs({ points, detailed, skeleton, labels, chrom, onSelect, onHover }) {
+  const bonds=useRef(),sugars=useRef(),letters=useRef();
+  const atlas=useMemo(()=>{
+    const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=256;
+    const context=canvas.getContext("2d");context.font="bold 210px monospace";
+    context.textAlign="center";context.textBaseline="middle";context.fillStyle="#ffffff";
+    for(const [index,base] of [..."ACGTN"].entries())context.fillText(base,index*256+128,135);
+    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+    return texture;
+  },[]);
+  const labelGeometry=useMemo(()=>{
+    const geometry=new THREE.PlaneGeometry(.24,.29);
+    geometry.setAttribute("glyph",new THREE.InstancedBufferAttribute(new Float32Array(INSTANCE_CAPACITY),1));
+    geometry.setAttribute("letterColor",new THREE.InstancedBufferAttribute(new Float32Array(INSTANCE_CAPACITY*3),3));
+    return geometry;
+  },[]);
+  const labelMaterial=useMemo(()=>new THREE.ShaderMaterial({
+    uniforms:{atlas:{value:atlas}},transparent:true,depthWrite:false,
+    vertexShader:`attribute float glyph; attribute vec3 letterColor; varying vec2 letterUV; varying vec3 tint;
+      void main(){letterUV=vec2((uv.x+glyph)/5.0,uv.y);tint=letterColor;
+      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform sampler2D atlas; varying vec2 letterUV; varying vec3 tint;
+      void main(){vec4 ink=texture2D(atlas,letterUV);if(ink.a<0.05)discard;gl_FragColor=vec4(tint,ink.a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }`,
+  }),[atlas]);
+  useLayoutEffect(()=>()=>{atlas.dispose();labelGeometry.dispose();labelMaterial.dispose();},[atlas,labelGeometry,labelMaterial]);
+  useLayoutEffect(()=>{
+    const transform=new THREE.Object3D(),a=new THREE.Vector3(),b=new THREE.Vector3(),delta=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),color=new THREE.Color();
+    for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
+      const instance=index*2+strand,base=strand?complement(point.base):point.base;
+      a.set(...(strand?[point.x,0,0]:point.a));b.set(...(strand?point.b:[point.x,0,0]));
+      delta.copy(b).sub(a);transform.position.copy(a).add(b).multiplyScalar(.5);
+      transform.quaternion.setFromUnitVectors(up,delta.clone().normalize());
+      transform.scale.set(detailed?.065:.035,delta.length(),detailed?.065:.035);transform.updateMatrix();
+      bonds.current.setMatrixAt(instance,transform.matrix);bonds.current.setColorAt(instance,color.set(BASE_COLORS[base]));
+      transform.position.set(...(strand?point.b:point.a));transform.quaternion.identity();transform.scale.setScalar(1);transform.updateMatrix();
+      sugars.current.setMatrixAt(instance,transform.matrix);sugars.current.setColorAt(instance,color.set(strand?"#8198d4":"#81e0c2"));
+      transform.position.set(point.x,strand?-1.8:1.8,0);transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);
+      labelGeometry.attributes.glyph.setX(instance,"ACGTN".indexOf(base));
+      color.set(BASE_COLORS[base]);labelGeometry.attributes.letterColor.setXYZ(instance,color.r,color.g,color.b);
+    }
+    for(const ref of [bonds,sugars,letters]){
+      ref.current.count=points.length*2;ref.current.instanceMatrix.needsUpdate=true;
+      if(ref.current.instanceColor)ref.current.instanceColor.needsUpdate=true;
+      ref.current.computeBoundingSphere();
+    }
+    labelGeometry.attributes.glyph.needsUpdate=true;labelGeometry.attributes.letterColor.needsUpdate=true;
+  },[points,detailed,labelGeometry]);
+  const feature=(event)=>{
+    const point=points[Math.floor(event.instanceId/2)];
+    return point?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
+      description:`Watson–Crick pairing · ${chrom}:${Math.floor(point.coord)+1}`}:null;
+  };
+  const interaction={onPointerOver:(event)=>{event.stopPropagation();const selected=feature(event);if(selected)onHover(selected);},
+    onPointerOut:()=>onHover(null),onClick:(event)=>{event.stopPropagation();const selected=feature(event);if(selected)onSelect(selected);}};
+  return <group>
+    <instancedMesh ref={bonds} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={!skeleton} {...interaction}>
+      <cylinderGeometry args={[1,1,1,6]}/><meshStandardMaterial/>
+    </instancedMesh>
+    <instancedMesh ref={sugars} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={detailed} {...interaction}>
+      <sphereGeometry args={[.13,10,8]}/><meshStandardMaterial roughness={.4}/>
+    </instancedMesh>
+    <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} {...interaction}/>
+  </group>;
 }
 function Molecule({ state, view, data, onSelect, onHover, peers }) {
   const group = useRef();
@@ -39,15 +87,15 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
     detailed = span <= 180,
     skeleton = span > 3000;
   const count = Math.min(
-      detailed ? 160 : skeleton ? 120 : 100,
-      Math.ceil(span),
+      detailed ? 180 : skeleton ? 120 : 100,
+      detailed ? Math.ceil(max)-Math.ceil(min) : Math.ceil(span),
     ),
     step = span / (count - 1);
   const points = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
-        const coord = min + i * step,
-          x = (i / (count - 1) - 0.5) * 22,
+        const coord = detailed ? Math.ceil(min)+i+.5 : min + i * step,
+          x = ((coord-view.center)/span)*22,
           angle = detailed
             ? (coord / 10.5) * Math.PI * 2
             : (i / (count - 1)) * Math.PI * 16;
@@ -60,12 +108,21 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
           index: Math.floor(coord - state.start),
         };
       }),
-    [count, step, min, data?.sequence, data?.start, state.start],
+    [count, step, min, span, view.center, detailed, data?.sequence, data?.start, state.start],
   );
   const lines = useMemo(
     () => [points.map((p) => p.a), points.map((p) => p.b)],
     [points],
   );
+  const trackMaxima=useMemo(()=>new Map((data?.tracks||[]).map(track=>[track.id,signalMaximum(track.features)])),[data?.tracks]);
+  const projectedTracks=useMemo(()=>(data?.tracks||[])
+    .filter(track=>state.overlays[track.kind]!==false&&state.overlays[track.id]!==false)
+    .map(track=>{
+      const visible=track.features.filter(feature=>feature.end>min&&feature.start<max);
+      const signal=isSignalTrack(track);
+      return {...track,signal,maximum:track.kind==="conservation"?1:trackMaxima.get(track.id),features:signal?projectSignal(visible,min,max,160):visible.slice(0,160),
+        overflow:!signal&&visible.length>160?visible.slice(160):[],visibleCount:visible.length};
+    }),[data?.tracks,trackMaxima,state.overlays,min,max]);
   useFrame((_, delta) => {
     if (group.current) {
       const target = view.rotation || 0;
@@ -105,6 +162,10 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
           .map((g) => {
             const x = ((g.position + 10 - view.center) / span) * 22,
               width = Math.min(22, (20 / span) * 22);
+            const segment = data?.sequence?.slice(g.position - data.start, g.position - data.start + 23) || "";
+            const oriented = g.strand === "-" ? reverseComplement(segment) : segment;
+            const matches = oriented.slice(0, 20) === g.sequence && /^[ACGT]GG$/.test(oriented.slice(20));
+            const binding = matches ? "Sequence/PAM matches displayed reference; function remains unverified." : "Schematic only: supplied guide/PAM does not match displayed reference.";
             return (
               <group
                 key={g.id}
@@ -116,7 +177,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
                     name: g.id,
                     start: g.position,
                     end: g.position + 23,
-                    description: `Guide ${g.sequence} · PAM ${g.pam || "NGG"} · strand ${g.strand || "+"}`,
+                    description: `Guide ${g.sequence} · PAM ${g.pam || "NGG"} · strand ${g.strand || "+"}. ${binding}`,
                   });
                 }}
                 onPointerOut={() => onHover(null)}
@@ -127,7 +188,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
                     name: g.id,
                     start: g.position,
                     end: g.position + 23,
-                    description: "Selected by the guide library optimizer",
+                    description: binding,
                     details: g,
                   });
                 }}
@@ -154,7 +215,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
                   lineWidth={6}
                 />
                 <Text position={[0, 3.2, 0]} fontSize={0.3} color="#d2a5fa">
-                  Cas9 · {g.id}
+                  Cas9 · {g.id}{matches ? "" : " · schematic"}
                 </Text>
                 <mesh
                   position={[
@@ -173,83 +234,12 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
               </group>
             );
           })}
-      {!skeleton &&
-        points.map((p, i) => (
-          <group
-            key={i}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              onHover({
-                kind: "Base pair",
-                name: `${p.base} · ${complement(p.base)}`,
-                start: Math.floor(p.coord),
-                end: Math.floor(p.coord) + 1,
-                description: `${state.chrom}:${Math.floor(p.coord) + 1} · ${i === 0 ? "5′" : "Watson–Crick pairing"}`,
-              });
-            }}
-            onPointerOut={() => onHover(null)}
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect({
-                kind: "Base pair",
-                name: p.base,
-                start: Math.floor(p.coord),
-                end: Math.floor(p.coord) + 1,
-                description: `Complement ${complement(p.base)} · ${state.chrom}`,
-              });
-            }}
-          >
-            <Bond
-              a={p.a}
-              b={[p.x, 0, 0]}
-              color={BASE_COLORS[p.base]}
-              radius={detailed ? 0.065 : 0.035}
-            />
-            <Bond
-              a={[p.x, 0, 0]}
-              b={p.b}
-              color={BASE_COLORS[complement(p.base)]}
-              radius={detailed ? 0.065 : 0.035}
-            />
-            {detailed &&
-              [p.a, p.b].map((pos, k) => (
-                <mesh key={k} position={pos}>
-                  <sphereGeometry args={[0.13, 10, 8]} />
-                  <meshStandardMaterial
-                    color={k ? "#8198d4" : "#81e0c2"}
-                    roughness={0.4}
-                  />
-                </mesh>
-              ))}
-            {span <= 90 && data?.sequence && (
-              <>
-                <Text
-                  position={[p.x, 1.8, 0]}
-                  fontSize={0.2}
-                  color={BASE_COLORS[p.base]}
-                >
-                  {p.base}
-                </Text>
-                <Text
-                  position={[p.x, -1.8, 0]}
-                  fontSize={0.2}
-                  color={BASE_COLORS[complement(p.base)]}
-                >
-                  {complement(p.base)}
-                </Text>
-              </>
-            )}
-          </group>
-        ))}
-      {data?.tracks
-        ?.filter(
-          (t) =>
-            state.overlays[t.kind] !== false && state.overlays[t.id] !== false,
-        )
+      <BasePairs points={points} detailed={detailed} skeleton={skeleton}
+        labels={span<=90 && Boolean(data?.sequence)} chrom={state.chrom}
+        onSelect={onSelect} onHover={onHover}/>
+      {projectedTracks
         .flatMap((t, row) =>
           t.features
-            .filter((f) => f.end > min && f.start < max)
-            .slice(0, 160)
             .map((f, i) => {
               const start = Math.max(min, f.start),
                 end = Math.min(max, f.end),
@@ -259,6 +249,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
                 <mesh
                   key={t.id + i}
                   position={[x, -3 - row * 0.52, 0]}
+                  scale={[width,t.signal?normalizedSignal(f.value,t.maximum):1,1]}
                   onPointerOver={(e) => {
                     e.stopPropagation();
                     onHover({ ...f, kind: t.kind, track: t.id });
@@ -269,7 +260,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
                     onSelect({ ...f, kind: t.kind, track: t.id, url: t.url });
                   }}
                 >
-                  <boxGeometry args={[width, 0.16, 0.55]} />
+                  <boxGeometry args={[1, 0.16, 0.55]} />
                   <meshStandardMaterial
                     color={colors[t.kind] || colors.custom}
                     transparent
@@ -279,6 +270,13 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
               );
             }),
         )}
+      {projectedTracks.map((track,row)=>track.overflow.length>0&&
+        <Html key={track.id+"-overflow"} position={[0,-3-row*.52,.6]} center>
+          <button className="scene-user" onClick={()=>onSelect({kind:"Track overflow",name:`${track.overflow.length} additional ${track.label||track.kind} features`,
+            start:min,end:max,details:{visibleFeatureCount:track.visibleCount,displayedFeatureCount:160,additionalFeatures:track.overflow}})}>
+            3D detail: 160 / {track.visibleCount} features · inspect remaining
+          </button>
+        </Html>)}
       {state.annotations
         .filter((a) => a.end + state.start > min && a.start + state.start < max)
         .map((a) => (

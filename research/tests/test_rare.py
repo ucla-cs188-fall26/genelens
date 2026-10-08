@@ -52,3 +52,18 @@ def test_overdue_urgency_enforced_now():
     c=cases().iloc[:1].copy();c['urgency_month']=1
     r=multiperiod_milp(c,np.array([[.1,.9]]),2,current_month=2,enforce_urgency=True)
     assert r['feasible'] and r['selected']==[0]
+
+@pytest.mark.parametrize('policy,cohort,time_limit',[('static_milp',1000,.5),('multiperiod_milp',100,.05)])
+def test_piped_json_bridge_does_not_alias_solver_streams(policy,cohort,time_limit):
+    # A real piped subprocess catches the Windows native-capture deadlock;
+    # invoking web_run directly does not exercise it.
+    import json,os,subprocess,sys
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[2]
+    env=dict(os.environ,PYTHONPATH=str(root/'research'/'src'))
+    payload={'config':{'cases':cohort,'months':2,'time_limit':time_limit,'planning_horizon':2},'policy':policy}
+    process=subprocess.run([sys.executable,'-m','biolens_research.api','rare'],input=json.dumps(payload),text=True,capture_output=True,env=env,cwd=root,timeout=20)
+    assert process.returncode==0,process.stderr
+    result=json.loads(process.stdout)
+    assert result['metrics']['solver_failures']==0
+    assert result['metrics']['policy']==policy

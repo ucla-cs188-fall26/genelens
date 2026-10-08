@@ -56,3 +56,15 @@ test('breeding caps the complete route cross count and recognizes already achiev
   assert.equal(founder.feasible,true);assert.deepEqual(founder.route,[]);assert.equal(founder.generations,0);
   await assert.rejects(()=>optimize('breeding',{...examples.breeding,maxCrosses:-1}),/maxCrosses/);
 });
+
+test('multiplex PCR maximizes distinct requested loci rather than the number of primer pairs',async()=>{
+  const sequence='AAAAGGAAAAGGAAAAGGAA';
+  const input={targets:['A','B','C'],candidates:[
+    {id:'three-loci',forward:sequence,reverse:sequence,targets:['A','B','C','C','unrequested']},
+    {id:'A',forward:sequence,reverse:sequence,targets:['A']},
+    {id:'B',forward:sequence,reverse:sequence,targets:['B']},
+  ],gcMin:0,tmMin:40,tmMax:80,pools:1};
+  const result=await optimize('multiplex-pcr',input);
+  assert.deepEqual(result.selected.map(p=>p.id),['three-loci']);
+  assert.equal(result.objective,3);
+});

@@ -113,9 +113,9 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await expect(page.locator(".replay-controls")).toContainText("Revision 1");
   await page.getByRole("button", { name: "Restore this version" }).click();
   await expect(page.getByRole("status")).toContainText("Version restored");
+  await page.getByLabel("Replay speed").selectOption("1");
   await page.getByRole("button", { name: "Play replay" }).click();
-  await page.getByLabel("Replay speed").selectOption("100");
-  await expect(page.locator(".replay-controls")).toContainText("Revision");
+  await expect(page.getByRole("region", { name: "Historical playback" })).toContainText("Revision");
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await page.screenshot({ path: "artifacts/history.png", fullPage: true });
   await page.getByRole("button", { name: "Return to live" }).click();
@@ -158,7 +158,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
     page.getByRole("heading", { name: "Browser collaboration test" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Genome browser", exact: true }).click();
-  await expect(page.locator(".collaborator")).toContainText(
+  await expect(page.locator(".collaborator").filter({ hasText: "Browser scientist" })).toContainText(
     "Browser scientist",
   );
   await page.setViewportSize({ width: 390, height: 844 });

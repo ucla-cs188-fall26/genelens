@@ -82,3 +82,44 @@ test("historical panel, collaborator cursor and training state come from recorde
   await page.waitForTimeout(2100);
   expect(modelPolls).toBe(0);
 });
+
+test("a zoom-out-and-back gesture records both samples before switching panels", async ({ page }) => {
+  const work=fixture(), requests=[];
+  await mockWorkspace(page,work,async(route)=>{
+    const body=route.request().postDataJSON();requests.push(body);
+    const event={...body,revision:work.revision+1,time:Date.now(),userId:user.id,userName:user.name,color:user.color};
+    work.events.push(event);work.state=applyAction(work.state,event);work.revision++;
+    await route.fulfill({json:{workspace:work,event}});
+  });
+  await page.goto("/");
+  await expect(page.getByLabel("Zoom out")).toBeVisible();
+  // Dispatch within one gesture window, independent of browser/test CPU load.
+  await page.evaluate(()=>{
+    document.querySelector('[aria-label="Zoom out"]').click();
+    document.querySelector('[aria-label="Zoom in"]').click();
+    [...document.querySelectorAll("nav button")].find(button=>button.textContent.includes("Version history")).click();
+  });
+  await expect.poll(()=>requests.length).toBe(2);
+  expect(requests[0].payload.samples).toHaveLength(2);
+  expect(requests[0].payload.samples.map(sample=>sample.span)).toEqual([144,72]);
+  expect(requests[1].payload.panel).toBe("history");
+});
+
+test("dense signal tracks aggregate with source details and gene overflow remains inspectable",async({page})=>{
+  const work=fixture();
+  const tracks=[{id:"signal",kind:"acetylation",type:"wig",label:"Dense signal",features:Array.from({length:2000},(_,index)=>({start:24+index*.036,end:24.036+index*.036,value:index,name:"signal-"+index}))},
+    {id:"isoforms",kind:"genes",label:"Gene isoforms",features:Array.from({length:400},(_,index)=>({start:0,end:120,name:"isoform-"+index}))}];
+  work.initial.tracks=tracks;work.state.tracks=tracks;
+  await mockWorkspace(page,work,async(route)=>{
+    const body=route.request().postDataJSON(),event={...body,revision:work.revision+1,time:Date.now(),userId:user.id,userName:user.name,color:user.color};
+    work.events.push(event);work.state=applyAction(work.state,event);work.revision++;
+    await route.fulfill({json:{workspace:work,event}});
+  });
+  await page.goto("/");
+  await expect.poll(()=>page.locator('.track-feature[data-kind="acetylation"]').count()).toBeLessThanOrEqual(140);
+  await expect(page.locator('.track-feature[data-kind="genes"]')).toHaveCount(300);
+  await page.getByRole("button",{name:"Inspect 100 additional genes features"}).click();
+  await expect(page.locator(".inspection")).toContainText("100 additional Gene isoforms features");
+  await page.locator('.track-feature[data-kind="acetylation"]').last().hover();
+  await expect(page.locator(".molecule-tooltip")).toContainText("Maximum signal");
+});

@@ -158,6 +158,7 @@ export default function App() {
     viewRef = useRef(view),
     playTimer = useRef(null),
     gestureSamples = useRef([]),
+    replayClock = useRef({ index: null, elapsed: 0 }),
     submittedActions = useRef(new Set());
   workRef.current = work;
   viewRef.current = view;
@@ -209,8 +210,11 @@ export default function App() {
       w.id !== workRef.current.id ||
       w.revision >= workRef.current.revision
     ) {
-      if (!workRef.current || w.id !== workRef.current.id)
+      if (!workRef.current || w.id !== workRef.current.id) {
+        clearTimeout(viewTimer.current);
+        gestureSamples.current = [];
         setPanel(w.state.view.panel || "explore");
+      }
       workRef.current = w;
       setWork(w);
       setView(w.state.view);
@@ -228,6 +232,14 @@ export default function App() {
       const message = "Return to live before changing this workspace.";
       fail(message);
       return Promise.reject(new Error(message));
+    }
+    // Preserve a gesture before a later edit or panel/navigation action enters
+    // the queue, so its recorded path cannot appear after that later action.
+    if (!payload?.samples && gestureSamples.current.length) {
+      clearTimeout(viewTimer.current);
+      const samples = gestureSamples.current;
+      gestureSamples.current = [];
+      action("view", { ...viewRef.current, samples }, allowHistorical).catch(() => {});
     }
     const id = crypto.randomUUID(),
       workspaceId = workRef.current?.id,
@@ -477,8 +489,8 @@ export default function App() {
     historyIndex,
     chromosomes,
   ]);
+  useEffect(() => setReplayView(null), [historyIndex]);
   useEffect(() => {
-    setReplayView(null);
     if (!playing || !work) return;
     const index = historyIndex ?? 0;
     if (index >= work.events.length) {
@@ -497,10 +509,12 @@ export default function App() {
     const gestureDuration = samples?.length ? samples.at(-1).time - samples[0].time : 0;
     const visibleDuration = Math.min(gestureDuration / speed, delay);
     const started = performance.now();
+    const resumedElapsed = replayClock.current.index === index ? replayClock.current.elapsed / speed : 0;
+    replayClock.current = { index, elapsed: resumedElapsed * speed };
     let frame;
     if (samples?.length) {
       const animate = () => {
-        const elapsed = performance.now() - started;
+        const elapsed = performance.now() - started + resumedElapsed;
         if (elapsed >= delay - visibleDuration)
           setReplayView(gestureView(samples,
             visibleDuration > 0 ? Math.min(1,(elapsed - delay + visibleDuration)/visibleDuration)*gestureDuration : gestureDuration,
@@ -512,8 +526,11 @@ export default function App() {
     playTimer.current = setTimeout(() => {
       setReplayView(null);
       setHistoryIndex(index + 1);
-    }, delay);
-    return () => { clearTimeout(playTimer.current); cancelAnimationFrame(frame); };
+    }, Math.max(0, delay - resumedElapsed));
+    return () => {
+      replayClock.current = { index, elapsed: Math.min(delay, performance.now() - started + resumedElapsed) * speed };
+      clearTimeout(playTimer.current); cancelAnimationFrame(frame);
+    };
   }, [playing, historyIndex, speed, work?.events.length]);
   useEffect(() => () => clearTimeout(viewTimer.current), []);
   const data = historyIndex !== null ? state : stream || state;

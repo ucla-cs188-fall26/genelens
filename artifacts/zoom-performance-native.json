@@ -1,0 +1,16 @@
+{
+  "measuredAt": "2026-10-08T19:19:19.380Z",
+  "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "wheelEvents": 24,
+  "baseline": {"meanIntervalMs":16.8511,"p95IntervalMs":16.8,"maxIntervalMs":33.3},
+  "zoom": {"meanIntervalMs":17.4364,"p95IntervalMs":16.8,"maxIntervalMs":50,"longIntervalsOver50Ms":0,"callbacks":174,"durationMs":3016.5},
+  "previousOptimizedRepeat": {"meanIntervalMs":17.8491,"p95IntervalMs":33.3,"maxIntervalMs":50,"longIntervalsOver50Ms":0},
+  "finalSharedProjectionRepeat": {"measuredAt":"2026-10-08T19:23:34.510Z","meanIntervalMs":18.9717,"p95IntervalMs":33.4,"maxIntervalMs":83.4,"longIntervalsOver50Ms":1,"baselineMeanIntervalMs":17.2341},
+  "originalReportedZoom": {"meanIntervalMs":91,"p95IntervalMs":250,"maxIntervalMs":283},
+  "sequenceLatencyMs":142,
+  "overlayLatencyMs":71,
+  "warmSequenceResponseMilliseconds":[16.6405,6.0529,5.1816],
+  "quietRequests":0,
+  "pageErrors":[],
+  "limitations":"Animation callback timing measures main-thread scheduling rather than GPU-presented FPS. Three optimized isolated runs are descriptive local measurements, not a cross-device guarantee; the final repeat includes one 83.4ms interval, so occasional hitches remain. Remote sequence requests use the existing UCSC server cache. A first instancing-only run still had poor zoom timing; the improvement followed cached signal normalization and fixed track geometry as well."
+}

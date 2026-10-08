@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { dna } from "../shared/model.js";
-import { pythonRuntime } from "./python.js";
+import { pythonRuntime, trackPython, stopPython } from "./python.js";
 const root = path.resolve(process.env.BIOLENS_DATA || "data", "models"),
   jobs = new Map();
 let active = 0;
@@ -61,9 +61,10 @@ async function processJob(command, dir, config, onProgress) {
   let buffer = "",
     last = null,
     stderr = "";
+  trackPython(child);
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
-      child.kill();
+      void stopPython(child);
       reject(
         new Error(
           "Model job exceeded 15 minutes. Check network access or reduce the training workload.",

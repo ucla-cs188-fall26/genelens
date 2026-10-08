@@ -181,8 +181,10 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
     model = BayesianSV(hypotheses, config.error)
     initial_entropy = entropy(model.posterior)
     breakpoints = sorted(set(b for h in hypotheses if h.kind != "reference" for b in (h.start,h.end)))
-    coverage = np.zeros(20, dtype=int)
+    # Yield attributed to molecule-start bins, not physical per-base coverage.
+    start_bin_yield = np.zeros(20, dtype=int)
     bp_coverage = {b: 0 for b in breakpoints}
+    completed_bp_coverage = {b: 0 for b in breakpoints}
     queue, serial = [], 0
     records, traces = [], []
     bases, informative, irrelevant = 0, 0, 0
@@ -207,9 +209,16 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
         if t > config.duration:
             # Account bases actually sequenced by the deadline, including unfinished reads.
             if event == "prefix": partial = min(m.length, config.prefix, max(0, int((config.duration-arrival)*config.speed)))
+            elif not accepted:
+                # An ejected molecule stops at its prefix. Recovery occupies
+                # the pore but does not sequence additional molecule bases.
+                partial = min(m.length, config.prefix)
             else: partial = min(m.length, config.prefix + max(0, int((config.duration-arrival-min(m.length,config.prefix)/config.speed-config.mapping_delay-config.decision_delay)*config.speed)))
             bases += max(0, partial)
             irrelevant += max(0, partial)
+            start_bin_yield[min(19, m.start*20//config.genome_size)] += max(0,partial)
+            for breakpoint in breakpoints:
+                if 0<(breakpoint-m.start)*m.strand<=partial:bp_coverage[breakpoint] += 1
             continue
         if event == "prefix":
             decision_start = time.perf_counter()
@@ -221,7 +230,7 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
                 "random": lambda: rng.random() < config.accept_probability,
                 "target_intervals": lambda: any(b-10_000 <= m.mapped_start <= b+10_000 for b in breakpoints),
                 "breakpoint": lambda: distance < 5000,
-                "coverage": lambda: coverage[index] <= np.median(coverage),
+                "coverage": lambda: start_bin_yield[index] <= np.median(start_bin_yield),
                 "sitewise": lambda: distance < config.prefix and entropy(model.posterior) > 0.01,
                 "sv_information": lambda: gain/max(expected_remaining_time(config),1e-9) > config.utility_threshold,
             }[policy]()
@@ -233,12 +242,14 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
         else:
             read_bases = m.length if accepted else min(m.length, config.prefix)
             bases += read_bases
-            coverage[min(19, m.start*20//config.genome_size)] += read_bases
+            start_bin_yield[min(19, m.start*20//config.genome_size)] += read_bases
             crossed = [b for b in breakpoints if 0 < (b-m.start)*m.strand <= read_bases]
             observed = None
             if crossed:
+                for traversed in crossed:
+                    bp_coverage[traversed] += 1
+                    completed_bp_coverage[traversed] += 1
                 breakpoint = min(crossed, key=lambda b: abs(b-m.start))
-                bp_coverage[breakpoint] += 1
                 channel = model.channel(breakpoint)[truth].copy()
                 # Simulated allele identity is known to the simulator only.
                 if not m.variant_allele:
@@ -277,7 +288,7 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
                    false_negative=int(truth != 0 and not true_positive), sensitivity=float(true_positive) if truth != 0 else np.nan,
                    precision=true_positive/max(true_positive+false_positive,1), accepted_reads=sum(r["accepted"] for r in records),
                    rejected_reads=sum(not r["accepted"] for r in records))
-    return metrics, pd.DataFrame(traces), pd.DataFrame(records), pd.DataFrame({"breakpoint":bp_coverage.keys(),"reads":bp_coverage.values()})
+    return metrics, pd.DataFrame(traces), pd.DataFrame(records), pd.DataFrame({"breakpoint":bp_coverage.keys(),"reads":bp_coverage.values(),"completed_reads":completed_bp_coverage.values()})
 
 
 def web_run(payload):

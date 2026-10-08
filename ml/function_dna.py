@@ -16,6 +16,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM, LogitsProcessor, L
 from peft import LoraConfig, get_peft_model, PeftModel
 
 BASE_MODEL = "HuggingFaceTB/SmolLM2-135M"
+BASE_REVISION = "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
 
 def report(**data):
     print(json.dumps(data), flush=True)
@@ -31,10 +32,10 @@ def pair_encoding(tokenizer, pair, max_tokens):
     return prefix + output, [-100] * len(prefix) + output
 
 def load_base():
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
+    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL, revision=BASE_REVISION)
     tokenizer.pad_token = tokenizer.eos_token
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = AutoModelForCausalLM.from_pretrained(BASE_MODEL, torch_dtype=torch.float32)
+    model = AutoModelForCausalLM.from_pretrained(BASE_MODEL, revision=BASE_REVISION, torch_dtype=torch.float32)
     return tokenizer, model.to(device), device
 
 def train(config, output):
@@ -92,7 +93,7 @@ def train(config, output):
     model.save_pretrained(out)
     tokenizer.save_pretrained(out)
     metrics = {"baseModel": BASE_MODEL, "parameters": parameters, "trainableParameters": trainable, "steps": steps, "pairs": len(pairs), "validationPairs": len(held_out), "losses": losses, "trainLoss": train_loss, "validationLoss": validation_loss, "validationPerplexity": math.exp(min(50, validation_loss)) if validation_loss is not None else None, "device": device, "seed": seed, "method": "Supervised causal language modelling with LoRA on function → DNA pairs", "limitations": "Example training data is synthetic. Training loss does not establish function, safety, or generalization. Assess held-out sequence and functional performance with validated datasets."}
-    metrics.update(initialTrainLoss=initial_train_loss, initialValidationLoss=initial_validation_loss, baseModelRevision=getattr(base.config, "_commit_hash", None), torchVersion=torch.__version__)
+    metrics.update(initialTrainLoss=initial_train_loss, initialValidationLoss=initial_validation_loss, baseModelRevision=BASE_REVISION, torchVersion=torch.__version__)
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
     (out / "dataset.json").write_text(json.dumps(config, indent=2))
     report(status="complete", metrics=metrics)

@@ -2,13 +2,18 @@
 import importlib
 import json
 import sys
-import contextlib
+import logging
 import numpy as np
 
 def run(kind,payload):
     if kind not in ['rare','tissue','nanopore']:
         raise ValueError('Unknown research prototype.')
     module=importlib.import_module('.'+kind,__package__)
+    # Preserve distinct OS-level stdout/stderr descriptors. Pyomo captures
+    # native solver output itself; only its Python logger needs rerouting.
+    logger=logging.getLogger('pyomo')
+    logger.handlers=[logging.StreamHandler(sys.stderr)]
+    logger.propagate=False
     return module.web_run(payload)
 
 def plain(value):
@@ -22,9 +27,7 @@ def plain(value):
 if __name__=='__main__':
     try:
         request=json.load(sys.stdin)
-        # Keep Pyomo and library logging off the JSON protocol.
-        with contextlib.redirect_stdout(sys.stderr):
-            result=run(sys.argv[1],request)
+        result=run(sys.argv[1],request)
         print(json.dumps(plain(result),allow_nan=False))
     except Exception as error:
         print(json.dumps({'error':str(error)}))

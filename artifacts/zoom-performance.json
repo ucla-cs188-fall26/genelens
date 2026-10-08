@@ -1,0 +1,16 @@
+{
+  "measuredAt":"2026-10-08T19:04:36.227Z",
+  "renderer":{"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},
+  "baseline":{"durationMs":1500,"callbacks":58,"meanIntervalMs":26.31578947368421,"p50IntervalMs":16.700000000000045,"p95IntervalMs":66.70000000000005,"maxIntervalMs":266.5999999999999,"longIntervalsOver50Ms":3},
+  "zoom":{"durationMs":3016.5000000000005,"callbacks":89,"meanIntervalMs":34.27840909090909,"p50IntervalMs":33.30000000000018,"p95IntervalMs":66.70000000000027,"maxIntervalMs":116.69999999999982,"longIntervalsOver50Ms":12},
+  "wheelEvents":24,"initialZoom":"72 bp","finalZoom":"116 bp",
+  "warmSequenceResponses":[{"milliseconds":22.9367000000002,"bases":65536,"tracks":0},{"milliseconds":14.0020999999997,"bases":65536,"tracks":0},{"milliseconds":10.845500000001266,"bases":65536,"tracks":0}],
+  "sequenceLatencyMs":214,"overlayLatencyMs":4197,
+  "requests":[
+    {"path":"/api/region?genome=hg38&chrom=chr17&start=7636302&end=7701838&tracks=false","status":200,"latencyMs":214},
+    {"path":"/api/region?genome=hg38&chrom=chr17&start=7636302&end=7701838&tracks=true","status":200,"latencyMs":4197}
+  ],
+  "quietRequests":0,"pageErrors":[],
+  "productionStaticCheck":{"port":3012,"isolatedTemporaryData":true,"status":200,"contentType":"text/html; charset=utf-8","htmlBytes":462,"hasRoot":true,"assetPath":"/assets/index-D-qCDwnh.js","assetStatus":200,"assetBytes":291099,"health":{"status":"ok","cache":{"hits":0,"misses":0,"upstream":0}}},
+  "limitations":"Animation callback timing measures main-thread scheduling, not GPU-presented FPS. Chromium uses software SwiftShader; native GPU performance and consistently smooth 60 Hz motion are not established. Warm responses came through the existing UCSC server cache. First tile cache state was not independently established, so 214 ms must not be described as guaranteed cold upstream latency. Production check verifies static HTML, bundled asset and health, not the complete browser workflow. An earlier measurement attempt was interrupted by a development-server restart and was discarded."
+}

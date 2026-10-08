@@ -213,8 +213,9 @@ export default function OptimizationPanel({
             {busy ? "Solving…" : "Run optimization"}
           </button>
           <small>
-            Examples are illustrative. Generated scores are local heuristics;
-            replace them with validated measurements.
+            Examples use synthetic candidate scores and compatibility. Example
+            coordinates do not establish reference binding. Use the open sequence
+            for matching candidates; replace local heuristic scores with validated measurements.
           </small>
         </div>
         <div className="studio-output">

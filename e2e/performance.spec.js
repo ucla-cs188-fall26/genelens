@@ -41,10 +41,10 @@ test('measure live sequence-first zoom requests and actual animation callback ti
   for(let i=0;i<8;i++)await page.getByRole('button',{name:'Zoom out',exact:true}).click();
   await expect.poll(()=>requests.filter(r=>new URL(r.url).searchParams.get('tracks')==='false'&&r.status===200).length,{timeout:60000}).toBeGreaterThan(0);
   await expect.poll(()=>requests.filter(r=>new URL(r.url).searchParams.get('tracks')==='true'&&r.status===200).length,{timeout:60000}).toBeGreaterThan(0);
-  const sequence=requests.find(r=>new URL(r.url).searchParams.get('tracks')==='false'&&r.status===200);
-  const key=new URL(sequence.url);
-  const overlay=requests.find(r=>{
-    const url=new URL(r.url);return url.searchParams.get('tracks')==='true'&&url.searchParams.get('start')===key.searchParams.get('start')&&url.searchParams.get('end')===key.searchParams.get('end');
+  const overlay=requests.findLast(r=>new URL(r.url).searchParams.get('tracks')==='true'&&r.status===200);
+  const key=new URL(overlay.url);
+  const sequence=requests.find(r=>{
+    const url=new URL(r.url);return r.status===200&&url.searchParams.get('tracks')==='false'&&url.searchParams.get('start')===key.searchParams.get('start')&&url.searchParams.get('end')===key.searchParams.get('end');
   });
   expect(overlay.started).toBeGreaterThanOrEqual(sequence.finished);
   const warm=[];
@@ -62,8 +62,8 @@ test('measure live sequence-first zoom requests and actual animation callback ti
     const sorted=[...sample.intervals].sort((a,b)=>a-b);
     return {durationMs:sample.duration,callbacks:sample.intervals.length+1,meanIntervalMs:sample.intervals.reduce((a,b)=>a+b,0)/sample.intervals.length,p50IntervalMs:sorted[Math.floor(sorted.length*.5)],p95IntervalMs:sorted[Math.floor(sorted.length*.95)],maxIntervalMs:Math.max(...sorted),longIntervalsOver50Ms:sorted.filter(x=>x>50).length};
   };
-  await page.screenshot({path:'artifacts/zoom-performance.png',fullPage:true});
-  const summary={measuredAt:new Date().toISOString(),renderer,baseline:summarize(baseline),zoom:summarize(zoom),wheelEvents:zoom.events,initialZoom:zoom.initial,finalZoom:zoom.final,warmSequenceResponses:warm,sequenceLatencyMs:sequence.finished-sequence.started,overlayLatencyMs:overlay.finished-overlay.started,requests:clientRequests.map(r=>({path:new URL(r.url).pathname+new URL(r.url).search,status:r.status,latencyMs:r.finished-r.started})),quietRequests,pageErrors:errors,limitations:'Animation callback timing measures main-thread scheduling, not GPU-presented FPS. This Chromium uses software SwiftShader; native GPU and uncached remote latency are not established by warm results. UCSC responses are live through the existing server cache.'};
+  await page.screenshot({path:process.env.BIOLENS_NATIVE_GPU ? 'artifacts/zoom-performance-native.png' : 'artifacts/zoom-performance.png',fullPage:true});
+  const summary={measuredAt:new Date().toISOString(),renderer,baseline:summarize(baseline),zoom:summarize(zoom),wheelEvents:zoom.events,initialZoom:zoom.initial,finalZoom:zoom.final,warmSequenceResponses:warm,sequenceLatencyMs:sequence.finished-sequence.started,overlayLatencyMs:overlay.finished-overlay.started,requests:clientRequests.map(r=>({path:new URL(r.url).pathname+new URL(r.url).search,status:r.status,latencyMs:r.finished-r.started})),quietRequests,pageErrors:errors,limitations:`Animation callback timing measures main-thread scheduling, not GPU-presented FPS. ${process.env.BIOLENS_NATIVE_GPU?'Chromium uses its default GPU backend; see the measured renderer string.':'Chromium uses software SwiftShader.'} Uncached remote latency is not established by warm results. UCSC responses are live through the existing server cache.`};
   console.log('PERFORMANCE_SUMMARY '+JSON.stringify(summary));
   expect(errors).toEqual([]);
 });
