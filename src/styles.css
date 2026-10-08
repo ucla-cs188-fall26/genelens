@@ -779,12 +779,58 @@ a:hover {
 }
 .scene {
   height: 346px;
+  isolation: isolate;
   position: relative;
   background:
     radial-gradient(ellipse at 50% 38%, #152d324d, transparent 65%),
     linear-gradient(180deg, #0b161d, #0b161b);
   overflow: hidden;
   touch-action: none;
+}
+
+/* The scene stays mounted as the primary workspace; panels scroll independently. */
+html, body, #root { height: 100%; }
+body { overflow: hidden; }
+.app { height: 100dvh; min-height: 0; overflow: hidden; }
+.app-body { min-height: 0; overflow: hidden; }
+.sidebar { overflow-y: auto; }
+.main { min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.workspace-top { flex-shrink: 0; margin-bottom: 12px; }
+.browser-layout { flex: 1; min-height: 0; overflow: hidden; }
+.browser-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.browser-card { display: flex; flex-direction: column; height: calc(100dvh - 185px); min-height: 540px; }
+.browser-card > .viewer-toolbar { order: 0; flex-shrink: 0; }
+.browser-card > .scene { order: 1; flex: 1 1 auto; min-height: 300px; height: max(400px, calc(100dvh - 390px)); overscroll-behavior: none; }
+.browser-card > .view-footer { order: 0; flex-shrink: 0; }
+.browser-card > .track-scroll { order: 4; max-height: 165px; overflow-y: auto; flex-shrink: 0; }
+.browser-card > .stream-note { order: 5; }
+.inspector { min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.app-footer { flex-shrink: 0; }
+.tool-drawer[hidden] { display: none; }
+.tool-drawer { position: absolute; z-index: 15; top: 90px; right: 18px; bottom: 32px; width: min(680px, 55%); overflow-y: auto; overscroll-behavior: contain; border: 1px solid #426472; border-radius: 12px; background: #0b171ff5; box-shadow: -15px 0 55px #0008; padding: 18px; }
+.tool-drawer .studio-grid { grid-template-columns: minmax(0, 1fr); }
+.tool-drawer-close { position: sticky; top: 0; z-index: 3; background: #152b35; margin-bottom: 14px; }
+.viewer-tools, .lod-switch { flex-wrap: wrap; }
+.chromosome-label { color: #b6d4df; font: 12px var(--mono); white-space: nowrap; pointer-events: none; }
+.inline-sequence-editor { order: 3; flex-shrink: 0; padding: 8px 14px; background: #10212a; border-top: 1px solid #2d4652; }
+.inline-editor-heading, .inline-annotation-controls { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.inline-editor-heading label { color: #94e6cf; font-size: 11px; }
+.inline-editor-heading small, .inline-annotation-controls small { color: #7d9ba9; font-size: 10px; }
+.inline-sequence-editor textarea { font: 13px/1.5 var(--mono); letter-spacing: 2px; min-height: 44px; height: 44px; width: 100%; resize: vertical; margin: 5px 0; padding: 5px; overflow-wrap: anywhere; }
+.inline-annotation-controls input { min-width: 0; flex: 1; padding: 5px 8px; }
+.inline-annotation-controls button { white-space: nowrap; font-size: 10px; }
+@media (max-width: 1000px) {
+  .browser-layout { grid-template-columns: minmax(0, 1fr); }
+  .browser-layout > .inspector { display: none; }
+  .browser-layout > .inspector.has-selection { display: block; position: absolute; right: 12px; top: 95px; width: min(330px, calc(100% - 24px)); max-height: 65vh; height: auto; z-index: 12; box-shadow: 0 10px 35px #0008; }
+  .tool-drawer { width: min(650px, 75%); }
+}
+@media (max-width: 640px) {
+  .main { padding: 12px; }
+  .browser-card > .scene { min-height: 300px; height: calc(100dvh - 380px); }
+  .browser-card > .track-scroll { max-height: 140px; }
+  .tool-drawer { width: calc(100% - 24px); top: 80px; right: 12px; bottom: 16px; }
+  .viewer-toolbar { flex-wrap: wrap; }
 }
 .scene canvas {
   width: 100%;

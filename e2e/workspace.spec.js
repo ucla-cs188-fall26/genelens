@@ -43,9 +43,9 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page
     .getByRole("button", { name: "Genes & transcripts", exact: true })
     .click();
-  await page.getByRole("button", { name: "Chromosomes", exact: true }).click();
+  await page.getByRole("button", { name: "Chromosome", exact: true }).click();
   await expect(page.locator(".scene-heading")).toContainText(
-    "CHROMOSOME OVERVIEW",
+    "WHOLE CHROMOSOME",
   );
   await page.waitForTimeout(800);
   await page.screenshot({ path: "artifacts/chromosomes.png", fullPage: true });
@@ -137,9 +137,12 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page
     .getByRole("button", { name: "Use open sequence", exact: true })
     .click();
+  const motifResponse = page.waitForResponse(response => response.url().endsWith("/api/optimize/motif") && response.request().method() === "POST");
   await page
     .getByRole("button", { name: "Run optimization", exact: true })
     .click();
+  const motif = await motifResponse;
+  expect(motif.ok(), await motif.text()).toBeTruthy();
   await expect(page.locator(".solver-status")).toContainText("Complete");
   await page.getByRole("button", { name: "Account", exact: true }).click();
   await page.getByLabel("Your name").fill("Browser scientist");
@@ -192,6 +195,6 @@ test("gene and chromosome search navigate to appropriate scales", async ({
     .click();
   await page.locator(".search-results button").first().click();
   await expect(page.locator(".scene-heading")).toContainText(
-    "CHROMOSOME OVERVIEW",
+    "WHOLE CHROMOSOME",
   );
 });

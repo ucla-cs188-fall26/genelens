@@ -336,14 +336,15 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
     };
   }
   if (type === "track") {
-    p = await trackData(
+    const definition = (await catalog(w.state.genome)).find(item => item.id === p.id);
+    p = { ...definition, ...await trackData(
       w.state.genome,
       w.state.chrom,
       w.state.start,
       w.state.end,
       p.id,
       p.kind || "custom",
-    );
+    ) };
   }
   if (revision < w.revision) {
     const later = w.events.slice(revision);
@@ -376,11 +377,17 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
       throw new Error("Invalid region.");
     dna(p.sequence, true);
     if (p.source === "UCSC") {
-      const trusted = await region({
+      let trusted;
+      if (p.overview === true && !p.sequence.length) {
+        const chromosome = (await chromosomes(p.genome)).find(c => c.name === p.chrom);
+        if (!chromosome || p.start >= chromosome.size) throw new Error("Unknown chromosome or invalid overview position.");
+        trusted = { genome: p.genome, chrom: chromosome.name, start: p.start, end: p.start, sequence: "", source: "UCSC", tracks: [], warnings: [] };
+      } else trusted = await region({
         genome: p.genome,
         chrom: p.chrom,
         start: p.start,
         end: p.start + p.sequence.length,
+        tracks: false,
       });
       if (w.revision !== revision)
         return res.status(409).json({

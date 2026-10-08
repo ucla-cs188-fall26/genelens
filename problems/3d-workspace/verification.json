@@ -1,0 +1,21 @@
+{
+  "measuredAt": "2026-10-08T20:42:21.291Z",
+  "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "wheelEvents": 24,
+  "zoom": {
+    "callbacks": 141,
+    "meanIntervalMs": 21.546428571428574,
+    "p95IntervalMs": 50,
+    "maxIntervalMs": 100,
+    "longIntervalsOver50Ms": 2
+  },
+  "sequenceLatencyMs": 53,
+  "overlayLatencyMs": 119,
+  "quietRequests": 0,
+  "unitTests": { "passed": 62, "failed": 0 },
+  "browserTestsNativeGpu": { "passed": 16, "failed": 0 },
+  "additionalSelectionRepeat": { "passed": 3, "failed": 0 },
+  "productionBuild": "passed",
+  "pageErrors": [],
+  "limitations": "Main-thread animation callback timing, not GPU-presented FPS. Remote responses may be cached. Some hitches remain; this is not a controlled cross-version benchmark."
+}

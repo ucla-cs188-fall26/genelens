@@ -159,6 +159,8 @@ export function applyAction(state, action) {
       };
       break;
     case "view": {
+      if (p.sceneLevel !== undefined && !["sequence", "chromosome", "genome"].includes(p.sceneLevel)) throw new Error("Invalid scene level.");
+      if (p.camera != null && (!["position", "target"].every(key => Array.isArray(p.camera[key]) && p.camera[key].length === 3 && p.camera[key].every(value => Number.isFinite(value) && Math.abs(value) < 100000)))) throw new Error("Invalid camera view.");
       if (p.samples !== undefined) {
         if (!Array.isArray(p.samples) || p.samples.length > 256)
           throw new Error("A view gesture supports at most 256 samples.");
@@ -182,7 +184,7 @@ export function applyAction(state, action) {
         ...s.view,
         ...Object.fromEntries(
           Object.entries(p).filter(([k]) =>
-            ["center", "span", "rotation", "sequence2d", "panel"].includes(k),
+            ["center", "span", "rotation", "sequence2d", "panel", "sceneLevel", "camera"].includes(k),
           ),
         ),
       };

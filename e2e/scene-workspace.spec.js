@@ -1,0 +1,40 @@
+import { test, expect } from "@playwright/test";
+
+test("3D is the centerpiece, wheel is captured, and chromosome/genome levels are explicit", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/");
+  await expect(page.locator(".scene canvas")).toBeVisible();
+  await expect(page.locator(".save-state")).toContainText("all changes saved");
+  const canvas = await page.locator(".scene canvas").elementHandle();
+  const scene = await page.locator(".scene").boundingBox();
+  expect(scene.height).toBeGreaterThan(420);
+  const before = await page.locator(".zoom-level").textContent();
+  const result = await page.locator(".scene").evaluate(element => {
+    const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 80 });
+    element.dispatchEvent(event);
+    return { prevented: event.defaultPrevented, pageScroll: window.scrollY };
+  });
+  expect(result.prevented).toBe(true);
+  expect(result.pageScroll).toBe(0);
+  await expect(page.locator(".zoom-level")).not.toHaveText(before);
+  await page.getByRole("button", { name: "Chromosome", exact: true }).click();
+  await expect(page.locator(".scene-heading")).toContainText("WHOLE CHROMOSOME");
+  await expect(page.getByText(/schematic, not physical folding/)).toBeVisible();
+  await page.getByRole("button", { name: "Genome", exact: true }).click();
+  await expect(page.locator(".scene-heading")).toContainText("GENOME OVERVIEW");
+  await page.getByRole("button", { name: "Bases", exact: true }).click();
+  await page.getByRole("button", { name: "AlphaFold", exact: true }).click();
+  await expect(page.locator(".scene canvas")).toBeVisible();
+  expect(await canvas.evaluate(element => element.isConnected)).toBe(true);
+  await page.getByRole("button", { name: "Close tool panel", exact: true }).click();
+  await expect(page.locator(".tool-drawer")).toBeHidden();
+  await page.screenshot({ path: "artifacts/3d-workspace.png", fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".inspector")).toBeHidden();
+  await expect(page.locator(".scene canvas")).toBeVisible();
+  const mobileScene = await page.locator(".scene").boundingBox();
+  expect(mobileScene.height).toBeGreaterThanOrEqual(300);
+  await page.screenshot({ path: "artifacts/3d-workspace-mobile.png", fullPage: true });
+  expect(errors).toEqual([]);
+});

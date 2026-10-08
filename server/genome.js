@@ -82,13 +82,18 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
     return pending.get(key);
   }
   stats.misses++;
-  const job = queue
+  // Serialize request starts, not entire responses. A slow metadata response
+  // must not stall sequence delivery while still respecting UCSC spacing.
+  const started = queue
     .catch(() => {})
     .then(async () => {
       await new Promise((r) =>
         setTimeout(r, Math.max(0, 1050 - (Date.now() - last))),
       );
       last = Date.now();
+    });
+  queue = started;
+  const job = started.then(async () => {
       stats.upstream++;
       const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
       const j = await r.json();
@@ -101,7 +106,6 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       await fs.writeFile(path.join(dir, key + ".json"), JSON.stringify(c));
       return j;
     });
-  queue = job;
   pending.set(key, job);
   try {
     return await job;
@@ -211,16 +215,18 @@ export async function region({ genome, chrom, start, end, tracks = true }) {
     } catch (e) {
       warnings.push(e.message);
     }
-    for (const d of defs) {
+    const results = await Promise.all(defs.map(async (d) => {
       try {
-        data.push({
+        return {
           ...d,
           ...(await trackData(genome, chrom, start, end, d.id, d.kind)),
-        });
+        };
       } catch (e) {
         warnings.push(d.label + ": " + e.message);
+        return null;
       }
-    }
+    }));
+    data = results.filter(Boolean);
   }
   return {
     genome,

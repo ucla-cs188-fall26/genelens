@@ -8,7 +8,7 @@ export const TRACK_COLORS = {
   conservation: "#71baf5",
   custom: "#b4bece",
 };
-export default function SequenceTracks({
+function SequenceTracks({
   state,
   view,
   data,
@@ -27,6 +27,15 @@ export default function SequenceTracks({
     x = (p) => left + ((p - min) / view.span) * w;
   const maxima = useMemo(() => new Map((data?.tracks || []).map((track) =>
     [track.id, signalMaximum(track.features)])),[data?.tracks]);
+  // Hover/selection/presence changes do not change genomic projections. Keep
+  // those calculations out of the pointer-driven rendering path.
+  const projectedTracks = useMemo(() => new Map((data?.tracks || []).map(t => {
+    const signal = isSignalTrack(t);
+    const visible = t.features.filter(feature => feature.end > min && feature.start < max);
+    const projected = signal ? projectSignal(visible, min, max, 140) : visible;
+    const overflow = !signal && projected.length > 300 ? projected.length - 300 : 0;
+    return [t.id, { signal, visible, displayed: overflow ? projected.slice(0, 300) : projected, overflow }];
+  })), [data?.tracks, min, max]);
   const rows = (data?.tracks || []).filter(
       (t) => state.overlays[t.kind] !== false && state.overlays[t.id] !== false,
     ),
@@ -141,12 +150,7 @@ export default function SequenceTracks({
           </>
         )}
         {rows.map((t, row) => {
-          const signal = isSignalTrack(t);
-          const visible=t.features.filter(feature=>feature.end>min&&feature.start<max);
-          let displayed=visible;
-          if(signal)displayed=projectSignal(visible,min,max,140);
-          const overflow=!signal&&displayed.length>300?displayed.length-300:0;
-          if(overflow)displayed=displayed.slice(0,300);
+          const { signal, visible, displayed, overflow } = projectedTracks.get(t.id);
           return (
           <g key={t.id}>
             <text x="14" y={top + row * rowHeight + 12} className="svg-label">
@@ -296,3 +300,4 @@ export default function SequenceTracks({
     </div>
   );
 }
+export default React.memo(SequenceTracks);

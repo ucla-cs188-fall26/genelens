@@ -1,6 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { initialState, applyAction, replay, transformEdit } from "../shared/model.js";
 
+const browserErrors = new WeakMap();
+test.beforeEach(async ({ page }) => {
+  const errors = [];
+  browserErrors.set(page, errors);
+  page.on("pageerror", error => { errors.push(error.message); console.error("Replay browser error:", error.message); });
+});
+test.afterEach(async ({ page }) => { expect(browserErrors.get(page)).toEqual([]); });
+
 const user = { id: "recorded-user", name: "Recorded scientist", color: "#66dfb1" };
 function fixture(events = []) {
   const initial = { ...initialState(), genome: "custom", chrom: "sequence", start: 0,
@@ -15,6 +23,7 @@ async function mockWorkspace(page, work, handler) {
     let data;
     if (path === "/api/auth/me") data = { user };
     else if (path === "/api/organisms") data = [];
+    else if (path.endsWith("/chromosomes")) data = [{ name: "chr17", size: 83257441 }];
     else if (path === "/api/workspaces") data = [work];
     else if (path.endsWith("/events")) return handler(route);
     else if (path.endsWith("/models")) data = [];
@@ -85,6 +94,11 @@ test("historical panel, collaborator cursor and training state come from recorde
 
 test("a zoom-out-and-back gesture records both samples before switching panels", async ({ page }) => {
   const work=fixture(), requests=[];
+  // Keep this gesture below the real custom-sequence zoom ceiling so that
+  // doubling and halving can return to the starting span without clamping.
+  work.initial.sequence = work.initial.reference = "ACGT".repeat(60);
+  work.initial.end = 240;
+  work.state = replay(work.initial, []);
   await mockWorkspace(page,work,async(route)=>{
     const body=route.request().postDataJSON();requests.push(body);
     const event={...body,revision:work.revision+1,time:Date.now(),userId:user.id,userName:user.name,color:user.color};

@@ -1,5 +1,7 @@
 # BioLens
 
+The [3D-first workspace guide](problems/3d-workspace/README.md) describes chromosome/genome navigation, direct typing, drag annotations, and measured loading/zoom improvements.
+
 React / React Three Fiber genome workbench with live UCSC data, sequence editing, event replay, collaborative workspaces, HiGHS optimization and function-to-DNA language-model fine-tuning.
 
 ## Run
@@ -23,7 +25,7 @@ Production runs at http://127.0.0.1:3001. Set `HOST`, `PORT`, `PUBLIC_ORIGIN`, a
 ## Workspace
 
 - Search genes or `chr17:7668921-7669220`; displayed coordinates are 1-based, while edit ranges and API ranges are 0-based / end-exclusive.
-- Zoom from labelled complementary bases to the helix, gene-scale structure, or selectable chromosomes. The default layout places 2D sequence/tracks above a horizontal molecule. Detailed DNA requests are limited to 100,000 bases; chromosome overview does not download entire genomes.
+- Zoom from labelled complementary bases to the helix, gene-scale structure, a whole-chromosome coordinate schematic, or selectable chromosomes in the genome overview. The 3D canvas is the centerpiece; direct typing and optional 2D tracks sit below it, with tools in side drawers. Detailed DNA requests are limited to 100,000 bases; chromosome overview does not download entire genomes.
 - Toggle UCSC gene, histone-acetylation, methylation and conservation tracks, or add another track from the assembly catalog. Features include original UCSC metadata and outbound browser links. Probe-site tracks mark assay locations, not measured methylation percentages. Missing tracks and empty intervals are distinguished.
 - Edit the open sequence anywhere, insert or delete ranges, annotate it, import FASTA/DNA, or start with an empty custom sequence. Browsing a different streamed interval does not replace your edits until you explicitly open it for editing.
 - Version history stores actions, authors and timestamps. Replay uses original inter-action timing (or selectable accelerated playback); diffs show additions and deletions; restoring creates a new revision.

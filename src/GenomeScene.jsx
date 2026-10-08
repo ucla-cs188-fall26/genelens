@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState, useLayoutEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Text, Line, Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { BASE_COLORS, complement, reverseComplement } from "../shared/model.js";
@@ -12,8 +12,10 @@ const colors = {
   custom: "#b4bece",
 };
 const INSTANCE_CAPACITY = 384;
-function BasePairs({ points, detailed, skeleton, labels, chrom, onSelect, onHover }) {
-  const bonds=useRef(),sugars=useRef(),letters=useRef();
+function BasePairs({ points, detailed, skeleton, labels, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, editableStart, editableLength }) {
+  const bonds=useRef(),sugars=useRef(),letters=useRef(),pickTargets=useRef();
+  const selectionDrag=useRef(null);
+  useLayoutEffect(()=>{onHover(null);},[points,onHover]);
   const atlas=useMemo(()=>{
     const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=256;
     const context=canvas.getContext("2d");context.font="bold 210px monospace";
@@ -48,28 +50,77 @@ function BasePairs({ points, detailed, skeleton, labels, chrom, onSelect, onHove
       delta.copy(b).sub(a);transform.position.copy(a).add(b).multiplyScalar(.5);
       transform.quaternion.setFromUnitVectors(up,delta.clone().normalize());
       transform.scale.set(detailed?.065:.035,delta.length(),detailed?.065:.035);transform.updateMatrix();
-      bonds.current.setMatrixAt(instance,transform.matrix);bonds.current.setColorAt(instance,color.set(BASE_COLORS[base]));
+      const offset=Math.floor(point.coord)-editableStart;
+      const highlighted=selectedRange&&offset>=selectedRange.start&&offset<selectedRange.end;
+      bonds.current.setMatrixAt(instance,transform.matrix);bonds.current.setColorAt(instance,color.set(highlighted?"#fff19c":BASE_COLORS[base]));
       transform.position.set(...(strand?point.b:point.a));transform.quaternion.identity();transform.scale.setScalar(1);transform.updateMatrix();
       sugars.current.setMatrixAt(instance,transform.matrix);sugars.current.setColorAt(instance,color.set(strand?"#8198d4":"#81e0c2"));
-      transform.position.set(point.x,strand?-1.8:1.8,0);transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);
+      transform.position.set(point.x,strand?-1.8:1.8,0);transform.scale.setScalar(Math.min(3,72/Math.max(1,points.length)));transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);
       labelGeometry.attributes.glyph.setX(instance,"ACGTN".indexOf(base));
       color.set(BASE_COLORS[base]);labelGeometry.attributes.letterColor.setXYZ(instance,color.r,color.g,color.b);
+      transform.position.set(point.x,0,2.2);transform.quaternion.identity();
+      transform.scale.set(Math.max(.04,Math.abs(points[1]?.x-points[0]?.x)||.3),4,.02);transform.updateMatrix();
+      pickTargets.current.setMatrixAt(instance,transform.matrix);
     }
-    for(const ref of [bonds,sugars,letters]){
+    for(const ref of [bonds,sugars,letters,pickTargets]){
       ref.current.count=points.length*2;ref.current.instanceMatrix.needsUpdate=true;
       if(ref.current.instanceColor)ref.current.instanceColor.needsUpdate=true;
       ref.current.computeBoundingSphere();
     }
     labelGeometry.attributes.glyph.needsUpdate=true;labelGeometry.attributes.letterColor.needsUpdate=true;
-  },[points,detailed,labelGeometry]);
+  },[points,detailed,labelGeometry,selectedRange,editableStart]);
   const feature=(event)=>{
     const point=points[Math.floor(event.instanceId/2)];
     return point?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
       description:`Watson–Crick pairing · ${chrom}:${Math.floor(point.coord)+1}`}:null;
   };
+  const publishRange=(offset,final=false)=>{
+    const drag=selectionDrag.current;
+    if(!drag||!Number.isFinite(offset))return;
+    drag.end=Math.max(0,Math.min(editableLength-1,offset));
+    onRange?.({start:Math.min(drag.start,drag.end),end:Math.max(drag.start,drag.end)+1},final);
+  };
+  const pointerOffset=event=>{
+    const first=points[0],last=points.at(-1);
+    if(!first||!last||last.x===first.x)return null;
+    // Intersect the pointer ray with the molecule's local plane, so capture
+    // keeps extending the range even after leaving the initial base mesh.
+    const localRay=event.ray.clone().applyMatrix4(event.object.matrixWorld.clone().invert());
+    const position=localRay.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
+    return position?Math.floor(first.coord+(position.x-first.x)/(last.x-first.x)*(last.coord-first.coord))-editableStart:null;
+  };
   const interaction={onPointerOver:(event)=>{event.stopPropagation();const selected=feature(event);if(selected)onHover(selected);},
-    onPointerOut:()=>onHover(null),onClick:(event)=>{event.stopPropagation();const selected=feature(event);if(selected)onSelect(selected);}};
+    onPointerOut:()=>onHover(null),
+    onPointerDown:event=>{
+      if(interactionMode!=="select"||!detailed||event.button!==0)return;
+      event.stopPropagation();
+      const point=points[Math.floor(event.instanceId/2)];
+      const offset=point?Math.floor(point.coord)-editableStart:-1;
+      if(offset<0||offset>=editableLength)return;
+      selectionDrag.current={start:offset,end:offset,x:event.clientX,y:event.clientY,moved:false};publishRange(offset);
+      event.target.setPointerCapture?.(event.pointerId);
+    },
+    onPointerMove:event=>{
+      if(!selectionDrag.current){event.stopPropagation();const hovered=feature(event);if(hovered)onHover(hovered);return;}
+      event.stopPropagation();
+      const drag=selectionDrag.current;
+      if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>3)drag.moved=true;
+      if(drag.moved)publishRange(pointerOffset(event));
+    },
+    onPointerUp:event=>{
+      if(!selectionDrag.current)return;
+      event.stopPropagation();publishRange(selectionDrag.current.moved?pointerOffset(event):selectionDrag.current.start,true);selectionDrag.current=null;
+      event.target.releasePointerCapture?.(event.pointerId);
+    },
+    onPointerCancel:()=>{selectionDrag.current=null;},
+    onClick:(event)=>{event.stopPropagation();if(interactionMode==="select")return;const selected=feature(event);if(selected)onSelect(selected);}};
   return <group>
+    {/* Selection targets cover each base's column, not only its tiny bond.
+        This makes an initial drag reliable without requiring a preparatory click. */}
+    <instancedMesh ref={pickTargets} args={[undefined,undefined,INSTANCE_CAPACITY]}
+      visible={interactionMode==="select"&&detailed} {...interaction}>
+      <boxGeometry args={[1,1,1]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
+    </instancedMesh>
     <instancedMesh ref={bonds} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={!skeleton} {...interaction}>
       <cylinderGeometry args={[1,1,1,6]}/><meshStandardMaterial/>
     </instancedMesh>
@@ -79,7 +130,34 @@ function BasePairs({ points, detailed, skeleton, labels, chrom, onSelect, onHove
     <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} {...interaction}/>
   </group>;
 }
-function Molecule({ state, view, data, onSelect, onHover, peers }) {
+function TrackInstances({ track, row, min, max, center, span, onSelect, onHover }) {
+  const mesh=useRef();
+  useLayoutEffect(()=>{
+    const transform=new THREE.Object3D();
+    for(const [index,feature] of track.features.entries()){
+      const start=Math.max(min,feature.start),end=Math.min(max,feature.end);
+      transform.position.set((((start+end)/2-center)/span)*22,-3-row*.52,0);
+      transform.scale.set(Math.max(.04,((end-start)/span)*22),track.signal?normalizedSignal(feature.value,track.maximum):1,1);
+      transform.updateMatrix();mesh.current.setMatrixAt(index,transform.matrix);
+    }
+    mesh.current.count=track.features.length;
+    mesh.current.instanceMatrix.needsUpdate=true;
+    mesh.current.computeBoundingSphere();
+  },[track.features,track.signal,track.maximum,row,min,max,center,span]);
+  return <instancedMesh ref={mesh} args={[undefined,undefined,160]}
+    onPointerOver={event=>{
+      event.stopPropagation();const feature=track.features[event.instanceId];
+      if(feature)onHover({...feature,kind:track.kind,track:track.id});
+    }} onPointerOut={()=>onHover(null)}
+    onClick={event=>{
+      event.stopPropagation();const feature=track.features[event.instanceId];
+      if(feature)onSelect({...feature,kind:track.kind,track:track.id,url:track.url});
+    }}>
+    <boxGeometry args={[1,.16,.55]}/>
+    <meshStandardMaterial color={colors[track.kind]||colors.custom} transparent opacity={.65}/>
+  </instancedMesh>;
+}
+function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange }) {
   const group = useRef();
   const span = view.span,
     min = view.center - span / 2,
@@ -236,40 +314,10 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
           })}
       <BasePairs points={points} detailed={detailed} skeleton={skeleton}
         labels={span<=90 && Boolean(data?.sequence)} chrom={state.chrom}
-        onSelect={onSelect} onHover={onHover}/>
-      {projectedTracks
-        .flatMap((t, row) =>
-          t.features
-            .map((f, i) => {
-              const start = Math.max(min, f.start),
-                end = Math.min(max, f.end),
-                width = Math.max(0.04, ((end - start) / span) * 22),
-                x = (((start + end) / 2 - view.center) / span) * 22;
-              return (
-                <mesh
-                  key={t.id + i}
-                  position={[x, -3 - row * 0.52, 0]}
-                  scale={[width,t.signal?normalizedSignal(f.value,t.maximum):1,1]}
-                  onPointerOver={(e) => {
-                    e.stopPropagation();
-                    onHover({ ...f, kind: t.kind, track: t.id });
-                  }}
-                  onPointerOut={() => onHover(null)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelect({ ...f, kind: t.kind, track: t.id, url: t.url });
-                  }}
-                >
-                  <boxGeometry args={[1, 0.16, 0.55]} />
-                  <meshStandardMaterial
-                    color={colors[t.kind] || colors.custom}
-                    transparent
-                    opacity={0.65}
-                  />
-                </mesh>
-              );
-            }),
-        )}
+        onSelect={onSelect} onHover={onHover} interactionMode={interactionMode} onRange={onRange}
+        selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
+      {projectedTracks.map((track,row)=><TrackInstances key={track.id} track={track} row={row}
+        min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover}/>)}
       {projectedTracks.map((track,row)=>track.overflow.length>0&&
         <Html key={track.id+"-overflow"} position={[0,-3-row*.52,.6]} center>
           <button className="scene-user" onClick={()=>onSelect({kind:"Track overflow",name:`${track.overflow.length} additional ${track.label||track.kind} features`,
@@ -336,7 +384,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers }) {
     </group>
   );
 }
-function Chromosomes({ chromosomes, state, view, onChromosome, onHover }) {
+function Chromosomes({ chromosomes, state, onChromosome, onHover }) {
   const cs = chromosomes.slice(0, 32),
     maximum = Math.max(...cs.map((c) => c.size), 1);
   return (
@@ -373,21 +421,68 @@ function Chromosomes({ chromosomes, state, view, onChromosome, onHover }) {
               <capsuleGeometry args={[0.19, height, 6, 10]} />
               <meshStandardMaterial color={selected ? "#a1f5d1" : "#7c8ea3"} />
             </mesh>
-            <Text
-              position={[0.2, -height / 2 - 0.7, 0]}
-              color={selected ? "#a1f5d1" : "#b7c3d2"}
-              fontSize={0.28}
-            >
+            <Html position={[0.2, -height / 2 - 0.7, 0]} center style={{ pointerEvents: "none", color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 13 }}>
               {c.name.replace("chr", "")}
-            </Text>
+            </Html>
           </group>
         );
       })}
     </group>
   );
 }
+function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover }) {
+  const size = chromosomes.find(c => c.name === state.chrom)?.size || Math.max(state.start + state.sequence.length, 1);
+  const locus = state.sequence.length ? state.start + state.sequence.length / 2 : view.center;
+  const marker = THREE.MathUtils.clamp(locus / size, 0, 1) * 22 - 11;
+  const navigate = event => {
+    event.stopPropagation();
+    const local = event.object.worldToLocal(event.point.clone());
+    const center = THREE.MathUtils.clamp((local.x + 11) / 22, 0, 1) * size;
+    onNavigate?.(Math.round(center), Math.min(size, 100000));
+  };
+  return <group>
+    <mesh onClick={navigate} onPointerOver={() => onHover({ kind: "Chromosome", name: state.chrom, start: 0, end: size,
+      description: `${size.toLocaleString()} base pairs. Schematic coordinate overview, not measured chromosome conformation. Click to explore a region.` })}
+      onPointerOut={() => onHover(null)}>
+      <boxGeometry args={[22, 1.1, .8]} />
+      <meshStandardMaterial color="#66dfb1" roughness={.45} />
+    </mesh>
+    <mesh position={[marker, 0, .5]}>
+      <boxGeometry args={[Math.max(.12, Math.min(22, state.sequence.length / size * 22)), 1.4, .16]} />
+      <meshStandardMaterial color="#f3b776" emissive="#f3b776" emissiveIntensity={.35} />
+    </mesh>
+    <Html position={[0, 2, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#d7ece4" }}>
+      <strong>{state.chrom}</strong> · {(size / 1e6).toFixed(2)} Mb
+    </Html>
+    <Html position={[-11, -1.6, 0]} center style={{ pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>0</Html>
+    <Html position={[11, -1.6, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>{size.toLocaleString()} bp</Html>
+    <Html position={[0, -3, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>
+      Click chromosome to explore · orange marker: opened DNA locus · schematic, not physical folding
+    </Html>
+  </group>;
+}
+function CameraFraming({ level, savedCamera, controls }) {
+  const { camera, size } = useThree();
+  useLayoutEffect(() => {
+    const aspect=Math.max(.2,size.width/Math.max(1,size.height));
+    const distance=Math.max(22,13/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));
+    const valid=savedCamera?.position?.length===3&&savedCamera?.target?.length===3&&
+      [...savedCamera.position,...savedCamera.target].every(Number.isFinite);
+    if(valid)camera.position.fromArray(savedCamera.position);
+    else camera.position.set(0, 2, distance);
+    const target=valid?new THREE.Vector3().fromArray(savedCamera.target):new THREE.Vector3();
+    camera.lookAt(target);
+    if(controls.current){controls.current.target.copy(target);controls.current.update();}
+    camera.updateProjectionMatrix();
+  }, [camera, level, size.width, size.height, controls,
+    savedCamera?.position?.[0],savedCamera?.position?.[1],savedCamera?.position?.[2],
+    savedCamera?.target?.[0],savedCamera?.target?.[1],savedCamera?.target?.[2]]);
+  return null;
+}
 export default function GenomeScene(props) {
   const [lost, setLost] = useState(false);
+  const controls=useRef();
+  const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
   return lost ? (
     <div className="scene-fallback">
       3D context unavailable. Use the synchronized sequence and track view
@@ -405,15 +500,27 @@ export default function GenomeScene(props) {
       <ambientLight intensity={1.4} />
       <directionalLight position={[8, 10, 12]} intensity={2.1} />
       <pointLight position={[-10, -2, 6]} color="#66dfb1" intensity={40} />
-      {props.view.span >= 5000000 ? (
+      <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} />
+      {level === "genome" ? (
         <Chromosomes {...props} />
+      ) : props.sceneLevel === "chromosome" ? (
+        <ChromosomeOverview {...props} />
       ) : (
         <Molecule {...props} />
       )}
       <OrbitControls
+        key={level}
+        ref={controls}
+        onEnd={()=>{
+          if(props.interactionMode==="select"||!controls.current)return;
+          props.onCameraChange?.({position:controls.current.object.position.toArray(),target:controls.current.target.toArray()});
+        }}
+        enabled={props.interactionMode!=="select"}
         enableZoom={false}
-        enablePan={false}
-        enableRotate={false}
+        enablePan
+        enableRotate
+        enableDamping={false}
+        mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN }}
       />
     </Canvas>
   );

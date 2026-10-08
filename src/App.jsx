@@ -5,6 +5,7 @@ import React, {
   lazy,
   Suspense,
   useMemo,
+  startTransition,
 } from "react";
 import {
   Dna,
@@ -58,6 +59,7 @@ import {
   complement,
 } from "../shared/model.js";
 import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
+import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
   TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
@@ -151,7 +153,8 @@ export default function App() {
     [speed, setSpeed] = useState(1),
     [diffFrom, setDiffFrom] = useState(0),
     [menuOpen, setMenuOpen] = useState(false),
-    [loadingTiles, setLoadingTiles] = useState(false);
+    [loadingTiles, setLoadingTiles] = useState(false),
+    [interactionMode, setInteractionMode] = useState("orbit");
   const workRef = useRef(work),
     socket = useRef(null),
     queue = useRef(Promise.resolve()),
@@ -160,7 +163,13 @@ export default function App() {
     playTimer = useRef(null),
     gestureSamples = useRef([]),
     replayClock = useRef({ index: null, elapsed: 0 }),
-    submittedActions = useRef(new Set());
+    submittedActions = useRef(new Set()),
+    sceneElement = useRef(null),
+    zoomHandler = useRef(null),
+    viewFrame = useRef(null),
+    viewDirty = useRef(false),
+    tileCache = useRef(new Map()),
+    loadGeneration = useRef(0);
   workRef.current = work;
   viewRef.current = view;
   const state = useMemo(
@@ -174,6 +183,11 @@ export default function App() {
   );
   const shownView = historyIndex === null ? view : replayView || state.view;
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
+  const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
+  const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
+  useEffect(() => {
+    if (shownPanel === "explore") document.querySelector(".browser-main")?.scrollTo({ top: 0 });
+  }, [shownPanel]);
   const shownPeers = useMemo(() => {
     if (historyIndex === null) return peers;
     const cursors = new Map();
@@ -212,13 +226,17 @@ export default function App() {
       w.revision >= workRef.current.revision
     ) {
       if (!workRef.current || w.id !== workRef.current.id) {
+        loadGeneration.current++;
+        setStream(null);
         clearTimeout(viewTimer.current);
         gestureSamples.current = [];
+        viewDirty.current = false;
         setPanel(w.state.view.panel || "explore");
       }
       workRef.current = w;
       setWork(w);
-      setView(w.state.view);
+      if (viewDirty.current && ["center", "span", "rotation"].every(key => w.state.view[key] === viewRef.current[key])) viewDirty.current = false;
+      if (!viewDirty.current && !gestureSamples.current.length) setView(w.state.view);
     }
   }
   async function refreshList() {
@@ -279,10 +297,10 @@ export default function App() {
             payload: outgoingPayload,
             id,
           });
-          accept(r.workspace);
+          if (workRef.current?.id === workspaceId) accept(r.workspace);
           return r.event;
         } catch (e) {
-          if (e.workspace) accept(e.workspace);
+          if (e.workspace && workRef.current?.id === workspaceId) accept(e.workspace);
           fail(e.message);
           throw e;
         }
@@ -291,6 +309,7 @@ export default function App() {
     return promise;
   }
   async function loadRegion(genome, chrom, start, end, span = end - start) {
+    const generation = ++loadGeneration.current;
     setBusy("Streaming UCSC region");
     try {
       const r = await api(
@@ -300,19 +319,34 @@ export default function App() {
             chrom,
             start: Math.max(0, Math.round(start)),
             end: Math.max(Math.round(start) + 1, Math.round(end)),
+            tracks: "false",
           }),
       );
+      if (generation !== loadGeneration.current) return;
       await action("load", r);
-      await action("view", { center: (start + end) / 2, span });
+      if (generation !== loadGeneration.current) return;
+      await action("view", { center: (start + end) / 2, span, sceneLevel: span >= 5e6 ? "chromosome" : "sequence" });
+      if (generation !== loadGeneration.current) return;
       setStream(null);
       setSelected(null);
       setRange({ start: 0, end: 1 });
+      const workspaceId = workRef.current?.id, loadedSequence = r.sequence;
+      // Optional tracks must never delay the first usable scene or overwrite edits.
+      api("/region?" + new URLSearchParams({ genome, chrom, start: r.start, end: r.end, tracks: "true" }))
+        .then(async enriched => {
+          for (const track of enriched.tracks) {
+            const current = workRef.current;
+            if (generation !== loadGeneration.current || current?.id !== workspaceId || current.state.genome !== genome || current.state.chrom !== chrom || current.state.start !== r.start || current.state.sequence !== loadedSequence) return;
+            await action("track", track);
+          }
+          if (generation === loadGeneration.current && enriched.warnings?.length) setNotice("Some tracks unavailable: " + enriched.warnings.join(" · "));
+        }).catch(e => { if (generation === loadGeneration.current) fail(e.message); });
       if (r.warnings.length)
         setNotice("Some tracks unavailable: " + r.warnings.join(" · "));
     } catch (e) {
       fail(e.message);
     } finally {
-      setBusy("");
+      if (generation === loadGeneration.current) setBusy("");
     }
   }
   useEffect(() => {
@@ -364,6 +398,7 @@ export default function App() {
       socket.current = ws;
       ws.onopen = () => setOnline(true);
       ws.onmessage = (e) => {
+        if (stopped || workRef.current?.id !== work.id) return;
         try {
           const m = JSON.parse(e.data);
           if (m.type === "sync") accept(m.workspace);
@@ -414,6 +449,7 @@ export default function App() {
     let dead = false;
     api("/genome/" + state.genome + "/chromosomes")
       .then((cs) => {
+        if (!Array.isArray(cs)) throw new Error("Chromosome metadata must be a list.");
         if (!dead) setChromosomes(cs);
       })
       .catch((e) => {
@@ -423,32 +459,39 @@ export default function App() {
       dead = true;
     };
   }, [state.genome]);
+  const tilePlan = useMemo(() => {
+    if (view.span > 100000 || sceneLevel !== "sequence") return null;
+    const size = Math.min(100000, 2 ** Math.ceil(Math.log2(Math.max(512, view.span * 2)))),
+      step = view.span > size / 2 ? 1 : size / 2,
+      start = Math.max(0, Math.floor((view.center - view.span / 2) / step) * step),
+      chr = chromosomes.find(c => c.name === state.chrom), end = Math.min(chr?.size || 1e12, start + size);
+    return { start, end, key: `${state.genome}:${state.chrom}:${start}:${end}` };
+  }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes]);
+  const viewportInsideLoaded = !!state.sequence &&
+    Math.max(0, Math.floor(view.center - view.span / 2)) >= state.start &&
+    Math.ceil(view.center + view.span / 2) <= state.end;
   useEffect(() => {
     if (!work || historyIndex !== null || state.genome === "custom") return;
-    const min = Math.max(0, Math.floor(view.center - view.span / 2)),
-      max = Math.ceil(view.center + view.span / 2);
     if (
-      view.span > 100000 ||
-      (min >= state.start && max <= state.end && state.sequence)
+      !tilePlan ||
+      viewportInsideLoaded
     ) {
       setStream(null);
       setLoadingTiles(false);
       return;
     }
     let dead = false;
+    const cacheTile = (key, value) => {
+      if (!tileCache.current.has(key) && tileCache.current.size >= 6)
+        tileCache.current.delete(tileCache.current.keys().next().value);
+      tileCache.current.set(key, value);
+    };
+    const cached = tileCache.current.get(tilePlan.key);
+    if (cached) { startTransition(() => setStream(cached)); setLoadingTiles(false); return; }
     const timer = setTimeout(async () => {
       setLoadingTiles(true);
       try {
-          const tileSize = Math.min(100000, 2 ** Math.ceil(Math.log2(Math.max(256, view.span * 1.5)))),
-            start = Math.max(
-            0,
-            Math.floor(view.center - tileSize / 2),
-          ),
-          chr = chromosomes.find((c) => c.name === state.chrom),
-          end = Math.min(
-            chr?.size || 1e12,
-            start + tileSize,
-          );
+        const { start, end, key } = tilePlan;
         const r = await api(
           "/region?" +
             new URLSearchParams({
@@ -460,14 +503,17 @@ export default function App() {
             }),
         );
         if (!dead) {
-          setStream(r);
+          cacheTile(key, r);
+          startTransition(() => setStream(r));
           setLoadingTiles(false);
           // Sequence arrives before optional overlay requests; late responses
           // remain scoped to this tile by the effect's cancellation flag.
           api("/region?" + new URLSearchParams({
             genome: state.genome, chrom: state.chrom, start, end, tracks: "true",
           })).then((withTracks) => {
-            if (!dead) setStream({ ...r, tracks: withTracks.tracks, warnings: withTracks.warnings });
+            const enriched = { ...r, tracks: withTracks.tracks, warnings: withTracks.warnings };
+            cacheTile(key, enriched);
+            if (!dead) startTransition(() => setStream(enriched));
           }).catch((e) => { if (!dead) fail(e.message); });
         }
       } catch (e) {
@@ -481,14 +527,13 @@ export default function App() {
       clearTimeout(timer);
     };
   }, [
-    view.center,
-    view.span,
+    tilePlan?.key,
+    viewportInsideLoaded,
     state.genome,
     state.chrom,
     state.start,
     state.end,
     historyIndex,
-    chromosomes,
   ]);
   useEffect(() => setReplayView(null), [historyIndex]);
   useEffect(() => {
@@ -533,11 +578,25 @@ export default function App() {
       clearTimeout(playTimer.current); cancelAnimationFrame(frame);
     };
   }, [playing, historyIndex, speed, work?.events.length]);
-  useEffect(() => () => clearTimeout(viewTimer.current), []);
-  const data = historyIndex !== null ? state : stream || state;
+  useEffect(() => () => { clearTimeout(viewTimer.current); cancelAnimationFrame(viewFrame.current); }, []);
+  zoomHandler.current = factor => zoom(factor);
+  useEffect(() => {
+    const element = sceneElement.current;
+    if (!element) return;
+    const wheel = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1);
+      zoomHandler.current(Math.exp(Math.max(-250, Math.min(250, delta)) * 0.0018));
+    };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  }, [work?.id]);
+  const data = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
   function updateView(p) {
     if (historyIndex !== null) return;
     const v = { ...viewRef.current, ...p };
+    if (p.sceneLevel && p.sceneLevel !== viewRef.current.sceneLevel) v.camera = null;
     const chr = chromosomes.find((c) => c.name === state.chrom);
     v.span = Math.max(12, Math.min(4e9, v.span));
     v.center = Math.max(
@@ -547,8 +606,9 @@ export default function App() {
         v.center,
       ),
     );
-    setView(v);
     viewRef.current = v;
+    viewDirty.current = true;
+    if (!viewFrame.current) viewFrame.current = requestAnimationFrame(() => { viewFrame.current = null; setView(viewRef.current); });
     gestureSamples.current.push({ time: Date.now(), center: v.center, span: v.span, rotation: v.rotation });
     clearTimeout(viewTimer.current);
     const flush = () => {
@@ -561,7 +621,9 @@ export default function App() {
     else viewTimer.current = setTimeout(flush, 350);
   }
   function zoom(factor) {
-    updateView({ span: viewRef.current.span * factor });
+    const span = viewRef.current.span * factor;
+    const size = chromosomes.find(c => c.name === state.chrom)?.size;
+    updateView({ span, sceneLevel: span >= 5e6 ? size && span > size * 1.05 ? "genome" : "chromosome" : "sequence" });
   }
   function selectFeature(f) {
     if (historyIndex !== null) return;
@@ -584,7 +646,7 @@ export default function App() {
       name: f.name || f.label,
     }).catch(() => {});
   }
-  function selectRange(r) {
+  function selectRange(r, persist = true) {
     if (historyIndex !== null) return;
     setRange(r);
     setEditSequence(state.sequence.slice(r.start, r.end));
@@ -594,6 +656,7 @@ export default function App() {
       start: r.start + state.start,
       end: r.end + state.start,
     });
+    if (!persist) return;
     socket.current?.readyState === 1 &&
       socket.current.send(
         JSON.stringify({ type: "cursor", position: r.start }),
@@ -631,14 +694,10 @@ export default function App() {
         Math.max(72, m.end - m.start),
       );
     else {
-      const start = Math.max(0, Math.floor((m.start + m.end) / 2) - 150);
-      await loadRegion(
-        state.genome,
-        m.chrom,
-        start,
-        start + 300,
-        m.end - m.start,
-      );
+      // Chromosome navigation needs metadata only, not a blocking DNA fetch.
+      await action("load", { genome: state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), sequence: "", source: "UCSC", tracks: [], overview: true });
+      await action("view", { center: (m.start + m.end) / 2, span: m.end - m.start, sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence" });
+      setStream(null);
     }
     setSelected({ ...m, kind: "Search result" });
   }
@@ -1078,6 +1137,8 @@ export default function App() {
               <button onClick={() => { setPlaying(false); setHistoryIndex(null); }}>Return to live</button>
             </div>
           )}
+          <div className="tool-drawer" hidden={!toolOpen}>
+            <button className="tool-drawer-close" aria-label="Close tool panel" onClick={() => { setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}><X size={18} /> Return to 3D</button>
           {shownPanel === "alphafold" ? (
             <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
               <AlphaFoldPanel key={(historyIndex === null ? "live-" : "replay-") + work.id}
@@ -1155,13 +1216,16 @@ export default function App() {
                     center: g.position + 11,
                     span: 72,
                     rotation: 0,
+                    sceneLevel: "sequence",
+                    camera: null,
                   });
                   await action("overlay", { key: "crispr", enabled: true });
                   setPanel("explore");
                 }}
               />
             </Suspense>
-          ) : (
+          ) : null}
+          </div>
             <div className="browser-layout">
               <div className="browser-main">
                 <section className="browser-card">
@@ -1169,8 +1233,10 @@ export default function App() {
                     <div className="viewer-tabs">
                       <span className="active">
                         <Dna size={16} />
-                        Genome view
+                        3D genome workspace
                       </span>
+                      <button aria-label="Select DNA in 3D" className={interactionMode === "select" ? "active" : ""}
+                        onClick={() => setInteractionMode(mode => mode === "select" ? "orbit" : "select")}> {interactionMode === "select" ? "Selecting DNA" : "Select DNA"}</button>
                       <button
                         onClick={() => {
                           action("view", {
@@ -1230,6 +1296,8 @@ export default function App() {
                             center: state.start + state.sequence.length / 2,
                             span: 72,
                             rotation: 0,
+                            sceneLevel: "sequence",
+                            camera: null,
                           })
                         }
                       >
@@ -1237,7 +1305,7 @@ export default function App() {
                       </button>
                     </div>
                   </div>
-                  {state.view.sequence2d && (
+                  {state.view.sequence2d && sceneLevel === "sequence" && (
                     <SequenceTracks
                       state={state}
                       view={shownView}
@@ -1250,12 +1318,12 @@ export default function App() {
                   )}
                   <div
                     className="scene"
-                    onWheel={(e) => zoom(Math.exp(e.deltaY * 0.002))}
+                    ref={sceneElement}
                   >
                     <div className="scene-heading">
                       <span className="eyebrow">
-                        {shownView.span >= 5e6
-                          ? "CHROMOSOME OVERVIEW"
+                        {sceneLevel === "genome" ? "GENOME OVERVIEW" : sceneLevel === "chromosome"
+                          ? `${state.chrom.toUpperCase()} · WHOLE CHROMOSOME`
                           : shownView.span > 3000
                             ? "DNA STRUCTURE · COARSE LEVEL OF DETAIL"
                             : "MOLECULAR VIEW"}
@@ -1289,12 +1357,16 @@ export default function App() {
                           view={shownView}
                           data={data}
                           chromosomes={chromosomes}
+                          sceneLevel={sceneLevel}
+                          interactionMode={interactionMode}
+                          selectedRange={range}
+                          onRange={(r, final) => selectRange(r, final)}
+                          onCameraChange={camera => updateView({ camera })}
+                          onNavigate={(center, span) => updateView({ center, span, sceneLevel: "sequence" })}
                           onSelect={selectFeature}
                           onHover={setHover}
                           peers={shownPeers}
-                          onChromosome={(c) =>
-                            navigate({ chrom: c.name, start: 0, end: c.size })
-                          }
+                          onChromosome={async c => { await navigate({ chrom: c.name, start: 0, end: c.size }); }}
                         />
                       </Suspense>
                     </SceneBoundary>
@@ -1323,7 +1395,7 @@ export default function App() {
                           Watson–Crick pairing
                         </span>
                       </div>
-                      <span>Scroll to zoom · rotate with the slider</span>
+                      <span>Wheel: zoom · Drag: orbit · Right-drag: pan</span>
                     </div>
                   </div>
                   <div className="view-footer">
@@ -1332,23 +1404,28 @@ export default function App() {
                         ["Bases", 72],
                         ["Helix", 500],
                         ["Gene", 20000],
-                        ["Chromosomes", 300000000],
+                        ["Chromosome", chromosomes.find(c => c.name === state.chrom)?.size || Math.max(12, state.sequence.length)],
+                        ["Genome", 300000000],
                       ].map(([label, span]) => (
                         <button
                           key={label}
                           className={
-                            (span === 72 && shownView.span <= 180) ||
-                            (span === 500 &&
+                            (label === "Genome" && sceneLevel === "genome") ||
+                            (label === "Chromosome" && sceneLevel === "chromosome") ||
+                            (span === 72 && sceneLevel === "sequence" && shownView.span <= 180) ||
+                            (span === 500 && sceneLevel === "sequence" &&
                               shownView.span > 180 &&
                               shownView.span <= 3000) ||
-                            (span === 20000 &&
+                            (span === 20000 && sceneLevel === "sequence" &&
                               shownView.span > 3000 &&
-                              shownView.span < 5e6) ||
-                            (span === 300000000 && shownView.span >= 5e6)
+                              shownView.span < 5e6)
                               ? "active"
                               : ""
                           }
-                          onClick={() => updateView({ span })}
+                          onClick={() => updateView({ span,
+                            ...(sceneLevel !== "sequence" && !["Chromosome", "Genome"].includes(label) && state.sequence.length ? { center: state.start + state.sequence.length / 2 } : {}),
+                            ...(label === "Chromosome" ? { center: span / 2, sceneLevel: "chromosome" } : { sceneLevel: label === "Genome" ? "genome" : "sequence" }),
+                          })}
                         >
                           {label}
                         </button>
@@ -1369,6 +1446,14 @@ export default function App() {
                       />
                     </label>
                   </div>
+                  {sceneLevel === "sequence" && <InlineSequenceEditor key={work.id}
+                    state={state} range={range} readOnly={historyIndex !== null}
+                    onRange={r => setRange(r)} onEdit={(payload, { expectedSequence }) => {
+                      if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the action."));
+                      if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Review current sequence and retry."));
+                      return action("edit", payload);
+                    }}
+                    onAnnotate={payload => action("annotation", payload)} onError={fail} />}
                   {stream && (
                     <div className="stream-note">
                       Browsing a streamed reference region.{" "}
@@ -1757,7 +1842,7 @@ export default function App() {
                   </section>
                 )}
               </div>
-              <aside className="inspector">
+              <aside className={"inspector" + (selected ? " has-selection" : "")}>
                 <div className="panel-header">
                   <h3>
                     <MousePointer2 size={15} />
@@ -1766,6 +1851,7 @@ export default function App() {
                   <span className="chip">
                     {selected ? "SELECTED" : "EXPLORE"}
                   </span>
+                  {selected && <button aria-label="Close inspector" onClick={() => setSelected(null)}><X size={14} /></button>}
                 </div>
                 {selected ? (
                   <div className="inspection">
@@ -1920,7 +2006,6 @@ export default function App() {
                 </div>
               </aside>
             </div>
-          )}
           <footer className="app-footer">
             <span>
               <span className={"status-dot " + (!online ? "offline" : "")} />
