@@ -1,0 +1,117 @@
+BioLens: A 3D genome browser and gene editing tool in react with React Three Fiber (three.js)
+    3D interactive genome browser that streams data from UCSC
+        One can scroll all the way out to see at the level of chromosomes for selected organisms
+        One can zoom in to see DNA twisting structure
+        One can zoom all the way in to see the backbone and twisting dna pairing
+        The base paring on the 3d model should have lebled bases
+        Overlays like acetylation, labelled gene, methylation, and so on should be shown. You can pick any DNA sequence data, but you must show colored overlays of the various data that the UCSC genome browser takes.
+            Additionally, add an option to turn off or turn on certain overlays. These overlays should be represented in 3d as well. You can overlay it on top of the molecule and make it less opaque, or display boxes below.
+            Additonally, please add a 2d DNA sequence graph (basically including all the overlays and base pair sequence as seen on ucsc browser) that is displayed near or above or below the 3d molecule. Please add a default view so that this will be turned on and the default view will present the dna sequence with 3d model stretching along horizontally
+        Annotation tool as well as sequence motiff detection and ancestry estimation
+        Gene editing tools. You are allowed to edit the genome at any place, or start from scratch.
+        Google docs style replay. Every action that is taken should be recorded, and there should be a timeline feature to play every edit from scratch in real time. Every annotation that is added, anything that is changed, etc. Like the google chrome draftback project.
+        Users should be able to easily get a version history that they can roll back by. They should also be able to see a diff, or the changes they edited, added, or deleted like google docs.
+        User should be able to select from a selection of organisms.
+        
+    UI
+        Increadibly snappy UI, using lazy loading as needed. Zoom in should be competely smooth, potentially using a level of detail system to avoid loading tb of genome data all at once.
+        Please verify with screenshots and so on.
+        Search bar to easily navigate places in the genome, whether that be whole chromesomes or specific genes. Zoom in level should be set appropiately.
+        When you hover over something that is on the scale of a DNA molecule, it should open up some sort of boxed tooltip that describes it. Zoomed in, hovering over a gene should allow you to click it. Give the same infomation as if you were to click in the UCSC genome browser
+        This needs to be compeltely smooth and load instantly.
+    Collab
+        There should be a collaboration feature, mutiple users can work in the same workspace editing the same DNA molecule at a time. There should be user tags like in google docs to see who is editing what. Just like google docs and this should all be captured in the timeline feature.
+    Server
+        Server needs to do caching, requesting data from UCSC in real time and sending parts of that to web clients. It also needs to have an authentication system to save user data like version history or custom made dna sequences or any edits they made.
+    Optimization problems
+                Problem	Optimize	Constraints / inputs	Good method
+        CRISPR guide selection	Maximize on-target efficiency, minimize off-targets	Must cover target genes/regions; GC%, PAM, uniqueness	MILP / weighted set cover
+        Minimal CRISPR guide set	Use the fewest guides	Every desired gene/variant must be hit	Set cover / ILP
+        Multiplex CRISPR design	Pick best combination of many guides	Avoid guide interactions, shared off-targets	MILP
+        Primer design	Minimize primer count/cost while maximizing coverage	Tm, GC%, amplicon size, dimers	Constraint optimization
+        Multiplex PCR panel design	Maximize number of loci amplified simultaneously	Compatible melting temps, no primer dimers	Graph coloring / MILP
+        Codon optimization	Maximize protein expression	Same amino-acid sequence, avoid bad motifs	DP / ILP
+        Genome assembly	Find sequence/path explaining reads	Read overlaps and consistency	Graph optimization
+        Haplotype assembly	Minimize disagreement between reads and haplotypes	Diploid/polyploid genome	Combinatorial optimization
+        Breeding / cross selection	Maximize desirable alleles	Limited generations/crosses, inheritance probabilities	Stochastic optimization
+        Gene knockout selection	Find smallest set of genes producing a phenotype	Biological pathway constraints	MILP
+        Metabolic engineering	Maximize production of a molecule	Stoichiometric/metabolic constraints	Linear programming / MILP
+        Sequencing experiment design	Maximize useful genetic information for a budget	Coverage, samples, sequencing depth	LP / nonlinear optimization
+        Variant panel selection	Pick minimum SNP set that distinguishes individuals/populations	Linkage relationships / coverage	Set cover
+        Gene regulatory intervention	Find smallest intervention to reach desired expression state	Regulatory-network dynamics	MILP / optimal control
+
+One particularly good optimization project: CRISPR guide-set optimizer
+Suppose you have 10,000 candidate CRISPR guides and want to target 500 genes.
+For every candidate guide \(i\), you know things like:
+- predicted editing efficiency
+- off-target score
+- GC content
+- which genes/transcripts it targets
+- genomic position
+- possible problematic motifs
+Define:
+\[
+x_i =
+\begin{cases}
+1 & \text{if guide } i \text{ is selected}\\
+0 & \text{otherwise}
+\end{cases}
+\]
+You could optimize something conceptually like:
+\[
+\text{maximize}
+\quad
+\sum_i E_i x_i
+-
+\lambda\sum_i O_i x_i
+-
+\gamma\sum_i x_i
+\]
+where \(E_i\) is editing efficiency and \(O_i\) is off-target risk.
+Then require every target gene to have enough coverage:
+\[
+\sum_{i:\ i\text{ targets gene }g} x_i \ge k_g
+\]
+You could add constraints like:
+- ≥2 independent guides per gene
+- no high-risk off-targets
+- guide spacing ≥100 bp
+- GC content between 40–60%
+- maximum 96 guides because you're designing a 96-well experiment
+- certain genes must have 3+ guides
+- avoid two guides that interfere with one another
+That becomes a large binary optimization problem, and it's actually quite similar structurally to a course-planning optimizer: candidate choices + coverage requirements + incompatibilities + a multi-objective score.
+Another really interesting one: optimal genetic crosses
+Imagine organisms with genotypes across 20 loci. You want to produce an offspring with:
+\[
+AABBCCDDEEFF\ldots
+\]
+but your starting organisms each contain different desirable alleles.
+The optimizer chooses:
+Parent pairs → offspring → subsequent crosses → final genotype
+while minimizing:
+\[
+\text{generations} + \text{number of crosses} + \text{expected offspring required}
+\]
+and maximizing the probability of getting the desired genotype.
+Recombination makes this especially interesting because genes that are physically close on a chromosome aren't inherited independently.
+You could make this into something like a genetic breeding route planner.
+A more computational-genetics-heavy idea
+Minimum-cost sequencing strategy.
+Input:
+- 200 candidate individuals
+- sequencing costs
+- relatedness
+- existing genotype information
+- sequencing depth options like 1×, 5×, 15×, 30×
+- variants you're interested in
+Then choose:
+\[
+x_{i,d}=1
+\]
+when individual \(i\) is sequenced at depth \(d\).
+Objective:
+Maximize expected number/quality of discovered or confidently genotyped variants under a $10,000 budget.
+
+That mixes knapsack + experimental design + genetics.
+For something you could realistically implement and demo, I'd rank CRISPR guide-set optimization, multiplex PCR optimization, genetic-cross planning, and sequencing-budget optimization as especially rich problems. They all have real datasets available and give you a reason to use a serious solver like HiGHS rather than just writing a heuristic.
