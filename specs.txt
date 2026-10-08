@@ -118,3 +118,25 @@ Maximize expected number/quality of discovered or confidently genotyped variants
 
 That mixes knapsack + experimental design + genetics.
 For something you could realistically implement and demo, I'd rank CRISPR guide-set optimization, multiplex PCR optimization, genetic-cross planning, and sequencing-budget optimization as especially rich problems. They all have real datasets available and give you a reason to use a serious solver like HiGHS rather than just writing a heuristic.
+
+
+
+Population-aware CRISPR library optimization
+Given human genetic variation, find the smallest set of CRISPR guides that achieves high predicted editing efficiency in ≥99% of individuals while limiting off-target risk and library size.
+
+Now an individual's SNP might destroy a PAM or alter a guide-binding sequence:
+\[
+\text{guide works for person }p =
+\begin{cases}
+1 & \text{compatible sequence/PAM}\\
+0 & \text{otherwise}
+\end{cases}
+\]
+Then require something like
+\[
+\frac{1}{|P|}
+\sum_p
+I(\text{person }p\text{ has a usable guide})
+\ge .99.
+\]
+That combines population genetics + CRISPR + combinatorial optimization, and gives you real datasets from resources such as gnomAD/1000 Genomes.
