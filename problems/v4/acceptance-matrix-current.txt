@@ -23,8 +23,10 @@ Current checkpoint (historical runs remain in verification-expanded-2026-10-09.t
  - Clean research environment:26runtime/test dependency pins, pipcheck and70/70
    research tests pass. Nanopore calibration completed4200runs, including observed
    calibration discrepancies; no universal calibration claim. Corrected rare full
-   baseline/sweeps completed; warm-start/fairness validation and artifact audit
-   remain ongoing. Failed/time-limited solver outcomes are not optimality proof.
+   baseline/sweeps, warm-start and fairness runs completed; artifacts and separate
+   failure-aware review plots committed0e40e65.93baseline rows,15warm rows;
+   cold runs contain167failed months, fairness selects zero in10/12months under
+   time limits. Execution completion is not optimality or effective-fairness proof.
  - Live AFDB and selected UCSC HBB sequence/genes/conservation/H3K27ac checks
    passed. No all-provider, full AF3 deployment, clinical or experimental claim.
  - Exact-scene target tests are undergoing fixture triage; newly authored graphics
