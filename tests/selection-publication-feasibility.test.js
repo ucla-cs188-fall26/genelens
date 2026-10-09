@@ -3,18 +3,21 @@ import assert from 'node:assert/strict';
 import React,{act,useState,useLayoutEffect,startTransition,Suspense} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {retainExactSelectionState} from '../shared/selection-state.js';
+import {createSelectionIntentProof} from '../problems/v4/selection-intent-proof.js';
 
 // Proof-only App-shaped state queue: actual installed React/Fiber renderer,
 // not a mounted production editor or DOM event-order/latency certification.
-async function fixture(run){
+async function fixture(run,guarded=false){
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const canvas={width:20,height:20},root=createRoot(canvas),api={bodies:0,commits:0};
+ const canvas={width:20,height:20},root=createRoot(canvas),api={bodies:0,commits:0,context:{owner:'A',source:'custom:x',revision:'r1',sequence:'ACGT',history:null}},intent=createSelectionIntentProof();
  const plain=r=>({name:'Selected sequence',kind:'Selection',start:r.start,end:r.end});
  function AppLike(){
   api.bodies++;
-  const [range,setRange]=useState({start:0,end:1}),[selected,setSelected]=useState(plain({start:0,end:1})),[text,setText]=useState('A');
+  const [range,rawRange]=useState({start:0,end:1}),[selected,rawSelected]=useState(plain({start:0,end:1})),[text,rawText]=useState('A');
+  const [setRange]=useState(()=>intent.wrap(rawRange)),[setSelected]=useState(()=>intent.wrap(rawSelected)),[setText]=useState(()=>intent.wrap(rawText));
   const [blocked,setBlocked]=useState(false);
-  api.publish=r=>{setRange(previous=>retainExactSelectionState(previous,r));setText('ACGT'.slice(r.start,r.end));setSelected(previous=>retainExactSelectionState(previous,plain(r)));};
+  api.publish=r=>{const apply=()=>{setRange(previous=>retainExactSelectionState(previous,r));setText('ACGT'.slice(r.start,r.end));setSelected(previous=>retainExactSelectionState(previous,plain(r)));};return guarded?intent.submit(r,api.context,apply):apply();};
+  api.setText=setText;
   api.external=(r,feature)=>{setRange(r);setSelected(feature);};api.setBlocked=setBlocked;
   useLayoutEffect(()=>{api.commits++;api.current={range,selected,text};});
   return React.createElement(Suspense,{fallback:null},React.createElement(Pending,{blocked}));
@@ -29,6 +32,32 @@ test('App-shaped duplicate selection after changed input causes an extra render 
  await act(async()=>api.publish({start:1,end:1}));
  assert.equal(api.bodies-before.bodies,1);assert.equal(api.commits-before.commits,0);
 }));
+test('generation proof eliminates only repeated native submission with no intervening setter',async()=>fixture(async api=>{
+ await act(async()=>api.publish({start:1,end:1}));const before={bodies:api.bodies,commits:api.commits};
+ let submitted;await act(async()=>{submitted=api.publish({start:1,end:1});});
+ assert.equal(submitted,false);assert.equal(api.bodies,before.bodies);assert.equal(api.commits,before.commits);
+},true));
+test('generation proof preserves queued, rich same-coordinate, text-only, and suspended external intent',async()=>fixture(async(api,plain)=>{
+ const r={start:1,end:1};await act(async()=>api.publish(r));
+ await act(async()=>{api.external({start:2,end:3},{name:'Gene',kind:'gene',start:2,end:3});assert.equal(api.publish(r),true);});
+ assert.deepEqual(api.current.range,r);assert.deepEqual(api.current.selected,plain(r));
+ await act(async()=>{api.external(r,{name:'Gene',kind:'gene',start:1,end:1});assert.equal(api.publish(r),true);});assert.deepEqual(api.current.selected,plain(r));
+ await act(async()=>{api.setText(previous=>previous);assert.equal(api.publish(r),true);});
+ await act(async()=>startTransition(()=>{api.external({start:2,end:3},{name:'Gene',kind:'gene',start:2,end:3});api.setBlocked(true);}));
+ await act(async()=>assert.equal(api.publish(r),true));assert.deepEqual(api.current.selected,plain(r));
+ await act(async()=>api.setBlocked(false));assert.deepEqual(api.current.selected,plain(r));assert.deepEqual(api.current.range,r);
+},true));
+test('generation proof invalidates exact source context and request shape, and preserves setter arguments/errors',()=>{
+ const intent=createSelectionIntentProof();let calls=0;const request={start:1,end:1},context={owner:'A',revision:'r'};
+ const setter=intent.wrap(value=>{calls++;return value;});const updater=value=>value;
+ assert.equal(setter(updater),updater,'wrapper does not invoke functional updater');
+ const apply=()=>{setter(request);setter('');setter({kind:'Selection'});};
+ assert.equal(intent.submit(request,context,apply),true);assert.equal(intent.submit(request,context,apply),false);
+ assert.equal(intent.submit(request,{...context,revision:'r2'},apply),true);
+ assert.equal(intent.submit({...request,extra:undefined},{...context,revision:'r2'},apply),true);
+ const error=Error('setter');const throwing=intent.wrap(()=>{throw error;});assert.throws(()=>intent.submit(request,context,()=>throwing(null)),e=>e===error);
+ assert.equal(intent.submit(request,context,apply),true);assert.ok(calls>0);
+});
 test('same-coordinate rich selection must still become a plain native selection',async()=>fixture(async(api,plain)=>{
  const r={start:1,end:1};await act(async()=>api.publish(r));
  await act(async()=>api.external(r,{name:'Gene',kind:'gene',start:1,end:1,source:'reference'}));

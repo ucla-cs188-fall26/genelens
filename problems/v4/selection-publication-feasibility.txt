@@ -44,3 +44,44 @@ broader than this proof. Alternatively isolate selection state ownership so an
 unavoidable bailout does not execute the entire App body. Neither is implemented
 or claimed to improve latency here. Existing scientific invalidation, durable
 draft order, selection callbacks, benchmarks and budgets remain unchanged.
+
+Parent-owned intent generation feasibility follow-up
+Proof-only problems/v4/selection-intent-proof.js wraps setters with synchronous
+generation increments BEFORE forwarding the original value/updater. It never
+evaluates an updater itself. Native publication records its exact shallow
+request/context and generation only AFTER all three setters return. A repeat
+can skip only with unchanged generation and exact key/value context/request.
+Any external setter, including a no-op text updater or same-coordinate rich
+feature, invalidates it immediately, before React commits. Thrown submission
+does not install a successful receipt. Production does not import this module.
+
+Source inventory at this follow-up, src/App.jsx:
+- Definitions202/207/208: the sole setSelected/setRange/setEditSequence state
+  setters. No aliases or pass-through setter props found by whole-file search.
+- Resume316; accept/clamp443-445; reset472; browse/load629-641;
+  workspace transition677-678: direct selected/range setter calls.
+- Feature selection1041-1049: all three; pin1140: range;
+  native/persistent selectRange1170-1178: all three.
+- Search1234; automatic result selection1565; scene inspect/reference2030-2031:
+  selected updates, including rich metadata and reference-domain targets.
+- Manual coordinate controls2454/2470: functional range updaters;
+  edit-text input2487: direct editSequence setter.
+- Annotation selection2961-2962: selected and conditional working range.
+All setter calls must remain routed through stable wrappers; no raw setter may
+escape. Increments must remain OUTSIDE React updater bodies (rebase/replay may
+invoke them repeatedly). The native skip must occur only on persist=false;
+persistent selection still performs focus, history, cursor and annotation work.
+Context must include exact currently-used owner/source/sequence/start/history
+and any mapping identity retained by the caller, not just coordinates. A stable
+context key must not erase undefined/null or extra request metadata. A stale
+closure should fail the existing owner/source guards, not acquire fresh context
+from a future render to justify skipping. This is design scope, not implemented.
+
+Extended mounted proof8/8 passed206.5854 ms. Guarded duplicate produces ZERO
+additional body attempts/commits, versus baseline one body/zero commits. Queued
+external changes, same-coordinate rich feature, text-only setter, and suspended
+external transition all force the later native publication and preserve order
+after rebase. Exact context/request shape changes invalidate; wrapper forwards
+functional updater identity and original errors. This supports the bounded
+generation approach over the rejected committed-state-only shortcut, but does
+not prove DOM event ordering, actual production App integration, or latency gain.
