@@ -1,5 +1,23 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction,inverseAction} from '../shared/model.js';
+import {PerspectiveCamera,Vector2,Vector3,Raycaster,Matrix4} from 'three';
+
+function atlasInputOracle(capture){
+ if(capture?.contacts?.length!==2||!capture.snapshot||!capture.rect)return null;
+ const camera=new PerspectiveCamera(),snapshot=capture.snapshot,rect=capture.rect;
+ camera.projectionMatrix.fromArray(snapshot.projectionMatrix);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+ camera.matrixWorldInverse.fromArray(snapshot.matrixWorldInverse);camera.matrixWorld.copy(new Matrix4().fromArray(snapshot.matrixWorldInverse).invert());
+ const midpoint={x:(capture.contacts[0].x+capture.contacts[1].x)/2,y:(capture.contacts[0].y+capture.contacts[1].y)/2},raycaster=new Raycaster();
+ raycaster.setFromCamera(new Vector2((midpoint.x-rect.left)/rect.width*2-1,-(midpoint.y-rect.top)/rect.height*2+1),camera);
+ // Independent fixture oracle: chr2 collider center(-7,0,.8), Float32
+ // BoxGeometry half-depth .05; rendered biological axis height1.5, centerY.75.
+ // No production genomic-pinch mapping helper or resulting view is consulted.
+ const ray=raycaster.ray,z=.8+Math.fround(.05),distance=(z-ray.origin.z)/ray.direction.z;
+ if(!Number.isFinite(distance)||distance<0)return null;
+ const hit=ray.at(distance,new Vector3()),axisCoordinate=(.5-(hit.y-.75)/1.5)*8000000;
+ const start=Math.max(0,Math.min(7900000,Math.floor(axisCoordinate-50000)));
+ return {midpoint,hit:hit.toArray(),withinChr2Collider:Math.abs(hit.x+7)<=.6&&Math.abs(hit.y)<=2.15,axisCoordinate,start,end:start+100000,center:start+50000,idealAxisCoordinate:2000000,errorFromIdeal:axisCoordinate-2000000};
+}
 
 // Chromium CDP dispatches real browser touch input through Pointer Events and
 // the actual canvas. This does not certify physical touch hardware or mobile OS.
@@ -50,7 +68,7 @@ for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`$
 
 // Explicit synthetic reference-shaped catalog isolates camera/source navigation;
 // no claim that these sequences or contigs are biological hg38 measurements.
-for(const layout of ['studio','immersive'])for(const level of ['genome','chromosome'])test(`${layout} ${level} touch pinch uses exact displayed chromosome axis`,async({page})=>{
+for(const layout of ['studio','immersive'])for(const level of ['genome','chromosome'])test(`${layout} ${level} touch pinch uses exact displayed chromosome axis`,async({page},testInfo)=>{
  const user={id:'pinch-atlas-user',name:'Pinch atlas',color:'#66dfb1'},chromosomes=[{name:'chr1',size:16000000},{name:'chr2',size:8000000}];
  const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'ACGT'.repeat(30),reference:'ACGT'.repeat(30),source:'UCSC'};
  initial.view={...initial.view,center:8000000,span:level==='genome'?32000000:16000000,sceneLevel:level,dockOpen:false,camera:null};
@@ -73,6 +91,17 @@ for(const layout of ['studio','immersive'])for(const level of ['genome','chromos
  const world=level==='genome'?[-7,1.125,.85]:[-5.5,0,0];let p;
  await expect.poll(async()=>{p=await canvas.evaluate((node,point)=>{const detail={point};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const r=node.getBoundingClientRect(),v=detail.snapshot?.projected;return v?{x:r.left+(v[0]+1)*r.width/2,y:r.top+(1-v[1])*r.height/2}:null;},world);return !!p;}).toBe(true);
  for(const dx of [-20,0,20])expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,{x:p.x+dx,y:p.y})).toBe(true);
+ if(level==='genome')await canvas.evaluate(node=>{
+  const capture={records:[],dropped:0,contacts:new Map()};
+  const listener=event=>{
+   if(event.pointerType!=='touch'||event.target!==node)return;
+   capture.contacts.set(event.pointerId,{id:event.pointerId,x:event.clientX,y:event.clientY,trusted:event.isTrusted});
+   if(capture.records.length>=4){capture.dropped++;return;}
+   const detail={point:[-7,1.125,.85],inspectGeometry:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const rect=node.getBoundingClientRect();
+   capture.records.push({at:performance.now(),eventTime:event.timeStamp,contacts:[...capture.contacts.values()],rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height},snapshot:detail.snapshot});
+  };
+  window.addEventListener('pointerdown',listener,true);window.pinchAtlasDelivery={capture,stop:()=>window.removeEventListener('pointerdown',listener,true)};
+ });
  const session=await page.context().newCDPSession(page),point=(id,dx)=>({id,x:p.x+dx,y:p.y,radiusX:1,radiusY:1,force:1});
  try{
   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(1,-10),point(2,10)]});
@@ -83,5 +112,12 @@ for(const layout of ['studio','immersive'])for(const level of ['genome','chromos
   }else{await expect.poll(()=>Math.abs(work.state.view.span-8000000)).toBeLessThan(1);expect(work.state.view.center).toBeCloseTo(6000000,0);}
   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   expect(work.state.chrom).toBe('chr1');expect(work.state.sequence).toBe(initial.sequence);expect(work.events.filter(e=>['edit','annotation','selection','load'].includes(e.type))).toEqual([]);expect(unexpected).toEqual([]);expect(errors).toEqual([]);
- }finally{await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]}).catch(()=>{});await session.detach();}
+ }finally{
+  if(level==='genome'){
+   const delivery=await page.evaluate(()=>{const control=window.pinchAtlasDelivery;if(!control)return null;control.stop();return {records:control.capture.records,dropped:control.capture.dropped};}).catch(error=>({error:error.message}));
+   const actual=delivery?.records?.find(record=>record.contacts.length===2),oracle=atlasInputOracle(actual);
+   await testInfo.attach('atlas-pinch-input-oracle',{contentType:'application/json',body:JSON.stringify({layout,level,scope:'Diagnostic only; original ideal2m assertion unchanged. Actual trusted pointer positions and committed camera matrices, independent known fixture ray/axis mapping; no physical device precision claim.',requested:{world,midpoint:p,contacts:[point(1,-10),point(2,10)]},delivery,oracle,result:{view:work.state.view,browseLocation:work.state.browseLocation},errors,unexpected})});
+  }
+  await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]}).catch(()=>{});await session.detach();
+ }
 });
