@@ -5,6 +5,7 @@ import {JASPAR_LIBRARY} from './jaspar-library.js';
 import {JASPAR_PRESET} from './jaspar-core-preset.js';
 import {guideCandidates} from './local-guides.js';
 import {transcriptPrimerCandidates} from './transcript-primers.js';
+import {LOCAL_LAYERS,scientificSettings,layerPlan} from './local-layer-state.js';
 import {enumerateOrfs,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
 import {transcriptSelectionKey} from './transcript-selection.js';
 export {guideCandidates} from './local-guides.js';
@@ -173,7 +174,33 @@ export function primerCandidates(sequence,target,{length=20,flank=100,cap=100}={
 }
 export function localDependencyKey(input) {
   // Exact scientific dependency string intentionally excludes view, annotations, and layout.
-  return JSON.stringify({engine:LOCAL_ENGINE_VERSION,owner:input.owner,domain:input.domain,sequence:input.state.sequence,reference:input.state.reference,genome:input.state.genome,chrom:input.state.chrom,start:input.state.start,geneticCodeMetadata:{validated:input.state.sourceManifest?.validated===true,geneticCode:input.state.sourceManifest?.geneticCode,transl_table:input.state.sourceManifest?.transl_table},segments:input.state.sequenceRevision?.segments,draftMappingUnknown:!!input.state.draftMappingUnknown,halo:input.state.analysisHalo,referenceSegments:input.state.analysisReferenceSegments,range:input.range,transcript:input.transcript,transcripts:input.transcripts,settings:input.settings});
+  return JSON.stringify({engine:LOCAL_ENGINE_VERSION,owner:input.owner,domain:input.domain,sequence:input.state.sequence,reference:input.state.reference,genome:input.state.genome,chrom:input.state.chrom,start:input.state.start,geneticCodeMetadata:{validated:input.state.sourceManifest?.validated===true,geneticCode:input.state.sourceManifest?.geneticCode,transl_table:input.state.sourceManifest?.transl_table},segments:input.state.sequenceRevision?.segments,draftMappingUnknown:!!input.state.draftMappingUnknown,halo:input.state.analysisHalo,referenceSegments:input.state.analysisReferenceSegments,range:input.range,transcript:input.transcript,transcripts:input.transcripts,settings:scientificSettings(input.settings)});
+}
+export function localExecutionKey(input){return JSON.stringify([localDependencyKey(input),input.settings?.layers||{}]);}
+export function runAutomaticAnalysis(input,cache=new Map()){
+  const historyKey=JSON.stringify(['layer-history',input.owner,input.domain,input.state.genome,input.state.chrom]),history=cache.get(historyKey)||{},plan=layerPlan(input,history),settings={...input.settings};
+  for(const layer of LOCAL_LAYERS)if(layer!=='transcripts')settings[layer]=plan[layer].run;
+  // An explicit run bypasses only this layer's numerical result cache.
+  for(const [key] of cache){let parsed;try{parsed=JSON.parse(key);}catch{continue;}const kind=parsed?.[0],layer=kind==='transcript-primers'?'primers':kind;if(plan[layer]?.explicit)cache.delete(key);}
+  const disabledSettings={...settings,motifs:false,orfs:false,guides:false,primers:false,suppressTranscriptLayer:true};
+  const result=computeAutomaticAnalysis({...input,settings:disabledSettings},cache),source=result.source,errors={};
+  for(const layer of LOCAL_LAYERS)if(plan[layer].run){
+    try{
+      const partial=computeAutomaticAnalysis({...input,settings:{...disabledSettings,...(layer==='transcripts'?{suppressTranscriptLayer:false}:{[layer]:true})}},cache,false);
+      for(const field of layer==='transcripts'?['transcript','isoforms','consequences']:[layer])if(partial[field]!==undefined)result[field]=partial[field];
+    }catch(error){errors[layer]=error?.message||'Local layer computation failed.';}
+  }
+  result.layerStates={};result.frozenLayers={};
+  for(const layer of LOCAL_LAYERS){const item=plan[layer],field=layer==='transcripts'?'transcript':layer,value=layer==='transcripts'?{transcript:result.transcript,isoforms:result.isoforms,consequences:result.consequences}:result[field];
+    const hasResult=layer==='transcripts'?!!(result.transcript||result.isoforms?.length):value!==undefined;
+    let retained=history[layer];if(item.run&&hasResult)retained={result:value,source,dependencyKey:item.key,runNonce:item.runNonce};else if(retained)retained={...retained,runNonce:item.runNonce};else retained={runNonce:item.runNonce};history[layer]=retained;
+    const outcome=layer==='transcripts'?result.transcript:value;
+    const current=retained.dependencyKey===item.key,status=!item.enabled?'disabled':errors[layer]?'failed':item.run?(hasResult?(outcome?.status||'ready'):'unavailable'):current?'paused-current':'paused-stale';
+    result.layerStates[layer]={status,paused:item.paused,reason:errors[layer]||(item.run&&outcome?.reason)||(!item.enabled?'Layer is disabled or has no selected annotated input.':item.run?(hasResult?'Computed for the current scientific dependencies.':'Required collection or input is unavailable.'):current?'Paused; retained snapshot matches input but is not an active overlay.':'Paused; current dependencies differ from the retained snapshot.'),dependencyKey:item.key,computedFor:retained.source||null,currentFor:source};
+    if(item.enabled&&(!item.run||errors[layer])&&retained.result)result.frozenLayers[layer]={result:retained.result,source:retained.source,dependencyKey:retained.dependencyKey,status:!errors[layer]&&current?'paused-current':'stale'};
+  }
+  cache.delete(historyKey);cache.set(historyKey,history);while(cache.size>12)cache.delete(cache.keys().next().value);
+  return result;
 }
 /** Reuse numerical results only for identical scientific dependencies. Revision
  * provenance is rebound explicitly after durable acknowledgment; source identity
@@ -185,12 +212,13 @@ export function bindLocalResult(completed,input,key=localDependencyKey(input)) {
   const bindTranscript=value=>value?{...value,...(value.revision!==undefined?{revision:sequenceRevision(input.state).id}:{}),...(value.origin?{origin:{...value.origin,revision}}:{})}:value;
   const bindConsequences=value=>value?{...value,current:bindTranscript(value.current),...(value.annotatedStop?{annotatedStop:{...value.annotatedStop,current:bindTranscript(value.annotatedStop.current)}}:{})}:value;
   const primers=result.primers?.templateContext?{...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision}}}:result.primers;
-  return {...result,source:{...result.source,revision},primers,transcript:bindTranscript(result.transcript),consequences:bindConsequences(result.consequences),...(result.isoforms?{isoforms:result.isoforms.map(isoform=>({...isoform,context:bindTranscript(isoform.context),consequences:bindConsequences(isoform.consequences)}))}:{})};
+  const layerStates=result.layerStates?Object.fromEntries(Object.entries(result.layerStates).map(([layer,status])=>[layer,{...status,currentFor:{...status.currentFor,revision},computedFor:status.status==='ready'&&status.computedFor?{...status.computedFor,revision}:status.computedFor}])):undefined;
+  return {...result,source:{...result.source,revision},...(layerStates?{layerStates}:{}),primers,transcript:bindTranscript(result.transcript),consequences:bindConsequences(result.consequences),...(result.isoforms?{isoforms:result.isoforms.map(isoform=>({...isoform,context:bindTranscript(isoform.context),consequences:bindConsequences(isoform.consequences)}))}:{})};
 }
-export function runAutomaticAnalysis(input,cache=new Map()) {
+function computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true) {
   const {state,range,transcript,settings={}}=input,sequence=state.sequence;
   const validRange=range&&range.start>=0&&range.end<=sequence.length&&range.end>range.start;
-  const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sequence,domain:input.domain||'project',coverage:input.coverage},summary:sequenceSummary(sequence),selection:validRange?{...sequenceSummary(sequence.slice(range.start,range.end)),range}:null};
+  const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sequence,domain:input.domain||'project',coverage:input.coverage},...(includeSummary?{summary:sequenceSummary(sequence),selection:validRange?{...sequenceSummary(sequence.slice(range.start,range.end)),range}:null}:{})};
   const reuse=(kind,parameters,compute)=>{const key=JSON.stringify([kind,sequence,parameters]);if(cache.has(key))return cache.get(key);const value=compute();cache.set(key,value);while(cache.size>12)cache.delete(cache.keys().next().value);return value;};
   const collection=settings.resolvedCollection?.id===settings.collection?settings.resolvedCollection:settings.importedCollection?.id===settings.collection?settings.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===settings.collection);
   if(settings.motifs&&collection){
@@ -211,7 +239,7 @@ export function runAutomaticAnalysis(input,cache=new Map()) {
   if(settings.primers)result.primers=settings.primerTemplate==='transcript'?reuse('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidates(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20})):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
   const isoforms=[...new Map([...(input.transcripts||[]),...(transcript?[transcript]:[])].map(model=>[transcriptSelectionKey(model),model])).values()];
-  if(isoforms.length)result.isoforms=isoforms.map(model=>({transcript:model,context:transcriptContext(state,model),consequences:localConsequences(state,model)}));
-  if(transcript){const preferred=result.isoforms.find(item=>item.transcript===transcript)||{context:transcriptContext(state,transcript),consequences:localConsequences(state,transcript)};result.transcript=preferred.context;result.consequences=preferred.consequences;}
+  if(isoforms.length&&!settings.suppressTranscriptLayer)result.isoforms=reuse('transcripts',[isoforms,state.reference,state.sequenceRevision,state.draftMappingUnknown,state.analysisReferenceSegments],()=>isoforms.map(model=>({transcript:model,context:transcriptContext(state,model),consequences:localConsequences(state,model)})));
+  if(transcript&&!settings.suppressTranscriptLayer){const preferred=result.isoforms.find(item=>item.transcript===transcript)||{context:transcriptContext(state,transcript),consequences:localConsequences(state,transcript)};result.transcript=preferred.context;result.consequences=preferred.consequences;}
   return result;
 }
