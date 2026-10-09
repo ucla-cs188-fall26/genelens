@@ -2,6 +2,21 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest verified runtime a14ff3f (implementation59a3a2b), index-B6UoQsYC /
+GenomeScene-Ct39hlKX:441 Node tests and production build pass. Initial45 browser
+run37pass/8fail: one DNA-export fixture never selected DNA, seven scenarios
+were blocked by real guest-auth rate limiting before execution. Production
+limiter unchanged. Exact chain-type choice was added to the fixture; separate
+fresh-server reruns completed gesture30/30 (52.9s) and other15/15 (41.8s).
+All45 unique have passing evidence, NOT one uninterrupted45-case pass.
+Resource24-cycle observation passed: warmed geometries6–8,textures1,programs4–5,
+one canvas/socket construction; first/last sampled used heap13.4MB. No forcedGC,
+card placements, or long-session leak certification. Native benchmark pending.
+Newer main0175706 fixes stale navigation summaries after successful invitation;
+3 focused unit cases pass, invitation2 and reference-ownership2 browser cases
+await next integration. Live public AFDB metadata/mmCIF smoke passes (see
+live-afdb-20261009.txt); AF3 backend absent, no job/GPU validation claimed.
+
 Completed regression checkpoint: deb85a5 / index-D45iM8Id /
 GenomeScene-b_mEBt-L passed one uninterrupted full174/174 browser run,
 451.529seconds,0skipped/flaky, start08:06:49.837Z. The separate same-build

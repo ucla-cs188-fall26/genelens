@@ -14,12 +14,15 @@ test(`${layout}: AlphaFold database lookup and native export are usable without 
   await page.getByRole("button", { name: "Look up AlphaFold database", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Cellular tumor antigen p53" })).toBeVisible();
   await expect(page.getByRole("link", { name: "mmCIF" })).toHaveAttribute("href", /alphafold\.ebi\.ac\.uk/);
+  await page.locator('#af-type').selectOption('dna');
   await page.locator("#af-sequence").fill(">edited\nACGTACGT");
+  await expect(page.locator('#af-type')).toHaveValue('dna');
   await page.locator("#af-partners").fill('[{"type":"protein","sequence":"MPEPTIDE","id":"B"}]');
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export AlphaFold3 JSON", exact: true }).click();
   const artifact = await pending;
   const input = JSON.parse(await fs.readFile(await artifact.path(), "utf8"));
+  await expect(page.locator('#af-type')).toHaveValue('dna');
   expect(input.dialect).toBe("alphafold3");
   expect(input.sequences).toEqual([{ dna: { id: "A", sequence: "ACGTACGT" } }, { protein: { id: "B", sequence: "MPEPTIDE" } }]);
   await expect(page.getByRole("button", { name: "Submit AlphaFold3 job", exact: true })).toBeDisabled();
