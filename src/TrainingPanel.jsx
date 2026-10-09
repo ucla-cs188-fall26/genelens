@@ -15,6 +15,7 @@ import { useWorkspaceField } from './use-workspace-field.js';
 import ComputationPolicyControls from './ComputationPolicyControls.jsx';
 import { useSubmissionIdentity } from './use-submission-identity.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
+import JobMonitoringControls from './JobMonitoringControls.jsx';
 export default function TrainingPanel({ work, onError, onCreate, readOnly = false }) {
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay':''), key, value);
   const [config, setConfig] = field('config',
@@ -31,6 +32,8 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
   const trainingSubmission=useSubmissionIdentity(work.id,'training');
   const models = readOnly ? work.state.models || [] : monitored.models;
+  const [cancellingModel,setCancellingModel]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
+  async function cancelModel(model){if(readOnly||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingModel(null);}}
   const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
     [pretrainedResult, setPretrainedResult] = field('pretrainedResult',null), [pretrainedBusy, setPretrainedBusy] = field('pretrainedBusy',false), [pretrainedMessages, setPretrainedMessages] = field('pretrainedMessages',[]);
   async function runPretrained() {
@@ -91,11 +94,12 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
       setBusy(false);
     }
   }
-  const active = models.some((m) => ["training", "loading"].includes(m.status));
+  const active = models.some((m) => ["training", "loading", "cancelling"].includes(m.status));
   let parsedTrainingConfig=null;try{parsedTrainingConfig=JSON.parse(config);}catch{/* Retain draft JSON. */}
   const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
   return (
     <section className="optimization">
+      <JobMonitoringControls workspaceId={work.id} readOnly={readOnly}/>
       <ToolDraftStatus workspaceId={work.id} />
       <div className="section-title">
         <div>
@@ -210,11 +214,14 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
               </p>
             </div>
           )}
+          {cancelMessage&&<p role="status">{cancelMessage}</p>}
           {models
             .slice()
             .reverse()
             .map((m) => (
               <div className="training-run" key={m.id}>
+                {['loading','training','cancelling'].includes(m.status)&&<button disabled={readOnly||!!cancellingModel||m.status==='cancelling'} onClick={()=>cancelModel(m)}>Request training cancellation</button>}
+                {m.cancellation&&<p>Cancellation {m.cancellation.status}. {m.cancellation.error}</p>}
                 <div className="solver-status">
                   <CheckCircle2 size={18} />
                   <div>

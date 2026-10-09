@@ -1,0 +1,43 @@
+V4 job cancellation contract — 2026-10-08
+
+Local training
+POST /api/workspaces/:id/models/:modelId/cancel
+Only the submitter or workspace owner may cancel an existing training job.
+The request records cancelling/requested before stopping its owned process tree.
+Cancelled is recorded only after termination is confirmed (or cancellation
+prevents process startup). A normal successful completion winning the race stays
+complete. Training cancellation never targets an arbitrary PID supplied by a user.
+Reload/restart does not recreate a missing process or automatically restart work.
+
+Configured AlphaFold3 adapter
+Cancellation is OFF by default. Set BIOLENS_AF3_CANCEL_SUPPORTED=true only when
+the deployment adapter implements POST /jobs/{original-provider-id}/cancel,
+accepts an empty JSON object and server authentication headers, and responds with
+the ordinary provider job status (queued/running/completed/failed/cancelled).
+An optional response id must equal the original provider id.
+BioLens route: POST /api/workspaces/:id/alphafold/jobs/:jobId/cancel.
+The backend identity must equal the one recorded at submission; no cancellation
+is sent to a newly configured backend. Duplicate requests share one operation.
+A timeout records cancellation outcome unknown, retains the original job status
+and budget reservation, and requires reconciliation rather than retrying blindly.
+A request/acknowledgement is not proof of cancelled status. Polling reconciles the
+same original job until its provider reports a terminal outcome. Late running
+polls cannot resurrect an already cancelled/completed job.
+
+EMBL-EBI protein similarity
+This adapter declares no cancellation support. It exposes its existing run,
+status and result contract only; no unverified cancellation endpoint is invented.
+Official programmatic-service documentation inspected:
+https://www.ebi.ac.uk/jdispatcher/docs/webservices/
+
+Monitoring controls
+Stop refreshing is a local presentation/monitoring action. It does not cancel
+provider work or release computation budgets. Resume refresh is explicit. Replay
+disables cancellation actions. Closing panels causes neither cancellation nor
+another scientific submission.
+
+Verification
+tests/job-cancellation.test.js plus job-history/computation-policy/alphafold-backend/
+training unit tests: 13 passed. Route permission assertions added to existing
+alphafold-routes.test.js for the parent test run. No live GPU/provider cancellation
+was exercised; adapter behavior was tested with controlled responses/process handles.

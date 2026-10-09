@@ -63,6 +63,7 @@ import {
 import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
+import LayoutArrangement from './LayoutArrangement.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
@@ -1326,7 +1327,7 @@ export default function App() {
       </div>
     );
   return (
-    <div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches}>
+    <div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches}>
       <header className="topbar">
         <button
           className="mobile-menu"
@@ -1366,6 +1367,7 @@ export default function App() {
             <button onClick={() => requestLayout('studio')}>Studio layout</button>
             <button onClick={() => requestLayout('immersive')}>Immersive layout</button>
             <button onClick={() => setModal('commands')}>Command palette <kbd>Ctrl K</kbd></button>
+            <button onClick={()=>setModal('layout-arrangement')}>Arrange this layout</button>
             <button onClick={frameOpenedDNA}><Maximize2 size={14} />Frame opened DNA</button>
             <button onClick={resetHeadOn}><RotateCcw size={14} />Reset to head-on view</button>
             <button onClick={() => setPropertiesOpen(open => !open)}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
@@ -1796,7 +1798,7 @@ export default function App() {
             <div className="browser-layout">
               <div className="browser-main">
                 <section className="browser-card">
-                  <StudioToolShelf busy={!!busy || readOnlyProject} mode={interactionMode} onMode={chooseTool}
+                  <StudioToolShelf order={presentation.shelfOrder} density={presentation.shelfDensity} busy={!!busy || readOnlyProject} mode={interactionMode} onMode={chooseTool}
                     onDock={() => setDockOpen(open => !open)} dockOpen={dockOpen}
                     onLayers={() => setMenuOpen(open => !open)}
                     onProperties={() => setPropertiesOpen(open => !open)} propertiesOpen={propertiesOpen}
@@ -1924,6 +1926,8 @@ export default function App() {
                         }
                       >
                         <GenomeScene
+                          workspaceId={work.id}
+                          onCardPlacementChange={(key,position)=>setPresentation(old=>{const cardPositions={...old.cardPositions};if(position)cardPositions[key]=position;else delete cardPositions[key];return {cardPositions};})}
                           state={sceneState}
                           view={{ ...shownView, dockOpen }}
                           data={trackData}
@@ -2876,6 +2880,7 @@ export default function App() {
         }
         setModal(null);
       }}/></Modal>}
+      {modal === 'layout-arrangement' && <Modal title={`Arrange ${layout} layout`} onClose={()=>setModal(null)}><LayoutArrangement layout={layout} presentation={presentation} onChange={setPresentation}/></Modal>}
       {modal === "features" && <Modal title="Genomic evidence records" onClose={() => setModal(null)}><FeatureList data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }}/></Modal>}
       {modal === "conflicts" && <Modal title="Preserved edit proposals" onClose={() => setModal(null)}>
         {recoveryCount > 0 && <button onClick={() => download("biolens-pending-operations.json", JSON.stringify(recoveryJournal.list({ workspaceId: work.id, userId: user.id }), null, 2))}>Export local pending operations</button>}

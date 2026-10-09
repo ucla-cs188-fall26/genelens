@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from "node:util";
 import { Worker } from "node:worker_threads";
 import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
+import {trackSettings} from './track-settings.js';
 import { db, init, save } from "./store.js";
 import {
   organisms,
@@ -34,6 +35,7 @@ import { verifyProjectArchive } from "../shared/project-archive.js";
 import { discoverGuides, primerCandidates } from "./optimization.js";
 import {
   startTraining,
+  cancelTraining,
   progress,
   generate,
   generatePretrained,
@@ -41,7 +43,7 @@ import {
 } from "./training.js";
 import { runResearch, cancelResearch, researchArtifacts, artifactPath } from "./research.js";
 import { stopAllPython } from "./python.js";
-import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob } from "./alphafold.js";
+import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob, cancelAlphaFoldJob } from "./alphafold.js";
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
 import { dispatchComputation, reconcileComputationJob, installComputationPolicyRoutes } from './computation-policy.js';
 import { observeJobStatus } from './job-history.js';
@@ -374,10 +376,14 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
     };
   }
   if (type === "track") {
+    const settings = trackSettings(p);
+    const existing = w.state.tracks.find(track => track.id === p.id);
+    if(existing) {
+      p = {...existing, ...settings};
+    } else {
     const location = w.state.browseLocation || w.state;
     const definition = (await catalog(location.genome, {hubUrl:p.hubUrl})).find(item => item.id === p.id);
     if(!definition)throw Object.assign(new Error('Track is not in the selected assembly/source catalog.'),{status:400});
-    const settings = Object.fromEntries(['sample', 'aggregation', 'scalePolicy', 'scaleLock', 'pinned'].filter(key => p[key] !== undefined).map(key => [key, p[key]]));
     p = { ...definition, ...await trackData(
       location.genome,
       location.chrom,
@@ -387,6 +393,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
       p.kind || "custom",
       {hubUrl:p.hubUrl},
     ), ...settings };
+    }
   }
   if (revision < w.revision) {
     const later = w.events.slice(revision);
@@ -576,6 +583,13 @@ app.get("/api/workspaces/:id/alphafold/jobs/:jobId", authorize, limited, async (
   const w=workspace(req), job=await pollAlphaFoldJob(w,req.params.jobId,()=>save({workspaceIds:[w.id]}));
   if(reconcileComputationJob(w,job)) await save({workspaceIds:[w.id]}); res.json(job);
 });
+app.post('/api/workspaces/:id/alphafold/jobs/:jobId/cancel',authorize,limited,async(req,res)=>{
+  const w=workspace(req),job=w.alphafoldJobs?.find(item=>item.id===req.params.jobId);
+  if(!job)return res.status(404).json({error:'AlphaFold job not found.'});
+  if(job.userId!==req.auth.userId&&w.owner!==req.auth.userId)return res.status(403).json({error:'Only the submitter or workspace owner can cancel this job.'});
+  const persist=async()=>{reconcileComputationJob(w,job);await save({workspaceIds:[w.id]});};
+  res.json(await cancelAlphaFoldJob(w,job.id,persist));
+});
 app.get("/api/workspaces/:id/alphafold/similarity", authorize, (req, res) =>
   res.json(workspace(req).proteinSearchJobs || []),
 );
@@ -624,6 +638,14 @@ app.get("/api/workspaces/:id/models", authorize, async (req, res) => {
   const w=workspace(req), models=progress(w.state.models || []);
   let changed=false; for(const model of models) changed=reconcileComputationJob(w,model)||changed;
   if(changed) await save({workspaceIds:[w.id]}); res.json(models);
+});
+app.post('/api/workspaces/:id/models/:modelId/cancel',authorize,limited,async(req,res)=>{
+  const w=workspace(req),run=w.computationRuns?.find(item=>item.action==='training'&&item.jobId===req.params.modelId);
+  const model=w.state.models?.find(item=>item.id===req.params.modelId);
+  if(!model)return res.status(404).json({error:'Training job not found.'});
+  if(w.owner!==req.auth.userId&&run?.userId!==req.auth.userId)return res.status(403).json({error:'Only the submitter or workspace owner can cancel this job.'});
+  if(['complete','completed','failed','cancelled','interrupted'].includes(model.status))return res.json(model);
+  res.json(await cancelTraining(w.id,model.id,job=>recordModelEvent(w,req.auth.user,'training',structuredClone(job))));
 });
 app.post("/api/workspaces/:id/train", authorize, limited, async (req, res) => {
   const w = workspace(req),

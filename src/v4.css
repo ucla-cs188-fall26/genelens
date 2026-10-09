@@ -29,3 +29,7 @@
   .studio-app.layout-immersive .viewer-toolbar { left:52px; overflow-x:auto; }
 }
 @media(prefers-reduced-motion:reduce) { .layout-immersive * { scroll-behavior:auto!important; transition:none!important; } }
+@media (pointer: fine) and (min-width: 801px) {
+  .spec2-app .studio-toolrail[data-density="compact"] { gap: 2px; }
+  .spec2-app .studio-toolrail[data-density="compact"] button { min-height: 30px; min-width: 30px; padding: 4px; }
+}

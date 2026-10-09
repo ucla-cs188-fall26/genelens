@@ -21,7 +21,7 @@ function endpoint() {
 }
 export function alphaFoldConfig() {
   const base=endpoint();
-  return { configured: Boolean(base), providerIdentity: base ? crypto.createHash('sha256').update(base).digest('hex') : null, adapter: "alphafold3-job-adapter", consentRequired: true, database: "AlphaFold Protein Structure Database", pollIntervalMs: 5000 };
+  return { configured: Boolean(base), providerIdentity: base ? crypto.createHash('sha256').update(base).digest('hex') : null, cancellationSupported:process.env.BIOLENS_AF3_CANCEL_SUPPORTED==='true', cancellationContract:'POST /jobs/{original-provider-id}/cancel; response uses normal job status', adapter: "alphafold3-job-adapter", consentRequired: true, database: "AlphaFold Protein Structure Database", pollIntervalMs: 5000 };
 }
 async function jsonRequest(url, options = {}, fetcher = fetch) {
   let response;
@@ -98,6 +98,32 @@ export async function submitAlphaFoldJob(workspace, body, userId, persist, fetch
   return job;
 }
 const polling = new Map();
+const cancelling = new Map();
+export async function cancelAlphaFoldJob(workspace,id,persist,fetcher=fetch) {
+  const job=workspace.alphafoldJobs?.find(item=>item.id===id);
+  if(!job)fail('AlphaFold3 job not found.',404);
+  if(terminal.has(job.status))return job;
+  const key=workspace.id+':'+id;
+  if(cancelling.has(key))return cancelling.get(key);
+  if(job.cancellation?.status==='requested'||job.cancellation?.status==='unknown')return job;
+  if(!alphaFoldConfig().cancellationSupported)fail('This adapter has not declared cancellation support. Stop refreshing does not cancel a provider job.',409);
+  const base=endpoint();
+  if(!base||job.backendKey!==crypto.createHash('sha256').update(base).digest('hex'))fail('Restore the original AlphaFold3 backend before cancelling this job.',409);
+  if(!job.remoteId||!/^[A-Za-z0-9_-]{1,200}$/.test(job.remoteId))fail('Original provider job identity is unavailable; reconcile it before cancelling.',409);
+  const operation=(async()=>{
+    job.cancellation={status:'requested',requestedAt:Date.now()};observeJobStatus(job,{source:'cancellation-requested'});
+    try{await persist();}catch(error){job.cancellation={status:'not-dispatched',error:error.message};throw error;}
+    try {
+      const result=await jsonRequest(base+'/jobs/'+encodeURIComponent(job.remoteId)+'/cancel',{method:'POST',headers:adapterHeaders(),body:'{}'},fetcher);
+      if(result?.id&&result.id!==job.remoteId)fail('Cancellation response refers to a different provider job.',502);
+      const status=adapterStatus(result);
+      if(!terminal.has(job.status))job.status=status; // A completed poll wins a late cancellation acknowledgement.
+      job.cancellation={...job.cancellation,status:job.status==='cancelled'?'confirmed':terminal.has(job.status)?'not-cancelled':'requested',observedAt:Date.now()};
+    } catch(error) {job.cancellation={...job.cancellation,status:'unknown',error:error.message,observedAt:Date.now()};}
+    observeJobStatus(job,{source:'cancellation-response'});await persist();return job;
+  })();
+  cancelling.set(key,operation);try{return await operation;}finally{cancelling.delete(key);}
+}
 export async function pollAlphaFoldJob(workspace, id, persist, fetcher = fetch) {
   const job = workspace.alphafoldJobs?.find(item => item.id === id);
   if (!job) fail("AlphaFold3 job not found.", 404);
@@ -111,7 +137,9 @@ export async function pollAlphaFoldJob(workspace, id, persist, fetcher = fetch) 
       fail("This job belongs to a different AlphaFold3 backend. Restore the original server configuration to poll it.", 409);
     try {
       const result = await jsonRequest(base + "/jobs/" + encodeURIComponent(job.remoteId), { headers: adapterHeaders() }, fetcher);
-      job.status = adapterStatus(result);
+      const observedStatus=adapterStatus(result);
+      if(!terminal.has(job.status))job.status=observedStatus;
+      if(job.cancellation&&terminal.has(job.status))job.cancellation={...job.cancellation,status:job.status==='cancelled'?'confirmed':'not-cancelled',observedAt:Date.now()};
       job.results = result.results ?? null;
       job.error = job.status === "failed" ? "The AlphaFold3 backend reported a failed job. Check its logs." : null;
       job.pollError = null;

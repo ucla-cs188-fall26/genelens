@@ -11,7 +11,8 @@ export function StudioMenu({ label, children }) {
   </details>;
 }
 
-export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, onHistory, onFrame, dockOpen, propertiesOpen, busy }) {
+export const shelfLabels=['Orbit molecule','Select DNA in 3D','Pin between bases','Highlight interval','Anchored text','Free-form annotation','Toggle sequence dock','Workspace controls','Toggle properties','Open history timeline','Frame opened DNA'];
+export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, onHistory, onFrame, dockOpen, propertiesOpen, busy, order=[], density='comfortable' }) {
   const tools = [
     ["Orbit molecule", Move3d, () => onMode("orbit"), mode === "orbit"],
     ["Select DNA in 3D", MousePointer2, () => onMode(mode === "select" ? "orbit" : "select"), mode === "select"],
@@ -25,8 +26,9 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
     ["Open history timeline", History, onHistory, false],
     ["Frame opened DNA", Maximize2, onFrame, false],
   ];
-  return <div className="studio-toolrail" role="toolbar" aria-label="Viewport tools">
-    {tools.map(([label, Icon, callback, active]) => <button key={label} type="button" title={label}
+  const ordered=[...tools].sort((a,b)=>{const rank=label=>order.includes(label)?order.indexOf(label):order.length+shelfLabels.indexOf(label);return rank(a[0])-rank(b[0]);});
+  return <div className="studio-toolrail" data-density={density} role="toolbar" aria-label="Viewport tools">
+    {ordered.map(([label, Icon, callback, active]) => <button key={label} type="button" title={label}
       draggable={label === "Pin between bases"} onDragStart={event => { if (label === "Pin between bases") { event.dataTransfer.setData("application/x-biolens-tool", "pin"); onMode("pin"); } }}
       aria-label={label} aria-pressed={active} disabled={busy && ["Select DNA in 3D", "Free-form annotation", "Pin between bases", "Highlight interval", "Anchored text"].includes(label)} className={active ? "active" : ""} onClick={callback}>
       <Icon size={18} />

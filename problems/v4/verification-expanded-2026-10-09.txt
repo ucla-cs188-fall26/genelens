@@ -1,0 +1,108 @@
+V4 expanded implementation verification (intermediate release gate)
+Date: 2026-10-09 UTC / 2026-10-08 Pacific
+Environment: Windows, Chromium 156.0.8078.4, ANGLE SwiftShader, single Playwright
+worker, 1440 x 1000 desktop viewport. Every invocation used isolated port 3111
+and a new temporary BIOLENS_DATA directory. User documents were not replaced.
+
+DEFINITIVE FULL-SUITE RUN
+Frozen assets: index-CIExpFtM / GenomeScene-BcpoYTZw / worker-5oCtP7-6.
+Start: 2026-10-09 06:36:18.850 UTC. Duration: 289.834 seconds.
+91 tests: 90 passed, 1 failed, zero skipped or flaky classifications.
+Report: test-results/v4-full-CIExpFtM-report.json.
+External copy: %TEMP%/biolens-v4-full-report-CIExpFtM.json.
+
+Remaining failing case:
+  spec2-immersive: synthetic evidence record opens an anchored readable card
+  without the dock. The card opened, but automatic positioning covered primary
+  DNA. A subsequent drag selected card text rather than DNA and did not dismiss
+  the card. This is a real presentation regression, not a weakened fixture.
+  Failure screenshot and context remain under test-results/v4-full-CIExpFtM/.
+  A narrow fix now adds the camera-projected primary DNA interaction envelope to
+  card placement obstacles. Six pure placement/governor regressions pass and both
+  edited JSX files parse. This fix is NOT browser-verified in the build above.
+  A later integrated build and browser rerun are required before claiming a clean
+  release gate. Other source changes after this build are likewise not covered.
+
+PASSING COVERAGE IN THAT SAME FULL RUN
+  Complete viewport evidence requests at 5 Mb, both-layout catalog pagination
+  beyond 100 tracks, unsupported-source visibility, explicit sample requirement,
+  hub/schema identity, and exact source selection.
+  Edited-construct browsing continuity, out-of-order search, acknowledged resume,
+  multi-record ambiguity-preserving FASTA, scientific submission boundaries,
+  configured guide/ORF refresh, persistent disclosure across recomputation and
+  layout changes, coherent archive, proposals, layout barriers and editor identity.
+  Chromosome and camera regressions, popup anchors, streaming/edit races,
+  annotations, WebGL fallback, actual base dragging, reference selection and replay.
+  Dense whole-viewport annotation summaries preserve all 400 fixture isoforms;
+  the final original source record is readable in the inspector.
+  Repeated selection of overlapping evidence and three pinned comparison cards.
+
+EARLIER TRIAGE RUNS (NOT ADDED TO THE 91 COUNT)
+  index-BAgSXCg1: 23/25 passed, 315.043 seconds. Two fixture mistakes were fixed:
+  nested select labels required role-based selectors; Immersive's independently
+  closed dock needed to be opened deliberately before using its editor.
+  A rerun was interrupted at its last case after finding a real ORF disclosure
+  collapse during recomputation. Controlled per-layout disclosure fixed that bug.
+  index-CzNVlFy7: v4 plus workspace 25/25 passed, 75.527 seconds; disjoint remaining
+  65 cases were 62 passed/3 failed, 255.457 seconds. Two card anchor occlusions were
+  fixed; a former 300-row slice assertion was replaced with bounded full-viewport
+  summary and original-record inspection assertions. The final 91-case run above
+  passed those three cases but exposed the separate primary-DNA occlusion.
+
+MEASURED SAMPLES FROM THE DEFINITIVE FULL RUN
+  Chromosome shell visible before blocked save acknowledgement: 85 ms (one sample).
+  Live zoom animation callback p95: 50.1 ms; maximum: 200.1 ms; seven intervals >50 ms.
+  Sequence response: 965 ms; optional overlays: 3138 ms.
+  Three warm 1024-base sequence responses: 9.10, 6.13, 4.92 ms. No page errors.
+  Dedicated dense 100 kb synthetic browser observations, 20 edits per layout:
+    Studio input-dispatch p95 14.1 ms; edit-to-ready p95 135.0 ms.
+    Immersive input-dispatch p95 14.1 ms; edit-to-ready p95 138.8 ms.
+    40 acknowledged edit events; zero scientific submissions; zero browser errors.
+    Selection/layout/pan each caused zero additional worker submissions.
+    81 worker sends/completions; worker p95 80.6 ms (initial full scan 1358.5 ms).
+    Benchmark animation callback p95 50 ms, maximum 366.7 ms.
+  These are workload observations on one software-rendered machine, not presented
+  GPU FPS, hardware certification, a sustained memory plateau, or proof of every
+  v4 latency target. The remaining 33 ms scheduling target is not established.
+
+ARTIFACT HYGIENE AND VISUAL REVIEW
+  The coordinator confirmed baseline artifacts were clean before this batch.
+  Restored only generated baseline PNG replacements, using explicitly verified paths:
+    blender-chromosome-context, blender-gene-structure, blender-genome-desktop,
+    blender-workspace-desktop, blender-workspace-mobile, chromosome-hover,
+    chromosome-popup, chromosomes, collaboration, gene-inspector, genome-desktop,
+    genome-mobile, history, optimization, population-crispr-3d, research-nanopore,
+    research-rare, research-tissue, spec2-base-edit, spec2-comparison-cards,
+    spec2-conventional-light, spec2-evidence-card, spec2-imported-interval,
+    spec2-locus-sketch, spec2-snapped-pin, zoom-performance (all artifacts/*.png).
+  Retained artifacts/v4-*.png references for review. Inspected Studio desktop/mobile
+  and Immersive desktop/mobile: correct active-layout controls, recognizable workbench
+  and centered 3D surfaces; no obvious new shell break. The known record-card overlap
+  is separately captured by its failing interaction screenshot and is not dismissed
+  by these shell screenshots. No user image files outside the test artifact scope
+  were changed or restored.
+
+Follow-up focused verification (not a replacement full-suite claim)
+  Frozen client index-DD6YtB6j / GenomeScene-BcpzuZ8I / worker-D1HslaBS /
+  import-worker-BoZkOTju: 8/8 passed, 46.2 seconds, isolated production3111,
+  fresh temporary data, one worker, SwiftShader.
+  Report: test-results/v4-focused-DD6YtB6j-report.json; external temp copy retained.
+  The previously failing synthetic evidence-card drag/dismiss case now passes.
+  Real staged GFF3 and GTF imports passed in both layouts: split-codon phase2
+  remains intact, both overlapping isoforms retained, explicit preferred transcript
+  survives layout changes/reload, original DNA unchanged. GTF separately annotated
+  stop remains separate from translated CDS; GFF3 CDS includes its terminal stop.
+  Explicit same-unit shared signal scales passed in both layouts, including reload,
+  unknown-unit exclusion, reset to automatic, and original negative/zero/positive
+  measurements preserved. Real server route regression also verifies forged
+  scientific fields cannot replace saved observations through settings updates.
+  Dense100kb benchmark: 41 worker sends/completions for40 edits (no extra scans on
+  selection/layout/pan), zero scientific requests/errors. Studio/Immersive edit-to-
+  ready p95:99.2/103.7ms; input dispatch p95:18.6/21ms. Worker p95:79.1ms,
+  first full scan1331.2ms; acknowledgment p9568.5ms; RAF p9533.3/max566.6ms.
+  Observations are synthetic software-renderer timings, not target-hardware proof.
+  A subsequent full97 invocation was deliberately interrupted after three completed
+  cases when root requested a server-source stability hold. It is not a full-suite
+  result and adds no coverage claim. No test server remains running from that run.
+  Regenerated artifacts/spec2-evidence-card.png restored to committed baseline;
+  retained v4 captures were not discarded.

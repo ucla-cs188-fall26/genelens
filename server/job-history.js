@@ -10,9 +10,9 @@ export function observeJobStatus(record, { source = 'local', providerStatus = nu
   record.statusHistory ||= [];
   record.statusHistoryOmitted ||= 0;
   record.snapshotObservedAt = at;
-  const entry = { status: record.status, providerStatus, observedAt: at, source, jobId: record.remoteId || record.jobId || null, error: record.error || record.pollError ? String(record.error || record.pollError).slice(0,2048) : null };
+  const entry = { status: record.status, providerStatus, observedAt: at, source, jobId: record.remoteId || record.jobId || null, cancellationStatus:record.cancellation?.status||null, error: record.error || record.pollError ? String(record.error || record.pollError).slice(0,2048) : null };
   const previous = record.statusHistory.at(-1);
-  if (previous && ['status','providerStatus','jobId','error'].every(key => previous[key] === entry[key])) return false;
+  if (previous && ['status','providerStatus','jobId','error','cancellationStatus'].every(key => previous[key] === entry[key])) return false;
   record.statusHistory.push(entry);
   if (record.statusHistory.length > MAX_STATUS_HISTORY) {
     // Retain the first observation and newest transitions; make the gap explicit.

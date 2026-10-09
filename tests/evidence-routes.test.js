@@ -37,5 +37,22 @@ test('track HTTP route accepts whole-chromosome evidence and rejects unsafe coor
   const schema=await (await fetch(base+'/genome/hg38/schema?'+new URLSearchParams({hubUrl,id:hubCatalog[0].id}))).json();assert.equal(schema.id,hubCatalog[0].id);assert.equal(schema.schema.columns[0].name,'value');
   const hubData=await (await fetch(base+'/track?'+new URLSearchParams({genome:'hg38',chrom:'chr1',start:0,end:10000000,id:hubCatalog[0].id,hubUrl}))).json();assert.equal(hubData.features[0].value,0);assert.equal(hubData.id,hubCatalog[0].id);
   for(const [start,end] of [[-1,5],[0,5000000001],[1.5,20],[20,20]])assert.equal((await fetch(base+`/track?genome=hg38&chrom=chr1&id=testSignal&start=${start}&end=${end}`)).status,400);
+  const auth=await fetch(base+'/auth/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  const headers={'Content-Type':'application/json',Cookie:auth.headers.get('set-cookie').split(';')[0]};
+  let work=await (await fetch(base+'/workspaces',{method:'POST',headers,body:JSON.stringify({name:'Imported signal settings'})})).json();
+  const original={id:'local-signal',source:'User import',type:'bigWig',units:'counts',features:[{start:0,end:4,value:-3}],provenance:{sourceVersion:'original'}};
+  const event=async(type,payload)=>{
+    const response=await fetch(base+`/workspaces/${work.id}/events`,{method:'POST',headers,body:JSON.stringify({id:crypto.randomUUID(),revision:work.revision,type,payload})});
+    if(response.ok)work=(await response.json()).workspace;
+    return response;
+  };
+  assert.equal((await event('load',{genome:'custom',chrom:'local',start:0,sequence:'ACGT',tracks:[original],source:'SIMULATED'})).status,200);
+  const authoritative=structuredClone(work.state.tracks[0]);
+  assert.equal((await event('track',{id:original.id,scaleLock:[-2,5],features:[{value:999}],source:'forged',provenance:{sourceVersion:'forged'}})).status,200);
+  assert.deepEqual(work.state.tracks[0],{...authoritative,scaleLock:[-2,5]});
+  for(const scaleLock of [[1,5],[-2,-1],[0,0],['-1',5],[0,Infinity]])assert.equal((await event('track',{id:original.id,scaleLock})).status,400);
+  assert.equal((await event('track',{id:original.id,pinned:'yes'})).status,400);
+  assert.equal((await event('track',{id:original.id,scaleLock:null})).status,200);
+  assert.deepEqual(work.state.tracks[0],{...authoritative,scaleLock:null});
  } finally {if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill();await exited;}}
 });

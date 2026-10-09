@@ -188,7 +188,7 @@
 .studio-app .molecule-tooltip small { color: #b8bfca; }
 .studio-app .inspector, .studio-app .browser-layout > .inspector {
   display: none; position: absolute; z-index: 20; top: 43px; right: 12px; bottom: 16px;
-  width: 290px; height: auto; min-height: 0; padding: 14px; margin: 0;
+  width: min(var(--inspector-width, 290px), calc(100% - 70px)); height: auto; min-height: 0; padding: 14px; margin: 0;
   border: 1px solid #555a65; border-radius: 4px; background: #303238f5;
   overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 8px 28px #0005;
 }
@@ -215,7 +215,7 @@
 .studio-app .stream-note { position: absolute; bottom: 42px; left: 63px; max-width: min(640px, 75%); z-index: 6; padding: 7px 10px; border: 1px solid #62616b; background: #3a3740ed; color: #d2c9d9; border-radius: 3px; }
 .studio-app .tool-drawer {
   position: absolute; top: 43px; right: 18px; bottom: 16px; z-index: 30;
-  width: min(650px, calc(100% - 80px)); padding: 16px;
+  width: min(var(--tools-width, 650px), calc(100% - 80px)); padding: 16px;
   background: #303238fc; border: 1px solid #626774; border-radius: 4px;
   overflow-y: auto; overscroll-behavior: contain; box-shadow: -10px 0 35px #0007;
 }

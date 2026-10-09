@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { api, download } from "./api.js";
 import { buildAlphaFold3, safeStructureUrl } from "../shared/alphafold.js";
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
+import JobMonitoringControls from './JobMonitoringControls.jsx';
 import { useWorkspaceField } from './use-workspace-field.js';
 import ComputationPolicyControls from './ComputationPolicyControls.jsx';
 import { useSubmissionIdentity } from './use-submission-identity.js';
@@ -23,6 +24,8 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
   const afSubmission=useSubmissionIdentity(work.id,'alphafold3'), searchSubmission=useSubmissionIdentity(work.id,'protein-similarity');
   const monitored = useWorkspaceJobs(work.id);
   const jobs = monitored.jobs, searchJobs = monitored.similarity;
+  const [cancellingJob,setCancellingJob]=field('cancellingJob',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
+  async function cancelJob(job){if(readOnly||cancellingJob)return;setCancellingJob(job.id);try{const result=await api(`/workspaces/${work.id}/alphafold/jobs/${job.id}/cancel`,{});setCancelMessage(`Cancellation ${result.cancellation?.status||result.status}. Provider state: ${result.status}. Stopping refresh is a separate action.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingJob(null);}}
   useEffect(() => {
     if (!sequenceLinked) return;
     if (sequenceLinked === 'dna' || !proteinContext) { setType('dna'); setSequence(work.state.sequence); }
@@ -53,6 +56,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
     return()=>{cancelled=true;};
   }, [proteinContext?.accession, proteinContext?.verifiedAccession, accessionLinked, structureEnabled, readOnly]);
   return <section className="optimization alphafold-panel">
+    <JobMonitoringControls workspaceId={work.id} readOnly={readOnly}/>
     <ToolDraftStatus workspaceId={work.id} />
     <div className="section-title"><div><span className="eyebrow">STRUCTURE LOOKUP & PREDICTION</span><h2>AlphaFold</h2>
       <p>Existing database proteins, similarity search, and new AlphaFold3 jobs are separate workflows. Structure predictions do not verify biological function.</p></div></div>
@@ -128,7 +132,12 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
         catch(error){afSubmission.rejected(error);throw error;}
         finally { await workspaceJobs.refresh(work.id); }
       })}>Submit AlphaFold3 job</button>
+      <p>Protein-search cancellation is not supported by this BLAST adapter. Stop refreshing only pauses local status checks; it does not stop EMBL-EBI computation.</p>
+      {!config?.cancellationSupported&&<p>The configured AlphaFold3 adapter has not declared cancellation support. Manage running jobs at the original provider.</p>}
+      {cancelMessage&&<p role="status">{cancelMessage}</p>}
       {jobs.map(job => <article key={job.id}><strong>{job.input?.name || "AF3 job"}: {job.status}</strong>
+        {!['completed','failed','cancelled'].includes(job.status)&&<button disabled={readOnly||!!cancellingJob||!config?.cancellationSupported||['requested','unknown'].includes(job.cancellation?.status)} onClick={()=>cancelJob(job)}>Request cancellation of {job.input?.name||job.id}</button>}
+        {job.cancellation&&<p>Cancellation {job.cancellation.status}; confirmed cancellation is separate from a request. {job.cancellation.error}</p>}
         {job.error && <p>{job.error}</p>}
         {job.results != null && <><pre className="sequence-result">{JSON.stringify(job.results, null, 2)}</pre><button onClick={() => download("af3-results-" + job.id + ".json", JSON.stringify(job.results, null, 2))}>Download job results</button></>}
       </article>)}

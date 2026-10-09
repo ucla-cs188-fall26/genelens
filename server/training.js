@@ -8,6 +8,7 @@ import { pythonRuntime, trackPython, stopPython } from "./python.js";
 import { observeJobStatus, jobInputHash } from './job-history.js';
 const root = path.resolve(process.env.BIOLENS_DATA || "data", "models"),
   jobs = new Map();
+const trainingControls=new Map();
 let active = 0;
 function validate(config) {
   if (
@@ -39,10 +40,11 @@ function validate(config) {
     throw new Error("Steps must be an integer.");
   return config;
 }
-async function processJob(command, dir, config, onProgress, timeoutMs = 900000) {
+async function processJob(command, dir, config, onProgress, timeoutMs = 900000, control=null) {
   const runtime = await pythonRuntime(),
     file = path.join(dir, command + "-" + crypto.randomUUID() + ".json");
   await fs.writeFile(file, JSON.stringify(config));
+  if(control?.cancelRequested)throw Object.assign(new Error('Training cancelled before process startup.'),{cancelled:true});
   const child = spawn(
     runtime.exe,
     [
@@ -64,6 +66,7 @@ async function processJob(command, dir, config, onProgress, timeoutMs = 900000) 
     last = null,
     stderr = "";
   trackPython(child);
+  if(control)control.child=child;
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(async () => {
       await stopPython(child);
@@ -92,6 +95,7 @@ async function processJob(command, dir, config, onProgress, timeoutMs = 900000) 
     });
     child.on("exit", (code) => {
       clearTimeout(timeout);
+      if(control?.cancelRequested&&code!==0){reject(Object.assign(new Error('Training process termination confirmed.'),{cancelled:true}));return;}
       if (code !== 0 || last?.status === "failed")
         reject(
           new Error(
@@ -129,13 +133,14 @@ export async function startTraining(
   config,
   onComplete,
   onProgress,
+  dependencies={},
 ) {
   validate(config);
   if (active)
     throw new Error("A model job is already running. Wait for it to finish.");
   active++;
   const id = crypto.randomUUID(),
-    dir = checkpointDirectory(workspaceId, id);
+    dir = dependencies.directory||checkpointDirectory(workspaceId, id);
   try { await fs.mkdir(dir, { recursive: true }); }
   catch (error) { active--; throw error; }
   const job = {
@@ -148,34 +153,50 @@ export async function startTraining(
   };
   job.inputHash=jobInputHash(config); observeJobStatus(job,{source:'training-start'});
   jobs.set(id, job);
-  processJob("train", dir, config, (progress) => {
-    Object.assign(job, progress);
+  const control={cancelRequested:false,child:null};trainingControls.set(id,control);
+  (dependencies.processJob||processJob)("train", dir, config, (progress) => {
+    Object.assign(job, {...progress,...(control.cancelRequested?{status:'cancelling'}:{})});
     observeJobStatus(job,{source:'training-progress'});
     onProgress?.(job);
-  })
+  },900000,control)
     .then(async (result) => {
       Object.assign(job, result);
+      if(job.cancellation)job.cancellation={...job.cancellation,status:'not-cancelled',observedAt:Date.now()};
       observeJobStatus(job,{source:'training-result'});
       job.manifest=finishAnalysisRun(job.manifest);
       await onComplete({ ...job, completedAt: Date.now() });
     })
     .catch(async (e) => {
-      job.status = "failed";
+      job.status = e.cancelled ? 'cancelled' : "failed";
       job.error = e.message;
+      if(job.cancellation)job.cancellation={...job.cancellation,status:e.cancelled?'confirmed':'unknown',observedAt:Date.now()};
       observeJobStatus(job,{source:'training-error'});
-      job.manifest=finishAnalysisRun(job.manifest,'failed',{error:e.message});
+      job.manifest=finishAnalysisRun(job.manifest,e.cancelled?'cancelled':'failed',{error:e.message});
       await onComplete({ ...job, completedAt: Date.now() });
     })
     .finally(() => {
       active--;
+      trainingControls.delete(id);
     });
+  return job;
+}
+export async function cancelTraining(workspaceId,id,persist=async()=>{},stop=stopPython) {
+  const job=jobs.get(id),control=trainingControls.get(id);
+  if(!job||job.workspaceId!==workspaceId)throw Object.assign(new Error('Active training job not found in this workspace.'),{status:404});
+  if(!control||['complete','completed','failed','cancelled'].includes(job.status))return job;
+  if(control.cancelRequested)return job;
+  const previousStatus=job.status;
+  control.cancelRequested=true;job.status='cancelling';job.cancellation={status:'requested',requestedAt:Date.now()};
+  observeJobStatus(job,{source:'cancellation-requested'});
+  try{await persist(job);}catch(error){control.cancelRequested=false;job.status=previousStatus;job.cancellation={status:'not-dispatched',error:error.message};throw error;}
+  if(control.child)try{await stop(control.child);}catch(error){job.cancellation={...job.cancellation,status:'unknown',error:error.message};observeJobStatus(job,{source:'cancellation-error'});await persist(job);}
   return job;
 }
 export function progress(models) {
   return models.map((m) => ({
     ...m,
     ...jobs.get(m.id),
-    ...((m.status === "loading" || m.status === "training") && !jobs.has(m.id)
+    ...((m.status === "loading" || m.status === "training" || m.status === 'cancelling') && !jobs.has(m.id)
       ? {
           status: "interrupted",
           error:

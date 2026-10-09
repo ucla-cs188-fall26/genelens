@@ -4,7 +4,7 @@ import { observeJobStatus } from './job-history.js';
 
 export const COMPUTATION_PROVIDERS = Object.freeze({ alphafold3: 'configured-af3', 'protein-similarity': 'embl-ebi-blastp', training: 'local-training', optimization:'local-optimizer',research:'local-research',generation:'local-generation' });
 const outstanding = new Set(['reserved','running','submitted','unknown']);
-const liveJobs = new Set(['queued','running','submitting','loading','training','RUNNING','PENDING']);
+const liveJobs = new Set(['queued','running','submitting','loading','training','cancelling','RUNNING','PENDING']);
 const requests = new Map();
 function executionStatus(result) {
   if(liveJobs.has(result?.status))return 'submitted';
@@ -105,6 +105,7 @@ export function reconcileComputationJob(workspace, job) {
     if (run.status===status && canonicalInput(run.output)===canonicalInput(job) && run.statusHistory?.length) continue;
     run.output = structuredClone(job); run.updatedAt = Date.now();
     run.status=status; run.error=job.error||null;
+    run.cancellation=job.cancellation?structuredClone(job.cancellation):null;
     observeJobStatus(run,{source:'job-reconciliation',providerStatus:job.status||null});
     changed=true;
   }

@@ -74,6 +74,10 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
     assert.equal(submitted.body.status, "queued");
     const jobId = submitted.body.id;
     assert.equal((await request("b", route + "/" + jobId)).status, 404);
+    assert.equal((await request("b", route + "/" + jobId + '/cancel',{})).status,404);
+    assert.equal((await request("a", route + "/" + jobId + '/cancel',{})).status,409);
+    assert.equal((await request("b", `/workspaces/${workspace.id}/models/missing/cancel`,{})).status,404);
+    assert.equal((await request("a", `/workspaces/${workspace.id}/models/missing/cancel`,{})).status,404);
     await stop();
     await start();
     const saved = (await request("a", route)).body;

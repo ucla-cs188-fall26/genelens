@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { localXAtCoordinate } from "./scene-targets.js";
 import { scenePopupBounds } from "./scene-popup.js";
 import { placeContextCards, interactionEnvelope } from '../shared/adaptive-presentation.js';
+import {placedCard,normalizedCardPosition} from '../shared/layout-preferences.js';
 
 export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly}){
   const {camera}=useThree();
@@ -30,11 +31,16 @@ export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotati
 }
 
 /** Screen-facing record; the tether starts at the record's picked world point. */
-export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel="",protectSequence=false}){
+export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel="",protectSequence=false,placement,onPlacementChange}){
   const {camera,size,invalidate,gl}=useThree(),card=useRef(),leader=useRef(),outside=useRef();
   const attachCard=useCallback(node=>{card.current=node;if(node)invalidate();},[invalidate]);
   useLayoutEffect(()=>{invalidate();},[invalidate,record,position?.[0],position?.[1],position?.[2],cardIndex,anchorAvailable]);
   const positionRef=useRef(new THREE.Vector3());
+  const drag=useRef(null),draftPlacement=useRef(null);
+  useLayoutEffect(()=>{draftPlacement.current=null;invalidate();},[placement?.x,placement?.y,invalidate]);
+  function startDrag(event){if(event.button!==0||!onPlacementChange)return;event.stopPropagation();const rect=card.current.getBoundingClientRect(),bounds=scenePopupBounds(gl.domElement);drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left-bounds.rect.left,top:rect.top-bounds.rect.top};event.currentTarget.setPointerCapture(event.pointerId);}
+  function moveDrag(event){if(drag.current?.id!==event.pointerId)return;event.stopPropagation();const bounds=scenePopupBounds(gl.domElement);draftPlacement.current=normalizedCardPosition(drag.current.left+event.clientX-drag.current.x,drag.current.top+event.clientY-drag.current.y,bounds,card.current.offsetWidth,card.current.offsetHeight);invalidate();}
+  function endDrag(event,cancel=false){if(drag.current?.id!==event.pointerId)return;event.stopPropagation();drag.current=null;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);const next=draftPlacement.current;if(cancel)draftPlacement.current=null;else if(next)onPlacementChange?.(next);invalidate();}
   useFrame(()=>{
     if(!card.current||!position)return;
     positionRef.current.fromArray(position).project(camera);
@@ -55,7 +61,8 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
       for(const px of [-11,11])for(const py of [-1.8,1.8])for(const pz of [-1.8,1.8]){const point=new THREE.Vector3(px,py,pz).project(camera);points.push({x:(point.x+1)*size.width/2,y:(1-point.y)*size.height/2,z:point.z});}
       const envelope=interactionEnvelope(points,bounds);if(envelope)previousCards.push(envelope);
     }
-    const target=placeContextCards([{id:String(cardIndex),anchor:{x,y},width:card.current.offsetWidth,height:card.current.offsetHeight}],bounds,previousCards).cards[0];
+    const manual=draftPlacement.current||placement;
+    const target=manual?placedCard(manual,bounds,card.current.offsetWidth,card.current.offsetHeight):placeContextCards([{id:String(cardIndex),anchor:{x,y},width:card.current.offsetWidth,height:card.current.offsetHeight}],bounds,previousCards).cards[0];
     card.current.dataset.collision=String(target.occluded);
     card.current.style.transform=`translate(${target.left}px,${target.top}px)`;
     if(leader.current){leader.current.style.display=anchorAvailable?"":"none";leader.current.setAttribute("x1",String(Math.max(0,Math.min(size.width,x))));leader.current.setAttribute("y1",String(Math.max(0,Math.min(size.height,y))));leader.current.setAttribute("x2",String(Math.max(target.left,Math.min(target.left+target.width,x))));leader.current.setAttribute("y2",String(Math.max(target.top,Math.min(target.top+target.height,y))));}
@@ -68,6 +75,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>
     <article ref={attachCard} data-card-order={cardIndex} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
       <header><strong>{record.name||record.kind||"Genomic record"}</strong><button aria-label="Close feature card" onClick={onClose}>×</button></header>
+      {onPlacementChange&&<div><button aria-label="Move feature card" style={{touchAction:'none',cursor:'move'}} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={event=>endDrag(event)} onPointerCancel={event=>endDrag(event,true)}>Move card</button>{placement&&<button onClick={()=>onPlacementChange(null)}>Automatic placement</button>}</div>}
       <small ref={outside} hidden>{anchorAvailable?"Anchor outside the viewport. Focus to return to this record.":`Anchor belongs to ${anchorLabel}. Open that assembly and contig to focus.`}</small>
       <div>{record.kind}{record.track?` · ${record.track}`:""}</div>
       {candidates.length>1&&<details className="scene-overlap-choices" open><summary>{candidates.length} overlapping records · choose target</summary>{candidates.map((candidate,index)=><button key={candidate.id||`${candidate.start}:${candidate.end}:${index}`} onClick={()=>onChoose?.(candidate)}>{candidate.name||candidate.kind} · {candidate.start+1}–{candidate.end}{candidate.details?.name?` · ${candidate.details.name}`:""}</button>)}</details>}

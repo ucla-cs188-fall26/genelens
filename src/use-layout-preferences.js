@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { initialLayoutPreferences, layoutNames, readLocal, splitPresentation, releaseLayoutPointer } from '../shared/layout-preferences.js';
+import { initialLayoutPreferences, layoutNames, readLocal, splitPresentation, releaseLayoutPointer,normalizeArrangement,mayRestoreLayoutFocus } from '../shared/layout-preferences.js';
 
 // The same scene and editors stay mounted; only their containing CSS changes.
 export function useLayoutPreferences(user, legacyView) {
@@ -46,7 +46,18 @@ export function useLayoutPreferences(user, legacyView) {
   }
   function setPresentation(patch) {
     const current = latest.current, old = current.arrangements[current.layout];
-    save({ ...current, arrangements: { ...current.arrangements, [current.layout]: { ...old, ...(typeof patch === 'function' ? patch(old) : patch) } } });
+    save({ ...current, arrangements: { ...current.arrangements, [current.layout]: { ...old, ...normalizeArrangement(typeof patch === 'function' ? patch(old) : patch) } } });
   }
+  const presentationRef=useRef(setPresentation);presentationRef.current=setPresentation;
+  useEffect(()=>{
+    const focus=event=>{const node=event.target;if(!node?.getAttribute||node.closest('[aria-label="Workspace layout"]'))return;const label=node.getAttribute('aria-label'),descriptor=node.id?{kind:'id',value:node.id}:label?{kind:'label',value:label}:null;if(!descriptor||descriptor.value.length>200)return;const old=latest.current.arrangements[latest.current.layout].lastFocus;if(JSON.stringify(old)!==JSON.stringify(descriptor))presentationRef.current({lastFocus:descriptor});};
+    window.addEventListener('focusin',focus);return()=>window.removeEventListener('focusin',focus);
+  },[]);
+  const priorLayout=useRef(value.layout);
+  useEffect(()=>{if(priorLayout.current===value.layout)return;priorLayout.current=value.layout;
+    const frame=requestAnimationFrame(()=>{const descriptor=latest.current.arrangements[value.layout].lastFocus;if(!descriptor)return;const node=descriptor.kind==='id'?document.getElementById(descriptor.value):[...document.querySelectorAll('[aria-label]')].find(node=>node.getAttribute('aria-label')===descriptor.value&&node.getClientRects().length);const active=document.activeElement;
+      if(node&&mayRestoreLayoutFocus({composing:composing.current,activeTag:active?.tagName,contentEditable:active?.isContentEditable,targetVisible:!!node.getClientRects().length&&!node.closest('[hidden],[inert]')&&!node.disabled}))node.focus({preventScroll:true});
+    });return()=>cancelAnimationFrame(frame);
+  },[value.layout]);
   return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, pending, storageError };
 }

@@ -3,14 +3,15 @@ import fs from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
 
-async function fixture(page,{submissionStatuses=[]}={}){
+async function fixture(page,{submissionStatuses=[],activeJob=false}={}){
   const user={id:'analysis-user',name:'Analysis tester'};
   const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'construct',start:0,sequence:'ACGT'.repeat(30),source:'Custom',tracks:[]}});
   state.view={...state.view,span:120,center:60,sceneLevel:'sequence',dockOpen:true};
   const work={id:'analysis-document',owner:user.id,name:'Analysis document',state,initial:structuredClone(state),events:[],revision:0,members:[user]};
-  const requests=[],errors=[],primerRequests=[];page.on('pageerror',error=>{errors.push(error.message);console.log('ANALYSIS_PAGE_ERROR',error.message);});
+  const requests=[],errors=[],primerRequests=[],pollRequests=[];page.on('pageerror',error=>{errors.push(error.message);console.log('ANALYSIS_PAGE_ERROR',error.message);});
   await page.route('**/api/**',async route=>{
     const path=new URL(route.request().url()).pathname,post=route.request().method()==='POST';let data=work;
+    if(!post&&/\/models$|\/alphafold\/jobs(?:\/[^/]+)?$|\/alphafold\/similarity$|\/computation-policies$/.test(path))pollRequests.push(path);
     if(post)requests.push({path,body:route.request().postDataJSON()});
     if(path==='/api/auth/me')data={user};
     else if(path==='/api/organisms')data=[];
@@ -18,6 +19,8 @@ async function fixture(page,{submissionStatuses=[]}={}){
     else if(path==='/api/alphafold/config')data={configured:true,providerIdentity:'fixture-backend'};
     else if(post&&path.endsWith('/alphafold/jobs')){const status=submissionStatuses.shift()||202;if(status!==202){await route.fulfill({status,json:{error:status===503?'Backend unavailable before dispatch':'Ambiguous provider response; reconcile the original job'}});return;}data={id:'fixture-job',status:'queued'};}
     else if(path.endsWith('/computation-policies'))data={policies:[],runs:[]};
+    else if(activeJob&&path.endsWith('/alphafold/jobs'))data=[{id:'existing-job',status:'running',provider:'fixture'}];
+    else if(activeJob&&path.endsWith('/alphafold/jobs/existing-job'))data={id:'existing-job',status:'running',provider:'fixture'};
     else if(path.endsWith('/models')||path.endsWith('/alphafold/jobs')||path.endsWith('/alphafold/similarity')||path==='/api/guides'||path.endsWith('/artifacts'))data=[];
     else if(path==='/api/primers'){primerRequests.push(route.request().postDataJSON());data=[];}
     else if(path==='/api/optimize/motif')data={status:'complete',pattern:route.request().postDataJSON().pattern,hits:[]};
@@ -25,8 +28,38 @@ async function fixture(page,{submissionStatuses=[]}={}){
     await route.fulfill({json:data});
   });
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
-  return {work,requests,errors,primerRequests};
+  return {work,requests,errors,primerRequests,pollRequests};
 }
+
+for(const mode of ['Studio','Immersive'])test(`${mode}: stopping monitoring survives panel/layout/reload and never cancels jobs`,async({page})=>{
+  await page.clock.install();
+  const {pollRequests,requests,errors}=await fixture(page,{activeJob:true});
+  const layouts=page.getByRole('group',{name:'Workspace layout'});
+  await layouts.getByRole('button',{name:mode,exact:true}).click();
+  await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  const monitor=page.getByRole('group',{name:/^Workspace job monitoring/});
+  await expect(monitor).toContainText('current');
+  await monitor.getByRole('button',{name:'Stop monitoring',exact:true}).click();
+  await expect(monitor).toContainText('Paused by you');
+  const count=pollRequests.length;
+  await page.clock.fastForward(30000);
+  expect(pollRequests).toHaveLength(count);
+  await page.getByRole('button',{name:'Close tool panel'}).click();
+  await layouts.getByRole('button',{name:mode==='Studio'?'Immersive':'Studio',exact:true}).click();
+  await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  await expect(monitor).toContainText('Paused by you');
+  await page.reload();await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  await expect(monitor).toContainText('Paused by you');
+  await page.clock.fastForward(30000);expect(pollRequests).toHaveLength(count);
+  await monitor.getByRole('button',{name:'Resume monitoring',exact:true}).click();
+  await expect.poll(()=>pollRequests.length).toBeGreaterThan(count);
+  await expect(monitor).toContainText('current');
+  const resumed=pollRequests.length;
+  await page.clock.fastForward(11000);
+  await expect.poll(()=>pollRequests.length).toBeGreaterThan(resumed);
+  expect(requests.filter(request=>/cancel|\/jobs$|\/train$/.test(request.path))).toEqual([]);
+  expect(errors).toEqual([]);
+});
 
 test('both layouts export the same coherent recorded workspace without scientific submission',async({page})=>{
   const {work,requests,errors}=await fixture(page);

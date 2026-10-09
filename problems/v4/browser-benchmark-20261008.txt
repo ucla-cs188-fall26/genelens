@@ -53,3 +53,40 @@ minimum/standard hardware, native GPU, explicit rendered-frame counters,
 short-sequence (<10kb) feedback distribution, dense whole100kb overview render,
 real durable API latency and heap peak. Existing fixture renders a200bp viewport
 within100kb with dense loaded evidence, not all100kb as simultaneous glyphs.
+
+Follow-up frozen build CIExpFtM, full-suite sequential benchmark
+Authoritative artifact: TEMP/biolens-v4-full-report-CIExpFtM.json.
+Started2026-10-09T06:40:04.324Z; passed in11.903s. Same browser/GPU/viewport
+and fixture. Sequential within the full91 suite, rather than the earlier
+parallel benchmark/regression runs; still not a controlled hardware lab.
+This build removes40ms long-scope debounce and skips profile-tail evaluation
+below the score reporting threshold. No draft-ack rebinding optimization yet.
+Studio input-dispatch p9514.1ms; edit-to-ready p50/p95/max41.1/135/143.7ms.
+Immersive input-dispatch p9514.1ms; edit-to-ready p50/p95/max46.5/138.8/155.8ms.
+The100ms p95 feedback target is STILL MISSED; earlier183ms p95 observations
+are not directly comparable because concurrent workload changed.
+Worker81 sends/81 completions, p50/p95/max25/80.6/1358.5ms.
+Mock fetch acknowledgment p50/p95/max38/73.6/89.6ms (40 edits).
+UsedJSHeap60.3MB / allocated131MB; not peak measurement.
+rAF interval p50/p95/max16.7/50/366.7ms; not rendered GPU frame rate.
+Selection/layout/pan dispatch-to-two-rAF p9534.5/34.7/27.6ms respectively,
+with0 observed additional worker sends during their sampled intervals.
+49mocked API requests,40durable-fixture edits,0science jobs,0page errors.
+
+Next unmeasured source change: exact scientific dependency equality now permits
+draft acknowledgment to reuse numerical results while explicitly rebinding
+source revision and transcript/consequence-current revision provenance to the
+committed revision. Baseline provenance is not rewritten. Unknown mappings,
+changed segment identities, owner/locus/reference/sequence remain non-reusable.
+This should reduce the observed81 sends for40edits; claim awaits new-build
+browser evidence. Three unit tests cover rebinding, rejection, immutability.
+
+Follow-up build DD6YtB6j (continuity agent focused8 browser run, all passed):
+Artifact test-results/v4-focused-DD6YtB6j-report.json confirms41 worker sends/
+completions for40 edits (one initial scan), versus81 before revision rebinding.
+Studio/Immersive edit-to-ready p9599.2/103.7ms; input dispatch18.6/21ms.
+Worker duration p9579.1ms; initial1331ms. Selection/layout/pan additional
+worker sends0. This substantiates removal of duplicate draft/ack work, but
+Immersive still narrowly misses100ms in this run. No blanket performance pass
+or minimum-device certification is claimed. Measurements retain prior fixture
+and software-renderer/mock-network limitations.
