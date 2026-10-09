@@ -9,7 +9,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: explicit result sour
  const send=async(type,payload)=>{const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;};
  await send('load',{genome:'custom',chrom:'construct-A',start:0,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks:[]});
  await send('edit',{start:1,end:2,sequence:'T'});await send('annotation',{kind:'highlight',start:5,end:9,label:'Keep construct note',color:'#f6bd60'});
- const input=structuredClone(researchExamples.rare);input.cases=[{...input.cases[0],id:'explicit-other-locus',anchor:{assembly:'hg38',contig:'chr7',coordinateDomain:'reference',start0:2000,end0:2040}}];
+ const input=structuredClone(researchExamples.rare);input.cases=[{id:'explicit-other-locus',anchor:{assembly:'hg38',contig:'chr7',coordinateDomain:'reference',start0:2000,end0:2040}}];
  const result={status:'completed',metrics:{expected_benefit:0},monthly:[],groups:[],allocations:[],method:'Stored UI fixture, not executed solver'};
  const manifest=finishAnalysisRun(await createAnalysisRun({module:'rare',input,state:work.state,workspaceId:work.id,scope:'scenario'}),'completed',{output:result});
  await send('research',{kind:'rare',input,result,manifest});const before=structuredClone(work.state),beforeEvents=work.events.length;
