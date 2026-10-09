@@ -4,9 +4,13 @@ import { editorWindowStart, editorWindowBounds } from "../shared/editor-window.j
 import { prepareAnalysisDraft } from '../shared/automatic-analysis.js';
 import {recoverAcknowledgedDraft} from '../shared/editor-draft-recovery.js';
 import {canonicalEditorEditSequences} from '../shared/editor-strand-snapshot.js';
+import {clippedEditorTarget,editorTargetMatches,editorTransaction,validEditorPreview,changeEditorPreviewReplacement} from '../shared/editor-logical-target.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import ToolDraftStatus from './ToolDraftStatus.jsx';
+import {download} from './api.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null }) {
   const reverse = strand === "-", id = useId();
   const shown = value => reverse ? reverseComplement(value) : value;
   const canonicalAuthoritative=state.sequence||'';
@@ -18,7 +22,10 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const previousRange = useRef(`${range?.start}:${range?.end}`);
   const [label, setLabel] = useState("");
   const [saving, setSaving] = useState(0);
-  const [failed, setFailed] = useState(null), [bulk, setBulk] = useState(null), [normalization, setNormalization] = useState("");
+  const [failed, setFailed] = useState(null), [localBulk, setLocalBulk] = useState(null), [normalization, setNormalization] = useState("");
+  const bulk=onBulkPreviewChange?bulkPreview:localBulk,setBulk=onBulkPreviewChange||setLocalBulk;
+  const validBulk=validEditorPreview(bulk);
+  const editableBulk=typeof bulk?.payload?.sequence==='string'&&validEditorPreview({...bulk,replacementDraft:undefined,payload:{...bulk?.payload,sequence:''},position:bulk?.payload?.start});
   const transaction = useRef(null);
   const composition=useRef(null),compositionEcho=useRef(null);
   const [compositionText,setCompositionText]=useState(null);
@@ -30,6 +37,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const recoveryJournal=useRef(null);
   const queue = useRef(Promise.resolve()), pending = useRef(0), epoch = useRef(0);
   const caret = useRef(null), before = useRef(null), focused = useRef(false);
+  const logicalTarget=useRef(null);
   const identity = `${state.genome}:${state.chrom}:${state.start}:${strand}`;
   const lastIdentity = useRef(identity);
   authoritative.current = displayedAuthoritative;
@@ -38,6 +46,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const visible = sequence.slice(windowStart, windowStart + 200);
   const visibleBounds = editorWindowBounds({ windowStart, visibleLength: visible.length, length: sequence.length, start: state.start, strand });
   const report = error => onError?.(error?.message || String(error));
+  const targetContext=()=>({identity,owner:recoveryKey,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state)});
   useEffect(() => () => { epoch.current++; }, []);
 
   useEffect(() => {
@@ -48,6 +57,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       pending.current = 0;
       setSaving(0);
       lastIdentity.current = identity;
+      logicalTarget.current=null;
       analysisDraft.current=null;
       recoveryJournal.current=null;
       setFailed(null);
@@ -83,7 +93,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     if (start < windowStart || start > windowStart + 199 || (!focused.current && end > windowStart + 200)) {
       setWindowStart(Math.max(0, start - 60));
     }
-    if (!focused.current) caret.current = { start, end };
+    if (!focused.current||changedRange&&clippedEditorTarget({start,end},windowStart,visible.length)) caret.current = { start, end };
   }, [range?.start, range?.end, sequence.length, windowStart, strand]);
 
   useLayoutEffect(() => {
@@ -95,15 +105,19 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }, [viewport?.center, state.start, identity, sequence.length, isFocused, saving, failed, bulk]);
 
   useEffect(() => {
-    if (!focusToken || readOnly) return;
+    if (!focusToken || readOnly || bulk) return;
     const next = toCanonical(range?.start || 0, range?.end ?? range?.start ?? 0, sequence.length);
-    setWindowStart(Math.max(0, next.start - 40)); caret.current = next;
+    const nextWindow=Math.max(0,next.start-40),clipped=clippedEditorTarget(next,nextWindow,Math.min(200,sequence.length-nextWindow));
+    logicalTarget.current=clipped?{...clipped,...targetContext()}:null;
+    setWindowStart(nextWindow); caret.current = next;
     input.current?.focus({ preventScroll: true });
   }, [focusToken]);
 
   useLayoutEffect(() => {
     if (composition.current||!input.current || !caret.current) return;
     const { start, end } = caret.current;
+    const clipped=clippedEditorTarget({start,end},windowStart,visible.length);
+    logicalTarget.current=clipped?{...clipped,...targetContext()}:null;
     input.current.setSelectionRange(Math.max(0, start - windowStart), Math.max(0, end - windowStart));
     caret.current = null;
   });
@@ -111,12 +125,14 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   function select() {
     if(composition.current)return;
     if (!input.current || !focused.current) return;
+    if(logicalTarget.current)return; // Programmatic clipped selection is not a new logical target.
     // A native user selection wins over any pending external caret update.
     caret.current = null;
     onRange?.(toCanonical(windowStart + input.current.selectionStart, windowStart + input.current.selectionEnd, shadow.current.length));
   }
 
   function edit(event) {
+    if(bulk)return;
     if(compositionConflictRef.current)return;
     if(composition.current||event.nativeEvent?.isComposing){setCompositionText(event.target.value);return;}
     if(compositionEcho.current===event.target.value){compositionEcho.current=null;return;}
@@ -152,15 +168,17 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       end = visible.length - suffix;
       inserted = next.slice(start, next.length - suffix);
     }
-    const payload = { start: windowStart + start, end: windowStart + end, sequence: inserted };
+    const logical=logicalTarget.current;
+    if(logical&&!editorTargetMatches(logical,targetContext())){report('Selected DNA changed. The full target is retained; select it again before editing.');return;}
+    const payload = { start: logical?.start??windowStart + start, end: logical?.end??windowStart + end, sequence: inserted };
     if (payload.start === payload.end && !inserted) return;
-    const position = windowStart + event.target.selectionStart;
-    commit(payload, position);
+    const position = logical?payload.start+inserted.length:windowStart + event.target.selectionStart;
+    commit(payload, position,false,false,!!logical);
   }
 
-  function commit(payload, position, confirmed = false) {
+  function commit(payload, position, confirmed = false, atomic=false, fullTarget=false, onApplied=null) {
     if (readOnly || failed || compositionBlocked()) return;
-    if (!confirmed && Math.max(payload.end - payload.start, payload.sequence.length) > 1000) { setBulk({ payload, position }); return; }
+    if (!confirmed && (fullTarget||Math.max(payload.end - payload.start, payload.sequence.length) > 1000)) { setBulk({schema:'biolens-native-edit-preview/1', payload, position,context:targetContext(),canonicalRange:toCanonical(payload.start,payload.end,shadow.current.length),strand }); return; }
     const expectedSequence = shadow.current;
     const nextFull = shadow.current.slice(0, payload.start) + payload.sequence + shadow.current.slice(payload.end);
     if (nextFull.length > 100000) {
@@ -172,9 +190,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     caret.current = { start: position, end: position };
     onRange?.(toCanonical(position, position, nextFull.length));
     const now = Date.now();
-    if (!transaction.current || now - transaction.current.time > 750) transaction.current = { id: crypto.randomUUID(), time: now };
-    transaction.current.time = now;
-    const canonicalPayload = { ...toCanonical(payload.start, payload.end, expectedSequence.length), sequence: shown(payload.sequence), transactionId: transaction.current.id, strand };
+    const grouping=editorTransaction(transaction.current,now,atomic,()=>crypto.randomUUID());transaction.current=grouping.next;
+    logicalTarget.current=null;
+    const canonicalPayload = { ...toCanonical(payload.start, payload.end, expectedSequence.length), sequence: shown(payload.sequence), transactionId: grouping.id, strand };
     const canonical=canonicalEditorEditSequences({expected:expectedSequence,next:nextFull,authoritative:canonicalAuthoritative,displayedAuthoritative,reverse});
     const operationId=crypto.randomUUID();
     if(!pending.current&&(authoritative.current===expectedSequence||!recoveryJournal.current))recoveryJournal.current={baseSequence:canonical.expected,baseRevision:acknowledgedRevision,source:{genome:state.genome,chrom:state.chrom,start:state.start},operations:[]};
@@ -194,6 +212,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
           pending.current--;
           setSaving(pending.current);
           if (!pending.current && storageKey) localStorage.removeItem(storageKey);
+          onApplied?.();
         }
       } catch (error) {
         if (generation !== epoch.current) return;
@@ -238,7 +257,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? "Read-only playback" : "Working DNA"}</small>
     </div>
     <div className="sequence-focus-status">{range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
-    <textarea id={id} ref={input} value={compositionText??visible} readOnly={readOnly || !!failed || compositionConflict}
+    <textarea id={id} ref={input} value={compositionText??visible} readOnly={readOnly || !!failed || compositionConflict || !!bulk}
       rows={2} spellCheck={false} autoCapitalize="characters" autoCorrect="off" aria-label="Edit DNA bases directly"
       placeholder="Type A, C, G, T or N to create DNA"
       onFocus={() => { focused.current = true; setIsFocused(true); }} onBlur={() => { focused.current = false; setIsFocused(false); transaction.current = null; }}
@@ -248,19 +267,24 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         const text=event.target.value;setCompositionText(null);before.current={value:visible,start:active.start,end:active.end,type:'insertCompositionText'};edit(event);compositionEcho.current=text;
       }}
       onPaste={event => {
-        event.preventDefault(); if (readOnly || failed || compositionBlocked()) return;
+        event.preventDefault(); if (readOnly || failed || bulk || compositionBlocked()) return;
         const raw = event.clipboardData.getData("text"), text = raw.replace(/\s/g, "").toUpperCase();
         if (/[^ACGTRYSWKMBDHVN]/.test(text)) { report("Paste contains invalid DNA symbols. U and alignment gaps are not converted automatically."); return; }
         setNormalization(raw !== text ? `Paste normalized: ${raw.length - raw.replace(/\s/g, "").length} whitespace characters removed; uppercase DNA.` : "");
         transaction.current = null;
-        const start = windowStart + event.target.selectionStart, end = windowStart + event.target.selectionEnd;
-        commit({ start, end, sequence: text }, start + text.length);
+        const logical=logicalTarget.current;
+        if(logical&&!editorTargetMatches(logical,targetContext())){report('Selected DNA changed. The full target is retained; select it again before editing.');return;}
+        const start = logical?.start??windowStart + event.target.selectionStart, end = logical?.end??windowStart + event.target.selectionEnd;
+        commit({ start, end, sequence: text }, start + text.length,false,true,!!logical);
       }}
       onBeforeInput={event => { if(composition.current)return;before.current = { value: visible, start: event.target.selectionStart, end: event.target.selectionEnd, type: event.nativeEvent.inputType || before.current?.type }; }}
       onKeyDown={event => {
         if(compositionBlocked()||event.nativeEvent.isComposing||event.keyCode===229){event.stopPropagation();return;}
+        if(event.key==='Escape'){logicalTarget.current=null;if(!readOnly&&!pending.current)setBulk(null);transaction.current=null;}
+        if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='a'){logicalTarget.current=null;transaction.current=null;}
+        if(bulk&&['Backspace','Delete'].includes(event.key)){event.preventDefault();return;}
         if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && onUndo) { event.preventDefault(); transaction.current = null; if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
-        if (event.key.startsWith("Arrow")) transaction.current = null;
+        if (event.key.startsWith("Arrow")||['Home','End','PageUp','PageDown'].includes(event.key)) {transaction.current = null;logicalTarget.current=null;}
         // React's synthetic beforeInput does not expose inputType consistently
         // across browsers. Preserve the actual insertion/deletion coordinate,
         // especially in repeated-base runs where string diffs are ambiguous.
@@ -288,12 +312,23 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
             type: event.key === "Backspace" ? "deleteContentBackward" : event.key === "Delete" ? "deleteContentForward" : "insertText" };
         }
       }}
-      onChange={edit} onSelect={select} onMouseDown={() => { transaction.current = null; }} onMouseUp={select} onKeyUp={select} />
+      onChange={edit} onSelect={select} onPointerDown={() => {transaction.current=null;logicalTarget.current=null;}} onMouseDown={() => { transaction.current = null;logicalTarget.current=null; }} onMouseUp={select} onKeyUp={select} />
     {reverse && <small>Canonical (+) preview: {reverseComplement(visible)}</small>}
     {compositionConflict&&<p role="alert">DNA changed during composition. Copy the retained text before discarding it; it has not been submitted. <button onClick={()=>{compositionConflictRef.current=false;setCompositionText(null);setCompositionConflict(false);}}>Discard conflicting composition</button></p>}
     {normalization && <small role="status">{normalization}</small>}
     {failed && <div role="alert">{failed.message}<button onClick={retry} disabled={saving > 0}>Retry sync</button><button onClick={() => navigator.clipboard.writeText(shown(shadow.current)).catch(report)}>Copy recovered DNA</button></div>}
-    {bulk && <div className="bulk-edit-preview" role="dialog" aria-label="Review bulk DNA edit"><p>Replace {bulk.payload.end - bulk.payload.start} bases with {bulk.payload.sequence.length} bases. Review annotations before applying.</p><button onClick={() => { commit(bulk.payload, bulk.position, true); setBulk(null); }}>Apply bulk edit</button><button onClick={() => setBulk(null)}>Cancel</button></div>}
+    {bulk && showBulkPreview && <div className="bulk-edit-preview" role="dialog" aria-label="Review bulk DNA edit">
+      {editableBulk?<>
+        <p>Replace {bulk.payload.end - bulk.payload.start} bases with {bulk.payload.sequence.length} bases. Canonical interval [{bulk.canonicalRange.start}, {bulk.canonicalRange.end}); {bulk.strand} input strand. Review annotations before applying.</p>
+        <label>Replacement DNA ({bulk.strand} input strand)<textarea aria-label="Reviewed replacement DNA" autoFocus={!readOnly} value={bulk.replacementDraft??bulk.payload.sequence} readOnly={readOnly||saving>0} spellCheck={false}
+          onFocus={event=>{const node=event.currentTarget;node.setSelectionRange(node.value.length,node.value.length);}}
+          onChange={event=>{const text=event.target.value;setBulk(current=>changeEditorPreviewReplacement(current,text));}}
+          onKeyDown={event=>{if(event.key==='Escape'&&!readOnly&&!pending.current){event.stopPropagation();setBulk(null);}}}/></label>
+        {!validBulk&&<p role="alert">Replacement draft is retained. Use only DNA IUPAC symbols; whitespace, U and gaps are not converted. The result must fit 100,000 bases.</p>}
+      </>:<p role="alert">Retained edit preview has an unsupported or invalid snapshot. Export it for recovery or cancel; it cannot be applied.</p>}
+      <ToolDraftStatus workspaceId={recoveryKey}/><button onClick={()=>download('biolens-retained-edit-preview.json',JSON.stringify(bulk,null,2))}>Export retained edit preview</button>
+      <button disabled={!validBulk||readOnly||!!failed||compositionText!==null||compositionConflict||saving>0} onClick={() => {if(!validBulk||readOnly||failed||compositionBlocked()||pending.current)return;if(!editorTargetMatches(bulk.context,targetContext())||shadow.current!==displayedAuthoritative){report('DNA or source changed after preview. Preview retained; cancel and select the target again.');return;}const captured=bulk;commit(bulk.payload, bulk.position, true,true,false,()=>setBulk(current=>current===captured?null:current)); }}>Apply bulk edit</button><button disabled={readOnly||saving>0} onClick={() => setBulk(null)}>Cancel</button>
+    </div>}
     <div className="inline-annotation-controls">
       <input aria-label="Name highlighted DNA annotation" placeholder="Name highlighted sequence" value={label}
         maxLength={200} disabled={readOnly} onChange={event => setLabel(event.target.value)}

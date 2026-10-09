@@ -64,6 +64,7 @@ import {
 } from "../shared/model.js";
 import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
+import {useWorkspaceField} from './use-workspace-field.js';
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
@@ -263,6 +264,9 @@ export default function App() {
   );
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const activeStrand = shownView.strand || "+";
+  // A reviewed replacement belongs to its original workspace/source, not the
+  // transient lens mount or viewing strand. It survives source changes for review.
+  const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
   const readOnlyProject = !!navigationPreview || !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
   useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||work?.state.sequence===localDraft.sequence))setLocalDraft(null);},[work?.id,work?.state.sequence,localDraft]);
@@ -2041,11 +2045,12 @@ export default function App() {
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
                     {graphicsLost && <div className="graphics-recovery" role="alert">Graphics are unavailable. A temporary conventional editor is open; your saved dock arrangement is unchanged.<button onClick={() => { setDockOpen(true); }}>Keep conventional browser open</button></div>}
                     {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={noteEditor} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
-                    {lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence" && <section className="scene-sequence-lens" aria-label="Local sequence lens"
+                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence") && <section className="scene-sequence-lens" aria-label="Local sequence lens"
                       style={{ left: editAnchor?.visible ? Math.max(60, Math.min(editAnchor.x - 220, (sceneElement.current?.clientWidth || 1000) - 480)) : 64,
                         top: editAnchor?.visible ? Math.max(150, Math.min(editAnchor.y + 48, (sceneElement.current?.clientHeight || 700) - 280)) : 180 }}>
-                      <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" onClick={() => setLensOpen(false)}>×</button></header>
+                      <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" disabled={!!bulkEditPreview} title={bulkEditPreview?'Apply or explicitly cancel the retained edit preview before closing.':undefined} onClick={() => setLensOpen(false)}>×</button></header>
                       <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
+                        bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
                         onDraft={setLocalDraft}
                         strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
                         acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
@@ -2147,6 +2152,7 @@ export default function App() {
                       <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
                   </section>}
                   {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
+                    bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview} showBulkPreview={false}
                     onDraft={setLocalDraft}
                     state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
                     viewport={shownView}
