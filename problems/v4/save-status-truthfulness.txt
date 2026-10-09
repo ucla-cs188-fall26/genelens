@@ -36,3 +36,12 @@ Root integration checkpoint, source4862ea8/runtimee8d44f4:
  automatic-analysis.worker-C293VYb6.js unchanged.
  Status-specific browser assertions and focused integration are still pending.
  This does not extend the older frozenbe083 full380 result to the new runtime.
+
+Browser integration completed on frozen source6c9c76b/runtimee8d44f4 with the
+ same CzJNGm78/Bm-_v7dh assets. Session13279 exit0:23/23 expected passes,
+ exactly one actual passed attempt each, no errors/skips/flaky cases;
+ duration74495.078ms. Both layouts assert visible drawer and footer pending
+ labels for failed memory-only drafts, no all-saved claim, and both labels saved
+ after successful lens editing. Report:
+ test-results/v4-statusfocus-CzJNGm78-e8d44f4-report.json.
+ Later retention diagnostic instrumentation c89fcc1 is excluded from this run.
