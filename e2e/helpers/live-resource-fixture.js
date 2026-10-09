@@ -41,13 +41,14 @@ export async function navigateWindow(page,index){
  await expect.poll(async()=> (await resourceSnapshot(page))?.view.center).toBe(center);
  return center;
 }
-export async function liveResourceFixture(page,layout,observations={}){
+export async function liveResourceFixture(page,layout,observations={}, {historyEdit=false}={}){
  const user={id:'live-resource-user',name:'Resource observer',color:'#66dfb1'};
  const intent={id:SOURCE_ID,label:'Synthetic signal',kind:'signal',source:'UCSC',sourceVersion:SOURCE_VERSION,type:'bigWig',assembly:'hg38',compatibility:{state:'available',renderer:'signal'}};
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'hg38',chrom:'chrFixture',start:8192,sequence:'ACGT'.repeat(24),source:'Synthetic reference-shaped fixture (not actual hg38)',tracks:[{...intent,features:[]}]}});
  state.trackIntents=[intent];state.view={...state.view,center:9216,span:2048,sceneLevel:'sequence',dockOpen:false};
  const work={id:RESOURCE_OWNER,owner:user.id,name:'Live mounted resource fixture',state,initial:structuredClone(state),events:[],revision:0,members:[user]};
- const original=structuredClone(state),fixture=Object.assign(observations,{work,original,requests:[],pending:0,fail:false,unexpected:[],errors:[]});
+ if(historyEdit){const event={id:'stored-edit',type:'edit',payload:{start:0,end:1,sequence:'T'},revision:1,userId:user.id,userName:user.name,color:user.color,time:Date.now()-1000};event.inverse=inverseAction(work.state,event);work.state=applyAction(work.state,event);work.events.push(event);work.revision=1;}
+ const original=structuredClone(work.state),fixture=Object.assign(observations,{work,original,requests:[],pending:0,fail:false,unexpected:[],errors:[]});
  page.on('pageerror',error=>fixture.errors.push(error.message));
  await page.addInitScript(({layout,userId,owner})=>{
   window.__BIOLENS_RESOURCE_DIAGNOSTIC__={enabled:true};
