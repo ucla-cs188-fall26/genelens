@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
-import {benchmarkOrientation} from './helpers/benchmark-orientation.js';
+import {benchmarkOrientation,benchmarkPanDelta} from './helpers/benchmark-orientation.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {installLocalFeedbackProbe} from './helpers/local-feedback-probe.js';
 import {localFeedbackBudgetFailures} from '../problems/v4/check-local-feedback-budget.mjs';
@@ -59,7 +59,7 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
   for(let i=0;i<10;i++){await editor.focus();await editor.press('Control+Home');for(let n=0;n<i;n++)await editor.press('ArrowRight');await measure(layout,'selection','keydown','[aria-label="Edit DNA bases directly"]',()=>editor.press('Shift+ArrowRight'));await expect.poll(()=>editor.evaluate(node=>node.selectionEnd-node.selectionStart)).toBe(1);}
   for(let i=0;i<10;i++){await layouts.getByRole('button',{name:layout==='Studio'?'Immersive':'Studio',exact:true}).click();await measure(layout,'layout','click','[aria-label="Workspace layout"] button',()=>layouts.getByRole('button',{name:layout,exact:true}).click());await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());}
   await testInfo.attach(`${layout}-before-pan-observations`,{body:JSON.stringify(await page.evaluate(()=>window.localFeedbackBench)),contentType:'application/json'});
-  const canvas=page.locator('.scene canvas'),box=await canvas.boundingBox();for(let i=0;i<10;i++){const x=box.x+box.width/2,y=box.y+box.height/2,before=work.state.view.center;expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,{x,y})).toBe(true);await page.mouse.move(x,y);await page.mouse.down({button:'right'});await measure(layout,'pan','pointermove','.scene canvas',async()=>{await page.mouse.move(x+(i%2?10:-10),y,{steps:4});await page.mouse.up({button:'right'});});await expect.poll(()=>work.state.view.center).not.toBe(before);}
+  const canvas=page.locator('.scene canvas'),box=await canvas.boundingBox();for(let i=0;i<10;i++){const x=box.x+box.width/2,y=box.y+box.height/2,before=work.state.view.center;expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,{x,y})).toBe(true);await page.mouse.move(x,y);await page.mouse.down({button:'right'});await measure(layout,'pan','pointermove','.scene canvas',async()=>{await page.mouse.move(x+benchmarkPanDelta(i,orientation),y,{steps:4});await page.mouse.up({button:'right'});});await expect.poll(()=>work.state.view.center).not.toBe(before);}
  }
  const cpuInstrumentation=await cpuCapture?.stop();
  const longFrameInstrumentation=await longFrameCapture?.stop();
@@ -73,6 +73,7 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  if(phaseCapture){report.phaseInstrumentation=await phaseCapture.stop();report.instrumented=true;}
  report.effectiveProfiles={ids:effectiveProfileIds,count:effectiveProfileIds.length,sha256:sha(JSON.stringify([...effectiveProfileIds].sort())),scope:'Actual committed motif collection; each sample validates exact requested IDs and model-window coverage'};
  report.orientation=orientation;
+ report.scope.panDirection='First pan inward from lower boundary; alternating10px displacements, mirrored for reverse strand, four steps each';
  report.acknowledgmentProtocol=acknowledgments.snapshot();report.scope.network=`Strict mocked HTTP; ${acknowledgmentMode}; no real server persistence/latency measurement`;report.protocolFailures=benchmarkProtocolFailures(report);
  report.budgetFailures=localFeedbackBudgetFailures(report);console.log('AUT42_RESULT '+JSON.stringify(report));await testInfo.attach('local-feedback-observation',{body:JSON.stringify(report),contentType:'application/json'});
  expect(report.protocolFailures).toEqual([]);expect(errors).toEqual([]);expect(unexpected).toEqual([]);expect(scientific).toBe(0);expect(report.editEvents).toBe(40);expect(report.operations.filter(op=>op.status!=='complete')).toEqual([]);

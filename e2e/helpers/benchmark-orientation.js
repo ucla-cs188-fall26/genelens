@@ -4,6 +4,7 @@ export function benchmarkOrientation(env={}) {
   return {name:value,strand:value==='reverse'?'-':'+'};
 }
 export function benchmarkOrientationLabel(report){return report?.orientation?.name??'legacy-unspecified';}
+export function benchmarkPanDelta(index,orientation){return (index%2?10:-10)*(orientation.strand==='-'?-1:1);}
 export function benchmarkOrientationFailures(report){
   if(!Object.hasOwn(report||{},'orientation'))return [];
   const o=report.orientation;
