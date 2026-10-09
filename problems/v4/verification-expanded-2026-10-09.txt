@@ -1656,3 +1656,20 @@ Explicit combined PHASE+TIMELINE diagnostic on frozen1bb
   diagnostic only, not acceptance; local restarted for samecapture attribution.
   All browsers terminal.
     test-results/v4-phasetimelinecompact-Dgo3tktc-1bb9fdd-report.json
+
+Scene evidence memo0c93516 verification
+  Exact snapshot28b6616ab1f047939070224bd37b73db source0c93516 and matching
+  index-C-Y8W2KQ/Scene-D3g-Jo91/Training-BQRTggXc,workerC293unchanged.
+  Root738Node pass4831.7474ms/build18.50s. Focus67601 terminal21/21pass
+  43355.950ms, exact picking/zero-missing/transcriptsegments/strands/rangeowner/
+  camera/referencecards/sharedscale tests unchanged, bothlayouts whereapplicable.
+    test-results/v4-scenefocus-C-Y8W2KQ-0c93516-report.json
+  Quiet sequential native/schema55491 terminal0 samplingcapturescompleted;
+  explicitproductioncompact/all diagnostic flagsunset includingPHASE_TIMELINE.
+  IntelIrisXeD3D11. Native sampling1/1pass14.7s, strictgate1 typing64/120ms
+  upper68/124 fails50ms, dockpasses. Schema sampling1/1pass56112.798ms,
+  strictgate0 PASS DOM/RAF proxies only:100validwindows,feedback61.9/71.9ms,
+  editRAF .9605263158/.9644012945. NooverallAC42 or typingimprovementclaim.
+    test-results/v4-nativecompact-C-Y8W2KQ-0c93516-report.json
+    test-results/v4-schemacompact-C-Y8W2KQ-0c93516-report.json
+  All browsers terminal; no successor launched without authorization.
