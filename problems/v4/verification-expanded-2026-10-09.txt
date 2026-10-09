@@ -1153,3 +1153,25 @@ Governor checkpoint db464f1
   minimumdevice certification. Probe410calls15.8ms; sampledheap21.7MB constant
   is bounded sampling, not absence-of-leaks proof. Root quiet clearance sent.
     test-results/v4-schema2-validprior-CJiEwO_F-db464f1-report.json
+
+Transcript catalog cache checkpoint088215f
+  Exact088215f archive and index-CK7c7bKo / GenomeScene-CKycGlGc /
+  TrainingPanel-DLesob1d. Transcript/source/automatic focus49118 passed20/20
+  in50.3seconds, including stagedGFF/GTF, preferredisoforms, splicedprimers,
+  sharedscales, sourceownership and automaticmotif/guide/ORF updates.
+    test-results/v4-catalog-CK7c7bKo-088215f-report.json
+  Quiet native97619 sampling1pass15.7seconds; strictdiscretegate EXIT1:
+  Studio typing64ms upper68, dock48ms upper52; Immersive typing128ms upper132.
+    test-results/v4-eventtiming-CK7c7bKo-088215f-report.json
+  Quiet valid schema2 session30113 sampling1pass53.6seconds, complete100windows
+  with identity/scope validation. Strictlocalgate EXIT1: feedback113.2/122.5ms
+  and editRAF<=33ms fractions0.9249/0.8881. Both remain belowrequiredperformance.
+    test-results/v4-schema2-CK7c7bKo-088215f-report.json
+  Separate CPU-only schema2 diagnostic22227 sampling1pass46.763seconds using
+  test-only0dd6981 benchmark/helper/gate overlay, unchanged088runtime.
+  Main-thread CPU profile, named clockmarkers+CDPbrackets, exact100operation
+  windows attached; incomplete:false. Instrumented:true explicitly disqualifies
+  timingcertification. Root/local held heavywork through terminal notification.
+  Offline same-workload CPU attribution assigned to local; no causal conclusion
+  is drawn solely from instrumented timing differences.
+    test-results/v4-schema2cpu-CK7c7bKo-088215f-report.json
