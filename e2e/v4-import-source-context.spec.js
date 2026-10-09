@@ -31,7 +31,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: previewed foreign as
  await expect(destination).toHaveCount(1);await destination.click();
  await expect.poll(async()=>(await read()).state.browseLocation?.chrom).toBe('chr2');
  list=await records();await expect(list.getByRole('button',{name:/mouse-two/})).toBeVisible();await expect(list.getByRole('button',{name:/mouse-one/})).toHaveCount(0);await list.getByRole('button',{name:'Close dialog',exact:true}).click();
- await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();await page.getByRole('button',{name:'Frame opened DNA',exact:true}).click();
+ await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();await page.locator('.studio-menu[open]').getByRole('button',{name:'Frame opened DNA',exact:true}).click();
  list=await records();await expect(list.getByRole('button',{name:/mouse-(one|two)/})).toHaveCount(0);await list.getByRole('button',{name:'Close dialog',exact:true}).click();
  work=await read();expect(work.state.sequence).toBe(original);
  const captured=structuredClone(work.state.tracks);await event('edit',{start:4,end:4,sequence:'AA'});expect(work.state.tracks).toEqual(captured);
