@@ -73,3 +73,10 @@ stop before completion, generic bounded failures, exact production worker
 handler response/DataCloneError fallback, mounted actual hook and BasePairs.
 All four modified JSX modules parse with esbuild transform (not production
 build or browser verification). No browser run performed by this agent.
+Integrated runtime7136048 checkpoint
+ - Full Node suite681/681pass,4557.2386ms,0failed/skipped/cancelled.
+ - Build95058 terminal0,19.02s: index-XLpg7PpM / GenomeScene-DbQVVWti /
+   TrainingPanel-h7SfH6li / automatic-analysis.worker-C293VYb6.
+ - Focused disabled-hook browser checks and separate phase-only native/schema2
+   diagnostics queued on exact frozen source/assets. No new latency pass claimed.
+
