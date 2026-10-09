@@ -48,7 +48,9 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
   // peers if still alive. This independently detects a genuine reload leak.
   await expect.poll(async()=>(await socketState()).serverPresence?.filter(peer=>peer.user.id===user.id).length).toBe(1);
   const samples=[];const sample=()=>canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return {timers:window.mixedResourceTimers(),sockets:window.mixedSocketState(),resources:detail.snapshot?.resources,heap:performance.memory?.usedJSHeapSize??null,canvasCount:document.querySelectorAll('.scene canvas').length};});
-  const manual={sequence:edited,pattern:'TTAA'};
+  // Actually override the linked DNA. Leaving the derived sequence unchanged
+  // intentionally keeps that field linked under AUT19, even when pattern changes.
+  const manual={sequence:'C'.repeat(96),pattern:'TTAA'};
   for(let cycle=0;cycle<cycles;cycle++){
     if(cycle>0&&cycle%10===0){
       rejectEdit=true;const next=(expectedSequence[0]==='T'?'G':'T')+expectedSequence.slice(1);await editor.fill(next);await expect(page.getByRole('button',{name:'Retry sync',exact:true})).toBeVisible();expect((await read()).state.sequence).toBe(expectedSequence);
@@ -58,7 +60,7 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
       if(!await coverage.evaluate(node=>node.parentElement.open))await coverage.click();sourceFailed=true;await coverage.locator('..').getByRole('button',{name:'Retry enabled evidence',exact:true}).click();await expect(source).toContainText(/failed|partial/);if(!await source.evaluate(node=>node.parentElement.open))await source.click();sourceFailed=false;await source.locator('..').getByRole('button',{name:'Retry this source',exact:true}).click();await expect(source).toContainText('complete');expect(sourceRequests.length-requestBaseline).toBeLessThanOrEqual(6);requestBaseline=sourceRequests.length;
     }
     const mode=cycle%2?'Studio':'Immersive';await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}).click();await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',mode.toLowerCase());
-    await page.getByRole('button',{name:'Optimization studio',exact:true}).click();await page.getByRole('button',{name:'Motif detection',exact:true}).click();if(!cycle)await page.locator('#solver-input').fill(JSON.stringify(manual));else expect(JSON.parse(await page.locator('#solver-input').inputValue())).toEqual(manual);await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
+    await page.getByRole('button',{name:'Optimization studio',exact:true}).click();await page.getByRole('button',{name:'Motif detection',exact:true}).click();if(!cycle){await page.locator('#solver-input').fill(JSON.stringify(manual));await expect(page.getByText(/^Field ownership:/)).toContainText('sequence: user-supplied');}else expect(JSON.parse(await page.locator('#solver-input').inputValue())).toEqual(manual);await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
     await page.getByRole('button',{name:'AlphaFold',exact:true}).click();await expect(page.getByRole('group',{name:/^Workspace job monitoring/})).toBeVisible();await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));samples.push(await sample());const connectionState=await socketState();expect(connectionState.connections.filter(socket=>socket.readyState===0||socket.readyState===1)).toHaveLength(1);expect(connectionState.connections.filter(socket=>socket.readyState===1)).toHaveLength(1);expect(connectionState.serverPresence.filter(peer=>peer.user.id===user.id)).toHaveLength(1);expect(sourceRequests).toHaveLength(requestBaseline);expect(editRequests).toHaveLength(expectedEdits);
   }

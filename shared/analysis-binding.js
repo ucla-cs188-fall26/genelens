@@ -26,6 +26,11 @@ export function mergeLinkedFields(input, derived, ownership = {}) {
   for (const key of Object.keys(values)) states[key] ||= 'defaulted';
   return { values, ownership: states };
 }
+/** Reopening a tool must not rewrite a draft when no linked value changed. */
+export function mergeLinkedDraft(text,derived,ownership={}) {
+  const input=JSON.parse(text),merged=mergeLinkedFields(input,derived,ownership);
+  return {...merged,text:changedInputFields(input,merged.values).length?JSON.stringify(merged.values,null,2):text};
+}
 export function selectedPrimerTarget(sequence, selection) {
   const length = sequence?.length || 0;
   if (!Number.isSafeInteger(selection?.start) || !Number.isSafeInteger(selection?.end) || selection.start < 0 || selection.end <= selection.start || selection.end > length) return null;

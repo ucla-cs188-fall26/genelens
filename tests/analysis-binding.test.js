@@ -1,7 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { changedInputFields, mergeLinkedFields, selectedPrimerTarget, proposalApplicability } from '../shared/analysis-binding.js';
+import { changedInputFields, mergeLinkedFields, mergeLinkedDraft, selectedPrimerTarget, proposalApplicability } from '../shared/analysis-binding.js';
 import { createAnalysisRun, finishAnalysisRun, analysisCurrency } from '../shared/analysis-run.js';
+
+test('unchanged bindings preserve raw draft formatting and still record field ownership',()=>{
+  const text=' { "sequence" : "AAAA", "pattern": "AA" }\n';
+  const same=mergeLinkedDraft(text,{sequence:'AAAA'},{});
+  assert.equal(same.text,text);assert.equal(same.ownership.sequence,'linked');
+  assert.equal(same.ownership.pattern,'defaulted');
+  const pinned=mergeLinkedDraft(text,{sequence:'CCCC'},{sequence:'user-supplied'});
+  assert.equal(pinned.text,text);assert.equal(pinned.ownership.sequence,'user-supplied');
+  const changed=mergeLinkedDraft(text,{sequence:'CCCC'},same.ownership);
+  assert.deepEqual(JSON.parse(changed.text),{sequence:'CCCC',pattern:'AA'});
+  assert.equal(changed.ownership.sequence,'linked');
+});
 
 test('linked fields refresh while deliberate and imported field overrides remain pinned',()=>{
   const previous={sequence:'AAAA',pattern:'AA',threshold:0.5};

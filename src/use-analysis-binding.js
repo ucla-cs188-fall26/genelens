@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { api } from './api.js';
-import { mergeLinkedFields, editedInputOwnership, selectedPrimerTarget, codonContextBinding } from '../shared/analysis-binding.js';
+import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding } from '../shared/analysis-binding.js';
 import { useWorkspaceField } from './use-workspace-field.js';
 const importedStatus='Imported dataset is pinned, including omitted fields. Relink context fields explicitly to derive inputs from this workspace.';
 
@@ -31,12 +31,11 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       if (cancelled) return;
       setInput(current => {
         if(ownerRef.current.$dataset==='user-supplied')return current;
-        let parsed; try { parsed = JSON.parse(current); } catch { return current; }
-        const merged = mergeLinkedFields(parsed, derived, ownerRef.current);
+        let merged; try { merged = mergeLinkedDraft(current,derived,ownerRef.current); } catch { return current; }
         ownerRef.current = merged.ownership;
         // Avoid notifying a second external store during render/update calculation.
         queueMicrotask(() => { if (!cancelled) setOwnership(merged.ownership); });
-        return JSON.stringify(merged.values, null, 2);
+        return merged.text;
       });
     };
     async function prepare() {
