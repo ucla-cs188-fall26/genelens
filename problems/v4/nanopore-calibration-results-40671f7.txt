@@ -1,0 +1,75 @@
+Full nanopore calibration experiment — executed 2026-10-09
+
+Command (repository .venv interpreter, PYTHONPATH=research/src):
+python -m biolens_research.nanopore_calibration --config research/configs/nanopore_calibration.json --output research/results/calibration-v4-40671f7
+
+Target absence verified before launch; no prior artifacts overwritten.
+Authoritative terminal session12629 completed exit0. No --quick option used.
+This run was allowed alongside functional browser work, not a timing benchmark.
+
+Integrity/completeness inspected after terminal completion
+ - 4200 run rows: 200 independent trials in each of7policies x3conditions.
+ - 42 score rows (Brier and natural-log loss), all n200 and zero infinite scores.
+ - 840 reliability rows:3conditions x7policies x4targets x10bins. All84
+   condition/policy/target groups sum to200.509 bins empty, retained as unavailable.
+ - 445 runs had no informative reads and remain included. None had zero completed
+   reads in this full fixture; separate unit tests exercise no-completed-read prior.
+ - 19 files:3CSV +1manifest +15PNG. Policy comparisons use paired truth/read seeds
+   within condition; different conditions use distinct replicate streams.
+ - Source SHA256 agrees with the generated manifest:
+   nanopore_calibration.py dcf0a1ffeb708f8f239aab01a2813c8a270f48189287046979feda49e669c944
+   nanopore.py adb760b72ed30b264821ba87c92af4d3b9d3e75a0863c627fbc5795a374c6fa2
+ - numpy2.4.3, pandas3.0.3, scipy1.17.1, matplotlib3.10.9.
+
+Declared experiment
+Seed20261009, fixed120-second simulated deadline,4pores,200kb synthetic genome,
+reference/deletion/inversion hypotheses; baseline prior[.5,.3,.2], assumed error.08.
+Matched uses same generating prior/channel. Prior mismatch generates truth from
+[.2,.4,.4] with unchanged inference prior. Channel mismatch generates error.25
+while inference still assumes.08. These are finite synthetic experiments, not
+Nanopore hardware, clinical data, a trained SV caller or open-world discovery.
+
+Observed proper-score means (Brier / natural-log loss; lower is better)
+Policy             matched             prior mismatch      channel mismatch
+sequence_all       .166003 / .290988    .175556 / .308867    .264008 / .505795
+random             .128422 / .226019    .210334 / .363599    .270003 / .517711
+target_intervals   .000010 / .000263    .010202 / .013060    .043199 / .128696
+breakpoint         .000070 / .001066    .000037 / .000628    .022648 / .038164
+coverage           .147856 / .259493    .176510 / .316358    .243654 / .462919
+sitewise           .166383 / .279266    .222058 / .392025    .261708 / .487943
+sv_information     .003051 / .005637    .003591 / .004939    .052056 / .131027
+
+The complete score CSV contains run-bootstrap95 intervals, not only these means.
+For SV-information, matched Brier interval [.0000153,.007704] and log loss
+[.000392,.013259]; channel-mismatch intervals [.020206,.089184] and
+[.041022,.243906]. Do not treat these unpaired cross-condition intervals as a
+formal paired test or read low proper scores as calibration alone: they reflect
+informativeness/sharpness as well as agreement with observed outcomes.
+
+Important observed limitation rather than a blanket calibration pass
+Matched sitewise top-label bin[.5,.6) has44runs, mean forecast.502081, observed
+frequency13/44=.295455, pointwise Wilson95[.181555,.442202]. Thus at least one
+nontrivial matched bin visibly departs from its nominal confidence. Many bins
+have n1-5 or are empty. These pointwise intervals are descriptive and not adjusted
+for multiple bins/policies; the experiment does NOT justify claiming every policy
+is calibrated. Further replicated/model-diagnostic investigation is warranted.
+Nor does SV-information uniquely dominate: positional baselines achieve lower
+scores on several of these deliberately easy candidate-junction scenarios.
+
+Visual inspection
+Directly viewed matched top-label, channel-mismatch top-label and channel-mismatch
+score PNGs. Titles clearly show SIMULATED, conditions and fixed deadline; all7
+policies appear in separate facets, empty bins are marked below the axis, populated
+bins show n and Wilson intervals, scores show n200 and bootstrap ranges. Some
+adjacent n1 labels and bottom-right legend annotations overlap in dense small-bin
+areas; CSV contains exact values. This minor legibility limit is not hidden and
+does not change the numerical results. The other12figures exist in the manifest;
+not claiming every image received independent visual review.
+
+Scope conclusion
+The previously missing calibration evaluation now has an executed full configured
+experiment with proper scores, fixed-deadline inclusion, sample counts/uncertainty,
+matched/mismatched conditions, provenance and figures. It is evidence about this
+synthetic model, not a successful universal calibration/clinical-validation gate.
+Legacy nanopore benchmarks/figures remain unchanged. No rare benchmark was run
+as part of this task.

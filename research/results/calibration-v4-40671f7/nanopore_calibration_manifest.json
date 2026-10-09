@@ -1,0 +1,158 @@
+{
+  "schema": "biolens-nanopore-calibration/1",
+  "source_sha256": {
+    "nanopore_calibration.py": "dcf0a1ffeb708f8f239aab01a2813c8a270f48189287046979feda49e669c944",
+    "nanopore.py": "adb760b72ed30b264821ba87c92af4d3b9d3e75a0863c627fbc5795a374c6fa2"
+  },
+  "libraries": {
+    "numpy": "2.4.3",
+    "pandas": "3.0.3",
+    "scipy": "1.17.1"
+  },
+  "seed": 20261009,
+  "replicates_per_policy_condition": 200,
+  "simulation": {
+    "seed": 42,
+    "genome_size": 200000,
+    "pores": 4,
+    "duration": 120,
+    "speed": 450.0,
+    "prefix": 800,
+    "read_median": 12000,
+    "read_sigma": 0.6,
+    "error": 0.08,
+    "mapping_delay": 0.05,
+    "decision_delay": 0.002,
+    "recovery": 0.4,
+    "threshold": 0.95,
+    "utility_threshold": 0.001,
+    "accept_probability": 0.3,
+    "mapping_sd": 100
+  },
+  "hypotheses": [
+    {
+      "kind": "reference",
+      "start": 0,
+      "end": 0,
+      "prior": 0.5,
+      "allele_fraction": 1.0,
+      "confidence": 1.0,
+      "uncertainty": 0.0,
+      "evidence_types": [
+        "junction",
+        "orientation",
+        "copy_number"
+      ]
+    },
+    {
+      "kind": "deletion",
+      "start": 100000,
+      "end": 110000,
+      "prior": 0.3,
+      "allele_fraction": 1.0,
+      "confidence": 1.0,
+      "uncertainty": 0.0,
+      "evidence_types": [
+        "junction",
+        "orientation",
+        "copy_number"
+      ]
+    },
+    {
+      "kind": "inversion",
+      "start": 100000,
+      "end": 110000,
+      "prior": 0.2,
+      "allele_fraction": 1.0,
+      "confidence": 1.0,
+      "uncertainty": 0.0,
+      "evidence_types": [
+        "junction",
+        "orientation",
+        "copy_number"
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "name": "matched",
+      "regime": "matched",
+      "truth_prior": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "inference_prior": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "assumed_error": 0.08,
+      "observation_error": 0.08
+    },
+    {
+      "name": "prior_mismatch",
+      "truth_prior": [
+        0.2,
+        0.4,
+        0.4
+      ],
+      "regime": "mismatched",
+      "inference_prior": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "assumed_error": 0.08,
+      "observation_error": 0.08
+    },
+    {
+      "name": "channel_mismatch",
+      "observation_error": 0.25,
+      "regime": "mismatched",
+      "truth_prior": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "inference_prior": [
+        0.5,
+        0.3,
+        0.2
+      ],
+      "assumed_error": 0.08
+    }
+  ],
+  "policies": [
+    "sequence_all",
+    "random",
+    "target_intervals",
+    "breakpoint",
+    "coverage",
+    "sitewise",
+    "sv_information"
+  ],
+  "bins": 10,
+  "bootstrap": 1000,
+  "evaluation": "One posterior per independent run at fixed simulation duration; no confidence-based stopping or dropping no-read runs.",
+  "uncertainty": "Per-bin descriptive pointwise Wilson95 conditional on the realized bin membership; score mean percentile bootstrap95 across independent replicates. Policies share trial seeds, not independent samples across policies.",
+  "limitations": "Synthetic finite hypotheses only, not clinical or real-world calibration. Brier is sum over classes; log loss uses natural logs, infinite scores are retained. Empty bins and n=1 mean uncertainty remain unavailable; intervals are not simultaneous.",
+  "figures": [
+    "nanopore_calibration_condition_0_top_label.png",
+    "nanopore_calibration_condition_0_0.png",
+    "nanopore_calibration_condition_0_1.png",
+    "nanopore_calibration_condition_0_2.png",
+    "nanopore_calibration_condition_0_scores.png",
+    "nanopore_calibration_condition_1_top_label.png",
+    "nanopore_calibration_condition_1_0.png",
+    "nanopore_calibration_condition_1_1.png",
+    "nanopore_calibration_condition_1_2.png",
+    "nanopore_calibration_condition_1_scores.png",
+    "nanopore_calibration_condition_2_top_label.png",
+    "nanopore_calibration_condition_2_0.png",
+    "nanopore_calibration_condition_2_1.png",
+    "nanopore_calibration_condition_2_2.png",
+    "nanopore_calibration_condition_2_scores.png"
+  ],
+  "figure_library": "3.10.9"
+}

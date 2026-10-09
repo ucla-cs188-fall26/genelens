@@ -2,6 +2,14 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest follow-up:40671f7 browser28unique cases pass across16original and12
+fixture-corrected reruns. All4200configured nanopore calibration runs completed;
+outputs/15figures retained separately, including observed calibration limitations.
+Rare experiment manifests now identify scientific sources/versions/model and
+conditional uncertainty domain; provenance unit1/1 passes. A clean research
+install is running; discovered cloudpickle3.1.2 transitive pin added, isolated
+build setuptools84.0.0 observed and separately constrained. Compact editor
+persistence integration is ongoing, not yet browser/performance verified.
 Newest checkpoint: sustained92f0e57 passed80cycles/80samples,1203921ms mixed
 workload excluding setup/final graphics recovery; rendering and live socket/peer
 counts stayed bounded. Current Node545/545 passes4079.7845ms, research67/67
