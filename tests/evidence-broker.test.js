@@ -7,7 +7,7 @@ test('broker deduplicates concurrent demand, retains unsupported types and termi
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'biolens-evidence-'));
  const previousData=process.env.BIOLENS_DATA,previousFetch=globalThis.fetch;
  process.env.BIOLENS_DATA=directory;const calls=[];
- globalThis.fetch=async url=>{calls.push(String(url));return {ok:true,json:async()=>String(url).includes('list/tracks')?{hg38:{signal:{type:'bigWig',shortLabel:'Signal'},alignment:{type:'bam'}}}:{signal:[{start:10,end:11,value:-2}],maxItemsLimit:true}};};
+ globalThis.fetch=async url=>{calls.push(String(url));return {ok:true,json:async()=>String(url).includes('list/chromosomes')?{chromosomes:{chr1:1000}}:String(url).includes('list/tracks')?{hg38:{signal:{type:'bigWig',shortLabel:'Signal'},alignment:{type:'bam'}}}:{signal:[{start:10,end:11,value:-2}],maxItemsLimit:true}};};
  try{
   const {catalog,trackData}=await import('../server/genome.js?evidence-test');
   const [a,b]=await Promise.all([catalog('hg38'),catalog('hg38')]);
@@ -16,6 +16,6 @@ test('broker deduplicates concurrent demand, retains unsupported types and termi
   assert.equal(result.status,'partial');assert.match(result.completeness.limitation,/Minimum-width/);
   assert.equal(result.features[0].value,-2);assert.equal(result.features[0].geometry,'signal');
   const unsupported=await trackData('hg38','chr1',10,11,'alignment');
-  assert.equal(unsupported.status,'unsupported');assert.equal(calls.length,2);
+  assert.equal(unsupported.status,'unsupported');assert.equal(calls.length,3);
  }finally{globalThis.fetch=previousFetch;if(previousData===undefined)delete process.env.BIOLENS_DATA;else process.env.BIOLENS_DATA=previousData;await fs.rm(directory,{recursive:true,force:true});}
 });

@@ -53,6 +53,8 @@ test("AF3 adapter consent, server-only credentials, job persistence and bounded 
     const body = { consent: true, input: { name: "Example", type: "dna", sequence: "ACGT", seed: 1, partners: [] } };
     const job = await submitAlphaFoldJob(workspace, body, "user", persist, fetcher);
     assert.equal(job.status, "queued");
+    assert.match(job.inputHash,/^[a-f0-9]{64}$/);
+    assert.deepEqual(job.statusHistory.map(entry=>entry.status),['submitting','queued']);
     assert.equal(saves, 2);
     process.env.BIOLENS_AF3_URL = "http://127.0.0.1:9999";
     await assert.rejects(pollAlphaFoldJob(workspace, job.id, persist, fetcher), /different/);
@@ -62,6 +64,8 @@ test("AF3 adapter consent, server-only credentials, job persistence and bounded 
     await pollAlphaFoldJob(workspace, job.id, persist, fetcher);
     assert.equal(calls, 2);
     assert.equal(saves, 3);
+    assert.deepEqual(job.statusHistory.map(entry=>entry.status),['submitting','queued','completed']);
+    assert.ok(job.snapshotObservedAt>=job.createdAt);
     await assert.rejects(pollAlphaFoldJob(workspace, "missing", persist), /not found/);
     const failed = await submitAlphaFoldJob(workspace, body, "user", persist, async () => Response.json({ id: "../path", status: "queued" }));
     assert.equal(failed.status, "failed");

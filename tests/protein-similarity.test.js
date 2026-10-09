@@ -39,6 +39,8 @@ test("protein search submits fixed BLAST parameters and persists completed resul
   assert.equal(result.status, "completed");
   assert.equal(result.hits[0].accession, "P04637");
   assert.equal(result.result, sample.trim());
+  assert.match(job.inputHash,/^[a-f0-9]{64}$/);
+  assert.deepEqual(job.statusHistory.map(entry=>entry.status),['submitting','queued','completed']);
   assert.equal(saves, 3);
   await pollProteinSearch(workspace, job.id, persist, fetcher);
   assert.equal(calls.length, 3);
@@ -52,6 +54,8 @@ test("poll errors retain retriable state and throttle repeated calls", async () 
   await pollProteinSearch(workspace, "j", async () => { saves++; }, fetcher);
   assert.equal(calls, 1);
   assert.equal(saves, 1);
+  assert.deepEqual(workspace.proteinSearchJobs[0].statusHistory.map(entry=>entry.status),['queued']);
+  assert.match(workspace.proteinSearchJobs[0].statusHistory[0].error,/503/);
 });
 test("ambiguous submission failure is persisted without automatic retry", async () => {
   const workspace = { id: "ambiguous" };

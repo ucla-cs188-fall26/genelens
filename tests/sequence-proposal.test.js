@@ -31,3 +31,12 @@ test('difference envelope handles insertion, deletion and unchanged candidates w
   assert.equal(replacementDifference('ACGT','ACGT').inserted,'');
   assert.equal(replacementDifference(null,'ACGT'),null);
 });
+
+test('assembly validates original oriented reads without pretending they are a replaceable genomic baseline',async()=>{
+  const manifest=finishAnalysisRun(await createAnalysisRun({module:'assembly',input:{reads:['ACGT','GTAA']},scope:'scenario'}));
+  const proposal=prepareSequenceProposal(manifest,{sequence:'ACGTAA',feasible:true},state);
+  assert.equal(proposal.validation.status,'passed');assert.equal(proposal.canApply,false);assert.equal(proposal.canOpenSeparately,true);
+  assert.equal(proposal.original,null);assert.equal(proposal.difference,null);assert.deepEqual(proposal.sourceSequences,['ACGT','GTAA']);
+  assert.equal(prepareSequenceProposal(manifest,{sequence:'ACGTCC'},state).validation.status,'failed');
+  assert.equal(prepareSequenceProposal({...manifest,module:'haplotype'},{sequence:'ACGTAA'},state),null);
+});

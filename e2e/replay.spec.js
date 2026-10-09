@@ -125,7 +125,7 @@ test("a zoom-out-and-back gesture records both samples before switching panels",
   expect(requests[1].payload.panel).toBe("history");
 });
 
-test("dense signal tracks aggregate with source details and gene overflow remains inspectable",async({page})=>{
+test("dense signal and gene summaries retain all original records for inspection",async({page})=>{
   const work=fixture();
   work.initial.view.dockOpen=true;work.state.view.dockOpen=true;
   const tracks=[{id:"signal",kind:"acetylation",type:"wig",label:"Dense signal",features:Array.from({length:2000},(_,index)=>({start:24+index*.036,end:24.036+index*.036,value:index,name:"signal-"+index}))},
@@ -139,9 +139,13 @@ test("dense signal tracks aggregate with source details and gene overflow remain
   await page.goto("/");
   await expect(page.locator('.sequence-svg')).toBeVisible();
   await expect.poll(()=>page.locator('.track-feature[data-kind="acetylation"]').count()).toBeLessThanOrEqual(140);
-  await expect(page.locator('.track-feature[data-kind="genes"]')).toHaveCount(300);
-  await page.getByRole("button",{name:"Inspect 100 additional genes features"}).click();
-  await expect(page.locator(".inspection")).toContainText("100 additional Gene isoforms features");
+  const geneSummaries=page.locator('.track-feature[data-kind="genes"]');
+  await expect.poll(()=>geneSummaries.count()).toBeGreaterThan(0);
+  await expect.poll(()=>geneSummaries.count()).toBeLessThanOrEqual(140);
+  await expect(geneSummaries.first()).toHaveAttribute('aria-label',/400 observed records/);
+  await geneSummaries.first().click();
+  await expect(page.locator(".inspection")).toContainText("400 observed records");
+  await expect(page.locator(".inspection")).toContainText('isoform-399');
   await page.getByRole("button", { name: "Close inspector" }).click();
   await page.locator('.track-feature[data-kind="acetylation"]').last().hover();
   await expect(page.locator(".molecule-tooltip")).toContainText("Signed absolute extremum");

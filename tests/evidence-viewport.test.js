@@ -1,0 +1,39 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {evidenceTiles,mergeEvidenceTiles,summarizeEvidence} from '../shared/evidence-viewport.js';
+import {resolveEvidencePreset} from '../shared/evidence-presets.js';
+import {evidenceCoverageLabel} from '../shared/evidence.js';
+test('retrying and cancelled evidence never read as biological absence',()=>{
+ assert.match(evidenceCoverageLabel({status:'retrying',features:[]}),/Retrying/);
+ assert.match(evidenceCoverageLabel({status:'cancelled',features:[]}),/cancelled/);
+});
+test('wide evidence covers entire chromosome viewport with bounded stable tiles',()=>{
+ for(const span of [72,5000,1000000,250000000]){
+  const tiles=evidenceTiles(span/2,span,250000000);
+  assert.ok(tiles.length<=6);assert.equal(tiles[0].start,0);assert.ok(tiles.at(-1).end>=Math.min(span,250000000));
+  tiles.slice(1).forEach((tile,i)=>assert.equal(tile.start,tiles[i].end));
+ }
+});
+test('partial tile recovery retains successful evidence and distinct source IDs',()=>{
+ const tiles=[{start:0,end:10},{start:10,end:20}],a={id:'A',start:1,end:12,value:0},b={...a,id:'B'};
+ const result=mergeEvidenceTiles({id:'x'},tiles,[{status:'complete',features:[a,b]},{status:'failed',features:[a],error:'offline'}],{start:0,end:20});
+ assert.equal(result.status,'partial');assert.equal(result.features.length,2);assert.equal(result.completeness.complete,false);assert.equal(result.completeness.tiles[1].error,'offline');
+});
+test('summaries preserve legitimate zero, negatives, gaps and observed coverage unions',()=>{
+ const summary=summarizeEvidence([{start:0,end:2,value:0},{start:2,end:4,value:-2},{start:2,end:4,value:null}],0,10,'signal',2);
+ assert.equal(summary.bins[0].value,-1);assert.equal(summary.bins[0].coveredBases,4);assert.equal(summary.bins[0].missingCount,1);
+ assert.equal(summary.bins[1].value,null);assert.equal(summary.bins[1].coveredBases,0);
+});
+test('failed prefetch margin does not make complete visible viewport partial',()=>{
+ const result=mergeEvidenceTiles({id:'x'},[{start:0,end:10},{start:10,end:20}],[{status:'complete',features:[{id:'a',start:1,end:2,value:0}]},{status:'failed',features:[],error:'margin offline'}],{start:0,end:10});
+ assert.equal(result.status,'complete');assert.equal(result.completeness.complete,true);assert.equal(result.summary.bins.at(-1).end,10);
+});
+test('mixed source versions cannot be labeled a coherent complete viewport',()=>{
+ const result=mergeEvidenceTiles({id:'x'},[{start:0,end:10},{start:10,end:20}],[{status:'complete',sourceVersion:'v1',features:[]},{status:'complete',sourceVersion:'v2',features:[]}],{start:0,end:20});
+ assert.equal(result.completeness.complete,false);assert.match(result.completeness.limitation,/versions differ/);
+});
+test('task presets require explicit sample and measured metadata; pins survive unavailable context',()=>{
+ const catalog=[{id:'pin'},{id:'heartMethylation',sample:'heart',compatibility:{state:'available'}},{id:'assay',sample:'heart',measurementFamily:'methylation',measurementRole:'measured',compatibility:{state:'available'}}];
+ assert.equal(resolveEvidencePreset(catalog,{preset:'methylation',pinned:['pin']}).status,'unresolved');
+ assert.deepEqual(resolveEvidencePreset(catalog,{preset:'methylation',sample:'heart',pinned:['pin']}).tracks.map(t=>t.id),['assay','pin']);
+});

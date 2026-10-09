@@ -65,3 +65,42 @@ test('local draft motif consequences appear while durable edit acknowledgment is
   } finally {release();}
   await expect.poll(()=>work.state.sequence.slice(0,6)).toBe('GACTTC');expect(errors).toEqual([]);
 });
+
+for(const layout of ['Studio','Immersive'])test(`${layout}: configurable guides and genetic-code/circular ORFs refresh without scientific submission`,async({page})=>{
+  const {work,errors,scientificRequests}=await fixture(page);
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+  const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+  if(!await editor.isVisible())await page.getByRole('button',{name:'Toggle sequence dock'}).click();
+  await editor.fill('A'.repeat(20)+'AGG');
+  await expect.poll(()=>work.state.sequence).toBe('A'.repeat(20)+'AGG');
+  await openAutomatic(page);
+  const context=panel(page);
+  await context.getByRole('checkbox',{name:'Local guide candidates',exact:true}).check();
+  await expect(context.getByText(/Guide candidates · 1/)).toBeVisible();
+  await context.getByLabel('PAM pattern',{exact:true}).fill('TTTV');
+  await expect(context.getByText(/Guide candidates · 0/)).toBeVisible();
+  await context.getByRole('combobox',{name:/Nuclease preset/}).selectOption('lbcas12a');
+  await editor.fill('TTTA'+'C'.repeat(20));
+  await expect(context.getByText(/Guide candidates · 1/)).toBeVisible();
+  await context.getByRole('checkbox',{name:'Local guide candidates',exact:true}).uncheck();
+  await editor.fill('ATGTGATAA');
+  await context.getByRole('checkbox',{name:'ORF candidates',exact:true}).check();
+  await context.getByLabel('Minimum ORF bases',{exact:true}).fill('3');
+  await context.getByRole('combobox',{name:/Strands/}).selectOption('+');
+  await context.getByRole('combobox',{name:/Reading frames/}).selectOption('1');
+  const orfs=context.locator('details').filter({has:page.locator('summary').filter({hasText:/^ORF candidates/})});
+  await orfs.locator('summary').click();
+  await expect(orfs.getByRole('button',{name:/orf:\+:0: \[0, 6\)/})).toBeVisible();
+  await context.getByRole('combobox',{name:/Genetic code/}).selectOption('2');
+  await expect(orfs.getByRole('button',{name:/orf:\+:0: \[0, 9\)/})).toBeVisible();
+  await editor.fill('TAACCCATG');
+  await context.getByRole('checkbox',{name:/Interpret supplied template as circular/}).check();
+  await expect(orfs.getByRole('button',{name:/wraps origin: \[6, 9\) \+ \[0, 3\)/})).toBeVisible();
+  const otherLayout=layout==='Studio'?'Immersive':'Studio';
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:otherLayout,exact:true}).click();
+  await expect(orfs).not.toHaveAttribute('open','');
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+  await expect(orfs).toHaveAttribute('open','');
+  await expect(orfs.getByRole('button',{name:/wraps origin: \[6, 9\) \+ \[0, 3\)/})).toBeVisible();
+  expect(scientificRequests).toEqual([]);expect(errors).toEqual([]);
+});

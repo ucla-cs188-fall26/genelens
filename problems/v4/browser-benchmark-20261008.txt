@@ -1,0 +1,55 @@
+Frozen production browser benchmark observations (not device certification)
+
+Build supplied by root: index-CzNVlFy7 / GenomeScene-D4i4cA_p /
+automatic worker-Cv0Uptpg. No build/runtime modifications during measurements.
+Runner: e2e/v4-browser-benchmark.spec.js, isolated production port3125,
+fresh data/output path test-results/v4-perf-data-20261008-3125c.
+Playwright owns and stops this server. No project/user server was killed.
+
+Device as exposed by browser: Windows10 x64, HeadlessChrome156.0.8078.4,
+20 logical cores, navigator.deviceMemory16GB, viewport1440x1000,DPR1.
+GPU: ANGLE Google Vulkan1.3.0 SwiftShader Device(Subzero), software renderer.
+UsedJSHeap76.6MB / allocated139MB snapshot; not peak memory or GPU memory.
+Concurrent regression browser workload on port3111 was active. Consequently
+these results are contention observations, not clean comparative certification.
+
+Fixture: explicitly SYNTHETIC 100000bp ACGT repeat,400 gene intervals and
+2000 signal intervals. Five pinned JASPAR profiles enabled in both layouts.
+Same scientific scope/options across layouts. No biological truth implied.
+API requests fulfilled by in-process Playwright route fixture, no real network
+or disk durability; browser fetch acknowledgment is not production-server SLA.
+Initial cold worker1.8845s/499900 model windows. Edits measured after warm-up.
+
+20 single-base edits per layout,100ms quiet between edits. Timings originate
+from browser performance.now and MutationObserver, not Playwright RPC elapsed.
+Native textarea setter plus input event triggers normal React edit handlers.
+Input dispatch p95: Studio17.8ms; Immersive18.7ms.
+Edit-to-panel-ready p50/p95/max:
+  Studio:155.9/183.7/224.2ms.
+  Immersive:157.3/183.0/184.3ms.
+This MISSES a100ms full scientific-feedback target at this100kb scope.
+Input-dispatch time is not proof of next-frame paint acknowledgment.
+Fetch event acknowledgment p50/p95/max:42.3/50.1/55.7ms (40 mocked edits).
+Worker81 sends/81 completions; duration p50/p95/max31.5/53.6/1884.5ms.
+Two worker requests per edit indicate draft/ack dependency churn; latest-only
+queue prevents unbounded backlog but does not eliminate redundant submissions.
+49 mocked API requests;40 edit events;0 scientific submission requests.
+0 page errors in successful trusted-pointer run. All edits retain100000bp.
+
+Browser rAF interval p50/p95/max16.7/16.8/150.1ms (759 samples including startup).
+rAF scheduling is NOT measured GPU rendered-frame rate.
+Additional10 samples each, dispatch-to-two-rAF surrogate (not semantic completion):
+selection p95 34.8ms;layout p9539ms;trusted right-drag pan p9521.8ms.
+Selection/layout observations show0 worker sends during sampled2-frame windows;
+this does not prove all delayed work absent. Selection event simulation also
+does not certify scene highlighting. Pan uses trusted Playwright mouse events;
+browser listener clocks input receipt, not Playwright roundtrip.
+Earlier rejected synthetic PointerEvent pan attempt produced invalid capture
+errors because pointer42 had no browser-owned capture. It was replaced by trusted
+mouse events; those rejected samples are excluded. No runtime workaround added.
+
+Remaining validation: isolated rerun with no other browser workload; actual
+minimum/standard hardware, native GPU, explicit rendered-frame counters,
+short-sequence (<10kb) feedback distribution, dense whole100kb overview render,
+real durable API latency and heap peak. Existing fixture renders a200bp viewport
+within100kb with dense loaded evidence, not all100kb as simultaneous glyphs.

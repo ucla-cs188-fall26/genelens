@@ -1,0 +1,83 @@
+V4 result adapter audit — 2026-10-08
+
+Registry: all 17 tools in shared/examples.js plus all 3 researchProjects in
+shared/research-examples.js. Classification is executable as RESULT_ADAPTERS in
+shared/result-layers.js; a regression compares the complete registry to its keys.
+
+Tool                  Actual output contract                 Presentation / mapping
+population-crispr     selected guides; cohort coverage        Verified guide + PAM intervals; cohort table stays nonspatial
+crispr                selected guide objects                 Verified guide + PAM intervals
+minimal-guides        selected guide objects                 Verified guide + PAM intervals
+multiplex-crispr      selected guide objects                 Verified guide + PAM intervals
+primer                selected forward/reverse pairs         Verified paired binding sites and amplicon
+multiplex-pcr         selected pairs with pools               Verified paired binding sites and amplicon; pools remain labels
+motif                 hits(start,end,strand,sequence)         Verified sequence intervals
+codon                 sequence,protein,GC,objective           Proposal with original/candidate diff, Standard-code translation validation
+assembly              sequence,path,consistent               Separate-construct proposal; validates every original oriented read occurs
+haplotype             binary haplotypes,read assignments      Nonspatial: 0/1 alleles lack nucleotide/variant/reference mappings
+breeding              route,crosses,genotypes,probabilities   Nonspatial cross-plan view; locus indices are not genomic positions
+knockout              selected gene IDs                      Selected input gene anchors only when unambiguous and explicitly declared
+metabolic             reaction-ID flux dictionary             Nonspatial stoichiometric network/flux table; reaction IDs are not genome intervals
+sequencing            selected sample/depth allocations      Nonspatial allocation/coverage table; sample IDs do not establish loci
+variant-panel         selected SNP objects,pair count         Selected input SNP anchors only when explicitly declared
+regulatory            trajectory,step/node interventions     Declared selected node anchors link interventions; time steps stay nonspatial
+ancestry              population-relative likelihood scores  Nonspatial likelihood table; NOT ancestry percentages or local ancestry
+rare                  simulated metrics and sampled frames   Nonspatial schedule/cohort views; explicit input anchors are context links only
+tissue                design,per-gene detection,information   Nonspatial design/probability view; explicit candidate-gene anchors are context links
+nanopore              trace,reads,hypotheses,coverage          Existing nanoporeSceneWindow adapter: separate run-specific synthetic reference
+
+Spatial guards
+- Source-anchor input contract in this adapter is the existing ANALYSIS DISPLAY
+  interval shape: {assembly,contig,coordinateDomain,revision,start0,end0}. Its
+  start0/end0 are absolute display coordinates, including when coordinateDomain
+  is project, as in shared/analysis-run.js genomicRunTarget and App onFocus.
+  This is NOT the canonical annotation shape {domain:'project',start,end},
+  whose start/end are working-sequence-local offsets in coordinate-model.js.
+  The adapter never silently converts between these two existing contracts;
+  canonical project annotations require an explicit additional adapter/version.
+- Completed compatible immutable run required; infeasible output is not drawn.
+- Guide source snapshot/revision must match the working construct. Explicit
+  oriented guideInterval and pamInterval must be adjacent, inside the window,
+  and exactly match the current strand-oriented sequence and PAM. Never derive
+  site geometry from a guessed fixed offset. No genome-wide specificity claim.
+- Primer/motif sequence input must equal the source/working sequence; all
+  oriented binding sequences are verified. Sites outside loaded context are
+  omitted, not clipped into fake complete features.
+- Declared anchors require assembly, contig, explicit coordinate domain and
+  interval. Project anchors require exact revision. Reference anchors are only
+  drawn over unchanged reference DNA; edited reference-to-project projection
+  is not guessed. Duplicate entity identifiers are unresolved and omitted.
+- Scenario source links describe input context, not measured biological effects
+  or independently verified provider coordinates. Rare web_run generates its
+  cohort from config; extra supplied cases are not silently claimed as its
+  simulated cohort. Research panels already provide explicit source-link focus.
+- Nanopore positions never overlay the current real chromosome. Its existing
+  adapter preserves sampled-read completeness and unavailable nucleotide bases.
+
+Sequence proposals
+- Codon: original exact CDS, candidate, exact replacement envelope, declared
+  translation validation; Apply requires complete working-construct identity.
+- Assembly: input is multiple oriented reads, not one original genome. Original
+  comparison remains unavailable unless an actual baseline exists. The proposal
+  preserves sourceSequences, checks read containment, and allows deliberate Open
+  separately. It does not replace the current working chromosome or invent read
+  orientation/error correction. Failed validation remains visible.
+- Other registered modules cannot create a DNA proposal merely because an
+  arbitrary output happens to contain a field called sequence.
+
+Integration notes for root
+- Existing App resultLayers(record,state) calls now receive guide/PAM and selected
+  declared-anchor features without API changes. Avoid duplicate legacy guide
+  geometry if both paths render the same inspected run.
+- resultPresentation(module) exposes the explicit adapter/classification and
+  explanatory note for either panel to display. Panels were inspected, not edited.
+- ResearchPanel currently has no onInspectRun callback; its explicit focus links
+  and synthetic-window action work, but automatic source-link layers require root
+  to wire research completion/history to the same activeAnalysis selector and/or
+  include researchRuns in sceneState. Do not mix generated cohort outcomes with
+  the optional source-context links.
+- SequenceProposal already displays validation; optionally display its new
+  sourceSequences for assembly so users can inspect original reads inline.
+
+Tests: tests/result-layers.test.js and tests/sequence-proposal.test.js pass 10/10.
+No build or App/AutomaticAnalysis edits were performed for this audit.

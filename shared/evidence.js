@@ -14,6 +14,8 @@ export function finiteSignal(value) {
 }
 export function evidenceCoverageLabel(track) {
   if(['waiting','loading'].includes(track.status))return 'Loading evidence; coverage not yet evaluated';
+  if(track.status==='retrying')return 'Retrying evidence; retained observations may be incomplete';
+  if(track.status==='cancelled')return 'Evidence request cancelled; coverage not evaluated';
   if(track.status==='failed')return `Failed: ${track.error||'source unavailable'}; coverage unknown`;
   if(['unavailable','unsupported'].includes(track.status))return `${track.status}: ${track.error||'source adapter unavailable'}`;
   if(track.status==='partial'||track.truncated||track.completeness?.complete===false)return 'Partial coverage; missing observations are not evaluated absence';

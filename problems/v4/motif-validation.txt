@@ -1,0 +1,43 @@
+AUT13 motif engine and dataset validation (2026-10-08)
+
+Dataset: complete JASPAR 2026 CORE vertebrates non-redundant PFM collection.
+1,019 models; original UTF-8 bytes: 336314.
+SHA-256: 4005b5449ba07d9b58495f51143186e7e3959efd0ad670770fbddf57bf941e8f
+Official source: https://jaspar.elixir.no/download/data/2026/CORE/JASPAR2026_CORE_vertebrates_non-redundant_pfms_jaspar.txt
+Documentation/license: https://jaspar.elixir.no/docs/ (CC BY 4.0).
+Pinned original data is gzip encoded in shared/jaspar-vertebrates-2026-data.js;
+runtime decompression verifies length, checksum, record count, and matrix counts.
+Full searchable catalog is available. A five-model TP53/CTCF/MYC preset is
+selected by default for compatible human assemblies. Other profiles are NOT
+claimed as evaluated. User-selected batches are limited to 100 profiles and
+1,000,000 model windows. Exhaustive means the selected batch/supplied scope,
+never the entire library or chromosome.
+
+Count pseudocount: total 1, uniform prior. Scores: log2(profile/background).
+Both strands use the appropriately oriented declared fixed zero-order null.
+Input ambiguity skips a window instead of inventing its sequence.
+Per-base scores are floored into 0.01-bit bins and a dynamic-programming null
+distribution is computed. The query tail cutoff is lowered by one bin per
+position, producing a conservative upper bound for the unrounded score tail
+under that null (apart from floating-point arithmetic). A small numerical
+epsilon is added. Tests compare all words for a short asymmetric profile
+against exact enumeration. This does not validate binding or biological risk.
+Bonferroni adjusted p bounds use ALL evaluated profile/position/strand tests
+in the supplied scope, even if displayed hits are capped or scores reused.
+No q-values/FDR calculation is claimed. This is NOT an invocation of FIMO.
+Related primary method documentation: https://meme-suite.org/meme/doc/fimo.html
+
+Edit-local cache reuses unchanged prefix/suffix scores with indel translation;
+the affected span is expanded by each fixed motif width. The full scoped
+family size and corrections are recalculated. A settings change rescans all.
+100 seeded substitution/insertion/deletion/ambiguity edit cases compare
+incremental outputs with independent fresh-scanner outputs. Capped/uncapped
+results preserve statistical counts and estimates. Worker cache is bounded.
+Reference scans include loaded boundary halo, disclose missing halo coverage,
+and count the halo in the declared statistical scope; only overlapping hits
+are listed. Scope-wide claims never extend to unloaded chromosome sequence.
+
+Local Node 22 benchmark, 100 kb / five selected default profiles:
+full scan ~705 ms; single-base edit ~86 ms, 105 windows rescored and 499795
+reused. Browser analysis runs in a worker, not the rendering thread. These are
+observations on this machine, not performance guarantees.

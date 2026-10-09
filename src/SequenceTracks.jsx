@@ -1,6 +1,6 @@
 import React, { useRef, useMemo,useEffect } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
-import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
+import { isSignalTrack, projectSignal, projectIntervals, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import { annotationFragments } from './scene-targets.js';
 import { evidenceCoverageLabel } from '../shared/evidence.js';
@@ -55,7 +55,7 @@ function SequenceTracks({
   const projectedTracks = useMemo(() => new Map((data?.tracks || []).map(t => {
     const signal = isSignalTrack(t);
     const visible = t.features.filter(feature => feature.end > min && feature.start < max);
-    const projected = signal ? projectSignal(visible, min, max, 140) : visible;
+    const projected = signal ? projectSignal(visible, min, max, 140) : projectIntervals(visible,min,max,140);
     const overflow = projected.length > 300 ? projected.length - 300 : 0;
     return [t.id, { signal, visible, displayed: overflow ? projected.slice(0, 300) : projected, overflow }];
   })), [data?.tracks, min, max]);
@@ -203,7 +203,7 @@ function SequenceTracks({
                   fw = Math.max(2, x(Math.min(max, f.end)) - fx),
                   value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
                   y = top + row * rowHeight;
-                const exons=t.kind==="genes"?geneExons(f).filter(exon=>exon.end>min&&exon.start<max):[];
+                const exons=t.kind==="genes"&&f.geometry!=='summary'?geneExons(f).filter(exon=>exon.end>min&&exon.start<max):[];
                 return (
                   <g
                     key={f.id||i}
@@ -221,7 +221,7 @@ function SequenceTracks({
                         description: t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description })
                     }
                   >
-                    {t.kind==="genes"?<>
+                    {f.geometry==='summary'?<rect x={fx} y={y+2} width={fw} height={14} fill={TRACK_COLORS[t.kind]||TRACK_COLORS.custom} opacity={.25+.65*Math.min(1,Math.log2(f.details.aggregation.count+1)/8)}><title>{f.name}; observed coverage {f.details.aggregation.coveredBases} bases</title></rect>:t.kind==="genes"?<>
                       <line x1={fx} x2={Math.min(right,fx+fw)} y1={y+9} y2={y+9} stroke={TRACK_COLORS.genes} strokeWidth="2"/>
                       {exons.slice(0,128).map(exon=>{
                         const start=Math.max(min,exon.start),end=Math.min(max,exon.end);

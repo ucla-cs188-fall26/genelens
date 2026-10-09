@@ -1,4 +1,9 @@
 BioLens v4 implementation acceptance audit
+HISTORICAL BASELINE: this audit describes the initial c265fe6 implementation.
+Subsequent work supersedes several limitations below (including motifs, wide
+viewport evidence, configurable ORFs/guides, status histories and archives).
+Use full-completion-ledger.txt and the newer verification records for current
+status. Full v4 compliance remains unproven; this baseline is retained as history.
 Date: 2026-10-09 UTC (2026-10-08 Pacific)
 Scope: read-only review of this branch against specs/v4/biolens-automation-and-layout-spec-v4.txt.
 This is not a declaration that all 44 acceptance cases or the entire specification pass.

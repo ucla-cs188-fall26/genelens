@@ -1,5 +1,14 @@
 /** A bounded display projection; original signal records remain inspectable. */
 import {finiteSignal} from '../shared/evidence.js';
+import { summarizeEvidence } from '../shared/evidence-viewport.js';
+export function projectIntervals(features,min,max,bins=140) {
+  if(features.length<=bins)return features;
+  return summarizeEvidence(features,Math.floor(min),Math.ceil(max),'interval',bins).bins.filter(bin=>bin.recordCount).map(bin=>({
+    id:`summary:${bin.start}:${bin.end}`,start:bin.start,end:bin.end,name:`${bin.recordCount} observed records`,value:null,strand:'.',geometry:'summary',
+    description:`Observed-record density summary; ${bin.coveredBases} covered bases, ${bin.unobservedBases} unobserved bases. Not a gene, assay measurement, or inferred absence.`,
+    details:{aggregation:{method:'overlapping-record-count',count:bin.recordCount,coveredBases:bin.coveredBases,originalFeatures:features.filter(feature=>feature.end>bin.start&&feature.start<bin.end)}},
+  }));
+}
 export function isSignalTrack(track) {
   return /wig/i.test(track.type || "") || ["conservation", "acetylation"].includes(track.kind);
 }

@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
+import {verifyProjectArchive} from '../shared/project-archive.js';
 
 async function fixture(page,{submissionStatuses=[]}={}){
   const user={id:'analysis-user',name:'Analysis tester'};
@@ -26,6 +27,25 @@ async function fixture(page,{submissionStatuses=[]}={}){
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
   return {work,requests,errors,primerRequests};
 }
+
+test('both layouts export the same coherent recorded workspace without scientific submission',async({page})=>{
+  const {work,requests,errors}=await fixture(page);
+  for(const layout of ['Studio','Immersive']){
+    await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+    const controls=page.getByRole('button',{name:'Workspace controls',exact:true});
+    if(!await page.getByRole('button',{name:'Close workspace controls',exact:true}).isVisible())await controls.first().click();
+    const downloading=page.waitForEvent('download');
+    await page.locator('.sidebar-bottom').getByRole('button',{name:'Export workspace',exact:true}).click();
+    const file=await downloading,bundle=JSON.parse(await fs.readFile(await file.path(),'utf8'));
+    expect(await verifyProjectArchive(bundle)).toBe(true);
+    expect(bundle.workspace.id).toBe(work.id);
+    expect(bundle.archive.sections.sequences.working).toBe(work.state.sequence);
+    expect(bundle.archive.replay.executeScientificRequests).toBe(false);
+    expect(bundle.archive.sections.externalArtifacts.availabilityChecked).toBe(false);
+  }
+  expect(requests.filter(r=>/alphafold\/(jobs|similarity)$|\/train$|\/generate$|\/optimize\//.test(r.path))).toEqual([]);
+  expect(errors).toEqual([]);
+});
 
 test('structure preparation and repeated layout changes submit no scientific jobs; overrides survive closing panel',async({page})=>{
   const {requests,errors}=await fixture(page);

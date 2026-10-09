@@ -1,5 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+test('validated genetic-code metadata changes ORFs without invalidating motif scans',()=>{
+  const state={sequence:'ATGTGATAA',reference:'ATGTGATAA',start:0,genome:'custom',chrom:'template'},settings={motifs:true,collection:'restriction-v1',orfs:true,orfMinLength:3},cache=new Map();
+  const chosen=runAutomaticAnalysis({state,settings},cache),validated=runAutomaticAnalysis({state:{...state,sourceManifest:{validated:true,geneticCode:2}},settings},cache);
+  assert.equal(chosen.orfs.candidates.find(x=>x.strand==='+').protein,'M*');assert.equal(validated.orfs.candidates.find(x=>x.strand==='+').protein,'MW*');assert.equal(validated.orfs.codeSelection.source,'validated source metadata');assert.equal(chosen.motifs.hits,validated.motifs.hits);
+  const unvalidated=runAutomaticAnalysis({state:{...state,sourceManifest:{validated:false,geneticCode:2}},settings},cache);assert.equal(unvalidated.orfs.geneticCode,1);
+  assert.notEqual(localDependencyKey({state,settings}),localDependencyKey({state:{...state,sourceManifest:{validated:true,geneticCode:2}},settings}));
+  assert.equal(runAutomaticAnalysis({state:{...state,sourceManifest:{validated:true,geneticCode:999}},settings},cache).orfs.status,'unsupported');
+});
 import { motifParameters,automaticSource,prepareAnalysisDraft,importProfileCollection,sequenceSummary,scanMotifs,enumerateOrfs,transcriptContext,transcriptModel,localConsequences,guideCandidates,primerCandidates,localDependencyKey,runAutomaticAnalysis,reverseComplement } from '../shared/automatic-analysis.js';
 import { reviseSequence } from '../shared/coordinate-model.js';
 const stateFor=sequence=>({sequence,reference:sequence,start:100,end:100+sequence.length,genome:'hg38',chrom:'chr1'});
@@ -15,16 +23,16 @@ test('motifs scan overlaps, both strands, boundaries, palindromes, and unknown c
   assert.equal(scanMotifs('AAAA',{motifs:[{id:'a',pattern:'AAA'}]}).total,2);
   assert.equal(scanMotifs('N',{motifs:[{id:'n',pattern:'N'}]}).total,0);
 });
-test('profile scores depend on background and never assert significance',()=>{
+test('profile scores depend on background and declare conservative significance, not q-values',()=>{
   const motif={id:'p',version:'1',profile:[{A:.7,C:.1,G:.1,T:.1}],threshold:.01};
   const uniform=scanMotifs('A',{motifs:[motif]});const biased=scanMotifs('A',{motifs:[motif],background:{A:.8,C:.05,G:.05,T:.1}});
-  assert.equal(uniform.total,1);assert.equal(biased.total,0);assert.match(uniform.significance,/Not calculated/);
+  assert.equal(uniform.total,1);assert.equal(biased.total,0);assert.match(uniform.significance,/Conservative approximate/);assert.equal(uniform.statisticalScope.qValues,'not calculated');
 });
 test('ORFs expose overlapping starts, strand, frame and partial ends',()=>{
   const result=enumerateOrfs('ATGATGAAATAA',{minLength:3});assert.equal(result.candidates.filter(x=>x.strand==='+').length,2);assert.equal(result.candidates[0].protein,'MMK*');
   assert.equal(enumerateOrfs('ATGAAA',{minLength:3}).candidates[0].partial,true);
   assert.equal(enumerateOrfs('ATGNNNTAA',{minLength:3}).candidates[0].uncertainEnd,true);
-  assert.equal(enumerateOrfs('ATG',{geneticCode:2}).status,'unsupported');
+  assert.equal(enumerateOrfs('ATG',{geneticCode:2}).status,'ready');
 });
 test('transcript CDS crosses exon junction and retains working/source residue identities',()=>{
   const state=stateFor('ATCCCGAAATAA'),tx=transcript([{start:100,end:102},{start:105,end:111}]);
@@ -78,7 +86,7 @@ test('profile import requires version and taxon, normalizes PFM with declared ps
 test('selection changes reuse motif scan cache and full-draft motif loss/restoration',()=>{
   const state=stateFor('GAATTC'),settings={motifs:true,collection:'restriction-v1'},cache=new Map();
   const first=runAutomaticAnalysis({state,settings,range:{start:0,end:2}},cache),keys=[...cache.keys()];
-  const second=runAutomaticAnalysis({state,settings,range:{start:2,end:3}},cache);assert.deepEqual([...cache.keys()],keys);assert.strictEqual(first.motifs.hits,second.motifs.hits);
+  const second=runAutomaticAnalysis({state,settings,range:{start:2,end:3}},cache);assert.deepEqual([...cache.keys()].sort(),keys.slice().sort());assert.strictEqual(first.motifs.hits,second.motifs.hits);
   assert.equal(first.motifs.comparison.changes[0].type,'retained');
   const broken=runAutomaticAnalysis({state:{...state,sequence:'GACTTC'},settings},cache);assert.equal(broken.motifs.comparison.changes[0].type,'lost');
   const unknown=runAutomaticAnalysis({state:{...state,sequence:'GANTTC'},settings},cache);assert.equal(unknown.motifs.comparison.changes[0].type,'not-evaluable');
@@ -106,7 +114,7 @@ test('fixed background change invalidates all dependent profile scores, not pres
   const importedCollection={id:'profile-test',version:'1',taxon:'test',motifs:[{id:'p',version:'1',profile:[{A:.7,C:.1,G:.1,T:.1}],threshold:.01}]};
   const input={owner:'a',state:stateFor('A'),settings:{motifs:true,collection:'profile-test',importedCollection,background:{A:.25,C:.25,G:.25,T:.25}}},cache=new Map();
   const first=runAutomaticAnalysis(input,cache),keys=[...cache.keys()];assert.equal(first.motifs.total,1);
-  const presentation=runAutomaticAnalysis({...input,state:{...input.state,view:{center:33},annotations:[{}]},layout:'studio'},cache);assert.strictEqual(presentation.motifs.hits,first.motifs.hits);assert.deepEqual([...cache.keys()],keys);
+  const presentation=runAutomaticAnalysis({...input,state:{...input.state,view:{center:33},annotations:[{}]},layout:'studio'},cache);assert.strictEqual(presentation.motifs.hits,first.motifs.hits);assert.deepEqual([...cache.keys()].sort(),keys.slice().sort());
   const biased={...input,settings:{...input.settings,background:{A:.8,C:.05,G:.05,T:.1}}};
   assert.notEqual(localDependencyKey(input),localDependencyKey(biased));const changed=runAutomaticAnalysis(biased,cache);assert.equal(changed.motifs.total,0);assert.ok(cache.size>keys.length);assert.equal(changed.motifs.comparison.changes.length,0);
   const restored=runAutomaticAnalysis(input,cache);assert.strictEqual(restored.motifs.hits,first.motifs.hits);

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { observeJobStatus, jobInputHash } from './job-history.js';
 import { normalizeSequence } from "../shared/alphafold.js";
 
 const base = "https://www.ebi.ac.uk/Tools/services/rest/ncbiblast";
@@ -74,6 +75,7 @@ export async function submitProteinSearch(workspace, body, userId, persist, fetc
   submissionTimes.push(now);
   const job = { id: crypto.randomUUID(), status: "submitting", userId, sequence,
     provider: "EMBL-EBI NCBI BLAST", database: "uniprotkb_swissprot", createdAt: now, updatedAt: now, hits: [] };
+  job.inputHash=jobInputHash({sequence,database:job.database}); observeJobStatus(job,{source:'submission-reservation'});
   workspace.proteinSearchJobs.push(job);
   await persist();
   try {
@@ -87,6 +89,7 @@ export async function submitProteinSearch(workspace, body, userId, persist, fetc
     job.error = error.message + " Submission may have reached EMBL-EBI; check before retrying.";
   }
   job.updatedAt = Date.now();
+  observeJobStatus(job,{source:'submission-response'});
   await persist();
   return job;
 }
@@ -116,7 +119,7 @@ export async function pollProteinSearch(workspace, id, persist, fetcher = fetch)
         job.error = "EMBL-EBI reported " + status + ". Jobs may expire; submit a new search explicitly if needed.";
       } else fail("EMBL-EBI returned an unsupported protein search status.", 502);
     } catch (error) { job.error = error.message; throw error; }
-    finally { job.lastPolledAt = job.updatedAt = Date.now(); await persist(); }
+    finally { job.lastPolledAt = job.updatedAt = Date.now(); observeJobStatus(job,{source:'provider-poll'}); await persist(); }
     return job;
   })();
   polling.set(key, action);

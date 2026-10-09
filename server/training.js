@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import { dna } from "../shared/model.js";
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 import { pythonRuntime, trackPython, stopPython } from "./python.js";
+import { observeJobStatus, jobInputHash } from './job-history.js';
 const root = path.resolve(process.env.BIOLENS_DATA || "data", "models"),
   jobs = new Map();
 let active = 0;
@@ -145,19 +146,23 @@ export async function startTraining(
     baseModel: "HuggingFaceTB/SmolLM2-135M",
     manifest:await createAnalysisRun({module:'function-to-DNA-training',input:config,scope:'scenario',modelVersion:'HuggingFaceTB/SmolLM2-135M + LoRA',outputType:'report'}),
   };
+  job.inputHash=jobInputHash(config); observeJobStatus(job,{source:'training-start'});
   jobs.set(id, job);
   processJob("train", dir, config, (progress) => {
     Object.assign(job, progress);
+    observeJobStatus(job,{source:'training-progress'});
     onProgress?.(job);
   })
     .then(async (result) => {
       Object.assign(job, result);
+      observeJobStatus(job,{source:'training-result'});
       job.manifest=finishAnalysisRun(job.manifest);
       await onComplete({ ...job, completedAt: Date.now() });
     })
     .catch(async (e) => {
       job.status = "failed";
       job.error = e.message;
+      observeJobStatus(job,{source:'training-error'});
       job.manifest=finishAnalysisRun(job.manifest,'failed',{error:e.message});
       await onComplete({ ...job, completedAt: Date.now() });
     })

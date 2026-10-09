@@ -15,10 +15,15 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
   return <details><summary>Durable computation history ({runs.length})</summary>
     <p>Original inputs, outputs and job identities survive lost responses. Unknown outcomes must be reconciled, not automatically resubmitted.</p>
     <button disabled={readOnly} onClick={()=>workspaceJobs.refresh(workspaceId)}>Refresh recorded status</button>
-    {runs.slice().reverse().map(run=><p key={run.id}>{new Date(run.createdAt).toLocaleString()} · {run.status} · {run.id}
+    {runs.slice().reverse().map(run=><div key={run.id}>{new Date(run.createdAt).toLocaleString()} · {run.status} · {run.id}
       <button onClick={()=>retrieve(run,true)}>Export immutable run</button>
       {run.status==='completed'&&<button onClick={()=>retrieve(run)}>Inspect recorded output</button>}
       {run.error&&<span>{run.error}</span>}
-    </p>)}
+      <details><summary>Observed status history ({run.statusHistory?.length||0})</summary>
+        <p>Recorded observations, not reconstructed provider event times. Latest snapshot: {run.snapshotObservedAt?new Date(run.snapshotObservedAt).toLocaleString():'unknown (legacy record)'}.</p>
+        {run.statusHistoryOmitted>0&&<p>{run.statusHistoryOmitted} intermediate observations omitted by the history limit.</p>}
+        <ol>{(run.statusHistory||[]).map((entry,index)=><li key={index}>{new Date(entry.observedAt).toLocaleString()} · {entry.status}{entry.providerStatus?` / provider: ${entry.providerStatus}`:''} · {entry.source}{entry.error?` · ${entry.error}`:''}</li>)}</ol>
+      </details>
+    </div>)}
   </details>;
 }

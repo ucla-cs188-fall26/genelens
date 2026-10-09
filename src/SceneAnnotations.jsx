@@ -4,6 +4,7 @@ import { Line } from "@react-three/drei";
 import * as THREE from "three";
 import { localXAtCoordinate } from "./scene-targets.js";
 import { popupPosition, scenePopupBounds } from "./scene-popup.js";
+import { placeContextCards } from '../shared/adaptive-presentation.js';
 
 export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly}){
   const {camera}=useThree();
@@ -45,7 +46,10 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     const bounds=scenePopupBounds(gl.domElement);
     card.current.style.maxWidth=`${Math.max(1,bounds.right-bounds.left)}px`;
     card.current.style.maxHeight=`${Math.max(1,bounds.bottom-bounds.top)}px`;
-    const target=popupPosition({...bounds,x:cardIndex===1?x-320:x,y:cardIndex===2?110:y,width:card.current.offsetWidth,height:card.current.offsetHeight});
+    card.current.dataset.anchorX=String(x);card.current.dataset.anchorY=String(y);
+    const previousCards=[...gl.domElement.closest('.scene').querySelectorAll('.scene-record-card')].filter(node=>node!==card.current).map(node=>{const r=node.getBoundingClientRect(),prior=Number(node.dataset.cardOrder)<cardIndex;return {left:r.left-bounds.rect.left,top:r.top-bounds.rect.top,width:prior?r.width:0,height:prior?r.height:0,anchor:node.dataset.anchorX===undefined?null:{x:Number(node.dataset.anchorX),y:Number(node.dataset.anchorY)}};});
+    const target=placeContextCards([{id:String(cardIndex),anchor:{x,y},width:card.current.offsetWidth,height:card.current.offsetHeight}],bounds,previousCards).cards[0];
+    card.current.dataset.collision=String(target.occluded);
     card.current.style.transform=`translate(${target.left}px,${target.top}px)`;
     if(leader.current){leader.current.style.display=anchorAvailable?"":"none";leader.current.setAttribute("x1",String(Math.max(0,Math.min(size.width,x))));leader.current.setAttribute("y1",String(Math.max(0,Math.min(size.height,y))));leader.current.setAttribute("x2",String(Math.max(target.left,Math.min(target.left+target.width,x))));leader.current.setAttribute("y2",String(Math.max(target.top,Math.min(target.top+target.height,y))));}
   });
@@ -55,7 +59,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
   const displayStart=projectAnchor?.start??record.start,displayEnd=projectAnchor?.end??record.end;
   return <Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} zIndexRange={[20,15]} style={{pointerEvents:"none"}}>
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>
-    <article ref={attachCard} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
+    <article ref={attachCard} data-card-order={cardIndex} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
       <header><strong>{record.name||record.kind||"Genomic record"}</strong><button aria-label="Close feature card" onClick={onClose}>×</button></header>
       <small ref={outside} hidden>{anchorAvailable?"Anchor outside the viewport. Focus to return to this record.":`Anchor belongs to ${anchorLabel}. Open that assembly and contig to focus.`}</small>
       <div>{record.kind}{record.track?` · ${record.track}`:""}</div>

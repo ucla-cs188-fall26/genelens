@@ -144,9 +144,9 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
         backoffUntil=Date.now()+Math.min(60000,Math.max(1050,Number.isFinite(delay)?delay:2000));
         if(attempt<2)continue;
       }
-      j = await r.json();
+      try { j = await r.json(); } catch { throw new Error(`UCSC returned a non-JSON response (HTTP ${r.status}); source access may be unavailable.`); }
       if (!r.ok || j.error)
-        throw new Error("UCSC: " + (j.error || r.statusText));
+        throw Object.assign(new Error("UCSC: " + (j.error || r.statusText)),{status:r.status>=400&&r.status<500?r.status:502});
       break;
       }
       const c = { time: Date.now(), value: j };
@@ -171,20 +171,40 @@ export async function chromosomes(genome) {
     .map(([name, size]) => ({ name, size }))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
-export async function catalog(genome) {
+export function hubSource(hubUrl) {
+  if(!hubUrl)return {};
+  let url;try{url=new URL(hubUrl);}catch{throw Object.assign(new Error('Invalid hub URL.'),{status:400});}
+  if(url.protocol!=='https:'||url.username||url.password||url.port||url.hostname==='localhost'||!url.hostname.includes('.')||/^\d+\./.test(url.hostname)||url.hostname.includes(':'))throw Object.assign(new Error('Hub URL must be a public HTTPS URL without credentials or a custom port.'),{status:400});
+  return {hubUrl:url.href};
+}
+export async function catalog(genome, options = {}) {
+  const source=hubSource(options.hubUrl);
   const j = await ucsc("list/tracks", {
     genome: genomeId(genome),
+    ...source,
     trackLeavesOnly: 1,
   });
+  if(!j[genome]||typeof j[genome]!=='object'||Array.isArray(j[genome]))throw Object.assign(new Error('Source catalog did not contain the requested assembly; verify the hub assembly mapping.'),{status:404});
   const all = Object.entries(j[genome] || {}).map(([id, v]) => ({
-    id,
+    id:source.hubUrl?`hub-${sha256(source.hubUrl).slice(0,12)}.${id}`:id,
+    sourceTrack:id,...source,
     label: v.shortLabel,
     description: v.longLabel,
     type: v.type,
-    source:"UCSC",assembly:genome,parent:v.parent||null,sample:v.sample||null,
+    metadata:v,
+    units:v.units||'unspecified',
+    measurementFamily:v.measurementFamily||null,measurementRole:v.measurementRole||null,
+    source:"UCSC",assembly:genome,parent:v.parent||null,sample:v.sample||v.biosample||v.cell||null,
     compatibility:trackCompatibility(v),
+    displaySemantics:{geometry:trackCompatibility(v).renderer||'unavailable',units:v.units||'unspecified',baseline:trackCompatibility(v).renderer==='signal'?0:null,strand:'source strand; unknown remains unspecified',aggregation:trackCompatibility(v).renderer==='signal'?'signed absolute extremum for geometry; overlap-weighted observed-row mean in density table':'observed overlapping record count',measurementRole:v.measurementRole||'unspecified; annotation scores are not assay measurements'},
   }));
   return all;
+}
+export async function trackSchema(genome, id, options={}) {
+  const definition=(await catalog(genome,options)).find(track=>track.id===id);
+  if(!definition)throw Object.assign(new Error('Track is not present in the selected assembly/hub catalog.'),{status:400});
+  const schema=await ucsc('list/schema',{genome:genomeId(genome),track:definition.sourceTrack||id,...hubSource(options.hubUrl)});
+  return {id,assembly:genome,...hubSource(options.hubUrl),schema,fetchedAt:retrievalTimes.get(schema)||null,compatibility:definition.compatibility};
 }
 export async function defaultTracks(genome) {
   return coreTrackPreset(await catalog(genome));
@@ -194,7 +214,7 @@ export function coreTrackPreset(tracks) {
   const find = (kind, re, preferred) => ({
     kind,
     ...(ts.find((t) => t.id === preferred) ||
-      ts.find((t) => re.test(t.id + " " + t.description)) ||
+      (kind==='genes'?ts.find(t=>t.compatibility.renderer==='gene'):null) ||
       {}),
   });
   return [
@@ -262,26 +282,32 @@ export async function trackData(
   end,
   track,
   kind = "custom",
+  options = {},
 ) {
   if (!/^[\w.-]+$/.test(track)) throw new Error("Invalid track.");
-  const definition=(await catalog(genome)).find(item=>item.id===track);
+  const chromosome = (await chromosomes(genome)).find(item => item.name === chrom);
+  if (!chromosome) throw new Error('Chromosome not found.');
+  end = Math.min(end, chromosome.size);
+  const definition=(await catalog(genome, options)).find(item=>item.id===track);
   if(!definition)throw new Error('Track is not present in this assembly catalog.');
   if(definition.compatibility.state==='unsupported')return {...definition,kind,features:[],status:'unsupported',error:definition.compatibility.failureReason,source:'UCSC'};
+  if(start >= end)return {...definition,id:track,kind,features:[],status:'empty',completeness:{complete:true,returned:0},source:'UCSC',bounds:{start,end:Math.max(start,end)}};
   const completed = await completeEvidence(start, end, async (queryStart, queryEnd) => {
   const response = await ucsc("getData/track", {
     genome: genomeId(genome),
-    track,
+    track:definition.sourceTrack||track,
+    ...hubSource(options.hubUrl),
     chrom,
     start: queryStart,
     end: queryEnd,
     maxItemsOutput: 5000,
   });
-  const records = rows(response, track, chrom);
+  const records = rows(response, definition.sourceTrack||track, chrom);
   return { response, rows: records, truncated: Boolean(response.maxItemsLimit) || records.length >= 5000 };
   });
   const j = completed.response, raw = completed.rows;
   const occurrences=new Map(),fetchedAt=retrievalTimes.get(j) || null,sourceVersion=j.dataTime||definition.compatibility.sourceVersion;
-  const features = raw.map(r=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);return normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt,family:definition.compatibility.renderer,sourceVersion,sample:definition.sample},occurrence);}).filter(Boolean);
+  const features = raw.map(r=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);return normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt,family:definition.compatibility.renderer,sourceVersion,sample:definition.sample,units:definition.units},occurrence);}).filter(Boolean);
   const truncated=completed.truncated;
   return {
     ...definition,
@@ -297,7 +323,7 @@ export async function trackData(
     completeness:{complete:!truncated&&raw.length===features.length,returned:raw.length,invalidCoordinates:raw.length-features.length,identity:'content fingerprint plus occurrence; identical source rows have no provider identifier',limitation:truncated?(end-start<=1?'Minimum-width request is still capped; use a supported bulk download.':'Bounded REST result is capped; narrow the interval or use a bulk download.'):raw.length!==features.length?'Some source rows have unmapped coordinates.':null},
     fetchedAt,
     source: "UCSC",
-    url: `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${genome}&position=${chrom}%3A${start + 1}-${end}&${track}=full`,
+    url: `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${encodeURIComponent(genome)}&position=${encodeURIComponent(chrom+':'+(start+1)+'-'+end)}&${encodeURIComponent(definition.sourceTrack||track)}=full${definition.hubUrl?'&hubUrl='+encodeURIComponent(definition.hubUrl):''}`,
   };
 }
 export async function region({ genome, chrom, start, end, tracks = true }) {

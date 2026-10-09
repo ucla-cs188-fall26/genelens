@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { automaticSource, importProfileCollection, localDependencyKey, MOTIF_COLLECTIONS, transcriptModel } from '../shared/automatic-analysis.js';
 import { createAnnotationProvenance } from '../shared/annotation-provenance.js';
+import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
+import JasparCollection from './JasparCollection.jsx';
+import GuideConfiguration from './GuideConfiguration.jsx';
+import OrfConfiguration from './OrfConfiguration.jsx';
+import {useWorkspaceField} from './use-workspace-field.js';
+import {createLatestOnlyController} from '../shared/latest-only-controller.js';
 
 const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A:.25,C:.25,G:.25,T:.25},profileThreshold:'',orfs:false,orfMinLength:30,guides:false,primers:false,primerLength:20,paused:false};
 function readSettings(key) { try { return {...defaults,...JSON.parse(localStorage.getItem(key)||'null')}; } catch { return {...defaults}; } }
@@ -48,35 +54,53 @@ export function useAutomaticAnalysis({state,selected,range,owner='workspace',set
   const completedReference=completion?.identity===referenceIdentity?completion:null;
   // Never structured-clone histories, tracks, or saved jobs into scientific workers.
   const currentHalo=halo?.identity===haloIdentity?halo:null;
-  const input={state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:completedReference?.segments||[],analysisHalo:currentHalo},range,owner,transcript,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined};
+  const sourceManifest={validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table};
+  const input={state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:completedReference?.segments||[],analysisHalo:currentHalo},range,owner,transcript,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined};
   const key=localDependencyKey(input),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
-  const request=useRef(0),workerRef=useRef(null);
+  const queueRef=useRef(null);
   useEffect(()=>{
-    const worker=new Worker(new URL('./automatic-analysis.worker.js',import.meta.url),{type:'module'});workerRef.current=worker;
-    worker.onmessage=({data})=>{if(data.id===request.current)setCompleted(data);};
-    return()=>{worker.terminate();workerRef.current=null;request.current++;};
+    let worker;
+    const createWorker=()=>{
+      const next=new Worker(new URL('./automatic-analysis.worker.js',import.meta.url),{type:'module'});
+      worker=next;
+      next.onmessage=({data})=>{if(worker===next)queue.complete(data);};
+      next.onerror=()=>{if(worker!==next)return;queue.fail(new Error('Local analysis worker failed; run again to retry.'));next.terminate();worker=null;queue.reset();};
+    };
+    // Recreate a failed worker only for a new request, never an unbounded
+    // crash/restart loop when the script or execution environment is broken.
+    const queue=createLatestOnlyController({send:task=>{if(!worker)createWorker();worker.postMessage(task);},publish:setCompleted});
+    queueRef.current=queue;
+    return()=>{queue.dispose();worker?.terminate();queueRef.current=null;};
   },[]);
   useEffect(()=>{
-    if(!enabled||settings.paused||!state.sequence)return;
-    const id=++request.current;
-    const timer=setTimeout(()=>{
-      const worker=workerRef.current;if(!worker)return;
-      worker.onerror=()=>{if(id===request.current)setCompleted({key,error:'Local analysis worker failed. Reload to recover the worker.'});};
-      worker.postMessage({id,key,input});
-    },180);
-    return()=>{clearTimeout(timer);request.current++;};
+    const queue=queueRef.current;queue?.invalidate();
+    if(!enabled||settings.paused||settings.catalogPending||!state.sequence)return;
+    // The latest-only queue already bounds typing bursts. No artificial delay
+    // is added to long-scope edits; unchanged layers retain their worker cache.
+    const timer=setTimeout(()=>queue?.submit({key,input}),0);
+    return()=>{clearTimeout(timer);queue?.invalidate();};
   },[key,nonce,settings.paused,enabled]);
   const current=completed?.key===key;
-  return {status:!enabled?'disabled during replay':!state.sequence?'unavailable':settings.paused?'paused':!current?'pending':completed.error?'failed':'ready',result:enabled&&current?completed.result:null,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
+  return {status:!enabled?'disabled during replay':!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:enabled&&!settings.catalogPending&&current?completed.result:null,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,range:workingRange,owner,onSelect,onAnnotate,onResults,reference,browsingReference=false,draft,enabled=true}) {
+export default function AutomaticAnalysis({state:workingState,selected,range:workingRange,owner,onSelect,onAnnotate,onResults,reference,browsingReference=false,draft,enabled=true,layout='studio'}) {
   const storageKey='biolens:automatic-local:v1';
   const [settings,setSettings]=useState(()=>readSettings(storageKey));
+  // Presentation lives outside the conditional result subtree and scientific
+  // settings: refreshing results must not collapse sections or invalidate scans.
+  const [disclosures,setDisclosures]=useWorkspaceField(owner,'automatic-presentation:'+layout,'input',{});
+  const disclosure=(id,initial=false)=>({open:disclosures[id]??initial,onToggle:event=>{
+    const open=event.currentTarget.open;
+    setDisclosures(previous=>previous[id]===open?previous:{...previous,[id]:open});
+  }});
   const [importError,setImportError]=useState('');
   const source=automaticSource({state:workingState,reference,browsingReference,draft,owner,range:browsingReference?selected?.anchor:workingRange});
   const {state,range,domain,coverage}=source;
-  const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'')}),[settings,state.genome]);
+  const [catalog,setCatalog]=useState(null);
+  const collectionId=settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'');
+  useEffect(()=>{if(collectionId!==JASPAR_LIBRARY.id||!settings.profileIds)return;let cancelled=false;loadJasparVertebrates().then(value=>{if(!cancelled)setCatalog(value);}).catch(error=>{if(!cancelled)setImportError(error.message);});return()=>{cancelled=true;};},[collectionId,settings.profileIds]);
+  const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
   const analysis=useAutomaticAnalysis({state,selected,range,owner,settings:effective,domain,coverage,enabled});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(settings));}catch{}},[settings]);
@@ -86,7 +110,7 @@ export default function AutomaticAnalysis({state:workingState,selected,range:wor
   async function annotateMotif(item){
     const captured=result;
     try {
-      const provenance=await createAnnotationProvenance({engine:captured.engine,collection:captured.motifs.collection.id,version:captured.motifs.collection.version,motifId:item.name||item.id,type:item.type,strand:item.strand,score:item.score,background:captured.motifs.background,thresholdPolicy:captured.motifs.thresholdPolicy,source:captured.source});
+      const provenance=await createAnnotationProvenance({engine:captured.motifs.engine,collection:captured.motifs.collection.id,version:captured.motifs.collection.version,motifId:item.name||item.id,type:item.type,strand:item.strand,score:item.score,background:captured.motifs.background,thresholdPolicy:captured.motifs.thresholdPolicy,source:captured.source});
       if(latestResult.current!==captured)return;
       await onAnnotate?.({...item,...(domain==='reference'?{domain,assembly:state.genome,contig:state.chrom,start:state.start+item.start,end:state.start+item.end}:{}),provenance});
     }catch(error){setImportError(error.message);}
@@ -105,11 +129,14 @@ export default function AutomaticAnalysis({state:workingState,selected,range:wor
       <label>Motif background <select value={settings.backgroundMode} onChange={event=>update({backgroundMode:event.target.value})}><option value="uniform">Fixed uniform A/C/G/T = 0.25</option><option value="custom">Custom fixed probabilities</option></select></label>
       {settings.backgroundMode==='custom'&&<fieldset><legend>Fixed motif background probabilities (sum = 1)</legend>{['A','C','G','T'].map(base=><label key={base}>{base}<input aria-label={`Motif background ${base}`} type="number" min="0.000001" max="0.999999" step="0.01" value={Number.isNaN(settings.background?.[base])?'':settings.background?.[base]??''} onChange={event=>update({background:{...settings.background,[base]:event.target.value===''?NaN:Number(event.target.value)}})}/></label>)}</fieldset>}
       <label>Global profile log2-odds threshold <input aria-label="Global profile log2-odds threshold" type="number" min="-1000" max="1000" step="0.1" placeholder="Use collection thresholds" value={settings.profileThreshold} onChange={event=>update({profileThreshold:event.target.value})}/></label>
-      <small>Blank preserves each profile's declared threshold. Exact/IUPAC patterns do not use scores. Changing the fixed background rescans both baseline and current sequence across their full scope; no p-values or q-values are calculated.</small>
-      <details><summary>Import versioned profile collection</summary><p>JSON: id, version, taxon, source, motifs: [&#123;id, version, pfm: &#123;A: [], C: [], G: [], T: []&#125;, threshold&#125;]. Supply compatible JASPAR profile counts and a declared log2-odds threshold. No significance estimates are fabricated.</p><label>Profile collection file <input type="file" accept=".json,application/json" onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>250000)throw new Error('Collection file limit: 250 KB.');const collection=importProfileCollection(JSON.parse(await file.text()));update({importedCollection:collection,collection:collection.id});setImportError('');}catch(error){setImportError(error.message);}event.target.value='';}}/></label>{importError&&<p role="alert">{importError}</p>}<small>Count pseudocount: 1 total with uniform prior. Scoring uses the fixed background selected above. Both strands; scope follows the named sequence.</small></details>
-      <label><input type="checkbox" checked={settings.orfs} onChange={event=>update({orfs:event.target.checked})}/> ORF candidates · Standard code 1, ATG, linear</label>
+      <small>Blank preserves each profile's declared threshold. Exact/IUPAC patterns do not use scores. Changing fixed background rescans both baseline and current sequence. Profile p-values are conservative discretized zero-order null estimates; no q-values are calculated.</small>
+      {effective.collection===JASPAR_LIBRARY.id&&<JasparCollection value={settings.profileIds} onChange={profileIds=>update({profileIds})} sequenceLength={state.sequence.length}/>}
+      <details {...disclosure('profile-import')}><summary>Import versioned profile collection</summary><p>JSON: id, version, taxon, source, motifs: [&#123;id, version, pfm: &#123;A: [], C: [], G: [], T: []&#125;, threshold&#125;]. Supply compatible JASPAR profile counts and a declared log2-odds threshold. No significance estimates are fabricated.</p><label>Profile collection file <input type="file" accept=".json,application/json" onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>250000)throw new Error('Collection file limit: 250 KB.');const collection=importProfileCollection(JSON.parse(await file.text()));update({importedCollection:collection,collection:collection.id});setImportError('');}catch(error){setImportError(error.message);}event.target.value='';}}/></label>{importError&&<p role="alert">{importError}</p>}<small>Count pseudocount: 1 total with uniform prior. Scoring uses the fixed background selected above. Both strands; scope follows the named sequence.</small></details>
+      <label><input type="checkbox" checked={settings.orfs} onChange={event=>update({orfs:event.target.checked})}/> ORF candidates</label>
+      {settings.orfs&&<OrfConfiguration value={settings.orfConfig} onChange={orfConfig=>update({orfConfig})}/>}
       {settings.orfs&&<label>Minimum ORF bases <input type="number" min="3" max="100000" value={settings.orfMinLength} onChange={event=>update({orfMinLength:event.target.value})}/></label>}
-      <label><input type="checkbox" checked={settings.guides} onChange={event=>update({guides:event.target.checked})}/> SpCas9 NGG guide candidates</label>
+      <label><input type="checkbox" checked={settings.guides} onChange={event=>update({guides:event.target.checked})}/> Local guide candidates</label>
+      {settings.guides&&<GuideConfiguration value={settings.guideConfig} onChange={guideConfig=>update({guideConfig})}/>}
       <label><input type="checkbox" checked={settings.primers} onChange={event=>update({primers:event.target.checked})}/> Primer geometry around exact selection</label>
       {settings.primers&&<label>Primer length <input type="number" min="15" max="35" value={settings.primerLength} onChange={event=>update({primerLength:event.target.value})}/></label>}
     </fieldset>
@@ -117,19 +144,19 @@ export default function AutomaticAnalysis({state:workingState,selected,range:wor
       {result.source.coverage?.halo&&<small>Motif boundary halo: {typeof result.source.coverage.halo==='string'?result.source.coverage.halo:`${result.source.coverage.halo.left} bases left / ${result.source.coverage.halo.right} right${result.source.coverage.halo.partial?' · incomplete; unloaded windows unknown':''}`}. Statistics retain their loaded-tile scope.</small>}
       {analysis.referenceError&&<p role="status">Transcript reference completion: {analysis.referenceError}</p>}
       <h4>Sequence summary</h4>
-      {result.motifs&&<p>Profile scoring background: {Object.entries(result.motifs.background).map(([base,value])=>`${base} ${value}`).join(' · ')}. {result.motifs.thresholdPolicy}. No statistical significance calculation.</p>}
+      {result.motifs&&<p>Profile scoring background: {Object.entries(result.motifs.background).map(([base,value])=>`${base} ${value}`).join(' · ')}. {result.motifs.thresholdPolicy}. {result.motifs.significance} Family size: {result.motifs.statisticalScope.profileTests} profile/position/strand tests. {result.motifs.incremental.mode}: {result.motifs.incremental.rescannedWindows} windows rescored, {result.motifs.incremental.reusedWindows} reused.</p>}
       {[[domain==='reference'?'Loaded reference tile':'Whole working sequence',result.summary],['Selection',result.selection]].filter(([,summary])=>summary).map(([label,summary])=><p key={label}>{label}: {summary.length} positions · {summary.unknown} ambiguous/unknown · GC {summary.gc==null?'unresolved':`${(summary.gc*100).toFixed(1)}%`} of {summary.evaluated} A/C/G/T positions. A {summary.counts.A}, C {summary.counts.C}, G {summary.counts.G}, T {summary.counts.T}.</p>)}
-      {result.motifs&&<details open><summary>Motifs · {result.motifs.total} sites{result.motifs.capped?' · capped at 1,000':''}</summary><p>{result.motifs.collection.meaning} {result.motifs.coverage.evaluated}/{result.motifs.coverage.windows} windows evaluated; {result.motifs.coverage.skipped} skipped for ambiguity. Both strands; palindromes grouped. No p/q-values.</p><p>Compared with immutable baseline: {['gained','lost','retained','changed-score','not-evaluable'].map(type=>`${result.motifs.comparison.changes.filter(change=>change.type===type).length} ${type}`).join(' · ')}.</p><ResultList items={result.motifs.hits} onSelect={item=>select(item,'Motif prediction')} onAnnotate={onAnnotate&&source.status!=='draft'?annotateMotif:null}/></details>}
-      {result.orfs&&<details><summary>ORF candidates · {result.orfs.total||0}{result.orfs.capped?' · capped':''}</summary><p>{result.orfs.partialPolicy}</p><ResultList items={result.orfs.candidates} onSelect={item=>select(item,'ORF candidate')}/></details>}
-      {result.guides&&<details><summary>Guide candidates · {result.guides.total||0}{result.guides.capped?' · capped at 500':''}</summary><p>{result.guides.specificity}</p><ResultList items={result.guides.candidates} onSelect={item=>select(item,'Guide candidate')}/></details>}
-      {result.primers&&<details open><summary>Primer geometry · {result.primers.status} · {result.primers.total||0}{result.primers.capped?' · capped at 100':''}</summary><p>{result.primers.reason||result.primers.assumptions}</p><ResultList items={result.primers.candidates} onSelect={item=>select(item,'Primer candidate')}/></details>}
-      <details open><summary>Selected transcript context · {result.transcript?.status||'unresolved'}</summary><p>{result.transcript?.reason||(!result.transcript?'Select an annotated transcript with exon/CDS metadata.':`${result.transcript.transcript.id} · ${result.transcript.transcript.strand} strand · Standard genetic code 1`)}</p>{result.transcript?.protein&&<><p>{result.transcript.input}</p><code style={{overflowWrap:'anywhere'}}>{result.transcript.protein}</code><p>{result.transcript.residues.length} mapped residues · {result.transcript.incompleteCodon} trailing bases</p></>}{result.consequences?.status==='ready'&&<p>Full-draft consequences: {result.consequences.changes.length} changed codons · {result.consequences.frameChanged?'coding-frame change':'frame retained'} · {result.consequences.spliceOverlap.length} affected splice boundaries (outcome uncertain). {result.consequences.interpretation}</p>}</details>
-      {result.transcript?.residues&&<details><summary>Codon and source-base mappings</summary><p>Coordinates below are zero-based. Inserted bases have no source coordinate; reference flanks have no working coordinate.</p><ol>{result.transcript.residues.slice(0,200).map(residue=><li key={residue.index}>{residue.index}: {residue.codon} → {residue.aminoAcid} · working [{residue.bases.map(base=>base.working??'reference').join(', ')}] · source [{residue.bases.map(base=>base.source??'inserted').join(', ')}]</li>)}</ol>{result.transcript.residues.length>200&&<small>Showing first 200 residue mappings; complete mapping retained in result.</small>}</details>}
-      {result.consequences?.changes?.length>0&&<details><summary>Codon consequences</summary><ul>{result.consequences.changes.slice(0,200).map(change=><li key={change.residue}>Residue {change.residue}: {change.before||'—'} ({change.beforeAminoAcid||'—'}) → {change.after||'—'} ({change.afterAminoAcid||'—'}) · {change.type}</li>)}</ul><small>First 200 shown. Baseline: immutable loaded reference; current: full constructed working draft. Unphased imported alternatives are not combined.</small></details>}
+      {result.motifs&&<details {...disclosure('motifs',true)}><summary>Motifs · {result.motifs.total} sites{result.motifs.capped?' · capped at 1,000':''}</summary><p>{result.motifs.collection.meaning} {result.motifs.coverage.evaluated}/{result.motifs.coverage.windows} windows evaluated; {result.motifs.coverage.skipped} skipped for ambiguity. Both strands; dual-strand sites grouped. {result.motifs.collection.motifs.length} selected models evaluated{result.motifs.collection.count?' out of '+result.motifs.collection.count:''}. Output caps do not change the statistical family.</p><p>Compared with immutable baseline: {['gained','lost','retained','changed-score','not-evaluable'].map(type=>`${result.motifs.comparison.changes.filter(change=>change.type===type).length} ${type}`).join(' · ')}.</p><ResultList items={result.motifs.hits} onSelect={item=>select(item,'Motif prediction')} onAnnotate={onAnnotate&&source.status!=='draft'?annotateMotif:null}/></details>}
+      {result.orfs&&<details {...disclosure('orfs')}><summary>ORF candidates · {result.orfs.total||0}{result.orfs.capped?' · capped':''}</summary><p>{result.orfs.reason||result.orfs.partialPolicy}</p><p>Code {result.orfs.codeSelection?.geneticCode??result.orfs.geneticCode} · {result.orfs.codeSelection?.source||'chosen default'} · NCBI release {result.orfs.codeSelection?.version||result.orfs.geneticCodeVersion}. {result.orfs.startPolicy}. {result.orfs.scope}</p><ResultList items={result.orfs.candidates} onSelect={item=>select(item,'ORF candidate')}/></details>}
+      {result.guides&&<details {...disclosure('guides')}><summary>Guide candidates · {result.guides.total||0}{result.guides.capped?' · capped at 500':''}</summary><p>{result.guides.specificity}</p><ResultList items={result.guides.candidates} onSelect={item=>select(item,'Guide candidate')}/></details>}
+      {result.primers&&<details {...disclosure('primers',true)}><summary>Primer geometry · {result.primers.status} · {result.primers.total||0}{result.primers.capped?' · capped at 100':''}</summary><p>{result.primers.reason||result.primers.assumptions}</p><ResultList items={result.primers.candidates} onSelect={item=>select(item,'Primer candidate')}/></details>}
+      <details {...disclosure('transcript',true)}><summary>Selected transcript context · {result.transcript?.status||'unresolved'}</summary><p>{result.transcript?.reason||(!result.transcript?'Select an annotated transcript with exon/CDS metadata.':`${result.transcript.transcript.id} · ${result.transcript.transcript.strand} strand · Standard genetic code 1`)}</p>{result.transcript?.protein&&<><p>{result.transcript.input}</p><code style={{overflowWrap:'anywhere'}}>{result.transcript.protein}</code><p>{result.transcript.residues.length} mapped residues · {result.transcript.incompleteCodon} trailing bases</p></>}{result.consequences?.status==='ready'&&<p>Full-draft consequences: {result.consequences.changes.length} changed codons · {result.consequences.frameChanged?'coding-frame change':'frame retained'} · {result.consequences.spliceOverlap.length} affected splice boundaries (outcome uncertain). {result.consequences.interpretation}</p>}</details>
+      {result.transcript?.residues&&<details {...disclosure('codon-maps')}><summary>Codon and source-base mappings</summary><p>Coordinates below are zero-based. Inserted bases have no source coordinate; reference flanks have no working coordinate.</p><ol>{result.transcript.residues.slice(0,200).map(residue=><li key={residue.index}>{residue.index}: {residue.codon} → {residue.aminoAcid} · working [{residue.bases.map(base=>base.working??'reference').join(', ')}] · source [{residue.bases.map(base=>base.source??'inserted').join(', ')}]</li>)}</ol>{result.transcript.residues.length>200&&<small>Showing first 200 residue mappings; complete mapping retained in result.</small>}</details>}
+      {result.consequences?.changes?.length>0&&<details {...disclosure('consequences')}><summary>Codon consequences</summary><ul>{result.consequences.changes.slice(0,200).map(change=><li key={change.residue}>Residue {change.residue}: {change.before||'—'} ({change.beforeAminoAcid||'—'}) → {change.after||'—'} ({change.afterAminoAcid||'—'}) · {change.type}</li>)}</ul><small>First 200 shown. Baseline: immutable loaded reference; current: full constructed working draft. Unphased imported alternatives are not combined.</small></details>}
     </>}
   </section>;
 }
 function ResultList({items=[],onSelect,onAnnotate}) {
   const [limit,setLimit]=useState(20);
-  return <><ul>{items.slice(0,limit).map(item=><li key={item.id}><button onClick={()=>onSelect(item)}>{item.name||item.id}: [{item.start}, {item.end}) {item.strand||''}{item.partial?' · partial':''}</button>{onAnnotate&&<button onClick={()=>onAnnotate(item)}>Save hit as annotation</button>}</li>)}</ul>{items.length>limit&&<button onClick={()=>setLimit(value=>value+50)}>Show 50 more ({items.length-limit} remaining)</button>}</>;
+  return <><ul>{items.slice(0,limit).map(item=><li key={item.id}><button onClick={()=>onSelect(item)}>{item.name||item.id}: [{item.start}, {item.end}) {item.strand||''}{item.partial?' · partial':''}{item.wrapsOrigin?' · wraps origin: '+item.segments.map(segment=>'['+segment.start+', '+segment.end+')').join(' + '):''}{item.pValue!=null?' · score '+item.score.toFixed(2)+' · p ≤ '+item.pValue.toExponential(2)+' · adjusted p ≤ '+item.adjustedPValue.toExponential(2):''}</button>{onAnnotate&&<button onClick={()=>onAnnotate(item)}>Save hit as annotation</button>}</li>)}</ul>{items.length>limit&&<button onClick={()=>setLimit(value=>value+50)}>Show 50 more ({items.length-limit} remaining)</button>}</>;
 }

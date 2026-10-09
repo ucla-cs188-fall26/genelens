@@ -68,6 +68,7 @@ import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
 import { exportFasta,parseImport } from "../shared/import-format.js";
+import { createProjectArchive, verifyProjectArchive } from "../shared/project-archive.js";
 import { viewAcknowledged } from "../shared/presentation-sync.js";
 import { referenceTile, referenceExcerpt } from "../shared/sequence-navigation.js";
 import { geneExons } from "../shared/gene-annotation.js";
@@ -78,6 +79,7 @@ import { useLayoutPreferences } from './use-layout-preferences.js';
 import { readLocal, splitPresentation } from '../shared/layout-preferences.js';
 import './v4.css';
 import { browsingState } from '../shared/browsing.js';
+import TrackCatalog from './TrackCatalog.jsx';
 import { useEvidenceTracks } from './useEvidenceTracks.js';
 import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
@@ -183,8 +185,6 @@ export default function App() {
     [newName, setNewName] = useState("My sequence"),
     [invite, setInvite] = useState(""),
     [inviteRole, setInviteRole] = useState("editor"),
-    [catalog, setCatalog] = useState([]),
-    [trackFilter, setTrackFilter] = useState(""),
     [authMode, setAuthMode] = useState("register"),
     [auth, setAuth] = useState({ name: "", email: "", password: "" }),
     [historyIndex, setHistoryIndex] = useState(null),
@@ -320,7 +320,7 @@ export default function App() {
     const records=selectedRun?[{id:selectedRun.manifest.id,kind:selectedRun.manifest.module,result:selectedRun.result,manifest:selectedRun.manifest}]:state.analyses;
     return {...state,analyses:records.filter(record=>record.manifest&&analysisCurrency(record.manifest,state)==='current')};
   },[state,activeAnalysis,work?.id]);
-  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null&&sceneLevel!=='genome');
+  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null);
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   useEffect(() => {
     if (historyIndex !== null || state.genome === "custom" || !wideTrackView || sceneLevel === "genome") return;
@@ -1083,7 +1083,7 @@ export default function App() {
     setInteractionMode(mode); setContextMenu(null);
   }
   async function importData({ format, text, name, preview }) {
-    if (format === "project") { const result = await api("/workspaces/import", preview.project); accept(result); }
+    if (format === "project") { await verifyProjectArchive(preview.project); const result = await api("/workspaces/import", preview.project); accept(result); }
     else if (format === "fasta") {
       for (const item of preview.sequences) {
         const result = await api("/workspaces", { name: item.id || name }); accept(result);
@@ -1091,6 +1091,13 @@ export default function App() {
       }
     } else { const result = await api(`/workspaces/${work.id}/import-tracks`, { format, text, name, revision: work.revision }); accept(result.workspace); }
     await refreshList(); setModal(null); setNotice("Import saved with its coordinate convention and source.");
+  }
+  async function exportWorkspaceArchive() {
+    try {
+      const bundle = await createProjectArchive(work, { evidence: trackData, automatic: automaticResult?.owner === work.id ? automaticResult : null, viewedState: state, historyIndex, draft: localDraft?.owner === work.id ? localDraft : null });
+      download("biolens-workspace.json", JSON.stringify(bundle, null, 2));
+      setNotice("Archive exported with recorded inputs/results, coverage snapshots and checksums. External files are listed, not downloaded; unsaved drafts remain unapplied.");
+    } catch (error) { fail(error.message); }
   }
   function selectRange(r, persist = true) {
     if (historyIndex !== null) return;
@@ -1225,11 +1232,6 @@ export default function App() {
   }
   async function browseTracks() {
     setModal("tracks");
-    try {
-      setCatalog(await api("/genome/" + state.genome + "/tracks"));
-    } catch (e) {
-      fail(e.message);
-    }
   }
   async function openStream() {
     if (!canOpenStream || navigationPreview || historyIndex!==null) return;
@@ -1345,7 +1347,7 @@ export default function App() {
             <button onClick={() => setMenuOpen(true)}><Layers size={14} />Open workspace controls</button>
             <button onClick={() => setModal("import")}><FilePlus size={14} />Import sequence, tracks or project</button>
             <button onClick={async () => { try { accept(await api(`/workspaces/${work.id}/copy`, {})); await refreshList(); } catch(error) { fail(error.message); } }}>Create my copy</button>
-            <button onClick={() => download("biolens-workspace.json", JSON.stringify({ format: "biolens-project", version: 2, exportedAt: new Date().toISOString(), snapshotsIncluded: true, workspace: work }, null, 2))}><Download size={14} />Export workspace</button>
+            <button onClick={exportWorkspaceArchive}><Download size={14} />Export workspace</button>
             <button onClick={() => download("sequence.fasta", exportFasta(state.sequence, `project-${work.id}`))}><Dna size={14} />Export DNA FASTA</button>
             <button onClick={() => { try { download("annotations.bed", exportAnnotationBed(state,work.id)); } catch(error) { fail(error.message); } }}><Download size={14} />Export interval annotations (mapped BED)</button>
             <button title="One complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." onClick={()=>{try{download('working-copy-difference.vcf',exportVariantVcf(state),'text/plain');}catch(error){fail(error.message);}}}>Export compatible difference (VCF)</button>
@@ -1484,7 +1486,7 @@ export default function App() {
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>setAutomationOpen(false)}>×</button></header>
-          <AutomaticAnalysis enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+          <AutomaticAnalysis layout={layout} enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={setAutomaticResult} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
         </section>
@@ -1596,12 +1598,7 @@ export default function App() {
               Create DNA from scratch
             </button>
             <button
-              onClick={() =>
-                download(
-                  "biolens-workspace.json",
-                  JSON.stringify(work, null, 2),
-                )
-              }
+              onClick={exportWorkspaceArchive}
             >
               <Download size={17} />
               Export workspace
@@ -1716,6 +1713,7 @@ export default function App() {
               }
             >
               <ResearchPanel workspaceId={work.id} state={historyIndex===null?work.state:state} onRecord={recordAnalysis} onError={fail} readOnly={historyIndex!==null}
+                onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
                 onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
                 onFocus={target => { if (target.assembly && target.assembly !== state.genome || target.contig && target.contig !== state.chrom) { fail("Open the result's source sequence before focusing this evidence."); return; } updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}/>
             </Suspense>
@@ -2533,7 +2531,7 @@ export default function App() {
                           {Object.entries(selected.details).map(([k, v]) => (
                             <div key={k}>
                               <span>{k}</span>
-                              <code>{String(v)}</code>
+                              <code style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:300,overflow:'auto'}}>{v!==null&&typeof v==='object'?JSON.stringify(v,null,2):String(v)}</code>
                             </div>
                           ))}
                         </div>
@@ -2845,61 +2843,10 @@ export default function App() {
       )}
       {modal === "tracks" && (
         <Modal title="UCSC track catalog" onClose={() => setModal(null)}>
-          <p>
-            Add an annotation or signal track for the open sequence.
-            Availability and values come directly from UCSC.
-          </p>
-          <input
-            aria-label="Filter tracks"
-            placeholder="Search tracks (e.g. H3K27ac, methylation)…"
-            value={trackFilter}
-            onChange={(e) => setTrackFilter(e.target.value)}
-          />
-          <div className="catalog-list">
-            {catalog
-              .filter((t) =>
-                (t.id + " " + t.label + " " + t.description)
-                  .toLowerCase()
-                  .includes(trackFilter.toLowerCase()),
-              )
-              .slice(0, 100)
-              .map((t) => (
-                <button
-                  key={t.id}
-                  disabled={t.compatibility?.state === "unsupported"}
-                  onClick={async () => {
-                    setBusy("Loading UCSC track");
-                    try {
-                      await action("track", {
-                        id: t.id,
-                        kind: /h3k27ac/i.test(t.id)
-                          ? "acetylation"
-                          : /meth/i.test(t.id)
-                            ? "methylation"
-                            : /genePred/i.test(t.type)
-                              ? "genes"
-                              : /cons/i.test(t.id)
-                                ? "conservation"
-                                : "custom",
-                      });
-                      setModal(null);
-                    } finally {
-                      setBusy("");
-                    }
-                  }}
-                >
-                  <div>
-                    <strong>{t.label}</strong>
-                    <small>
-                      {t.id} · {t.type} · {t.compatibility?.state || "unverified"}
-                    </small>
-                    <p>{t.description}</p>
-                    {t.compatibility?.failureReason && <p>{t.compatibility.failureReason}</p>}
-                  </div>
-                  <Plus size={17} />
-                </button>
-              ))}
-          </div>
+          <TrackCatalog key={work.id+':'+state.genome} workspaceId={work.id} genome={state.genome} enabledTracks={work.state.tracks} onAdd={payload=>{
+            if(workRef.current?.id!==work.id || browsingState(workRef.current.state).genome!==state.genome)return Promise.reject(new Error('The workspace or assembly changed. Reopen the source catalog for the intended context.'));
+            return action('track',payload);
+          }}/>
         </Modal>
       )}
       {modal === "restore-preview" && restorePreview && <Modal title="Preview version restoration" onClose={() => setModal(null)}>

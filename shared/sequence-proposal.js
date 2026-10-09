@@ -13,6 +13,7 @@ function translated(sequence){
   let protein='';for(let i=0;i<sequence.length;i+=3)protein+=translateCodon(sequence.slice(i,i+3));return protein;
 }
 export function prepareSequenceProposal(run,result,state){
+  if(!['codon','assembly'].includes(run?.module))return null;
   const candidate=typeof result?.sequence==='string'?result.sequence.toUpperCase():'';
   if(!candidate)return null;
   const validDna=/^[ACGTRYSWKMBDHVN]+$/.test(candidate);
@@ -29,8 +30,14 @@ export function prepareSequenceProposal(run,result,state){
     else if((before&&supplied&&before!==supplied)||after!==expected)validation={status:'failed',message:'Candidate translation does not preserve the declared original protein under Standard code (1).',expected,actual:after};
     else validation={status:'passed',message:'Translation preserved under Standard genetic code (1); this does not validate biological function.',expected,actual:after};
   }
+  if(run.module==='assembly') {
+    const reads=run.inputs?.reads;
+    const validReads=Array.isArray(reads)&&reads.length>0&&reads.every(read=>typeof read==='string'&&/^[ACGTRYSWKMBDHVN]+$/i.test(read));
+    const missing=validReads?reads.filter(read=>!candidate.includes(read.toUpperCase())):[];
+    validation=!validReads?{status:'unresolved',message:'Original oriented read snapshots are unavailable.'}:missing.length?{status:'failed',message:`Candidate does not contain ${missing.length} supplied oriented read(s).`,missingReads:missing}:{status:'passed',message:'Every supplied oriented read is contained exactly; orientation, sequencing errors and biological correctness are not inferred.'};
+  }
   const feasible=result.feasible!==false&&!['failed','error','infeasible'].includes(result.status);
-  const canApply=validDna&&feasible&&run?.status==='completed'&&applicability.applicable&&wholeConstruct&&(run.module!=='codon'||validation.status==='passed');
-  return {runId:run?.id,workspaceId:run?.workspaceId,source:run?.source,original,candidate,difference:replacementDifference(original,candidate),validation,canApply,canOpenSeparately:validDna,
+  const canApply=validDna&&feasible&&run?.status==='completed'&&applicability.applicable&&wholeConstruct&&validation.status==='passed';
+  return {runId:run?.id,workspaceId:run?.workspaceId,source:run?.source,original,candidate,sourceSequences:run.module==='assembly'?structuredClone(run.inputs?.reads||[]):null,difference:replacementDifference(original,candidate),validation,canApply,canOpenSeparately:validDna,
     reason:!validDna?'Candidate is not valid IUPAC DNA.':!feasible?'Solver did not return a feasible successful proposal. Keep it separate for inspection.':!applicability.applicable?applicability.reason:!wholeConstruct?'Candidate input is not the complete working construct (for example, a spliced CDS). Open separately or use a mapping-aware edit.':run?.module==='codon'&&validation.status!=='passed'?validation.message:applicability.reason};
 }

@@ -5,13 +5,22 @@ import * as THREE from "three";
 import { BASE_COLORS, complement } from "../shared/model.js";
 import { genomicPan, sequenceBase } from "../shared/sequence-navigation.js";
 import { sequenceRevision } from "../shared/coordinate-model.js";
-import { guideGeometry, guideReferenceMatch } from '../shared/guide-geometry.js';
-import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
+import { guideReferenceMatch } from '../shared/guide-geometry.js';
+import { displayedGuideComplexes, withoutDisplayedGuideSites } from '../shared/guide-presentation.js';
+import { isSignalTrack, projectSignal, projectIntervals, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
 import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import { localXAtCoordinate, annotationFragments, evidenceFragments, semanticDetail } from "./scene-targets.js";
+import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
+const PresentationBudgetContext=createContext(presentationBudgets.full);
+function RenderLoadGovernor({onTier}) {
+  const {gl}=useThree(),load=useRef(initialRenderLoad()),previous=useRef(null),activeUntil=useRef(performance.now()+2000);
+  useLayoutEffect(()=>{const active=()=>{activeUntil.current=performance.now()+1500;};const node=gl.domElement;for(const type of ['pointermove','pointerdown','wheel'])node.addEventListener(type,active,{passive:true});return()=>{for(const type of ['pointermove','pointerdown','wheel'])node.removeEventListener(type,active);};},[gl]);
+  useFrame(()=>{const now=performance.now(),frameMs=previous.current===null?null:now-previous.current;previous.current=now;if(frameMs===null||frameMs>1000)return;const next=observeRenderLoad(load.current,{frameMs,now,active:now<activeUntil.current,hidden:document.hidden});if(next.tier!==load.current.tier)onTier(next.tier);load.current=next;});
+  return null;
+}
 const colors = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -61,14 +70,15 @@ function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,m
   return <group>
     {expanded.map((track,row)=><group key={track.id}>
       <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-      <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom}}>{trackContextLabel(track)} · {track.label||track.id}{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</Html>
-      {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · 160 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
+      <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom}}>{trackContextLabel(track)} · {track.label||track.id} · {track.visibleCount} observed records / {track.features.length} displayed records or summaries{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</Html>
+      {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
     </group>)}
     {collapsed.length>0&&<Html position={[0,baseY-expanded.length*rowSpacing-.2,.7]} center><div className="scene-user">{collapsed.length} enabled layers summarized · {collapsed.map(track=>`${track.label||track.id}: ${track.visibleCount} records`).join("; ")}<select aria-label="Expand summarized evidence layer" value="" onChange={event=>setPinned(current=>[...current,event.target.value])}><option value="">Pin an additional expanded layer</option>{collapsed.map(track=><option key={track.id} value={track.id}>{track.label||track.id}</option>)}</select></div></Html>}
     {pinned.length>0&&<Html position={[0,baseY-(expanded.length+1)*rowSpacing,.7]} center><button className="scene-user" onClick={()=>setPinned([])}>Reset to three expanded layers</button></Html>}
   </group>;
 }
 function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,peers=[],strand="+"}){
+  const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom;
   const genes=useMemo(()=>{
@@ -82,9 +92,10 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   },[matches,chromosomeOverview,data?.tracks,min,max,view.center]);
   const tracks=useMemo(()=>(data?.tracks||[]).filter(track=>track.kind!=="genes"&&state.overlays[track.kind]!==false&&state.overlays[track.id]!==false).map(track=>{
     const visible=(track.features||[]).flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max),signal=isSignalTrack(track);
-    const projected=signal?projectSignal(visible,min,max,160):visible;
-    return {...track,signal,maximum:signalMaximum(track.features,track),features:prioritizeSelected(projected,selectedFeature,160),overflow:projected.length>160?projected:[],visibleCount:visible.length,truncated:track.truncated||projected.length>160};
-  }),[data?.tracks,state.overlays,min,max,selectedFeature]);
+    const projected=signal?projectSignal(visible,min,max,binLimit):projectIntervals(visible,min,max,binLimit);
+    const exactSelected=visible.find(feature=>sameRecord(feature,selectedFeature));if(exactSelected&&!projected.some(feature=>sameRecord(feature,exactSelected)))projected.unshift(exactSelected);
+    return {...track,signal,maximum:signalMaximum(track.features,track),features:prioritizeSelected(projected,selectedFeature,binLimit),overflow:projected.length>binLimit?projected:[],visibleCount:visible.length,truncated:track.truncated||projected.length>binLimit};
+  }),[data?.tracks,state.overlays,min,max,selectedFeature,binLimit]);
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
     {!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
@@ -298,6 +309,7 @@ function GeneSpanMarker({gene,index,min,max,center,span,onSelect,onHover,strand=
   </group>;
 }
 function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate }) {
+  const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const group = useRef();
   const invalidate=useThree(state=>state.invalidate);
   const reducedMotion=view.reducedMotion||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -313,7 +325,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
     skeleton = detail.skeleton,
     radialScale = Math.min(1,72 / span);
   const count = Math.min(
-      detailed ? 180 : skeleton&&transition.t===1 ? 2 : 180,
+      detailed ? 180 : skeleton&&transition.t===1 ? 2 : Math.min(180,budget.geometrySamples),
       detailed ? Math.ceil(max)-Math.ceil(min) : Math.ceil(span),
     ),
     step = span / (count - 1);
@@ -342,18 +354,20 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
     [points],
   );
   const trackMaxima=useMemo(()=>new Map((data?.tracks||[]).map(track=>[track.id,signalMaximum(track.features,track)])),[data?.tracks]);
+  const guideComplexes=useMemo(()=>displayedGuideComplexes(state,min,max),[state.analyses,state.overlays,state.chrom,min,max]);
   const projectedTracks=useMemo(()=>(data?.tracks||[])
     .filter(track=>state.overlays[track.kind]!==false&&state.overlays[track.id]!==false)
     .map(track=>{
-      const visible=track.features.flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max);
+      const visible=withoutDisplayedGuideSites(track,guideComplexes.displayed).flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max);
       const signal=isSignalTrack(track);
-      const projected=signal?projectSignal(visible,min,max,160):visible;
-      return {...track,signal,maximum:trackMaxima.get(track.id),features:prioritizeSelected(projected,selectedFeature,160),
-        overflow:projected.length>160?projected.slice(160):[],truncated:track.truncated||projected.length>160,visibleCount:visible.length};
-    }),[data?.tracks,trackMaxima,state.overlays,min,max,selectedFeature]);
+      const projected=signal?projectSignal(visible,min,max,binLimit):projectIntervals(visible,min,max,binLimit);
+      const exactSelected=visible.find(feature=>sameRecord(feature,selectedFeature));if(exactSelected&&!projected.some(feature=>sameRecord(feature,exactSelected)))projected.unshift(exactSelected);
+      return {...track,signal,maximum:trackMaxima.get(track.id),features:prioritizeSelected(projected,selectedFeature,binLimit),
+        overflow:projected.length>binLimit?projected.slice(binLimit):[],truncated:track.truncated||projected.length>binLimit,visibleCount:visible.length};
+    }),[data?.tracks,trackMaxima,state.overlays,min,max,selectedFeature,binLimit,guideComplexes]);
   const geneMarkers=useMemo(()=>{
     const genes=new Map();
-    for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of track.features){
+    for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of track.features.filter(feature=>feature.geometry!=='summary')){
       const previous=genes.get(feature.name);
       if(!previous||feature.end-feature.start>previous.end-previous.start)genes.set(feature.name,{...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end});
     }
@@ -383,16 +397,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         />
       ))}
       {state.overlays.crispr !== false &&
-        (
-          state.analyses.findLast((a) =>
-            a.result?.selected?.some(
-              (g) => guideGeometry(g),
-            ),
-          )?.result.selected || []
-        )
-          .map(g=>({g,geometry:guideGeometry(g)}))
-          .filter(({g,geometry})=>geometry&&(!g.chrom||g.chrom===state.chrom)&&geometry.site.end>min&&geometry.site.start<max)
-          .slice(0, 12)
+        guideComplexes.displayed
           .map(({g,geometry}) => {
             const x = (((geometry.guide.start+geometry.guide.end)/2 - view.center) / span) * 22,
               width = Math.min(22, ((geometry.guide.end-geometry.guide.start) / span) * 22);
@@ -477,6 +482,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":detail.labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
       </Html>
       {geneMarkers.map((gene,index)=><GeneSpanMarker key={gene.name} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
+      {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
       <EvidenceLanes tracks={projectedTracks} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
       {state.annotations
         .flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`})))
@@ -777,12 +783,14 @@ function StudioGrid({light=false}){
   </group>;
 }
 export default function GenomeScene(props) {
+  const [renderTier,setRenderTier]=useState('full');
   const [lost, setLost] = useState(false);
   const [interactiveReady,setInteractiveReady]=useState(false);
   const [record,setRecord]=useState(null);
   const [candidates,setCandidates]=useState([]);
   const [comparisons,setComparisons]=useState(()=>props.view.pinnedCards||[]);
   const recordPosition=useRef(null);
+  const recordAnchorCoordinate=useRef(null);
   const controls=useRef();
   const cameraGesture=useRef(false), recentering=useRef(false);
   const htmlPortal=useRef();
@@ -811,17 +819,18 @@ export default function GenomeScene(props) {
     if(feature!==record){
       const row=(props.data?.tracks||[]).filter(track=>props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).findIndex(track=>track.id===feature.track);
       recordPosition.current=level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),row<0?0:props.geneView?-1.65-row*.72:-3-row*.8,0];
+      recordAnchorCoordinate.current=(feature.start+feature.end)/2;
     }
   },[props.selectedFeature]);
-  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||(level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0]);props.onSelect?.(feature);};
+  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||(level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0]);recordAnchorCoordinate.current=anchor?.world&&level==='sequence'?props.view.center+anchor.world[0]*(props.strand==='-'?-1:1)*props.view.span/22:(feature.start+feature.end)/2;props.onSelect?.(feature);};
   const changeComparisons=next=>{setComparisons(next);props.onPinnedCardsChange?.(next);};
   const pinRecord=feature=>{
     const assembly=feature.anchor?.assembly||feature.genome||props.state.genome,chrom=feature.anchor?.contig||feature.chrom||props.state.chrom;
     const key=[assembly,chrom,feature.id||feature.name,feature.track,feature.start,feature.end].join(":");
-    const snapshot={key,record:feature,position:recordPosition.current,assembly,chrom};
+    const snapshot={key,record:feature,position:recordPosition.current,anchorCoordinate:recordAnchorCoordinate.current,assembly,chrom};
     changeComparisons([...comparisons.filter(item=>item.key!==key),snapshot].slice(-10));setRecord(null);setCandidates([]);
   };
-  const recordLocation=(feature,position)=>level!=="sequence"&&position?position:[localXAtCoordinate((feature.start+feature.end)/2,props.view)*(props.strand==="-"?-1:1),position?.[1]||0,position?.[2]||0];
+  const recordLocation=(feature,position,anchorCoordinate)=>level!=="sequence"&&position?position:[localXAtCoordinate(Number.isFinite(anchorCoordinate)?anchorCoordinate:(feature.start+feature.end)/2,props.view)*(props.strand==="-"?-1:1),position?.[1]||0,position?.[2]||0];
   return lost ? (
     <div className="scene-fallback" role="alert">
       <p>3D context unavailable. Your sequence and annotations remain saved.</p>
@@ -830,13 +839,15 @@ export default function GenomeScene(props) {
     </div>
   ) : (
     <HtmlPortalContext.Provider value={htmlPortal}>
+    <PresentationBudgetContext.Provider value={presentationBudgets[renderTier]}>
+    {renderTier!=='full'&&<div role="status" data-render-tier={renderTier} style={{position:'absolute',left:65,bottom:22,zIndex:6,fontSize:11,pointerEvents:'none'}}>Rendering: {renderTier} detail · scheduling load adaptation; scientific data and exact targets unchanged</div>}
     <div ref={htmlPortal} data-scene-html-portal style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:4,isolation:"isolate"}}/>
     {!interactiveReady&&<div role="status" style={{position:"absolute",inset:0,zIndex:7,display:"grid",placeItems:"center",background:props.view.theme==="light"?"#e8edf3":"#252a30",pointerEvents:"auto"}}>Loading interactive 3D view…</div>}
     <Canvas
       style={{visibility:interactiveReady?"visible":"hidden"}}
       frameloop="demand"
       camera={{ position: [0, 2, 21], fov: 36 }}
-      dpr={[1, 1.5]}
+      dpr={[1, presentationBudgets[renderTier].dpr]}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener("biolens-interaction-ready",()=>setInteractiveReady(true),{once:true});
@@ -844,6 +855,7 @@ export default function GenomeScene(props) {
         gl.domElement.addEventListener("webglcontextlost", event => {event.preventDefault();setInteractiveReady(false);setLost(true);props.onContextLost?.();},{once:true});
       }}
     >
+      <RenderLoadGovernor onTier={setRenderTier}/>
       <color attach="background" args={[props.view.theme==="light"?"#e8edf3":"#252a30"]}/>
       <StudioGrid light={props.view.theme==="light"}/>
       <ambientLight intensity={1.1} />
@@ -862,8 +874,8 @@ export default function GenomeScene(props) {
       </group>
       <SceneInteraction {...props} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly}/>
       {level==="sequence"&&<SceneAnnotations {...props} Html={Html} onSelect={selectFeature}/>}
-      {record&&<SceneRecordCard record={record} position={recordLocation(record,recordPosition.current)} Html={Html} candidates={candidates} onChoose={feature=>{setRecord(feature);setCandidates([]);props.onSelect?.(feature);}} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={props.onFocusRecord} onInspect={props.onInspect||props.onSelect}/>}
-      {comparisons.slice(0,2).map((item,index)=><SceneRecordCard key={item.key} record={item.record} position={recordLocation(item.record,item.position)} Html={Html} pinned cardIndex={index+1} anchorAvailable={item.assembly===props.state.genome&&item.chrom===props.state.chrom} anchorLabel={`${item.assembly} ${item.chrom}`} onClose={()=>changeComparisons(comparisons.filter(other=>other.key!==item.key))} onFrame={feature=>props.onFocusRecord?.({...feature,genome:item.assembly,chrom:item.chrom})} onInspect={props.onInspect||props.onSelect}/>)}
+      {record&&<SceneRecordCard record={record} position={recordLocation(record,recordPosition.current,recordAnchorCoordinate.current)} Html={Html} candidates={candidates} onChoose={feature=>{setRecord(feature);setCandidates([]);props.onSelect?.(feature);}} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={props.onFocusRecord} onInspect={props.onInspect||props.onSelect}/>}
+      {comparisons.slice(0,2).map((item,index)=><SceneRecordCard key={item.key} record={item.record} position={recordLocation(item.record,item.position,item.anchorCoordinate)} Html={Html} pinned cardIndex={index+1} anchorAvailable={item.assembly===props.state.genome&&item.chrom===props.state.chrom} anchorLabel={`${item.assembly} ${item.chrom}`} onClose={()=>changeComparisons(comparisons.filter(other=>other.key!==item.key))} onFrame={feature=>props.onFocusRecord?.({...feature,genome:item.assembly,chrom:item.chrom})} onInspect={props.onInspect||props.onSelect}/>)}
       {comparisons.length>2&&<Html fullscreen style={{pointerEvents:"none"}}><details className="scene-comparison-stack" style={{position:"absolute",right:16,bottom:64,pointerEvents:"auto",background:"var(--panel-surface,#252a30)",padding:10}}><summary>{comparisons.length-2} more pinned comparisons</summary>{comparisons.slice(2).map(item=><button key={item.key} onClick={()=>changeComparisons([item,...comparisons.filter(other=>other.key!==item.key)])}>{item.record.name||item.record.kind}</button>)}</details></Html>}
       <OrbitControls
         key={level}
@@ -899,6 +911,7 @@ export default function GenomeScene(props) {
       />
       <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} gesture={cameraGesture} dockOpen={props.view.dockOpen} dockHeight={props.view.dockHeight} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
     </Canvas>
+    </PresentationBudgetContext.Provider>
     </HtmlPortalContext.Provider>
   );
 }

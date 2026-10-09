@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { canonicalInput } from '../shared/analysis-run.js';
+import { observeJobStatus } from './job-history.js';
 
 export const COMPUTATION_PROVIDERS = Object.freeze({ alphafold3: 'configured-af3', 'protein-similarity': 'embl-ebi-blastp', training: 'local-training', optimization:'local-optimizer',research:'local-research',generation:'local-generation' });
 const outstanding = new Set(['reserved','running','submitted','unknown']);
@@ -54,6 +55,7 @@ export function reserveComputation(workspace, userId, { action, provider, input,
   } else if (authorization.trigger && authorization.trigger !== 'user') reject('Automatic computation requires a matching named policy.');
   if (workspace.computationRuns.length >= 1000) reject('Computation history limit reached; export and use a new workspace.');
   const run = { id: requestId, workspaceId: workspace.id, userId, action, provider, input: structuredClone(input), context: structuredClone(context), inputHash, trigger: policy ? 'policy' : 'user', policyId: policy?.id || null, status: 'reserved', createdAt: now, updatedAt: now };
+  observeJobStatus(run,{source:'reservation',at:now});
   workspace.computationRuns.push(run);
   return { run, existing: false };
 }
@@ -70,11 +72,15 @@ export async function dispatchComputation({ workspace, userId, action, provider,
     try {
       await persist(); // No scientific side effect before durable reservation.
       run.status = 'running'; run.updatedAt = Date.now();
+      observeJobStatus(run,{source:'dispatch'});
+      await persist();
       const result = await execute(run);
       run.output = structuredClone(result);
       run.jobId = result?.id || null;
+      run.error = result?.error || null;
       run.status = executionStatus(result);
       run.updatedAt = Date.now();
+      observeJobStatus(run,{source:'execution-response',providerStatus:result?.status || null});
       await persist();
       return result;
     } catch (error) {
@@ -82,6 +88,7 @@ export async function dispatchComputation({ workspace, userId, action, provider,
       // Adapters return ambiguous remote failures as saved job records. Their
       // explicit validation/capacity rejections happen before provider dispatch.
       run.status = [400,404,409,429,503].includes(error.status) ? 'failed' : 'unknown'; run.error = error.message; run.updatedAt = Date.now();
+      observeJobStatus(run,{source:'execution-error'});
       try { await persist(); } catch { /* original error remains actionable */ }
       throw error;
     } finally { requests.delete(key); }
@@ -95,9 +102,11 @@ export function reconcileComputationJob(workspace, job) {
   for (const run of workspace.computationRuns || []) {
     if (run.jobId !== job.id) continue;
     const status=executionStatus(job);
-    if (run.status===status && canonicalInput(run.output)===canonicalInput(job)) continue;
+    if (run.status===status && canonicalInput(run.output)===canonicalInput(job) && run.statusHistory?.length) continue;
     run.output = structuredClone(job); run.updatedAt = Date.now();
-    run.status=status; changed=true;
+    run.status=status; run.error=job.error||null;
+    observeJobStatus(run,{source:'job-reconciliation',providerStatus:job.status||null});
+    changed=true;
   }
   return changed;
 }

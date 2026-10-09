@@ -1,0 +1,41 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdtemp,mkdir,writeFile} from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+test('track HTTP route accepts whole-chromosome evidence and rejects unsafe coordinates', {timeout:20000}, async()=>{
+ const directory=await mkdtemp(path.join(os.tmpdir(),'biolens-evidence-route-'));
+ await mkdir(path.join(directory,'cache'));
+ const seed=async(endpoint,params,value)=>{
+  const url='https://api.genome.ucsc.edu/'+endpoint+'?'+Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join(';');
+  await writeFile(path.join(directory,'cache',crypto.createHash('sha256').update(url).digest('hex')+'.json'),JSON.stringify({time:Date.now(),value}));
+ };
+ await seed('list/chromosomes',{genome:'hg38'},{chromosomes:{chr1:10000000}});
+ await seed('list/tracks',{genome:'hg38',trackLeavesOnly:1},{hg38:{testSignal:{type:'bigWig',shortLabel:'Observed signal',longLabel:'Fixture'}}});
+ await seed('getData/track',{genome:'hg38',track:'testSignal',chrom:'chr1',start:0,end:10000000,maxItemsOutput:5000},{testSignal:[{start:0,end:1,value:0},{start:9999999,end:10000000,value:-3}]});
+ const hubUrl='https://example.org/hub.txt';
+ await seed('list/tracks',{genome:'hg38',hubUrl,trackLeavesOnly:1},{hg38:{assay:{type:'bigWig',shortLabel:'Hub signal'},unsupported:{type:'bam',shortLabel:'Hub alignments'}}});
+ await seed('list/schema',{genome:'hg38',track:'assay',hubUrl},{columns:[{name:'value',description:'Unit unspecified'}]});
+ await seed('getData/track',{genome:'hg38',track:'assay',hubUrl,chrom:'chr1',start:0,end:10000000,maxItemsOutput:5000},{assay:[{start:0,end:1,value:0}]});
+ const port=5400+Math.floor(Math.random()*700),base=`http://127.0.0.1:${port}/api`;
+ const child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),BIOLENS_DATA:directory},stdio:'pipe'});
+ let logs='';child.stderr.on('data',chunk=>logs+=chunk);
+ try {
+  let ready=false;
+  for(let i=0;i<80;i++){if(child.exitCode!==null)throw new Error(logs);try{if((await fetch(base+'/health',{signal:AbortSignal.timeout(300)})).ok){ready=true;break;}}catch{}await new Promise(resolve=>setTimeout(resolve,50));}
+  assert.ok(ready,'server starts');
+  const query='/track?genome=hg38&chrom=chr1&id=testSignal&start=0&end=10000000';
+  const response=await fetch(base+query);assert.equal(response.status,200);
+  const data=await response.json();assert.deepEqual(data.features.map(feature=>feature.value),[0,-3]);assert.equal(data.completeness.complete,true);
+  const hubCatalog=await (await fetch(base+'/genome/hg38/tracks?'+new URLSearchParams({hubUrl}))).json();
+  for(const invalidHub of ['not a URL','http://example.org/hub.txt','https://127.0.0.1/hub.txt'])assert.equal((await fetch(base+'/genome/hg38/tracks?'+new URLSearchParams({hubUrl:invalidHub}))).status,400);
+  assert.equal(hubCatalog.length,2);assert.equal(hubCatalog[1].compatibility.state,'unsupported');assert.match(hubCatalog[0].id,/^hub-[a-f0-9]+\.assay$/);
+  const schema=await (await fetch(base+'/genome/hg38/schema?'+new URLSearchParams({hubUrl,id:hubCatalog[0].id}))).json();assert.equal(schema.id,hubCatalog[0].id);assert.equal(schema.schema.columns[0].name,'value');
+  const hubData=await (await fetch(base+'/track?'+new URLSearchParams({genome:'hg38',chrom:'chr1',start:0,end:10000000,id:hubCatalog[0].id,hubUrl}))).json();assert.equal(hubData.features[0].value,0);assert.equal(hubData.id,hubCatalog[0].id);
+  for(const [start,end] of [[-1,5],[0,5000000001],[1.5,20],[20,20]])assert.equal((await fetch(base+`/track?genome=hg38&chrom=chr1&id=testSignal&start=${start}&end=${end}`)).status,400);
+ } finally {if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill();await exited;}}
+});

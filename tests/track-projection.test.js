@@ -1,6 +1,13 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {projectSignal,isSignalTrack,signalMaximum,normalizedSignal,lockedSignalRange,signalScaleLabel} from "../src/track-projection.js";
+import {projectSignal,projectIntervals,isSignalTrack,signalMaximum,normalizedSignal,lockedSignalRange,signalScaleLabel} from "../src/track-projection.js";
+test('dense intervals summarize the entire viewport instead of slicing its leftmost records',()=>{
+ const records=Array.from({length:5000},(_,i)=>({id:String(i),start:i*10,end:i*10+5,name:'source '+i}));
+ const bins=projectIntervals(records,0,50000,100);
+ assert.equal(bins.length,100);assert.equal(bins.at(-1).end,50000);
+ assert.equal(bins.reduce((n,bin)=>n+bin.details.aggregation.count,0),5000);
+ assert.equal(bins[0].geometry,'summary');assert.equal(bins.at(-1).details.aggregation.originalFeatures.at(-1).id,'4999');
+});
 test('declared scale lock survives changing viewport extrema and preserves zero and missing semantics', () => {
   const track = { scaleLock: [-2, 4] };
   assert.equal(signalMaximum([{value:100}], track), 4);

@@ -33,32 +33,41 @@ AUT13 / AC13: curated profiles, score/statistical scope, incremental edit scanni
   In progress: JASPAR collection, validated score distribution, scope correction,
   incremental fixed-width rescanning, coverage and cap semantics.
 AUT14 / AC14: statistics and explicit ORF/code/start/stop/strand/frame policies.
-  Standard-code linear-only engine; configurable policies/code metadata outstanding.
+  Implemented pinned 27-table NCBI data, explicit strand/frame/start/partial policies
+  and circular segments; 200 randomized linear/circular oracle cases pass. Validated
+  source-code metadata now propagated and keyed; context-dependent stops unresolved.
 AUT15 / AC15: phased exon/CDS/UTR/transcript residue context + preferred isoforms.
   Bounded genePred context exists; phase-aware formats and isoform choices outstanding.
 AUT16 / AC16: full constructed draft consequences per relevant transcript.
   Basic codon/frame/splice overlap exists; isoform and variant phase coverage outstanding.
 AUT17 / AC17: configured guide/PAM previews, invalidation, orientation/completeness.
-  In progress: configurable IUPAC PAM, 5'/3' geometry, scope and count tests.
+  Implemented configurable IUPAC PAM, 5'/3' geometry, target scope and count tests;
+  new both-layout configuration tests are in integrated browser verification.
 AUT18 / AC18: exact primer target, flanks, explicit genomic/transcript template.
   Genomic geometry exists; transcript template workflow outstanding.
 AUT19 / AC19: validated linked/default/override ownership, pinned imported datasets.
   Existing bindings; tool-by-tool schema/units/context validation audit outstanding.
 AUT20 / AC20: own-run typed layers, safe proposals, old runs, no focus steal.
-  Selected adapters exist; all applicable tool output adapters outstanding.
+  All 17 optimization and 3 research modules now classified in result adapter matrix.
+  Added strict declared-anchor and guide/PAM adapters plus assembly read validation.
+  Research inspection callback wired. Duplicate legacy/typed guide rendering fixed
+  with overflow retained; complete tool-by-tool browser acceptance outstanding.
 AUT21 / AC21: verified structures with residue mappings and applicability.
   Exact/fragment metadata exists; related alignments/internal missing residues outstanding.
 AUT22 / AC22: immediate precise dependency invalidation and late-result ownership.
   Supported keys exist; per-object dependency coverage/per-layer controls outstanding.
 AUT23 / AC23: panel-independent durable job identity and separate cancel/stop.
   In progress: suspended discovery and stopped late completion fixed; dormant cache
-  bounded without dropping active monitors. Provider-wide cancel contract outstanding.
+  bounded without dropping active monitors. Observed durable status transitions now
+  timestamped, input-hashed and explicitly bounded. Provider-wide cancel outstanding.
 AUT24 / AC24: durable journal, two failed edits, idempotent retries, conflicts/reload.
   Existing recovery; full compound-failure acceptance outstanding.
 AUT25 / AC25: deliberate collaborator follow, local-intent pause, safe reconnect.
   Existing follow; real multi-user recovery/anchor tests outstanding.
 AUT26 / AC26: measured-load adaptation, contextual collision avoidance, fallback.
-  Fallback exists; load-adaptive detail and card-placement proof outstanding.
+  Implemented hysteretic scheduling-load governor and bounded card collision search.
+  Scientific inputs/exact targets stay unchanged. Real sustained performance and
+  user-arranged card/panel preservation proof outstanding.
 AUT27 / AC27: immutable runs + coherent verified archive/replay.
   In progress: checksummed document/run/evidence/provenance archive and inert import.
 
@@ -106,5 +115,12 @@ Usability 12.3: real >=8 participants spanning new/experienced, >=90% unaided co
   No participant results exist. Requires real recruitment, not synthetic agents.
 
 Latest focused checks (not final-release certification):
-  23 Node tests passed across local-guides, workspace-jobs, evidence-viewport,
-  project-archive. App/TrackCatalog/GuideConfiguration JSX syntax checked.
+  Latest-only worker controller now integrated: one active + one replaceable pending
+  job, zero short-scope debounce / 40ms long-scope coalescing. Failed workers do not
+  restart endlessly. Actual <100ms short-edit p95 still requires measurement.
+  Production build index-BAgSXCg1 / GenomeScene-DIElkSRp succeeded.
+  First expanded browser run: 23/25; two new fixture failures corrected (select label,
+  separate Immersive dock). The rerun exposed real ORF disclosure collapse on refresh;
+  controlled sections now persist per workspace/layout outside scientific dependencies.
+  New production build index-CzNVlFy7 / GenomeScene-D4i4cA_p / worker-Cv0Uptpg.
+  Both new configuration/disclosure regressions passed; full25 run still underway.

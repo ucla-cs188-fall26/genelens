@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { observeJobStatus, jobInputHash } from './job-history.js';
 import { buildAlphaFold3 } from "../shared/alphafold.js";
 
 const cache = new Map();
@@ -77,6 +78,7 @@ export async function submitAlphaFoldJob(workspace, body, userId, persist, fetch
     fail("Five AlphaFold3 jobs are already active in this workspace.", 429);
   if (workspace.alphafoldJobs.length >= 200) fail("This workspace has reached its 200-job history limit. Export inputs or use a new workspace.", 409);
   const job = { id: crypto.randomUUID(), status: "submitting", userId, input, backendKey: crypto.createHash("sha256").update(base).digest("hex"), createdAt: Date.now(), updatedAt: Date.now() };
+  job.inputHash=jobInputHash(input); observeJobStatus(job,{source:'submission-reservation'});
   workspace.alphafoldJobs.push(job);
   await persist();
   try {
@@ -91,6 +93,7 @@ export async function submitAlphaFoldJob(workspace, body, userId, persist, fetch
     job.error = error.message + " Submission may have reached the backend; check it before retrying.";
   }
   job.updatedAt = Date.now();
+  observeJobStatus(job,{source:'submission-response'});
   await persist();
   return job;
 }
@@ -106,12 +109,18 @@ export async function pollAlphaFoldJob(workspace, id, persist, fetcher = fetch) 
     if (!base) fail("No AlphaFold3 backend is configured.", 503);
     if (job.backendKey !== crypto.createHash("sha256").update(base).digest("hex"))
       fail("This job belongs to a different AlphaFold3 backend. Restore the original server configuration to poll it.", 409);
-    const result = await jsonRequest(base + "/jobs/" + encodeURIComponent(job.remoteId), { headers: adapterHeaders() }, fetcher);
-    job.status = adapterStatus(result);
-    job.results = result.results ?? null;
-    job.error = job.status === "failed" ? "The AlphaFold3 backend reported a failed job. Check its logs." : null;
-    job.lastPolledAt = job.updatedAt = Date.now();
-    await persist();
+    try {
+      const result = await jsonRequest(base + "/jobs/" + encodeURIComponent(job.remoteId), { headers: adapterHeaders() }, fetcher);
+      job.status = adapterStatus(result);
+      job.results = result.results ?? null;
+      job.error = job.status === "failed" ? "The AlphaFold3 backend reported a failed job. Check its logs." : null;
+      job.pollError = null;
+    } catch(error) { job.pollError=error.message; throw error; }
+    finally {
+      job.lastPolledAt = job.updatedAt = Date.now();
+      observeJobStatus(job,{source:job.pollError?'provider-poll-error-last-known-status':'provider-poll'});
+      await persist();
+    }
     return job;
   })();
   polling.set(key, request);

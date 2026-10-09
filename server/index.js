@@ -14,6 +14,7 @@ import {
   chromosomes,
   chromosomeOverview,
   catalog,
+  trackSchema,
   region,
   search,
   trackData,
@@ -29,6 +30,7 @@ import {
   prepareUndo,
 } from "../shared/model.js";
 import { parseImport, validateProjectBundle } from "../shared/import-format.js";
+import { verifyProjectArchive } from "../shared/project-archive.js";
 import { discoverGuides, primerCandidates } from "./optimization.js";
 import {
   startTraining,
@@ -42,6 +44,7 @@ import { stopAllPython } from "./python.js";
 import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob } from "./alphafold.js";
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
 import { dispatchComputation, reconcileComputationJob, installComputationPolicyRoutes } from './computation-policy.js';
+import { observeJobStatus } from './job-history.js';
 await init();
 const recoveredRemoteSubmission = new Set();
 // A restart must not blindly resubmit a request that the remote GPU may have accepted.
@@ -51,6 +54,7 @@ for (const w of Object.values(db.workspaces)) {
       recoveredRemoteSubmission.add(w.id);
       run.status='unknown';run.updatedAt=Date.now();
       run.error='Server restarted before this computation acknowledged a result. Its original request identity is retained; reconcile recorded/provider outputs before starting another job.';
+      observeJobStatus(run,{source:'restart-recovery'});
     }
   }
   for (const job of w.alphafoldJobs || []) {
@@ -59,6 +63,7 @@ for (const w of Object.values(db.workspaces)) {
       job.status = "failed";
       job.error = "BioLens restarted during submission. The job may have reached the backend; check it before retrying.";
       job.updatedAt = Date.now();
+      observeJobStatus(job,{source:'restart-recovery'});
     }
   }
   for (const job of w.proteinSearchJobs || []) {
@@ -67,6 +72,7 @@ for (const w of Object.values(db.workspaces)) {
       job.status = "failed";
       job.error = "BioLens restarted during protein search submission. Check the remote service before retrying.";
       job.updatedAt = Date.now();
+      observeJobStatus(job,{source:'restart-recovery'});
     }
   }
 }
@@ -369,7 +375,8 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   }
   if (type === "track") {
     const location = w.state.browseLocation || w.state;
-    const definition = (await catalog(location.genome)).find(item => item.id === p.id);
+    const definition = (await catalog(location.genome, {hubUrl:p.hubUrl})).find(item => item.id === p.id);
+    if(!definition)throw Object.assign(new Error('Track is not in the selected assembly/source catalog.'),{status:400});
     const settings = Object.fromEntries(['sample', 'aggregation', 'scalePolicy', 'scaleLock', 'pinned'].filter(key => p[key] !== undefined).map(key => [key, p[key]]));
     p = { ...definition, ...await trackData(
       location.genome,
@@ -378,6 +385,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
       Math.min(location.end, location.start + 1000000),
       p.id,
       p.kind || "custom",
+      {hubUrl:p.hubUrl},
     ), ...settings };
   }
   if (revision < w.revision) {
@@ -496,6 +504,7 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
 });
 app.post("/api/workspaces/import", authorize, async (req, res) => {
   const bundle = validateProjectBundle(req.body), source = bundle.workspace || bundle;
+  await verifyProjectArchive(bundle);
   const imported = { ...initialState(), ...structuredClone(source.state) };
   const importedInitial = { ...initialState(), ...structuredClone(source.initial || imported) };
   const importedEvents = Array.isArray(source.events) ? structuredClone(source.events) : [];
@@ -514,6 +523,8 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   const w = newWorkspace(req.auth.user, `${imported.name || "Project"} · imported`);
   w.initial = importedInitial; w.events = importedEvents;
   w.state = imported; w.revision = w.events.length; w.importedFrom = { project: source.id, revision: source.revision, importedAt: Date.now() };
+  // Inert provenance only: do not restore executable policies, jobs, or reservations.
+  if (bundle.archive) w.archivedSnapshots = structuredClone(bundle.archive);
   await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
@@ -619,7 +630,9 @@ app.post("/api/workspaces/:id/train", authorize, limited, async (req, res) => {
     user = req.auth.user;
   const {computation,...input}=req.body;
   const job = await dispatchComputation({workspace:w,userId:req.auth.userId,action:'training',provider:'local-training',input,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:async()=>{
-    const created=await startTraining(w.id,input,completed=>recordModelEvent(w,user,'training',completed));
+    const created=await startTraining(w.id,input,completed=>recordModelEvent(w,user,'training',completed),update=>{
+      if(reconcileComputationJob(w,update))save({workspaceIds:[w.id]}).catch(error=>console.error('Could not persist training progress:',error.message));
+    });
     await recordModelEvent(w,user,'training',{...created,status:'loading'}); return {...created,status:'loading'};
   }});
   res.status(202).json(job);
@@ -675,7 +688,10 @@ app.get("/api/genome/:genome/chromosome-overview",async(req,res)=>
   res.json(await chromosomeOverview(req.params.genome,req.query.chrom)),
 );
 app.get("/api/genome/:genome/tracks", async (req, res) =>
-  res.json(await catalog(req.params.genome)),
+  res.json(await catalog(req.params.genome, {hubUrl:req.query.hubUrl})),
+);
+app.get("/api/genome/:genome/schema", async (req,res) =>
+  res.json(await trackSchema(req.params.genome,req.query.id,{hubUrl:req.query.hubUrl})),
 );
 app.get("/api/genome/:genome/search", async (req, res) =>
   res.json(await search(req.params.genome, req.query.q)),
@@ -690,14 +706,14 @@ app.get("/api/track", async (req, res) => {
     start = Number(req.query.start),
     end = Number(req.query.end);
   if (
-    !Number.isInteger(start) ||
-    !Number.isInteger(end) ||
+    !Number.isSafeInteger(start) ||
+    !Number.isSafeInteger(end) ||
     start < 0 ||
     end <= start ||
-    end - start > 1000000
+    end > 5000000000
   )
-    throw new Error("Track range must be 1–1,000,000 bases.");
-  res.json(await trackData(genome, chrom, start, end, id, kind));
+    throw Object.assign(new Error("Track coordinates must be safe integers with 0 <= start < end <= 5,000,000,000."), {status:400});
+  res.json(await trackData(genome, chrom, start, end, id, kind, {hubUrl:req.query.hubUrl}));
 });
 app.post("/api/guides", authorize, (req, res) =>
   res.json(

@@ -64,7 +64,7 @@ function LinePlot({ rows, xKey, yKey, label }) {
     </div>
   );
 }
-export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, readOnly = false }) {
+export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, onInspectRun, readOnly = false }) {
   const field = (key, value) => useWorkspaceField(workspaceId, 'research'+(readOnly?':replay':''), key, value);
   const [kind, setKind] = field('kind', "rare"),
     [input, setInput] = field('input',
@@ -98,6 +98,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
       const completed=finishAnalysisRun(r.manifest||manifest,r.status==='cancelled'?'cancelled':'completed',{workspaceId,output:r,solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
       setRunManifest(completed);
       setResult(r);
+      onInspectRun?.(completed,r);
       await onRecord("research", { kind, input: data, result: r,manifest:completed }, workspaceId);
       setArtifacts(await api("/research/artifacts"));
     } catch (e) {
@@ -383,7 +384,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
         )}
       </section>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="research" readOnly={readOnly} onError={onError} onRestore={async record=>{const manifest=await restoreComputationManifest(record);setKind(manifest.module);setInput(JSON.stringify(manifest.inputs,null,2));setResult(record.output);setRunManifest(manifest);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="research" readOnly={readOnly} onError={onError} onRestore={async record=>{const manifest=await restoreComputationManifest(record);setKind(manifest.module);setInput(JSON.stringify(manifest.inputs,null,2));setResult(record.output);setRunManifest(manifest);onInspectRun?.(manifest,record.output);}} />}
         <h3>Saved research runs</h3>
         {(state.researchRuns || [])
           .slice()
@@ -396,6 +397,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
                 setInput(JSON.stringify(r.input, null, 2));
                 setResult(r.result);
                 setRunManifest(r.manifest || null);
+                onInspectRun?.(r.manifest||null,r.result);
               }}
             >
               {researchProjects.find((p) => p[0] === r.kind)?.[1]}
