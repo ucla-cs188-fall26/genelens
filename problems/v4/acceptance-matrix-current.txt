@@ -4,6 +4,13 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Latest integrated runtime8f6d414 implements AUT02 visible suggestion sources,
+AUT06/07 child retrieval provenance/version coherence and AUT08 original-reference
+VCF review. Full Node889/889 passed5392.2295ms, production build19.40s passed
+(index-CIDzeUNk / GenomeScene-CVrOwUad / import-worker-CYuiuNME).
+Targeted browser verification is pending; do not apply the older census to this
+runtime. See source-review-integration.txt for scope and remaining gates.
+
 Fresh source audit after41f0a08: additional implementation gaps are OPEN.
 - AUT10: physical two-touch pinch has no genomic zoom path. Existing
   projected wheel zoom is not equivalent; OrbitControls camera zoom is disabled.
