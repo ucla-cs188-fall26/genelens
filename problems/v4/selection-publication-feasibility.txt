@@ -1,0 +1,46 @@
+Selection publication proof and current trace (2026-10-09)
+
+Evidence: v4-phasetimelinecompact-wqPtYmLU-25ad782-report.json.
+Timeline complete; native160 calls complete; commits809/triggers555/workers39
+retained without drops. Render1327 attempts exceed1000 cap;327 missing.
+Last retained render ends8975.4 ms during Immersive-key6. Later render costs
+are unavailable, not zero. Clock marker offset median485740806.502 ms,
+range485740806.420..485740806.589 ms. Instrumented, not acceptance evidence.
+
+Early complete windows identify a concrete tail without needing a larger cap:
+Studio-key4 keyup starts42.43 ms after keydown and lasts9.13 ms. App body
+42.7..45.5 and AutomaticAnalysis45.8/.1 ms occur without a second App commit
+inside the rendering window (input commit25 ms). Immersive-key0 keyup starts
+40.49 and lasts11.09 ms, including App40.8/2.5 and Automatic44.2/.3; input
+App commit23 ms. Native capture/bubble confirms that11.1 ms keyup interval.
+Input itself lasts26.21/25.53 ms, including retention7.1/7.2 ms and necessary
+draft publication/commit; Fiber callbacks3.65/3.69 ms. Nested timings must not
+be added as independent work. This is not a GPU attribution or hash diagnosis.
+Pre-key native select events (Studio0 -13 ms/6.15 ms, Studio2 -26.8/5.71 ms)
+are consistent with newly functioning no-typing synchronization, not proof of
+a runaway loop. The capture lacks actual selection offsets at keyup, so exact
+same-target publication there remains a source-supported hypothesis.
+
+tests/selection-publication-feasibility.test.js uses actual installed React and
+Fiber with App-shaped range, editSequence and selected state setters plus the
+production retainExactSelectionState helper. It does not mount the production
+editor or certify DOM ordering. Five focused tests passed170.4243 ms:
+- changed input target then identical publication causes one extra component
+  body and zero additional commits;
+- same-coordinate rich feature must still become a plain native selection;
+- queued external selection followed by native selection preserves last-event
+  order only when native publication is retained;
+- suspended external transition cannot override the later urgent selection;
+- negative control suppressing an apparent duplicate from old committed state
+  leaves the external gene/range instead of the latest native target.
+
+Decision: reject editor-only committed-range or last-publication receipt dedup
+as currently specified. It cannot observe an external parent update queued but
+not committed; same coordinates are insufficient to preserve rich metadata and
+event ordering. A safe future optimization would require a parent-owned intent
+generation, synchronously invalidated by every external selection path before
+queuing updates, plus committed-source/owner guards and rebase tests. That is
+broader than this proof. Alternatively isolate selection state ownership so an
+unavoidable bailout does not execute the entire App body. Neither is implemented
+or claimed to improve latency here. Existing scientific invalidation, durable
+draft order, selection callbacks, benchmarks and budgets remain unchanged.
