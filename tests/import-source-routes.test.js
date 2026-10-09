@@ -6,7 +6,7 @@ import {mkdtemp,mkdir,writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {createImportContext} from '../shared/import-source-context.js';
+import {createImportContext,importReferenceBaseline} from '../shared/import-source-context.js';
 
 test('real import route honors preview assembly/all contigs, rejects stale context and atomically undoes',{timeout:20000},async()=>{
  const directory=await mkdtemp(path.join(os.tmpdir(),'biolens-import-source-'));await mkdir(path.join(directory,'cache'));
@@ -34,5 +34,13 @@ test('real import route honors preview assembly/all contigs, rejects stale conte
   response=await post(`/workspaces/${work.id}/undo`,{});assert.equal(response.status,200,await response.clone().text());work=(await response.json()).workspace;assert.deepEqual(work.state.tracks,[]);assert.equal(work.state.sequence,original);
   response=await post(`/workspaces/${work.id}/undo`,{redo:true});assert.equal(response.status,200);work=(await response.json()).workspace;assert.deepEqual(work.state.tracks,retained);
   const unresolved={...request,revision:work.revision,name:'Unresolved'};unresolved.context=await createImportContext({...unresolved,workspaceId:work.id,assembly:null,contigs:null});response=await post(`/workspaces/${work.id}/import-tracks`,unresolved);assert.equal(response.status,200);work=(await response.json()).workspace;assert.equal(work.state.tracks.at(-1).features[0].anchor.assembly,null);assert.equal(work.state.sequence,original);
+  await event('edit',{start:0,end:1,sequence:'T'});
+  const vcf={format:'vcf',name:'Original REF review',revision:work.revision,text:'##fileformat=VCFv4.5\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\nchr1\t1\tmatch\tA\tG\t.\tPASS\t.\nchr1\t2\tmismatch\tA\tG\t.\tPASS\t.\nchr2\t1\tother\tA\tG\t.\tPASS\t.\n'};
+  vcf.context=await createImportContext({...vcf,workspaceId:work.id,assembly:'hg38',contigs,reference:importReferenceBaseline(work.state,'hg38')});
+  assert.equal((await post(`/workspaces/${work.id}/import-tracks`,{...vcf,context:{...vcf.context,referenceBaselineHash:'wrong'}})).status,409);
+  response=await post(`/workspaces/${work.id}/import-tracks`,vcf);assert.equal(response.status,200,await response.clone().text());work=(await response.json()).workspace;
+  assert.deepEqual(work.state.tracks.slice(-2).flatMap(t=>t.features.flatMap(f=>f.details.variantRecords)).map(v=>v.referenceMatch),[true,false,null]);
+  assert.equal(work.state.sequence,'T'+original.slice(1));assert.equal(work.state.reference,original);
+  assert.equal((await post(`/workspaces/${work.id}/import-tracks`,vcf)).status,409);
  }finally{if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill();await exited;}}
 });

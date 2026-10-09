@@ -21,7 +21,7 @@ test('UCSC discovery and direct location search retain exact alternate sequence 
     assert.equal(catalog.find(item => item.name === 'chr6_GL000250v2_alt').category, 'alternate');
     assert.equal(catalog.find(item => item.name === 'scaffold_42').size, 200);
     const result = await search('hg38', 'chr6_GL000250v2_alt:101-150');
-    assert.deepEqual(result, [{name:'chr6_GL000250v2_alt',chrom:'chr6_GL000250v2_alt',start:100,end:150,description:'Genomic coordinates'}]);
+    assert.deepEqual(result, [{name:'chr6_GL000250v2_alt',chrom:'chr6_GL000250v2_alt',start:100,end:150,description:'Genomic coordinates',source:'UCSC chromosome metadata'}]);
     assert.equal(requests.length, 1, 'discovery metadata is cached, without downloading DNA');
   } finally {
     globalThis.fetch = previousFetch;

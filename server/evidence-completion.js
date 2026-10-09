@@ -4,24 +4,37 @@ import { recordFingerprint } from '../shared/evidence.js';
 // Identical rows retain their multiplicity, but overlapping child tiles do not
 // multiply a source row merely because it spans a tile boundary.
 export async function completeEvidence(start, end, fetchRows, depth = 0) {
-  const page = await fetchRows(start, end);
-  if (!page.truncated || depth >= 2 || end - start <= 1) return page;
-  const midpoint = Math.floor((start + end) / 2);
-  try {
-    const children = [];
-    for (const [a, b] of [[start, midpoint], [midpoint, end]]) children.push(await completeEvidence(a, b, fetchRows, depth + 1));
-    if (page.response?.dataTime && children.some(child => child.response?.dataTime && child.response.dataTime !== page.response.dataTime)) return { ...page, truncated: true, completionError: 'Source version changed during completion; retained original partial snapshot.' };
-    const union = new Map();
-    for (const child of children) {
-      const counts = new Map();
-      for (const row of child.rows) {
-        const key = recordFingerprint(row), group = counts.get(key) || [];
-        group.push(row); counts.set(key, group);
-      }
-      for (const [key, group] of counts) if (group.length > (union.get(key)?.length || 0)) union.set(key, group);
-    }
-    return { ...page, rows: [...union.values()].flat(), truncated: children.some(child => child.truncated), completionRequests: 1 + children.reduce((count, child) => count + (child.completionRequests || 1), 0) };
-  } catch (error) {
-    return { ...page, truncated: true, completionError: error.message };
-  }
+ const tracker={requests:0,retrievals:[]};
+ const version=value=>value==null||value===''||value==='not supplied'?null:value;
+ async function complete(start,end,depth){
+  const before=tracker.requests,retrievalStart=tracker.retrievals.length;tracker.requests++;
+  const raw=await fetchRows(start,end),sourceVersion=version(raw.sourceVersion??raw.response?.dataTime);
+  const observation={start,end,sourceVersion,fetchedAt:raw.fetchedAt??null};tracker.retrievals.push(observation);
+  const page={...raw,sourceVersion,fetchedAt:observation.fetchedAt,rowProvenance:raw.rows.map(()=>({...observation,retrievals:[observation]}))};
+  const finish=result=>{
+   const retrievals=tracker.retrievals.slice(retrievalStart),versions=[...new Set(retrievals.map(item=>item.sourceVersion).filter(value=>value!==null))];
+   return {...result,completionRequests:tracker.requests-before,retrievals,sourceVersions:versions,versionStatus:versions.length>1?'conflicting':retrievals.some(item=>item.sourceVersion===null)?'unverified':'consistent'};
+  };
+  if(!page.truncated||depth>=2||end-start<=1)return finish(page);
+  try{
+   const midpoint=Math.floor((start+end)/2),children=[];
+   for(const [a,b] of [[start,midpoint],[midpoint,end]])children.push(await complete(a,b,depth+1));
+   const versions=new Set(tracker.retrievals.slice(retrievalStart).map(item=>item.sourceVersion).filter(value=>value!==null));
+   if(versions.size>1)return finish({...page,truncated:true,completionError:'Source version changed during completion; retained original partial snapshot.'});
+   const union=new Map();
+   for(const child of children){
+    const occurrences=new Map();
+    child.rows.forEach((row,index)=>{
+     const key=recordFingerprint(row),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);
+     const group=union.get(key)||[],provenance=child.rowProvenance[index];
+     if(group[occurrence])group[occurrence].provenance={...group[occurrence].provenance,retrievals:[...group[occurrence].provenance.retrievals,...provenance.retrievals]};
+     else group[occurrence]={row,provenance};
+     union.set(key,group);
+    });
+   }
+   const records=[...union.values()].flat(),unknown=tracker.retrievals.slice(retrievalStart).some(item=>item.sourceVersion===null);
+   return finish({...page,rows:records.map(item=>item.row),rowProvenance:records.map(item=>item.provenance),sourceVersion:unknown?null:versions.values().next().value??null,truncated:children.some(child=>child.truncated),completionError:children.map(child=>child.completionError).filter(Boolean).join('; ')||null});
+  }catch(error){return finish({...page,truncated:true,completionError:error.message});}
+ }
+ return complete(start,end,depth);
 }

@@ -1,0 +1,44 @@
+AUT06/07 subdivision source provenance candidate
+
+Completion retains the existing maximum seven requests and multiplicity rule:
+identical records use maximum observed occurrence count across overlapping
+children, while distinct co-located records remain distinct. Row identity still
+hashes original records only; retrieval metadata does not change record IDs.
+
+Every fetched page retains interval, declared source version (or null), and
+actual original fetchedAt. Every retained row carries its originating page and
+all overlapping-page observations associated with that occurrence. Genome
+normalization uses that row's own provenance, never assigns the parent page's
+retrieval timestamp to child-only rows. Track retrievals retain all page events.
+
+All known versions anywhere in a recursive subtree are compared, including
+when parent versions are unknown. A conflict retains that subtree's original
+partial snapshot; conflict metadata propagates upward, preventing nested merges
+from concealing incoherence. Missing versions stay explicitly unverified, not
+verified by matching record bytes. Retrieval failures/caps remain partial.
+
+Focused cases cover parent-unknown child conflicts, nested unknown parents,
+same-version distinct retrieval times, overlapping identical multiplicities,
+unknown versions, persistent caps and failures. Focused suite passed 7/7 in
+91.4861 ms. Browser/build not run here; no whole-suite claim.
+
+Actual trackData integration verifies normalization with mocked UCSC endpoints,
+real catalog/track loading, temporary cache, and original fetched timestamps on
+cache hits. Empty unknown-version children cannot promote the aggregate version.
+Viewport status carries all declared versions and explicitly labels unknown or
+conflicting identity; completeness of coverage does not imply version certainty.
+An empty/inconsistent summary version list cannot suppress another declared
+page version or an explicit conflict flag. Root combined helper/local-preview/
+completion/provenance/viewport suite18/18 passed246.938ms. New browser/build and
+full-suite checks remain pending.
+
+Actual trackData integration now uses a mocked UCSC transport and fresh temporary
+cache, with controlled time and pacing (no live network). It verifies normalized
+child-row provenance, cache-hit time retention, conflict fallback, and an empty
+unknown-version child. The latter never inherits a verified version from known
+siblings. Viewport merging retains recursive retrieval metadata and surfaces
+unverified/conflicting source-version text in evidence status independently of
+record-coverage completeness. Initial fixture used ampersand query parsing;
+corrected to UCSC semicolon syntax without changing production behavior.
+Completion/integration/viewport focused suites passed 15/15 in 282.3986 ms with
+the final recursive retrieval-preservation assertion. No browser/build performed.

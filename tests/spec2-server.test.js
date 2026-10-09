@@ -8,13 +8,16 @@ import path from 'node:path';
 
 test('spec2 document API preserves authorship, exact annotations and safe imported history', async t => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'biolens-spec2-'));
-  const port = 42000 + Math.floor(Math.random() * 8000), base = `http://127.0.0.1:${port}/api`;
-  const process = spawn(globalThis.process.execPath, ['server/index.js'], { env: { ...globalThis.process.env, PORT: String(port), BIOLENS_DATA: directory }, stdio: 'pipe' });
+  let base;
+  const process = spawn(globalThis.process.execPath, ['server/index.js'], { env: { ...globalThis.process.env, HOST: '127.0.0.1', PORT: '0', BIOLENS_DATA: directory }, stdio: 'pipe' });
   let logs = ''; process.stderr.on('data', chunk => logs += chunk); process.stdout.on('data', chunk => logs += chunk);
   t.after(async () => { if (process.exitCode === null) { const exited = once(process, 'exit'); process.kill(); await exited; } });
   let ready = false;
   for (let attempt = 0; attempt < 100; attempt++) {
-    try { ready = (await fetch(`${base}/health`)).ok; } catch {}
+    if (process.exitCode !== null) break;
+    const address = logs.match(/BioLens server listening on (http:\/\/127\.0\.0\.1:\d+)/);
+    if (address) base = `${address[1]}/api`;
+    try { if (base) ready = (await fetch(`${base}/health`)).ok; } catch {}
     if (ready) break;
     await new Promise(resolve => setTimeout(resolve, 50));
   }

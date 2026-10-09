@@ -1,0 +1,38 @@
+AUT08 VCF original-reference review — implementation checkpoint, browser pending
+
+The import UI now supplies the authoritative working document's immutable
+reference independently of its displayed/browsed state. A baseline is available
+only for an explicitly matching assembly and valid retained original interval.
+Each VCF record independently checks contig and complete REF coverage. Thus a
+chr1 record can be checked while browsing chr2; chr2 never borrows chr1 DNA.
+Edited working sequence is never a REF oracle. Unknown/missing/foreign/outside
+or ambiguous coverage is explicitly unevaluated, not a match or a mismatch.
+Raw source REF and source fields remain unchanged; mismatches remain reviewable
+variant evidence, not DNA modifications.
+
+VCF preview context includes SHA-256 of the exact baseline descriptor and bytes
+(including null availability). Server reconstructs this baseline after catalog
+lookup and compares the context before parsing, together with existing owner,
+revision, text and catalog bindings. The authoritative track-import handshake
+requires a resolved explicit interval format; manually supplied auto format
+cannot omit the VCF baseline binding. Legacy unbound VCF requests require a new
+preview. BED/GFF/GTF context contracts remain unchanged.
+
+The staging UI labels the checked assembly/contig/zero-based half-open interval
+and presents paginated sample-record match/mismatch/unevaluated reasons. All
+records and checks persist across every imported contig.
+
+Focused evidence:
+- Existing VCF parser plus new baseline tests: 11/11, 101.4054 ms.
+- Import source/context plus real HTTP route: 8/8, 612.3354 ms. Includes original
+  ACGT baseline after edited first base T, hash rejection, stale revision, all
+  contigs and no DNA rewrite. Provider data are synthetic cached fixtures.
+- Latest baseline + mounted production ImportPreview extraction: 4/4,
+  212.7477 ms. Production hook/UI handlers execute with real parser and context
+  helper; worker transport and DOM renderer are substituted, not biological
+  outputs. Changed baseline removes the previous staged apply action.
+- e2e/v4-vcf-reference-review.spec.js: two layout cases authored and syntax
+  checked, not executed here. Actual worker and import routes, synthetic custom
+  original DNA vs edited DNA, visible review and retained authoritative checks.
+
+No full build/browser/census claim for this checkpoint. Root owns integration.

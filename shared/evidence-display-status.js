@@ -1,6 +1,6 @@
 /** Coverage labels never infer a completed assay from absent metadata. */
 export function evidenceDisplayStatus(track) {
-  return `${track.status||'unknown'}${track.truncated?' · partial':''}`;
+  return `${track.status||'unknown'}${track.truncated?' · partial':''}${track.versionStatus==='unverified'?' · source version unverified':track.versionStatus==='conflicting'?' · conflicting source versions':''}`;
 }
 export function emptyEvidenceMessage(track) {
   if(['failed','unsupported','unavailable'].includes(track.status))return 'Unavailable';

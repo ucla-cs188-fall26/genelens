@@ -116,6 +116,7 @@ import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
+import {searchSuggestionSource} from '../shared/search-suggestion-source.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
 import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
@@ -1561,6 +1562,7 @@ export default function App() {
                     {m.end.toLocaleString()}
                   </small>
                   <span>{decode(m.description)}</span>
+                  <small>Source: {decode(searchSuggestionSource(m))}</small>
                 </button>
               ))}
             </div>
@@ -3022,7 +3024,7 @@ export default function App() {
           try { await action("restore", { revision: restorePreview.revision }); setHistoryIndex(null); setPlaying(false); setModal(null); setRestorePreview(null); setNotice("Version restored as a new revision."); } catch {}
         }}>Confirm restoration</button>
       </Modal>}
-      {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail}/></Modal>}
+      {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail}/></Modal>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
       {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;

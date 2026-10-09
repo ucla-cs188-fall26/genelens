@@ -1,0 +1,18 @@
+Source review integration checkpoint
+
+AUT02 suggestion provider/track labels, AUT06/07 subdivision provenance and
+version coherence, and AUT08 original-reference VCF review are integrated.
+Full Node suite: 889/889 passed, no skips, 5392.2295 ms.
+Production build: passed, 19.40 s; index-CIDzeUNk.js,
+GenomeScene-CVrOwUad.js, import-worker-CYuiuNME.js.
+
+Updated the exact direct-coordinate search assertion to include its declared
+metadata source. A separate diagnostic run exposed a random test-port collision
+with an unrelated VPN process. The spec2 server test now uses OS-assigned port 0
+and discovers the actual listening address from startup output; server output now
+reports the bound port. No unrelated process was stopped or modified.
+
+Browser verification for this integrated runtime is still pending. Earlier
+408-case census and 13 targeted pinch/control passes are not evidence of this
+runtime's browser acceptance. Performance, usability, physical-device and live
+AlphaFold3 gates remain open as previously documented.

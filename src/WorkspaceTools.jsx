@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { detectImportFormat } from '../shared/import-detection.js';
-import { createImportContext,customImportBaseline } from '../shared/import-source-context.js';
+import { createImportContext,customImportBaseline,importReferenceBaseline } from '../shared/import-source-context.js';
 import { parseImportInWorker } from "./parse-import-worker.js";
 import { parseIntervalSelection } from "../shared/selection-input.js";
 const annotationCoordinates = annotation => annotation.anchor?.domain === 'reference'
@@ -101,8 +101,9 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError }) 
   </section>;
 }
 
-export function ImportPreview({ state, chromosomes, workspaceId, revision, onImport, onError }) {
+export function ImportPreview({ state, referenceState, chromosomes, workspaceId, revision, onImport, onError }) {
   const [assemblyMode,setAssemblyMode]=useState('displayed');
+  const [reviewPage,setReviewPage]=useState(0);
   const assembly=assemblyMode==='displayed'?state.genome:null;
   const [format, setFormat] = useState("auto"), [text, setText] = useState(""), [prepared, setPrepared] = useState(null), [name, setName] = useState("Imported data"), [saving, setSaving] = useState(false), [parseError,setParseError]=useState('');
   const controller = useRef(null), scheduled=useRef(null), epoch=useRef(0),fileEpoch=useRef(0), [parsing, setParsing] = useState(false);
@@ -110,13 +111,16 @@ export function ImportPreview({ state, chromosomes, workspaceId, revision, onImp
   const customBaseline=customImportBaseline(state);
   const contigsKey=JSON.stringify(state.genome==='custom'?customBaseline?.contigs||{}:Object.fromEntries(chromosomes.map(c=>[c.name,c.size])));
   const minimumsKey=JSON.stringify(customBaseline?.minimums||null);
-  const inputKey=JSON.stringify([workspaceId,revision,text,resolvedFormat,name,assembly,state.chrom,contigsKey,minimumsKey]);
+  const reference=useMemo(()=>importReferenceBaseline(referenceState,assembly),[referenceState?.genome,referenceState?.chrom,referenceState?.start,referenceState?.reference,assembly]);
+  const referenceKey=useMemo(()=>JSON.stringify(reference),[reference]);
+  const inputKey=JSON.stringify([workspaceId,revision,text,resolvedFormat,name,assembly,state.chrom,contigsKey,minimumsKey,resolvedFormat==='vcf'?referenceKey:null]);
   const preview=prepared?.key===inputKey?prepared.result:null;
+  useEffect(()=>setReviewPage(0),[inputKey]);
   useEffect(() => () => {epoch.current++;fileEpoch.current++;controller.current?.abort();}, []);
   useEffect(()=>{controller.current?.abort();epoch.current++;setPrepared(null);setParseError('');setParsing(false);if(!resolvedFormat||!text.trim())return;scheduled.current=setTimeout(()=>inspect(),300);return()=>{clearTimeout(scheduled.current);controller.current?.abort();epoch.current++;};},[inputKey]);
   async function inspect() {
     if(!resolvedFormat)return;clearTimeout(scheduled.current);controller.current?.abort();const generation=++epoch.current;controller.current = new AbortController();setPrepared(null);setParseError('');setParsing(true);
-    try { if(assembly==='custom'&&!customBaseline&&!['fasta','project'].includes(resolvedFormat))throw new Error('Original custom baseline unavailable. Choose unresolved assembly explicitly.');const minimums=assembly==='custom'?JSON.parse(minimumsKey):undefined;const result=await parseImportInWorker(text, { format:resolvedFormat, assembly, allowUnresolved:!assembly, name, contigs:assembly?JSON.parse(contigsKey):undefined,minimums }, { signal: controller.current.signal });const context=await createImportContext({workspaceId,revision,assembly,contigs:JSON.parse(contigsKey),minimums,format:resolvedFormat,name,text});if(generation===epoch.current)setPrepared({key:inputKey,result,context}); }
+    try { if(assembly==='custom'&&!customBaseline&&!['fasta','project'].includes(resolvedFormat))throw new Error('Original custom baseline unavailable. Choose unresolved assembly explicitly.');const minimums=assembly==='custom'?JSON.parse(minimumsKey):undefined;const result=await parseImportInWorker(text, { format:resolvedFormat, assembly, allowUnresolved:!assembly, name, contigs:assembly?JSON.parse(contigsKey):undefined,minimums,reference:resolvedFormat==='vcf'?reference:null }, { signal: controller.current.signal });const context=await createImportContext({workspaceId,revision,assembly,contigs:JSON.parse(contigsKey),minimums,format:resolvedFormat,name,text,reference});if(generation===epoch.current)setPrepared({key:inputKey,result,context}); }
     catch (error) { if(generation===epoch.current&&error.name!=="AbortError")setParseError(error.message); }
     finally { if(generation===epoch.current)setParsing(false); }
   }
@@ -134,6 +138,7 @@ export function ImportPreview({ state, chromosomes, workspaceId, revision, onImp
     {parseError&&<p role="alert">{parseError} Original input is unchanged; correct it before importing.</p>}
     {preview && <div role="status"><p>{preview.sequences ? `${preview.sequences.length} sequence(s), ${preview.sequences.reduce((n,s) => n + s.sequence.length, 0)} bases; each becomes a custom workspace.` : preview.records ? `${preview.records.length} intervals · ${preview.assembly||'Assembly unresolved — unmapped'} · ${preview.sourceConvention} converted to [start,end).` : "Project bundle: sequence, annotations, saved views and document history."}</p>{preview.warnings.map(w => <p key={w}>{w}</p>)}
       {preview.format==='vcf'&&<p>Variant evidence only: importing does not change working DNA. Samples: {preview.samples?.join(', ')||'none declared'}. Genotypes and haplotype phase remain separate from transcript reading-frame phase; unresolved alleles require review.</p>}
+      {preview.format==='vcf'&&<section aria-label="VCF reference review"><p>{reference?`REF checks use original ${reference.genome} ${reference.chrom} [${reference.start}, ${reference.start+reference.sequence.length}) only, not edited DNA. Other contigs or uncovered records are unevaluated.`:'No matching immutable reference baseline available; REF checks are unevaluated.'}</p><ul>{preview.variants.slice(reviewPage*50,(reviewPage+1)*50).map((variant,index)=><li key={index}>{variant.chrom}:{variant.start+1} REF {variant.reference} · {variant.genotype.sample||'no sample'} · {variant.referenceCheck.status}: {variant.referenceCheck.reason}</li>)}</ul>{preview.variants.length>50&&<p>Page {reviewPage+1} of {Math.ceil(preview.variants.length/50)} · {preview.variants.length} sample-variant checks. All checks remain in imported records. <button disabled={reviewPage===0} onClick={()=>setReviewPage(p=>p-1)}>Previous REF checks</button><button disabled={(reviewPage+1)*50>=preview.variants.length} onClick={()=>setReviewPage(p=>p+1)}>Next REF checks</button></p>}</section>}
       <button disabled={saving} onClick={async () => { setSaving(true); try { await onImport({ format:resolvedFormat, text, name, preview, context:prepared.context }); } catch(error) { onError(error.message); } finally { setSaving(false); } }}>Import previewed data</button></div>}
   </section>;
 }

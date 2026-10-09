@@ -19,16 +19,19 @@ export function mergeEvidenceTiles(intent, tiles, pages, viewport) {
     for (const feature of page?.features || []) features.set(feature.id || JSON.stringify(feature), feature);
   }
   const relevant = coverage.filter(tile => tile.end > viewport.start && tile.start < viewport.end);
-  const versions=new Set(pages.filter((page,i)=>tiles[i].end>viewport.start&&tiles[i].start<viewport.end).map(page=>page?.sourceVersion).filter(version=>version&&version!=='not supplied'));
-  const complete = relevant.every(tile => tile.complete)&&versions.size<=1;
+  const relevantPages=pages.filter((page,i)=>tiles[i].end>viewport.start&&tiles[i].start<viewport.end);
+  const versions=new Set(relevantPages.flatMap(page=>[...(Array.isArray(page?.sourceVersions)?page.sourceVersions:[]),page?.sourceVersion]).filter(version=>version&&version!=='not supplied'));
+  const unverified=relevantPages.some(page=>!page||page.versionStatus==='unverified'||!page.sourceVersion||page.sourceVersion==='not supplied');
+  const conflicting=versions.size>1||relevantPages.some(page=>page?.versionStatus==='conflicting');
+  const complete = relevant.every(tile => tile.complete)&&!conflicting;
   const allFeatures = [...features.values()].filter(feature=>feature.end>viewport.start&&feature.start<viewport.end).sort((a,b) => a.start-b.start || a.end-b.end);
   const first = pages.find(Boolean) || {};
   return { ...first, ...intent, features: allFeatures,
-    truncated:!complete,error:complete?null:first.error||null,sourceVersion:first.sourceVersion||intent.sourceVersion,
+    truncated:!complete,error:complete?null:first.error||null,sourceVersion:versions.size===1&&!unverified&&!conflicting?[...versions][0]:'not supplied',sourceVersions:[...versions],versionStatus:conflicting?'conflicting':unverified?'unverified':'consistent',
     status: complete ? (allFeatures.length ? 'complete' : 'empty') : pages.some(page => page?.features?.length) ? 'partial' : relevant.some(tile => tile.status === 'retrying') ? 'retrying' : relevant.some(tile => tile.status === 'loading') ? 'loading' : relevant.every(tile=>['unsupported','unavailable'].includes(tile.status))?'unavailable':'failed',
-    completeness: { complete, tiles: coverage, returned: allFeatures.length, countsAreLowerBounds: !complete&&versions.size<=1, limitation: complete ? null : versions.size>1?'Source versions differ between tiles; this is not a coherent snapshot. Retry to refresh.':'Some viewport tiles remain unavailable or capped; observed counts are lower bounds, not evidence of absence.' },
+    completeness: { complete, tiles: coverage, returned: allFeatures.length, countsAreLowerBounds: !complete&&!conflicting, limitation: complete ? null : conflicting?'Source versions differ between tiles; this is not a coherent snapshot. Retry to refresh.':'Some viewport tiles remain unavailable or capped; observed counts are lower bounds, not evidence of absence.' },
     viewportCoverage: { ...viewport, partial: !complete },
-    retrievals: pages.flatMap((page,i) => page?[{...tiles[i],fetchedAt:page.fetchedAt,sourceVersion:page.sourceVersion}]:[]),
+    retrievals: pages.flatMap((page,i) => page?[{...tiles[i],fetchedAt:page.fetchedAt,sourceVersion:page.sourceVersion,...(page.retrievals?{retrievals:page.retrievals,sourceVersions:page.sourceVersions,versionStatus:page.versionStatus}:{})}]:[]),
     displayedAt: new Date().toISOString(),
     summary: summarizeEvidence(allFeatures, viewport.start, viewport.end, intent.compatibility?.renderer === 'signal' || /^(bigWig|wig)/.test(intent.type || '') ? 'signal' : 'interval'),
   };

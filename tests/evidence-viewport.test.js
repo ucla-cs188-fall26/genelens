@@ -32,6 +32,14 @@ test('mixed source versions cannot be labeled a coherent complete viewport',()=>
  const result=mergeEvidenceTiles({id:'x'},[{start:0,end:10},{start:10,end:20}],[{status:'complete',sourceVersion:'v1',features:[]},{status:'complete',sourceVersion:'v2',features:[]}],{start:0,end:20});
  assert.equal(result.completeness.complete,false);assert.match(result.completeness.limitation,/versions differ/);
 });
+
+test('a summary version list cannot hide declared or explicitly conflicting page identity',()=>{
+ const merge=page=>mergeEvidenceTiles({id:'x'},[{start:0,end:10}],[{status:'complete',features:[],...page}],{start:0,end:10});
+ assert.equal(merge({sourceVersion:'v1',sourceVersions:[]}).sourceVersion,'v1');
+ for(const page of [{sourceVersion:'v1',sourceVersions:['v2']},{sourceVersion:'v1',sourceVersions:['v1'],versionStatus:'conflicting'}]){
+  const result=merge(page);assert.equal(result.versionStatus,'conflicting');assert.equal(result.completeness.complete,false);assert.equal(result.sourceVersion,'not supplied');assert.equal(result.completeness.countsAreLowerBounds,false);
+ }
+});
 test('task presets require explicit sample and measured metadata; pins survive unavailable context',()=>{
  const catalog=[{id:'pin'},{id:'heartMethylation',sample:'heart',compatibility:{state:'available'}},{id:'assay',sample:'heart',measurementFamily:'methylation',measurementRole:'measured',compatibility:{state:'available'}}];
  assert.equal(resolveEvidencePreset(catalog,{preset:'methylation',pinned:['pin']}).status,'unresolved');

@@ -8,5 +8,5 @@ export function locationPreview(query, chromosomes) {
   if (!chromosome) return null;
   const start = match[2] ? Number(match[2]) - 1 : 0, end = match[3] ? Number(match[3]) : chromosome.size;
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start || end > chromosome.size) return [];
-  return [{ name: chromosome.name, chrom: chromosome.name, start, end, description: 'Genomic coordinates · locally validated preview' }];
+  return [{ name: chromosome.name, chrom: chromosome.name, start, end, source: 'Local coordinate preview', description: 'Genomic coordinates · locally validated preview' }];
 }

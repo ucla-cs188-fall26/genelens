@@ -1,0 +1,16 @@
+AUT02 source identity in search suggestions
+
+Suggestions previously kept a source track in the response but did not render
+it. The UI now shows explicit provider plus track for each option. UCSC search
+responses identify their provider; direct coordinate metadata and local previews
+are labelled as such. Missing source identity remains "Source unspecified";
+the renderer does not infer a provider from the gene name or description.
+
+Choosing an option remains explicit navigation. Receiving suggestions does not
+change the camera. Existing keyboard selection, debounce and stale-query guards
+are unchanged. Added two browser cases (one per layout) use identical names and
+intervals from two tracks, inspect the visible source, assert no navigation before
+choice, then select the desired source. These browser cases remain unexecuted.
+
+Root focused helper/local-preview/completion/provenance/viewport suite18/18
+passed246.938ms. This is not full application or browser acceptance.

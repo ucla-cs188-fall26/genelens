@@ -890,7 +890,7 @@ app.use((err, req, res, next) => {
     .json({ error: err.message || "Request failed." });
 });
 server.listen(port, host, () => {
-  console.log(`BioLens server listening on http://${host}:${port}`);
+  console.log(`BioLens server listening on http://${host}:${server.address().port}`);
   // Recover only durable, explicitly armed activations. Unknown prior dispatches
   // retain their request identity and never acquire a fresh reservation.
   for(const w of Object.values(db.workspaces))automaticPolicyService.recover(w).catch(error=>console.error('Automatic policy recovery failed:',error.message));

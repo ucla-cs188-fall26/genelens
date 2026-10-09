@@ -36,7 +36,22 @@ export function parseVcfImport(text,options={}){
       if(!sample)diagnostics.push('No sample genotype; allele alternatives are not assigned to a haplotype.');
       if(!/^[ACGT]+$/i.test(ref)||alternates.some(value=>! /^[ACGT]+$/i.test(value)))diagnostics.push('Symbolic, breakend, spanning-deletion or ambiguous allele retained for review; no DNA invented.');
       const variant={id:id==='.'?`${chrom}:${pos}:${sample||'no-sample'}:${index}`:id,recordId:id,genome:options.assembly,chrom,start,end,reference:ref.toUpperCase(),alternates:alternates.map(value=>/^[ACGTN]+$/i.test(value)?value.toUpperCase():value),genotype:{sample,alleles,phased:phased&&!formats.includes('PSL'),phaseSet:formats.includes('PSL')?null:phaseSet,phaseSource:sourceVersion,rawGT:gt,rawPS:fields.PS??null},sourceVersion,format:'vcf',formatVersion:version,filter,quality:qual==='.'?null:Number(qual),info,sourceFields:f,sampleFields:fields,diagnostics,status:diagnostics.length?'review':'parsed'};
-      if(options.reference?.genome===options.assembly&&options.reference.chrom===chrom){const offset=start-options.reference.start;if(offset>=0&&offset+ref.length<=options.reference.sequence.length){variant.referenceMatch=options.reference.sequence.slice(offset,offset+ref.length).toUpperCase()===ref.toUpperCase();if(!variant.referenceMatch){variant.status='review';variant.diagnostics.push('Reference allele mismatch in supplied baseline.');}}else variant.referenceMatch=null;}
+      variant.referenceMatch=null;
+      variant.referenceCheck={status:'unevaluated',reason:'No matching immutable reference baseline is available.'};
+      const baseline=options.reference;
+      if(options.assembly&&baseline?.genome===options.assembly&&baseline.chrom===chrom&&typeof baseline.sequence==='string'&&Number.isSafeInteger(baseline.start)){
+        const offset=start-baseline.start;
+        variant.referenceCheck.baseline={genome:baseline.genome,chrom:baseline.chrom,start:baseline.start,end:baseline.start+baseline.sequence.length};
+        if(offset>=0&&offset+ref.length<=baseline.sequence.length){
+          const expected=baseline.sequence.slice(offset,offset+ref.length).toUpperCase();
+          if(/^[ACGT]+$/.test(expected)&&/^[ACGT]+$/i.test(ref)){
+            variant.referenceMatch=expected===ref.toUpperCase();
+            variant.referenceCheck.status=variant.referenceMatch?'match':'mismatch';
+            variant.referenceCheck.reason=variant.referenceMatch?'REF matches original reference baseline.':'Reference allele mismatch in supplied baseline.';
+            if(!variant.referenceMatch){variant.status='review';variant.diagnostics.push(variant.referenceCheck.reason);}
+          }else variant.referenceCheck.reason='Ambiguous reference symbols; exact allele check unevaluated.';
+        }else variant.referenceCheck.reason='Record lies outside original reference baseline coverage.';
+      }
       normalized.push(variant);variants.push(variant);if(variants.length>10000)fail('VCF import exceeds10000 sample-variant records.',index+1);
     }
     const row={chrom,chromStart:start,chromEnd:end,name:id==='.'?`${chrom}:${pos} ${ref}>${alt}`:id,variantRecords:normalized,sourceFields:f};records.push(normalizeEvidence(row,{assembly:options.assembly,chrom,track:options.name||'import-vcf',source:'User VCF import',sourceVersion,family:'interval'},records.length));

@@ -297,11 +297,11 @@ export async function trackData(
     maxItemsOutput: 5000,
   });
   const records = rows(response, definition.sourceTrack||track, chrom);
-  return { response, rows: records, truncated: Boolean(response.maxItemsLimit) || records.length >= 5000 };
+  return { response, rows: records, fetchedAt:retrievalTimes.get(response)||null,sourceVersion:response.dataTime||definition.compatibility.sourceVersion, truncated: Boolean(response.maxItemsLimit) || records.length >= 5000 };
   });
-  const j = completed.response, raw = completed.rows;
-  const occurrences=new Map(),fetchedAt=retrievalTimes.get(j) || null,sourceVersion=j.dataTime||definition.compatibility.sourceVersion;
-  const features = raw.map(r=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);return normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt,family:definition.compatibility.renderer,sourceVersion,sample:definition.sample,units:definition.units},occurrence);}).filter(Boolean);
+  const raw = completed.rows;
+  const occurrences=new Map(),fetchedAt=completed.fetchedAt,sourceVersion=completed.sourceVersion||'not supplied';
+  const features = raw.map((r,index)=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);const origin=completed.rowProvenance[index];const feature=normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt:origin.fetchedAt,family:definition.compatibility.renderer,sourceVersion:origin.sourceVersion,sample:definition.sample,units:definition.units},occurrence);return feature?{...feature,provenance:{...feature.provenance,retrievals:origin.retrievals}}:null;}).filter(Boolean);
   const truncated=completed.truncated;
   return {
     ...definition,
@@ -311,9 +311,10 @@ export async function trackData(
     truncated,
     completionRequests: completed.completionRequests || 1,
     completionError: completed.completionError || null,
+    retrievals:completed.retrievals,sourceVersions:completed.sourceVersions,versionStatus:completed.versionStatus,
     status:truncated||raw.length!==features.length?'partial':features.length?'ready':'empty',
     compatibility:{...definition.compatibility,accessible:true,sourceVersion},
-    sourceVersion,sourceDate:j.dataTime||null,
+    sourceVersion,sourceDate:completed.sourceVersion||null,
     completeness:{complete:!truncated&&raw.length===features.length,returned:raw.length,invalidCoordinates:raw.length-features.length,identity:'content fingerprint plus occurrence; identical source rows have no provider identifier',limitation:truncated?(end-start<=1?'Minimum-width request is still capped; use a supported bulk download.':'Bounded REST result is capped; narrow the interval or use a bulk download.'):raw.length!==features.length?'Some source rows have unmapped coordinates.':null},
     fetchedAt,
     source: "UCSC",
@@ -388,6 +389,7 @@ export async function search(genome, q) {
         start,
         end,
         description: "Genomic coordinates",
+        source: "UCSC chromosome metadata",
       },
     ];
   }
@@ -404,6 +406,7 @@ export async function search(genome, q) {
           start: Number(p[2]) - 1,
           end: Number(p[3]),
           track: group.trackName,
+          source: "UCSC",
           id: m.hgFindMatches,
         });
     }

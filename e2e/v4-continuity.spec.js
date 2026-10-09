@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { initialState, applyAction } from '../shared/model.js';
 
-async function continuityFixture(page, { onSearch } = {}) {
+async function continuityFixture(page, { onSearch, searchResults } = {}) {
   const user = { id: 'continuity-user', name: 'Continuity tester' };
   let state = applyAction(initialState(), { type: 'load', id: 'baseline', payload: { genome: 'hg38', chrom: 'chr1', start: 1000, sequence: 'ACGT'.repeat(30), source: 'UCSC', tracks: [] } });
   state = applyAction(state, { type: 'edit', id: 'intentional-edit', payload: { start: 4, end: 5, sequence: 'NNR' } });
@@ -30,7 +30,7 @@ async function continuityFixture(page, { onSearch } = {}) {
     else if (path.endsWith('/search')) {
       const query = url.searchParams.get('q');
       if (onSearch) await onSearch(query);
-      data = query === 'locusB' ? [{ name: 'Locus B', chrom: 'chr2', start: 2000, end: 2120 }] : [{ name: 'Locus A', chrom: 'chr1', start: 1000, end: 1120 }];
+      data = searchResults || (query === 'locusB' ? [{ name: 'Locus B', chrom: 'chr2', start: 2000, end: 2120 }] : [{ name: 'Locus A', chrom: 'chr1', start: 1000, end: 1120 }]);
     } else if (path === '/api/region') {
       const start = Number(url.searchParams.get('start')), end = Number(url.searchParams.get('end'));
       data = { genome: 'hg38', chrom: url.searchParams.get('chrom'), start, end, sequence: 'C'.repeat(end - start), source: 'UCSC', tracks: [], warnings: [] };
@@ -46,6 +46,24 @@ async function continuityFixture(page, { onSearch } = {}) {
   await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready', 'true');
   return { work, works, second, expected, errors, user };
 }
+
+for (const layout of ['studio','immersive']) test(`${layout} ambiguous suggestions expose provider and track before explicit choice`, async ({ page }) => {
+  await page.addInitScript(layout=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:layout:continuity-user',JSON.stringify({layout,arrangements:{studio:{},immersive:{}}}));},layout);
+  const {work,errors}=await continuityFixture(page,{searchResults:[
+    {name:'SAME_GENE',chrom:'chr2',start:2000,end:2120,source:'UCSC',track:'ncbiRefSeqCurated'},
+    {name:'SAME_GENE',chrom:'chr2',start:2000,end:2120,source:'UCSC',track:'knownGene'},
+  ]});
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
+  const before=structuredClone(work.state.view);
+  await page.getByRole('combobox',{name:'Search genome',exact:true}).fill('SAME_GENE');
+  const options=page.getByRole('option');await expect(options).toHaveCount(2);
+  await expect(options.nth(0)).toContainText('Source: UCSC · ncbiRefSeqCurated');
+  await expect(options.nth(1)).toContainText('Source: UCSC · knownGene');
+  expect(work.events.filter(event=>event.type==='browse')).toEqual([]);expect(work.state.view).toEqual(before);
+  await options.filter({hasText:'Source: UCSC · knownGene'}).click();
+  await expect.poll(()=>work.state.browseLocation?.chrom).toBe('chr2');
+  expect(work.events.filter(event=>event.type==='browse')).toHaveLength(1);expect(errors).toEqual([]);
+});
 
 test('edited and annotated construct survives browsing another chromosome and returning', async ({ page }) => {
   const { work, expected, errors } = await continuityFixture(page);

@@ -1,6 +1,11 @@
 import {projectReferenceInterval} from './coordinate-model.js';
 
 export const IMPORT_CONTEXT_SCHEMA='biolens-import-context/1';
+/** Original saved reference only; never substitute edited or browsed DNA. */
+export function importReferenceBaseline(state,assembly){
+ if(!assembly||state?.genome!==assembly||typeof state.chrom!=='string'||!state.chrom||typeof state.reference!=='string'||!state.reference.length||!Number.isSafeInteger(state.start)||state.start<0||!Number.isSafeInteger(state.start+state.reference.length))return null;
+ return {genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.reference};
+}
 export function customImportBaseline(state){
  if(state?.genome!=='custom'||typeof state.reference!=='string'||!Number.isSafeInteger(state.start)||state.start<0||!state.reference.length||typeof state.chrom!=='string')return null;
  const end=state.start+state.reference.length;if(!Number.isSafeInteger(end))return null;
@@ -8,8 +13,8 @@ export function customImportBaseline(state){
 }
 const canonical=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v);
 export async function importContentHash(value){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(value)));return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');}
-export async function createImportContext({workspaceId,revision,assembly,contigs,minimums,format,name,text}){
- return {schema:IMPORT_CONTEXT_SCHEMA,workspaceId,revision,assembly:assembly||null,coordinatePolicy:assembly?'declared-assembly':'unresolved',format,name,textHash:await importContentHash(text),contigCatalogHash:await importContentHash(assembly?contigs:null),...(assembly==='custom'?{baselineMinimumsHash:await importContentHash(minimums)}:{})};
+export async function createImportContext({workspaceId,revision,assembly,contigs,minimums,format,name,text,reference=null}){
+ return {schema:IMPORT_CONTEXT_SCHEMA,workspaceId,revision,assembly:assembly||null,coordinatePolicy:assembly?'declared-assembly':'unresolved',format,name,textHash:await importContentHash(text),contigCatalogHash:await importContentHash(assembly?contigs:null),...(assembly==='custom'?{baselineMinimumsHash:await importContentHash(minimums)}:{}),...(format==='vcf'?{referenceBaselineHash:await importContentHash(reference)}:{})};
 }
 const recordsOf=track=>Array.isArray(track?.features)?track.features:track?.features&&typeof track.features==='object'?[track.features]:[];
 export function isImportedTrack(track){return !!track?.importDataset||/^User (?:VCF )?import$/.test(track?.source||'')||recordsOf(track).some(f=>/^User (?:VCF )?import$/.test(f?.provenance?.source||''));}
