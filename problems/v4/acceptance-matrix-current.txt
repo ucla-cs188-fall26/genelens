@@ -1,6 +1,16 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest reverse-complement runtimeb8eddd4 (source95df425): index-D4Q6KB9e/
+ Scene-_9k5LBzc,750Node pass4943.9871ms/build18.76s. Focus82252 passes21/21
+ in41528.766ms. Explicit reverse-strand compact native pair old2bec->newb8:
+ typing p95Studio104->56ms/Immersive168->136ms; both still fail<50ms.
+ Reverse schema feedback111.3/141.6->87.1/86.5ms, editRAF fractions
+ .848360656/.843621399->.888888889/.907473310 still fail. All100 windows and
+ canonical edits verified. Same IntelIrisXeD3D11, diagnostics off; single ordered
+ pair, not repeated statistical certification and NOT forward relabeling.
+ Original reverse schema boundary-clamp fixture failure retained; test-only
+ 0c2a7d3 mirrors pan sign without changing counts/steps/assertions. AC42 open.
 Latest guide output eligibility runtime2bec: index-BF1fhYgv/Scene-DuWryvw6,
  root744Node pass5136.8037ms/build19.54s. Focus95491 passes20/20 in38006.396ms
  across both-layout eligibility/pending/history/selection, automatic and proposal

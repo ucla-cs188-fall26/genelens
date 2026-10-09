@@ -1725,3 +1725,32 @@ Guide output eligibility and adapter guard runtime2bec focused verification
     test-results/v4-eligibilitybaseline-Co3Txoaw-118c7b5-report.json
   Original failures/screenshots preserved, no fixture changes/retries. All
   browser processes terminal, held for root's quiet Node SHA benchmark.
+
+Explicit reverse-strand browser pair, runtimeb8eddd4 vs2bec
+  Frozen95df425/runtimeb8 snapshot72680daaa4774c0d9089eeb048b18182 assets
+  D4Q6KB9e/_9k5LBzc/BP39s4w8,750Node4943.9871ms/build18.76s. Focus82252
+  terminal21/21pass41528.766ms: nativeorientation4+compact12+zoom2+history2+
+  inlineeditor1. Report:v4-reversefocus-D4Q6KB9e-b8eddd4-report.json.
+  Exact95df test-only orientation support overlaid old2bec/BF1snapshot. Sequence
+  55976: oldnative1pass; oldschema fails first reverse pan at boundarycenter100.
+  Retained v4-reverse-schema-BF1fhYgv-2bec-report.json is NOT valid100window data.
+  Root-approved test-only0c2a7d3 mirrors reverse pan signs, keeping10alternations,
+  10px/foursteps, exactcenterchange and100windows. Five focusedtests pass.
+  Bothsnapshots overlaid samefix;82316 reruns oldschema then newnative/newschema,
+  allcaptures1pass. All strict gates exit1; no automatic retries/firstsampledrop.
+  All following report filenames have prefix test-results/v4-reverse-:
+    native-BF1fhYgv-2bec-report.json
+    schemafixed-BF1fhYgv-2bec-report.json
+    native-D4Q6KB9e-b8eddd4-report.json
+    schemafixed-D4Q6KB9e-b8eddd4-report.json
+  Explicit production-compact/reverse, all diagnostics off, actualIntelIrisXe
+  D3D11 in all4. Native40 all observed/no censored/missing: typing104/168ms old
+  versus56/136ms new (upper108/172 versus60/140), dock32/32 versus40/32passes.
+  Schema100 valid each: feedback111.3/141.6 versus87.1/86.5ms; editRAF fractions
+  .8483606557/.8436213992 versus.8888888889/.9074733096. New feedback meets100ms
+  but both layouts still fail95%frameproxy; native typing stillfails50ms.
+  Exact canonical reverse targets native[199,200), schema[199,200) and[59,60)
+  from actualpubliceditorbounds; displayedT/A maps canonicalA/T, single-event+
+  fullDNA verified. All compact protocols report zero fallback workspaceGETs.
+  Single ordered pair, not forward evidence or statistical certification.
+  All browsers terminal; held for root review, no fullregression launched.
