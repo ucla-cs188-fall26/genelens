@@ -1,5 +1,7 @@
 import {test, expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
+import {benchmarkOrientation} from './helpers/benchmark-orientation.js';
+import {benchmarkEditorReplacement} from './helpers/benchmark-editor-target.js';
 import {initialState, applyAction} from '../shared/model.js';
 import {startTimelineCapture,validateCompositorCapture} from './helpers/timeline-capture.js';
 import {prepareInputPhaseCapture,assertIsolatedPhaseCapture} from './helpers/input-phase-capture.js';
@@ -10,10 +12,12 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   assertIsolatedPhaseCapture(process.env);
   validateCompositorCapture(process.env);
   const acknowledgmentMode=benchmarkAcknowledgmentMode(process.env);
+  const orientation=benchmarkOrientation(process.env);
   const user = {id:'event-timing', name:'Synthetic timing', color:'#66dfb1'};
   const tracks = [{id:'genes', kind:'genes', label:'Synthetic genes', features:Array.from({length:400}, (_,i)=>({start:i*240,end:i*240+200,name:`gene-${i}`}))}, {id:'signal',kind:'acetylation',type:'wig',label:'Synthetic signal',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
   const state = applyAction(initialState(), {id:'seed',type:'load',payload:{genome:'custom',chrom:'event-timing',start:0,sequence:'ACGT'.repeat(25000),source:'SIMULATED',tracks}});
   state.view = {...state.view, span:200, center:100, sceneLevel:'sequence', dockOpen:true};
+  if(orientation.strand==='-')state.view.strand='-';
   const work = {id:'timing-work',owner:user.id,name:'Event Timing fixture',state,initial:structuredClone(state),events:[],revision:0,members:[user]};
   const acknowledgments=createBenchmarkAcknowledgments(acknowledgmentMode,work,user);
   const hash = value => createHash('sha256').update(value).digest('hex');
@@ -103,12 +107,18 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
       // Selection setup is outside measurement; the actual replacement is a
       // Playwright keyboard event with native trusted input/default action.
       await editor.focus();await editor.evaluate(el=>el.setSelectionRange(0,1));
-      const old=await editor.inputValue(),base=old[0]==='A'?'T':'A',revision=work.revision;
-      await begin({id:`${layout}-key-${i}`,layout,kind:'keyboard-substitution',eventName:'keydown',selector:'[aria-label="Edit DNA bases directly"]',expected:base});
+      const display=await editor.evaluate(node=>{const heading=node.closest('.inline-sequence-editor').querySelector('.inline-editor-heading');return {bounds:heading.querySelector('small').textContent,label:heading.querySelector('label').textContent,value:node.value,selectionStart:node.selectionStart,selectionEnd:node.selectionEnd};});
+      const target=benchmarkEditorReplacement(work.state,display),old=display.value,base=target.displayReplacement,revision=work.revision,beforeEdits=work.events.filter(event=>event.type==='edit').length;
+      expect(target.strand).toBe(orientation.strand);
+      const {expectedSequence,...editTarget}=target;
+      await begin({id:`${layout}-key-${i}`,layout,kind:'keyboard-substitution',eventName:'keydown',selector:'[aria-label="Edit DNA bases directly"]',expected:base,editTarget});
       await page.keyboard.press(base);
       await expect(editor).toHaveValue(base+old.slice(1));
       await expect.poll(()=>work.revision).toBeGreaterThan(revision);
       await end();
+      expect(work.state.sequence).toBe(expectedSequence);
+      const edits=work.events.filter(event=>event.type==='edit');expect(edits).toHaveLength(beforeEdits+1);
+      expect(edits.at(-1).payload).toMatchObject({start:target.start,end:target.end,sequence:target.sequence,strand:target.strand});
       await expect(panel.locator('[role=status]').first()).toContainText('ready');
     }
     for(let i=0;i<10;i++){
@@ -149,6 +159,7 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   if(cpuInstrumented)report.cpuInstrumentation={enabled:true,samplingIntervalUs:1000,clockAnchor,targetCertification:false,warning:'Profiling and two 20ms named clock markers change timing; diagnostic only. Markers occur outside measured operations. CDP brackets remain the fallback if named stack samples are absent or inconsistent; no exact shared-clock timestamp is claimed.'};
   if(timelineInstrumented)report.timelineInstrumentation=timelineMetadata;
   if(phaseCapture){report.phaseInstrumentation=await phaseCapture.stop();report.instrumented=true;if(report.phaseInstrumentation.combinedTimelineDiagnostic)report.diagnosticCombination={mode:'phase-and-timeline',targetCertification:false,purpose:'Correlate same-capture component bodies and commit markers with trace tasks; not exclusive reconciler CPU or performance acceptance.'};}
+  report.orientation=orientation;
   report.acknowledgmentProtocol=acknowledgments.snapshot();report.scope.acknowledgments=`${acknowledgmentMode}; route-mocked, not real-server persistence/latency`;report.protocolFailures=benchmarkProtocolFailures(report);
   if(commitInstrumented){const commits=await page.evaluate(()=>{const collector=window.__BIOLENS_COMMIT_DIAGNOSTIC__;collector.enabled=false;return {records:collector.records,count:collector.count,dropped:collector.dropped,triggers:collector.triggers||[],triggerCount:collector.triggerCount||0,triggersDropped:collector.triggersDropped||0};});report.commitInstrumentation={enabled:true,targetCertification:false,...commits,limitations:'Top-level useLayoutEffect commits, not render-attempt counts or component CPU durations. Fixed-label trigger markers identify setter/queue entry, not proof of exclusive causation. Operation association is the active benchmark window; later asynchronous commits are outside. Includes normal child-before-parent ordering and development StrictMode behavior if enabled.'};await testInfo.attach('component-commit-observations',{body:Buffer.from(JSON.stringify(report.commitInstrumentation)),contentType:'application/json'});}
   await testInfo.attach('event-timing-observations',{body:Buffer.from(JSON.stringify(report)),contentType:'application/json'});

@@ -1,0 +1,17 @@
+Explicit test-only benchmark orientation
+  BIOLENS_BENCHMARK_STRAND=forward|reverse; absent means forward, invalid values
+  fail before browser workload. Forward fixture state is unchanged. Reverse sets
+  initial view.strand before initial-state clone and fixture hash. No timed UI
+  strand toggle, added settling wait, discarded cold sample or workload reduction.
+  Native40 and schema2's100 windows keep their original operation order/counts.
+  Both reports declare orientation name/strand; each edit records public-heading
+  canonical bounds and strand, native selection and exact canonical replacement.
+  Native exact authoritative full-DNA/single-event assertions run after end() of
+  the measured visible interval; schema2 retains its existing exact edit oracle.
+  Public heading checks matter: ACGT-repeat is reverse-complement symmetric.
+  Reverse edits address the opposite end of the displayed canonical window;
+  they are a separately labeled workload, not forward measurements relabeled.
+  Gates validate declared orientation against canonical edit targets and print
+  it alongside protocol. Historical reports without the field remain explicitly
+  legacy-unspecified, preserving their existing verdicts without inferring strand.
+  Test-only source support, no browser measurements yet at implementation commit.

@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
+import {benchmarkOrientation} from './helpers/benchmark-orientation.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {installLocalFeedbackProbe} from './helpers/local-feedback-probe.js';
 import {localFeedbackBudgetFailures} from '../problems/v4/check-local-feedback-budget.mjs';
@@ -14,9 +15,11 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  test.setTimeout(540000);
  assertIsolatedPhaseCapture(process.env);
  const acknowledgmentMode=benchmarkAcknowledgmentMode(process.env);
+ const orientation=benchmarkOrientation(process.env);
  if(process.env.BIOLENS_LONG_FRAME_TRACE==='1'&&process.env.BIOLENS_CPU_PROFILE==='1')throw Error('Run observer and CPU diagnostics separately');
  const user={id:'perf',name:'Synthetic benchmark'},tracks=[{id:'synthetic-genes',kind:'genes',features:Array.from({length:400},(_,i)=>({start:i*240,end:i*240+200,name:'gene-'+i}))},{id:'synthetic-signal',kind:'acetylation',type:'wig',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'synthetic-benchmark',start:0,sequence:'ACGT'.repeat(25000),source:'SIMULATED',tracks}});state.view={...state.view,span:200,center:100,sceneLevel:'sequence',dockOpen:true};
+ if(orientation.strand==='-')state.view.strand='-';
  const work={id:'perf-work',owner:user.id,name:'Synthetic100kb benchmark',state,initial:structuredClone(state),events:[],revision:0,members:[user]},errors=[],unexpected=[];let scientific=0;
  const acknowledgments=createBenchmarkAcknowledgments(acknowledgmentMode,work,user);
  const sha=value=>createHash('sha256').update(value).digest('hex'),fixtureIdentity={sequence:sha(state.sequence),tracks:sha(JSON.stringify(tracks)),initialState:sha(JSON.stringify(state)),serialization:'UTF-8 sequence / JSON.stringify declared fixture order'};
@@ -49,6 +52,7 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
    await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');
    const display=await editor.evaluate(node=>{const heading=node.closest('.inline-sequence-editor').querySelector('.inline-editor-heading');return {bounds:heading.querySelector('small').textContent,label:heading.querySelector('label').textContent,value:node.value,selectionStart:node.selectionStart,selectionEnd:node.selectionEnd};});
    const target=benchmarkEditorReplacement(work.state,display),preEditIdentity=benchmarkPreEditIdentity(work.state),beforeEdits=work.events.filter(event=>event.type==='edit').length,{expectedSequence,...editTarget}=target;
+   expect(target.strand).toBe(orientation.strand);
    await measure(layout,'edit','keydown','[aria-label="Edit DNA bases directly"]',()=>editor.press(target.displayReplacement),expectedSequence,editTarget,preEditIdentity);
    await expect.poll(()=>work.state.sequence).toBe(expectedSequence);const edits=work.events.filter(event=>event.type==='edit');expect(edits).toHaveLength(beforeEdits+1);expect(edits.at(-1).payload).toMatchObject({start:target.start,end:target.end,sequence:target.sequence,strand:target.strand});
   }
@@ -68,6 +72,7 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  if(longFrameInstrumentation){report.longFrameInstrumentation=longFrameInstrumentation;report.instrumented=true;}
  if(phaseCapture){report.phaseInstrumentation=await phaseCapture.stop();report.instrumented=true;}
  report.effectiveProfiles={ids:effectiveProfileIds,count:effectiveProfileIds.length,sha256:sha(JSON.stringify([...effectiveProfileIds].sort())),scope:'Actual committed motif collection; each sample validates exact requested IDs and model-window coverage'};
+ report.orientation=orientation;
  report.acknowledgmentProtocol=acknowledgments.snapshot();report.scope.network=`Strict mocked HTTP; ${acknowledgmentMode}; no real server persistence/latency measurement`;report.protocolFailures=benchmarkProtocolFailures(report);
  report.budgetFailures=localFeedbackBudgetFailures(report);console.log('AUT42_RESULT '+JSON.stringify(report));await testInfo.attach('local-feedback-observation',{body:JSON.stringify(report),contentType:'application/json'});
  expect(report.protocolFailures).toEqual([]);expect(errors).toEqual([]);expect(unexpected).toEqual([]);expect(scientific).toBe(0);expect(report.editEvents).toBe(40);expect(report.operations.filter(op=>op.status!=='complete')).toEqual([]);

@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {benchmarkOrientationFailures,benchmarkOrientationLabel} from '../../e2e/helpers/benchmark-orientation.js';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -7,7 +8,7 @@ import {benchmarkProtocolFailures,benchmarkProtocolLabel} from '../../e2e/helper
 // DOM-result and RAF-callback targets only. Not visible acknowledgement,
 // compositor presentation, network latency or minimum-hardware certification.
 export function localFeedbackBudgetFailures(report){
-  const failures=benchmarkProtocolFailures(report);
+  const failures=[...benchmarkProtocolFailures(report),...benchmarkOrientationFailures(report)];
   const finite=value=>Number.isFinite(value)&&value>=0,operations=Array.isArray(report?.operations)?report.operations:[];
   const validWindow=op=>{
     const w=op?.frameWindow,times=w?.timestamps,intervals=w?.intervals;
@@ -49,5 +50,5 @@ export function localFeedbackBudgetFailures(report){
 }
 export function extractLocalFeedbackReports(value){const found=[];function visit(node){if(!node||typeof node!=='object')return;if(node.schema==='biolens-local-feedback-benchmark/2'){found.push(node);return;}if(typeof node.text==='string'&&node.text.startsWith('AUT42_RESULT ')){const report=JSON.parse(node.text.slice(13));if(report.schema==='biolens-local-feedback-benchmark/2')found.push(report);}for(const child of Object.values(node))if(child&&typeof child==='object')Array.isArray(child)?child.forEach(visit):visit(child);}visit(value);return found;}
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  try{const reports=extractLocalFeedbackReports(JSON.parse(readFileSync(process.argv[2],'utf8')));if(!reports.length)throw Error('No schema2 local feedback observations found.');let failed=false;for(const report of reports){const errors=localFeedbackBudgetFailures(report);failed||=errors.length>0;console.log(`[${benchmarkProtocolLabel(report)}] `+(errors.length?'FAIL DOM/RAF proxy budgets':'PASS DOM/RAF proxy budgets only'));for(const error of errors)console.error(error);}process.exitCode=failed?1:0;}catch(error){console.error(error.message);process.exitCode=1;}
+  try{const reports=extractLocalFeedbackReports(JSON.parse(readFileSync(process.argv[2],'utf8')));if(!reports.length)throw Error('No schema2 local feedback observations found.');let failed=false;for(const report of reports){const errors=localFeedbackBudgetFailures(report);failed||=errors.length>0;console.log(`[${benchmarkProtocolLabel(report)}; ${benchmarkOrientationLabel(report)}] `+(errors.length?'FAIL DOM/RAF proxy budgets':'PASS DOM/RAF proxy budgets only'));for(const error of errors)console.error(error);}process.exitCode=failed?1:0;}catch(error){console.error(error.message);process.exitCode=1;}
 }
