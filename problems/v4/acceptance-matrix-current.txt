@@ -2,6 +2,20 @@ V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
 Current checkpoint (supersedes the historical checkpoint below)
+ - Full frozen17182bb browser regression completed:356/356 unique cases pass
+   across20 fresh-server partitions,0duplicates/reporterrors/skips/flaky/unexpected.
+   Session62612 terminal0; elapsed across partitions913755.058ms. Root repeated
+   the union check and verified every case has exactly one actual passed result
+   with expectedStatus passed (no expected-failure or retry masking). Reports:
+   test-results/v4-full-DEwEMWEN-17182bb-part1-report.json through part20-report.json.
+   Assets:index-DEwEMWEN / GenomeScene-CYfE2GJS. This establishes functional
+   coverage on that build, NOT a native performance-target pass or newer-build pass.
+ - Newer renderer-only runtime cbdb218 with test-only d59364f is separately frozen:
+   index-NLSg7u7s / GenomeScene-B5GgtIja. Focused browser/performance checks pending.
+ - Latest runtime b437c50 adds single-serialization synchronous draft persistence:
+   630/630Node pass6212.864ms, productionbuild14.33s; index-CTV_Zb6J /
+   GenomeScene-De0yXcUL. Latest recovery/browser/performance checks remain pending.
+   No source/asset mixing or automatic transfer of earlier passes is intended.
  - Newest runtimebe25a4a:610/610Node tests pass4761.4886ms and production build
    passes19.20seconds; index-C2g4u6dt / GenomeScene-BwfUcPu5. All4pretrained
    recovery/history browser cases now pass13.11893seconds, zero page errors.
