@@ -23,3 +23,21 @@ must have explicit safe semantics rather than silently bypassing the control.
 Required tests include reconnect/reload, workspace isolation, pause between
 queued operations, in-flight acknowledgments and deliberate resume without
 duplicates. No implementation or acceptance claim yet.
+
+Follow-up after pause implementation checkpointfe02f8a: a second AUT24 gap remains.
+The API wrapper makes one fetch; App action failure retains recovery but schedules
+no retry; recovery drain returns pending at its first transient failure. Recovery
+starts only on activation, connectivity or pause changes. A503 followed by healthy
+service while continuously online therefore leaves the draft pending until an
+explicit Retry/reload/connectivity trigger. This does not provide the specified
+bounded automatic transient-failure recovery. Root and agent inspected the actual
+paths; no new browser reproduction has run. Existing manual recovery coverage is
+not evidence of an automatic timer policy.
+
+Next implementation must declare a finite transient retry episode, preserve exact
+stored requests, classify network/408/429/5xx versus conflicts/permanent errors,
+and recheck pause/live actor/workspace/offline conditions before each dispatch.
+Replay must suspend new dispatch but not erase an already-inflight acknowledgement.
+Exhaustion is visible and retains text; deliberate retry/resume can start another
+bounded episode. Timer injection should prove bounds and cancellation without
+real delays. This requirement remains open after the19 focused pause tests pass.
