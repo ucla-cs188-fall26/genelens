@@ -106,3 +106,52 @@ Follow-up focused verification (not a replacement full-suite claim)
   result and adds no coverage claim. No test server remains running from that run.
   Regenerated artifacts/spec2-evidence-card.png restored to committed baseline;
   retained v4 captures were not discarded.
+
+Monitoring, transcript primers and arrangements follow-up
+  Frozen index-CdeNXRUw / GenomeScene-74w1hM-X / worker-D1HslaBS /
+  CSS-CKTXRnr1: corrected focused13/13 passed59.7sec with the same isolation.
+  Report: test-results/v4-focused-rerun-CdeNXRUw-report.json.
+  Initial focused12 had10passes/2fixture failures58.5sec: the monitoring fixture
+  counted one-shot authorization-policy list discovery on panel remount as job
+  polling. Corrected counter observes scientific status endpoints; retained the
+  initial failure report test-results/v4-focused-CdeNXRUw-report.json.
+  Both layouts stop monitoring across panel/layout/reload with zero scientific
+  job status polls over30sec virtual-clock intervals; Resume restarts discovery
+  and subsequent timer polling; neither action submits or cancels scientific jobs.
+  Both layouts stage real GFF3 exon/UTR definitions, construct spliced transcript
+  primers, and expose two separate selectable amplicon segments excluding the
+  intron. Segment buttons show contextual cards; original DNA unchanged.
+  Layout arrangement controls persist separate widths, shelf order and density
+  across reload, with no document events. Prior phase/isoform/shared-scale/card
+  regression and benchmark cases also passed on this build.
+  Full102 launch deliberately held for ongoing protein server source stabilization;
+  these13 are focused coverage, not an assertion that the whole suite passed.
+
+Frozen snapshot complete regression and environment-corrected rerun
+  Source: git archive388d2d7; client index-CdeNXRUw / GenomeScene-74w1hM-X /
+  worker-D1HslaBS / CSS-CKTXRnr1. Current corrected102-case e2e files copied
+  into a private temporary snapshot; node_modules junction points to the same
+  installed dependencies. Main working-tree runtime edits cannot affect this run.
+  Full invocation:101passed/1failed,0skipped/0flaky,311.587sec;
+  start2026-10-09T06:59:43.393Z. Report:
+    test-results/v4-full-CdeNXRUw-388d2d7-report.json
+  Sole failure: research prototypes test used fallback global Python because the
+  snapshot initially lacked .venv; that interpreter lacks sklearn. Added a scoped
+  .venv junction to the installed main environment, without changing source.
+  Environment-corrected research.spec.js rerun:2/2passed22.7sec. Report:
+    test-results/v4-research-CdeNXRUw-388d2d7-report.json
+  Thus all102 unique cases have passed across the full invocation plus corrected
+  targeted rerun. This is not a claim of one uninterrupted clean102-case run.
+  All annotation, navigation, camera, import, editor, collaboration, replay,
+  evidence, automatic analysis, structure-job UI, layouts and new transcript/
+  scale/monitoring cases passed on the frozen snapshot. No later per-layer or
+  protein-overlay source changes are included in this verification claim.
+  Full-run live sequence118ms/overlay2637ms; zoom callback p9533.3ms/max116.7ms.
+  Dense100kb benchmark:40edits,41worker sends/done,0scientific requests/errors;
+  Studio/Immersive input p9517.8/18.7ms, edit-ready p9593.1/101.5ms;
+  worker p9552.1ms/full-first1354.8ms, acknowledgment p9548.1ms,
+  RAF p9533.3/max350.1ms. Software-renderer observations only.
+  Retained four v4 layout screenshots copied from snapshot and visually inspected
+  desktop/mobile Studio/Immersive. No obvious new shell break; 3D remains primary.
+  Other baseline PNG generation stayed inside the temporary snapshot; no main
+  baseline replacements needed restoration. Both owned servers exited normally.

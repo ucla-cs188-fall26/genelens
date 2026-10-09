@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { observeJobStatus, jobInputHash } from './job-history.js';
 import { normalizeSequence } from "../shared/alphafold.js";
+import {parseGappedProteinHsps} from '../shared/protein-alignment.js';
 
 const base = "https://www.ebi.ac.uk/Tools/services/rest/ncbiblast";
 const terminal = new Set(["completed", "failed"]);
@@ -53,7 +54,7 @@ export function parseProteinHits(output) {
       alignmentLength: identity ? Number(identity[2]) : null,
       evalue: Number.isFinite(evalue) ? evalue : null,
       bitScore: score ? Number(score[1]) : null,
-      statisticsScope: "first alignment segment (HSP), not whole-query identity" });
+      statisticsScope: "first alignment segment (HSP), not whole-query identity",alignments:parseGappedProteinHsps(block),alignmentsTruncated:(block.match(/\bScore\s*=/g)||[]).length>100 });
     if (hits.length === 25) break;
   }
   return { hits, noHits: /No hits found/i.test(output),

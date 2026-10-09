@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { api, download } from "./api.js";
 import { buildAlphaFold3, safeStructureUrl } from "../shared/alphafold.js";
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
@@ -20,6 +20,10 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
     [protein, setProtein] = field('protein', ""), [email, setEmail] = field('email', ""), [searchConsent, setSearchConsent] = useState(false);
   const [sequenceLinked, setSequenceLinked] = field('sequenceLinked', true);
   const [accessionLinked,setAccessionLinked]=field('accessionLinked',true);
+  const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
+  const [structureEvidence,setStructureEvidence]=useState([]);
+  useEffect(()=>{if(!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId).map(item=>[item.record.entryId,item.record])).values()]);},[structureEvidence]);
+  useEffect(()=>{let active=true;setStructureEvidence(work.structureEvidence||[]);if(!readOnly)api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active)onError(error.message);});return()=>{active=false;};},[work.id,readOnly]);
   const [authorization,setAuthorization]=useState({trigger:'user'});
   const afSubmission=useSubmissionIdentity(work.id,'alphafold3'), searchSubmission=useSubmissionIdentity(work.id,'protein-similarity');
   const monitored = useWorkspaceJobs(work.id);
@@ -46,7 +50,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
     try { await task(); } catch (e) { onError(e.message); } finally { setBusy(false); }
   }
   function input() { return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
-  async function lookup(id = accession) { setRecords(null); setAccession(id); setRecords(await api("/alphafold/database/" + encodeURIComponent(id.trim()))); }
+  async function lookup(id = accession,alignment=null) { setSelectedAlignment(alignment);setAccessionLinked(false);setRecords(null); setAccession(id); setRecords(await api("/alphafold/database/" + encodeURIComponent(id.trim()))); }
   useEffect(() => {
     if (!accessionLinked || proteinContext?.verifiedAccession !== true || !proteinContext.accession) return;
     setAccession(proteinContext.accession);
@@ -75,7 +79,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
         <h4>{record.uniprotDescription || record.entryId || record.modelEntityId || accession}</h4>
         <p>{record.organismScientificName} · residues {record.uniprotStart ?? "?"}–{record.uniprotEnd ?? "?"} · version {record.latestVersion ?? "?"}</p>
         <p>{record.toolUsed || "Prediction method not supplied"} · {record.entryId || record.modelEntityId} · reported global confidence {record.globalMetricValue ?? "not supplied"}</p>
-        <StructureMapping record={record} context={proteinContext}/>
+        <StructureMapping record={record} context={proteinContext} alignment={selectedAlignment} readOnly={readOnly} onError={onError} workspaceId={work.id} savedEvidence={structureEvidence.filter(item=>item.record?.entryId===record.entryId).at(-1)} onEvidence={item=>setStructureEvidence(previous=>[...previous.filter(record=>record.id!==item.id),item])}/>
         {[['mmCIF', record.cifUrl], ['PDB', record.pdbUrl], ['Confidence JSON', record.paeDocUrl]].map(([label, url]) => safeStructureUrl(url) && <a key={label} href={safeStructureUrl(url)} target="_blank" rel="noreferrer">{label} ↗ </a>)}
         {record.uniprotSequence && <button onClick={() => { setProtein(record.uniprotSequence); }}>Use protein for similarity search</button>}
       </article>) : <p>No database prediction found for this accession.</p>)}
@@ -98,6 +102,8 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
         {job.parsingWarning && <p>{job.parsingWarning}</p>}
         {(job.hits || []).map((hit, i) => <div key={hit.accession || i}>
           <button disabled={busy} onClick={() => run(() => lookup(hit.accession))}>Look up {hit.accession} in AlphaFold DB</button>
+          {(hit.alignments||[]).map(hsp=><button key={hsp.id} disabled={busy||hsp.status!=='parsed'} onClick={()=>run(()=>lookup(hit.accession,{jobId:job.id,querySequence:job.sequence,accession:hit.accession,hsp}))}>Map explicit alignment {hsp.id+1} to {hit.accession}{hsp.status!=='parsed'?' · incomplete':''}</button>)}
+          {hit.alignmentsTruncated&&<small>First 100 HSPs retained for this hit; additional alignments are not mapped.</small>}
           <p>{hit.identityPercent != null ? `${hit.identityPercent}% identity` : "Identity unavailable"} · alignment {hit.alignmentLength ?? "?"} aa · E-value {hit.evalue ?? "?"}. First alignment segment, not whole-query identity.</p>
         </div>)}
         {job.result && <button onClick={() => download("blast-" + job.id + ".txt", job.result, "text/plain")}>Download BLAST report</button>}
@@ -145,12 +151,27 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
   </section>;
 }
 
-function StructureMapping({record,context}) {
-  const mapping=structureResidueMapping(record,context);
+function StructureMapping({record,context,alignment,readOnly,onError,workspaceId,savedEvidence,onEvidence}) {
+  const [coordinateMap,setCoordinateMap]=useState(null),[loading,setLoading]=useState(false),epoch=useRef(0);
+  useEffect(()=>{epoch.current++;setCoordinateMap(null);setLoading(false);return()=>{epoch.current++;};},[record,readOnly]);
+  async function retrieve(){
+    if(readOnly||loading)return;const request=++epoch.current;setLoading(true);
+    try{const result=await api(`/workspaces/${workspaceId}/structure-evidence`,{accession:record.uniprotAccession||record.accession,entryId:record.entryId});if(epoch.current===request){setCoordinateMap(result.coordinateMap);onEvidence(result.evidence);}}
+    catch(error){if(epoch.current===request)onError(error.message);}finally{if(epoch.current===request)setLoading(false);}
+  }
+  const availableMap=coordinateMap||savedEvidence?.coordinateMap||record.coordinateMap;
+  const mapping=structureResidueMapping({...record,coordinateMap:availableMap},context,{alignment});
   return <div className="structure-residue-mapping"><p>Applicability: {mapping.status}. {mapping.reason}</p>
-    {mapping.coverage&&<><p>Reported structure coverage: residues {mapping.coverage.start}–{mapping.coverage.end} (one-based inclusive). {mapping.mapped.length} residues have CDS base mappings.</p>
+    <button disabled={readOnly||loading||!record.entryId||!(record.uniprotAccession||record.accession)} onClick={retrieve}>{loading?'Retrieving coordinates…':'Check actual structure coordinates'}</button>
+    <p>Coordinate availability: {mapping.coordinates.status}. {mapping.coordinates.reason}</p>
+    {mapping.coordinates.chains.length>0&&<p>{mapping.coordinates.chains.map(chain=>`Chain ${chain.labelAsymId} (author ${(chain.authAsymIds||[]).join(', ')||'unknown'}): ${chain.status} · ${chain.basis}`).join('; ')}</p>}
+    {savedEvidence&&<p>Recorded evidence: {savedEvidence.content}. Original workspace revision {savedEvidence.origin.revision}, sequence hash {savedEvidence.origin.sequenceHash}. {savedEvidence.omissionReason} Current correspondence is revalidated, not inferred from the saved revision.</p>}
+    {availableMap&&<><button onClick={()=>download(`${record.entryId}-coordinates.json`,JSON.stringify({entryId:record.entryId,coordinateMap:availableMap,mapping,evidence:savedEvidence},null,2),'application/json')}>Export coordinates and correspondence</button><p>SHA-256 {availableMap.provenance?.sha256} · retrieved {availableMap.provenance?.fetchedAt}. Predicted model coordinates, not measured conformation. Export retains models, alternate locations and occupancies.</p></>}
+    {mapping.coordinates.status==='sequence-validated'&&<details><summary>Coordinate presence by query residue</summary><p>Missing coordinates remain distinct from unavailable sequence correspondence. All mapped positions are included in the export.</p><ul>{mapping.mapped.slice(0,100).map(residue=><li key={residue.index}>Query {residue.index}: {residue.coordinates?.status||'unresolved'} · {(residue.coordinates?.chains||[]).map(chain=>`chain ${chain.labelAsymId}, label ${chain.labelSeqId}, author ${chain.authSeqId??'?'}${chain.insertionCode||''}, ${chain.status}, models [${chain.models.map(model=>model??'unspecified').join(', ')}], altlocs [${chain.alternateLocations.map(alt=>alt??'default').join(', ')}]`).join('; ')}</li>)}</ul></details>}
+    {mapping.coverage&&<><p>Reported target-protein fragment: residues {mapping.coverage.start}–{mapping.coverage.end} (one-based inclusive). {mapping.mapped.length} query residues have CDS base mappings. Metadata bounds do not verify chain coordinate availability or internal missing residues.</p>
+      {mapping.provenance&&<p>Alignment job {mapping.provenance.jobId} · HSP {mapping.provenance.hspId+1} · {mapping.provenance.source} · {mapping.provenance.version}. Confidence scores do not establish applicability or function.</p>}
       {mapping.unavailable.length>0&&<p>Unavailable ranges: {mapping.unavailable.map(range=>`${range.start}–${range.end}: ${range.reason}`).join('; ')}.</p>}
-      <details><summary>Residue-to-genome correspondence</summary><p>Base coordinates are zero-based. Inserted bases have no source coordinate; reference-derived flanks have no working coordinate.</p><ol>{mapping.mapped.slice(0,100).map(residue=><li key={residue.index}>Residue {residue.index} {residue.aminoAcid} ({residue.codon}) · working [{residue.bases.map(base=>base.working??'reference').join(', ')}] · source [{residue.bases.map(base=>base.source??'inserted').join(', ')}]</li>)}</ol>{mapping.mapped.length>100&&<small>First 100 mappings shown; complete correspondence remains available in the prepared transcript.</small>}</details>
+      <details><summary>Residue-to-genome correspondence</summary><p>Base coordinates are zero-based. Inserted bases have no source coordinate; reference-derived flanks have no working coordinate.</p><ol>{mapping.mapped.slice(0,100).map(residue=><li key={residue.index}>Residue {residue.index} {residue.aminoAcid}{residue.targetIndex?' → target '+residue.targetIndex+' '+residue.targetAminoAcid+(residue.identical?' (identical)':' (mismatch)'):''} ({residue.codon}) · working [{residue.bases.map(base=>base.working??'reference').join(', ')}] · source [{residue.bases.map(base=>base.source??'inserted').join(', ')}]</li>)}</ol>{mapping.mapped.length>100&&<small>First 100 mappings shown; complete correspondence remains available in the prepared transcript.</small>}</details>
       {mapping.stopCodon&&<small>The terminal stop codon remains in CDS mapping and is not a protein residue.</small>}
     </>}
   </div>;

@@ -11,7 +11,7 @@ async function fixture(page,{delayEdit=false}={}) {
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{
     localStorage.setItem('biolens:hints-dismissed','1');
-    localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false}));
+    if(!localStorage.getItem('biolens:automatic-local:v1'))localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false}));
   });
   await page.route('**/api/**',async route=>{
     const path=new URL(route.request().url()).pathname;let data=work;
@@ -31,6 +31,38 @@ async function fixture(page,{delayEdit=false}={}) {
 }
 const panel=page=>page.getByRole('region',{name:'Automatic local analysis'});
 async function openAutomatic(page){await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(panel(page)).toBeVisible();}
+
+for(const layout of ['Studio','Immersive'])test(`${layout}: one paused motif layer runs only on explicit request and never replays after reload`,async({page})=>{
+  const {work,errors,scientificRequests}=await fixture(page);
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+  const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+  if(!await editor.isVisible())await page.getByRole('button',{name:'Toggle sequence dock'}).click();
+  await openAutomatic(page);
+  const context=panel(page);
+  await expect(context.getByText(/Motifs · 1 sites/)).toBeVisible();
+  await context.locator('summary').filter({hasText:'Individual analysis refresh controls'}).click();
+  const motifs=context.getByRole('group',{name:'motifs',exact:true});
+  await motifs.getByRole('button',{name:'Pause motifs',exact:true}).click();
+  await editor.fill('GACTTC'+'C'.repeat(54));
+  await expect.poll(()=>work.state.sequence.slice(0,6)).toBe('GACTTC');
+  await expect(motifs.getByRole('status')).toHaveText('paused-stale');
+  await expect(page.locator('.scene')).not.toContainText('Automatic motifs · predictions');
+  await expect(context.locator('summary').filter({hasText:'Paused result snapshots (not active overlays)'})).toBeVisible();
+  await motifs.getByRole('button',{name:'Run motifs now',exact:true}).click();
+  await expect(motifs.getByRole('status')).toHaveText('ready');
+  await expect(context.getByText(/Motifs · 0 sites/)).toBeVisible();
+  await expect(motifs.getByRole('button',{name:'Resume motifs',exact:true})).toBeVisible();
+  await editor.fill('GAATTC'+'C'.repeat(54));
+  await expect(motifs.getByRole('status')).toHaveText('paused-stale');
+  await expect(page.locator('.scene')).not.toContainText('Automatic motifs · predictions');
+  await page.reload();await openAutomatic(page);
+  await context.locator('summary').filter({hasText:'Individual analysis refresh controls'}).click();
+  await expect(motifs.getByRole('button',{name:'Resume motifs',exact:true})).toBeVisible();
+  await expect(motifs.getByRole('status')).toHaveText('paused-stale');
+  await expect(context.getByText(/Motifs · 1 sites/)).toHaveCount(0);
+  await expect(page.locator('.scene')).not.toContainText('Automatic motifs · predictions');
+  expect(scientificRequests).toEqual([]);expect(errors).toEqual([]);
+});
 
 test('automatic motif scan breaks and restores after native edits, survives layouts, submits no scientific jobs',async({page})=>{
   const {work,errors,scientificRequests}=await fixture(page);

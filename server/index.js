@@ -47,6 +47,8 @@ import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob,
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
 import { dispatchComputation, reconcileComputationJob, installComputationPolicyRoutes } from './computation-policy.js';
 import { observeJobStatus } from './job-history.js';
+import { lookupAlphaFoldCoordinates } from './structure-files.js';
+import { retrieveStructureEvidence } from './structure-evidence.js';
 await init();
 const recoveredRemoteSubmission = new Set();
 // A restart must not blindly resubmit a request that the remote GPU may have accepted.
@@ -532,6 +534,7 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   w.state = imported; w.revision = w.events.length; w.importedFrom = { project: source.id, revision: source.revision, importedAt: Date.now() };
   // Inert provenance only: do not restore executable policies, jobs, or reservations.
   if (bundle.archive) w.archivedSnapshots = structuredClone(bundle.archive);
+  if(Array.isArray(source.structureEvidence)&&source.structureEvidence.length<=32&&Buffer.byteLength(JSON.stringify(source.structureEvidence))<=8_000_000)w.structureEvidence=structuredClone(source.structureEvidence);
   await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
@@ -571,6 +574,11 @@ app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConf
 app.get("/api/alphafold/database/:accession", authorize, limited, async (req, res) =>
   res.json(await lookupAlphaFold(req.params.accession)),
 );
+app.get('/api/alphafold/database/:accession/structure',authorize,limited,async(req,res)=>res.json(await lookupAlphaFoldCoordinates(req.params.accession,req.query.entryId)));
+app.get('/api/workspaces/:id/structure-evidence',authorize,(req,res)=>res.json(workspace(req).structureEvidence||[]));
+app.post('/api/workspaces/:id/structure-evidence',authorize,limited,async(req,res)=>{
+  const w=workspace(req);res.json(await retrieveStructureEvidence(w,req.body,()=>save({workspaceIds:[w.id]})));
+});
 app.get("/api/workspaces/:id/alphafold/jobs", authorize, (req, res) =>
   res.json(workspace(req).alphafoldJobs || []),
 );

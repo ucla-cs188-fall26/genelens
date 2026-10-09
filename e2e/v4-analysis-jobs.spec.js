@@ -11,7 +11,9 @@ async function fixture(page,{submissionStatuses=[],activeJob=false}={}){
   const requests=[],errors=[],primerRequests=[],pollRequests=[];page.on('pageerror',error=>{errors.push(error.message);console.log('ANALYSIS_PAGE_ERROR',error.message);});
   await page.route('**/api/**',async route=>{
     const path=new URL(route.request().url()).pathname,post=route.request().method()==='POST';let data=work;
-    if(!post&&/\/models$|\/alphafold\/jobs(?:\/[^/]+)?$|\/alphafold\/similarity$|\/computation-policies$/.test(path))pollRequests.push(path);
+    // Policy authorization controls also discover their list on panel mount;
+    // that one-shot read is not the workspace's active scientific-job monitor.
+    if(!post&&/\/models$|\/alphafold\/jobs(?:\/[^/]+)?$|\/alphafold\/similarity$/.test(path))pollRequests.push(path);
     if(post)requests.push({path,body:route.request().postDataJSON()});
     if(path==='/api/auth/me')data={user};
     else if(path==='/api/organisms')data=[];

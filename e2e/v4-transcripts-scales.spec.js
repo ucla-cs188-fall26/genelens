@@ -84,6 +84,8 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: spliced transcript prime
   const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
   await editor.focus();await editor.evaluate(node=>node.setSelectionRange(35,65));await editor.press('Shift');
   const panel=await automatic(page);
+  await panel.locator('summary').filter({hasText:'Individual analysis refresh controls'}).click();
+  await panel.getByRole('group',{name:'transcripts',exact:true}).getByRole('button',{name:'Pause transcripts',exact:true}).click();
   await panel.getByRole('checkbox',{name:'Primer geometry around exact selection',exact:true}).check();
   await panel.getByRole('combobox',{name:/Primer template/}).selectOption('transcript');
   await panel.getByRole('spinbutton',{name:'Primer length',exact:true}).fill('15');

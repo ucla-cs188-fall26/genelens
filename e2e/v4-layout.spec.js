@@ -26,6 +26,38 @@ async function fixture(page,{newUser=false}={}){
 }
 const switcher=page=>page.getByRole('group',{name:'Workspace layout'});
 const painted=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+
+test('layout-specific panel widths and shelf arrangement survive reload without document events',async({page})=>{
+  const {work,errors}=await fixture(page),before=work.events.length;
+  async function arrange(){
+    await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
+    await page.getByRole('button',{name:'Arrange this layout',exact:true}).click();
+    return page.getByRole('dialog',{name:/^Arrange .* layout$/});
+  }
+  const studio=await arrange();
+  await studio.getByRole('spinbutton',{name:/Properties width/}).fill('410');
+  await studio.getByRole('spinbutton',{name:/Tool panel width/}).fill('780');
+  await studio.getByRole('combobox',{name:/Tool shelf density/}).selectOption('compact');
+  await studio.getByRole('button',{name:'Move Highlight interval earlier',exact:true}).click();
+  await studio.getByRole('button',{name:/Close/}).click();
+  const rail=page.getByRole('toolbar',{name:'Viewport tools'}),app=page.locator('[data-layout]');
+  await expect(rail).toHaveAttribute('data-density','compact');
+  await expect.poll(()=>app.evaluate(node=>node.style.getPropertyValue('--inspector-width'))).toBe('410px');
+  await expect(rail.getByRole('button').nth(2)).toHaveAttribute('aria-label','Highlight interval');
+  await switcher(page).getByRole('button',{name:'Immersive',exact:true}).click();
+  await expect(rail).toHaveAttribute('data-density','comfortable');
+  await expect.poll(()=>app.evaluate(node=>node.style.getPropertyValue('--inspector-width'))).toBe('290px');
+  const immersive=await arrange();
+  await immersive.getByRole('spinbutton',{name:/Properties width/}).fill('330');
+  await immersive.getByRole('button',{name:/Close/}).click();
+  await page.reload();
+  await expect.poll(()=>app.evaluate(node=>node.style.getPropertyValue('--inspector-width'))).toBe('330px');
+  await switcher(page).getByRole('button',{name:'Studio',exact:true}).click();
+  await expect(rail).toHaveAttribute('data-density','compact');
+  await expect.poll(()=>app.evaluate(node=>node.style.getPropertyValue('--tools-width'))).toBe('780px');
+  await expect(rail.getByRole('button').nth(2)).toHaveAttribute('aria-label','Highlight interval');
+  expect(work.events.length).toBe(before);expect(errors).toEqual([]);
+});
 test('existing user retains Studio; layout changes reuse canvas and create no document events',async({page})=>{
   const {work,errors}=await fixture(page);
   await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','studio');

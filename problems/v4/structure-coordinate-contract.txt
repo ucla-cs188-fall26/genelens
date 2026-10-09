@@ -1,0 +1,47 @@
+AUT21 structure coordinate availability
+
+GET /api/alphafold/database/:accession/structure?entryId=... retrieves only an entry
+returned by the database metadata and its exact fixed-origin AlphaFold mmCIF URL.
+Redirects, arbitrary URLs, oversized responses and unsupported malformed CIF fail
+explicitly. Parsed results retain SHA-256, source URL, timestamp and metadata version.
+Cache: five minutes, 20 entries, 32 MB serialized results; requests coalesce per URL.
+
+Schema biolens-structure-coordinates/1 retains label/auth chain and sequence IDs,
+insertion codes, atom identities, xyz, occupancy, model, altloc and polymer sequence.
+Polymer sequence scheme or entity sequence + explicit chain identity is required.
+Atom numbering alone never reconstructs missing polymer residues.
+
+Target correspondence requires exact full-target or explicitly bounded fragment
+sequence equality and unique contiguous polymer positions. Fragment offsets are
+used only after this sequence validation. Explicit related-protein alignments use
+the verified HSP target index, never the query residue index. Author numbering is
+identity, not an assumed UniProt offset. Unknown/microheterogeneous chains remain
+unresolved. Missing coordinates do not erase valid sequence/CDS correspondence.
+
+Availability denotes at least one finite xyz atom with nonzero occupancy in any
+model/altloc. Null occupancy is retained as unspecified; invalid numeric occupancy
+outside [0,1] is rejected. It does not assert all atoms exist or biological function.
+The panel lists query availability and chain/model identities, with complete JSON
+export including raw coordinates and correspondence. Retrieval is explicit, never
+a prediction submission, and disabled in replay. Panel coordinate data is transient
+and server-cached, not silently persisted in localStorage.
+
+Durable evidence extension: explicit retrieval now POSTs to the authorized workspace
+structure-evidence endpoint. GET returns stored snapshots without provider execution.
+Workspace evidence retains original sequence hash/source/revision, metadata identity,
+map hash and retrieval provenance independently of sequence edits and prediction jobs.
+Panel reload/switch restores maps; archive export captures them in results.structures
+and explicit externalArtifacts.structureSnapshots. Import retains inert evidence.
+Limits: 32 snapshots, 8 MB total, 3 MB per bundled map. Larger maps remain explicit
+remote references with original-file checksum/resolver and omission reason; retrieval
+still returns the live map for separate export. Prior evidence is never evicted silently.
+Raw mmCIF bytes are not bundled even when the parsed coordinate map is included.
+
+Primary schema references:
+https://mmcif.wwpdb.org/docs/user-guide/guide.html
+https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v5_next.dic/Categories/pdbx_poly_seq_scheme.html
+https://mmcif.wwpdb.org/dictionaries/mmcif_ma.dic/Items/_pdbx_poly_seq_scheme.seq_id.html
+
+Remaining: no 3D protein atomic renderer; this path supplies validated coordinates
+and availability to the existing protein/CDS correspondence interface. No live
+database structure was fetched during the deterministic mocked tests.
