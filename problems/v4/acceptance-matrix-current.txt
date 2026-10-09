@@ -4,6 +4,15 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Runtime29655ab now implements annotation placement color reuse, live intended-draft
+history comparisons and explicit inspector GC denominator labeling. Full Node
+891/891 passed5404.0525ms; build19.50s passed index-BpXyIChs/Scene-u4L3XfQ2.
+Browser verification remains pending. Test-only328fe36 scopes an ambiguous
+annotation menu selector and closes the history panel before clicking editor
+Retry sync, preserving ordinary pointer interaction and all outcome assertions.
+Original browser failures are retained, not counted as passes. See
+annotation-style-reuse.txt and intended-draft-difference.txt.
+
 Latest integrated runtime8f6d414 implements AUT02 visible suggestion sources,
 AUT06/07 child retrieval provenance/version coherence and AUT08 original-reference
 VCF review. Full Node889/889 passed5392.2295ms, production build19.40s passed
