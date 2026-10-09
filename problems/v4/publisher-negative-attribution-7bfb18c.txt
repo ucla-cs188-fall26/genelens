@@ -1,0 +1,62 @@
+Publisher enqueue attribution and bounded App update inventory
+2026-10-09; read-only investigation
+
+Report test-results/v4-phasetimelinecompact-D0XvYQra-7bfb18c-report.json.
+Timeline is a PARTIAL attachment:20,971,520 bytes, truncated, EOFfalse,
+incomplete. No complete-trace claim or reconstructed missing tail. Phase has
+1323 render attempts/323 drops at1000 cap;807 commits,663 triggers,39 workers
+without other drops. Render cap ends during Immersive-key6. Findings use intact
+early Studio phase records only, not missing later renders treated as zero.
+
+Studio-key5 (milliseconds relative to recorded keydown):
+draft-clear enqueue4.3; input App commit14.4; onResults14.8 has no enqueue
+marker, correctly skipping the existing literal clear. Separate App render
+31.5/2.9 ms commits39. Worker arrives40.1, ack starts52.4, next actual publisher
+enqueue ready54.5. Thus no NEW publisher enqueue explains the31.5 root update.
+Pre-key immediate-31.1 and ready-15.1 have commits-24.3/-12. Earlier queued lane
+rebasing is not excluded, but not established. Reconcile63.2 is later, after
+acknowledgment, and cannot cause31.5. Studio-key4 similarly has draft-clear3,
+commit5.7, extra App14.2..18.5 with no new enqueue; worker14 overlaps, so that
+window alone cannot separate sources. No runtime change follows these negatives.
+
+Imported hooks/state inventory (source locations may shift with feature work)
+- useLayoutPreferences: src/use-layout-preferences.js17/22 setValue; pending
+  changes28/45; storage errors19/24. Focus tracking53 publishes only when saved
+  focus descriptor changes. Identity initialization returns for same user.
+  Ordinary typing at an already-focused textarea does not itself call save.
+- useEvidenceTracks: src/useEvidenceTracks.js23 effect returns immediately for
+  custom genomes used by fixture; network/loading setResult paths not active.
+- useWorkspaceField: App bulk preview uses useSyncExternalStore. Its setter is
+  supplied to editor bulk/correction preview actions; ordinary one-base native
+  commit does not write that field. Storage subscription could render App only
+  upon a relevant store publication, not a generic draft change.
+- useWorkspaceJobLifecycle only has an effect keyed workspace/replay; App does
+  not subscribe through useWorkspaceJobs. No per-edit App job-state subscription.
+- useReducedMotion subscribes to a media-query external store, not edit state.
+- useCommitDiagnostic/useResourceSnapshot are observation/ref effects; no App
+  state setter. actionStatus subscribers are isolated status children, so pending
+  and recovery count publication is not assumed to render App.
+- App draft-clear effect303 already has a diagnostic marker; it is absent at
+  the unexplained early update. Resume range/selected effect312 schedules250ms
+  localStorage save, normally no setState; only storage failure sets notice.
+  Bulk initial resume setters run once per workspace. Search dependencies do
+  not include range/draft; custom overview and streaming effects return early.
+  Playback is inactive. Keyboard shortcut handler returns for textarea targets.
+
+Concrete candidate outside imported hooks
+SceneInteraction.jsx265-273 useFrame projects selectedRange, rounding screen
+position for a change key that also contains offset/kind/exact/visibility.
+Changed key invokes onEditAnchor(value). App passes setEditAnchor directly
+(around2052), but reads editAnchor ONLY for local lens left/top (2098-2099).
+The callback is still active when the dock is open and the lens is not mounted.
+Each native caret change alters offset, so the next frame can enqueue an App
+update that has no visible anchor consumer. This structurally matches a late
+pre-ack root update, but the current markers do not prove it caused31.5ms.
+
+Smallest discriminator is one fixed diagnostic at actual onEditAnchor dispatch,
+not blanket instrumentation of all App setters. If confirmed, keep latest
+projection in a ref while lens hidden and publish only for mounted lens (with
+immediate initialization on opening), or isolate lens anchor state in its own
+consumer. Must preserve bulk-preview lens, camera/aspect changes, hidden/visible
+transitions, owner/source reset and exact lens placement. No such runtime
+optimization or new marker is implemented in this read-only task.
