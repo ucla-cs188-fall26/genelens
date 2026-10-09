@@ -1,0 +1,26 @@
+import {readFileSync,readdirSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+
+const defaultRoot=fileURLToPath(new URL('../',import.meta.url));
+// Deliberately excludes data, credentials, generated artifacts and user files.
+const roots=['src','shared','server','ml','research/src'];
+const files=['package.json','package-lock.json','vite.config.js'];
+export function buildLineage(root=defaultRoot) {
+  const entries=[];
+  function visit(relative){
+    let children;try{children=readdirSync(path.join(root,relative),{withFileTypes:true});}catch(error){if(error.code==='ENOENT')return;throw error;}
+    for(const child of children){if(child.isSymbolicLink()||child.name==='__pycache__'||child.name==='node_modules')continue;const name=relative+'/'+child.name;if(child.isDirectory())visit(name);else if(/\.(?:js|jsx|mjs|py|css|json)$/.test(name))entries.push(name);}
+  }
+  roots.forEach(visit);
+  for(const file of files){try{readFileSync(path.join(root,file));entries.push(file);}catch(error){if(error.code!=='ENOENT')throw error;}}
+  const hash=createHash('sha256');
+  for(const name of entries.sort()){const bytes=readFileSync(path.join(root,name));hash.update(name+'\0'+bytes.length+'\0');hash.update(bytes);}
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore'],windowsHide:true}).trim();
+  let revision=null,sourceDirty=null;
+  try{if(path.resolve(git('rev-parse','--show-toplevel')).toLowerCase()===path.resolve(root).toLowerCase()){revision=git('rev-parse','HEAD');sourceDirty=Boolean(git('status','--porcelain','--',...roots,...files));}}catch{}
+  const version=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8')).version;
+  return Object.freeze({name:'BioLens',version,revision,sourceDirty,sourceTreeSha256:hash.digest('hex'),sourceFiles:entries.length,identityScope:'application source and dependency lock; excludes datasets, weights, environment and external providers'});
+}

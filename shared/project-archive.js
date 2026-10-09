@@ -1,4 +1,5 @@
 import { inputHash, analysisCurrency } from './analysis-run.js';
+import {applicationLineage} from './application-lineage.js';
 import { replacementDifference } from './sequence-proposal.js';
 
 // JSON normalization makes hashes identical before and after download/import.
@@ -34,6 +35,7 @@ export async function createProjectArchive(workspace, { evidence = null, automat
     availability: 'recorded-snapshot-only',
   }));
   const sections = {
+    application: applicationLineage(),
     document: work,
     sequences: { working: state.sequence, reference: state.reference ?? null, source: state.source ?? null, sourceManifest: state.sourceManifest ?? null, revision: state.sequenceRevision ?? null, unknownBaseCount: (state.sequence.match(/[^ACGT]/gi) || []).length },
     annotations: { intervals: state.annotations || [], freeform: state.freeformAnnotations || [], deleted: state.deletedAnnotations || [], library: state.annotationLibrary || [] },

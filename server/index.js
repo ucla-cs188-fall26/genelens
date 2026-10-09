@@ -1,4 +1,5 @@
 import express from "express";
+import './runtime-lineage.js';
 import http from "node:http";
 import crypto from "node:crypto";
 import path from "node:path";

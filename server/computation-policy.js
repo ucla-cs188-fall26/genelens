@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import {applicationLineage} from '../shared/application-lineage.js';
 import { canonicalInput } from '../shared/analysis-run.js';
 import { observeJobStatus } from './job-history.js';
 
@@ -57,7 +58,7 @@ export function reserveComputation(workspace, userId, { action, provider, input,
     if (prior.filter(run => outstanding.has(run.status)).length >= policy.maxConcurrent) reject('Computation policy concurrency budget is reserved.');
   } else if (authorization.trigger && authorization.trigger !== 'user') reject('Automatic computation requires a matching named policy.');
   if (workspace.computationRuns.length >= 1000) reject('Computation history limit reached; export and use a new workspace.');
-  const run = { id: requestId, workspaceId: workspace.id, userId, action, provider, input: structuredClone(input), context: structuredClone(context), inputHash, trigger: policy ? 'policy' : 'user', policyId: policy?.id || null, status: 'reserved', createdAt: now, updatedAt: now };
+  const run = { id: requestId, workspaceId: workspace.id, userId, action, provider, input: structuredClone(input), context: structuredClone(context), inputHash, application:applicationLineage(), trigger: policy ? 'policy' : 'user', policyId: policy?.id || null, status: 'reserved', createdAt: now, updatedAt: now };
   observeJobStatus(run,{source:'reservation',at:now});
   workspace.computationRuns.push(run);
   return { run, existing: false };
