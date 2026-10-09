@@ -22,3 +22,11 @@ authored in v4-pending-guide-freshness.spec.js but not run by this agent: real
 server documents, synthetic saved run, response held before edit dispatch, exact
 guide absence/measured-gene retention and immutable server history assertions.
 There is no claim that older frozen browser evidence covers this change.
+Integrated verification118c7b5
+Root full742Node tests pass4843.5266ms, no failures/skips. Production build
+passes19.31s: index-Co3Txoaw / GenomeScene-Cz1f5GwM / TrainingPanel-CRPKCa9R;
+automatic worker-C293VYb6 unchanged. Independent review confirms live-only
+inspected-run override, unchanged owner/locus draft checks and immutable stored
+results. Focused browser checks and old-runtime negative control are authorized
+but not yet completed. No new performance acceptance claim.
+
