@@ -1,0 +1,48 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createViewportEvidenceReader,projectViewportEvidence,selectViewportEvidence} from '../src/evidence-projection-cache.js';
+import {visibleEvidenceFragments} from '../src/scene-targets.js';
+import {isSignalTrack,projectSignal,projectIntervals,signalMaximum} from '../src/track-projection.js';
+import {withoutDisplayedGuideSites} from '../shared/guide-presentation.js';
+const same=(a,b)=>Boolean(a&&b&&(a.id&&b.id?a.id===b.id:a.name===b.name&&(a.recordStart??a.start)===(b.recordStart??b.start)));
+function oracle(input,selected,fullOverflow){
+  return input.tracks.filter(t=>(!input.excludeGenes||t.kind!=='genes')&&input.overlays[t.kind]!==false&&input.overlays[t.id]!==false).map(track=>{
+    const visible=visibleEvidenceFragments(input.displayedGuides?withoutDisplayedGuideSites(track,input.displayedGuides):track.features||[],input.min,input.max),signal=isSignalTrack(track);
+    const projected=signal?projectSignal(visible,input.min,input.max,input.limit):projectIntervals(visible,input.min,input.max,input.limit);
+    const exact=visible.find(f=>same(f,selected));if(exact&&!projected.some(f=>same(f,exact)))projected.unshift(exact);
+    const index=projected.findIndex(f=>same(f,selected));
+    return {...track,signal,maximum:input.maxima?input.maxima.get(track.id):signalMaximum(track.features,track),features:index>=input.limit?[projected[index],...projected.slice(0,input.limit-1)]:projected.slice(0,input.limit),overflow:projected.length>input.limit?(fullOverflow?projected:projected.slice(input.limit)):[],truncated:track.truncated||projected.length>input.limit,visibleCount:visible.length};
+  });
+}
+const features=Array.from({length:120},(_,i)=>({id:'f'+i,name:'record'+i,start:i*3,end:i*3+8,value:i%3===0?0:i%2?-i:i,...(i%7?{}:{mappedSegments:[{start:i*3,end:i*3+2},{start:i*3+5,end:i*3+8}]})}));
+test('viewport cache preserves original selected-record, signed signal, fragment and overflow semantics',()=>{
+  const tracks=[{id:'signal',kind:'signal',type:'bigWig',features,scaleLock:[-20,30]},{id:'interval',kind:'custom',features},{id:'genes',kind:'genes',features}];
+  for(const fullOverflow of [false,true])for(const limit of [1,3,40])for(const min of [0,90,200]){
+    const input={tracks,overlays:{},min,max:min+140,limit,excludeGenes:fullOverflow};
+    const reader=createViewportEvidenceReader(),projection=reader(input),snapshot=structuredClone(projection);
+    for(const selected of [null,features[0],features[32],features[70],{kind:'Selection',name:'Selected sequence',start:min+3,end:min+4},null]){
+      assert.deepEqual(selectViewportEvidence(reader({...input,selected}),selected,limit,{fullOverflow}),oracle(input,selected,fullOverflow));
+      assert.equal(reader(input),projection);assert.deepEqual(projection,snapshot);
+    }
+  }
+});
+test('only actual viewport projection dependencies invalidate the single-entry reader',()=>{
+  let calls=0;const reader=createViewportEvidenceReader(input=>{calls++;return projectViewportEvidence(input);});
+  const input={tracks:[{id:'a',kind:'custom',features}],overlays:{},min:0,max:100,limit:10};
+  const first=reader(input);
+  for(let i=0;i<20;i++)assert.equal(reader({...input,selected:{start:i},layout:i%2?'studio':'immersive'}),first);
+  assert.equal(calls,1);
+  for(const patch of [{tracks:[...input.tracks]},{overlays:{a:false}},{min:1},{max:200},{limit:3},{excludeGenes:true},{displayedGuides:[]},{maxima:new Map([['a',5]])}]){
+    reader(input);const before=calls;reader({...input,...patch});assert.equal(calls,before+1);
+  }
+});
+
+test('guide suppression and changed immutable source/scale use fresh projection without mutating old output',()=>{
+  const input={tracks:[{id:'guides',kind:'custom',presentation:'guide-binding-sites',runId:'r',features:[{id:'a',sourceRecordId:'a',start:1,end:5},{id:'b',sourceRecordId:'b',start:6,end:10}]}],overlays:{},min:0,max:20,limit:1,displayedGuides:[{runId:'r',g:{id:'a'}}],maxima:new Map([['guides',7]])};
+  const reader=createViewportEvidenceReader(),first=reader(input),snapshot=structuredClone(first);
+  assert.deepEqual(selectViewportEvidence(first,{id:'b'},1),oracle(input,{id:'b'},false));
+  assert.equal(first[0].visible.length,1);
+  const changed={...input,tracks:input.tracks.map(t=>({...t,sourceVersion:'new',features:[...t.features,{id:'c',start:11,end:15}]})),maxima:new Map([['guides',9]])};
+  assert.deepEqual(selectViewportEvidence(reader(changed),{id:'c'},1),oracle(changed,{id:'c'},false));
+  assert.deepEqual(first,snapshot);
+});

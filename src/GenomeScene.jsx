@@ -9,8 +9,9 @@ import { BASE_COLORS, complement } from "../shared/model.js";
 import { genomicPan, sequenceBase } from "../shared/sequence-navigation.js";
 import { sequenceRevision } from "../shared/coordinate-model.js";
 import { guideReferenceMatch } from '../shared/guide-geometry.js';
-import { displayedGuideComplexes, withoutDisplayedGuideSites } from '../shared/guide-presentation.js';
-import { isSignalTrack, projectSignal, projectIntervals, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
+import { displayedGuideComplexes } from '../shared/guide-presentation.js';
+import { isSignalTrack, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
+import {createViewportEvidenceReader,selectViewportEvidence,prioritizeEvidence as prioritizeSelected} from './evidence-projection-cache.js';
 import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
@@ -18,7 +19,7 @@ import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
 import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
-import { localXAtCoordinate, annotationFragments, visibleEvidenceFragments, semanticDetail } from "./scene-targets.js";
+import { localXAtCoordinate, annotationFragments, semanticDetail } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 const PresentationBudgetContext=createContext(presentationBudgets.full);
 function RenderLoadGovernor({onTier}) {
@@ -53,8 +54,6 @@ function trackContextLabel(track){
   if(track.kind==="methylation"&&!isSignalTrack(track))return "Methylation sites/probes (not beta values)";
   return track.kind==="acetylation"?"Acetylation":track.kind==="genes"?"Gene annotations":track.kind;
 }
-function sameRecord(a,b){return Boolean(a&&b&&(a.id&&b.id?a.id===b.id:a.name===b.name&&(a.recordStart??a.start)===(b.recordStart??b.start)));}
-function prioritizeSelected(records,selected,limit){const index=records.findIndex(record=>sameRecord(record,selected));return index>=limit?[records[index],...records.slice(0,limit-1)]:records.slice(0,limit);}
 function OverflowChoice({records,label,onSelect,onNavigate}){
   const [page,setPage]=useState(0),pageCount=Math.max(1,Math.ceil(records.length/100)),current=Math.min(page,pageCount-1);
   return <label className="scene-user">{label}<select aria-label={`Focus ${label}`} value="" onChange={event=>{
@@ -96,12 +95,9 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
     }
     return [...named.values()].sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   },[matches,chromosomeOverview,data?.tracks,min,max,view.center]);
-  const tracks=useMemo(()=>(data?.tracks||[]).filter(track=>track.kind!=="genes"&&state.overlays[track.kind]!==false&&state.overlays[track.id]!==false).map(track=>{
-    const visible=visibleEvidenceFragments(track.features||[],min,max),signal=isSignalTrack(track);
-    const projected=signal?projectSignal(visible,min,max,binLimit):projectIntervals(visible,min,max,binLimit);
-    const exactSelected=visible.find(feature=>sameRecord(feature,selectedFeature));if(exactSelected&&!projected.some(feature=>sameRecord(feature,exactSelected)))projected.unshift(exactSelected);
-    return {...track,signal,maximum:signalMaximum(track.features,track),features:prioritizeSelected(projected,selectedFeature,binLimit),overflow:projected.length>binLimit?projected:[],visibleCount:visible.length,truncated:track.truncated||projected.length>binLimit};
-  }),[data?.tracks,state.overlays,min,max,selectedFeature,binLimit]);
+  const readProjection=useMemo(()=>createViewportEvidenceReader(),[]);
+  const projection=readProjection({tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,excludeGenes:true});
+  const tracks=useMemo(()=>selectViewportEvidence(projection,selectedFeature,binLimit,{fullOverflow:true}),[projection,selectedFeature,binLimit]);
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
     {!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
@@ -362,16 +358,9 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   );
   const trackMaxima=useMemo(()=>new Map((data?.tracks||[]).map(track=>[track.id,signalMaximum(track.features,track)])),[data?.tracks]);
   const guideComplexes=useMemo(()=>displayedGuideComplexes(state,min,max),[state.analyses,state.overlays,state.chrom,min,max]);
-  const projectedTracks=useMemo(()=>(data?.tracks||[])
-    .filter(track=>state.overlays[track.kind]!==false&&state.overlays[track.id]!==false)
-    .map(track=>{
-      const visible=visibleEvidenceFragments(withoutDisplayedGuideSites(track,guideComplexes.displayed),min,max);
-      const signal=isSignalTrack(track);
-      const projected=signal?projectSignal(visible,min,max,binLimit):projectIntervals(visible,min,max,binLimit);
-      const exactSelected=visible.find(feature=>sameRecord(feature,selectedFeature));if(exactSelected&&!projected.some(feature=>sameRecord(feature,exactSelected)))projected.unshift(exactSelected);
-      return {...track,signal,maximum:trackMaxima.get(track.id),features:prioritizeSelected(projected,selectedFeature,binLimit),
-        overflow:projected.length>binLimit?projected.slice(binLimit):[],truncated:track.truncated||projected.length>binLimit,visibleCount:visible.length};
-    }),[data?.tracks,trackMaxima,state.overlays,min,max,selectedFeature,binLimit,guideComplexes]);
+  const readProjection=useMemo(()=>createViewportEvidenceReader(),[]);
+  const projection=readProjection({tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,maxima:trackMaxima});
+  const projectedTracks=useMemo(()=>selectViewportEvidence(projection,selectedFeature,binLimit),[projection,selectedFeature,binLimit]);
   const geneMarkers=useMemo(()=>{
     const genes=new Map();
     for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of track.features.filter(feature=>feature.geometry!=='summary')){
@@ -852,8 +841,11 @@ export default function GenomeScene(props) {
     {renderTier!=='full'&&<div role="status" data-render-tier={renderTier} style={{position:'absolute',left:65,bottom:22,zIndex:6,fontSize:11,pointerEvents:'none'}}>Rendering: {renderTier} detail · scheduling load adaptation; scientific data and exact targets unchanged</div>}
     <div ref={htmlPortal} data-scene-html-portal style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:4,isolation:"isolate"}}/>
     {!interactiveReady&&<div role="status" style={{position:"absolute",inset:0,zIndex:7,display:"grid",placeItems:"center",background:props.view.theme==="light"?"#e8edf3":"#252a30",pointerEvents:"auto"}}>Loading interactive 3D view…</div>}
+    {/* ResizeObserver also uses react-use-measure's scroll callback; avoid
+        Fiber's default 50ms delay leaving layout projection stale. */}
     <Canvas
       style={{visibility:interactiveReady?"visible":"hidden"}}
+      resize={{debounce:{scroll:0,resize:0}}}
       frameloop="demand"
       camera={{ position: [0, 2, 21], fov: 36 }}
       dpr={[1, presentationBudgets[renderTier].dpr]}
