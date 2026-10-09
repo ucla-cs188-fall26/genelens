@@ -18,6 +18,38 @@ async function choose(page,id){const control=page.getByRole('combobox',{name:'Se
 function clean(f){expect(f.errors).toEqual([]);expect(f.scientific).toEqual([]);}
 
 for(const layout of ['Studio','Immersive']){
+  test(`${layout}: coalesced own acknowledgment and collaborator edit converge textarea and automatic result to accepted DNA`,async({page,browser},testInfo)=>{
+    const original='GAATTC'+'C'.repeat(90),f=await fixture(page,layout,{sequence:original});
+    const invite=await(await page.request.post(`/api/workspaces/${f.a.id}/invite`,{data:{role:'editor'}})).json();
+    const peer=await browser.newContext(),auth=await(await peer.request.post('/api/auth/guest',{data:{}})).json();
+    expect((await peer.request.post('/api/join',{data:{invite:invite.invite}})).ok()).toBeTruthy();
+    // Deliberately disconnected live channel: no connectToServer means neither
+    // O nor C can arrive via socket before the coalesced HTTP acknowledgment.
+    // Otherwise a fast O broadcast could clear the draft and mask this regression.
+    let blockedSockets=0;await page.routeWebSocket('**/*',socket=>{blockedSockets++;socket.onMessage(()=>{});});
+    await page.addInitScript(()=>localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false})));
+    let release;const gate=new Promise(resolve=>release=resolve),attempts=[],timeline=[];
+    const finalDNA='GAATTC'+'C'.repeat(89)+'T';let accepted;
+    await page.route(`**/api/workspaces/${f.a.id}/events`,async route=>{
+      const body=route.request().postDataJSON();if(body.type!=='edit')return route.continue();attempts.push(body);await gate;
+      const response=await route.fetch({postData:JSON.stringify({...body,compact:false})});expect(response.ok()).toBeTruthy();const own=await response.json();
+      const current=await f.read(f.a.id),otherId=crypto.randomUUID();
+      const other=await peer.request.post(`/api/workspaces/${f.a.id}/events`,{data:{id:otherId,revision:current.revision,type:'edit',payload:{start:0,end:original.length,sequence:finalDNA}}});expect(other.ok()).toBeTruthy();
+      accepted=await f.read(f.a.id);timeline.push({phase:'accepted-coalesced-response',ownId:own.event.id,otherId,revision:accepted.revision,sequence:accepted.state.sequence});
+      // Both edits really reached the server. Deliver the earlier own event with
+      // the later accepted workspace, modeling a coalesced snapshot acknowledgment.
+      await route.fulfill({json:{workspace:accepted,event:own.event}});
+    });
+    const panel=page.getByRole('region',{name:'Automatic local analysis'});
+    try{
+      await f.open();await expect.poll(()=>blockedSockets).toBeGreaterThan(0);await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(panel.getByText(/Motifs · 1 sites/)).toBeVisible();
+      await replaceFirst(f.editor,'C');await expect.poll(()=>attempts.length).toBe(1);await expect(panel.getByText(/Motifs · 0 sites/)).toBeVisible();
+      const retained=decodeEditorDraftSync(await page.evaluate(key=>localStorage.getItem(key),f.key(f.a.id)));expect(retained.status).toBe('ready');expect(retained.draft.journal.operations.map(operation=>operation.id)).toEqual([attempts[0].id]);release();
+      await expect.poll(()=>accepted?.state.sequence).toBe(finalDNA);await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),f.key(f.a.id))).toBeNull();
+      await expect(f.editor).toHaveValue(finalDNA);await expect(panel.getByText(/Intended local draft/)).toHaveCount(0);await expect(panel.getByText(/Motifs · 1 sites/)).toBeVisible();
+      const saved=await f.read(f.a.id),edits=saved.events.filter(event=>event.type==='edit');expect(edits).toHaveLength(2);expect(edits[0].id).toBe(attempts[0].id);expect(edits[1].userId).toBe(auth.user.id);expect(edits[1].payload.sequence).toBe(finalDNA);expect(saved.state.sequence).toBe(finalDNA);expect(attempts).toHaveLength(1);clean(f);
+    }finally{try{await testInfo.attach('coalesced-acknowledgment',{contentType:'application/json',body:JSON.stringify({timeline,attempts,accepted,blockedSockets,scope:'Live channel disconnected; real saved edits delivered through coalesced HTTP snapshot.'})});}finally{release();await peer.close();}}
+  });
   test(`${layout}: first successful acknowledgment preserves a newer pending draft journal and automatic motif result`,async({page},testInfo)=>{
     const original='GAATTC'+'C'.repeat(90),f=await fixture(page,layout,{sequence:original}),attempts=[],timeline=[];
     await page.addInitScript(()=>localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false})));
