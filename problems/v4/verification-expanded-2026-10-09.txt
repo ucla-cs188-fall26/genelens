@@ -1805,3 +1805,24 @@ Currentprojection combined PHASE+TIMELINE diagnostic
   trace monotonicmicroseconds through namedUserTiming marks, not assumed equal
   origins. No CPUProfiler/COMMIT/COMPOSITOR/LoAF/resource instrumentation.
   All browser processes terminal, no successor authorized/launched.
+
+Selection-only partial binding c189a52 real-worker browser verification
+  Test8cfd977 over committedc189/304b importfix, frozen651d6a124327400ab0783f48971d484d
+  matching index-CMiBhUpj/Scene-B1Jw1RDd, root761Node4946.7032ms/build19.52s.
+  Newbothlayout tests hold real automatic-worker responses at delivery, never
+  replace computation. Range change retains exact motif/source and motif lane;
+  stale selection/guides/primers absent with pendingrange metadata, full release
+  restores latest selection. DNA edit whileheld invalidates activeoldlayers;
+  original archive evidence may remain provenance-bound, never rebound current.
+  Exactrealserver singleedit and no scientificPOST verified; finally releasesall.
+  Focus12114 terminal18/18pass44.6s: new2+automatic8+pending2+exactscene4+zoom2.
+    test-results/v4-partialfocus-CMiBhUpj-c189a52-report.json
+  Quietforward compact nativeGPU diagnosticsoff74846 terminal0, bothcapturespass.
+    test-results/v4-forward-native-CMiBhUpj-c189a52-report.json
+    test-results/v4-forward-schema-CMiBhUpj-c189a52-report.json
+  Native40complete14937.371ms, strictgate1 typing72/128ms upper76/132, docks40/32
+  pass. Schema100complete52904.306ms strictgate0 feedback56.8/56.4ms, editRAF
+  .9708737864/.9775641026, allotherwindows pass. ActualIntelIrisXeD3D11 andzero
+  fallbackGETs, no missing/censorednative or discardedfirstsample. No demonstrated
+  typingimprovement/overallAC42 completion. Futureprojectionreader mainchanges
+  excluded from frozenruntime. All browsers terminal and held for next handoff.
