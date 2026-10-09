@@ -19,3 +19,10 @@ Unit coverage includes separate assemblies/contigs, explicit scope, mixed import
 records, genome aliases, singleton legacy features, malformed feature payloads,
 conflicts and JSON/checksum roundtrip. Browser execution belongs to continuity;
 this correction is not claimed covered by the older frozen full-suite run.
+
+Root integration of9637db9:714/714 Node tests pass8505.7591ms, zero failed,
+skipped or cancelled. Build72359terminal0 in19.10s; index-Bkje5SOr /
+GenomeScene-Cy7BaCRV /TrainingPanel-CPLcPBgD, workerC293VYb6 unchanged.
+The ongoing362-case browser run remains frozen5c97ce4. A separate exact-build
+archive provenance browser check is assigned before claiming this fix verified
+through the UI. The build/test duration is not a performance acceptance result.
