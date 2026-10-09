@@ -235,9 +235,9 @@ export default function App() {
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const statusIdentity=useRef(null);
   const automaticPublicationContext=useRef(null);
-  // Controlled scheduling comparison: retain identical publication/ownership and
-  // archive projection, changing only ready-result presentation priority.
-  const [automaticPublisher]=useState(()=>createAutomaticPublisher({setPresentation:setAutomaticResult,transition:apply=>apply(),readContext:()=>automaticPublicationContext.current}));
+  // Ready result rendering is interruptible; source invalidation stays urgent.
+  // Matched priority comparisons improved frame budgets, not typing latency.
+  const [automaticPublisher]=useState(()=>createAutomaticPublisher({setPresentation:setAutomaticResult,transition:startTransition,readContext:()=>automaticPublicationContext.current}));
   statusIdentity.current={workspaceId:work?.id,userId:user?.id};
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
