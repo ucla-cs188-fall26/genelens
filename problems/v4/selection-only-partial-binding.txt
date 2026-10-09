@@ -1,0 +1,31 @@
+Selection-only partial binding (2026-10-09)
+
+The existing complete-result binder remains unchanged. When the global key
+differs solely because the selection changed, a separately labelled partial
+presentation can retain ready, unpaused motifs/ORFs/transcript outputs. The
+selection summary is absent, with an explicit pending target envelope; guides
+and primers are absent and their layer states pending. Overall hook status
+remains pending until the ordinary latest-only worker completion arrives.
+
+Eligibility compares trusted locally dispatched input, not worker-echoed input.
+All non-range top-level fields and all state fields require exact immutable
+identity/value equality. Small recreated coverage envelopes receive a bounded
+structural comparison (128 nodes); no sequence JSON serialization or payload
+traversal is introduced. Source/revision/mapping changes conservatively reject
+reuse. Explicit whole-analysis refresh nonce must also match. Replay/disabled
+and catalog-loading hooks do not bind partial results. Failed completions and
+paused/failed/unresolved layers cannot be revived. Full worker scheduling and
+late-completion cancellation are unchanged; storage is one dispatched capture
+and one accepted completion, released with the hook.
+
+Partial metadata accompanies the result through publication and archive capture;
+UI explicitly identifies the pending selection. This is not a complete result,
+nor a measured performance improvement. Motif numerical scans were already
+cached. Automatic track projection still reconstructs track/hit wrappers and
+is a separate identity concern.
+
+Focused tests cover retained payload identity, missing stale selection/guides/
+primers, immutable original results, JSON roundtrip disclosure, complete binder
+oracle, owner/source/settings/mapping/coverage rejection, refresh nonce, inactive
+layers, trusted dispatch provenance, and stale latest-only responses. Mounted
+browser verification and latency comparison remain pending root integration.

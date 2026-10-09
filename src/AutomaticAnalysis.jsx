@@ -21,6 +21,7 @@ import {persistentAnalysisSettings,requestAnalysisLayer,executionLayerControls} 
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
 import {beginPhaseRender,endPhaseRender,phaseDiagnosticTask,recordWorkerPhase} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
+import {bindSelectionOnlyResult} from '../shared/selection-only-binding.js';
 
 const EMPTY_MODELS=[];
 const EMPTY_SEGMENTS=[];
@@ -84,8 +85,9 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const segmentsToken=useMemo(()=>JSON.stringify(state.sequenceRevision?.segments),[state.sequenceRevision?.segments]);
   const key=useMemo(()=>localExecutionKey(input),localExecutionDependencies(input,segmentsToken)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
   const queueRef=useRef(null);
+  const refreshNonce=useRef(nonce);
   useEffect(()=>{
-    let worker;
+    let worker,dispatched=null;
     const createWorker=()=>{
       const next=new Worker(new URL('./automatic-analysis.worker.js',import.meta.url),{type:'module'});
       worker=next;
@@ -94,12 +96,13 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     };
     // Recreate a failed worker only for a new request, never an unbounded
     // crash/restart loop when the script or execution environment is broken.
-    const queue=createLatestOnlyController({send:task=>{if(!worker)createWorker();worker.postMessage(phaseDiagnosticTask(globalThis.window,task));},publish:setCompleted});
+    const queue=createLatestOnlyController({send:task=>{dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current};if(!worker)createWorker();worker.postMessage(phaseDiagnosticTask(globalThis.window,task));},publish:message=>setCompleted({...message,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null})});
     queueRef.current=queue;
-    return()=>{queue.dispose();worker?.terminate();queueRef.current=null;};
+    return()=>{queue.dispose();worker?.terminate();dispatched=null;queueRef.current=null;};
   },[]);
   useEffect(()=>{
     const queue=queueRef.current;queue?.invalidate();
+    refreshNonce.current=nonce;
     if(!enabled||settings.paused||settings.catalogPending||!state.sequence)return;
     // The passive effect already runs after commit. The latest-only controller
     // bounds bursts to one active and one replaceable pending request; a second
@@ -108,7 +111,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     return()=>{queue?.invalidate();};
   },[key,nonce,settings.paused,enabled]);
   const current=completed?.key===key;
-  const boundResult=useMemo(()=>enabled&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending]);
+  const boundResult=useMemo(()=>enabled&&!settings.catalogPending?(bindLocalResult(completed,input,key)||bindSelectionOnlyResult(completed,input,nonce)):null,[completed,input,key,nonce,state.sequenceRevision?.id,enabled,settings.catalogPending]);
   return {status:!enabled?'disabled during replay':!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:boundResult,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
 }
 
@@ -173,6 +176,7 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
     {coverage&&<p>Coverage [{coverage.start}, {coverage.end}): {coverage.scope}. {coverage.boundaryPolicy}</p>}
     <div><label><input type="checkbox" checked={settings.paused} onChange={event=>update({paused:event.target.checked})}/> Pause local refresh</label> <button disabled={settings.paused||!enabled} onClick={analysis.runNow}>Run now</button></div>
     {analysis.error&&<p role="alert">{analysis.error}</p>}
+    {result?.presentation?.status==='partial-pending'&&<p role="status">{result.presentation.reason} Selection summary is pending for {result.presentation.selection.range?`[${result.presentation.selection.range.start}, ${result.presentation.selection.range.end})`:'no selected interval'}.</p>}
     <AnalysisLayerControls settings={settings} states={result?.layerStates} onChange={update} onRun={id=>setLayerRequests(previous=>requestAnalysisLayer(previous,owner,id))} disabled={!enabled||settings.paused}/>
     {!!result?.frozenLayers&&Object.keys(result.frozenLayers).length>0&&<details {...disclosure('frozen-layers')}><summary>Paused result snapshots (not active overlays)</summary><p>These outputs retain their original inputs. They cannot be selected or used as current scientific results until refreshed.</p>{Object.entries(result.frozenLayers).map(([id,snapshot])=><details key={id}><summary>{id} · {snapshot.status}</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify({source:{...snapshot.source,sequence:undefined},status:snapshot.status},null,2)}</pre><button onClick={()=>download(`biolens-paused-${id}.json`,JSON.stringify(snapshot,null,2))}>Export original {id} snapshot</button></details>)}</details>}
     {!!transcripts.length&&<fieldset><legend>Overlapping transcript isoforms</legend><label>Preferred transcript <select value={transcripts.some(model=>transcriptSelectionKey(model)===preferredTranscript)?preferredTranscript:''} onChange={event=>setPreferredTranscript(event.target.value)}><option value="">Selected transcript or first available</option>{transcripts.map(model=><option key={transcriptSelectionKey(model)} value={transcriptSelectionKey(model)}>{model.name||model.id} · {model.id} · {model.version||'version unspecified'} · {model.strand} strand</option>)}</select></label><small>Preference selects the protein handoff; all {transcripts.length} loaded overlapping isoforms remain in consequence analysis. This is not a claim of complete annotation coverage.</small></fieldset>}
