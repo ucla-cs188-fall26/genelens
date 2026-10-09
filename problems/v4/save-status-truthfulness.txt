@@ -28,3 +28,11 @@ Current C8eAhSmT/60fe focus and quiet timing exclude this later status change.
  Original focus21passes/2blocked-discard failures remains preserved; corrected
  focus23 now passes. Status-specific browser assertions and full build follow
  the current isolated timing window.
+
+Root integration checkpoint, source4862ea8/runtimee8d44f4:
+ npm test:772/772 pass, zero failures/skips/cancellations,5005.861ms.
+ npm run build:exit0,20.22s; index-CzJNGm78.js,
+ GenomeScene-Bm-_v7dh.js,TrainingPanel-MC7kt2wj.js;
+ automatic-analysis.worker-C293VYb6.js unchanged.
+ Status-specific browser assertions and focused integration are still pending.
+ This does not extend the older frozenbe083 full380 result to the new runtime.
