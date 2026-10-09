@@ -53,9 +53,11 @@ A06: corrected full-target replacement. v4-long-selection asserts400-base
   retained preview across reload/replay and invalid-input correction. Those cases
   pass in the28-case b9944ad editor batch; no visible-window clamping remains in
   the exercised paths. Atomic paste gets separate transaction boundaries.
-A07: ExactGenomicTools numeric/keyboard + SceneInteraction snap/drag paths exist.
-  spec2-immersive asserts numeric0/96 and pointer stable neighbor identity, NOT
-  drag and keyboard both exactly boundary105. Equivalence verification missing.
+A07: v4-exact-scene-targets now verifies numeric/keyboard and actual canvas
+  pointer placement at boundary105 with full stable anchor equality in both
+  layouts. Four exact-scene cases pass on frozenb9944ad (includes A13 below).
+  Initial fixture clicks hit the numeric pin's HTML label rather than canvas;
+  corrected point has the same genomic X and an explicit canvas hit assertion.
 A08: coordinate-model deleted point/interval tests retain unresolved historical
   identity; annotation manager restore tests exist. No silent disappearance claim.
 A09: spec2-immersive reverse insertion independently expects AACG -> AAGTCG;
@@ -68,13 +70,18 @@ A10: SceneInteraction latches owner/target; v4-gesture-matrix asserts one operat
 A11: spec2-immersive draws locus sketch, checks stored plane/anchor/points, orbits,
   reloads; Face sketch preserves anchor. Full locus relocation attachment remains
   a narrower source/unit guarantee than the complete browser journey.
-A12: TrackInstances transcript exon/CDS/UTR rendering; transcript-model and
-  v4-transcripts-scales tests validate split codons/isoforms. Visual distinction
-  and exact picked exon/CDS identity require more than resulting protein text.
+A12: direct renderer audit found a concrete implementation gap: GeneView draws
+  uniform whole-exon boxes and GeneSpanMarker supplies whole-exon instances,
+  without distinguishing CDS/UTR geometry. GeneView exon picks omit transcript
+  and segment identities. Existing transcript-model/translation tests do not
+  prove these visual semantics. Renderer/helper correction and exact 3D picking
+  tests are in progress; A12 is NOT complete.
 A13: track-projection tests negative/zero/missing; spec2 scene picks negative;
   v4-transcripts-scales asserts explicit locks preserve measurements. New reference
-  records test covers independent scaling. Zero archive proof is not exact zero
-  geometry picking; that remains a specific verification gap.
+  records test covers independent scaling. v4-exact-scene-targets now picks an
+  actual zero baseline in both layouts, verifies Value0, then proves a null
+  record produces no invented measurement and repicks zero. The4/4 exact-scene
+  final pass is frozenb9944ad, not newest-runtime certification.
 A14: evidence-completion tests bounded subdivision, distinct colocated records,
   terminal partial fallback; evidence-broker retains unsupported/partial results.
 A15: replay dense summary test asserts original records retained; WorkspaceTools
