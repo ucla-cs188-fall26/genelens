@@ -1,0 +1,45 @@
+Dock timeline triage (existing capture; no new workload execution)
+Report: test-results/v4-phasetimelinecompact-wqPtYmLU-25ad782-report.json
+Reproduce: node problems/v4/analyze-interaction-timeline.mjs <report> --kind dock-toggle
+Default analyzer still selects keyboard-substitution. Optional dock mode matches
+click EventTiming, not keydown. Both use next matching async end and clock marks.
+
+Clock120 marks median offset485740806.502ms, range .420–.589 within that second.
+All10 Studio dock operations have captured render records (indices506–643),
+before the1000-render cap. Whole capture has327 dropped render records later;
+these cannot be treated as zero work for later operations. Commit/native/trace
+semantics are distinct; no CPU samples or compositor-photon measurements here.
+
+Diagnostic Studio dock EventTiming values:32,32,24,32,24,32,24,32,16,16ms.
+Thus this instrumented capture does NOT reproduce quiet dock p9548ms/upper52.
+Exact trace spans range14.198–33.636ms. Click dispatch duration3.543–11.348ms;
+event timestamp→click processing start0.883–6.904ms includes earlier pointer/
+focus work, not necessarily idle input queuing. Post-click-processing remainder
+7.218–21.093ms includes rendering/task scheduling; it is NOT all GPU/presentation.
+
+Layout interval unions0.479–4.998ms; UpdateLayoutTree .826–2.933ms; Paint
+.144–1.666ms. These categories and JS task durations overlap; do not sum them.
+Opening typically has2.35–2.96ms layout versus later closing .48–.77ms, with
+first closing4.998ms exceptional. CPU scope is recorded events, not entire cost.
+
+Most useful concrete observation: every Studio dock window has a late second
+App render beginning ~10–30ms after native timestamp, after initial click render/
+commit. First click also has focusin3.278ms and an earlier App commit at+5.5ms
+before click commit+9.1ms. Other click renders span~2.5–8.3ms inclusive React
+FunctionCall tasks, while instrumented App body alone is only~0.5–3.3ms. Fiber
+and reconciliation/commit are not measured by App body stamps alone.
+
+Source-confirmed immediate path: App.setDockOpen calls setKeepDraftDock(false)
+and useLayoutPreferences.setPresentation. That hook synchronously serializes
+and persists layout then setValue; focusin independently persists a changed
+lastFocus descriptor. Dock also changes CameraFraming view offset. None proves
+the identity/cause of the repeated late App update in this capture: no trigger
+attachment is present. Do not remove durability or camera framing speculatively.
+
+Best next step if dock remains slow after current selection candidate: narrowly
+attribute late App update through existing opt-in named triggers at layout-save,
+focus-save and relevant publication/resize callbacks, or inspect existing source
+maps for those exact task locations. Preserve same workload and quiet comparison.
+The new selection-intent candidate may affect native selection callbacks, but
+this trace does not establish a dock benefit. No runtime optimization proposed
+on timing alone; no attribution of the unexplained remainder to GPU as fact.
