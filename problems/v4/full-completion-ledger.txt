@@ -2,6 +2,12 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+New research presentation checkpoint: explicit warnings distinguish failed months
+from feasible time-limited solutions, with direct monthly status/gap disclosure.
+No scientific model/limit changed. Full560Node tests pass4187.138ms and build
+19.10s (index-D6mMWRcn/GenomeScene-Djw0jmbV/ResearchPanel-CeI6uPMt). Browser
+verification of this newer presentation remains pending. Frozenb9944ad full276
+browser regression and corrected rare benchmark remain independently running.
 Latest focused browser runtimeb9944ad/Ct48WzP2:43unique cases pass across9compact/
 mixed,28editor/recovery,4collaborativeundo,2keyboardjourney. Fixture-only initial
 failures corrected without changing runtime/assertion scope. Full regression and

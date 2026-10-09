@@ -6,11 +6,13 @@ import {
   Download,
   LineChart,
   CheckCircle2,
+  AlertTriangle,
   Loader2,
 } from "lucide-react";
 import { api, download } from "./api.js";
 import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
 import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
+import {researchSolverWarning} from '../shared/research-solver-warning.js';
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import { workspaceJobs } from './use-workspace-jobs.js';
@@ -131,7 +133,8 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
   }
   const prefix = kind === "tissue" ? "tissue" : kind,
     files = artifacts.filter((a) => a.name.startsWith(prefix)),
-    metrics = result?.metrics || result;
+    metrics = result?.metrics || result,
+    solverWarning=researchSolverWarning(result);
   let activeInput;try{activeInput=JSON.parse(input);}catch{activeInput=null;}
   const currency=analysisCurrency(runManifest,state,activeInput);
   async function publishSimulation(options={}){try{await onPublishSimulation?.(nanoporeSceneWindow(result,runManifest,options));}catch(error){onError(error.message);}}
@@ -266,10 +269,10 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
           ) : (
             <>
               <div className="solver-status">
-                <CheckCircle2 size={18} />
+                {solverWarning?<AlertTriangle size={18}/>:<CheckCircle2 size={18} />}
                 <div>
                   <strong>
-                    {result.status || metrics.status || "Complete"}
+                    {solverWarning?.title || result.status || metrics.status || "Complete"}
                   </strong>
                   <span>
                     {result.method || metrics.policy || "Simulation model"} ·{" "}
@@ -279,6 +282,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
                   </span>
                 </div>
               </div>
+              {solverWarning&&<p role="alert">{solverWarning.message}</p>}
               <div className="research-metrics">
                 {Object.entries(metrics)
                   .filter(
@@ -343,6 +347,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
                 />
               )}
               {[
+                "monthly",
                 "selected",
                 "groups",
                 "breakpoint_coverage",
