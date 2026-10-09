@@ -13,14 +13,21 @@ cross-locus browsing without construct replacement, original 3D result geometry,
 zero inspection document writes, and retained failed-save drafts/selection.
 Original setup/locator failures and real missing-scene-container error are
 recorded in result-source-navigation.txt, not relabeled successful runs.
-Full402 census90020 is running across92 files/23 fresh-server partitions on
-frozen72b4ee1; no full pass is claimed before terminal/strict unique-case audit.
+Full402 census90020 terminated exit1 across92 files/23 fresh-server partitions
+on frozen72b4ee1. Root strict audit:402 unique,400 single passes,2 single-attempt
+failures, no duplicates/report errors. This is not a full pass.
 Reports v4-full-C4pS-BvV-72b4ee1-partN-report.json. The current runtime has not
 received a new quiet latency capture; measured7050 results below remain failing.
 Interim census finding: part4 endpoint-handle drag assertion failed (native
 selection length remained4 rather than increasing); the original report is
 retained. Cause is under investigation, not classified as a fixture issue.
-The unchanged census continues; partial results do not establish a full pass.
+The second failure is Immersive optimization/primer keyboard-run focus in
+v4-tool-parity.spec.js. Both original failures remain preserved and under
+investigation. Endpoint diagnostic86744 runs the same runtime with only the
+committed1dbc4e9 test correction. It terminated exit1: lens remains visible
+20seconds after Close, before camera/drag actions. No page errors; saved and
+native ranges unchanged. This narrows the defect to close/visibility behavior
+but does not yet establish its cause. Original and diagnostic reports retained.
 
 New source audit contradicts complete AUT08 acceptance: ImportPreview parses
 against the browsed assembly, but import-tracks reparses against working DNA's

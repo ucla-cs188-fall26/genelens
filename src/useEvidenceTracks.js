@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api.js';
+import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';
 import { enabledTrackIntents } from '../shared/browsing.js';
 import { evidenceTiles, mergeEvidenceTiles } from '../shared/evidence-viewport.js';
 import { EvidenceCache } from '../shared/evidence-cache.js';
@@ -40,7 +41,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
           }
           if (intent.source && intent.source !== 'UCSC') {
             const saved = state.tracks.find(track => track.id === intent.id);
-            tracks[index] = { ...intent, ...saved, features: (saved?.features || []).filter(feature => (!feature.anchor?.contig || feature.anchor.contig === location.chrom) && feature.end > start && feature.start < end) };
+            tracks[index] = isImportedTrack(saved)?sourceScopedImportedTracks([{...intent,...saved}],location)[0]:{ ...intent, ...saved, features: (saved?.features || []).filter(feature => (!feature.anchor?.contig || feature.anchor.contig === location.chrom) && feature.end > start && feature.start < end) };
             if (!dead) setResult({ key, tracks: [...tracks] });
             return;
           }

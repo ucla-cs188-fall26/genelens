@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { detectImportFormat } from '../shared/import-detection.js';
+import { createImportContext,customImportBaseline } from '../shared/import-source-context.js';
 import { parseImportInWorker } from "./parse-import-worker.js";
 import { parseIntervalSelection } from "../shared/selection-input.js";
 const annotationCoordinates = annotation => annotation.anchor?.domain === 'reference'
@@ -100,18 +101,22 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError }) 
   </section>;
 }
 
-export function ImportPreview({ state, chromosomes, onImport, onError }) {
+export function ImportPreview({ state, chromosomes, workspaceId, revision, onImport, onError }) {
+  const [assemblyMode,setAssemblyMode]=useState('displayed');
+  const assembly=assemblyMode==='displayed'?state.genome:null;
   const [format, setFormat] = useState("auto"), [text, setText] = useState(""), [prepared, setPrepared] = useState(null), [name, setName] = useState("Imported data"), [saving, setSaving] = useState(false), [parseError,setParseError]=useState('');
   const controller = useRef(null), scheduled=useRef(null), epoch=useRef(0),fileEpoch=useRef(0), [parsing, setParsing] = useState(false);
   const detection=useMemo(()=>detectImportFormat(text),[text]),resolvedFormat=format==='auto'?detection.format:format;
-  const contigsKey=JSON.stringify(state.genome==='custom'?{[state.chrom]:state.sequence.length}:Object.fromEntries(chromosomes.map(c=>[c.name,c.size])));
-  const inputKey=JSON.stringify([text,resolvedFormat,name,state.genome,state.chrom,contigsKey]);
+  const customBaseline=customImportBaseline(state);
+  const contigsKey=JSON.stringify(state.genome==='custom'?customBaseline?.contigs||{}:Object.fromEntries(chromosomes.map(c=>[c.name,c.size])));
+  const minimumsKey=JSON.stringify(customBaseline?.minimums||null);
+  const inputKey=JSON.stringify([workspaceId,revision,text,resolvedFormat,name,assembly,state.chrom,contigsKey,minimumsKey]);
   const preview=prepared?.key===inputKey?prepared.result:null;
   useEffect(() => () => {epoch.current++;fileEpoch.current++;controller.current?.abort();}, []);
   useEffect(()=>{controller.current?.abort();epoch.current++;setPrepared(null);setParseError('');setParsing(false);if(!resolvedFormat||!text.trim())return;scheduled.current=setTimeout(()=>inspect(),300);return()=>{clearTimeout(scheduled.current);controller.current?.abort();epoch.current++;};},[inputKey]);
   async function inspect() {
     if(!resolvedFormat)return;clearTimeout(scheduled.current);controller.current?.abort();const generation=++epoch.current;controller.current = new AbortController();setPrepared(null);setParseError('');setParsing(true);
-    try { const result=await parseImportInWorker(text, { format:resolvedFormat, assembly: state.genome, name, contigs:JSON.parse(contigsKey) }, { signal: controller.current.signal });if(generation===epoch.current)setPrepared({key:inputKey,result}); }
+    try { if(assembly==='custom'&&!customBaseline&&!['fasta','project'].includes(resolvedFormat))throw new Error('Original custom baseline unavailable. Choose unresolved assembly explicitly.');const minimums=assembly==='custom'?JSON.parse(minimumsKey):undefined;const result=await parseImportInWorker(text, { format:resolvedFormat, assembly, allowUnresolved:!assembly, name, contigs:assembly?JSON.parse(contigsKey):undefined,minimums }, { signal: controller.current.signal });const context=await createImportContext({workspaceId,revision,assembly,contigs:JSON.parse(contigsKey),minimums,format:resolvedFormat,name,text});if(generation===epoch.current)setPrepared({key:inputKey,result,context}); }
     catch (error) { if(generation===epoch.current&&error.name!=="AbortError")setParseError(error.message); }
     finally { if(generation===epoch.current)setParsing(false); }
   }
@@ -119,14 +124,17 @@ export function ImportPreview({ state, chromosomes, onImport, onError }) {
   function replaceText(value){fileEpoch.current++;setText(value);}
   return <section className="import-preview" aria-label="Import staging area" onDragOver={event=>{event.preventDefault();}} onDrop={event=>{event.preventDefault();if(saving)return;const files=event.dataTransfer.files;if(files.length>1){onError('Drop one file at a time; records within a file remain separate.');return;}if(files.length)readFile(files[0]);else replaceText(event.dataTransfer.getData('text/plain'));}}><label>Format <select aria-label="Import format" disabled={saving} value={format} onChange={e => setFormat(e.target.value)}><option value="auto">Detect from content</option>{["fasta", "bed", "gff3", "gtf", "vcf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
     <p role="status">{format==='auto'?`${detection.status}${resolvedFormat?` · ${resolvedFormat.toUpperCase()}`:''}: ${detection.reason}`:`Explicit ${format.toUpperCase()} parser; automatic detection will not replace your choice.`} Drop or paste to stage; only Import previewed data creates records.</p>
+    <label>Interval assembly <select aria-label="Import assembly" disabled={saving} value={assemblyMode} onChange={e=>setAssemblyMode(e.target.value)}><option value="displayed">Displayed assembly: {state.genome}</option><option value="unresolved">Unknown assembly — retain unmapped</option></select></label>
+    {!assembly&&<p>All accepted records are retained, but cannot be displayed or interpreted at genomic locations until their assembly is resolved.</p>}
+    {assembly==='custom'&&<p>{customBaseline?`Custom intervals use original baseline [${customBaseline.start}, ${customBaseline.end}), not edited DNA coordinates.`:'Original custom baseline unavailable; select unknown assembly to retain unmapped records.'}</p>}
     <input aria-label="Import name" disabled={saving} value={name} onChange={e => setName(e.target.value)}/>
     <input aria-label="Choose import file" disabled={saving} type="file" accept=".fa,.fasta,.bed,.gff,.gff3,.gtf,.vcf,.json" onChange={e=>readFile(e.target.files?.[0])}/>
     <textarea aria-label="Import content" disabled={saving} rows={8} value={text} onChange={e=>replaceText(e.target.value)} placeholder="Paste sequence, intervals, gene features or a BioLens project"/>
     <button disabled={parsing||!resolvedFormat||!text.trim()||saving} onClick={inspect}>{parsing ? "Parsing import…" : "Preview import"}</button>{parsing && <button onClick={() => {epoch.current++;controller.current.abort();setParsing(false);}}>Cancel parsing</button>}
     {parseError&&<p role="alert">{parseError} Original input is unchanged; correct it before importing.</p>}
-    {preview && <div role="status"><p>{preview.sequences ? `${preview.sequences.length} sequence(s), ${preview.sequences.reduce((n,s) => n + s.sequence.length, 0)} bases; each becomes a custom workspace.` : preview.records ? `${preview.records.length} intervals · ${preview.assembly} · ${preview.sourceConvention} converted to [start,end).` : "Project bundle: sequence, annotations, saved views and document history."}</p>{preview.warnings.map(w => <p key={w}>{w}</p>)}
+    {preview && <div role="status"><p>{preview.sequences ? `${preview.sequences.length} sequence(s), ${preview.sequences.reduce((n,s) => n + s.sequence.length, 0)} bases; each becomes a custom workspace.` : preview.records ? `${preview.records.length} intervals · ${preview.assembly||'Assembly unresolved — unmapped'} · ${preview.sourceConvention} converted to [start,end).` : "Project bundle: sequence, annotations, saved views and document history."}</p>{preview.warnings.map(w => <p key={w}>{w}</p>)}
       {preview.format==='vcf'&&<p>Variant evidence only: importing does not change working DNA. Samples: {preview.samples?.join(', ')||'none declared'}. Genotypes and haplotype phase remain separate from transcript reading-frame phase; unresolved alleles require review.</p>}
-      <button disabled={saving} onClick={async () => { setSaving(true); try { await onImport({ format:resolvedFormat, text, name, preview }); } catch(error) { onError(error.message); } finally { setSaving(false); } }}>Import previewed data</button></div>}
+      <button disabled={saving} onClick={async () => { setSaving(true); try { await onImport({ format:resolvedFormat, text, name, preview, context:prepared.context }); } catch(error) { onError(error.message); } finally { setSaving(false); } }}>Import previewed data</button></div>}
   </section>;
 }
 

@@ -1,6 +1,7 @@
 import {resultLayers} from './result-layers.js';
 import {projectTranscriptPrimer} from './transcript-primer-projection.js';
 import {recordDiagnosticTrigger} from './commit-diagnostic.js';
+import {projectImportedTracks} from './import-source-context.js';
 
 /** Exact display projection, shared with coherent archive capture. No mutation. */
 export function projectEvidenceData(context,automaticResult,projectLayer=projectAutomaticLayer){
@@ -16,7 +17,7 @@ export function projectEvidenceData(context,automaticResult,projectLayer=project
       tracks.set(`automatic-${key}`,projectLayer(key,layer,resultSource));
     }
   }
-  return {...sourceData,tracks:[...tracks.values()]};
+  return {...sourceData,tracks:projectImportedTracks([...tracks.values()],state)};
 }
 export function projectAutomaticLayer(key,layer,resultSource){
   if(key==='motifs')return {id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:layer.capped?'partial':'complete',source:'Local versioned motif scan',features:(layer.hits||[]).map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))};
@@ -28,7 +29,7 @@ export function projectOverviewTracks(data,{wideTrackView,matchingOverview,state
   if(!wideTrackView||!matchingOverview)return data;
   return {...data,sequence:'',start:0,end:matchingOverview.size||state.end,warnings:matchingOverview.warnings||[],tracks:[
     {id:'chromosome-genes',kind:'genes',label:matchingOverview.track?.label||'Chromosome gene regions',type:'genePred',features:matchingOverview.genes||[],truncated:matchingOverview.truncated},
-    ...(data.tracks||[]).filter(track=>track.kind!=='genes').map(track=>({...track,label:`${track.label||track.id} (loaded interval only)`,scope:{start:data.start,end:data.end},truncated:true})),
+    ...(data.tracks||[]).filter(track=>track.kind!=='genes').map(track=>({...track,label:`${track.label||track.id} (loaded interval only)`,scope:{...track.scope,start:data.start,end:data.end},truncated:true})),
     {id:'gene-span-coverage',kind:'custom',label:'Observed gene-span coverage (not expression)',type:'bigWig',features:(matchingOverview.bins||[]).map(bin=>({...bin,value:bin.coverage,name:`${Math.round(bin.coverage*100)}% observed coverage`})),truncated:matchingOverview.truncated}
   ]};
 }

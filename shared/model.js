@@ -1,6 +1,7 @@
 import { IUPAC_COMPLEMENT, createAnchor, createReferenceAnchor, sequenceRevision, reviseSequence, mapAnnotation, projectReferenceInterval, sliceSegments } from './coordinate-model.js';
 import { normalizeAnnotationProvenance } from './annotation-provenance.js';
 import { browseLocation } from './browsing.js';
+import { isImportedTrack } from './import-source-context.js';
 export { displayedEdit, createAnchor, projectReferenceInterval } from './coordinate-model.js';
 export const BASE_COLORS = {
   A: "#66dfb1",
@@ -174,7 +175,7 @@ export function applyAction(state, action) {
       s.sequenceRevision = revision;
       s.sequence =
         s.sequence.slice(0, start) + sequence + s.sequence.slice(end);
-      s.tracks = s.tracks.map((t) => ({
+      s.tracks = s.tracks.map((t) => isImportedTrack(t)?t:({
         ...t,
         mappingStatus: 'source-evidence-mapped-to-draft',
         features: (t.features || []).map(f => {
@@ -275,11 +276,23 @@ export function applyAction(state, action) {
         throw new Error("Unknown overlay.");
       s.overlays[p.key] = p.enabled;
       break;
-    case "track":
+    case "track": {
+      const restore=action.importRestore;
+      if(restore!==undefined){
+        const intents=s.trackIntents||[];
+        if(!isImportedTrack(p)||restore?.schema!==1||!Number.isSafeInteger(restore.index)||restore.index<0||restore.index>s.tracks.length||typeof restore.intentsPresent!=='boolean'||!Number.isSafeInteger(restore.intentIndex)||restore.intentIndex < -1||restore.intentIndex>intents.length||!restore.intentsPresent&&restore.intentIndex!==-1||typeof restore.overlayPresent!=='boolean'||restore.overlayPresent&&typeof restore.overlayValue!=='boolean'||!restore.overlayPresent&&restore.overlayValue!==null||restore.intentIndex>=0&&(!restore.intent||typeof restore.intent!=='object'||Array.isArray(restore.intent)||restore.intent.id!==p.id)||restore.intentIndex===-1&&restore.intent!==null)throw new Error('Invalid imported track restoration metadata.');
+        if(s.tracks.some(track=>track.id===p.id)||intents.some(intent=>intent.id===p.id))throw new Error('Imported track restoration conflicts with an existing record.');
+        s.tracks.splice(restore.index,0,structuredClone(p));
+        if(restore.intentIndex>=0){s.trackIntents=[...intents];s.trackIntents.splice(restore.intentIndex,0,structuredClone(restore.intent));}
+        else if(!restore.intentsPresent&&!intents.length)delete s.trackIntents;
+        if(restore.overlayPresent)s.overlays[p.id]=restore.overlayValue;else delete s.overlays[p.id];
+        break;
+      }
       s.tracks = [...s.tracks.filter((t) => t.id !== p.id), p];
       s.trackIntents = [...(s.trackIntents || s.tracks).filter(t => t.id !== p.id).map(({features, ...intent}) => intent), Object.fromEntries(Object.entries(p).filter(([key]) => !['features','warnings','completeness','status','error'].includes(key)))];
       s.overlays[p.id] = true;
       break;
+    }
     case "removeTrack":
       s.tracks = s.tracks.filter((t) => t.id !== p.id);
       s.trackIntents = (s.trackIntents || []).filter(t => t.id !== p.id);
@@ -486,6 +499,17 @@ export function mapSelectionAfterEdit(selection, stateBefore, event, nextRevisio
 /** Server-generated inverse data, never accepted directly from an untrusted client. */
 export function inverseAction(state, event) {
   const p = event.payload || {};
+  // New imported datasets are reversible document decisions. Do not extend this
+  // to replacing provider tracks, whose loaded cache/intent policies differ.
+  if (event.type === 'track' && isImportedTrack(p) && !state.tracks.some(track => track.id === p.id))
+    return { type: 'removeTrack', payload: { id: p.id } };
+  if (event.type === 'removeTrack') {
+    const track = state.tracks.find(track => track.id === p.id);
+    if (track && isImportedTrack(track)) {
+      const intentIndex=(state.trackIntents||[]).findIndex(intent=>intent.id===p.id);
+      return { type: 'track', payload: structuredClone(track), importRestore:{schema:1,index:state.tracks.indexOf(track),intentsPresent:Object.hasOwn(state,'trackIntents'),intentIndex,intent:intentIndex<0?null:structuredClone(state.trackIntents[intentIndex]),overlayPresent:Object.hasOwn(state.overlays,p.id),overlayValue:state.overlays[p.id]??null} };
+    }
+  }
   if (event.type === 'bookmark') return { type: 'removeBookmark', payload: { id: p.bookmarkId || event.id } };
   if (event.type === 'removeBookmark') {
     const bookmark = (state.versionBookmarks || []).find(item => item.id === p.id);
@@ -514,6 +538,11 @@ export function inverseAction(state, event) {
   return null;
 }
 
+function changedTrackTarget(event,id){
+  if(['load','restore'].includes(event.type))return true;
+  if(['track','removeTrack'].includes(event.type)&&event.payload?.id===id)return true;
+  return event.type==='batch'&&(event.payload?.actions||[]).some(child=>changedTrackTarget(child,id));
+}
 /** Choose only the actor's latest undoable document transaction; reject overlapping newer work. */
 export function prepareUndo(events, actor, { redo = false } = {}) {
   const undone = new Set(events.filter(event => event.undoOf).flatMap(event => [event.undoOf, ...(event.undoGroup || [])]));
@@ -544,6 +573,7 @@ export function prepareUndo(events, actor, { redo = false } = {}) {
   }
   const later = events.slice(events.indexOf(target) + 1);
   let inverse = structuredClone(target.inverse);
+  if(['track','removeTrack'].includes(inverse.type)&&later.some(event=>changedTrackTarget(event,inverse.payload.id)))throw new Error('Imported track undo conflicts with newer changes to this record.');
   if (inverse.type === 'edit') {
     const before = inverse.payload.start;
     inverse.payload = transformEdit(inverse.payload, later);

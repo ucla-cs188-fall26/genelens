@@ -32,7 +32,8 @@ import {
   inverseAction,
   prepareUndo,
 } from "../shared/model.js";
-import { parseImport, validateProjectBundle } from "../shared/import-format.js";
+import { validateProjectBundle } from "../shared/import-format.js";
+import { prepareImportedTracks } from './import-tracks.js';
 import { verifyProjectArchive } from "../shared/project-archive.js";
 import { discoverGuides, primerCandidates } from "./optimization.js";
 import {
@@ -521,15 +522,11 @@ app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
 app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   const w = workspace(req);
   if (req.body.revision !== w.revision) return res.status(409).json({ error: "Workspace changed. Preview this import again.", workspace: data(w) });
-  const contigs = w.state.genome === "custom" ? { [w.state.chrom]: w.state.sequence.length } : Object.fromEntries((await chromosomes(w.state.genome)).map(c => [c.name, c.size]));
-  const parsed = parseImport(req.body.text, { format: req.body.format, assembly: w.state.genome, contigs, name: req.body.name });
+  const prepared = await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId:crypto.randomUUID()});
+  if(workspace(req)!==w)throw Object.assign(new Error('Workspace changed while validating import.'),{status:409});
   if (req.body.revision !== w.revision) return res.status(409).json({ error: "Workspace changed while validating the import. Preview it again.", workspace: data(w) });
-  if (!parsed.records) throw new Error("Choose an interval format for track import.");
-  const features = parsed.records.filter(record => record.chrom === w.state.chrom || record.anchor?.contig === w.state.chrom);
-  if (!features.length) throw new Error("No records match the opened chromosome.");
-  const track = { id: `import-${crypto.randomUUID()}`, label: String(req.body.name || "Imported intervals").slice(0, 120), kind: "custom", type: req.body.format,
-    features, source: "User import", status: "ready", warnings: parsed.warnings, sourceConvention: parsed.sourceConvention };
-  const event = { id: crypto.randomUUID(), type: "track", payload: track, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
+  const event = { id: crypto.randomUUID(), type: "batch", payload: {actions:prepared.tracks.map(track=>({type:'track',payload:track}))}, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
+  event.inverse = inverseAction(w.state,event);
   w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
   await save({ workspaceIds: [w.id] }); broadcast(w.id, { type: "event", event, revision: w.revision }); res.json({ workspace: data(w) });
 });

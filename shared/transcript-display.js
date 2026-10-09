@@ -2,12 +2,12 @@ import {geneExons} from './gene-annotation.js';
 import {recordReferenceAnchor} from './record-reference-anchor.js';
 
 const interval=value=>Number.isSafeInteger(value?.start)&&Number.isSafeInteger(value?.end)&&value.start>=0&&value.end>value.start;
-export function transcriptDisplayIdentity(feature){return String(feature.details?.transcriptModel?.id||feature.details?.name||feature.transcriptId||feature.id||`${feature.name}:${feature.start}:${feature.end}`);}
+export function transcriptDisplayIdentity(feature){return String(feature.details?.transcriptModel?.id||feature.details?.name||feature.transcriptId||feature.sourceRecordId||feature.id||`${feature.name}:${feature.start}:${feature.end}`);}
 function sourceIdentity(feature){const p=feature.provenance||{},context=feature.transcriptSource||{},model=feature.details?.transcriptModel;return {source:p.source??context.source??null,track:p.track??context.track??feature.track??null,version:p.sourceVersion??context.sourceVersion??model?.sourceVersion??feature.anchor?.revision??null};}
 export function transcriptSourceIdentity(feature){
   if(feature.sourceRecordKey)return feature.sourceRecordKey;
   const source=sourceIdentity(feature),anchor=recordReferenceAnchor(feature),raw=feature.details||{};
-  return JSON.stringify([feature.id??null,transcriptDisplayIdentity(feature),source.source,source.track,source.version,anchor?.assembly??raw.genome??null,anchor?.contig??raw.chrom??null,anchor?.start??raw.txStart??raw.chromStart??feature.referenceStart??feature.start,anchor?.end??raw.txEnd??raw.chromEnd??feature.referenceEnd??feature.end]);
+  return JSON.stringify([feature.sourceRecordId??feature.id??null,transcriptDisplayIdentity(feature),source.source,source.track,source.version,anchor?.assembly??raw.genome??null,anchor?.contig??raw.chrom??null,anchor?.start??raw.txStart??raw.chromStart??feature.referenceStart??feature.start,anchor?.end??raw.txEnd??raw.chromEnd??feature.referenceEnd??feature.end]);
 }
 export const transcriptDisplayLabel=feature=>{const source=sourceIdentity(feature);return `${feature.name} · ${transcriptDisplayIdentity(feature)}${source.track?` · ${source.track}`:''}${source.version?` · ${source.version}`:''}`;};
 export function prioritizeTranscripts(records,selected,limit){

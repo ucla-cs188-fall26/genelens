@@ -17,6 +17,7 @@ function safeJson(value,depth=0,budget={nodes:0}){
 }
 function bounds(contig,start,end,options,line){
   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)fail('Invalid interval.',line);
+  if(options.minimums&&start<options.minimums[contig])fail('Interval precedes original baseline.',line);
   if(options.contigs){const size=options.contigs[contig];if(!Number.isSafeInteger(size))fail(`Unknown reference contig ${contig}.`,line);if(end>size)fail('Interval exceeds reference length.',line);}
 }
 export function validateProjectBundle(bundle){
@@ -88,7 +89,7 @@ export function parseImport(text, options={}){
     if(sequences.some(s=>s.sequence.length>100000))fail('Each imported working sequence is limited to 100,000 bases.');
     return {format,sequences,warnings:[],coordinateConvention:'sequence-local'};
   }
-  if(!options.assembly)fail('Choose the reference assembly before importing intervals.');
+  if(!options.assembly&&!options.allowUnresolved)fail('Choose the reference assembly before importing intervals.');
   const records=[],sourceVersion=recordFingerprint(text);
   lines.forEach((line,index)=>{
     if(!line.trim()||line.startsWith('#')||/^(track|browser)\s/.test(line))return;

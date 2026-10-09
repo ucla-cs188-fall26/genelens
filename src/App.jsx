@@ -1166,15 +1166,20 @@ export default function App() {
     setNumericPinBoundary(null);
     setInteractionMode(mode); setContextMenu(null);
   }
-  async function importData({ format, text, name, preview }) {
+  async function importData({ format, text, name, preview, context }) {
     if (format === "project") { await verifyProjectArchive(preview.project); const result = await api("/workspaces/import", preview.project); accept(result); }
     else if (format === "fasta") {
       for (const item of preview.sequences) {
         const result = await api("/workspaces", { name: item.id || name }); accept(result);
         await action("load", { genome: "custom", chrom: item.id, start: 0, sequence: item.sequence, source: "FASTA import", tracks: [] });
       }
-    } else { const result = await api(`/workspaces/${work.id}/import-tracks`, { format, text, name, revision: work.revision }); accept(result.workspace); }
-    await refreshList(); setModal(null); setNotice("Import saved with its coordinate convention and source.");
+    } else {
+      if(!context||context.workspaceId!==workRef.current?.id||context.revision!==workRef.current.revision)throw new Error('Workspace changed. Preview this import again.');
+      const result = await api(`/workspaces/${context.workspaceId}/import-tracks`, { format, text, name, revision:context.revision, context });
+      if(workRef.current?.id===context.workspaceId)accept(result.workspace);
+      else {await refreshList();return;}
+    }
+    await refreshList(); if(context&&format!=='project'&&format!=='fasta'&&workRef.current?.id!==context.workspaceId)return; setModal(null); setNotice("Import saved with its coordinate convention and source.");
   }
   async function exportWorkspaceArchive() {
     try {
@@ -3011,7 +3016,7 @@ export default function App() {
           try { await action("restore", { revision: restorePreview.revision }); setHistoryIndex(null); setPlaying(false); setModal(null); setRestorePreview(null); setNotice("Version restored as a new revision."); } catch {}
         }}>Confirm restoration</button>
       </Modal>}
-      {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} chromosomes={chromosomes} onImport={importData} onError={fail}/></Modal>}
+      {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail}/></Modal>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
       {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;

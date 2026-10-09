@@ -18,6 +18,7 @@ import {transcriptReferenceIntervals,localReferenceRequestIdentities} from '../s
 import AnalysisLayerControls from './AnalysisLayerControls.jsx';
 import VariantConsequenceResults from './VariantConsequenceResults.jsx';
 import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-consequences.js';
+import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';
 import {download} from './api.js';
 import {persistentAnalysisSettings,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
@@ -153,9 +154,11 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const {state,range,domain,coverage}=source;
   const [preferredTranscript,setPreferredTranscript]=useWorkspaceField(owner,'preferred-transcript','input','');
   const [variantSample,setVariantSample]=useWorkspaceField(owner,'variant-sample','input','');
-  const importedVariants=useMemo(()=>collectImportedVariants(workingState.tracks||[],workingState.overlays||{}),[workingState.tracks,workingState.overlays]);
+  const importedSourceTracks=useMemo(()=>sourceScopedImportedTracks((workingState.tracks||[]).filter(isImportedTrack),state),[workingState.tracks,state.genome,state.chrom]);
+  const importedVariants=useMemo(()=>collectImportedVariants(importedSourceTracks,workingState.overlays||{}),[importedSourceTracks,workingState.overlays]);
   const readCatalog=useMemo(()=>createTranscriptCatalogReader(transcriptModel),[]);
-  const catalogModels=readCatalog(tracks);
+  const catalogTracks=useMemo(()=>[...tracks.filter(track=>!isImportedTrack(track)),...importedSourceTracks],[tracks,importedSourceTracks]);
+  const catalogModels=readCatalog(catalogTracks);
   const selectedModel=useMemo(()=>transcriptModel(selected),[selected]);
   const transcripts=useMemo(()=>selectTranscriptCatalog(catalogModels,selectedModel,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
   const [catalog,setCatalog]=useState(null);

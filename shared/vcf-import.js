@@ -3,7 +3,7 @@ import {normalizeEvidence,recordFingerprint} from './evidence.js';
  * retained for review, not silently converted to a constructed haplotype. */
 export function parseVcfImport(text,options={}){
   const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
-  if(!options.assembly)fail('Choose the reference assembly before importing VCF.');
+  if(!options.assembly&&!options.allowUnresolved)fail('Choose the reference assembly before importing VCF.');
   const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/),sourceVersion=recordFingerprint(text),variants=[],records=[],warnings=[];let header=null,version=null;
   for(const [index,line] of lines.entries()){
     if(!line.trim())continue;
@@ -15,6 +15,7 @@ export function parseVcfImport(text,options={}){
     const [chrom,pos,id,ref,alt,qual,filter,info]=f,start=Number(pos)-1,end=start+ref.length;
     if(!chrom||/\s/.test(chrom)||!/^\d+$/.test(pos)||!Number.isSafeInteger(start)||start<0||!ref||! /^[ACGTN]+$/i.test(ref))fail('Unsupported VCF contig, POS, or REF.',index+1);
     if(options.contigs&&(!Number.isSafeInteger(options.contigs[chrom])||end>options.contigs[chrom]))fail('VCF interval is outside the selected assembly contig.',index+1);
+    if(options.minimums&&start<options.minimums[chrom])fail('VCF interval precedes original baseline.',index+1);
     if(qual!=='.'&&(!Number.isFinite(Number(qual))||Number(qual)<0))fail('Invalid VCF QUAL.',index+1);
     const alternates=alt==='.'?[]:alt.split(','),formats=f[8]?.split(':')||[];
     if(new Set(formats).size!==formats.length||formats.includes('GT')&&formats[0]!=='GT')fail('VCF FORMAT keys must be distinct with GT first when present.',index+1);

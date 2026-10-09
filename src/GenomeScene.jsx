@@ -22,6 +22,7 @@ import {createViewportEvidenceReader,createEvidenceSelectionReader,prioritizeEvi
 import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
+import {mergeTranscriptDisplayRecords,transcriptSpanSegments} from '../shared/transcript-presentation.js';
 import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplaySegments,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 import SceneInteraction from "./SceneInteraction.jsx";
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
@@ -114,13 +115,8 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom;
   const genes=useMemo(()=>{
-    const named=new Map();
-    for(const gene of [...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind==="genes").flatMap(track=>(track.features||[]).map(gene=>({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}})))]){
-      if(gene.end<=min||gene.start>=max)continue;
-      const identity=transcriptSourceIdentity(gene),old=named.get(identity);
-      if(!old||geneExons(gene).length>geneExons(old).length)named.set(identity,gene);
-    }
-    return [...named.values()].sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
+    const records=[...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind==="genes").flatMap(track=>(track.features||[]).map(gene=>({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}})))];
+    return mergeTranscriptDisplayRecords(records).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)).sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   },[matches,chromosomeOverview,data?.tracks,min,max,view.center]);
   const readProjection=useMemo(()=>createViewportEvidenceReader(),[]);
   const readSelection=useMemo(()=>createEvidenceSelectionReader(),[]);
@@ -132,11 +128,10 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
     {genes.length>1&&<Html position={[0,3.1,0]} center><OverflowChoice records={genes} recordLabel={transcriptDisplayLabel} label={`${genes.length} transcripts · up to 2 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
     {prioritizeTranscripts(genes,selectedFeature,2).map((gene,index)=>{
       const y=2-index*1.6,exons=geneExons(gene),visible=exons.filter(exon=>exon.end>min&&exon.start<max).slice(0,128),color=geneColor(gene.name);
-      const candidateStart=Number(gene.details?.txStart??gene.details?.chromStart??gene.start),candidateEnd=Number(gene.details?.txEnd??gene.details?.chromEnd??gene.end);
-      const transcriptStart=Number.isFinite(candidateStart)?candidateStart:gene.start,transcriptEnd=Number.isFinite(candidateEnd)?candidateEnd:gene.end;
+      const spans=transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max);
       const feature={...gene,kind:"Gene structure",description:`Transcript ${transcriptDisplayIdentity(gene)}. Thick CDS and thin UTR parts use declared coding bounds; outlined exons have unknown or noncoding status. Connecting line represents introns. If exon metadata is unavailable, only gene boundaries are shown.`};
       return <group key={transcriptSourceIdentity(gene)} position={[0,y,0]}>
-        {transcriptEnd>min&&transcriptStart<max&&<Line points={[[x(Math.max(min,transcriptStart)),0,0],[x(Math.min(max,transcriptEnd)),0,0]]} color={color} lineWidth={2}/>}
+        {spans.map((segment,i)=><Line key={i} points={[[x(Math.max(min,segment.start)),0,0],[x(Math.min(max,segment.end)),0,0]]} color={color} lineWidth={2}/>)}
         <Html position={[x(Math.max(min,gene.start)),.55,.4]} style={{whiteSpace:"nowrap"}}>
           <button onClick={()=>onSelect(feature)} style={{color:color.getStyle(),fontSize:13,fontWeight:700,background:"#242b31",border:"1px solid #52616a",padding:"4px 8px",borderRadius:3,cursor:"pointer"}}>
             {gene.name} · {transcriptDisplayIdentity(gene)} {["+","-"].includes(gene.strand)?gene.strand===strand?"→":"←":""} · {exons.length?`${exons.length} exons`:"gene boundaries only; exon metadata unavailable"}
@@ -378,7 +373,7 @@ const MemoGeneSpanMarker=React.memo(GeneSpanMarkerContent);
 function GeneSpanMarkerContent({gene,index,min,max,center,span,onSelect,onHover,strand="+"}){
   const start=Math.max(min,gene.start),end=Math.min(max,gene.end),x=((start+end)/2-center)/span*22,y=2.65+index*.42;
   return <group>
-    <Line points={[[((start-center)/span)*22,y,0],[((end-center)/span)*22,y,0]]} color="#66dfb1" lineWidth={1}/>
+    {transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max).map((segment,i)=><Line key={i} points={[[((Math.max(min,segment.start)-center)/span)*22,y,0],[((Math.min(max,segment.end)-center)/span)*22,y,0]]} color="#66dfb1" lineWidth={1}/>)}
     <group position={[0,y,0]}><TranscriptParts gene={gene} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/></group>
     <Html position={[x,y+.25,.4]} center><button onClick={()=>onSelect({...gene,kind:"genes"})} style={{fontSize:12,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
       {gene.name} · {transcriptDisplayIdentity(gene)} {["+","-"].includes(gene.strand)?gene.strand===strand?"→":"←":""} · CDS thick / UTR thin · {geneWindowContext(gene,min,max)}
@@ -439,13 +434,12 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const projection=readProjection({tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,maxima:trackMaxima});
   const projectedTracks=useMemo(()=>readSelection(projection,selectedFeature,binLimit),[projection,selectedFeature,binLimit,readSelection]);
   const geneMarkers=useMemo(()=>{
-    const genes=new Map();
+    const genes=[];
     for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of [...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary')){
-      const record={...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}},identity=transcriptSourceIdentity(record),previous=genes.get(identity);
-      if(!previous||record.end-record.start>previous.end-previous.start)genes.set(identity,record);
+      genes.push({...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}});
     }
-    return [...genes.values()];
-  },[projectedTracks]);
+    return mergeTranscriptDisplayRecords(genes).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max));
+  },[projectedTracks,min,max]);
   useFrame((_, delta) => {
     if(transition.t<1){setTransition(current=>({...current,t:Math.min(1,current.t+delta/.3)}));invalidate();}
     if (group.current) {

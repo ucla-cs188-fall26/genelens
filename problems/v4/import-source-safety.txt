@@ -1,0 +1,46 @@
+V4 AUT08 source-bound import correction — implementation in progress
+
+Source audit found that the preview parsed the browsed assembly while the
+server reparsed the working construct's assembly. A stable revision did not
+prevent this mismatch. The server also silently discarded other contigs.
+These contradict the preview/apply contract; previous staging tests did not
+exercise this distinction.
+
+Candidate implementation (not yet built or browser-verified)
+- Preview records owner, revision, explicit assembly or unresolved policy,
+  format/name, and SHA-256 hashes of input and contig catalog. Server validates
+  the same context, including revision after asynchronous validation.
+- Preserve all accepted contigs in one atomic dataset import; no replacement
+  of working DNA. Explicitly unknown assembly remains unmapped/exportable.
+- Keep original imported records immutable during DNA edits. Scientific
+  consumers receive matching original source coordinates, not display maps.
+  Inconsistent variant identities block a dataset rather than silently
+  constructing a partial phased interpretation.
+- Display projection splits source-backed segments around inserted DNA.
+  Transcript fragments are reunited by source identity for gene presentation,
+  while connectors retain disjoint mapped spans instead of filling gaps.
+- New imported datasets support coherent undo/redo. Review additionally found
+  middle-track ordering loss and nested collaborator batch conflicts; current
+  restoration metadata and target conflict checks address those cases.
+
+Focused evidence so far
+- Root combined import-source-context plus initial undo tests: 9/9 passed,
+  106.9096ms. This predates expanded undo restoration/conflict coverage.
+- Expanded undo tests: agent reports 9/9 passed, 125.2137ms; root reviewed code.
+- Transcript presentation helper: 2/2 passed, 85.4117ms, covering split CDS,
+  insertion gaps, source separation, absent mappings and input immutability.
+- Later root review added fragment selection identity and richer exon metadata
+  retention when merging an overview with a mapped transcript. Current helper
+  suite: 3/3 passed, 72.2651ms. Before the third case, the combined transcript,
+  undo and extracted production render-isolation tests passed16/16, 384.6719ms.
+- Additional custom-import audit: bounds must use the immutable original
+  reference interval, not edited DNA length. Correction and tests are underway.
+- Real route and both-layout browser tests authored but not yet executed.
+- Root full Node suite:846/846 passed,5214.3759ms. Production build exit0 in
+  19.45s: index-DnnR7Qzm, GenomeScene-6rFSowr4, TrainingPanel-BV0nP1xo,
+  import-worker-CbiRTSs6, automatic-analysis.worker-CkMqzMwD.
+  Browser integration verification remains pending.
+
+The concurrent full census uses frozen runtime72b4ee1, not this candidate.
+Its results cannot certify these changes. Strict latency and external V4
+acceptance gates remain open independently of this correction.

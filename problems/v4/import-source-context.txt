@@ -1,0 +1,43 @@
+AUT08 source-context correction (pending integrated browser verification)
+
+Confirmed previous path: ImportPreview parsed displayed assembly, but the server
+reparsed working assembly and discarded every record outside working chromosome.
+
+New explicit preview context schema biolens-import-context/1 binds owner, document
+revision, declared assembly or explicit unresolved policy, parser, name, text hash,
+and authoritative contig-catalog hash. The server validates again after awaits,
+including membership and document identity. Missing old request context is rejected
+with a re-preview message; it is never inferred from current/browsed assembly.
+
+All accepted records are partitioned by contig into immutable source datasets in
+one atomic undoable history event. Unknown assembly retains null anchors and all
+original records for export, but contributes no placed evidence or biology.
+Trustworthy legacy reference anchors can resolve; contradictory declarations do
+not. Imported source records are not rewritten on DNA edits. Scientific consumers
+receive original source-coordinate records scoped by assembly+contig, without
+viewport truncation. A malformed/conflicting variant member blocks its imported
+dataset, so silently dropping it cannot manufacture a partial phased haplotype.
+
+Custom intervals explicitly use the original reference baseline [start,end), not
+the edited DNA length. Preview/server share bounds and bind the lower-bound hash
+in custom context. Deleted source tails remain retained but not displayed;
+inserted positions beyond the original baseline cannot be claimed as source
+measurements. Missing original baseline requires explicit unresolved selection.
+
+Display-only imported fragments project through valid matching working maps;
+inserted bases are holes, not measured evidence. Original records remain in saved
+state/archive. Reference browsing uses original coordinates. Transcript display
+grouping/connectors are handled by the companion transcript-presentation helper.
+
+Focused tests: import-source-context (6), import-source-routes (1 authentic server
+with cached synthetic chromosome catalogs), import-transaction-undo (9) passed
+together 16/16 in 889.9221ms before final small helper assertions. Browser file
+e2e/v4-import-source-context.spec.js authors both layouts, real workspace/import
+routes, synthetic reference DNA reads, authoritative catalog service; NOT run by
+the author. Strengthened cases inspect actual feature lists on mm39 chr1/chr2 and
+the preserved hg38 construct, then archive every stored record including unknown
+assembly. Custom baseline helper tests bring the focused helper count to7;
+latest helper-only7/7 passed95.9596ms. Existing import staging tests remain part
+of subsequent verification.
+
+No claim of full v4 completion, all provider formats, or biological validation.

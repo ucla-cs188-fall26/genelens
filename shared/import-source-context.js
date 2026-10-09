@@ -1,0 +1,55 @@
+import {projectReferenceInterval} from './coordinate-model.js';
+
+export const IMPORT_CONTEXT_SCHEMA='biolens-import-context/1';
+export function customImportBaseline(state){
+ if(state?.genome!=='custom'||typeof state.reference!=='string'||!Number.isSafeInteger(state.start)||state.start<0||!state.reference.length||typeof state.chrom!=='string')return null;
+ const end=state.start+state.reference.length;if(!Number.isSafeInteger(end))return null;
+ return {contigs:{[state.chrom]:end},minimums:{[state.chrom]:state.start},start:state.start,end};
+}
+const canonical=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v);
+export async function importContentHash(value){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(value)));return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');}
+export async function createImportContext({workspaceId,revision,assembly,contigs,minimums,format,name,text}){
+ return {schema:IMPORT_CONTEXT_SCHEMA,workspaceId,revision,assembly:assembly||null,coordinatePolicy:assembly?'declared-assembly':'unresolved',format,name,textHash:await importContentHash(text),contigCatalogHash:await importContentHash(assembly?contigs:null),...(assembly==='custom'?{baselineMinimumsHash:await importContentHash(minimums)}:{})};
+}
+const recordsOf=track=>Array.isArray(track?.features)?track.features:track?.features&&typeof track.features==='object'?[track.features]:[];
+export function isImportedTrack(track){return !!track?.importDataset||/^User (?:VCF )?import$/.test(track?.source||'')||recordsOf(track).some(f=>/^User (?:VCF )?import$/.test(f?.provenance?.source||''));}
+export function importedRecordIdentity(track,feature){
+ const strings=values=>[...new Set(values.filter(v=>typeof v==='string'&&v.trim()))];
+ const variants=Array.isArray(feature?.details?.variantRecords)?feature.details.variantRecords:[];
+ const assemblies=strings([track.importDataset?.context?.assembly,track.assembly,track.genome,track.scope?.assembly,track.sourceScope?.assembly,feature?.anchor?.assembly,feature?.assembly,feature?.genome,feature?.details?.transcriptModel?.genome,...variants.map(v=>v?.genome)]);
+ const contigs=strings([track.contig,track.chrom,track.scope?.contig,track.sourceScope?.contig,feature?.anchor?.contig,feature?.contig,feature?.chrom,feature?.details?.chrom,feature?.details?.transcriptModel?.chrom,...variants.map(v=>v?.chrom)]);
+ const anchor=feature?.anchor,start=anchor?.start0,end=anchor?.end0;
+ const resolved=assemblies.length===1&&contigs.length===1&&track.importDataset?.context?.coordinatePolicy!=='unresolved'&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>start&&(!feature?.details?.variantRecords||Array.isArray(feature.details.variantRecords))&&variants.every(v=>v&&v.genome===assemblies[0]&&v.chrom===contigs[0]&&v.start===start&&v.end===end);
+ return {resolved,assembly:assemblies.length===1?assemblies[0]:null,contig:contigs.length===1?contigs[0]:null,start,end};
+}
+/** Scientific consumers receive original source coordinates, never display maps. */
+export function sourceScopedImportedTracks(tracks,scope){
+ const blockedDatasets=new Set((tracks||[]).filter(isImportedTrack).filter(track=>recordsOf(track).some(f=>f.details?.variantRecords&&!importedRecordIdentity(track,f).resolved)).map(track=>track.importDataset?.id||track.id));
+ return (tracks||[]).map(track=>{
+  if(!isImportedTrack(track))return track;
+  const all=recordsOf(track);
+  const features=all.flatMap(feature=>{const id=importedRecordIdentity(track,feature);if(blockedDatasets.has(track.importDataset?.id||track.id)||!id.resolved||id.assembly!==scope.genome||id.contig!==scope.chrom)return [];
+   const {mappedSegments,referenceStart,referenceEnd,mappingStatus,...original}=feature;
+   return [{...original,start:id.start,end:id.end}];});
+  return {...track,features,status:features.length?track.status:'unavailable',error:features.length?track.error:'Imported source is unresolved or belongs to another assembly/contig. Original records remain stored.',sourceRecordCount:all.length};
+ });
+}
+/** Presentation projection only; saved imported records are never rebased. */
+export function projectImportedTracks(tracks,state){
+ return sourceScopedImportedTracks(tracks,state).map(track=>{
+  if(!isImportedTrack(track)||state.browsingReference||!track.features.length)return track;
+  const segments=state.sequenceRevision?.segments;
+  const reference=state.sequenceRevision?.reference;
+  const validMap=reference?.assembly===state.genome&&reference?.contig===state.chrom&&Array.isArray(segments)&&segments.every(s=>s&&Number.isSafeInteger(s.length)&&s.length>0&&(!s.orientation||s.orientation==='+')&&(s.referenceStart===null||Number.isSafeInteger(s.referenceStart)&&s.referenceStart>=0))&&segments.reduce((n,s)=>n+s.length,0)===state.sequence?.length;
+  if(!validMap)return !state.sequenceRevision&&state.sequence===state.reference?track:{...track,features:[],status:'unavailable',error:'Working coordinate map unavailable; original imported records retained.'};
+  return {...track,features:track.features.flatMap((feature,recordIndex)=>{
+   const pieces=projectReferenceInterval(state.sequenceRevision,feature.start,feature.end).map(p=>({...p,start:p.start+state.start,end:p.end+state.start}));
+   const sourceRecordId=feature.id||`${track.id}:source-record:${recordIndex}`;
+   return pieces.map((piece,index)=>({...feature,id:pieces.length>1?`${sourceRecordId}:display:${index}`:sourceRecordId,sourceRecordId,referenceStart:feature.start,referenceEnd:feature.end,mappedSegments:[piece],start:piece.start,end:piece.end,mappingStatus:'source-evidence-mapped-to-draft'}));
+  })};
+ });
+}
+export function partitionImportedRecords(parsed,context,datasetId){
+ const groups=new Map();for(const feature of parsed.records){const contig=feature.anchor?.contig||feature.chrom||feature.details?.chrom;if(!contig)throw new Error('Imported record has no retained contig identity.');if(!groups.has(contig))groups.set(contig,[]);groups.get(contig).push(feature);}
+ return [...groups].map(([contig,features],index)=>({id:`import-${datasetId}-${index}`,label:`${context.name||'Imported intervals'} · ${contig}`,kind:'custom',type:context.format,assembly:context.assembly,contig,source:'User import',sourceVersion:context.textHash,features,status:context.assembly?'ready':'unavailable',error:context.assembly?undefined:'Assembly unresolved; records retained without genomic placement.',warnings:parsed.warnings,sourceConvention:parsed.sourceConvention,importDataset:{id:datasetId,context,recordCount:parsed.records.length,contigs:[...groups.keys()]}}));
+}
