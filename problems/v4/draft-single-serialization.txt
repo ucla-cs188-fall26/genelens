@@ -29,5 +29,12 @@ operation-chain and durable-before-dispatch tests remain active.
 One storage fixture selected a foreign locus via a JSON key-order prefix;
 it now declares that foreign source explicitly, preserving the same refusal.
 
-No benchmark, browser run or build was performed for this change. No latency
-improvement or target compliance is claimed without fresh native measurement.
+At authoring handoff no benchmark, browser run or build had been performed.
+Root integrated verification of b437c50:630/630 Node tests pass6212.864ms;
+production build terminal0 in14.33s (session76440). Assets:index-CTV_Zb6J /
+GenomeScene-De0yXcUL / TrainingPanel-BDqyu7hW. Root also independently repeated
+the22 focused codec/storage/depth cases:22pass141.431ms.
+The earlier renderer-only d59364f source and index-NLSg7u7s assets were archived
+separately before rebuilding, so comparisons need not mix the two changes.
+No latency improvement or target compliance is claimed without fresh native
+measurement. Latest codec browser recovery/interaction verification remains due.
