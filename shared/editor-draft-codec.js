@@ -2,6 +2,7 @@ import {inputHash,canonicalInput} from './analysis-run.js';
 import {reverseComplement} from './model.js';
 import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
+import {checkJSONDepth} from './json-depth-bound.js';
 
 export const EDITOR_DRAFT_SCHEMA='biolens-editor-draft/2';
 export const EDITOR_DRAFT_LIMITS=Object.freeze({bases:100000,operations:1000,serializedCharacters:2000000,reconstructedCharacters:20000000,metadataDepth:32,metadataNodes:50000});
@@ -42,8 +43,7 @@ function boundedCopy(value,budget={nodes:0,characters:0},depth=0,ancestors=new S
   ancestors.delete(value);return result;
 }
 function checkRawDepth(raw){
-  let depth=0,quoted=false,escaped=false;
-  for(const character of raw){if(quoted){if(escaped)escaped=false;else if(character==='\\')escaped=true;else if(character==='"')quoted=false;}else if(character==='"')quoted=true;else if(character==='{'||character==='['){if(++depth>EDITOR_DRAFT_LIMITS.metadataDepth)throw new Error('Draft JSON exceeds its nesting bound.');}else if(character==='}'||character===']')depth--;}
+  checkJSONDepth(raw,EDITOR_DRAFT_LIMITS.metadataDepth);
 }
 
 /** Capture a compact body synchronously, without cloning redundant checkpoints

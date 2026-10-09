@@ -1,0 +1,45 @@
+Status isolation follow-up and synchronous draft encoder optimization
+====================================================================
+Quiet report: test-results/v4-eventtiming-FwTiWREK-cada89a-report.json.
+Studio/Immersive trusted typing p95 72/128ms, quantization upper bounds76/132;
+dock40/32. Typing gate fails. Earlier146e11896/80 comparison is mixed: no
+overall improvement claim, and no methodology/workload changes are justified.
+
+Diagnostic: test-results/v4-triggerdiagnostic-FwTiWREK-cada89a-report.json,
+19,089,833-byte complete trace,479commits259triggers0dropped. Compared with
+C2g4u6dt, normal status publications no longer cause the two App commits:
+new Studio-key-6 pending55.0/dispatch55.7 has no intervening App commit;
+old Studio-key-6 pending53.9 -> App65.2 -> dispatch68.4 -> App78.6.
+This is the intended structural effect, not a p95 success claim.
+
+Remaining slow paths include real synchronous keydown-selection rendering and
+input rendering/retention. New Immersive-key-4 keydown17.972ms, input30.087ms;
+retention22.2..30.7ms, draft publication30.8 -> App commit44.1, followed by
+R3F flush5.259ms. Input thread CPU29.87ms, so this is not only an idle/GPU wait.
+First Immersive-key-0 also has late React work97..134ms after initial input;
+do not attribute that entire outlier to persistence or status counts.
+
+Next narrow change targets a proven linear JS walk in synchronous retention:
+the JSON nesting guard previously visited every character, including100kb DNA.
+The structural-token scanner skips nonstructural runs in the regexp engine,
+still recognizes every quote/container/escape and preserves the exact bound.
+JSON parsing, source/operation validation, canonical SHA256, serialized-size
+checks, durable-write-before-dispatch and draft ownership are unchanged.
+It is a depth guard, not a replacement JSON validator.
+
+Independent original-character-scanner oracle agrees on3000 seeded arbitrary
+strings and targeted malformed/escaped/Unicode/100kb fixtures. All20 focused
+codec, storage and depth tests pass (147.8ms). Existing codec tests compare
+sync/async encoded representation and preserve corrupt/unsupported raw input.
+
+Reproducible Node22.11.0/win32 microbenchmark:
+node problems/v4/benchmark-draft-depth.mjs
+Synthetic100kb complete single-edit encoder, byte-identical100403-byte output,
+30warmups then200interleaved samples perimplementation:
+                  median ms    p95 ms     mean ms
+original scanner    1.4421      1.8163     1.4761
+structural scanner  0.8401      1.0106     0.8661
+About0.61ms mean isolated encoding reduction; meaningful local reduction but
+not sufficient evidence that the browser50ms target will be reached. Storage,
+React reconciliation and browser scheduling are excluded from this measurement.
+No browser run/build was performed by this agent for this change.
