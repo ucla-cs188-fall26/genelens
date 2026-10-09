@@ -23,3 +23,12 @@ Next verification: immutable current source archive with matching dist; save pau
 automatic retry, draft/history, workspace restoration, and full gesture matrix.
 Performance and external validation gates remain open; unit/build success does
 not substitute for browser, minimum-device, user-pilot or live-AF3 evidence.
+
+Frozen9e36b5c targeted45854 part1 completed10/10 unique single passes, no errors
+or duplicates (root independently audited). Pause2, automatic retry4, draft/history2,
+workspace2 passed. Reportv4-syncguards-DI09GrYg-c3a29ea-part1-report.json.
+Runner part2 scalar splatting omitted its singleton gesture filename and launched
+the full435 inventory unintentionally. Agent interrupted45854 terminal1; those
+partial results are NOT targeted acceptance. Preserve original artifacts. After
+cleanup the intended literal gesture file30 will run with a distinct corrected
+report on the same frozen build; part1 will not be rerun or conflated.
