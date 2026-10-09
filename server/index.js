@@ -50,6 +50,7 @@ import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob,
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
 import { dispatchComputation, reconcileComputationJob, installComputationPolicyRoutes } from './computation-policy.js';
 import { observeJobStatus } from './job-history.js';
+import { observeProviderReplay } from './provider-replay.js';
 import { lookupAlphaFoldCoordinates } from './structure-files.js';
 import { retrieveStructureEvidence } from './structure-evidence.js';
 import { createAutomaticPolicyService } from './automatic-policy-service.js';
@@ -71,7 +72,7 @@ for (const w of Object.values(db.workspaces)) {
       job.status = "failed";
       job.error = "BioLens restarted during submission. The job may have reached the backend; check it before retrying.";
       job.updatedAt = Date.now();
-      observeJobStatus(job,{source:'restart-recovery'});
+      observeProviderReplay(w,job,{source:'restart-recovery'});
     }
   }
   for (const job of w.proteinSearchJobs || []) {
@@ -80,7 +81,7 @@ for (const w of Object.values(db.workspaces)) {
       job.status = "failed";
       job.error = "BioLens restarted during protein search submission. Check the remote service before retrying.";
       job.updatedAt = Date.now();
-      observeJobStatus(job,{source:'restart-recovery'});
+      observeProviderReplay(w,job,{source:'restart-recovery'});
     }
   }
 }
@@ -579,7 +580,8 @@ const automaticPolicyService=createAutomaticPolicyService({getUser:id=>db.users[
     if(activeCount>=30)throw Object.assign(new Error('Thirty protein searches are already active on this server.'),{status:429});
     return submitProteinSearch(w,body,userId,persist);
   },solve:executeSolver,research:runResearch,generate:async(w,user,model,input)=>{
-    const result=await generate(w.id,model,input);await recordModelEvent(w,user,'generation',{...result,modelId:model.id});return result;
+    const recordedInput=structuredClone(input);
+    const result=await generate(w.id,model,input);await recordModelEvent(w,user,'generation',{...result,modelId:model.id,input:recordedInput});return result;
   },train:async(w,user,input)=>{
   const created=await startTraining(w.id,input,completed=>recordModelEvent(w,user,'training',completed),update=>{if(reconcileComputationJob(w,update))save({workspaceIds:[w.id]}).catch(error=>console.error('Could not persist automatic training progress:',error.message));});
   await recordModelEvent(w,user,'training',{...created,status:'loading'});return {...created,status:'loading'};
@@ -698,8 +700,8 @@ app.post(
     if (!model) throw new Error("Training run not found.");
     const {computation,...input}=req.body;
     const result = await dispatchComputation({workspace:w,userId:req.auth.userId,action:'generation',provider:'local-generation',input,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:async()=>{
-      const generated=await generate(w.id,model,input);
-      await recordModelEvent(w,req.auth.user,'generation',{...generated,modelId:model.id});return generated;
+      const recordedInput=structuredClone(input),generated=await generate(w.id,model,input);
+      await recordModelEvent(w,req.auth.user,'generation',{...generated,modelId:model.id,input:recordedInput});return generated;
     }});
     res.json(result);
   },

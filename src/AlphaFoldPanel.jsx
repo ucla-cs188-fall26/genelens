@@ -8,10 +8,13 @@ import ComputationPolicyControls from './ComputationPolicyControls.jsx';
 import { useSubmissionIdentity } from './use-submission-identity.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import { prepareAnnotatedProtein, structureResidueMapping } from '../shared/protein-context.js';
+import {historicalProviderJobs,historicalStructureEvidence,validReplayCutoff} from '../shared/provider-replay.js';
 
-export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, proteinContext = null, structureEnabled = false }) {
+export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
+  if(readOnly)proteinContext=null; // Never reinterpret old evidence with a live transcript result.
   const preparedProtein=prepareAnnotatedProtein(proteinContext);
-  const field = (key, value) => useWorkspaceField(work.id, 'alphafold'+(readOnly?':replay':''), key, value);
+  const replayKey=readOnly?replaySnapshot?.key||'unavailable':'live';
+  const field = (key, value) => useWorkspaceField(work.id, 'alphafold'+(readOnly?`:replay:${replayKey}`:''), key, value);
   const [accession, setAccession] = field('accession', ""), [records, setRecords] = field('records', null),
     [config, setConfig] = useState(null),
     [name, setName] = field('name', work.state.name), [type, setType] = field('type', "dna"),
@@ -22,17 +25,21 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
   const [accessionLinked,setAccessionLinked]=field('accessionLinked',true);
   const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
   const [structureEvidence,setStructureEvidence]=field('structureEvidence',[]);
-  const lookupOwner=`${work.id}:${readOnly}`,lookupRequests=useRef({owner:lookupOwner,generation:0});
+  const lookupOwner=`${work.id}:${replayKey}`,lookupRequests=useRef({owner:lookupOwner,generation:0});
   if(lookupRequests.current.owner!==lookupOwner)lookupRequests.current={owner:lookupOwner,generation:0};
   useEffect(()=>()=>{lookupRequests.current.generation++;},[]);
   function beginLookup(){const owner=lookupRequests.current,generation=++owner.generation;return()=>lookupRequests.current===owner&&owner.generation===generation;}
   useEffect(()=>{if(!lookupRequests.current.generation&&!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId&&(!accession||[item.record.uniprotAccession,item.record.accession].includes(accession))).map(item=>[item.record.entryId,item.record])).values()]);},[structureEvidence]);
-  useEffect(()=>{let active=true;setStructureEvidence(work.structureEvidence||[]);if(!readOnly)api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active)onError(error.message);});return()=>{active=false;};},[work.id,readOnly]);
+  useEffect(()=>{if(readOnly)return;let active=true;setStructureEvidence(work.structureEvidence||[]);api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active)onError(error.message);});return()=>{active=false;};},[work.id,readOnly]);
   const [authorization,setAuthorization]=useState({trigger:'user'});
   const [searchAuthorization,setSearchAuthorization]=useState({trigger:'user'});
   const afSubmission=useSubmissionIdentity(work.id,'alphafold3'), searchSubmission=useSubmissionIdentity(work.id,'protein-similarity');
   const monitored = useWorkspaceJobs(work.id);
-  const jobs = monitored.jobs, searchJobs = monitored.similarity;
+  const archived=work.archivedSnapshots?.sections?.results;
+  const evidence=readOnly?historicalStructureEvidence([...(work.structureEvidence||[]),...(archived?.structures||[])],replaySnapshot):structureEvidence;
+  const displayedRecords=readOnly?[...new Map(evidence.filter(item=>item.record?.entryId).map(item=>[item.record.entryId,item.record])).values()]:records;
+  const jobs = readOnly?historicalProviderJobs([...(work.alphafoldJobs||[]),...(archived?.providerJobs?.alphafoldJobs||[]),...monitored.jobs],replaySnapshot):monitored.jobs;
+  const searchJobs = readOnly?historicalProviderJobs([...(work.proteinSearchJobs||[]),...(archived?.providerJobs?.proteinSearchJobs||[]),...monitored.similarity],replaySnapshot):monitored.similarity;
   const [cancellingJob,setCancellingJob]=field('cancellingJob',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
   async function cancelJob(job){if(readOnly||cancellingJob)return;setCancellingJob(job.id);try{const result=await api(`/workspaces/${work.id}/alphafold/jobs/${job.id}/cancel`,{});setCancelMessage(`Cancellation ${result.cancellation?.status||result.status}. Provider state: ${result.status}. Stopping refresh is a separate action.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingJob(null);}}
   useEffect(() => {
@@ -43,20 +50,22 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
   }, [sequenceLinked, type, work.state.sequence, proteinContext?.protein, proteinContext?.status,preparedProtein.sequence,preparedProtein.status]);
   const base = `/workspaces/${work.id}/alphafold`;
   useEffect(() => {
+    if(readOnly)return;
     let alive = true;
     api("/alphafold/config")
       .then(c => { if (alive) setConfig(c); }).catch(e => {if(alive)onError(e.message);});
     if (!readOnly) workspaceJobs.ensure(work.id);
     return () => { alive = false; };
   }, [work.id, readOnly]);
-  async function run(task) {
-    if (busy) return;
+  async function run(task,{allowReplay=false}={}) {
+    if (busy || readOnly&&!allowReplay) return;
     const owner=lookupRequests.current;
     setBusy(true);
     try { await task(); } catch (e) { if(lookupRequests.current===owner)onError(e.message); } finally { setBusy(false); }
   }
   function input() { return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
   async function lookup(id = accession,alignment=null) {
+    if(readOnly)return;
     const isCurrent=beginLookup();setSelectedAlignment(alignment);setAccessionLinked(false);setRecords(null);setAccession(id);
     try{const result=await api("/alphafold/database/"+encodeURIComponent(id.trim()));if(isCurrent())setRecords(result);}
     catch(error){if(isCurrent())throw error;}
@@ -70,12 +79,12 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
     return()=>{cancelled=true;};
   }, [work.id,proteinContext?.accession, proteinContext?.verifiedAccession, accessionLinked, structureEnabled, readOnly]);
   return <section className="optimization alphafold-panel">
-    <JobMonitoringControls workspaceId={work.id} readOnly={readOnly}/>
+    {!readOnly&&<JobMonitoringControls workspaceId={work.id} />}
     <ToolDraftStatus workspaceId={work.id} />
     <div className="section-title"><div><span className="eyebrow">STRUCTURE LOOKUP & PREDICTION</span><h2>AlphaFold</h2>
       <p>Existing database proteins, similarity search, and new AlphaFold3 jobs are separate workflows. Structure predictions do not verify biological function.</p></div></div>
-    {readOnly && <p role="status">Historical sequence snapshot. Live submission and status polling are disabled; job history below is current, not replayed.</p>}
-    {monitored.error && <p role="status">Job monitoring {monitored.status}: {monitored.error} <button disabled={readOnly} onClick={() => workspaceJobs.refresh(work.id)}>Resume status refresh</button></p>}
+    {readOnly && <p role="status">Historical observations only. Live lookup, submission, policy activation and status polling are disabled. {validReplayCutoff(replaySnapshot)?`Cutoff: revision ${replaySnapshot.revision}, ${new Date(replaySnapshot.at).toISOString()}.`:'Historical cutoff unavailable.'} Equal-millisecond observations are excluded because event ordering is unavailable. {!jobs.length&&!searchJobs.length&&'No eligible stored provider snapshot; legacy or pruned history is unavailable, not reconstructed from current jobs.'} {!evidence.length&&'No structure evidence recorded before this cutoff.'}</p>}
+    {!readOnly&&monitored.error && <p role="status">Job monitoring {monitored.status}: {monitored.error} <button onClick={() => workspaceJobs.refresh(work.id)}>Resume status refresh</button></p>}
     <div className="studio-grid"><div className="studio-input">
       <h3>Existing protein structures</h3>
       <label className="field-label" htmlFor="af-accession">UniProt accession</label>
@@ -83,16 +92,16 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
       {proteinContext && <p role="status">Annotated protein context: {proteinContext.status}. {proteinContext.verifiedAccession !== true && 'No verified protein accession; a transcript or gene name is not enough for accession lookup.'}</p>}
       {proteinContext&&<p role="status">{preparedProtein.reason}</p>}
       {proteinContext?.verifiedAccession&&<p>Accession {proteinContext.accession} · {proteinContext.accessionProvenance?.source} · {proteinContext.accessionProvenance?.verification}. Context: {proteinContext.origin?.genome}/{proteinContext.origin?.chrom}, transcript {proteinContext.origin?.transcriptId}.</p>}
-      <button disabled={busy} onClick={() => run(() => lookup())}>Look up AlphaFold database</button>
+      <button disabled={busy||readOnly} onClick={() => run(() => lookup())}>Look up AlphaFold database</button>
       <p>Lookup fetches existing protein predictions—not predictions of your edited DNA. Results may have multiple fragments.</p>
-      {records && (records.length ? records.map((record, i) => <article key={(record.entryId || record.modelEntityId || i) + "-" + i}>
+      {displayedRecords && (displayedRecords.length ? displayedRecords.map((record, i) => <article key={(record.entryId || record.modelEntityId || i) + "-" + i}>
         <h4>{record.uniprotDescription || record.entryId || record.modelEntityId || accession}</h4>
         <p>{record.organismScientificName} · residues {record.uniprotStart ?? "?"}–{record.uniprotEnd ?? "?"} · version {record.latestVersion ?? "?"}</p>
         <p>{record.toolUsed || "Prediction method not supplied"} · {record.entryId || record.modelEntityId} · reported global confidence {record.globalMetricValue ?? "not supplied"}</p>
-        <StructureMapping record={record} context={proteinContext} alignment={selectedAlignment} readOnly={readOnly} onError={onError} workspaceId={work.id} savedEvidence={structureEvidence.filter(item=>item.record?.entryId===record.entryId).at(-1)} onEvidence={item=>setStructureEvidence(previous=>[...previous.filter(record=>record.id!==item.id),item])}/>
+        {readOnly?<HistoricalStructure evidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)}/>:<StructureMapping record={record} context={proteinContext} alignment={selectedAlignment} readOnly={readOnly} onError={onError} workspaceId={work.id} savedEvidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)} onEvidence={item=>setStructureEvidence(previous=>[...previous.filter(record=>record.id!==item.id),item])}/>}
         {[['mmCIF', record.cifUrl], ['PDB', record.pdbUrl], ['Confidence JSON', record.paeDocUrl]].map(([label, url]) => safeStructureUrl(url) && <a key={label} href={safeStructureUrl(url)} target="_blank" rel="noreferrer">{label} ↗ </a>)}
         {record.uniprotSequence && <button onClick={() => { setProtein(record.uniprotSequence); }}>Use protein for similarity search</button>}
-      </article>) : <p>No database prediction found for this accession.</p>)}
+      </article>) : <p>{readOnly?'No eligible historical structure observation.':'No database prediction found for this accession.'}</p>)}
       <h3>Protein similarity search</h3>
       <p>BLASTP against UniProtKB/Swiss-Prot. A similar protein is not necessarily an identical structure or function, and may not have an AlphaFold entry.</p>
       <label className="field-label" htmlFor="af-protein">Protein sequence / single-record FASTA</label>
@@ -100,7 +109,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
       <label className="field-label" htmlFor="af-email">Email required by EMBL-EBI</label>
       <input id="af-email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
       <label><input type="checkbox" checked={searchConsent} onChange={e => setSearchConsent(e.target.checked)} /> Send this protein sequence and email to EMBL-EBI for BLAST.</label>
-      <ComputationPolicyControls workspaceId={work.id} action="protein-similarity" provider="embl-ebi-blastp" input={{sequence:protein,email}} readOnly={readOnly} consentGranted={searchConsent} onAuthorization={setSearchAuthorization} onError={onError}/>
+      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="protein-similarity" provider="embl-ebi-blastp" input={{sequence:protein,email}} consentGranted={searchConsent} onAuthorization={setSearchAuthorization} onError={onError}/>}
       <button disabled={busy || readOnly || (!searchConsent && !searchAuthorization.policyId)} onClick={() => run(async () => {
         const payload={sequence:protein,email};
         try { await api(base + "/similarity", {...payload,consent:searchConsent||Boolean(searchAuthorization.policyId),computation:searchSubmission.begin(payload,searchAuthorization)}); searchSubmission.acknowledged(); }
@@ -108,12 +117,13 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
         finally { await workspaceJobs.refresh(work.id); }
       })}>Find similar proteins</button>
       {searchJobs.map(job => <article key={job.id}><strong>BLAST: {job.status}</strong>
+        {readOnly&&<HistoricalJobNotice job={job}/>}
         {job.error && <p>{job.error}</p>}
         {job.noHits && <p>No significant hits reported by BLAST.</p>}
         {job.parsingWarning && <p>{job.parsingWarning}</p>}
         {(job.hits || []).map((hit, i) => <div key={hit.accession || i}>
-          <button disabled={busy} onClick={() => run(() => lookup(hit.accession))}>Look up {hit.accession} in AlphaFold DB</button>
-          {(hit.alignments||[]).map(hsp=><button key={hsp.id} disabled={busy||hsp.status!=='parsed'} onClick={()=>run(()=>lookup(hit.accession,{jobId:job.id,querySequence:job.sequence,accession:hit.accession,hsp}))}>Map explicit alignment {hsp.id+1} to {hit.accession}{hsp.status!=='parsed'?' · incomplete':''}</button>)}
+          <button disabled={busy||readOnly} onClick={() => run(() => lookup(hit.accession))}>Look up {hit.accession} in AlphaFold DB</button>
+          {(hit.alignments||[]).map(hsp=><button key={hsp.id} disabled={busy||readOnly||hsp.status!=='parsed'} onClick={()=>run(()=>lookup(hit.accession,{jobId:job.id,querySequence:job.sequence,accession:hit.accession,hsp}))}>Map explicit alignment {hsp.id+1} to {hit.accession}{hsp.status!=='parsed'?' · incomplete':''}</button>)}
           {hit.alignmentsTruncated&&<small>First 100 HSPs retained for this hit; additional alignments are not mapped.</small>}
           <p>{hit.identityPercent != null ? `${hit.identityPercent}% identity` : "Identity unavailable"} · alignment {hit.alignmentLength ?? "?"} aa · E-value {hit.evalue ?? "?"}. First alignment segment, not whole-query identity.</p>
         </div>)}
@@ -129,20 +139,20 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
       <textarea id="af-sequence" className="json-editor" value={sequence} onChange={e => { setSequenceLinked(false); setSequence(e.target.value); }} />
       <p role="status">Sequence: {sequenceLinked ? (type === 'dna' ? 'linked to current working DNA' : sequence ? 'linked to annotated translated protein; not an inferred reference structure identity' : 'annotated protein unavailable or incomplete; choose a valid interpretation') : 'user-supplied; retained when browsing or editing'}.</p>
       <div className="button-row"><button onClick={() => { setType("dna"); setSequenceLinked('dna'); setSequence(work.state.sequence); }}>Use current edited DNA</button>
-        <label>Upload FASTA / text <input type="file" accept=".fa,.fasta,.fna,.faa,.txt" onChange={e => run(async () => {
+        <label>Upload FASTA / text <input type="file" disabled={readOnly} accept=".fa,.fasta,.fna,.faa,.txt" onChange={e => run(async () => {
           const file = e.target.files?.[0]; if (!file) return;
           if (file.size > 250000) throw new Error("Upload a file smaller than 250 KB."); setSequenceLinked(false); setSequence(await file.text());
         })} /></label></div>
       <label className="field-label" htmlFor="af-partners">Partner chains (JSON array: type, sequence, optional id)</label>
       <textarea id="af-partners" value={partners} onChange={e => setPartners(e.target.value)} placeholder={'[{"type":"protein","id":"B","sequence":"MPEPTIDE"}]'} />
       <label className="field-label" htmlFor="af-seed">Random seed</label><input id="af-seed" type="number" min="0" max="2147483647" value={seed} onChange={e => setSeed(e.target.value)} />
-      <button disabled={busy} onClick={() => run(() => { const data = buildAlphaFold3(input()); download("alphafold3-input.json", JSON.stringify(data, null, 2)); })}>Export AlphaFold3 JSON</button>
+      <button disabled={busy} onClick={() => run(() => { const data = buildAlphaFold3(input()); download("alphafold3-input.json", JSON.stringify(data, null, 2)); },{allowReplay:true})}>Export AlphaFold3 JSON</button>
       <button disabled={busy || readOnly || type !== "dna"} onClick={() => run(() => { const data = buildAlphaFold3(input()); onCreate(data.sequences[0].dna.sequence, name); })}>Open DNA in sequence editor</button>
       <p>Exports native alphafold3 dialect v1 (not the AlphaFold Server website format). DNA allows only A/C/G/T; ambiguous bases are rejected. No automatic translation or double-strand partner is assumed. Large inputs may exceed GPU capacity.</p>
       <h3>Connected AF3 backend</h3>
-      <p>{config?.configured ? "Configured server-side job adapter. Submission sends this input to that backend." : "Not connected. Configure BIOLENS_AF3_URL and optional BIOLENS_AF3_TOKEN on the BioLens server; export works without a backend."}</p>
+      <p>{readOnly?'Backend configuration is not retrieved in historical replay.':config?.configured ? "Configured server-side job adapter. Submission sends this input to that backend." : "Not connected. Configure BIOLENS_AF3_URL and optional BIOLENS_AF3_TOKEN on the BioLens server; export works without a backend."}</p>
       <label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> I agree to send these sequences to the configured AF3 backend and accept its compute costs.</label>
-      <ComputationPolicyControls workspaceId={work.id} action="alphafold3" provider="configured-af3" input={{input:{name,type,sequence,seed:Number(seed),partners:(()=>{try{return JSON.parse(partners);}catch{return null;}})()},providerIdentity:config?.providerIdentity??null}} readOnly={readOnly} consentGranted={consent} onAuthorization={setAuthorization} onError={onError} />
+      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="alphafold3" provider="configured-af3" input={{input:{name,type,sequence,seed:Number(seed),partners:(()=>{try{return JSON.parse(partners);}catch{return null;}})()},providerIdentity:config?.providerIdentity??null}} consentGranted={consent} onAuthorization={setAuthorization} onError={onError} />}
       <button disabled={busy || readOnly || !config?.configured || (!consent && !authorization.policyId)} onClick={() => run(async () => {
         const data = input(); buildAlphaFold3(data);
         try { await api(base + "/jobs", { input: data, consent:consent||Boolean(authorization.policyId), computation:afSubmission.begin(data,authorization) }); afSubmission.acknowledged(); setConsent(false); }
@@ -150,9 +160,10 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
         finally { await workspaceJobs.refresh(work.id); }
       })}>Submit AlphaFold3 job</button>
       <p>Protein-search cancellation is not supported by this BLAST adapter. Stop refreshing only pauses local status checks; it does not stop EMBL-EBI computation.</p>
-      {!config?.cancellationSupported&&<p>The configured AlphaFold3 adapter has not declared cancellation support. Manage running jobs at the original provider.</p>}
+      {!readOnly&&!config?.cancellationSupported&&<p>The configured AlphaFold3 adapter has not declared cancellation support. Manage running jobs at the original provider.</p>}
       {cancelMessage&&<p role="status">{cancelMessage}</p>}
       {jobs.map(job => <article key={job.id}><strong>{job.input?.name || "AF3 job"}: {job.status}</strong>
+        {readOnly&&<HistoricalJobNotice job={job}/>}
         {!['completed','failed','cancelled'].includes(job.status)&&<button disabled={readOnly||!!cancellingJob||!config?.cancellationSupported||['requested','unknown'].includes(job.cancellation?.status)} onClick={()=>cancelJob(job)}>Request cancellation of {job.input?.name||job.id}</button>}
         {job.cancellation&&<p>Cancellation {job.cancellation.status}; confirmed cancellation is separate from a request. {job.cancellation.error}</p>}
         {job.error && <p>{job.error}</p>}
@@ -161,6 +172,8 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
     </div></div>
   </section>;
 }
+function HistoricalJobNotice({job}){return <p role="status">Stored observation at {new Date(job.historicalObservation.observedAt).toISOString()}, workspace revision {job.historicalObservation.workspaceRevision}. This is the last recorded observation before the cutoff, not an inferred provider transition. {job.historicalObservation.omittedSnapshots>0&&`${job.historicalObservation.omittedSnapshots} intermediate snapshots omitted by retention bounds.`} {job.inputUnavailable} {job.outputUnavailable?.reason} {job.observationUnavailable?.reason} {job.pollError}</p>;}
+function HistoricalStructure({evidence}){return <div><p>Stored structure evidence recorded {evidence.recordedAt}, original revision {evidence.origin?.revision}. {evidence.content}. Historical residue correspondence is unavailable unless separately archived; it is not recomputed in replay. {evidence.omissionReason}</p><button onClick={()=>download(`${evidence.record.entryId}-historical-evidence.json`,JSON.stringify(evidence,null,2),'application/json')}>Export stored structure evidence</button></div>;}
 
 function StructureMapping({record,context,alignment,readOnly,onError,workspaceId,savedEvidence,onEvidence}) {
   const [coordinateMap,setCoordinateMap]=useState(null),[loading,setLoading]=useState(false),epoch=useRef(0);

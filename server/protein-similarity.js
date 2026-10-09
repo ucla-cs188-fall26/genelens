@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import {markPreDispatchRejection} from './execution-rejection.js';
-import { observeJobStatus, jobInputHash } from './job-history.js';
+import { jobInputHash } from './job-history.js';
+import {observeProviderReplay} from './provider-replay.js';
 import { normalizeSequence } from "../shared/alphafold.js";
 import {parseGappedProteinHsps} from '../shared/protein-alignment.js';
 
@@ -79,11 +80,11 @@ export async function submitProteinSearch(workspace, body, userId, persist, fetc
   submissionTimes.push(now);
   job = { id: crypto.randomUUID(), status: "submitting", userId, sequence,
     provider: "EMBL-EBI NCBI BLAST", database: "uniprotkb_swissprot", createdAt: now, updatedAt: now, hits: [] };
-  job.inputHash=jobInputHash({sequence,database:job.database}); observeJobStatus(job,{source:'submission-reservation'});
+  job.inputHash=jobInputHash({sequence,database:job.database}); observeProviderReplay(workspace,job,{source:'submission-reservation'});
   workspace.proteinSearchJobs.push(job);
   await persist();
   } catch(error) {
-    if(job){job.status='failed';job.error=error.message;job.submissionState='not-dispatched';observeJobStatus(job,{source:'pre-dispatch-rejection'});}
+    if(job){job.status='failed';job.error=error.message;job.submissionState='not-dispatched';observeProviderReplay(workspace,job,{source:'pre-dispatch-rejection'});}
     throw markPreDispatchRejection(error);
   }
   // Provider calls must remain outside the trusted rejection boundary.
@@ -98,7 +99,7 @@ export async function submitProteinSearch(workspace, body, userId, persist, fetc
     job.error = error.message + " Submission may have reached EMBL-EBI; check before retrying.";
   }
   job.updatedAt = Date.now();
-  observeJobStatus(job,{source:'submission-response'});
+  observeProviderReplay(workspace,job,{source:'submission-response'});
   await persist();
   return job;
 }
@@ -128,7 +129,7 @@ export async function pollProteinSearch(workspace, id, persist, fetcher = fetch)
         job.error = "EMBL-EBI reported " + status + ". Jobs may expire; submit a new search explicitly if needed.";
       } else fail("EMBL-EBI returned an unsupported protein search status.", 502);
     } catch (error) { job.error = error.message; throw error; }
-    finally { job.lastPolledAt = job.updatedAt = Date.now(); observeJobStatus(job,{source:'provider-poll'}); await persist(); }
+    finally { job.lastPolledAt = job.updatedAt = Date.now(); observeProviderReplay(workspace,job,{source:'provider-poll'}); await persist(); }
     return job;
   })();
   polling.set(key, action);

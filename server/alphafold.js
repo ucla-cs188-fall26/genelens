@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import {markPreDispatchRejection} from './execution-rejection.js';
-import { observeJobStatus, jobInputHash } from './job-history.js';
+import { jobInputHash } from './job-history.js';
+import {observeProviderReplay} from './provider-replay.js';
 import { buildAlphaFold3 } from "../shared/alphafold.js";
 
 const cache = new Map();
@@ -80,11 +81,11 @@ export async function submitAlphaFoldJob(workspace, body, userId, persist, fetch
     fail("Five AlphaFold3 jobs are already active in this workspace.", 429);
   if (workspace.alphafoldJobs.length >= 200) fail("This workspace has reached its 200-job history limit. Export inputs or use a new workspace.", 409);
   job = { id: crypto.randomUUID(), status: "submitting", userId, input, backendKey: crypto.createHash("sha256").update(base).digest("hex"), createdAt: Date.now(), updatedAt: Date.now() };
-  job.inputHash=jobInputHash(input); observeJobStatus(job,{source:'submission-reservation'});
+  job.inputHash=jobInputHash(input); observeProviderReplay(workspace,job,{source:'submission-reservation'});
   workspace.alphafoldJobs.push(job);
   await persist();
   } catch(error) {
-    if(job){job.status='failed';job.error=error.message;job.submissionState='not-dispatched';observeJobStatus(job,{source:'pre-dispatch-rejection'});}
+    if(job){job.status='failed';job.error=error.message;job.submissionState='not-dispatched';observeProviderReplay(workspace,job,{source:'pre-dispatch-rejection'});}
     throw markPreDispatchRejection(error);
   }
   // No network request is inside the trusted pre-dispatch boundary above.
@@ -100,7 +101,7 @@ export async function submitAlphaFoldJob(workspace, body, userId, persist, fetch
     job.error = error.message + " Submission may have reached the backend; check it before retrying.";
   }
   job.updatedAt = Date.now();
-  observeJobStatus(job,{source:'submission-response'});
+  observeProviderReplay(workspace,job,{source:'submission-response'});
   await persist();
   return job;
 }
@@ -118,8 +119,8 @@ export async function cancelAlphaFoldJob(workspace,id,persist,fetcher=fetch) {
   if(!base||job.backendKey!==crypto.createHash('sha256').update(base).digest('hex'))fail('Restore the original AlphaFold3 backend before cancelling this job.',409);
   if(!job.remoteId||!/^[A-Za-z0-9_-]{1,200}$/.test(job.remoteId))fail('Original provider job identity is unavailable; reconcile it before cancelling.',409);
   const operation=(async()=>{
-    job.cancellation={status:'requested',requestedAt:Date.now()};observeJobStatus(job,{source:'cancellation-requested'});
-    try{await persist();}catch(error){job.cancellation={status:'not-dispatched',error:error.message};throw error;}
+    job.cancellation={status:'requested',requestedAt:Date.now()};observeProviderReplay(workspace,job,{source:'cancellation-requested'});
+    try{await persist();}catch(error){job.cancellation={status:'not-dispatched',error:error.message};observeProviderReplay(workspace,job,{source:'cancellation-persistence-error'});throw error;}
     try {
       const result=await jsonRequest(base+'/jobs/'+encodeURIComponent(job.remoteId)+'/cancel',{method:'POST',headers:adapterHeaders(),body:'{}'},fetcher);
       if(result?.id&&result.id!==job.remoteId)fail('Cancellation response refers to a different provider job.',502);
@@ -127,7 +128,7 @@ export async function cancelAlphaFoldJob(workspace,id,persist,fetcher=fetch) {
       if(!terminal.has(job.status))job.status=status; // A completed poll wins a late cancellation acknowledgement.
       job.cancellation={...job.cancellation,status:job.status==='cancelled'?'confirmed':terminal.has(job.status)?'not-cancelled':'requested',observedAt:Date.now()};
     } catch(error) {job.cancellation={...job.cancellation,status:'unknown',error:error.message,observedAt:Date.now()};}
-    observeJobStatus(job,{source:'cancellation-response'});await persist();return job;
+    observeProviderReplay(workspace,job,{source:'cancellation-response'});await persist();return job;
   })();
   cancelling.set(key,operation);try{return await operation;}finally{cancelling.delete(key);}
 }
@@ -153,7 +154,7 @@ export async function pollAlphaFoldJob(workspace, id, persist, fetcher = fetch) 
     } catch(error) { job.pollError=error.message; throw error; }
     finally {
       job.lastPolledAt = job.updatedAt = Date.now();
-      observeJobStatus(job,{source:job.pollError?'provider-poll-error-last-known-status':'provider-poll'});
+      observeProviderReplay(workspace,job,{source:job.pollError?'provider-poll-error-last-known-status':'provider-poll'});
       await persist();
     }
     return job;
