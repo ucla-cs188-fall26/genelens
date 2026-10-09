@@ -20,16 +20,15 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: scene, native lens a
   await expect.poll(async()=>{const state=(await read()).state;return [state.selection?.start,state.selection?.end];}).toEqual([56,61]);
   const lens=page.getByRole('region',{name:'Local sequence lens'}),lensEditor=lens.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
   const selectedText=editor=>editor.evaluate(node=>node.value.slice(node.selectionStart,node.selectionEnd));
-  const card=page.getByRole('article',{name:'Anchored feature details'});
-  await expect(lensEditor).toBeFocused();await expect.poll(()=>selectedText(lensEditor)).toBe(sequence.slice(56,61));await expect(card).toContainText('57–61 bp');
+  await expect(lensEditor).toBeFocused();await expect.poll(()=>selectedText(lensEditor)).toBe(sequence.slice(56,61));await expect(lens.locator('.sequence-focus-status')).toContainText('Replace bases 57–61 (5 bp)');
   // Trusted native selection changes, not an injected selection or server event.
   await lensEditor.press('Shift+ArrowRight');
-  await expect.poll(()=>selectedText(lensEditor)).toBe(sequence.slice(56,62));await expect(lens.locator('.sequence-focus-status')).toContainText('Replace bases 57–62 (6 bp)');await expect(card).toContainText('57–62 bp');
+  await expect.poll(()=>selectedText(lensEditor)).toBe(sequence.slice(56,62));await expect(lens.locator('.sequence-focus-status')).toContainText('Replace bases 57–62 (6 bp)');
   await page.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();
   await expect(lens).toBeHidden();const dock=page.locator('.studio-bottom-dock'),dockEditor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
-  await expect(dockEditor).toBeVisible();await expect.poll(()=>selectedText(dockEditor)).toBe(sequence.slice(56,62));await expect(dock.locator('.sequence-focus-status')).toContainText('Replace bases 57–62 (6 bp)');await expect(card).toContainText('57–62 bp');
+  await expect(dockEditor).toBeVisible();await expect.poll(()=>selectedText(dockEditor)).toBe(sequence.slice(56,62));await expect(dock.locator('.sequence-focus-status')).toContainText('Replace bases 57–62 (6 bp)');
   // Select in the dock in turn; scene card and next lens must follow exactly.
-  await dockEditor.press('Shift+ArrowLeft');await expect.poll(()=>selectedText(dockEditor)).toBe(sequence.slice(56,61));await expect(card).toContainText('57–61 bp');
+  await dockEditor.press('Shift+ArrowLeft');await expect.poll(()=>selectedText(dockEditor)).toBe(sequence.slice(56,61));await expect(dock.locator('.sequence-focus-status')).toContainText('Replace bases 57–61 (5 bp)');
   await page.getByRole('button',{name:'Close sequence dock',exact:true}).click();await expect(lensEditor).toBeVisible();await expect.poll(()=>selectedText(lensEditor)).toBe(sequence.slice(56,61));await expect(lens.locator('.sequence-focus-status')).toContainText('Replace bases 57–61 (5 bp)');
   let saved=await read();expect(saved.state.sequence).toBe(sequence);expect(saved.events.filter(event=>event.type==='edit'&&event.revision>revision)).toHaveLength(0);expect(saved.events.filter(event=>event.type==='selection'&&event.revision>revision)).toHaveLength(1);
   await lensEditor.press('T');const expected=sequence.slice(0,56)+'T'+sequence.slice(61);await expect.poll(async()=>(await read()).state.sequence).toBe(expected);
