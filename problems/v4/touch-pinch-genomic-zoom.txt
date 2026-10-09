@@ -46,3 +46,13 @@ at center25/span50 without workspace writes. A pin's second ignored contact
 releases outside the canvas, the original pin commits once, then fresh contacts
 with reused IDs pinch successfully. These complement, rather than replace, the
 eight layout/strand/catalog cases; eleven browser cases total remain pending.
+
+First browser execution80995 on runtimeffb49d3/index-BOv5KoZu:
+9pinch cases passed; both atlas-layout cases failed expected2,000,000 versus
+observed2,000,001. With2evidence-control passes, the run is11pass/2fail, no
+retries/skips/report errors. Root independently inspected all13single outcomes.
+Report: test-results/v4-pinchcontrols-BOv5KoZu-ffb49d3-report.json.
+No production coordinate code or assertion was changed to hide this discrepancy.
+This report has no delivered touch/camera capture, so numeric precision versus
+mapping error is not yet proven. Next test-only capture will preserve the failure
+and derive an independent known-fixture ray/axis oracle from actual input.

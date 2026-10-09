@@ -16,8 +16,14 @@ Implementation runtimeffb49d3 is authored and source-reviewed; root focused
 helper/mounted checks10/10 pass373.9787ms. HEAD9934201 adds test-only continuity
 coverage. Root full Node878/878 pass5403.7601ms; build19.97s succeeds with
 index-BOv5KoZu / GenomeScene-t4FW65O8 / TrainingPanel-CpF1MsvM. Thirteen new
-browser cases remain pending; these gaps are not yet accepted as closed. See
-evidence-retrieval-control.txt and touch-pinch-genomic-zoom.txt.
+browser cases executed on80995:11 passed,2 failed, each once. Both atlas layouts
+expected center2,000,000 but observed2,000,001; no assertion was relaxed. Root
+independently inspected all13results/errors[]. Report:
+test-results/v4-pinchcontrols-BOv5KoZu-ffb49d3-report.json. Delivered touch/camera
+precision attribution is pending; the report does not establish its cause.
+Evidence controls2, draft/viewer/annotation continuity3, sequence pinch4 and
+chromosome-axis pinch2 passed. These gaps are not yet accepted as fully closed.
+See evidence-retrieval-control.txt and touch-pinch-genomic-zoom.txt.
 
 Frozen41f0a08/runtime25ca7ae full functional census10683 is terminal exit0:
 408/408 unique exact single passes,94files,23fresh-server partitions; no skips,

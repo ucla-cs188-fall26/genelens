@@ -28,4 +28,8 @@ Root reviewed the implementation and ran the two focused Node files above:
 4/4 tests passed (275.1175ms). This covers the declared helper/mounted-hook
 cases, not browser control delivery or complete application regression.
 No build or browser launch competed with the frozen functional census.
-The authored browser controls cases remain unexecuted.
+Browser followup80995 on runtimeffb49d3/index-BOv5KoZu: both Studio/Immersive
+evidence controls cases passed exactly once. Root independently checked their
+results in test-results/v4-pinchcontrols-BOv5KoZu-ffb49d3-report.json. The same
+run has two separate atlas pinch failures, so it is not an overall13-case pass.
+Full Node878/878 and matching production build also passed before this run.
