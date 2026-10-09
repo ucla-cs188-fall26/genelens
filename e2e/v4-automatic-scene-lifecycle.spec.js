@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/test';
 
-// Diagnostic only: neither presence nor absence of a sampled mismatch is an
-// acceptance assertion. Preconditions ensure actual identified scene geometry.
+// Real-worker lifecycle regression: exact subscriber returns at matching settled
+// phases, with identified geometry and actual tooltip preconditions. Not a heap
+// or performance certification.
 for(const layout of ['Studio','Immersive'])test(`${layout}: automatic scene subscriptions return to matching lifecycle baselines`,async({page},testInfo)=>{
  test.setTimeout(120000);const samples=[];let complete=false;
  const {user}=await(await page.request.post('/api/auth/guest',{data:{}})).json();let work=await(await page.request.post('/api/workspaces',{data:{name:'Scene publication diagnostic'}})).json();
@@ -12,8 +13,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: automatic scene subs
  await page.addInitScript(({owner,userId,layout})=>{
   window.__BIOLENS_RESOURCE_DIAGNOSTIC__={enabled:true};
   localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:owner}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout:layout.toLowerCase(),arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'restriction-v1',guides:true,primers:false,orfs:false}));
-  const Original=Worker,control=window.scenePublicationWorker={armed:false,held:[],latest:null,release(){this.armed=false;for(const row of this.held.splice(0)){row.worker.releasing=true;row.worker.dispatchEvent(new MessageEvent('message',{data:row.data}));row.worker.releasing=false;}}};
-  window.Worker=class extends Original{constructor(...args){super(...args);this.targeted=String(args[0]).includes('automatic-analysis.worker');this.inputs=new Map();this.addEventListener('message',event=>{if(!this.targeted||this.releasing||this.inputs.get(event.data.id)?.owner!==owner)return;if(control.armed){event.stopImmediatePropagation();control.held.push({worker:this,data:event.data});}else control.latest={range:this.inputs.get(event.data.id).range,guides:event.data.result?.guides?.candidates.slice(0,16)||[]};});}postMessage(task,...rest){if(this.targeted)this.inputs.set(task.id,task.input);return super.postMessage(task,...rest);}};
+  const Original=Worker,control=window.scenePublicationWorker={latest:null};
+  window.Worker=class extends Original{constructor(...args){super(...args);this.targeted=String(args[0]).includes('automatic-analysis.worker');this.inputs=new Map();this.addEventListener('message',event=>{const input=this.inputs.get(event.data.id);this.inputs.delete(event.data.id);if(!this.targeted||input?.owner!==owner)return;control.latest={range:input.range,guides:event.data.result?.guides?.candidates.slice(0,16)||[]};});}postMessage(task,...rest){if(this.targeted)this.inputs.set(task.id,{owner:task.input?.owner,range:task.input?.range});return super.postMessage(task,...rest);}};
  },{owner:work.id,userId:user.id,layout});
  let preflight=null;
  const count=async label=>{const snapshot=await page.evaluate(owner=>{const detail={requestId:'scene-lifecycle',expectedOwner:owner};window.dispatchEvent(new CustomEvent('biolens:resource-snapshot',{detail}));return detail.snapshot;},work.id);expect(snapshot.status).toBe('ready');expect(snapshot.owner).toBe(work.id);expect(Number.isSafeInteger(snapshot.automaticScene.subscribers)).toBe(true);if(label)samples.push({label,snapshot});return snapshot.automaticScene.subscribers;};
@@ -24,6 +25,9 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: automatic scene subs
   await editor.focus();await editor.press('Control+a');await expect.poll(()=>editor.evaluate(node=>[node.selectionStart,node.selectionEnd])).toEqual([0,sequence.length]);await expect(panel.getByText(new RegExp(`^Selection: ${sequence.length} positions`))).toBeVisible();await expect(panel.getByRole('status').first()).toContainText('ready');
 
   const layoutGroup=page.getByRole('group',{name:'Workspace layout'});
+  // projectViewportEvidence filters only overlays/kind, not empty features;
+  // selectViewportEvidence retains each track. Thus the zero-hit motif layer
+  // occupies slot three after the two measured lanes, collapsing guides.
   const expand=page.getByRole('combobox',{name:'Expand summarized evidence layer',exact:true});
   const guides=panel.getByLabel('Local guide candidates',{exact:true}),motifs=panel.getByLabel('Automatic motifs',{exact:true});
   const clearHover=async()=>{const box=await layoutGroup.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await expect(page.getByRole('tooltip')).toHaveCount(0);};
