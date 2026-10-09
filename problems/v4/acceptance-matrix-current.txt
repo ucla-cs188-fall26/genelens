@@ -380,9 +380,9 @@ AC28 LAY10 I/D — Matched visual review: visual-comparison/README.txt. Static
 AC29 LAY04/05/09 I/D — One document/history across layouts: v4-layout-compound.
 AC30 LAY04/06 I/P — Draft/composition-preserving queued layout changes:
   v4-gesture-cancellation. Native OS IME candidate-window validation remains.
-AC31 LAY06 I/P — Both-layout select/pin/freehand cancellation matrix:
+AC31 LAY06 I/D — Both-layout select/pin/freehand cancellation matrix:
   v4-gesture-matrix. Frozen e52a27c release/lostcapture failures are preserved;
-  c3a29ea release-order fix awaits browser verification. Synthetic pointer cases
+  c3a29ea release-order fix passes all30 matrix cases once on21792. Synthetic pointer cases
   are not physical-touch proof. See gesture-layout-release-order.txt.
 AC32 LAY04/05 I/D — Camera pose/target/aspect and off-center base retention:
   v4-camera-layout demand snapshots, not merely retained canvas identity.

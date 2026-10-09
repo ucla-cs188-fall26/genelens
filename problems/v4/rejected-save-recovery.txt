@@ -26,3 +26,7 @@ exact retained request/export, reload and online no-resend, paused queued propos
 explicit archival preserving original payload and unblocking the queued operation.
 They are not executed yet. Unit archival test also verifies quota failure leaves
 the original rejected record byte-equivalent; no destructive fallback occurs.
+
+Current full Node920/920 pass5688.5327ms. Production build19.51s passed:
+index-BTYGqYUW / GenomeScene-RpA6QS9b. Read-only integration review found no new
+blocker. Browser verification still pending on an exact frozen current archive.

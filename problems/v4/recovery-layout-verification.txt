@@ -32,3 +32,12 @@ the full435 inventory unintentionally. Agent interrupted45854 terminal1; those
 partial results are NOT targeted acceptance. Preserve original artifacts. After
 cleanup the intended literal gesture file30 will run with a distinct corrected
 report on the same frozen build; part1 will not be rerun or conflated.
+
+Corrected literal gesture run21792 terminal0:30/30 unique single passes,
+65,896.532ms, errors0. Reportv4-syncguards-DI09GrYg-c3a29ea-part2-corrected-report.json.
+Root independently audited both authorized reports:40 unique cases40 passes,
+each exactly one attempt, errors0. All40 traces retained. Original failed census
+and accidental interrupted run remain separate. Browser/server cleanup confirmed.
+This verifies runtimec3a29ea's targeted recovery/layout changes, not newer rejected
+retention runtime2226cf7. That newer full Node suite passes920/9205688.5327ms;
+its build and rejected-save browser validation are the next separate checkpoint.
