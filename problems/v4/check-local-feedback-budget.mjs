@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 
 // DOM-result and RAF-callback targets only. Not visible acknowledgement,
 // compositor presentation, network latency or minimum-hardware certification.
@@ -19,13 +20,16 @@ export function localFeedbackBudgetFailures(report){
   if(report?.instrumented!==false)failures.push('Explicit instrumented:false required; profiled/undeclared observations are not budget evidence.');
   if(report?.scientific!==0||report?.errors?.length!==0||report?.unexpected?.length!==0)failures.push('Errors, unexpected requests or scientific submissions invalidate workload.');
   if(!report?.fixtureIdentity?.sequence||!report?.fixtureIdentity?.tracks||!report?.device?.gpu)failures.push('Declared fixture/device identity is required.');
+  const profileIds=report?.fixtureIdentity?.requestedProfileIds,profileIdentityValid=Array.isArray(profileIds)&&profileIds.length>0&&profileIds.length<=100&&profileIds.every(id=>typeof id==='string')&&new Set(profileIds).size===profileIds.length&&report.fixtureIdentity.requestedProfileCount===profileIds.length&&report.fixtureIdentity.profileIdsSha256===createHash('sha256').update(JSON.stringify([...profileIds].sort())).digest('hex')&&Number.isInteger(report.fixtureIdentity.expectedModelWindows)&&report.fixtureIdentity.expectedModelWindows>0;
+  if(!profileIdentityValid)failures.push('Explicit selected-profile IDs, count, hash and model-window scope required.');
+  const motifValid=op=>{const m=op.identity?.motifs;return profileIdentityValid&&m?.status==='ready'&&m.enabled===true&&m.complete===true&&typeof m.capped==='boolean'&&typeof m.ambiguityPolicy==='string'&&m.windows===report.fixtureIdentity.expectedModelWindows&&m.evaluated===m.windows&&m.skipped===0&&Array.isArray(m.profileIds)&&JSON.stringify([...m.profileIds].sort())===JSON.stringify([...profileIds].sort())&&JSON.stringify(op.expectedProfileIds)===JSON.stringify(profileIds)&&op.expectedModelWindows===m.windows;};
   if(!Array.isArray(report?.operations)||report.operations.length!==100)failures.push('Exactly100 declared operation windows required.');
   const ids=new Set();let previousEnd=-1;
   for(const op of operations){if(typeof op?.id!=='string'||!op.id||ids.has(op.id)||!finite(op.start)||!finite(op.end)||op.start<previousEnd||op.end<op.start)failures.push('Operation IDs must be unique with finite ordered nonoverlapping timestamps.');ids.add(op?.id);previousEnd=op?.end;}
   for(const layout of ['Studio','Immersive']){
     const edits=operations.filter(op=>op?.layout===layout&&op.kind==='edit');
     const identityValid=op=>op.identity?.status==='ready'&&op.identity?.sourceVersionAvailable===true&&op.identity?.sequenceMatchesExpected===true&&op.identity?.revision!=null&&op.priorRevision!=null&&op.identity.revision!==op.priorRevision&&op.expectedIdentity?.owner==='perf-work'&&op.expectedIdentity?.genome==='custom'&&op.expectedIdentity?.chrom==='synthetic-benchmark'&&op.expectedIdentity?.start===0&&op.expectedIdentity?.domain==='project'&&['owner','genome','chrom','start','domain','sourceVersion'].every(key=>Object.hasOwn(op.expectedIdentity,key)&&op.identity[key]===op.expectedIdentity[key]);
-    if(edits.length!==20||edits.some(op=>op.status!=='complete'||op.trusted!==true||!op.identityMatched||!identityValid(op)||!finite(op.feedbackMs)||!finite(op.start)||!finite(op.end)||op.start+op.feedbackMs>op.end))failures.push(`${layout}: exactly20 trusted, identity-matched, uncensored feedback samples required.`);
+    if(edits.length!==20||edits.some(op=>op.status!=='complete'||op.trusted!==true||!op.identityMatched||!identityValid(op)||!motifValid(op)||!finite(op.feedbackMs)||!finite(op.start)||!finite(op.end)||op.start+op.feedbackMs>op.end))failures.push(`${layout}: exactly20 trusted, identity-matched, complete motif-scope feedback samples required.`);
     else{const values=edits.map(op=>op.feedbackMs).sort((a,b)=>a-b);if(values[Math.ceil(values.length*.95)-1]>=100)failures.push(`${layout}: p95 local DOM feedback must be below100ms.`);}
     for(const kind of ['edit','selection','layout','pan']){
       const windows=operations.filter(op=>op?.layout===layout&&op.kind===kind),expected=kind==='edit'?20:10;

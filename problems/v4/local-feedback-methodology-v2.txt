@@ -3,7 +3,10 @@ AC42 local feedback / frame callback observation schema2
 This replaces the previous pooled-startup synthetic-input benchmark. Old reports
 remain evidence of their declared workload, not comparable schema2 target passes.
 Forty trusted one-base edits:20 perlayout on100kb with400intervals/2000signals,
-warm full JASPAR core vertebrates2026 motif collection (no profile subset).
+warm explicitly selected five-profile JASPAR core vertebrates2026 preset.
+Requested/effective IDs, count and sorted-ID SHA256 are recorded. Prior schema2
+source incorrectly described the fullcollection; the app defaults were5profiles.
+The baseline now sets those five IDs explicitly rather than relying on defaults.
 Selection/layout/pan each10 perlayout.
 Scientific APIs do not execute; strict mock acknowledges document edits only.
 
@@ -15,6 +18,11 @@ demand-only diagnostic is updated in layout-effect commit, not render. It never
 copiesDNA/hashes on each render; exact comparisons occur only when requested.
 Complex/oversized metadata is explicitly unavailable, not exposed by reference.
 requestedAt is observation time only, not an invented commit timestamp.
+Motif-layer status must be current ready, exact requested IDs must be evaluated,
+and expected modelwindows must equal evaluatedwindows (this ACGTfixture skips0).
+Coverage, enabled/status/reason and output cappedflag are recorded. Capped output
+is not incomplete evaluation: a capped hitlist is accepted when every requested
+modelwindow was evaluated. Failed/incomplete layers cannot pass overallready.
 Timeouts remain operations with nullfeedback and fail completeness. The observer
 is active before input; a cached result need not create a new worker request.
 
@@ -52,3 +60,16 @@ node problems/v4/check-local-feedback-budget.mjs <report.json>
 Only standalone DOM/RAF proxy budgets are certified by this gate. It must not be
 described as complete AC42 hardware/presentation acceptance. No schema2 browser
 measurement has yet been executed at source-authoring handoff.
+
+Capability limit: scanner declares at most100profiles and1,000,000modelwindows.
+Full1019profiles on100kb is unsupported, not silently narrowed performance scope.
+local-feedback-budget.test confirms explicit failed motif layer even when the
+outer result is ready; motif-scanner.test confirms11one-base models on100kb
+reject the1Mwindow bound. These are capability-limit tests, not timing compliance.
+
+Original schema2 NLSg7u7s/d59364f run failed at firstpan: center100/span200 is
+the leftmost customDNA window; dragging right requested a leftward pan, correctly
+clamped at100. Fixture now pans inwardfirst then alternates, with actual canvas
+hit and changedcenter assertions retained. Original report/screenshot remain in
+test-results/v4-schema2-NLSg7u7s-d59364f-report.json. Pre-pan observations are now
+attached so later precondition failures cannot erase completed earlier phases.
