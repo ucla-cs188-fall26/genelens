@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createViewportEvidenceReader,projectViewportEvidence,selectViewportEvidence} from '../src/evidence-projection-cache.js';
+import {createViewportEvidenceReader,createEvidenceSelectionReader,projectViewportEvidence,selectViewportEvidence} from '../src/evidence-projection-cache.js';
 import {visibleEvidenceFragments} from '../src/scene-targets.js';
 import {isSignalTrack,projectSignal,projectIntervals,signalMaximum} from '../src/track-projection.js';
 import {withoutDisplayedGuideSites} from '../shared/guide-presentation.js';
@@ -19,12 +19,31 @@ test('viewport cache preserves original selected-record, signed signal, fragment
   const tracks=[{id:'signal',kind:'signal',type:'bigWig',features,scaleLock:[-20,30]},{id:'interval',kind:'custom',features},{id:'genes',kind:'genes',features}];
   for(const fullOverflow of [false,true])for(const limit of [1,3,40])for(const min of [0,90,200]){
     const input={tracks,overlays:{},min,max:min+140,limit,excludeGenes:fullOverflow};
-    const reader=createViewportEvidenceReader(),projection=reader(input),snapshot=structuredClone(projection);
+    const reader=createViewportEvidenceReader(),selectionReader=createEvidenceSelectionReader(),projection=reader(input),snapshot=structuredClone(projection);
     for(const selected of [null,features[0],features[32],features[70],{kind:'Selection',name:'Selected sequence',start:min+3,end:min+4},null]){
       assert.deepEqual(selectViewportEvidence(reader({...input,selected}),selected,limit,{fullOverflow}),oracle(input,selected,fullOverflow));
+      assert.deepEqual(selectionReader(reader({...input,selected}),selected,limit,{fullOverflow}),oracle(input,selected,fullOverflow));
       assert.equal(reader(input),projection);assert.deepEqual(projection,snapshot);
     }
   }
+});
+
+test('nonmatching native selection preserves exact track arrays; evidence ordering and every new projection invalidate',()=>{
+  const records=[{id:'a',start:0,end:1},{id:'b',start:2,end:3},{id:'c',start:4,end:5}];
+  const projection=[{track:{id:'track',kind:'custom',sourceVersion:'v1'},visible:records,projected:records,signal:false,maximum:1}];
+  const reader=createEvidenceSelectionReader(),first=reader(projection,null,2);
+  for(let i=0;i<20;i++)assert.equal(reader(projection,{kind:'Selection',name:'Selected sequence',start:i,end:i+1},2),first);
+  const exact=reader(projection,{id:'c'},2);assert.notEqual(exact,first);assert.deepEqual(exact[0].features,[records[2],records[0]]);
+  assert.equal(reader(projection,{id:'c',irrelevant:'label'},2),exact);
+  const deselected=reader(projection,null,2);assert.deepEqual(deselected,first);assert.notEqual(deselected,exact);
+  for(const patch of [{track:{...projection[0].track,sourceVersion:'v2'}},{track:{...projection[0].track,scaleLock:[-10,10]}},{maximum:7},{visible:records.map(x=>({...x})),projected:records.map(x=>({...x}))},{projected:[records[1],records[0],records[2]]}]){
+    const old=reader(projection,null,2),changed=reader([{...projection[0],...patch}],null,2);
+    assert.notEqual(changed,old);assert.notEqual(changed[0].features,old[0].features);assert.deepEqual(changed,selectViewportEvidence([{...projection[0],...patch}],null,2));
+  }
+  const sameProjection=reader(projection,null,2);
+  assert.notEqual(reader(projection,null,2,{fullOverflow:true}),sameProjection);
+  assert.notEqual(reader(projection,null,3),sameProjection);
+  assert.notEqual(createEvidenceSelectionReader()(projection,null,2),sameProjection,'mounted readers do not share retained owner state');
 });
 test('only actual viewport projection dependencies invalidate the single-entry reader',()=>{
   let calls=0;const reader=createViewportEvidenceReader(input=>{calls++;return projectViewportEvidence(input);});

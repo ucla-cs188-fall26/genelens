@@ -1,0 +1,76 @@
+Complete native phase attribution and unchanged evidence identity
+===============================================================
+Reports:
+ test-results/v4-nativephase-XLpg7PpM-7136048-report.json
+ test-results/v4-schemaphase-XLpg7PpM-7136048-report.json
+These are opt-in diagnostics, NOT quiet acceptance runs.
+Native:994 render/650 commit/39 worker records,160 native listener calls;
+no dropped records/errors, attributionComplete:true.20 trusted edits each have
+one matched capture/bubble pair for keydown,beforeinput,input,keyup. No gaps.
+Schema:100 complete operations, render7332 attempted/6332 dropped and commit
+4935 attempted/3935 dropped. Render retention ends during Studio operation12;
+commit retention during operation18. NO lateStudio/Immersive component-total
+comparison is supported. Its251 worker records remain independently complete.
+
+Ranked findings
+---------------
+1. Remaining slow native input scripts are real synchronous work, but no single
+   measured component function body dominates. Slow input capture->bubble spans
+   ~21–24ms, versus6–8ms fast; bodies together ~4–5ms in slow samples:
+   App1.5–2.6ms, AutomaticAnalysis1–2.1ms, Molecule0.7–1ms, editor/GenomeScene/
+   BasePairs generally<=0.3ms. These bodies exclude reconciliation/effects and
+   editor event-handler work; the residual is not automatically GPU or layout.
+2. Every keydown renders App+analysis+scene for changed native selection.
+   Spans3.6–14ms. Almost all keyup spans0–0.2ms with NO component render;
+   duplicate keyup is therefore not the current general bottleneck.
+3. First Immersive native120ms: keydown ends+7.9ms, input[10.9,32.8], keyup
+   ends+43.2. Worker compute13.4/14.1ms, responses+44.9/+74.4. Two later App
+   commit groups end+89.9/+101.4; Molecule/BasePairs complete by+104ms. Do not
+   call the keydown-to-presentation remainder pure paint/GPU or worker CPU.
+4. Schema first Immersive worker timing DOES measure116.4ms compute inside
+   its worker (previous roundtrip hypothesis now separated). It edits base140
+   after prior alternating edits of base0. Ordinary same-scope edits use
+   ~10–16ms worker computation. This is NOT the native first-edit computation:
+   the native workload and schema workload differ. No baseline-cache fix
+   improvement claimed for this remaining tail.
+
+Evidence-led small refactor
+--------------------------
+Source inspection after the synchronous scene-body/remaining-effect gaps:
+selectViewportEvidence creates new features/overflow arrays on every selected
+feature change, even when a native base Selection matches no evidence record.
+TrackInstances matrix/bounding-sphere layout effect depends on those arrays.
+Therefore native selections caused real repeated geometry writes for exactly
+unchanged evidence. The earlier viewport projection cache did not retain
+selection-result arrays and did not eliminate this work.
+
+New per-mounted createEvidenceSelectionReader retains at most one result.
+Within identical projection identity/limit/fullOverflow, compare EVERY output
+field using Object.is, and feature/overflow arrays by exact reference+order.
+Retain prior track/result identity only when all output semantics are equal.
+No ID-only equivalence, cross-owner/global cache or content hash. Any new
+projection always produces fresh arrays, including source/scale metadata
+changes (important: TrackInstances currently reads track scaling fields while
+its effect explicitly depends on features, not every metadata field).
+EvidenceLanes still receives current selectedFeature: lane ordering and exact
+selection indicators are not hidden. Base selection colors remain immediate.
+
+Verification
+------------
+node --test tests/evidence-projection-cache.test.js
+tests/track-instances-selection.test.js =>5/5 pass244ms.
+Existing independent expansion/projection/selection oracle expanded to cover
+new reader across limits, signed signals, exact-record injection, overflow,
+fragments and deselection. New immutable source/metadata/max/reference/order
+and fullOverflow/limit invalidate; independent mounted readers don't share.
+Actual production TrackInstances body mounted with real React/Fiber/Three,
+inert renderer and omitted decorative Line only:
+ 20 nonmatching native selections ->0 matrix writes,0 bounds recomputations;
+ selected overflow record ->2 matrix writes+1 bounds update immediately;
+ deselection restores originals; negative scale clipping[-5,10]->[-10,10] for
+ value-8, lane row, changed feature reference/value and maximum all update.
+This proves removed redundant work, not a browser/GPU or latency result.
+
+No changed scientific scope, target, workload, source freshness, view geometry
+or asynchronous scheduling. Quiet measurements are still needed to assess
+whether this reduces the remaining typing/frame misses.

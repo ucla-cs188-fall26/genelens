@@ -13,7 +13,7 @@ import { sequenceRevision } from "../shared/coordinate-model.js";
 import { guideReferenceMatch } from '../shared/guide-geometry.js';
 import { displayedGuideComplexes } from '../shared/guide-presentation.js';
 import { isSignalTrack, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
-import {createViewportEvidenceReader,selectViewportEvidence,prioritizeEvidence as prioritizeSelected} from './evidence-projection-cache.js';
+import {createViewportEvidenceReader,createEvidenceSelectionReader,prioritizeEvidence as prioritizeSelected} from './evidence-projection-cache.js';
 import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
@@ -110,8 +110,9 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
     return [...named.values()].sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   },[matches,chromosomeOverview,data?.tracks,min,max,view.center]);
   const readProjection=useMemo(()=>createViewportEvidenceReader(),[]);
+  const readSelection=useMemo(()=>createEvidenceSelectionReader(),[]);
   const projection=readProjection({tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,excludeGenes:true});
-  const tracks=useMemo(()=>selectViewportEvidence(projection,selectedFeature,binLimit,{fullOverflow:true}),[projection,selectedFeature,binLimit]);
+  const tracks=useMemo(()=>readSelection(projection,selectedFeature,binLimit,{fullOverflow:true}),[projection,selectedFeature,binLimit,readSelection]);
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
     {!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
@@ -407,8 +408,9 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const trackMaxima=useMemo(()=>new Map((data?.tracks||[]).map(track=>[track.id,signalMaximum(track.features,track)])),[data?.tracks]);
   const guideComplexes=useMemo(()=>displayedGuideComplexes(state,min,max),[state.analyses,state.overlays,state.chrom,min,max]);
   const readProjection=useMemo(()=>createViewportEvidenceReader(),[]);
+  const readSelection=useMemo(()=>createEvidenceSelectionReader(),[]);
   const projection=readProjection({tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,maxima:trackMaxima});
-  const projectedTracks=useMemo(()=>selectViewportEvidence(projection,selectedFeature,binLimit),[projection,selectedFeature,binLimit]);
+  const projectedTracks=useMemo(()=>readSelection(projection,selectedFeature,binLimit),[projection,selectedFeature,binLimit,readSelection]);
   const geneMarkers=useMemo(()=>{
     const genes=new Map();
     for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of [...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary')){

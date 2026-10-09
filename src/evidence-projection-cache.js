@@ -33,3 +33,25 @@ export function selectViewportEvidence(projections,selected,limit,{fullOverflow=
     return {...track,signal,maximum,features:prioritizeEvidence(records,selected,limit),overflow:records.length>limit?(fullOverflow?records:records.slice(limit)):[],truncated:track.truncated||records.length>limit,visibleCount:visible.length};
   });
 }
+
+const identicalItems=(a,b)=>a.length===b.length&&a.every((value,index)=>Object.is(value,b[index]));
+function identicalSelectedTrack(a,b){
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(key=>Object.prototype.hasOwnProperty.call(b,key)&&
+    (key==='features'||key==='overflow'?identicalItems(a[key],b[key]):Object.is(a[key],b[key])));
+}
+/** One mounted reader, one immutable projection. Selection affects ordering and
+ * exact-record injection, not unchanged evidence geometry. Compare every output
+ * field and actual record reference/order, never an id-only scientific shortcut. */
+export function createEvidenceSelectionReader(select=selectViewportEvidence){
+  let previousProjection,previousLimit,previousOverflow,previousResult;
+  return (projection,selected,limit,{fullOverflow=false}={})=>{
+    const result=select(projection,selected,limit,{fullOverflow});
+    if(previousResult&&projection===previousProjection&&limit===previousLimit&&fullOverflow===previousOverflow){
+      for(let index=0;index<result.length;index++)if(previousResult[index]&&identicalSelectedTrack(result[index],previousResult[index]))result[index]=previousResult[index];
+      if(identicalItems(result,previousResult))return previousResult;
+    }
+    previousProjection=projection;previousLimit=limit;previousOverflow=fullOverflow;previousResult=result;
+    return result;
+  };
+}
