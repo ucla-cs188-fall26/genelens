@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
+import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import Line from './StableLine.jsx';
@@ -798,6 +799,7 @@ function StudioGrid({light=false}){
   </group>;
 }
 export default function GenomeScene(props) {
+  useCommitDiagnostic('GenomeScene');
   const cardPlacementProps=(feature,location=props.state)=>{const key=cardPlacementKey(props.workspaceId,feature,location);return {placement:props.view.cardPositions?.[key],onPlacementChange:props.onCardPlacementChange?position=>props.onCardPlacementChange(key,position):undefined};};
   const [renderTier,setRenderTier]=useState('full');
   const [lost, setLost] = useState(false);

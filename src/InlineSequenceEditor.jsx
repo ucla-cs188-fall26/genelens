@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useId } from "react";
+import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { reverseComplement } from "../shared/model.js";
 import { editorWindowStart, editorWindowBounds } from "../shared/editor-window.js";
 import { prepareAnalysisDraft } from '../shared/automatic-analysis.js';
@@ -13,6 +14,7 @@ import {createEditorDraftStorage,editorLifetimeIdentity,editorOperationCurrent,e
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
 export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null }) {
+  useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
   const shown = value => reverse ? reverseComplement(value) : value;
   const canonicalAuthoritative=state.sequence||'';

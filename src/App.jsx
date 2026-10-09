@@ -8,6 +8,7 @@ import React, {
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
+import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import {historyPosition} from '../shared/history-position.js';
@@ -159,6 +160,7 @@ class SceneBoundary extends React.Component {
   }
 }
 export default function App() {
+  useCommitDiagnostic('App');
   const systemReducedMotion = useReducedMotion();
   const [user, setUser] = useState(null),
     [work, setWork] = useState(null),

@@ -59,6 +59,7 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   const calibrationBefore=await calibrate('Calibrate before workload');
   const cpuInstrumented=process.env.BIOLENS_CPU_PROFILE==='1';
   const timelineInstrumented=process.env.BIOLENS_TIMELINE_TRACE==='1';
+  const commitInstrumented=process.env.BIOLENS_COMMIT_TRACE==='1';
   let timeline=null,timelineMetadata=null;
   let profiler=null,profileStarted=false,clockAnchor=null;
   async function cpuClockMarker(phase){
@@ -82,8 +83,9 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   }
   try {
   if(timelineInstrumented){timeline=await startTimelineCapture(page,testInfo);await page.evaluate(()=>{window.eventTimingBench.traceEnabled=true;performance.mark('biolens-workload:begin',{detail:{now:performance.now(),timeOrigin:performance.timeOrigin}});});}
-  async function begin(op){await page.evaluate(op=>{const b=window.eventTimingBench;b.active={...op,events:[],began:performance.now(),visibleVerified:false};b.operations.push(b.active);if(b.traceEnabled)performance.mark(`biolens-operation:${op.id}:begin`,{detail:{now:b.active.began}});},op);}
-  async function end(){await page.evaluate(()=>{const b=window.eventTimingBench;b.active.visibleVerified=true;b.active.verifiedAt=performance.now();if(b.traceEnabled)performance.mark(`biolens-operation:${b.active.id}:visible-verified`,{detail:{now:b.active.verifiedAt}});b.active=null;});await page.waitForTimeout(120);}
+  if(commitInstrumented)await page.evaluate(()=>{window.__BIOLENS_COMMIT_DIAGNOSTIC__={enabled:true,records:[],count:0,dropped:0,operationId:null};});
+  async function begin(op){await page.evaluate(op=>{const b=window.eventTimingBench;b.active={...op,events:[],began:performance.now(),visibleVerified:false};b.operations.push(b.active);if(window.__BIOLENS_COMMIT_DIAGNOSTIC__?.enabled)window.__BIOLENS_COMMIT_DIAGNOSTIC__.operationId=op.id;if(b.traceEnabled)performance.mark(`biolens-operation:${op.id}:begin`,{detail:{now:b.active.began}});},op);}
+  async function end(){await page.evaluate(()=>{const b=window.eventTimingBench;b.active.visibleVerified=true;b.active.verifiedAt=performance.now();if(b.traceEnabled)performance.mark(`biolens-operation:${b.active.id}:visible-verified`,{detail:{now:b.active.verifiedAt}});b.active=null;if(window.__BIOLENS_COMMIT_DIAGNOSTIC__)window.__BIOLENS_COMMIT_DIAGNOSTIC__.operationId=null;});await page.waitForTimeout(120);}
   for(const layout of ['Studio','Immersive']){
     await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
     const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
@@ -137,12 +139,14 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   const report={browser:browser.version(),fixtureIdentity,device:data.device,assets:data.assets,calibrationBefore,calibrationAfter,reports,operations,scientific,unexpected,errors,scope:{bases:100000,genes:400,signals:2000,profiles:5,cache:'warm default five JASPAR profiles',acknowledgments:'mocked workspace API',localScience:'real worker',externalScientificSubmissions:0,minimumDeviceCertification:false},limitations:'Event Timing rendering-update estimate, not GPU presentation or asynchronous local-result completion. 8ms quantization; threshold16ms. Unreported events are candidates for censoring, never counted as fast. Continuous wheel/pointermove excluded. Calibration busy-wait excluded from workload.'};
   if(cpuInstrumented)report.cpuInstrumentation={enabled:true,samplingIntervalUs:1000,clockAnchor,targetCertification:false,warning:'Profiling and two 20ms named clock markers change timing; diagnostic only. Markers occur outside measured operations. CDP brackets remain the fallback if named stack samples are absent or inconsistent; no exact shared-clock timestamp is claimed.'};
   if(timelineInstrumented)report.timelineInstrumentation=timelineMetadata;
+  if(commitInstrumented){const commits=await page.evaluate(()=>{const collector=window.__BIOLENS_COMMIT_DIAGNOSTIC__;collector.enabled=false;return {records:collector.records,count:collector.count,dropped:collector.dropped};});report.commitInstrumentation={enabled:true,targetCertification:false,...commits,limitations:'Top-level useLayoutEffect commits, not render-attempt counts or component CPU durations. Operation association is the active benchmark window; later asynchronous commits are outside. Includes normal child-before-parent ordering and development StrictMode behavior if enabled.'};await testInfo.attach('component-commit-observations',{body:Buffer.from(JSON.stringify(report.commitInstrumentation)),contentType:'application/json'});}
   await testInfo.attach('event-timing-observations',{body:Buffer.from(JSON.stringify(report)),contentType:'application/json'});
   console.log('AUT42_EVENT_TIMING '+JSON.stringify(report));
   expect(operations).toHaveLength(40);expect(operations.every(op=>op.visibleVerified&&op.events.length===1&&op.events[0].trusted)).toBe(true);
   expect(work.events.filter(e=>e.type==='edit')).toHaveLength(20);expect(work.state.sequence.length).toBe(100000);
   expect(scientific).toBe(0);expect(unexpected).toEqual([]);expect(errors).toEqual([]);
   } finally {
+    if(commitInstrumented)await page.evaluate(()=>{if(window.__BIOLENS_COMMIT_DIAGNOSTIC__)window.__BIOLENS_COMMIT_DIAGNOSTIC__.enabled=false;}).catch(()=>{});
     if(timeline)await timeline.stop(true);
     if(profiler){if(profileStarted){try{const {profile}=await profiler.send('Profiler.stop');await testInfo.attach('main-thread-cpu-profile-incomplete',{body:Buffer.from(JSON.stringify(profile)),contentType:'application/json'});}catch(error){await testInfo.attach('cpu-profile-capture-error',{body:Buffer.from(String(error)),contentType:'text/plain'});}}await profiler.detach();}
   }
