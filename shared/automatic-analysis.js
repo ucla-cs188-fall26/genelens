@@ -5,7 +5,7 @@ import {JASPAR_LIBRARY} from './jaspar-library.js';
 import {JASPAR_PRESET} from './jaspar-core-preset.js';
 import {guideCandidates} from './local-guides.js';
 import {transcriptPrimerCandidates} from './transcript-primers.js';
-import {LOCAL_LAYERS,scientificSettings,layerPlan} from './local-layer-state.js';
+import {LOCAL_LAYERS,scientificSettings,layerPlan,declaredSourceVersion} from './local-layer-state.js';
 import {enumerateOrfs,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
 import {transcriptSelectionKey} from './transcript-selection.js';
 import {transcriptContext,localConsequences} from './transcript-consequences.js';
@@ -19,7 +19,7 @@ export function prepareAnalysisDraft(state,previous,edit,id='local-draft') {
 export function automaticSource({state,reference,browsingReference=false,draft,owner,range}) {
   if(browsingReference) {
     if(!reference||typeof reference.sequence!=='string'||reference.sequence.length!==reference.end-reference.start||!reference.genome||!reference.chrom)return {state:{...state,sequence:'',reference:'',sequenceRevision:null},range:null,domain:'reference',status:'unavailable'};
-    const source={genome:reference.genome,chrom:reference.chrom,start:reference.start,end:reference.end,sequence:reference.sequence,reference:reference.sequence,sequenceRevision:null,sourceManifest:{source:reference.source,fetchedAt:reference.fetchedAt,validated:reference.sourceManifest?.validated===true,geneticCode:reference.sourceManifest?.geneticCode,transl_table:reference.sourceManifest?.transl_table}};
+    const source={genome:reference.genome,chrom:reference.chrom,start:reference.start,end:reference.end,sequence:reference.sequence,reference:reference.sequence,sequenceRevision:null,sourceVersion:declaredSourceVersion(reference),sourceManifest:{source:reference.source,fetchedAt:reference.fetchedAt,validated:reference.sourceManifest?.validated===true,geneticCode:reference.sourceManifest?.geneticCode,transl_table:reference.sourceManifest?.transl_table}};
     const selected=range?.domain==='reference'&&range.assembly===reference.genome&&range.contig===reference.chrom?{start:range.start-reference.start,end:range.end-reference.start}:null;
     return {state:source,range:selected,domain:'reference',status:'ready',coverage:{start:reference.start,end:reference.end,scope:'loaded reference tile, not the entire chromosome',boundaryPolicy:'Complete windows inside loaded tile only; sites crossing an unloaded edge are not evaluated.'}};
   }
@@ -68,6 +68,10 @@ export function sequenceSummary(sequence) {
 }
 export function scanMotifs(sequence,options={}) { return createMotifScanner().scan(sequence,options); }
 export function compareMotifScans(before,after,state) {
+  const policy='Same engine, collection, background and thresholds; source identities align retained sites. Unknown windows and capped output cannot establish absence.';
+  // There are no reported sites to align. Completeness still reflects output
+  // caps, so this shortcut makes no stronger absence/significance claim.
+  if(!before.hits.length&&!after.hits.length)return {changes:[],complete:!before.capped&&!after.capped,policy};
   const mapping=[];for(const segment of sequenceRevision(state).segments)for(let i=0;i<segment.length;i++)mapping.push(segment.referenceStart==null?null:segment.referenceStart+i);
   const sourceIndices=new Map(mapping.flatMap((source,index)=>source==null?[]:[[source,index]]));
   const currentKeys=new Map();for(const hit of after.hits){const sources=mapping.slice(hit.start,hit.end);const key=sources.every(source=>source!=null)?`${hit.name}:${hit.strand}:${sources.join(',')}`:null;if(key)currentKeys.set(key,hit);}
@@ -103,7 +107,7 @@ export function primerCandidates(sequence,target,{length=20,flank=100,cap=100}={
 }
 export function localDependencyKey(input) {
   // Exact scientific dependency string intentionally excludes view, annotations, and layout.
-  return JSON.stringify({engine:LOCAL_ENGINE_VERSION,owner:input.owner,domain:input.domain,sequence:input.state.sequence,reference:input.state.reference,genome:input.state.genome,chrom:input.state.chrom,start:input.state.start,geneticCodeMetadata:{validated:input.state.sourceManifest?.validated===true,geneticCode:input.state.sourceManifest?.geneticCode,transl_table:input.state.sourceManifest?.transl_table},segments:input.state.sequenceRevision?.segments,draftMappingUnknown:!!input.state.draftMappingUnknown,halo:input.state.analysisHalo,referenceSegments:input.state.analysisReferenceSegments,range:input.range,transcript:input.transcript,transcripts:input.transcripts,variants:input.variants,variantSample:input.variantSample,variantRequest:input.variantRequest,settings:scientificSettings(input.settings)});
+  return JSON.stringify({engine:LOCAL_ENGINE_VERSION,owner:input.owner,domain:input.domain,sequence:input.state.sequence,reference:input.state.reference,genome:input.state.genome,chrom:input.state.chrom,start:input.state.start,sourceVersion:declaredSourceVersion(input.state),geneticCodeMetadata:{validated:input.state.sourceManifest?.validated===true,geneticCode:input.state.sourceManifest?.geneticCode,transl_table:input.state.sourceManifest?.transl_table},segments:input.state.sequenceRevision?.segments,draftMappingUnknown:!!input.state.draftMappingUnknown,halo:input.state.analysisHalo,referenceSegments:input.state.analysisReferenceSegments,range:input.range,transcript:input.transcript,transcripts:input.transcripts,variants:input.variants,variantSample:input.variantSample,variantRequest:input.variantRequest,settings:scientificSettings(input.settings)});
 }
 export function localExecutionKey(input){return JSON.stringify([localDependencyKey(input),input.settings?.layers||{}]);}
 export function runAutomaticAnalysis(input,cache=new Map()){
@@ -147,7 +151,7 @@ export function bindLocalResult(completed,input,key=localDependencyKey(input)) {
 function computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true) {
   const {state,range,transcript,settings={}}=input,sequence=state.sequence;
   const validRange=range&&range.start>=0&&range.end<=sequence.length&&range.end>range.start;
-  const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sequence,domain:input.domain||'project',coverage:input.coverage},...(includeSummary?{summary:sequenceSummary(sequence),selection:validRange?{...sequenceSummary(sequence.slice(range.start,range.end)),range}:null}:{})};
+  const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sourceVersion:declaredSourceVersion(state),sequence,domain:input.domain||'project',coverage:input.coverage},...(includeSummary?{summary:sequenceSummary(sequence),selection:validRange?{...sequenceSummary(sequence.slice(range.start,range.end)),range}:null}:{})};
   const reuse=(kind,parameters,compute)=>{const key=JSON.stringify([kind,sequence,parameters]);if(cache.has(key))return cache.get(key);const value=compute();cache.set(key,value);while(cache.size>12)cache.delete(cache.keys().next().value);return value;};
   const collection=settings.resolvedCollection?.id===settings.collection?settings.resolvedCollection:settings.importedCollection?.id===settings.collection?settings.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===settings.collection);
   if(settings.motifs&&collection){

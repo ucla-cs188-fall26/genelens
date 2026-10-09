@@ -1,0 +1,22 @@
+Same-process Node profile: node problems/v4/profile-local.mjs
+Windows Node v22.11.0; 100,000 ACGT bases; five pinned JASPAR profiles;
+60 alternating first-base substitutions, first ten discarded. Separate measurements
+for dependency key, structured clone, aggregate engine, uncached incremental scanner,
+and baseline/current comparison. No browser/minimum-device certification.
+
+Before optimization p50 / p95 milliseconds:
+key 2.024 / 2.928; clone .358 / .943; aggregate 56.411 / 78.064;
+scanner 113.497 / 131.411; comparison 37.953 / 81.475.
+
+After optimization, identical harness and scientific inputs:
+key 1.766 / 3.543; clone .250 / .590; aggregate 13.335 / 15.520;
+scanner 35.951 / 44.409; comparison .031 / .041.
+
+Concrete causes: empty comparisons built 100,000 source mappings and a Map
+despite zero reported hits. Scanner reporting allocated per-window match arrays
+and strand iterators even when both scores were strictly below threshold.
+Fast paths preserve complete family counts, score equality boundaries, p-values,
+Bonferroni corrections, output caps, ambiguity coverage and incomparable caveats.
+Aggregate cache reuses the two alternating sequence scans, unlike the separately
+measured standalone scanner. Timings include ordinary local scheduling noise;
+native-browser edit-to-ready must be remeasured before asserting AUT42 success.

@@ -1,0 +1,146 @@
+V4 remaining acceptance audit, 2026-10-09
+Scope: specification architecture sections9/12 and AC28–44; actual assertion
+inspection, not an aggregate pass-count claim. New40 tool-parity cases were only
+discovered at this audit boundary; coordinated browser work may supersede that.
+No browser was run for this audit. Snapshot results belong to their recorded builds
+in verification-expanded-2026-10-09.txt, not automatically to current main source.
+
+Concrete behavior defect found and fixed with explicit root approval
+AC40 / architecture9.2: automatic local source-version identity was dropped in
+automaticSource(reference), AutomaticAnalysis worker input, localDependencyKey,
+layerDependencyKey and result.source. A read-only reproduction gave identical keys
+for release1/release2 and no release in the result. This could leave paused results
+apparently current despite changed source provenance. Fixed those exact paths in
+shared/automatic-analysis.js, shared/local-layer-state.js, src/AutomaticAnalysis.jsx.
+tests/automatic-source-version.test.js proves changed-version rebinding rejected,
+paused-stale retains old provenance, refreshed provenance is correct, same-DNA
+numeric hit arrays reused, fetch-time/presentation metadata not dependencies.
+33 focused analysis/layer/binding tests pass after fix. Browser inclusion still needs
+a new frozen build. This is not an outstanding runtime defect after the patch.
+
+Remaining verification, distinguished from demonstrated missing implementation
+AC28: e2e/v4-layout.spec.js saves four screenshots and checks actual active layout,
+canvas reuse and controls. It does NOT compare screenshots with committed baseline
+references (no visual comparator assertion) or record a complete intentional-change
+review. Need reviewed Studio baseline diff/accessibility rationale, not regenerated
+screenshots alone. No proven panel-removal defect asserted here.
+
+AC29: layout test asserts no document events on plain switch and unchanged DNA;
+continuity test preserves existing edit/annotation while browsing. These are not the
+exact Studio edit+note -> Immersive second edit -> Studio single-history/undo test.
+Add that compound both-layout history/undo assertion; implementation state separation
+exists (shared/layout-preferences.js and App split presentation path).
+
+AC30–31: v4-layout and v4-gesture-cancellation explicitly assert composition blocking,
+native node/caret reuse, DNA final edit once, search/annotation IME protection,
+freeform draft retention, blur cancellation and lost-capture/no-buttons recovery.
+spec2-immersive covers WebGL fallback separately. Missing combined matrix: selection,
+pin and freehand each × normal release/pointercancel/lost capture/blur/renderer loss,
+including latest layout request and no false placement. These are verification holes,
+not proof all those runtime paths fail. Trusted touch alternatives are not established
+by mouse events or manually dispatched CompositionEvents.
+
+AC32: camera-pan/streaming-edit-races test late acknowledgments/orbit independently;
+v4-layout proves canvas identity, not off-center selected-base focal projection plus
+rotated camera position/target/span before and after both aspect changes. Add that
+explicit geometric assertion; node identity alone is insufficient.
+
+AC33/38: tests/latest-only-controller.test.js rejects stale queue completions;
+workspace-jobs tests deduplicate monitoring; workspace-field-store tests late setter
+after eviction/reopen reaches A, never B. v4-analysis-jobs tests monitoring stop/resume
+through panel/layout/reload. Missing full browser compound A-compute -> B -> completeA
+last, then two revisions ofA reordered, while counting collaboration WebSocket
+subscriptions and attached run events. AlphaFold lookup ownership regression is
+covered by v4-structure-policy but is not every computation-origin scenario.
+
+AC34: existing/new-user defaults and explicit reload preference are asserted in
+v4-layout; layout-preferences unit tests validate migration. Invitation destination
+while retaining saved layout, renderer failure without preference mutation, and
+resizing/task/collaborator transitions together are not all parameterized/asserted.
+
+AC35: new v4-tool-parity covers17 optimizers+3research tools in both layouts with
+keyboard import/run/inspection/export and no implicit compute, using documented
+mock outputs. It does NOT replace actual solver/typed-coordinate correctness suites.
+alphafold.spec/pretrained-playground/research.spec manual paths are not fully
+parameterized across both layouts. v4-structure-policy covers both-layout automatic
+arming boundaries and structure maps, not real AF3/BLAST dispatch execution.
+Remaining: both-layout manual AF database/BLAST/AF3 export+submit, inverse-design
+training/generation and saved-run paths; touch/non-drag equivalent workflows; full
+search/evidence/selection/edit/pin/sketch/comparison/history/export journey matrix.
+
+AC36: v4-layout asserts independent widths/shelf density/order/dock state+reload;
+layout-preferences tests normalized card positions. Need actual card reposition and
+panel arrangement roundtrip combined with unchanged source/sample/scale/analysis
+settings. v4-transcripts-scales separately proves shared signal scales both layouts.
+
+AC37: reference-selection and streaming-edit-races preserve project DNA during
+reference selection/pan; automaticSource unit tests distinguish reference/project.
+Need full both-layout streamed-referenceB+editedconstructA automatic result-label
+inspection, reference selection and attempted edit in one browser case.
+
+AC39: evidence-status/completion/cache/project-archive tests preserve zero/missing/
+partial/unknown JSON distinctions; v4-transcripts-scales checks original measurements
+and lock configuration; structure-policy export keeps internal missing residues.
+Still need one both-layout rendering -> coherent archive -> inert import assertion
+covering all four distinctions together, not just data-layer statuses independently.
+
+AC40: scientific key and cache reuse tests are substantive, not absent coverage:
+automatic-analysis, local-result-binding, local-layer-state and new source-version
+tests check presentation independence, relevant changes, revision rebinding and reuse.
+Browser worker send counts exist in benchmark but not a complete source/transcript
+version change + revert lineage UI scenario. Newly patched release identity needs
+final-build regression. Do not label same-DNA numerical reuse as stale provenance.
+
+AC41: v4-proposals proves deliberate one-edit application and intervening-edit
+rejection/separate construct without rerun. v4-proposal-dependency-safety rejects
+changed source release and contradictory output status; shared terminal predicate
+also filters overlays. Existing proposal browser cases are not both-layout variants;
+add them to final parity rather than claiming new40 cover Apply (they do not).
+
+AC42: v4-browser-benchmark records100kb dense synthetic workload, both-layout timing,
+worker/request counts, renderer/UA/viewport/DPR and one heap sample. Assertions only
+require no page errors and no scientific submissions; they do not enforce latency
+targets. Summary drops null timeout samples, so sample-count/completion checks are
+also required. Input dispatch is not visible paint; rAF intervals are not GPU
+presented frames. Historical DD6YtB6j p95 edit-to-ready99.2/103.7ms narrowly misses
+Immersive100ms target; cannot infer current source performance. Need agreed minimum
+device, actual renderer, source/fixture hashes, cache/network conditions, short-edit
+and100kb equivalent scope, presented-frame evidence where available, peak memory,
+and measured target verdict. performance-device-20261009 is inventory, not this proof.
+
+AC43: code now bounds dormant jobs/evidence/field caches and latest-only worker queue.
+workspace-field-store tests1000 workspace churn, stable snapshots, failed-storage
+protection, replay isolation and old-setter ownership; protected active/unsaved data
+can exceed targets with an explicit warning. This is intentionally not an absolute
+heap bound. compound-recovery browser cases exercise two edits/lost ack/reload and
+real collaboration conflict. Missing sustained mixed-session browser measurement of
+subscriptions/timers/geometry/material/resource disposal and heap trend while source
+failures, drafts and many panel/layout cycles coexist. Finite functional tests do
+not certify no long-session leak.
+
+AC44: automatic-computation-policy and automatic-policy-routes tests assert durable
+arm, fixed activation/request IDs, parallel exact-once reservation, expiry/revocation,
+changed owner/provider/model, no implicit DNA mutation, and recovery without retrying
+unknown outcomes. Six registered computation actions now have server adapters;
+v4-structure-policy both-layout mocks prove UI arming, consent and no browser duplicate
+job request. Live external-provider/GPU execution is not proven by those fixtures;
+real AlphaFold adapter route test uses a local mock server. Keep this boundary explicit.
+
+Architecture/gate conclusion
+Sections9.1–9.5 have concrete implementations/tests: private layout state, canonical
+targets, draft journal, immutable run ledger, latest-only local worker, per-layer
+pause/run controls, bounded evidence broker, exact-input authoritative policies and
+coherent archives. The identified automatic provenance hole was patched, not papered
+over by broad-status labels. Gates1–4 still need the compound/parity/final-build
+evidence above; Gate5 does not imply universal UCSC/provider schema support (unsupported
+capabilities remain explicit). No additional confirmed missing runtime behavior is
+asserted merely because a compound acceptance case is absent.
+
+Manual external dependency: specification12.3 usability pilot
+problems/v4/usability-pilot-protocol.txt explicitly says no participants/sessions.
+Requires at least8 real users spanning new/experienced genomic-browser users, frozen
+build and consented sessions, >=90% unaided tasks, no wrong-locus/strand commits or
+lost drafts, median ease>=5/7, Studio continuation and layout-switch explanation of
+scope/sample/freshness/predicted-vs-measured evidence. Agents cannot substitute for
+these people. Recruitment, scheduling and participant outcomes need real human
+coordination; code/tests/protocol cannot honestly close this gate.

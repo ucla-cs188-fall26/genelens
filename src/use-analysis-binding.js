@@ -17,7 +17,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     try {
       const next = JSON.parse(text), previous = JSON.parse(input);
       const keys = imported ? Object.keys(next) : changedInputFields(previous, next);
-      const owned = { ...ownerRef.current, ...Object.fromEntries(keys.map(key => [key, 'user-supplied'])) };
+      const owned = { ...ownerRef.current, ...Object.fromEntries(keys.map(key => [key, 'user-supplied'])),...(imported?{$dataset:'user-supplied'}:{}) };
       ownerRef.current = owned; setOwnership(owned);
     } catch { /* Keep incomplete JSON verbatim; no automatic replacement. */ }
     setInput(text);
@@ -38,6 +38,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       });
     };
     async function prepare() {
+      if(ownerRef.current.$dataset==='user-supplied'){setStatus('Imported dataset is pinned, including omitted fields. Relink context fields explicitly to derive inputs from this workspace.');return;}
       if (!state?.sequence) { setStatus('No working sequence available; manual inputs retained.'); return; }
       if (kind === 'motif') { bind({ sequence: state.sequence }); setStatus('Working sequence linked; choose a compatible motif collection or pattern.'); return; }
       if(kind==='codon'){const prepared=codonContextBinding(transcript,ownerRef.current);if(Object.keys(prepared.derived).length)bind(prepared.derived);setStatus(prepared.status);return;}

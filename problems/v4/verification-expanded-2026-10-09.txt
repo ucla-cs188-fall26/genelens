@@ -236,3 +236,72 @@ Latest-request ownership and proposal regression
   No fixture correction or runtime patch was required in this run. Source changes
   made concurrently in main, including unfinished variant/store changes, were
   excluded. No full121-case pass claim is made. Owned server exited normally.
+
+VCF acceptance and complete regression on e283d9e
+  Frozen source e283d9e (runtime b8b3c65), copied matching production assets:
+  index-9_DjrGzs / GenomeScene-Dgrl9Ks- / worker-Bw3qvSov /
+  import-worker-faNRF0nl. Both node_modules and .venv junctions installed.
+  Focused real VCF import/consequence cases: 2/2 passed, 12.6 seconds.
+    test-results/v4-variants-9_DjrGzs-e283d9e-report.json
+  Full suite: 122 passed, 1 failed, zero skipped/flaky, 391.435 seconds;
+  start 2026-10-09T07:37:58.960Z.
+    test-results/v4-full-9_DjrGzs-e283d9e-report.json
+  Real failure: Immersive configurable guides/genetic-code/circular ORFs case
+  computed the code-2 ORF but collapsed its expanded disclosure, hiding the
+  expected [0, 9) result. Assertion is unchanged. Root subsequently replaced
+  queued native disclosure toggle persistence with synchronous summary intent;
+  that fix requires separate verification on 675f082, not a retrospective pass.
+  Both layouts passed actual staged GFF3 plus VCF import, explicit sample choice,
+  phased combined haplotypes versus independent unphased alternatives, unresolved
+  reference mismatch, quality/filter display, pause/reload, and unchanged DNA.
+  All other browser cases passed, including compound recovery, policy ownership,
+  structure evidence, transcript primers, shared scales, and camera/selection.
+  Baseline screenshots remained in the isolated snapshot; only four v4 layout
+  screenshots were copied to main artifacts for review.
+  Software-rendered benchmark: Studio/Immersive edit-ready p95 125.4/114.7 ms;
+  worker p95 95.5 ms, first 1413.9 ms; acknowledgment p95 65.6 ms;
+  RAF p95 33.3 ms, maximum 233.3 ms. Renderer was SwiftShader. These numbers
+  do not certify the under-100-ms feedback or strict 33-ms frame targets.
+
+Native GPU observation on the same e283d9e snapshot
+  One benchmark passed, 15.4 seconds; no concurrent browser runner.
+    test-results/v4-native-9_DjrGzs-e283d9e-report.json
+  Actual WebGL renderer was ANGLE Intel Iris Xe Graphics (0x000046A6),
+  Direct3D11 vs_5_0 ps_5_0. This is not evidence of using the installed NVIDIA GPU.
+  Browser 156.0.8078.4, 1440x1000, DPR 1, reported 20 cores and 16 GB memory.
+  Studio/Immersive input-dispatch p95 28.8/30.4 ms and edit-ready p95
+  146.6/158.8 ms; worker p95 75.3 ms, first 1100.2 ms; acknowledgment p95
+  44.1 ms; RAF p95 33.3 ms, maximum 166.8 ms. Forty edits, zero scientific
+  requests or page errors; selection/layout/pan caused zero worker rescans.
+  Caveat: root's production build likely overlapped the first several seconds.
+  This sample establishes the renderer but is not stable-workload certification.
+  Input dispatch is not visible acknowledgment; feedback exceeded 100 ms and
+  frame p95 exceeded the strict 33-ms target. A quiet repeat remains separate.
+
+First focused attempt on 675f082
+  Frozen snapshot and matching index-BW8_DCOl / GenomeScene-C3-rWsLo /
+  worker-Bw3qvSov. Began 50 cases: automatic6, gestures4, tool parity40.
+  Automatic six passed, including the unchanged Immersive ORF disclosure
+  regression. Three gesture cases passed; freeform composing Enter/Escape
+  removed the unsaved note editor. Root identified the global Escape shortcut
+  running without a composition guard and is fixing it on a subsequent build.
+  Tool parity cases reached their final assertion but rejected the undeclared
+  initial read-only /api/genome/hg38/chromosomes metadata request. Root approved
+  declaring that exact GET with an empty list, not relaxing scientific writes.
+  Owned runner was interrupted around case20 to avoid forty repeated fixture
+  failures; JSON reporter did not flush, so no complete terminal tally is claimed.
+  Original failure screenshots/context remain under:
+    test-results/v4-focused-BW8_DCOl-675f082/
+  Corrected parity-only rerun uses the same immutable runtime, separate output.
+  Corrected parity rerun completed: 39 passed, 1 failed, zero skipped/flaky,
+  90.617 seconds, start 2026-10-09T07:49:57.473Z.
+    test-results/v4-parity-BW8_DCOl-675f082-report.json
+  Remaining real failure: Studio multiplex-pcr imported JSON was augmented with
+  the working sequence despite the explicit dataset omitting that field. The
+  equivalent Immersive case passed, indicating an asynchronous input-preparation
+  ownership race. All other explicit inputs, keyboard execution, one deliberate
+  scientific request, retained immutable result/export, and unchanged DNA passed.
+  Root notified; no assertion weakened and no claim of all-tools parity made.
+  Visual review of four v4 screenshots: coherent desktop layouts and correct
+  active mode. Mobile top header is slightly clipped and Studio genomic-context
+  overlay covers base labels; screenshots do not establish finished mobile polish.

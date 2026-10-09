@@ -254,7 +254,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       }}
       onBeforeInput={event => { if(composition.current)return;before.current = { value: visible, start: event.target.selectionStart, end: event.target.selectionEnd, type: event.nativeEvent.inputType || before.current?.type }; }}
       onKeyDown={event => {
-        if(compositionBlocked()||event.nativeEvent.isComposing||event.keyCode===229)return;
+        if(compositionBlocked()||event.nativeEvent.isComposing||event.keyCode===229){event.stopPropagation();return;}
         if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && onUndo) { event.preventDefault(); transaction.current = null; if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
         if (event.key.startsWith("Arrow")) transaction.current = null;
         // React's synthetic beforeInput does not expose inputType consistently

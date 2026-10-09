@@ -28,7 +28,9 @@ function output(tool){
   return {...base,...(specialized[tool.id]||{selected:[]}),...(tool.family==='research'?{method:'Mocked UI adapter',data_source:'explicit simulated fixture'}:{solver:'Mocked UI adapter'})};
 }
 async function keyboard(locator){await locator.focus();await expect(locator).toBeFocused();await locator.press('Enter');}
-async function fixture(page,tool){
+async function fixture(page,tool,{holdPrimers=false}={}){
+  let releasePrimers;
+  const primersReleased=new Promise(resolve=>{releasePrimers=resolve;});
   const user={id:'parity-user',name:'Parity tester'};
   const state=applyAction(initialState(),{id:'parity-source',type:'load',payload:{genome:'custom',chrom:'construct',start:0,sequence,source:'Explicit UI parity construct',tracks:[]}});
   state.view={...state.view,span:36,center:4.5,sceneLevel:'sequence',dockOpen:true};
@@ -38,8 +40,9 @@ async function fixture(page,tool){
   await page.route('**/api/**',async route=>{
     const path=new URL(route.request().url()).pathname,post=route.request().method()==='POST',body=post?route.request().postDataJSON():null;
     if(post)requests.push({path,body});let data;
+    if(holdPrimers&&path==='/api/primers')await primersReleased;
     if(path==='/api/auth/me')data={user};
-    else if(path==='/api/organisms')data=[];
+    else if(path==='/api/organisms'||(!post&&path==='/api/genome/hg38/chromosomes'))data=[];
     else if(path==='/api/workspaces')data=[work];
     else if(path===`/api/workspaces/${work.id}`)data=work;
     else if(path.endsWith('/computation-policies'))data={policies:[],runs:[]};
@@ -50,7 +53,7 @@ async function fixture(page,tool){
     await route.fulfill({json:data});
   });
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
-  return {work,requests,errors,unexpected,expectedOutput};
+  return {work,requests,errors,unexpected,expectedOutput,releasePrimers};
 }
 
 for(const mode of ['Studio','Immersive'])for(const tool of registry)test(`${mode}: ${tool.family}/${tool.id} explicit input, keyboard run, immutable result/export`,async({page})=>{
@@ -89,4 +92,32 @@ for(const mode of ['Studio','Immersive'])for(const tool of registry)test(`${mode
   const download=await downloading,bundle=JSON.parse(await fs.readFile(await download.path(),'utf8'));
   expect(bundle.input).toEqual(input);expect(bundle.result).toEqual(expectedOutput);expect(bundle.manifest.workspaceId).toBe(work.id);expect(bundle.manifest.id).toBe(saved.payload.manifest.id);
   expect(scientific()).toHaveLength(1);expect(work.state.sequence).toBe(sequence);expect(work.events.filter(event=>event.type==='edit')).toEqual([]);expect(errors).toEqual([]);expect(unexpected).toEqual([]);
+});
+
+for(const mode of ['Studio','Immersive'])test(`${mode}: delayed primer preparation cannot augment a newer explicit imported dataset`,async({page})=>{
+  const tool=registry.find(item=>item.id==='multiplex-pcr'),input=dataset(tool);
+  expect(input).not.toHaveProperty('sequence');
+  const {work,requests,errors,unexpected,releasePrimers}=await fixture(page,tool,{holdPrimers:true});
+  await keyboard(page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}));
+  await keyboard(page.getByRole('button',{name:'Optimization studio',exact:true}));
+  const editor=page.locator('#solver-input'),panel=page.locator('section.optimization').filter({has:editor});
+  await keyboard(panel.locator('.tool-strip').getByRole('button',{name:tool.label,exact:true}));
+  await expect.poll(()=>requests.filter(request=>request.path==='/api/primers').length).toBeGreaterThan(0);
+  const imported=JSON.stringify(input);
+  await panel.locator('.inline-actions input[type=file]').setInputFiles({name:'explicit-primer-dataset.json',mimeType:'application/json',buffer:Buffer.from(imported)});
+  await expect.poll(async()=>JSON.parse(await editor.inputValue())).toEqual(input);
+  const importedDraft=await editor.inputValue();
+  const completed=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/primers');
+  releasePrimers();await (await completed).finished();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await expect(editor).toHaveValue(importedDraft);
+  expect(JSON.parse(await editor.inputValue())).not.toHaveProperty('sequence');
+  expect(requests.filter(request=>request.path.startsWith('/api/optimize/'))).toEqual([]);
+  await keyboard(panel.getByRole('button',{name:'Run optimization',exact:true}));
+  await expect(panel.locator('.solver-status')).toContainText('completed');
+  const submitted=requests.filter(request=>request.path.startsWith('/api/optimize/'));
+  expect(submitted).toHaveLength(1);expect(submitted[0].path).toBe('/api/optimize/multiplex-pcr');
+  const {computation,...sent}=submitted[0].body;expect(sent).toEqual(input);expect(sent).not.toHaveProperty('sequence');expect(computation.workspaceId).toBe(work.id);
+  expect(work.state.sequence).toBe(sequence);expect(work.events.filter(event=>event.type==='edit')).toEqual([]);
+  expect(errors).toEqual([]);expect(unexpected).toEqual([]);
 });

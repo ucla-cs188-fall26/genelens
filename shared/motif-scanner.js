@@ -60,6 +60,9 @@ export function createMotifScanner(){
     for(let index=0;index<models.length;index++){
       const {motif,width,strands}=models[index],scores=arrays[index];
       for(let start=0;start<scores.valid.length;start++)if(scores.valid[start]){
+        // Family counts already include every valid strand/window. Avoid
+        // allocating match/iterator objects where neither strand can report.
+        if(motif.profile?scores.plus[start]<(motif.threshold??threshold)&&scores.minus[start]<(motif.threshold??threshold):scores.plus[start]!==0&&scores.minus[start]!==0)continue;
         const matches=[];
         for(const [direction,strand] of ['+','-'].entries()){
           const score=direction?scores.minus[start]:scores.plus[start];

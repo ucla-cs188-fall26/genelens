@@ -70,7 +70,7 @@ export default function AnnotationOverlay({ annotations = [], active = false, an
     {note && <div className="freeform-note-editor" style={{ position: "absolute", left: `${Math.min(note.position[0], 0.7) * 100}%`, top: `${Math.min(note.position[1], 0.85) * 100}%`, background: "#23262e", padding: 8, border: `1px solid ${note.color}`, width: "min(280px, 70%)" }} onPointerDown={event => event.stopPropagation()}>
       <textarea aria-label="Freeform annotation text" autoFocus maxLength={200} rows={3} value={note.label} disabled={saving} placeholder="Write a viewport note…" style={{ width: "100%", resize: "none" }} onChange={event => setNote({ ...note, label: event.target.value })}
         onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={()=>{composing.current=false;}} onBlur={()=>{composing.current=false;}}
-        onKeyDown={event => { if(composing.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229)return;if (event.key === "Escape") setNote(null); if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submitNote(); } }} />
+        onKeyDown={event => { if(composing.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}if (event.key === "Escape") setNote(null); if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submitNote(); } }} />
       <button type="button" disabled={saving || !note.label.trim()} onClick={submitNote}>Save note</button> <button type="button" disabled={saving} onClick={() => setNote(null)}>Cancel</button>
     </div>}
   </div>;

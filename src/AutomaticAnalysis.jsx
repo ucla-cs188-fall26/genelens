@@ -65,8 +65,8 @@ export function useAutomaticAnalysis({state,selected,transcripts=[],preferredTra
   const completedReference=completion?.identity===referenceIdentity?completion:null;
   // Never structured-clone histories, tracks, or saved jobs into scientific workers.
   const currentHalo=halo?.identity===haloIdentity?halo:null;
-  const sourceManifest={validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table};
-  const input={state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:completedReference?.segments||[],analysisHalo:currentHalo},range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined};
+  const sourceManifest={validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table,sourceVersion:state.sourceManifest?.sourceVersion,version:state.sourceManifest?.version,release:state.sourceManifest?.release};
+  const input={state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:state.sourceVersion,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:completedReference?.segments||[],analysisHalo:currentHalo},range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined};
   const key=localExecutionKey(input),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
   const queueRef=useRef(null);
   useEffect(()=>{

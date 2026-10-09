@@ -5,6 +5,9 @@ export function changedInputFields(previous, next) {
   return [...new Set([...Object.keys(previous), ...Object.keys(next)])].filter(key => canonicalInput(previous[key]) !== canonicalInput(next[key]));
 }
 export function mergeLinkedFields(input, derived, ownership = {}) {
+  // An imported dataset owns omissions too. A late preparation response must
+  // not fill absent fields from a different, formerly linked source.
+  if(ownership.$dataset==='user-supplied')return {values:{...input},ownership:{...ownership}};
   const values = { ...input }, states = { ...ownership };
   for (const [key, value] of Object.entries(derived)) {
     if (states[key] === 'user-supplied') continue;

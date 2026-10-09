@@ -229,6 +229,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if(point)event.biolensZoomCoordinate=coordinateAtLocalX(point.x*direction(),latest.current.view);
     };
     const key=event=>{
+      if(event.isComposing||event.keyCode===229||event.defaultPrevented)return;
       if(event.key==="Escape"){cancel();return;}
       if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current||event.target.closest?.("input,textarea,select,.exact-tools"))return;
       const delta=({ArrowLeft:-1,ArrowRight:1,PageUp:-10,PageDown:10})[event.key];

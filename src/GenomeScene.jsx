@@ -574,7 +574,7 @@ function ReferenceHighlightSurface({genome,chrom,size,length,vertical=false,posi
   };
   const clear=()=>{const current=gesture.current;gesture.current=null;setPreview(null);if(current?.target.hasPointerCapture?.(current.id))current.target.releasePointerCapture(current.id);};
   useLayoutEffect(()=>{
-    const key=event=>{if(event.key==="Escape")clear();};
+    const key=event=>{if(!event.isComposing&&event.keyCode!==229&&!event.defaultPrevented&&event.key==="Escape")clear();};
     const lost=event=>{if(gesture.current?.id===event.pointerId)clear();};
     window.addEventListener("keydown",key);window.addEventListener("blur",clear);
     gl.domElement.addEventListener("lostpointercapture",lost);

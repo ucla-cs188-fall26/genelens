@@ -1,0 +1,19 @@
+Studio visual review, 2026-10-09 — partial evidence, not AC28 approval
+
+Visually inspected artifacts/blender-workspace-desktop.png and
+artifacts/v4-studio-desktop.png. Both preserve the dark Blender-like shell,
+top menu and workspace tabs, left vertical tools, bordered primary viewport,
+genomic context control, base/helix/gene/chromosome/genome navigation and footer.
+V4 adds the explicit Studio/Immersive selector without replacing those roles.
+
+These images use different scientific fixtures, camera positions and dock states:
+the earlier screenshot shows HBB reference evidence and an onboarding card;
+the v4 screenshot shows a synthetic construct with the sequence dock open.
+Consequently, differences in DNA position, evidence tracks or dock height do not
+establish a visual regression or intended-difference approval. This comparison
+only supports recognizable shell continuity, not pixel-level equivalence.
+
+Outstanding: render the final build and baseline with equivalent fixture,
+camera/viewport/DPR and presentation state; review desktop/mobile differences;
+obtain the requested intended-difference approval. Automated screenshots and this
+agent's inspection do not substitute for the user's approval or usability pilot.
