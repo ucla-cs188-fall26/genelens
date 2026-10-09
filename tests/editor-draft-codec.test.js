@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {encodeEditorDraft,decodeEditorDraft,EDITOR_DRAFT_LIMITS} from '../shared/editor-draft-codec.js';
+import {encodeEditorDraft,decodeEditorDraft,EDITOR_DRAFT_LIMITS,prepareEditorDraftBody,encodeEditorDraftSync,decodeEditorDraftSync} from '../shared/editor-draft-codec.js';
 import {inputHash} from '../shared/analysis-run.js';
 import {recoverAcknowledgedDraft} from '../shared/editor-draft-recovery.js';
 import {reverseComplement} from '../shared/model.js';
@@ -73,4 +73,19 @@ test('bounded codec rejects invalid source, symbols and oversized intermediate g
     const decoded=await decodeEditorDraft(raw);assert.equal(decoded.status,'invalid');assert.equal(decoded.raw,raw);
   }
   const raw=' '.repeat(EDITOR_DRAFT_LIMITS.serializedCharacters+1);assert.equal((await decodeEditorDraft(raw)).raw,raw);
+});
+test('synchronous wrappers preserve exact canonical checksum and async wire representation',async()=>{
+ for(const strand of ['+','-']){const draft=fixture(undefined,strand);draft.metadata={z:'nested',a:[true,null,0]};const body=prepareEditorDraftBody(draft,{strand}),encoded=encodeEditorDraftSync(draft,{strand});assert.equal(JSON.parse(encoded).integrity.digest,await inputHash(body));assert.equal(encoded,await encodeEditorDraft(draft,{strand}));assert.deepEqual(decodeEditorDraftSync(encoded,{strand}),await decodeEditorDraft(encoded,{strand}));}
+});
+test('preparation captures compact metadata independently without using structuredClone',()=>{
+ const draft=fixture(),original=globalThis.structuredClone;draft.custom={nested:{label:'old'}};
+ let body;try{globalThis.structuredClone=()=>{throw new Error('Full clone prohibited');};body=prepareEditorDraftBody(draft);}finally{globalThis.structuredClone=original;}
+ draft.custom.nested.label='new';draft.journal.operations[0].payload.sequence='A';assert.equal(body.metadata.custom.nested.label,'old');assert.equal(body.journal.operations[0].payload.sequence,'T');assert.equal('expectedSequence' in body.journal.operations[0],false);
+});
+test('deep, cyclic and oversized metadata fail boundedly and persisted raw is retained',()=>{
+ const draft=fixture();let nested={};for(let i=0;i<100;i++)nested={nested};draft.nested=nested;assert.throws(()=>prepareEditorDraftBody(draft),/structural/);
+ draft.nested={};draft.nested.self=draft.nested;assert.throws(()=>prepareEditorDraftBody(draft),/acyclic/);
+ draft.nested='x'.repeat(EDITOR_DRAFT_LIMITS.serializedCharacters);assert.throws(()=>prepareEditorDraftBody(draft),/character/);
+ const raw='['.repeat(100)+'0'+']'.repeat(100),decoded=decodeEditorDraftSync(raw);assert.equal(decoded.status,'invalid');assert.equal(decoded.raw,raw);assert.match(decoded.reason,/nesting/);
+ const legacy=fixture();legacy.nested=nested;const legacyRaw=JSON.stringify(legacy);assert.equal(decodeEditorDraftSync(legacyRaw).raw,legacyRaw);
 });

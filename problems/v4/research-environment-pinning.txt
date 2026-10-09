@@ -20,12 +20,25 @@ the separate build-constraint file now pins that version. The runtime constraint
 retain setuptools70.2.0 as a record of the original host environment, not as a
 required runtime dependency or the isolated-build backend.
 
-Evidence status: a fresh isolated CPython3.13.14 installation is in progress.
+Evidence status: fresh isolated CPython3.13.14 installation completed exit0;
+subsequent explicit build-constrained editable reinstall completed exit0 too.
 Its resolver exposed a missing transitive cloudpickle dependency, now pinned to
-the installed/tested3.1.2. The new metadata traversal verifies all26 runtime/test
-dependencies (plus project) match pins in the development environment;2unit tests
-cover transitive/test-extra inclusion, omitted pins and unsatisfied versions.
-Fresh-environment full tests and build-constrained replay remain pending. No
+the installed/tested3.1.2. Metadata traversal verifies all26 runtime/test
+dependencies (plus project) match pins in both development and fresh environments;
+2unit tests cover transitive/test-extra inclusion, omitted pins and unsatisfied
+versions. Fresh pip check reports no broken requirements. Full research suite
+passes70/70 in65.62seconds on this cold environment, using pip26.1.2 and isolated
+build backend setuptools84.0.0. This validates the current source and platform. No
 wheel hash lock, cross-platform resolution or bitwise solver equivalence is
 claimed. Record Python/OS, solver version, source commit, seed and experiment
 configuration alongside regenerated results.
+
+Clean environment retained for audit (not the user's shared .venv):
+C:\Users\ryanm\AppData\Local\Temp\biolens-research-clean-ef0903fca0a4436e8a52d9a0dcd640de
+Windows11 build26200 x64, Python3.13.14. Source checkpoint b515579 includes
+all70 research tests; concurrent uncommitted editor changes do not affect Python.
+Terminal install79220, constrained replay68136, full tests10061 each exit0.
+Verbose local pip logs (ignored generated artifacts): research-clean-install.log
+and research-clean-build-pinned.log in this directory. No shared Python install
+was upgraded, deleted, or replaced. Cached wheel downloads were allowed; this is
+a clean environment test, not a cache-free/offline installation guarantee.

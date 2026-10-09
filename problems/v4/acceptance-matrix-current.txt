@@ -1,6 +1,13 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Newest runtime checkpoint: compact editor recovery is integrated with synchronous
+single-write persistence, checksum/bounds validation, raw recovery export and
+owner/generation/version guards. Full557Node tests pass4131.1984ms; production
+build17.99s (index-Ct48WzP2/GenomeScene-CCsAH3tc). Browser/performance checks on
+this runtime remain pending. Clean isolated research installation and constrained
+build replay both succeed; all26runtime/test dependencies match pins, pipcheck
+passes and70/70research tests pass65.62s. Full corrected rare experiments running.
 Latest follow-up: frozen40671f7 editor/recovery/resume28unique browser cases
 pass across16original+12corrected-locator rerun, not one clean28 invocation.
 Full nanopore calibration experiment completed4200runs (200x7x3), with proper

@@ -73,3 +73,48 @@ matched/mismatched conditions, provenance and figures. It is evidence about this
 synthetic model, not a successful universal calibration/clinical-validation gate.
 Legacy nanopore benchmarks/figures remain unchanged. No rare benchmark was run
 as part of this task.
+
+Read-only diagnostic of the matched-sitewise discrepancy (same saved rows)
+No rerun or changed model/artifact was used for this inspection.
+ - Full matched200 truth counts are reference86/deletion67/inversion47, whereas
+   the generating prior's expected counts are100/60/40. These are random draws,
+   not stratified quotas; the evaluator must not rebalance after observing results.
+ - Of the44 top-label [.5,.6) rows,41 have zero informative reads and exact prior
+   posterior[.5,.3,.2]. Their truth counts are12reference/18deletion/11inversion.
+   Two additional rows have a nondiscriminating observation and retain the prior
+   to floating precision; one has posterior[.014085,.591549,.394366]. Thus the
+   departure is largely a finite no-information subgroup imbalance, not evidence
+   that the Bayes update itself produced those41 probability estimates.
+ - nanopore_calibration.py run() independently spawns truth/read SeedSequence
+   children for each replicate, draws truth from the declared prior and creates a
+   separate simulator seed. Policies share replicate pairs deliberately. They
+   cannot be counted as7independent repetitions of the same observed discrepancy.
+ - nanopore.py arrive(), approximately lines199-206, draws length/start/strand/
+   mapping error independently of truth. Allele identity uses truth but cannot
+   affect trajectory/cost/acceptance before an informative observation. In this
+   calibration fixture allele_fraction is1 for all hypotheses. Candidate junctions
+   are the same supplied union across all true hypotheses.
+ - sitewise decision, approximately lines234-239, uses candidate distance and
+   posterior entropy. Before any informative observation, the posterior is the
+   same prior for every truth. Consequently the no-informative-observation event
+   has equal likelihood under these hypotheses; retaining the prior for it is
+   mathematically appropriate for this simulator. True source fields are only
+   evaluator/read records, not policy inputs. Actual physical SV-dependent fragment
+   geometry would require a different model and corresponding likelihood.
+ - Observation generation, approximately lines262-273, marginalizes allele draws
+   consistently with BayesianSV.channel(), lines135-145: for a nonreference
+   hypothesis with allele fraction a and junction proximity g, label probabilities
+   are noise e/6 plus reference mass(1-e)(1-a*g) and type mass(1-e)a*g. Reference
+   labels receive(1-e) plus noise. Under matched error this equals the inference
+   channel. The declared first-junction approximation chooses a policy utility,
+   not a separate falsely exact likelihood for these generated observations.
+ - Threshold bookkeeping around lines284-285 records time reached but does not
+   terminate the run; calibration remains evaluated at its fixed deadline.
+
+Conclusion: no concrete algebraic/update/omitted-selection-likelihood defect was
+identified in this read-only fixture audit. Sampling imbalance is plausible and
+the chosen bin is posthoc among many bins/classes/policies; its pointwise interval
+is not multiplicity-adjusted. This neither proves the deviation is purely chance
+nor establishes universal calibration. Independent replicated experiments or a
+predeclared diagnostic test would be needed to distinguish systematic error.
+Do not modify the model or rebalance outcomes just to make this plot look calibrated.

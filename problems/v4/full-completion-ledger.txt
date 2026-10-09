@@ -2,6 +2,12 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Newest runtime: compact editor persistence integrated,557/557Node pass4131.1984ms,
+build17.99s index-Ct48WzP2/GenomeScene-CCsAH3tc. New runtime browser checks and
+native latency measurement pending; no performance improvement inferred.
+Fresh research environment and constrained editable rebuild succeed, pipcheck
+and26dependency-closure audit pass,70/70research tests pass65.62s. Corrected rare
+baseline/sweeps are running with new source-version manifests, no result yet.
 Latest follow-up:40671f7 browser28unique cases pass across16original and12
 fixture-corrected reruns. All4200configured nanopore calibration runs completed;
 outputs/15figures retained separately, including observed calibration limitations.

@@ -1,8 +1,10 @@
-import {inputHash} from './analysis-run.js';
+import {inputHash,canonicalInput} from './analysis-run.js';
 import {reverseComplement} from './model.js';
+import {sha256} from '@noble/hashes/sha2.js';
+import {bytesToHex} from '@noble/hashes/utils.js';
 
 export const EDITOR_DRAFT_SCHEMA='biolens-editor-draft/2';
-export const EDITOR_DRAFT_LIMITS=Object.freeze({bases:100000,operations:1000,serializedCharacters:2000000,reconstructedCharacters:20000000});
+export const EDITOR_DRAFT_LIMITS=Object.freeze({bases:100000,operations:1000,serializedCharacters:2000000,reconstructedCharacters:20000000,metadataDepth:32,metadataNodes:50000});
 const display=(sequence,strand)=>strand==='-'?reverseComplement(sequence):sequence;
 const validDNA=value=>typeof value==='string'&&value.length<=EDITOR_DRAFT_LIMITS.bases&&/^[ACGTRYSWKMBDHVN]*$/i.test(value);
 function validSource(source){return source&&typeof source==='object'&&!Array.isArray(source)&&['genome','chrom'].every(key=>typeof source[key]==='string'&&source[key].length>0&&source[key].length<=256&&!/[\u0000-\u001f]/.test(source[key]))&&Number.isSafeInteger(source.start)&&source.start>=0;}
@@ -24,31 +26,75 @@ function checkpoints(journal,{compact=false}={}){
   return {sequences,operations};
 }
 
-/** Pure async codec: never writes/removes storage. SHA256 detects corruption;
- * it is NOT authentication or proof of server acknowledgment. */
-export async function encodeEditorDraft(draft,{strand='+'}={}){
+// Check before recursive copying/hashing. Legacy checkpoints are deliberately
+// omitted before this walk; their strings must not be copied into compact bodies.
+function boundedCopy(value,budget={nodes:0,characters:0},depth=0,ancestors=new Set()){
+  if(++budget.nodes>EDITOR_DRAFT_LIMITS.metadataNodes||depth>EDITOR_DRAFT_LIMITS.metadataDepth)throw new Error('Draft metadata exceeds its structural bound.');
+  if(typeof value==='string'){budget.characters+=value.length;if(budget.characters>EDITOR_DRAFT_LIMITS.serializedCharacters)throw new Error('Draft metadata exceeds its character bound.');return value;}
+  if(value==null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value))return value;
+  if(typeof value!=='object'||ancestors.has(value)||!Array.isArray(value)&&![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw new Error('Draft metadata must be bounded acyclic JSON data.');
+  ancestors.add(value);const result=Array.isArray(value)?[]:{};
+  for(const key of Object.keys(value)){
+    const descriptor=Object.getOwnPropertyDescriptor(value,key);if(!descriptor||!('value' in descriptor))throw new Error('Draft metadata accessors are unsupported.');
+    budget.characters+=key.length;if(budget.characters>EDITOR_DRAFT_LIMITS.serializedCharacters)throw new Error('Draft metadata exceeds its character bound.');
+    Object.defineProperty(result,key,{value:boundedCopy(descriptor.value,budget,depth+1,ancestors),enumerable:true,writable:true,configurable:true});
+  }
+  ancestors.delete(value);return result;
+}
+function checkRawDepth(raw){
+  let depth=0,quoted=false,escaped=false;
+  for(const character of raw){if(quoted){if(escaped)escaped=false;else if(character==='\\')escaped=true;else if(character==='"')quoted=false;}else if(character==='"')quoted=true;else if(character==='{'||character==='['){if(++depth>EDITOR_DRAFT_LIMITS.metadataDepth)throw new Error('Draft JSON exceeds its nesting bound.');}else if(character==='}'||character===']')depth--;}
+}
+
+/** Capture a compact body synchronously, without cloning redundant checkpoints
+ * or allocating an array of reconstructed sequences. Hash wrappers may be async
+ * or synchronous; neither may mutate this captured body before finalization. */
+export function prepareEditorDraftBody(draft,{strand='+'}={}){
   if(!['+','-'].includes(strand)||!validDNA(draft?.sequence)||!validDNA(draft.parentSequence))throw new Error('Invalid editor draft.');
-  const captured=structuredClone(draft),{sequences}=checkpoints(captured.journal);
-  if(display(sequences.at(-1),strand)!==captured.sequence)throw new Error('Displayed draft disagrees with canonical operation chain.');
-  const {sequence,parentSequence,journal,...metadata}=captured;
-  const parentCanonical=display(parentSequence,strand),index=sequences.indexOf(parentCanonical);
-  const body={schema:EDITOR_DRAFT_SCHEMA,strand,metadata,
-    journal:{...journal,operations:journal.operations.map(({expectedSequence,nextSequence,...operation})=>operation)},
-    // This index saves bytes only. It MUST NOT be interpreted as acknowledged.
-    parent:index>=0?{checkpoint:index}:{literal:parentSequence}};
-  const serialized=JSON.stringify({...body,integrity:{algorithm:'SHA-256',digest:await inputHash(body)}});
+  const {sequence,parentSequence,journal,...metadata}=draft;
+  if(!journal||!validDNA(journal.baseSequence)||!validSource(journal.source)||!Number.isSafeInteger(journal.baseRevision)||journal.baseRevision<0||!Array.isArray(journal.operations)||!journal.operations.length||journal.operations.length>EDITOR_DRAFT_LIMITS.operations)throw new Error('Draft journal lacks valid bounded recovery history.');
+  const {operations:originalOperations,...journalMetadata}=journal,operations=[],seen=new Set();
+  const parentCanonical=display(parentSequence,strand);let before=journal.baseSequence,parentIndex=before===parentCanonical?0:-1,reconstructedCharacters=before.length;
+  for(const [index,operation] of originalOperations.entries()){
+    const payload=operation?.payload;
+    if(typeof operation?.id!=='string'||!operation.id||operation.id.length>256||seen.has(operation.id)||!payload||!Number.isSafeInteger(payload.start)||!Number.isSafeInteger(payload.end)||payload.start<0||payload.end<payload.start||payload.end>before.length||!validDNA(payload.sequence)||before.length-(payload.end-payload.start)+payload.sequence.length>EDITOR_DRAFT_LIMITS.bases)throw new Error('Invalid or oversized draft operation chain.');
+    seen.add(operation.id);reconstructedCharacters+=before.length-(payload.end-payload.start)+payload.sequence.length;
+    if(reconstructedCharacters>EDITOR_DRAFT_LIMITS.reconstructedCharacters)throw new Error('Draft reconstruction exceeds its memory bound.');
+    const after=before.slice(0,payload.start)+payload.sequence+before.slice(payload.end);
+    if(operation.expectedSequence!==before||operation.nextSequence!==after)throw new Error('Draft operation checkpoint mismatch.');
+    if(parentIndex<0&&after===parentCanonical)parentIndex=index+1;
+    const {expectedSequence,nextSequence,...compact}=operation;operations.push(compact);before=after;
+  }
+  if(display(before,strand)!==sequence)throw new Error('Displayed draft disagrees with canonical operation chain.');
+  if(['sequence','parentSequence','journal','schema'].some(key=>key in metadata))throw new Error('Invalid compact draft metadata.');
+  return boundedCopy({schema:EDITOR_DRAFT_SCHEMA,strand,metadata,journal:{...journalMetadata,operations},parent:parentIndex>=0?{checkpoint:parentIndex}:{literal:parentSequence}});
+}
+export function finishEditorDraftBody(body,digest){
+  if(typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest))throw new Error('Invalid draft integrity digest.');
+  const serialized=JSON.stringify({...body,integrity:{algorithm:'SHA-256',digest}});
   if(serialized.length>EDITOR_DRAFT_LIMITS.serializedCharacters)throw new Error('Compact draft exceeds its storage bound.');
+  checkRawDepth(serialized);
   return serialized;
 }
 
+/** Pure async codec: never writes/removes storage. SHA256 detects corruption;
+ * it is NOT authentication or proof of server acknowledgment. */
+export async function encodeEditorDraft(draft,{strand='+'}={}){
+  const body=prepareEditorDraftBody(draft,{strand});
+  return finishEditorDraftBody(body,await inputHash(body));
+}
+const syncInputHash=value=>bytesToHex(sha256(new TextEncoder().encode(canonicalInput(value))));
+export function encodeEditorDraftSync(draft,options={}){const body=prepareEditorDraftBody(draft,options);return finishEditorDraftBody(body,syncInputHash(body));}
+
 /** Failure preserves the raw persisted value for explicit copy/export/recovery.
  * Callers must not clear or replace it merely because decoding failed. */
-export async function decodeEditorDraft(raw,{strand='+'}={}){
+export function decodeEditorDraftSync(raw,{strand='+'}={}){
   const preserve=(status,reason)=>({status,reason,raw});
   try {
     if(!['+','-'].includes(strand))return preserve('invalid','Unknown display strand.');
     if(typeof raw!=='string'||raw.length>EDITOR_DRAFT_LIMITS.serializedCharacters)return preserve('invalid','Persisted draft exceeds its parsing bound.');
-    const saved=JSON.parse(raw);
+    checkRawDepth(raw);
+    const saved=boundedCopy(JSON.parse(raw));
     if(!saved||typeof saved!=='object'||Array.isArray(saved))return preserve('invalid','Invalid draft object.');
     if(saved.schema==null){
       if(!validDNA(saved.sequence)||!validDNA(saved.parentSequence))return preserve('invalid','Legacy draft text is unavailable or exceeds bounds.');
@@ -58,7 +104,7 @@ export async function decodeEditorDraft(raw,{strand='+'}={}){
     if(saved.schema!==EDITOR_DRAFT_SCHEMA)return preserve('unsupported','Unsupported persisted draft version.');
     if(saved.strand!==strand)return preserve('invalid','Persisted draft display strand differs from this editor.');
     const {integrity,...body}=saved;
-    if(integrity?.algorithm!=='SHA-256'||typeof integrity.digest!=='string'||await inputHash(body)!==integrity.digest)return preserve('invalid','Persisted draft checksum mismatch.');
+    if(integrity?.algorithm!=='SHA-256'||typeof integrity.digest!=='string'||syncInputHash(body)!==integrity.digest)return preserve('invalid','Persisted draft checksum mismatch.');
     const {sequences,operations}=checkpoints(body.journal,{compact:true});
     const parent=body.parent;
     let parentSequence;
@@ -69,3 +115,4 @@ export async function decodeEditorDraft(raw,{strand='+'}={}){
     return {status:'ready',format:EDITOR_DRAFT_SCHEMA,raw,draft:{...body.metadata,sequence:display(sequences.at(-1),strand),parentSequence,journal:{...body.journal,operations}}};
   } catch(error){return preserve('invalid',error.message||'Persisted draft cannot be decoded.');}
 }
+export async function decodeEditorDraft(raw,options={}){return decodeEditorDraftSync(raw,options);}
