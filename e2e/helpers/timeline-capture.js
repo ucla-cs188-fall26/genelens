@@ -1,5 +1,6 @@
 // Diagnostic only. CDP stream limits are distinct from browser trace-buffer
 // capacity; partial streams are attached as bytes, never advertised as JSON.
+import {assertIsolatedPhaseCapture} from './input-phase-capture.js';
 export function categoryDiscoveryEvidence(categories,{maxBytes=65536,maxEntries=4096}={}){
   if(!Array.isArray(categories)||categories.some(value=>typeof value!=='string'))throw new Error('Invalid category discovery response');
   if(!Number.isSafeInteger(maxBytes)||maxBytes<2||!Number.isSafeInteger(maxEntries)||maxEntries<0)throw new Error('Invalid category evidence limits');
@@ -16,11 +17,12 @@ export function validateCompositorCapture(environment,enabled=environment.BIOLEN
   if(enabled&&(environment.BIOLENS_TIMELINE_TRACE!=='1'||environment.BIOLENS_CPU_PROFILE==='1'||environment.BIOLENS_PHASE_TRACE==='1'))throw new Error('Compositor diagnostic requires TIMELINE_TRACE=1 separately from CPU_PROFILE and PHASE_TRACE.');
 }
 export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,compositor=process.env.BIOLENS_COMPOSITOR_TRACE==='1',environment=process.env}={}){
+  assertIsolatedPhaseCapture(environment);
   validateCompositorCapture(environment,compositor);
   const client=await page.context().newCDPSession(page);
   const categories=['devtools.timeline','blink.user_timing','input','latencyInfo',
     'disabled-by-default-devtools.timeline','disabled-by-default-devtools.timeline.frame'];
-  const metadata={enabled:true,targetCertification:false,categories,maxBytes,
+  const metadata={enabled:true,targetCertification:false,combinedPhaseDiagnostic:environment.BIOLENS_PHASE_TIMELINE==='1',categories,maxBytes,
     clockDomains:'Trace timestamps are Chromium monotonic microseconds; browser operation fields are performance.now milliseconds. Correlate named User Timing marks; do not assume identical origins.',
     limitations:'Instrumentation changes timing. Begin/verified markers bracket automation checks, not photon presentation. Trace rendering/compositor events describe browser work, not measured screen photons.'};
   let finishPromise;

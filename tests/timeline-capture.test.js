@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {startTimelineCapture,validateCompositorCapture,categoryDiscoveryEvidence} from '../e2e/helpers/timeline-capture.js';
+import {startTimelineCapture as startCapture,validateCompositorCapture,categoryDiscoveryEvidence} from '../e2e/helpers/timeline-capture.js';
+const startTimelineCapture=(page,info,options={})=>startCapture(page,info,{environment:{},compositor:false,...options});
 
 function fixture(parts,{readError=false,categories=[],discoveryError=false}={}){
   const calls=[],attachments=[],client=new EventEmitter();let detached=0;
@@ -12,6 +13,10 @@ function fixture(parts,{readError=false,categories=[],discoveryError=false}={}){
 test('timeline capture attaches complete JSON and closes stream once on repeated stop',async()=>{
   const f=fixture([{data:'{"traceEvents":[]}',eof:true}]);const capture=await startTimelineCapture(f.page,f.info);const result=await capture.stop();await capture.stop(true);
   assert.equal(result.complete,true);assert.equal(f.attachments[0].name,'browser-timeline-trace');assert.equal(f.calls.filter(call=>call.method==='IO.close').length,1);assert.equal(f.detached(),1);
+});
+test('explicit phase/timeline metadata preserves default categories and stream cap',async()=>{
+ const f=fixture([{data:'{"traceEvents":[]}',eof:true}]);const capture=await startTimelineCapture(f.page,f.info,{environment:{BIOLENS_PHASE_TIMELINE:'1',BIOLENS_PHASE_TRACE:'1',BIOLENS_TIMELINE_TRACE:'1'}});const result=await capture.stop();
+ assert.equal(result.combinedPhaseDiagnostic,true);assert.equal(result.targetCertification,false);assert.equal(result.maxBytes,20*1024*1024);assert.equal(result.categories.length,6);assert.equal(result.complete,true);
 });
 
 test('optional compositor categories are discovered and missing categories reported without changing defaults',async()=>{

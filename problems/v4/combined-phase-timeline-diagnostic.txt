@@ -1,0 +1,28 @@
+Explicit combined attribution capture (test harness only)
+
+Set BIOLENS_ACK_MODE=production-compact, BIOLENS_PHASE_TIMELINE=1,
+BIOLENS_PHASE_TRACE=1, BIOLENS_TIMELINE_TRACE=1 for e2e/v4-event-timing.spec.js.
+Leave BIOLENS_CPU_PROFILE, BIOLENS_COMMIT_TRACE, BIOLENS_LONG_FRAME_TRACE and
+BIOLENS_COMPOSITOR_TRACE unset or0. The explicit combined flag requires BOTH
+collectors; by default phase capture still rejects timeline. Additional listed
+instruments are rejected before workload. No production runtime was changed.
+
+Phase attachment discloses combinedTimelineDiagnostic and targetCertification=false;
+timeline metadata discloses combinedPhaseDiagnostic; the native top-level report
+adds diagnosticCombination and remains instrumented=true. Both strict quiet gates
+reject phase instrumentation independently of a false top-level instrumented claim.
+
+Limits unchanged: runtime first1000 records/type with explicit drops; native first
+1000 callbacks/event type; trace20MiB, partial bytes if truncated, EOF/loss/error
+metadata and stream closure unchanged. Prior native render915 is close to cap:
+attributionComplete=false on dropped records must be honored, not silently ignored
+or recast as zero work. No measured-workload resets or expanded buffers added.
+
+Purpose: match same-capture App/AutomaticAnalysis/editor/scene body and commit
+records, retain/journal/ack brackets, native phases and worker receipts to trace
+task intervals. Page timestamps require UserTiming offset calibration; worker
+clock remains separate. Render attempts may abort, component bodies omit nested
+reconciliation/effects, and Molecule/BasePairs do not have full commit markers.
+Correlation establishes observed body presence, not exclusive reconciler CPU,
+GPU execution, photon timing, a speedup or acceptance. Keep first-key/setup
+overlap and every native operation unchanged. Continuity owns browser execution.

@@ -1,11 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {installInputPhaseCapture,prepareInputPhaseCapture,assertIsolatedPhaseCapture} from '../e2e/helpers/input-phase-capture.js';
+import {installInputPhaseCapture,prepareInputPhaseCapture as prepareCapture,assertIsolatedPhaseCapture} from '../e2e/helpers/input-phase-capture.js';
+const prepareInputPhaseCapture=(page,info,options={})=>prepareCapture(page,info,{environment:{},...options});
 import {eventTimingBudgetFailures} from '../problems/v4/check-event-timing-budget.mjs';
 import {localFeedbackBudgetFailures} from '../problems/v4/check-local-feedback-budget.mjs';
 function fixture({failInstall=false}={}){let now=0;const listeners=[],removed=[];const context=vm.createContext({performance:{now:()=>++now,timeOrigin:100},document:{addEventListener(type,listener,capture){if(failInstall)throw Error('install failed');listeners.push({type,listener,capture});},removeEventListener(type,listener,capture){removed.push({type,listener,capture});}}});vm.runInContext(`(${installInputPhaseCapture.toString()})()`,context);return {context,listeners,removed};}
 const event=()=>({type:'input',timeStamp:12,isTrusted:true,eventPhase:1,defaultPrevented:false,key:'PRIVATE',data:'ACGT',target:{value:'SECRET DNA',getAttribute:()=> 'Edit DNA bases directly'}});
+test('explicit combined diagnostic requires both collectors and forbids every additional instrument',()=>{
+ const base={BIOLENS_PHASE_TIMELINE:'1',BIOLENS_PHASE_TRACE:'1',BIOLENS_TIMELINE_TRACE:'1'};
+ assert.doesNotThrow(()=>assertIsolatedPhaseCapture(base));
+ for(const required of ['BIOLENS_PHASE_TRACE','BIOLENS_TIMELINE_TRACE'])assert.throws(()=>assertIsolatedPhaseCapture({...base,[required]:'0'}),/requires both/);
+ for(const forbidden of ['BIOLENS_CPU_PROFILE','BIOLENS_COMMIT_TRACE','BIOLENS_LONG_FRAME_TRACE','BIOLENS_COMPOSITOR_TRACE'])assert.throws(()=>assertIsolatedPhaseCapture({...base,[forbidden]:'1'}),/cannot include/);
+ assert.throws(()=>assertIsolatedPhaseCapture({...base,BIOLENS_PHASE_TIMELINE:'0'}),/separately/);
+});
+test('combined wrapper discloses diagnostics and remains rejected by both quiet gates',async()=>{
+ const f=fixture(),attachments=[],environment={BIOLENS_PHASE_TIMELINE:'1',BIOLENS_PHASE_TRACE:'1',BIOLENS_TIMELINE_TRACE:'1'};
+ const capture=await prepareInputPhaseCapture({addInitScript:async()=>{},evaluate:async(fn,arg)=>f.context.__BIOLENS_INPUT_PHASE_CAPTURE__.stop(arg)},{attach:async(name,value)=>attachments.push({name,value})},{enabled:true,environment});
+ const data=await capture.stop();assert.equal(data.combinedTimelineDiagnostic,true);assert.equal(data.targetCertification,false);assert.equal(attachments.length,1);
+ assert.ok(eventTimingBudgetFailures({phaseInstrumentation:data,instrumented:false}).some(message=>message.includes('phase-instrumented')));
+ assert.ok(localFeedbackBudgetFailures({phaseInstrumentation:data,instrumented:false}).some(message=>message.includes('instrumented:false')));
+});
 test('native capture/bubble share exact event identity and retain no key, data, value or DOM reference',()=>{const f=fixture(),e=event();f.context.__BIOLENS_PHASE_DIAGNOSTIC__.operationId='operation-51';for(const row of f.listeners.filter(row=>row.type==='input'))row.listener(e);const data=f.context.__BIOLENS_INPUT_PHASE_CAPTURE__.stop(),rows=data.events.input;assert.equal(rows.length,2);assert.equal(rows[0].id,rows[1].id);assert.equal(rows[0].phase,'capture');assert.equal(rows[1].phase,'bubble');assert.equal(rows[1].operationId,'operation-51');assert.equal(rows[0].trusted,true);assert.equal(JSON.stringify(data).includes('SECRET DNA'),false);assert.equal(JSON.stringify(data).includes('PRIVATE'),false);assert.equal('target' in rows[0],false);assert.equal(f.removed.length,8);assert.equal(data.runtime.enabled,false);assert.equal(f.context.__BIOLENS_INPUT_PHASE_CAPTURE__.stop(true),data);});
 test('per-type records and errors bounded; missing bubble not fabricated, late listeners inert',()=>{const f=fixture(),listener=f.listeners.find(row=>row.type==='keydown'&&row.capture).listener;f.context.__BIOLENS_PHASE_DIAGNOSTIC__.operationId='bad\nidentity';for(let i=0;i<1003;i++)listener(event());const data=f.context.__BIOLENS_INPUT_PHASE_CAPTURE__.stop(true);assert.equal(data.events.keydown.length,1000);assert.equal(data.dropped.keydown,3);assert.equal(data.events.keydown[0].operationId,null);assert.ok(data.events.keydown.every(row=>row.phase==='capture'));listener(event());assert.equal(data.listenersCalled,1003);assert.equal(data.incomplete,true);const broken=fixture(),fn=broken.listeners[0].listener;for(let i=0;i<25;i++)fn({get timeStamp(){throw Error('bad getter');}});const errors=broken.context.__BIOLENS_INPUT_PHASE_CAPTURE__.stop();assert.equal(errors.errors.length,16);assert.equal(errors.droppedErrors,9);});
 test('installation failure explicit and disabled wrapper does not evaluate or install',async()=>{const f=fixture({failInstall:true}),data=f.context.__BIOLENS_INPUT_PHASE_CAPTURE__.stop();assert.equal(data.errors.length,8);assert.equal(data.events.input.length,0);assert.equal(await prepareInputPhaseCapture(null,null),null);});
