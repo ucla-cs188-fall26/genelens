@@ -1,0 +1,53 @@
+Current projection runtime diagnostic, 2026-10-09
+
+Frozen4a87d0e / index-D03sH-WK / GenomeScene-Uatd_H-K.
+Report: test-results/v4-phasetimelinecompact-D03sH-WK-4a87d0e-report.json.
+Explicit combined PHASE_TIMELINE diagnostic, forward/production-compact,
+native Intel Iris Xe D3D11. Session62670 terminal0, sampling18394.564ms.
+Not acceptance evidence: instrumentation changes timing. Quiet preceding typing
+72/112ms still fails; separate forward DOM/RAF proxy budgets pass.
+
+Root independently ran analyze-interaction-timeline.mjs and parsed embedded
+phase records. Trace complete18420551bytes, EOFtrue, no data loss, truncation,
+incomplete workload or capture error.120 named operation marks align clock
+domains: median trace/performance offset477590477.299ms, min477590477.220,
+max477590477.389; main pid33324/tid52664. Do not assume a shared clock origin.
+Phase attribution complete; runtime render943/commit599/trigger384/worker39,
+no dropped records/errors. Component body measurements exclude reconciliation
+and descendants; trace categories overlap and must not be summed as CPU totals.
+
+First Immersive key, native start7137.5ms, EventTiming120ms:
+ - Keydown DOM bodies App0.4..1.1, AutomaticAnalysis1.2..1.9, commit4.2;
+   Fiber Molecule5.3..5.5 and BasePairs5.5..5.6.
+ - Input retention11.9..18.7 (6.8ms); draft publication18.8; App18.8..21.1,
+   AutomaticAnalysis21.8..23.2, commit27.2; Fiber Molecule27.8..28.1.
+ - Queue30.5, dispatch31.9, action journal31.9..32.3.
+ - Ack recovery52.6..52.8, apply52.8..53.2; App53.2..54.0,
+   AutomaticAnalysis54.5..55.5, commit60.0, pending decrement60.3.
+ - Later Fiber body62.1..63.1; automatic body74.0..74.5/commit76.3;
+   automatic-result publication77.0; App79.1..81.7 with commit91.9;
+   another App body92.7..96.7 without a matching commit in this interval;
+   Fiber Molecule97.9..98.7/BasePairs98.8.
+All offsets above are milliseconds relative to native start. Later records have
+operationId=null because the automation verification interval already ended.
+Filtering only matching operation IDs would incorrectly omit this work before
+the browser's EventTiming end. The trace task at79.071 lasts4.992ms, task84.280
+lasts7.804ms, task92.511 lasts4.353ms and task97.179 lasts5.880ms. Component
+body presence associates work with roots, not exclusive attribution of every
+millisecond to those bodies. Main RunTask interval union106.753ms is wall-time
+coverage, not sampled CPU self time. Nested input dispatch21.840ms has21.134ms
+thread CPU; substantial main-thread work exists, not a demonstrated GPU-only stall.
+
+Other slow keys remain: Studio key4 input23.995ms/thread23.416 vs Studio key1
+input6.727ms/thread6.652; first-only exclusion would conceal additional slow work.
+No first sample removed, no waits added, no workload or threshold relaxed.
+
+Next source-audit hypothesis, NOT an implemented optimization or proven cause:
+localExecutionKey includes range (selection summary genuinely depends on it),
+and useAutomaticAnalysis clears boundResult while a changed global key is pending.
+Worker motif numerical caches already avoid a full rescan. Investigate whether
+per-layer dependency identities permit retaining unaffected current layers during
+selection-only updates, without retaining stale summary/range-dependent output.
+Any change must retain source/revision/owner/history guards and paused/failure
+semantics, and demonstrate benefit in a controlled browser measurement. Merely
+deferring flattened data.tracks is unsafe: it omits full provenance/dependencies.
