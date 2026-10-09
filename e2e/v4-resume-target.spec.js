@@ -41,7 +41,14 @@ for(const layout of ['Studio','Immersive'])for(const scenario of ['surviving-ind
     if(scenario==='surviving-indel'){
       await expect(page.getByRole('status',{name:'Unresolved previous target'})).toHaveCount(0);
       await expect.poll(async()=>{const snapshot=await stored();return {range:snapshot.range,start:snapshot.selected?.start,end:snapshot.selected?.end,center:snapshot.view.center};}).toEqual({range:{start:53,end:61},start:53,end:61,center:57.5});
-      await expect(page.getByRole('article',{name:'Anchored feature details'})).toContainText('Previous selected interval');
+      // Plain range selections deliberately have no anchored feature card;
+      // verify their restored context in the existing properties inspector.
+      await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
+      await page.getByRole('button',{name:/^Properties panel/}).click();
+      const inspector=page.locator('.inspector');
+      await expect(inspector.getByRole('heading',{name:'Previous selected interval',exact:true})).toBeVisible();
+      await expect(inspector.locator('dt').filter({hasText:/^Start$/}).locator('xpath=following-sibling::dd[1]')).toHaveText('54');
+      await expect(inspector.locator('dt').filter({hasText:/^End$/}).locator('xpath=following-sibling::dd[1]')).toHaveText('61');
     }else{
       const unresolved=page.getByRole('status',{name:'Unresolved previous target'});
       await expect(unresolved).toBeVisible();await expect(unresolved).toContainText('only partially survives');
