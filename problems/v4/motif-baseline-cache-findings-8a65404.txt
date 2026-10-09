@@ -46,3 +46,15 @@ Regression: tests/motif-baseline-cache.test.js
 -Cache remains<=12 after every call; existing insert-then-evict transient13
  bound unchanged.
 Focused2/2 tests passed222ms. No browser or quiet performance run here.
+
+Separate follow-up: reference-domain browsing never uses baseline in its
+comparison branch (each observed current hit is labelled retained). Skip that
+unused scan/cache insertion only for explicit domain==='reference'. Project
+and unspecified legacy domains keep full baseline comparisons. No reference
+window, halo, uncertainty, output cap or significance accounting changes.
+Expanded4/4 tests passed281ms: exact full reference outputs compared against
+an oracle restoring the previous unconditional baseline guard (replacement
+asserted once), with/without halo and three tile sequences; zero baseline
+objects in reference-only caches; reference->project creates the correct
+baseline and project->reference does not compute the unused new tile baseline.
+Source-domain/version provenance and settled12-entry bounds checked.

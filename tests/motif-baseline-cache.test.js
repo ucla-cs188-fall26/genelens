@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {runAutomaticAnalysis} from '../shared/automatic-analysis.js';
 
 class AuditedCache extends Map {
@@ -48,4 +49,39 @@ test('baseline numerical identity changes with reference and scoring parameters,
   // baseline inputs coincide; a source version is not an invented new sequence.
   input={...input,owner:'two',state:{...input.state,chrom:'other',sourceVersion:'v3'}};
   const rebound=check();assert.equal(rebound.owner,'two');assert.equal(rebound.source.chrom,'other');assert.equal(rebound.source.sourceVersion,'v3');assert.equal(cache.baselineValues.size,5);
+});
+
+test('reference-only scans omit unused baseline but match the previous unconditional-baseline branch exactly',async()=>{
+  const url=new URL('../shared/automatic-analysis.js',import.meta.url);
+  let original=await readFile(url,'utf8');
+  const guard="if(input.domain!=='reference'){";
+  assert.equal(original.split(guard).length,2,'oracle restores exactly the one changed baseline guard');
+  original=original.replace(guard,'if(true){').replace(/from\s+(['"])(\.[^'"]+)\1/g,(_,quote,path)=>`from ${quote}${new URL(path,url).href}${quote}`);
+  const {runAutomaticAnalysis:previousRun}=await import('data:text/javascript;base64,'+Buffer.from(original).toString('base64'));
+  for(const halo of [undefined,{left:'AC',right:'GT',partial:false}]){
+    const cache=new AuditedCache(),previousCache=new Map();
+    for(const sequence of [reference,'N'+reference.slice(1),'TT'+reference.slice(2)]){
+      const input={...fixture(),domain:'reference',state:{...fixture().state,sequence,reference:sequence,analysisHalo:halo},coverage:{scope:'fixture tile'}};
+      const result=runAutomaticAnalysis(input,cache),previous=previousRun(input,previousCache);
+      assert.deepEqual(result,previous,'all reference output, work accounting, provenance and layer states unchanged');
+      assert.equal(cache.baselineValues.size,0);assert.equal(baseline(cache),undefined);assert.ok(cache.size<=12);
+    }
+  }
+});
+
+test('reference/project transitions create baseline only for project comparison and preserve numerical/provenance output',()=>{
+  const cache=new AuditedCache();let input={...fixture(),domain:'reference'};
+  const referenceResult=runAutomaticAnalysis(input,cache);
+  assert.equal(cache.baselineValues.size,0);assert.equal(referenceResult.source.domain,'reference');
+  input={...input,domain:'project',state:{...input.state,sequence:'N'+reference.slice(1)}};
+  const projectResult=runAutomaticAnalysis(input,cache);
+  assert.deepEqual(numerical(projectResult),numerical(runAutomaticAnalysis(input)));
+  assert.equal(cache.baselineValues.size,1);assert.equal(projectResult.source.domain,'project');
+  assert.ok(projectResult.motifs.comparison.changes.some(change=>change.type!=='retained'));
+  input={...input,domain:'reference',state:{...input.state,sourceVersion:'tile-v2',reference:input.state.sequence}};
+  const returned=runAutomaticAnalysis(input,cache);
+  assert.deepEqual(numerical(returned),numerical(runAutomaticAnalysis(input)));
+  assert.equal(returned.source.sourceVersion,'tile-v2');assert.equal(returned.source.domain,'reference');
+  assert.ok(returned.motifs.comparison.changes.every(change=>change.type==='retained'));
+  assert.equal(cache.baselineValues.size,1,'reference return does not scan its new unused baseline');assert.ok(cache.size<=12);
 });
