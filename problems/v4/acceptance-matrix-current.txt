@@ -4,7 +4,20 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Latest2517190/source3a85030 checkpoint: CamfvSGG/bS4-SQJf. Guard46450 strict50
+Current runtime7050a64 adds AUT18 source-bound selected primer-pair presentation
+and isolated lens anchor positioning. Full Node811/811 pass5039.8591ms after
+two extracted-component harnesses imported the new real color helper (initial
+run807/811 failed four missing-import cases). Build exit0 in19.16s, assets
+index-BM44Nbww / Scene-BgLE_imZ / Training-Bonw6Xtv / worker-CkMqzMwD.
+Browser acceptance remains PENDING: original primer4 had2 passes/2 transcript
+fixture failures (nested disclosure not reopened after changed parameters).
+Test-only3f13edd corrected that interaction; rerun59010 had3 passes/1 failed
+Immersive transcript reverse-primer ray observation after dock closure. Mesh
+visible in failure screenshot; exact geometry/readiness cause not yet proven.
+Existing66 guards and new quiet timing are held pending this investigation.
+None of this candidate is covered by the historical full392 accounting.
+
+Latest measured2517190/source3a85030 checkpoint: CamfvSGG/bS4-SQJf. Guard46450 strict50
  unique/singlepasses,5freshserver partitions, wall119890.777ms. Quiet85970 actual
  RTX3070TiD3D11 forwardcompact, diagnosticsOFF: native40 typing48/40,docks40/32,
  strictgate1 onlyStudio typing upper52 fails to establish <50. Schema100gate0
@@ -41,7 +54,7 @@ Checkpoint boundary (do not combine different runtimes into one certification)
   deduplication. Root mounted proof9/9 pass163.8759ms and independent source
   review find no new blocker. Root full Node801/801 pass4902.9397ms; production
   build exit0 in20.39s, index-CamfvSGG / Scene-bS4-SQJf / Training-D_7zOhA1 /
-  worker-C0k. Browser guards and quiet timing remain pending.
+  worker-C0k. Browser50 and quiet results are recorded above.
   This candidate is NOT included in frozen full392 or the timings below.
 - Runtime 3f074c9: 783 Node tests pass; production build 19.66s;
   index-DXiaOSed / Scene-C3xB7q9_. Original scene diagnostic 4 complete, separate
@@ -61,7 +74,7 @@ Checkpoint boundary (do not combine different runtimes into one certification)
   Eight related resource/pending/partial cases passed separately. Earlier
   fixture failures are preserved, not relabeled passes. These cases and the
   new counter code are not included in the older frozen 3f full384 verification.
-- Latest quiet measurement is25ad782: RTX3070Ti Laptop D3D11, Chrome156,
+- Earlier quiet measurement25ad782: RTX3070Ti Laptop D3D11, Chrome156,
   forward production-compact mock acknowledgment, diagnostics off. Native40
   complete: typing p95 Studio/Immersive48/48ms; dock48/40ms. Strict gate FAILS
   because48ms quantization upper bound is52ms. Schema100 gate passes: feedback
