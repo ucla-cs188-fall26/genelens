@@ -44,6 +44,18 @@ async function fixture(page,layout,dockOpen){
  return {work,sequence,draftKey,panel,baseline,archive,errors,scientific,read:async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json(),arm:()=>page.evaluate(()=>{window.draftWorkerHold.armed=true;}),release:()=>page.evaluate(()=>window.draftWorkerHold.release()),held:()=>expect.poll(()=>page.evaluate(()=>window.draftWorkerHold.held.length)).toBeGreaterThan(0)};
 }
 async function replaceThird(editor){await editor.focus();await editor.press('Control+Home');await editor.press('ArrowRight');await editor.press('ArrowRight');await editor.press('Shift+ArrowRight');await expect.poll(()=>editor.evaluate(node=>[node.selectionStart,node.selectionEnd])).toEqual([2,3]);await editor.press('C');}
+async function assertSaveSurfaces(page,{pending}){
+ await page.getByRole('button',{name:'Workspace controls',exact:true}).first().click();
+ try{
+  for(const selector of ['.collection-status','.save-state']){
+   const status=page.locator(selector);await expect(status).toBeVisible();
+   if(pending){
+    await expect(status).toContainText(/Sync pending.*(?:local operation\(s\)|unsynced local DNA)/);
+    await expect(status).not.toContainText('all changes saved');
+   }else await expect(status).toContainText('all changes saved');
+  }
+ }finally{await page.getByRole('button',{name:'Close workspace controls',exact:true}).click();}
+}
 
 for(const layout of ['Studio','Immersive']){
  test(`${layout}: actual scene lens draft invalidates ready predictions and saves exact DNA once`,async({page},testInfo)=>{
@@ -58,6 +70,7 @@ for(const layout of ['Studio','Immersive']){
    await expect(f.panel.locator('summary').filter({hasText:/^Motifs/})).toHaveCount(0);
    const pending=await f.archive();expect(pending.displayedSnapshot.tracks.filter(track=>track.id.startsWith('automatic-'))).toEqual([]);if(pending.automaticSnapshot)expect(pending.automaticSnapshot.source.sequence).toBe(f.sequence);
    await f.release();await expect(f.panel.getByRole('status').first()).toContainText('ready');const complete=await f.archive();expect(complete.automaticSnapshot.source.sequence).toBe(expected);expect(complete.automaticSnapshot.source.revision).toBe((await f.read()).state.sequenceRevision.id);expect(complete.automaticSnapshot.presentation).toBeUndefined();
+   await assertSaveSurfaces(page,{pending:false});
    const edits=(await f.read()).events.filter(event=>event.type==='edit');expect(edits).toHaveLength(1);expect(edits[0].payload).toMatchObject({start:2,end:3,sequence:'C'});observations.push({pending,complete});expect(f.errors).toEqual([]);expect(f.scientific).toEqual([]);
   }finally{await f.release().catch(()=>{});await testInfo.attach('lens-draft-publication',{contentType:'application/json',body:JSON.stringify({layout,observations,errors:f.errors})});}
  });
@@ -68,6 +81,9 @@ for(const layout of ['Studio','Immersive']){
    const dock=page.locator('.studio-bottom-dock'),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),warning=dock.locator('.editor-recovery-warning');
    await page.evaluate(()=>{window.draftQuota=true;});await replaceThird(editor);const expected='GACTTC'+f.sequence.slice(6);await expect(editor).toHaveValue(expected);await expect(dock.getByRole('button',{name:'Retry sync',exact:true})).toBeVisible();await expect(warning).toContainText('memory-only');
    await expect(f.panel.getByRole('status').first()).toContainText('ready');const drafted=await f.archive();expect(drafted.automaticSnapshot.source.sequence).toBe(expected);expect(drafted.automaticSnapshot.source.revision).toMatch(/^draft:/);
+   // The same scoped failed, memory-only draft must never be advertised as
+   // saved in the drawer while the footer correctly reports pending recovery.
+   await assertSaveSurfaces(page,{pending:true});
    const download=page.waitForEvent('download');await warning.getByRole('button',{name:'Export current recovery draft',exact:true}).click();const retained=JSON.parse(await fs.readFile(await(await download).path(),'utf8'));expect(retained.sequence).toBe(expected);expect(retained.journal.operations).toHaveLength(1);expect(new Set(attempts.map(row=>row.id))).toEqual(new Set([retained.journal.operations[0].id]));expect(await page.evaluate(key=>localStorage.getItem(key),f.draftKey)).toBeNull();
    expect((await f.read()).state.sequence).toBe(f.sequence);expect((await f.read()).events.filter(event=>event.type==='edit')).toEqual([]);
    await f.arm();await warning.getByRole('button',{name:'Discard retained recovery snapshot',exact:true}).click();await expect(editor).toHaveValue(f.sequence);await f.held();await expect(f.panel.locator('summary').filter({hasText:/^Motifs/})).toHaveCount(0);
