@@ -9,7 +9,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: annotation placement
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
- const tool=async name=>{await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name,exact:true}).click();};
+ const tool=async name=>{const menu=page.locator('.studio-menu').filter({has:page.locator('summary').filter({hasText:/^Annotate$/})});await menu.locator('summary').click();await menu.getByRole('button',{name,exact:true}).click();};
  await tool('Highlight interval');await page.getByLabel('Genomic annotation color',{exact:true}).fill('#123456');
  await page.getByLabel('Genomic annotation text',{exact:true}).fill('Exact shared style');await page.getByRole('button',{name:'Save highlight',exact:true}).click();
  await expect.poll(async()=>(await read()).annotations.find(a=>a.label==='Exact shared style')?.color).toBe('#123456');

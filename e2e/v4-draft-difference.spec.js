@@ -24,8 +24,10 @@ for(const layout of ['studio','immersive'])test(`${layout}: failed local draft d
  await expect(page.getByRole('region',{name:'Historical playback'})).toBeVisible();await expect(page.locator('.diff-view')).toHaveCount(0);
  await page.getByRole('region',{name:'Historical playback'}).getByRole('button',{name:'Return to live',exact:true}).click();
  await expect(page.locator('.diff-view .diff-added')).toHaveText('T');
+ await page.getByRole('button',{name:'Close history panel',exact:true}).click();
  reject=false;await page.getByRole('button',{name:'Retry sync',exact:true}).click();
  await expect.poll(async()=>(await read()).state.sequence).toBe('T'+sequence.slice(1));
+ await page.getByRole('button',{name:'Version history',exact:true}).click();
  await expect(page.getByText(/Comparing acknowledged working sequence against revision/)).toBeVisible();
  await expect(page.locator('.diff-view .diff-added')).toHaveText('T');
  expect((await read()).events.filter(e=>e.type==='edit')).toHaveLength(1);expect(new Set(attempts.map(e=>e.id)).size).toBe(1);expect(errors).toEqual([]);
