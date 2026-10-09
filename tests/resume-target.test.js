@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialState,applyAction,replay} from '../shared/model.js';
+import {initialState,applyAction,replay,mapSelectionAfterEdit} from '../shared/model.js';
 import {recoverResumeTarget} from '../shared/session-resume.js';
 
 const initial=applyAction(initialState(),{id:'load-a',type:'load',payload:{genome:'hg38',chrom:'chr1',start:100,sequence:'ACGTACGTACGT',tracks:[]}});
@@ -21,6 +21,16 @@ test('resume maps batch edits but never resurrects removed or partially survivin
     const result=recoverResumeTarget(saved,workspace([{id:'delete',type:'edit',payload}]));
     assert.equal(result.status,'unresolved');assert.deepEqual(result.priorContext.selected,saved.selected);assert.equal(result.selected,undefined);
   }
+});
+test('insertion inside a saved interval is explicitly unresolved, never silently widened',()=>{
+  const event={id:'internal-insert',type:'edit',payload:{start:6,end:6,sequence:'AAA'}};
+  const mapped=mapSelectionAfterEdit({...saved.range,kind:'interval',domain:'project'},initial,event);
+  assert.equal(mapped.mappingStatus,'partially-mapped');
+  assert.equal(mapped.end-mapped.start,7);
+  const result=recoverResumeTarget(saved,workspace([event]));
+  assert.equal(result.status,'unresolved');
+  assert.deepEqual(result.priorContext.range,{start:4,end:8});
+  assert.equal(result.range,undefined);assert.equal(result.selected,undefined);
 });
 test('resume refuses source replacement, absent lineage and mismatched revisions',()=>{
   const cases=[workspace([{id:'newload',type:'load',payload:{genome:'hg38',chrom:'chr1',start:100,sequence:initial.sequence}}]),{...workspace(),revision:1}, {...workspace(),state:{...initial,start:999}}];
