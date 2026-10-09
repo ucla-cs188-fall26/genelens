@@ -1,0 +1,210 @@
+V4 current acceptance matrix — 2026-10-09
+Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
+This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+AC01-27 map respectively to AUT01-27. LAY links are listed separately below.
+
+Evidence convention
+I/D = implementation present and direct relevant assertions inspected in named
+tests; this does not mean every variant or the newest build passed those tests.
+I/P = implementation present, but complete acceptance only partially evidenced.
+OPEN = required measurement/validation remains unestablished.
+Tests below are under e2e/ unless explicitly prefixed tests/.
+
+Execution provenance
+ - b193120: full 522/522 Node tests and production build recorded in the current
+   full-completion-ledger.txt header. index-Dkkn1dye / GenomeScene-CQIafqe7.
+ - 67fac83: 24 focused + 44 parity = 68 distinct passing browser cases, not a full
+   suite. Reports v4-focus-CM5BAAz-67fac83-report.json and
+   v4-parity-CM5BAAz-67fac83-report.json in test-results/.
+ - Older matched visual comparison and integrated35 belong to frozen3c5456f.
+ - b193120 newest focused reports inspected directly: v4-focus-Dkkn1dye-b193120-
+   report.json:22/22,52613.615ms; v4-dependencies-Dkkn1dye-b193120-report.json:
+   8/8,24316.161ms; both zero skipped/unexpected/flaky. The22 include AF/manual/
+   training, accessible arrangement, automatic controls, producer and unknown-job
+   coverage; the8 are GFF/GTF, transcript-primer and shared-scale cases. These are
+   focused reports, not the full251. Subsequent quiet Event Timing observed all40
+   interactions: keyboard p95 Studio88ms/Immersive152ms misses50ms; dock32/40ms
+   meets its observed target. No minimum-device certification is established.
+ - Full251 is running. First four partitions passed22/22,21/21,20/20,23/24;
+   camera-layout resize aspect failed and requires runtime/settling triage.
+   Reports: test-results/v4-full2-Dkkn1dye-b193120-partN-report.json.
+ - Never infer that the running latest full251 browser suite has passed. Per-test
+   assertions below establish scope of coverage, not a fabricated execution date.
+ - Earlier ledger paragraphs are append-only history and contain superseded
+   'missing/in progress' statements. The spec's current-behavior column describes
+   the audited old baseline, not the current implementation.
+
+Workflow acceptance
+AC01 AUT01 I/D: session-resume helper validates source/revision and maps saved
+  targets through known edits; unresolved context retained rather than guessed.
+  v4-resume-target (both layouts, surviving indel and unresolved reload),
+  v4-continuity workspace resume; tests/session-resume.test.js. Draft recovery is
+  additionally covered by AC24, not inferred merely from target restoration.
+AC02 AUT02 I/D: v4-continuity delivers old search response last and asserts newest
+  suggestions/no navigation before choice; composition search guard has separate
+  v4-gesture-cancellation coverage.
+AC03 AUT03 I/D: v4-continuity edited/annotated construct survives chromosome browse
+  and return; v4-reference-ownership asserts immutable A while displaying B.
+AC04 AUT04 I/P: v4-evidence catalog pagination, sample absence, unsupported/hub
+  schema and explicit source selection; tests/evidence-routes and import tests.
+  Controlled adapters are not exhaustive validation of all live hub schemas,
+  assemblies, assays, tissue presets or their metadata quality.
+AC05 AUT05 I/D: evidence broker/source identity and track-intent implementation;
+  v4-evidence wide viewport test, evidence-viewport/cache/broker Node tests.
+  Tests assert enabled scope rather than replacing working DNA with a viewport.
+AC06 AUT06 I/D: tests/evidence-completion.test.js and evidence-broker/cache tests
+  cover bounded completion/retries, partial status and identity/co-located data;
+  v4-evidence/archive expose coverage. Live provider exhaustion remains external.
+AC07 AUT07 I/D: v4-transcripts-scales checks declared-compatible units, explicit
+  shared locks and original observations; v4-reference-records and
+  v4-evidence-archive distinguish signed/zero/missing/partial data and exports.
+AC08 AUT08 I/D: v4-continuity multi-FASTA ambiguity/separate records;
+  v4-import-staging and tests/import-detection/evidence-import check validated
+  staged import. Unresolved assemblies are not permission to overlay by offset.
+AC09 AUT09 I/D: scene-selection, inline-editor, editor-boundaries and gesture
+  matrix cover selection ownership, subsequent navigation and first character.
+  Physical touch equivalence is not established by synthetic pointer dispatch.
+AC10 AUT10 I/D: v4-editor-selection-zoom, editor-viewport and camera-layout assert
+  native caret/selection synchronization and focus intent; 67fac83 focused pass
+  includes native toolbar zoom. Do not re-report that already-fixed defect.
+AC11 AUT11 I/D: annotation-lifecycle/freeform and gesture-matrix verify exact
+  placement, normal release and cancellation without phantom annotations.
+  Keyboard/non-drag placement uses the shared target; native-device scope below.
+AC12 AUT12 I/D: tests/coordinate-model.test.js, edit/difference tests and
+  v4-compound-recovery assert source mapping, deletion/overlap and operation IDs.
+  Full differences are not limited to virtual editor text windows.
+AC13 AUT13 I/D: versioned full JASPAR collection, explicit background/threshold,
+  ambiguity/coverage and significance semantics in motif scanner; Node oracle/
+  incremental tests and v4-automatic break/restore/draft checks. Approximate
+  significance is not an experimental binding claim or arbitrary q-value.
+AC14 AUT14 I/D: selection denominator summaries, optional configurable ORFs;
+  tests/local-orfs.test.js, automatic-analysis tests and v4-automatic both-layout
+  code/circular configuration. Candidates are not annotated/verified genes.
+AC15 AUT15 I/D: transcript model/reference/CDS maps and composite flanks;
+  tests/transcript-model/reference plus v4-transcripts-scales real GFF3/GTF
+  staged imports in both layouts. Noncoding/unresolved/phase cases stay explicit.
+AC16 AUT16 I/D: tests/transcript-frame-disruptions, variant-consequences/pipeline,
+  v4-variants phased/unphased samples and REF mismatch; draft feedback in
+  v4-automatic. Bounds refuse whole overbudget phase interpretation; they are not
+  a general splice predictor or exhaustive clinical consequence validator.
+AC17 AUT17 I/D: configurable PAM/orientation and target scope; tests/local-guides,
+  guide-geometry/presentation and v4-automatic refresh. Local uniqueness is not
+  a substitute for an executed genome-wide specificity search.
+AC18 AUT18 I/D: genomic and spliced transcript primer templates; pure projection
+  tests and v4-transcripts-scales select two separate exon segments, retain UTRs
+  and forbid intron-filled envelope selection. Preview is bounded, not measured
+  primer efficacy or full off-target specificity.
+AC19 AUT19 I/D: analysis-binding/catalog/ownership tests; v4-tool-parity every
+  registered tool, v4-tool-draft-preservation manual raw JSON/omissions and
+  per-tool overrides. Late import ownership has four explicit parity cases.
+AC20 AUT20 I/D: result-layers adapters, immutable run IDs and proposal helpers;
+  v4-analysis-jobs, v4-proposals and manual parity. Saved candidate is inspected
+  before exactly one edit; stale candidate can become a separate construct.
+AC21 AUT21 I/D: verified accession only, explicit gapped alignment, mmCIF chains/
+  residues/missing coordinates and exact-sequence applicability helpers;
+  v4-structure-policy delayed identity race and durable evidence/archive, plus
+  alphafold/manual parity. Mocked adapters do not certify deployed AF3 inference,
+  live BLAST service behavior or biological function from structural similarity.
+AC22 AUT22 I/D: per-layer dependencies, transient run controls, current/frozen
+  separation, error isolation and lineage rebinding; local-layer-state,
+  local-result-binding/execution-memo tests, v4-automatic and benchmark counters.
+AC23 AUT23 I/D: v4-analysis-jobs, v4-unknown-computation original-ID reload GET
+  preflight/no duplicate POST, server cross-ID outstanding guard; stopped monitor
+  vs cancellation distinct. New local-solver/provider-predispatch Node tests cover
+  execution vs feasibility, confirmed stop, ambiguous503 and unconfirmed final
+  persistence. Latest server changes need integrated browser evidence, not merely
+  shared-component reasoning. Unsupported BLAST cancellation stays explicit.
+AC24 AUT24 I/D: v4-compound-recovery uses real server events for two edits,
+  lost acknowledgment, outage/reload and exact-ID idempotent replay; conflicting
+  remote edit retains authoritative DNA and local draft. Not a sequence-only merge.
+AC25 AUT25 I/D: v4-compound-recovery deliberate follow and local-intent pause;
+  shared private layout state and collaboration helpers. Two clients do not prove
+  every multi-user partition/load topology.
+AC26 AUT26 I/D: load governor/fallback, gesture cancellation and renderer recovery;
+  v4-layout, gesture-cancellation and mixed-resource-recovery. Simulated context
+  loss is not hardware driver failure certification.
+AC27 AUT27 I/D: v4-evidence-archive asserts checksums, original measurements,
+  executed inputs, inactive policies and zero scientific POST on import;
+  v4-producer-lineage separates server producer/browser requester. Saved-run and
+  export parity exercised without recomputing the recorded run.
+
+Layout acceptance
+AC28 LAY10 I/D: problems/v4/visual-comparison/README.txt reviews four matched
+  Studio images with recorded baseline discrepancy and intended changes. No
+  invented product/user signoff gate; static capture is not exhaustive interaction.
+AC29 LAY04/05/09 I/D: v4-layout-compound asserts one history/document and no DNA
+  event/undo consumption merely from switching layouts.
+AC30 LAY04/06 I/P: v4-gesture-cancellation preserves editor/search/annotation
+  composition state, draft and target; layouts queue instead of remounting owner.
+  Native OS IME candidate-window behavior remains unverified (injected composition
+  events are functional state-machine evidence only).
+AC31 LAY06 I/D: v4-gesture-matrix covers both layouts x select/pin/freehand with
+  normal release, cancel, lostcapture, blur and renderer-loss; no false placement,
+  latest queued layout. Actual hardware lost capture/touch still requires device
+  validation; synthetic cancellation does not make the code coverage absent.
+AC32 LAY04/05 I/D: v4-camera-layout demand-only snapshots verify pose, target,
+  independent projection, off-center base and unequal aspect with retained canvas.
+AC33 LAY05/09 I/D: v4-compute-ownership late workspace/revision completions and
+  v4-analysis-jobs counts; resource/mixed smoke count real WebSocket/server peer.
+AC34 LAY01/02/03 I/D: v4-layout-entry migration/invitation precedence and layout
+  tests preserve explicit preference across resize/reload/fallback. Shared scene
+  events do not write a collaborator's private preference.
+AC35 LAY07/08/10 I/P: v4-tool-parity runs all20 optimization/research tools in
+  both layouts; alphafold, pretrained-playground, research, manual-computation-
+  parity, proposal and export cases cover additional workflows. These use a mix
+  of real local solvers/server and explicit provider fixtures, not live scientific
+  service certification. Keyboard/mobile accessibility has direct cases; complete
+  physical touch and assistive-technology matrices remain unverified.
+AC36 LAY04/09 I/D: layout-compound and preferences tests restore independent
+  panels/cards/dock/shelf. New v4-accessible-arrangement explicitly asserts
+  arrow/click placement, reload and240/600px inspector clearance. Earlier hardcoded
+  dock-gap and pointer-only Move card findings are fixed, not current blockers;
+  all four new arrangement cases are included in the b193120 focused22 pass above.
+
+Cross-cutting acceptance
+AC37 AUT03/13/22 I/D: v4-reference-ownership uses actual worker plus strict
+  reference fixture, asserts reference B source/sequence/scope, read-only preview,
+  no A mutation, and explicit new construct before editing B; both layouts.
+AC38 AUT20/22/23 I/D: v4-compute-ownership preserves A's immutable result after
+  switching B and reordered revisions; import ownership tests cover delayed data.
+AC39 AUT05/06/07/27 I/D: v4-evidence-archive asserts original zero/missing/partial/
+  unknown fields survive checksum-verified export and inert import in both layouts.
+AC40 AUT13/22 I/D: local execution/dependency memo, content-cache lineage and
+  layer tests; browser benchmark asserts zero extra workers for selection/layout/
+  pan. Key reuse alone is not proof of publication ownership; binding tests add it.
+AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
+  separate construct explicit; valid proposal makes one deliberate edit/no rerun.
+AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
+  complete sample counts, requests, workers, RAF, memory proxies and native GPU.
+  Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
+  Latest quiet b193120 keyboard timing88/152ms misses p95<50ms despite the newer
+  memo optimization. No declared-minimum-device certification. A test
+  passing sample completeness does NOT mean its recorded target verdict passed.
+AC43 AUT06/23/24/26 LAY05 I/P: 24-cycle resource smoke and real-server mixed40
+  (df006b6) demonstrate bounded geometry11/texture1/program6, one live socket/peer,
+  drafts/retries and panel/layout workload. Not an all-day leak proof, timer/heap
+  exhaustiveness, every fault combination or prolonged production certification.
+  Paced20-minute recovery mode is implemented27e2d78; execution remains pending.
+AC44 AUT23 I/D: automatic-computation-policy, policy routes and both-layout
+  v4-structure-policy test exact opt-in prepared input, durable off-panel dispatch,
+  budgets, revoke/expiry, identity and no DNA autoaccept. Manual default remains
+  manual. Tests do not substitute for live external-provider deployment review.
+
+LAY cross-reference summary
+LAY01 AC34/35; LAY02 AC01/34; LAY03 AC26/34; LAY04 AC10/29/30/32/36;
+LAY05 AC29/32/33/42/43; LAY06 AC30/31; LAY07 AC07/17/35;
+LAY08 AC19/20/35; LAY09 AC22/25/29/33/36/40; LAY10 AC28/30/31/35/42.
+All requirements retain the same scientific meaning in either presentation.
+
+Remaining scope / honest release limits
+ - No real >=8-user pilot results: unaided90%, no wrong locus/strand or lost draft,
+   ease>=5/7 and understanding of scope/sample/freshness/predicted-vs-measured
+   cannot be inferred from agents, scripts or passing tests.
+ - Physical IME/touch/assistive technology and minimum-device performance remain
+   distinct validation work. Live data/service reliability and experimental
+   biological validity are not established by deterministic fixtures or pinned
+   sequence/profile semantics. Supported capabilities are not all UCSC datasets.
+ - Inherited v2/v3 requirements are not automatically certified by this v4 matrix;
+   their dedicated specs/regression suites require their own current traceability.
+ - No additional concrete runtime defect was proven in this read-only pass beyond
+   the already-fixed arrangement/outcome issues. This is not proof no bugs remain.

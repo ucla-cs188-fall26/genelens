@@ -2,6 +2,18 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Current b193120 verification checkpoint (supersedes pending statements below):
+Focused browser22/22 and transcript/dependency8/8 passed. Quiet native Event
+Timing observed/completed all40 interactions with no missing/censored samples:
+keyboard p95 Studio88ms / Immersive152ms MISSES50ms; dock32/40ms meets the
+observed target. Sampling-test success is not performance acceptance.
+Full251 regression is running in quota-aware partitions, not one uninterrupted
+run. First four completed partitions:22/22,21/21,20/20,23/24. The sole failure
+so far reads an old camera aspect after resize; runtime-versus-settling triage
+is open. Reports: test-results/v4-full2-Dkkn1dye-b193120-partN-report.json.
+The20-minute paced mixed-recovery mode is committed27e2d78 but has not run.
+The current requirement-by-requirement map is acceptance-matrix-current.txt.
+
 Newestb193120 includes d8358d0 memo/accessibility changes and trusted execution
 outcomes. Root full522/522 Node tests passed3943.1129ms; build18.75seconds:
 index-Dkkn1dye / GenomeScene-CQIafqe7 / CSS-J8nL6YuH.
