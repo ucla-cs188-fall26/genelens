@@ -17,7 +17,7 @@ import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
 import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
-import { localXAtCoordinate, annotationFragments, evidenceFragments, semanticDetail } from "./scene-targets.js";
+import { localXAtCoordinate, annotationFragments, visibleEvidenceFragments, semanticDetail } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 const PresentationBudgetContext=createContext(presentationBudgets.full);
 function RenderLoadGovernor({onTier}) {
@@ -96,7 +96,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
     return [...named.values()].sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   },[matches,chromosomeOverview,data?.tracks,min,max,view.center]);
   const tracks=useMemo(()=>(data?.tracks||[]).filter(track=>track.kind!=="genes"&&state.overlays[track.kind]!==false&&state.overlays[track.id]!==false).map(track=>{
-    const visible=(track.features||[]).flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max),signal=isSignalTrack(track);
+    const visible=visibleEvidenceFragments(track.features||[],min,max),signal=isSignalTrack(track);
     const projected=signal?projectSignal(visible,min,max,binLimit):projectIntervals(visible,min,max,binLimit);
     const exactSelected=visible.find(feature=>sameRecord(feature,selectedFeature));if(exactSelected&&!projected.some(feature=>sameRecord(feature,exactSelected)))projected.unshift(exactSelected);
     return {...track,signal,maximum:signalMaximum(track.features,track),features:prioritizeSelected(projected,selectedFeature,binLimit),overflow:projected.length>binLimit?projected:[],visibleCount:visible.length,truncated:track.truncated||projected.length>binLimit};
@@ -364,7 +364,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const projectedTracks=useMemo(()=>(data?.tracks||[])
     .filter(track=>state.overlays[track.kind]!==false&&state.overlays[track.id]!==false)
     .map(track=>{
-      const visible=withoutDisplayedGuideSites(track,guideComplexes.displayed).flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max);
+      const visible=visibleEvidenceFragments(withoutDisplayedGuideSites(track,guideComplexes.displayed),min,max);
       const signal=isSignalTrack(track);
       const projected=signal?projectSignal(visible,min,max,binLimit):projectIntervals(visible,min,max,binLimit);
       const exactSelected=visible.find(feature=>sameRecord(feature,selectedFeature));if(exactSelected&&!projected.some(feature=>sameRecord(feature,exactSelected)))projected.unshift(exactSelected);

@@ -72,6 +72,22 @@ export function annotationFragments(annotation, state) {
 export function evidenceFragments(feature) {
   return feature.mappedSegments ? feature.mappedSegments.map(segment=>({...feature,...segment,recordStart:feature.start,recordEnd:feature.end})) : [feature];
 }
+/** Exact expand-then-overlap semantics without cloning off-screen records. */
+export function visibleEvidenceFragments(features,min,max) {
+  const visible=[];
+  for(const feature of features){
+    if(!feature.mappedSegments){if(feature.end>min&&feature.start<max)visible.push(feature);continue;}
+    for(const segment of feature.mappedSegments){
+      // Object spread replaces only enumerable own fields, including null or
+      // undefined coordinates. Match the original expansion rather than using
+      // a nullish fallback that could manufacture a visible interval.
+      const start=Object.prototype.propertyIsEnumerable.call(segment,'start')?segment.start:feature.start;
+      const end=Object.prototype.propertyIsEnumerable.call(segment,'end')?segment.end:feature.end;
+      if(end>min&&start<max)visible.push({...feature,...segment,recordStart:feature.start,recordEnd:feature.end});
+    }
+  }
+  return visible;
+}
 export function sketchPoints(points, shape="pen") {
   if(shape==="pen"||points.length<2)return points;
   const a=points[0],b=points.at(-1),pressure=b[2]??.5;
