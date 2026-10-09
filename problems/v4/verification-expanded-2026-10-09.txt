@@ -762,3 +762,31 @@ Frozen e59c9d4 test source/runtimeb9944ad, index-Ct48WzP2/GenomeScene-CCsAH3tc:
   Test blob97e8e67ed2c08f00ab602216064aec102dee9cf4 copied into same snapshot;
   runner4262 passed2/2 in12.6seconds, no runtime changes or pointer substitutes.
     test-results/v4-keyboardfixed-Ct48WzP2-e59c9d4-report.json
+
+Full compact-recovery integration checkpoint f91f44f / runtime b9944ad
+  Immutable snapshot9caaeb85ab9d478a8a22234acd1c85be used matching production
+  index-Ct48WzP2 / GenomeScene-CCsAH3tc; dependency and Python junctions present.
+  Runner20606 terminal1:275/276 unique functional cases passed across15 fresh
+  server quota partitions, no duplicates/report errors/skips/flaky results.
+  Normal partitions capped18 cases; gesture30 and mocked parity44 isolated.
+  Start2026-10-09T10:42:36.424Z; partition elapsed840.418seconds.
+  Reports:test-results/v4-full-Ct48WzP2-f91f44f-part1-report.json throughpart15.
+  Sole failure:Studio compact failed draft reconstructs exact DNA and retries
+  same operation after reload. Retry button detached during click after fixture
+  released outage;120second timeout. Original cause not proven without network
+  chronology. Retained server shard confirms revision3, exact96bp TCGT... DNA,
+  exactly one edit53eb9f41-3d17-4069-bf57-94e95ea421ac, workspace
+  475038ae-47d7-47ff-aa47-e568d2054136 (Researcher9). No lost-draft evidence.
+  Original screenshot/error context retained in part7 failure directory; trace
+  was off. Controlled diagnostic reruns follow separately, not a retrospective
+  full pass. Both layouts' other compact cases and Immersive retry passed.
+  Synthetic benchmark and EventTiming sampled SwiftShader during functional
+  suite with possible concurrent scientific workload: NOT target certification.
+  Four existing main v4 PNG artifacts remain untouched by this snapshot run.
+  Diagnostic-only snapshot instrumentation retained original retry behavior and
+  added request/response/trusted-click chronology plus traces. Runner3602 passed
+  both repeated Studio cases in14.1seconds. Both had initial503 and restored
+  auto-retry503 before one trusted Retry click, followed by same-ID200, one
+  authoritative edit and cleared recovery storage. This does not prove the
+  original failed attempt's trigger ordering; its original failure stays recorded.
+    test-results/v4-retrydiag-Ct48WzP2-report.json
