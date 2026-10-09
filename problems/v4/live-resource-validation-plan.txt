@@ -1,0 +1,31 @@
+AC43 live resource validation gap (read-only audit, 2026-10-09)
+
+Current fixed96bp mixed workflow does not exercise live evidence tile eviction.
+EvidenceCache.diagnostics already reports entries/accountedBytes/maxEntries/
+maxBytes, but the mounted useEvidenceTracks cache ref is private. Service job
+diagnostics expose monitor/subscriber counts. Field-store diagnostics expose
+field listeners and status-listener groups, not individual status listeners.
+
+Next implementation and verification, not completed evidence:
+- Demand-only read-only numeric snapshot of actual mounted cache/service state,
+  committed owner/source, and total individual status listeners. Avoid cache.get,
+  snapshot or ensure calls that alter LRU state or start work. No science values.
+- Large synthetic reference contig with a separate unchanged96bp construct.
+  Traverse disjoint power-of-two tile windows beyond actual reported capacity;
+  wait for all margin tiles before advancing. Derive window count from capacity,
+  not a hardcoded success threshold. Check entries and accounted bytes each time.
+- Revisit newest tiles with no requests, then oldest evicted tiles with exact
+  missing-key refetch. Verify unchanged DNA/source version and complete evidence.
+  Observed byte bounds alone do not establish byte-pressure eviction coverage.
+- Compare actual closed-panel subscriber counts at settled matching layout
+  phases; opening AlphaFold increases subscriptions, closing restores baseline.
+  Empty-job fixture permits zero monitors once status reads settle. This covers
+  these services, not all browser/React subscriptions.
+- Retained draft entries are intentional. Never erase drafts or demand zero
+  retained entries to pass. Report protected-pressure exceptions explicitly.
+- Revisit matching viewport/layout for geometry comparisons; preserve existing
+  mixed failure/retry/reload assertions. Instrumented resource checks do not
+  replace quiet performance measurements or establish all-day leak freedom.
+
+No runtime instrumentation or browser extension has been implemented by this
+audit. Coordinate changes after the active quietca72aaf measurements finish.
