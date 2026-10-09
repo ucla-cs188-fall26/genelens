@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {PerspectiveCamera,Vector3} from 'three';
+import {PerspectiveCamera,Vector3,Scene,Mesh,BoxGeometry,MeshBasicMaterial} from 'three';
 import {attachCameraSnapshot,CAMERA_SNAPSHOT_EVENT} from '../shared/camera-snapshot.js';
 test('diagnostic reads immutable copies without updating camera; projection agrees with THREE',()=>{
   const camera=new PerspectiveCamera(36,1.4,.1,1000),target=new Vector3(0,0,0);camera.position.set(8,5,24);camera.lookAt(target);camera.updateMatrixWorld();
@@ -11,3 +11,17 @@ test('diagnostic reads immutable copies without updating camera; projection agre
 });
 test('invalid diagnostic point never invokes camera reader',()=>{const canvas=new EventTarget(),dispose=attachCameraSnapshot(canvas,()=>{throw Error('No read');});for(const point of [null,[1,2],[1,2,NaN]])canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:{point}}));dispose();});
 test('resource diagnostics are copied on demand and are not total memory estimates',()=>{const canvas=new EventTarget(),camera=new PerspectiveCamera(),renderer={info:{memory:{geometries:3,textures:4},programs:[{}]}},detail={point:[0,0,-2]};let reads=0;const dispose=attachCameraSnapshot(canvas,()=>{reads++;return {camera,renderer};});assert.equal(reads,0);canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail}));assert.deepEqual(detail.snapshot.resources,{geometries:3,textures:4,programs:1});renderer.info.memory.textures=9;assert.equal(detail.snapshot.resources.textures,4);assert.ok(Object.isFrozen(detail.snapshot.resources));dispose();});
+
+test('geometry inspection is opt-in, finite, bounded copied metadata from actual visible ray intersections',()=>{
+  const camera=new PerspectiveCamera(40,1,.1,100);camera.position.z=10;camera.updateMatrixWorld();const scene=new Scene();
+  for(let index=0;index<40;index++){const mesh=new Mesh(new BoxGeometry(1,1,1),new MeshBasicMaterial());mesh.position.z=-index*.1;mesh.userData.genomicTarget='sequence';scene.add(mesh);}
+  const hidden=new Mesh(new BoxGeometry(2,2,2),new MeshBasicMaterial());hidden.visible=false;scene.add(hidden);scene.updateMatrixWorld();
+  const beforeCamera=camera.toJSON(),beforeMetadata=scene.children.map(mesh=>JSON.stringify(mesh.userData));
+  const canvas=new EventTarget(),off=attachCameraSnapshot(canvas,()=>({camera,scene}));
+  const normal={point:[0,0,0]};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:normal}));assert.equal(normal.snapshot.geometry,undefined);
+  const detail={point:[0,0,0],inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail}));
+  assert.equal(detail.snapshot.geometry.hits.length,32);assert.equal(detail.snapshot.geometry.truncated,true);assert.ok(detail.snapshot.geometry.hits.every(hit=>hit.genomicTarget==='sequence'&&hit.uuid!==hidden.uuid&&!('object' in hit)));assert.ok(Object.isFrozen(detail.snapshot.geometry.hits[0].point));
+  const empty={point:[5,5,0],inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:empty}));assert.equal(empty.snapshot.geometry.total,0);
+  assert.deepEqual(camera.toJSON(),beforeCamera);assert.deepEqual(scene.children.map(mesh=>JSON.stringify(mesh.userData)),beforeMetadata);
+  off();for(const mesh of scene.children){mesh.geometry.dispose();mesh.material.dispose();}
+});

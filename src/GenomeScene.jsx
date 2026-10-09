@@ -282,7 +282,7 @@ function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,
   },[track.features,track.signal,track.maximum,row,min,max,center,span,baseY,rowSpacing]);
   return <group>
     {track.signal&&<Line points={[[-11,baseY-row*rowSpacing,0],[11,baseY-row*rowSpacing,0]]} color="#72828c" lineWidth={1}/>}
-    <instancedMesh ref={mesh} args={[undefined,undefined,160]}
+    <instancedMesh ref={mesh} args={[undefined,undefined,160]} userData={{genomicTarget:'evidence',trackId:track.id,recordIds:track.features.map(feature=>feature.id)}}
     onPointerOver={event=>{
       event.stopPropagation();const feature=track.features[event.instanceId];
       if(feature)onHover({...feature,kind:feature.kind||track.kind,track:track.id});
@@ -753,8 +753,8 @@ function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSe
   </group>;
 }
 function CameraFraming({ level, savedCamera, controls, gesture,contentExtent=6,dockOpen=false,dockHeight=28 }) {
-  const { camera, size, gl } = useThree();
-  useEffect(()=>attachCameraSnapshot(gl.domElement,()=>({camera,target:controls.current?.target,renderer:gl})),[gl,camera,controls]);
+  const { camera, size, gl, scene } = useThree();
+  useEffect(()=>attachCameraSnapshot(gl.domElement,()=>({camera,target:controls.current?.target,renderer:gl,scene})),[gl,camera,controls,scene]);
   const framedLevel=useRef(level);
   const framedCamera=useRef(undefined);
   useLayoutEffect(() => {
