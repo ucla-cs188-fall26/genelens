@@ -2,6 +2,22 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest implementation: b8b3c65, production index-9_DjrGzs /
+GenomeScene-Dgrl9Ks- / automatic-analysis.worker-Bw3qvSov. Build succeeds and
+420 Node tests pass. New VCF real-worker browser cases and the final integrated
+full browser run remain pending. Variant consequences are now connected to the
+automatic transcript layer with explicit sample choice, phase/source ownership,
+reference-mismatch review, and aggregate request/work/output caps; no DNA mutation.
+Compensating indels retain mapped phase-disruption diagnostics on both strands.
+Dormant tool fields have512-entry/8MB estimated-value retention targets; active
+listeners/jobs and unsaved drafts are protected exceptions with pressure warnings.
+This is not a total browser heap bound. Queued status cleanup and canonical late
+setters have unit coverage; full browser recovery must still cover the refactor.
+Preceding frozen0869743/index-DkIPqXEV passed403 Node and16/16 focused browser
+cases: policy/structure12, proposal2 and delayed lookup ownership2. Those results
+do not certify the newer variant/store implementation.
+
+Historical checkpoints (retain exact scope; newer notes above take precedence):
 Current implementation checkpoint: 00f2928, production index-C7AQ9S-C /
 GenomeScene-5-z_YQGn / automatic-analysis.worker-DHZx1xhm. Build succeeds;
 398 Node tests pass (390 top-level tests plus nested cases); Python56 tests pass.
