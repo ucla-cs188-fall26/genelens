@@ -1,0 +1,41 @@
+Prepared experiment, NOT RUN (2026-10-09)
+
+After the full browser runner is terminal and root authorizes a quiet window,
+use a separately installed pinned hash-wasm4.12.0 package, not a project dependency
+change. Pass its absolute dist/index.umd.js (or compatible module) path:
+node problems/v4/benchmark-draft-sha256.mjs <absolute-module-path>
+The script checks package name/version/license, records module/package digests,
+Node/V8/host and production codec source digest. It writes JSON to stdout only.
+No dependency install, source replacement on disk or draft storage access occurs.
+
+Official primary evidence inspected:
+https://raw.githubusercontent.com/Daninet/hash-wasm/master/package.json
+currently declares4.12.0, MIT. This mutable URL is NOT a pinned artifact identity;
+the eventual installed package and file hashes must be retained with the result.
+https://raw.githubusercontent.com/Daninet/hash-wasm/master/LICENSE
+declares MIT copyright2020Dani Biro and notes embedded C may have other permissive
+licenses. Audit the pinned SHA256 C notice before adopting a runtime dependency.
+https://raw.githubusercontent.com/Daninet/hash-wasm/master/lib/sha256.ts
+createSHA256 initializes asynchronously, then init/update/digest are synchronous.
+The promise-returning shorthand sha256 is intentionally not used per edit.
+
+Validation uses Nodecrypto oracle, known abc digest, empty/large/Unicode including
+lone surrogates and128deterministic seeded UTF16 cases. Both use exact same
+TextEncoder bytes. Repeated init proves independent instance reuse. Full codec
+candidate is an in-memory copy of production source with ONLY its unique digest
+expression replaced; substitution must match exactly once. Imports resolve to
+original modules. Canonical serialization, final envelope, depth/size/source/chain
+validation and decode remain unchanged. Singleedit/8queued edits/reverse100kb
+fixtures must have byte-identical output and identical roundtrip. Invalid DNA,
+source, deep metadata and escaped serialized oversize errors must match. No
+algorithm/schema/integrity-strength relaxation or fallback adoption is tested.
+
+Hash-only and whole-codec runs each record20warmup and200measured samples per
+implementation/fixture, alternate order, report every raw sample and p50/p95.
+Initialization/import measured separately, not silently discarded. Whole-codec
+includes TextEncoder; hash-only uses pre-encoded identical canonical bytes.
+Candidate comparisons/differential validations are outside timed intervals.
+Whole-codec excludes localStorage, React, networking and GPU: no browser/native
+acceptance claim. Existing f43 CPU sampling identifies SHAself13.1/16.0ms across
+10keys perlayout, not all~7ms retain in later PHASE. Even a hash speedup cannot
+be assumed to fix firstImmersive120ms. Run only after permission/window clearance.
