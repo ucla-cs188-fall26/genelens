@@ -16,6 +16,9 @@ import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {createAutomaticPublisher,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
 import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
 import {selectedPrimerTracks} from '../shared/primer-pair-selection.js';
+import {resolveResultNavigation} from '../shared/result-navigation.js';
+import {createRunSnapshotInspection} from '../shared/run-snapshot-inspection.js';
+import RunSnapshotInspection from './RunSnapshotInspection.jsx';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
@@ -186,6 +189,7 @@ export default function App() {
     [automaticResult, setAutomaticResult] = useState(null),
     [primerPairSelection,setPrimerPairSelection]=useState(null),
     [activeAnalysis, setActiveAnalysis] = useState(null),
+    [runSnapshotInspection,setRunSnapshotInspection]=useState(null),
     [localDraft, setLocalDraft] = useState(null),
     [keepDraftDock, setKeepDraftDock] = useState(false),
     [following, setFollowing] = useState(null),
@@ -298,6 +302,7 @@ export default function App() {
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const activeStrand = shownView.strand || "+";
   const [lensAnchors]=useState(createLensAnchorStore);
+  useEffect(()=>{setRunSnapshotInspection(previous=>previous&&previous.workspaceId!==work?.id?null:previous);},[work?.id]);
   const lensAnchorScope=useMemo(()=>({}),[work?.id,state.genome,state.chrom,state.start,state.sequenceRevision?.id,state.sequence,historyIndex,activeStrand,layout,presentation,shownView.center,shownView.span,shownView.rotation,shownView.camera,range.start,range.end]);
   useLayoutEffect(()=>{lensAnchors.activate(lensAnchorScope);},[lensAnchors,lensAnchorScope]);
   const publishLensAnchor=useMemo(()=>value=>lensAnchors.publish(lensAnchorScope,value),[lensAnchors,lensAnchorScope]);
@@ -1233,6 +1238,34 @@ export default function App() {
       if(epoch===searchEpoch.current)setSearching(false);
     }
   }
+  async function focusAnalysisResult(target,run,result){
+    const plan=resolveResultNavigation({target,run,state:historyIndex===null?work.state:state,workspaceId:work.id,historyIndex,draftPending});
+    if(plan.kind==='unavailable')return fail(plan.reason);
+    if(plan.kind==='source-snapshot'){
+      const inspection=createRunSnapshotInspection({manifest:run,result},target,work.id);
+      if(inspection.status!=='available')return fail(inspection.reason);
+      setRunSnapshotInspection({workspaceId:work.id,inspection});return;
+    }
+    if(plan.kind==='local-frame'){
+      if(historyIndex!==null)setReplayView(previous=>({...state.view,...previous,...plan.view}));else{
+        // Returning from reference browsing is presentation only. Supersede
+        // queued browse/view destinations without loading or editing DNA.
+        ++loadGeneration.current;clearTimeout(viewTimer.current);gestureSamples.current=[];
+        navigationPreviewRef.current=null;setNavigationPreview(null);
+        setLocalBrowse({workspaceId:work.id,location:null});
+        const priorTarget=workingTargets.current.get(work.id);if(priorTarget){setRange(priorTarget.range);setSelected(priorTarget.selected);}
+        const next={...work.state.view,...plan.view,panel:'explore'};viewRef.current=next;viewDirty.current=true;setView(next);
+        action('view',next).catch(error=>fail(error.message));
+        setPanel('explore');setMenuOpen(false);setContextMenu(null);return;
+      }
+    }else{
+      const originWorkspace=work.id,navigationGeneration=loadGeneration.current+1;
+      try{await navigate({genome:plan.assembly,chrom:plan.contig,start:plan.start,end:plan.end,name:'Result source context',details:{runId:run?.id,intervals:plan.intervals,unmappedBases:plan.unmappedBases,interpretation:plan.reason||'Explicit supplied reference anchor'}});}catch(error){return fail(error.message);}
+      if(workRef.current?.id!==originWorkspace||loadGeneration.current!==navigationGeneration)return;
+      if(plan.reason)setNotice(`${plan.reason} ${plan.intervals.length} mapped intervals; ${plan.unmappedBases} unmapped bases omitted.`);
+    }
+    if(historyIndex===null)activatePanel('explore');
+  }
   async function navigate(m) {
     setMatches([]);
     setSearch("");
@@ -1368,6 +1401,7 @@ export default function App() {
       });
     };
     const shortcuts = event => {
+      if(runSnapshotInspection?.workspaceId===work?.id)return;
       if(event.isComposing||event.keyCode===229||event.defaultPrevented)return;
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
       if (event.key === "Escape") {
@@ -1389,7 +1423,7 @@ export default function App() {
     window.addEventListener("pointerdown", closePopups);
     window.addEventListener("keydown", shortcuts);
     return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
-  }, [toolOpen, historyIndex, work?.id, readOnlyProject, state.start, state.sequence.length, range.start, range.end]);
+  }, [toolOpen, historyIndex, work?.id, readOnlyProject, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection]);
   const diff = useMemo(() => {
     return visibleHistoryDiff({work,sequence:state.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
   }, [work, state.sequence, diffFrom,shownPanel,historyIndex]);
@@ -1826,7 +1860,7 @@ export default function App() {
               <ResearchPanel replayRevision={historyIndex} workspaceId={work.id} state={historyIndex===null?work.state:state} onRecord={recordAnalysis} onError={fail} readOnly={historyIndex!==null}
                 onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
                 onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
-                onFocus={target => { if (target.assembly && target.assembly !== state.genome || target.contig && target.contig !== state.chrom) { fail("Open the result's source sequence before focusing this evidence."); return; } updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}/>
+                onFocus={focusAnalysisResult}/>
             </Suspense>
           ) : shownPanel === "training" ? (
             <Suspense
@@ -1860,7 +1894,7 @@ export default function App() {
                 transcript={compatibleTranscript}
                 onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal}
                 onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
-                onFocus={target => { if (target.assembly !== state.genome || target.contig !== state.chrom) return fail("Open the result's source sequence before focusing this evidence."); activatePanel("explore"); updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}
+                onFocus={focusAnalysisResult}
                 onRecord={recordAnalysis}
                 onAnnotate={annotate}
                 onError={fail}
@@ -2978,6 +3012,7 @@ export default function App() {
         }}>Confirm restoration</button>
       </Modal>}
       {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} chromosomes={chromosomes} onImport={importData} onError={fail}/></Modal>}
+      {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
       {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
         setSelected({...a,start,end,kind:"Annotation"});setPropertiesOpen(true);

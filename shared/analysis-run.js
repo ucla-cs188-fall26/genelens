@@ -1,4 +1,5 @@
 import {applicationLineage} from './application-lineage.js';
+import {captureRunCoordinateMap} from './run-coordinate-map.js';
 export const RUN_STATES = ['queued','running','completed','failed','cancelled','unknown'];
 /** Existing synchronous solvers may omit status. A supplied status must name a
  * known successful terminal result, not an unknown/pending/provider failure. */
@@ -25,7 +26,7 @@ export async function createAnalysisRun({module,input,state,workspaceId=null,own
   const inputs=structuredClone(input),source=scope==='sequence'?{assembly:state.genome,contig:state.chrom,start0:state.start,end0:state.start+state.sequence.length,revision:state.sequenceRevision?.id||null,coordinateDomain:state.sequenceRevision||state.genome==='custom'?'project':'reference',sequence:state.sequence,release:state.sourceVersion||'not supplied'}:null;
   const [contentHash,sequenceHash]=await Promise.all([inputHash(inputs),source?inputHash(source.sequence):null]);
   return freeze({schemaVersion:2,id:globalThis.crypto.randomUUID(),module,workspaceId,fieldOwnership,trigger:'explicit-user-action',status:'running',createdAt:new Date().toISOString(),scope,
-    inputs,inputHash:contentHash,source:source?{...source,sequenceHash}:null,modelVersion,application,
+    inputs,inputHash:contentHash,source:source?{...source,sequenceHash,coordinateMap:captureRunCoordinateMap(state)}:null,modelVersion,application,
     samples:structuredClone(inputs.samples||inputs.individuals?.map(person=>person.id)||[]),
     randomSeed:inputs.seed??inputs.config?.seed??null,objective:inputs.objective||'Module-defined objective; see immutable configuration and result assumptions',
     units:inputs.units||'Module-specific; see result',constraints:structuredClone(inputs.constraints||inputs.config||{}),

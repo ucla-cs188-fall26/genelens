@@ -326,7 +326,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
                 </>}
                 {onPublishSimulation&&result.hypotheses?.map((hypothesis,index)=><button key={index} disabled={currency!=='current'} onClick={()=>publishSimulation({hypothesisIndex:index})}>Focus simulated {hypothesis.kind} hypothesis · {hypothesis.start}–{hypothesis.end}</button>)}
               </section>}
-              {onFocus&&[...(runManifest?.inputs?.cases||[]),...(runManifest?.inputs?.patient?.candidate_genes||[])].filter(suppliedResearchAnchor).map((item,index)=><button key={index} onClick={()=>onFocus(suppliedResearchAnchor(item))}>Focus source anchor: {item.id||item.gene||index+1}</button>)}
+              {onFocus&&[...(runManifest?.inputs?.cases||[]),...(runManifest?.inputs?.patient?.candidate_genes||[])].filter(suppliedResearchAnchor).map((item,index)=><button key={index} onClick={()=>onFocus(suppliedResearchAnchor(item),runManifest,result)}>Focus source anchor: {item.id||item.gene||index+1}</button>)}
               {result.per_gene &&
                 Object.entries(result.per_gene).map(([gene, p]) => (
                   <div className="ancestry-row" key={gene}>

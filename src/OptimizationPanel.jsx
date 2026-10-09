@@ -13,7 +13,7 @@ import {
 import { tools, examples } from "../shared/examples.js";
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
-import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,genomicRunTarget,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
@@ -22,6 +22,7 @@ import ToolDraftStatus from './ToolDraftStatus.jsx';
 import SequenceProposal from './SequenceProposal.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
 import {sequenceRevision} from '../shared/coordinate-model.js';
+import {motifNavigationTargets} from '../shared/result-navigation.js';
 export default function OptimizationPanel({
   state,
   workspaceId,
@@ -410,7 +411,7 @@ export default function OptimizationPanel({
                   >
                     Annotate matches (up to 100)
                   </button>
-                  {onFocus&&currency==='current'&&motifMatchesWorkspace(resultInput,resultSource,state)&&result.hits.slice(0,20).map((hit,index)=><button key={index} onClick={()=>{const target=genomicRunTarget(runManifest,resultSource.start+hit.start,resultSource.start+hit.end,hit.strand);if(target)onFocus(target);}}>Focus match {index+1}</button>)}
+                  {onFocus&&motifNavigationTargets(runManifest,result).slice(0,20).map((target,index)=><button key={index} onClick={()=>onFocus(target,runManifest,result)}>Focus match {index+1}</button>)}
                   {!motifMatchesWorkspace(resultInput, resultSource, state) && <p className="assumption">Annotation disabled: these matches are from another sequence or locus. Use open sequence and rerun the analysis.</p>}
                 </>
               )}

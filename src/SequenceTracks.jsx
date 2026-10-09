@@ -29,6 +29,7 @@ function SequenceTracks({
   selectedRange,
   peers,
   onZoom,
+  sequenceLabel,
 }) {
   const scroll=useRef(),zoom=useRef(onZoom),windowView=useRef(view);
   zoom.current=onZoom;windowView.current=view;
@@ -145,7 +146,7 @@ function SequenceTracks({
           );
         })}
         <text x="14" y="45" className="svg-label">
-          {baseVisible ? (data?.genome==="custom"||(data===state&&state.sequence!==state.reference)?"Working DNA":"Reference DNA") : "Sequence interval"}
+          {sequenceLabel || (baseVisible ? (data?.genome==="custom"||(data===state&&state.sequence!==state.reference)?"Working DNA":"Reference DNA") : "Sequence interval")}
         </text>
         {(state.selection?.kind === "interval-set" ? state.selection.intervals : [selectedRange]).filter(r => r?.end > r?.start && r.end + state.start > min && r.start + state.start < max).map((r, index) =>
           <rect key={index} x={Math.max(left, x(r.start + state.start))} y="32"

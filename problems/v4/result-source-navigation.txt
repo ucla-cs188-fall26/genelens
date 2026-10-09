@@ -1,0 +1,40 @@
+AUT20 source-safe result navigation (implementation checkpoint; browser pending)
+
+Explicit source anchors previously refused another chromosome/assembly and
+required manually opening the source. They now resolve through a shared pure
+policy. Valid explicit reference locations use the existing browse-only command;
+current compatible project targets frame locally. Annotation/application guards
+are unchanged. No missing coordinate domain, custom external reference or
+foreign project is inferred. Replay can frame compatible local geometry only;
+it cannot fetch another locus or frame reference offsets on edited DNA.
+
+New runs capture an additive bounded immutable coordinate-map snapshot from an
+existing validated revision (at most 10,000 segments, 100 kb sequence). Missing
+or malformed legacy provenance remains unavailable. Stale mapped project
+intervals expose an optional pure reference-context resolution mode: split
+intervals and unmapped insertion counts are retained explicitly. The normal
+click does NOT substitute that reference for the original edited sequence.
+Typed current boundaries remain navigable; stale boundary junctions are not
+guessed. Local project framing explicitly returns from another reference
+viewport without replacing the construct or its remembered target.
+
+Legacy/custom/unmapped and other stale project runs resolve to source-snapshot.
+A separately implemented read-only snapshot modal consumes the exact original
+record, preserving active construct/draft and run identity. It has no load,
+edit or provider submission callback; closing it returns to the unchanged
+document. Its actual browser behavior remains pending verification. No legacy
+mapping or historical scientific output is synthesized.
+
+Focused tests authored for cross-locus reference resolution, current project
+and boundary framing, split/inserted mappings, ownership, replay and malformed
+map rejection. Execution/real-browser validation pending scheduling.
+
+Focused navigation + existing analysis-run tests: 9 passing. Motif navigation
+uses the existing typed result adapter against immutable executed input/source,
+including strand, exact hit sequence and bounds. A manually supplied sequence
+unrelated to the captured construct cannot acquire a genomic location. Original
+snapshot helper adds its own validated-result target checks. Workspace change
+closes stored inspection; returning later does not resurrect its modal. Current
+project framing uses one view event, no load/edit command. New reference-source
+browser cases (both layouts) and separate snapshot browser cases are authored;
+they have not yet been run on this runtime.
