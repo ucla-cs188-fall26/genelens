@@ -1,6 +1,14 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest source integration: runtime9637db9, index-Bkje5SOr / Scene-Cy7BaCRV.
+ Root714Node tests pass8505.7591ms, build19.10s. Archive source summaries now
+ distinguish stored-document from displayed-evidence contexts and disclose mixed
+ or conflicting identities. Original snapshots/checksum format remain intact.
+ New both-layout UI provenance cases3e27102 are authored, not yet executed.
+ The ongoing full362 run below remains frozen5c97ce4; it cannot certify this
+ later archive correction. Quiet performance and human/device gates remain open.
+
 Latest functional checkpoint: runtime5c97ce4, index-fh9-PlQI / Scene-DhcwroJp.
  Root707Node tests pass5173.6886ms, build18.51s. Focus49906 passes6/6 in86.017s:
  mounted resources2, saved/historical FASTA/BED/VCF2, evidence archives2. Explicit
