@@ -27,3 +27,8 @@ but source and transcript-origin revision rebind to durable. Changed mappings,
 source and settings invalidate. Unrelated renders do not reserialize full key.
 Fake worker/renderer tests establish lifecycle behavior, not browser performance.
 No latency magnitude or acceptance improvement claimed until quiet verification.
+
+Root integration ofca72aaf:695/695 Node tests pass4622.0437ms; build28194
+terminal success18.89s. Assets:index-C4Sgc2FD /GenomeScene-_HALq9d9 /
+TrainingPanel-4v8QzS-X; workerC293VYb6 unchanged. Browser checks delegated to
+the sole runner against an exact frozen snapshot; results not yet established.
