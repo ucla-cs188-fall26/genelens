@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { api } from './api.js';
 import { mergeLinkedFields, editedInputOwnership, selectedPrimerTarget, codonContextBinding } from '../shared/analysis-binding.js';
 import { useWorkspaceField } from './use-workspace-field.js';
+const importedStatus='Imported dataset is pinned, including omitted fields. Relink context fields explicitly to derive inputs from this workspace.';
 
 export function useAnalysisBinding({ workspaceId, kind, state, selection, input, setInput, transcript, enabled = true }) {
   const [ownership, setOwnership] = useWorkspaceField(workspaceId, 'optimization', 'ownership:' + kind, {});
@@ -17,6 +18,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     try {
       const owned = editedInputOwnership(input,text,ownerRef.current,imported);
       ownerRef.current = owned; setOwnership(owned);
+      if(imported)setStatus(importedStatus);
     } catch { /* Keep incomplete JSON verbatim; no automatic replacement. */ }
     setInput(text);
   }
@@ -24,6 +26,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
+    const finishPreparation=message=>{if(!cancelled)setStatus(ownerRef.current.$dataset==='user-supplied'?importedStatus:message);};
     const bind = derived => {
       if (cancelled) return;
       setInput(current => {
@@ -37,7 +40,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       });
     };
     async function prepare() {
-      if(ownerRef.current.$dataset==='user-supplied'){setStatus('Imported dataset is pinned, including omitted fields. Relink context fields explicitly to derive inputs from this workspace.');return;}
+      if(ownerRef.current.$dataset==='user-supplied'){setStatus(importedStatus);return;}
       if (!state?.sequence) { setStatus('No working sequence available; manual inputs retained.'); return; }
       if (kind === 'motif') { bind({ sequence: state.sequence }); setStatus('Working sequence linked; choose a compatible motif collection or pattern.'); return; }
       if(kind==='codon'){const prepared=codonContextBinding(transcript,ownerRef.current);if(Object.keys(prepared.derived).length)bind(prepared.derived);setStatus(prepared.status);return;}
@@ -50,7 +53,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
         bind({ sequence: state.sequence, targets: [target.id], candidates: [] });
         const candidates = await api('/primers', { ...parameters, sequence: state.sequence, targets: [target] });
         bind({ sequence: state.sequence, targets: [target.id], candidates });
-        if (!cancelled) setStatus(`Genomic working template; selected target [${target.start}, ${target.end}). ${candidates.length} local pairs; search limit 500; experimental specificity not validated.`);
+        finishPreparation(`Genomic working template; selected target [${target.start}, ${target.end}). ${candidates.length} local pairs; search limit 500; experimental specificity not validated.`);
         return;
       }
       if (['crispr','minimal-guides','multiplex-crispr'].includes(kind)) {
@@ -59,12 +62,12 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
         setStatus('Preparing local guide candidates…'); bind({ candidates: [] });
         const candidates = await api('/guides', { sequence: state.sequence, offset: state.start, target, chrom: state.chrom });
         bind({ targets: [{ id: target, coverage: 2 }], candidates });
-        if (!cancelled) setStatus('Guide positions linked to working sequence; local heuristic scores, not genome-wide specificity. Coverage 2 is an editable default objective.');
+        finishPreparation('Guide positions linked to working sequence; local heuristic scores, not genome-wide specificity. Coverage 2 is an editable default objective.');
         return;
       }
       setStatus(kind === 'codon' ? 'Choose a coding interpretation before supplying a CDS; arbitrary genomic DNA is not automatically translated.' : 'Structured scientific dataset required. Example values are simulated defaults, not inferred from the selected gene.');
     }
-    prepare().catch(error => { if (!cancelled) setStatus('Input preparation failed: ' + error.message); });
+    prepare().catch(error => finishPreparation('Input preparation failed: ' + error.message));
     return () => { cancelled = true; };
   }, [workspaceId, kind, state?.sequence, state?.start, state?.chrom,state?.genome,state?.sourceVersion,state?.sequenceRevision?.id, primer ? selection?.start : null, primer ? selection?.end : null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.protein:null,kind==='codon'?(transcript?.transcript?.geneticCode??transcript?.geneticCode):null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,relink, enabled]);
   return { ownership, status, edit, link, preparing: status.startsWith('Preparing') };

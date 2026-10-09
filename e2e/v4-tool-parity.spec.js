@@ -112,6 +112,7 @@ for(const mode of ['Studio','Immersive'])for(const malformedDraft of [false,true
   releasePrimers();await (await completed).finished();
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await expect(editor).toHaveValue(importedDraft);
+  await expect(panel.getByRole('status').filter({hasText:'Imported dataset is pinned, including omitted fields.'})).toBeVisible();
   expect(JSON.parse(await editor.inputValue())).not.toHaveProperty('sequence');
   expect(requests.filter(request=>request.path.startsWith('/api/optimize/'))).toEqual([]);
   await keyboard(panel.getByRole('button',{name:'Run optimization',exact:true}));
