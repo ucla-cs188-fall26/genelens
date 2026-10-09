@@ -2,6 +2,24 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Frozen2e60e0d/testdf006b6 six-case browser run:3passed/3failed104.006seconds.
+Mixed40 completed27.703seconds:40 samples, geometry11/texture1/program6,
+one native socket/server peer/canvas,9 edit attempts,18 evidence requests.
+This establishes the bounded mixed recovery scenario, not all-day leak freedom.
+Both research draft cases passed. Optimization exposed insertion of an omitted
+empty codon field; fixed41d941a, also retaining non-object JSON drafts safely.
+Mobile fixture initially lacked a selection; native selection correction then
+passed dock scrolling/Tab but exposed clipped horizontal workspace focus.
+41d941a explicitly reveals focused mode buttons and fixes toolbar focus for local
+native selections independent of persisted document selection.16 focused tests pass.
+Separate editor/reverse/recovery13passed; mobile failed on the same frozen build.
+Quiet EventTiming40/40 observed/completed:keyboard96/88ms misses50ms;
+dock32/32ms meets observed target. Separate anchored CPU diagnostic retained;
+instrumented measurements are not certification. No newer timing success claim.
+Fresh source audits found additional explicit-scale/reference-anchor and local
+unknown-job-status handoff defects; implementation in progress. See aut01-14-
+current-audit.txt and aut15-27-current-audit.txt. Final acceptance remains open.
+
 Newest2e60e0d runtime/testdf006b6:492/492 Node tests passed3997.9081ms;
 build passed18.01seconds (index-BmzqTjeZ / GenomeScene-ghVUt4EO).
 Preceding25e54d7 browser run completed2/5 pass,3 failures68.893seconds:

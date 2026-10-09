@@ -1,0 +1,96 @@
+AUT15-27 fresh source audit, 2026-10-09
+Scope: current worktree/spec source inspection only. No browser, test, build or
+performance run. Findings below distinguish concrete status defects from absent
+verification. This is not a scientific-correctness certification.
+
+CONCRETE STATUS-MODEL DEFECT
+
+AUT23/AUT27: a local panel manifest can say failed when the durable computation
+ledger says unknown. shared/analysis-run.js RUN_STATES excludes unknown;
+finishAnalysisRun rejects unsupported states. OptimizationPanel.run catch and
+ResearchPanel.run catch unconditionally finish an existing manifest as failed.
+server/computation-policy.js dispatchComputation catch deliberately classifies
+unrecognized/ambiguous execution errors as unknown (only its declared status
+allowlist becomes failed). A dropped response or indeterminate provider error
+can therefore produce conflicting execution labels for the same request.
+The ledger's duplicate protection remains real; this is NOT evidence of an
+automatic resubmission or unsafe DNA application. Required improvement: carry
+known request identity and reconcile the durable status; unknown must remain
+unknown locally rather than asserting execution failure. Validation errors that
+occur before any submission should remain distinguishable.
+
+ResearchPanel.run also maps every non-cancelled response to completed through
+finishAnalysisRun(r.manifest || manifest,...). It does not preserve a supplied
+failed/unknown/running manifest status. The current normal server success path
+usually supplies completed and HTTP failures enter catch, so a production
+counterexample for a nonterminal successful HTTP response is not established.
+This is a concrete unsafe classification branch, not a claim it occurred in a
+browser run. successfulAnalysisOutput/resultLayers still prevent unsuccessful
+outputs from becoming current spatial scientific layers.
+
+CURRENT IMPLEMENTATION COVERAGE / LIMITS
+
+AUT15-16: shared/transcript-consequences.js and transcript-context helpers use
+mapped working/reference contexts, explicit unresolved states, coding phase,
+separate annotated GTF stops, and transient frame-disruption diagnostics. The
+automatic panel exposes isoforms; shared/transcript-selection.js keys include
+source/version/geometry. Variant input grouping, bounded whole-group refusal,
+and unphased alternatives exist in shared/variant-consequences.js. Do not revive
+the old claim that translation is simply whole-DNA frame zero. Exhaustive live
+annotation-format equivalence is not established by this source audit.
+
+AUT17-18: shared/local-guides.js and shared/transcript-primers.js provide declared
+local scope and oriented/template geometry; transcript-primer-projection maps
+exon segments without filling introns. Genomic previews do not claim experimental
+specificity. Out-of-scope/missing flanks and bounded outputs are explicit. This
+audit did not find a new reproducible wrong-locus mapping counterexample.
+
+AUT19: use-analysis-binding.js retains per-field ownership and only derives
+supported sequence/transcript/guide/primer inputs. Research datasets remain
+manual rather than inventing patient data. Current per-tool draft changes in
+OptimizationPanel/ResearchPanel and tool-field-scope preserve independent inputs;
+the earlier module-switch reset defect is not reasserted here.
+
+AUT20/22: shared/result-layers.js validates known typed adapters against source
+and actual sequence where applicable; it refuses unknown mapping contracts.
+App sceneState selects the inspected run and filters scientific applicability.
+Sequence proposals remain explicit application/open commands. Automatic layer
+pause/staleness/error isolation and latest-only ownership exist. One integration
+behavior worth a future targeted test: with no previously inspected run, close
+the first-running optimization panel before completion. App falls back to the
+last state.analyses record; establish whether completion should show its layer
+under the still-active context or only a badge. Task-active semantics are not
+explicit enough in this audit to classify that branch as a proven defect.
+
+AUT21: protein-context, protein-similarity and structure-coordinate modules now
+retain explicit related-protein alignment, exact/fragment mapping and absent
+coordinate ranges. AlphaFoldPanel gates automatic metadata on verified accession
+and structureEnabled, and explicit consent remains separate from lookup. App
+currently supplies structureEnabled while that panel is mounted. Independent
+closed-panel structure-layer activation is not exposed by that callsite; whether
+opening this tool defines activation is an integration-contract question, not
+proof that the existing explicit lookup is missing or unsafe.
+
+AUT23: workspace-jobs.js monitors persisted IDs independently of subscribers,
+distinguishes stop-refreshing from cancellation, and preserves unknown ledgers.
+Unknown jobs are not silently resubmitted. Server automatic exact-once policies
+have durable activation and explicit arming; prior manual-only-policy audit is
+stale. See the local manifest/ledger status mismatch above.
+
+AUT24-25: editor recovery uses stable operation IDs and acknowledged-prefix
+evidence; tool draft storage reports memory-only failures. App local navigation
+pauses explicit follow, without copying the collaborator's layout preferences.
+Source inspection does not certify every network failure or native IME system.
+
+AUT26: measured load governor now exists (GenomeScene RenderLoadGovernor and
+shared/adaptive-presentation.js); the old static-LOD-only criticism is stale.
+Fallback state is separate from remembered dock preference, with draft surface
+retention. Compact screenshot clipping is intentionally scrollable in source;
+actual wheel/keyboard mobile access is pending its dedicated browser regression.
+
+AUT27: application-lineage is now included in run/archive creation, and remote
+execution lineage is distinguished from requesting-browser lineage. Do not
+repeat the old literal-BioLens-1.0-only omission. Immutable input/result exports
+and server ledgers are present. Remaining status taxonomy mismatch is described
+above; versioned live provider reproducibility still needs provider-specific
+evidence, not an assertion based on local fixtures.

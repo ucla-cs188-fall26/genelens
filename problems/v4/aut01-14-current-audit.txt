@@ -1,0 +1,83 @@
+AUT01-14 current-source audit, 2026-10-09
+Read-only source inspection during benchmark coordination. No tests, browser,
+build or performance profiling executed. Findings below are code-path evidence,
+not measured prevalence or claims about universal biology correctness.
+
+CONFIRMED CURRENT COUNTEREXAMPLES
+
+1. AUT07 explicit comparison / declared units: medium.
+src/GenomeScene.jsx EvidenceLanes automatically groups every signal track with
+a truthy track.units and no scaleLock by kind:units:transform. It replaces each
+maximum with the group maximum and labels the result shared scale. This runs
+without the user's explicit shared-scale command. The literal 'unspecified'
+also passes this test. Counterexample: two unlocked same-kind bigWig tracks
+whose catalog units are 'unspecified', with maxima 1 and 100, silently receive
+one shared scale even though comparable measurement units were never declared.
+shared/shared-signal-scale.js correctly rejects unknown/unspecified units and
+requires explicit selection, but EvidenceLanes bypasses that helper. The 2D
+track projection has no matching implicit grouping, so scientific display scale
+semantics can also diverge between scene and conventional tracks. Proposed fix:
+independent automatic maxima by default; only explicit validated shared locks
+should establish comparison. Do not infer assay comparability from names.
+
+2. AUT01/AUT07/AUT12 reference-anchor contract mismatch: medium/high fidelity.
+shared/evidence.js normalizeEvidence creates anchors with coordinateDomain:
+'reference', start0/end0 (not domain/start/end). src/scene-targets.js preserves
+that anchor through evidence fragment projection, and TrackInstances passes it
+to App selection unchanged. shared/session-resume.js recognizes reference only
+through selected.domain or selected.anchor.domain. Consequently a selected
+normalized source record is treated as a project selection on resume, can be
+rejected as outside the working construct, or have its immutable reference
+anchor overwritten by a project target after remapping. SceneRecordCard likewise
+recognizes only anchor.domain==='reference', so the explicit reference identity
+line is absent for this canonical broker/import evidence shape.
+Counterexample: normalizeEvidence a UCSC feature at [50,58), select it, persist
+the selected object, then insert bases before it and reopen. Resume takes the
+project branch and replaces anchor rather than preserving the source anchor
+separately from the displayed working projection. An off-construct source
+record can instead become unresolved despite valid immutable source identity.
+Do not fix by blindly treating displayed start/end as source coordinates: use
+the original start0/end0 and retain separate mapped project/display context.
+
+3. AUT10 toolbar zoom target: medium interaction gap.
+App.zoom(factor) uses range midpoint only if state.selection exists. Native
+InlineSequenceEditor onRange calls selectRange(r,false), which deliberately
+updates local range/selected without issuing a document selection command.
+Therefore a fresh native selection with no old state.selection is visible and
+usable for editing but toolbar Zoom in/out (App buttons call zoom(0.5)/zoom(2))
+uses the old view center rather than that selected target. A stale unrelated
+document selection makes the gate pass, so identical local selections can zoom
+differently depending on prior collaboration/history state. Proposed fix:
+derive toolbar focus from the validated authoritative local target, not the
+existence of the persisted shared selection. Retain explicit pointer anchors.
+
+RECENT FIXES VERIFIED IN SOURCE; DO NOT REOPEN STALE FINDINGS
+
+- AUT01 now has recoverResumeTarget replay/operation mapping and explicit
+  unresolved prior-context disclosure; the old generic-notice-only finding no
+  longer applies. Plain Selection intentionally uses the inspector, not a
+  floating feature card. Invitation startup merges the joined destination.
+- AUT08 now detects content, stages worker parsing on paste/file/drop, preserves
+  explicit parser choices, warns on ambiguous content, and keeps Apply explicit.
+  Multiple FASTA records and IUPAC validation remain intact. Unrecognized
+  headerless multi-column data requiring a manual format is deliberate safety.
+- Server UCSC disk/network insertion now both use remember(), removing the
+  earlier disk-hit bypass of the memory bound.
+- AUT02 uses assembly-scoped 300ms query identity rejection and explicit result
+  navigation. Local coordinate suggestions do not themselves navigate.
+- AUT03 has separate browsing/working contexts; AUT05 enabled intents and tiled
+  retrieval survive layout changes. AUT06 caps/retry/source versions are visible
+  rather than silently pretending completeness. Bounded subdivision remaining
+  partial is not claimed as successful exhaustive completion.
+- AUT09-12 have typed selection, exact editor operations, boundary/interval and
+  sketch placement, immutable evidence records and split/deleted projections.
+  The selected-anchor mismatch above is a cross-module handoff defect, not a
+  claim that all underlying coordinate transforms are missing.
+- AUT13 has versioned profiles, worker scanning, declared thresholds/coverage
+  and edit comparisons. AUT14 has explicit ORF genetic code/start/stop/strand/
+  frame/circular/partial policies and descriptive selection summaries. This
+  source audit does not replace independent scanner/biological validation.
+
+Not audited as new defects: live source metadata availability, every unsupported
+assay schema, external provider correctness, hardware performance and the real
+participant pilot. They require their own evidence, not source-only completion.
