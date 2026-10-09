@@ -55,5 +55,11 @@ Integration verification chronology (not a complete acceptance claim)
   Main workspace popup behavior is preserved; focused11 tests pass85.785ms.
 - Runtime72b4ee1: full Node826/826 pass5151.5422ms; root build exit0 in19.27s,
   index-C4pS-BvV / Scene-B_DGYvAi / Training-JpcbybKl / worker-CkMqzMwD.
-  New6 real-browser rerun and full functional census remain pending. Original
-  failed reports are preserved; no failure has been relabeled a pass.
+  New6 real-browser rerun15922 passed all6 unique single attempts in22353.785ms;
+  root independently checked each actual result. Report:
+  test-results/v4-resultnavfixed-C4pS-BvV-72b4ee1-report.json.
+  Full functional census90020 now running402 cases/92 files/23 fresh-server
+  partitions on exact72b4ee1 snapshot32436bc2804e40748ce67e437af31502.
+  Reports v4-full-C4pS-BvV-72b4ee1-partN-report.json. This is not yet a full
+  pass, and functional software rendering is not quiet performance evidence.
+  Original failed reports are preserved; no failure has been relabeled a pass.
