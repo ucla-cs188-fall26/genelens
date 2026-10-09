@@ -1,0 +1,45 @@
+Current automatic projection reader diagnostic, 2026-10-09
+
+Runtimebe0836d, index-ChOseXTW / GenomeScene-Ex-0YGQC.
+Report:test-results/v4-phasetimelinecompact-ChOseXTW-be0836d-report.json.
+Session74107 terminal0,19161.764ms sampling. Combined phase/timeline forward
+compact diagnostic, not quiet acceptance evidence. Complete18300666byte trace,
+EOFtrue/no loss/truncation/incomplete/error. Native160 records, runtime980render,
+649commit/400trigger/39worker; no drops/errors, attributionComplete true.
+
+Root independently analyzed trace and embedded phase attachment.120marks align
+clocks, medianoffset479385085.699ms, min479385085.613/max479385085.789;
+mainpid15876/tid40712. Main-thread interval unions are wall coverage, NOT CPU
+self time. Nested EventDispatch categories overlap and must not be added.
+
+First Immersive key: diagnostic EventTiming128ms; main X-interval union116.475ms.
+Input dispatch29.985ms/thread29.693; keydown11.125ms/thread10.907. Another slow
+sample Studio-key-6:72ms, input31.876ms/thread31.572, keydown10.784/thread10.423.
+Do not discard first or other slow samples. Quiet typing72/128ms remains open.
+
+First Immersive phase offsets from native event start:
+ keydown App0.3..0.9, AutomaticAnalysis1.0..2.5, commit6.9;
+ automatic-result publication7.4, Fiber Molecule8.0..8.3.
+ input retain15.2..22.2; prepare22.2..22.2; draft publication22.2.
+ App22.3..24.9, AutomaticAnalysis25.6..26.9, commit31.6.
+ automatic-result publication31.7, another App31.9..34.2,
+ AutomaticAnalysis35.0..35.1, commit39.0, Fiber Molecule39.5..39.8.
+ queue42.3, dispatch43.2, journal43.2..43.7.
+ ack recovery65.2..65.5, apply65.5..68.0; App68.1..70.7,commit76.5.
+ pending decrement76.8; Fiber82.8..84.2; automatic body89.8..90.5,
+ commit92.5, publication93.2; App95.7..98.5,commit107.1;
+ additional App107.7..110.3, Fiber111.1..111.5.
+Late records have null operationId but still precede EventTiming completion.
+Component spans cover bodies, not exclusive reconciliation/descendant CPU.
+
+Next hypothesis, not proven causal or implemented here: App receives onDraft
+through setLocalDraft, then publisher context reconciliation clears previous
+automatic presentation in a layout effect, with child null publication afterward.
+Investigate batching legitimate new-DNA-draft invalidation with its urgent state
+update, preserving owner/replay/recovery/source correctness and archive behavior.
+The second App commit above motivates this audit; it does not prove the gain.
+
+Optional Fiber geometry deferral remains unimplemented. Current trace does not
+separately attribute TrackInstances matrix/host work, so cannot justify claiming
+it is the dominant cause. Such a change needs explicit computed provenance,
+urgent picking/selection/invalidation, and measured benefit, not ID-prefix gates.
