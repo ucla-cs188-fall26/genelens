@@ -591,6 +591,13 @@ function ReferenceHighlightSurface({genome,chrom,size,length,vertical=false,posi
   </group>;
 }
 function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight }) {
+  const zoomInto = (event, chromosome) => {
+    const native = event.nativeEvent || event;
+    if (!(native.deltaY < 0) || native.biolensChromosomeZoom) return;
+    native.biolensChromosomeZoom = true;
+    onHover(null);
+    onChromosome(chromosome);
+  };
   const primary=chromosomes.filter(chromosome=>!chromosome.name.includes("_"));
   const available=primary.length?primary:chromosomes;
   const cs = [...available].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0, 32),
@@ -609,6 +616,7 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocu
           <group
             key={c.name}
             position={[x, y, 0]}
+            onWheel={event => zoomInto(event, c)}
             onPointerOver={(event) => {event.stopPropagation();
               onHover({
                 kind: "Chromosome",
@@ -637,7 +645,7 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocu
             <ReferenceHighlightMarks state={state} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,.85]} onSelect={onSelect} onFocusRecord={onFocusRecord}/>
             {interactionMode==="highlight"&&!readOnly&&<ReferenceHighlightSurface genome={state.genome} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,1]} onReferenceHighlight={onReferenceHighlight}/>}
             <Html position={[0, -2.05, 0]} center style={{ color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center", whiteSpace:"nowrap" }}>
-              <button aria-label={`Select ${c.name}`} title="Click to inspect; Ctrl-click to open chromosome" onClick={choose} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer",padding:"3px 7px"}}><strong>{c.name.replace("chr", "")}</strong><br/><span style={{fontSize:12,opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span></button>
+              <button aria-label={`Select ${c.name}`} title="Click to inspect; Ctrl-click or scroll in to open chromosome" onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer",padding:"3px 7px"}}><strong>{c.name.replace("chr", "")}</strong><br/><span style={{fontSize:12,opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span></button>
             </Html>
           </group>
         );

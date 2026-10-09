@@ -59,6 +59,43 @@ async function clickPoint(page,level,point,ctrl=false){
 }
 const chr11Body=[-4.2,(3-3*chr11.size/sizes[0])/2,.9];
 
+for (const target of ['body', 'label', 'highlight']) test(`wheel zoom into atlas ${target} opens the pointed chromosome before save completes`,async({page})=>{
+  let release,received=false;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const {work,errors}=await fixture(page,target==='highlight',{beforeLoad:async()=>{received=true;await gate;}});
+  await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+  if(target==='label')await page.getByRole('button',{name:'Select chr11',exact:true}).hover();
+  else {const point=await screenPoint(page,'genome',chr11Body);await page.mouse.move(point.x,point.y);}
+  const scrollBefore=await page.evaluate(()=>window.scrollY);
+  try {
+    await page.mouse.wheel(0,-100);
+    await expect(page.locator('.scene strong').filter({hasText:/^chr11$/})).toBeVisible({timeout:1500});
+    await expect.poll(()=>received).toBe(true);
+    expect(work.state.chrom).toBe('chr1');
+  } finally {release();}
+  await expect.poll(()=>work.state.chrom).toBe('chr11');
+  await expect(page.locator('.save-state')).not.toContainText('Syncing');
+  expect(work.state.view.sceneLevel).toBe('chromosome');
+  expect(work.state.view.span).toBe(chr11.size);
+  expect(work.events.filter(event=>event.type==='load')).toHaveLength(1);
+  expect(await page.evaluate(()=>window.scrollY)).toBe(scrollBefore);
+  expect(errors).toEqual([]);
+});
+
+test('atlas zoom out and empty-space zoom do not select a hovered chromosome',async({page})=>{
+  const {work}=await fixture(page),span=work.state.view.span;
+  await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+  const point=await screenPoint(page,'genome',chr11Body);
+  await page.mouse.move(point.x,point.y);await page.mouse.wheel(0,100);
+  await expect.poll(()=>work.state.view.span).toBeGreaterThan(span);
+  const expanded=work.state.view.span;
+  const blank=await screenPoint(page,'genome',[0,8,0]);
+  await page.mouse.move(blank.x,blank.y);await page.mouse.wheel(0,-20);
+  await expect.poll(()=>work.state.view.span).toBeLessThan(expanded);
+  expect(work.state.chrom).toBe('chr1');
+  expect(work.events.some(event=>event.type==='load')).toBe(false);
+});
+
 test('atlas ordinary chromosome inspection preserves scale; explicit Focus switches to the inspected chromosome',async({page})=>{
   const {work,errors}=await fixture(page),span=work.state.view.span;
   await clickPoint(page,'genome',chr11Body);

@@ -775,6 +775,8 @@ export default function App() {
     const wheel = event => {
       event.preventDefault();
       event.stopPropagation();
+      // The atlas wheel pick already opened the chromosome under the pointer.
+      if (event.biolensChromosomeZoom) return;
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1);
       zoomHandler.current(Math.exp(Math.max(-250, Math.min(250, delta)) * 0.0018));
     };

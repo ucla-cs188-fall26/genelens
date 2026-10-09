@@ -267,6 +267,16 @@ The newly supplied files under `specs/v3/` were not implemented or modified.
 Restart the running API to activate the persistence changes; refreshing the
 browser alone does not update the backend.
 
+### Pointer-targeted atlas zoom follow-up
+
+Scrolling inward over a genome-atlas chromosome body, reference highlight or
+number label now opens that chromosome immediately through the same navigation
+path as Ctrl-click. The consumed wheel event does not also zoom the previously
+selected chromosome. Scrolling outward or over empty space retains normal zoom;
+ordinary clicks still inspect without opening. Four added browser regressions
+cover those targets, delayed persistence, single-load behavior and unchanged page
+scroll position. This is an existing-interface correction, not v3 implementation.
+
 ## Data documentation checked
 
 The evidence adapter work checked the official [UCSC API documentation](https://genome.ucsc.edu/goldenPath/help/api.html) and [format documentation](https://genome.ucsc.edu/FAQ/FAQformat.html). Compatibility is declared per family; discovery alone does not establish accessibility or complete support.
