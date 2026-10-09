@@ -2,6 +2,18 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest67fac83 source builds successfully19.04seconds (index-CM5BAAz- /
+GenomeScene-BpXj_LSJ / CSS-BFKF_8aH). Full508 Node tests passed3932.8664ms;
+one later legacy-missing-status test passed in a separate5-case focused run.
+41d941a fixes codon omitted-field/raw scalar drafts, local selection zoom and
+horizontal workspace focus reveal.06dba9f removes implicit scene shared signal
+maxima and preserves normalized immutable reference anchors through resume/cards.
+67fac83 reconciles ambiguous computation outcomes through the exact ledger ID,
+preserves producer/timestamps, restores outstanding original requests after reload
+with GET-only preflight, and rejects concurrent duplicate reservations server-side.
+Missing legacy status remains unknown, not inferred completed. New browser
+integration is pending on this build; prior mixed40/editor13 remain older evidence.
+
 Frozen2e60e0d/testdf006b6 six-case browser run:3passed/3failed104.006seconds.
 Mixed40 completed27.703seconds:40 samples, geometry11/texture1/program6,
 one native socket/server peer/canvas,9 edit attempts,18 evidence requests.
