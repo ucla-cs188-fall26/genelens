@@ -1,0 +1,34 @@
+Historical tool isolation checkpoint, 2026-10-09
+
+Confirmed defects and corrections
+ - Optimization/Research fields previously shared one per-workspace replay bucket;
+   seeking before a result could leave that later result visible. b6baf7c derives
+   inputs/results from records present in the selected historical state and scopes
+   historical selection by revision. Current computation-ledger recovery is hidden
+   and imperatively guarded during replay. Four both-layout browser cases pass
+   on SshKrp_a, including backwards seeks, absent results, exact exports/no POST.
+ - Training previously displayed example configuration/function defaults alongside
+   historical outputs.02d0bb3 reads the recorded model manifest and generation
+   inputs; missing legacy fields remain blank with explicit unavailability. Live
+   draft fields stay separate. Future generation events now retain the actual
+   submitted input in both manual and automatic paths. Browser checks pending.
+ - AlphaFold previously allowed live database lookup in replay and displayed the
+   current provider job list. b8904ed blocks live lookup/config/status/evidence
+   fetches in replay and selects only captured historical observations/evidence.
+   Timestamp ties are conservatively excluded because millisecond equality does
+   not prove observation-before-event ordering. Missing cutoffs/legacy snapshots
+   are unavailable, never reconstructed from today's result.
+ - Provider snapshots are additive, bounded to32observations and2MB/job, with
+   immutable input capture, explicit omitted-output/metadata/pruned-history states.
+   Archived provider histories import inertly, not as executable jobs.
+ - 9a72614 adds original job-input/query exports separate from the editable AF3
+   form. BLAST query export explicitly does not reconstruct unrecorded email.
+
+Verification checkpoint25773ba (before source-only export9a72614)
+Full595Node tests pass4482.2956ms. Production build25.74s:
+index-Q5gWOK9Y / GenomeScene-BRPGl-mZ / TrainingPanel-CXz7hEjj.
+Provider replay backend/status/protein subset20passed separately; historical
+cutoff/training selectors4passed. Actual provider/training browser checks pending.
+This is not complete A21 certification. Pretrained conversation/result persistence
+and durable computation recovery are still being implemented; no legacy history
+will be invented. Performance target remains unfulfilled.
