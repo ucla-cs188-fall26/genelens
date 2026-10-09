@@ -32,6 +32,9 @@ output. This is isolated Node serialization evidence, not browser acceptance.
 Each timed sample includes exact comparison with the preceding key, as the UI
 dependency consumer does. This prevents lazy string concatenation from hiding
 comparison work outside the measured region. No complete React render is modeled.
+Each scenario also has a separate structured-clone consumer mode to include
+one key-cloning boundary even for the first sample (whose previous key is absent).
+It does not model the full worker payload, worker scheduling or the return trip.
 The candidate still assembles large strings; selection-only savings may not
 transfer to editing. No benefit has been measured or claimed at this checkpoint.
 
@@ -49,3 +52,9 @@ Root additionally ran automatic-analysis-hook and selection-binding-mounted:
 4/4 passed231.1974ms against the production hook after builder extraction.
 These exercise current revision rebinding, latest-request ownership, selection
 presentation and acknowledgment reuse, not the still-disconnected candidate.
+
+Independent source review found no JSON-input correctness blocker: interrupted
+renders can replace primitive slots but only cause later misses, not stale keys.
+Any activation must keep the reader local to each mounted hook and preserve the
+existing dependency list. Two slots retain DNA plus raw/escaped strings; they
+must not become an unbounded map or retain full input/source/history objects.

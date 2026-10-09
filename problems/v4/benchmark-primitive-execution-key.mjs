@@ -11,6 +11,7 @@ const fixture=()=>({owner:'benchmark',domain:'project',state:{sequence,reference
   sequenceRevision:{segments:[{offset:0,length:sequence.length,referenceStart:0}]}},
   range:{start:0,end:1},transcripts:[],settings:{motifs:true,layers:{motifs:{runNonce:0}}}});
 const scenarios=['selection','edit','cold-reader'];
+const consumers=['comparison','structured-clone'];
 const samplesPerBatch=50,batches=10;
 let consumed=0;
 function inputsFor(scenario){
@@ -20,7 +21,7 @@ function inputsFor(scenario){
     return input;
   });
 }
-function measure(inputs,scenario,candidate){
+function measure(inputs,scenario,consumer,candidate){
   const reader=createPrimitiveExecutionKeyReader();
   const samples=[];
   let previous,changes=0;
@@ -33,6 +34,10 @@ function measure(inputs,scenario,candidate){
     // keys inside the timed region so a lazy concatenated string cannot appear
     // cheaper merely by deferring its real comparison cost to the consumer.
     if(key!==previous)changes++;
+    // Separate experiment for a key crossing one structured-clone boundary.
+    // This includes first-sample string consumption, but not worker scheduling,
+    // the full input payload or the result's return journey.
+    if(consumer==='structured-clone')consumed+=structuredClone(key).length;
     previous=key;
     samples.push(performance.now()-start);
     consumed+=key.length;
@@ -41,7 +46,7 @@ function measure(inputs,scenario,candidate){
   return {samples,changes,diagnostics:reader.diagnostics()};
 }
 const results=[];
-for(const scenario of scenarios){
+for(const scenario of scenarios)for(const consumer of consumers){
   const inputs=inputsFor(scenario),reader=createPrimitiveExecutionKeyReader();
   // Byte correctness is checked outside measured regions; none of the timed
   // readers are warmed by this verification. No first samples are discarded.
@@ -49,10 +54,10 @@ for(const scenario of scenarios){
   const paired=[];
   for(let batch=0;batch<batches;batch++){
     const row={batch,order:batch%2?'candidate-first':'oracle-first'};
-    for(const candidate of batch%2?[true,false]:[false,true])row[candidate?'candidate':'oracle']=measure(inputs,scenario,candidate);
+    for(const candidate of batch%2?[true,false]:[false,true])row[candidate?'candidate':'oracle']=measure(inputs,scenario,consumer,candidate);
     paired.push(row);
   }
-  results.push({scenario,paired});
+  results.push({scenario,consumer,paired});
 }
 console.log(JSON.stringify({kind:'isolated-key-serialization-not-browser-acceptance',
   node:process.version,sequenceLength:sequence.length,samplesPerBatch,batches,
