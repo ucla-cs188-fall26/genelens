@@ -13,3 +13,13 @@ VRAM capacity evidence. This host is not automatically the declared minimum prof
 
 Native-path benchmark requested after the isolated e283d9e full regression;
 results pending. Timing targets, workload and complete metadata remain required.
+
+Later read-only inventory during scheduling investigation:
+powercfg /getactivescheme reports the OEM "Acer" scheme,
+b248682d-6acb-41d2-957c-fffe14352852. Win32_Processor reports14 cores,
+20 logical processors and CurrentClockSpeed/MaxClockSpeed2700MHz. These CIM
+values are inventory, not per-core clock telemetry during an input event;
+they cannot establish throttling, core placement or the cause of slow samples.
+No power plan, process priority or GPU preference was changed. Actual browser
+renderer and subsequent timing verdicts are recorded in acceptance-matrix-current
+and the individual reports, not inferred from this inventory.
