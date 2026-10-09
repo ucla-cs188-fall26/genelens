@@ -807,11 +807,13 @@ export default function GenomeScene(props) {
     const size=props.chromosomes.find(item=>item.name===chrom)?.size;
     return [size?((feature.start+feature.end)/2/size)*22-11:0,0,.5];
   };
-  useLayoutEffect(()=>{setRecord(null);setCandidates([]);},[props.state.genome,props.state.chrom,props.state.start]);
+  useLayoutEffect(()=>{setRecord(null);setCandidates(previous=>previous.length?[]:previous);},[props.state.genome,props.state.chrom,props.state.start]);
   useLayoutEffect(()=>{setComparisons(props.view.pinnedCards||[]);},[props.view.pinnedCards]);
   useLayoutEffect(()=>{
     const feature=props.selectedFeature;
-    if(!feature||feature.kind==="Selection"){setRecord(null);setCandidates([]);return;}
+    // Native caret updates must still close a feature card, but an already
+    // empty candidate list must not force another synchronous pre-paint render.
+    if(!feature||feature.kind==="Selection"){setRecord(null);setCandidates(previous=>previous.length?[]:previous);return;}
     if(!Number.isFinite(feature.start)||!Number.isFinite(feature.end))return;
     setRecord(feature);
     if(feature!==record){
