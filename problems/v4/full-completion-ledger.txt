@@ -2,6 +2,17 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest safety checkpoint675f082 builds as index-BW8_DCOl /
+GenomeScene-C3-rWsLo / worker-Bw3qvSov;421 Node tests pass. IME composition,
+cancelled card placement, search composition and synchronous disclosure intent
+fixes are implemented; new gesture4 and all-tool parity40 cases await execution.
+Frozen e283d9e/index-9_DjrGzs full browser run completed122/123, not clean:
+Immersive ORF disclosure collapsed after genetic-code change. The assertion is
+unchanged and a fix is in675f082, awaiting verification. Real VCF cases passed
+2/2 separately and again in the full run. NativeGPU benchmark completed on the
+old snapshot but missed edit-feedback targets; first sample may overlap a build.
+It is not performance acceptance. Actual renderer was Intel IrisXe D3D11.
+
 Latest implementation: b8b3c65, production index-9_DjrGzs /
 GenomeScene-Dgrl9Ks- / automatic-analysis.worker-Bw3qvSov. Build succeeds and
 420 Node tests pass. New VCF real-worker browser cases and the final integrated
