@@ -1643,3 +1643,16 @@ Structure correspondence current-query origin1958368
   pass unchanged. All diagnostics off. This focused newer-build result does not
   relabel frozen1bb full370 or performance captures. No browser remains active.
     test-results/v4-aforigin-BGdOpFub-1958368-report.json
+
+Explicit combined PHASE+TIMELINE diagnostic on frozen1bb
+  Root-reviewed test-only1d961a4 overlay exactly input-phase-capture.js,
+  timeline-capture.js and v4-event-timing.spec.js; production source/assets
+  remain1bb/Dgo3tktc/C6g3WPV6. Native compact flags PHASE_TIMELINE=1,
+  PHASE_TRACE=1,TIMELINE_TRACE=1; CPU/COMMIT/COMPOSITOR/LONG_FRAME absent.
+  Session98038 terminalsampling1/1pass18513.889ms. Timeline complete:true,
+  18186860bytes,EOF:true,no loss/truncation/error/incompleteworkload. Phase
+  attributionComplete:true,native160calls/drops0/errors[],runtime915render/
+  583commit/381trigger/39worker,drops{}/errors[]. Bounds unchanged. Instrumented
+  diagnostic only, not acceptance; local restarted for samecapture attribution.
+  All browsers terminal.
+    test-results/v4-phasetimelinecompact-Dgo3tktc-1bb9fdd-report.json
