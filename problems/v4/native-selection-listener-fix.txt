@@ -1,0 +1,28 @@
+Native textarea selection synchronization (2026-10-09)
+
+Reproduction: native-selection-BtR0k86V-0e98-documentcontrol.json recorded
+four complete layout/orientation cases: focused setSelectionRange(4,7) left
+the canonical target unchanged without typing. A separately labeled synthetic
+document selectionchange then synchronized the same offsets. This is a native
+programmatic-selection correctness probe, not physical assistive-technology
+certification or a latency measurement.
+
+The editor now subscribes to native textarea select at committed layout. It
+uses the latest committed mapping only when the node is connected, focused,
+has the committed visible value, and live shadow/lifetime still match. A
+component-owned setSelectionRange records actual clamped offsets. Matching
+echoes do not replace rich feature metadata. Source/revision/window changes
+establish a receipt for the current offsets; a subsequent differing native
+selection is eligible without requiring a keyboard/pointer gesture. Composition
+and composition conflict, plus clipped logical targets, retain their guards.
+Listener cleanup removes the subscription. No App selection semantics, DNA
+commands, storage, benchmark actions, or preparation waits were changed.
+
+Focused checks: 12/12 native-editor-selection + editor-logical-target tests
+passed (78.9654 ms), including two-stage owner/passive shadow reset. These are helper/event lifecycle tests, not a mounted
+browser proof. Four new browser cases cover both layouts/orientations,
+no-typing synchronization, named feature echo preservation, differing native
+selection afterward, and absence of DNA edits. Syntax checked; browser execution
+is delegated to the sole browser runner. Existing long-selection, composition,
+orientation replacement and scene/lens/dock guards remain required regression
+coverage. Physical IME/AT/touch are not certified by these synthetic probes.

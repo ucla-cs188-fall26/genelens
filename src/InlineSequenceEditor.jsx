@@ -13,6 +13,7 @@ import ToolDraftStatus from './ToolDraftStatus.jsx';
 import {download} from './api.js';
 import {nativeEditorIntent,correctionEditorPreview} from '../shared/editor-input-intent.js';
 import {createEditorDraftStorage,editorLifetimeIdentity,editorOperationCurrent,editorRetentionAllowsSubmission} from '../shared/editor-draft-storage.js';
+import {attachNativeEditorSelection,ownedSelectionReceipt,sameNativeSelectionContext} from '../shared/native-editor-selection.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
 export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null }) {
@@ -45,6 +46,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const queue = useRef(Promise.resolve()), pending = useRef(0), epoch = useRef(0);
   const caret = useRef(null), before = useRef(null), focused = useRef(false);
   const logicalTarget=useRef(null);
+  const nativeSelectionReceipt=useRef(null),committedNativeSelection=useRef(null);
   const identity = `${state.genome}:${state.chrom}:${state.start}:${strand}`;
   const lifetimeIdentity=editorLifetimeIdentity(recoveryKey,identity);
   const lastIdentity = useRef(lifetimeIdentity),currentLifetime=useRef(lifetimeIdentity);currentLifetime.current=lifetimeIdentity;
@@ -58,6 +60,18 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const visibleBounds = editorWindowBounds({ windowStart, visibleLength: visible.length, length: sequence.length, start: state.start, strand });
   const report = error => onError?.(error?.message || String(error));
   const targetContext=()=>({identity,owner:recoveryKey,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state)});
+  const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible});
+  useLayoutEffect(()=>{
+    const node=input.current,previous=committedNativeSelection.current,context=nativeSelectionContext();
+    // An old queued native event cannot reinterpret offsets in a new source.
+    // A subsequent differing native selection is eligible without another gesture.
+    if(previous&&node&&!sameNativeSelectionContext(previous.context,context))nativeSelectionReceipt.current=ownedSelectionReceipt(node,context);
+    committedNativeSelection.current={node,context,select,isCurrent:()=>currentLifetime.current===context.lifetime&&lastIdentity.current===context.lifetime&&shadow.current===context.sequence};
+  });
+  useLayoutEffect(()=>{
+    const node=input.current;if(!node)return;
+    return attachNativeEditorSelection(node,()=>committedNativeSelection.current,nativeSelectionReceipt);
+  },[lifetimeIdentity]);
   useEffect(() => () => { epoch.current++; }, []);
 
   useEffect(() => {
@@ -130,16 +144,18 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     const clipped=clippedEditorTarget({start,end},windowStart,visible.length);
     logicalTarget.current=clipped?{...clipped,...targetContext()}:null;
     input.current.setSelectionRange(Math.max(0, start - windowStart), Math.max(0, end - windowStart));
+    nativeSelectionReceipt.current=ownedSelectionReceipt(input.current,nativeSelectionContext());
     caret.current = null;
   });
 
   function select() {
-    if(composition.current)return;
+    if(compositionBlocked())return;
     if (!input.current || !focused.current) return;
     if(logicalTarget.current)return; // Programmatic clipped selection is not a new logical target.
     // A native user selection wins over any pending external caret update.
     caret.current = null;
     onRange?.(toCanonical(windowStart + input.current.selectionStart, windowStart + input.current.selectionEnd, shadow.current.length));
+    return true;
   }
 
   function edit(event) {
@@ -293,10 +309,10 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       onKeyDown={event => {
         if(compositionBlocked()||event.nativeEvent.isComposing||event.keyCode===229){event.stopPropagation();return;}
         if(event.key==='Escape'){logicalTarget.current=null;if(!readOnly&&!pending.current)setBulk(null);transaction.current=null;}
-        if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='a'){logicalTarget.current=null;transaction.current=null;}
+        if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='a'){logicalTarget.current=null;nativeSelectionReceipt.current=null;transaction.current=null;}
         if(bulk&&['Backspace','Delete'].includes(event.key)){event.preventDefault();return;}
         if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && onUndo) { event.preventDefault(); transaction.current = null; if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
-        if (event.key.startsWith("Arrow")||['Home','End','PageUp','PageDown'].includes(event.key)) {transaction.current = null;logicalTarget.current=null;}
+        if (event.key.startsWith("Arrow")||['Home','End','PageUp','PageDown'].includes(event.key)) {transaction.current = null;logicalTarget.current=null;nativeSelectionReceipt.current=null;}
         // React's synthetic beforeInput does not expose inputType consistently
         // across browsers. Preserve the actual insertion/deletion coordinate,
         // especially in repeated-base runs where string diffs are ambiguous.
@@ -324,7 +340,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
             type: event.key === "Backspace" ? "deleteContentBackward" : event.key === "Delete" ? "deleteContentForward" : "insertText" };
         }
       }}
-      onChange={edit} onSelect={select} onPointerDown={() => {transaction.current=null;logicalTarget.current=null;}} onMouseDown={() => { transaction.current = null;logicalTarget.current=null; }} onMouseUp={select} onKeyUp={select} />
+      onChange={edit} onSelect={select} onPointerDown={() => {transaction.current=null;logicalTarget.current=null;nativeSelectionReceipt.current=null;}} onMouseDown={() => { transaction.current = null;logicalTarget.current=null;nativeSelectionReceipt.current=null; }} onMouseUp={select} onKeyUp={select} />
     {reverse && <small>Canonical (+) preview: {reverseComplement(visible)}</small>}
     {compositionConflict&&<p role="alert">DNA changed during composition. Copy the retained text before discarding it; it has not been submitted. <button onClick={()=>{compositionConflictRef.current=false;setCompositionText(null);setCompositionConflict(false);}}>Discard conflicting composition</button></p>}
     {normalization && <small role="status">{normalization}</small>}
