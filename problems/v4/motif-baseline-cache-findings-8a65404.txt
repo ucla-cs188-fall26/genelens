@@ -1,0 +1,48 @@
+Continuously used motif baseline was periodically evicted
+=======================================================
+Quiet evidence on8a65404/index-39lTfkwa:
+ test-results/v4-schema2-39lTfkwa-8a65404-report.json
+ test-results/v4-eventtiming-39lTfkwa-8a65404-report.json
+Feedback p9560.3/82.4ms passes100ms. Studio edit RAF94.6844% still misses;
+Immersive95.3947% passes. Native typing56/112ms still fails. No changed target
+or workload and no claim that the change below fixes native acknowledgment.
+
+Remaining source investigation found a definite cache-policy error:
+shared/automatic-analysis.js computeAutomaticAnalysis retrieves baselineKey
+on every motif computation, but only inserted that key on a MISS. The cache
+evicts the oldest insertion after12 entries. Each distinct edit adds a current
+motif result, while scanner/history entries are explicitly refreshed. Thus a
+continuously read immutable reference baseline was evicted every ten drafts.
+It was immediately fully rescanned even though sequence/scoring inputs were
+unchanged. This is numerical work, not intentional scientific invalidation.
+
+Read-only reproduction before patch (200bp,30 successive single-base edits,
+restriction-v1 collection, Map records baseline insertion/deletion):
+ computed edit0; deleted+computed edit10; deleted+computed edit20; final size12.
+The same pattern follows from cache order, independent of motif model cost.
+
+Consistent but not definitive timing evidence:
+Latest first Immersive edit is the21st total edit. Its worker send+18.7ms,
+done+131.7ms (113ms transport roundtrip), versus most other drafts roughly
+30–40ms. Earlier CPU capture's first Immersive send->done123.4ms contained
+93.48–96.90ms sampled main-thread idle. Main-thread profiling cannot measure
+the baseline's worker CPU; periodic eviction is proven by source/reproduction,
+not a claim that all of this timing tail is its execution.
+
+Fix: renew only baseline cache recency after each successful lookup/scan.
+No broader numerical-cache policy change. Keep exact reference+parameters key,
+12-entry post-operation bound, scanner scope, significance and all thresholds.
+Source/version-only changes still rebind result provenance without fabricating
+a different numerical baseline or forcing an unnecessary scan.
+
+Regression: tests/motif-baseline-cache.test.js
+-30 distinct edited sequences: exactly one baseline scan-result object reused.
+-Every edited result compared to fresh-cache/full-scanning oracle: exact hits,
+ scores, p/adjusted-p values, counts, coverage, capped/comparison semantics and
+ provenance. Only intentionally different incremental work-accounting omitted.
+-Reference, threshold, background and changed model collection invalidate.
+-Source version and owner/locus provenance remain current without numerically
+ rescanning identical baseline inputs.
+-Cache remains<=12 after every call; existing insert-then-evict transient13
+ bound unchanged.
+Focused2/2 tests passed222ms. No browser or quiet performance run here.

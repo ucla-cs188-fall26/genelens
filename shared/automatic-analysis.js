@@ -164,7 +164,13 @@ function computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true) {
       const hits=expanded.hits.map(hit=>({...hit,start:hit.start-halo.left.length,end:hit.end-halo.left.length})).filter(hit=>hit.start<sequence.length&&hit.end>0);
       return {...expanded,hits,total:expanded.capped?null:hits.length,scope:'Loaded reference tile with up to 99-base boundary halo; only overlapping hits listed',coverage:{...expanded.coverage,haloBases:halo.left.length+halo.right.length,haloPartial:halo.partial}};
     });
-    const baselineKey=JSON.stringify(['baseline-motifs',state.reference,parameters]);let baseline=cache.get(baselineKey);if(!baseline){baseline=scanMotifs(state.reference,parameters);cache.set(baselineKey,baseline);while(cache.size>12)cache.delete(cache.keys().next().value);}
+    const baselineKey=JSON.stringify(['baseline-motifs',state.reference,parameters]);let baseline=cache.get(baselineKey);
+    if(!baseline)baseline=scanMotifs(state.reference,parameters);
+    // The immutable baseline is read on every edit. Renew its recency like the
+    // incremental scanner/history, instead of evicting and fully rescanning it
+    // every ten distinct drafts despite continuous use. Scientific key unchanged.
+    cache.delete(baselineKey);cache.set(baselineKey,baseline);
+    while(cache.size>12)cache.delete(cache.keys().next().value);
     result.motifs={...scan,collection,thresholdPolicy:parameters.thresholdPolicy,comparison:input.domain==='reference'?{changes:scan.hits.map(hit=>({type:'retained',after:hit})),complete:!scan.capped}:compareMotifScans(baseline,scan,state)};
   }
   if(settings.orfs){const codeSelection=resolveGeneticCode(state.sourceManifest||{},settings.orfConfig?.geneticCode??1);result.orfs=reuse('orfs',[settings.orfMinLength,settings.orfConfig,codeSelection],()=>({...enumerateOrfs(sequence,{...settings.orfConfig,geneticCode:codeSelection.geneticCode,minLength:Number(settings.orfMinLength)||30}),codeSelection}));}
