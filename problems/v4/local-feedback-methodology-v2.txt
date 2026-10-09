@@ -1,0 +1,43 @@
+AC42 local feedback / frame callback observation schema2
+
+This replaces the previous pooled-startup synthetic-input benchmark. Old reports
+remain evidence of their declared workload, not comparable schema2 target passes.
+Forty trusted one-base edits:20 perlayout on100kb with400intervals/2000signals,
+warm five-profile motif collection. Selection/layout/pan each10 perlayout.
+Scientific APIs do not execute; strict mock acknowledges document edits only.
+
+Observation is armed before trusted input. Feedback requires the committed
+AutomaticAnalysis ready result, exact expectedDNA, owner, assembly, contig,
+start, project domain, declaredsourceversion, and changed opaque revision.
+Revision IDs are compared for equality only, never ordered numerically. The
+demand-only diagnostic is updated in layout-effect commit, not render. It never
+copiesDNA/hashes on each render; exact comparisons occur only when requested.
+Complex/oversized metadata is explicitly unavailable, not exposed by reference.
+requestedAt is observation time only, not an invented commit timestamp.
+Timeouts remain operations with nullfeedback and fail completeness. The observer
+is active before input; a cached result need not create a new worker request.
+
+RAF samples are timestamped peroperation and layout from actual event receipt
+through a minimum250ms tail (or feedback timeout). Startup/between-operation
+waits are excluded; long intervals crossing an operation start remain included.
+The gate requires95% of recorded intervals <=33ms separately for eachlayout and
+kind, not a pooled percentile dominated by idle startup. This is RAF callback
+timing, NOT compositor presentation, GPU-renderedframes or minimumdevice proof.
+DOM feedback p95 must be strictly<100ms independently perlayout. Native visible
+acknowledgment<50ms remains the separate EventTiming gate and its quantization/
+censoring contract. Profiling flags invalidate acceptance, even if timing looksfast.
+
+Peroperation start/end heap and renderer counters retain timestamped samples;
+heapSummary reports sampledpeak/first/last, not absolutepeak or memoryleak proof.
+Fetch records keep operation atrequeststart and end/status/error; workerrecords
+keep IDs/owner/revision for repeated-work review. Availability is explicit when
+performance.memory or renderer counters are absent. Device/browser/GPU/viewport/
+DPR, fixture hashes, enabledscope/cache/mocknetwork are retained. Probe count
+and total probe time are recorded; this measurement's overhead is included.
+
+Run normal browser spec to record observations (missingoperations fail); enforce
+targets with BIOLENS_ENFORCE_LOCAL_BUDGET=1 or afterward:
+node problems/v4/check-local-feedback-budget.mjs <report.json>
+Only standalone DOM/RAF proxy budgets are certified by this gate. It must not be
+described as complete AC42 hardware/presentation acceptance. No schema2 browser
+measurement has yet been executed at source-authoring handoff.
