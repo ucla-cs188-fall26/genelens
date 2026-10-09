@@ -23,3 +23,14 @@ The test is a publisher/acceptance harness, not the full App or physical GPU.
 It proves that this scheduling shape can batch, not that browser acknowledgment
 latency improves. Actual browser timing remains a separate gate. Acknowledgment,
 new scientific result commits and unrelated UI work are not eliminated.
+
+Root review and executed control, runtime60fe9cc/testddd72b9:
+ Existing publisher plus new tests8/8 pass223.0521ms. Expanded mounted test runs
+ the original raw-setDraft control as well: two parent commits versus one for
+ the new same-event invalidation, with identical final clear/archive assertions.
+ Root repeated expanded two-test file:2/2 pass179.2879ms. Independent source
+ review found no concrete defect in current synchronous editor/recovery paths.
+ The helper is not a general asynchronous revision-authenticated draft receiver;
+ same-owner/same-locus future async callers need additional lineage validation.
+ Full Node/build/browser/timing verification remains pending. Concurrent full380
+ browser session97348 tests frozenbe0836d, NOT this newer candidate.
