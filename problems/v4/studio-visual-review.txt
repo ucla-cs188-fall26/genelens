@@ -1,4 +1,4 @@
-Studio visual review, 2026-10-09 — partial evidence, not AC28 approval
+Studio visual review, 2026-10-09 — partial evidence, not AC28 completion
 
 Baseline discrepancy found during direct review:
 The spec's R5 references artifacts/3d-workspace.png and 3d-workspace-mobile.png
@@ -27,6 +27,10 @@ establish a visual regression or intended-difference approval. This comparison
 only supports recognizable shell continuity, not pixel-level equivalence.
 
 Outstanding: render the final build and baseline with equivalent fixture,
-camera/viewport/DPR and presentation state; review desktop/mobile differences;
-obtain the requested intended-difference approval. Automated screenshots and this
-agent's inspection do not substitute for the user's approval or usability pilot.
+camera/viewport/DPR and presentation state; review desktop/mobile differences
+and record the rationale for intended changes. AC28 requires this review, not
+a separate user-approval ceremony. The user's explicit Blender-interface request
+and section3.1 identify the style to preserve. Matched capture against c380bb7
+(the committed Blender screenshot source) is in progress; the older R5 reference
+remains documented above rather than silently substituted. Visual inspection
+does not substitute for the separate eight-person usability pilot in section12.3.
