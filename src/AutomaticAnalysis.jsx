@@ -113,7 +113,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const current=completed?.key===key;
   const fullResult=useMemo(()=>enabled&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending]);
   const fullBaseline=useRef(null);
-  const boundResult=useMemo(()=>fullResult||(enabled&&!settings.catalogPending?bindSelectionOnlyResult(fullBaseline.current,input,nonce):null),[fullResult,completed,input,nonce,enabled,settings.catalogPending]);
+  const boundResult=useMemo(()=>fullResult||(enabled&&!settings.catalogPending&&!completed?.error?bindSelectionOnlyResult(fullBaseline.current,input,nonce):null),[fullResult,completed,input,nonce,enabled,settings.catalogPending]);
   useLayoutEffect(()=>{
     // Only a committed full-key binding can establish an acknowledged baseline.
     // Never promote partial output, an explicit refresh, or an aborted render.

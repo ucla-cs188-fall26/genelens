@@ -38,7 +38,9 @@ test('mounted production hook retains project motifs only for actual selection c
     props={...props,state:{...state,sequenceRevision:{...state.sequenceRevision,id:'ack'}}};await render();const acknowledged=current.result;
     assert.equal(acknowledged.source.revision,'ack');props={...props,state:{...props.state},coverage:undefined};await render();assert.equal(current.result,acknowledged);
     props={...props,range:{start:2,end:6}};await render();assert.equal(current.status,'pending');assert.equal(current.result.motifs,acknowledged.motifs);assert.equal(current.result.source.revision,'ack');
-    await act(async()=>worker.complete(worker.tasks.at(-1)));
+    const failedSelection=worker.tasks.at(-1);
+    await act(async()=>worker.onmessage({data:{id:failedSelection.id,key:failedSelection.key,error:'Selection computation failed'}}));
+    assert.equal(current.status,'failed');assert.equal(current.result,null);assert.equal(current.error,'Selection computation failed');
     // Start a fresh completed input at ack, then explicit refresh blocks reuse
     // across another selection until that newer request finishes.
     await act(async()=>current.runNow());await act(async()=>worker.complete(worker.tasks.at(-1)));
