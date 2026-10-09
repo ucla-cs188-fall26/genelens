@@ -1404,3 +1404,24 @@ Checkpointca72aaf: focused correctness and unchanged compact workload
   quietwindow released. Explicit route mocks do not establish realserver latency,
   and neither quietgate passed. Latest full regression remains held by root.
     test-results/v4-compactphase-C4Sgc2FD-ca72aaf-report.json
+
+Checkpoint81f9cbb: resource diagnostic API and empty-variant parent guard
+  Exact81f9cbb archive + index-yXsGG8lN / GenomeScene-pPCOPPUB /
+  TrainingPanel-Dvj2qjnv / worker-C293VYb6. Root701Node pass4685.8942ms,
+  build19.45seconds. Focus21199 passes13/13 in38.5s: automatic8, variants2,
+  compoundrecovery3. Resource diagnostic opt-in absent during these runs.
+    test-results/v4-focus-yXsGG8lN-81f9cbb-report.json
+  Quiet explicitproduction-compact native82305 sampling1pass14.6s; strictgate
+  EXIT1 typing64/120ms upper68/124, dockgroupspass. Schema85081 sampling1pass
+  56.4s,100validwindows; feedback67.7/74.1ms passes100, editRAF0.922034/0.918644
+  fails0.95 both. StrictlocalgateEXIT1. All diagnostic flagsunset, IrisXeD3D11;
+  unchanged scientific scope, route-mocked production response shape, no claim
+  of realserver latency. Neither sampling success establishes timing compliance.
+    test-results/v4-nativecompact-yXsGG8lN-81f9cbb-report.json
+    test-results/v4-schemacompact-yXsGG8lN-81f9cbb-report.json
+  Separate compact nativePHASE14951 sampling1pass14.5s; attributionComplete=true,
+  incomplete=false. Native160calls, runtime960render/647commit/404trigger/39worker,
+  zero drops/errors. Diagnostic only; no CPU profiler or other diagnosticflags.
+  Quietwindow ended at terminal. New resource browser source was authored during
+  this window without running its tests; its execution remains separately scoped.
+    test-results/v4-compactphase-yXsGG8lN-81f9cbb-report.json
