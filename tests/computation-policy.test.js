@@ -5,6 +5,16 @@ import {addComputationPolicy,reserveComputation,dispatchComputation,reconcileCom
 const input={sequence:'ACGT',provider:'test'}, action='alphafold3',provider='configured-af3';
 function setup({maxRuns=2,maxConcurrent=1}={}){const workspace={id:crypto.randomUUID()};const policy=addComputationPolicy(workspace,'u',{name:'Test bounded input',action,provider,inputHash:computationInputHash(input),maxRuns,maxConcurrent,expiresAt:Date.now()+10000});return {workspace,policy};}
 function request(policy,id='request_001'){return {action,provider,input,authorization:{trigger:'policy',policyId:policy.id,requestId:id}};}
+test('revocation during durable reservation prevents provider dispatch',async()=>{
+  const {workspace,policy}=setup();let executions=0,persists=0;
+  await assert.rejects(dispatchComputation({workspace,userId:'u',...request(policy),persist:async()=>{if(++persists===1)policy.enabled=false;},execute:async()=>{executions++;return {status:'completed'};}}),/revoked before execution/);
+  assert.equal(executions,0);assert.equal(workspace.computationRuns[0].status,'failed');assert.equal(workspace.computationRuns.length,1);
+});
+test('expiry during second persistence prevents provider dispatch and does not create replacement identity',async()=>{
+  const {workspace,policy}=setup();let executions=0,persists=0;
+  const args={workspace,userId:'u',...request(policy),persist:async()=>{if(++persists===2)policy.expiresAt=Date.now()-1;},execute:async()=>{executions++;return {status:'completed'};}};
+  await assert.rejects(dispatchComputation(args),/expired/);await assert.rejects(dispatchComputation(args),/already has/);assert.equal(executions,0);assert.equal(workspace.computationRuns.length,1);
+});
 test('no automatic computation without a matching policy; incompatible/expired/revoked scopes reject',()=>{
   const {workspace,policy}=setup();
   assert.throws(()=>reserveComputation(workspace,'u',{...request(policy),authorization:{trigger:'navigation'}}),/requires/);

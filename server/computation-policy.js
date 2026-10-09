@@ -23,7 +23,8 @@ export function addComputationPolicy(workspace, userId, body, now = Date.now()) 
   if (!Number.isSafeInteger(body.maxRuns) || body.maxRuns < 1 || body.maxRuns > 100 || !Number.isSafeInteger(body.maxConcurrent) || body.maxConcurrent < 1 || body.maxConcurrent > 5) reject('Choose a run budget of 1–100 and concurrency limit of 1–5.', 400);
   const expiresAt = Number(body.expiresAt);
   if (!Number.isFinite(expiresAt) || expiresAt <= now || expiresAt > now + 30 * 86400000) reject('Policy expiry must be within the next 30 days.', 400);
-  const policy = { id: crypto.randomUUID(), userId, name: body.name.trim(), action: body.action, provider: body.provider, inputHash: body.inputHash, maxRuns: body.maxRuns, maxConcurrent: body.maxConcurrent, expiresAt, enabled: true, createdAt: now };
+  if(body.mode&&body.mode!=='manual')reject('Automatic activation is not available until a durable dispatcher is configured.',400);
+  const policy = { id: crypto.randomUUID(), userId, name: body.name.trim(), action: body.action, provider: body.provider, inputHash: body.inputHash, maxRuns:body.maxRuns, maxConcurrent:body.maxConcurrent, expiresAt, enabled: true, createdAt: now };
   workspace.computationPolicies ||= [];
   if (workspace.computationPolicies.length >= 100) reject('Policy history limit reached; create a new workspace.');
   workspace.computationPolicies.push(policy);
@@ -74,6 +75,7 @@ export async function dispatchComputation({ workspace, userId, action, provider,
       run.status = 'running'; run.updatedAt = Date.now();
       observeJobStatus(run,{source:'dispatch'});
       await persist();
+      if(run.policyId){const policy=workspace.computationPolicies?.find(item=>item.id===run.policyId);if(!policy?.enabled||policy.expiresAt<=Date.now())reject('Computation policy expired or was revoked before execution.');}
       const result = await execute(run);
       run.output = structuredClone(result);
       run.jobId = result?.id || null;
