@@ -49,3 +49,12 @@ Diagnostic-only5bb403e adds phaseWindow to analyze-interaction-timeline.mjs:
  Two focused tests pass68.1907ms. Applied to the existing be083 trace, first
  Immersive128ms includes76 phase records,19 with null operationId, including
  App commit107.1ms. This avoids omitting later work; it is not new timing data.
+
+Root integration after frozen baseline terminal:
+ Full Node770/770 pass5239.2028ms, zero failures/skips. Build19.39s runtime60fe9cc,
+ source428b2d1 with documentation342e600: index-C8eAhSmT.js,
+ GenomeScene-IqxnqxP8.js, TrainingPanel-CuIAWb-C.js, worker-C293VYb6 unchanged.
+ New23 focused browser cases and quiet latency gates remain pending.
+ Root independently verified previous frozenbe083 full380 across21partitions:
+ 380unique exact-single passes, no errors/duplicates/skips/retries;
+ wallspan1048517.718ms. That full run excludes this draft-batching candidate.
