@@ -16,8 +16,16 @@ export const complement = (s) =>
       /[ACGTRYSWKMBDHVN]/g,
       (b) => IUPAC_COMPLEMENT[b],
     );
-export const reverseComplement = (s) =>
-  complement(s).split("").reverse().join("");
+export const reverseComplement = (s) => {
+  // Uppercase first (including expansions), then reverse UTF-16 code units,
+  // exactly as complement(s).split('').reverse().join('') did.
+  const upper = s.toUpperCase(), result = new Array(upper.length);
+  for (let i = 0; i < upper.length; i++) {
+    const base = upper[upper.length - 1 - i];
+    result[i] = IUPAC_COMPLEMENT[base] || base;
+  }
+  return result.join('');
+};
 function validPresentation(value = {}) {
   if (!value || typeof value !== 'object' || JSON.stringify(value).length > 4000) throw new Error('Invalid annotation presentation.');
   return structuredClone(value);

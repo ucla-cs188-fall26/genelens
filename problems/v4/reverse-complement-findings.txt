@@ -1,0 +1,39 @@
+Reverse-complement codec experiment, 2026-10-09
+
+Scope: only shared/model.js reverseComplement changed. complement and the
+coordinate-model/automatic-analysis reverse semantics are unchanged. No new
+dependency, checksum, codec schema, storage protocol or asynchronous edit path.
+
+Benchmark-first evidence: reverse-complement-node-20261009.json contains exact
+pre-change model/codec/script SHA256, host/Node/V8, all 40 measured samples per
+case and 5 separately reported warmups. Order alternates baseline/candidate.
+The old production implementation is retained in benchmark-reverse-complement.mjs.
+Codec comparison injects only the reverse import into identical production
+codec source, guarded by exactly one matching import; hash/size/depth checks
+remain unchanged. Fixtures are deterministic 100kb, forward/reverse, single
+and eight queued edits including deletion/insertion. This is Node evidence,
+not browser acceptance; localStorage, React and graphics are excluded.
+
+Same-run measured p50 / p95 milliseconds, old -> candidate:
+  reverse only:   5.091 / 6.135 -> 2.510 / 3.821
+  reverse single:11.973 /12.902 -> 6.600 / 7.890
+  reverse queued:12.023 /13.190 -> 6.691 / 7.988
+  forward single: 1.015 / 1.148 -> 0.997 / 1.354
+  forward queued: 1.151 / 2.038 -> 1.138 / 1.513
+Forward controls perform no reverse operation; small differences are noise,
+not claimed improvement. Earlier SHA benchmark reverse values (~55ms) are a
+different run and not used to calculate these improvements. Hash-wasm is NOT
+adopted. This change does not claim to fix forward-strand native typing gates.
+
+Implementation uppercases once BEFORE reversing, including Unicode uppercase
+expansions, then fills an output array in reversed UTF16 code-unit order with
+the existing IUPAC complement lookup. Non-IUPAC code units pass through after
+uppercasing; this intentionally does not switch to Unicode code-point reversal.
+
+Focused production tests: node --test tests/reverse-complement-parity.test.js
+2/2 passed, 372.6741ms. Exact prior oracle comparison covers all 65,536 individual
+UTF16 units plus 261 deterministic strings (seed1453400102), lowercase/all IUPAC,
+expansion, emoji/lone-surrogate reversal, punctuation/empty/dense100kb and invalid
+non-string arguments. Four codec fixtures retain byte-identical envelopes and
+checksums, compact and raw legacy decode outputs, corruption rejection and input
+immutability. No browser/build/full suite run by this agent.
