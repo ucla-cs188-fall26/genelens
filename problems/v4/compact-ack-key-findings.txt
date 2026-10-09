@@ -72,3 +72,10 @@ TrainingPanel-Dvj2qjnv, workerC293VYb6 unchanged. Diff check passes. The sole
 browser runner is assigned exact-build functional checks, quiet compact native/
 schema measurements with resource diagnostics off, then separate instrumented
 live-resource coverage. These integrated checks do not claim a timing pass.
+
+Root integration off43a06d parser guard:702/702 Node tests pass4714.0818ms;
+build50969terminal0 in18.27s. Assets:index-DEmV2xZE /GenomeScene-BVXz6no5 /
+TrainingPanel-B9RCxvPx; workerC293VYb6 unchanged. Source parser diff reviewed.
+The separately frozen81f9cbb live-resource run is not a test of this newer build.
+Next performance investigation is full interaction CPU attribution, not an
+assumption that the small parser saving closes the native response/frame gaps.
