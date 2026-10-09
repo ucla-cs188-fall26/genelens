@@ -1,0 +1,33 @@
+Opt-in native input/render/worker attribution (not acceptance)
+===========================================================
+Set BIOLENS_PHASE_TRACE=1 for either v4-event-timing.spec.js (unchanged40
+operations) or v4-browser-benchmark.spec.js (unchanged100 operations).
+The test init script creates the runtime opt-in collector before app startup.
+No CPU profiler, busywait marker, additional wait or scientific mutation is
+required. For least interference run separately from other diagnostic flags.
+Both strict gates reject phaseInstrumentation.enabled, even if a report claims
+instrumented:false. Normal disabled test paths do not install these listeners.
+
+Document capture and bubble listeners record keydown/beforeinput/input/keyup
+with exact per-event IDs, trusted flag, native event timestamp and document
+performance.now timestamps, operation IDs and editor-target boolean. Never
+record event.key, event.data, textarea values, selections, DNA or DOM objects.
+Each type retains at most1000 records, with explicit overflow counts; errors
+are capped16/1024characters. Listener cost is reported, not subtracted.
+Pair only identical event IDs. A missing bubble record is NOT a zero duration:
+propagation can stop, installation can fail, or records can be capped. Document
+capture-to-bubble spans include nested event handlers but are not exact CPU
+attribution. Default action and later input/React work can fall outside keydown.
+
+Runtime render/commit/worker observations share the bounded collector contract
+from the production opt-in helper. Render calls are attempts, not proof of
+committed visibility; nested/component spans cannot be summed as exclusive CPU.
+Worker times retain their own timeOrigin and clock. Do not subtract worker and
+main timestamps without explicit alignment evidence. Main receive is separately
+recorded. Operation labels show active benchmark association, not exclusive
+causation; async completions can occur outside the triggering operation.
+
+Finally disables runtime collection/removes all native listeners and attaches
+input-phase-observations, including incomplete workload/document failure. These
+instrumented diagnostic observations cannot establish physical presentation,
+quiet latency compliance, minimum-device certification or scientific correctness.

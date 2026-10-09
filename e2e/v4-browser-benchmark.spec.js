@@ -7,6 +7,7 @@ import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 import {benchmarkEditorReplacement,benchmarkPreEditIdentity} from './helpers/benchmark-editor-target.js';
 import {startCpuCapture} from './helpers/cpu-capture.js';
 import {startLongFrameCapture} from './helpers/long-frame-capture.js';
+import {prepareInputPhaseCapture} from './helpers/input-phase-capture.js';
 
 test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,browser},testInfo)=>{
  test.setTimeout(540000);
@@ -17,6 +18,8 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  const sha=value=>createHash('sha256').update(value).digest('hex'),fixtureIdentity={sequence:sha(state.sequence),tracks:sha(JSON.stringify(tracks)),initialState:sha(JSON.stringify(state)),serialization:'UTF-8 sequence / JSON.stringify declared fixture order'};
  const profileIds=JASPAR_PRESET.map(model=>model.id).sort();fixtureIdentity.requestedProfileIds=profileIds;fixtureIdentity.requestedProfileCount=profileIds.length;fixtureIdentity.profileIdsSha256=sha(JSON.stringify(profileIds));fixtureIdentity.expectedModelWindows=JASPAR_PRESET.reduce((sum,model)=>sum+100000-model.width+1,0);
  page.on('pageerror',error=>errors.push(error.message));
+ const phaseCapture=await prepareInputPhaseCapture(page,testInfo,{enabled:process.env.BIOLENS_PHASE_TRACE==='1'});
+ try {
  await page.addInitScript(profileIds=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'jaspar-core-vertebrates-2026',profileIds,orfs:false,guides:false,primers:false}));},profileIds);await page.addInitScript(installLocalFeedbackProbe);
  await page.route('**/api/**',async route=>{const request=route.request(),path=new URL(request.url()).pathname,method=request.method();let data;
   if(method==='GET'&&path==='/api/auth/me')data={user};else if(method==='GET'&&path==='/api/organisms')data=[];else if(method==='GET'&&path==='/api/workspaces')data=[work];else if(method==='GET'&&path===`/api/workspaces/${work.id}`)data=work;
@@ -30,9 +33,9 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  try {
  let serial=0;
  async function measure(layout,kind,eventName,selector,trigger,expectedSequence,editTarget,preEditIdentity){
-  await page.evaluate(options=>window.localFeedbackBench.arm(options),{id:`operation-${++serial}`,layout,kind,eventName,selector,expectedSequence,editTarget,...preEditIdentity,expectedProfileIds:profileIds,expectedModelWindows:fixtureIdentity.expectedModelWindows});await trigger();
+  await page.evaluate(options=>{window.localFeedbackBench.arm(options);if(window.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled)window.__BIOLENS_PHASE_DIAGNOSTIC__.operationId=options.id;},{id:`operation-${++serial}`,layout,kind,eventName,selector,expectedSequence,editTarget,...preEditIdentity,expectedProfileIds:profileIds,expectedModelWindows:fixtureIdentity.expectedModelWindows});await trigger();
   await page.waitForFunction(()=>{const op=window.localFeedbackBench.active;if(op.start===null)return false;const elapsed=performance.now()-op.start;return elapsed>=10000||elapsed>=250&&(op.kind!=='edit'||op.identityMatched);},null,{timeout:12000}).catch(()=>{});
-  return page.evaluate(()=>window.localFeedbackBench.finish());
+  return page.evaluate(()=>{const result=window.localFeedbackBench.finish();if(window.__BIOLENS_PHASE_DIAGNOSTIC__)window.__BIOLENS_PHASE_DIAGNOSTIC__.operationId=null;return result;});
  }
  const layouts=page.getByRole('group',{name:'Workspace layout'}),editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
  for(const layout of ['Studio','Immersive']){
@@ -58,10 +61,12 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  report.summaries=['Studio','Immersive'].flatMap(layout=>['edit','selection','layout','pan'].map(kind=>{const rows=report.operations.filter(op=>op.layout===layout&&op.kind===kind),feedback=rows.map(op=>op.feedbackMs).filter(Number.isFinite).sort((a,b)=>a-b),frames=rows.flatMap(op=>op.frameWindow.intervals);return {layout,kind,expected:kind==='edit'?20:10,observed:rows.length,timeouts:rows.filter(op=>op.status!=='complete').length,feedbackSamples:feedback.length,feedbackP95:feedback[Math.ceil(feedback.length*.95)-1]??null,frameSamples:frames.length,frameWithin33Fraction:frames.length?frames.filter(ms=>ms<=33).length/frames.length:null};}));
  if(cpuInstrumentation)report.cpuInstrumentation=cpuInstrumentation;
  if(longFrameInstrumentation){report.longFrameInstrumentation=longFrameInstrumentation;report.instrumented=true;}
+ if(phaseCapture){report.phaseInstrumentation=await phaseCapture.stop();report.instrumented=true;}
  report.effectiveProfiles={ids:effectiveProfileIds,count:effectiveProfileIds.length,sha256:sha(JSON.stringify([...effectiveProfileIds].sort())),scope:'Actual committed motif collection; each sample validates exact requested IDs and model-window coverage'};
  report.budgetFailures=localFeedbackBudgetFailures(report);console.log('AUT42_RESULT '+JSON.stringify(report));await testInfo.attach('local-feedback-observation',{body:JSON.stringify(report),contentType:'application/json'});
  expect(errors).toEqual([]);expect(unexpected).toEqual([]);expect(scientific).toBe(0);expect(report.editEvents).toBe(40);expect(report.operations.filter(op=>op.status!=='complete')).toEqual([]);
  // Standard run preserves observations; standalone CLI/explicit mode gates targets.
  if(process.env.BIOLENS_ENFORCE_LOCAL_BUDGET==='1')expect(report.budgetFailures).toEqual([]);
  } finally {await longFrameCapture?.stop(true);await cpuCapture?.stop(true);}
+ } finally {await phaseCapture?.stop(true);}
 });
