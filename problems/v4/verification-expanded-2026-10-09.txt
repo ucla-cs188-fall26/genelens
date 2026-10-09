@@ -1175,3 +1175,25 @@ Transcript catalog cache checkpoint088215f
   Offline same-workload CPU attribution assigned to local; no causal conclusion
   is drawn solely from instrumented timing differences.
     test-results/v4-schema2cpu-CK7c7bKo-088215f-report.json
+
+Direct analysis dispatch checkpointb277391
+  Exactb277391 source, index-CPl5udSz / GenomeScene-rn1tPcV0 /
+  TrainingPanel-iQAbD_f6. Focus57045 passed24/24 in56.7seconds: automatic
+  pause/run/update, sourceownership, transcript/catalog/scales and pretrained
+  historical ownership. No fixture/runtime edits during functional verification.
+    test-results/v4-direct-CPl5udSz-b277391-report.json
+  Quiet native66918 sampling1pass15.8seconds; strictgate EXIT1: typingStudio56ms
+  upper60, Immersive120ms upper124; dockgroups pass. AUT42 not complete.
+    test-results/v4-eventtiming-CPl5udSz-b277391-report.json
+  Quiet valid schema2 89018 sampling1pass57.3seconds,100validatedwindows40edits.
+  DOMfeedbackp95 now62.5/64.9ms passes<100ms, but strictlocalgate remainsEXIT1:
+  editRAF<=33ms fractions0.9400/0.947368 miss>=0.95. Othergroups validate.
+    test-results/v4-schema2-CPl5udSz-b277391-report.json
+  Separate test-only182dd27 LoAF/longtask observer overlay; unchanged runtime,
+  CPU/timeline/commit profiling disabled, observerinstrumentation explicitlytrue.
+  Diagnostic85620 sampling1pass57.654seconds. Bothentrytypes supported;
+  longtask0entries, LoAF8entries,0collector/browserLoAFdrops,0errors.
+  Observer8callbacks4.1ms total. Thresholded observations are not a complete
+  frame trace or targetcertification. Local assigned exactoperation attribution.
+  Root quiet clearance sent only after terminal; noactivebrowser remains.
+    test-results/v4-schema2loaf-CPl5udSz-b277391-report.json
