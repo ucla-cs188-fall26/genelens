@@ -27,6 +27,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: previewed foreign as
  async function records(){await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();await page.getByRole('button',{name:'Accessible feature list',exact:true}).click();return page.getByRole('dialog',{name:'Genomic evidence records',exact:true});}
  let list=await records();await expect(list.getByRole('button',{name:/mouse-one/})).toBeVisible();await expect(list.getByRole('button',{name:/mouse-two/})).toHaveCount(0);await list.getByRole('button',{name:'Close dialog',exact:true}).click();
  const search=page.getByRole('combobox',{name:'Search genome',exact:true});await search.fill('chr2:1-96');await search.press('Enter');
+ const destination=page.getByRole('listbox').getByRole('option').filter({hasText:'chr2:1'});
+ await expect(destination).toHaveCount(1);await destination.click();
  await expect.poll(async()=>(await read()).state.browseLocation?.chrom).toBe('chr2');
  list=await records();await expect(list.getByRole('button',{name:/mouse-two/})).toBeVisible();await expect(list.getByRole('button',{name:/mouse-one/})).toHaveCount(0);await list.getByRole('button',{name:'Close dialog',exact:true}).click();
  await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();await page.getByRole('button',{name:'Frame opened DNA',exact:true}).click();

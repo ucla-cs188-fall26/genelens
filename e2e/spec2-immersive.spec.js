@@ -172,7 +172,7 @@ test("overlapping records require explicit choice and three comparison pins form
 });
 
 test("selection endpoint handles resize the range and sketch facing is a saved presentation action",async({page},testInfo)=>{
-  const diagnostics=[];let f;
+  const diagnostics=[],closeNetwork=[],pendingCaptures=new Set();let f,networkDropped=0,requestListener,responseListener;
   try{
   f=await fixture(page);const p=await center(page),canvas=page.locator('.scene canvas');
   await page.mouse.move(p.x-65,p.y);await page.mouse.down();await page.mouse.move(p.x+65,p.y,{steps:10});await page.mouse.up();
@@ -181,6 +181,37 @@ test("selection endpoint handles resize the range and sketch facing is a saved p
   const before=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));
   await expect.poll(async()=> (await f.read()).state.selection?.end||0).toBeGreaterThan(1);
   diagnostics.push({phase:'before-close',native:before,canonical:(await f.read()).state.selection});
+  // Diagnostic only: no synthetic input, timing waits, or changed acceptance.
+  // Native bubble delivery/removal is evidence, not proof of a React handler call.
+  await page.evaluate(()=>{
+    const rows=[],nodes=new WeakMap();let next=0,dropped=0,stopped=false;
+    const identity=node=>{if(!node||typeof node!=='object')return null;if(!nodes.has(node))nodes.set(node,++next);return {id:nodes.get(node),tag:node.tagName||null,label:node.getAttribute?.('aria-label')?.slice(0,100)||null};};
+    const rect=node=>{if(!node)return null;const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+    const lens=()=>document.querySelector('[aria-label="Local sequence lens"]');
+    const snapshot=()=>{const node=lens();return {lens:identity(node),lensRect:rect(node),closeRect:rect(node?.querySelector('[aria-label="Close sequence lens"]'))};};
+    const push=value=>{if(stopped)return;if(rows.length<100)rows.push(value);else dropped++;};
+    const listeners=[];
+    for(const type of ['pointerdown','pointerup','click','focusin'])for(const capture of [true,false]){
+      const listener=event=>push({kind:'native',type,phase:capture?'capture':'bubble',at:performance.now(),eventTime:event.timeStamp,trusted:event.isTrusted,target:identity(event.target),active:identity(document.activeElement),x:Number.isFinite(event.clientX)?event.clientX:null,y:Number.isFinite(event.clientY)?event.clientY:null,...snapshot()});
+      document.addEventListener(type,listener,capture);listeners.push({type,listener,capture});
+    }
+    let previous=lens();
+    const observer=new MutationObserver(records=>{
+      for(const record of records)for(const [kind,list]of [['removed',record.removedNodes],['added',record.addedNodes]])for(const node of list){
+        if(node.nodeType!==1)continue;const found=node.matches?.('[aria-label="Local sequence lens"]')?node:node.querySelector?.('[aria-label="Local sequence lens"]');
+        if(found)push({kind:'mutation-'+kind,at:performance.now(),node:identity(found),...snapshot()});
+      }
+      const current=lens();if(current!==previous){push({kind:'lens-identity-change',at:performance.now(),previous:identity(previous),...snapshot()});previous=current;}
+    });
+    observer.observe(document.querySelector('.scene')||document.body,{childList:true,subtree:true});
+    push({kind:'start',at:performance.now(),...snapshot()});
+    window.__endpointCloseDiagnostic={stop(){if(!stopped){push({kind:'stop',at:performance.now(),...snapshot()});stopped=true;observer.disconnect();for(const {type,listener,capture}of listeners)document.removeEventListener(type,listener,capture);}return {clock:'performance.now milliseconds within this document',limit:100,rows,dropped,limitation:'Bubble delivery and DOM removal do not directly instrument React handler execution.'};}};
+  });
+  const networkPush=row=>{if(closeNetwork.length<100)closeNetwork.push(row);else networkDropped++;};
+  const operation=request=>{if(request.method()!=='POST'||!new URL(request.url()).pathname.endsWith('/events'))return null;try{const body=request.postDataJSON();return {id:body.id,type:body.type,revision:body.revision};}catch{return null;}};
+  requestListener=request=>{const op=operation(request);if(op)networkPush({phase:'request',at:Date.now(),...op});};
+  responseListener=response=>{const op=operation(response.request());if(!op)return;const task=(async()=>{try{const body=await response.json();networkPush({phase:'response',at:Date.now(),status:response.status(),...op,eventId:body.event?.id,ackRevision:body.revision??body.workspace?.revision});}catch(error){networkPush({phase:'response-error',at:Date.now(),...op,error:String(error.message).slice(0,160)});}})();pendingCaptures.add(task);task.finally(()=>pendingCaptures.delete(task));};
+  page.on('request',requestListener);page.on('response',responseListener);
   await page.getByRole("button",{name:"Close sequence lens",exact:true}).click();
   await expect(lens).toBeHidden();
   // Read the renderer's actual camera rather than reconstructing a head-on pose.
@@ -224,6 +255,10 @@ test("selection endpoint handles resize the range and sketch facing is a saved p
   expect((await f.read()).state.annotations.find(a=>a.id===annotation.id).anchor).toEqual(annotation.anchor);
   expect(f.errors).toEqual([]);
   }finally{
+    if(requestListener)page.off('request',requestListener);if(responseListener)page.off('response',responseListener);
+    await Promise.allSettled([...pendingCaptures]);
+    let closeDelivery;try{closeDelivery=await page.evaluate(()=>window.__endpointCloseDiagnostic?.stop()||null);}catch(error){closeDelivery={captureError:error.message};}
+    await testInfo.attach('selection-lens-close-delivery',{contentType:'application/json',body:JSON.stringify({dom:closeDelivery,network:{clock:'Date.now UTC milliseconds, not directly comparable to performance.now without timeOrigin',limit:100,rows:closeNetwork,dropped:networkDropped}})});
     if(f){try{const state=(await f.read()).state;diagnostics.push({phase:'final',canonical:state.selection,view:state.view,errors:f.errors,native:await page.evaluate(()=>{const element=document.querySelector('[aria-label="Local sequence lens"] textarea[aria-label="Edit DNA bases directly"]');return element?{start:element.selectionStart,end:element.selectionEnd}:null;})});}catch(error){diagnostics.push({phase:'capture-error',error:error.message});}}
     await testInfo.attach('selection-endpoint-diagnostics',{contentType:'application/json',body:JSON.stringify(diagnostics)});
   }
