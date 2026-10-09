@@ -47,3 +47,18 @@ Reports v4-gcguards-BAGwjyBz-803a5cf-part1/2-report.json and
 v4-forward-{native|schema}-BAGwjyBz-803a5cf-report.json.
 Fresh same-runtime phase/timeline diagnostic authorized to inspect remaining
 App and downstream costs; not a quiet rerun or acceptance evidence.
+
+Diagnostic76948 completed40 in19582.58ms. Trace19487621bytes complete/EOFtrue,
+no loss/truncation. Phase globally incomplete1072renderattempts/72dropped,
+669commits659triggers39workers; DOMdrops/errors0. Root extracted same three
+operations using analyze-interaction-timeline.mjs; raw report
+v4-phasetimelinecompact-BAGwjyBz-803a5cf-report.json.
+Studio-key-8 exactspan27.553ms: codec3.1..5.3, App5.6..6.1, input task8.133ms.
+Immersive-key-0 exactspan53.123ms: precedingApp.3...6; codec11.4..18.4,
+App19.2..20.8; input task23.103ms. Immersive-key-2 exactspan15.790ms:
+codec1.1..2.8, App3.0..3.3, input task5.629ms. Times relative to native enqueue.
+These are instrumented observations, not exclusive costs or causal proof against
+the prior capture. Large codec and App duration variation remains. Missing phase
+records are not no work; nested dispatches overlap. Quiet gate remains failing.
+Next scoped audit checks the unchanged GC calculation's allocation on changed
+DNA: memo removes repeated scans but changed input still allocates a match array.
