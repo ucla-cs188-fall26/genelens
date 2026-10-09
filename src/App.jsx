@@ -15,6 +15,8 @@ import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {createAutomaticPublisher,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
 import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
+import {selectedPrimerTracks} from '../shared/primer-pair-selection.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createActionStatus} from '../shared/action-status.js';
@@ -110,6 +112,8 @@ import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
+import {createLensAnchorStore} from '../shared/lens-anchor-store.js';
+import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
 import { withJoinedWorkspace } from '../shared/workspace-entry.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
@@ -180,6 +184,7 @@ export default function App() {
     [localBrowse, setLocalBrowse] = useState(null),
     [automationOpen, setAutomationOpen] = useState(false),
     [automaticResult, setAutomaticResult] = useState(null),
+    [primerPairSelection,setPrimerPairSelection]=useState(null),
     [activeAnalysis, setActiveAnalysis] = useState(null),
     [localDraft, setLocalDraft] = useState(null),
     [keepDraftDock, setKeepDraftDock] = useState(false),
@@ -227,7 +232,6 @@ export default function App() {
     [chromosomeOverview, setChromosomeOverview] = useState(null),
     [loadingOverview, setLoadingOverview] = useState(false),
     [lensOpen, setLensOpen] = useState(false),
-    [editAnchor, setEditAnchor] = useState(null),
     [focusToken, setFocusToken] = useState(0),
     [pinPreview, setPinPreview] = useState(null),
     [numericPinBoundary, setNumericPinBoundary] = useState(null),
@@ -293,6 +297,10 @@ export default function App() {
   );
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const activeStrand = shownView.strand || "+";
+  const [lensAnchors]=useState(createLensAnchorStore);
+  const lensAnchorScope=useMemo(()=>({}),[work?.id,state.genome,state.chrom,state.start,state.sequenceRevision?.id,state.sequence,historyIndex,activeStrand,layout,presentation,shownView.center,shownView.span,shownView.rotation,shownView.camera,range.start,range.end]);
+  useLayoutEffect(()=>{lensAnchors.activate(lensAnchorScope);},[lensAnchors,lensAnchorScope]);
+  const publishLensAnchor=useMemo(()=>value=>lensAnchors.publish(lensAnchorScope,value),[lensAnchors,lensAnchorScope]);
   // A reviewed replacement belongs to its original workspace/source, not the
   // transient lens mount or viewing strand. It survives source changes for review.
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
@@ -975,7 +983,11 @@ export default function App() {
     const origin=editorDraftOrigin(work);
     return draft=>acceptEditorDraft({origin,committed:committedDraftAcceptance.current,currentWork:workRef.current,draft,publisher:automaticPublisher,setDraft:setLocalDraft});
   },[work?.id,work?.state.genome,work?.state.chrom,work?.state.start,automaticPublisher]);
-  const data=useMemo(()=>readAutomaticProjection(evidenceProjection,automaticResult),[evidenceProjection,automaticResult,readAutomaticProjection]);
+  const automaticData=useMemo(()=>readAutomaticProjection(evidenceProjection,automaticResult),[evidenceProjection,automaticResult,readAutomaticProjection]);
+  const data=useMemo(()=>{
+    const tracks=selectedPrimerTracks(primerPairSelection,automaticResult,{publisher:automaticPublisher,workspaceId:work?.id,historyIndex,draftPending});
+    return tracks.length?{...automaticData,tracks:[...tracks,...automaticData.tracks]}:automaticData;
+  },[automaticData,primerPairSelection,automaticResult,automaticPublisher,work?.id,historyIndex,draftPending]);
   const browsingOutsideProject = historyIndex === null && state.genome !== 'custom' &&
     (!state.sequence.length || shownView.center < state.start ||
       shownView.center >= state.start + state.sequence.length);
@@ -1573,7 +1585,7 @@ export default function App() {
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>setAutomationOpen(false)}>×</button></header>
-          <AutomaticAnalysis layout={layout} enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} tracks={data.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+          <AutomaticAnalysis layout={layout} enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
         </section>
@@ -2042,7 +2054,7 @@ export default function App() {
                           onBoundary={offset => selectRange({ start: offset, end: offset }, true)}
                           onReferenceRange={({genome,chrom,start,end}) => {setLensOpen(false);setSelected({kind:"Reference selection",name:"Selected reference region",genome,chrom,start,end,
                             anchor:{domain:"reference",kind:"interval",assembly:genome,contig:chrom,start,end}});}}
-                          onEditAnchor={setEditAnchor}
+                          onEditAnchor={publishLensAnchor}
                           onPinPreview={preview => setPinPreview(preview ? { ...preview, observedAt: performance.now() } : null)}
                           previewBoundary={numericPinBoundary}
                           onPinnedCardsChange={cards => updateView({ pinnedCards: JSON.parse(JSON.stringify(cards)) })}
@@ -2087,16 +2099,14 @@ export default function App() {
                         return action("freeformAnnotation", payload);
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
                     {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={noteEditor} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
-                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence") && <section className="scene-sequence-lens" aria-label="Local sequence lens"
-                      style={{ left: editAnchor?.visible ? Math.max(60, Math.min(editAnchor.x - 220, (sceneElement.current?.clientWidth || 1000) - 480)) : 64,
-                        top: editAnchor?.visible ? Math.max(150, Math.min(editAnchor.y + 48, (sceneElement.current?.clientHeight || 700) - 280)) : 180 }}>
+                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence") && <AnchoredSequenceLens store={lensAnchors} scope={lensAnchorScope} sceneRef={sceneElement}>
                       <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" disabled={!!bulkEditPreview} title={bulkEditPreview?'Apply or explicitly cancel the retained edit preview before closing.':undefined} onClick={() => setLensOpen(false)}>×</button></header>
                       <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
                         bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
                         onDraft={onEditorDraft}
                         strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
                         acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
-                    </section>}
+                    </AnchoredSequenceLens>}
                     {hintOpen && <aside className="first-use-hints"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
                     <div className="scene-bottom">

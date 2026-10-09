@@ -1,0 +1,29 @@
+AUT18 selected primer-pair presentation
+
+Previous behavior selected only a candidate envelope as a general feature. It
+did not distinguish that pair from all candidates or highlight both sites and
+its amplicon together. The new presentation selection is separate from the
+editable target, selected transcript and selected reference anchor. Selecting
+or clearing it never invokes an edit, target selection, provider or worker.
+
+Three separate colored tracks show forward binding, reverse binding and
+amplicon, with strand arrows/labels in 2D and 3D. A dedicated card lists exact
+zero-based display intervals and omitted bases. Spliced templates use the
+existing exon-aware mapper: no intron-spanning binding is inferred. Working
+segments are displayed with their locus offset; reference segments retain
+absolute source coordinates. Missing mapped bases are explicitly omitted.
+
+A nonserializable Symbol capability binds selection to the exact current
+owner/source/primer layer. Reloaded JSON cannot reactivate an old selection.
+Draft, replay, owner, source and settings replacement invalidate presentation;
+the existing committed automatic-layer gate also hides stale Fiber geometry,
+queued hits, 2D rows and the card. Raw results and archive projection are not
+changed. Measured tracks remain present, including collapsed lanes.
+
+Focused helper and transcript mapping tests: 10 passing. New browser suite
+e2e/v4-primer-pair-selection.spec.js has four authored cases (both layouts,
+genomic and transcript), using real worker/server, exact target/submission
+counts, 2D colors, independent spliced segments, actual identified 3D rays,
+settings invalidation and failed-save draft invalidation. Browser execution is
+pending the sole runner; syntax checks are not acceptance evidence. These
+geometry-only predictions do not establish thermodynamics or specificity.

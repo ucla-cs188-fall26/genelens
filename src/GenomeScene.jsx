@@ -3,6 +3,7 @@ import {useCommittedEvent} from './use-committed-event.js';
 import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from '../shared/automatic-scene-gate.js';
+import {primerPresentationColor} from '../shared/primer-pair-selection.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
@@ -86,7 +87,7 @@ function EvidenceLane({track,row,min,max,center,span,baseY,rowSpacing,onSelect,o
   const select=(...args)=>{if(automaticGateCurrent(gate))onSelect?.(...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
   return <group ref={group}>
     <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom}}><span ref={label}>{trackContextLabel(track)} · {track.label||track.id} · {track.visibleCount} observed records / {track.features.length} displayed records or summaries{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</span></Html>
+    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><span ref={label}>{trackContextLabel(track)} · {track.label||track.id} · {track.visibleCount} observed records / {track.features.length} displayed records or summaries{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</span></Html>
     {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><span ref={overflow}><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={select} onNavigate={navigate}/></span></Html>}
   </group>;
 }
@@ -344,7 +345,7 @@ function TrackInstancesContent({ track, row, min, max, center, span, onSelect, o
       if(feature&&automaticGateCurrent(gate))onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})},{world:event.point.toArray(),candidates:eligible});
     }}>
     <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
-    <meshStandardMaterial color={colors[track.kind]||colors.custom} transparent opacity={.88}/>
+    <meshStandardMaterial color={primerPresentationColor(track,colors[track.kind]||colors.custom)} transparent opacity={.88}/>
   </instancedMesh></group>;
 }
 function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance}){

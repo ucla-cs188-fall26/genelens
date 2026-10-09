@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import Line from './StableLine.jsx';
 import * as THREE from "three";
 import { coordinateAtLocalX, localXAtCoordinate, sequenceInteractionTarget, sequenceDragPlaneNormal, sequenceGestureRange, sketchPoints } from "./scene-targets.js";
+import {refreshLensProjectionRecipient} from '../shared/lens-anchor-store.js';
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
 export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onReferenceHighlight, onReferenceRange, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
@@ -17,6 +18,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onReferenceHighlight, onReferenceRange, chromosomes };
   const raycaster = useRef(new THREE.Raycaster());
   const projected = useRef("");
+  const projectedPublisher = useRef(null);
   const direction=()=>latest.current.strand==="-"?-1:1;
   const pixelsPerBase = () => {
     const a = new THREE.Vector3(-11, 0, 0).project(camera), b = new THREE.Vector3(11, 0, 0).project(camera);
@@ -262,6 +264,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   },[previewBoundary,interactionMode,state.start,state.sequence.length,view.center,view.span,strand]);
   useFrame(()=>{
     const data=latest.current;
+    refreshLensProjectionRecipient(projected,projectedPublisher,data.onEditAnchor);
     if(!data.selectedRange||!data.enabled||data.referenceRange||gesture.current?.target?.reference){if(projected.current!=="hidden"){projected.current="hidden";data.onEditAnchor?.(null);}return;}
     const offset=(data.selectedRange.start+data.selectedRange.end)/2;
     const position=new THREE.Vector3(localXAtCoordinate(data.state.start+offset,data.view)*direction(),0,0).project(camera);

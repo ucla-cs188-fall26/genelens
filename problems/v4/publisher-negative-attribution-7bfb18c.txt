@@ -60,3 +60,25 @@ immediate initialization on opening), or isolate lens anchor state in its own
 consumer. Must preserve bulk-preview lens, camera/aspect changes, hidden/visible
 transitions, owner/source reset and exact lens placement. No such runtime
 optimization or new marker is implemented in this read-only task.
+
+Subsequent authorized implementation checkpoint
+The source defect was addressed without another diagnostic-only capture:
+createLensAnchorStore retains one latest projection under a committed scope;
+AnchoredSequenceLens alone subscribes while the existing exact lens predicate
+mounts it. Hidden frame publications no longer set App state. Opening reads the
+latest snapshot through useSyncExternalStore; visible movement updates only the
+wrapper, retaining the same editor children element. Existing section class,
+aria label, fallback and clamp math are unchanged, including bulk-preview lens.
+Memoized scope covers owner/source/revision/sequence/history/strand/layout,
+presentation, camera/framing and selected range. Activation occurs in layout,
+not render. Wrong scope yields null fallback; stale callbacks cannot publish
+into the active scope. SceneInteraction additionally tracks callback identity
+so a new scope receives even identical projected coordinates or hidden/null.
+
+Four focused tests pass147.3386 ms: unchanged-clamp oracle, bounded subscription
+cleanup, stale scoped callback refusal, recipient-change republish, and real
+installed React/Fiber mounted subscription proof. Thirty hidden publications
+produce no parent/editor render; reopening shows latest; visible updates leave
+parent and stable editor children unchanged; new scope hides old coordinates.
+This is not a browser positioning or performance acceptance measurement.
+Real lens/dock/layout/bulk-preview guards and quiet timing remain required.

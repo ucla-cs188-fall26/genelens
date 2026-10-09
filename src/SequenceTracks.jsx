@@ -4,6 +4,14 @@ import { isSignalTrack, projectSignal, projectIntervals, signalMaximum, normaliz
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import { annotationFragments } from './scene-targets.js';
 import { evidenceCoverageLabel } from '../shared/evidence.js';
+import {primerPresentationColor} from '../shared/primer-pair-selection.js';
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
+import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
+function GatedTrackRow({track,children}){
+  const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
+  const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
+  return <g ref={ref} role="group" aria-label={track.label||track.id} onClickCapture={guard} onKeyDownCapture={guard} onPointerOverCapture={guard} onPointerOutCapture={guard}>{children}</g>;
+}
 export const TRACK_COLORS = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -185,7 +193,7 @@ function SequenceTracks({
         {rows.map((t, row) => {
           const { signal, visible, displayed, overflow } = projectedTracks.get(t.id);
           return (
-          <g key={t.id}>
+          <GatedTrackRow key={t.id} track={t}>
             {signal&&<text x={left} y={top+row*rowHeight+26} fill="#8dabb9" fontSize="10">{signalScaleLabel(t,maxima.get(t.id))} · {t.units||'units not supplied'} · baseline 0</text>}
             <text x="14" y={top + row * rowHeight + 12} className="svg-label">
               {t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Methylation array probes" : t.label || t.kind}
@@ -237,9 +245,10 @@ function SequenceTracks({
                       width={fw}
                       height={signal?Math.max(.75,Math.abs(value)*10):14}
                       rx="2"
-                      fill={TRACK_COLORS[t.kind] || TRACK_COLORS.custom}
+                      fill={primerPresentationColor(t,TRACK_COLORS[t.kind] || TRACK_COLORS.custom)}
                       opacity=".85"
                     />}
+                    {t.presentation==='primer-pair-selection'&&['+','-'].includes(f.strand)&&<text x={fx+fw/2} y={y+13} textAnchor="middle" fill="#07121a" pointerEvents="none">{f.strand==='+'?'→':'←'}</text>}
                   </g>
                 );
               })}
@@ -261,7 +270,7 @@ function SequenceTracks({
                 {evidenceCoverageLabel(t)}
               </text>
             )}
-          </g>
+          </GatedTrackRow>
         );})}
         <text
           x="14"
