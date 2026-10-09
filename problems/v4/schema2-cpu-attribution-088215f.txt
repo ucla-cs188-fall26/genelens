@@ -1,0 +1,93 @@
+Schema-2 CPU attribution and narrow scheduling change
+====================================================
+Evidence: test-results/v4-schema2cpu-CK7c7bKo-088215f-report.json.
+Runtime 088215f, index-CK7c7bKo / GenomeScene-CKycGlGc. This is an
+INSTRUMENTED diagnostic, not acceptance or evidence that quiet latency passed.
+Quiet same-runtime feedback p95 remains Studio113.2 / Immersive122.5ms;
+edit RAF <=33ms fractions92.49 /88.81%. No improvement claim follows below.
+
+Alignment
+---------
+Intersect profile start/stop CDP brackets, then sampled named clock-marker
+stacks with1ms sampling padding, as in attribute-event-cpu.mjs. Both markers
+agree. Offset CPUmilliseconds minus browser performance.now is bounded by
+[461985808.67700005,461985811.92300004], width3.246ms. Constant offset over
+capture is assumed. Sample weights are preceding timeDeltas, not exact CPU
+execution durations; certain/possible only express window-membership under
+these clock bounds, not statistical confidence or rigorous execution bounds.
+
+Correlate sends by operation ID AND timestamp >= trusted start AND draft
+revision. Merely choosing the first matching operation ID incorrectly includes
+four Studio /one Immersive preparation sends before the trusted edit start.
+Each of40 actual edit windows has exactly one current-draft send. Match done
+by transport ID. Feedback endpoint is start+feedbackMs, NOT operation.end:
+the latter includes the intentionally longer frame-observation window.
+
+Diagnostic phase milliseconds (median /nearest-rank p95 /maximum)
+----------------------------------------------------------------
+                         Studio                 Immersive
+input -> POST            8.1 /12.4 /18.6         9.0 /11.8 /11.9
+POST -> worker send      13.3 /18.7 /18.8        14.5 /18.3 /18.5
+worker send -> done      14.1 /17.1 /18.6        13.5 /16.9 /123.4
+done -> matched feedback 1.1 /1.3 /2.2          1.1 /1.6 /2.2
+total feedback           36.7 /43.2 /47.3       37.1 /42.1 /155.9
+
+This capture does NOT reproduce the quiet run's growing slow pre-POST phase.
+Do not infer the cause of quiet113/122ms from an instrumented43/42ms p95.
+Profiler scheduling/power/JIT effects are possible but not established here.
+
+Within input -> POST across20 edits per layout:
+- Total wall178.8 /174.1ms.
+- App Z2 self certain/possible17.10/17.10ms Studio,24.26/24.26 Immersive.
+- SHA256 process self18.97/20.30ms Studio,13.91/15.55 Immersive.
+Neither establishes a large per-edit blocking event in this diagnostic.
+
+Within POST -> worker send across20 edits:
+- Wall271.4 /277.6ms; idle sampled certain/possible86.98/117.21ms Studio,
+  106.88/148.13ms Immersive; App11.66/11.66 and10.44/10.44ms.
+- This phase contains an avoidable extra task: AutomaticAnalysis's passive
+  effect schedules setTimeout(0) before submitting to the latest-only queue.
+  Not all idle is necessarily caused by that timer; the measured phase is
+  broader than timer wait. No claim that removing it recovers all idle time.
+
+Slowest operation51, first Immersive edit:
+- POST+11.8ms, send+30.3ms, done+153.7ms, feedback+155.9ms; ACK+82.4ms.
+- Its123.4ms send->done window has idle93.48/96.90ms, program14.11/14.11ms,
+  App3.82/3.82ms sampled self. No sampled GC in this window.
+- App/React around+86..98ms follows ACK; long idle sections precede and follow.
+  Main-thread React dominance is not supported. Worker CPU, scheduler waits,
+  and delivery delay cannot be separated by this main-thread-only profile.
+
+Global totals are particularly misleading:
+- renderer.setSize self273.503ms global; ZERO overlaps edit windows even using
+  their extended frame-observation endpoints;129.03ms in layout windows.
+- App function-name aggregate636.851ms global (across all matching nodes),
+  only67.288/94.442ms before edit feedback,149.975ms across extended edit
+  windows. Global total is not slow input cost.
+- GC368.587ms global,38.655ms before edit feedback,138.212ms over extended
+  edit windows. These are sampled weights, not a single long pause.
+
+Scoped implementation
+---------------------
+Remove only the setTimeout(0) hop in useAutomaticAnalysis. Submit directly
+from the existing passive effect after React commit. Leave all effect keys,
+immediate scientific freshness checks, invalidation/cleanup, durable draft
+saving and network dispatch order unchanged. Existing queue still permits
+one active transport and one replaceable latest pending task, no backlog.
+No scope, threshold, scientific cache, publication priority or UI-yield change.
+
+Verification: node --test tests/automatic-analysis-hook.test.js
+tests/latest-only-controller.test.js =>8/8 passed184ms. Mounted test executes
+the exact production hook body with real React/Fiber effects and actual queue,
+fake Worker transport and inert renderer (not browser/GPU certification).
+Covers current key once, rapid replacements, stale completion, owner change,
+pause, replay, pending catalog, unmount/remount, no late publish/drain. Existing
+controller tests cover transport exceptions/failure/reset as well.
+
+Next evidence if quiet tails persist: optional buffered Long Animation Frame
+and longtask observations on the SAME schema-2 workload, without CPUProfiler,
+correlated by browser performance.now to pre-POST/send/feedback phases. Keep
+quiet baseline separate; unsupported observer types and unobserved sub50ms
+tasks must be explicit. For worker-wait tails, optional worker-side receipt,
+compute-end and posting timestamps with declared clock origin can separate
+scientific execution from main-thread delivery, not from GPU presentation.

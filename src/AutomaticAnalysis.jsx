@@ -96,10 +96,11 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   useEffect(()=>{
     const queue=queueRef.current;queue?.invalidate();
     if(!enabled||settings.paused||settings.catalogPending||!state.sequence)return;
-    // The latest-only queue already bounds typing bursts. No artificial delay
-    // is added to long-scope edits; unchanged layers retain their worker cache.
-    const timer=setTimeout(()=>queue?.submit({key,input}),0);
-    return()=>{clearTimeout(timer);queue?.invalidate();};
+    // The passive effect already runs after commit. The latest-only controller
+    // bounds bursts to one active and one replaceable pending request; a second
+    // timer task adds scheduling latency without providing an additional bound.
+    queue?.submit({key,input});
+    return()=>{queue?.invalidate();};
   },[key,nonce,settings.paused,enabled]);
   const current=completed?.key===key;
   const boundResult=useMemo(()=>enabled&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending]);
