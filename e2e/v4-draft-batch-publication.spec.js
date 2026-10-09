@@ -32,7 +32,11 @@ async function fixture(page,layout,dockOpen){
  async function archive(){
   if(!await page.getByRole('button',{name:'Close workspace controls',exact:true}).isVisible())await page.getByRole('button',{name:'Workspace controls',exact:true}).first().click();
   const pending=page.waitForEvent('download');await page.locator('.sidebar-bottom').getByRole('button',{name:'Export workspace',exact:true}).click();
-  const bundle=JSON.parse(await fs.readFile(await(await pending).path(),'utf8'));expect(await verifyProjectArchive(bundle)).toBe(true);return bundle.archive.sections.evidence;
+  const bundle=JSON.parse(await fs.readFile(await(await pending).path(),'utf8'));expect(await verifyProjectArchive(bundle)).toBe(true);
+  // Archive controls are an overlay: dismiss normally before interacting with
+  // recovery buttons underneath, without force-clicking through the sidebar.
+  await page.getByRole('button',{name:'Close workspace controls',exact:true}).click();
+  return bundle.archive.sections.evidence;
  }
  await page.goto('/');await expect(page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true})).toHaveAttribute('aria-pressed','true');
  await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();
