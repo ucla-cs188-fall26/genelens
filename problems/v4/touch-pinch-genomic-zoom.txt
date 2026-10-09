@@ -36,3 +36,13 @@ atlas and chromosome displayed coordinates and pinned-DNA preservation.
 CDP touch input is actual browser Pointer Event delivery, not physical device
 certification. Synthetic catalog/API cases isolate navigation mapping, not
 provider latency or biological sequence correctness. All 8 browser cases pending.
+
+Test-only followup: e2e/v4-touch-pinch-continuity.spec.js adds three concrete
+edge paths, syntax checked but not executed. A real-server failed-save draft
+survives pinch and both layout transitions with identical journal operation ID,
+then saves exactly once after deliberate retry. A genuinely invited viewer
+pinches/translates between independently chosen world-axis positions and clamps
+at center25/span50 without workspace writes. A pin's second ignored contact
+releases outside the canvas, the original pin commits once, then fresh contacts
+with reused IDs pinch successfully. These complement, rather than replace, the
+eight layout/strand/catalog cases; eleven browser cases total remain pending.
