@@ -1,0 +1,3 @@
+scenario,independent_training_cases,probability_mse_before,probability_mse_after
+calibration_bias=-0.15,2000,0.01577698066830635,0.004537567961961031
+calibration_bias=0.15,2000,0.02871403470635414,0.004303193185478449

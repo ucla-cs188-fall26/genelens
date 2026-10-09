@@ -1,0 +1,29 @@
+{
+  "schema": "rare-presentation-review/1",
+  "scientific_reexecution": false,
+  "source_directory": "C:\\Safe Room\\Code\\BioLens Example\\research\\results\\rare-v4-f6877fd",
+  "input_sha256": {
+    "rare_benchmarks.csv": "596fdabbaff0cd035a41f0195defd353e47971a5b046b2e1819bd02b3f9e43a0",
+    "rare_warmstart.csv": "b9529df92cda3822541a2bdb7361731e5b72815b895ebd19a0f29301c4fbc6ec",
+    "rare_manifest.json": "ef4f27426d9789cae5c2adc55634d2df630d3e93e1e204eaf3dd6e89dc089de7"
+  },
+  "renderer_sha256": "2b47985a7f817d474a2c9b00e07f9f8d8fdc1e2e3dc73f5bc2d76ef41c81ebc1",
+  "libraries": {
+    "numpy": "2.4.3",
+    "pandas": "3.0.3",
+    "matplotlib": "3.10.9"
+  },
+  "limitations": "Only saved metrics rendered. Failure is distinct from valid zero; feasible does not mean optimal. Warm followups are separate executions.",
+  "outputs": [
+    "rare_methods_review.png",
+    "rare_sweep_calibration_bias_review.png",
+    "rare_sweep_capacity_review.png",
+    "rare_sweep_cases_review.png",
+    "rare_sweep_clinical_weight_review.png",
+    "rare_sweep_discovery_rate_review.png",
+    "rare_sweep_months_review.png",
+    "rare_sweep_review_log_sigma_review.png",
+    "rare_sweep_robust_radius_review.png",
+    "rare_sweep_uncertainty_review.png"
+  ]
+}

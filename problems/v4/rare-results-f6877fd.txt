@@ -1,0 +1,128 @@
+Full synthetic rare-disease experiments — scientific source f6877fd
+Executed 2026-10-09; new output research/results/rare-v4-f6877fd.
+
+Execution and provenance
+The output directory was verified absent before the baseline run. No historical
+artifacts were overwritten. PYTHONPATH=research/src; repo .venv/Scripts/python.exe:
+  -m biolens_research.rare_experiments --config research/configs/rare_benchmark.json
+  --output research/results/rare-v4-f6877fd
+Then the same command with --warmstart-validation, then --fairness-audit.
+Authoritative process sessions: baseline/sweeps 95882 exit 0; warm starts 46760
+exit 0; fairness 19537 exit 0. No quick mode, reduced scope, rerun, or changed
+solver limit. Scientific sources/config had no diff against f6877fd before run;
+all five source SHA256 values in rare_manifest.json matched files after run.
+Manifest: cumulative-evidence-review-v2; Python 3.13.14, Windows 11; numpy 2.4.3,
+pandas 3.0.3, scipy 1.17.1, scikit-learn 1.9.1, pyomo 6.10.1, highspy 1.15.1,
+matplotlib 3.10.9. Separate warm-start and fairness manifests are retained.
+Functional browser work was permitted concurrently; native timing was held.
+These are not isolated hardware/runtime comparisons or clinical validation.
+
+Completeness
+16 original output files: 9 CSVs (including scale), 3 manifests and 4 figures.
+Baseline CSV has 93 rows: 13 reference policies, 18 sensitivity
+settings with four policies each and multiperiod additionally on six settings,
+plus two independent-calibration followups. The baseline configuration is
+1,000 cases, 12 months, seed 42, capacity 120, time_limit 0.5 seconds,
+planning_horizon 2, cold solver starts. Sweeps include 5,000 cases and 60 months.
+Reference monthly CSV has 156 rows; group CSV contains the associated results.
+Warm-start CSV has 15 rows: three policies for seeds 42/43/44, three at 5,000
+cases, and three at capacity 60. Fairness CSV has one run and 12 monthly rows.
+Scale row is DATA GENERATION ONLY: 100,000 cases x 60 months, 48,000,000 bytes
+for the two probability arrays, 313,280 evidence events, 1.7937204 seconds.
+It is not a 100,000-case optimization throughput result or total process memory.
+
+Cold results and solver limitations
+Reference expected benefit / realized diagnoses / failed months:
+  random           89.385 /  44 /  0
+  oldest          107.118 /  66 /  0
+  probability     178.915 / 108 /  0
+  severity         89.353 /  34 /  0
+  benefit         185.538 /  84 /  0
+  benefit_per_hour203.381 / 104 /  0
+  greedy          203.381 / 104 /  0
+  fixed_interval  184.790 / 103 /  0
+  static_milp       0.000 /   0 / 12
+  multiperiod_milp  0.000 /   0 / 12
+  dynamic         202.189 / 102 /  0
+  fair_milp        0.000 /   0 / 12
+  robust_milp     206.204 / 108 /  0
+Across all 93 rows, 18 rows contain failed months, totaling 167. Reference
+monthly statuses: 108 not_applicable, 45 maxTimeLimit, 3 optimal. Pyomo emitted
+aborted-with-solution warnings; usable incumbents are not proven optima.
+Reference robust maximum reported gap is 0.0213209. At 5,000 cases both cold
+static and robust fail all 12 months. Such zeros do not establish poor optimal
+policy quality. These are executions of a constrained solver budget.
+
+Warm starts
+All 15 warm rows have zero failed months, but nonzero and sometimes large gaps.
+Reference mean expected benefit across three seeds: greedy 206.30995,
+static 206.49633, multiperiod 208.93917. These three-seed descriptive means
+do not prove a general advantage. Multiperiod maximum reported gaps for seeds
+42/43/44 are 0.01450/0.79418/0.66726; low-capacity gap is 0.91249.
+At 5,000 cases warm static equals greedy benefit 400.79301; robust is 410.53281.
+Blank gap cells are unavailable, not zero or proof of optimality. Warm and cold
+runs differ in run order and possible host load as well as explicit incumbent
+initialization; this is not a controlled causal timing experiment.
+
+Fairness audit: feasibility is not effective service
+Warm fairness reports zero failed months and feasible=True in every month,
+but ten of twelve months select ZERO reviews. All 12 statuses are maxTimeLimit;
+maximum reported gap is 1.0. Only months 5 and 6 allocate reviews: 83 and 59,
+using 119.7258 and 119.6792 hours respectively. Total benefit 67.91892,
+32 realized diagnoses, 239.40505 analyst hours. Group allocations A/B/C are
+70/40/32; aggregate allocation disparity is 0.0213656. This is not evidence
+of an effective or optimal fairness policy. Zero selection satisfies the
+relative-share/disparity constraints; the initialized zero incumbent can remain
+when the limit expires (rare_models.py static warm-start rules).
+fairness_objective_loss=411.67082 sums same-state counterfactual incumbent
+differences; with time-limited solves it is NOT an identified pure causal cost
+of fairness or an optimal-objective difference. Cold benefit_lost_to_fairness
+likewise must not be read as a reliable fairness-cost estimate when both runs
+fail. Low disparity can be obtained by withholding service.
+
+Probability calibration/uncertainty semantics
+Independent 2,000-case calibration cohorts reduced synthetic probability MSE:
+  bias -0.15: 0.01577698 -> 0.00453757
+  bias +0.15: 0.02871403 -> 0.00430319
+Calibrated greedy benefits are 203.30392 and 203.18978. These are synthetic
+point-estimate diagnostics, not clinical calibration or uncertainty coverage.
+Raw cumulative and completed-review conditional coverage/count/scope are
+separate CSV fields. The latter is selection-conditioned, not population
+coverage. robust_radius is conditional remaining-evidence opportunity at
+solver entry, not a silently transformed raw cumulative interval.
+
+Visual review and limitations
+Directly inspected rare_methods.png, rare_sweeps.png, rare_replicates.png.
+All label results SIMULATED. Replicates display mean +/- SD (not a confidence
+interval). Sweeps mark failed months, but some failure labels overlap axes or
+each other; exact counts must be read from CSV. Its title mentions warm-start
+stars, but this baseline-produced figure predates the separate warm-start run
+and contains no such followup points. It was not overwritten afterward.
+Methods figure has unannotated zero bars for failed cold MILPs, and juxtaposes
+weighted benefit with diagnosis counts; it is not adequate standalone evidence
+without the failure table and metric definitions above. rare_fairness.png was
+generated from the cold reference, not the later warm fairness audit. No claim
+of direct inspection of that fourth figure is made.
+Historical artifacts and historical conclusions remain separate. Solver limits,
+few seeds, synthetic generator assumptions, and possible concurrent host load
+preclude claims of clinical efficacy, general policy dominance, or clean timing
+comparability. Full execution succeeded; optimality/effective fairness did not.
+
+Separate presentation correction (no scientific rerun)
+After all three processes finished, problems/v4/render-rare-review.py read only
+the saved benchmark/warm-start CSVs and baseline manifest. It created NEW
+research/results/rare-v4-f6877fd/plots-review-v1, refusing existing output paths.
+The process exited 0 in 5.34 seconds in a rendering window coordinated with the
+browser owner; no native performance measurement overlapped it. No original
+artifact, CSV, scientific source or manifest was changed. New directory contains
+10 PNGs and presentation_manifest.json identifying input SHA256, renderer SHA256,
+library versions and explicit scientific_reexecution=false.
+Methods now separate weighted benefit and diagnosis counts, with red failure
+labels/crosses for failed rows and a distinct valid-zero label where applicable.
+Each sweep has its own page and exact failed/total-month table, avoiding clipped
+point annotations. Saved warm followups are distinct stars and separately labeled
+table rows, not falsely joined to the cold sweep series. Directly inspected the
+methods and capacity review pages: labels and full tables are legible and the
+failure distinctions are visible. Other eight generated pages were not each
+independently visually inspected. This presentation correction does not cure
+solver limits or change the interpretation of any scientific results.

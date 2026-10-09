@@ -1,0 +1,62 @@
+{
+  "model_version": "cumulative-evidence-review-v2",
+  "source_sha256": {
+    "rare_experiments.py": "b2ff5bfee7257c49678b3589dc59b6c236e2a0cb480f502642ba5e3031333d14",
+    "rare.py": "344e4c74497c97b79bebbf7d933a7bdc6577ebcde70d468bdf20ad9007edb5f3",
+    "rare_evidence.py": "ecd9e1d04ab224931fc9bcb59e491bc1b5c6691f4003ec5fc874676a6045ddf6",
+    "rare_models.py": "0bac44d959afa4aba29d9d68c91c6e805017f1fdc364aa776c87d44058268957",
+    "solver.py": "f2e30ac6ac6284e607353092e6da05e94e0fb024d1b52918f32291f495a11cac"
+  },
+  "libraries": {
+    "numpy": "2.4.3",
+    "pandas": "3.0.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "pyomo": "6.10.1",
+    "highspy": "1.15.1",
+    "matplotlib": "3.10.9"
+  },
+  "python": "3.13.14",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "review_semantics": "A persistent latent threshold per case; failed completed reviews exhaust current cumulative evidence.",
+  "robust_radius_domain": "Remaining-evidence opportunity conditioned on prior completed reviews, not raw cumulative probability.",
+  "limitations": "Synthetic model and solver outcomes only; not clinical validation. Runtime depends on host and concurrent load.",
+  "data_source": "SIMULATED",
+  "base_configuration": {
+    "cases": 1000,
+    "months": 12,
+    "capacity": 120,
+    "seed": 42,
+    "dynamics": "mixed",
+    "discovery_rate": 0.08,
+    "uncertainty": 0.08,
+    "calibration_bias": 0.0,
+    "review_log_sigma": 0.55,
+    "clinical_weight": 1.0,
+    "cooldown": 3,
+    "max_reviews": 3,
+    "planning_horizon": 2,
+    "time_limit": 0.5,
+    "robust_radius": 0.12,
+    "fairness_min_share": 0.2,
+    "max_allocation_disparity": 0.03,
+    "fixed_interval": 12,
+    "enforce_urgency": false,
+    "forecast_mode": "trend",
+    "solver_warmstart": true
+  },
+  "reference_seeds": [
+    42,
+    43,
+    44
+  ],
+  "additional_scenarios": {
+    "scale_5000": {
+      "cases": 5000
+    },
+    "low_capacity": {
+      "capacity": 60
+    }
+  },
+  "solver_warmstart": true
+}
