@@ -1,670 +1,167 @@
 V4 current acceptance matrix — 2026-10-09
-Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
-This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Latest literal-clear dedup c5befee:776Node pass/build18.93s; focused23 exact
-single passes56141.697ms. Quiet forwardcompact DUd88ebf/DIU00FJV on RTX3070Ti:
-native40 typing32/48ms,docks48/32ms; strictgate1 (48ms upperbound52 for Immersive
-typing and Studio dock). Schema100gate0:feedback49/58.5ms,editRAF .993650794/
-.993630573. Diagnostics off/zero fallbackGETs/all firstsamples. Root reran gates.
-Reports:test-results/v4-{publisherfocus|forward-native|forward-schema}-DUd88ebf-
-c5befee-report.json. AC42 still open; no causal/repeated-certification claim.
-AUT22/AC22 freshness correction3f074c9:783Node pass/build19.66s,
- index-DXiaOSed/Scene-C3xB7q9_. Explicit automatic-layer validity blocks old
- meshes, queued picking and delayed hover; Symbol capabilities stay out of
- scientific archives. Same four-case browser diagnostic57238 passes13408.26ms;
- root checker0 violations, baseline checker retains2 violations. This is bounded
- raycast evidence, not unsampled/physical-display proof. Broader37 regression
- now passes strict2partition union (81782.873ms); separate2 Html/tooltip cases
- pass6381.392ms with positive visible preflight/no pointerevents/no sampled DOM
- or raycast violations. Root independently reran both checkers. Full384/86files
- now running48303 on this frozenruntime; do not call it complete yet.
- Report:test-results/v4-scenepublication-DXiaOSed-3f074c9-report.json.
-Original AUT22/AC22 freshness defect: baselinec89 real-browser raycast diagnostic
- observes a disabled automatic guide still pickable for one sampled RAF after
- local analysis is committed pending AND null output has already published.
- Both layouts reproduce; next sample removes it. This is a scene-bridge
- eligibility gap, not proof of stale physical pixels. Source fix and original
- reproduction verification are recorded above; additional UI checks pending.
- Report:test-results/v4-scenepublication-Cv1bYjaf-c89fcc1-report.json (4/4 complete
- diagnostics, no caps/errors/drops, software renderer). Laterc5 clear-dedup
- targets redundant draft render work and does not claim to fix this defect.
-Latest measured draft-batch runtime60fe9cc/source342e600: C8eAhSmT/IqxnqxP8,
- root770Node5239.2028ms/build19.39s. Original focus71411:21pass/2fixture failures
- (archive dialog occluded recovery export); test-only9e803e1 closes that dialog
- normally. Same-runtime corrected76709:23/23pass67755.015ms. Quietpair84442
- terminal0: native40complete strictgate1 typing64/48ms upper68/52, docks40/32
- pass; schema100strictgate0 feedback55.2/67.5ms, editRAF .987301587/.993710692.
- Actual renderer BOTH captures NVIDIA RTX3070TiLaptop D3D11, not historical
- IrisXe: do not attribute cross-checkpoint timing differences to runtime alone.
- Explicitforward/production-compact, diagnostics off, zero fallbackGETs. Reports
- test-results/v4-{batchfixed|forward-native|forward-schema}-C8eAhSmT-60fe9cc-report.json.
- Later e8d44f4 saved-status correction excluded. AC42 <50ms remains unproven.
-Newest full browser checkpoint: frozenbe0836d/source5a12190 ChOseXTW/Ex-0YGQC,
- session97348 terminal0. Strict380/380 unique cases across85files/21fresh-server
- partitions, no duplicates/reporterrors/skips/flaky/retrymasking. Each expected
- pass has exactly one actualpassed attempt. Wallspan1048517.718ms. Reports
- test-results/v4-full-ChOseXTW-be0836d-part1-report.json through part21.
- Includes explicit benchmark sampling cases under softwarefunctional conditions,
- not quietperformance acceptance. Later60fe9cc draftbatch/new4tests excluded.
-Latest shared-reader runtimebe0836d/source5a12190: index-ChOseXTW/Scene-Ex-0YGQC,
- root766Node4904.94ms/build19.31s. Focus19683 exact22/22pass50472.394ms includes
- real-worker partial binding and four archive cases. Quietforwardcompact16328:
- native40complete typing72/128ms upper76/132 stillfails, docks40/32pass; schema100
- gate0 feedback59.3/57.9ms editRAF .974110032/.960912052. SameIrisXeD3D11/all
- diagnostics off. No observed typinggain versusc189 or overallAC42 completion.
- Reports v4-readerfocus and v4-forward-{native|schema}-ChOseXTW-be0836d under
- test-results (readerfocus also has -ChOseXTW-be0836d-report.json suffix).
-Latest measured selection-only binding c189a52: index-CMiBhUpj/Scene-B1Jw1RDd.
- Real-worker hold tests8cfd977 bothlayouts verify retainedmotifs, pendingrange
- layers, exact partial/full archives and DNA-change invalidation. Focus12114
- passes18/18 unchanged. Quietforwardcompact74846: native40complete strictgate1
- typing72/128ms upper76/132; docks40/32pass. Schema100strictgate0 feedback56.8/
- 56.4ms, editRAF .9708737864/.9775641026. No typinggain/overallAC42claim.
- Reports test-results/v4-{partialfocus|forward-native|forward-schema}-CMiBhUpj-
- c189a52-report.json. Any newer projection-reader candidate is excluded from
- this frozen checkpoint until separately built/verified. Full376 remains118c.
-Current selection-only partial runtime c189a52, test harness HEAD304b80a:
- root repeated full Node suite:761/761 pass, zero failures/skips,4946.7032ms.
- Previous build19.52s:index-CMiBhUpj/Scene-B1Jw1RDd/Training-Dc57ncDZ;
- worker-C293VYb6. Ready selection-independent layers can remain visible during
- selection refresh; range-dependent summaries/guides/primers stay pending or
- stale, with immediate failure/source/refresh/replay invalidation. See
- selection-only-partial-binding.txt. Real-browser verification and quiet latency
- measurement of this runtime remain pending. The full376 browser result below
- belongs to118c, not this revision. No new AC42 completion or speedup claim.
-Latest per-track projection runtime4a87d0e: index-D03sH-WK/Scene-Uatd_H-K,
- root754Node pass5052.8766ms/build19.96s. Focus27544 passes22/22. Quietforward
- compact47045: native40complete typing72/112ms upper76/116 stillfails50ms,
- docks40/32pass; schema100passes proxy budgets feedback61.7/65ms and editRAF
- .957377049/.967741935. IntelIrisXeD3D11, diagnostics off, exactcanonicaltargets
- verified. Reports v4-forward-{native|schema}-D03sH-WK-4a87d0e-report.json.
- No demonstrated typing gain or overallAC42 completion; full376 remains118c.
-Latest reverse-complement runtimeb8eddd4 (source95df425):
- Explicit forward follow-up65425: native40complete typing56/112ms and Studio
- dock48ms still fail strict50ms (quantization upper60/116/52). Schema100passes
- proxy budgets: feedback61.9/81.8ms, editRAF .970967742/.970873786. Reports
- v4-forward-{native|schema}-D4Q6KB9e-b8eddd4-report.json; compact/IrisXe/all
- diagnostics off. This does not establish overallAC42 or repeated no-regression.
- Assets index-D4Q6KB9e/Scene-_9k5LBzc,750Node pass4943.9871ms/build18.76s. Focus82252 passes21/21
- in41528.766ms. Explicit reverse-strand compact native pair old2bec->newb8:
- typing p95Studio104->56ms/Immersive168->136ms; both still fail<50ms.
- Reverse schema feedback111.3/141.6->87.1/86.5ms, editRAF fractions
- .848360656/.843621399->.888888889/.907473310 still fail. All100 windows and
- canonical edits verified. Same IntelIrisXeD3D11, diagnostics off; single ordered
- pair, not repeated statistical certification and NOT forward relabeling.
- Original reverse schema boundary-clamp fixture failure retained; test-only
- 0c2a7d3 mirrors pan sign without changing counts/steps/assertions. AC42 open.
-Latest guide output eligibility runtime2bec: index-BF1fhYgv/Scene-DuWryvw6,
- root744Node pass5136.8037ms/build19.54s. Focus95491 passes20/20 in38006.396ms
- across both-layout eligibility/pending/history/selection, automatic and proposal
- cases. Exact-test negative control21840 fails both layouts on prior118c:
- unknown-tool-false-guide renders instead of the valid guide. New build retains
- failed-output inspection/export without activating its scientific geometry.
- Reports:v4-eligibilityfocus-BF1fhYgv-2bec-report.json and
- v4-eligibilitybaseline-Co3Txoaw-118c7b5-report.json under test-results.
- This targeted newer-build result does not relabel the full376 below; no new
- quiet performance measurement. Baseline failures remain preserved.
-Latest guide freshness118c7b5: index-Co3Txoaw/Scene-Cz1f5GwM, root742Node
- pass4843.5266ms/build19.31s. Focus18pass39708.608ms plus test-onlyffdd1f5
- inspectedhistory2pass6587.267ms. Both pendingguide2 and history2 fail old0c
- negativecontrols on actual stale/future guide visibility; failures preserved.
- Full session76754 now terminal0:376/376 unique cases across83files and21
- fresh-server quota partitions. Strict union requires expectedStatus passed
- and exactly one actual passed attempt; no duplicates/errors/skips/flaky cases.
- Reports:test-results/v4-full-Co3Txoaw-118c7b5-part1-report.json through part21.
- Wall span1028898.577ms. Frozen118c plus test-onlyffdd1f5 overlay; later guide
- output eligibility changes are excluded. Software functional verification,
- not a new quiet performance verdict. Prior full370 below remains historical.
-Latest scene memo checkpoint0c93516: index-C-Y8W2KQ/Scene-D3g-Jo91, root738Node
- pass4831.7474ms/build18.50s. Focus67601 exact21/21pass43355.950ms covers evidence
- picking/zero-missing/transcriptsegments/strands/selection/camera/sharedscales.
- Quiet compact55491 captures: nativegate1 typing64/120ms upper68/124 fails50ms,
- dockpasses; schemagate0 proxy budgets pass100validwindows,feedback61.9/71.9ms,
- editRAF .9605263158/.9644012945. All diagnostics off, IntelIrisXeD3D11. This
- is NOT demonstrated typing improvement or overallAC42 completion. Full370
- below retains earlier1bb runtime scope; newer21 focus is not a newfullrun.
-Previous full functional checkpoint: frozen runtime1bb9fdd, index-Dgo3tktc /
- GenomeScene-C6g3WPV6, session36999 terminal0. All370 unique browser cases pass
- across21 fresh-server partitions. Root independently repeated the strict union
- checker: no duplicates, report errors, skips, flaky cases or retry masking.
- Reports:test-results/v4-full-Dgo3tktc-1bb9fdd-part1-report.json through part21.
- Wall span1017430.520ms; summed report durations987411.693ms. This is functional
- software-renderer evidence, not native performance acceptance. Newer structure
- correspondence export runtime1958368 and browser testb5482ab are excluded;
- root731Node pass4714.9192ms/build18.98s, index-BGdOpFub/Scene-DEdBRbkQ.
- Focus71423 now passes26/26 in69232.445ms (neworigin2/manualAF4/history2/
- policy14/archive4), no skips/flaky/errors. This targeted newer-build evidence
- does not relabel the older full370. Historical pending-full statements below are superseded only
- for this exact frozen1bb census. AC42 and human/device/provider gates stay open.
-Retained restored runtime1bb9fdd: index-Dgo3tktc/Scene-C6g3WPV6; root725Node
- tests pass4719.2592ms/build19.57s. Only two comment lines differ from6dd source,
- not byte-identical assets. Focus64996 passes10/10 in25262.539ms. Separate
- PHASE46736 complete/no drops/errors (render915/commit583/trigger381/worker39),
- diagnostic only. Full370/80files now passes21fresh-server quota partitions on
- exact1bb, session36999 terminal0; strictunique/exact-single-pass auditclean,
- no skips/flaky/errors/duplicates (wallspan1017430.520ms). Separate TIMELINE44246
- complete18402155bytes/no loss or truncation, diagnostic only. Newer AF origin
- source/test changes are not included. Prior full362 retains older5c97scope.
- Prior quiet/native failures and transition proxy passes below
- retain their original source/sample scope; AC42 remains incomplete.
-Scheduling counterfactual5a91106 (immediate, NOT retained final scheduling):
- smoke14pass. Quiet B1/A2/B2 comparisons retain exact source/renderer/protocol:
- B1 immediate editRAF .933110/.940000 fails; A2 transition .970968/.980831
- passes; B2 immediate .939597/.950820 failsStudio. Native typing still fails
- every arm (B1 56/120ms, A2 64/120ms, B2 64/120ms). Existing A1 transition
- proxy pass retained. Root selects transition restoration for sampled frame
- behavior, not a demonstrated typing fix. All six capture reports preserved;
- chronology6de5fcc records fullmetrics/order. Restoration verification pending.
-Newest experimental runtime:5a91106, index-CfYwdKVb / Scene-CERQ1H8x.
- Root725Node tests pass4713.8919ms; build19.75s. Same publication/ownership/export
- refactor as6dd8c23, but only ready-result scheduling changed to immediate apply
- for a controlled priority comparison. Functional14 smoke passes; alternating
- comparison is terminal as above. Immediate scheduling is not retained; no
- typing speedup or overall performance completion claimed.
- See ready-publication-priority-comparison.txt; previous evidence retains scope.
-Previous runtime integration:6dd8c23, index-D-jTTjeT / Scene-N-ALOjMg.
- Root725Node tests pass4626.2936ms; production build18.74s. Ready automatic
- result presentation is interruptible, while invalidation remains urgent. Shared
- display/export projection has retained-old-implementation oracle coverage.
- Mounted React tests caught and fixed eager-update replay across a source-release
- change; stale owned snapshots retain provenance but are not active export tracks.
- Browser26 unique cases pass across original24clean/2fixturefail and corrected2
- (test-onlycc0083c retains exact canonical post-edit mapping and zero measurements).
- Original75529failure retained; corrected report6850.876ms. This is not a single
- uninterrupted clean26. Quiet compact native50553 stillfails: typing56/136ms,
- upper60/140, dockpasses. Separate compact schema61137 passes DOM/RAF proxy gate
- in this sample: feedback66.2/68.7ms, editRAF0.9540983607/0.9642857143,100valid
- windows. Discrete50ms gate remains unmet; no overallAC42 or speedup claim.
- See ready-result-transition-experiment.txt for scope and limitations.
-Previous runtime integration:526b800, index-DAK8Fjnu / Scene-C7gr_Xwc.
- Root719Node tests pass4596.0652ms; build19.14s. Exact accepted edit-ID history
- clears already-saved presentation drafts even when a collaborator advanced the
- sequence. Final pending-save completion now rechecks authoritative editor text.
- Recovery storage remains separately owned. Expanded16 browser cases56671 pass
- 16/16 in34209.503ms, including both-layout disconnected-WebSocket/coalesced
- HTTP snapshot cases. Negative control28714 on priorf59928c fails both cases:
- textarea retains own edit after accepted collaborator DNA and journal cleanup.
- Same assertions pass526b800; original failure reports preserved.
- Separate compact native PHASE43541 complete:true attribution, render881/
- commit578/trigger382/worker39, no drops/errors, sampling1/1pass14.8s. This is
- instrumented diagnostic evidence, not new quiet performance acceptance.
- No new performance acceptance claim; preceding quiet gates below still fail.
-Previous runtime integration: f59928c, index-ChgKNrvN / Scene-CdLXPhUg.
- Root717Node tests pass4667.9996ms; production build18.61s. Exact acknowledged
- draft cleanup now batches with accepted document publication. Existing operation
- IDs distinguish newer queued drafts even when their text matches an older ack;
- durable recovery and request ordering are unchanged. Frozen focused recovery
- 40774 passes14/14 in34051.188ms; independent exact-single-pass checks pass.
- Quiet production-compact native99786: Studio typing48ms (upper52), dock64ms
- (upper68), Immersive typing120ms (upper124); strict gate EXIT1.
- Quiet compact schema64133:100valid windows, feedback64.7/66.5ms passes100ms;
- editRAF Studio0.9292929293 fails0.95, Immersive0.950166113 passes this sample.
- Strict schema gate EXIT1, independently repeated by root. Reports use prefixes
- v4-ackfocus-, v4-nativecompact-, v4-schemacompact-ChgKNrvN-f59928c.
- All runners terminal. Subsequent source review found coalesced collaborator
- acknowledgment can retain an already-saved draft, and editor pending completion
- can miss authoritative text reconciliation. These are corrected and verified
- in526b800 above; the14 earlier cases alone did not prove those scenarios.
- Previous archive/full-suite and quiet performance results below retain their
- original build scope. See compact-frame-trace-9637db9.txt and
- tests/acknowledged-local-draft.test.js for trace and lifecycle coverage.
-Previous source integration: runtime9637db9, index-Bkje5SOr / Scene-Cy7BaCRV.
- Root714Node tests pass8505.7591ms, build19.10s. Archive source summaries now
- distinguish stored-document from displayed-evidence contexts and disclose mixed
- or conflicting identities. Original snapshots/checksum format remain intact.
- Archive browser2291 passes4/4 in17485.468ms (test-only3e27102 overlay): both
- layouts preserve stored hg38/chr11 provenance separately from displayed
- mm39/chr7 interval/sourceversion, plus original inert archive round trips.
- The completed full362 run below remains frozen5c97ce4; it cannot certify this
- later archive correction. Quiet performance and human/device gates remain open.
- Separate9637 nativecompact timeline diagnostic82061 completed40observations;
- exact-name discovery found no cc/viz/gpu matches; raw discovery was not saved.
- The trace does contain composite cc category groups and matched presentation
- flows (see compact-frame-trace-9637db9.txt); absence of exact-name matches does
- not prove compositor tags unavailable. Trace complete17953349bytes/no loss or
- truncation. Instrumented typing64/120ms cannot replace quiet acceptance gates.
+Authority: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4–12.
+This is a requirement/evidence map, NOT a declaration of complete acceptance.
+Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
+Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Latest functional checkpoint: runtime5c97ce4, index-fh9-PlQI / Scene-DhcwroJp.
- Root707Node tests pass5173.6886ms, build18.51s. Focus49906 passes6/6 in86.017s:
- mounted resources2, saved/historical FASTA/BED/VCF2, evidence archives2. Explicit
- test-onlyb37a532 overlay. Original81resource54105 failed final empty FASTA and
- remains preserved; corrected shared authoritative export now passes unchanged
- resource export assertions. Full362/79files passed20quota partitions, session
- 50088 terminal0. Strict unique union and independent exact-single-pass checks
- passed: no duplicates/reporterrors/skips/flaky or expected-failure masking.
- Wall span1008334.299ms, summed report durations979716.681ms. This certifies
- that frozen functional census only, not later9637archive changes or performance.
- Latest quiet performance is below.
+Status convention
+I/D: implementation and direct relevant assertions inspected; NOT every variant
+     certified, nor a claim every named test passed the newest runtime.
+I/P: implementation present, complete acceptance only partially evidenced.
+OPEN: required measurement or validation remains unestablished.
+Test names below refer to e2e/ unless prefixed tests/. All AC01–27 map respectively
+to AUT01–27. Layout and cross-cutting mappings are explicit below.
 
-Current protocol-aware checkpoint: runtime81f9cbb
- - Integrated701Node tests pass4685.8942ms; build19.45s:
-   index-yXsGG8lN / GenomeScene-pPCOPPUB / TrainingPanel-Dvj2qjnv.
- - Focus21199 passes13/13 in38.5s (automatic8, variants2, compound3).
- - Quiet production-compact native82305: typing64/120ms upper68/124 fails50ms;
-   dock passes. Report v4-nativecompact-yXsGG8lN-81f9cbb-report.json.
- - Quiet compact schema85081:100valid windows, feedback67.7/74.1ms passes100;
-   editRAF0.922034/0.918644 fails0.95 both. Report
-   v4-schemacompact-yXsGG8lN-81f9cbb-report.json. Both strict gates EXIT1.
- - Separate compact PHASE14951: native160calls, render960/commit647/trigger404/
-   worker39, no drops/errors, attributionComplete=true. Report
-   v4-compactphase-yXsGG8lN-81f9cbb-report.json. Diagnostic, not acceptance.
- - Resource diagnostic opt-in absent in these checks; new moving-viewport
-   resource browser coverage is authored but not yet executed. Same scientific
-   scope and mocked compact protocol, not real-server latency. All runners
-   terminal; latest full regression remains pending. Prior evidence retained.
+Checkpoint boundary (do not combine different runtimes into one certification)
+- Runtime 3f074c9: 783 Node tests pass; production build 19.66s;
+  index-DXiaOSed / Scene-C3xB7q9_. Original scene diagnostic 4 complete, separate
+  stationary-hover Html diagnostic 2 complete, and focused regression 37 pass.
+  Both diagnostic checkers report zero sampled violations; positive preconditions
+  and bounded observations do not prove unsampled physical display behavior.
+- Full run 48303 is terminal: independently audited 384 unique exact passes,
+  no report errors, across 21 fresh-server partitions on frozen 3f074c9.
+  Reports: test-results/v4-full-DXiaOSed-3f074c9-part1-report.json through
+  part21-report.json. This functional run is not quiet performance certification.
+  Prior be0836d full380 remains historical, not the current checkpoint.
+- HEAD 0e98 resource-counter addition has focused tests only at this checkpoint;
+  integrated build/new automatic-scene lifecycle 2 cases are pending. Neither
+  those cases nor new counter code are included in frozen 3f full verification.
+- Latest quiet measurement is c5befee, NOT 3f: RTX3070Ti Laptop D3D11, forward
+  production-compact mock acknowledgment, diagnostics off. Native typing p95
+  Studio/Immersive 32/48ms; dock 48/32ms. Strict gate FAILS because the 48ms
+  quantization upper bound is 52ms. Schema proxy feedback 49/58.5ms and frame
+  fractions pass. AC42 remains OPEN. New 3f quiet timing has not been measured.
+  Reports: test-results/v4-forward-{native|schema}-DUd88ebf-c5befee-report.json.
+  Mock acknowledgment shape matches compact protocol; real disk/network latency
+  is not measured by that fixture.
 
-Previous protocol-aware checkpoint: runtimeca72aaf
- - Integrated695Node tests pass4622.0437ms; build18.89s:
-   index-C4Sgc2FD / GenomeScene-_HALq9d9 / TrainingPanel-4v8QzS-X.
- - Focus53138 passes13/13 (automatic8, reference ownership2, compound3),35.7s.
- - Quiet production-compact native84504: typing64/112ms (upper68/116), both
-   fail<50ms; dock passes. Report v4-nativecompact-C4Sgc2FD-ca72aaf-report.json.
- - Quiet compact schema32843:100valid windows, feedback69.7/77ms passes100;
-   editRAF0.921502/0.925926 both fail0.95. Report
-   v4-schemacompact-C4Sgc2FD-ca72aaf-report.json. Both strict gates EXIT1.
- - Separate compact PHASE8397: native160calls, render962/commit651/trigger401/
-   worker39, zero drops/errors, attributionComplete=true. Report
-   v4-compactphase-C4Sgc2FD-ca72aaf-report.json. Instrumented, not acceptance.
- - Scientific scope and explicit mocked compact protocol unchanged. No claim
-   of demonstrated typing compliance or real-server latency. Prior measurements
-   retained below; latest full regression awaits separate scheduling.
+Workflow requirements
+AC01 AUT01 I/D — Source/revision-bound resume and indel mapping; unresolved targets
+  retained: v4-resume-target, v4-continuity, tests/session-resume.test.js.
+AC02 AUT02 I/D — Latest-only search, explicit choice, composition guard:
+  v4-continuity and v4-gesture-cancellation.
+AC03 AUT03 I/D — Edited/annotated construct A survives browsing B and return:
+  v4-continuity, v4-reference-ownership.
+AC04 AUT04 I/P — Catalog/sample/support/source controls and validated adapters:
+  v4-evidence, tests/evidence-routes. Not exhaustive live hub/schema metadata.
+AC05 AUT05 I/D — Enabled evidence source identity and viewport loading:
+  v4-evidence, tests/evidence-viewport/cache/broker; no implicit DNA replacement.
+AC06 AUT06 I/D — Bounded completion/retry and honest coverage:
+  tests/evidence-completion/cache/broker, v4-evidence-archive.
+AC07 AUT07 I/D — Explicit compatible scale locks and signed/zero/missing values:
+  v4-transcripts-scales, v4-reference-records, v4-evidence-archive.
+AC08 AUT08 I/D — Detected/staged imports, ambiguity and explicit application:
+  v4-import-staging, v4-continuity, tests/import-detection/evidence-import.
+AC09 AUT09 I/D — Native/scene selection ownership and first-character behavior:
+  scene-selection, inline-editor, editor-boundaries, v4-gesture-matrix.
+AC10 AUT10 I/D — Caret/selection, camera and intentional zoom synchronization:
+  v4-editor-selection-zoom, editor-viewport, v4-camera-layout.
+AC11 AUT11 I/D — Exact annotation placement and cancellation without ghosts:
+  annotation-lifecycle/freeform, v4-gesture-matrix.
+AC12 AUT12 I/D — Coordinate-aware differences/edits and operation identity:
+  tests/coordinate-model, edit/difference tests, v4-compound-recovery.
+AC13 AUT13 I/D — Versioned motifs, explicit background/threshold/ambiguity and
+  statistical scope: scanner oracle/incremental tests, v4-automatic.
+AC14 AUT14 I/D — Selection denominators and configurable candidate ORFs:
+  tests/local-orfs/automatic-analysis, v4-automatic.
+AC15 AUT15 I/D — Phase/strand-aware transcript/CDS/reference models and imports:
+  tests/transcript-model/reference, v4-transcripts-scales.
+AC16 AUT16 I/D — Bounded transcript/variant consequences with uncertainty:
+  tests/transcript-frame-disruptions/variant-consequences, v4-variants.
+AC17 AUT17 I/D — PAM/orientation/scope-aware local guides:
+  tests/local-guides/guide-geometry/presentation, v4-automatic.
+AC18 AUT18 I/D — Genomic/spliced primer geometry and separate exon selection:
+  transcript-primer projection tests, v4-transcripts-scales.
+AC19 AUT19 I/D — Linked inputs versus manual per-tool drafts/ownership:
+  v4-tool-parity, v4-tool-draft-preservation, analysis-binding/catalog tests.
+AC20 AUT20 I/D — Typed immutable results and explicit applicable proposals:
+  result-layers/proposal tests, v4-analysis-jobs, v4-proposals, tool parity.
+AC21 AUT21 I/D — Explicit protein correspondence, mmCIF coordinate availability,
+  immutable evidence/current-query origins: v4-structure-policy, structure
+  export tests and structure-correspondence browser cases; no live AF3 claim.
+AC22 AUT22 I/D — Exact dependencies, partial/pending versus frozen results and
+  immediate scene eligibility: local-layer/binding/memo tests, v4-automatic,
+  selection-only-partial-binding.txt, automatic-scene-validity-barrier.txt.
+  3f original + Html diagnostics verify sampled stale-guide correction.
+AC23 AUT23 I/D — Durable manual/armed jobs, idempotent unknown recovery,
+  monitor versus cancellation distinction: v4-analysis-jobs,
+  v4-unknown-computation, policy/provider tests. BLAST cancel unsupported.
+AC24 AUT24 I/D — Exact-ID durable recovery, lost acknowledgment and conflict
+  preservation: v4-compound-recovery, compact/native recovery suites.
+AC25 AUT25 I/D — Deliberate collaboration follow and local-intent pause:
+  v4-compound-recovery and collaboration helpers; not arbitrary topology proof.
+AC26 AUT26 I/D — Adaptive/fallback UI and renderer/gesture recovery:
+  v4-layout, v4-gesture-cancellation, v4-graphics-draft-recovery.
+AC27 AUT27 I/D — Coherent checksummed inert archives and executed-input exports:
+  v4-evidence-archive, v4-producer-lineage, all-tool historical/export parity.
 
-Previous protocol-aware checkpoint: runtime328f7b8 (edit-only copy-on-write)
- - Integrated693Node tests pass4469.9036ms; build19.71s:
-   index-Bop_MjCi / GenomeScene-Dx_TNWAc / TrainingPanel-BljLKrGM.
- - Focused30/30 pass in two fresh-server partitions: collaborative undo4,
-   compound recovery3, native orientation4, compact recovery8, long selection11.
-   Reports v4-cowfocusA-Bop_MjCi-328f7b8-report.json and focusB counterpart.
- - Quiet production-compact native80644: typing64/128ms (upper68/132), both
-   fail<50ms; dock passes. Report v4-nativecompact-Bop_MjCi-328f7b8-report.json.
- - Quiet production-compact schema57565:100valid windows, feedback69.2/64.9ms
-   passes<100; edit RAF0.900000/0.918644 both fail>=0.95. Report
-   v4-schemacompact-Bop_MjCi-328f7b8-report.json. Scientific scope unchanged.
- - Separate compact PHASE12888: native160calls, render966/commit651/trigger403/
-   worker39, no drops/errors; attributionComplete=true. Report
-   v4-compactphase-Bop_MjCi-328f7b8-report.json. Diagnostic, not acceptance.
- - Proven model-copy reduction is NOT demonstrated typing improvement. Protocol
-   remains explicit mocked production compact shape, not real-server latency.
-   Previous legacy and compact reports remain preserved. Both strict gates fail;
-   all runners terminal. Full latest-runtime suite awaits separate scheduling.
+Layout requirements
+AC28 LAY10 I/D — Matched visual review: visual-comparison/README.txt. Static
+  captures do not imply human product signoff or exhaustive interaction.
+AC29 LAY04/05/09 I/D — One document/history across layouts: v4-layout-compound.
+AC30 LAY04/06 I/P — Draft/composition-preserving queued layout changes:
+  v4-gesture-cancellation. Native OS IME candidate-window validation remains.
+AC31 LAY06 I/D — Both-layout select/pin/freehand cancellation matrix:
+  v4-gesture-matrix. Synthetic pointer cases are not physical-touch proof.
+AC32 LAY04/05 I/D — Camera pose/target/aspect and off-center base retention:
+  v4-camera-layout demand snapshots, not merely retained canvas identity.
+AC33 LAY05/09 I/D — Owner/revision-safe completion and bounded connections:
+  v4-compute-ownership, v4-analysis-jobs, mixed/resource socket assertions.
+AC34 LAY01/02/03 I/D — Entry/invitation/preferences across resize/reload/fallback:
+  v4-layout-entry and layout tests; collaborator layout remains private.
+AC35 LAY07/08/10 I/P — All 17 optimization + 3 research tools in both layouts:
+  v4-tool-parity; AF/pretrained/manual/proposal/export suites add workflows.
+  Complete physical-touch/assistive-technology and live-provider matrices remain.
+AC36 LAY04/09 I/D — Independent arrangements, card placement and clearance:
+  v4-layout-compound, v4-accessible-arrangement, preferences tests.
 
-Previous protocol-aware checkpoint: runtime3b00964 / test overlay6d1887e
- - Integrated690Node tests pass4639.1105ms. Runtime build19.42s:
-   index-Cy01vmt0 / GenomeScene-Bswiv2UK / TrainingPanel-BGuGHCRE.
-   Disabled-marker focused75213 passes11/11 (automatic8, compound recovery3).
- - App requests compact:true; real server successful response is event+revision.
-   Historical mocks instead returned event+workspace. Explicit fixture modes now
-   preserve that legacy default and separately model production compact success.
-   Both are route mocks, not real-server disk/network latency measurements.
- - Quiet production-compact native69796: typing64/56ms (upper68/60), both fail
-   <50ms; dock passes. Responses~498bytes, compact flags/shape/revisions valid,
-   no full-workspace fallback. Report v4-nativecompact-Cy01vmt0-3b00964-report.json.
- - Quiet production-compact schema45209:100valid windows, feedback63.9/61.5ms
-   passes<100; edit RAF0.889680/0.879004 both fail>=0.95. No protocol errors.
-   Report v4-schemacompact-Cy01vmt0-3b00964-report.json. Scientific scope unchanged.
- - Separate legacy-full-snapshot PHASE17182: trigger/native/worker streams
-   complete,2 render records dropped; diagnostic only. Responses~1.10MB.
-   Report v4-bridgephase-Cy01vmt0-3b00964-report.json. No comparison substitutes
-   an instrumented run for a quiet result. All runners terminal at checkpoint.
- - Both modes remain below performance acceptance. Human/device/provider gates
-   below remain open; neither protocol mode certifies the complete application.
+Cross-cutting requirements
+AC37 AUT03/13/22 I/D — Reference B analysis cannot mutate project A:
+  actual-worker v4-reference-ownership, explicit construct creation.
+AC38 AUT20/22/23 I/D — Immutable owner/input results across late/reordered work:
+  v4-compute-ownership, delayed-import ownership tests.
+AC39 AUT05/06/07/27 I/D — Zero/missing/partial/unknown evidence plus exact source
+  origins survive archive/import: v4-evidence-archive and provenance helpers.
+AC40 AUT13/22 I/D — Dependency reuse does not bypass binding/source currency:
+  execution/dependency memo, lineage/binding tests and worker-count assertions.
+AC41 AUT20/24 I/D — Stale proposal cannot apply; separate construct explicit:
+  v4-proposals, exactly one valid edit with no implicit scientific rerun.
+AC42 AUT22/26 LAY05 OPEN — Latest strict native acknowledgment gate still fails.
+  Schema proxy budgets pass only declared measured workload; no physical-frame
+  or minimum-device certification. See checkpoint boundary and benchmark docs.
+AC43 AUT06/23/24/26 LAY05 I/P — Mixed recovery40 and historical paced20-minute
+  80-cycle workload; mounted 96-entry cache eviction/reuse/refetch, margin retry,
+  exact service listener returns and durable drafts: mixed-resource-recovery-
+  coverage.txt, live-resource-validation-plan.txt, v4-live-resource-bounds.
+  New automatic scene subscriber lifecycle is authored, not yet browser-verified.
+  These are finite declared workloads, not all-day/heap/all-subscription proof.
+AC44 AUT23 I/D — Explicit exact-input automatic policies, durable dispatch,
+  budgets/expiry/revoke and no DNA autoaccept: automatic-computation-policy
+  tests, policy routes, v4-structure-policy. Manual remains the default.
 
-Previous quiet legacy-full-snapshot checkpoint: runtimee2c10dc
- - Latest integrated Node suite683/683 passes4537.9475ms. Runtime build19.49s:
-   index-BaNgsXGD / GenomeScene-BBr2reYY / TrainingPanel-5qbIUylB.
- - Full frozenb277391 regression39786 terminal0:356unique passes across20fresh
-   server partitions,965868.7649ms,0duplicates/reporterrors/skips/flaky. Root
-   independently verified every case expectedStatus=passed and exactly one
-   actual passed attempt. This covers the preceding runtime, not later cache fixes.
- - New8a focused93322 passes7/7 in51.1s: automatic controls and stronger AC43
-   quick40-cycle recovery, including journal removal, manual draft after reload,
-   interval lifetimes. AC43 uses explicit test-only0ef9cd4 overlay.
- - Earlier8c focused29822 passes24/24, including new exact JASPAR profile toggle
-   and restoration checks in both layouts (test-only02af2ed overlay).
- - Lateste2c focused88988 passes21/21 in53.7s: evidence, exact targets, scales,
-   camera, cross-geometry and editor-selection checks. No diagnostic flags.
- - Quiet native77597: typing56/120ms (upper60/124) still misses<50ms; dock passes.
- - Quiet schema2 session4039:100valid windows; feedback64.2/64.8ms passes<100ms.
-   Edit RAF<=33ms fraction Studio96.0526% passes95%; Immersive94.3709% misses.
-   Root reran strict gates: Immersive editRAF and both native typing groups remain
-   the only metric failures. No minimum-device or physical-display certification.
- - Reports:test-results/v4-schema2-BaNgsXGD-e2c10dc-report.json and
-   test-results/v4-eventtiming-BaNgsXGD-e2c10dc-report.json. All runners terminal.
- - Human pilot, physical IME/touch/assistive technology, minimum-device profile
-   and live full AF3 backend validation remain open. No full completion claim.
-
-Previous direct-dispatch checkpoint: runtime b277391
- - 652/652 Node tests and production build pass; assets index-CPl5udSz /
-   GenomeScene-rn1tPcV0 / TrainingPanel-iQAbD_f6. Focused browser24/24 passes
-   automatic updates, source ownership, transcript/catalog/scales and pretrained
-   historical ownership. Full356 passed on earlier17182bb, not this runtime.
- - Quiet native typing p95 Studio56ms / Immersive120ms misses <50ms;
-   upper quantization bounds60/124ms. Dock groups pass.
- - Quiet schema2 validates100windows and40exact edits. DOM feedback p95
-   62.5/64.9ms meets <100ms. Edit RAF<=33ms fractions94.0%/94.7368% miss95%.
-   These are rendering-update/DOM/RAF proxies, not physical display certification.
- - Separate observer-only diagnostic completed:8 long-animation-frame entries,
-   zero reported drops/errors. Instrumented results cannot replace quiet gates.
- - Human pilot, physical IME/touch/assistive technology, agreed minimum-device
-   certification and live full AF3 backend validation remain unestablished.
- - Exact reports and terminal sessions: verification-expanded-2026-10-09.txt,
-   section Direct analysis dispatch checkpointb277391. No browser runner remains
-   active at this checkpoint. Performance attribution/optimization continues.
-
-Historical integrated checkpoints (retain provenance; not current pending status)
- - Full frozen17182bb browser regression completed:356/356 unique cases pass
-   across20 fresh-server partitions,0duplicates/reporterrors/skips/flaky/unexpected.
-   Session62612 terminal0; elapsed across partitions913755.058ms. Root repeated
-   the union check and verified every case has exactly one actual passed result
-   with expectedStatus passed (no expected-failure or retry masking). Reports:
-   test-results/v4-full-DEwEMWEN-17182bb-part1-report.json through part20-report.json.
-   Assets:index-DEwEMWEN / GenomeScene-CYfE2GJS. This establishes functional
-   coverage on that build, NOT a native performance-target pass or newer-build pass.
- - Newer renderer-only runtime cbdb218 with test-only d59364f is separately frozen:
-   index-NLSg7u7s / GenomeScene-B5GgtIja. Focused browser/performance checks pending.
- - Latest runtime b437c50 adds single-serialization synchronous draft persistence:
-   630/630Node pass6212.864ms, productionbuild14.33s; index-CTV_Zb6J /
-   GenomeScene-De0yXcUL. Latest recovery/browser/performance checks remain pending.
-   No source/asset mixing or automatic transfer of earlier passes is intended.
- - Newest runtimebe25a4a:610/610Node tests pass4761.4886ms and production build
-   passes19.20seconds; index-C2g4u6dt / GenomeScene-BwfUcPu5. All4pretrained
-   recovery/history browser cases now pass13.11893seconds, zero page errors.
-   They exposed real field/job notification loops; snapshot iteration fixes both
-   subscriber reattachment and replay suspension with LRU-reordering reads.
-   Earlier intermediate builds failed these cases and remain recorded as failures.
- - Exact AlphaFold stored-input/query export2 and Traininghistory2 passed on
-   a5b59a4. Both-layout actual edit/note A->browseB->returnA2 also passed.
-   Production be25a4a replay batch46/46passed74.948835seconds:all20registered
-   tools in both layouts40, AF2stored-input exports, Training2 and A02journeys2.
-   Zero skips/unexpected/flaky. Report:
-   test-results/v4-history46-production-C2g4u6dt-be25a4a-report.json.
- - Newest clean runtimea5b59a4:606/606Node tests pass4174.3172ms and production
-   build passes18.47seconds; index-D_MYpb5s / GenomeScene-BBdt3inY.
-   da06bd1 adds durable manual pretrained inference, exact input/output records,
-   deterministic history events, recovery and exports. Same-ID/event-save retries
-   do not execute again; unknown outcomes refuse automatic resubmission.
-   Its original focused pretrained browser failures are superseded only by the
-   explicitly scoped be25a4a pass above, not by a fictitious a5b59a4 pass.
- - Runtime25773ba:595/595Node tests and production build pass; index-Q5gWOK9Y /
-   GenomeScene-BRPGl-mZ. Training historical replay2/2 and corrected phase-scoped
-   AlphaFold historical replay2/2 pass on this frozen runtime. Initial live monitor
-   discovery is distinguished from reads initiated after entering replay.
- - Runtimeb6baf7c:18/18focused browser cases pass, covering pending-draft graphics
-   recovery, desktop/mobile maximum dock reachability, Optimization/Research replay,
-   sketch relocation, scene/lens/dock target continuity and exact CDS/UTR picking.
- - Runtime146e118 catalog2 and research outcome checks passed. Alternate-reference
-   discovery is no longer awaiting its first browser verification.
- - Source9a72614 stored provider-input/query exports are included in the clean
-   a5b59a4 build; both-layout exact stored-input export checks passed there.
- - No complete browser regression has passed against all these integrated changes.
-   The earlier275/276run remains historical, not newest-runtime certification.
- - Latest quiet native measurement146e118:Studio typing96ms, Immersive80ms;
-   Studio dock48ms has upper rounding bound52ms. Strict p95<50ms remains unmet.
-   Instrumented timeline/commit diagnostics are not replacement acceptance runs.
- - Human pilot, physical IME/touch/assistive-technology validation and declared
-   minimum-device certification remain open. No deployed full AF3 inference proof.
-
-Historical checkpoint (historical runs remain in verification-expanded-2026-10-09.txt)
- - Full frozen b9944ad/f91f44f browser regression:275/276 unique cases passed,
-   15 fresh-server partitions, zero duplicates/report errors/skips/flakes. Sole
-   Studio compact recovery Retry-button race remains unresolved. Server evidence
-   confirms exact DNA and one edit; two diagnostic repeats pass but do not explain
-   the original trigger ordering. This is NOT a full-suite pass.
- - Latest runtime146e118: alternate reference sequences retained and filterable
-   picker added. Full562Node tests pass4481.0068ms plus separate new server
-   discovery1/1. Build19.19s index-snLlOBMm/GenomeScene-C1jOSpoB. Browser
-   verification of this picker and preceding research outcome warnings is pending.
- - Compact journal integration, long-target/invalid-input fixes, real two-user
-   undo and keyboard-only workflow have direct both-layout browser evidence.
- - Sustained92f0e57:80cycles/80samples over1203921ms mixed workload passed with
-   stable rendering/socket counts and final graphics recovery. Not newest-runtime
-   certification and not an all-day/physical-driver guarantee.
- - Latest quiet native keyboard p95 remains96ms Studio/88ms Immersive, above50ms.
-   Studio dock48ms has upper rounding bound52ms. Latest-runtime performance and
-   agreed-minimum-device certification remain open; functional suite timing is
-   not native performance evidence.
- - Clean research environment:26runtime/test dependency pins, pipcheck and70/70
-   research tests pass. Nanopore calibration completed4200runs, including observed
-   calibration discrepancies; no universal calibration claim. Corrected rare full
-   baseline/sweeps, warm-start and fairness runs completed; artifacts and separate
-   failure-aware review plots committed0e40e65.93baseline rows,15warm rows;
-   cold runs contain167failed months, fairness selects zero in10/12months under
-   time limits. Execution completion is not optimality or effective-fairness proof.
- - Live AFDB and selected UCSC HBB sequence/genes/conservation/H3K27ac checks
-   passed. No all-provider, full AF3 deployment, clinical or experimental claim.
- - Exact-scene target tests are undergoing fixture triage; newly authored graphics
-   loss plus pending-draft compound tests still require execution.
-See inherited-v2-analysis-current.txt and inherited-v3-acceptance-current.txt
-for inherited scope; A26 was an actual discovery defect, not merely missing tests.
-AC01-27 map respectively to AUT01-27. LAY links are listed separately below.
-
-Evidence convention
-I/D = implementation present and direct relevant assertions inspected in named
-tests; this does not mean every variant or the newest build passed those tests.
-I/P = implementation present, but complete acceptance only partially evidenced.
-OPEN = required measurement/validation remains unestablished.
-Tests below are under e2e/ unless explicitly prefixed tests/.
-
-Historical execution provenance (not current pending-work status)
- - b193120: full 522/522 Node tests and production build recorded in the current
-   full-completion-ledger.txt header. index-Dkkn1dye / GenomeScene-CQIafqe7.
- - 67fac83: 24 focused + 44 parity = 68 distinct passing browser cases, not a full
-   suite. Reports v4-focus-CM5BAAz-67fac83-report.json and
-   v4-parity-CM5BAAz-67fac83-report.json in test-results/.
- - Older matched visual comparison and integrated35 belong to frozen3c5456f.
- - b193120 newest focused reports inspected directly: v4-focus-Dkkn1dye-b193120-
-   report.json:22/22,52613.615ms; v4-dependencies-Dkkn1dye-b193120-report.json:
-   8/8,24316.161ms; both zero skipped/unexpected/flaky. The22 include AF/manual/
-   training, accessible arrangement, automatic controls, producer and unknown-job
-   coverage; the8 are GFF/GTF, transcript-primer and shared-scale cases. These are
-   focused reports, not the full251. Subsequent quiet Event Timing observed all40
-   interactions: keyboard p95 Studio88ms/Immersive152ms misses50ms; dock32/40ms
-   meets its observed target. No minimum-device certification is established.
- - Full b193120 completed250/251; camera-layout resize failed, then corrected
-   runtime4b38aa3 passed25focused cases including resize. Newest full276 status
-   is recorded above. Reports remain preserved under their original prefixes.
- - Per-test assertions below establish scope of coverage, not universal acceptance
-   or a fabricated execution date on the newest runtime.
- - Earlier ledger paragraphs are append-only history and contain superseded
-   'missing/in progress' statements. The spec's current-behavior column describes
-   the audited old baseline, not the current implementation.
-
-Workflow acceptance
-AC01 AUT01 I/D: session-resume helper validates source/revision and maps saved
-  targets through known edits; unresolved context retained rather than guessed.
-  v4-resume-target (both layouts, surviving indel and unresolved reload),
-  v4-continuity workspace resume; tests/session-resume.test.js. Draft recovery is
-  additionally covered by AC24, not inferred merely from target restoration.
-AC02 AUT02 I/D: v4-continuity delivers old search response last and asserts newest
-  suggestions/no navigation before choice; composition search guard has separate
-  v4-gesture-cancellation coverage.
-AC03 AUT03 I/D: v4-continuity edited/annotated construct survives chromosome browse
-  and return; v4-reference-ownership asserts immutable A while displaying B.
-AC04 AUT04 I/P: v4-evidence catalog pagination, sample absence, unsupported/hub
-  schema and explicit source selection; tests/evidence-routes and import tests.
-  Controlled adapters are not exhaustive validation of all live hub schemas,
-  assemblies, assays, tissue presets or their metadata quality.
-AC05 AUT05 I/D: evidence broker/source identity and track-intent implementation;
-  v4-evidence wide viewport test, evidence-viewport/cache/broker Node tests.
-  Tests assert enabled scope rather than replacing working DNA with a viewport.
-AC06 AUT06 I/D: tests/evidence-completion.test.js and evidence-broker/cache tests
-  cover bounded completion/retries, partial status and identity/co-located data;
-  v4-evidence/archive expose coverage. Live provider exhaustion remains external.
-AC07 AUT07 I/D: v4-transcripts-scales checks declared-compatible units, explicit
-  shared locks and original observations; v4-reference-records and
-  v4-evidence-archive distinguish signed/zero/missing/partial data and exports.
-AC08 AUT08 I/D: v4-continuity multi-FASTA ambiguity/separate records;
-  v4-import-staging and tests/import-detection/evidence-import check validated
-  staged import. Unresolved assemblies are not permission to overlay by offset.
-AC09 AUT09 I/D: scene-selection, inline-editor, editor-boundaries and gesture
-  matrix cover selection ownership, subsequent navigation and first character.
-  Physical touch equivalence is not established by synthetic pointer dispatch.
-AC10 AUT10 I/D: v4-editor-selection-zoom, editor-viewport and camera-layout assert
-  native caret/selection synchronization and focus intent; 67fac83 focused pass
-  includes native toolbar zoom. Do not re-report that already-fixed defect.
-AC11 AUT11 I/D: annotation-lifecycle/freeform and gesture-matrix verify exact
-  placement, normal release and cancellation without phantom annotations.
-  Keyboard/non-drag placement uses the shared target; native-device scope below.
-AC12 AUT12 I/D: tests/coordinate-model.test.js, edit/difference tests and
-  v4-compound-recovery assert source mapping, deletion/overlap and operation IDs.
-  Full differences are not limited to virtual editor text windows.
-AC13 AUT13 I/D: versioned full JASPAR collection, explicit background/threshold,
-  ambiguity/coverage and significance semantics in motif scanner; Node oracle/
-  incremental tests and v4-automatic break/restore/draft checks. Approximate
-  significance is not an experimental binding claim or arbitrary q-value.
-AC14 AUT14 I/D: selection denominator summaries, optional configurable ORFs;
-  tests/local-orfs.test.js, automatic-analysis tests and v4-automatic both-layout
-  code/circular configuration. Candidates are not annotated/verified genes.
-AC15 AUT15 I/D: transcript model/reference/CDS maps and composite flanks;
-  tests/transcript-model/reference plus v4-transcripts-scales real GFF3/GTF
-  staged imports in both layouts. Noncoding/unresolved/phase cases stay explicit.
-AC16 AUT16 I/D: tests/transcript-frame-disruptions, variant-consequences/pipeline,
-  v4-variants phased/unphased samples and REF mismatch; draft feedback in
-  v4-automatic. Bounds refuse whole overbudget phase interpretation; they are not
-  a general splice predictor or exhaustive clinical consequence validator.
-AC17 AUT17 I/D: configurable PAM/orientation and target scope; tests/local-guides,
-  guide-geometry/presentation and v4-automatic refresh. Local uniqueness is not
-  a substitute for an executed genome-wide specificity search.
-AC18 AUT18 I/D: genomic and spliced transcript primer templates; pure projection
-  tests and v4-transcripts-scales select two separate exon segments, retain UTRs
-  and forbid intron-filled envelope selection. Preview is bounded, not measured
-  primer efficacy or full off-target specificity.
-AC19 AUT19 I/D: analysis-binding/catalog/ownership tests; v4-tool-parity every
-  registered tool, v4-tool-draft-preservation manual raw JSON/omissions and
-  per-tool overrides. Late import ownership has four explicit parity cases.
-AC20 AUT20 I/D: result-layers adapters, immutable run IDs and proposal helpers;
-  v4-analysis-jobs, v4-proposals and manual parity. Saved candidate is inspected
-  before exactly one edit; stale candidate can become a separate construct.
-AC21 AUT21 I/D: verified accession only, explicit gapped alignment, mmCIF chains/
-  residues/missing coordinates and exact-sequence applicability helpers;
-  v4-structure-policy delayed identity race and durable evidence/archive, plus
-  alphafold/manual parity. Mocked adapters do not certify deployed AF3 inference,
-  live BLAST service behavior or biological function from structural similarity.
-AC22 AUT22 I/D: per-layer dependencies, transient run controls, current/frozen
-  separation, error isolation and lineage rebinding; local-layer-state,
-  local-result-binding/execution-memo tests, v4-automatic and benchmark counters.
-AC23 AUT23 I/D: v4-analysis-jobs, v4-unknown-computation original-ID reload GET
-  preflight/no duplicate POST, server cross-ID outstanding guard; stopped monitor
-  vs cancellation distinct. New local-solver/provider-predispatch Node tests cover
-  execution vs feasibility, confirmed stop, ambiguous503 and unconfirmed final
-  persistence. Full276 includes integrated manual/unknown-job/policy workflows;
-  these passed, without certifying every external provider failure mode.
-  Unsupported BLAST cancellation stays explicit.
-AC24 AUT24 I/D: v4-compound-recovery uses real server events for two edits,
-  lost acknowledgment, outage/reload and exact-ID idempotent replay; conflicting
-  remote edit retains authoritative DNA and local draft. Not a sequence-only merge.
-AC25 AUT25 I/D: v4-compound-recovery deliberate follow and local-intent pause;
-  shared private layout state and collaboration helpers. Two clients do not prove
-  every multi-user partition/load topology.
-AC26 AUT26 I/D: load governor/fallback, gesture cancellation and renderer recovery;
-  v4-layout, gesture-cancellation and mixed-resource-recovery. Simulated context
-  loss is not hardware driver failure certification.
-AC27 AUT27 I/D: v4-evidence-archive asserts checksums, original measurements,
-  executed inputs, inactive policies and zero scientific POST on import;
-  v4-producer-lineage separates server producer/browser requester. Saved-run and
-  export parity exercised without recomputing the recorded run.
-
-Layout acceptance
-AC28 LAY10 I/D: problems/v4/visual-comparison/README.txt reviews four matched
-  Studio images with recorded baseline discrepancy and intended changes. No
-  invented product/user signoff gate; static capture is not exhaustive interaction.
-AC29 LAY04/05/09 I/D: v4-layout-compound asserts one history/document and no DNA
-  event/undo consumption merely from switching layouts.
-AC30 LAY04/06 I/P: v4-gesture-cancellation preserves editor/search/annotation
-  composition state, draft and target; layouts queue instead of remounting owner.
-  Native OS IME candidate-window behavior remains unverified (injected composition
-  events are functional state-machine evidence only).
-AC31 LAY06 I/D: v4-gesture-matrix covers both layouts x select/pin/freehand with
-  normal release, cancel, lostcapture, blur and renderer-loss; no false placement,
-  latest queued layout. Actual hardware lost capture/touch still requires device
-  validation; synthetic cancellation does not make the code coverage absent.
-AC32 LAY04/05 I/D: v4-camera-layout demand-only snapshots verify pose, target,
-  independent projection, off-center base and unequal aspect with retained canvas.
-AC33 LAY05/09 I/D: v4-compute-ownership late workspace/revision completions and
-  v4-analysis-jobs counts; resource/mixed smoke count real WebSocket/server peer.
-AC34 LAY01/02/03 I/D: v4-layout-entry migration/invitation precedence and layout
-  tests preserve explicit preference across resize/reload/fallback. Shared scene
-  events do not write a collaborator's private preference.
-AC35 LAY07/08/10 I/P: v4-tool-parity runs all20 optimization/research tools in
-  both layouts; alphafold, pretrained-playground, research, manual-computation-
-  parity, proposal and export cases cover additional workflows. These use a mix
-  of real local solvers/server and explicit provider fixtures, not live scientific
-  service certification. Keyboard/mobile accessibility has direct cases; complete
-  physical touch and assistive-technology matrices remain unverified.
-AC36 LAY04/09 I/D: layout-compound and preferences tests restore independent
-  panels/cards/dock/shelf. New v4-accessible-arrangement explicitly asserts
-  arrow/click placement, reload and240/600px inspector clearance. Earlier hardcoded
-  dock-gap and pointer-only Move card findings are fixed, not current blockers;
-  all four new arrangement cases are included in the b193120 focused22 pass above.
-
-Cross-cutting acceptance
-AC37 AUT03/13/22 I/D: v4-reference-ownership uses actual worker plus strict
-  reference fixture, asserts reference B source/sequence/scope, read-only preview,
-  no A mutation, and explicit new construct before editing B; both layouts.
-AC38 AUT20/22/23 I/D: v4-compute-ownership preserves A's immutable result after
-  switching B and reordered revisions; import ownership tests cover delayed data.
-AC39 AUT05/06/07/27 I/D: v4-evidence-archive asserts original zero/missing/partial/
-  unknown fields survive checksum-verified export and inert import in both layouts.
-AC40 AUT13/22 I/D: local execution/dependency memo, content-cache lineage and
-  layer tests; browser benchmark asserts zero extra workers for selection/layout/
-  pan. Key reuse alone is not proof of publication ownership; binding tests add it.
-AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
-  separate construct explicit; valid proposal makes one deliberate edit/no rerun.
-AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
-  complete sample counts, requests, workers, RAF, memory proxies and native GPU.
-  Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
-  Latest quiet forward production-compact runtime60fe9cc:40 native observations,
-  typing64/48ms (upper quantization bounds68/52) fails strict<50ms; docks40/32
-  pass. Schema100 passes DOM/RAF proxy budgets:feedback55.2/67.5ms and edit
-  RAF<=33ms fractions .987301587/.993710692. Root reran both gates: native1,
-  schema0. Reports:v4-forward-{native|schema}-C8eAhSmT-60fe9cc-report.json.
-  Actual renderer RTX3070TiLaptop D3D11 differs from historical IrisXe; no
-  runtime-only improvement can be inferred. Diagnostics off, zero fallbackGETs.
-  Workload:five JASPAR profiles,499900modelwindows,100kb,400genes,2000signals;
-  not a full1019-profile scan. Latest reverse-strand certification remains open;
-  older b8eddd4 reverse sample still misses typing and frame-budget gates.
-  Later save-status runtimee8d44f4 is excluded from these timing results.
-  Earlier invalid/failed measurements remain in chronological evidence above.
-  No minimum-device certification. A test
-  passing sample completeness does NOT mean its recorded target verdict passed.
-AC43 AUT06/23/24/26 LAY05 I/P: 24-cycle resource smoke and real-server mixed40
-  (df006b6) demonstrate bounded geometry11/texture1/program6, one live socket/peer,
-  drafts/retries and panel/layout workload. Not an all-day leak proof, timer/heap
-  exhaustiveness, every fault combination or prolonged production certification.
-  Paced20-minute92f0e57 recovery passed80cycles/80samples over1203921ms with
-  stable render/socket counts and final graphics recovery. Newer full276 includes
-  the40-cycle mixed scenario; neither establishes all-day production behavior.
-  New5c97ce4 mounted-resource cases pass in both layouts:38samples/124requests
-  each, actual96-entry cache eviction, exact newest reuse/oldest refetch with all
-  margin tiles complete, failure/explicitretry and sourceVersion preserved.
-  Cache peak96entries/99350accountedbytes; six panel open/close cycles perlayout
-  return exact job/field/status listener baselines, no pressure exceptions. Local
-  tool draft survives reload and saved construct exports exactly. Instrumented
-  client/service counters with mocked evidence, NOT byte-pressure eviction,
-  realserver durability, all browser subscriptions or all-day leak certification.
-  Report v4-exportresource-fh9-PlQI-5c97ce4-report.json. Earlier20min evidence is
-  separate, not retroactively attributed to this runtime/workload.
-AC44 AUT23 I/D: automatic-computation-policy, policy routes and both-layout
-  v4-structure-policy test exact opt-in prepared input, durable off-panel dispatch,
-  budgets, revoke/expiry, identity and no DNA autoaccept. Manual default remains
-  manual. Tests do not substitute for live external-provider deployment review.
-
-LAY cross-reference summary
+Complete LAY cross-reference
 LAY01 AC34/35; LAY02 AC01/34; LAY03 AC26/34; LAY04 AC10/29/30/32/36;
 LAY05 AC29/32/33/42/43; LAY06 AC30/31; LAY07 AC07/17/35;
 LAY08 AC19/20/35; LAY09 AC22/25/29/33/36/40; LAY10 AC28/30/31/35/42.
-All requirements retain the same scientific meaning in either presentation.
+AUT01–27 retain their respective AC01–27 mappings plus the cross-cutting rows.
 
-Remaining scope / honest release limits
- - No real >=8-user pilot results: unaided90%, no wrong locus/strand or lost draft,
-   ease>=5/7 and understanding of scope/sample/freshness/predicted-vs-measured
-   cannot be inferred from agents, scripts or passing tests.
- - Physical IME/touch/assistive technology and minimum-device performance remain
-   distinct validation work. Live data/service reliability and experimental
-   biological validity are not established by deterministic fixtures or pinned
-   sequence/profile semantics. Supported capabilities are not all UCSC datasets.
- - Inherited v2/v3 requirements are not automatically certified by this v4 matrix;
-   their dedicated specs/regression suites require their own current traceability.
- - Subsequent source audit proved and corrected the inherited A26 underscore-name
-   discovery exclusion. Both-layout picker browser verification passed146e118. Neither
-   source review nor broad passing coverage establishes that no bugs remain.
+Release limits and external validation still required
+- No >=8-person unaided pilot proves 90% completion, no wrong locus/strand/lost
+  drafts, ease >=5/7, or correct understanding of scope/sample/prediction/freshness.
+- Physical IME, touch, assistive technology and specified minimum hardware remain
+  separate validation. RTX timings do not certify that minimum profile.
+- The 100kb timing fixture uses five JASPAR profiles/499900 model windows,
+  400 genes and 2000 signals, not all1019 profiles. Explicit scanner work limits
+  are capability boundaries, not silently successful full-collection analysis.
+- AF3 deployment remains unconfigured for live certification; selected supported
+  providers/adapters and fixtures do not certify all UCSC hubs, assemblies,
+  assays, live BLAST/network failures, or external scientific services.
+- Research results retain feasibility/time-limit/failed-month warnings. Existing
+  research benchmark/install evidence covers declared datasets/solver limits,
+  not arbitrary datasets, global optimality or unlimited solve budgets.
+- Predictions, local uniqueness, primer geometry, approximate motif significance,
+  structural similarity and bounded variant consequences are not experimental
+  validation, genome-wide specificity, clinical interpretation or universal biology.
+- Inherited v2/v3 requirements keep separate traceability:
+  inherited-v3-acceptance-current.txt. Passing tests do not imply no bugs remain.
+
