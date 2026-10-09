@@ -2,12 +2,17 @@ import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {liveResourceFixture,navigateWindow,settleTiles} from './helpers/live-resource-fixture.js';
 
-for(const layout of ['Studio','Immersive'])test(`${layout}: File FASTA exports the saved construct while browsing away and exact historical DNA on replay`,async({page},testInfo)=>{
+for(const layout of ['Studio','Immersive'])test(`${layout}: File FASTA BED and VCF preserve saved and historical ownership while browsing away`,async({page},testInfo)=>{
  const fixture={requests:[],errors:[],unexpected:[]},exports=[];let complete=false;
- const exportDNA=async expected=>{
+ const downloadText=async name=>{
   await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();
-  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export DNA FASTA',exact:true}).click();
-  const saved=await fs.readFile(await(await pending).path(),'utf8');const sequence=saved.split(/\r?\n/).filter(line=>line&&!line.startsWith('>')).join('');exports.push({header:saved.split(/\r?\n/)[0],length:sequence.length,matches:sequence===expected});expect(sequence).toBe(expected);
+  const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return fs.readFile(await(await pending).path(),'utf8');
+ };
+ const exportDNA=async expected=>{
+  const saved=await downloadText('Export DNA FASTA'),sequence=saved.split(/\r?\n/).filter(line=>line&&!line.startsWith('>')).join('');exports.push({header:saved.split(/\r?\n/)[0],length:sequence.length,matches:sequence===expected});expect(sequence).toBe(expected);
+  const rows=text=>text.split(/\r?\n/).filter(line=>line&&!line.startsWith('#')).map(line=>line.split('\t'));
+  const bed=rows(await downloadText('Export interval annotations (mapped BED)'));expect(bed).toEqual([['chrFixture','8196','8200','Saved project interval','0','+'],['chrIndependent','200000','200008','Independent reference interval','0','-']]);
+  const vcf=rows(await downloadText('Export compatible difference (VCF)'));expect(vcf).toEqual(expected===fixture.work.initial.sequence?[]:[['chrFixture','8193','.','A','T','.','.','.']]);exports.push({bedRows:bed.length,vcfRows:vcf.length});
  };
  try{
   await liveResourceFixture(page,layout,fixture,{historyEdit:true});await settleTiles(page,fixture);
