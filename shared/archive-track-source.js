@@ -11,10 +11,8 @@ export function archiveTrackSource(track, context, origin) {
     (scope != null && (typeof scope !== 'object' || Array.isArray(scope)));
   for (const feature of features) {
     if (!feature || typeof feature !== 'object' || Array.isArray(feature)) { malformed=true; continue; }
-    const assembly = text(feature.anchor?.assembly) || text(feature.assembly) || text(feature.genome);
-    const contig = text(feature.anchor?.contig) || text(feature.contig) || text(feature.chrom) || text(feature.details?.chrom);
-    if (assembly) assemblies.add(assembly);
-    if (contig) contigs.add(contig);
+    for (const value of [feature.anchor?.assembly,feature.assembly,feature.genome].map(text).filter(Boolean)) assemblies.add(value);
+    for (const value of [feature.anchor?.contig,feature.contig,feature.chrom,feature.details?.chrom].map(text).filter(Boolean)) contigs.add(value);
   }
   const mixed = assemblies.size > 1 || contigs.size > 1;
   const recordAssembly = assemblies.size === 1 ? [...assemblies][0] : null;

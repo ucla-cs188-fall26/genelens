@@ -60,4 +60,7 @@ test('genome aliases, legacy singleton features and conflicting declared scopes 
     const result=archiveTrackSource({features},context,'stored-document');
     assert.equal(result.interval,null);assert.equal(result.identityStatus,'malformed-record-identities');
   }
+  const contradictory=archiveTrackSource({features:[{anchor:{assembly:'hg38',contig:'chr11'},genome:'hg19',chrom:'chr7'}]},context,'stored-document');
+  assert.equal(contradictory.assembly,null);assert.equal(contradictory.contig,null);
+  assert.equal(contradictory.interval,null);assert.equal(contradictory.identityStatus,'mixed-or-conflicting-record-identities');
 });
