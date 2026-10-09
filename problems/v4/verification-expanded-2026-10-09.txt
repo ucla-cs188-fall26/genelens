@@ -1693,3 +1693,17 @@ Pending and historical guide freshness118c7b5
   Latest20distinct casespass acrossfocus18+history2, not fullnewruntimecoverage.
   Source-only discovery376tests/83files; nofullrun authorized/launched yet.
   All browser processes terminal; no quiet measurement in this checkpoint.
+
+Full guide-freshness runtime118c7b5 regression completed
+  Session76754 terminal0 on the unchanged snapshot07d349934edf41fbbc2768f35dd6cbdb,
+  index-Co3Txoaw/GenomeScene-Cz1f5GwM/Training-CRPKCa9R. Runtime118c7b5 plus
+  test-onlyffdd1f5 inspected-history overlay;83files/376discovered cases.
+  Twenty-one fresh-server quota partitions all passed. Strict report union:
+  376cases/376unique/376passed; no duplicate identities, report errors,
+  nonpassed cases, skips, flaky cases or retry masking. Each expectedStatus is
+  passed and each test has exactly one actual passed attempt.
+  Reports:test-results/v4-full-Co3Txoaw-118c7b5-part1-report.json through part21.
+  Wall span1028898.577ms. Software-renderer functional coverage only; existing
+  native timing failures remain open. Later output-eligibility runtime changes
+  authored during this immutable run are NOT certified by these376 cases.
+  All browser processes terminal; successors held for root's new build handoff.

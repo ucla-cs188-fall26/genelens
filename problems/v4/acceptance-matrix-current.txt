@@ -5,8 +5,13 @@ Latest guide freshness118c7b5: index-Co3Txoaw/Scene-Cz1f5GwM, root742Node
  pass4843.5266ms/build19.31s. Focus18pass39708.608ms plus test-onlyffdd1f5
  inspectedhistory2pass6587.267ms. Both pendingguide2 and history2 fail old0c
  negativecontrols on actual stale/future guide visibility; failures preserved.
- Current20distinct targetedcases pass, not currentfullcoverage. Census376/83files
- discovered only; latestfull370 below stays1bb. No new quietperformanceclaim.
+ Full session76754 now terminal0:376/376 unique cases across83files and21
+ fresh-server quota partitions. Strict union requires expectedStatus passed
+ and exactly one actual passed attempt; no duplicates/errors/skips/flaky cases.
+ Reports:test-results/v4-full-Co3Txoaw-118c7b5-part1-report.json through part21.
+ Wall span1028898.577ms. Frozen118c plus test-onlyffdd1f5 overlay; later guide
+ output eligibility changes are excluded. Software functional verification,
+ not a new quiet performance verdict. Prior full370 below remains historical.
 Latest scene memo checkpoint0c93516: index-C-Y8W2KQ/Scene-D3g-Jo91, root738Node
  pass4831.7474ms/build18.50s. Focus67601 exact21/21pass43355.950ms covers evidence
  picking/zero-missing/transcriptsegments/strands/selection/camera/sharedscales.
@@ -15,7 +20,7 @@ Latest scene memo checkpoint0c93516: index-C-Y8W2KQ/Scene-D3g-Jo91, root738Node
  editRAF .9605263158/.9644012945. All diagnostics off, IntelIrisXeD3D11. This
  is NOT demonstrated typing improvement or overallAC42 completion. Full370
  below retains earlier1bb runtime scope; newer21 focus is not a newfullrun.
-Newest full functional checkpoint: frozen runtime1bb9fdd, index-Dgo3tktc /
+Previous full functional checkpoint: frozen runtime1bb9fdd, index-Dgo3tktc /
  GenomeScene-C6g3WPV6, session36999 terminal0. All370 unique browser cases pass
  across21 fresh-server partitions. Root independently repeated the strict union
  checker: no duplicates, report errors, skips, flaky cases or retry masking.
