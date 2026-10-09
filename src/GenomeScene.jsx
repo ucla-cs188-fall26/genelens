@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
+import {useCommittedEvent} from './use-committed-event.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
@@ -294,7 +295,12 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
     <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}/>
   </group>);
 }
-function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
+function TrackInstances(props) {
+  const onSelect=useCommittedEvent(props.onSelect),onHover=useCommittedEvent(props.onHover);
+  return <MemoTrackInstances {...props} onSelect={onSelect} onHover={onHover}/>;
+}
+const MemoTrackInstances=React.memo(TrackInstancesContent);
+function TrackInstancesContent({ track, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
   const mesh=useRef();
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D();
@@ -309,7 +315,7 @@ function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,
     mesh.current.count=track.features.length;
     mesh.current.instanceMatrix.needsUpdate=true;
     mesh.current.computeBoundingSphere();
-  },[track.features,track.signal,track.maximum,row,min,max,center,span,baseY,rowSpacing]);
+  },[track.features,track.signal,track.maximum,track.scaleLock,row,min,max,center,span,baseY,rowSpacing]);
   return <group>
     {track.signal&&<Line points={[[-11,baseY-row*rowSpacing,0],[11,baseY-row*rowSpacing,0]]} color="#72828c" lineWidth={1}/>}
     <instancedMesh ref={mesh} args={[undefined,undefined,160]} userData={{genomicTarget:'evidence',trackId:track.id,recordIds:track.features.map(feature=>feature.id)}}
@@ -348,7 +354,12 @@ function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color="#66df
   const batches=useMemo(()=>{const groups={coding:[],utr:[],unknown:[]};for(const part of parts.slice(0,128))groups[part.segmentType==='CDS'||part.segmentType==='Stop codon'?'coding':part.segmentType.includes('UTR')?'utr':'unknown'].push(part);return Object.entries(groups).filter(([,parts])=>parts.length);},[parts]);
   return <group>{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} onSelect={onSelect} onHover={onHover}/>)}{parts.length>128&&<Html position={[0,-.6,.4]} center><OverflowChoice records={parts} label={`${parts.length} transcript parts · 128 displayed`} onSelect={onSelect}/></Html>}</group>;
 }
-function GeneSpanMarker({gene,index,min,max,center,span,onSelect,onHover,strand="+"}){
+function GeneSpanMarker(props){
+  const onSelect=useCommittedEvent(props.onSelect),onHover=useCommittedEvent(props.onHover);
+  return <MemoGeneSpanMarker {...props} onSelect={onSelect} onHover={onHover}/>;
+}
+const MemoGeneSpanMarker=React.memo(GeneSpanMarkerContent);
+function GeneSpanMarkerContent({gene,index,min,max,center,span,onSelect,onHover,strand="+"}){
   const start=Math.max(min,gene.start),end=Math.min(max,gene.end),x=((start+end)/2-center)/span*22,y=2.65+index*.42;
   return <group>
     <Line points={[[((start-center)/span)*22,y,0],[((end-center)/span)*22,y,0]]} color="#66dfb1" lineWidth={1}/>

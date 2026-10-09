@@ -1,0 +1,31 @@
+Bounded evidence render isolation experiment
+
+TrackInstances and GeneSpanMarker now have small callback-owning wrappers and
+default shallow React.memo content boundaries. All semantic props remain in the
+default comparison: complete track/gene identity, source metadata, viewport,
+ordering, strand and presentation values. No custom comparator ignores handlers.
+Committed callback delegates update in layout effects, never during render, so
+abandoned transitions cannot publish another workspace/history handler. Removed
+wrappers make retained delegates inert. There is no whole-Molecule skip, result
+deferral, scientific threshold change or persistence change.
+
+Mounted exact production component-body tests compare an unisolated control
+with the wrapper: 21 parent updates with stable evidence and fresh handler
+closures produce 21 content renders unisolated and 1 isolated, for both targets.
+This is a controlled render-count comparison, not a recorded pre-patch browser
+baseline or an acknowledgment/latency improvement claim. GPU draws and nested
+Drei/transcript rendering are not measured by the inert-renderer harness.
+
+Tests retain current-owner pointer provenance; source, scale, lane order,
+selected-gene identity, strand and viewport changes still render. Missing values
+remain invisible while measured zero remains visible. A separate existing
+projection-selection mounted test still exercises actual instance matrices.
+The scale effect now depends on the entire immutable scaleLock value: clipping
+must change even if features and maximum are stable, including invalid-array
+shape to valid-array changes with identical first two values. A Suspense test
+checks that a pending future callback cannot replace the committed owner, and
+unmount cleanup makes a previously captured delegate inert.
+
+This may reduce repeated lane/label reconciliation during selection, but cannot
+skip changed scientific props, row priority, source identity or genuine scene
+updates. Browser functional and quiet latency verification remain separate.

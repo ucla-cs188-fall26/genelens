@@ -13,6 +13,7 @@ const start=source.indexOf('function TrackInstances('),end=source.indexOf('funct
 const component=`import React,{useRef,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {normalizedSignal} from ${JSON.stringify(new URL('../src/track-projection.js',import.meta.url).href)};
+import {useCommittedEvent} from ${JSON.stringify(new URL('../src/use-committed-event.js',import.meta.url).href)};
 const colors={custom:'#64cbb7'};function Line(){return null;}
 ${source.slice(start,end)}
 export default TrackInstances;`;
