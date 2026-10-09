@@ -32,15 +32,20 @@ export function useLayoutPreferences(user, legacyView) {
   };
   const finishRef = useRef(finish); finishRef.current = finish;
   useEffect(() => {
+    // Native event dispatch can run microtasks between capture and target
+    // listeners. Wait until a frame so the scene/editor release commits before
+    // changing layout (whose effect deliberately cancels an active gesture).
+    let finishFrame=null;
+    const deferFinish=()=>{if(finishFrame!==null)return;finishFrame=requestAnimationFrame(()=>{finishFrame=null;finishRef.current();});};
     const down = e => {pointers.current.add(e.pointerId);pointerButtons.current.set(e.pointerId,e.buttons);};
-    const move = e => {if(pointers.current.has(e.pointerId)){pointerButtons.current.set(e.pointerId,e.buttons);if(releaseLayoutPointer(pointers.current,e,e.buttons)){pointerButtons.current.delete(e.pointerId);queueMicrotask(()=>finishRef.current());}}};
-    const up = e => { if(releaseLayoutPointer(pointers.current,e,pointerButtons.current.get(e.pointerId))){pointerButtons.current.delete(e.pointerId);queueMicrotask(() => finishRef.current());} };
+    const move = e => {if(pointers.current.has(e.pointerId)){pointerButtons.current.set(e.pointerId,e.buttons);if(releaseLayoutPointer(pointers.current,e,e.buttons)){pointerButtons.current.delete(e.pointerId);deferFinish();}}};
+    const up = e => { if(releaseLayoutPointer(pointers.current,e,pointerButtons.current.get(e.pointerId))){pointerButtons.current.delete(e.pointerId);deferFinish();} };
     const start = () => { composing.current = true; };
-    const end = () => { composing.current = false; queueMicrotask(() => finishRef.current()); };
-    const cancel = event => { if(event.type==='blur'&&event.target!==window)return; pointers.current.clear();pointerButtons.current.clear(); composing.current = false; queueMicrotask(() => finishRef.current()); };
+    const end = () => { composing.current = false; deferFinish(); };
+    const cancel = event => { if(event.type==='blur'&&event.target!==window)return; pointers.current.clear();pointerButtons.current.clear(); composing.current = false; deferFinish(); };
     const listeners = [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up],['lostpointercapture',up],['compositionstart',start],['compositionend',end],['blur',cancel],['biolens-renderer-failed',cancel]];
     listeners.forEach(([name,fn]) => window.addEventListener(name,fn,true));
-    return () => listeners.forEach(([name,fn]) => window.removeEventListener(name,fn,true));
+    return () => {if(finishFrame!==null)cancelAnimationFrame(finishFrame);listeners.forEach(([name,fn]) => window.removeEventListener(name,fn,true));};
   }, []);
   function requestLayout(layout) {
     if (!layoutNames.includes(layout)) return;

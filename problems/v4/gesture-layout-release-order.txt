@@ -1,0 +1,25 @@
+V4 gesture/layout release ordering
+
+Frozen e52a27c full census92612 part23 exposed successful release/lostcapture
+gestures losing their selection/annotation when a queued layout was applied.
+The original run is preserved and remains in progress at this checkpoint.
+
+Retained Studio release trace: selection59-62 at3228.152, mouseup3307.301,
+Immersive snapshot3322.258 resets to initial1-1; no event POST. Pin trace has
+preview57995.248, up58107.507, vanished preview on layout58135.064, no POST.
+Lostcapture selection similarly resets from59-62 to1-1. These show live picking
+worked, but release persistence did not. They do not establish a backend failure.
+
+useLayoutPreferences scheduled finish in a window-capture microtask. Native
+dispatch may run microtasks before downstream canvas handlers. SceneInteraction
+correctly cancels unfinished gestures on layout changes, so early layout could
+cancel instead of committing the release. All barrier completion events now use
+one coalesced animation-frame callback, cancelled on hook cleanup. It rechecks
+contacts/composition and latest requested layout; idle explicit requests remain
+immediate. No event-count assertions or benchmark thresholds changed.
+
+Production-hook mounted tests verify layout is unchanged through release-handler
+microtasks, then changes on the frame; a newer active contact blocks that frame,
+and latest request wins after its release. Focus ownership checks still pass.
+Focused layout suites13/13 pass160.4308ms. Browser fix not yet verified; no new
+build or browser run while census92612 is active.

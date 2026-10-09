@@ -39,7 +39,15 @@ test('mounted layout toggle focus still restores the saved destination control',
 }));
 test('mounted pointer-delayed switch retains later focus intent and latest layout request',()=>mounted(async f=>{
  await act(async()=>{f.toggle.focus();f.emit('pointerdown',{pointerId:1,buttons:1});f.current.requestLayout('immersive');});assert.equal(f.current.layout,'studio');
- await act(async()=>f.action.focus());await act(async()=>f.emit('pointerup',{pointerId:1,buttons:0}));assert.equal(f.current.layout,'immersive');await f.flush();assert.equal(f.document.activeElement,f.action);
+ await act(async()=>f.action.focus());await act(async()=>f.emit('pointerup',{pointerId:1,buttons:0}));assert.equal(f.current.layout,'studio','capture listener and its microtasks must not switch before target release');await f.flush();assert.equal(f.current.layout,'immersive');await f.flush();assert.equal(f.document.activeElement,f.action);
  await act(async()=>{f.toggle.focus();f.current.requestLayout('studio');});const obsolete=[...f.frames.values()];
  await act(async()=>f.current.requestLayout('immersive'));await act(async()=>{for(const callback of obsolete)callback(0);});assert.equal(f.document.activeElement,f.toggle);await f.flush();assert.equal(f.document.activeElement,f.saved);
+}));
+
+test('deferred layout rechecks newer gesture ownership and applies only latest request',()=>mounted(async f=>{
+ await act(async()=>{f.emit('pointerdown',{pointerId:1,buttons:1});f.current.requestLayout('immersive');f.emit('pointerup',{pointerId:1,buttons:0});});
+ assert.equal(f.current.layout,'studio');
+ await act(async()=>f.emit('pointerdown',{pointerId:2,buttons:1}));await f.flush();assert.equal(f.current.layout,'studio');
+ await act(async()=>{f.current.requestLayout('studio');f.current.requestLayout('immersive');f.emit('pointerup',{pointerId:2,buttons:0});});
+ assert.equal(f.current.layout,'studio');await f.flush();assert.equal(f.current.layout,'immersive');
 }));
