@@ -41,7 +41,10 @@ for(const layout of ['studio','immersive']){
     await page.mouse.click(point.x,point.y);
     await expect.poll(async()=>(await fixture.read()).state.annotations.length).toBe(2);
     const after=await fixture.read(),pointer=after.state.annotations[1];
-    expect(pointer).toMatchObject({start:105,end:105,strand:numeric.strand});
+    expect(pointer).toMatchObject({start:105,end:105});
+    // Outer strand is optional in both persisted records; the stable anchor
+    // (including its strand) must still compare in full below.
+    expect(pointer.strand).toBe(numeric.strand);
     expect(pointer.anchor).toEqual(numeric.anchor);
     expect(pointer.presentation.worldPoint[0]).toBeCloseTo(0,8);
     expect(after.state.sequence).toBe('ACGT'.repeat(60));expect(after.events.filter(event=>event.type==='edit')).toEqual([]);expect(fixture.errors).toEqual([]);
