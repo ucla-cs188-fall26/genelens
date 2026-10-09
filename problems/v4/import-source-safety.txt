@@ -39,7 +39,15 @@ Focused evidence so far
 - Root full Node suite:846/846 passed,5214.3759ms. Production build exit0 in
   19.45s: index-DnnR7Qzm, GenomeScene-6rFSowr4, TrainingPanel-BV0nP1xo,
   import-worker-CbiRTSs6, automatic-analysis.worker-CkMqzMwD.
-  Browser integration verification remains pending.
+  Browser integration: existing staging4 passed once each,18532.204ms. New
+  source-context2 passed once each,14309.866ms, with test-only9a8dbb9 on the
+  identical e7a1b96 runtime. Six unique clean cases, no reported page errors.
+  Original new-test attempts remain preserved: first omitted explicit choice
+  of the coordinate search preview; second matched both menu and toolbar Frame
+  opened DNA buttons. Corrections use ordinary exact result/menu clicks and
+  retain every data/source/archive assertion. These were fixture defects, not
+  successful original runs. Reports v4-importsource{,-selected,-menuscoped}-
+  DnnR7Qzm-e7a1b96-report.json and v4-importstaging-DnnR7Qzm-e7a1b96-report.json.
 
 The concurrent full census uses frozen runtime72b4ee1, not this candidate.
 Its results cannot certify these changes. Strict latency and external V4

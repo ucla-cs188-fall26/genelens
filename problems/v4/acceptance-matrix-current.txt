@@ -4,6 +4,14 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Latest import runtimee7a1b96: root Node846/846 pass5214.3759ms; build19.45s,
+index-DnnR7Qzm/Scene-6rFSowr4. Existing staging4 passed18532.204ms; new source
+context2 passed14309.866ms on identical runtime with test-only9a8dbb9 correction.
+Six unique single passes. Original fixture failures preserved; see
+import-source-safety.txt and import-source-context.txt. AC08 remains partial
+pending wider regression checks. Focus-ownership runtime18db596 is committed
+but has not yet received a production build/browser verification.
+
 Current runtime72b4ee1 adds source-safe result navigation and read-only original
 run inspection, including isolated popup geometry. Full Node826/826 pass
 5151.5422ms; build exit0 in19.27s, index-C4pS-BvV / Scene-B_DGYvAi /
