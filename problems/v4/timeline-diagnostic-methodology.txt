@@ -44,3 +44,18 @@ https://chromedevtools.github.io/devtools-protocol/tot/IO/
 Unit checks cover completed stream, repeated stop, bounded base64 truncation,
 and stream-read failure cleanup. Actual trace/category availability still needs
 the scheduled Chromium diagnostic execution; no such run was launched here.
+Category discovery evidence follow-up (2026-10-09)
+Optional compositor discovery now preserves the exact returned category strings
+as a bounded prefix: at most4096 entries and65536 UTF-8 JSON-array bytes. It never
+cuts a string; original count, retained count, encoded size and truncation remain
+explicit. Discovery failure has null evidence, not an invented empty response.
+Existing exact-name selection of cc/viz/gpu is unchanged; no tag splitting or
+new trace categories are enabled by this patch. The interpretation now explicitly
+distinguishes exact-name matches from constituent tags and actual captured work.
+This addresses the missing raw evidence in9637db9's composite-category trace;
+it does not retroactively reconstruct that response or prove GPU execution time.
+No production code, default trace categories, workload or acceptance gate changed.
+Nine timeline helper tests pass80.6092ms, including UTF-8/escaped strings, duplicate
+names, bounded prefixes, composite category strings and unknown discovery.
+The running full370 frozen1bb browser regression excludes this test-only change.
+

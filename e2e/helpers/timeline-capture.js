@@ -1,5 +1,17 @@
 // Diagnostic only. CDP stream limits are distinct from browser trace-buffer
 // capacity; partial streams are attached as bytes, never advertised as JSON.
+export function categoryDiscoveryEvidence(categories,{maxBytes=65536,maxEntries=4096}={}){
+  if(!Array.isArray(categories)||categories.some(value=>typeof value!=='string'))throw new Error('Invalid category discovery response');
+  if(!Number.isSafeInteger(maxBytes)||maxBytes<2||!Number.isSafeInteger(maxEntries)||maxEntries<0)throw new Error('Invalid category evidence limits');
+  const entries=[];let jsonBytes=2;
+  for(const value of categories){
+    if(entries.length===maxEntries||value.length>maxBytes)break;
+    const size=Buffer.byteLength(JSON.stringify(value),'utf8')+(entries.length?1:0);
+    if(jsonBytes+size>maxBytes)break;
+    entries.push(value);jsonBytes+=size;
+  }
+  return {entries,totalCount:categories.length,retainedCount:entries.length,truncated:entries.length!==categories.length,jsonBytes,maxBytes,maxEntries,retention:'Exact response strings in original order; bounded prefix, never partial strings.'};
+}
 export function validateCompositorCapture(environment,enabled=environment.BIOLENS_COMPOSITOR_TRACE==='1'){
   if(enabled&&(environment.BIOLENS_TIMELINE_TRACE!=='1'||environment.BIOLENS_CPU_PROFILE==='1'||environment.BIOLENS_PHASE_TRACE==='1'))throw new Error('Compositor diagnostic requires TIMELINE_TRACE=1 separately from CPU_PROFILE and PHASE_TRACE.');
 }
@@ -13,15 +25,15 @@ export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,
     limitations:'Instrumentation changes timing. Begin/verified markers bracket automation checks, not photon presentation. Trace rendering/compositor events describe browser work, not measured screen photons.'};
   let finishPromise;
   if(compositor){
-    metadata.compositor={requested:['cc','viz','gpu'],enabled:[],absent:[],discoveryError:null};
+    metadata.compositor={requested:['cc','viz','gpu'],enabled:[],absent:[],discoveryError:null,discoveryEvidence:null};
     try{
       const response=await client.send('Tracing.getCategories');
-      if(!Array.isArray(response.categories)||response.categories.some(value=>typeof value!=='string'))throw new Error('Invalid category discovery response');
+      metadata.compositor.discoveryEvidence=categoryDiscoveryEvidence(response.categories);
       metadata.compositor.enabled=metadata.compositor.requested.filter(value=>response.categories.includes(value));
       metadata.compositor.absent=metadata.compositor.requested.filter(value=>!response.categories.includes(value));
       categories.push(...metadata.compositor.enabled);
     }catch(error){metadata.compositor.discoveryError=String(error);}
-    metadata.compositor.interpretation='Availability does not guarantee presentation events. Discovery failure leaves availability unknown. Partial traces cannot establish missing work as zero.';
+    metadata.compositor.interpretation='Enabled/absent record exact response-string matches only, not presence or absence of constituent category tags or captured compositor events. Discovery evidence retains a bounded raw prefix. Discovery failure leaves availability unknown. Category names do not prove hardware execution or screen presentation. Partial traces cannot establish missing work as zero.';
   }
   try{
     await client.send('Tracing.start',{transferMode:'ReturnAsStream',streamFormat:'json',streamCompression:'none',

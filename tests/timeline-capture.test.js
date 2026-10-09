@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {startTimelineCapture,validateCompositorCapture} from '../e2e/helpers/timeline-capture.js';
+import {startTimelineCapture,validateCompositorCapture,categoryDiscoveryEvidence} from '../e2e/helpers/timeline-capture.js';
 
 function fixture(parts,{readError=false,categories=[],discoveryError=false}={}){
   const calls=[],attachments=[],client=new EventEmitter();let detached=0;
@@ -24,6 +24,32 @@ test('optional compositor categories are discovered and missing categories repor
 });
 test('compositor discovery failure and truncated stream remain explicitly incomplete evidence',async()=>{
  const f=fixture([{data:'123456',eof:true}],{discoveryError:true});const capture=await startTimelineCapture(f.page,f.info,{compositor:true,environment:{BIOLENS_TIMELINE_TRACE:'1'},maxBytes:3});const result=await capture.stop();assert.match(result.compositor.discoveryError,/unavailable/);assert.deepEqual(result.compositor.enabled,[]);assert.deepEqual(result.compositor.absent,[]);assert.equal(result.complete,false);assert.equal(result.truncated,true);assert.equal(result.categories.length,6);assert.equal(f.calls.filter(c=>c.method==='IO.close').length,1);
+});
+
+test('raw category groups survive discovery without implying exact-name absence means no compositor work',async()=>{
+ const categories=['cc,benchmark,disabled-by-default-devtools.timeline.frame','gpu.service','cc,benchmark,input,input.scrolling','cc'];
+ const f=fixture([{data:'{}',eof:true}],{categories});const capture=await startTimelineCapture(f.page,f.info,{compositor:true,environment:{BIOLENS_TIMELINE_TRACE:'1'}});const result=await capture.stop();
+ assert.deepEqual(result.compositor.discoveryEvidence.entries,categories);assert.equal(result.compositor.discoveryEvidence.truncated,false);
+ assert.deepEqual(result.compositor.enabled,['cc']);assert.deepEqual(result.compositor.absent,['viz','gpu']);
+ assert.match(result.compositor.interpretation,/exact response-string matches only/);
+ assert.deepEqual(f.calls.find(c=>c.method==='Tracing.start').args.traceConfig.includedCategories.slice(6),['cc']);
+});
+
+test('category evidence bounds encoded bytes and entry count without cutting strings or hiding truncation',()=>{
+ const categories=['cc','雪','quote"','cc'];
+ const full=categoryDiscoveryEvidence(categories);assert.deepEqual(full.entries,categories);assert.equal(full.jsonBytes,Buffer.byteLength(JSON.stringify(categories)));assert.equal(full.totalCount,4);
+ const size=Buffer.byteLength(JSON.stringify(categories.slice(0,2)));
+ const limited=categoryDiscoveryEvidence(categories,{maxBytes:size});assert.deepEqual(limited.entries,categories.slice(0,2));assert.equal(limited.jsonBytes,size);assert.equal(limited.truncated,true);assert.equal(limited.retainedCount,2);
+ assert.deepEqual(categoryDiscoveryEvidence(categories,{maxEntries:1}).entries,['cc']);
+ assert.deepEqual(categoryDiscoveryEvidence(['x'.repeat(65537)]).entries,[]);
+ assert.equal(categoryDiscoveryEvidence([]).truncated,false);
+ assert.throws(()=>categoryDiscoveryEvidence(['cc',null]),/Invalid category/);
+ assert.throws(()=>categoryDiscoveryEvidence([],{maxBytes:1}),/limits/);
+});
+
+test('failed discovery is unknown rather than an invented empty raw response',async()=>{
+ const f=fixture([{data:'{}',eof:true}],{discoveryError:true});const capture=await startTimelineCapture(f.page,f.info,{compositor:true,environment:{BIOLENS_TIMELINE_TRACE:'1'}});const result=await capture.stop();
+ assert.equal(result.compositor.discoveryEvidence,null);assert.deepEqual(result.compositor.absent,[]);assert.match(result.compositor.discoveryError,/unavailable/);
 });
 test('compositor mode refuses missing timeline or mixed CPU/PHASE diagnostics before CDP capture',async()=>{
  assert.throws(()=>validateCompositorCapture({BIOLENS_COMPOSITOR_TRACE:'1'}),/requires/);
