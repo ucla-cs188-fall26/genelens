@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import React,{act,useState,useLayoutEffect,startTransition,Suspense} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {retainExactSelectionState} from '../shared/selection-state.js';
-import {createSelectionIntentProof} from '../problems/v4/selection-intent-proof.js';
+import {createSelectionIntent as createSelectionIntentProof} from '../shared/selection-intent.js';
 
 // Proof-only App-shaped state queue: actual installed React/Fiber renderer,
 // not a mounted production editor or DOM event-order/latency certification.
@@ -57,6 +57,16 @@ test('generation proof invalidates exact source context and request shape, and p
  assert.equal(intent.submit({...request,extra:undefined},{...context,revision:'r2'},apply),true);
  const error=Error('setter');const throwing=intent.wrap(()=>{throw error;});assert.throws(()=>intent.submit(request,context,()=>throwing(null)),e=>e===error);
  assert.equal(intent.submit(request,context,apply),true);assert.ok(calls>0);
+});
+test('production guard treats every source/mapping field and explicit undefined key as exact context',()=>{
+ const context={owner:'A',user:'u',state:{},genome:'g',chrom:'c',start:0,sequence:'ACGT',revision:'r',sourceVersion:'v',strand:'+',historyIndex:null};
+ for(const key of Reflect.ownKeys(context)){
+  const intent=createSelectionIntentProof(),r={start:1,end:1};let calls=0;const apply=()=>calls++;
+  assert.equal(intent.submit(r,context,apply),true);assert.equal(intent.submit({...r},{...context},apply),false);
+  assert.equal(intent.submit(r,{...context,[key]:key==='state'?{}:'changed'},apply),true,key);assert.equal(calls,2);
+ }
+ const intent=createSelectionIntentProof();assert.equal(intent.submit({},context,()=>{}),true);
+ assert.equal(intent.submit({},{...context,extra:undefined},()=>{}),true);
 });
 test('same-coordinate rich selection must still become a plain native selection',async()=>fixture(async(api,plain)=>{
  const r={start:1,end:1};await act(async()=>api.publish(r));

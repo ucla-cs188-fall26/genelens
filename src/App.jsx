@@ -109,6 +109,7 @@ import { locationPreview } from '../shared/location-preview.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
+import {createSelectionIntent} from '../shared/selection-intent.js';
 import { withJoinedWorkspace } from '../shared/workspace-entry.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
@@ -199,13 +200,13 @@ export default function App() {
     [matches, setMatches] = useState([]),
     [searching, setSearching] = useState(false),
     [suggestionIndex, setSuggestionIndex] = useState(-1),
-    [selected, setSelected] = useState(null),
+    [selected, rawSetSelected] = useState(null),
     [hover, setHover] = useState(null),
     [peers, setPeers] = useState([]),
     [online, setOnline] = useState(false),
     [modal, setModal] = useState(null),
-    [range, setRange] = useState({ start: 0, end: 1 }),
-    [editSequence, setEditSequence] = useState(""),
+    [range, rawSetRange] = useState({ start: 0, end: 1 }),
+    [editSequence, rawSetEditSequence] = useState(""),
     [annotation, setAnnotation] = useState(""),
     [color, setColor] = useState("#66dfb1"),
     [newSequence, setNewSequence] = useState(""),
@@ -236,6 +237,11 @@ export default function App() {
     [restorePreview, setRestorePreview] = useState(null),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
+  const [selectionIntent]=useState(()=>{
+    const intent=createSelectionIntent();
+    return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrap(rawSetSelected),setEditSequence:intent.wrap(rawSetEditSequence)};
+  });
+  const {setRange,setSelected,setEditSequence}=selectionIntent;
   const statusIdentity=useRef(null);
   const automaticPublicationContext=useRef(null);
   // Ready result rendering is interruptible; source invalidation stays urgent.
@@ -1167,16 +1173,22 @@ export default function App() {
   }
   function selectRange(r, persist = true) {
     if (historyIndex !== null) return;
-    setRange(persist?r:previous=>retainExactSelectionState(previous,r));
-    setEditSequence(state.sequence.slice(r.start, r.end));
     const target={
       name: "Selected sequence",
       kind: "Selection",
       start: r.start + state.start,
       end: r.end + state.start,
     };
-    setSelected(persist?target:previous=>retainExactSelectionState(previous,target));
-    if (!persist) return;
+    const apply=()=>{
+      setRange(persist?r:previous=>retainExactSelectionState(previous,r));
+      setEditSequence(state.sequence.slice(r.start, r.end));
+      setSelected(persist?target:previous=>retainExactSelectionState(previous,target));
+    };
+    if (!persist) {
+      selectionIntent.submit(r,{owner:work?.id,user:user?.id,state,genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),strand:activeStrand,historyIndex},apply);
+      return;
+    }
+    apply();
     if (shownView.span <= 180 && interactionMode !== "highlight") setLensOpen(true);
     setFocusToken(value => value + 1);
     if (interactionMode === "highlight" && r.end > r.start) action("annotation", { kind: "highlight", start: r.start, end: r.end, label: "Highlight", strand: activeStrand, color }).catch(() => {});

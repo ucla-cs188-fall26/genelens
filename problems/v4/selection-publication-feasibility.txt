@@ -85,3 +85,14 @@ after rebase. Exact context/request shape changes invalidate; wrapper forwards
 functional updater identity and original errors. This supports the bounded
 generation approach over the rejected committed-state-only shortcut, but does
 not prove DOM event ordering, actual production App integration, or latency gain.
+
+Authorized production integration follow-up
+shared/selection-intent.js now implements the proven per-owner guard; the
+historical proof entry reexports it and mounted tests import production directly.
+App creates stable wrappers for all three raw setters once per mount. Raw
+setters occur only at their declarations and wrapper construction. Native
+persist=false requests carry exact owner/user/state identity/genome/chrom/start/
+sequence/revision/sourceVersion/strand/history context. Full immutable state
+identity adds conservative invalidation, not scientific equivalence guessing.
+Persistent requests bypass caching entirely and retain all side effects.
+No browser timing claim is made; integration awaits parent full verification.
