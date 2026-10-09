@@ -1,0 +1,28 @@
+Field notification reentrancy investigation, 2026-10-09
+
+Observed browser failure on clean a5b59a4 / index-D_MYpb5s:
+Pretrained replay cases4/4 failed while AFstored-input2 and Traininghistory2 passed.
+Lost-acknowledgment same-ID retry and exports passed before the backward seek
+stalled. Delayed-completion ownership checks passed before the final page-error
+assertion found RangeError: Invalid array length. Diagnostic stack points to the
+React concurrent update queue append, not a fixture array constructor.
+Reports:
+test-results/v4-pretrainedfocus-D_MYpb5s-a5b59a4-report.json
+test-results/v4-pretrainedstack-D_MYpb5s-report.json
+
+Confirmed independent store defect:
+shared/workspace-field-store.js iterated a live Set during notifications. A
+subscriber synchronously removing/readding itself is revisited by Set.forEach
+without a new write. A bounded regression aborts after five callbacks and fails
+on the old implementation, avoiding an actual unbounded process. New pretrained
+owner cleanup writes its busy field during unmount, making this path relevant.
+This reproduction establishes the store defect; the browser's entire failure
+chain still requires verification on the fixed build, not inference from stack.
+
+Correction b62c0e2 snapshots both field and status subscribers before delivery.
+Writes/persistence remain synchronous; this does not defer draft durability,
+change field ownership, or suppress actual state updates. Reattached subscribers
+receive the next update rather than being revisited in the current delivery.
+Both reentrancy regressions plus existing field-store tests7/7 pass95.4319ms.
+Full608Node tests pass4274.4123ms. Matching build passes19.01seconds:
+index-DU0Xm0ym / GenomeScene-DdkACAI9. Browser rerun pending on this build.
