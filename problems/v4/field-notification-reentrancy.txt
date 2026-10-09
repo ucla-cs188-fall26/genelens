@@ -26,3 +26,19 @@ receive the next update rather than being revisited in the current delivery.
 Both reentrancy regressions plus existing field-store tests7/7 pass95.4319ms.
 Full608Node tests pass4274.4123ms. Matching build passes19.01seconds:
 index-DU0Xm0ym / GenomeScene-DdkACAI9. Browser rerun pending on this build.
+
+Second independently reproduced loop, be25a4a
+Initial browser rerun on b62c0e2 still stalls at the same backward history seek;
+the field-store correction alone is not claimed to resolve the browser failure.
+src/workspace-jobs.js had two further live-collection hazards:
+ - publish iterated the live subscriber Set, repeating reattached listeners.
+ - suspend iterated the live workspace Map. A subscriber merely reading its
+   snapshot calls entry(), which deletes/reinserts that workspace for LRU order.
+   Map iteration then visits it again, republishes, and repeats indefinitely.
+The second reproduction needs no unsubscribe or malformed fixture data, and is
+directly applicable to useSyncExternalStore snapshot reads during replay entry.
+Both bounded regressions fail on the old implementation. Snapshot iteration
+corrects both; all14job-service tests pass99.4765ms, full610Node pass4761.4886ms.
+No scientific submission, polling authorization or saved job identity is changed.
+Combined browser verification remains required on the be25a4a build, which
+passes19.20seconds: index-C2g4u6dt / GenomeScene-BwfUcPu5.
