@@ -7,6 +7,7 @@ import React, {
   useMemo,
   startTransition,
 } from "react";
+import {useReducedMotion} from './use-reduced-motion.js';
 import {
   Dna,
   BrainCircuit,
@@ -152,6 +153,7 @@ class SceneBoundary extends React.Component {
   }
 }
 export default function App() {
+  const systemReducedMotion = useReducedMotion();
   const [user, setUser] = useState(null),
     [work, setWork] = useState(null),
     [navigationPreview, setNavigationPreview] = useState(null),
@@ -1345,7 +1347,7 @@ export default function App() {
       </div>
     );
   return (
-    <div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches}>
+    <div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
         <button
           className="mobile-menu"

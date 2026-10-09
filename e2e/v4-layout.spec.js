@@ -27,6 +27,21 @@ async function fixture(page,{newUser=false}={}){
 const switcher=page=>page.getByRole('group',{name:'Workspace layout'});
 const painted=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 
+test('both layouts react to live OS reduced-motion changes without document commands',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const {work,errors}=await fixture(page),before=work.events.length;
+  const app=page.locator('[data-layout]'),canvas=await page.locator('.scene canvas').elementHandle();
+  for(const layout of ['Studio','Immersive']){
+    await switcher(page).getByRole('button',{name:layout,exact:true}).click();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect(app).toHaveAttribute('data-reduced-motion','true');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await expect(app).toHaveAttribute('data-reduced-motion','false');
+    expect(await canvas.evaluate(node=>node===document.querySelector('.scene canvas'))).toBe(true);
+  }
+  expect(work.events.length).toBe(before);expect(errors).toEqual([]);
+});
+
 test('layout-specific panel widths and shelf arrangement survive reload without document events',async({page})=>{
   const {work,errors}=await fixture(page),before=work.events.length;
   async function arrange(){

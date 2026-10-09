@@ -2,6 +2,8 @@ import React, { createContext, useContext, useMemo, useRef, useState, useLayoutE
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import Line from './StableLine.jsx';
+import {useReducedMotion} from './use-reduced-motion.js';
+import {settleMotionTransition} from '../shared/reduced-motion-store.js';
 import * as THREE from "three";
 import { BASE_COLORS, complement } from "../shared/model.js";
 import { genomicPan, sequenceBase } from "../shared/sequence-navigation.js";
@@ -315,12 +317,13 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const group = useRef();
   const invalidate=useThree(state=>state.invalidate);
-  const reducedMotion=view.reducedMotion||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const systemReducedMotion=useReducedMotion();
+  const reducedMotion=view.reducedMotion||systemReducedMotion;
   const [detail,setDetail]=useState(()=>semanticDetail(view.span));
   useLayoutEffect(()=>{setDetail(previous=>{const next=semanticDetail(view.span,previous);return Object.keys(next).every(key=>next[key]===previous[key])?previous:next;});},[view.span]);
   const shape=detail.skeleton?"coarse":detail.labels?"straight":"helix";
   const [transition,setTransition]=useState(()=>({from:shape,to:shape,t:1}));
-  useLayoutEffect(()=>{setTransition(previous=>previous.to===shape?previous:{from:previous.t>.5?previous.to:previous.from,to:shape,t:reducedMotion?1:0});},[shape,reducedMotion]);
+  useLayoutEffect(()=>{setTransition(previous=>settleMotionTransition(previous,shape,reducedMotion));},[shape,reducedMotion]);
   const span = view.span,
     min = view.center - span / 2,
     max = view.center + span / 2,
