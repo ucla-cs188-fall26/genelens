@@ -41,10 +41,10 @@ import {
   cancelTraining,
   progress,
   generate,
-  generatePretrained,
   checkpointDirectory,
 } from "./training.js";
 import { runResearch, cancelResearch, researchArtifacts, artifactPath } from "./research.js";
+import {runPretrainedRecorded} from './pretrained-run.js';
 import { stopAllPython } from "./python.js";
 import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob, cancelAlphaFoldJob } from "./alphafold.js";
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
@@ -686,7 +686,7 @@ app.post("/api/workspaces/:id/train", authorize, limited, async (req, res) => {
 });
 app.post("/api/workspaces/:id/pretrained-generate", authorize, limited, async (req, res) => {
   const w = workspace(req);
-  res.json(await generatePretrained(w.id, req.body));
+  res.json(await runPretrainedRecorded({workspace:w,user:req.auth.user,body:req.body,persist:()=>save({workspaceIds:[w.id]}),broadcast:message=>broadcast(w.id,message)}));
 });
 app.post(
   "/api/workspaces/:id/generate",

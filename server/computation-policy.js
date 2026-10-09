@@ -5,7 +5,7 @@ import { observeJobStatus } from './job-history.js';
 import {localSolverOutcome} from './local-solver-execution.js';
 import {isPreDispatchRejection} from './execution-rejection.js';
 
-export const COMPUTATION_PROVIDERS = Object.freeze({ alphafold3: 'configured-af3', 'protein-similarity': 'embl-ebi-blastp', training: 'local-training', optimization:'local-optimizer',research:'local-research',generation:'local-generation' });
+export const COMPUTATION_PROVIDERS = Object.freeze({ alphafold3: 'configured-af3', 'protein-similarity': 'embl-ebi-blastp', training: 'local-training', optimization:'local-optimizer',research:'local-research',generation:'local-generation',pretrained:'local-pretrained' });
 const outstanding = new Set(['reserved','running','submitted','unknown']);
 const liveJobs = new Set(['queued','running','submitting','loading','training','cancelling','RUNNING','PENDING']);
 const requests = new Map();
@@ -22,6 +22,7 @@ function reject(message, status = 409) { throw Object.assign(new Error(message),
 export function computationInputHash(input) { return crypto.createHash('sha256').update(canonicalInput(input)).digest('hex'); }
 
 export function addComputationPolicy(workspace, userId, body, now = Date.now()) {
+  if(body.action==='pretrained')reject('Pretrained inference is manual-only; policy activation is not supported.',400);
   if (!body.name?.trim() || body.name.length > 120) reject('Name this computation policy.', 400);
   if (COMPUTATION_PROVIDERS[body.action] !== body.provider) reject('Unsupported action or provider.', 400);
   if (!/^[a-f0-9]{64}$/.test(body.inputHash || '')) reject('Policy must name the exact input SHA-256, not an unspecified dataset.', 400);

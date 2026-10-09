@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   BrainCircuit,
   Play,
@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { api, download } from "./api.js";
 import { trainingExample } from "../shared/training-example.js";
-import {createAnalysisRun,finishRemoteAnalysisRun,analysisCurrency} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,canonicalInput} from '../shared/analysis-run.js';
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
 import { useWorkspaceField } from './use-workspace-field.js';
 import ComputationPolicyControls from './ComputationPolicyControls.jsx';
@@ -18,6 +18,9 @@ import ToolDraftStatus from './ToolDraftStatus.jsx';
 import JobMonitoringControls from './JobMonitoringControls.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
 import {trainingHistory} from '../shared/training-history.js';
+import {validatePretrained,pretrainedHistory} from '../shared/pretrained-input.js';
+import {applicationLineage} from '../shared/application-lineage.js';
+import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 export default function TrainingPanel({ work, onError, onCreate, readOnly = false, replaySnapshot = null }) {
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay:'+replaySnapshot?.key:''), key, value);
   const [draftConfig, setConfig] = field('config',
@@ -45,16 +48,25 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   async function cancelModel(model){if(readOnly||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingModel(null);}}
   const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
     [pretrainedResult, setPretrainedResult] = field('pretrainedResult',null), [pretrainedBusy, setPretrainedBusy] = field('pretrainedBusy',false), [pretrainedMessages, setPretrainedMessages] = field('pretrainedMessages',[]);
+  const pretrainedSubmission=useSubmissionIdentity(work.id,'pretrained');
+  const pretrainedOwnerKey=`${work.id}:${readOnly?replaySnapshot?.key:'live'}`,pretrainedOwner=useRef({key:pretrainedOwnerKey,mounted:true,generation:0});
+  if(pretrainedOwner.current.key!==pretrainedOwnerKey){pretrainedOwner.current.mounted=false;pretrainedOwner.current={key:pretrainedOwnerKey,mounted:true,generation:0};}
+  useEffect(()=>{const owner=pretrainedOwner.current;owner.mounted=true;return()=>{owner.mounted=false;setPretrainedBusy(false);};},[pretrainedOwnerKey]);
+  const storedPretrained=pretrainedHistory(work.state);
   async function runPretrained() {
     if (readOnly || pretrainedBusy) return;
+    const owner=pretrainedOwner.current,generation=++owner.generation,isCurrent=()=>owner.mounted&&pretrainedOwner.current===owner&&owner.generation===generation;
     setPretrainedBusy(true); setPretrainedResult(null);
     try {
-      const response = await api(`/workspaces/${work.id}/pretrained-generate`, { mode: pretrainedMode, prompt: pretrainedPrompt,
-        ...(pretrainedMode === "chat" ? { messages: pretrainedMessages } : {}), maxTokens: 128, temperature: 0 });
-      setPretrainedResult(response);
-      if (pretrainedMode === "chat" && response.text) setPretrainedMessages([...pretrainedMessages, { role: "user", content: pretrainedPrompt }, { role: "assistant", content: response.text }]);
-    } catch (error) { onError(error.message); }
-    finally { setPretrainedBusy(false); }
+      const input=validatePretrained({mode:pretrainedMode,prompt:pretrainedPrompt,...(pretrainedMode==='chat'?{messages:pretrainedMessages}:{}),maxTokens:128,temperature:0});
+      const response = await api(`/workspaces/${work.id}/pretrained-generate`, {...input,computation:pretrainedSubmission.begin(input),requesterApplication:applicationLineage()});
+      if(isCurrent()){
+        pretrainedSubmission.acknowledged();
+        setPretrainedResult(response);
+        if(input.mode==='chat'&&response.text)setPretrainedMessages(previous=>canonicalInput(previous)===canonicalInput(input.messages)?[...input.messages,{role:'user',content:input.prompt},{role:'assistant',content:response.text}]:previous);
+      }
+    } catch (error) { if(isCurrent()){pretrainedSubmission.rejected(error);onError(error.message);} }
+    finally { if(isCurrent()){setPretrainedBusy(false);try{await workspaceJobs.refresh(work.id);}catch(error){if(isCurrent())onError(error.message);}} }
   }
   useEffect(() => {
     if (readOnly) {
@@ -129,7 +141,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         biological design capability. Upload curated function/DNA pairs and an
         independent validation set for your intended task.
       </p>
-      {readOnly ? <p role="status">Pretrained conversations are not recorded in document history; no current conversation is shown or executed in replay.</p> : <section className="studio-input pretrained-playground" aria-label="Pretrained model playground">
+      {readOnly ? <p role="status">{storedPretrained.length?'Only pretrained results recorded in this historical snapshot are shown below.':'No recorded pretrained result in this snapshot; legacy panel-only conversations are unavailable.'} No current conversation is shown or executed in replay.</p> : <section className="studio-input pretrained-playground" aria-label="Pretrained model playground">
         <h3>Pretrained model playground · no training required</h3>
         <p>Run the original pretrained weights locally on the server. Chat uses SmolLM2-135M-Instruct; base completion uses SmolLM2-135M. These are small language models, not DNA design validators.</p>
         <label className="field-label" htmlFor="pretrained-mode">Pretrained mode</label>
@@ -140,11 +152,12 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         <textarea id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => setPretrainedPrompt(event.target.value)} />
         <button type="button" disabled={readOnly || busy || active || pretrainedBusy || !pretrainedPrompt.trim() || (pretrainedMode === "chat" && pretrainedMessages.length > 16)} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
         {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
-          <small>{pretrainedMessages.length / 2} turns retained locally in this panel. Clear the conversation if message or context limits are reached; history is never silently trimmed.</small></>}
+          <small>{pretrainedMessages.length / 2} turns in the local conversation draft. Successful runs are recorded separately with their exact input history; clearing this draft does not delete recorded runs.</small></>}
         <p>First use downloads and caches public Hugging Face weights; later runs reuse them. CUDA is used if available, otherwise CPU. One model job runs at a time, with a five-minute limit. Prompts exceeding model context are rejected, never silently truncated.</p>
-        {pretrainedResult && <div aria-label="Pretrained model response"><pre className="sequence-result">{pretrainedResult.text || "Model ended without additional text."}</pre>
-          <p>{pretrainedResult.model} · {pretrainedResult.device} · {pretrainedResult.promptTokens} input / {pretrainedResult.generatedTokens} generated tokens</p><p className="assumption">{pretrainedResult.limitations}</p></div>}
+        {pretrainedResult && <PretrainedResponse result={pretrainedResult} manifest={pretrainedResult.manifest}/>}
+        <RecoveredComputationRuns workspaceId={work.id} action="pretrained" onError={onError} onRestore={record=>{if(pretrainedOwner.current.mounted&&pretrainedOwner.current.key===pretrainedOwnerKey)setPretrainedResult(record.output||{text:'No recorded output for this status.',limitations:record.error});}}/>
       </section>}
+      {storedPretrained.length>0&&<section aria-label="Recorded pretrained runs"><h3>Recorded pretrained runs</h3>{storedPretrained.map(record=><details key={record.id}><summary>{record.manifest.inputs.mode} · {record.manifest.modelVersion} · {record.manifest.finishedAt}</summary><PretrainedResponse result={record.result} manifest={record.manifest}/></details>)}</section>}
       {readOnly && <p role="status">Historical inputs: {historical.config===null?'training dataset unavailable in this snapshot.':'recorded training dataset.'} {historical.input===null?'Generation request unavailable; example defaults are not substituted.':'Recorded generation request.'}</p>}
       <div className="studio-grid">
         <div className="studio-input">
@@ -401,4 +414,12 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
       </div>
     </section>
   );
+}
+function PretrainedResponse({result,manifest}){
+  return <div aria-label="Pretrained model response"><pre className="sequence-result">{result.text||'Model ended without additional text.'}</pre>
+    <p>{result.model} · {result.device} · {result.promptTokens} input / {result.generatedTokens} generated tokens</p><p className="assumption">{result.limitations}</p>
+    {manifest?<><p role="status">Recorded run {manifest.id} · {manifest.status}. Input SHA-256 {manifest.inputHash}. Model output is not biological validation.</p>
+      <details><summary>Executed pretrained input</summary><pre>{JSON.stringify(manifest.inputs,null,2)}</pre></details>
+      <button onClick={()=>download(`pretrained-${manifest.id}.json`,JSON.stringify({input:manifest.inputs,result:manifest.output,manifest},null,2))}>Export recorded pretrained run</button></>:<p role="status">Immutable provenance unavailable for this legacy panel-only response.</p>}
+  </div>;
 }
