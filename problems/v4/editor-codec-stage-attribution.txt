@@ -1,5 +1,33 @@
 Opt-in synchronous draft codec stage attribution
 
+Follow-up capture14345, runtime25ca7ae (optional WASM SHA enabled)
+Report: test-results/v4-phasetimelinecompact-G7b9ptGh-25ca7ae-report.json.
+Native40 diagnostic completed; trace complete, no trace loss/truncation/errors.
+Phase log has83 dropped render records; missing records are not zero work.
+This is instrumented attribution, not a quiet acceptance measurement.
+
+Root independently extracted Immersive-key-0: exact trace span44.826ms.
+Relative to native event enqueue, a React scheduler FunctionCall starts-1.948ms
+and lasts8.048ms. Generated index-G7b9ptGh.js line26 function se drains the
+scheduled callback queue. It is not the editor keydown handler, and its duration
+does not identify a specific application computation or pending update owner.
+The input event starts9.663ms and lasts17.552ms; its enclosing keypress and
+textInput intervals overlap and must not be added to it.
+
+Retained codec labels show preparation1.3ms, canonical JSON.3ms, UTF8.7ms,
+hash1.3ms, envelope.1ms; total3.7ms. Storage write spans.4ms. These separate
+instrumented captures do not establish a causal gain versus the older6.3ms
+codec/4.1ms hash observation below. No persistence/checksum work was omitted.
+App render14.5..15.3ms, AutomaticAnalysis15.9..16.9ms, result publication20.1ms,
+scene FunctionCall20.358..24.192ms, Paint34.114..36.306ms. Component body
+brackets do not measure all reconciliation/commit/browser work.
+
+Quiet8439 still fails strict native acceptance: first Immersive edit48ms with
+conservative upper52ms. Next investigation is ownership/work inside the pending
+scheduler and input/scene commits, not suppression of valid selection updates,
+durability or required result invalidation. Full current-runtime functional
+census was launched separately; this diagnostic is not its substitute.
+
 Reason: latest1e0fafd diagnostic45030 brackets6.3ms in the first Immersive codec
 call, but does not distinguish validation, copying, serialization, encoding or
 hashing. Earlier candidate cost guesses and isolated SHA experiments are not
