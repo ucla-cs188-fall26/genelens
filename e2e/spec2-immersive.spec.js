@@ -171,27 +171,38 @@ test("overlapping records require explicit choice and three comparison pins form
   expect(f.errors).toEqual([]);
 });
 
-test("selection endpoint handles resize the range and sketch facing is a saved presentation action",async({page})=>{
-  const f=await fixture(page),p=await center(page);
+test("selection endpoint handles resize the range and sketch facing is a saved presentation action",async({page},testInfo)=>{
+  const diagnostics=[];let f;
+  try{
+  f=await fixture(page);const p=await center(page),canvas=page.locator('.scene canvas');
   await page.mouse.move(p.x-65,p.y);await page.mouse.down();await page.mouse.move(p.x+65,p.y,{steps:10});await page.mouse.up();
   const lens=page.getByRole("region",{name:"Local sequence lens"}),editor=lens.getByRole("textbox",{name:"Edit DNA bases directly"});
   await expect(lens).toBeVisible();
   const before=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));
   await expect.poll(async()=> (await f.read()).state.selection?.end||0).toBeGreaterThan(1);
+  diagnostics.push({phase:'before-close',native:before,canonical:(await f.read()).state.selection});
   await page.getByRole("button",{name:"Close sequence lens",exact:true}).click();
-  // The selection endpoints are projected from the exact canonical interval.
-  // Locate the visible handle by the current selection's known geometry and camera.
+  await expect(lens).toBeHidden();
+  // Read the renderer's actual camera rather than reconstructing a head-on pose.
+  // The endpoint must be unobstructed canvas before starting a native drag.
   const state=(await f.read()).state,view=state.view;
-  const bounds=p.box,aspect=bounds.width/bounds.height,tan=Math.tan(36*Math.PI/360);
-  const distance=Math.max(19,6.5/tan,12.5/(tan*aspect));
   const selection=state.selection;
-  const start=selection.start-state.start,end=selection.end-state.start;
+  const start=selection.start-state.start;
   const xWorld=((state.start+start-view.center)/view.span)*22;
-  const scale=bounds.height/(2*distance*tan);
-  const hx=p.x+xWorld*scale,hy=p.y+1.9*scale;
+  const camera=await canvas.evaluate((node,point)=>{const detail={point,inspectGeometry:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return detail.snapshot;},[xWorld,-1.9,0]);
+  expect(camera?.projected?.every(Number.isFinite)).toBe(true);
+  const bounds=await canvas.boundingBox(),hx=bounds.x+(camera.projected[0]+1)*bounds.width/2,hy=bounds.y+(1-camera.projected[1])*bounds.height/2;
+  const pointerTarget=await canvas.evaluate((node,point)=>{const hit=document.elementFromPoint(point.x,point.y);return {canvas:hit===node,tag:hit?.tagName,className:typeof hit?.className==='string'?hit.className:null,text:hit?.textContent?.slice(0,160)};},{x:hx,y:hy});
+  diagnostics.push({phase:'handle-preflight',canonical:selection,view,bounds,camera,pointerTarget,x:hx,y:hy});
+  expect(pointerTarget.canvas,'The actual projected endpoint must be unobstructed canvas').toBe(true);
   await page.mouse.move(hx,hy);await page.mouse.down();await page.mouse.move(hx-65,hy,{steps:10});await page.mouse.up();
   await expect(lens).toBeVisible();
+  // Visibility does not prove the textarea's native caret has reconciled.
+  // Require the same range-growth contract in both canonical and native state.
+  await expect.poll(async()=>{const range=(await f.read()).state.selection;return range.end-range.start;}).toBeGreaterThan(selection.end-selection.start);
+  await expect.poll(async()=>editor.evaluate(element=>element.selectionEnd-element.selectionStart)).toBeGreaterThan(before.end-before.start);
   const after=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));
+  diagnostics.push({phase:'after-drag',native:after,canonical:(await f.read()).state.selection});
   expect(after.end-after.start).toBeGreaterThan(before.end-before.start);
   await expect(page.locator(".save-state")).toContainText("all changes saved");
   const beforeCancel=(await f.read()).state.selection;
@@ -212,4 +223,8 @@ test("selection endpoint handles resize the range and sketch facing is a saved p
   await expect.poll(async()=> (await f.read()).state.annotations.find(a=>a.id===annotation.id).presentation?.quaternion?.length||0).toBe(4);
   expect((await f.read()).state.annotations.find(a=>a.id===annotation.id).anchor).toEqual(annotation.anchor);
   expect(f.errors).toEqual([]);
+  }finally{
+    if(f){try{const state=(await f.read()).state;diagnostics.push({phase:'final',canonical:state.selection,view:state.view,errors:f.errors,native:await page.evaluate(()=>{const element=document.querySelector('[aria-label="Local sequence lens"] textarea[aria-label="Edit DNA bases directly"]');return element?{start:element.selectionStart,end:element.selectionEnd}:null;})});}catch(error){diagnostics.push({phase:'capture-error',error:error.message});}}
+    await testInfo.attach('selection-endpoint-diagnostics',{contentType:'application/json',body:JSON.stringify(diagnostics)});
+  }
 });
