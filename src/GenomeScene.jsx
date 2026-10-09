@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
 import { Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import Line from './StableLine.jsx';
 import {useReducedMotion} from './use-reduced-motion.js';
@@ -24,11 +24,21 @@ import {cardPlacementKey} from '../shared/layout-preferences.js';
 import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
 import { localXAtCoordinate, annotationFragments, semanticDetail } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
+import {createDemandFrameSampler} from '../shared/demand-frame-sampler.js';
 const PresentationBudgetContext=createContext(presentationBudgets.full);
 function RenderLoadGovernor({onTier}) {
-  const {gl}=useThree(),load=useRef(initialRenderLoad()),previous=useRef(null),activeUntil=useRef(performance.now()+2000);
+  const {gl,get}=useThree(),load=useRef(initialRenderLoad()),sampler=useRef(null),activeUntil=useRef(performance.now()+2000);
+  useLayoutEffect(()=>{
+    const current=createDemandFrameSampler({readRoot:get,subscribeAfter:addAfterEffect,isHidden:()=>document.hidden});
+    sampler.current=current;
+    const reset=()=>current.reset();
+    document.addEventListener('visibilitychange',reset);
+    gl.domElement.addEventListener('webglcontextlost',reset);
+    gl.domElement.addEventListener('webglcontextrestored',reset);
+    return()=>{current.dispose();if(sampler.current===current)sampler.current=null;document.removeEventListener('visibilitychange',reset);gl.domElement.removeEventListener('webglcontextlost',reset);gl.domElement.removeEventListener('webglcontextrestored',reset);};
+  },[get,gl]);
   useLayoutEffect(()=>{const active=()=>{activeUntil.current=performance.now()+1500;};const node=gl.domElement;for(const type of ['pointermove','pointerdown','wheel'])node.addEventListener(type,active,{passive:true});return()=>{for(const type of ['pointermove','pointerdown','wheel'])node.removeEventListener(type,active);};},[gl]);
-  useFrame(()=>{const now=performance.now(),frameMs=previous.current===null?null:now-previous.current;previous.current=now;if(frameMs===null||frameMs>1000)return;const next=observeRenderLoad(load.current,{frameMs,now,active:now<activeUntil.current,hidden:document.hidden});if(next.tier!==load.current.tier)onTier(next.tier);load.current=next;});
+  useFrame(()=>{const now=performance.now(),active=now<activeUntil.current,frameMs=sampler.current?.frame(now,{active,hidden:document.hidden});if(frameMs==null)return;const next=observeRenderLoad(load.current,{frameMs,now,active,hidden:document.hidden});if(next.tier!==load.current.tier)onTier(next.tier);load.current=next;});
   return null;
 }
 const colors = {

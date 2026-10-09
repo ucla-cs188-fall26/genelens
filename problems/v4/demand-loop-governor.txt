@@ -1,0 +1,39 @@
+Demand-loop continuity correction
+=================================
+Source defect: RenderLoadGovernor measured elapsed time between any two local
+useFrame callbacks and discarded only gaps over1000ms. During its2s active
+pointer window,200ms intervals caused by a sleeping demand renderer counted as
+slow frames. observeRenderLoad explicitly requires callers to exclude idle
+demand gaps. This could downshift DPR, geometry samples, labels and evidence
+bins without evidence that continuous rendering was actually slow.
+
+Installed Fiber events-21d8cd92.cjs.dev.js17425..17491 was inspected directly:
+useFrame subscribers run, renderer runs, internal.frames is decremented, then
+global after-effects run. A later useFrame subscriber's invalidate requests a
+continuation by setting frames2; after rendering that becomes1. Another root
+may keep the global loop alive even while this root sleeps. Global tail alone
+therefore cannot establish per-root continuity.
+
+New per-root sampler authorizes an interval only when our preceding callback
+rendered and the after-effect observed our root still active with another own
+frame scheduled (or always mode). A global after-effect without our own frame
+resets continuity. Hidden/inactive/never/XR roots and explicit visibility or
+context-loss/restoration reset it; disposal unsubscribes idempotently. Strict
+effect setup recreates the observer. No elapsed-time threshold discards a
+genuinely slow scheduled frame. Existing quality thresholds, hysteresis, dwell,
+scientific data and exact interaction policies are unchanged.
+
+This is a demonstrated scheduling-evidence bug, NOT proof that it caused the
+112ms first Immersive typing sample. That sample followed layout+dock reveal+
+focus/camera presentation changes; editor keys exclude layout, so no editor
+remount is required. Historical traces show transition/late React work too.
+Neither those traces nor current quiet report recorded governor tier changes.
+Keep first samples and acceptance gates unchanged; fresh frozen validation is
+needed before any latency or quality-stability improvement claim.
+
+Verification:13/13 focused sampler, existing governor-policy and mounted
+BasePairs tests passed276.6ms; GenomeScene JSX parsed. Sampler lifecycle test
+uses actual installed Fiber.advance/addAfterEffect with inert root state and
+renderer (not a mounted governor component); it verifies subscriber/render/
+decrement/after-effect ordering, including an unrelated root. Browser camera,
+rendering and quiet latency validation remain pending.
