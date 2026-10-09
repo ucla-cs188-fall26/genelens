@@ -50,3 +50,23 @@ inspected-run override, unchanged owner/locus draft checks and immutable stored
 results. Focused browser checks and old-runtime negative control are authorized
 but not yet completed. No new performance acceptance claim.
 
+Subsequent verification (supersedes the pending focused checks above):
+Frozen118c7b5 focused18/18 plus inspected-history2/2 pass. Root independently
+checked the old0c93516 history negative-control report:
+test-results/v4-guidehistorybaseline-C-Y8W2KQ-0c93516-report.json.
+Both layouts have exactly one failed attempt, no report-level errors, and fail
+at the before-runs history assertion: future-guide-history expected absent,
+actually one visible label. This is the intended defect reproduction, not a
+setup failure or an expected-failure annotation. The unchanged assertions pass
+the corrected118c runtime. The separate pending-draft old-runtime2/2 failures
+were already verified; these four negatives cover distinct stale/future cases.
+
+Later1800515 completion filtering and2bec7f9 adapter-contract filtering are
+newer than the frozen118c browser suite. Root reviewed their combined browser
+fixture: valid schematic guide survives later non-guide lookalikes; inspecting
+a failed run removes all guide complexes without falling back to a prior run;
+failed output remains exportable; stored analyses and DNA remain unchanged.
+Focused scene/guide/result-layer unit checks pass11/11 (129.0859ms). Latest-source
+full Node suite, build and browser eligibility checks remain pending. Do not
+attribute frozen118c regression results to these newer runtime changes.
+
