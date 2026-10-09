@@ -53,3 +53,12 @@ Original browser raycast diagnostic and targeted scene/archive suite requested
 on matching frozen source/dist; actual browser outcomes not yet established.
 Root checker71320b0 rejects baselinec89 report with exactly two stale guide
 samples (Studio/Immersive settings); all four baseline observations complete.
+
+Original unchanged browser diagnostic57238 terminal0 on frozen3f074c9:
+4/4 pass13408.26ms, no errors/skips/flaky. Same software renderer as baseline.
+Report:test-results/v4-scenepublication-DXiaOSed-3f074c9-report.json.
+Root independently reran checker:exit0, all four complete bounded observations,
+zero stale raycast violations. Preserved baselinec89 checker exits1 for two
+settings violations. This establishes no violation in sampled intervals, not
+physical-display atomicity or absence between samples. Targeted37 scene/archive/
+editor cases and separate actual Html/tooltip checks remain pending.
