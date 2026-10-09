@@ -33,3 +33,14 @@ base0 substitutions, first5 warmup; alternate old/new invocation order, identica
 state/event each pair. Old median6.30ms/p956.78ms; COW0.56ms/p950.77ms.
 This is model-only Node timing, NOT browser paint, native typing or AC42 acceptance.
 No scientific scope, workload, mapping/provenance or performance gate changed.
+
+Root integrated verification of328f7b8:
+- npm test:693/693 pass,0failed/skipped/cancelled,4469.9036ms.
+- npm run build: terminal success in19.71s (session59389).
+- Assets:index-Bop_MjCi /GenomeScene-Dx_TNWAc /TrainingPanel-BljLKrGM;
+  automatic-analysis.worker-C293VYb6 unchanged. git diff --check passes.
+- Root inspected the edit branch and oracle tests; restoreAnnotations remains
+  deep-cloned and other mutating actions retain their original clone behavior.
+- Browser recovery/undo checks and protocol-labeled quiet performance runs are
+  delegated to the sole browser runner. No browser pass or latency improvement
+  is claimed by these integrated Node/build results.
