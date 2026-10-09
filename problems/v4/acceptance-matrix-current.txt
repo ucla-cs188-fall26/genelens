@@ -1,6 +1,13 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Retained restored runtime1bb9fdd: index-Dgo3tktc/Scene-C6g3WPV6; root725Node
+ tests pass4719.2592ms/build19.57s. Only two comment lines differ from6dd source,
+ not byte-identical assets. Focus64996 passes10/10 in25262.539ms. Separate
+ PHASE46736 complete/no drops/errors (render915/commit583/trigger381/worker39),
+ diagnostic only. Last full362 remains older5c97ce4; current full rerun pending
+ authorization. Prior quiet/native failures and transition proxy passes below
+ retain their original source/sample scope; AC42 remains incomplete.
 Scheduling counterfactual5a91106 (immediate, NOT retained final scheduling):
  smoke14pass. Quiet B1/A2/B2 comparisons retain exact source/renderer/protocol:
  B1 immediate editRAF .933110/.940000 fails; A2 transition .970968/.980831

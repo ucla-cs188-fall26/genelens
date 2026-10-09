@@ -1599,3 +1599,17 @@ Ready-result transition counterfactual paired sequence
     test-results/v4-paired-B2-native-CfYwdKVb-5a91106-report.json
     test-results/v4-paired-B2-schema-CfYwdKVb-5a91106-report.json
   All owned browsers terminal. Root chooses retained runtime separately.
+
+Restored transition1bb9fdd verification
+  Exact source archive1bb9fdd and matching index-Dgo3tktc/Scene-C6g3WPV6/
+  Training-CNKWZqac in snapshot110cebbc138f4975a2eb6b5bf8537d04. Source semantic
+  comparison with6dd differs only by two comment lines; assets are NOT claimed
+  byte-identical. Root725Node pass4719.2592ms/build19.57s.
+  Focus64996 terminal10/10pass25262.539ms (automatic8+correctedarchivecoherence2).
+    test-results/v4-restoredfocus-Dgo3tktc-1bb9fdd-report.json
+  PHASE-only compact native46736 terminalsampling1/1pass14524.648ms:
+  attributionComplete:true,incomplete:false,native160calls/drops0/errors[],
+  runtime render915/commit583/trigger381/worker39,drops{}/errors[]. Exactcapture
+  forwarded for comparison with526. Otherdiagnosticsunset, no acceptanceclaim.
+    test-results/v4-compactphase-Dgo3tktc-1bb9fdd-report.json
+  All browser runners terminal; furtherlaunch awaits root authorization.
