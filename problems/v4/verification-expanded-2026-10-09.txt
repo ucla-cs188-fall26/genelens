@@ -1789,3 +1789,19 @@ Bounded per-track projection reuse runtime4a87d0e
   checks and zero fallbackworkspaceGETs; no firstsamplediscard or retries.
   No demonstrated typinggain versus priorb8, no overallAC42 completion. All
   browsers terminal; successors held. Last full376 applies only frozen118c.
+  Root independently verified focus22 exact41818.21ms, nativegate72/112fail
+  and schemagatepass before authorizing the following diagnostic.
+
+Currentprojection combined PHASE+TIMELINE diagnostic
+  Same4a87/D03 frozenbcea snapshot, forwardcompact/nativeGPU. Only explicit
+  PHASE_TIMELINE=1 plus PHASE_TRACE=1/TIMELINE_TRACE=1; otherdiagnostics off.
+  Session62670 terminal0,1capturepass18394.564ms. DiagnosticNOTacceptance.
+    test-results/v4-phasetimelinecompact-D03sH-WK-4a87d0e-report.json
+  Embedded trace18,420,551bytes complete=true/EOFtrue/dataLossfalse/truncatedfalse,
+  incompleteWorkloadfalse/captureErrornull. PHASE attributionComplete=true,
+  native droppedkeydown/beforeinput/input/keyup all0/errors[]; runtimecounts
+  render943/commit599/trigger384/worker39, dropped{}/errors[].
+  Browser timeOrigin1791565339163.8, startedAt15.6ms/endedAt15592.8ms; correlate
+  trace monotonicmicroseconds through namedUserTiming marks, not assumed equal
+  origins. No CPUProfiler/COMMIT/COMPOSITOR/LoAF/resource instrumentation.
+  All browser processes terminal, no successor authorized/launched.
