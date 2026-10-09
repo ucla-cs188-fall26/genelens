@@ -24,7 +24,7 @@ test('guarded draft acceptance covers stale ownership/replay/source, recovery an
 });
 test('mounted same-event draft and urgent clear commit together; suspended prior ready cannot return and archive retains original lineage',async()=>{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
-  for(const suspend of [false,true]){
+  for(const [suspend,batchInvalidation] of [[false,true],[true,true],[false,false]]){
     const canvas={width:20,height:20},root=createRoot(canvas);let publisher,submit,committedValue,commitCount=0,release,blocked=suspend;
     const wait=new Promise(resolve=>release=resolve),publication={current:context},acceptance={current:null};
     function View({value}){if(value&&blocked)throw wait;useLayoutEffect(()=>{committedValue=value;},[value]);return null;}
@@ -32,13 +32,13 @@ test('mounted same-event draft and urgent clear commit together; suspended prior
       const [localDraft,setDraft]=useState(null),[value,setPresentation]=useState(null);
       const [pub]=useState(()=>createAutomaticPublisher({readContext:()=>publication.current,setPresentation,transition:startTransition}));publisher=pub;
       useLayoutEffect(()=>{commitCount++;acceptance.current={origin,historyIndex:null};publication.current=localDraft?{...context,sequence:localDraft.sequence,revision:localDraft.sequenceRevision?.id||'initial'}:context;pub.reconcileContext();});
-      submit=next=>acceptEditorDraft({origin,committed:acceptance.current,currentWork:work,draft:next,publisher:pub,setDraft});
+      submit=next=>batchInvalidation?acceptEditorDraft({origin,committed:acceptance.current,currentWork:work,draft:next,publisher:pub,setDraft}):setDraft(next);
       return React.createElement(Suspense,{fallback:null},React.createElement(View,{value}));
     }
     try{
       await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
       await act(async()=>root.render(React.createElement(Harness)));await act(async()=>publisher.publish(result,'ready'));
-      const before=commitCount;await act(async()=>submit(draft));assert.equal(commitCount-before,1);assert.equal(committedValue,null);
+      const before=commitCount;await act(async()=>submit(draft));assert.equal(commitCount-before,batchInvalidation?1:2,batchInvalidation?'same-event invalidation batches the clear':'original raw draft publication requires the layout-effect clear commit');assert.equal(committedValue,null);
       assert.equal(publisher.getLatest('A'),result);assert.equal(publisher.getActive('A'),null);
       const evidenceContext={sourceData:work.state,state:work.state,historyIndex:null,draftPending:true,workspaceId:'A',analyses:[],evidenceTracks:[],hasEvidenceIntent:false};
       const captured=captureAutomaticEvidence(publisher,'A',evidenceContext,{state:work.state,wideTrackView:false});
