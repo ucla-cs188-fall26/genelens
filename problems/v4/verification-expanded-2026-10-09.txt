@@ -1902,3 +1902,53 @@ Draft-batch60fe functional and quiet checkpoint
   transport is not real-server latency. Sampling passes do not override native
   strict gate failure. Later e8d44f4 status-only sourcefix is excluded. Browsers
   terminal; next status assertions/build deferred to parent coordination.
+
+Status, retention diagnostics, publisher and scene gate followups
+  Status e8d44f4/source6c9c76b frozen9c355ebbaa334d42936b21d8190c1b23,
+  CzJNGm78/Bm-_v7dh.13279 terminal0 strict23pass74495.078ms; both status
+  surfaces pending for failed memory-only draft and saved after successful lens
+  save. Report v4-statusfocus-CzJNGm78-e8d44f4-report.json. Initial unquoted
+  reporter CLI failed before server/tests; corrected quoting, not a test retry.
+  c89fcc1/source55291fb frozen3e3a61fc8681424296893332d426964b Cv1bYjaf/B-lnMR5g:
+  PHASE+TIMELINE53879 terminal0 onecapture25465.836ms, forwardcompact RTX3070Ti.
+  Six retention labels20each,919render/570commit/519trigger/39worker, no drops/
+  errors, attributionComplete. Trace18,233,608bytes completeEOF/no loss/truncation.
+  Report v4-phasetimelinecompact-Cv1bYjaf-c89fcc1-report.json (diagnostic only).
+  Unchanged scene probe overlay0880a33 session9616 terminal0 fourcases8809.716ms:
+  positive preflights, complete sampling; two settings pending/oldguide raycast
+  violations retained. Report v4-scenepublication-Cv1bYjaf-c89fcc1-report.json.
+  c5befee frozen58478c8258584284b30d7863f326c76f DUd88ebf/DIU00FJV:
+  focus92721 strict23pass56141.697ms. Quiet27667 native40complete14717.785ms,
+  typing32/48,docks48/32; strictgate1 dockStudio and typingImmersive upper52.
+  Schema100complete52982.030ms gate0 feedback49/58.5, editRAF .993650794/
+  .993630573. Both RTX3070TiD3D11, forwardcompact/no diagnostics/zero fallbackGETs.
+  Reports v4-publisherfocus and v4-forward-{native|schema}-DUd88ebf-c5befee.
+  Single ordered captures do not certify causal gains or native <50ms completion.
+
+Current scene gate3f074c9 full functional checkpoint
+  Exact frozen42d903a23fc14e9aa73d99e4281ef3e2 DXiaOSed/C3xB7q9_/Training-eufvdIA7.
+  Root783Node5146.3475ms/build19.66s. Unchanged scene probe57238 terminal0
+  fourcases; checker exit0 complete/no violations versus preservedc89 exit1
+  two settings violations. Html-only10e53be overlay two cases terminal0,
+  checker --html exit0: positive visible tooltip/label preflight, stationary
+  pointer (no postarm pointer events), complete pending samples/no DOM/ray hits.
+  These bounded observations cannot exclude unsampled intervals or prove photons.
+  Reports v4-scenepublication-DXiaOSed-3f074c9 and v4-scenehtml-DXiaOSed-3f074c9.
+  Focus46972 terminal0 strict37unique/37singlepass across23+14 freshservercases,
+  wall81782.873ms, no errors/skips/flaky. Reports v4-publicationfocus-DXiaOSed-
+  3f074c9-part1/2-report.json.
+  Full48303 terminal0: exact384cases/86files/21quota partitions; strict union
+  384unique expectedpass/exactlyoneactualpass each, zero duplicates/reporterrors/
+  nonpassed/skips/flaky. Wall1102077.534ms, independently confirmed by root.
+  Reports test-results/v4-full-DXiaOSed-3f074c9-part1-report.json through part21.
+  SwiftShader functional conditions; included benchmark sampling is NOT quiet
+  acceptance. Later demand-counter/lifecycle source is excluded from thisbuild.
+  After fullterminal, ea24f36 standalone native-selection probe47733 terminal0
+  against fresh owned3f server76098. Four layout/strand cases complete/errors[],
+  trusted keyboard positive controls pass, but all programmatic setSelectionRange
+  [4,7] trials end timeout-stale-canonical-range without typing. Forward label
+  remained1-1 vs expected5-7; reverse96-96 vs90-92. No serverDNA mutation.
+  Report test-results/native-selection-DXiaOSed-3f074c9.json. Diagnostic exit0
+  indicates complete observation, NOT correctness pass for stale outcome.
+  Programmatic selection is not a trusted gesture/physical assistive-device test.
+  Ownedserver76098 stopped with Ctrl-C terminal1; all browser activity stopped.
