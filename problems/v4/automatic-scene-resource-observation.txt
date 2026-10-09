@@ -13,8 +13,8 @@ Tests verify wrong-owner/disabled/unmounted requests do not read the counter,
 numeric copied/frozen output, no callback/data leakage and exact cleanup.
 Root full Node verification:784/784 pass5023.6455ms; production build exit0
 19.83s on runtime0e98fb0/source53fab76. Assets index-BtR0k86V,
-Scene-BNOrov1F, Training-D7fWvKvu, worker-C0k. Real lifecycle browser execution
-remains pending continuity's frozen run. New e2e/v4-automatic-scene-lifecycle.spec.js covers two initial
+Scene-BNOrov1F, Training-D7fWvKvu, worker-C0k. The lifecycle browser execution
+record is below. New e2e/v4-automatic-scene-lifecycle.spec.js covers two initial
 layouts and repeated matched layout/expansion/hover/disabled phases, with a
 positive subscription preflight and no zero claim until automatic consumers
 and tooltip are actually unmounted. Syntax-only evidence is not execution.
@@ -30,7 +30,7 @@ Fixture correction closes the dock through its normal button after each layout
 switch and records actual hit-test occluder metadata. Exact guide identity,
 canvas hit, positive hover and all subscriber assertions are unchanged. This
 is a fixture visibility correction, not evidence of a runtime gate defect.
-Corrected browser execution remains pending; original failure is preserved.
+The original failure is preserved; subsequent executions are recorded below.
 
 Second execution24217: eight other cases pass, both lifecycle cases time out
 at120s. Report v4-lifecyclefocus-corrected-BtR0k86V-0e98-report.json preserves
@@ -41,7 +41,16 @@ Next fixture revision uses the genuine button's keyboard focus/Enter action in
 a named test.step, with10s action/hidden checks for actionable failure. No forced
 click or geometry/count relaxation. This is an ordinary accessible UI path;
 it does not retroactively establish the precise cause of the earlier timeout.
-Rerun remains pending.
+Third execution75396, test-only overlay5819005 on the same frozen0e98 runtime:
+terminal0, both lifecycle cases pass12685.628ms. Report:
+test-results/v4-lifecycle-keyclose-BtR0k86V-0e98-report.json.
+Root independently read both complete attachments:20 samples each, four layout
+cycles each, exact collapsed5/expanded6/tooltip7/collapsed-return5/unmounted0.
+Actual identified guide:+:0 geometry and ordinary mouse hover preconditions
+pass. No forced pointer action or count relaxation. The earlier two failed
+runs remain failed; their eight other passing cases are separate evidence.
+This establishes the declared finite listener lifecycle, not heap/all-day or
+physical-device certification. A later native-selection fix is not covered.
 
 Full384 browser census48303 is terminal and independently audited384 unique
 exact passes across21 fresh-server partitions on frozen3f074c9/DXiaOSed, not

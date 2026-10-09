@@ -25,9 +25,12 @@ Checkpoint boundary (do not combine different runtimes into one certification)
   Prior be0836d full380 remains historical, not the current checkpoint.
 - Runtime 0e98fb0, source checkpoint 53fab76: root full Node suite 784/784 passes
   in 5023.6455ms; build exit0 in19.83s. Assets index-BtR0k86V,
-  Scene-BNOrov1F, Training-D7fWvKvu, worker-C0k. New automatic-scene lifecycle
-  2 browser cases await continuity's frozen run. Neither these cases nor the
-  new counter code are included in the older frozen 3f full384 verification.
+  Scene-BNOrov1F, Training-D7fWvKvu, worker-C0k. Automatic-scene lifecycle
+  2 cases pass in12685.628ms after test-only keyboard dock closure (5819005).
+  Both complete attachments show four cycles of exact counts 5/6/7/5/0.
+  Eight related resource/pending/partial cases passed separately. Earlier
+  fixture failures are preserved, not relabeled passes. These cases and the
+  new counter code are not included in the older frozen 3f full384 verification.
 - Latest quiet measurement is c5befee, NOT 3f: RTX3070Ti Laptop D3D11, forward
   production-compact mock acknowledgment, diagnostics off. Native typing p95
   Studio/Immersive 32/48ms; dock 48/32ms. Strict gate FAILS because the 48ms
@@ -138,7 +141,8 @@ AC43 AUT06/23/24/26 LAY05 I/P — Mixed recovery40 and historical paced20-minute
   80-cycle workload; mounted 96-entry cache eviction/reuse/refetch, margin retry,
   exact service listener returns and durable drafts: mixed-resource-recovery-
   coverage.txt, live-resource-validation-plan.txt, v4-live-resource-bounds.
-  New automatic scene subscriber lifecycle is authored, not yet browser-verified.
+  Automatic scene subscriber lifecycle passes two initial layouts/four cycles
+  each with actual guide hover and exact matched counts returning to zero.
   These are finite declared workloads, not all-day/heap/all-subscription proof.
 AC44 AUT23 I/D — Explicit exact-input automatic policies, durable dispatch,
   budgets/expiry/revoke and no DNA autoaccept: automatic-computation-policy
