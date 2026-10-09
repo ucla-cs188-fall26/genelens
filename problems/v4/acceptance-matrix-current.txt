@@ -13,11 +13,18 @@ Test names below refer to e2e/ unless prefixed tests/. All AC01–27 map respect
 to AUT01–27. Layout and cross-cutting mappings are explicit below.
 
 Checkpoint boundary (do not combine different runtimes into one certification)
-- Current runtime25ad782: root full Node792/792 pass5000.9991ms; build exit0
+- Verified build runtime25ad782: root full Node792/792 pass5000.9991ms; build exit0
   19.80s, assets index-wqPtYmLU / Scene-CfVMc4h0 / Training-D8NM9X2B / worker-C0k.
   New targeted6 exact passes in19.432713s plus strict44 guards across4 partitions
   establish50 unique exact passes, no report errors. This includes catalog2 UI
   cases. It is a focused checkpoint, not a new full-browser pass.
+- Full392 census19082 is running on frozen25ad782/wqPtYmLU:89 files across
+  23 fresh-server partitions. Do not claim a complete pass before terminal and
+  strict unique-case audit. Reports v4-full-wqPtYmLU-25ad782-part*.json.
+- New source candidate2517190 adds parent-owned native selection intent
+  deduplication. Root mounted proof9/9 pass163.8759ms and independent source
+  review find no new blocker, but full Node/build/browser/timing are pending.
+  This candidate is NOT included in frozen full392 or the timings below.
 - Runtime 3f074c9: 783 Node tests pass; production build 19.66s;
   index-DXiaOSed / Scene-C3xB7q9_. Original scene diagnostic 4 complete, separate
   stationary-hover Html diagnostic 2 complete, and focused regression 37 pass.
