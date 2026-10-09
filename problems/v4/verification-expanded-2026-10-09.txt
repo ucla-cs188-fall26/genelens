@@ -1756,3 +1756,17 @@ Explicit reverse-strand browser pair, runtimeb8eddd4 vs2bec
   Root independently reran all4 strictgates and confirmed identical budget
   failures with no protocol/orientation/attribution validation failures.
   All browsers terminal; held for root review, no fullregression launched.
+
+Currentb8 explicit forward quiet follow-up
+  Session65425 terminal0, same snapshot72680.../D4Q6KB9e runtimeb8, test95df+
+  0c2a overlay. Explicit BIOLENS_BENCHMARK_STRAND=forward, production-compact,
+  nativeGPU/all diagnostics off. Same actualIntelIrisXeD3D11; zero fallbackGETs.
+    test-results/v4-forward-native-D4Q6KB9e-b8eddd4-report.json
+    test-results/v4-forward-schema-D4Q6KB9e-b8eddd4-report.json
+  Native40 all observed/no missing/censored;14373.599ms capture. Strictgate1:
+  typing56/112ms (upper60/116), Studio dock48ms upper52 overlaps50target;
+  Immersive dock32passes. Schema100 valid56054.061ms capture; strictgate0:
+  feedback61.9/81.8ms, editRAF .9709677419/.9708737864; otherwindows pass.
+  Exactcanonical edit checks and allfirstsamples preserved; forwarddistinct
+  from preceding reverse pair. Single follow-up does not certify repeated
+  no-regression or overallAC42. All browserprocesses terminal, successors held.
