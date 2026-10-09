@@ -1071,3 +1071,36 @@ Scanner optimization checkpoint17182bb
   failed checkpoint reports remain preserved and are not retroactively passed.
   Full checkpoint17182bb does not include subsequent renderer or codec changes;
   those have separate immutable snapshots and verification scopes.
+
+Renderer isolation checkpoint d59364f (runtime cbdb218)
+  Exact source archive d59364f captured with index-NLSg7u7s /
+  GenomeScene-B5GgtIja before root rebuilt later codec source.
+  Renderer focus64421 passed15/15 in33.3seconds: real mesh selection, camera
+  pan/layout, cross-geometry, measured-zero picking, exact boundary anchors,
+  native both-strand replacement and local-selection toolbar zoom.
+    test-results/v4-renderer-NLSg7u7s-d59364f-report.json
+  First schema2 native measurement16911 failed before complete report: pan
+  workload required persisted center to change from100 but it remained100.
+  Original failure retained; no local feedback budget verdict is available
+  from this incomplete workload. Jobs agent investigating fixture boundary.
+    test-results/v4-schema2-NLSg7u7s-d59364f-report.json
+  Separate quiet uninstrumented EventTiming59140 sampling1pass15.5seconds,
+  actualIrisXeD3D11. Strictgate EXIT1: Studio typing64ms upper68, Immersive112ms
+  upper116; dockgroups pass. This is still a missed discrete target, not a
+  successful performance gate. Root/jobs notified before heavywork resumed.
+    test-results/v4-eventtiming-NLSg7u7s-d59364f-report.json
+
+Compact codec checkpoint b437c50
+  Exact immutable b437c50 source and matching index-CTV_Zb6J /
+  GenomeScene-De0yXcUL / TrainingPanel-BDqyu7hW. Fresh production3111 data.
+  Functional session67162 passed15/15 in32.9seconds: compact recovery8,
+  compound recovery3 and native both-strand orientation/replacement4.
+    test-results/v4-codec-CTV_Zb6J-b437c50-report.json
+  Quiet native uninstrumented18305 sampling1pass15.7seconds; all40 observations
+  present, actualIrisXeD3D11. Standalone strictgate EXIT1: typingStudio64ms
+  upper68, Immersive112ms upper116; dock32/40ms upper36/44 passes.
+  The codec change does not establish the required typing latency target;
+  no claim of significance from single-run equality with renderer baseline.
+    test-results/v4-eventtiming-CTV_Zb6J-b437c50-report.json
+  Root/jobs quiet window clearance sent only after terminal; corrected schema2
+  measurement remains pending separately from these completed functional checks.
