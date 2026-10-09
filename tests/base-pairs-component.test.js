@@ -19,6 +19,7 @@ const component=`import React,{useRef,useMemo,useLayoutEffect} from ${JSON.strin
 import {useFrame,useThree} from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {BASE_COLORS,complement} from ${JSON.stringify(new URL('../shared/model.js',import.meta.url).href)};
+import {beginPhaseRender,endPhaseRender} from ${JSON.stringify(new URL('../shared/phase-diagnostic.js',import.meta.url).href)};
 ${constants}\n${source.slice(start,end)}\nexport default BasePairs;`;
 const {code}=await transform(component,{loader:'jsx',format:'esm'});
 const {default:BasePairs}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);

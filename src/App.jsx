@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
+import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
@@ -163,6 +164,7 @@ class SceneBoundary extends React.Component {
   }
 }
 export default function App() {
+  const phaseRender=beginPhaseRender(globalThis.window,'App');
   useCommitDiagnostic('App');
   const systemReducedMotion = useReducedMotion();
   const [user, setUser] = useState(null),
@@ -1365,7 +1367,7 @@ export default function App() {
     }catch(error){return {records:[],error:error.message};}
   },[newSequence]);
   if (!work)
-    return (
+    return endPhaseRender(phaseRender,(
       <div className="boot">
         <Dna size={42} />
         <h1>BioLens</h1>
@@ -1374,8 +1376,8 @@ export default function App() {
           <button onClick={() => location.reload()}>Retry connection</button>
         )}
       </div>
-    );
-  return (
+    ));
+  return endPhaseRender(phaseRender,(
     <div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
         <button
@@ -2970,5 +2972,5 @@ export default function App() {
         </article>)}
       </Modal>}
     </div>
-  );
+  ));
 }

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
+import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
 import { Html as DreiHtml, OrbitControls } from "@react-three/drei";
@@ -144,6 +145,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   </group>;
 }
 function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark" }) {
+  const phaseRender=beginPhaseRender(globalThis.window,'BasePairs');
   const bonds=useRef(),sugars=useRef(),letters=useRef(),pickTargets=useRef();
   const {camera,size}=useThree();
   const projection=useMemo(()=>[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],[]);
@@ -275,7 +277,7 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
     },
     onPointerCancel:()=>{selectionDrag.current=null;},
     onClick:(event)=>{event.stopPropagation();if(interactionMode==="select")return;const selected=feature(event);if(selected)onSelect(selected);}};
-  return <group>
+  return endPhaseRender(phaseRender,<group>
     {/* Selection targets cover each base's column, not only its tiny bond.
         This makes an initial drag reliable without requiring a preparatory click. */}
     <instancedMesh ref={pickTargets} args={[undefined,undefined,INSTANCE_CAPACITY]}
@@ -289,7 +291,7 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
       <sphereGeometry args={[.13,10,8]}/><meshStandardMaterial roughness={.4}/>
     </instancedMesh>
     <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}/>
-  </group>;
+  </group>);
 }
 function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
   const mesh=useRef();
@@ -356,6 +358,7 @@ function GeneSpanMarker({gene,index,min,max,center,span,onSelect,onHover,strand=
   </group>;
 }
 function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate }) {
+  const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const group = useRef();
   const invalidate=useThree(state=>state.invalidate);
@@ -427,7 +430,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       if(Math.abs(group.current.rotation.x-target)>.001)invalidate();
     }
   });
-  return (
+  return endPhaseRender(phaseRender,(
     <group ref={group}>
       {lines.map((line, i) => (
         <Line
@@ -584,7 +587,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
           </group>
         ))}
     </group>
-  );
+  ));
 }
 function ReferenceHighlightMarks({state,chrom,size,length,vertical=false,position=[0,0,.85],onSelect,onFocusRecord}) {
   const records=state.annotations.filter(annotation=>(!annotation.kind||annotation.kind==="highlight")&&!annotation.hidden&&annotation.status!=="resolved").flatMap(annotation=>{
@@ -826,6 +829,7 @@ function StudioGrid({light=false}){
   </group>;
 }
 export default function GenomeScene(props) {
+  const phaseRender=beginPhaseRender(globalThis.window,'GenomeScene');
   useCommitDiagnostic('GenomeScene');
   const cardPlacementProps=(feature,location=props.state)=>{const key=cardPlacementKey(props.workspaceId,feature,location);return {placement:props.view.cardPositions?.[key],onPlacementChange:props.onCardPlacementChange?position=>props.onCardPlacementChange(key,position):undefined};};
   const [renderTier,setRenderTier]=useState('full');
@@ -878,7 +882,7 @@ export default function GenomeScene(props) {
     changeComparisons([...comparisons.filter(item=>item.key!==key),snapshot].slice(-10));setRecord(null);setCandidates([]);
   };
   const recordLocation=(feature,position,anchorCoordinate)=>level!=="sequence"&&position?position:[localXAtCoordinate(Number.isFinite(anchorCoordinate)?anchorCoordinate:(feature.start+feature.end)/2,props.view)*(props.strand==="-"?-1:1),position?.[1]||0,position?.[2]||0];
-  return lost ? (
+  return endPhaseRender(phaseRender,lost ? (
     <div className="scene-fallback">
       <p>3D context unavailable. Your working sequence and draft remain available in the conventional editor.</p>
       <GraphicsRecoveryNotice onKeep={props.onKeepConventional}/>
@@ -964,5 +968,5 @@ export default function GenomeScene(props) {
     </Canvas>
     </PresentationBudgetContext.Provider>
     </HtmlPortalContext.Provider>
-  );
+  ));
 }

@@ -1,0 +1,75 @@
+Optional synchronous render/native/worker attribution
+====================================================
+Purpose: quieter instrumentation than CPUProfiler to explain remaining native
+input32–43ms/keyup37ms synchronous scripts. NOT acceptance certification, and
+not a change to workloads, targets, scientific input or execution scheduling.
+
+Current8c3bd57 comparison against8a65404:
+ schema2 Studio worker wait p9541.3->41.2ms; Immersive59->47.9ms.
+ First Immersive worker wait113.0->116.9ms; feedback132.6->132.9ms.
+Thus the proven baseline-cache eviction fix did NOT remove the first-Immersive
+tail. No causal/native-typing improvement claim is justified by these runs.
+
+Runtime opt-in API
+-----------------
+window.__BIOLENS_PHASE_DIAGNOSTIC__ = {
+ enabled:true, operationId:null, records:[], counts:{}, dropped:{}, errors:[]
+}
+No collector unless explicitly installed by diagnostic test/user. Disabled
+path reads no performance clock and never inspects scientific state/results.
+Jobs agent owns test plumbing BIOLENS_PHASE_TRACE=1 and native capture/bubble
+listeners; runtime installs NO native listeners. Test artifacts are separate
+from quiet acceptance and preserve the same workload.
+
+Records (fixed labels only; no DNA, scientific key, target or result contents):
+ render: component,instance,operationId,index,start,end,duration
+ commit: component,instance,operationId,index,time
+ worker: operationId,index,requestId,mainReceive,workerTimeOrigin,received,
+         computeStart,computeEnd,postStart,duration
+Each also has type ('render'/'commit'/'worker'). components allowlisted:
+App,InlineSequenceEditor,AutomaticAnalysis,GenomeScene,Molecule,BasePairs.
+Instances main/lens/dock. Operation IDs only Studio/Immersive-key/click-N or
+operation-N, with up to3 decimal digits; all other labels become null.
+
+Retention FIRST1000 records per type; later records dropped/counted, no scans
+of the record buffer on the append path. counts[type] counts attempted records,
+dropped[type] states omissions. retention string records this policy explicitly.
+At most20 generic diagnostic-error strings; further errors counted. No raw
+exception message, which might include sensitive scientific input.
+
+Measurement semantics
+---------------------
+Render start is explicit component entry; end is after its JSX construction,
+returning the EXACT original React element value. No hooks inside a callback,
+try block or conditional added. Existing hooks/order and outputs unchanged.
+This is component function-body time, NOT descendants/reconciliation/effects.
+Nested/overlapping spans must use unions or separate reporting, never simply
+sum as exclusive CPU time. Interrupted/throwing renders may lack a completed
+record; absence is not proof of no work. Commit uses existing layout-effect
+diagnostic hook for App/editor/AutomaticAnalysis/GenomeScene. BasePairs and
+Molecule record render bodies only. Reconciliation/commit gaps remain unassigned.
+
+Task decoration is outside input and all scientific dependency keys:
+ phaseDiagnostic:{enabled:true,operationId}
+Worker response optional phaseDiagnostic carries independent performance.now
+timestamps and workerTimeOrigin. duration=computeEnd-computeStart includes
+numerical call and response-object construction, not structured-clone delivery.
+postStart precedes posting; no false claim to measure post completion. Caller
+records mainReceive in its own clock. Do not directly subtract worker/main now
+values or assume timeOrigin estimates have zero uncertainty. No worker timings
+are read without the explicit per-request flag.
+
+Original worker try/catch includes postMessage: a result DataCloneError still
+attempts the original error response; scientific failures and normal transport
+semantics preserved. Diagnostic failures cannot change JSX return or outputs.
+
+Checks
+------
+node --test tests/phase-diagnostic.test.js tests/automatic-analysis-hook.test.js
+tests/base-pairs-component.test.js tests/commit-diagnostic.test.js
+12/12 pass275ms. Includes disabled no-clock/scientific-read and exact object
+identity, fixed labels/independent clocks, bounded first-record retention,
+stop before completion, generic bounded failures, exact production worker
+handler response/DataCloneError fallback, mounted actual hook and BasePairs.
+All four modified JSX modules parse with esbuild transform (not production
+build or browser verification). No browser run performed by this agent.

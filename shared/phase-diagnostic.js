@@ -1,0 +1,46 @@
+// Opt-in measurements only. Never inspect props, DNA, keys, targets or results.
+const labels=new Set(['App','GenomeScene','Molecule','BasePairs','InlineSequenceEditor','AutomaticAnalysis']);
+const types=new Set(['render','commit','worker']);
+const operation=value=>/^(?:(?:Studio|Immersive)-(?:key|click)-\d{1,3}|operation-\d{1,3})$/.test(value||'')?value:null;
+const instance=value=>['main','lens','dock'].includes(value)?value:'main';
+const active=host=>host?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true?host.__BIOLENS_PHASE_DIAGNOSTIC__:null;
+function failure(collector){try{if(!Array.isArray(collector.errors))collector.errors=[];if(collector.errors.length<20)collector.errors.push('Runtime phase diagnostic failed.');else collector.errorsDropped=(collector.errorsDropped||0)+1;}catch{}}
+function append(collector,type,record){
+  if(!types.has(type))return;
+  if(!Array.isArray(collector.records))collector.records=[];
+  collector.counts||={};collector.dropped||={};
+  const index=(collector.counts[type]||0)+1;collector.counts[type]=index;
+  collector.retention='first 1000 records per type; later records counted as dropped';
+  if(index>1000){collector.dropped[type]=(collector.dropped[type]||0)+1;return;}
+  collector.records.push({type,index,...record});
+}
+export function beginPhaseRender(host,component,tag='main'){
+  const collector=active(host);if(!collector||!labels.has(component))return null;
+  try{return {host,collector,component,instance:instance(tag),operationId:operation(collector.operationId),start:host.performance.now()};}catch{failure(collector);return null;}
+}
+export function endPhaseRender(token,element){
+  if(!token||active(token.host)!==token.collector)return element;
+  try{const end=token.host.performance.now();append(token.collector,'render',{component:token.component,instance:token.instance,operationId:token.operationId,start:token.start,end,duration:end-token.start});}catch{failure(token.collector);}
+  return element;
+}
+export function recordPhaseCommit(host,component,tag='main'){
+  const collector=active(host);if(!collector||!labels.has(component))return;
+  try{append(collector,'commit',{component,instance:instance(tag),operationId:operation(collector.operationId),time:host.performance.now()});}catch{failure(collector);}
+}
+export function phaseDiagnosticTask(host,task){
+  const collector=active(host);return collector?{...task,phaseDiagnostic:{enabled:true,operationId:operation(collector.operationId)}}:task;
+}
+export function beginWorkerPhase(request,host){
+  if(request?.enabled!==true)return null;
+  try{const received=host.performance.now();return {operationId:operation(request.operationId),workerTimeOrigin:host.performance.timeOrigin,received,computeStart:host.performance.now()};}catch{return null;}
+}
+export function endWorkerPhase(token,host){
+  if(!token)return null;
+  try{const computeEnd=host.performance.now();return {...token,computeEnd,postStart:host.performance.now(),duration:computeEnd-token.computeStart};}catch{return null;}
+}
+export function recordWorkerPhase(host,response){
+  const collector=active(host);if(!collector)return;
+  const timing=response?.phaseDiagnostic;
+  if(!timing||!Number.isSafeInteger(response.id)||!['workerTimeOrigin','received','computeStart','computeEnd','postStart','duration'].every(key=>Number.isFinite(timing[key])))return;
+  try{append(collector,'worker',{requestId:response.id,operationId:operation(timing.operationId),mainReceive:host.performance.now(),...Object.fromEntries(['workerTimeOrigin','received','computeStart','computeEnd','postStart','duration'].map(key=>[key,timing[key]]))});}catch{failure(collector);}
+}

@@ -19,6 +19,8 @@ import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-c
 import {download} from './api.js';
 import {persistentAnalysisSettings,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
+import {beginPhaseRender,endPhaseRender,phaseDiagnosticTask,recordWorkerPhase} from '../shared/phase-diagnostic.js';
+import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 
 const EMPTY_MODELS=[];
 const EMPTY_SEGMENTS=[];
@@ -84,12 +86,12 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     const createWorker=()=>{
       const next=new Worker(new URL('./automatic-analysis.worker.js',import.meta.url),{type:'module'});
       worker=next;
-      next.onmessage=({data})=>{if(worker===next)queue.complete(data);};
+      next.onmessage=({data})=>{if(worker===next){recordWorkerPhase(globalThis.window,data);queue.complete(data);}};
       next.onerror=()=>{if(worker!==next)return;queue.fail(new Error('Local analysis worker failed; run again to retry.'));next.terminate();worker=null;queue.reset();};
     };
     // Recreate a failed worker only for a new request, never an unbounded
     // crash/restart loop when the script or execution environment is broken.
-    const queue=createLatestOnlyController({send:task=>{if(!worker)createWorker();worker.postMessage(task);},publish:setCompleted});
+    const queue=createLatestOnlyController({send:task=>{if(!worker)createWorker();worker.postMessage(phaseDiagnosticTask(globalThis.window,task));},publish:setCompleted});
     queueRef.current=queue;
     return()=>{queue.dispose();worker?.terminate();queueRef.current=null;};
   },[]);
@@ -108,6 +110,8 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
 }
 
 export default function AutomaticAnalysis({state:workingState,selected,tracks=[],range:workingRange,owner,onSelect,onAnnotate,onResults,reference,browsingReference=false,draft,enabled=true,layout='studio'}) {
+  const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
+  useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
   const [settings,setSettings]=useState(()=>readSettings(storageKey));
   const changeProfiles=useCallback(profileIds=>setSettings(previous=>({...previous,profileIds})),[]);
@@ -159,7 +163,7 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
     }catch(error){setImportError(error.message);}
   }
   const select=(item,kind)=>onSelect?.({...item,kind,name:item.name||item.id,start:state.start+item.start,end:state.start+item.end,genome:state.genome,chrom:state.chrom,localAnalysis:true,domain,workingRange:domain==='project'?{start:item.start,end:item.end}:undefined,anchor:domain==='reference'?{domain:'reference',kind:'interval',assembly:state.genome,contig:state.chrom,start:state.start+item.start,end:state.start+item.end}:undefined,provenance:{engine:result.engine,source:result.source}});
-  return <section className="automatic-analysis" aria-label="Automatic local analysis">
+  return endPhaseRender(phaseRender,<section className="automatic-analysis" aria-label="Automatic local analysis">
     <h3>Automatic local context</h3>
     <p role="status">{analysis.status} · {domain==='reference'?'Reference tile':source.status==='draft'?'Intended local draft':'Working construct'} {state.genome}/{state.chrom} · {state.sequence.length.toLocaleString()} bases</p>
     <small>Uses the named {domain==='reference'?'reference':'working'} sequence. Predictions are not measurements.</small>
@@ -204,7 +208,7 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
       {result.transcript?.residues&&<details {...disclosure('codon-maps')}><summary>Codon and source-base mappings</summary><p>Coordinates below are zero-based. Inserted bases have no source coordinate; reference flanks have no working coordinate.</p><ol>{result.transcript.residues.slice(0,200).map(residue=><li key={residue.index}>{residue.index}: {residue.codon} → {residue.aminoAcid} · working [{residue.bases.map(base=>base.working??'reference').join(', ')}] · source [{residue.bases.map(base=>base.source??'inserted').join(', ')}]</li>)}</ol>{result.transcript.residues.length>200&&<small>Showing first 200 residue mappings; complete mapping retained in result.</small>}</details>}
       {result.consequences?.changes?.length>0&&<details {...disclosure('consequences')}><summary>Codon consequences</summary><ul>{result.consequences.changes.slice(0,200).map(change=><li key={change.residue}>Residue {change.residue}: {change.before||'—'} ({change.beforeAminoAcid||'—'}) → {change.after||'—'} ({change.afterAminoAcid||'—'}) · {change.type}</li>)}</ul><small>First 200 shown. Baseline: immutable loaded reference; current: full constructed working draft. Unphased imported alternatives are not combined.</small></details>}
     </>}
-  </section>;
+  </section>);
 }
 function TranscriptPrimerResults({layer,domain,source,onSelect}) {
   const [limit,setLimit]=useState(20);
