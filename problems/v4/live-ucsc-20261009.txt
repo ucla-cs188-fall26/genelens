@@ -1,0 +1,33 @@
+Live public UCSC adapter check, 2026-10-09
+
+Command: node problems/v4/check-live-ucsc.mjs
+Observed 10:38:11.369Z through10:38:17.827Z, terminal exit0.
+Uses actual catalog/schema/track/sequence adapters, fresh isolated cache and
+fixed public reference queries only; no user DNA, workspace or compute submission.
+Assembly hg38, chromosome chr11, zero-based interval[5225367,5227167).
+
+Live catalog contained24213 entries. Both selected tracks were declared available
+and returned complete normalized records with no invalid coordinates:
+ - ncbiRefSeqCurated:1gene, HBB/NM_000518.5, negative strand, three exons,
+   transcript[5225463,5227071), sourceVersion2025-08-13T08:30:40.
+ - phastCons100way:1800signal records, sourceVersion2015-05-08T10:01:00.
+Sequence length1800 and DNA alphabet validated. Seven actual upstream requests;
+five internal fresh-cache reuses, not use of the bundled demonstration snapshot.
+
+SHA256 of JSON-serialized uppercase sequence:
+361ca3c8c20f2bc5c6e0a838ed376eb1dacbb371bea00faf15dd66190b7bc1f8
+Gene schema SHA256:
+3e4cc245853e3f7682c8bccbfb31f5dc8f75d674e3d8a3ec583143f31644a043
+Signal schema SHA256:
+f9aff19f2b8a6398395a3e6b9aae6b55f56119a8a88c8e2f201555020650a2ec
+Normalized records include retrieval timestamps; hashes from this invocation:
+genes fb52731e197ec260f94f76a660f4091501af050229e72b4cb88ec8e9ab1c06c7
+signal a5406bc664807c0cfc91f2d3a716287d0dad65609b7aee2ad13c3d87a8e8799d
+
+Fresh cache retained at:
+C:\Users\ryanm\AppData\Local\Temp\biolens-live-ucsc-yFgikM
+Track metadata exposed sample=null and units=unspecified; no sample or assay
+units were invented. Conservation is predicted evolutionary evidence, not an
+acetylation measurement or patient assay. This establishes two public tracks
+at one locus, not exhaustive hub/assembly/tissue coverage or provider uptime.
+AF3 inference, BLAST and physical-device acceptance remain separate gates.
