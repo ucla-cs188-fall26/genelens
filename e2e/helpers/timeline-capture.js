@@ -1,6 +1,10 @@
 // Diagnostic only. CDP stream limits are distinct from browser trace-buffer
 // capacity; partial streams are attached as bytes, never advertised as JSON.
-export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024}={}){
+export function validateCompositorCapture(environment,enabled=environment.BIOLENS_COMPOSITOR_TRACE==='1'){
+  if(enabled&&(environment.BIOLENS_TIMELINE_TRACE!=='1'||environment.BIOLENS_CPU_PROFILE==='1'||environment.BIOLENS_PHASE_TRACE==='1'))throw new Error('Compositor diagnostic requires TIMELINE_TRACE=1 separately from CPU_PROFILE and PHASE_TRACE.');
+}
+export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,compositor=process.env.BIOLENS_COMPOSITOR_TRACE==='1',environment=process.env}={}){
+  validateCompositorCapture(environment,compositor);
   const client=await page.context().newCDPSession(page);
   const categories=['devtools.timeline','blink.user_timing','input','latencyInfo',
     'disabled-by-default-devtools.timeline','disabled-by-default-devtools.timeline.frame'];
@@ -8,6 +12,17 @@ export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024}
     clockDomains:'Trace timestamps are Chromium monotonic microseconds; browser operation fields are performance.now milliseconds. Correlate named User Timing marks; do not assume identical origins.',
     limitations:'Instrumentation changes timing. Begin/verified markers bracket automation checks, not photon presentation. Trace rendering/compositor events describe browser work, not measured screen photons.'};
   let finishPromise;
+  if(compositor){
+    metadata.compositor={requested:['cc','viz','gpu'],enabled:[],absent:[],discoveryError:null};
+    try{
+      const response=await client.send('Tracing.getCategories');
+      if(!Array.isArray(response.categories)||response.categories.some(value=>typeof value!=='string'))throw new Error('Invalid category discovery response');
+      metadata.compositor.enabled=metadata.compositor.requested.filter(value=>response.categories.includes(value));
+      metadata.compositor.absent=metadata.compositor.requested.filter(value=>!response.categories.includes(value));
+      categories.push(...metadata.compositor.enabled);
+    }catch(error){metadata.compositor.discoveryError=String(error);}
+    metadata.compositor.interpretation='Availability does not guarantee presentation events. Discovery failure leaves availability unknown. Partial traces cannot establish missing work as zero.';
+  }
   try{
     await client.send('Tracing.start',{transferMode:'ReturnAsStream',streamFormat:'json',streamCompression:'none',
       traceConfig:{recordMode:'recordContinuously',traceBufferSizeInKb:20480,includedCategories:categories}});

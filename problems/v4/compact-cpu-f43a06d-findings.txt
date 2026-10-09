@@ -48,3 +48,14 @@ is incomplete. Correlate named marks and frame/latency flow identifiers to see
 whether next rendering update follows idle and where browser work waits.
 No instrumentation boundary measures physical photons. No production edit or
 performance gate/workload change follows from this diagnostic alone.
+
+Optional test mode implemented: set BIOLENS_TIMELINE_TRACE=1 together with
+BIOLENS_COMPOSITOR_TRACE=1 for the existing native event-timing test. It refuses
+missing timeline or simultaneous CPU/PHASE modes before workload. Existing
+timeline flag already marks output instrumented, ineligible for acceptance.
+Only available cc/viz/gpu categories are appended to unchanged default categories.
+Metadata.compositor records requested/enabled/absent/discoveryError. Failed
+discovery leaves absent empty (unknown, not proven absent); default trace still
+runs. Existing byte cap, stream cleanup, partial status and marks are preserved.
+Mock-CDP tests cover available/missing/failing discovery, truncation and isolation.
+No browser capture was run by the implementation agent.
