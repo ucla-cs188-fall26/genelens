@@ -27,6 +27,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     const bind = derived => {
       if (cancelled) return;
       setInput(current => {
+        if(ownerRef.current.$dataset==='user-supplied')return current;
         let parsed; try { parsed = JSON.parse(current); } catch { return current; }
         const merged = mergeLinkedFields(parsed, derived, ownerRef.current);
         ownerRef.current = merged.ownership;

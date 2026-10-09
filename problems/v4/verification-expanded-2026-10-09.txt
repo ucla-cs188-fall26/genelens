@@ -305,3 +305,33 @@ First focused attempt on 675f082
   Visual review of four v4 screenshots: coherent desktop layouts and correct
   active mode. Mobile top header is slightly clipped and Studio genomic-context
   overlay covers base labels; screenshots do not establish finished mobile polish.
+
+Focused integration on ea941be
+  Frozen source ea941be with index-CLk4RyDH / GenomeScene-0WE-Bfc0 /
+  worker-C9rzXCfa, both dependency junctions. 52 cases completed: 50 passed,
+  2 failed, zero skipped/flaky, 132.068 seconds; start 07:56:52.484Z.
+    test-results/v4-focused-CLk4RyDH-ea941be-report.json
+  All automatic6, gesture4, and original parity40 passed. This verifies the
+  ORF disclosure and composing-Escape fixes without changing their assertions.
+  Two new deterministic delayed-primer cases failed exact editor-text retention:
+  late preparation pretty-printed compact imported JSON. Scientific values and
+  omitted sequence remained intact, but the draft was still rewritten. Strict
+  assertion retained; root's subsequent early-return fix awaits a newer build.
+
+Quiet native benchmark on ea941be
+  Same immutable runtime; only benchmark script copied from commit22f451e to
+  require a new worker completion and report all requested/missing samples.
+  Root confirmed no competing builds/profiles; no other browser runner active.
+  One benchmark passed in 14.0 seconds, but timing acceptance targets were missed.
+    test-results/v4-native-CLk4RyDH-ea941be-report.json
+  Intel Iris Xe D3D11 renderer, browser156.0.8078.4, viewport1440x1000, DPR1,
+  reported20cores/16GB. Forty requested edits produced40events and40finite
+  feedback samples, zero timeouts, zero scientific requests or page errors.
+  Studio/Immersive edit-ready p95:130.8/126.8ms (both miss strict100ms).
+  Input-dispatch p95:29.1/29.5ms, not visible acknowledgment. Mock HTTP ack
+  p95:44.8ms, likewise not visible acknowledgment; that target is not measured.
+  Worker p95:35.0ms, first1096.5ms,41sends/completions. RAF p95:33.4ms,
+  maximum166.6ms (miss strict33ms). Selection/layout/pan two-RAF p95:
+  34.8/34.9/18.4ms, zero worker rescans. These are DOM/RAF scheduling proxies,
+  not confirmed compositor presentation or minimum-device certification.
+  See problems/v4/benchmark-methodology.txt for scope and sampling limitations.

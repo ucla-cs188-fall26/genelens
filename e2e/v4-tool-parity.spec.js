@@ -94,7 +94,7 @@ for(const mode of ['Studio','Immersive'])for(const tool of registry)test(`${mode
   expect(scientific()).toHaveLength(1);expect(work.state.sequence).toBe(sequence);expect(work.events.filter(event=>event.type==='edit')).toEqual([]);expect(errors).toEqual([]);expect(unexpected).toEqual([]);
 });
 
-for(const mode of ['Studio','Immersive'])test(`${mode}: delayed primer preparation cannot augment a newer explicit imported dataset`,async({page})=>{
+for(const mode of ['Studio','Immersive'])for(const malformedDraft of [false,true])test(`${mode}: delayed primer preparation cannot augment a newer explicit imported dataset${malformedDraft?' after malformed JSON draft':''}`,async({page})=>{
   const tool=registry.find(item=>item.id==='multiplex-pcr'),input=dataset(tool);
   expect(input).not.toHaveProperty('sequence');
   const {work,requests,errors,unexpected,releasePrimers}=await fixture(page,tool,{holdPrimers:true});
@@ -103,6 +103,7 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: delayed primer preparati
   const editor=page.locator('#solver-input'),panel=page.locator('section.optimization').filter({has:editor});
   await keyboard(panel.locator('.tool-strip').getByRole('button',{name:tool.label,exact:true}));
   await expect.poll(()=>requests.filter(request=>request.path==='/api/primers').length).toBeGreaterThan(0);
+  if(malformedDraft){await editor.fill('{"unfinished":');await expect(editor).toHaveValue('{"unfinished":');}
   const imported=JSON.stringify(input);
   await panel.locator('.inline-actions input[type=file]').setInputFiles({name:'explicit-primer-dataset.json',mimeType:'application/json',buffer:Buffer.from(imported)});
   await expect.poll(async()=>JSON.parse(await editor.inputValue())).toEqual(input);

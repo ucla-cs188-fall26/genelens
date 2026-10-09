@@ -22,7 +22,9 @@
 [aria-label="Evidence source catalog"] fieldset { margin:12px 0; }
 [aria-label="Evidence source catalog"] label { display:block; margin:6px 0; }
 @media(max-width:760px) {
-  .studio-app .topbar { gap:5px; padding:0 5px; flex-wrap:nowrap; }
+  /* Layout choice adds a third row on narrow screens. A fixed-height,
+     vertically centered header clips the first menu row above the viewport. */
+  .studio-app.spec2-app .topbar { gap:5px; padding:4px 5px; flex-wrap:wrap; height:auto; min-height:80px; align-content:flex-start; flex-shrink:0; }
   .studio-app .layout-switch button { min-width:0; font-size:10px; padding:5px; }
   .studio-app .brand strong { display:none; }
   .studio-app.layout-immersive .studio-modebar { left:52px; right:5px; transform:none; max-width:none; width:auto; overflow-x:auto; }
