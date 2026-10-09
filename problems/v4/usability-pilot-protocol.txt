@@ -1,0 +1,74 @@
+V4 usability pilot protocol — not participant evidence
+Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt section 12.3
+Status: prepared; no participants recruited or sessions completed.
+
+Recruitment and safety
+Recruit at least eight real users, including new genomic-browser users and
+experienced conventional-tool users. Record experience without personal names.
+Use anonymous participant IDs, consent before recording, and synthetic/public
+test sequence only. No personal genomes, real clinical decisions, provider
+credentials, paid jobs, or external scientific submissions are needed.
+Agents and developers acting as automated test drivers do not count as users.
+
+Freeze the test build
+Record commit, browser/OS, GPU, viewport/DPR, fixture hashes, enabled data sources,
+network/cache state and starting layout. Use isolated disposable workspaces.
+The moderator prepares a known sequence, two overlapping annotated isoforms,
+two signal tracks with declared compatible units, one measured source with
+explicit sample, a predicted motif layer, and one completed immutable local run.
+Record exact expected locus/strand/sequence before each task, privately from
+the participant. Do not run a session on an unverified or changing build.
+Counterbalance starting layouts; experienced users continue in Studio after
+the switch task. Record results separately by layout and experience.
+
+Task cards (give goals, not click-by-click instructions)
+1. Find the named locus. Identify the active construct versus browsed reference,
+   and show the requested gene and measured sample track. Pan to the adjacent
+   interval while keeping that track enabled; explain any missing coverage.
+2. Select the specified positive-strand interval, annotate it, inspect its exact
+   boundaries, undo, and restore the annotation. Repeat inspection on minus strand.
+3. Make the specified harmless synthetic substitution in a draft. Explain the
+   motif and transcript consequence changes and whether they are predictions.
+   Commit only after confirming the expected active locus, strand and sequence.
+4. Prepare local guide/primer results for the current selection without copying
+   DNA into a separate tool. Change a relevant input and identify stale results.
+5. Begin a note and a DNA draft, switch layouts, and finish without losing either.
+   Experienced users continue in Studio. Locate the same result and exact target.
+6. Inspect an older completed run after navigating elsewhere. Explain its origin
+   and applicability without accidentally treating its output as current.
+7. During an explicitly announced simulated connection interruption, prepare a
+   draft. Reconnect/reload and recover it without duplicate application or loss.
+8. Export a project archive and explain what it contains, including unresolved
+   evidence or external artifacts. Do not claim external files are bundled.
+
+Scoring (declare task denominator before sessions)
+For every participant/task record: starting layout, expected endpoint, actual
+endpoint, elapsed time, unaided success yes/no, assistance given, critical errors,
+and ease rating 1 (very difficult) to 7 (very easy). A moderator hint that reveals
+the workflow makes that task assisted. Record every attempted task, including
+failures; do not remove inconvenient participants or tasks after observation.
+Core completion = unaided successful participant-task attempts / all scheduled
+core participant-task attempts. Report incomplete sessions and reasons separately;
+do not silently count missing data as success. Report per-task/per-layout rates
+alongside aggregate. Median ease uses recorded task ratings; disclose missingness.
+
+Preparation friction counters, separately from success
+Count manual copy-current-sequence actions, repeated Add track after panning,
+separate display-results actions for compatible active analyses, and refresh
+clicks used only to discover staleness. Capture cause/context, not just click count.
+
+Comprehension questions after tasks (do not coach during scoring)
+Which sequence is active? Which sample supplied the measurement? Is the result
+current for that sequence/configuration? Which displayed evidence is predicted
+and which is measured? Record the participant's explanation and the exact source
+state supporting the expected answer.
+
+Acceptance and reporting
+At least eight participants spanning both experience groups; at least 90 percent
+unaided core completion; zero wrong-locus/strand commits; zero lost drafts;
+median ease at least 5/7. Include layout-switch and continued Studio results.
+Any critical error requires investigation and a new verified build before a
+clean result can be claimed. Preserve failed-session findings in the report.
+These are initial learning criteria, not broad statistical proof.
+Store anonymized observations and aggregate results only after real sessions.
+This protocol alone does not satisfy the pilot or any v4 release gate.
