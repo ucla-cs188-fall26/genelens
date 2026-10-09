@@ -1425,3 +1425,34 @@ Checkpoint81f9cbb: resource diagnostic API and empty-variant parent guard
   Quietwindow ended at terminal. New resource browser source was authored during
   this window without running its tests; its execution remains separately scoped.
     test-results/v4-compactphase-yXsGG8lN-81f9cbb-report.json
+
+First mounted-resource browser attempt on81f9cbb (failed, preserved)
+  Test-only9306d92+5a79c3f over frozen81/yXsGG8lN. Session54105 terminalEXIT1,
+  both layouts fail final client FileFASTA export: expected saved96bp construct,
+  received empty sequence while browsing away. Authoritative fixture state still
+  contains exact96bp; this proves wrong export source, not corrupted construct.
+  Root confirmed App File export used projected browsingState.sequence; runtime
+  correction assigned separately. No weakened export assertion or relabeled pass.
+  Each partial report has38samples/124requests, capacity96, peak96entries and
+  99350accountedbytes, zero pressure exceptions/pageerrors/unexpected requests,
+  twelve exact open/closed phases. Earlier assertions covered all margin tile
+  completion, more unique keys than capacity, recent cache reuse/no requests,
+  oldest exact refetch, explicit outage/retry, exact closed subscriber counts and
+  local tool draft reload. The complete tests still FAILED. This finite workload
+  does not exercise byte-pressure eviction, all-day leaks, or server durability.
+    test-results/v4-liveresource-yXsGG8lN-81f9cbb-report.json
+
+Parser checkpointf43a06d, before export correction
+  Exactf43a06d archive + index-DEmV2xZE / GenomeScene-BVXz6no5 /
+  TrainingPanel-B9RCxvPx. Root702Node tests passed4714.0818ms, build18.27seconds.
+  Focus25784 terminal16/16 passed41.0s (automatic8/transcript-scales8).
+    test-results/v4-focus-DEmV2xZE-f43a06d-report.json
+  Root requested separate whole-native-interaction CPU diagnostic in explicit
+  production-compact mode. Session48601 terminal sampling1/1 pass14.0s. All
+  other diagnostic flags unset, actualnativeGPU path; main-thread-cpu-profile
+  and event-timing-observations with clock anchors embedded in report. Other
+  agents held tests until terminal. This instrumented capture is not acceptance
+  and does not replace either prior quiet gate. No browser remains active.
+    test-results/v4-compactcpu-DEmV2xZE-f43a06d-report.json
+  Dedicated both-layout saved/historical FileFASTA ownership regression authored
+  test-only9b62eed, syntax/discovery2pass; execution awaits correctedruntime.
