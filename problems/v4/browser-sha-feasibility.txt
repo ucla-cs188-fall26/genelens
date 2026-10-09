@@ -1,0 +1,38 @@
+Isolated browser codec feasibility experiment; not production adoption
+
+Prepare (existing esbuild, no installs or dist writes):
+ node problems/v4/prepare-browser-sha-feasibility.mjs
+The prior Node report supplies the explicit temporary package path. Preparation
+verifies exact hash-wasm4.12.0 package/module hashes and MIT metadata, then changes
+only the unique synchronous digest expression in an in-memory codec copy. Source
+shape mismatch fails. Bundles and manifest go to a newly allocated temp folder.
+
+Browser owner only, after review and in a quiet window:
+ $env:BIOLENS_SHA_MANIFEST='<manifest path printed by preparation>'
+ $env:PLAYWRIGHT_JSON_OUTPUT_NAME='<unique report path>'
+ npx playwright test --config problems/v4/browser-sha-feasibility.config.js
+
+12 fresh-page cases: forward single, forward queued8, reverse queued8; each has
+both first-implementation orders and2replicates. A local routed blank page loads
+only checksum-verified injected bundles. No application session, personal data,
+provider request or storage operation. Unexpected requests abort and fail.
+Record script evaluation and async WASM initialization separately. First calls
+are BEFORE correctness vectors or warmup. They are first whole-codec calls per
+implementation/page, NOT independent cold browser processes or entirely cold
+shared helpers: the bundled variants share support modules. Counterbalanced order
+addresses but does not erase this limitation. No first samples are discarded.
+
+After first calls,132seededUnicode vectors use WebCrypto SHA256 oracle; repeated
+reset/split-update,5malformed drafts, exact encoded bytes, both decoder roundtrips,
+legacy recovery and corrupt-integrity raw retention are checked. Then each scope
+(whole codec/hash only) retains20warmup and100paired measured iterations, with
+alternating order. Each sample separately reports synchronous return duration and
+return plus full output-character scan; the latter is an explicit consumption
+diagnostic, not a claim about production storage cost. All raw timings retained.
+
+Finally attaches partial/error reports too. Browser/V8 identity, bundle/package/
+codec digests and pageerrors are explicit. No EventTiming, input, GPU, React or
+durability acceptance follows from this isolated experiment. A trial requires
+material consistent WHOLE-CODEC gain without first/queued/reverse regression;
+hash-only gains are insufficient. Runtime startup/fallback/license integration
+would require a separate reviewed design before any dependency adoption.
