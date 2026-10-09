@@ -107,7 +107,9 @@ export const initialState = () => ({
   researchRuns: [],
 });
 export function applyAction(state, action) {
-  const s = ['browse', 'view', 'selection', 'overlay'].includes(action.type)
+  // Edit replaces every changed branch below. Preserve immutable evidence
+  // metadata and unrelated saved results instead of cloning the whole workspace.
+  const s = ['browse', 'view', 'selection', 'overlay', 'edit'].includes(action.type)
     ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}) }
     : structuredClone(state),
     p = action.payload || {};

@@ -1,0 +1,35 @@
+Edit-only copy-on-write / compact acknowledgment (2026-10-09)
+
+Legacy bridge diagnostic: v4-bridgephase-Cy01vmt0-3b00964-report.json.
+All420 triggers retained. PrepareAnalysisDraft0–0.2ms; recovery enqueue/count
+0–0.6ms; synchronous full-workspace accept0–0.1ms. Retain1.6–7.6ms.
+These full-workspace fixture spans do NOT measure production compact applyAction,
+nor subsequent React reconciliation. Ack markers can occur outside operation
+labels after the benchmark ends its observation; this is not missing evidence.
+
+Concrete compact-path work: applyAction edited a deep clone of all workspace
+branches, then rebuilt all track/feature mappings anyway. The edit branch now
+uses the existing view/browse-style immutable shallow state copy. Exact track,
+annotation, selection, revision and tombstone algorithms remain unchanged,
+including zero-delta substitutions and restoreSegments/restoreAnnotations.
+Unchanged nested metadata and saved results are intentionally shared. This is
+not a promise that a returned state is independently mutable: lightweight
+reducers already share branches; consumers must treat state as immutable.
+
+Audit: edit writes replaced branches only. mapAnnotation's reference annotation
+return and sourceAnchor/feature.details sharing require immutable consumers.
+restoreAnnotations still structured-clones payload values before revision updates.
+Subsequent mutating actions retain their original deep-clone behavior. Source
+search of server/src/shared found no new direct consumer mutation of shared edit
+branches; independent jobs-agent audit likewise found no core edit input mutation.
+
+Tests compare against the current production reducer with only its clone decision
+reverted (replacement required exactly once). Frozen inputs/actions cover mixed
+edits, reverse segments, restored annotations, analyses, selection and metadata;
+80 seeded edits compare complete output values, not only sequence/ranges.
+
+Bounded Node v22.11.0 diagnostic:100kb,400genes,2000signal records;45 alternating
+base0 substitutions, first5 warmup; alternate old/new invocation order, identical
+state/event each pair. Old median6.30ms/p956.78ms; COW0.56ms/p950.77ms.
+This is model-only Node timing, NOT browser paint, native typing or AC42 acceptance.
+No scientific scope, workload, mapping/provenance or performance gate changed.
