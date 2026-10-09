@@ -1525,3 +1525,24 @@ Atomic acknowledged-draft cleanup f59928c
   latency; no performance completion claim. All runners terminal; next launch
   held until upcoming collaboration edge correction handoff.
     test-results/v4-schemacompact-ChgKNrvN-f59928c-report.json
+
+Coalesced own/collaborator acknowledgment526b800
+  Frozen50f5695 test checkpoint contains runtime526b800; exact matching assets
+  index-DAK8Fjnu/GenomeScene-C7gr_Xwc/Training-CB5bHC2j, workerC293same.
+  Snapshot00426cb2bfa24dbc9b6c42917e3bd5db. Root719Node pass4596.0652ms,
+  build19.14s. Focus56671 terminal16/16pass34209.503ms, unchanged assertions.
+  New2cases deliberately disconnect live WebSocket delivery, persist real ownO
+  then collaboratorC and return ownO event with acceptedAfterC HTTP workspace.
+  This prevents early O socket delivery from masking acknowledgment cleanup.
+    test-results/v4-ackfocus-DAK8Fjnu-526b800-report.json
+  Negative control28714 oldf59928c/ChgKNrvN +test-only50f5695 overlay terminal1:
+  both layouts fail textarea convergence (20s): old ownCAATTC... remains instead
+  of accepted collaboratorGAATTC...T after storage cleanup. Reports/screenshots
+  preserved. Same newbuild assertions pass; no fixture relaxation/retry masking.
+    test-results/v4-coalescedbaseline-ChgKNrvN-f59928c-report.json
+  Current526 PHASE-only production-compact native43541 terminalsampling1/1pass
+  14.8s. attributionComplete:true; native drops0/errors[], runtime render881/
+  commit578/trigger382/worker39, drops{}/errors[]. CPU/TIMELINE/COMMIT/COMPOSITOR/
+  LoAF absent. Diagnostic only, not acceptance; forwarded to local attribution.
+  All owned browser sessions terminal. No new quiet benchmark requested here.
+    test-results/v4-compactphase-DAK8Fjnu-526b800-report.json

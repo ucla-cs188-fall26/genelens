@@ -5,8 +5,14 @@ Newest runtime integration:526b800, index-DAK8Fjnu / Scene-C7gr_Xwc.
  Root719Node tests pass4596.0652ms; build19.14s. Exact accepted edit-ID history
  clears already-saved presentation drafts even when a collaborator advanced the
  sequence. Final pending-save completion now rechecks authoritative editor text.
- Recovery storage remains separately owned. Expanded16 browser cases, including
- both-layout disconnected-WebSocket/coalesced HTTP snapshot cases, are pending.
+ Recovery storage remains separately owned. Expanded16 browser cases56671 pass
+ 16/16 in34209.503ms, including both-layout disconnected-WebSocket/coalesced
+ HTTP snapshot cases. Negative control28714 on priorf59928c fails both cases:
+ textarea retains own edit after accepted collaborator DNA and journal cleanup.
+ Same assertions pass526b800; original failure reports preserved.
+ Separate compact native PHASE43541 complete:true attribution, render881/
+ commit578/trigger382/worker39, no drops/errors, sampling1/1pass14.8s. This is
+ instrumented diagnostic evidence, not new quiet performance acceptance.
  No new performance acceptance claim; preceding quiet gates below still fail.
 Previous runtime integration: f59928c, index-ChgKNrvN / Scene-CdLXPhUg.
  Root717Node tests pass4667.9996ms; production build18.61s. Exact acknowledged
@@ -22,8 +28,8 @@ Previous runtime integration: f59928c, index-ChgKNrvN / Scene-CdLXPhUg.
  v4-ackfocus-, v4-nativecompact-, v4-schemacompact-ChgKNrvN-f59928c.
  All runners terminal. Subsequent source review found coalesced collaborator
  acknowledgment can retain an already-saved draft, and editor pending completion
- can miss authoritative text reconciliation. Fix and browser coverage in progress;
- the14 focused cases do not prove these newly identified scenarios correct.
+ can miss authoritative text reconciliation. These are corrected and verified
+ in526b800 above; the14 earlier cases alone did not prove those scenarios.
  Previous archive/full-suite and quiet performance results below retain their
  original build scope. See compact-frame-trace-9637db9.txt and
  tests/acknowledged-local-draft.test.js for trace and lifecycle coverage.
