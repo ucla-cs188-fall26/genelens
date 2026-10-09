@@ -1770,3 +1770,5 @@ Currentb8 explicit forward quiet follow-up
   Exactcanonical edit checks and allfirstsamples preserved; forwarddistinct
   from preceding reverse pair. Single follow-up does not certify repeated
   no-regression or overallAC42. All browserprocesses terminal, successors held.
+  Root independently reran both gates: nativeexit1 with exactly the three
+  stated failures, schemaexit0. No protocol/orientation validation failures.

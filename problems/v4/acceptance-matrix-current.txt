@@ -1,13 +1,13 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Latest reverse-complement runtimeb8eddd4 (source95df425): index-D4Q6KB9e/
+Latest reverse-complement runtimeb8eddd4 (source95df425):
  Explicit forward follow-up65425: native40complete typing56/112ms and Studio
  dock48ms still fail strict50ms (quantization upper60/116/52). Schema100passes
  proxy budgets: feedback61.9/81.8ms, editRAF .970967742/.970873786. Reports
  v4-forward-{native|schema}-D4Q6KB9e-b8eddd4-report.json; compact/IrisXe/all
  diagnostics off. This does not establish overallAC42 or repeated no-regression.
- Scene-_9k5LBzc,750Node pass4943.9871ms/build18.76s. Focus82252 passes21/21
+ Assets index-D4Q6KB9e/Scene-_9k5LBzc,750Node pass4943.9871ms/build18.76s. Focus82252 passes21/21
  in41528.766ms. Explicit reverse-strand compact native pair old2bec->newb8:
  typing p95Studio104->56ms/Immersive168->136ms; both still fail<50ms.
  Reverse schema feedback111.3/141.6->87.1/86.5ms, editRAF fractions
