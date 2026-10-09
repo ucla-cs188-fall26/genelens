@@ -1,9 +1,27 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createRecoveryEntry,enqueueRecovery,orderedRecovery,updateRecovery,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
+import {createRecoveryEntry,enqueueRecovery,originalRecoveryRequest,orderedRecovery,updateRecovery,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
 import * as journal from '../src/recovery-journal.js';
 import {parseImportInWorker} from '../src/parse-import-worker.js';
 const request=(id='operation-a',revision=4)=>({workspaceId:'project',userId:'user',id,revision,type:'edit',payload:{start:0,end:1,sequence:'G'}});
+test('explicit editor retry restores the immutable request after presentation revisions only',()=>{
+ const entries=enqueueRecovery([],request(),10),snapshot=structuredClone(entries);
+ const retry=originalRecoveryRequest(entries,request('operation-a',8));
+ assert.deepEqual(retry,request());assert.deepEqual(enqueueRecovery(entries,retry),entries);
+ assert.throws(()=>originalRecoveryRequest(entries,{...request(),payload:{start:0,end:1,sequence:'T'}}),/different content/);
+ assert.throws(()=>originalRecoveryRequest(entries,{...request(),type:'annotation'}),/different content/);
+ assert.throws(()=>originalRecoveryRequest([updateRecovery(entries[0],{status:'conflict'})],request('operation-a',8)),/conflict/);
+ for(const patch of [{workspaceId:'other'},{userId:'other'},{id:'other'}])assert.equal(originalRecoveryRequest(entries,{...request('operation-a',8),...patch}).revision,8);
+ retry.payload.sequence='A';assert.deepEqual(entries,snapshot);
+});
+test('stored editor retry preserves parent while ordinary enqueue still rejects mutation',()=>{
+ const previous=globalThis.localStorage,values=new Map();
+ globalThis.localStorage={get length(){return values.size;},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
+ try{
+  journal.enqueue(request());assert.throws(()=>journal.enqueue(request('operation-a',8)),/different content/);
+  const entry=journal.enqueue(request('operation-a',8),{reuseOriginalRequest:true});assert.deepEqual(entry.request,request());assert.equal(journal.list().length,1);
+ }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
 test('journal keeps immutable parent revision and rejects reused ID with different content',()=>{
  let entries=enqueueRecovery([],request(),10);entries=enqueueRecovery(entries,request(),20);assert.equal(entries.length,1);
  assert.throws(()=>enqueueRecovery(entries,{...request(),revision:8}),/reused/);

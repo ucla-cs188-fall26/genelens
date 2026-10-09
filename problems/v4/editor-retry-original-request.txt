@@ -1,0 +1,36 @@
+Editor retry after presentation/history revisions
+
+Original frozen29655ab target36236:9/13 pass,4fail,280529.338ms.
+Two annotation selectors were ambiguous; two history panels occluded editor Retry.
+Test-only328fe36 scoped the intended menu and used ordinary Close history before
+Retry. Corrected54126:11/13 pass,2fail,83700.226ms. Annotation cases passed; both
+draft cases retained intended text but did not save it after an actual Retry click.
+Neither report is treated as a clean acceptance run.
+
+Diagnostic82099 executed one Studio case with trace enabled, unchanged runtime
+and assertions. It reproduced the20s DNA poll failure. Complete network trace:
+original edit revision2 returned503; open history advanced revision3, close history
+advanced revision4; Retry produced no outgoing events request. DOM trace showed
+"An operation ID cannot be reused for different content." The browser agent
+inspected the trace; source review independently established App rebuilt the same
+operation ID with a new revision, rejected by strict recovery enqueue before HTTP.
+Trace/report:
+test-results/v4-draftdifference-trace-selected-BpXyIChs-29655ab-report.json
+test-results/v4-draftdifference-trace-selected-BpXyIChs-29655ab/v4-draft-difference-studio-70ced-e-from-acknowledged-history/trace.zip
+The initial anchored test grep found no cases; no test execution occurred there.
+
+Fix: explicit editor retries resolve the original stored request scoped by actor,
+workspace and operation ID. They may recover its original revision only after
+exact type/payload identity validation; changed content and known conflicts still
+reject. Strict ordinary enqueue is unchanged. App sends the original parent,
+retaining server transformation and duplicate-ID protection. New requests avoid
+extra serialization in this path. Existing journal requests are never rewritten.
+
+Focused journal6/6 passed92.0832ms before a no-existing fast-path refinement.
+Full Node893/893 passed5417.9563ms after refinement. An extracted diagnostic-block
+test fixture required the new operationId/request variables and enqueue return
+shape; its original propagation/marker assertions remain intact.
+Build19.47s passed index-D5YXQZQq / GenomeScene-qpFSWHr8.
+Browser regression now also requires exactly one revision across repeated edit
+attempts and more than one attempt, in addition to one operation ID and one saved
+edit. This fixed runtime has not yet been browser-verified.

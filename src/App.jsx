@@ -596,7 +596,11 @@ export default function App() {
           if (["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "rename"].includes(type) && user?.id) {
             recoveryRequest = { ...request, workspaceId, userId: user.id };
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-begin');
-            recoveryJournal.enqueue(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
+            const retained=recoveryJournal.enqueue(recoveryRequest,{reuseOriginalRequest:type==='edit'&&operationId!==null});
+            // History/panel events can advance the document after a failed edit.
+            // Its stable ID still denotes the exact original parent and payload.
+            request.revision=retained.request.revision;recoveryRequest=retained.request;
+            setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-end');
           }
           const r = await api("/workspaces/" + workspaceId + "/events", request);

@@ -1,4 +1,4 @@
-import {journalKey,enqueueRecovery,updateRecovery,orderedRecovery,readRecoveryEntry,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
+import {journalKey,enqueueRecovery,originalRecoveryRequest,updateRecovery,orderedRecovery,readRecoveryEntry,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
 const PREFIX='biolens.recovery.v1:';
 const inFlight=new Map();
 function storage(){if(typeof localStorage==='undefined')throw new Error('Local recovery storage is unavailable.');return localStorage;}
@@ -7,8 +7,9 @@ export function list(filter={}){
   for(let index=0;index<store.length;index++){const key=store.key(index);if(key?.startsWith(PREFIX)){const entry=readRecoveryEntry(store.getItem(key));if(PREFIX+entry.key!==key)throw new Error('Local recovery record key is inconsistent.');entries.push(entry);}}
   return orderedRecovery(entries,filter);
 }
-export function enqueue(request){
-  const entries=enqueueRecovery(list(),request),entry=entries.find(item=>item.key===journalKey(request));
+export function enqueue(request,{reuseOriginalRequest=false}={}){
+  const current=list(),resolved=reuseOriginalRequest?originalRecoveryRequest(current,request):request;
+  const entries=enqueueRecovery(current,resolved),entry=entries.find(item=>item.key===journalKey(request));
   storage().setItem(PREFIX+entry.key,JSON.stringify(entry));return entry;
 }
 export function remove(identity){storage().removeItem(PREFIX+journalKey(identity));}

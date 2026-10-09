@@ -30,5 +30,5 @@ for(const layout of ['studio','immersive'])test(`${layout}: failed local draft d
  await page.getByRole('button',{name:'Version history',exact:true}).click();
  await expect(page.getByText(/Comparing acknowledged working sequence against revision/)).toBeVisible();
  await expect(page.locator('.diff-view .diff-added')).toHaveText('T');
- expect((await read()).events.filter(e=>e.type==='edit')).toHaveLength(1);expect(new Set(attempts.map(e=>e.id)).size).toBe(1);expect(errors).toEqual([]);
+ expect((await read()).events.filter(e=>e.type==='edit')).toHaveLength(1);expect(new Set(attempts.map(e=>e.id)).size).toBe(1);expect(new Set(attempts.map(e=>e.revision)).size).toBe(1);expect(attempts.length).toBeGreaterThan(1);expect(errors).toEqual([]);
 });

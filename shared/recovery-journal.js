@@ -26,6 +26,17 @@ export function enqueueRecovery(entries,request,now=Date.now()){
   if(next.length>JOURNAL_LIMITS.entries||new TextEncoder().encode(JSON.stringify(next)).length>JOURNAL_LIMITS.bytes)throw new Error('Local recovery storage is full. Reconnect or export pending operations before continuing.');
   return structuredClone(next);
 }
+/** Explicit editor retry may outlive presentation revisions, but must resend the
+ * original request, not rebase its ID onto a new parent or changed payload. */
+export function originalRecoveryRequest(entries,request){
+  const key=journalKey(request),existing=entries.find(entry=>entry.key===key);
+  if(!existing)return request; // ordinary enqueue validates/serializes once
+  const proposed=createRecoveryEntry(request);
+  if(existing.status==='conflict')throw new Error('This operation has a conflict. Review it before retrying.');
+  const originalParent={...proposed.request,revision:existing.request.revision};
+  if(canonicalInput(originalParent)!==canonicalInput(existing.request))throw new Error('An operation ID cannot be reused for different content.');
+  return structuredClone(existing.request);
+}
 export function updateRecovery(entry,change,now=Date.now()){
   if(!['queued','conflict'].includes(change.status))throw new Error('Invalid recovery status.');
   return {...structuredClone(entry),status:change.status,updatedAt:now,
