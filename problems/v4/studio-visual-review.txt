@@ -1,5 +1,18 @@
 Studio visual review, 2026-10-09 — partial evidence, not AC28 approval
 
+Baseline discrepancy found during direct review:
+The spec's R5 references artifacts/3d-workspace.png and 3d-workspace-mobile.png
+at181bd6bce423b0a290d56ae5a05b7bc48c9bf39f. git ls-tree confirms those files,
+but not blender-workspace-desktop.png, at that commit. Direct inspection of
+3d-workspace.png shows teal navigation and inspector sidebars and a framed
+central viewport, unlike the later Blender-style top menus/vertical tools in
+the current Studio screenshot. The spec nevertheless explicitly requires
+retaining the existing Blender-style workspace, consistent with the user's
+preceding Blender-interface requests. Do not silently treat the later Blender
+image as the exact R5 baseline or restore the older shell without resolving
+this discrepancy. Compare both references, document intentional migrations and
+verify retained tool access; exact AC28 baseline acceptance remains open.
+
 Visually inspected artifacts/blender-workspace-desktop.png and
 artifacts/v4-studio-desktop.png. Both preserve the dark Blender-like shell,
 top menu and workspace tabs, left vertical tools, bordered primary viewport,
