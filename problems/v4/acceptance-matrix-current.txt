@@ -11,6 +11,12 @@ VCF review. Full Node889/889 passed5392.2295ms, production build19.40s passed
 Targeted browser verification is pending; do not apply the older census to this
 runtime. See source-review-integration.txt for scope and remaining gates.
 
+Follow-up87364 on frozen8f6d414:16/16 unique single-attempt targeted passes,
+41290.361ms, errors0, independently report-audited by root. Report
+v4-evidenceguards-CIDzeUNk-8f6d414-report.json. All runners stopped.
+Fresh AUT11 style reuse, AUT12 intended-draft difference preview and AUT14
+inspector GC denominator-label gaps remain open; see source-review-integration.
+
 Fresh source audit after41f0a08: additional implementation gaps are OPEN.
 - AUT10: physical two-touch pinch has no genomic zoom path. Existing
   projected wheel zoom is not equivalent; OrbitControls camera zoom is disabled.

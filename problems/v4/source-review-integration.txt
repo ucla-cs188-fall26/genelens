@@ -16,3 +16,22 @@ Browser verification for this integrated runtime is still pending. Earlier
 408-case census and 13 targeted pinch/control passes are not evidence of this
 runtime's browser acceptance. Performance, usability, physical-device and live
 AlphaFold3 gates remain open as previously documented.
+
+Targeted browser follow-up: frozen source8f6d414 plus matching production dist,
+runner87364 terminal exit0. Report:
+test-results/v4-evidenceguards-CIDzeUNk-8f6d414-report.json.
+Root independently verified16 unique cases, each exactly one passed attempt,
+zero report errors/skips/retries/nonpasses; duration41290.361ms. Covers continuity
+(including both-layout source suggestions), both-layout VCF baseline review,
+evidence catalog/wide viewport, retrieval controls and editor viewport guards.
+Browser/server cleanup confirmed. This is targeted coverage, not a full census.
+
+Fresh read-only audit identified remaining source gaps for the next cycle:
+- AUT11 chosen annotation color resets in remounted ExactTools, differs from
+  hardcoded inline-editor and sketch defaults; centralize last chosen style.
+- AUT12 live difference preview compares acknowledged state.sequence, excluding
+  retained local draft DNA during delayed/failed saves. Verify intended-draft
+  baseline differences without confusing authoritative history or replay.
+- AUT14 inspector GC percentage uses all sequence positions but omits that
+  denominator label, unlike automatic analysis's unambiguous-base summary.
+These findings are not closed by the targeted browser results above.
