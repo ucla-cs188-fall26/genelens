@@ -93,7 +93,7 @@ import { locationPreview } from '../shared/location-preview.js';
 import { resultLayers } from '../shared/result-layers.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
-import {retainExactSelectionState} from '../shared/selection-state.js';
+import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
 import { withJoinedWorkspace } from '../shared/workspace-entry.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
@@ -992,7 +992,7 @@ export default function App() {
     else viewTimer.current = setTimeout(flush, 350);
   }
   function zoom(factor, anchorCoordinate) {
-    if(!Number.isFinite(anchorCoordinate)&&state.selection&&!state.browsingReference)anchorCoordinate=state.start+(range.start+range.end)/2;
+    if(!Number.isFinite(anchorCoordinate))anchorCoordinate=localSelectionZoomAnchor(state,range,selected);
     const span = viewRef.current.span * factor;
     const center = Number.isFinite(anchorCoordinate)
       ? anchorCoordinate + (viewRef.current.center - anchorCoordinate) * factor
@@ -1506,7 +1506,13 @@ export default function App() {
       </header>
       <div className="studio-modebar">
         <span className="studio-session-label"><Dna size={13} /> Genome Studio</span>
-        <nav className="studio-workspaces" aria-label="Workspace modes">
+        <nav className="studio-workspaces" aria-label="Workspace modes" onFocusCapture={event=>{
+          const button=event.target.closest('button'),strip=event.currentTarget.parentElement;
+          if(!button)return;
+          const target=button.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
+          if(target.left<bounds.left)strip.scrollLeft+=target.left-bounds.left;
+          else if(target.right>bounds.right)strip.scrollLeft+=target.right-bounds.right;
+        }}>
           {nav.map(([id, Icon, label]) => <button key={id} aria-label={label}
             className={shownPanel === id ? "active" : ""} onClick={() => activatePanel(id)}>
             <Icon size={13} /><span>{{ explore: "Layout", edit: "Sequence", analysis: "Design", training: "Training", alphafold: "AlphaFold", research: "Research", history: "History" }[id]}</span>

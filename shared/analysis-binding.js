@@ -28,7 +28,9 @@ export function mergeLinkedFields(input, derived, ownership = {}) {
 }
 /** Reopening a tool must not rewrite a draft when no linked value changed. */
 export function mergeLinkedDraft(text,derived,ownership={}) {
-  const input=JSON.parse(text),merged=mergeLinkedFields(input,derived,ownership);
+  const input=JSON.parse(text);
+  if(!input||typeof input!=='object'||Array.isArray(input))return {values:input,ownership,text};
+  const merged=mergeLinkedFields(input,derived,ownership);
   return {...merged,text:changedInputFields(input,merged.values).length?JSON.stringify(merged.values,null,2):text};
 }
 export function selectedPrimerTarget(sequence, selection) {
@@ -36,9 +38,12 @@ export function selectedPrimerTarget(sequence, selection) {
   if (!Number.isSafeInteger(selection?.start) || !Number.isSafeInteger(selection?.end) || selection.start < 0 || selection.end <= selection.start || selection.end > length) return null;
   return { id: 'selected-target', start: selection.start, end: selection.end };
 }
-export function codonContextBinding(transcript,ownership={}) {
-  if(ownership.protein==='user-supplied')return {derived:ownership.sequence==='user-supplied'?{}:{sequence:''},status:'User-supplied protein is pinned and is the codon objective; no transcript CDS is substituted.'};
-  if(ownership.sequence==='user-supplied')return {derived:{protein:''},status:'User-supplied CDS is pinned; inherited example protein cleared so the solver translates this CDS.'};
+export function codonContextBinding(transcript,ownership={},currentInput=null) {
+  // Clearing an inherited opposite input is necessary; inserting an absent
+  // empty field is not. The optional draft preserves legacy preparation callers.
+  const clearPresent=key=>currentInput&&!Object.hasOwn(currentInput,key)?{}:{[key]:''};
+  if(ownership.protein==='user-supplied')return {derived:ownership.sequence==='user-supplied'?{}:clearPresent('sequence'),status:'User-supplied protein is pinned and is the codon objective; no transcript CDS is substituted.'};
+  if(ownership.sequence==='user-supplied')return {derived:clearPresent('protein'),status:'User-supplied CDS is pinned; inherited example protein cleared so the solver translates this CDS.'};
   if(transcript?.status==='ready'&&transcript.cds?.length&&transcript.protein?.length&&!transcript.incompleteCodon){
     const code=transcript.transcript?.geneticCode??transcript.geneticCode??null;
     const derived={sequence:transcript.cds,protein:transcript.protein};

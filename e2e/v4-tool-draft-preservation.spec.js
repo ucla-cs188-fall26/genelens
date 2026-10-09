@@ -37,6 +37,7 @@ for(const layout of ['Studio','Immersive'])for(const family of ['optimization','
   await choose(second);await expect(editor).toHaveValue(secondRaw);await choose(first);
   // An incomplete draft must remain raw text too, not be reset by JSON parsing.
   const unfinished=firstRaw+'  { unfinished';await editor.fill(unfinished);await choose(second);await choose(first);await expect(editor).toHaveValue(unfinished);
+  for(const text of ['null','[]','"unfinished object"']){await editor.fill(text);await choose(second);await choose(first);await expect(editor).toHaveValue(text);}
   await editor.fill(firstRaw);
   await page.keyboard.press('Escape');await open();await choose(first);await expect(editor).toHaveValue(firstRaw);
   await page.reload();await open();await choose(first);await expect(editor).toHaveValue(firstRaw);

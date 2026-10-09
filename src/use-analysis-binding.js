@@ -10,7 +10,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const [relink, setRelink] = useWorkspaceField(workspaceId, scope, 'relink:'+kind, 0);
   const ownerRef = useRef(ownership); ownerRef.current = ownership;
   let parameters = {};
-  try { parameters = JSON.parse(input); } catch { /* retain unfinished JSON */ }
+  try { const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))parameters=parsed; } catch { /* retain unfinished JSON */ }
   const parameterKey = JSON.stringify(['length','step','ampliconMin','ampliconMax','tmMin','tmMax','gcMin','gcMax'].map(key => parameters[key]));
   const codonParameterKey=JSON.stringify([parameters.sequence,parameters.protein,parameters.geneticCode,parameters.translationTable,ownership.sequence,ownership.protein,ownership.geneticCode,ownership.translationTable]);
   const primer = ['primer','multiplex-pcr'].includes(kind);
@@ -42,7 +42,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       if(ownerRef.current.$dataset==='user-supplied'){setStatus(importedStatus);return;}
       if (!state?.sequence) { setStatus('No working sequence available; manual inputs retained.'); return; }
       if (kind === 'motif') { bind({ sequence: state.sequence }); setStatus('Working sequence linked; choose a compatible motif collection or pattern.'); return; }
-      if(kind==='codon'){const prepared=codonContextBinding(transcript,ownerRef.current);if(Object.keys(prepared.derived).length)bind(prepared.derived);setStatus(prepared.status);return;}
+      if(kind==='codon'){const prepared=codonContextBinding(transcript,ownerRef.current,parameters);if(Object.keys(prepared.derived).length)bind(prepared.derived);setStatus(prepared.status);return;}
       if (['primer','multiplex-pcr'].includes(kind)) {
         if (ownerRef.current.candidates === 'user-supplied' || ownerRef.current.targets === 'user-supplied' || ownerRef.current.sequence === 'user-supplied') { setStatus('User-supplied primer dataset is pinned. Relink context fields to regenerate local candidates.'); return; }
         const target = selectedPrimerTarget(state.sequence, selection);

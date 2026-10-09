@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {retainExactSelectionState} from '../shared/selection-state.js';
+import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
+
+test('toolbar focus follows validated local native selection without a document selection event',()=>{
+  const state={genome:'custom',chrom:'A',start:100,sequence:'ACGT'.repeat(25)},range={start:80,end:90},selected={kind:'Selection',start:180,end:190};
+  assert.equal(localSelectionZoomAnchor(state,range,selected),185);
+  assert.equal(localSelectionZoomAnchor({...state,selection:{start:0,end:1}},range,selected),185);
+  assert.equal(localSelectionZoomAnchor(state,{start:4,end:4},{start:104,end:104}),104);
+  for(const [s,r,t] of [[state,range,null],[{...state,browsingReference:true},range,selected],[state,range,{...selected,chrom:'B'}],[state,{start:0,end:101},selected],[state,range,{...selected,start:181}]])assert.equal(localSelectionZoomAnchor(s,r,t),undefined);
+});
 
 test('exact shallow range and plain selected target reuse prior references',()=>{
   const range={start:4,end:4},target={name:'Selected sequence',kind:'Selection',start:104,end:104};

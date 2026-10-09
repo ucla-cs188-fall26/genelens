@@ -1,7 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { changedInputFields, mergeLinkedFields, mergeLinkedDraft, selectedPrimerTarget, proposalApplicability } from '../shared/analysis-binding.js';
+import { changedInputFields, mergeLinkedFields, mergeLinkedDraft, codonContextBinding, selectedPrimerTarget, proposalApplicability } from '../shared/analysis-binding.js';
 import { createAnalysisRun, finishAnalysisRun, analysisCurrency } from '../shared/analysis-run.js';
+
+test('codon binding clears inherited opposite input without inventing omitted fields',()=>{
+  for(const [owned,opposite,value] of [['protein','sequence','MAGA'],['sequence','protein','ATGGCT']]){
+    const ownership={[owned]:'user-supplied'},input={[owned]:value};
+    assert.deepEqual(codonContextBinding(null,ownership,input).derived,{});
+    assert.deepEqual(codonContextBinding(null,ownership,{...input,[opposite]:'inherited'}).derived,{[opposite]:''});
+    assert.deepEqual(codonContextBinding(null,{...ownership,[opposite]:'user-supplied'},{...input,[opposite]:'explicit'}).derived,{});
+  }
+});
 
 test('unchanged bindings preserve raw draft formatting and still record field ownership',()=>{
   const text=' { "sequence" : "AAAA", "pattern": "AA" }\n';
@@ -13,6 +22,13 @@ test('unchanged bindings preserve raw draft formatting and still record field ow
   const changed=mergeLinkedDraft(text,{sequence:'CCCC'},same.ownership);
   assert.deepEqual(JSON.parse(changed.text),{sequence:'CCCC',pattern:'AA'});
   assert.equal(changed.ownership.sequence,'linked');
+});
+
+test('non-object JSON remains an editable invalid draft instead of becoming derived input',()=>{
+  for(const text of ['null','[]','"unfinished object"','17','false']){
+    const owner={pattern:'user-supplied'},merged=mergeLinkedDraft(text,{sequence:'ACGT'},owner);
+    assert.equal(merged.text,text);assert.equal(merged.ownership,owner);
+  }
 });
 
 test('linked fields refresh while deliberate and imported field overrides remain pinned',()=>{

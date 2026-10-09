@@ -27,6 +27,7 @@ test('mobile Studio dock and workspace strip expose overflow controls by native 
   // Focus enters from the native textarea; subsequent steps are real Tab keys,
   // not scrollIntoView/evaluate-focus on the controls being tested.
   await editor.focus();
+  await page.keyboard.press('Home');await page.keyboard.press('Shift+ArrowRight');
   const controls=[dock.getByRole('textbox',{name:'Name highlighted DNA annotation'}),dock.getByRole('button',{name:'Annotate highlight',exact:true}),dock.getByRole('button',{name:'Undo',exact:true}),dock.getByRole('button',{name:'Redo',exact:true})];
   async function centerInsideScrollViewport(locator,selector){return locator.evaluate((node,selector)=>{const outer=node.closest(selector),rect=node.getBoundingClientRect(),clip=outer.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;return x>=clip.left&&x<=clip.right&&y>=clip.top&&y<=clip.bottom&&x>=0&&x<=innerWidth&&y>=0&&y<=innerHeight;},selector);}
   for(const control of controls){await expect(control).toBeEnabled();await page.keyboard.press('Tab');await expect(control).toBeFocused();await expect.poll(()=>centerInsideScrollViewport(control,'.studio-bottom-dock')).toBe(true);}
