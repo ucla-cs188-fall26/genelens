@@ -88,6 +88,13 @@ const dir = path.resolve(process.env.BIOLENS_DATA || "data", "cache"),
   memory = new Map(),
   pending = new Map();
 const retrievalTimes = new WeakMap();
+// Both disk hydration and upstream responses share the same retention bound.
+// Replacing a key must not evict an unrelated entry or leave an oversized map.
+function remember(key, entry) {
+  memory.delete(key);
+  memory.set(key, entry);
+  while (memory.size > 128) memory.delete(memory.keys().next().value);
+}
 let queue = Promise.resolve(), last = 0, backoffUntil = 0;
 function pacedStart(){
   const started=queue.catch(()=>{}).then(async()=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,1050-(Date.now()-last),backoffUntil-Date.now())));last=Date.now();});
@@ -118,7 +125,7 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
     );
     if (Date.now() - c.time < ttl) {
       retrievalTimes.set(c.value, new Date(c.time).toISOString());
-      memory.set(key, c);
+      remember(key, c);
       stats.hits++;
       return c.value;
     }
@@ -151,8 +158,7 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       }
       const c = { time: Date.now(), value: j };
       retrievalTimes.set(j, new Date(c.time).toISOString());
-      if (memory.size >= 128) memory.delete(memory.keys().next().value);
-      memory.set(key, c);
+      remember(key, c);
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(path.join(dir, key + ".json"), JSON.stringify(c));
       return j;
