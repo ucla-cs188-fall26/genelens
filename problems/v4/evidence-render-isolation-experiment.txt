@@ -29,3 +29,12 @@ unmount cleanup makes a previously captured delegate inert.
 This may reduce repeated lane/label reconciliation during selection, but cannot
 skip changed scientific props, row priority, source identity or genuine scene
 updates. Browser functional and quiet latency verification remain separate.
+Integrated checkpoint0c93516
+Root independently repeats focused mounted checks:5/5 pass267.6512ms.
+Full Node suite738/738 passes4831.7474ms, no skips/failures. Production build
+passes18.50s: index-C-Y8W2KQ / GenomeScene-D3g-Jo91 / TrainingPanel-BQRTggXc;
+automatic worker-C293VYb6 unchanged. Matching frozen21-case browser regression
+is authorized, followed only after a clean result by separate quiet compact
+native/schema captures. Browser and latency results remain pending; these
+unit/build results do not demonstrate native latency compliance.
+
