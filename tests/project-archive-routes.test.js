@@ -8,14 +8,16 @@ import path from 'node:path';
 import { createProjectArchive } from '../shared/project-archive.js';
 
 test('archive import verifies integrity and retains snapshots without restoring provider execution', {timeout:30000}, async()=>{
-  const dir=await mkdtemp(path.join(os.tmpdir(),'biolens-archive-')),port=6600+Math.floor(Math.random()*1000),base=`http://127.0.0.1:${port}/api`;
+  // The previous range included fetch-forbidden IRC ports (e.g.6667), on
+  // which a healthy listening server can never pass the HTTP readiness probe.
+  const dir=await mkdtemp(path.join(os.tmpdir(),'biolens-archive-')),port=60000+Math.floor(Math.random()*4000),base=`http://127.0.0.1:${port}/api`;
   const child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),BIOLENS_DATA:dir},stdio:'pipe'});
-  let cookie='',logs='';child.stderr.on('data',value=>logs+=value);child.stdout.resume();
+  let cookie='',logs='',probeError='';child.stderr.on('data',value=>logs+=value);child.stdout.on('data',value=>logs+=value);
   const request=async(route,body)=>{const response=await fetch(base+route,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:body===undefined?undefined:JSON.stringify(body)});cookie=response.headers.get('set-cookie')?.split(';')[0]||cookie;return {status:response.status,body:await response.json()};};
   try{
     let ready=false;
-    for(let i=0;i<100;i++){if(child.exitCode!==null)throw new Error(logs);try{if((await fetch(base+'/health')).ok){ready=true;break;}}catch{}await new Promise(resolve=>setTimeout(resolve,100));}
-    assert.equal(ready,true,logs);
+    for(let i=0;i<100;i++){if(child.exitCode!==null)throw new Error(logs);try{const response=await fetch(base+'/health');if(response.ok){ready=true;break;}probeError=`HTTP ${response.status}`;}catch(error){probeError=`${error.message}: ${error.cause?.message||''}`;}await new Promise(resolve=>setTimeout(resolve,100));}
+    assert.equal(ready,true,`${base}: ${probeError}\n${logs}`);
     await request('/auth/guest',{});
     const created=await request('/workspaces',{name:'Archive source'}),work=created.body;
     work.computationRuns=[{id:'historical',status:'submitted',input:{sequence:'ACGT'},output:{jobId:'remote-1'}}];

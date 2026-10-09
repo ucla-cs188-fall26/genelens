@@ -1,0 +1,20 @@
+Transcript catalog integration checkpoint, 2026-10-09
+
+Runtime088215f: productionbuild terminal0 in19.38s (session67629).
+Assets:index-CK7c7bKo / GenomeScene-CKycGlGc / TrainingPanel-DLesob1d.
+Initial full test run(session2915):645/646pass, one archive-route server-readiness
+failure at tests/project-archive-routes.test.js:18 after10.99s. Blank diagnostics
+did not retain the chosen port; the cause of that particular failure is unproven.
+
+Inspection found a definite independent test-harness defect: the random6600–7599
+range includes fetch-forbidden ports. NativeNode fetch to localhost6667 fails
+immediately with cause 'bad port', regardless of server readiness. Test now uses
+60000–63999 and retains stdout, actual endpoint and last probe failure. It still
+requires readiness and all exact integrity/inert-import assertions; no retry of
+the tested archive workflow or skipped failure. Focused test passes643.8502ms.
+
+Subsequent integrated worktree full run:650/650pass,4373.0654ms. Includes the
+four new CPU-capture tests later committed in0dd6981 (test-only diagnostic helper).
+Runtime was unchanged during build. Browser transcript/source/automatic checks
+and native performance comparison requested on exact frozen088215f artifacts.
+Neither the cache optimization nor test/build success establishes target latency.
