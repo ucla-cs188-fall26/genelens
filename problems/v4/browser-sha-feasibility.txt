@@ -36,3 +36,26 @@ durability acceptance follows from this isolated experiment. A trial requires
 material consistent WHOLE-CODEC gain without first/queued/reverse regression;
 hash-only gains are insufficient. Runtime startup/fallback/license integration
 would require a separate reviewed design before any dependency adoption.
+
+Observed experiment92449, sourcee4f5366
+12/12 unique single passes in13892.881ms. Root independently checked exact
+attempts, all complete reports, pageerrors/externalrequests0 and100 measured
+samples per implementation/scope/case. Chrome156.0.8078.4, V8 15.6.75.
+Original report resolved under problems/v4/test-results/v4-browser-sha-e4f5366-
+report.json; preserved copy also at test-results/v4-browser-sha-e4f5366-report.json.
+Manifest: C:/Users/ryanm/AppData/Local/Temp/biolens-browser-sha-SKADY6/manifest.json.
+
+Whole-codec medians across four cases each, noble -> WASM milliseconds:
+single1.6 -> .7; queued1.7..1.8 -> .8...9; reversequeued4.4..4.9 ->3.5..3.9.
+All12 corresponding whole-codec p95s and full-consumption medians/p95s improved.
+Single p95~1.8 ->~.9; queued1.9..2.1 ->1.0..1.1; reverse4.9..5.8 ->4.1..4.8.
+First-in-order noble calls9.7..12.6ms; first-in-order WASM8.4..12.1ms. The second
+implementation benefits from shared-helper warm state (noble4.5..8.1 versus
+WASM3.6..7.0), so do not compare these with first-in-order as isolated cold wins.
+Initialization1.2..1.7ms except the first page9.9ms, all separately retained.
+
+Decision: useful browser-specific whole-codec evidence supports a reviewed trial
+design, unlike the earlier Node-only result. It is NOT app/native latency proof.
+Before adoption: audit embedded notices and startup/failure fallback. Per-edit
+hashing must stay synchronous with exact bytes; readiness cannot delay recovery.
+No runtime package or hashing implementation changed in this experiment.
