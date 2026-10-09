@@ -1,5 +1,5 @@
 Native editor selection synchronization: evidence and guarded fix
-2026-10-09; runtime fix 70d9bac; browser verification pending
+2026-10-09; runtime fix 70d9bac; verified integrated runtime25ad782
 
 Evidence chronology
 1. test-results/native-selection-DXiaOSed-3f074c9.json: all four Studio /
@@ -68,3 +68,20 @@ that aggregate does not substitute for the pending browser cases.
 
 See native-selection-probe.txt for the unchanged diagnostic methodology and
 native-selection-listener-fix.txt for the original implementation checkpoint.
+
+Subsequent browser verification (original checkpoint above retained)
+Integrated25ad782 built in19.80 s: index-wqPtYmLU, SceneCfVMc4h0,
+TrainingD8NM9X2B, workerC0k; full Node792/792 passed.
+The four new native-selection cases passed within the six-case focused report
+(six total cases,19.432713 s); existing44guard cases also passed.
+test-results/native-selection-wqPtYmLU-25ad782.json: all four original
+observations now report synchronized-without-typing. Native offsets4..7 map
+exactly to canonical bases5–7 forward and90–92 reverse; errors=[]. The separate
+document-target control was not needed. Unlike the earlier control, these are
+observations of the unchanged original no-typing probe after the runtime fix.
+This verifies the bounded programmatic-selection cases, not physical AT/IME.
+
+No performance success is inferred: the separate quiet native measurement
+still fails its strict gate. Typing p95 was48/48 ms (quantization upper bound
+52 ms in each layout), dock48/40 ms. No causal latency improvement claim is
+made from this correctness fix or from comparison across different runs.

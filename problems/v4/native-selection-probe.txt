@@ -54,3 +54,13 @@ See native-editor-selection-sync.txt for the installed-source routing inference,
 reviewed receipt/current/settled-owner guards in70d9bac, and explicit limits.
 The new four-case browser regression is pending execution; this addendum does
 not relabel the old diagnostic as verification of the fix.
+
+Post-fix verification, integrated25ad782/index-wqPtYmLU:
+test-results/native-selection-wqPtYmLU-25ad782.json reports all four ORIGINAL
+observations synchronized-without-typing, exact native4..7 and canonical5–7
+forward/90–92 reverse, errors=[]. Document-target control was not needed.
+The new four browser cases passed within the focused six-case run (19.432713 s),
+and44 existing guard cases passed. Full Node792 passed; build19.80 s.
+See native-editor-selection-sync.txt for scope and remaining physical AT/IME
+limits. Separate quiet native timing still fails the strict acceptance gate;
+these correctness observations make no causal performance claim.
