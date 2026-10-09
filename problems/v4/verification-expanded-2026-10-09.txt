@@ -1319,3 +1319,12 @@ Identity-stable evidence selection checkpoint e2c10dc
   runners terminated. No claim of minimum-device certification, actual GPU
   presentation or causal improvement from these individual samples. User PNGs
   untouched; frozen source/assets and all reports preserved.
+
+Bridge/full-ack phase marker checkpoint 3b00964 (functional)
+  Exact3b00964 archive with index-Cy01vmt0 / GenomeScene-Bswiv2UK /
+  TrainingPanel-BGuGHCRE; worker-C293VYb6 unchanged. Root686Node tests passed
+  4669.789ms and build19.42seconds. Disabled instrumentation focus75213 passed
+  11/11 in30.9seconds: automatic8 and compoundrecovery3. No assertion changes,
+  retries or runtime edits. Diagnostic measurement held until separate explicit
+  quiet clearance because protocol fixture authoring/tests were still active.
+    test-results/v4-bridgefocus-Cy01vmt0-3b00964-report.json
