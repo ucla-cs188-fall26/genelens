@@ -4,7 +4,7 @@ One real-server scenario combines a rejected save, persisted draft reload,
 explicit idempotent retry, evidence-source outage and explicit recovery, forty
 alternating layouts, two repeatedly opened/closed panels, persisted user-owned
 motif input, actual collaboration sockets and actual WebGL context loss fallback.
-Only chromosome metadata and evidence responses are deterministic synthetic
+Only chromosome/region metadata and evidence responses are deterministic synthetic
 fixtures; one event rejection occurs before persistence. No scientific solver
 output or successful document save is mocked.
 The reference-shaped hg38/chrFixture workspace declares source UCSC to exercise
@@ -21,7 +21,11 @@ explicit same-ID retry, and a fresh evidence outage/recovery. The initial draft
 also survives a real page reload. BIOLENS_MIXED_CYCLES configures the workload
 (minimum 24, default 40); elapsed duration is recorded, not artificially slept.
 
-Assertions: exactly one saved edit per two same-id submissions; no repeat saves
+Assertions: exactly one saved edit per rejection/recovery phase; every attempt
+in that phase reuses its operation ID (2-12 attempts allowed including bounded
+automatic retries across reload). Rejection stays active through reload until
+deliberate Retry sync. This avoids assuming supported automatic retries absent.
+No repeat saves
 or evidence fetches during the stable viewport loop; one live socket; manual
 parameters unchanged; no scientific submissions; usable recovered DNA editor.
 After three warmup cycles, active intervals stay within baseline+2, active

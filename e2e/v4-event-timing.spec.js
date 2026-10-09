@@ -55,6 +55,10 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
     return {label,delivered:result.length>0,entries:result};
   }
   const calibrationBefore=await calibrate('Calibrate before workload');
+  const cpuInstrumented=process.env.BIOLENS_CPU_PROFILE==='1';
+  let profiler=null,profileStarted=false;
+  if(cpuInstrumented){profiler=await page.context().newCDPSession(page);await profiler.send('Profiler.enable');await profiler.send('Profiler.setSamplingInterval',{interval:1000});await profiler.send('Profiler.start');profileStarted=true;}
+  try {
   async function begin(op){await page.evaluate(op=>{const b=window.eventTimingBench;b.active={...op,events:[],began:performance.now(),visibleVerified:false};b.operations.push(b.active);},op);}
   async function end(){await page.evaluate(()=>{const b=window.eventTimingBench;b.active.visibleVerified=true;b.active.verifiedAt=performance.now();b.active=null;});await page.waitForTimeout(120);}
   for(const layout of ['Studio','Immersive']){
@@ -85,6 +89,7 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
     }
   }
   const calibrationAfter=await calibrate('Calibrate after workload');
+  if(profileStarted){const {profile}=await profiler.send('Profiler.stop');profileStarted=false;await testInfo.attach('main-thread-cpu-profile',{body:Buffer.from(JSON.stringify(profile)),contentType:'application/json'});}
   const data=await page.evaluate(()=>{const b=window.eventTimingBench;b.flush();const gl=document.createElement('canvas').getContext('webgl'),ext=gl?.getExtension('WEBGL_debug_renderer_info');return {supported:b.supported,observerError:b.observerError,entries:b.entries,operations:b.operations,device:{userAgent:navigator.userAgent,cores:navigator.hardwareConcurrency,memoryGB:navigator.deviceMemory??null,dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],gpu:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null},assets:performance.getEntriesByType('resource').map(e=>e.name).filter(name=>/\/assets\/.*\.js/.test(name))};});
   const calibrated=calibrationBefore.delivered&&calibrationAfter.delivered;
   const operations=data.operations.map(op=>{
@@ -99,9 +104,13 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
     return {layout,kind,expected:10,completed:samples.filter(o=>o.visibleVerified).length,observed:observed.length,censoredCandidates:samples.filter(o=>o.status==='censored-candidate').length,missing:samples.filter(o=>o.status==='missing').length,unsupported:samples.filter(o=>o.status==='unsupported').length,observedOnlyP95Ms:p95,thresholdMs:50,verdict:observed.length!==10?'inconclusive':p95+4<50?'met':p95-4>=50?'missed':'quantization-overlaps-target'};
   }));
   const report={browser:browser.version(),fixtureIdentity,device:data.device,assets:data.assets,calibrationBefore,calibrationAfter,reports,operations,scientific,unexpected,errors,scope:{bases:100000,genes:400,signals:2000,profiles:5,cache:'warm default five JASPAR profiles',acknowledgments:'mocked workspace API',localScience:'real worker',externalScientificSubmissions:0,minimumDeviceCertification:false},limitations:'Event Timing rendering-update estimate, not GPU presentation or asynchronous local-result completion. 8ms quantization; threshold16ms. Unreported events are candidates for censoring, never counted as fast. Continuous wheel/pointermove excluded. Calibration busy-wait excluded from workload.'};
+  if(cpuInstrumented)report.cpuInstrumentation={enabled:true,samplingIntervalUs:1000,targetCertification:false,warning:'Profiling changes timing; this run is diagnostic only.'};
   await testInfo.attach('event-timing-observations',{body:Buffer.from(JSON.stringify(report)),contentType:'application/json'});
   console.log('AUT42_EVENT_TIMING '+JSON.stringify(report));
   expect(operations).toHaveLength(40);expect(operations.every(op=>op.visibleVerified&&op.events.length===1&&op.events[0].trusted)).toBe(true);
   expect(work.events.filter(e=>e.type==='edit')).toHaveLength(20);expect(work.state.sequence.length).toBe(100000);
   expect(scientific).toBe(0);expect(unexpected).toEqual([]);expect(errors).toEqual([]);
+  } finally {
+    if(profiler){if(profileStarted){try{const {profile}=await profiler.send('Profiler.stop');await testInfo.attach('main-thread-cpu-profile-incomplete',{body:Buffer.from(JSON.stringify(profile)),contentType:'application/json'});}catch(error){await testInfo.attach('cpu-profile-capture-error',{body:Buffer.from(String(error)),contentType:'text/plain'});}}await profiler.detach();}
+  }
 });
