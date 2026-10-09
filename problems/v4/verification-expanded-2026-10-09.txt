@@ -1860,3 +1860,16 @@ Currentbe083 combined phase/timeline diagnostic
   Nativeorientation4 already inprior376; neweligibility2+partialbinding2 account
   for4additionalcases. Priorfull376 includedbenchmark2, so planned378functional
   is an explicitlydifferentcensus, not an identical-scope relabel. Not launched.
+
+Full shared-reader be083 functional census completed
+  Root chose all380/85files (including2benchmark sampling cases), not proposed
+  exclusion378. Sameexactsource5a12190/runtimebe083 snapshotc8e69268686e4a56a409db4c04ac1257,
+  index-ChOseXTW/Scene-Ex-0YGQC. Session97348 terminal0 after21 fresh-server quota
+  partitions. Strictsummarizer21/380:380unique/380passed, zero duplicates/report
+  errors/nonpassed/skips/flaky; all expectedStatuspassed and exactlyoneactual
+  passedattempt. Wallspan1048517.718ms, no retrymasking or assertionchanges.
+    test-results/v4-full-ChOseXTW-be0836d-part1-report.json through part21
+  SwiftShader softwarefunctional verification; explicitforward/compact but no
+  quietperformancecertification from benchmark sampling insidefullsuite.
+  Newer main60fe9cc draftbatch/correlation and b8889ed new4tests excluded from
+  this immutablecheckpoint. All browsers terminal; nextbuildhandoff awaited.
