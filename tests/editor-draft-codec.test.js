@@ -1,0 +1,76 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {encodeEditorDraft,decodeEditorDraft,EDITOR_DRAFT_LIMITS} from '../shared/editor-draft-codec.js';
+import {inputHash} from '../shared/analysis-run.js';
+import {recoverAcknowledgedDraft} from '../shared/editor-draft-recovery.js';
+import {reverseComplement} from '../shared/model.js';
+
+function fixture(base='ACGTACGT',strand='+'){
+  let sequence=base;const operations=[];
+  for(const [id,payload] of [['sub',{start:0,end:1,sequence:'T',transactionId:'txn',strand}],['insert',{start:2,end:2,sequence:'AA',strand}],['delete',{start:4,end:5,sequence:'',strand}]]){
+    const expectedSequence=sequence;sequence=sequence.slice(0,payload.start)+payload.sequence+sequence.slice(payload.end);
+    operations.push({id,payload,expectedSequence,nextSequence:sequence});
+  }
+  const show=value=>strand==='-'?reverseComplement(value):value;
+  return {sequence:show(sequence),parentSequence:show(base),time:12,message:'retain me',journal:{baseSequence:base,baseRevision:4,source:{genome:'custom',chrom:'x',start:0},operations}};
+}
+
+test('compact draft roundtrips exact IDs, payloads, checkpoints and display orientation',async()=>{
+  for(const strand of ['+','-']){
+    const draft=fixture(undefined,strand),before=structuredClone(draft);
+    const raw=await encodeEditorDraft(draft,{strand}),decoded=await decodeEditorDraft(raw,{strand});
+    assert.equal(decoded.status,'ready');assert.deepEqual(decoded.draft,draft);assert.deepEqual(draft,before);
+    const compact=JSON.parse(raw);assert.ok(compact.integrity.digest.match(/^[a-f0-9]{64}$/));
+    assert.equal(compact.journal.operations[0].expectedSequence,undefined);
+    assert.equal(compact.metadata.sequence,undefined);
+  }
+});
+
+test('parent checkpoint and foreign parent literal remain representation, never acknowledgment',async()=>{
+  const draft=fixture();draft.parentSequence=draft.journal.operations[0].nextSequence;
+  for(const parent of [draft.parentSequence,'CCCC']){
+    draft.parentSequence=parent;const decoded=await decodeEditorDraft(await encodeEditorDraft(draft));
+    assert.deepEqual(decoded.draft,draft);
+    assert.equal(recoverAcknowledgedDraft({journal:decoded.draft.journal,authoritative:draft.journal.operations[0].nextSequence,events:[],currentSource:draft.journal.source}).status,'conflict');
+  }
+  const restored=(await decodeEditorDraft(await encodeEditorDraft(draft))).draft;
+  const first=draft.journal.operations[0],event={id:first.id,type:'edit',revision:5,payload:first.payload};
+  const request={journal:restored.journal,authoritative:first.nextSequence,events:[event],currentSource:draft.journal.source};
+  assert.deepEqual(recoverAcknowledgedDraft(request).remaining.map(operation=>operation.id),['insert','delete']);
+  assert.equal(recoverAcknowledgedDraft({...request,events:[{...event,id:'remote'}]}).status,'conflict');
+  assert.equal(recoverAcknowledgedDraft({...request,currentSource:{...draft.journal.source,chrom:'elsewhere'}}).status,'conflict');
+});
+
+test('encoding rejects inconsistent checkpoints or displayed text instead of discarding evidence',async()=>{
+  for(const mutate of [d=>d.sequence='BAD',d=>d.journal.operations[0].nextSequence='BAD',d=>d.journal.operations[1].expectedSequence='BAD',d=>d.journal.operations[1].id=d.journal.operations[0].id]){
+    const draft=fixture();mutate(draft);await assert.rejects(encodeEditorDraft(draft));
+  }
+});
+
+test('legacy, unsupported and corrupt persisted values are retained without storage writes',async()=>{
+  const draft=fixture(),legacy=JSON.stringify(draft);assert.deepEqual((await decodeEditorDraft(legacy)).draft,draft);
+  const simple={sequence:'TTT',parentSequence:'AAA',time:1};assert.deepEqual((await decodeEditorDraft(JSON.stringify(simple))).draft,simple);
+  const encoded=await encodeEditorDraft(draft),bad=JSON.parse(encoded);bad.journal.operations[0].payload.sequence='G';
+  for(const raw of ['{bad',JSON.stringify({schema:'future'}),JSON.stringify(bad)]){
+    const decoded=await decodeEditorDraft(raw);assert.notEqual(decoded.status,'ready');assert.equal(decoded.raw,raw);assert.equal(decoded.draft,undefined);
+  }
+  assert.equal((await decodeEditorDraft(encoded,{strand:'-'})).status,'invalid');
+});
+
+test('100kb compact payload size omits repeated full checkpoints without changing reconstructed data',async()=>{
+  const draft=fixture('ACGT'.repeat(24999));
+  const raw=await encodeEditorDraft(draft);assert.ok(raw.length<JSON.stringify(draft).length*.2);
+  assert.ok(raw.length<103000);assert.deepEqual((await decodeEditorDraft(raw)).draft,draft);
+});
+
+test('bounded codec rejects invalid source, symbols and oversized intermediate growth even with a recomputed checksum',async()=>{
+  for(const mutate of [d=>d.journal.source=null,d=>d.journal.source.start=-1,d=>d.journal.source.chrom='',d=>d.journal.source.genome='x'.repeat(257),d=>d.journal.baseSequence='Z',d=>d.journal.operations[0].payload.sequence='X']){
+    const draft=fixture();mutate(draft);await assert.rejects(encodeEditorDraft(draft));
+  }
+  for(const mutate of [body=>body.journal.source.start=Infinity,body=>body.journal.operations[0].payload.sequence='A'.repeat(100001),body=>body.journal.operations=Array(EDITOR_DRAFT_LIMITS.operations+1).fill(body.journal.operations[0])]){
+    const {integrity,...body}=JSON.parse(await encodeEditorDraft(fixture()));mutate(body);
+    const raw=JSON.stringify({...body,integrity:{algorithm:'SHA-256',digest:await inputHash(body)}});
+    const decoded=await decodeEditorDraft(raw);assert.equal(decoded.status,'invalid');assert.equal(decoded.raw,raw);
+  }
+  const raw=' '.repeat(EDITOR_DRAFT_LIMITS.serializedCharacters+1);assert.equal((await decodeEditorDraft(raw)).raw,raw);
+});
