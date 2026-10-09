@@ -15,6 +15,7 @@ import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {createAutomaticPublisher,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
 import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
+import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
@@ -961,6 +962,13 @@ export default function App() {
   const compatibleTranscript = work && !draftPending && historyIndex === null && automaticResult?.owner === work.id && transcriptSource?.domain === 'project' && transcriptSource.sequence === work.state.sequence && transcriptSource.revision === (work.state.sequenceRevision?.id || 'initial') && transcriptSource.start === work.state.start && transcriptSource.genome === work.state.genome && transcriptSource.chrom === work.state.chrom ? automaticResult.transcript : null;
   const evidenceProjection=useMemo(()=>({sourceData,state,historyIndex,draftPending,workspaceId:work?.id,analyses:sceneState.analyses,evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent}),[sourceData,state,historyIndex,draftPending,work?.id,sceneState.analyses,evidence.tracks,evidence.hasIntent]);
   const [readAutomaticProjection]=useState(createAutomaticProjectionReader);
+  const committedDraftAcceptance=useRef(null);
+  useLayoutEffect(()=>{committedDraftAcceptance.current={origin:editorDraftOrigin(work),historyIndex};},[work,historyIndex]);
+  useLayoutEffect(()=>()=>{committedDraftAcceptance.current=null;},[]);
+  const onEditorDraft=useMemo(()=>{
+    const origin=editorDraftOrigin(work);
+    return draft=>acceptEditorDraft({origin,committed:committedDraftAcceptance.current,currentWork:workRef.current,draft,publisher:automaticPublisher,setDraft:setLocalDraft});
+  },[work?.id,work?.state.genome,work?.state.chrom,work?.state.start,automaticPublisher]);
   const data=useMemo(()=>readAutomaticProjection(evidenceProjection,automaticResult),[evidenceProjection,automaticResult,readAutomaticProjection]);
   const browsingOutsideProject = historyIndex === null && state.genome !== 'custom' &&
     (!state.sequence.length || shownView.center < state.start ||
@@ -2073,7 +2081,7 @@ export default function App() {
                       <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" disabled={!!bulkEditPreview} title={bulkEditPreview?'Apply or explicitly cancel the retained edit preview before closing.':undefined} onClick={() => setLensOpen(false)}>×</button></header>
                       <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
                         bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
-                        onDraft={setLocalDraft}
+                        onDraft={onEditorDraft}
                         strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
                         acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
                     </section>}
@@ -2175,7 +2183,7 @@ export default function App() {
                   </section>}
                   {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
                     bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview} showBulkPreview={false}
-                    onDraft={setLocalDraft}
+                    onDraft={onEditorDraft}
                     state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
                     viewport={shownView}
                     strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} onUndo={() => undo(false)} onRedo={() => undo(true)}
