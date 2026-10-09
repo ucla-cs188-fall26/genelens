@@ -1,0 +1,25 @@
+Recovery/layout checkpoint
+
+Original frozen e52a27c full browser census92612 completed exit1:429 unique
+single attempts,416 passes13 failures, no duplicates/report errors. Root audited
+all24 reports. Failure inventory: workspace status selector1, queued-layout
+gesture release/lostcapture12. Final parity44 all pass. Browser/server cleanup
+confirmed before subsequent verification. Original traces/reports remain intact.
+
+Current runtimec3a29ea adds pause syncing, bounded exact-ID retry, socket-independent
+retry lifetime, and queued-layout release ordering. Build passed20.69s:
+index-DI09GrYg / GenomeScene-DsfLeGS1. No browser verdict yet for this runtime.
+
+First full Node run ended916pass1failed-file after terminating ONLY stuck test
+process46420. Its random port56424 belonged to Cisco Secure Client20848, not the
+spawned fixture server; unbounded health fetch waited on Cisco. No Cisco process
+was modified. This interrupted run is not counted as passing.
+startup-persistence fixture now requests PORT0, reads the actual listening port,
+fails early on child exit/error, bounds startup to5s and health fetch to2s.
+Both original persistence assertions remain. Focused2/2 pass947.9427ms.
+Corrected full Node suite918/918 pass5570.8748ms. No retries/skips/cancellations.
+
+Next verification: immutable current source archive with matching dist; save pause,
+automatic retry, draft/history, workspace restoration, and full gesture matrix.
+Performance and external validation gates remain open; unit/build success does
+not substitute for browser, minimum-device, user-pilot or live-AF3 evidence.

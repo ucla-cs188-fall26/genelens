@@ -10,15 +10,22 @@ import { createWorkspacePersistence } from '../server/workspace-persistence.js';
 async function startFixture(t,status) {
   const directory=await mkdtemp(path.join(os.tmpdir(),'biolens-startup-')),file=path.join(directory,'workspaces.json');
   await writeFile(file,JSON.stringify({users:{},sessions:{},workspaces:{fixture:{id:'fixture',revision:0,events:[],state:initialState(),alphafoldJobs:[{id:'job',status}],proteinSearchJobs:[{id:'search',status}]}}}));
-  const before=await stat(file), port=50000+Math.floor(Math.random()*9000);
-  const child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),BIOLENS_DATA:directory},stdio:'pipe'});
+  const before=await stat(file);
+  // Let the server atomically obtain a free port. A guessed port can belong to
+  // another local service, whose health response may never arrive.
+  const child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:'0',BIOLENS_DATA:directory},stdio:'pipe'});
   let errors='';child.stderr.on('data',chunk=>errors+=chunk);
-  t.after(async()=>{if(child.exitCode===null){const done=once(child,'exit');child.kill();await done;}});
-  for(let attempt=0;attempt<100;attempt++){
-    try{if((await fetch(`http://127.0.0.1:${port}/api/health`)).ok)return {file,before};}catch{}
-    await new Promise(resolve=>setTimeout(resolve,50));
-  }
-  throw new Error(`Server did not start: ${errors}`);
+  t.after(async()=>{if(child.pid&&child.exitCode===null&&child.signalCode===null){const done=once(child,'exit');child.kill();await done;}});
+  const port=await new Promise((resolve,reject)=>{
+    let output='';
+    const finish=(error,port)=>{clearTimeout(timer);child.stdout.off('data',data);child.off('error',failed);child.off('exit',exited);error?reject(error):resolve(port);};
+    const data=chunk=>{output+=chunk;const match=output.match(/BioLens server listening on http:\/\/[^\s:]+:(\d+)/);if(match)finish(null,Number(match[1]));};
+    const failed=error=>finish(error),exited=(code,signal)=>finish(new Error(`Server exited before listening (${code??signal}): ${errors}`));
+    const timer=setTimeout(()=>finish(new Error(`Server did not start: ${errors}`)),5000);
+    child.stdout.on('data',data);child.once('error',failed);child.once('exit',exited);
+  });
+  assert.ok((await fetch(`http://127.0.0.1:${port}/api/health`,{signal:AbortSignal.timeout(2000)})).ok);
+  return {file,before};
 }
 test('clean startup does not rewrite an unchanged database',async t=>{
   const {file,before}=await startFixture(t,'completed');
