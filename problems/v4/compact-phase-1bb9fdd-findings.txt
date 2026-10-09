@@ -1,0 +1,62 @@
+Restored transition PHASE comparison, 2026-10-09
+
+Inputs (instrumented diagnostics, NOT quiet acceptance):
+test-results/v4-compactphase-Dgo3tktc-1bb9fdd-report.json
+test-results/v4-compactphase-DAK8Fjnu-526b800-report.json
+New snapshot 110cebbc138f4975a2eb6b5bf8537d04, index-Dgo3tktc /
+GenomeScene-C6g3WPV6. Native calls 160 in both. New runtime records:
+render915/commit583/trigger381/worker39; old881/578/382/39.
+All streams complete, no drops/errors. Component body durations are not full
+subtree/commit CPU time. Worker duration is on the worker clock; mainReceive is
+on the page clock. Operation labels alone omit late null-operation callbacks.
+
+First Immersive key chronology, milliseconds relative to EventTiming start:
+                                        526             1bb
+keydown capture -> bubble              0.3..10.8       0.2..9.5
+input capture -> bubble                13.9..38.2      12.8..35.8
+durable editor retain                  14.1..20.9      13.1..20.5
+prepare draft                          20.9..21.0      20.5..20.5
+draft App render/body duration         21.2 /2.9       20.6 /2.0
+draft App commit                       33.0            29.7
+action journal                        36.9..37.3      34.4..34.8
+keyup capture -> bubble                58.3..58.6      47.3..47.5
+ack apply                             69.6..71.5      50.0..50.7
+ack App render/body duration           71.6 /2.6       50.8 /2.5
+ack App commit                         83.5            59.3
+second worker receive /duration        85.8 /18.6      83.8 /13.2
+ready publication (null operation)     100.4            89.5
+ready App render/body duration        102.0 /4.6       91.6 /3.1
+ready App commit                      114.8           103.7
+additional App-only body               none          104.1..107.1
+EventTiming rounded duration           120             120
+
+Both first-key cases have FOUR App commits through ready publication. Neither
+capture has an ack-draft-clear trigger. This does not support a new repeating
+acknowledgment/context-reconciliation flush. Whole-capture App renders increased
+163 -> 178, but App commits only 134 -> 135. The new post-ready App-only body
+repeats on many later operations without a matching extra App commit or child
+component render. It is a render attempt, not proof of another DOM commit; the
+existing markers do not identify the triggering React queue/rebase/bailout.
+
+The ready publication still leads to a full root presentation render. For this
+key the transition begins about 2.1ms after publication. Earlier ack arrival and
+worker arrival differ between captures, so earlier ready commit is not a causal
+latency improvement claim. Both rounded input durations remain 120ms. Separate
+paired quiet tests, not this PHASE trace, motivated retaining transition.
+
+The current input bubble interval is 23.0ms. Retain accounts for7.4ms; instrumented
+component bodies inside it account for approximately4.7ms (App2.0, Automatic1.5,
+editor0.3, Molecule0.8, BasePairs0.1). These measured bodies do not include React
+reconciliation, host mutation, layout effects or browser work. The remaining
+interval cannot be labeled idle, GPU or a particular component using PHASE data.
+The retained editor does not remount on layout name. Existing markers do not
+label layout-save/focus-restoration/resize tasks; timing coincidence cannot
+attribute the first-key tail to CSS transitions or any one of those tasks.
+
+Next useful evidence is existing TIMELINE-only compact capture on this runtime,
+without PHASE/CPU combinations: inspect the first key's input task, queued
+microtasks/React callbacks, frame submissions and EventTiming presentation flow
+against the old9637 trace. No new instrumentation or runtime optimization is
+justified by PHASE alone. In particular, do not remove valid selection updates,
+durable synchronous saving, the first sample, or the remaining root publication
+merely to reduce counts. Native typing acceptance remains unmet.
