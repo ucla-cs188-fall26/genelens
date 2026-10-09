@@ -1328,3 +1328,32 @@ Bridge/full-ack phase marker checkpoint 3b00964 (functional)
   retries or runtime edits. Diagnostic measurement held until separate explicit
   quiet clearance because protocol fixture authoring/tests were still active.
     test-results/v4-bridgefocus-Cy01vmt0-3b00964-report.json
+  After root reviewed protocol helper, test-only6d1887e overlay applied to both
+  benchmarks, acknowledgment helper and both budget gates; runtime/assets held.
+  Root integrated690Node tests passed4639.1105ms. Explicit quiet clearance after
+  all other agent tests ended. Same scientific workload/budgets, protocol modes
+  recorded separately; this does not overwrite prior full-snapshot failures.
+  Legacy-full-snapshot native PHASE session17182 passed sampling1/1 in16.0s.
+  Capture160nativecalls, no native drops/errors; render1002 attempts/2dropped,
+  commit655/trigger420/worker39 retained, zero runtime errors. Workload complete
+  but attributionComplete=false owing the two bounded render omissions.
+  All20 requests compact=true, but legacy mock returns event/workspace bodies
+  1097796..1102515bytes (22003356total), zero post-event workspace GETs.
+    test-results/v4-bridgephase-Cy01vmt0-3b00964-report.json
+  Separate quiet production-compact native69796 passed sampling1/1 in15.1s;
+  every diagnostic flag unset, actual Intel Iris Xe Direct3D11. Strict gate
+  EXIT1: typing Studio64ms upper68, Immersive56ms upper60 stillfails <50ms;
+  dockgroupspass. All20requests compact=true, event/revision responses496..498
+  bytes (9942total), zero fallback GETs/protocolfailures.
+    test-results/v4-nativecompact-Cy01vmt0-3b00964-report.json
+  Quiet production-compact schema2 45209 passed sampling1/1 in56.8s, all100
+  attributable windows complete. Feedback63.9/61.5ms passes100ms; editRAF
+  Studio0.889680/Immersive0.879004 fails0.95. Strict localgate EXIT1 bothedit
+  framegroups, othergroups>0.98. All60eventrequests compact=true; responses
+  event/revision473..849bytes (35882total), zero fallbackGETs/protocolfailures.
+    test-results/v4-schemacompact-Cy01vmt0-3b00964-report.json
+  Compact mode is an explicitly declared Playwright mock of production response
+  shape, NOT real-server latency, and is not interchangeable with historical
+  legacy-full-snapshot samples. Neither quiet mode establishes AUT42 completion.
+  No CPU profiler launched; no retries/assertion changes; all runners terminated
+  before quiet clearance ended. Source, protocol identities and raw reports kept.
