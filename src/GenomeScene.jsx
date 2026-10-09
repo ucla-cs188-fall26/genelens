@@ -15,7 +15,7 @@ import {createViewportEvidenceReader,selectViewportEvidence,prioritizeEvidence a
 import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
-import {transcriptDisplayIdentity,transcriptDisplaySegments} from '../shared/transcript-display.js';
+import {transcriptDisplayIdentity,transcriptDisplaySegments,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
@@ -55,13 +55,13 @@ function trackContextLabel(track){
   if(track.kind==="methylation"&&!isSignalTrack(track))return "Methylation sites/probes (not beta values)";
   return track.kind==="acetylation"?"Acetylation":track.kind==="genes"?"Gene annotations":track.kind;
 }
-function OverflowChoice({records,label,onSelect,onNavigate}){
+function OverflowChoice({records,label,onSelect,onNavigate,recordLabel=record=>record.name||record.kind||"Record"}){
   const [page,setPage]=useState(0),pageCount=Math.max(1,Math.ceil(records.length/100)),current=Math.min(page,pageCount-1);
   return <label className="scene-user">{label}<select aria-label={`Focus ${label}`} value="" onChange={event=>{
     const record=records[Number(event.target.value)];if(!record)return;
     const feature={...record,start:record.recordStart??record.start,end:record.recordEnd??record.end};
     onSelect(feature);if(event.ctrlKey)onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2));
-  }}><option value="">Choose record to focus</option>{records.slice(current*100,(current+1)*100).map((record,index)=><option key={index+current*100} value={index+current*100}>{record.name||record.kind||"Record"} · {record.start+1}–{record.end}</option>)}</select>{pageCount>1&&<span><button disabled={current===0} aria-label="Previous overflow records" onClick={()=>setPage(current-1)}>Previous</button> {current+1}/{pageCount} <button disabled={current>=pageCount-1} aria-label="Next overflow records" onClick={()=>setPage(current+1)}>Next</button></span>}</label>;
+  }}><option value="">Choose record to focus</option>{records.slice(current*100,(current+1)*100).map((record,index)=><option key={index+current*100} value={index+current*100}>{recordLabel(record)} · {record.start+1}–{record.end}</option>)}</select>{pageCount>1&&<span><button disabled={current===0} aria-label="Previous overflow records" onClick={()=>setPage(current-1)}>Previous</button> {current+1}/{pageCount} <button disabled={current>=pageCount-1} aria-label="Next overflow records" onClick={()=>setPage(current+1)}>Next</button></span>}</label>;
 }
 function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const [pinned,setPinned]=useState([]);
@@ -102,8 +102,8 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
     {!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
-    {genes.length>1&&<Html position={[0,3.1,0]} center><OverflowChoice records={genes.map(gene=>({...gene,name:`${gene.name} · ${transcriptDisplayIdentity(gene)}`}))} label={`${genes.length} transcripts · up to 2 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
-    {prioritizeSelected(genes,selectedFeature,2).slice(0,2).map((gene,index)=>{
+    {genes.length>1&&<Html position={[0,3.1,0]} center><OverflowChoice records={genes} recordLabel={transcriptDisplayLabel} label={`${genes.length} transcripts · up to 2 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
+    {prioritizeTranscripts(genes,selectedFeature,2).map((gene,index)=>{
       const y=2-index*1.6,exons=geneExons(gene),visible=exons.filter(exon=>exon.end>min&&exon.start<max).slice(0,128),color=geneColor(gene.name);
       const candidateStart=Number(gene.details?.txStart??gene.details?.chromStart??gene.start),candidateEnd=Number(gene.details?.txEnd??gene.details?.chromEnd??gene.end);
       const transcriptStart=Number.isFinite(candidateStart)?candidateStart:gene.start,transcriptEnd=Number.isFinite(candidateEnd)?candidateEnd:gene.end;
@@ -294,15 +294,27 @@ function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,
     <meshStandardMaterial color={colors[track.kind]||colors.custom} transparent opacity={.88}/>
   </instancedMesh></group>;
 }
+function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance}){
+  const mesh=useRef();
+  useLayoutEffect(()=>{
+    const transform=new THREE.Object3D();
+    for(const [index,part] of parts.entries()){
+      const left=Math.max(min,part.start),right=Math.min(max,part.end);
+      transform.position.set(((left+right)/2-center)/span*22,0,.05);
+      transform.scale.set(Math.max(.035,(right-left)/span*22),appearance==='coding'?.48:.2,.32);
+      transform.updateMatrix();mesh.current.setMatrixAt(index,transform.matrix);
+    }
+    mesh.current.count=parts.length;mesh.current.instanceMatrix.needsUpdate=true;mesh.current.computeBoundingSphere();
+  },[parts,min,max,center,span,appearance]);
+  return <instancedMesh ref={mesh} args={[undefined,undefined,128]} userData={{genomicTarget:'evidence'}}
+    onPointerOver={event=>{event.stopPropagation();const part=parts[event.instanceId];if(part)onHover(part);}} onPointerOut={()=>onHover(null)} onClick={event=>{event.stopPropagation();const part=parts[event.instanceId];if(part)onSelect(part,{world:event.point.toArray()});}}>
+    <boxGeometry args={[1,1,1]}/><meshStandardMaterial color={appearance==='utr'?'#bdddd4':color} wireframe={appearance==='unknown'} roughness={.4}/>
+  </instancedMesh>;
+}
 function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color="#66dfb1"}){
   const parts=useMemo(()=>transcriptDisplaySegments(gene).filter(part=>part.end>min&&part.start<max),[gene,min,max]);
-  return <group>{parts.slice(0,128).map(part=>{
-    const left=Math.max(min,part.start),right=Math.min(max,part.end),coding=part.segmentType==='CDS'||part.segmentType==='Stop codon',utr=part.segmentType.includes('UTR');
-    return <mesh key={part.id} userData={{genomicTarget:'evidence'}} position={[((left+right)/2-center)/span*22,0,.05]}
-      onPointerOver={event=>{event.stopPropagation();onHover(part);}} onPointerOut={()=>onHover(null)} onClick={event=>{event.stopPropagation();onSelect(part,{world:event.point.toArray()});}}>
-      <boxGeometry args={[Math.max(.035,(right-left)/span*22),coding?.48:.2,.32]}/><meshStandardMaterial color={utr?'#bdddd4':color} wireframe={!coding&&!utr} roughness={.4}/>
-    </mesh>;
-  })}{parts.length>128&&<Html position={[0,-.6,.4]} center><OverflowChoice records={parts} label={`${parts.length} transcript parts · 128 displayed`} onSelect={onSelect}/></Html>}</group>;
+  const batches=useMemo(()=>{const groups={coding:[],utr:[],unknown:[]};for(const part of parts.slice(0,128))groups[part.segmentType==='CDS'||part.segmentType==='Stop codon'?'coding':part.segmentType.includes('UTR')?'utr':'unknown'].push(part);return Object.entries(groups).filter(([,parts])=>parts.length);},[parts]);
+  return <group>{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} onSelect={onSelect} onHover={onHover}/>)}{parts.length>128&&<Html position={[0,-.6,.4]} center><OverflowChoice records={parts} label={`${parts.length} transcript parts · 128 displayed`} onSelect={onSelect}/></Html>}</group>;
 }
 function GeneSpanMarker({gene,index,min,max,center,span,onSelect,onHover,strand="+"}){
   const start=Math.max(min,gene.start),end=Math.min(max,gene.end),x=((start+end)/2-center)/span*22,y=2.65+index*.42;
@@ -481,8 +493,8 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       <Html position={[0,-2.35,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:12,color:view.theme==="light"?"#435669":"#a5b6c3"}}>
         {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":detail.labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
       </Html>
-      {prioritizeSelected(geneMarkers,selectedFeature,6).slice(0,6).map((gene,index)=><GeneSpanMarker key={transcriptDisplayIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
-      {geneMarkers.length>1&&<Html position={[0,5.8,.4]} center><OverflowChoice records={geneMarkers.map(gene=>({...gene,name:`${gene.name} · ${transcriptDisplayIdentity(gene)}`}))} label={`${geneMarkers.length} transcripts · up to 6 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
+      {prioritizeTranscripts(geneMarkers,selectedFeature,6).map((gene,index)=><GeneSpanMarker key={transcriptDisplayIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
+      {geneMarkers.length>1&&<Html position={[0,5.8,.4]} center><OverflowChoice records={geneMarkers} recordLabel={transcriptDisplayLabel} label={`${geneMarkers.length} transcripts · up to 6 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
       {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
       <EvidenceLanes tracks={projectedTracks} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
       {state.annotations

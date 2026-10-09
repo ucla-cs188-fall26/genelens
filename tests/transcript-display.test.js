@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {transcriptDisplaySegments,transcriptDisplayIdentity} from '../shared/transcript-display.js';
+import {transcriptDisplaySegments,transcriptDisplayIdentity,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 
 const feature=()=>({id:'source-record',name:'GENE',strand:'+',anchor:{coordinateDomain:'reference',assembly:'hg38',contig:'chr1',start0:100,end0:200,revision:'source-v1'},details:{name:'tx1',exonStarts:'100,160,',exonEnds:'130,200,',cdsStart:110,cdsEnd:180}});
 test('genePred parts distinguish exact CDS/UTR/source exon identity without inventing phase',()=>{
@@ -38,4 +38,10 @@ test('same gene different source transcript IDs are not collapsed and unknown in
 test('unresolved empty CDS does not assert noncoding and picked descriptions disclose diagnostics',()=>{
   const f=feature();f.details.transcriptModel={id:'unresolved',status:'unresolved',strand:'+',exons:[{start:100,end:130}],cdsStart:100,cdsEnd:100,cdsSegments:[],diagnostics:['Transcript hierarchy missing.']};
   const [part]=transcriptDisplaySegments(f);assert.equal(part.kind,'Exon (coding unknown)');assert.match(part.description,/Model status: unresolved.*Transcript hierarchy missing/);assert.deepEqual(part.details.diagnostics,['Transcript hierarchy missing.']);
+});
+test('idless same-name same-locus alternative selection retains exact source identity, never display-label identity',()=>{
+  const records=['tx1','tx2','tx3'].map(name=>{const f=feature();delete f.id;f.details.name=name;return f;});
+  const selected=records[2],label=transcriptDisplayLabel(selected);assert.equal(label,'GENE · tx3');assert.equal(selected.name,'GENE');
+  assert.deepEqual(prioritizeTranscripts(records,{...selected},2),[selected,records[0]]);
+  assert.deepEqual(prioritizeTranscripts(records,{transcriptId:'tx3',details:{segmentType:'CDS'}},2),[selected,records[0]]);
 });

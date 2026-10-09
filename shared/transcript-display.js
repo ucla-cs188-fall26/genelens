@@ -3,6 +3,11 @@ import {recordReferenceAnchor} from './record-reference-anchor.js';
 
 const interval=value=>Number.isSafeInteger(value?.start)&&Number.isSafeInteger(value?.end)&&value.start>=0&&value.end>value.start;
 export function transcriptDisplayIdentity(feature){return String(feature.details?.transcriptModel?.id||feature.details?.name||feature.transcriptId||feature.id||`${feature.name}:${feature.start}:${feature.end}`);}
+export const transcriptDisplayLabel=feature=>`${feature.name} · ${transcriptDisplayIdentity(feature)}`;
+export function prioritizeTranscripts(records,selected,limit){
+  const identity=selected&&transcriptDisplayIdentity(selected),index=identity==null?-1:records.findIndex(record=>transcriptDisplayIdentity(record)===identity);
+  return index>=limit?[records[index],...records.slice(0,limit-1)]:records.slice(0,limit);
+}
 /** Split only declared exon/CDS geometry. Source intervals and phases stay
  * immutable; editing projects each part through the existing reference map.
  * Unknown coding metadata is not evidence of a UTR or a noncoding transcript. */
