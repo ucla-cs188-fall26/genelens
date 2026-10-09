@@ -15,7 +15,9 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     let message=error?'Tool draft is in memory only: '+error.storageError:state==='saved'?'Tool draft saved locally on this device (not shared with collaborators).':emptyStatus.message;
     if(pressure)message+=' Recovery cache exceeds its target because active work or unsaved drafts are protected. Export unsaved drafts before closing; this is not an absolute memory guarantee.';
     const previous=status(id);if(previous.state===state&&previous.message===message)return;
-    statuses.set(id,{state,message});statusListeners.get(id)?.forEach(fn=>fn());
+    // React subscriptions may detach and reattach synchronously during delivery.
+    // Iterating the live Set would revisit reattached listeners indefinitely.
+    statuses.set(id,{state,message});[...(statusListeners.get(id)||[])].forEach(fn=>fn());
   }
   function active(entry){return (entry.field==='busy'||entry.field==='pretrainedBusy')&&entry.value===true||['cancellingJob','cancellingModel'].includes(entry.field)&&!!entry.value||entry.panel==='submissions'&&entry.value!=null;}
   function sweep(exempt=null){
@@ -45,7 +47,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   }
   return {
     acquire,value:entry=>canonical(entry).value,
-    set(entry,next){entry=canonical(entry);entry.value=typeof next==='function'?next(entry.value):next;entry.bytes=weight(entry.value);entry.touched=++serial;persist(entry);entry.listeners.forEach(fn=>fn());sweep(entry);},
+    set(entry,next){entry=canonical(entry);entry.value=typeof next==='function'?next(entry.value):next;entry.bytes=weight(entry.value);entry.touched=++serial;persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);},
     subscribe(entry,listener){entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},
     status,
     subscribeStatus(id,listener){if(!statusListeners.has(id))statusListeners.set(id,new Set());const listeners=statusListeners.get(id);listeners.add(listener);return()=>{listeners.delete(listener);if(!listeners.size)statusListeners.delete(id);sweep();};},
