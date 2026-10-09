@@ -1546,3 +1546,27 @@ Coalesced own/collaborator acknowledgment526b800
   LoAF absent. Diagnostic only, not acceptance; forwarded to local attribution.
   All owned browser sessions terminal. No new quiet benchmark requested here.
     test-results/v4-compactphase-DAK8Fjnu-526b800-report.json
+
+Deferred ready-result presentation6dd8c23
+  Exact snapshot10da2fe707d7444bbd3a5d36177b18ed, index-D-jTTjeT/Scene-N-ALOjMg/
+  Training-DZqvM0XE; root725Node pass4626.2936ms/build18.74s.
+  Focus75529 terminal24pass/2fail66957.753ms. New archive coherence tests wrongly
+  expected pre-edit mapping metadata unchanged; canonical model edits add mapped
+  segments/reference fields. Root-approved test-onlycc0083c compares exact current
+  canonical tracks and additionally asserts unchanged zero/value/bounds/reference
+  bounds. Same-runtime corrected2 terminal2/2pass6850.876ms. Distinct26 functional
+  cases pass across these runs, not one uninterrupted clean26. Original failures
+  preserved. Real-worker exports verify result/source/prediction coherence but do
+  not force pending React transition; mounted tests cover deterministic interleavings.
+    test-results/v4-transitionfocus-D-jTTjeT-6dd8c23-report.json
+    test-results/v4-coherencefixed-D-jTTjeT-6dd8c23-report.json
+  Quiet compact native50553 sampling1/1pass14.7s; strictgate EXIT1 typing56/136ms
+  upper60/140 fails50ms, dockpasses. All diagnostic flagsunset.
+    test-results/v4-nativecompact-D-jTTjeT-6dd8c23-report.json
+  Separate quiet compact schema61137 sampling1/1pass56.1s, strictgate EXIT0 PASS
+  DOM/RAF proxy budgets only: all100 validwindows, editfeedback66.2/68.7ms,
+  editRAF Studio0.9540983607/Immersive0.9642857143 >=0.95 in this sample.
+  This does not establish discrete50ms target, realserver latency or physical
+  presentation. Native gate stillfails; no overallAC42 completion claim.
+    test-results/v4-schemacompact-D-jTTjeT-6dd8c23-report.json
+  All browser sessions terminal; further launches held pending root decision.

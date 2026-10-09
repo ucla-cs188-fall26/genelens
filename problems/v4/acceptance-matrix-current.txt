@@ -7,8 +7,13 @@ Newest runtime integration:6dd8c23, index-D-jTTjeT / Scene-N-ALOjMg.
  display/export projection has retained-old-implementation oracle coverage.
  Mounted React tests caught and fixed eager-update replay across a source-release
  change; stale owned snapshots retain provenance but are not active export tracks.
- Browser result/ownership/transcript/recovery/archive checks and quiet performance
- measurements are pending. This is a controlled experiment, not a speedup claim.
+ Browser26 unique cases pass across original24clean/2fixturefail and corrected2
+ (test-onlycc0083c retains exact canonical post-edit mapping and zero measurements).
+ Original75529failure retained; corrected report6850.876ms. This is not a single
+ uninterrupted clean26. Quiet compact native50553 stillfails: typing56/136ms,
+ upper60/140, dockpasses. Separate compact schema61137 passes DOM/RAF proxy gate
+ in this sample: feedback66.2/68.7ms, editRAF0.9540983607/0.9642857143,100valid
+ windows. Discrete50ms gate remains unmet; no overallAC42 or speedup claim.
  See ready-result-transition-experiment.txt for scope and limitations.
 Previous runtime integration:526b800, index-DAK8Fjnu / Scene-C7gr_Xwc.
  Root719Node tests pass4596.0652ms; build19.14s. Exact accepted edit-ID history
