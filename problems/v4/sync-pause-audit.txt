@@ -1,0 +1,25 @@
+AUT24 sync pause: confirmed open requirement
+
+Spec explicitly requires "Pause syncing stops retries while retaining text."
+Current e52a27c source has no user-owned sync-pause control or pause state.
+App recovery effect calls recover on activation and online events; the journal
+drain loops queued operations without a pause predicate. Inline editor provides
+Retry sync and Copy recovered DNA but no pause action. Job-monitoring pause is
+separate and does not satisfy this requirement.
+
+Counterexample: an edit receives503 and remains in the durable recovery journal.
+The user wants to keep that draft unsent while reconnecting or reopening. Recovery
+automatically attempts the queued operation, with no pause choice available.
+Root independently inspected App recovery effect, journal drain and exact spec
+text after the read-only agent audit. This is source evidence, not a new browser
+execution. Full429 browser census currently runs against frozen e52a27c; no source
+change is made during that run. Passing that census will not close this gap.
+
+Implementation must keep an actor/workspace-scoped pause preference, expose
+pause/resume and truthful status, check it before queued dispatches, preserve
+stable operation IDs and text, and still reconcile requests already in flight.
+Storage failure cannot be presented as durable pause. New typing while paused
+must have explicit safe semantics rather than silently bypassing the control.
+Required tests include reconnect/reload, workspace isolation, pause between
+queued operations, in-flight acknowledgments and deliberate resume without
+duplicates. No implementation or acceptance claim yet.
