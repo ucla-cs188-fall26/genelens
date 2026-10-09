@@ -1,0 +1,34 @@
+Bounded browser scene publication diagnostic, 2026-10-09
+
+Authoring only: no browser run or observed browser result yet. Four cases cover
+Studio/Immersive x range/settings. Not part of normal e2e discovery or acceptance.
+
+From an isolated source/runtime snapshot with dependencies and built dist, use
+the existing production snapshot setup/environment (BIOLENS_E2E_PRODUCTION=1,
+BIOLENS_E2E_PORT assigned by the sole runner; BIOLENS_NATIVE_GPU if desired):
+  npx playwright test --config problems/v4/scene-publication-probe.config.js
+Use a unique --output path and JSON report path as in other frozen runs. The
+config inherits existing webServer behavior and uses only this diagnostic file.
+Copy both config and spec into an older snapshot only when its runtime provides
+camera geometry metadata and the committed local-analysis snapshot API.
+
+Real authenticated server fixture, actual local guide computation. Only worker
+message delivery is held, scoped by worker type and workspace owner. Before
+arming, require identified automatic-guides record at a ray with all hits retained
+and no truncation; screen point must hit canvas, not an overlay. Candidate search
+is bounded to 8 known guides x 4 lane heights, no injected scene intersections.
+
+Start RAF sampling before one trusted Shift+ArrowLeft or settings checkbox action.
+Each sample retains performance.now, native range/checkbox state, committed local
+analysis snapshot, complete bounded ray hits and old-record presence. Existing
+commit trigger timestamps distinguish publication timing. Stop after two pending
+samples without the old guide; hard caps120 samples/2500ms produce explicit
+incomplete status. Finally always attaches partial observations and stops sampling.
+
+This changes diagnostic timing and does NOT certify acceptance performance. It
+observes raycastable scene state, not a WebGL completed-frame counter, compositor
+presentation or photons. RAF ordering may precede Fiber's same-frame render.
+Positive old geometry after new input and committed pending status is evidence
+of that instantaneous picking-state mismatch only. Negative samples cannot prove
+there was no shorter interval. No assertion requires a mismatch to exist, and
+incomplete caps must not be reported as a negative result.
