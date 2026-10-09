@@ -74,3 +74,10 @@ This proves removed redundant work, not a browser/GPU or latency result.
 No changed scientific scope, target, workload, source freshness, view geometry
 or asynchronous scheduling. Quiet measurements are still needed to assess
 whether this reduces the remaining typing/frame misses.
+Integrated evidence-selection runtimee2c10dc
+ - npm test683/683pass,4537.9475ms,0failed/skipped/cancelled.
+ - Build3508 terminal0,19.49s: index-BaNgsXGD / GenomeScene-BBr2reYY /
+   TrainingPanel-5qbIUylB; worker-C293VYb6 unchanged.
+ - Exact evidence/overflow/source/scale and native selection browser checks,
+   then quiet native40/schema2 measurements queued. No latency win claimed.
+
