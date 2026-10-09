@@ -1,0 +1,59 @@
+import {resultLayers} from './result-layers.js';
+import {projectTranscriptPrimer} from './transcript-primer-projection.js';
+
+/** Exact display projection, shared with coherent archive capture. No mutation. */
+export function projectEvidenceData(context,automaticResult){
+  const {sourceData,state,historyIndex,draftPending,workspaceId,analyses,evidenceTracks,hasEvidenceIntent}=context;
+  const tracks=new Map((sourceData.tracks||[]).map(track=>[track.id,track]));
+  if(historyIndex===null&&!draftPending)for(const track of resultLayers(analyses.at(-1),state))tracks.set(track.id,track);
+  if(historyIndex===null&&hasEvidenceIntent&&state.genome!=='custom')for(const track of evidenceTracks)tracks.set(track.id,track);
+  const resultSource=automaticResult?.source;
+  const resultInput=resultSource?.domain==='reference'?sourceData:state;
+  if(automaticResult&&historyIndex===null&&automaticResult.owner===workspaceId&&resultSource?.sequence===resultInput.sequence&&resultSource?.start===resultInput.start&&resultSource?.genome===state.genome&&resultSource?.chrom===state.chrom&&!(resultSource.domain==='project'&&draftPending)){
+    const hits=automaticResult.motifs?.hits||[];
+    if(automaticResult.motifs)tracks.set('automatic-motifs',{id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:automaticResult.motifs.capped?'partial':'complete',source:'Local versioned motif scan',features:hits.map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))});
+    for(const [key,label] of [['orfs','ORF candidates'],['guides','Local guide candidates'],['primers','Primer geometry']]){
+      const layer=automaticResult[key];if(!layer)continue;
+      const features=(layer.candidates||[]).flatMap(item=>item.coordinateDomain==='transcript'?projectTranscriptPrimer(item,layer.templateContext,{domain:resultSource.domain,expectedSource:{genome:resultSource.genome,chrom:resultSource.chrom,revision:resultSource.revision}}).segments.map(segment=>({...segment,start:segment.start-(resultSource.domain==='reference'?resultSource.start:0),end:segment.end-(resultSource.domain==='reference'?resultSource.start:0)})):key==='primers'?[{...item,id:item.id+':forward',...item.forward,name:'Forward primer'},{...item,id:item.id+':reverse',...item.reverse,name:'Reverse primer'},{...item,id:item.id+':amplicon',...item.amplicon,name:'Candidate amplicon'}]:[item]);
+      tracks.set(`automatic-${key}`,{id:`automatic-${key}`,label,kind:'custom',status:layer.capped?'partial':layer.status||'complete',source:'Bounded local prediction',features:features.map(item=>({...item,start:resultSource.start+item.start,end:resultSource.start+item.end,kind:label,description:layer.specificity||layer.assumptions||'Candidate, not an annotated or verified product.'}))});
+    }
+  }
+  return {...sourceData,tracks:[...tracks.values()]};
+}
+export function projectOverviewTracks(data,{wideTrackView,matchingOverview,state}){
+  if(!wideTrackView||!matchingOverview)return data;
+  return {...data,sequence:'',start:0,end:matchingOverview.size||state.end,warnings:matchingOverview.warnings||[],tracks:[
+    {id:'chromosome-genes',kind:'genes',label:matchingOverview.track?.label||'Chromosome gene regions',type:'genePred',features:matchingOverview.genes||[],truncated:matchingOverview.truncated},
+    ...(data.tracks||[]).filter(track=>track.kind!=='genes').map(track=>({...track,label:`${track.label||track.id} (loaded interval only)`,scope:{start:data.start,end:data.end},truncated:true})),
+    {id:'gene-span-coverage',kind:'custom',label:'Observed gene-span coverage (not expression)',type:'bigWig',features:(matchingOverview.bins||[]).map(bin=>({...bin,value:bin.coverage,name:`${Math.round(bin.coverage*100)}% observed coverage`})),truncated:matchingOverview.truncated}
+  ]};
+}
+export function captureAutomaticEvidence(publisher,owner,context,overview){
+  const automatic=publisher.getLatest(owner);
+  return {automatic,evidence:projectOverviewTracks(projectEvidenceData(context,publisher.getActive(owner)),overview)};
+}
+
+/** Immediate scientific snapshot; only its UI presentation may be interruptible. */
+export function createAutomaticPublisher({setPresentation,transition,readContext}){
+  let latest=null,generation=0;
+  const compatible=(result,context)=>!result||!!context&&context.historyIndex===null&&result.owner===context.owner&&result.source?.sequence===context.sequence&&result.source?.genome===context.genome&&result.source?.chrom===context.chrom&&result.source?.start===context.start&&result.source?.domain===context.domain&&result.source?.revision===context.revision&&(result.source?.sourceVersion??null)===(context.sourceVersion??null);
+  return {
+    publish(result,status){
+      const context=readContext();
+      if(!compatible(result,context))return;
+      latest=result;const token=++generation;
+      const apply=()=>setPresentation(previous=>token===generation&&compatible(result,readContext())?result:previous);
+      if(result&&status==='ready')transition(apply);else apply();
+    },
+    reconcileContext(){
+      // React may reuse an eagerly evaluated updater during a rebase. An
+      // explicit urgent clear must supersede that queued presentation too.
+      if(latest&&!compatible(latest,readContext())){
+        ++generation;
+        setPresentation(previous=>previous&&!compatible(previous,readContext())?null:previous);
+      }
+    },
+    getLatest(owner){return latest?.owner===owner?latest:null;},
+    getActive(owner){return latest?.owner===owner&&compatible(latest,readContext())?latest:null;}
+  };
+}

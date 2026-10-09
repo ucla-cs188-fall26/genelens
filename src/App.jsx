@@ -1,6 +1,7 @@
 import React, {
   useState,
   useEffect,
+  useLayoutEffect,
   useRef,
   lazy,
   Suspense,
@@ -12,6 +13,8 @@ import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
+import {createAutomaticPublisher,projectEvidenceData,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
@@ -97,11 +100,9 @@ import TrackCatalog from './TrackCatalog.jsx';
 import { useEvidenceTracks } from './useEvidenceTracks.js';
 import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
-import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
 import EvidenceStatus from './EvidenceStatus.jsx';
 import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
-import { resultLayers } from '../shared/result-layers.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
@@ -233,6 +234,8 @@ export default function App() {
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const statusIdentity=useRef(null);
+  const automaticPublicationContext=useRef(null);
+  const [automaticPublisher]=useState(()=>createAutomaticPublisher({setPresentation:setAutomaticResult,transition:startTransition,readContext:()=>automaticPublicationContext.current}));
   statusIdentity.current={workspaceId:work?.id,userId:user?.id};
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
@@ -954,39 +957,20 @@ export default function App() {
   const draftPending = Boolean(localDraft && work && localDraft.owner === work.id && localDraft.genome === work.state.genome && localDraft.chrom === work.state.chrom && localDraft.start === work.state.start && localDraft.sequence !== work.state.sequence);
   const transcriptSource = automaticResult?.source;
   const compatibleTranscript = work && !draftPending && historyIndex === null && automaticResult?.owner === work.id && transcriptSource?.domain === 'project' && transcriptSource.sequence === work.state.sequence && transcriptSource.revision === (work.state.sequenceRevision?.id || 'initial') && transcriptSource.start === work.state.start && transcriptSource.genome === work.state.genome && transcriptSource.chrom === work.state.chrom ? automaticResult.transcript : null;
-  const data = useMemo(()=>{
-    const tracks=new Map((sourceData.tracks||[]).map(track=>[track.id,track]));
-    if(historyIndex===null&&!draftPending)for(const track of resultLayers(sceneState.analyses.at(-1),state))tracks.set(track.id,track);
-    if(historyIndex===null&&evidence.hasIntent&&state.genome!=='custom')for(const track of evidence.tracks)tracks.set(track.id,track);
-    const resultSource=automaticResult?.source;
-    const resultInput=resultSource?.domain==='reference'?sourceData:state;
-    if(automaticResult&&historyIndex===null&&automaticResult.owner===work?.id&&resultSource?.sequence===resultInput.sequence&&resultSource?.start===resultInput.start&&resultSource?.genome===state.genome&&resultSource?.chrom===state.chrom&&!(resultSource.domain==='project'&&draftPending)){
-      const hits=automaticResult.motifs?.hits||[];
-      if(automaticResult.motifs)tracks.set('automatic-motifs',{id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:automaticResult.motifs.capped?'partial':'complete',source:'Local versioned motif scan',features:hits.map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))});
-      for(const [key,label] of [['orfs','ORF candidates'],['guides','Local guide candidates'],['primers','Primer geometry']]){
-        const layer=automaticResult[key];if(!layer)continue;
-        const features=(layer.candidates||[]).flatMap(item=>item.coordinateDomain==='transcript'?projectTranscriptPrimer(item,layer.templateContext,{domain:resultSource.domain,expectedSource:{genome:resultSource.genome,chrom:resultSource.chrom,revision:resultSource.revision}}).segments.map(segment=>({...segment,start:segment.start-(resultSource.domain==='reference'?resultSource.start:0),end:segment.end-(resultSource.domain==='reference'?resultSource.start:0)})):key==='primers'?[{...item,id:item.id+':forward',...item.forward,name:'Forward primer'},{...item,id:item.id+':reverse',...item.reverse,name:'Reverse primer'},{...item,id:item.id+':amplicon',...item.amplicon,name:'Candidate amplicon'}]:[item]);
-        tracks.set(`automatic-${key}`,{id:`automatic-${key}`,label,kind:'custom',status:layer.capped?'partial':layer.status||'complete',source:'Bounded local prediction',features:features.map(item=>({...item,start:resultSource.start+item.start,end:resultSource.start+item.end,kind:label,description:layer.specificity||layer.assumptions||'Candidate, not an annotated or verified product.'}))});
-      }
-    }
-    return {...sourceData,tracks:[...tracks.values()]};
-  },[sourceData,evidence.tracks,evidence.hasIntent,automaticResult,historyIndex,state.browsingReference,state.sequence,state.start,state.genome,state.chrom,draftPending,work?.id,sceneState.analyses]);
+  const evidenceProjection=useMemo(()=>({sourceData,state,historyIndex,draftPending,workspaceId:work?.id,analyses:sceneState.analyses,evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent}),[sourceData,state,historyIndex,draftPending,work?.id,sceneState.analyses,evidence.tracks,evidence.hasIntent]);
+  const data=useMemo(()=>projectEvidenceData(evidenceProjection,automaticResult),[evidenceProjection,automaticResult]);
   const browsingOutsideProject = historyIndex === null && state.genome !== 'custom' &&
     (!state.sequence.length || shownView.center < state.start ||
       shownView.center >= state.start + state.sequence.length);
+  useLayoutEffect(()=>{
+    const expected=browsingOutsideProject?sourceData:draftPending?{...work.state,sequence:localDraft.sequence,sequenceRevision:localDraft.sequenceRevision}:work?.state;
+    automaticPublicationContext.current={owner:work?.id,historyIndex,domain:browsingOutsideProject?'reference':'project',sequence:expected?.sequence,genome:expected?.genome,chrom:expected?.chrom,start:expected?.start,revision:browsingOutsideProject?'initial':expected?.sequenceRevision?.id||'initial',sourceVersion:expected?declaredSourceVersion(expected):null};
+    automaticPublisher.reconcileContext();
+  },[work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft]);
   const canOpenStream = historyIndex===null && !!stream && stream.genome===state.genome && stream.chrom===state.chrom && shownView.center>=stream.start && shownView.center<stream.end;
   const visibleReference=canOpenStream?referenceExcerpt(stream,shownView):null;
   const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
-  const trackData = useMemo(() => {
-    if (!wideTrackView || !matchingOverview) return data;
-    return { ...data, sequence: "", start: 0, end: matchingOverview.size || state.end,
-      warnings: matchingOverview.warnings || [], tracks: [
-        { id: "chromosome-genes", kind: "genes", label: matchingOverview.track?.label || "Chromosome gene regions", type: "genePred", features: matchingOverview.genes || [], truncated: matchingOverview.truncated },
-        ...(data.tracks || []).filter(track => track.kind !== "genes").map(track => ({ ...track,
-          label: `${track.label || track.id} (loaded interval only)`, scope: { start: data.start, end: data.end }, truncated: true })),
-        { id: "gene-span-coverage", kind: "custom", label: "Observed gene-span coverage (not expression)", type: "bigWig", features: (matchingOverview.bins || []).map(bin => ({ ...bin, value: bin.coverage, name: `${Math.round(bin.coverage * 100)}% observed coverage` })), truncated: matchingOverview.truncated },
-      ] };
-  }, [wideTrackView, matchingOverview, data, state.end]);
+  const trackData=useMemo(()=>projectOverviewTracks(data,{wideTrackView,matchingOverview,state}),[wideTrackView,matchingOverview,data,state.end]);
   const annotationAnchor = { genome: state.genome, chrom: state.chrom, sceneLevel, center: shownView.center, span: shownView.span };
   function frameGene() {
     const candidates = (trackData.tracks || []).filter(track => track.kind === "genes").flatMap(track => track.features || []);
@@ -1160,7 +1144,8 @@ export default function App() {
   }
   async function exportWorkspaceArchive() {
     try {
-      const capturedWork=structuredClone(work),capturedOptions=structuredClone({ evidence: trackData, automatic: automaticResult?.owner === work.id ? automaticResult : null, viewedState: state, historyIndex, draft: localDraft?.owner === work.id ? localDraft : null });
+      const capturedAutomatic=captureAutomaticEvidence(automaticPublisher,work.id,evidenceProjection,{wideTrackView,matchingOverview,state});
+      const capturedWork=structuredClone(work),capturedOptions=structuredClone({ ...capturedAutomatic, viewedState: state, historyIndex, draft: localDraft?.owner === work.id ? localDraft : null });
       const documentCapturedAt=new Date().toISOString();
       try{const structures=await api(`/workspaces/${capturedWork.id}/structure-evidence`);if(!Array.isArray(structures))throw new Error('Invalid structure evidence response.');capturedWork.structureEvidence=structures;capturedWork.structureEvidenceFetch={status:'retrieved',documentCapturedAt,observedAt:new Date().toISOString(),documentRevision:capturedWork.revision,note:'Evidence fetched after document capture; each snapshot retains its own original identity, not an atomic document/evidence snapshot.'};}
       catch(error){capturedWork.structureEvidenceFetch={status:'unavailable',documentCapturedAt,observedAt:new Date().toISOString(),documentRevision:capturedWork.revision,error:error.message,lastKnownSnapshot:Array.isArray(capturedWork.structureEvidence),note:'Export retains last-known evidence when available. Missing evidence is unknown, not an assertion that no structures exist.'};}
@@ -1566,7 +1551,7 @@ export default function App() {
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>setAutomationOpen(false)}>×</button></header>
           <AutomaticAnalysis layout={layout} enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} tracks={data.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
-            onResults={setAutomaticResult} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
+            onResults={automaticPublisher.publish} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
         </section>
         <aside className={"sidebar " + (menuOpen ? "open" : "")}>

@@ -1,0 +1,49 @@
+Ready-result presentation experiment (2026-10-09)
+
+Motivation: compact-phase-526b800-findings.txt identifies the late ready-result
+publication followed by another App render. This is an experiment, not a measured
+latency improvement or acceptance claim.
+
+Only ready-result presentation enters React startTransition. Worker execution,
+controlled DNA input, durable draft/journal writes, acknowledgments, and pending
+or stale null publication retain their existing ordering and priority. The stable
+publisher records the scientific snapshot synchronously. Archive capture reads
+that snapshot and runs the same pure evidence/overview selectors used by the UI,
+then clones both together before asynchronous archive work. It never combines a
+new result with a separately captured old rendered track projection.
+
+The publisher checks workspace, source domain/locus/full sequence/revision and
+declared source version against the committed context. Draft and reference input
+selection follows AutomaticAnalysis; reference revisions use initial, recovered
+missing revisions use initial. A generation rejects superseded queued work.
+Context reconciliation runs urgently in layout effect: a real suspended React
+test proved that merely reading an external context inside a functional updater
+does not suffice, because React can reuse an eagerly calculated update. An urgent
+clear explicitly supersedes that pending presentation on context invalidation.
+Owned stale snapshots retain their original source metadata for archive; no
+stale snapshot is relabeled as a current computation. Archive evidence projection
+uses only the compatible active snapshot, distinct from the preserved historical
+snapshot, so an old release cannot become an active prediction on a new release
+even when sequence and locus are identical.
+
+The projection extraction retains the prior production predicates and numerical
+outputs exactly. Its memo conservatively depends on the complete immutable state
+object: resultLayers reads revision and release as well as sequence/locus. This
+may reproject on unrelated workspace-state replacement; it does not omit an
+input to save work. No unrelated broad memoization was added.
+
+Evidence: tests/automatic-presentation.test.js has six passing focused tests,
+including deep-frozen old-production projection oracle, valid spliced primers in
+project/reference domains, saved/evidence/automatic track ID collisions, signed
+zero/partial/overview output, latest snapshot archive coherence, source versions,
+and mounted real React Suspense/rebase with urgent owner change and version-only
+change. Mounted tests use Fiber's inert renderer, not browser DOM/GPU proof.
+The initial version-only suspended test failed; explicit context reconciliation
+fixed it without weakening the assertion. Browser verification and quiet timing
+remain required; no worker count or performance win is asserted here.
+
+React semantics: https://react.dev/reference/react/startTransition documents that
+transition setters run synchronously and their rendering can be interrupted by
+urgent updates; controlled text inputs must not be transition updates. Installed
+React 19.2 behavior is tested locally; online documentation may describe a newer
+release. This documentation is not evidence of an application speedup.
