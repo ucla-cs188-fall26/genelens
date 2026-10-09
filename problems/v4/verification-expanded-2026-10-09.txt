@@ -922,3 +922,34 @@ Training/provider historical checkpoint b807996/runtime25773ba
   perlayout. These are commit counts, NOT render attempts, CPU time or proof of
   redundant semantic work. Asynchronous commits outside windows recorded too.
     test-results/v4-commitfixed-Q5gWOK9Y-b807996-report.json
+  A03 test9bf97d2 copied onto same frozenQ5g:original2/2fail atsetup400,
+  because simulated DNA cannot be loaded with a genomic assembly identity.
+  Approved fixture correction uses checksummed validated inert reference-shaped
+  archive, then real event API indel and native browser edit/pan. No runtime source
+  validation relaxation; original exact range/base/reference assertions unchanged.
+  Corrected runner98233 terminal0:2/2passed8.5seconds. Original reports retained:
+    test-results/v4-indelpan-Q5gWOK9Y-b807996-report.json
+    test-results/v4-indelfixed-Q5gWOK9Y-b807996-report.json
+
+Pretrained recorded-computation checkpoint a5b59a4
+  Earlier proposed BCAfZvIZ handoff explicitly discarded after root detected
+  instrumentation edits racing its build. No snapshot/browser evidence used it.
+  Clean snapshot5d6fb20cb28b422bb8b13dd456a2bfa3 uses a5b59a4 and matching
+  index-D_MYpb5s / GenomeScene-BBdt3inY / TrainingPanel-B9hA4pDm /
+  AlphaFoldPanel-CKiW8VmB. Both junctions; copied source-only pretrained fixture
+  e078e79709313f265a6b7eae3c0ffc4578cd9b85 (controlled API, not Python inference).
+  Runner60205 terminal1:4/8passed1.9minutes. AF2 exact stored job/query exports
+  and Training2 historical inputs pass. Pretrained4fail:lost-ack IDs/ledger/export
+  assertions pass before replay stalls on backward seek; delayed-response cases
+  satisfy ownership assertions but detect repeated Invalid array length errors.
+  Diagnostic-only error.stack capture, unchanged Studio delayed test61772 fails;
+  stack enters React concurrent queue append index49:27873, subsequent renderer
+  and policy state updates fail same queue. Original data/assertions retained;
+  root investigating live subscription Set iteration during cleanup (not yet a
+  verified fix). Trace and reports retained:
+    test-results/v4-pretrainedfocus-D_MYpb5s-a5b59a4-report.json
+    test-results/v4-pretrainedstack-D_MYpb5s-report.json
+  A02actualserver test210cae8 copied separately:runner45835 passed2/2in9.1seconds,
+  real native edit/note in A, search B, return to exact edited A with source,
+  sequenceRevision, annotations and single-edit history preserved bothlayouts.
+    test-results/v4-browse-return-D_MYpb5s-a5b59a4-report.json

@@ -1,4 +1,7 @@
 import {test,expect} from '@playwright/test';
+import {applyAction} from '../shared/model.js';
+import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
+import {validateProjectBundle} from '../shared/import-format.js';
 
 // A03: real document/event server, synthetic reference transport only. Camera
 // diagnostics read the live projection; no test setter or mocked editing API.
@@ -8,7 +11,12 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: pan across an insert
   const created=await page.request.post('/api/workspaces',{data:{name:`A03 indel ${layout}`}});expect(created.ok()).toBeTruthy();let work=await created.json();
   const original='ACGT'.repeat(30),inserted='GGGAAACC';
   async function event(type,payload){const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;}
-  await event('load',{genome:'hg38',chrom:'chr1',start:1000,sequence:original,source:'SIMULATED A03 reference-backed test',tracks:[]});
+  // Reference-shaped synthetic data is an inert archived fixture, not trusted
+  // live UCSC DNA. Live load validation must not accept fabricated reference.
+  const archivedLoad={id:crypto.randomUUID(),revision:++work.revision,userId:user.id,time:Date.now(),type:'load',payload:{genome:'hg38',chrom:'chr1',start:1000,sequence:original,source:'UCSC',tracks:[]}};
+  work.state=applyAction(work.state,archivedLoad);work.events.push(archivedLoad);
+  const archive=await createProjectArchive(work);validateProjectBundle(archive);expect(await verifyProjectArchive(archive)).toBe(true);
+  const imported=await page.request.post('/api/workspaces/import',{data:archive});expect(imported.ok(),await imported.text()).toBe(true);work=await imported.json();
   await event('edit',{start:60,end:60,sequence:inserted});
   await event('view',{center:1124,span:36,sceneLevel:'sequence',dockOpen:true,camera:null,reducedMotion:true});
   const edited=original.slice(0,60)+inserted+original.slice(60),baselineRevision=work.revision;
