@@ -101,3 +101,13 @@ applyAction span must not be substituted for full-workspace reconciliation.
 These markers do not measure subsequent React rendering or browser presentation.
 No scheduling, scientific input/output, or durable-before-dispatch order changes.
 
+Integrated trigger runtime3b00964
+ - Full686Node tests pass4669.789ms; build8447 terminal0,19.42s.
+ - Assets index-Cy01vmt0 / GenomeScene-Bswiv2UK / TrainingPanel-BGuGHCRE;
+   worker-C293VYb6 unchanged. Full-workspace and compact acknowledgment markers
+   are distinct; no end marker is fabricated when the measured call throws.
+ - Existing performance mocks return full workspace despite App compact:true;
+   server successful compact response is event+revision. Historical full-snapshot
+   evidence remains preserved. A separately labeled compact fixture is pending;
+   neither mocked protocol constitutes real-server persistence latency proof.
+
