@@ -1,0 +1,40 @@
+Optional synchronous SHA acceleration trial
+
+Basis: browser-sha-feasibility.txt records12 exact-output/recovery comparisons,
+with consistent full-codec improvement. This does not establish application
+latency or minimum-device acceptance. Earlier Node-only evidence remains limited.
+
+Runtime
+Pinned hash-wasm4.12.0. src/main starts initialization after root.render without
+awaiting it. A local lazy module statically imports only createSHA256. The service
+publishes its single instance after empty/abc/multiblock known-oracle checks.
+Idle/pending/failed calls use the existing synchronous noble implementation.
+Ready calls init/update/digest synchronously; throws or invalid digest shape
+permanently disable acceleration and immediately hash the same bytes with noble.
+Reentrant calls use noble without touching the active instance. No per-edit await,
+recovery delay, protocol/schema/algorithm or source-validation change. Decoder
+retains independent noble verification. Selftests do not detect arbitrary later
+valid-looking wrong digests without redundant hashing; dependency trust remains.
+
+Licensing and bundle audit
+Root independently read pinned package MIT LICENSE and embedded sha256.c notice
+(Aleksey Kravchenko2010 permissive grant/disclaimer; modified by Dani Biro).
+Full notices ship in public/third-party/hash-wasm.txt. Production dist copy is
+byte-identical. Root compared all22 embedded WASM payloads in package index.esm:
+only sha256 appears in the lazy chunk,18196bytes. No unrelated algorithms shipped
+in that chunk. Lock changes are only exact root dependency and package entry.
+
+Verification before browser
+Root full Node868/868 passed5538.9153ms. Tests cover idle/pending/start idempotency,
+startup rejection and failed selftest, runtime throw/malformed output, reentrancy,
+real installed WASM/oracle bytes,100kb eight-edit forward/reverse envelopes,
+corruption refusal, legacy recovery and synchronous storage before readiness.
+Build exit0 in20.07s: index-G7b9ptGh / GenomeScene-BFf7656p /
+TrainingPanel-CU35gWIg / editor-draft-hash-wasm-C3Z5Vkzd; worker-DNpguqTv.
+Four new production-browser cases block/delay the actual lazy chunk in both
+layouts and require synchronous retained DNA before a held server acknowledgment,
+reload recovery and exactly one original operation after retry. Pending browser
+execution; authored assertions are not successful evidence.
+
+No benchmark waits, workload ordering, sample exclusion, diagnostic caps or
+latency gates changed. Startup/import cost remains real and must be observed.

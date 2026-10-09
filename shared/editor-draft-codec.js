@@ -3,6 +3,7 @@ import {reverseComplement} from './model.js';
 import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
 import {checkJSONDepth} from './json-depth-bound.js';
+import {editorDraftHash} from './editor-draft-hash.js';
 
 export const EDITOR_DRAFT_SCHEMA='biolens-editor-draft/2';
 export const EDITOR_DRAFT_LIMITS=Object.freeze({bases:100000,operations:1000,serializedCharacters:2000000,reconstructedCharacters:20000000,metadataDepth:32,metadataNodes:50000});
@@ -104,7 +105,7 @@ export function encodeEditorDraftSync(draft,options={}){
   const bytes=new TextEncoder().encode(canonical);
   mark('editor-codec-utf8-end');
   mark('editor-codec-hash-begin');
-  const digest=bytesToHex(sha256(bytes));
+  const digest=editorDraftHash.hash(bytes);
   mark('editor-codec-hash-end');
   mark('editor-codec-envelope-begin');
   const integrity=JSON.stringify({algorithm:'SHA-256',digest});
