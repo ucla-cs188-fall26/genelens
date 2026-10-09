@@ -3,7 +3,7 @@ import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 
 // Real saved run and event navigation. The output is an explicitly stored
 // synthetic motif fixture; inspection must never execute another computation.
-for(const layout of ['Studio','Immersive'])test(`${layout}: older unmapped result opens isolated original-sequence geometry`,async({page})=>{
+for(const layout of ['Studio','Immersive'])for(const draft of [false,true])test(`${layout}: older unmapped result opens isolated original-sequence geometry${draft?' with a failed-save draft':''}`,async({page},testInfo)=>{
  const {user}=await(await page.request.post('/api/auth/guest',{data:{}})).json();let work=await(await page.request.post('/api/workspaces',{data:{name:'Original run snapshot'}})).json();
  const send=async(type,payload)=>{const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBe(true);work=(await response.json()).workspace;};
  const sequence='AACCGGTT'.repeat(12);
@@ -17,20 +17,35 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: older unmapped resul
  await send('edit',{start:2,end:4,sequence:'TT'});
  await send('annotation',{kind:'highlight',start:8,end:12,label:'Retain current annotation',color:'#f6bd60'});
  await send('view',{center:48,span:96,sceneLevel:'sequence',dockOpen:true,reducedMotion:true});
- const errors=[],scientific=[],snapshotRequests=[];let inspecting=false;
- page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{const path=new URL(request.url()).pathname;if(request.method()==='POST'&&/\/(optimize|train|generate|research|alphafold)\b/.test(path))scientific.push(path);if(inspecting&&(path==='/api/region'||path.startsWith('/api/genome/')))snapshotRequests.push(path);});
+ const errors=[],scientific=[],snapshotRequests=[],snapshotWrites=[];let inspecting=false,observingWrites=false;
+ page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{const path=new URL(request.url()).pathname;if(request.method()==='POST'&&/\/(optimize|train|generate|research|alphafold)\b/.test(path))scientific.push(path);if(inspecting&&(path==='/api/region'||path.startsWith('/api/genome/')))snapshotRequests.push(path);if(observingWrites&&request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`)snapshotWrites.push(request.postDataJSON());});
  await page.addInitScript(({userId,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout:layout.toLowerCase(),arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{userId:user.id,id:work.id,layout});
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
- await page.getByRole('button',{name:'Optimization studio',exact:true}).click();
+ const editor=page.locator('.studio-bottom-dock').getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),draftKey=`biolens:draft:${work.id}:custom:old-snapshot:0:+`;let retainedDraft,retainedSelection;
+ if(draft){
+  await page.route(`**/api/workspaces/${work.id}/events`,route=>route.request().postDataJSON().type==='edit'?route.fulfill({status:503,json:{error:'Snapshot inspection controlled write outage'}}):route.continue());
+  await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await editor.press('T');
+  await expect(editor).toHaveValue('T'+work.state.sequence.slice(1));await expect(page.locator('.studio-bottom-dock').getByRole('button',{name:'Retry sync',exact:true})).toBeVisible();
+  retainedDraft=await page.evaluate(key=>localStorage.getItem(key),draftKey);expect(retainedDraft).toBeTruthy();retainedSelection=await editor.evaluate(node=>[node.selectionStart,node.selectionEnd]);
+ }
+ // This action is serialized behind earlier document actions. Its acknowledged
+ // response and saved panel value establish a barrier, not a timing sleep.
+ const panelSaved=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname===`/api/workspaces/${work.id}/events`&&response.request().postDataJSON()?.type==='view'&&response.request().postDataJSON()?.payload?.panel==='analysis');
+ await page.getByRole('button',{name:'Optimization studio',exact:true}).click();const panelResponse=await panelSaved;expect(panelResponse.ok()).toBe(true);await panelResponse.finished();
+ await expect.poll(async()=>(await(await page.request.get(`/api/workspaces/${work.id}`)).json()).state.view.panel).toBe('analysis');
  await page.locator('.saved-analyses > button').filter({hasText:/motif/i}).click();
- const before=await(await page.request.get(`/api/workspaces/${work.id}`)).json();
  inspecting=true;await page.getByRole('button',{name:'Focus match 1',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Original run snapshot',exact:true});await expect(dialog).toBeVisible();
  await expect(dialog.locator('canvas')).toHaveAttribute('data-interaction-ready','true');await expect(dialog).toContainText(manifest.id);await expect(dialog).toContainText('original project coordinates 2–4');
+ const before=await(await page.request.get(`/api/workspaces/${work.id}`)).json();observingWrites=true;
+ const ray=await dialog.locator('canvas').evaluate(node=>{const detail={point:[0,-3,.325],inspectGeometry:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return detail.snapshot;});
+ await testInfo.attach('original-snapshot-result-ray',{contentType:'application/json',body:JSON.stringify(ray)});
+ expect(ray.geometry.truncated).toBe(false);expect(ray.geometry.hits.some(hit=>hit.genomicTarget==='evidence'&&hit.trackId===`result:${manifest.id}`&&hit.recordId===`${manifest.id}:0`)).toBe(true);
  await dialog.getByRole('button',{name:'Snapshot 2D tracks',exact:true}).click();await expect(dialog.getByRole('group',{name:/motif/})).toBeVisible();
  await dialog.getByText('Original result records (1)',{exact:true}).click();await expect(dialog.getByRole('button',{name:'CC · 2–4 · +',exact:true})).toBeVisible();
  await dialog.getByRole('button',{name:'CC · 2–4 · +',exact:true}).click();await dialog.getByRole('button',{name:'Zoom in snapshot',exact:true}).click();await dialog.getByRole('button',{name:'Reset snapshot view',exact:true}).click();
  await dialog.getByRole('button',{name:'Close original run snapshot',exact:true}).focus();await page.keyboard.press('Shift+Tab');expect(await dialog.evaluate(node=>node.contains(document.activeElement))).toBe(true);
  await page.keyboard.press('Control+z');await page.keyboard.press('Home');await page.keyboard.press('f');await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
- const after=await(await page.request.get(`/api/workspaces/${work.id}`)).json();expect(after.state.sequence).toBe(before.state.sequence);expect(after.state.sequenceRevision).toEqual(before.state.sequenceRevision);expect(after.state.annotations).toEqual(before.state.annotations);expect(after.events.slice(before.events.length).filter(event=>!['view','selection'].includes(event.type))).toEqual([]);expect(scientific).toEqual([]);expect(snapshotRequests).toEqual([]);expect(errors).toEqual([]);
+ const after=await(await page.request.get(`/api/workspaces/${work.id}`)).json();expect(after.state.sequence).toBe(before.state.sequence);expect(after.state.sequenceRevision).toEqual(before.state.sequenceRevision);expect(after.state.annotations).toEqual(before.state.annotations);expect(after.events).toEqual(before.events);expect(snapshotWrites).toEqual([]);expect(scientific).toEqual([]);expect(snapshotRequests).toEqual([]);expect(errors).toEqual([]);
+ if(draft){await expect(editor).toHaveValue('T'+work.state.sequence.slice(1));expect(await editor.evaluate(node=>[node.selectionStart,node.selectionEnd])).toEqual(retainedSelection);expect(await page.evaluate(key=>localStorage.getItem(key),draftKey)).toBe(retainedDraft);await expect(page.locator('.studio-bottom-dock').getByRole('button',{name:'Retry sync',exact:true})).toBeVisible();}
 });
