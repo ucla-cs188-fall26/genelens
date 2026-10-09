@@ -47,3 +47,23 @@ After quiet measurements ended, resource-snapshot/cache/field-store/job-service
 focused suite passed28/28 (208.9ms), including mounted off/on/owner/unmount and
 read-only LRU/network/subscriber invariants. Browser eviction/subscription
 workload remains pending; unit success does not establish that browser proof.
+
+Browser extension authored (not yet executed):
+ e2e/v4-live-resource-bounds.spec.js and helpers/live-resource-fixture.js.
+ Both layouts use actual search-result navigation on a synthetic16MiB reference
+ contig while preserving a separate96bp construct. Window count derives from
+ mounted maxEntries; every margin row must finish before advancing. Exact
+ source/assembly/contig/tile request keys verify recent reuse and oldest refetch.
+ Complete source metadata retains explicit synthetic sourceVersion. A controlled
+ source outage then explicit retry verifies all margin recovery. Six tool open/
+ close cycles compare exact closed-phase job/field/status subscriptions after
+ warming a retained manual accession draft; reload verifies local persistence.
+ Evidence entry/byte and field entry/byte budgets are asserted. Reported service
+ pressure is recorded as an exception, not hidden; this API cannot enumerate
+ protected field values, so no claim to prove every protection decision. No
+ erasure of retained drafts to satisfy a bound. Finally attaches partial reports
+ even for setup failures. Mock writes validate compact/revision/event contract;
+ this is mounted client behavior with synthetic HTTP, not server durability.
+ No byte-pressure eviction, timing acceptance, or all-day leak claim follows
+ from this finite entry-capacity workload. Execution remains pending root build
+ and runner scheduling; source authoring is not acceptance evidence.
