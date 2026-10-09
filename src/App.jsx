@@ -13,7 +13,8 @@ import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
-import {createAutomaticPublisher,projectEvidenceData,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
+import {createAutomaticPublisher,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
+import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
@@ -959,7 +960,8 @@ export default function App() {
   const transcriptSource = automaticResult?.source;
   const compatibleTranscript = work && !draftPending && historyIndex === null && automaticResult?.owner === work.id && transcriptSource?.domain === 'project' && transcriptSource.sequence === work.state.sequence && transcriptSource.revision === (work.state.sequenceRevision?.id || 'initial') && transcriptSource.start === work.state.start && transcriptSource.genome === work.state.genome && transcriptSource.chrom === work.state.chrom ? automaticResult.transcript : null;
   const evidenceProjection=useMemo(()=>({sourceData,state,historyIndex,draftPending,workspaceId:work?.id,analyses:sceneState.analyses,evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent}),[sourceData,state,historyIndex,draftPending,work?.id,sceneState.analyses,evidence.tracks,evidence.hasIntent]);
-  const data=useMemo(()=>projectEvidenceData(evidenceProjection,automaticResult),[evidenceProjection,automaticResult]);
+  const [readAutomaticProjection]=useState(createAutomaticProjectionReader);
+  const data=useMemo(()=>readAutomaticProjection(evidenceProjection,automaticResult),[evidenceProjection,automaticResult,readAutomaticProjection]);
   const browsingOutsideProject = historyIndex === null && state.genome !== 'custom' &&
     (!state.sequence.length || shownView.center < state.start ||
       shownView.center >= state.start + state.sequence.length);

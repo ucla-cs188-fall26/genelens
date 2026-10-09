@@ -1,0 +1,32 @@
+Bounded automatic layer projection reuse, 2026-10-09
+
+projectEvidenceData remains the authoritative eligibility/ordered-merge path.
+Its pure automatic-layer construction is extracted to projectAutomaticLayer;
+the default projector and archive capture still use that uncached function.
+The optional callback is reached only after the unchanged eligibility guard.
+
+App owns one createAutomaticProjectionReader instance per mount via useState.
+Each invocation starts an empty next map; only actually visited automatic layer
+entries survive. Maximum four: motifs, orfs, guides, primers. Reuse requires the
+exact immutable layer object, source object, and owner. Any new source object
+invalidates even if its contents compare equal; this intentionally conservative
+boundary includes changed revision/version/coverage/provenance. No ID-only reuse,
+global retention, new serialization, freshness delay or modified scientific work.
+Removed, disabled, null, replay, foreign owner and ineligible results do not keep
+dormant layer entries. Each call still produces a fresh top-level data/tracks array
+and performs measured/saved/imported ordered Map replacement exactly as before.
+
+Focused tests, completed before the quiet browser window:
+node --test tests/automatic-projection-reader.test.js tests/automatic-presentation.test.js
+9/9 passed, 202.6676ms. Three new reader tests use frozen inputs and the retained
+pre-extraction App oracle: identity reuse/changed payloads, source/owner/cache
+clearing, collision ordering and valid spliced transcript primer mappings in
+project/reference domains. Existing six tests independently cover saved-result
+collisions, signed evidence, export coherence and actual React Suspense/rebase.
+
+This is an allocation/identity optimization, not a measured typing-latency claim.
+It only helps calls retaining exact source and layer references. New worker clones,
+new source wrappers, revision rebinds and valid changed scientific layers still
+project anew. A React abandoned render may replace the cache; the next invocation
+rechecks all identities and guards, so this affects reuse only, never correctness.
+No browser, build or heavy benchmark was run for this patch by its author.

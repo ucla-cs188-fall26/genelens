@@ -2,7 +2,7 @@ import {resultLayers} from './result-layers.js';
 import {projectTranscriptPrimer} from './transcript-primer-projection.js';
 
 /** Exact display projection, shared with coherent archive capture. No mutation. */
-export function projectEvidenceData(context,automaticResult){
+export function projectEvidenceData(context,automaticResult,projectLayer=projectAutomaticLayer){
   const {sourceData,state,historyIndex,draftPending,workspaceId,analyses,evidenceTracks,hasEvidenceIntent}=context;
   const tracks=new Map((sourceData.tracks||[]).map(track=>[track.id,track]));
   if(historyIndex===null&&!draftPending)for(const track of resultLayers(analyses.at(-1),state))tracks.set(track.id,track);
@@ -10,15 +10,18 @@ export function projectEvidenceData(context,automaticResult){
   const resultSource=automaticResult?.source;
   const resultInput=resultSource?.domain==='reference'?sourceData:state;
   if(automaticResult&&historyIndex===null&&automaticResult.owner===workspaceId&&resultSource?.sequence===resultInput.sequence&&resultSource?.start===resultInput.start&&resultSource?.genome===state.genome&&resultSource?.chrom===state.chrom&&!(resultSource.domain==='project'&&draftPending)){
-    const hits=automaticResult.motifs?.hits||[];
-    if(automaticResult.motifs)tracks.set('automatic-motifs',{id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:automaticResult.motifs.capped?'partial':'complete',source:'Local versioned motif scan',features:hits.map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))});
-    for(const [key,label] of [['orfs','ORF candidates'],['guides','Local guide candidates'],['primers','Primer geometry']]){
+    for(const key of ['motifs','orfs','guides','primers']){
       const layer=automaticResult[key];if(!layer)continue;
-      const features=(layer.candidates||[]).flatMap(item=>item.coordinateDomain==='transcript'?projectTranscriptPrimer(item,layer.templateContext,{domain:resultSource.domain,expectedSource:{genome:resultSource.genome,chrom:resultSource.chrom,revision:resultSource.revision}}).segments.map(segment=>({...segment,start:segment.start-(resultSource.domain==='reference'?resultSource.start:0),end:segment.end-(resultSource.domain==='reference'?resultSource.start:0)})):key==='primers'?[{...item,id:item.id+':forward',...item.forward,name:'Forward primer'},{...item,id:item.id+':reverse',...item.reverse,name:'Reverse primer'},{...item,id:item.id+':amplicon',...item.amplicon,name:'Candidate amplicon'}]:[item]);
-      tracks.set(`automatic-${key}`,{id:`automatic-${key}`,label,kind:'custom',status:layer.capped?'partial':layer.status||'complete',source:'Bounded local prediction',features:features.map(item=>({...item,start:resultSource.start+item.start,end:resultSource.start+item.end,kind:label,description:layer.specificity||layer.assumptions||'Candidate, not an annotated or verified product.'}))});
+      tracks.set(`automatic-${key}`,projectLayer(key,layer,resultSource));
     }
   }
   return {...sourceData,tracks:[...tracks.values()]};
+}
+export function projectAutomaticLayer(key,layer,resultSource){
+  if(key==='motifs')return {id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:layer.capped?'partial':'complete',source:'Local versioned motif scan',features:(layer.hits||[]).map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))};
+  const label={orfs:'ORF candidates',guides:'Local guide candidates',primers:'Primer geometry'}[key];
+  const features=(layer.candidates||[]).flatMap(item=>item.coordinateDomain==='transcript'?projectTranscriptPrimer(item,layer.templateContext,{domain:resultSource.domain,expectedSource:{genome:resultSource.genome,chrom:resultSource.chrom,revision:resultSource.revision}}).segments.map(segment=>({...segment,start:segment.start-(resultSource.domain==='reference'?resultSource.start:0),end:segment.end-(resultSource.domain==='reference'?resultSource.start:0)})):key==='primers'?[{...item,id:item.id+':forward',...item.forward,name:'Forward primer'},{...item,id:item.id+':reverse',...item.reverse,name:'Reverse primer'},{...item,id:item.id+':amplicon',...item.amplicon,name:'Candidate amplicon'}]:[item]);
+  return {id:`automatic-${key}`,label,kind:'custom',status:layer.capped?'partial':layer.status||'complete',source:'Bounded local prediction',features:features.map(item=>({...item,start:resultSource.start+item.start,end:resultSource.start+item.end,kind:label,description:layer.specificity||layer.assumptions||'Candidate, not an annotated or verified product.'}))};
 }
 export function projectOverviewTracks(data,{wideTrackView,matchingOverview,state}){
   if(!wideTrackView||!matchingOverview)return data;
