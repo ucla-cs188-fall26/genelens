@@ -7,6 +7,23 @@ import {useResourceSnapshot} from '../src/use-resource-snapshot.js';
 import {EvidenceCache} from '../shared/evidence-cache.js';
 import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
 import {createWorkspaceJobService} from '../src/workspace-jobs.js';
+import {createAutomaticPublisher} from '../shared/automatic-presentation.js';
+
+test('scene subscriber observation is demand-only, owner guarded, numeric and cleanup exact',()=>{
+ const f=fixture();let reads=0,notifications=0;
+ const publisher=createAutomaticPublisher({setPresentation:()=>{},transition:fn=>fn(),readContext:()=>null});
+ f.context.readAutomaticScene=()=>{reads++;return {...publisher.sceneDiagnostics(),secret:'must not expose',callback:()=>{}};};
+ const off=attachResourceSnapshot(f.host,()=>f.context);
+ try{
+  const a=publisher.subscribeScene(()=>notifications++),b=publisher.subscribeScene(()=>notifications++);
+  assert.equal(reads,0);assert.equal(request(f.host,'foreign').status,'unavailable');assert.equal(reads,0);
+  const first=request(f.host);assert.deepEqual(first.automaticScene,{subscribers:2});assert.ok(Object.isFrozen(first.automaticScene));assert.equal(reads,1);assert.equal(notifications,0);
+  assert.ok(!JSON.stringify(first).includes('must not expose'));assert.doesNotThrow(()=>structuredClone(first));
+  a();a();assert.deepEqual(request(f.host).automaticScene,{subscribers:1});b();assert.deepEqual(request(f.host).automaticScene,{subscribers:0});
+  const before=reads;f.host.__BIOLENS_RESOURCE_DIAGNOSTIC__.enabled=false;assert.equal(request(f.host),undefined);assert.equal(reads,before);
+  off();f.host.__BIOLENS_RESOURCE_DIAGNOSTIC__.enabled=true;assert.equal(request(f.host),undefined);assert.equal(reads,before);
+ }finally{off();f.close();}
+});
 const request=(host,expectedOwner='A',requestId='sample-1')=>{const detail={expectedOwner,requestId};host.dispatchEvent(new CustomEvent(RESOURCE_SNAPSHOT_EVENT,{detail}));return detail.snapshot;};
 function fixture(){const host=new EventTarget();host.__BIOLENS_RESOURCE_DIAGNOSTIC__={enabled:true};const cache=new EvidenceCache({maxEntries:2,maxBytes:10000});cache.set('old',{secret:'DNA'});cache.set('new',{secret:'OTHER'});const fields=createWorkspaceFieldStore({storage:()=>({getItem:()=>null,setItem:()=>{}}),maxEntries:5,maxBytes:1000});const entry=fields.acquire('A','panel','input','private DNA'),offField=fields.subscribe(entry,()=>{}),offOne=fields.subscribeStatus('A',()=>{}),offTwo=fields.subscribeStatus('A',()=>{});let network=0;const jobs=createWorkspaceJobService({request:async()=>{network++;return[];},retainedWorkspaces:2});const offJob=jobs.subscribe('A',()=>{});const context={owner:'A',genome:'custom',chrom:'fixture',start:0,end:4,center:2,span:12,live:true,readEvidence:()=>cache.diagnostics(),readFields:()=>fields.diagnostics(),readJobs:()=>jobs.diagnostics()};return {host,cache,fields,entry,jobs,context,network:()=>network,close:()=>{offField();offOne();offTwo();offJob();jobs.dispose();}};}
 test('opt-in snapshot reads numeric counters without LRU, data, subscription or network mutation',()=>{const f=fixture(),beforeKeys=[...f.cache.entries.keys()],beforeFields=f.fields.diagnostics(),beforeJobs=f.jobs.diagnostics(),off=attachResourceSnapshot(f.host,()=>f.context);try{const snapshot=request(f.host);assert.equal(snapshot.status,'ready');assert.equal(snapshot.evidence.entries,2);assert.equal(snapshot.evidence.maxEntries,2);assert.equal(snapshot.fields.statusListenerGroups,1);assert.equal(snapshot.fields.statusListeners,2);assert.equal(snapshot.fields.listeners,1);assert.equal(snapshot.fields.maxEntries,5);assert.equal(snapshot.jobs.subscribers,1);assert.equal(snapshot.jobs.retainedWorkspaces,2);assert.equal(snapshot.jobs.protectedWorkspaces,1);assert.equal(JSON.stringify(snapshot).includes('private DNA'),false);assert.equal(JSON.stringify(snapshot).includes('OTHER'),false);assert.throws(()=>{snapshot.fields.listeners=100;},TypeError);assert.deepEqual([...f.cache.entries.keys()],beforeKeys);assert.deepEqual(f.fields.diagnostics(),beforeFields);assert.deepEqual(f.jobs.diagnostics(),beforeJobs);assert.equal(f.network(),0);f.cache.set('third',{});assert.equal(f.cache.get('old'),undefined);}finally{off();f.close();}});

@@ -9,9 +9,9 @@ export function useResourceSnapshot(host,enabled,readContext){
  useEffect(()=>enabled?attachResourceSnapshot(host,()=>committed.current?.()):undefined,[host,enabled]);
 }
 
-export function useMountedResourceDiagnostics(owner,location,view,live,cache){
+export function useMountedResourceDiagnostics(owner,location,view,live,cache,readAutomaticScene=null){
  const host=globalThis.window,enabled=host?.__BIOLENS_RESOURCE_DIAGNOSTIC__?.enabled===true;
  // This closure is only executed on an explicit valid request after commit.
  // Disabled renders never enumerate counters, access storage or read a clock.
- useResourceSnapshot(host,enabled,()=>({owner,genome:location.genome,chrom:location.chrom,start:location.start,end:location.end,center:view.center,span:view.span,live,readEvidence:()=>cache.current.diagnostics(),readJobs:()=>workspaceJobs.diagnostics(),readFields:workspaceFieldDiagnostics}));
+ useResourceSnapshot(host,enabled,()=>({owner,genome:location.genome,chrom:location.chrom,start:location.start,end:location.end,center:view.center,span:view.span,live,readEvidence:()=>cache.current.diagnostics(),readJobs:()=>workspaceJobs.diagnostics(),readFields:workspaceFieldDiagnostics,readAutomaticScene}));
 }

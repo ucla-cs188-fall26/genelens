@@ -44,6 +44,7 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
   const compatible=(result,context)=>!result||!!context&&context.historyIndex===null&&result.owner===context.owner&&result.source?.sequence===context.sequence&&result.source?.genome===context.genome&&result.source?.chrom===context.chrom&&result.source?.start===context.start&&result.source?.domain===context.domain&&result.source?.revision===context.revision&&(result.source?.sourceVersion??null)===(context.sourceVersion??null);
   return {
     subscribeScene(listener){sceneListeners.add(listener);return()=>sceneListeners.delete(listener);},
+    sceneDiagnostics(){return {subscribers:sceneListeners.size};},
     isSceneLayerActive(owner,source,key,layer){return !!latest&&!!owner&&!!source&&!!layer&&['motifs','orfs','guides','primers'].includes(key)&&Object.hasOwn(latest,key)&&!sceneInvalidated&&latest.owner===owner&&latest.source===source&&latest[key]===layer&&compatible(latest,readContext());},
     invalidateDraft(next){
       const context=readContext();

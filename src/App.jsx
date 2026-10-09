@@ -374,7 +374,7 @@ export default function App() {
   const sceneState = useMemo(()=>{
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,draftPending,historyIndex})};
   },[state,activeAnalysis,work?.id,draftPending,historyIndex]);
-  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id);
+  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics);
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   useEffect(() => {
     if (historyIndex !== null || state.genome === "custom" || !wideTrackView || sceneLevel === "genome") return;

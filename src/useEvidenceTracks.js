@@ -6,10 +6,10 @@ import { EvidenceCache } from '../shared/evidence-cache.js';
 import {useMountedResourceDiagnostics} from './use-resource-snapshot.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
-export function useEvidenceTracks(state, location, view, enabled = true, owner = null) {
+export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null) {
   const cache = useRef(null);
   if (!cache.current) cache.current = new EvidenceCache();
-  useMountedResourceDiagnostics(owner,location,view,enabled,cache);
+  useMountedResourceDiagnostics(owner,location,view,enabled,cache,readAutomaticScene);
   const [result, setResult] = useState({ key: '', tracks: [] });
   const [retry, setRetry] = useState(0);
   const lastRetry = useRef(0);
