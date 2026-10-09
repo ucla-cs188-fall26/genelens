@@ -32,6 +32,17 @@ canvas hit, positive hover and all subscriber assertions are unchanged. This
 is a fixture visibility correction, not evidence of a runtime gate defect.
 Corrected browser execution remains pending; original failure is preserved.
 
+Second execution24217: eight other cases pass, both lifecycle cases time out
+at120s. Report v4-lifecyclefocus-corrected-BtR0k86V-0e98-report.json preserves
+screenshots/error contexts but neither finally lifecycle attachment nor call log;
+the exact blocked call and phase therefore are not proven. Screenshots still
+show the open dock with its right-side close button under the automatic panel.
+Next fixture revision uses the genuine button's keyboard focus/Enter action in
+a named test.step, with10s action/hidden checks for actionable failure. No forced
+click or geometry/count relaxation. This is an ordinary accessible UI path;
+it does not retroactively establish the precise cause of the earlier timeout.
+Rerun remains pending.
+
 Full384 browser census48303 is terminal and independently audited384 unique
 exact passes across21 fresh-server partitions on frozen3f074c9/DXiaOSed, not
 this later observation extension or its new two browser cases. Preserve scope.

@@ -38,8 +38,13 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: automatic scene subs
    await expect(layoutGroup.getByRole('button',{name:active,exact:true})).toHaveAttribute('aria-pressed','true');
    // Four expanded lanes extend behind the open editor. Expose them through the
    // normal UI; preserve the unobstructed actual-canvas picking precondition.
-   const closeDock=page.getByRole('button',{name:'Close sequence dock',exact:true});
-   if(await closeDock.isVisible())await closeDock.click();
+   await test.step(`${cycle}-${active}: close sequence dock through its keyboard control`,async()=>{
+    const closeDock=page.getByRole('button',{name:'Close sequence dock',exact:true});
+    if(await closeDock.isVisible()){
+     await closeDock.focus({timeout:10000});await closeDock.press('Enter',{timeout:10000});
+     await expect(closeDock).toBeHidden({timeout:10000});
+    }
+   });
    await guides.check();await motifs.check();await expect(panel.getByRole('status').first()).toContainText('ready');
    await clearHover();await expect(expand).toBeVisible();
    const reset=page.getByRole('button',{name:'Reset to three expanded layers',exact:true});if(await reset.isVisible())await reset.click();
