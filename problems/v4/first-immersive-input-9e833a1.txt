@@ -1,0 +1,34 @@
+First Immersive input attribution — runtime9e833a1
+
+Quiet25306: native40 complete, strict gate1. Only Immersive-key-0 exceeded
+the threshold:56ms (conservative quantization upper60). Subsequent Immersive
+typing samples<=40ms. Studio typing/dock40/40; Immersive dock32. Schema100
+gate0. First samples and workload retained; no diagnostic instruments enabled.
+
+Follow-up diagnostic64357, same runtime/build/device/workload, completed40
+operations in20556.723ms. RTX3070TiLaptopD3D11, forwardproductioncompact.
+Combined phase/timeline instruments enabled; NOT a performance acceptance run.
+Trace20237796bytes, complete/EOFtrue, no loss or truncation. Phase records are
+incomplete globally:1047 render attempts,47 dropped at1000 cap. Retained637
+commits,668 triggers,39 workers; no DOM drops/errors. The first Immersive
+operation is retained. Missing later render records are not zero work.
+
+Root independently analyzed report v4-phasetimelinecompact-CWQRq_1o-
+9e833a1-report.json using analyze-interaction-timeline.mjs. Immersive-key-0:
+- Instrumented EventTiming64ms, exact paired trace span62.742ms.
+- Native select dispatch begins0.235ms before keydown enqueue, lasts11.292ms.
+  App body starts-0.1ms/1.4ms, AutomaticAnalysis1.9ms/1.4ms; commit7.1ms.
+  Automatic immediate publication enqueue7.5ms, scene work follows.
+- Keydown processing begins20.228ms after event time. This establishes queued
+  input delay in this instrumented sample, not its magnitude in the quiet run.
+- Input dispatch begins23.299ms and lasts25.555ms. Draft codec bracket is
+ 23.4–28.9ms; storage write28.9–30ms. Required draft publication follows.
+- App body30.4–33.8ms, AutomaticAnalysis34.5–36.2ms; App commit41.5ms.
+  Scene callback41.925–45.837ms, submit queue45.9ms. Worker receipt60.6ms and
+  ack application62.1ms are later than the earlier selection/input work.
+
+Nested task categories overlap and must not be summed. Render attempts are
+not exclusive CPU samples. This does not justify dropping first keys, adding
+benchmark waits, weakening source/selection ownership, or deferring required
+durable recovery until after success. Source audits are examining avoidable
+selection-publication and retention work before any further runtime change.
