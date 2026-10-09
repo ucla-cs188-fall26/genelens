@@ -1,0 +1,3 @@
+# Isolated editable-build backend observed in the clean Python3.13.14 audit.
+# Distinct from setuptools70.2.0 in the original development environment.
+setuptools==84.0.0

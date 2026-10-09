@@ -6,20 +6,26 @@ to declare supported lower bounds in research/pyproject.toml; reproducing this
 reference environment requires explicitly applying the constraints.
 
 From the repository root, in a NEW dedicated Python3.13.14 environment:
-python -m pip install -c problems/v4/research-constraints-py313-win64.txt setuptools
-python -m pip install -c problems/v4/research-constraints-py313-win64.txt -e "research[test]"
+python -m pip install pip==26.1.2
+python -m pip install -c problems/v4/research-constraints-py313-win64.txt --build-constraint problems/v4/research-build-constraints-py313-win64.txt -e "research[test]"
+python problems/v4/audit-research-environment.py
 python -m pytest research/tests
 
 Do not replace the user's existing environment or silently upgrade scientific
 libraries. The shared .venv also includes unrelated ML/notebook packages; those
 are deliberately not included in this research-only reference dependency set.
-Pip's isolated build environment is separate from these runtime constraints;
-its backend/wheel versions must also be recorded in a clean-install audit.
-The setuptools pin records the host environment, not a claimed isolated-build lock.
+Pip's isolated build environment is separate from runtime constraints. The first
+clean install observed setuptools84.0.0 as its only isolated build dependency;
+the separate build-constraint file now pins that version. The runtime constraints
+retain setuptools70.2.0 as a record of the original host environment, not as a
+required runtime dependency or the isolated-build backend.
 
-Evidence status: versions read from installed distribution metadata and pip
-freeze. Clean installation and the revised full research suite remain pending;
-the file's existence alone does not establish reproducibility or successful
-tests. No wheel hashes, artifact availability, cross-platform resolution or
-bitwise solver equivalence is claimed. Record Python/OS, solver version, source
-commit, seed and experiment configuration alongside regenerated results.
+Evidence status: a fresh isolated CPython3.13.14 installation is in progress.
+Its resolver exposed a missing transitive cloudpickle dependency, now pinned to
+the installed/tested3.1.2. The new metadata traversal verifies all26 runtime/test
+dependencies (plus project) match pins in the development environment;2unit tests
+cover transitive/test-extra inclusion, omitted pins and unsatisfied versions.
+Fresh-environment full tests and build-constrained replay remain pending. No
+wheel hash lock, cross-platform resolution or bitwise solver equivalence is
+claimed. Record Python/OS, solver version, source commit, seed and experiment
+configuration alongside regenerated results.
