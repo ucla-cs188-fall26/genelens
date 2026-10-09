@@ -1,6 +1,12 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest guide freshness118c7b5: index-Co3Txoaw/Scene-Cz1f5GwM, root742Node
+ pass4843.5266ms/build19.31s. Focus18pass39708.608ms plus test-onlyffdd1f5
+ inspectedhistory2pass6587.267ms. Both pendingguide2 and history2 fail old0c
+ negativecontrols on actual stale/future guide visibility; failures preserved.
+ Current20distinct targetedcases pass, not currentfullcoverage. Census376/83files
+ discovered only; latestfull370 below stays1bb. No new quietperformanceclaim.
 Latest scene memo checkpoint0c93516: index-C-Y8W2KQ/Scene-D3g-Jo91, root738Node
  pass4831.7474ms/build18.50s. Focus67601 exact21/21pass43355.950ms covers evidence
  picking/zero-missing/transcriptsegments/strands/selection/camera/sharedscales.

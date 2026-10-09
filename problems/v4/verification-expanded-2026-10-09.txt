@@ -1673,3 +1673,23 @@ Scene evidence memo0c93516 verification
     test-results/v4-nativecompact-C-Y8W2KQ-0c93516-report.json
     test-results/v4-schemacompact-C-Y8W2KQ-0c93516-report.json
   All browsers terminal; no successor launched without authorization.
+
+Pending and historical guide freshness118c7b5
+  Exact runtime118c7b5 snapshot07d349934edf41fbbc2768f35dd6cbdb/assetsindex-
+  Co3Txoaw/Scene-Cz1f5GwM/Training-CRPKCa9R,workerC293same. Root742Node
+  pass4843.5266ms/build19.31s. Focus39879 terminal18/18pass39708.608ms:
+  pendingguide2+automatic8+ack4+proposal4. No fixture changes.
+    test-results/v4-guidefocus-Co3Txoaw-118c7b5-report.json
+  Old0c93516/C-Y8W2KQ negativecontrol12539 with exactnewtestfileoverlay terminal1,
+  bothlayouts fail staleguide count1 expected0 while native edit is held.
+    test-results/v4-guidebaseline-C-Y8W2KQ-0c93516-report.json
+  Test-onlyffdd1f5 inspectedhistory2 overlay on118c: terminal2/2pass6587.267ms.
+  Actual saved-run UI selection/export followed by sameDNA before/past/future
+  replay confirms future inspected guide does not leak into earlier scene.
+    test-results/v4-guidehistory-Co3Txoaw-118c7b5-report.json
+  Samehistory2 on old0c negativecontrol47457 terminal1, bothfail futureguide
+  count1 expected0 beforeanyrun; reports/screenshots retained as actualfailures.
+    test-results/v4-guidehistorybaseline-C-Y8W2KQ-0c93516-report.json
+  Latest20distinct casespass acrossfocus18+history2, not fullnewruntimecoverage.
+  Source-only discovery376tests/83files; nofullrun authorized/launched yet.
+  All browser processes terminal; no quiet measurement in this checkpoint.
