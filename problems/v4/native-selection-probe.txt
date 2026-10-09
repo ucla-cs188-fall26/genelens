@@ -46,3 +46,11 @@ timeout/outcome and timings remain untouched. If textarea-target events fail but
 this control updates the same4..7 selection, that supports the installed React
 document-listener/root-container routing explanation. This control is synthetic,
 not a user/assistive action, performance result, or proposed application behavior.
+
+Subsequent evidence and implementation checkpoint (original chronology above
+retained): native-selection-BtR0k86V-0e98-documentcontrol.json completed all four
+original stale observations and all four successful document-target controls.
+See native-editor-selection-sync.txt for the installed-source routing inference,
+reviewed receipt/current/settled-owner guards in70d9bac, and explicit limits.
+The new four-case browser regression is pending execution; this addendum does
+not relabel the old diagnostic as verification of the fix.

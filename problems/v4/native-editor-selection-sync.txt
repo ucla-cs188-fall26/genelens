@@ -1,0 +1,70 @@
+Native editor selection synchronization: evidence and guarded fix
+2026-10-09; runtime fix 70d9bac; browser verification pending
+
+Evidence chronology
+1. test-results/native-selection-DXiaOSed-3f074c9.json: all four Studio /
+   Immersive and forward / reverse cases completed. Focused programmatic
+   setSelectionRange(4,7) produced native selection events but the canonical
+   target remained stale throughout the bounded two-second observation.
+   Trusted keyboard selection was the positive control.
+2. test-results/native-selection-BtR0k86V-0e98-events.json added event routing
+   fields. Textarea-target selectionchange bubbled to document capture;
+   textarea select also bubbled. Thus a non-bubbling-event explanation was
+   rejected. All four original observations still timed out stale.
+3. test-results/native-selection-BtR0k86V-0e98-documentcontrol.json retained
+   those original observations, then separately dispatched a synthetic
+   document-target selectionchange WITHOUT changing offsets or typing.
+   All four controls synchronized the exact existing native range. This
+   control is a discriminator, not the proposed production implementation.
+
+Source-supported mechanism, not physical AT proof
+Installed React DOM 19.2 SelectEventPlugin dependencies include selectionchange
+and keyboard/mouse events, but not native select. Its document selectionchange
+listener and dispatchEventForPluginEventSystem root-container checks differ
+between textarea-target and document-target events. The textarea resolves to a
+Fiber whose root container is #root, not the document listener container; the
+document-target control has no target Fiber and can reach the plugin. Relevant
+installed development source: react-dom-client.development.js around 30112
+(dependencies), 20898-20913 (registration), 20961 (dispatch), and 1517
+(closest-instance resolution); src/main.jsx mounts createRoot at #root.
+The observed control supports this source-path explanation. It does not prove
+that physical assistive technology, mouse selection or all browsers behave
+identically. Browser-generated isTrusted events after a programmatic selection
+do not make the initiating action a physical/trusted user interaction.
+
+Guarded implementation in 70d9bac
+InlineSequenceEditor attaches a native textarea select listener in layout and
+removes it on cleanup. It reads a committed callback/context, not a callback
+from an uncommitted render. Eligibility requires the connected focused node,
+exact committed visible DOM value, matching current lifetime, matching settled
+lastIdentity, and matching live shadow sequence. The latter two checks close
+both halves of an owner transition: new owner with old shadow before passive
+reset, and new shadow with old DOM before the following commit.
+
+Every component-owned setSelectionRange records the actual clamped offsets.
+A matching echo is ignored so a named feature is not downgraded to a generic
+selection. A new committed source/revision/window installs a receipt at the
+current offsets; later DIFFERING native offsets are eligible without requiring
+a pointer or key gesture. Review rejected an earlier blanket context-mismatch
+barrier because it could permanently block legitimate later programmatic input.
+The existing compositionBlocked and clipped logical-target guards still apply.
+Declined events do not erase receipts. Explicit pointer/navigation selection
+continues to use existing handlers. No App selection metadata contract, DNA
+action, journal ordering, benchmark preparation or acceptance budget changed.
+
+Verification status at this documentation commit
+12/12 focused tests passed in 78.9654 ms: native-editor-selection.test.js and
+editor-logical-target.test.js. These cover helper/native listener lifecycle,
+receipt echo/differing offsets, revision/source barriers, disconnected/unfocused
+or mismatched DOM, callback refusal, unsubscribe, and two-stage owner reset.
+They are not mounted-editor browser or physical IME/AT evidence.
+Four new cases in e2e/v4-native-selection-sync.spec.js were syntax checked only:
+both layouts and strands, no-typing canonical synchronization, named-feature
+owned echo preservation, subsequent differing native range, and no DNA edits.
+Execution is pending the sole browser runner. Existing long-selection,
+composition, native-orientation and scene/lens/dock suites remain required.
+Parent reports combined runtime25ad782 full Node 792/792 passed5000.9991 ms;
+that aggregate does not substitute for the pending browser cases.
+
+See native-selection-probe.txt for the unchanged diagnostic methodology and
+native-selection-listener-fix.txt for the original implementation checkpoint.
