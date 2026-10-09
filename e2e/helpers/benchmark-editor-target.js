@@ -1,4 +1,11 @@
 import {reverseComplement} from '../../shared/model.js';
+import {declaredSourceVersion} from '../../shared/local-layer-state.js';
+
+export function benchmarkPreEditIdentity(state){
+ const priorRevision=state.sequenceRevision?.id;
+ if(!(typeof priorRevision==='string'&&priorRevision.length>0||typeof priorRevision==='number'&&Number.isFinite(priorRevision)))throw Error('Missing authoritative pre-edit sequence revision');
+ return {priorRevision,expectedSourceVersion:declaredSourceVersion(state)??null};
+}
 
 /** Independent of the resulting edit: bind native selection to the displayed
  * public canonical heading, then verify its text against the original source. */

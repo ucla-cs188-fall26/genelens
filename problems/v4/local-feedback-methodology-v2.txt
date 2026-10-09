@@ -82,3 +82,13 @@ actualnative selection, verifies displayedtext against the authoritative source,
 and checks exactlyone persistededit with exactcanonicalinterval/replacement.
 The100measuredoperations remain unchanged; pannedediting is retained. Original
 test-results/v4-schema2-Bga0_gJw-ca50d44-report.json is preserved, not overwritten.
+
+The db464f1/CJiEwO_F observation completed100operations but had missing prior
+identity on multiple samples: arming during analysis invalidation saw resultnull.
+Those samples remain invalid in the original report and are not backfilled.
+Future runs capture priorRevision from the authoritative pre-edit document whose
+DNA is already verified against the displayededitor; a separate nullable
+observedPriorRevision records the transient result observation. The gate still
+requires a nonnull original identity, changed resultidentity, exactexpectedDNA,
+and successful exactmotifscope. The existing run also misses timing targets
+(feedback124.2/106.1ms; editRAFwithin33ms87.73%/87.00%), independently of attribution.
