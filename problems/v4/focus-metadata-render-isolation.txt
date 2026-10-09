@@ -1,0 +1,26 @@
+AC42 focus metadata render isolation candidate
+
+Diagnostic18260 on runtime2226cf7: full timeline19,324,409bytes completeEOF,
+no loss/truncation; phase render1048/48dropped (globally incomplete), commits637,
+triggers873/workers39, no observer errors. Reportv4-phasetimeline-BTYGqYUW-
+2226cf7-report.json. Instrumentation is not quiet acceptance evidence.
+
+Root extracted Studio-click-0 native span51.365ms. Before click dispatch,
+focusin spans+6.432..+16.174ms and includes App render+6.9..+7.8, AutomaticAnalysis
++8.4..+9.1, scene work. Click dispatch spans+17.708..+28.439ms; Layout9.735ms
+starts+29.803. Nested trace categories must not be added as exclusive CPU.
+Source focusin handler persisted lastFocus via setPresentation, scheduling an
+App update although lastFocus is only consumed by focus restoration metadata.
+
+Candidate persists focus metadata synchronously to the authoritative ref/storage
+without setValue. Ordinary layout/presentation writes still render, merging the
+latest metadata. Removed render-time ref overwrite so unrelated renders cannot
+revert newer focus. Storage errors still update visible state, but unchanged
+storage status does not schedule an extra render. Focus generation, unlabeled
+focus ownership, gesture barriers and restoration checks remain unchanged.
+
+Production-hook focused layout17/17 pass165.1665ms. Added body-count assertion,
+stored focus survives unrelated render/presentation update/layout roundtrip,
+and storage failure/recovery visibility. No latency gain is claimed before new
+quiet benchmark. No input durability, scientific updates, sample order or budget
+was changed. Browser/full suite/build verification pending for this candidate.

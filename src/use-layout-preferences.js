@@ -5,10 +5,15 @@ import { initialLayoutPreferences, layoutNames, readLocal, splitPresentation, re
 export function useLayoutPreferences(user, legacyView) {
   const [value, setValue] = useState(() => initialLayoutPreferences(null));
   const [pending, setPending] = useState(null), [storageError, setStorageError] = useState('');
+  const storageStatus=useRef('');
+  const reportStorage=message=>{if(storageStatus.current===message)return;storageStatus.current=message;setStorageError(message);};
   const identity = useRef(null), pointers = useRef(new Set()), composing = useRef(false), requested = useRef(null);
   const pointerButtons=useRef(new Map());
   const focusGeneration=useRef(0),focusRequest=useRef(null);
-  const latest = useRef(value); latest.current = value;
+  // Includes persisted focus metadata, which does not itself change visible UI.
+  // Every writer updates this ref; a later render must not overwrite it with an
+  // older presentation snapshot after a metadata-only focus change.
+  const latest = useRef(value);
   useEffect(() => {
     if (!user?.id || !legacyView || identity.current === `biolens:layout:${user.id}`) return;
     identity.current = `biolens:layout:${user.id}`;
@@ -18,12 +23,12 @@ export function useLayoutPreferences(user, legacyView) {
     focusRequest.current={layout:next.layout,generation:focusGeneration.current};
     latest.current = next; setValue(next);
     try { localStorage.setItem(identity.current,JSON.stringify(next)); }
-    catch { setStorageError('Layout preferences cannot be saved on this device.'); }
+    catch { reportStorage('Layout preferences cannot be saved on this device.'); }
   }, [user?.id, legacyView]);
-  const save = next => {
-    latest.current = next; setValue(next);
-    try { if(identity.current)localStorage.setItem(identity.current, JSON.stringify(next)); setStorageError(''); }
-    catch { setStorageError('Layout preferences cannot be saved on this device.'); }
+  const save = (next,render=true) => {
+    latest.current = next; if(render)setValue(next);
+    try { if(identity.current)localStorage.setItem(identity.current, JSON.stringify(next)); reportStorage(''); }
+    catch { reportStorage('Layout preferences cannot be saved on this device.'); }
   };
   const finish = () => {
     if (!requested.current || pointers.current.size || composing.current) return;
@@ -56,13 +61,14 @@ export function useLayoutPreferences(user, legacyView) {
     const current = latest.current, old = current.arrangements[current.layout];
     save({ ...current, arrangements: { ...current.arrangements, [current.layout]: { ...old, ...normalizeArrangement(typeof patch === 'function' ? patch(old) : patch) } } });
   }
-  const presentationRef=useRef(setPresentation);presentationRef.current=setPresentation;
+  const rememberFocus=descriptor=>{const current=latest.current;save({...current,arrangements:{...current.arrangements,[current.layout]:{...current.arrangements[current.layout],lastFocus:descriptor}}},false);};
+  const focusPersistence=useRef(rememberFocus);focusPersistence.current=rememberFocus;
   useEffect(()=>{
     const focus=event=>{const node=event.target;if(!node?.getAttribute||node.closest('[aria-label="Workspace layout"]'))return;
       // Every newer focus intent wins, including controls without a persisted
       // descriptor. Do not let a deferred layout RAF steal an action button.
       focusGeneration.current++;
-      const label=node.getAttribute('aria-label'),descriptor=node.id?{kind:'id',value:node.id}:label?{kind:'label',value:label}:null;if(!descriptor||descriptor.value.length>200)return;const old=latest.current.arrangements[latest.current.layout].lastFocus;if(JSON.stringify(old)!==JSON.stringify(descriptor))presentationRef.current({lastFocus:descriptor});};
+      const label=node.getAttribute('aria-label'),descriptor=node.id?{kind:'id',value:node.id}:label?{kind:'label',value:label}:null;if(!descriptor||descriptor.value.length>200)return;const old=latest.current.arrangements[latest.current.layout].lastFocus;if(JSON.stringify(old)!==JSON.stringify(descriptor))focusPersistence.current(descriptor);};
     window.addEventListener('focusin',focus);return()=>window.removeEventListener('focusin',focus);
   },[]);
   const priorLayout=useRef(value.layout);

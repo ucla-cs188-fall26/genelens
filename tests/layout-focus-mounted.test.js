@@ -10,7 +10,7 @@ import {useLayoutPreferences} from '../src/use-layout-preferences.js';
 async function mounted(run){
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const keys=['window','document','localStorage','requestAnimationFrame','cancelAnimationFrame'],originals=new Map(keys.map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
- const listeners=new Map(),frames=new Map(),storage=new Map(),nodes=[];let counter=0,current;
+ const listeners=new Map(),frames=new Map(),storage=new Map(),nodes=[];let counter=0,current,renders=0;
  const document={activeElement:null,getElementById:id=>nodes.find(node=>node.id===id),querySelectorAll:()=>nodes.filter(node=>node.label)};
  const window={addEventListener:(name,fn)=>{if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn);},removeEventListener:(name,fn)=>listeners.get(name)?.delete(fn)};
  const emit=(name,event)=>{for(const listener of listeners.get(name)||[])listener(event);};
@@ -19,12 +19,12 @@ async function mounted(run){
  storage.set('biolens:layout:owner',JSON.stringify({layout:'studio',arrangements:{studio:{lastFocus:{kind:'id',value:'saved-design'}},immersive:{lastFocus:{kind:'id',value:'saved-design'}}}}));
  Object.assign(globalThis,{window,document,localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},requestAnimationFrame:fn=>{const id=++counter;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
  const canvas={width:20,height:20},root=createRoot(canvas),user={id:'owner'},legacy={};
- function Harness(){current=useLayoutPreferences(user,legacy);return null;}
+ function Harness(){renders++;current=useLayoutPreferences(user,legacy);return null;}
  const flush=async()=>{const pending=[...frames.values()];frames.clear();await act(async()=>{for(const callback of pending)callback(0);});};
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Harness)));await flush();
-  await run({get current(){return current;},document,saved,toggle,action,emit,flush,frames});
+  await run({get current(){return current;},get renders(){return renders;},rerender:()=>act(async()=>root.render(React.createElement(Harness,{probe:renders}))),storage,node,document,saved,toggle,action,emit,flush,frames});
  }finally{await act(async()=>root.unmount());assert.equal(frames.size,0,'unmount cancels deferred layout and focus frames');for(const [key,descriptor]of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 }
 test('mounted layout restore cannot steal newer unlabeled action focus after RAF scheduled',()=>mounted(async f=>{
@@ -62,4 +62,21 @@ test('composition completion waits for target handlers and respects a newer comp
 test('unmount cancels a queued gesture-release layout frame',()=>mounted(async f=>{
  await act(async()=>{f.emit('pointerdown',{pointerId:3,buttons:1});f.current.requestLayout('immersive');f.emit('pointerup',{pointerId:3,buttons:0});});
  assert.equal(f.current.layout,'studio');assert.ok(f.frames.size,'release frame is pending before unmount');
+}));
+
+test('focus history persists without presentation render and survives unrelated renders and layout roundtrip',()=>mounted(async f=>{
+ const target=f.node('new-focus'),before=f.renders;
+ await act(async()=>target.focus());assert.equal(f.renders,before,'focus metadata alone cannot render the App owner');
+ assert.deepEqual(JSON.parse(f.storage.get('biolens:layout:owner')).arrangements.studio.lastFocus,{kind:'id',value:'new-focus'});
+ await f.rerender();await act(async()=>f.current.setPresentation({dockHeight:40}));
+ assert.deepEqual(JSON.parse(f.storage.get('biolens:layout:owner')).arrangements.studio.lastFocus,{kind:'id',value:'new-focus'});
+ await act(async()=>{f.toggle.focus();f.current.requestLayout('immersive');});await f.flush();
+ await act(async()=>{f.toggle.focus();f.current.requestLayout('studio');});await f.flush();assert.equal(f.document.activeElement,target);
+}));
+
+test('focus persistence still reports storage failure and clears it on a successful write',()=>mounted(async f=>{
+ const write=localStorage.setItem;localStorage.setItem=()=>{throw Error('quota');};
+ await act(async()=>f.node('failed-focus').focus());assert.match(f.current.storageError,/cannot be saved/);
+ localStorage.setItem=write;await act(async()=>f.node('recovered-focus').focus());assert.equal(f.current.storageError,'');
+ assert.equal(JSON.parse(f.storage.get('biolens:layout:owner')).arrangements.studio.lastFocus.value,'recovered-focus');
 }));
