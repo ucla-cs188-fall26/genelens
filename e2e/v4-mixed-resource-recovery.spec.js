@@ -3,8 +3,20 @@ import {applyAction} from '../shared/model.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
 import {validateProjectBundle} from '../shared/import-format.js';
 
+function configuredInteger(name,fallback,min,max){
+  const raw=process.env[name];if(raw===undefined)return fallback;
+  if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw))||Number(raw)<min||Number(raw)>max)throw new Error(`${name} must be an integer from ${min} to ${max}.`);
+  return Number(raw);
+}
+const requestedDurationMs=configuredInteger('BIOLENS_MIXED_DURATION_MS',0,0,3600000);
+const sustained=requestedDurationMs>0;
+const minimumCycles=Math.max(sustained?40:24,configuredInteger('BIOLENS_MIXED_CYCLES',40,24,240));
+const paceMs=configuredInteger('BIOLENS_MIXED_PACE_MS',sustained?15000:0,0,60000);
+if(sustained&&(requestedDurationMs<60000||paceMs<1000||minimumCycles*paceMs>requestedDurationMs))throw new Error('Sustained mode requires duration >= 60000 ms, pace >= 1000 ms, and enough duration for minimum cycles at the requested pace.');
+if(!sustained&&paceMs!==0)throw new Error('BIOLENS_MIXED_PACE_MS requires a positive BIOLENS_MIXED_DURATION_MS.');
+
 test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, and bounds live resources',async({page},testInfo)=>{
-  test.setTimeout(360000);const cycles=Math.max(24,Number(process.env.BIOLENS_MIXED_CYCLES)||40),started=Date.now();
+  test.setTimeout(sustained?requestedDurationMs+180000:360000);const started=Date.now();
   const sequence='ACGT'.repeat(24),edited='T'+sequence.slice(1);
   const {user}=await (await page.request.post('/api/auth/guest',{data:{}})).json();let work=await (await page.request.post('/api/workspaces',{data:{name:'Mixed resource recovery'}})).json();
   const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json();
@@ -51,7 +63,9 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
   // Actually override the linked DNA. Leaving the derived sequence unchanged
   // intentionally keeps that field linked under AUT19, even when pattern changes.
   const manual={sequence:'C'.repeat(96),pattern:'TTAA'};
-  for(let cycle=0;cycle<cycles;cycle++){
+  const mixedStarted=Date.now(),mixedDeadline=mixedStarted+requestedDurationMs;let cycles=0;
+  for(let cycle=0;cycle<minimumCycles||Date.now()<mixedDeadline;cycle++){
+    const cycleStarted=Date.now();
     if(cycle>0&&cycle%10===0){
       rejectEdit=true;const next=(expectedSequence[0]==='T'?'G':'T')+expectedSequence.slice(1);await editor.fill(next);await expect(page.getByRole('button',{name:'Retry sync',exact:true})).toBeVisible();expect((await read()).state.sequence).toBe(expectedSequence);
       const retained=await page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('biolens:draft:')).map(([,value])=>JSON.parse(value)));expect(retained.some(draft=>draft.sequence===next)).toBe(true);
@@ -62,10 +76,14 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
     const mode=cycle%2?'Studio':'Immersive';await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}).click();await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',mode.toLowerCase());
     await page.getByRole('button',{name:'Optimization studio',exact:true}).click();await page.getByRole('button',{name:'Motif detection',exact:true}).click();if(!cycle){await page.locator('#solver-input').fill(JSON.stringify(manual));await expect(page.getByText(/^Field ownership:/)).toContainText('sequence: user-supplied');}else expect(JSON.parse(await page.locator('#solver-input').inputValue())).toEqual(manual);await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
     await page.getByRole('button',{name:'AlphaFold',exact:true}).click();await expect(page.getByRole('group',{name:/^Workspace job monitoring/})).toBeVisible();await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));samples.push(await sample());const connectionState=await socketState();expect(connectionState.connections.filter(socket=>socket.readyState===0||socket.readyState===1)).toHaveLength(1);expect(connectionState.connections.filter(socket=>socket.readyState===1)).toHaveLength(1);expect(connectionState.serverPresence.filter(peer=>peer.user.id===user.id)).toHaveLength(1);expect(sourceRequests).toHaveLength(requestBaseline);expect(editRequests).toHaveLength(expectedEdits);
+    // Pace actual mixed operations rather than padding only the final report.
+    // Each cycle still samples after the idle interval, detecting delayed leaks.
+    if(paceMs){const remaining=paceMs-(Date.now()-cycleStarted);if(remaining>0)await page.waitForTimeout(remaining);}
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));samples.push({cycle:cycle+1,mixedElapsedMs:Date.now()-mixedStarted,...await sample()});const connectionState=await socketState();expect(connectionState.connections.filter(socket=>socket.readyState===0||socket.readyState===1)).toHaveLength(1);expect(connectionState.connections.filter(socket=>socket.readyState===1)).toHaveLength(1);expect(connectionState.serverPresence.filter(peer=>peer.user.id===user.id)).toHaveLength(1);expect(sourceRequests).toHaveLength(requestBaseline);expect(editRequests).toHaveLength(expectedEdits);cycles=cycle+1;
   }
+  const mixedElapsedMs=Date.now()-mixedStarted;expect(cycles).toBeGreaterThanOrEqual(minimumCycles);expect(mixedElapsedMs).toBeGreaterThanOrEqual(requestedDurationMs);
   const warmed=samples.slice(3),first=warmed[0];for(const value of warmed){expect(value.canvasCount).toBe(1);expect(value.resources).toBeTruthy();expect(value.timers.intervals).toBeLessThanOrEqual(first.timers.intervals+2);expect(value.timers.timeouts).toBeLessThanOrEqual(first.timers.timeouts+12);for(const field of ['geometries','textures','programs'])expect(value.resources[field]).toBeLessThanOrEqual(first.resources[field]+16);}
   const lost=await canvas.evaluate(node=>{const extension=(node.getContext('webgl2')||node.getContext('webgl'))?.getExtension('WEBGL_lose_context');if(!extension)return false;extension.loseContext();return true;});expect(lost).toBe(true);await expect(page.getByRole('alert').filter({hasText:'Graphics are unavailable'})).toBeVisible();await expect(editor).toHaveValue(expectedSequence);expect(await editor.isEditable()).toBe(true);
   expect((await read()).state.sequence).toBe(expectedSequence);expect((await read()).events.filter(event=>event.type==='edit')).toHaveLength(expectedSaved);expect(scientific).toEqual([]);expect(errors).toEqual([]);
-  await testInfo.attach('mixed-resource-observations',{body:JSON.stringify({cycles,elapsedMs:Date.now()-started,samples,sourceRequestCount:sourceRequests.length,editRequestCount:editRequests.length,playwrightSockets:sockets,scope:'Bounded synthetic mixed-workflow acceptance; not an all-day heap leak certification'},null,2),contentType:'application/json'});
+  await testInfo.attach('mixed-resource-observations',{body:JSON.stringify({mode:sustained?'sustained':'quick',minimumCycles,cycles,requestedDurationMs,paceMs,mixedElapsedMs,elapsedMs:Date.now()-started,samples,sourceRequestCount:sourceRequests.length,editRequestCount:editRequests.length,playwrightSockets:sockets,scope:'Bounded synthetic mixed-workflow acceptance; mixedElapsedMs excludes setup and final context-loss check; not an all-day heap leak certification'},null,2),contentType:'application/json'});
 });

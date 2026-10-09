@@ -19,7 +19,30 @@ required for this offline synthetic saved snapshot; runtime validation unchanged
 Every tenth cycle repeats a failed save with exact local draft-content checks,
 explicit same-ID retry, and a fresh evidence outage/recovery. The initial draft
 also survives a real page reload. BIOLENS_MIXED_CYCLES configures the workload
-(minimum 24, default 40); elapsed duration is recorded, not artificially slept.
+(integer 24-240, default 40). Default quick mode remains forty unpaced cycles.
+
+Opt-in sustained mode (PowerShell):
+  $env:BIOLENS_MIXED_DURATION_MS='1200000'
+  $env:BIOLENS_MIXED_PACE_MS='15000'
+  npx playwright test e2e/v4-mixed-resource-recovery.spec.js --workers=1
+Remove those environment variables afterward to restore quick mode.
+This runs at least forty cycles AND at least twenty minutes of mixed operations,
+normally about eighty cycles at fifteen-second start-to-start pacing. Work that
+takes longer is not accelerated; failures/retries still recur every tenth cycle.
+Idle time is inside each repeated workflow, before resource sampling, not added
+once after a quick workload. Every cycle records timer/socket/server-peer/GPU/
+heap observations plus its cycle number and mixed-phase timestamp.
+
+Duration accepts integer milliseconds 0-3600000; zero disables sustained mode.
+Positive duration must be at least 60000. Sustained pace accepts 1000-60000 ms,
+defaults to 15000, and minimumCycles*pace must fit the requested duration.
+Sustained minimumCycles is max(40, configured cycles). Quick mode rejects a
+nonzero pace. Invalid, fractional, negative and out-of-range values fail early.
+Timeout is requested duration plus 180 seconds (quick mode remains 360 seconds).
+The JSON report separately records requestedDurationMs, mixedElapsedMs, actual
+cycles, minimumCycles, paceMs and whole-test elapsedMs. Mixed duration excludes
+authentication/import/outage/reload setup and the final renderer-loss check.
+An unsuccessful/timed-out execution does not establish sustained acceptance.
 
 Assertions: exactly one saved edit per rejection/recovery phase; every attempt
 in that phase reuses its operation ID (2-12 attempts allowed including bounded
@@ -46,6 +69,6 @@ Limits: native timers are instrumented without changing delays; browser-internal
 worker and requestAnimationFrame scheduling is not counted. Heap is observed,
 not thresholded or forced-GC normalized. Stable viewport request reuse verifies
 no source retry loop, not internal tile-cache byte occupancy/eviction (covered
-separately by EvidenceCache unit tests). Forty mixed cycles are not an all-day
+separately by EvidenceCache unit tests). Even the opt-in twenty-minute run is not an all-day
 session, exhaustive feature matrix, minimum-device benchmark or real-user pilot.
 Only actual execution by the coordinated browser runner can establish a pass.
