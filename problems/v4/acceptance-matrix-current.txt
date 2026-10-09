@@ -4,6 +4,16 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Latest2517190/source3a85030 checkpoint: CamfvSGG/bS4-SQJf. Guard46450 strict50
+ unique/singlepasses,5freshserver partitions, wall119890.777ms. Quiet85970 actual
+ RTX3070TiD3D11 forwardcompact, diagnosticsOFF: native40 typing48/40,docks40/32,
+ strictgate1 onlyStudio typing upper52 fails to establish <50. Schema100gate0
+ feedback70.5/88.6ms, editRAF .993690852/.990476190. Zero fallbackGETs/firstsamples
+ retained. Root independently confirmed50 andgates1/0. Reports test-results/
+ v4-selectionfocus-CamfvSGG-2517190-part1..5-report.json and
+ v4-forward-{native|schema}-CamfvSGG-2517190-report.json. No causal gain claim
+ from single captures; AC42 remainsOPEN. Full392 accounting belongs to25ad782.
+
 Status convention
 I/D: implementation and direct relevant assertions inspected; NOT every variant
      certified, nor a claim every named test passed the newest runtime.

@@ -1987,3 +1987,22 @@ Native selection/catalog25ad782 verification and full census
   actualpassed attempt, zero duplicates/invalid/reporterrors. This is NOT a clean
   first fullrun or a runtime retry. Softwarefunctional only, no quiet certification.
   Later main2517190 selection-generation candidate excluded. All browsers stopped.
+
+Selection-generation2517190 targeted and quiet checkpoint
+  Exactsource3a85030 frozenccda35fe839644a985513c79f77f57d8, CamfvSGG/bS4-SQJf,
+  Training-D_7zOhA1/worker-C0kTjyam. Root801Node4902.9397ms/build20.39s.
+  Guard46450 terminal0:50unique/exactoneactualpass across6+22+5+15+2 freshserver
+  partitions, zero errors/skips/flaky/duplicates; wall119890.777ms. Same native,
+  selection, long-target, composition, catalog, evidence, archive and lifecycle
+  scope as preceding25ad targeted50. Root independently verified strictunion.
+  Reports v4-selectionfocus-CamfvSGG-2517190-part1..5-report.json.
+  Quiet85970 terminal0: forwardproductioncompact/nativeGPU/all diagnosticsOFF.
+  Actual RTX3070TiLaptop D3D11 bothcaptures, native40complete15249.963ms with
+  no missing/censored/unsupported samples. Typing48/40ms,docks40/32ms; strict
+  gate1 onlyStudio typing upper52 does not establish <50. Schema100complete
+  53010.535ms strictgate0:feedback70.5/88.6ms, editRAF .993690852/.990476190,
+  six othergroups1.0/no timeouts. Exactcanonical checks/firstsamples preserved,
+  zero fallbackGETs. Root independently confirmed gates1/0.
+  Reports v4-forward-{native|schema}-CamfvSGG-2517190-report.json. No causal gain
+  conclusion from single ordered captures and no overallAC42 completion. No
+  quiet retry; subsequent authorized PHASE+TIMELINE is separate instrumentation.
