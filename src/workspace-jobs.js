@@ -23,7 +23,7 @@ export function createWorkspaceJobService({ request, delay = 10000, schedule = s
     prune(id);
     return entries.get(id);
   }
-  function publish(e, patch) { e.snapshot = { ...e.snapshot, ...patch }; e.listeners.forEach(fn => fn()); }
+  function publish(e, patch) { e.snapshot = { ...e.snapshot, ...patch }; [...e.listeners].forEach(fn => fn()); }
   async function refresh(id, discover = false) {
     const e = entry(id);
     if (e.pending) { if(discover)e.rediscover=true; return e.pending; }
@@ -66,7 +66,9 @@ export function createWorkspaceJobService({ request, delay = 10000, schedule = s
     stop(id) { const e = entry(id); e.userPaused=true; try {writePaused(id,true);} catch {} e.stopped = true; e.rediscover=false; if (e.timer) unschedule(e.timer); e.timer = null; publish(e, { status: 'paused', monitoringPaused:true }); },
     resumeWorkspace(id) { const e=entry(id); e.userPaused=false;try {writePaused(id,false);} catch {} publish(e,{monitoringPaused:false});return this.refresh(id); },
     stopAll() { for (const id of [...entries.keys()]) this.stop(id); },
-    suspend() { suspended=true;for(const e of entries.values()){e.stopped=true;e.rediscover=false;if(e.timer)unschedule(e.timer);e.timer=null;publish(e,{status:'paused'});} },
+    // Snapshot reads refresh LRU order via entry(). A subscriber can read while
+    // publish runs, so traversing the live Map would revisit that entry forever.
+    suspend() { suspended=true;for(const e of [...entries.values()]){e.stopped=true;e.rediscover=false;if(e.timer)unschedule(e.timer);e.timer=null;publish(e,{status:'paused'});} },
     resume() { suspended=false; },
     diagnostics() { return {workspaces:entries.size,monitors:[...entries.values()].filter(e=>e.pending || e.timer).length,subscribers:[...entries.values()].reduce((sum,e)=>sum+e.listeners.size,0)}; },
     dispose() { disposed=true; for (const e of entries.values()) { e.stopped = true; e.listeners.clear(); if (e.timer) unschedule(e.timer); } entries.clear(); },
