@@ -1952,3 +1952,38 @@ Current scene gate3f074c9 full functional checkpoint
   indicates complete observation, NOT correctness pass for stale outcome.
   Programmatic selection is not a trusted gesture/physical assistive-device test.
   Ownedserver76098 stopped with Ctrl-C terminal1; all browser activity stopped.
+
+Native selection/catalog25ad782 verification and full census
+  Exact snapshot3218a9949ecf4f208769b3f4aa9004d2, index-wqPtYmLU/Scene-CfVMc4h0.
+  New6 session46081 passed; guard56425 strict44 across22+5+15+2 freshserver
+  partitions passed, wall99299.220ms. Total50unique targeted cases, no retries.
+  Reports v4-nativecatalog-new-wqPtYmLU-25ad782-report.json and
+  v4-nativecatalog-guards-wqPtYmLU-25ad782-part1..4-report.json.
+  Original standalone native-selection observation now synchronized-without-typing
+  in all4 layout/strand cases, native[4,7] =>canonical5-7 or90-92, no errors.
+  Report native-selection-wqPtYmLU-25ad782.json; later synthetic document control
+  is not needed to produce this original result. Historical stale observations
+  native-selection-BtR0k86V-0e98-events/documentcontrol.json remain unchanged.
+  Quiet46737 terminal0: native40complete15265.017ms gate1 typing48/48,docks48/40,
+  three48ms groups upper52 do not establish <50. Schema10054506.716ms gate0,
+  feedback51.9/54.4ms editRAF .980830671/.977491961, othergroups1.0. Both RTX3070Ti
+  D3D11 Chrome156.0.8078.4, forwardcompact/all diagnostics off/zero fallbackGETs.
+  Reports v4-forward-{native|schema}-wqPtYmLU-25ad782-report.json.
+  Separate combined PHASE/TIMELINE76901 terminal0 capture19779.005ms: trace
+  20,584,497bytes completeEOF/no loss/truncation, but PHASE attributionComplete
+  FALSE:1327 attempted renders,327dropped at1000cap;809commit/555trigger/39worker
+  no other drops/errors, retention6labels20each. Do not treat render attribution
+  as complete. Report v4-phasetimelinecompact-wqPtYmLU-25ad782-report.json.
+  Full19082 terminal1:392unique/89files/23partitions,391passed/1failed,
+  wall1172428.087ms. Originalpart23 Studio malformed JSON import fixture called
+  JSON.parse inside poll before asynchronous File.text() finished; exception
+  aborted polling. Failure screenshot already has exact importedJSON/pinnedstatus.
+  Root-approved test-onlya20a2f4 adds exact toHaveValue(imported) before unchanged
+  parse/late-preparation/ownership/submission assertions. Runtime unchanged.
+  Original full reports v4-full-wqPtYmLU-25ad782-part1..23-report.json retained.
+  Corrected entire parity44 session99146 terminal0:44singlepasses83037.641ms,
+  v4-paritycorrected-wqPtYmLU-25ad782-report.json. Explicit mixed-test-revision
+  audit originalparts1-22(348)+corrected44 =392unique, all expectedpass and one
+  actualpassed attempt, zero duplicates/invalid/reporterrors. This is NOT a clean
+  first fullrun or a runtime retry. Softwarefunctional only, no quiet certification.
+  Later main2517190 selection-generation candidate excluded. All browsers stopped.
