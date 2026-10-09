@@ -2,6 +2,20 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Newest2e60e0d runtime/testdf006b6:492/492 Node tests passed3997.9081ms;
+build passed18.01seconds (index-BmzqTjeZ / GenomeScene-ghVUt4EO).
+Preceding25e54d7 browser run completed2/5 pass,3 failures68.893seconds:
+both research cases passed; both optimization cases exposed unnecessary raw
+JSON reformatting on re-entry. Fixed278a569 with unchanged-value text retention
+while preserving linked updates and ownership. Mixed fixture supplied DNA equal
+to the derived DNA, so correctly remained linked; corrected to a distinct manual
+sequence plus explicit ownership assertion, retaining exact preservation checks.
+2e60e0d separately reuses canonical/reverse display conversions in the editor;
+no recovery format change and no measured performance improvement claimed.
+New browser integration is pending, including mobile dock/strip scroll access.
+All four matched visual images were directly reviewed: desktop recognizable,
+mobile41px header tradeoff documented; overflow access tested separately.
+
 Latest implementation25e54d7 preserves separate Optimization/Research tool drafts,
 results and replay scopes, migrates legacy data only to its original active tool,
 and guards late global inspection against unmounted/switched owners. Full Node
