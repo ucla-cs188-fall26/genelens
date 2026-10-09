@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 // Real local worker and real server. Geometry predictions are not wet-lab validation.
-for(const layout of ['Studio','Immersive'])for(const template of ['genomic','transcript'])test(`${layout} ${template}: pair highlights preserve the exact analysis target`,async({page})=>{
+for(const layout of ['Studio','Immersive'])for(const template of ['genomic','transcript'])test(`${layout} ${template}: pair highlights preserve the exact analysis target`,async({page},testInfo)=>{
  const {user}=await(await page.request.post('/api/auth/guest',{data:{}})).json();
  let work=await(await page.request.post('/api/workspaces',{data:{name:'Primer presentation acceptance'}})).json();
  const dna='A'.repeat(40)+'G'.repeat(20)+'C'.repeat(40);
@@ -31,8 +31,14 @@ for(const layout of ['Studio','Immersive'])for(const template of ['genomic','tra
  expect(await graph.locator('g[aria-label^="Selected pair"] rect').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.getAttribute('fill')))].sort())).toEqual(['#67e8f9','#f9a8d4','#fcd34d'].sort());
  if(template==='transcript'){await expect(card).toContainText('[0, 40) +');await expect(card).toContainText('[60, 80) +');expect(await graph.getByRole('group',{name:/Selected pair · Amplicon/}).getByRole('button').count()).toBe(2);}
  await page.getByRole('button',{name:'Close automatic context',exact:true}).click();const closeDock=page.getByRole('button',{name:'Close sequence dock',exact:true});await closeDock.focus();await closeDock.press('Enter');await expect(closeDock).toBeHidden();
- const hits=await canvas.evaluate(node=>{const seen=[];for(const [part,center] of [['forward',7.5],['reverse',72.5],['amplicon',20]])for(const y of [-3,-3.8,-4.6,-5.4]){const detail={point:[(center-50)/100*22,y,0],inspectGeometry:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const snap=detail.snapshot,rect=node.getBoundingClientRect(),p=snap?.projected;if(!p)continue;const x=rect.x+(p[0]+1)*rect.width/2,sy=rect.y+(1-p[1])*rect.height/2;if(document.elementFromPoint(x,sy)===node&&snap.geometry?.hits.some(hit=>hit.trackId===`selected-primer-${part}`))seen.push(part);}return [...new Set(seen)].sort();});
- expect(hits).toEqual(['amplicon','forward','reverse']);
+ const rayAttempts=[];let droppedRayAttempts=0;
+ try{
+  await expect.poll(async()=>{
+   const observation=await canvas.evaluate(node=>{const seen=[],points=[];for(const [part,center] of [['forward',7.5],['reverse',72.5],['amplicon',20]])for(const y of [-3,-3.8,-4.6,-5.4]){const detail={point:[(center-50)/100*22,y,0],inspectGeometry:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const snap=detail.snapshot,rect=node.getBoundingClientRect(),p=snap?.projected;const screen=p?{x:rect.x+(p[0]+1)*rect.width/2,y:rect.y+(1-p[1])*rect.height/2}:null,target=screen?document.elementFromPoint(screen.x,screen.y):null;points.push({part,point:detail.point,projected:p||null,geometry:snap?.geometry||null,screen,canvasRect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},canvasHit:target===node,target:{tag:target?.tagName||null,className:String(target?.className||'').slice(0,160)}});if(p&&target===node&&snap.geometry?.hits.some(hit=>hit.trackId===`selected-primer-${part}`))seen.push(part);}return {at:performance.now(),hits:[...new Set(seen)].sort(),points};});
+   if(rayAttempts.length<50)rayAttempts.push(observation);else droppedRayAttempts++;
+   return observation.hits;
+  },{timeout:10000}).toEqual(['amplicon','forward','reverse']);
+ }finally{await testInfo.attach('selected-primer-ray-readiness',{contentType:'application/json',body:JSON.stringify({layout,template,attempts:rayAttempts,droppedRayAttempts,scope:'Same exact identified tracks and unobstructed canvas criteria, bounded convergence after dock close; not frame presentation evidence.'})});}
  expect(await page.evaluate(()=>window.primerProbe.submitted)).toBe(before.submitted);expect(await page.evaluate(()=>window.primerProbe.latest.primers.target)).toEqual(before.target);
  await open();await panel.getByRole('spinbutton',{name:'Primer length',exact:true}).fill('16');await expect(card).toBeHidden();await expect(page.locator('.scene').getByText(/^Selected pair ·/)).toHaveCount(0);
  await expect(details.locator('summary').first()).toContainText('ready');
