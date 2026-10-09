@@ -2,8 +2,21 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRecoveryEntry,enqueueRecovery,originalRecoveryRequest,orderedRecovery,updateRecovery,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
 import * as journal from '../src/recovery-journal.js';
+import {setSyncPaused} from '../src/sync-pause.js';
 import {parseImportInWorker} from '../src/parse-import-worker.js';
 const request=(id='operation-a',revision=4)=>({workspaceId:'project',userId:'user',id,revision,type:'edit',payload:{start:0,end:1,sequence:'G'}});
+test('paused recovery retains queued requests and reconciles an in-flight acknowledgment before stopping',async()=>{
+ const previous=globalThis.localStorage,values=new Map(),identity={workspaceId:'pause-project',userId:'pause-user'};
+ globalThis.localStorage={get length(){return values.size;},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
+ try{
+  journal.enqueue({...request('first'),...identity});journal.enqueue({...request('second',5),...identity});setSyncPaused(identity,true);
+  const seen=[],send=async item=>{seen.push(item);setSyncPaused(identity,true);return {saved:true};};
+  assert.equal((await journal.replay({...identity,send})).status,'paused');assert.equal(seen.length,0);assert.equal(journal.list(identity).length,2);
+  setSyncPaused(identity,false);const stopped=await journal.replay({...identity,send});assert.equal(stopped.status,'paused');assert.equal(stopped.acknowledged,1);
+  assert.deepEqual(journal.list(identity).map(e=>e.request.id),['second']);assert.equal(seen[0].revision,4);
+  setSyncPaused(identity,false);const done=await journal.replay({...identity,send:async item=>{seen.push(item);return {saved:true};}});assert.equal(done.status,'saved');assert.deepEqual(seen.map(e=>e.id),['first','second']);assert.equal(journal.list(identity).length,0);
+ }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
 test('explicit editor retry restores the immutable request after presentation revisions only',()=>{
  const entries=enqueueRecovery([],request(),10),snapshot=structuredClone(entries);
  const retry=originalRecoveryRequest(entries,request('operation-a',8));

@@ -3,6 +3,7 @@ import {actionStatusText,recoveryFor} from '../shared/action-status.js';
 
 export function ActionStatusText({store,viewDirtyRef,...options}) {
   const status=useSyncExternalStore(store.subscribe,store.getSnapshot,store.getSnapshot);
+  if(options.syncPaused)return 'Syncing paused · local drafts retained';
   return actionStatusText(status,{...options,viewDirty:viewDirtyRef?.current??options.viewDirty,networkOnline:typeof navigator==='undefined'?true:navigator.onLine});
 }
 

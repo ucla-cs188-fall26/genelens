@@ -1,0 +1,20 @@
+AUT24 paused local DNA editing
+
+InlineSequenceEditor accepts syncPaused and an owner-scoped canSync callback.
+Paused edits synchronously retain complete DNA and stable-ID operation journals,
+publish the intended analysis draft, and stay editable without submitting.
+Queued dispatch and each retry iteration recheck current sync permission.
+Deferred chains require explicit Retry sync after Resume; later operations
+cannot leapfrog an unsent operation. Already-issued acknowledgments may finish,
+but cannot clear a newer retained draft version.
+
+Failed/recovered drafts are editable while paused only when exact journal,
+source, acknowledgment prefix and intended DNA are verified. Conflicting or
+legacy unverified drafts remain retained and blocked. Recovered draft mapping
+is never fabricated. Read-only replay prevents edits/retry; source/owner changes
+cancel old queued work without deleting its recovery snapshot.
+
+Authored tests/editor-paused-sync-mounted.test.js mounts actual production editor
+hooks/handlers for repeated paused typing, replay, exact-ID retry, predispatch
+pause race, failed-draft extension, conflict and owner isolation.
+Tests have NOT been executed: the full frozen browser census is running.

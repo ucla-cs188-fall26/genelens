@@ -1,4 +1,5 @@
 import {journalKey,enqueueRecovery,originalRecoveryRequest,updateRecovery,orderedRecovery,readRecoveryEntry,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
+import {isSyncPaused} from './sync-pause.js';
 const PREFIX='biolens.recovery.v1:';
 const inFlight=new Map();
 function storage(){if(typeof localStorage==='undefined')throw new Error('Local recovery storage is unavailable.');return localStorage;}
@@ -41,6 +42,7 @@ async function drain({workspaceId,userId,send}){
   if(!workspaceId||!userId||typeof send!=='function')throw new Error('Recovery replay needs a user, workspace and send function.');
   let acknowledged=0;
   for(const entry of list({workspaceId,userId})){
+    if(isSyncPaused({workspaceId,userId}))return {status:'paused',acknowledged};
     if(entry.status==='conflict')return {status:'conflict',acknowledged,entry};
     try{
       const response=await send(structuredClone(entry.request));

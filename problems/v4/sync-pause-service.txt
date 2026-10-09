@@ -1,0 +1,34 @@
+AUT24 document sync pause — service source checkpoint; tests not yet executed
+
+src/sync-pause.js exposes syncPauseState(identity), isSyncPaused(identity),
+setSyncPaused(identity, boolean), subscribeSyncPause(listener). Identity is
+{userId,workspaceId}; null returns a stable unpaused unavailable startup snapshot.
+Snapshots are immutable and referentially stable until a preference changes.
+Per-dispatch checks are cached: no storage read on every native keystroke.
+
+Stored preference is versioned, contains only a boolean, and is separate from
+scientific/document/draft data. Missing preference defaults unpaused. Corrupt or
+unreadable preference fails closed paused with an explicit warning. Explicit
+Pause/Resume attempts storage first; failure retains requested choice in memory
+with a truthful memory-only warning, never claims reload durability.
+
+Storage events refresh matching cached owners (clear refreshes all cached
+owners). Deletion/clear never means Resume for an already paused owner: the
+pause remains memory-only, protected from eviction, with an explicit warning.
+Unreadable preferences likewise stay protected fail-closed. A valid explicit
+same-owner persisted false DOES supersede a local memory-only pause: this is
+the deliberate cross-tab Resume contract, not an inference from missing data.
+Subscriber exceptions are isolated, notification iterates a snapshot,
+and state changes precede notification. Factory supports injected storage/events
+and disposal for tests. Singleton listener is application-lifetime and bounded.
+At most128 owner entries are cached. Durable entries may be reloaded after
+eviction; memory-only choices are protected. If all entries are protected, new
+owners fail closed with explicit cache-pressure warning instead of silent loss.
+
+Integration ownership: root App/recovery dispatch; editor agent editor queue.
+Service does not cancel in-flight sends or delete acknowledgments/journals.
+Callers check pause before each NEW dispatch and retain original operation IDs.
+Seven focused tests authored for durability/identity/cache, corruption/quota,
+cross-tab notification/cleanup, deletion/clear stop preservation, fail-closed
+retention, bounded retention and reentrancy. Not run while
+the independent frozen functional census is active. No browser/build claims.

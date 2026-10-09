@@ -16,7 +16,7 @@ import {createEditorDraftStorage,editorLifetimeIdentity,editorOperationCurrent,e
 import {attachNativeEditorSelection,ownedSelectionReceipt,sameNativeSelectionContext} from '../shared/native-editor-selection.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1" }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -44,6 +44,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const analysisDraft=useRef(null);
   const recoveryJournal=useRef(null);
   const queue = useRef(Promise.resolve()), pending = useRef(0), epoch = useRef(0);
+  const deferred=useRef(false),retrying=useRef(false),syncPermission=useRef(null);
+  syncPermission.current={syncPaused,canSync,readOnly};
+  const maySend=()=>!syncPermission.current.readOnly&&!syncPermission.current.syncPaused&&syncPermission.current.canSync();
   const caret = useRef(null), before = useRef(null), focused = useRef(false);
   const logicalTarget=useRef(null);
   const nativeSelectionReceipt=useRef(null),committedNativeSelection=useRef(null);
@@ -59,6 +62,12 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const visible = sequence.slice(windowStart, windowStart + 200);
   const visibleBounds = editorWindowBounds({ windowStart, visibleLength: visible.length, length: sequence.length, start: state.start, strand });
   const report = error => onError?.(error?.message || String(error));
+  function canEditRetained(){
+    if(!failed||maySend()||readOnly||retrying.current||!failed.journal)return false;
+    const proof=recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:canonicalAuthoritative,currentSource:state});
+    return proof.status==='ready'&&proof.intendedSequence===shown(shadow.current);
+  }
+  const failureBlocksEditing=!!failed&&!canEditRetained();
   const targetContext=()=>({identity,owner:recoveryKey,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state)});
   const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible});
   useLayoutEffect(()=>{
@@ -75,8 +84,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   useEffect(() => () => { epoch.current++; }, []);
 
   useEffect(() => {
-    if (lastIdentity.current===lifetimeIdentity && !readOnly && failed && failed.sequence === displayedAuthoritative) {const proof=failed.journal?recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:state.sequence||'',currentSource:state}):null;if(proof?.status==='ready'&&!proof.remaining.length){setFailed(null);clearRetained();}}
-    if (lastIdentity.current !== lifetimeIdentity) {
+    if (lastIdentity.current===lifetimeIdentity && !readOnly && failed && failed.sequence === displayedAuthoritative) {const proof=failed.journal?recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:state.sequence||'',currentSource:state}):null;if(proof?.status==='ready'&&!proof.remaining.length){setFailed(null);deferred.current=false;recoveryJournal.current=null;clearRetained();}}
+    const changedOwner=lastIdentity.current !== lifetimeIdentity;
+    if (changedOwner) {
       composition.current=null;compositionEcho.current=null;compositionConflictRef.current=false;setCompositionText(null);setCompositionConflict(false);
       epoch.current++;
       pending.current = 0;
@@ -85,9 +95,11 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       logicalTarget.current=null;
       analysisDraft.current=null;
       recoveryJournal.current=null;
+      deferred.current=false;
+      retrying.current=false;
       setFailed(null);
     }
-    if (!pending.current && !failed) {
+    if (!pending.current && (!failed||changedOwner)) {
       analysisDraft.current=null;
       shadow.current = displayedAuthoritative;
       setSequence(shadow.current);
@@ -99,8 +111,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       const saved = draftStorage.status().draft;
       if (saved) {
         const proof=saved.journal?recoverAcknowledgedDraft({journal:saved.journal,events:acknowledgedEvents,authoritative:canonicalAuthoritative,currentSource:state}):null;
-        if(proof?.status==='ready'&&!proof.remaining.length){clearRetained();return;}
+        if(proof?.status==='ready'&&!proof.remaining.length){deferred.current=false;setFailed(null);clearRetained();return;}
         recoveryJournal.current=saved.journal||null;
+        deferred.current=true;
         shadow.current = saved.sequence; setSequence(saved.sequence); setFailed({ ...saved, message: "Recovered a local draft. Review and retry syncing." });
         onDraft?.({owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:shown(saved.parentSequence||''),sequence:shown(saved.sequence),sequenceRevision:null,status:'recovered'});
       }
@@ -177,13 +190,13 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
 
   function retainCorrection(raw,start,end,reviewCaret){
-    if(readOnly||failed||bulk||draftStorage.status().blocked||compositionBlocked())return;
+    if(readOnly||failed&&!canEditRetained()||bulk||draftStorage.status().blocked||compositionBlocked())return;
     transaction.current=null;
     setBulk(correctionEditorPreview({context:logicalTarget.current||targetContext(),start,end,raw,strand,caret:reviewCaret}));
   }
 
   function commit(payload, position, confirmed = false, atomic=false, fullTarget=false, onApplied=null) {
-    if (readOnly || failed || draftStorage.status().blocked || compositionBlocked()) return;
+    if (readOnly || failed&&!canEditRetained() || draftStorage.status().blocked || compositionBlocked()) return;
     if (!confirmed && (fullTarget||Math.max(payload.end - payload.start, payload.sequence.length) > 1000)) { setBulk({schema:'biolens-native-edit-preview/1', payload, position,context:targetContext(),canonicalRange:toCanonical(payload.start,payload.end,shadow.current.length),strand }); return; }
     const expectedSequence = shadow.current;
     const nextFull = shadow.current.slice(0, payload.start) + payload.sequence + shadow.current.slice(payload.end);
@@ -202,7 +215,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     const canonicalPayload = { ...toCanonical(payload.start, payload.end, expectedSequence.length), sequence: shown(payload.sequence), transactionId: grouping.id, strand };
     const canonical=canonicalEditorEditSequences({expected:expectedSequence,next:nextFull,authoritative:canonicalAuthoritative,displayedAuthoritative,reverse});
     const operationId=crypto.randomUUID();
-    if(!pending.current&&(authoritative.current===expectedSequence||!recoveryJournal.current))recoveryJournal.current={baseSequence:canonical.expected,baseRevision:acknowledgedRevision,source:{genome:state.genome,chrom:state.chrom,start:state.start},operations:[]};
+    if(!pending.current&&!deferred.current&&(authoritative.current===expectedSequence||!recoveryJournal.current))recoveryJournal.current={baseSequence:canonical.expected,baseRevision:acknowledgedRevision,source:{genome:state.genome,chrom:state.chrom,start:state.start},operations:[]};
     recoveryJournal.current.operations.push({id:operationId,payload:canonicalPayload,expectedSequence:canonical.expected,nextSequence:canonical.next});
     recordDiagnosticTrigger(globalThis.window,'editor-retain-begin');
     const retention=retain({sequence:nextFull,parentSequence:authoritative.current,journal:recoveryJournal.current,time:Date.now()});
@@ -216,11 +229,21 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       return;
     }
     recordDiagnosticTrigger(globalThis.window,'editor-prepare-begin');
-    const draft=prepareAnalysisDraft(state,analysisDraft.current,canonicalPayload,`draft:${crypto.randomUUID()}`);
+    // Recovered journals retain exact DNA, but may not retain a verified mapping.
+    // Never invent that mapping when extending a recovered local-only draft.
+    const draft=canonical.expected!==canonicalAuthoritative&&!analysisDraft.current?.sequenceRevision
+      ?{sequence:canonical.next,sequenceRevision:null}
+      :prepareAnalysisDraft(state,analysisDraft.current,canonicalPayload,`draft:${crypto.randomUUID()}`);
     recordDiagnosticTrigger(globalThis.window,'editor-prepare-end');
     analysisDraft.current=draft;
     recordDiagnosticTrigger(globalThis.window,'editor-draft-publication');
     onDraft?.({...draft,operationId,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending'});
+    if(!maySend()||deferred.current){
+      deferred.current=true;
+      setFailed({...retention.draft,message:'Local draft retained. Resume sync, then retry to save these edits.'});
+      onApplied?.();
+      return;
+    }
     pending.current++;
     recordDiagnosticTrigger(globalThis.window,'editor-saving');
     setSaving(pending.current);
@@ -228,18 +251,24 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     const currentOperation=()=>editorOperationCurrent(lifetimeIdentity,generation,currentLifetime.current,epoch.current);
     queue.current = queue.current.catch(() => {}).then(async () => {
       if (!currentOperation()) return;
+      if(!maySend()||deferred.current){
+        deferred.current=true;pending.current--;setSaving(pending.current);
+        setFailed({...draftStorage.status().draft,message:'Local draft retained. Resume sync, then retry to save these edits.'});
+        onApplied?.();return;
+      }
       try {
         recordDiagnosticTrigger(globalThis.window,'editor-submit-queue');
         await onEdit(canonicalPayload, { expectedSequence: canonical.expected,operationId });
         if (currentOperation()) {
           pending.current--;
           setSaving(pending.current);
-          if (!pending.current) clearRetained(retention.version);
+          if (!pending.current&&!deferred.current) clearRetained(retention.version);
           onApplied?.();
         }
       } catch (error) {
         if (!currentOperation()) return;
         epoch.current++;
+        deferred.current=true;
         pending.current = 0;
         setSaving(0);
         const draft = { sequence: shadow.current, parentSequence: expectedSequence,journal:recoveryJournal.current, message: error.message, time: Date.now() };
@@ -250,7 +279,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
 
   async function retry() {
-    if(readOnly||draftStorage.status().blocked||pending.current)return;
+    if(!failed||!maySend()||draftStorage.status().blocked||pending.current||saving)return;
     const retention=retain(failed);
     if(!editorRetentionAllowsSubmission(retention)){report(retention.message);return;}
     const generation=epoch.current,capturedStorage=draftStorage;
@@ -258,17 +287,18 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     if(failed.journal){
       const recovery=recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:canonicalAuthoritative,currentSource:state});
       if(recovery.status!=='ready'){report(recovery.reason);return;}
-      try{setSaving(1);for(const operation of recovery.remaining){if(!currentOperation())return;await onEdit(operation.payload,{expectedSequence:operation.expectedSequence,operationId:operation.id});}if(!currentOperation())return;setFailed(null);recoveryJournal.current=null;capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);}catch(error){if(currentOperation())report(error);}finally{if(currentOperation())setSaving(0);}return;
+      try{retrying.current=true;setSaving(1);for(const operation of recovery.remaining){if(!currentOperation()||!maySend())return;await onEdit(operation.payload,{expectedSequence:operation.expectedSequence,operationId:operation.id});}if(!currentOperation())return;setFailed(null);deferred.current=false;recoveryJournal.current=null;capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);}catch(error){if(currentOperation())report(error);}finally{if(currentOperation()){retrying.current=false;setSaving(0);}}return;
     }
     if (authoritative.current !== failed.parentSequence) { report("The saved DNA changed. Copy the local draft and compare it before resolving this conflict."); return; }
     try {
-      setSaving(1);
+      retrying.current=true;setSaving(1);
       const old = failed.parentSequence, next = failed.sequence;
       let start = 0; while (start < old.length && start < next.length && old[start] === next[start]) start++;
       let suffix = 0; while (suffix < old.length - start && suffix < next.length - start && old.at(-1 - suffix) === next.at(-1 - suffix)) suffix++;
+      if(!maySend())return;
       await onEdit({ ...toCanonical(start, old.length - suffix, old.length), sequence: shown(next.slice(start, next.length - suffix)), transactionId: crypto.randomUUID(), strand }, { expectedSequence: shown(old) });
-      if(currentOperation()){setFailed(null);capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);}
-    } catch (error) { if(currentOperation())report(error); } finally { if(currentOperation())setSaving(0); }
+      if(currentOperation()){setFailed(null);deferred.current=false;capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);}
+    } catch (error) { if(currentOperation())report(error); } finally { if(currentOperation()){retrying.current=false;setSaving(0);} }
   }
 
   async function annotate() {
@@ -285,7 +315,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? "Read-only playback" : "Working DNA"}</small>
     </div>
     <div className="sequence-focus-status">{range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
-    <textarea id={id} ref={input} value={compositionText??visible} readOnly={readOnly || !!failed || compositionConflict || !!bulk || recoveryStatus.blocked}
+    <textarea id={id} ref={input} value={compositionText??visible} readOnly={readOnly || failureBlocksEditing || compositionConflict || !!bulk || recoveryStatus.blocked}
       rows={2} spellCheck={false} autoCapitalize="characters" autoCorrect="off" aria-label="Edit DNA bases directly"
       placeholder="Type A, C, G, T or N to create DNA"
       onFocus={() => { focused.current = true; setIsFocused(true); }} onBlur={() => { focused.current = false; setIsFocused(false); transaction.current = null; }}
@@ -295,7 +325,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         const text=event.target.value;setCompositionText(null);before.current={value:visible,start:active.start,end:active.end,type:'insertCompositionText'};edit(event);compositionEcho.current=text;
       }}
       onPaste={event => {
-        event.preventDefault(); if (readOnly || failed || bulk || compositionBlocked()) return;
+        event.preventDefault(); if (readOnly || failed&&!canEditRetained() || bulk || compositionBlocked()) return;
         const raw = event.clipboardData.getData("text"), text = raw.replace(/\s/g, "").toUpperCase();
         transaction.current = null;
         const logical=logicalTarget.current;
@@ -347,8 +377,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     {(recoveryStatus.blocked||recoveryStatus.message)&&<div role="alert" className="editor-recovery-warning"><p>{recoveryStatus.message}{recoveryStatus.blocked?' Original persisted text is retained; editing is blocked until you explicitly resolve or discard it.':''}</p>
       {recoveryStatus.raw!==null&&<button onClick={()=>download('biolens-original-recovery.txt',recoveryStatus.raw)}>Export original recovery text</button>}
       {recoveryStatus.draft&&<button onClick={()=>download('biolens-memory-recovery.json',JSON.stringify(recoveryStatus.draft))}>Export current recovery draft</button>}
-      <button disabled={readOnly||saving>0} onClick={()=>{if(readOnly||pending.current)return;if(draftStorage.discard()){setFailed(null);recoveryJournal.current=null;analysisDraft.current=null;onDraft?.(null);shadow.current=displayedAuthoritative;setSequence(displayedAuthoritative);}refreshRecovery(value=>value+1);}}>Discard retained recovery snapshot</button></div>}
-    {failed && <div role="alert">{failed.message}<button onClick={retry} disabled={saving > 0}>Retry sync</button><button onClick={() => navigator.clipboard.writeText(shown(shadow.current)).catch(report)}>Copy recovered DNA</button></div>}
+      <button disabled={readOnly||saving>0} onClick={()=>{if(readOnly||pending.current)return;if(draftStorage.discard()){setFailed(null);deferred.current=false;recoveryJournal.current=null;analysisDraft.current=null;onDraft?.(null);shadow.current=displayedAuthoritative;setSequence(displayedAuthoritative);}refreshRecovery(value=>value+1);}}>Discard retained recovery snapshot</button></div>}
+    {syncPaused&&<p role="status">Sync paused. DNA edits stay in local recovery until you resume and retry.</p>}
+    {failed && <div role="alert">{failed.message}<button onClick={retry} disabled={saving > 0||!maySend()}>Retry sync</button><button onClick={() => navigator.clipboard.writeText(shown(shadow.current)).catch(report)}>Copy recovered DNA</button></div>}
     {bulk && showBulkPreview && <div className="bulk-edit-preview" role="dialog" aria-label="Review bulk DNA edit">
       {editableBulk?<>
         <p>Replace {bulk.payload.end - bulk.payload.start} bases {validBulk?`with ${bulk.payload.sequence.length} bases`:`with an unvalidated replacement (${(bulk.replacementDraft??bulk.payload.sequence).length} characters)`}. Canonical interval [{bulk.canonicalRange.start}, {bulk.canonicalRange.end}); {bulk.strand} input strand. Review annotations before applying.</p>
@@ -361,7 +392,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         {!validBulk&&<p role="alert">Replacement draft is retained. Use only DNA IUPAC symbols; whitespace, U and gaps are not converted. The result must fit 100,000 bases.</p>}
       </>:<p role="alert">Retained edit preview has an unsupported or invalid snapshot. Export it for recovery or cancel; it cannot be applied.</p>}
       <ToolDraftStatus workspaceId={recoveryKey}/><button onClick={()=>download('biolens-retained-edit-preview.json',JSON.stringify(bulk,null,2))}>Export retained edit preview</button>
-      <button disabled={!validBulk||readOnly||!!failed||compositionText!==null||compositionConflict||saving>0} onClick={() => {if(!validBulk||readOnly||failed||compositionBlocked()||pending.current)return;if(!editorTargetMatches(bulk.context,targetContext())||shadow.current!==displayedAuthoritative){report('DNA or source changed after preview. Preview retained; cancel and select the target again.');return;}const captured=bulk;commit(bulk.payload, bulk.position, true,true,false,()=>setBulk(current=>current===captured?null:current)); }}>Apply bulk edit</button><button disabled={readOnly||saving>0} onClick={() => {if(!readOnly&&!pending.current)setBulk(null);}}>Cancel</button>
+      <button disabled={!validBulk||readOnly||failureBlocksEditing||compositionText!==null||compositionConflict||saving>0} onClick={() => {if(!validBulk||readOnly||failed&&!canEditRetained()||compositionBlocked()||pending.current)return;if(!editorTargetMatches(bulk.context,targetContext())||shadow.current!==displayedAuthoritative&&!canEditRetained()){report('DNA or source changed after preview. Preview retained; cancel and select the target again.');return;}const captured=bulk;commit(bulk.payload, bulk.position, true,true,false,()=>setBulk(current=>current===captured?null:current)); }}>Apply bulk edit</button><button disabled={readOnly||saving>0} onClick={() => {if(!readOnly&&!pending.current)setBulk(null);}}>Cancel</button>
     </div>}
     <div className="inline-annotation-controls">
       <input aria-label="Name highlighted DNA annotation" placeholder="Name highlighted sequence" value={label}

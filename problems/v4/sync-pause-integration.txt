@@ -1,0 +1,29 @@
+AUT24 sync pause integration candidate (not yet executed)
+
+App reads a stable actor/workspace pause snapshot. The footer exposes Pause
+syncing / Resume syncing and truthfully distinguishes paused status and storage
+warnings in both layouts. This local preference is separate from document state,
+navigation, job monitoring, and application replay.
+
+Recovery checks pause before every queued request, including after a lock wait.
+Direct recoverable document actions retain their immutable request before the
+last pause guard; a pause race therefore stops dispatch without dropping recovery.
+Responses already in flight still reconcile for the same current actor/workspace,
+with monotonic revision checks, even if changing pause restarted the effect.
+
+Resume restarts the durable document recovery queue. The editor's local-only
+unsent operation chain remains reviewable and uses explicit Retry sync after
+Resume. Paused typing appends durable stable-ID operations without dispatch;
+conflicting/unverified recovery is not editable merely because syncing is paused.
+Neither path discards draft text or invents an acknowledgement.
+
+Authored verification: service persistence/scope/corruption/cache/storage-event
+tests; queue pause/in-flight acknowledgement test; five mounted production-editor
+tests; both-layout browser failed-save -> pause -> local edit -> reload/reconnect
+-> resume -> exact-ID retry cases. No tests/build/browser run for this candidate
+while the independent full census remains active on frozen e52a27c.
+
+Root focused follow-up:19/19 passed1385.7866ms (pause service7, mounted editor5,
+recovery journal7). This light run occurred during the separate functional
+software-rendered census, not a quiet performance capture. No production build
+or browser verification has run for the pause candidate. Full suite remains due.

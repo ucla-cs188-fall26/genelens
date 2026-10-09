@@ -6,6 +6,7 @@ import React, {
   lazy,
   Suspense,
   useMemo,
+  useSyncExternalStore,
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
@@ -100,6 +101,7 @@ import { geneExons } from "../shared/gene-annotation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
 import * as recoveryJournal from "./recovery-journal.js";
+import {syncPauseState,setSyncPaused,subscribeSyncPause,isSyncPaused} from './sync-pause.js';
 import { useLayoutPreferences } from './use-layout-preferences.js';
 import { readLocal, splitPresentation } from '../shared/layout-preferences.js';
 import './v4.css';
@@ -259,6 +261,10 @@ export default function App() {
   // Matched priority comparisons improved frame budgets, not typing latency.
   const [automaticPublisher]=useState(()=>createAutomaticPublisher({setPresentation:setAutomaticResult,transition:startTransition,readContext:()=>automaticPublicationContext.current}));
   statusIdentity.current={workspaceId:work?.id,userId:user?.id};
+  const syncIdentity=useMemo(()=>work?.id&&user?.id?{workspaceId:work.id,userId:user.id}:null,[work?.id,user?.id]);
+  const readSyncPause=useMemo(()=>()=>syncPauseState(syncIdentity),[syncIdentity]);
+  const syncPause=useSyncExternalStore(subscribeSyncPause,readSyncPause,readSyncPause);
+  const canSyncDraft=useMemo(()=>()=>!!syncIdentity&&!isSyncPaused(syncIdentity),[syncIdentity]);
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
@@ -367,10 +373,11 @@ export default function App() {
     const recover = async () => {
       try {
         setRecoveryCount(recoveryJournal.list(identity).length,identity);
-        if (!navigator.onLine || readOnlyProject) return;
+        if (!navigator.onLine || readOnlyProject || isSyncPaused(identity)) return;
         const result = await recoveryJournal.replay({ ...identity, send: async request => {
           const response = await api(`/workspaces/${request.workspaceId}/events`, { id: request.id, revision: request.revision, type: request.type, payload: request.payload });
-          if (!cancelled && workRef.current?.id === request.workspaceId) accept(response.workspace);
+          // Pausing cancels future dispatch, not an already-sent acknowledgment.
+          if (workRef.current?.id === request.workspaceId && statusIdentity.current?.userId === identity.userId && response.workspace?.revision >= workRef.current.revision) accept(response.workspace);
           return response;
         }});
         if (!cancelled) {
@@ -387,7 +394,7 @@ export default function App() {
     };
     recover(); window.addEventListener("online", recover);
     return () => { cancelled = true; window.removeEventListener("online", recover); };
-  }, [work?.id, user?.id, online]);
+  }, [work?.id, user?.id, online, syncPause.paused]);
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const draftPending = hasPendingWorkingDraft(localDraft,work);
@@ -603,6 +610,7 @@ export default function App() {
             setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-end');
           }
+          if(recoveryRequest&&isSyncPaused({workspaceId,userId:user.id}))throw Object.assign(new Error('Syncing paused. The operation is retained locally; resume syncing to send it.'),{syncPaused:true});
           const r = await api("/workspaces/" + workspaceId + "/events", request);
           if (recoveryRequest) {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');
@@ -1659,7 +1667,7 @@ export default function App() {
             </select>
             <div className="collection-status">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online}/>
+              <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} syncPaused={syncPause.paused}/>
             </div>
           </div>
           <div className="panel-header"><h3><Layers size={14} /> Scene collection</h3><button aria-label="Close workspace controls" onClick={() => setMenuOpen(false)}><X size={14} /></button></div>
@@ -2161,7 +2169,7 @@ export default function App() {
                     {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence") && <AnchoredSequenceLens store={lensAnchors} scope={lensAnchorScope} sceneRef={sceneElement}>
                       <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" disabled={!!bulkEditPreview} title={bulkEditPreview?'Apply or explicitly cancel the retained edit preview before closing.':undefined} onClick={() => setLensOpen(false)}>×</button></header>
                       <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
-                        annotationColor={color} bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
+                        syncPaused={syncPause.paused} canSync={canSyncDraft} annotationColor={color} bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
                         onDraft={onEditorDraft}
                         strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
                         acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
@@ -2266,6 +2274,7 @@ export default function App() {
                       <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
                   </section>}
                   {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
+                    syncPaused={syncPause.paused} canSync={canSyncDraft}
                     annotationColor={color}
                     bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview} showBulkPreview={false}
                     onDraft={onEditorDraft}
@@ -2839,7 +2848,9 @@ export default function App() {
           <footer className="app-footer studio-statusbar">
             <span className="save-state">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} footer/>
+              <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} footer syncPaused={syncPause.paused}/>
+              <button onClick={()=>setSyncPaused(syncIdentity,!syncPause.paused)} disabled={!syncIdentity} title="Pause queued document writes and draft retries; navigation remains available. Already sent requests may finish.">{syncPause.paused?'Resume syncing':'Pause syncing'}</button>
+              {syncPause.error&&<span role="alert">{syncPause.error}</span>}
             </span>
             <span>
               {state.source === "SIMULATED" ? (state.syntheticReference?.unknownSequence ? "SIMULATED · unknown sequence shown as N" : "SIMULATED · synthetic sequence") : state.genome === "custom" ? "Project sequence · custom coordinates" : "UCSC reference data · source evidence mapped to working copies"} · Schematic
