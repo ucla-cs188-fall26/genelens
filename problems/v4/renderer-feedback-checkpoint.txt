@@ -1,0 +1,27 @@
+V4 renderer / attributed feedback checkpoint, 2026-10-09
+
+Integrated runtime source: cbdb218 (includes renderer optimization70f2f71).
+npm test:626/626 pass,0fail/skip/cancel,6520.1814ms.
+npm run build:terminal0,15.68s,session12783.
+Assets:index-NLSg7u7s / GenomeScene-B5GgtIja / TrainingPanel-oTLkznrn.
+
+BasePairs selection updates now recolor bonds without rebuilding instance
+matrices, glyphs or bounding spheres. Mounted production-component tests cover
+selection, theme, reverse strand, source offset and geometry changes. This is
+not yet evidence of improved browser interaction p95.
+
+Demand-only local-analysis snapshots read committed results, match exact DNA
+without publishing sequence, and expose bounded scalar identity only. Complex
+source versions are explicitly unavailable, not leaked mutable references.
+New benchmark separates source-matched committed DOM feedback from native
+EventTiming acknowledgment and RAF callbacks from physical presented frames.
+
+Review identified remaining gate validation work: operation/frame timestamp
+integrity, explicit uninstrumented status, and resource attribution must be
+checked rather than accepting asserted completeness. Assigned to v4_jobs;
+no budget pass is claimed before those changes and browser observations.
+
+Concurrent full browser regression remains frozen on17182bb, not this runtime.
+Latest agent report at this checkpoint:178 completed cases passed, partition11
+running,356 total discovery. Partial counts are not a completed-suite verdict.
+Newest runtime needs its own focused regression and quiet performance run.
