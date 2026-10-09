@@ -1475,5 +1475,32 @@ Authoritative export correction5c97ce4 and live-resource acceptance subset
   Actual frozen discovery362tests/79files. Full functional session50088 launched
   on same source/assets in20quota-awarefreshserverpartitions, explicitcompact
   fixturemode for sampling cases, no performance certification. Fullrun currently
-  pending terminal; individual reports preserved under
+  now terminal exit0:362/362 unique cases passed, all20partitions clean. Strict
+  summarizer and independent traversal confirm every expectedStatus=passed and
+  exactly one actualpassed attempt, no duplicates/reporterrors/skips/flaky cases.
+  Sum report durations979716.681ms; wall span1008334.299ms. This is partitioned
+  functional evidence, not uninterrupted-server or performance certification.
+  Individual reports preserved under
     test-results/v4-full-fh9-PlQI-5c97ce4-partN-report.json
+
+Archive source provenance follow-up9637db9
+  Captured exact9637db9 archive+matching index-Bkje5SOr/Scene-Cy7BaCRV assets
+  before executing any tests; both dependency junctions retained. Test-only
+  3e27102 overlay adds two actual UI archive provenance cases to existing two.
+  Session2291 launched after full50088 terminal,4/4passed17485.468ms, exit0;
+  no skipped/flaky/unexpected cases. Both layouts preserve stored hg38/chr11
+  context separately from displayed mm39/chr7 interval and sourceversion.
+  Stored-source context interval expectation was independently checked against
+  exporter output before browser run (owner-context window, not sourcecoverage).
+    test-results/v4-archive-Bkje5SOr-9637db9-report.json
+  Separate quiet native production-compact TIMELINE+COMPOSITOR diagnostic82061
+  terminal0, sampling1/1pass18.5s. Intel IrisXe D3D11; no CPU/PHASE/COMMIT/LoAF.
+  Trace complete:true,17953349bytes,EOF:true,truncated:false,dataLossOccurred:false,
+  incompleteWorkload:false,captureError:null. Category discovery succeeded but
+  requested cc/viz/gpu ALL absent, enabled:[]; complete base timeline cannot
+  establish missing compositor work as zero or measured photon presentation.
+  Forty interactions observed (ten each kind/layout), instrumented typingp95
+  64/120ms anddock56/40ms. Instrumentation is rejected by acceptance gate; these
+  values do not replace prior quiet measurements or certify any performance goal.
+  Full trace and metadata embedded in report, all owned runners now terminal.
+    test-results/v4-compositorcompact-Bkje5SOr-9637db9-report.json

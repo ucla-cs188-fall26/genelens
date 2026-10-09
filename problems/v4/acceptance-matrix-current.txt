@@ -5,17 +5,27 @@ Latest source integration: runtime9637db9, index-Bkje5SOr / Scene-Cy7BaCRV.
  Root714Node tests pass8505.7591ms, build19.10s. Archive source summaries now
  distinguish stored-document from displayed-evidence contexts and disclose mixed
  or conflicting identities. Original snapshots/checksum format remain intact.
- New both-layout UI provenance cases3e27102 are authored, not yet executed.
- The ongoing full362 run below remains frozen5c97ce4; it cannot certify this
+ Archive browser2291 passes4/4 in17485.468ms (test-only3e27102 overlay): both
+ layouts preserve stored hg38/chr11 provenance separately from displayed
+ mm39/chr7 interval/sourceversion, plus original inert archive round trips.
+ The completed full362 run below remains frozen5c97ce4; it cannot certify this
  later archive correction. Quiet performance and human/device gates remain open.
+ Separate9637 nativecompact timeline diagnostic82061 completed40observations;
+ requested cc/viz/gpu categories all absent despite successful discovery. Base
+ trace complete17953349bytes/no loss or truncation; not compositor coverage or
+ performance acceptance. Instrumented typing64/120ms cannot replace quiet gates.
 
 Latest functional checkpoint: runtime5c97ce4, index-fh9-PlQI / Scene-DhcwroJp.
  Root707Node tests pass5173.6886ms, build18.51s. Focus49906 passes6/6 in86.017s:
  mounted resources2, saved/historical FASTA/BED/VCF2, evidence archives2. Explicit
  test-onlyb37a532 overlay. Original81resource54105 failed final empty FASTA and
  remains preserved; corrected shared authoritative export now passes unchanged
- resource export assertions. Full362/79files currently running20quota partitions;
- no full-latest pass claim until terminal. Latest quiet performance is below.
+ resource export assertions. Full362/79files passed20quota partitions, session
+ 50088 terminal0. Strict unique union and independent exact-single-pass checks
+ passed: no duplicates/reporterrors/skips/flaky or expected-failure masking.
+ Wall span1008334.299ms, summed report durations979716.681ms. This certifies
+ that frozen functional census only, not later9637archive changes or performance.
+ Latest quiet performance is below.
 
 Current protocol-aware checkpoint: runtime81f9cbb
  - Integrated701Node tests pass4685.8942ms; build19.45s:
