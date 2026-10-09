@@ -71,3 +71,10 @@ The test now checks exact integer center AND interval against this independent
 delivered-input oracle, with trusted-contact/collider/drop guards. Ideal target
 and input error remain attached separately. No bp tolerance was widened and no
 runtime coordinate code changed. This corrected assertion still needs execution.
+
+Corrected targeted34053 (exacttestsource27fa00f, unchanged runtimeffb49d3):
+all13 evidence/pinch cases pass exactly once, including all11 pinch cases.
+Root independently audited13unique expected-pass/single-pass outcomes and no
+report errors in v4-pinchcontrols-oracle-BOv5KoZu-ffb49d3-report.json.
+Original failures remain separate evidence. No physical-device certification,
+full current-runtime census, or latency acceptance is inferred.

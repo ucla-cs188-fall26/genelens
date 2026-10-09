@@ -25,6 +25,22 @@ Evidence controls2, draft/viewer/annotation continuity3, sequence pinch4 and
 chromosome-axis pinch2 passed. These gaps are not yet accepted as fully closed.
 See evidence-retrieval-control.txt and touch-pinch-genomic-zoom.txt.
 
+Follow-up34053 (testsource27fa00f, unchanged runtimeffb49d3) passes all13 unique
+cases exactly once, no report errors/skips/retries; root independently audited
+test-results/v4-pinchcontrols-oracle-BOv5KoZu-ffb49d3-report.json. Diagnostic
+delivered-coordinate evidence explains the original atlas discrepancy; corrected
+assertion requires exact integer interval/center, not wider tolerance. This is
+targeted feature coverage, not a full current-runtime census or physical touch
+certification. AC42 and external gates remain open.
+
+Next fresh source audit found additional implementation gaps under active work:
+AUT02 search results retained track identity but omitted it from suggestions;
+AUT06/07 subdivided source rows could hide mixed child versions under an unknown
+parent and inherited parent retrieval metadata; AUT08 actual VCF import staging
+did not supply available immutable baseline for record-specific REF review.
+Later variant interpretation already rejects mismatches; no silent DNA rewrite
+was found. These findings qualify earlier I/D rows until fixed and verified.
+
 Frozen41f0a08/runtime25ca7ae full functional census10683 is terminal exit0:
 408/408 unique exact single passes,94files,23fresh-server partitions; no skips,
 retries, duplicates, report errors or nonpasses. Root independently audited
