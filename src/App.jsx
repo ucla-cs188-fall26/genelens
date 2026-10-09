@@ -1709,7 +1709,7 @@ export default function App() {
             </div>
           )}
           {unresolvedResume?.workspaceId===work?.id && (
-            <div className="toast notice" role="status" aria-label="Unresolved previous target">
+            <div className="toast notice resume-notice" role="status" aria-label="Unresolved previous target">
               <details><summary>Previous target unresolved: {unresolvedResume.reason}</summary>
                 <p>Prior context is retained below. No old coordinates were applied. Draft recovery is separate.</p>
                 <pre style={{maxHeight:200,overflow:'auto',whiteSpace:'pre-wrap'}}>{JSON.stringify(unresolvedResume.priorContext,null,2)}</pre>
