@@ -1383,3 +1383,24 @@ Edit-only copy-on-write checkpoint328f7b8
   ended after terminal; proven model-copy reduction does not establish typing
   improvement. All reports/source/assets preserved, user PNGs untouched.
     test-results/v4-compactphase-Bop_MjCi-328f7b8-report.json
+
+Checkpointca72aaf: focused correctness and unchanged compact workload
+  Exactca72aaf archive with index-C4Sgc2FD / GenomeScene-_HALq9d9 /
+  TrainingPanel-4v8QzS-X / worker-C293VYb6. Root695Node pass4622.0437ms,
+  build18.89seconds. Focus53138 passes13/13 in35.7s (automatic8, reference
+  ownership2, compoundrecovery3). No retries/fixture changes/runtime edits.
+    test-results/v4-focus-C4Sgc2FD-ca72aaf-report.json
+  Quiet explicitproduction-compact native84504 sampling1pass14.6s, actual
+  IrisXeD3D11, all diagnostic flagsunset. StrictgateEXIT1 typing64/112ms
+  upper68/116, dockgroupspass. Separate compact schema32843 sampling1pass56.5s,
+  all100windows valid. Feedback69.7/77ms passes100; editRAF0.921502/0.925926
+  fails0.95 both; standalone localgateEXIT1. No scope/protocol substitutions.
+    test-results/v4-nativecompact-C4Sgc2FD-ca72aaf-report.json
+    test-results/v4-schemacompact-C4Sgc2FD-ca72aaf-report.json
+  Root-requested separate compact nativePHASE8397 sampling1pass14.8s;
+  attributionComplete=true, incomplete=false. Native160calls, runtime962render/
+  651commit/401trigger/39worker; zero drops/errors. No otherdiagnostic flags.
+  This is instrumented attribution only, never acceptance. All runners ended;
+  quietwindow released. Explicit route mocks do not establish realserver latency,
+  and neither quietgate passed. Latest full regression remains held by root.
+    test-results/v4-compactphase-C4Sgc2FD-ca72aaf-report.json

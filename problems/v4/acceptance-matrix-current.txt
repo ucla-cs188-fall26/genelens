@@ -1,7 +1,23 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Current protocol-aware checkpoint: runtime328f7b8 (edit-only copy-on-write)
+Current protocol-aware checkpoint: runtimeca72aaf
+ - Integrated695Node tests pass4622.0437ms; build18.89s:
+   index-C4Sgc2FD / GenomeScene-_HALq9d9 / TrainingPanel-4v8QzS-X.
+ - Focus53138 passes13/13 (automatic8, reference ownership2, compound3),35.7s.
+ - Quiet production-compact native84504: typing64/112ms (upper68/116), both
+   fail<50ms; dock passes. Report v4-nativecompact-C4Sgc2FD-ca72aaf-report.json.
+ - Quiet compact schema32843:100valid windows, feedback69.7/77ms passes100;
+   editRAF0.921502/0.925926 both fail0.95. Report
+   v4-schemacompact-C4Sgc2FD-ca72aaf-report.json. Both strict gates EXIT1.
+ - Separate compact PHASE8397: native160calls, render962/commit651/trigger401/
+   worker39, zero drops/errors, attributionComplete=true. Report
+   v4-compactphase-C4Sgc2FD-ca72aaf-report.json. Instrumented, not acceptance.
+ - Scientific scope and explicit mocked compact protocol unchanged. No claim
+   of demonstrated typing compliance or real-server latency. Prior measurements
+   retained below; latest full regression awaits separate scheduling.
+
+Previous protocol-aware checkpoint: runtime328f7b8 (edit-only copy-on-write)
  - Integrated693Node tests pass4469.9036ms; build19.71s:
    index-Bop_MjCi / GenomeScene-Dx_TNWAc / TrainingPanel-BljLKrGM.
  - Focused30/30 pass in two fresh-server partitions: collaborative undo4,
@@ -345,8 +361,8 @@ AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
 AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
   complete sample counts, requests, workers, RAF, memory proxies and native GPU.
   Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
-  Latest production-compact mock on328f7b8 fails typing64/128ms (upper68/132),
-  and both editRAF fractions0.900000/0.918644; feedback69.2/64.9ms passes<100.
+  Latest production-compact mock onca72aaf fails typing64/112ms (upper68/116),
+  and both editRAF fractions0.921502/0.925926; feedback69.7/77ms passes<100.
   See protocol-aware checkpoint above for exact reports and actual-server caveat.
   Following figures are the preceding, separately retained legacy fixture mode:
   Latest quiete2c10dc keyboard timing56/120ms misses p95<50ms
