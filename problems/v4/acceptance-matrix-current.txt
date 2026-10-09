@@ -13,10 +13,11 @@ Test names below refer to e2e/ unless prefixed tests/. All AC01–27 map respect
 to AUT01–27. Layout and cross-cutting mappings are explicit below.
 
 Checkpoint boundary (do not combine different runtimes into one certification)
-- Current source25ad782: root full Node792/792 pass5000.9991ms; integrated
-  build58306 running at this checkpoint. AUT04 source-qualified selection and
-  native selection fixes are newer than the frozen browser results below.
-  New catalog browser2 remain pending; no new full-browser claim.
+- Current runtime25ad782: root full Node792/792 pass5000.9991ms; build exit0
+  19.80s, assets index-wqPtYmLU / Scene-CfVMc4h0 / Training-D8NM9X2B / worker-C0k.
+  New targeted6 exact passes in19.432713s plus strict44 guards across4 partitions
+  establish50 unique exact passes, no report errors. This includes catalog2 UI
+  cases. It is a focused checkpoint, not a new full-browser pass.
 - Runtime 3f074c9: 783 Node tests pass; production build 19.66s;
   index-DXiaOSed / Scene-C3xB7q9_. Original scene diagnostic 4 complete, separate
   stationary-hover Html diagnostic 2 complete, and focused regression 37 pass.
@@ -35,12 +36,13 @@ Checkpoint boundary (do not combine different runtimes into one certification)
   Eight related resource/pending/partial cases passed separately. Earlier
   fixture failures are preserved, not relabeled passes. These cases and the
   new counter code are not included in the older frozen 3f full384 verification.
-- Latest quiet measurement is c5befee, NOT 3f: RTX3070Ti Laptop D3D11, forward
-  production-compact mock acknowledgment, diagnostics off. Native typing p95
-  Studio/Immersive 32/48ms; dock 48/32ms. Strict gate FAILS because the 48ms
-  quantization upper bound is 52ms. Schema proxy feedback 49/58.5ms and frame
-  fractions pass. AC42 remains OPEN. New 3f quiet timing has not been measured.
-  Reports: test-results/v4-forward-{native|schema}-DUd88ebf-c5befee-report.json.
+- Latest quiet measurement is25ad782: RTX3070Ti Laptop D3D11, Chrome156,
+  forward production-compact mock acknowledgment, diagnostics off. Native40
+  complete: typing p95 Studio/Immersive48/48ms; dock48/40ms. Strict gate FAILS
+  because48ms quantization upper bound is52ms. Schema100 gate passes: feedback
+  51.9/54.4ms; edit RAF<=33ms fractions .980830671/.977491961; no fallback GETs
+  or timeouts. AC42 remains OPEN. Earlier c5 timings are historical, not latest.
+  Reports: test-results/v4-forward-{native|schema}-wqPtYmLU-25ad782-report.json.
   Mock acknowledgment shape matches compact protocol; real disk/network latency
   is not measured by that fixture.
 
@@ -51,12 +53,13 @@ AC02 AUT02 I/D — Latest-only search, explicit choice, composition guard:
   v4-continuity and v4-gesture-cancellation.
 AC03 AUT03 I/D — Edited/annotated construct A survives browsing B and return:
   v4-continuity, v4-reference-ownership.
-AC04 AUT04 I/P — Catalog/sample/support/source controls and validated adapters:
+AC04 AUT04 I/D — Catalog/sample/support/source controls and validated adapters:
   v4-evidence, tests/evidence-routes. Not exhaustive live hub/schema metadata.
   Source-qualified selection25ad782 fixes same-ID cross-assembly reuse and
   preserves legacy IDs/pins/samples; UI/server Core selector is shared. Focused
-  route/identity/archive18 pass; new both-layout catalog2 browser pending.
-  See source-qualified-catalog.txt. Status remains I/P, not upgraded by units.
+  route/identity/archive18 pass and both-layout catalog2 UI cases now pass on
+  25ad782, with related guard coverage. See source-qualified-catalog.txt for
+  mocked-UI versus real-route scope; not exhaustive provider/schema certification.
 AC05 AUT05 I/D — Enabled evidence source identity and viewport loading:
   v4-evidence, tests/evidence-viewport/cache/broker; no implicit DNA replacement.
 AC06 AUT06 I/D — Bounded completion/retry and honest coverage:

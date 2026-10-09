@@ -29,15 +29,24 @@ coexistence, settings full-spread, deliberate reselect, wrong assembly rejection
 provider identity, removal, archive, unknown identity and array-target exclusion.
 Browser two-layout test uses explicit synthetic catalog HTTP fixtures to isolate
 UI source/sample/pin behavior; actual server resolution is independently tested.
-Browser execution pending. No migration, provider request or scientific work is
+No migration, provider request or scientific work is
 performed merely by importing the new helpers.
 
 Verification boundary: focused18/18 pass690.2533ms across
 tests/evidence-source-identity.test.js, evidence-routes.test.js,
 evidence-viewport.test.js, archive-track-source.test.js, project-archive.test.js.
-Root current25ad782 full Node792/792 pass5000.9991ms. Integrated build58306 is
-running at this checkpoint; no build result claimed here. New two-layout
-v4-source-qualified-catalog browser cases are authored/syntax-checked, not run.
+Root current25ad782 full Node792/792 pass5000.9991ms; integrated build exit0
+19.80s, assets index-wqPtYmLU / Scene-CfVMc4h0 / Training-D8NM9X2B / worker-C0k.
+New two-layout v4-source-qualified-catalog browser cases pass in the targeted6
+exact-pass group (19.432713s). Additional strict44 guards across4 partitions
+give50 unique exact passes without report errors. This is focused coverage,
+not a new full-browser certification; frozen3f full384 remains older scope.
 UI cases use explicit mocked catalog/event HTTP fixtures, not live provider
 certification; actual server qualification/settings behavior has route coverage.
 Older3f full384 and0e resource/lifecycle reports do not include this fix.
+
+Current quiet25ad782 timing is separate evidence, not a catalog correctness
+claim: RTX3070TiD3D11/Chrome156 native40 complete; typing48/48ms and dock48/40ms
+fail strict50ms due52ms quantization upper bound. Schema100 passes feedback
+51.9/54.4ms and editRAF .980830671/.977491961; no fallback GETs/timeouts.
+Reports v4-forward-{native|schema}-wqPtYmLU-25ad782-report.json. AC42 remainsOPEN.
