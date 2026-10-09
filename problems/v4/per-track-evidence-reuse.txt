@@ -1,0 +1,34 @@
+Per-track evidence projection reuse experiment
+
+The original viewport reader keyed the whole tracks array, maxima Map and guide
+array. Automatic layer insertion/removal recreated those containers even while
+the measured track objects themselves remained identical. This reprojected every
+measured lane and prevented the existing memoized lane content from reusing its
+unchanged props.
+
+The reader now retains only the immediately previous call's visible immutable
+track references and projections. Each entry depends on viewport bounds, limit,
+whether an explicit maxima map was supplied, that track's exact maximum scalar,
+and (only for guide-site tracks) the relevant run's suppression IDs. Filtering by
+overlays/excludeGenes happens every call. Original ordering and duplicate track
+objects/IDs remain in output; removed/hidden objects leave the cache immediately.
+New track/source/scale/feature objects never reuse by ID or guessed content.
+
+Selection reuse may span reordered or augmented projection arrays only when the
+individual projection object is identical and every selected output field and
+actual feature/overflow reference/order still matches. Limit/fullOverflow changes
+invalidate this reuse. There is no global cache, scientific deferral, smaller
+evidence scope, threshold change or Canvas bridge.
+
+The original projectViewportEvidence and selectViewportEvidence are unchanged
+and remain exact-value test oracles. Tests show two measured projections execute
+twice on initial input, only the newly added scientific track executes on addition,
+and neither measured projection executes on removal/reordering. A removed track
+executes again upon return. Further cases cover duplicate IDs, source/scale
+metadata, all viewport dependencies, guide filtering, undefined/zero maxima,
+selection injection/deselection, overflow and independent reader lifetime.
+
+Focused cache and mounted lane suites pass 12/12. This establishes preserved
+outputs and eliminated repeated projection calls, not browser latency or overall
+AC42 performance compliance. Separate coordinated functional/quiet captures are
+required before drawing runtime performance conclusions.
