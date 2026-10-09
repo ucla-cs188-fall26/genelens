@@ -18,6 +18,7 @@ const end=source.indexOf('export default function AutomaticAnalysis(',start);
 assert.ok(start>=0&&end>start);
 const imports=[
   ['{bindLocalResult,localExecutionKey as originalExecutionKey,transcriptModel}','automatic-analysis.js'],
+  ['{bindSelectionOnlyResult}','selection-only-binding.js'],
   ['{createLatestOnlyController}','latest-only-controller.js'],
   ['{transcriptSelectionKey}','transcript-selection.js'],
   ['{transcriptReferenceIntervals,localReferenceRequestIdentities}','transcript-reference.js'],
@@ -27,7 +28,7 @@ const imports=[
 const workerURL="new URL('./automatic-analysis.worker.js',import.meta.url)";
 const hook=source.slice(start,end);
 assert.equal(hook.split(workerURL).length,2);
-const body=`import {useEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+const body=`import {useEffect,useLayoutEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 ${imports}
 const EMPTY_MODELS=[],EMPTY_SEGMENTS=[];
 export const measurements={keyCalls:0};
