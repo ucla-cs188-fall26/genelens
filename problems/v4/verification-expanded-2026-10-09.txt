@@ -953,3 +953,44 @@ Pretrained recorded-computation checkpoint a5b59a4
   real native edit/note in A, search B, return to exact edited A with source,
   sequenceRevision, annotations and single-edit history preserved bothlayouts.
     test-results/v4-browse-return-D_MYpb5s-a5b59a4-report.json
+
+Combined replay notification-loop fix verification
+  The first field-store-only fix b62c0e2, snapshot ba2fe6d and production
+  index-DU0Xm0ym, did not resolve the browser regression: session51249 exited1,
+  four pretrained cases failed. Original failures are retained in
+    test-results/v4-storefixed-DU0Xm0ym-ba2fe6d-report.json
+  Root separately reproduced the workspace-jobs live Map iteration loop:
+  snapshot readers update LRU order while suspend iterated the same Map.
+  Snapshot iteration of that Map and notification Sets was added in be25a4a.
+  Immutable be25a4a snapshot, index-C2g4u6dt / GenomeScene-BwfUcPu5 /
+  TrainingPanel-BUKNqxMj / AlphaFoldPanel-CPDqOZYU, reran all four unchanged
+  pretrained browser cases. Session12538 exited0, 4/4 passed in13.1seconds.
+  Both layouts verify same-ID lost-ack recovery, exact stored exports, historical
+  seeking and suppression of late live results/monitor refresh during replay.
+    test-results/v4-jobsfixed-C2g4u6dt-be25a4a-report.json
+  Follow-up history46 first launch94595 used incorrect environment variable
+  names and therefore selected development mode. It was stopped at case1;
+  that aborted attempt is not production evidence. Corrected fresh-data
+  production invocation91508 uses BIOLENS_E2E_PRODUCTION=1 and port3111;
+  its separate report is v4-history46-production-C2g4u6dt-be25a4a-report.json.
+  Corrected production session91508 exited0: 46/46 passed, zero skipped/flaky/
+  unexpected, 74.949seconds. This covers all17 optimization and3 research tool
+  historical snapshots in both layouts, AF captured input/output exports2,
+  Training historical inputs2 and actual-server construct browse/return2.
+
+Trigger + commit + timeline diagnostic on combined-fix runtime
+  Same immutable be25a4a source and C2g4u6dt/BwfUcPu5 assets. After functional
+  completion, root/local confirmed no competing builds/tests/profiles.
+  Native session24148 exited0: one sampling test passed in20.677seconds.
+  Actual renderer: Intel Iris Xe via ANGLE Direct3D11, Chromium156.0.8078.4.
+  BIOLENS_TIMELINE_TRACE=1 and BIOLENS_COMMIT_TRACE=1; CPU profiling disabled.
+  Timeline complete:20,040,382bytes, EOFtrue, no loss/truncation/capture error.
+  Component collector:570commits, zero dropped;257triggers, zero dropped.
+  All40 expected discrete interactions completed and produced observations.
+  Instrumented observed-only p95: Studio typing120ms/dock40ms, Immersive
+  typing152ms/dock40ms. These diagnostic timings are NOT target certification;
+  neither complete sampling nor a passing harness establishes AUT42 compliance.
+  Report includes raw timeline, metadata and commit/trigger observations:
+    test-results/v4-triggerdiagnostic-C2g4u6dt-be25a4a-report.json
+  Offline trigger attribution assigned to local agent; root notified measurement
+  terminal before any later build/test work resumed.
