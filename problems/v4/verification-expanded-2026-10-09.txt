@@ -994,3 +994,39 @@ Trigger + commit + timeline diagnostic on combined-fix runtime
     test-results/v4-triggerdiagnostic-C2g4u6dt-be25a4a-report.json
   Offline trigger attribution assigned to local agent; root notified measurement
   terminal before any later build/test work resumed.
+
+Action-status isolation functional checkpoint cada89a
+  Immutable source cada89a, root matching production assets index-FwTiWREK /
+  GenomeScene-DBt3CM11 / TrainingPanel-5Eyl26VR / AlphaFoldPanel-DmbFcAs4.
+  Snapshot includes both dependency junctions; fresh production3111 data for
+  each partition. Root reported618Node tests and18.80second build successful.
+  PartA session51056 exited1:19/21 passed in36.9seconds. Native orientation/
+  replacement4, compact recovery8 and original editor boundary/viewport/native
+  typing7 pass. Both new A10 cross-geometry cases fail before any drag: assumed
+  empty world point [0,4.5,0] returned3 scene intersections instead of0.
+  This is retained as an unverified empty-space fixture precondition, not proof
+  of cross-geometry selection failure or success. Jobs agent investigating.
+    test-results/v4-statusA-FwTiWREK-cada89a-report.json
+  PartB session42810 exited0:14/14 passed in54.5seconds, including compound
+  recovery3, actual pending-draft graphics loss2, maximum dock desktop/mobile
+  recovery reachability4, mixed40 quick run1 and guarded proposal application4.
+    test-results/v4-statusB-FwTiWREK-cada89a-report.json
+  A10 diagnostic-only test7efa7db copied to the same snapshot: Studio1failed,
+  retaining strict zero-intersection requirement. Attachment proves original
+  ray hits Line2 plus two LineSegments at z=-4, all genomic identities null;
+  four alternative rays each hit two LineSegments. No selection drag executes.
+  This supports background-grid diagnosis, not a cross-geometry passing claim.
+    test-results/v4-A10diagnostic-FwTiWREK-cada89a-report.json
+
+  Quiet native uninstrumented session42467 exited0: sampling1passed15.5seconds.
+  CPU, commit and timeline flags explicitly0. ActualIntelIrisXe D3D11;40/40
+  observed interactions, zero missing. Strict gate EXIT1: Studio typing p9572ms
+  upperquantization76ms; Immersive128ms upper132ms. Dock40/32ms upper44/36ms
+  pass the discrete gate, but overall AUT42 remains missed. No target waiver.
+    test-results/v4-eventtiming-FwTiWREK-cada89a-report.json
+  Separate trigger+commit+timeline session91373 exited0, sampling1pass19.2s.
+  Complete19,089,833byte trace, no loss/truncation;479commits and259triggers,
+  both zero dropped. Instrumented diagnostic is not certification/comparable
+  latency acceptance. Root/local/jobs held heavy work during both measurements;
+  terminal clearance sent before unit checks or later builds resumed.
+    test-results/v4-triggerdiagnostic-FwTiWREK-cada89a-report.json
