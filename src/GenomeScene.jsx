@@ -15,7 +15,7 @@ import {createViewportEvidenceReader,selectViewportEvidence,prioritizeEvidence a
 import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
-import {transcriptDisplayIdentity,transcriptDisplaySegments,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
+import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplaySegments,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
@@ -89,9 +89,9 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom;
   const genes=useMemo(()=>{
     const named=new Map();
-    for(const gene of [...(matches?chromosomeOverview.genes||[]:[]),...(data?.tracks||[]).filter(track=>track.kind==="genes").flatMap(track=>track.features||[])]){
+    for(const gene of [...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind==="genes").flatMap(track=>(track.features||[]).map(gene=>({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}})))]){
       if(gene.end<=min||gene.start>=max)continue;
-      const identity=transcriptDisplayIdentity(gene),old=named.get(identity);
+      const identity=transcriptSourceIdentity(gene),old=named.get(identity);
       if(!old||geneExons(gene).length>geneExons(old).length)named.set(identity,gene);
     }
     return [...named.values()].sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
@@ -108,7 +108,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
       const candidateStart=Number(gene.details?.txStart??gene.details?.chromStart??gene.start),candidateEnd=Number(gene.details?.txEnd??gene.details?.chromEnd??gene.end);
       const transcriptStart=Number.isFinite(candidateStart)?candidateStart:gene.start,transcriptEnd=Number.isFinite(candidateEnd)?candidateEnd:gene.end;
       const feature={...gene,kind:"Gene structure",description:`Transcript ${transcriptDisplayIdentity(gene)}. Thick CDS and thin UTR parts use declared coding bounds; outlined exons have unknown or noncoding status. Connecting line represents introns. If exon metadata is unavailable, only gene boundaries are shown.`};
-      return <group key={transcriptDisplayIdentity(gene)} position={[0,y,0]}>
+      return <group key={transcriptSourceIdentity(gene)} position={[0,y,0]}>
         {transcriptEnd>min&&transcriptStart<max&&<Line points={[[x(Math.max(min,transcriptStart)),0,0],[x(Math.min(max,transcriptEnd)),0,0]]} color={color} lineWidth={2}/>}
         <Html position={[x(Math.max(min,gene.start)),.55,.4]} style={{whiteSpace:"nowrap"}}>
           <button onClick={()=>onSelect(feature)} style={{color:color.getStyle(),fontSize:13,fontWeight:700,background:"#242b31",border:"1px solid #52616a",padding:"4px 8px",borderRadius:3,cursor:"pointer"}}>
@@ -380,8 +380,8 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const geneMarkers=useMemo(()=>{
     const genes=new Map();
     for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of [...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary')){
-      const identity=transcriptDisplayIdentity(feature),previous=genes.get(identity);
-      if(!previous||feature.end-feature.start>previous.end-previous.start)genes.set(identity,{...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end});
+      const record={...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}},identity=transcriptSourceIdentity(record),previous=genes.get(identity);
+      if(!previous||record.end-record.start>previous.end-previous.start)genes.set(identity,record);
     }
     return [...genes.values()];
   },[projectedTracks]);
@@ -493,7 +493,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       <Html position={[0,-2.35,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:12,color:view.theme==="light"?"#435669":"#a5b6c3"}}>
         {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":detail.labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
       </Html>
-      {prioritizeTranscripts(geneMarkers,selectedFeature,6).map((gene,index)=><GeneSpanMarker key={transcriptDisplayIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
+      {prioritizeTranscripts(geneMarkers,selectedFeature,6).map((gene,index)=><GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
       {geneMarkers.length>1&&<Html position={[0,5.8,.4]} center><OverflowChoice records={geneMarkers} recordLabel={transcriptDisplayLabel} label={`${geneMarkers.length} transcripts · up to 6 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
       {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
       <EvidenceLanes tracks={projectedTracks} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>

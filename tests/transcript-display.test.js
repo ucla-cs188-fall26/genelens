@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {transcriptDisplaySegments,transcriptDisplayIdentity,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
+import {transcriptDisplaySegments,transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 
 const feature=()=>({id:'source-record',name:'GENE',strand:'+',anchor:{coordinateDomain:'reference',assembly:'hg38',contig:'chr1',start0:100,end0:200,revision:'source-v1'},details:{name:'tx1',exonStarts:'100,160,',exonEnds:'130,200,',cdsStart:110,cdsEnd:180}});
 test('genePred parts distinguish exact CDS/UTR/source exon identity without inventing phase',()=>{
@@ -41,7 +41,13 @@ test('unresolved empty CDS does not assert noncoding and picked descriptions dis
 });
 test('idless same-name same-locus alternative selection retains exact source identity, never display-label identity',()=>{
   const records=['tx1','tx2','tx3'].map(name=>{const f=feature();delete f.id;f.details.name=name;return f;});
-  const selected=records[2],label=transcriptDisplayLabel(selected);assert.equal(label,'GENE · tx3');assert.equal(selected.name,'GENE');
+  const selected=records[2],label=transcriptDisplayLabel(selected);assert.equal(label,'GENE · tx3 · source-v1');assert.equal(selected.name,'GENE');
   assert.deepEqual(prioritizeTranscripts(records,{...selected},2),[selected,records[0]]);
-  assert.deepEqual(prioritizeTranscripts(records,{transcriptId:'tx3',details:{segmentType:'CDS'}},2),[selected,records[0]]);
+  assert.deepEqual(prioritizeTranscripts(records,transcriptDisplaySegments(selected)[0],2),[selected,records[0]]);
+});
+test('same accession and locus from distinct tracks/releases retain separate identity and exact picked backlink',()=>{
+  const records=[['trackA','v1'],['trackB','v1'],['trackB','v2']].map(([track,sourceVersion])=>({...feature(),id:`record-${track}`,provenance:{source:'UCSC',track,sourceVersion}}));
+  assert.equal(new Set(records.map(transcriptSourceIdentity)).size,3);assert.equal(new Set(records.map(transcriptDisplayIdentity)).size,1);
+  for(const record of records){const part=transcriptDisplaySegments(record)[0];assert.equal(part.sourceRecordKey,transcriptSourceIdentity(record));assert.deepEqual(part.provenance,record.provenance);assert.deepEqual(prioritizeTranscripts(records,part,1),[record]);assert.match(transcriptDisplayLabel(record),new RegExp(record.provenance.track));}
+  const unnormalized=records.map(({id,provenance,...record})=>({...record,transcriptSource:{track:provenance.track,sourceVersion:provenance.sourceVersion}}));assert.equal(new Set(unnormalized.map(transcriptSourceIdentity)).size,3);
 });
