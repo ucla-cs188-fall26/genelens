@@ -62,3 +62,13 @@ tests/automatic-analysis-hook.test.js. Both pass.
 No magnitude claim until separate quiet measurement. Earlier CPU catalog
 samples corroborate that this work executes, but neither that profile nor
 this LoAF report establishes it as the sole or dominant remaining bottleneck.
+
+Integrated checkpoint for runtime8a65404
+ - npm test:659/659 pass,0failed/skipped/cancelled,5585.5192ms.
+ - npm run build: session19583 terminal0,19.87s; index-39lTfkwa /
+   GenomeScene-XtvS-kPI / TrainingPanel-DC4mbCji.
+ - Earlier-runtime full356 regression39786 remains live on its separate frozen
+   b277391 snapshot. It is not verification of this memo change. New focused
+   browser and quiet native/schema2 measurements are queued after it terminates.
+ - Concurrent AC43 test-only work was not part of this runtime commit or build
+   claim. Four user-modified artifact PNGs remain untouched.
