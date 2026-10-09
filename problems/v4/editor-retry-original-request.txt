@@ -34,3 +34,10 @@ Build19.47s passed index-D5YXQZQq / GenomeScene-qpFSWHr8.
 Browser regression now also requires exactly one revision across repeated edit
 attempts and more than one attempt, in addition to one operation ID and one saved
 edit. This fixed runtime has not yet been browser-verified.
+
+Follow-up98492 on frozene52a27c + matching dist:13/13 unique exact single passes,
+73698.957ms, no report errors/skips/retries. Root independently audited report
+test-results/v4-draftstyle-fixed-D5YXQZQq-e52a27c-report.json. Both draft cases
+pass original-ID/revision and exactly-one authoritative edit assertions; annotation
+style and existing compound recovery/draft-publication guards pass. All13 traces
+retained; browser/server stopped. This is targeted coverage, not a full census.

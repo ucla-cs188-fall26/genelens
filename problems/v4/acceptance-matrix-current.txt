@@ -4,6 +4,15 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Latest runtimee52a27c fixes retained-editor retry after history/panel revisions:
+reuse the exact stored request parent, not a new revision for its existing ID.
+Strict journal payload/conflict checks remain. Full Node893/893 passed5417.9563ms;
+build19.47s index-D5YXQZQq/Scene-qpFSWHr8. Frozen targeted98492 passes13/13 unique
+single attempts,73698.957ms, errors0, root independently report-audited. Both-layout
+annotation style and intended-draft/history/retry cases now pass. Original failures
+and causal trace are preserved; see editor-retry-original-request.txt. Full census
+for this runtime, AC42 and external validation gates remain outstanding.
+
 Runtime29655ab now implements annotation placement color reuse, live intended-draft
 history comparisons and explicit inspector GC denominator labeling. Full Node
 891/891 passed5404.0525ms; build19.50s passed index-BpXyIChs/Scene-u4L3XfQ2.
