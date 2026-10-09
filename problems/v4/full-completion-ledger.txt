@@ -2,6 +2,37 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Newestb193120 includes d8358d0 memo/accessibility changes and trusted execution
+outcomes. Root full522/522 Node tests passed3943.1129ms; build18.75seconds:
+index-Dkkn1dye / GenomeScene-CQIafqe7 / CSS-J8nL6YuH.
+Real local-worker tests cover Optimal/Infeasible/Feasible route/No route found,
+confirmed timeout termination, no spoofing of private server outcome proof,
+pre-dispatch consent/save failures with zero fetches, and ambiguous provider503.
+Final persistence failure preserves known execution/output with an explicit
+unconfirmed persistence warning; no durable-restart success is inferred.
+Earlier519/520 failures are resolved with trusted pre-network rejection markers;
+unchanged AlphaFold consent route now passes. Browser integration and quiet
+timing for this new build remain pending. Previous68pass belongs to67fac83.
+
+Current integration work (not yet browser-verified):d8358d0 memoizes exact local
+analysis keys synchronously, adds keyboard/click card positioning and derives
+dock clearance from inspector width.16 focused dependency/binding tests pass.
+Local-solver execution/feasibility separation and trusted pre-dispatch rejection
+proof are in progress. Full unit runs initially519/520 twice: AlphaFold consent
+route expected202 but got409 because prior no-consent rejection was labeled
+unknown. Correcting the proven pre-network boundary, not weakening the route
+test or restoring HTTP-status guessing. No full-pass claim for this integration.
+
+Frozen67fac83/CM5BAAz focused24/24 passed48.803seconds; separate tool-parity
+44/44 also passed. These are68 distinct cases across two batches, not a full-suite
+run. Include native toolbar zoom, mobile focus visibility, raw draft/scalar input
+preservation, reference cards/scales, unknown-job reload recovery and producer
+lineage. CPU-marker diagnostic follows; no new native timing success claim.
+Further root review found local solver result statuses such as Optimal/Infeasible
+can be mistaken for unknown execution by durable dispatch; solver feasibility and
+execution completion need separate trusted states. Fix in progress with real
+solver coverage rather than relying on mocked parity outputs.
+
 Latest67fac83 source builds successfully19.04seconds (index-CM5BAAz- /
 GenomeScene-BpXj_LSJ / CSS-BFKF_8aH). Full508 Node tests passed3932.8664ms;
 one later legacy-missing-status test passed in a separate5-case focused run.
