@@ -2,6 +2,7 @@
 const labels=new Set(['App','GenomeScene','Molecule','BasePairs','InlineSequenceEditor','AutomaticAnalysis']);
 const types=new Set(['render','commit','worker','trigger']);
 export const diagnosticTriggerLabels=new Set(['editor-range','editor-retain-begin','editor-retain-end','editor-prepare-begin','editor-prepare-end','editor-draft-publication','editor-saving','editor-submit-queue','action-pending-increment','action-dispatch','action-pending-decrement','action-journal-begin','action-journal-end','ack-recovery-begin','ack-recovery-end','ack-workspace-begin','ack-workspace-end','ack-apply-begin','ack-apply-end','automatic-result-publication','ack-draft-clear']);
+for(const label of ['editor-storage-read-begin','editor-storage-read-end','editor-codec-begin','editor-codec-end','editor-storage-write-begin','editor-storage-write-end'])diagnosticTriggerLabels.add(label);
 const operation=value=>/^(?:(?:Studio|Immersive)-(?:key|click)-\d{1,3}|operation-\d{1,3})$/.test(value||'')?value:null;
 const instance=value=>['main','lens','dock'].includes(value)?value:'main';
 const active=host=>host?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true?host.__BIOLENS_PHASE_DIAGNOSTIC__:null;

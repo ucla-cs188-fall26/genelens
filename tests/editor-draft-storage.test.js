@@ -4,6 +4,37 @@ import {decodeEditorDraftSync,encodeEditorDraftSync,EDITOR_DRAFT_SCHEMA} from '.
 const source={genome:'custom',chrom:'x',start:0};
 function draft(id='op',base='AAAA',replacement='T'){const sequence=replacement+base.slice(1),payload={start:0,end:1,sequence:replacement,transactionId:'typing'};return {sequence,parentSequence:base,time:1,journal:{source,baseSequence:base,baseRevision:1,operations:[{id,payload,expectedSequence:base,nextSequence:sequence}]}};}
 function storage(){const data=new Map(),writes=[];return {data,writes,getItem:key=>data.get(key)??null,setItem(key,value){writes.push(value);data.set(key,value);},removeItem:key=>data.delete(key)};}
+
+test('retention subphase diagnostics preserve bytes, failures and no-payload bounded records',()=>{
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'window');
+ const labels=['editor-storage-read-begin','editor-storage-read-end','editor-codec-begin','editor-codec-end','editor-storage-write-begin','editor-storage-write-end'];
+ const run=(enabled,failure)=>{
+  let clocks=0;const collector={enabled,operationId:'Studio-key-0',records:[],counts:{},dropped:{},errors:[]};
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{__BIOLENS_PHASE_DIAGNOSTIC__:collector,performance:{now(){clocks++;if(failure==='clock')throw Error('clock unavailable');return clocks;}}}});
+  const backend=storage(),controller=createEditorDraftStorage({storage:backend,key:'private-key',source});
+  const value=draft();
+  if(failure==='read')backend.getItem=()=>{throw Error('read denied');};
+  if(failure==='write')backend.setItem=()=>{throw Error('quota');};
+  if(failure==='encode')value.sequence='!';
+  if(failure==='owner')backend.data.set('private-key','new owner');
+  const status=controller.retain(value);return {collector,clocks,status,writes:backend.writes};
+ };
+ try{
+  for(const failure of [null,'read','write','encode','owner']){
+   const off=run(false,failure),on=run(true,failure);
+   assert.equal(off.clocks,0);assert.deepEqual(on.status,off.status);assert.deepEqual(on.writes,off.writes);
+   const expected=failure==='read'||failure==='owner'?labels.slice(0,1):failure==='encode'?labels.slice(0,3):failure==='write'?labels.slice(0,5):labels;
+   assert.deepEqual(on.collector.records.map(r=>r.label),expected,'throwing subphase has no fabricated completion');
+   for(const record of on.collector.records)assert.deepEqual(Object.keys(record).sort(),['index','label','operationId','time','type']);
+   assert.ok(!JSON.stringify(on.collector).includes('private-key'));assert.ok(!JSON.stringify(on.collector).includes('AAAA'));
+  }
+  const broken=run(true,'clock'),normal=run(false,null);assert.deepEqual(broken.status,normal.status);assert.deepEqual(broken.writes,normal.writes);assert.equal(broken.collector.errors.length,6);
+  const full={enabled:true,records:[],counts:{trigger:1000},dropped:{}};
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{__BIOLENS_PHASE_DIAGNOSTIC__:full,performance:{now:()=>1}}});
+  createEditorDraftStorage({storage:storage(),key:'private-key',source}).retain(draft());
+  assert.equal(full.records.length,0);assert.equal(full.dropped.trigger,6);assert.equal(full.counts.trigger,1006);
+ }finally{if(descriptor)Object.defineProperty(globalThis,'window',descriptor);else delete globalThis.window;}
+});
 test('one compact synchronous write precedes dispatch; roundtrip retains operation IDs',()=>{
  const backend=storage(),controller=createEditorDraftStorage({storage:backend,key:'w',source});controller.retain(draft());assert.equal(backend.writes.length,1);assert.equal(JSON.parse(backend.writes[0]).schema,EDITOR_DRAFT_SCHEMA);assert.equal('sequence' in JSON.parse(backend.writes[0]),false);let dispatched=false;const dispatch=()=>{assert.equal(decodeEditorDraftSync(backend.getItem('w')).draft.journal.operations[0].id,'op');dispatched=true;};dispatch();assert.equal(dispatched,true);assert.equal(controller.clear(),true);assert.equal(backend.getItem('w'),null);
 });
