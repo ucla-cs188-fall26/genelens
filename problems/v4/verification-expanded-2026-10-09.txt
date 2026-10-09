@@ -1707,3 +1707,21 @@ Full guide-freshness runtime118c7b5 regression completed
   native timing failures remain open. Later output-eligibility runtime changes
   authored during this immutable run are NOT certified by these376 cases.
   All browser processes terminal; successors held for root's new build handoff.
+
+Guide output eligibility and adapter guard runtime2bec focused verification
+  Source6c4464d docs-only descendant of built13c9f76/runtime2bec; immutable
+  snapshot7d0800ad2e00498cadb9c55e87f4742e, index-BF1fhYgv/Scene-DuWryvw6/
+  Training-CiUYCHXK. Root744Node passed5136.8037ms/build19.54s.
+  Session95491 terminal0:20/20 cases pass (6 files), eligibility2+pending2+
+  inspected-history2+automatic8+cross-geometry2+proposals4. Both layouts retain
+  failed-run inspection/export while rejecting failed and non-guide lookalike
+  scene output; exact saved analyses/DNA remain unchanged.
+    test-results/v4-eligibilityfocus-BF1fhYgv-2bec-report.json
+  Session21840 negative control on prior118c7b5/Co3Txoaw with ONLY the exact
+  new eligibility file copied:0/2, terminal1. Both fail at expected valid-guide
+  visibility; recorded error-context instead shows unknown-tool-false-guide
+  rendered as SpCas9. This detects the adapter lookalike displacement defect;
+  later failed-run inspection assertions are not reached in the old build.
+    test-results/v4-eligibilitybaseline-Co3Txoaw-118c7b5-report.json
+  Original failures/screenshots preserved, no fixture changes/retries. All
+  browser processes terminal, held for root's quiet Node SHA benchmark.

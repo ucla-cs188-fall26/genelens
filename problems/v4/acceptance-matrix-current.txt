@@ -1,6 +1,16 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest guide output eligibility runtime2bec: index-BF1fhYgv/Scene-DuWryvw6,
+ root744Node pass5136.8037ms/build19.54s. Focus95491 passes20/20 in38006.396ms
+ across both-layout eligibility/pending/history/selection, automatic and proposal
+ cases. Exact-test negative control21840 fails both layouts on prior118c:
+ unknown-tool-false-guide renders instead of the valid guide. New build retains
+ failed-output inspection/export without activating its scientific geometry.
+ Reports:v4-eligibilityfocus-BF1fhYgv-2bec-report.json and
+ v4-eligibilitybaseline-Co3Txoaw-118c7b5-report.json under test-results.
+ This targeted newer-build result does not relabel the full376 below; no new
+ quiet performance measurement. Baseline failures remain preserved.
 Latest guide freshness118c7b5: index-Co3Txoaw/Scene-Cz1f5GwM, root742Node
  pass4843.5266ms/build19.31s. Focus18pass39708.608ms plus test-onlyffdd1f5
  inspectedhistory2pass6587.267ms. Both pendingguide2 and history2 fail old0c
