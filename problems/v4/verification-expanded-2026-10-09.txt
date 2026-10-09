@@ -1456,3 +1456,24 @@ Parser checkpointf43a06d, before export correction
     test-results/v4-compactcpu-DEmV2xZE-f43a06d-report.json
   Dedicated both-layout saved/historical FileFASTA ownership regression authored
   test-only9b62eed, syntax/discovery2pass; execution awaits correctedruntime.
+
+Authoritative export correction5c97ce4 and live-resource acceptance subset
+  Exact5c97ce4 archive+index-fh9-PlQI/GenomeScene-DhcwroJp/TrainingPanel-B8J_Dhq7,
+  workerC293 unchanged; test-onlyb37a532 overlay for helper/resource/exportcases.
+  Root707Node tests passed5173.6886ms, build18.51s. Focus49906 terminal0,6/6
+  passed86016.699ms: resource2, live/historicalFASTA/BED/VCF2, evidencearchive2.
+  Both resource cases now complete:true,38samples/124requests each, capacity96,
+  peak96entries/99350accountedbytes, zero pressureexceptions/pageerrors/unexpected
+  requests, twelve open/closed phases. Actual mounted client/service observation
+  covers entry eviction/reuse/refetch, allmargin completion, outage/retry and
+  exact subscriber cleanup/local draft reload. Does NOT cover byte-pressure
+  eviction, every browser subscription, all-day behavior or actualserverdurability.
+  Dedicated Fileexports preserve exact saved DNA, independently anchored reference
+  BED and mappedproject BED, compatible SNP VCF and initial no-variant history.
+  Original54105 bothfailed reports retained, not relabeled. No assertions weakened.
+    test-results/v4-exportresource-fh9-PlQI-5c97ce4-report.json
+  Actual frozen discovery362tests/79files. Full functional session50088 launched
+  on same source/assets in20quota-awarefreshserverpartitions, explicitcompact
+  fixturemode for sampling cases, no performance certification. Fullrun currently
+  pending terminal; individual reports preserved under
+    test-results/v4-full-fh9-PlQI-5c97ce4-partN-report.json

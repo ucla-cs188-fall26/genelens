@@ -67,3 +67,14 @@ Browser extension authored (not yet executed):
  No byte-pressure eviction, timing acceptance, or all-day leak claim follows
  from this finite entry-capacity workload. Execution remains pending root build
  and runner scheduling; source authoring is not acceptance evidence.
+
+Executed follow-up:
+ First run on81f9cbb failed both final FileFASTA assertions (empty browsing
+ projection instead of saved96bp construct); preserved report54105. Runtime
+ shared authoritative export fix5c97ce4 then passed both full resource cases
+ in focused49906, plus dedicated historicalFASTA/BED/VCF2 and archive2 (6/6).
+ Each resource case records38samples/124requests, peak96entries/99350accounted
+ bytes, no pressureexceptions, six exact open/closed subscription cycles and
+ complete source retry/draftreload. Report v4-exportresource-fh9-PlQI-5c97ce4.
+ Above finite/mock/entry-pressure scope limitations still apply. No all-day or
+ byte-pressure acceptance claim is added by this successful focused run.
