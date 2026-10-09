@@ -1873,3 +1873,32 @@ Full shared-reader be083 functional census completed
   quietperformancecertification from benchmark sampling insidefullsuite.
   Newer main60fe9cc draftbatch/correlation and b8889ed new4tests excluded from
   this immutablecheckpoint. All browsers terminal; nextbuildhandoff awaited.
+
+Draft-batch60fe functional and quiet checkpoint
+  Frozen source342e600/runtime60fe9cc at snapshot32c78d5b09e8482ea47c682f14afd445,
+  index-C8eAhSmT/Scene-IqxnqxP8/Training-CuIAWb-C/worker-C293VYb6.
+  Root770Node5239.2028ms/build19.39s. Original71411 terminal1:21pass/2fail,
+    test-results/v4-batchfocus-C8eAhSmT-60fe9cc-report.json
+  Both quota-discard fixtures left Workspace controls open after archive download,
+  intercepting normal recovery-export click before discard. Root visually reviewed
+  screenshot and approved test-only9e803e1 normal Close workspace controls click
+  after archive verification. No forceclick or substantive assertion relaxation.
+  Corrected same-runtime full23 rerun76709 terminal0:23pass67755.015ms/errors0,
+    test-results/v4-batchfixed-C8eAhSmT-60fe9cc-report.json
+  Scope:compact/recovery12,graphicsdraft2,selectionpartial2,inline1,editorzoom2,
+  newrealworker scene-lens/validquota-discard4. Original failure preserved.
+  Quiet sequential fresh-server pair84442 terminal0, explicit forward,
+  production-compact/nativeGPU/all diagnostic flags off:
+    test-results/v4-forward-native-C8eAhSmT-60fe9cc-report.json
+    test-results/v4-forward-schema-C8eAhSmT-60fe9cc-report.json
+  Native40 complete14771.410ms, no missing/censored/unsupported samples; gate1:
+  typing Studio64ms upper68, Immersive48ms upper52, neither establishes <50ms.
+  Dock40/32ms pass. Schema100 complete52569.961ms/gate0: feedback55.2/67.5ms,
+  editRAF .987301587/.993710692, other six groups1.0; zero timeouts.
+  Both reports explicitly identify ANGLE NVIDIA RTX3070TiLaptop D3D11, NOT
+  historical IrisXe. No renderer inventory inference; cross-checkpoint observed
+  differences cannot be attributed solely to draft batching. First samples kept,
+  exactcanonical checks retained, zero post-event fallbackGETs. Compact mocked
+  transport is not real-server latency. Sampling passes do not override native
+  strict gate failure. Later e8d44f4 status-only sourcefix is excluded. Browsers
+  terminal; next status assertions/build deferred to parent coordination.
