@@ -9,7 +9,7 @@ import {useWorkspaceField} from './use-workspace-field.js';
 import {createLatestOnlyController} from '../shared/latest-only-controller.js';
 import {overlappingTranscripts,transcriptSelectionKey} from '../shared/transcript-selection.js';
 import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
-import {transcriptReferenceIntervals} from '../shared/transcript-reference.js';
+import {transcriptReferenceIntervals,localReferenceRequestIdentities} from '../shared/transcript-reference.js';
 import AnalysisLayerControls from './AnalysisLayerControls.jsx';
 import VariantConsequenceResults from './VariantConsequenceResults.jsx';
 import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-consequences.js';
@@ -28,7 +28,9 @@ export function useAutomaticAnalysis({state,selected,transcripts=[],preferredTra
       ||transcripts[0]||selectedModel||null;
   },[selected,transcripts,preferredTranscript]);
   const [halo,setHalo]=useState(null);
-  const haloIdentity=JSON.stringify([domain,state.genome,state.chrom,state.start,state.sequence]);
+  const models=transcripts.length?transcripts:transcript?[transcript]:[];
+  const requestIdentities=localReferenceRequestIdentities({state,owner,domain,models,fullExons:!!(settings.primers&&settings.primerTemplate==='transcript')});
+  const haloIdentity=requestIdentities.halo;
   useEffect(()=>{
     if(!enabled||settings.paused||domain!=='reference'||!settings.motifs||!state.sequence)return;
     const controller=new AbortController();let cancelled=false;
@@ -40,8 +42,7 @@ export function useAutomaticAnalysis({state,selected,transcripts=[],preferredTra
     })).then(parts=>{if(!cancelled)setHalo({identity:haloIdentity,...Object.fromEntries(parts.map(part=>[part.side,part.sequence])),partial:parts.some(part=>part.unavailable)});});
     return()=>{cancelled=true;controller.abort();};
   },[haloIdentity,enabled,settings.paused,settings.motifs]);
-  const models=transcripts.length?transcripts:transcript?[transcript]:[];
-  const referenceIdentity=JSON.stringify({owner,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.reference.length,models});
+  const referenceIdentity=requestIdentities.transcript;
   const [completion,setCompletion]=useState(null);
   useEffect(()=>{
     if(!enabled||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return;

@@ -2,6 +2,16 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Newest fixes: equal-length edits now retain interior boundary-pin positions,
+consistent with preserved stable base neighbors; automatic comparison cards now
+include viewport chrome in their collision obstacles; pending halo/transcript
+reference completion is keyed by declared source release and full-exon scope.
+434 Node tests pass. Browser acceptance for these fixes remains pending.
+Frozen7931c9c focused57 completed55pass/2fail: AC29 boundary8 incorrectly moved
+to0 after equal-length replacement; AC36 comparison-card handle sat behind
+Immersive toolbar. Both original assertions remain unchanged. All44 tool parity,
+6 automatic,4 gesture and1 mobile chrome cases passed on that frozen runtime.
+
 Latest runtime7931c9c: index-yAQDmdjC / GenomeScene-6Q3WYujz /
 worker-C9rzXCfa; production build succeeds and428 Node tests pass.
 Adds exact imported draft text preservation and responsive mobile header height;

@@ -17,3 +17,19 @@ export function scenePopupBounds(scene) {
     ?Math.max(80,dockRect.top-rect.top-8):rect.height-40;
   return {rect,left:Math.min(60,rect.width/5),top:40,right,bottom};
 }
+
+export function clippedPopupObstacle(rect,bounds,padding=6) {
+  if(!rect.width||!rect.height)return null;
+  const left=Math.max(bounds.left,rect.left-bounds.rect.left-padding),top=Math.max(bounds.top,rect.top-bounds.rect.top-padding);
+  const right=Math.min(bounds.right,rect.right-bounds.rect.left+padding),bottom=Math.min(bounds.bottom,rect.bottom-bounds.rect.top+padding);
+  return right>left&&bottom>top?{left,top,width:right-left,height:bottom-top}:null;
+}
+
+/** Screen-space chrome can cover HTML cards even though it is outside WebGL. */
+export function scenePopupObstacles(scene,bounds) {
+  const root=scene.closest('.studio-app');
+  if(!root)return [];
+  return [...root.querySelectorAll('.viewer-toolbar,.view-footer,.viewport-title,.genome-context,.scene-heading,.studio-toolrail,.annotation-help,.automation-panel,.exact-tools,.scene-sequence-lens,.tool-drawer')]
+    .filter(node=>node.getClientRects().length)
+    .map(node=>clippedPopupObstacle(node.getBoundingClientRect(),bounds)).filter(Boolean);
+}

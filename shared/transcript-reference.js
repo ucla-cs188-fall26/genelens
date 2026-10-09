@@ -1,3 +1,14 @@
+import {declaredSourceVersion} from './local-layer-state.js';
+
+/** Async reference fetches must not reuse an earlier release or scope. */
+export function localReferenceRequestIdentities({state,owner,domain,models,fullExons=false}) {
+  const sourceVersion=declaredSourceVersion(state);
+  return {
+    halo:JSON.stringify([owner,domain,state.genome,state.chrom,state.start,state.sequence,sourceVersion]),
+    transcript:JSON.stringify({owner,domain,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.reference.length,sourceVersion,models,fullExons})
+  };
+}
+
 /** Missing immutable reference intervals, not edited working offsets. */
 export function transcriptReferenceIntervals(models,state,{fullExons=false,maxSegments=64,maxBases=100000}={}) {
   const intervals=[];

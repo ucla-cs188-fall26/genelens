@@ -78,7 +78,10 @@ export function mapAnnotation(annotation, state, edit, revision) {
     const attached = anchor.affinity === 'right' ? a : a - 1;
     deleted = !equal && x <= attached && attached < y;
     changed = x <= attached && attached < y;
-    if (x === y && x === a) start = anchor.affinity === 'right' ? a + length : a;
+    // Equal-length substitutions preserve the existing stable base identities,
+    // including an interior boundary's neighbors; do not collapse it to x.
+    if(equal)start=a;
+    else if (x === y && x === a) start = anchor.affinity === 'right' ? a + length : a;
     else start = a >= y ? a + delta : a > x ? x : a;
     end = start;
   } else {

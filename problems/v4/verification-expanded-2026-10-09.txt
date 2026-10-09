@@ -335,3 +335,23 @@ Quiet native benchmark on ea941be
   34.8/34.9/18.4ms, zero worker rescans. These are DOM/RAF scheduling proxies,
   not confirmed compositor presentation or minimum-device certification.
   See problems/v4/benchmark-methodology.txt for scope and sampling limitations.
+
+Focused integration on 7931c9c
+  Snapshot source7931c9c, matching index-yAQDmdjC / GenomeScene-6Q3WYujz /
+  worker-C9rzXCfa / CSS-D1maEDcz, both dependency junctions. 57 cases:
+  55 passed, 2 failed, zero skipped/flaky,123.048seconds; start08:00:49.067Z.
+    test-results/v4-focused-yAQDmdjC-7931c9c-report.json
+  Automatic6, gesture4, tool parity44 and mobile chrome1 passed. Four delayed
+  primer cases now retain exact imported text and omitted fields after old
+  preparation completes, including valid import after an invalid JSON draft.
+  Mobile menus/layout/search remain within header bounds at390/720px in both
+  layouts and keyboard File menu works. This is bounded chrome verification.
+  Two new compound scenarios revealed actual defects; assertions unchanged:
+  AC29 equal-length full editor replacement moves an interior boundary note8
+  to0 despite stable segment identity being retained. Initial suspicion that
+  fill semantics explained this was superseded by a model-level reproduction.
+  AC36 Immersive automatically places a pinned card behind top-left toolbar/
+  context chrome, preventing its real mouse drag from reaching the handle.
+  Studio dragging passed. Screenshots and error contexts are retained beside
+  the report. Root/jobs are fixing both on a newer build; this snapshot is not
+  retroactively passed. Full-suite launch held because focused was not clean.

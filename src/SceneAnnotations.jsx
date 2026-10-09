@@ -3,7 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
 import { localXAtCoordinate } from "./scene-targets.js";
-import { scenePopupBounds } from "./scene-popup.js";
+import { scenePopupBounds,scenePopupObstacles } from "./scene-popup.js";
 import { placeContextCards, interactionEnvelope } from '../shared/adaptive-presentation.js';
 import {placedCard,normalizedCardPosition} from '../shared/layout-preferences.js';
 
@@ -62,6 +62,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
       for(const px of [-11,11])for(const py of [-1.8,1.8])for(const pz of [-1.8,1.8]){const point=new THREE.Vector3(px,py,pz).project(camera);points.push({x:(point.x+1)*size.width/2,y:(1-point.y)*size.height/2,z:point.z});}
       const envelope=interactionEnvelope(points,bounds);if(envelope)previousCards.push(envelope);
     }
+    previousCards.push(...scenePopupObstacles(gl.domElement,bounds));
     const manual=draftPlacement.current||placement;
     const target=manual?placedCard(manual,bounds,card.current.offsetWidth,card.current.offsetHeight):placeContextCards([{id:String(cardIndex),anchor:{x,y},width:card.current.offsetWidth,height:card.current.offsetHeight}],bounds,previousCards).cards[0];
     card.current.dataset.collision=String(target.occluded);
