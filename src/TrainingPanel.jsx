@@ -17,18 +17,25 @@ import { useSubmissionIdentity } from './use-submission-identity.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import JobMonitoringControls from './JobMonitoringControls.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
-export default function TrainingPanel({ work, onError, onCreate, readOnly = false }) {
-  const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay':''), key, value);
-  const [config, setConfig] = field('config',
+import {trainingHistory} from '../shared/training-history.js';
+export default function TrainingPanel({ work, onError, onCreate, readOnly = false, replaySnapshot = null }) {
+  const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay:'+replaySnapshot?.key:''), key, value);
+  const [draftConfig, setConfig] = field('config',
       JSON.stringify(trainingExample, null, 2),
     ),
-    [modelId, setModelId] = field('modelId', ""),
-    [functionText, setFunctionText] = field('functionText',
+    [draftModelId, setModelId] = field('modelId', ""),
+    [draftFunctionText, setFunctionText] = field('functionText',
       "DNA containing the EcoRI recognition site GAATTC",
     ),
-    [result, setResult] = field('result', null),
+    [draftResult, setResult] = field('result', null),
     [busy, setBusy] = field('busy', false),
-    [temperature, setTemperature] = field('temperature', 0);
+    [draftTemperature, setTemperature] = field('temperature', 0);
+  const historical = readOnly ? trainingHistory(work.state) : null;
+  const config = historical ? (historical.config === null ? '' : JSON.stringify(historical.config,null,2)) : draftConfig;
+  const modelId = historical ? historical.modelId : draftModelId;
+  const functionText = historical ? historical.functionText : draftFunctionText;
+  const result = historical ? historical.result : draftResult;
+  const temperature = historical ? historical.temperature : draftTemperature;
   const monitored = useWorkspaceJobs(work.id);
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
   const [generationAuthorization,setGenerationAuthorization]=useState({trigger:'user'});
@@ -51,8 +58,6 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   }
   useEffect(() => {
     if (readOnly) {
-      setModelId(work.state.models?.findLast((model) => model.status === "complete")?.id || "");
-      setResult(work.state.designs?.at(-1) || null);
       return;
     }
     workspaceJobs.ensure(work.id);
@@ -124,7 +129,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         biological design capability. Upload curated function/DNA pairs and an
         independent validation set for your intended task.
       </p>
-      <section className="studio-input pretrained-playground" aria-label="Pretrained model playground">
+      {readOnly ? <p role="status">Pretrained conversations are not recorded in document history; no current conversation is shown or executed in replay.</p> : <section className="studio-input pretrained-playground" aria-label="Pretrained model playground">
         <h3>Pretrained model playground · no training required</h3>
         <p>Run the original pretrained weights locally on the server. Chat uses SmolLM2-135M-Instruct; base completion uses SmolLM2-135M. These are small language models, not DNA design validators.</p>
         <label className="field-label" htmlFor="pretrained-mode">Pretrained mode</label>
@@ -139,12 +144,14 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         <p>First use downloads and caches public Hugging Face weights; later runs reuse them. CUDA is used if available, otherwise CPU. One model job runs at a time, with a five-minute limit. Prompts exceeding model context are rejected, never silently truncated.</p>
         {pretrainedResult && <div aria-label="Pretrained model response"><pre className="sequence-result">{pretrainedResult.text || "Model ended without additional text."}</pre>
           <p>{pretrainedResult.model} · {pretrainedResult.device} · {pretrainedResult.promptTokens} input / {pretrainedResult.generatedTokens} generated tokens</p><p className="assumption">{pretrainedResult.limitations}</p></div>}
-      </section>
+      </section>}
+      {readOnly && <p role="status">Historical inputs: {historical.config===null?'training dataset unavailable in this snapshot.':'recorded training dataset.'} {historical.input===null?'Generation request unavailable; example defaults are not substituted.':'Recorded generation request.'}</p>}
       <div className="studio-grid">
         <div className="studio-input">
           <div className="panel-header">
             <h3>Train a model</h3>
             <button
+              disabled={readOnly && historical.config===null}
               onClick={() => download("function-dna-dataset.json", config)}
             >
               Export dataset
@@ -155,6 +162,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
               Import paired dataset
               <input
                 type="file"
+                disabled={readOnly}
                 accept=".json"
                 hidden
                 onChange={async (e) => {
@@ -169,6 +177,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
               />
             </label>
             <button
+              disabled={readOnly}
               onClick={() =>
                 setConfig(JSON.stringify(trainingExample, null, 2))
               }
@@ -186,6 +195,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
             className="json-editor"
             spellCheck="false"
             value={config}
+            readOnly={readOnly}
             onChange={(e) => setConfig(e.target.value)}
           />
           <button
@@ -319,6 +329,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         <label className="field-label">Trained model</label>
         <select
           aria-label="Trained model"
+          disabled={readOnly}
           value={modelId}
           onChange={(e) => setModelId(e.target.value)}
         >
@@ -338,6 +349,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
           className="dna-input"
           style={{ fontFamily: "inherit" }}
           value={functionText}
+          readOnly={readOnly}
           onChange={(e) => setFunctionText(e.target.value)}
         />
         <div className="inline-actions">
@@ -350,6 +362,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
               max="2"
               step=".1"
               value={temperature}
+              readOnly={readOnly}
               onChange={(e) => setTemperature(Number(e.target.value))}
             />
           </label>

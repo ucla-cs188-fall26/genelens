@@ -10,6 +10,7 @@ import React, {
 import {useReducedMotion} from './use-reduced-motion.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
+import {historyPosition} from '../shared/history-position.js';
 import {
   Dna,
   BrainCircuit,
@@ -1764,7 +1765,8 @@ export default function App() {
             <button className="tool-drawer-close" aria-label="Close tool panel" onClick={() => { setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}><X size={18} /> Return to 3D</button>
           {shownPanel === "alphafold" ? (
             <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
-              <AlphaFoldPanel key={(historyIndex === null ? "live-" : "replay-") + work.id}
+              <AlphaFoldPanel key={historyIndex === null ? 'live-'+work.id : historyPosition(work,historyIndex).key}
+                replaySnapshot={historyPosition(work,historyIndex)}
                 proteinContext={compatibleTranscript} structureEnabled
                 work={{ ...work, state:historyIndex===null?work.state:state }} readOnly={historyIndex !== null} onError={fail}
                 onCreate={(sequence, name) => { setNewSequence(sequence); setNewName(name); setModal("new"); }} />
@@ -1789,7 +1791,8 @@ export default function App() {
               }
             >
               <TrainingPanel
-                key={historyIndex === null ? "live-" + work.id : "replay-" + work.id}
+                key={historyIndex === null ? "live-" + work.id : historyPosition(work,historyIndex).key}
+                replaySnapshot={historyPosition(work,historyIndex)}
                 work={{ ...work, state:historyIndex===null?work.state:state }}
                 readOnly={historyIndex !== null}
                 onError={fail}
