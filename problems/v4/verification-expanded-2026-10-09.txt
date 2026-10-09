@@ -1772,3 +1772,20 @@ Currentb8 explicit forward quiet follow-up
   no-regression or overallAC42. All browserprocesses terminal, successors held.
   Root independently reran both gates: nativeexit1 with exactly the three
   stated failures, schemaexit0. No protocol/orientation validation failures.
+
+Bounded per-track projection reuse runtime4a87d0e
+  Exactsnapshotbcea53ef49824c568d5831f028d56e42, index-D03sH-WK/Scene-Uatd_H-K/
+  Training-C_Nt_xep, workerC293same. Root754Node5052.8766ms/build19.96s.
+  Focus27544 terminal22/22pass41.8s: automatic8+pendingguide2+eligibility2+
+  inspectedhistory2+exactscene4+crossgeometry2+sharedscales2.
+    test-results/v4-projectfocus-D03sH-WK-4a87d0e-report.json
+  Quietforward production-compact nativeGPU/all diagnostics off session47045
+  terminal0; native40complete14772.603ms, schema100complete55686.099ms.
+    test-results/v4-forward-native-D03sH-WK-4a87d0e-report.json
+    test-results/v4-forward-schema-D03sH-WK-4a87d0e-report.json
+  Native strictgate1 typing72/112ms upper76/116, docks40/32pass. Schema strictgate0
+  feedback61.7/65ms, editRAF .9573770492/.9677419355; allotherwindows pass.
+  ActualIntelIrisXeD3D11, no missing/censored native samples, exactcanonicaledit
+  checks and zero fallbackworkspaceGETs; no firstsamplediscard or retries.
+  No demonstrated typinggain versus priorb8, no overallAC42 completion. All
+  browsers terminal; successors held. Last full376 applies only frozen118c.
