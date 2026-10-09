@@ -4,6 +4,21 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Newest built runtime9e833a1 includes focus ownership and lens anchor correction.
+Root Node851/851 pass5200.5986ms; build20.19s, index-CWQRq_1o/Scene-j2NuDZ41.
+Targeted endpoint and unchanged Immersive primer parity each passed once,
+11668.036ms and4647.392ms. Root checked exact outcomes/errors0. Close delivery
+now stays on the button; range grows4to6 in saved and native state. See
+lens-close-focus-delivery.txt and layout-focus-ownership.txt.
+Quiet25306 on RTX3070TiLaptopD3D11 remains FAIL overall: native40complete,
+Studio typing40/dock40, Immersive typing56/dock32. Native gate1 (Immersive upper60
+does not establish<50); schema100complete gate0, feedback44/55.8ms, editRAF<=33
+fractions .977635783/.993710692, other6groups1.0. DiagnosticsOFF, first samples
+retained, forwardproductioncompact. Root independently checked both gates.
+The failing sample is Immersive-key-0; other Immersive typing samples are<=40.
+Reports v4-forward-{native|schema}-CWQRq_1o-9e833a1-report.json. A fresh
+instrumented attribution capture is planned, not a replacement acceptance run.
+
 Latest import runtimee7a1b96: root Node846/846 pass5214.3759ms; build19.45s,
 index-DnnR7Qzm/Scene-6rFSowr4. Existing staging4 passed18532.204ms; new source
 context2 passed14309.866ms on identical runtime with test-only9a8dbb9 correction.
@@ -162,8 +177,9 @@ AC07 AUT07 I/D — Explicit compatible scale locks and signed/zero/missing value
   v4-transcripts-scales, v4-reference-records, v4-evidence-archive.
 AC08 AUT08 I/P — Detected/staged imports, ambiguity and explicit application:
   v4-import-staging, v4-continuity, tests/import-detection/evidence-import.
-  OPEN: browsed-versus-working assembly mismatch and silent other-contig loss;
-  prior tests do not cover this contract. See current source-audit finding above.
+  Source mismatch/other-contig loss corrected ine7a1b96; new source ownership2
+  and staging4 pass, with original fixture errors retained. Wider regression
+  of the newest runtime is pending; see import-source-safety.txt.
 AC09 AUT09 I/D — Native/scene selection ownership and first-character behavior:
   scene-selection, inline-editor, editor-boundaries, v4-gesture-matrix.
   Native-selection diagnostic on3f has four complete programmatic range cases
