@@ -1,6 +1,19 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest follow-up checkpoint: full b193120 regression finished250/251 unique
+cases across11 partitions, sole camera-resize failure. Fixed runtime4b38aa3 on
+archive92f0e57 passed529 Node tests and25 focused browser cases including resize.
+Quiet keyboard p9596/88ms still misses50ms; Studio dock48ms overlaps the target
+under rounding. Sustained20-minute workflow is running, not accepted yet.
+Inherited v3 audit found full-range editing can collapse a400-base target to the
+200-character native window, and bulk previews can be lost on editor remount.
+Corrections are in progress and require new browser evidence; existing AC09/10
+assertions below do not establish exact long-selection replacement acceptance.
+Inherited research reanalysis correction3ab4600 passes60 Python tests; benchmarks
+still require regeneration. Nanopore calibration evaluator/tests/plots are authored
+but not yet executed. See inherited-v2-analysis-current.txt and
+inherited-v3-acceptance-current.txt for the original findings and requirement scope.
 AC01-27 map respectively to AUT01-27. LAY links are listed separately below.
 
 Evidence convention
