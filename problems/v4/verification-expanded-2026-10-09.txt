@@ -1504,3 +1504,24 @@ Archive source provenance follow-up9637db9
   values do not replace prior quiet measurements or certify any performance goal.
   Full trace and metadata embedded in report, all owned runners now terminal.
     test-results/v4-compositorcompact-Bkje5SOr-9637db9-report.json
+
+Atomic acknowledged-draft cleanup f59928c
+  Exact archive snapshot c6a9ce4a29fd48e4954cfaf8e029acbe with matching assets
+  index-ChgKNrvN/GenomeScene-CdLXPhUg/TrainingPanel-DtcTXm7i, workerC293same.
+  Root717Node pass4667.9996ms/build18.61s. Focus40774 terminal14/14pass34.1s:
+  compact10 includes new both-layout first-ack/newer-draft tests7a0d2df,
+  compound lostack/conflict2, automatic break/restore and blockedack2. Native
+  edit IDs, intermediate saved DNA versus newer intended draft, motif result,
+  pending journal and final storage cleanup all verified without fixture edits.
+    test-results/v4-ackfocus-ChgKNrvN-f59928c-report.json
+  Quiet explicit production-compact native99786 terminal sampling1/1pass14.4s;
+  all diagnostic flags unset. Strict gate EXIT1: Studio typing48ms upper52,
+  Studio dock64 upper68, Immersive typing120 upper124 do not establish <50ms.
+    test-results/v4-nativecompact-ChgKNrvN-f59928c-report.json
+  Separate quiet schema64133 terminal sampling1/1pass56.9s; all100 windows
+  observed/no timeouts. Feedbackp95 Studio64.7/Immersive66.5ms passes100ms.
+  EditRAF Studio0.9292929293 fails0.95; Immersive0.950166113 narrowlypasses this
+  sample. Overall strict gate EXIT1. Mocked compact protocol, not realserver
+  latency; no performance completion claim. All runners terminal; next launch
+  held until upcoming collaboration edge correction handoff.
+    test-results/v4-schemacompact-ChgKNrvN-f59928c-report.json
