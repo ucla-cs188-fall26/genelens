@@ -56,3 +56,18 @@ No production coordinate code or assertion was changed to hide this discrepancy.
 This report has no delivered touch/camera capture, so numeric precision versus
 mapping error is not yet proven. Next test-only capture will preserve the failure
 and derive an independent known-fixture ray/axis oracle from actual input.
+
+Diagnostic atlasdelivery (test-onlyc2421b8, same runtimeffb49d3) retained both
+original ideal2m failures. Root independently decoded both input-oracle records:
+Studio requested y469.2045811430357, delivered469.20458984375; Immersive
+requested448.1169651469844, delivered448.1169738769531. Both contacts trusted,
+zero dropped records/errors/unexpected endpoints. Independent camera-matrix ray
+against the known Float32 collider plane predicts axis2,000,001.0788279807 and
+2,000,001.0371574035 respectively. Each predicts integer interval
+[1,950,001,2,050,001), center2,000,001, exactly matching application output.
+Report: test-results/v4-pinch-atlasdelivery-BOv5KoZu-ffb49d3-report.json.
+
+The test now checks exact integer center AND interval against this independent
+delivered-input oracle, with trusted-contact/collider/drop guards. Ideal target
+and input error remain attached separately. No bp tolerance was widened and no
+runtime coordinate code changed. This corrected assertion still needs execution.

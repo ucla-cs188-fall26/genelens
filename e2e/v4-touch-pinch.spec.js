@@ -108,7 +108,16 @@ for(const layout of ['studio','immersive'])for(const level of ['genome','chromos
   await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(1,-20),point(2,20)]});
   if(level==='genome'){
    await expect.poll(()=>work.state.browseLocation?.chrom).toBe('chr2');
-   expect(work.state.view.center).toBeCloseTo(2000000,0);expect(work.state.view.span).toBe(100000);
+   const delivery=await page.evaluate(()=>({records:window.pinchAtlasDelivery.capture.records,dropped:window.pinchAtlasDelivery.capture.dropped}));
+   expect(delivery.dropped).toBe(0);
+   const capture=delivery.records.find(record=>record.contacts.length===2);
+   expect(capture?.contacts.every(contact=>contact.trusted)).toBe(true);
+   const oracle=atlasInputOracle(capture);expect(oracle?.withinChr2Collider).toBe(true);
+   // Browser touch coordinates are not the ideal double-precision requested
+   // pixels. Require exact integer navigation from the independently observed
+   // input; do not hide a mapping error behind a widened bp tolerance.
+   expect(work.state.view.center).toBe(oracle.center);expect(work.state.view.span).toBe(100000);
+   expect(work.state.browseLocation).toMatchObject({genome:'hg38',chrom:'chr2',start:oracle.start,end:oracle.end});
   }else{await expect.poll(()=>Math.abs(work.state.view.span-8000000)).toBeLessThan(1);expect(work.state.view.center).toBeCloseTo(6000000,0);}
   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   expect(work.state.chrom).toBe('chr1');expect(work.state.sequence).toBe(initial.sequence);expect(work.events.filter(e=>['edit','annotation','selection','load'].includes(e.type))).toEqual([]);expect(unexpected).toEqual([]);expect(errors).toEqual([]);
@@ -116,7 +125,7 @@ for(const layout of ['studio','immersive'])for(const level of ['genome','chromos
   if(level==='genome'){
    const delivery=await page.evaluate(()=>{const control=window.pinchAtlasDelivery;if(!control)return null;control.stop();return {records:control.capture.records,dropped:control.capture.dropped};}).catch(error=>({error:error.message}));
    const actual=delivery?.records?.find(record=>record.contacts.length===2),oracle=atlasInputOracle(actual);
-   await testInfo.attach('atlas-pinch-input-oracle',{contentType:'application/json',body:JSON.stringify({layout,level,scope:'Diagnostic only; original ideal2m assertion unchanged. Actual trusted pointer positions and committed camera matrices, independent known fixture ray/axis mapping; no physical device precision claim.',requested:{world,midpoint:p,contacts:[point(1,-10),point(2,10)]},delivery,oracle,result:{view:work.state.view,browseLocation:work.state.browseLocation},errors,unexpected})});
+   await testInfo.attach('atlas-pinch-input-oracle',{contentType:'application/json',body:JSON.stringify({layout,level,scope:'Exact integer navigation checked against actual trusted pointer positions and committed camera matrices using independent known fixture ray/axis mapping; ideal requested projection retained separately, no physical device precision claim.',requested:{world,midpoint:p,contacts:[point(1,-10),point(2,10)]},delivery,oracle,result:{view:work.state.view,browseLocation:work.state.browseLocation},errors,unexpected})});
   }
   await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]}).catch(()=>{});await session.detach();
  }
