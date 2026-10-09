@@ -93,6 +93,11 @@ ack-apply-begin/end surrounds compact event applyAction plus accept. Existing
 editor-retain-begin/end measures durable draft retention. End marks occur only
 after successful return, not in finally: unmatched begin is not a completed span.
 Ack brackets cover the compact next-revision path only, not full workspace fetches.
+Separate ack-workspace-begin/end brackets measure accept(r.workspace) for full
+workspace responses (including current benchmark fixture responses). Separate
+ack-recovery-begin/end brackets measure recovery removal and count publication
+after the API resolves. These response branches remain unchanged; the compact
+applyAction span must not be substituted for full-workspace reconciliation.
 These markers do not measure subsequent React rendering or browser presentation.
 No scheduling, scientific input/output, or durable-before-dispatch order changes.
 

@@ -570,9 +570,17 @@ export default function App() {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-end');
           }
           const r = await api("/workspaces/" + workspaceId + "/events", request);
-          if (recoveryRequest) { recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id}); }
+          if (recoveryRequest) {
+            if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');
+            recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
+            if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-end');
+          }
           if (workRef.current?.id === workspaceId) {
-            if (r.workspace) accept(r.workspace);
+            if (r.workspace) {
+              if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-workspace-begin');
+              accept(r.workspace);
+              if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-workspace-end');
+            }
             else {
               const current = workRef.current;
               if (r.revision > current.revision) {
