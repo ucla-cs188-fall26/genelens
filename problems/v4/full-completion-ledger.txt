@@ -2,6 +2,14 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Current-status entry point: acceptance-matrix-current.txt. The chronological
+checkpoints below are retained historical evidence, not current running jobs or
+current missing implementations. As of runtime9637db9,714 Node tests and build
+pass; frozen5c97ce4 full362 browser cases pass, with4 focused archive cases on
+9637db9. Quiet responsiveness, physical-device/accessibility validation, minimum
+device certification and real-user pilot remain open. See the matrix for exact
+scope and provider/sustained-session limitations; do not combine these test runs
+into a claim of full-suite coverage on the newest runtime.
 New research presentation checkpoint: explicit warnings distinguish failed months
 from feasible time-limited solutions, with direct monthly status/gap disclosure.
 No scientific model/limit changed. Full560Node tests pass4187.138ms and build

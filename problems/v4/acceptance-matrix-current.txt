@@ -11,9 +11,11 @@ Latest source integration: runtime9637db9, index-Bkje5SOr / Scene-Cy7BaCRV.
  The completed full362 run below remains frozen5c97ce4; it cannot certify this
  later archive correction. Quiet performance and human/device gates remain open.
  Separate9637 nativecompact timeline diagnostic82061 completed40observations;
- requested cc/viz/gpu categories all absent despite successful discovery. Base
- trace complete17953349bytes/no loss or truncation; not compositor coverage or
- performance acceptance. Instrumented typing64/120ms cannot replace quiet gates.
+ exact-name discovery found no cc/viz/gpu matches; raw discovery was not saved.
+ The trace does contain composite cc category groups and matched presentation
+ flows (see compact-frame-trace-9637db9.txt); absence of exact-name matches does
+ not prove compositor tags unavailable. Trace complete17953349bytes/no loss or
+ truncation. Instrumented typing64/120ms cannot replace quiet acceptance gates.
 
 Latest functional checkpoint: runtime5c97ce4, index-fh9-PlQI / Scene-DhcwroJp.
  Root707Node tests pass5173.6886ms, build18.51s. Focus49906 passes6/6 in86.017s:
