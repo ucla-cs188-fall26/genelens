@@ -1,6 +1,6 @@
 import React, { useRef, useCallback, useLayoutEffect, useEffect } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Line } from "@react-three/drei";
+import Line from './StableLine.jsx';
 import * as THREE from "three";
 import { localXAtCoordinate } from "./scene-targets.js";
 import { scenePopupBounds,scenePopupObstacles } from "./scene-popup.js";

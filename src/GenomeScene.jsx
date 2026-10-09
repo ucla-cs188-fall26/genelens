@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Line, Html as DreiHtml, OrbitControls } from "@react-three/drei";
+import { Html as DreiHtml, OrbitControls } from "@react-three/drei";
+import Line from './StableLine.jsx';
 import * as THREE from "three";
 import { BASE_COLORS, complement } from "../shared/model.js";
 import { genomicPan, sequenceBase } from "../shared/sequence-navigation.js";
