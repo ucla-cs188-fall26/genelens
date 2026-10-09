@@ -21,8 +21,12 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
   const [sequenceLinked, setSequenceLinked] = field('sequenceLinked', true);
   const [accessionLinked,setAccessionLinked]=field('accessionLinked',true);
   const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
-  const [structureEvidence,setStructureEvidence]=useState([]);
-  useEffect(()=>{if(!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId).map(item=>[item.record.entryId,item.record])).values()]);},[structureEvidence]);
+  const [structureEvidence,setStructureEvidence]=field('structureEvidence',[]);
+  const lookupOwner=`${work.id}:${readOnly}`,lookupRequests=useRef({owner:lookupOwner,generation:0});
+  if(lookupRequests.current.owner!==lookupOwner)lookupRequests.current={owner:lookupOwner,generation:0};
+  useEffect(()=>()=>{lookupRequests.current.generation++;},[]);
+  function beginLookup(){const owner=lookupRequests.current,generation=++owner.generation;return()=>lookupRequests.current===owner&&owner.generation===generation;}
+  useEffect(()=>{if(!lookupRequests.current.generation&&!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId&&(!accession||[item.record.uniprotAccession,item.record.accession].includes(accession))).map(item=>[item.record.entryId,item.record])).values()]);},[structureEvidence]);
   useEffect(()=>{let active=true;setStructureEvidence(work.structureEvidence||[]);if(!readOnly)api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active)onError(error.message);});return()=>{active=false;};},[work.id,readOnly]);
   const [authorization,setAuthorization]=useState({trigger:'user'});
   const [searchAuthorization,setSearchAuthorization]=useState({trigger:'user'});
@@ -41,25 +45,30 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
   useEffect(() => {
     let alive = true;
     api("/alphafold/config")
-      .then(c => { if (alive) setConfig(c); }).catch(e => onError(e.message));
+      .then(c => { if (alive) setConfig(c); }).catch(e => {if(alive)onError(e.message);});
     if (!readOnly) workspaceJobs.ensure(work.id);
     return () => { alive = false; };
   }, [work.id, readOnly]);
   async function run(task) {
     if (busy) return;
+    const owner=lookupRequests.current;
     setBusy(true);
-    try { await task(); } catch (e) { onError(e.message); } finally { setBusy(false); }
+    try { await task(); } catch (e) { if(lookupRequests.current===owner)onError(e.message); } finally { setBusy(false); }
   }
   function input() { return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
-  async function lookup(id = accession,alignment=null) { setSelectedAlignment(alignment);setAccessionLinked(false);setRecords(null); setAccession(id); setRecords(await api("/alphafold/database/" + encodeURIComponent(id.trim()))); }
+  async function lookup(id = accession,alignment=null) {
+    const isCurrent=beginLookup();setSelectedAlignment(alignment);setAccessionLinked(false);setRecords(null);setAccession(id);
+    try{const result=await api("/alphafold/database/"+encodeURIComponent(id.trim()));if(isCurrent())setRecords(result);}
+    catch(error){if(isCurrent())throw error;}
+  }
   useEffect(() => {
     if (!accessionLinked || proteinContext?.verifiedAccession !== true || !proteinContext.accession) return;
     setAccession(proteinContext.accession);
     if (!structureEnabled || readOnly) return;
-    let cancelled=false;
-    api('/alphafold/database/'+encodeURIComponent(proteinContext.accession)).then(result=>{if(!cancelled)setRecords(result);}).catch(error=>{if(!cancelled)onError(error.message);});
+    let cancelled=false;const isCurrent=beginLookup();setRecords(null);setSelectedAlignment(null);
+    api('/alphafold/database/'+encodeURIComponent(proteinContext.accession)).then(result=>{if(!cancelled&&isCurrent())setRecords(result);}).catch(error=>{if(!cancelled&&isCurrent())onError(error.message);});
     return()=>{cancelled=true;};
-  }, [proteinContext?.accession, proteinContext?.verifiedAccession, accessionLinked, structureEnabled, readOnly]);
+  }, [work.id,proteinContext?.accession, proteinContext?.verifiedAccession, accessionLinked, structureEnabled, readOnly]);
   return <section className="optimization alphafold-panel">
     <JobMonitoringControls workspaceId={work.id} readOnly={readOnly}/>
     <ToolDraftStatus workspaceId={work.id} />
@@ -155,7 +164,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
 
 function StructureMapping({record,context,alignment,readOnly,onError,workspaceId,savedEvidence,onEvidence}) {
   const [coordinateMap,setCoordinateMap]=useState(null),[loading,setLoading]=useState(false),epoch=useRef(0);
-  useEffect(()=>{epoch.current++;setCoordinateMap(null);setLoading(false);return()=>{epoch.current++;};},[record,readOnly]);
+  useEffect(()=>{epoch.current++;setCoordinateMap(null);setLoading(false);return()=>{epoch.current++;};},[workspaceId,record,readOnly]);
   async function retrieve(){
     if(readOnly||loading)return;const request=++epoch.current;setLoading(true);
     try{const result=await api(`/workspaces/${workspaceId}/structure-evidence`,{accession:record.uniprotAccession||record.accession,entryId:record.entryId});if(epoch.current===request){setCoordinateMap(result.coordinateMap);onEvidence(result.evidence);}}

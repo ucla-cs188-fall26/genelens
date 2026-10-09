@@ -1,4 +1,9 @@
 export const RUN_STATES = ['queued','running','completed','failed','cancelled'];
+/** Existing synchronous solvers may omit status. A supplied status must name a
+ * known successful terminal result, not an unknown/pending/provider failure. */
+export function successfulAnalysisOutput(output){
+  return !!output&&output.feasible!==false&&(output.status==null||['optimal','feasible','completed','complete','ready','success','succeeded'].includes(String(output.status).toLowerCase()));
+}
 export function canonicalInput(value){
   return JSON.stringify(value,(_,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
 }
@@ -9,9 +14,10 @@ export async function inputHash(value){
 }
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 export async function createAnalysisRun({module,input,state,workspaceId=null,ownership={},scope='sequence',modelVersion='BioLens 1.0.0',outputType='report',valueKind='predicted'}){
+  const fieldOwnership=structuredClone(ownership);
   const inputs=structuredClone(input),source=scope==='sequence'?{assembly:state.genome,contig:state.chrom,start0:state.start,end0:state.start+state.sequence.length,revision:state.sequenceRevision?.id||null,coordinateDomain:state.sequenceRevision||state.genome==='custom'?'project':'reference',sequence:state.sequence,release:state.sourceVersion||'not supplied'}:null;
   const [contentHash,sequenceHash]=await Promise.all([inputHash(inputs),source?inputHash(source.sequence):null]);
-  return freeze({schemaVersion:2,id:globalThis.crypto.randomUUID(),module,workspaceId,fieldOwnership:structuredClone(ownership),trigger:'explicit-user-action',status:'running',createdAt:new Date().toISOString(),scope,
+  return freeze({schemaVersion:2,id:globalThis.crypto.randomUUID(),module,workspaceId,fieldOwnership,trigger:'explicit-user-action',status:'running',createdAt:new Date().toISOString(),scope,
     inputs,inputHash:contentHash,source:source?{...source,sequenceHash}:null,modelVersion,
     samples:structuredClone(inputs.samples||inputs.individuals?.map(person=>person.id)||[]),
     randomSeed:inputs.seed??inputs.config?.seed??null,objective:inputs.objective||'Module-defined objective; see immutable configuration and result assumptions',
@@ -27,7 +33,11 @@ export function analysisCurrency(run,state,input){
   if(input!==undefined&&canonicalInput(input)!==canonicalInput(run.inputs))return 'stale';
   if(run.scope!=='sequence')return 'current';
   if(!run.source||run.source.assembly!==state.genome||run.source.contig!==state.chrom)return 'incompatible';
+  if(!sourceReleaseMatches(run.source,state))return 'stale';
   return run.source.start0===state.start&&run.source.sequence===state.sequence&&(!run.source.revision||run.source.revision===state.sequenceRevision?.id)?'current':'stale';
+}
+export function sourceReleaseMatches(source,state){
+  return source?.release==null||source.release==='not supplied'||source.release===state?.sourceVersion;
 }
 export function genomicRunTarget(run,start0,end0,strand='.'){
   if(run?.scope!=='sequence'||!Number.isSafeInteger(start0)||!Number.isSafeInteger(end0)||start0<run.source.start0||end0<start0||end0>run.source.end0)return null;

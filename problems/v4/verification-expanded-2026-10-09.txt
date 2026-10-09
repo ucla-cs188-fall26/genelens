@@ -199,3 +199,24 @@ Compound recovery fixes and structure/policy acceptance follow-up
   uses a CSS aria-label selector to locate the closed policy details; no behavior
   assertion changed. Main runtime source never used during this snapshot run.
   No full111-case regression claim is made for this newer build. Servers exited.
+
+Extended automatic-policy UI acceptance
+  Frozen snapshot00f2928, index-C7AQ9S-C / GenomeScene-5-z_YQGn /
+  worker-DHZx1xhm / import-worker-oKzjlOr8; both dependency junctions present.
+  Corrected structure-policy12/12 passed30.5sec. Report:
+    test-results/v4-policy-rerun-C7AQ9S-C-00f2928-report.json
+  Additional optimization/research/generation/protein-similarity policies pass in
+  both layouts: explicit consent gate, exact immutable input/provider/SHA256,
+  one immediate policy arming request, no scientific job POST on navigation,
+  panel close or reload, and no automatic DNA application. Existing AF3 policies
+  and structure evidence/export/mismatch cases also pass on this snapshot.
+  Initial invocation10passed/2failed32.239sec, start07:25:54.113Z, report:
+    test-results/v4-policy-C7AQ9S-C-00f2928-report.json
+  Failure was overly broad endpoint classification: opening the default CRISPR
+  panel performs an inexpensive deterministic /api/guides preparation POST,
+  permitted by AUT17, not an optimizer/provider job. Approved correction requires
+  exactly one such preparation for optimization with unchanged sourceDNA/chrom/
+  offset, zero for other scenarios, and no additional preparation on reload.
+  All other non-event POSTs remain forbidden except the one explicit policy POST.
+  Original failure evidence retained. Server cleanup complete; no full119-case
+  pass claim is made for this build, and later variant consequence UI is not tested.

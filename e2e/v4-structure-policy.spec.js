@@ -4,6 +4,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {parseImport} from '../shared/import-format.js';
 import {parseStructureCoordinates} from '../shared/structure-coordinates.js';
 import {inputHash} from '../shared/analysis-run.js';
+import {parseGappedProteinHsps} from '../shared/protein-alignment.js';
 
 const cif=`data_fixture
 loop_
@@ -28,10 +29,11 @@ _atom_site.pdbx_PDB_model_num
 CA MET A 1 X 10 1 2 3 1 1
 CA ALA A 3 X 12 4 5 6 1 1
 `;
-async function fixture(page){
+async function fixture(page,{verifiedAccession=null,similarityJobs=[]}={}){
   const user={id:'structure-user',name:'Structure tester'};
   const rows=[['gene','ID=g'],['mRNA','ID=tx;Parent=g'],['exon','Parent=tx'],['CDS','Parent=tx']].map(([type,attrs])=>['synthetic','fixture',type,1,12,'.','+',type==='CDS'?0:'.',attrs].join('\t')).join('\n');
   const features=parseImport(rows,{format:'gff3',assembly:'custom'}).records;
+  if(verifiedAccession)for(const feature of features){const model=feature.details?.transcriptModel;if(model)Object.assign(model,{accession:verifiedAccession,verifiedAccession:true,accessionProvenance:{source:'explicit synthetic fixture',verification:'declared synthetic identity'}});}
   const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'synthetic',start:0,sequence:'ATGGGTGCTTAA',source:'Custom',tracks:[{id:'transcripts',source:'User import',kind:'gene',features}]}});
   state.view={...state.view,center:6,span:36,sceneLevel:'sequence',dockOpen:true};
   const work={id:'structure-document',owner:user.id,name:'Structure fixture',state,initial:structuredClone(state),events:[],revision:0,members:[user],structureEvidence:[]};
@@ -46,6 +48,7 @@ async function fixture(page){
     else if(path==='/api/organisms'||path.endsWith('/chromosomes'))data=[];
     else if(path==='/api/workspaces')data=[work];
     else if(path==='/api/alphafold/config')data={configured:true,providerIdentity:'fixture-af3'};
+    else if(path.endsWith('/alphafold/similarity'))data=similarityJobs;
     else if(path.endsWith('/models'))data=[{id:'completed-fixture-model',status:'complete',createdAt:'2026-10-09T00:00:00Z',metrics:{steps:1,trainableParameters:8,trainLoss:1,validationLoss:null,losses:[1]},files:[]}];
     else if(path==='/api/research/artifacts'||path==='/api/guides')data=[];
     else if(path==='/api/alphafold/database/P12345')data=[record];
@@ -87,6 +90,39 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: automatic policy arming 
   expect(errors).toEqual([]);
 });
 
+for(const mode of ['Studio','Immersive'])test(`${mode}: delayed automatic accession lookup cannot replace the newer explicitly selected alignment`,async({page})=>{
+  const hsp=parseGappedProteinHsps('Score = 20 bits\nQuery 1 MGA 3\nSbjct 1 MGS 3\n')[0];
+  const {errors,requests}=await fixture(page,{verifiedAccession:'P12345',similarityJobs:[{id:'retained-alignment-job',status:'FINISHED',sequence:'MGA',hits:[{accession:'P23456',alignments:[hsp]}]}]});
+  let release,started=0,completed=0;const gate=new Promise(resolve=>release=resolve);
+  await page.route('**/api/alphafold/database/*',async route=>{
+    const accession=new URL(route.request().url()).pathname.split('/').at(-1);
+    if(accession==='P12345'){started++;await gate;completed++;}
+    await route.fulfill({json:[{entryId:`AF-${accession}-F1`,uniprotAccession:accession,uniprotSequence:accession==='P12345'?'MGA':'MGS',uniprotStart:1,uniprotEnd:3,uniprotDescription:accession==='P12345'?'Older automatic record':'Latest explicitly aligned record'}]});
+  });
+  try{
+    await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}).click();
+    await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+    await expect.poll(()=>started).toBe(1);
+    await page.getByRole('button',{name:'Map explicit alignment 1 to P23456',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Latest explicitly aligned record',exact:true})).toBeVisible();
+    const mapping=page.locator('.structure-residue-mapping');
+    await expect(mapping).toContainText('Applicability: related-via-explicit-alignment');
+    await expect(mapping).toContainText('Alignment job retained-alignment-job');
+    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/alphafold/database/P12345'));
+    release();await expect.poll(()=>completed).toBe(1);
+    // Wait for the late HTTP response to actually settle and render, not merely
+    // for the fixture to start fulfilling it.
+    await (await lateResponse).finished();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await expect(page.getByRole('heading',{name:'Older automatic record',exact:true})).toHaveCount(0);
+    await expect(page.locator('#af-accession')).toHaveValue('P23456');
+    await expect(mapping).toContainText('Applicability: related-via-explicit-alignment');
+    await expect(mapping).toContainText('Alignment job retained-alignment-job');
+    expect(requests.filter(request=>request.path.endsWith('/alphafold/jobs')||request.path.endsWith('/alphafold/similarity'))).toHaveLength(0);
+    expect(errors).toEqual([]);
+  }finally{release();}
+});
+
 const additionalPolicies=[
   {action:'optimization',provider:'local-optimizer',panel:'Optimization studio'},
   {action:'research',provider:'local-research',panel:'Research prototypes'},
@@ -119,7 +155,12 @@ for(const mode of ['Studio','Immersive'])for(const scenario of additionalPolicie
   await policy.getByRole('textbox',{name:'Policy name',exact:true}).fill(`${scenario.action} exact input`);
   await policy.getByRole('checkbox',{name:/Automatically execute this exact prepared input ONCE/}).check();
   await expect(policy.getByRole('button',{name:'Arm one immediate automatic run'})).toBeDisabled();
-  expect(requests.filter(request=>!request.path.endsWith('/events'))).toEqual([]);
+  // AUT17 permits deterministic candidate preparation; it creates no job and
+  // invokes no optimizer/provider. Keep it separately bounded and inspectable.
+  const guidePreparations=requests.filter(request=>request.path==='/api/guides');
+  expect(guidePreparations).toHaveLength(scenario.action==='optimization'?1:0);
+  if(guidePreparations.length)expect(guidePreparations[0].body).toMatchObject({sequence:original,chrom:'synthetic',offset:0});
+  expect(requests.filter(request=>!request.path.endsWith('/events')&&request.path!=='/api/guides')).toEqual([]);
   const consent=page.getByRole('checkbox',{name:scenario.action==='protein-similarity'?/Send this protein sequence and email/:new RegExp(`Authorize local ${scenario.action} computation`)});
   await consent.check();await policy.getByRole('button',{name:'Arm one immediate automatic run'}).click();
   await expect.poll(()=>policies.length).toBe(1);
@@ -128,7 +169,8 @@ for(const mode of ['Studio','Immersive'])for(const scenario of additionalPolicie
   await layouts.getByRole('button',{name:mode==='Studio'?'Immersive':'Studio',exact:true}).click();
   await page.reload();await page.getByRole('button',{name:scenario.panel,exact:true}).click();
   await policy.locator('summary').click();await expect(policy).toContainText('automatic activation dispatched');
-  expect(requests.filter(request=>!request.path.endsWith('/events'))).toHaveLength(1);
+  expect(requests.filter(request=>!request.path.endsWith('/events')&&request.path!=='/api/guides')).toHaveLength(1);
+  expect(requests.filter(request=>request.path==='/api/guides')).toHaveLength(guidePreparations.length);
   expect(work.state.sequence).toBe(original);expect(errors).toEqual([]);
 });
 

@@ -11,7 +11,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   let parameters = {};
   try { parameters = JSON.parse(input); } catch { /* retain unfinished JSON */ }
   const parameterKey = JSON.stringify(['length','step','ampliconMin','ampliconMax','tmMin','tmMax','gcMin','gcMax'].map(key => parameters[key]));
-  const codonParameterKey=JSON.stringify([parameters.sequence,parameters.protein,ownership.sequence,ownership.protein]);
+  const codonParameterKey=JSON.stringify([parameters.sequence,parameters.protein,parameters.geneticCode,parameters.translationTable,ownership.sequence,ownership.protein,ownership.geneticCode,ownership.translationTable]);
   const primer = ['primer','multiplex-pcr'].includes(kind);
   function edit(text, imported = false) {
     try {
@@ -66,6 +66,6 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     }
     prepare().catch(error => { if (!cancelled) setStatus('Input preparation failed: ' + error.message); });
     return () => { cancelled = true; };
-  }, [workspaceId, kind, state?.sequence, state?.start, state?.chrom, primer ? selection?.start : null, primer ? selection?.end : null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,relink, enabled]);
+  }, [workspaceId, kind, state?.sequence, state?.start, state?.chrom,state?.genome,state?.sourceVersion,state?.sequenceRevision?.id, primer ? selection?.start : null, primer ? selection?.end : null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.protein:null,kind==='codon'?(transcript?.transcript?.geneticCode??transcript?.geneticCode):null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,relink, enabled]);
   return { ownership, status, edit, link, preparing: status.startsWith('Preparing') };
 }

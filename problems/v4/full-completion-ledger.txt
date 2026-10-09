@@ -121,9 +121,13 @@ AUT23 / AC23: panel-independent durable job identity and separate cancel/stop.
   backend identity. Ambiguous responses remain unknown. BLAST cancellation is
   explicitly unsupported. Mock/route tests pass; live provider deployment untested.
 AUT24 / AC24: durable journal, two failed edits, idempotent retries, conflicts/reload.
-  Existing recovery; full compound-failure acceptance outstanding.
+  Exact operation-ID/payload/revision/source recovery and server conflict refresh
+  implemented. Compound lost-acknowledgment/reload/retry and conflict review cases
+  pass on56889a3/CK7NWD2d; final integrated regression remains required.
 AUT25 / AC25: deliberate collaborator follow, local-intent pause, safe reconnect.
-  Existing follow; real multi-user recovery/anchor tests outstanding.
+  Explicit follow/reconnect test passes on56889a3/CK7NWD2d: remote insertion rebases
+  target10-14 to11-15, local-intent pause holds and camera remains unchanged.
+  Full multi-user failure/gesture matrix and final integrated regression remain.
 AUT26 / AC26: measured-load adaptation, contextual collision avoidance, fallback.
   Implemented hysteretic scheduling-load governor and bounded card collision search.
   Scientific inputs/exact targets stay unchanged. Real sustained performance and
@@ -166,8 +170,9 @@ Architecture 9.2: identity/input/dependencies/trigger/execution/applicability/co
 Architecture 9.3: prioritized deduplicated scheduling and distinct cancellation contracts.
 Architecture 9.4: coherent incremental invalidation/publish and reusable lineage.
 Architecture 9.5: per-layer Pause/Resume/Run now/why-this-result + accessible status.
-  Implemented for local motif/ORF/guide/primer/transcript layers; browser acceptance
-  pending. External source/tool coverage is not inferred from local-layer controls.
+  Implemented for local motif/ORF/guide/primer/transcript layers; both-layout
+  pause/run/reload checks pass on56889a3/CK7NWD2d. External source/tool coverage
+  and the entire accessibility matrix are not inferred from these local checks.
 Journeys 10.1-10.4: browse/annotate, edit/consequences, switch during jobs, old-locus run.
 Gates 1-5: all remain unproven pending relevant cases in BOTH layouts.
 Performance 12.2: final declared device/GPU/browser/viewport/DPR, source/dataset hashes,
