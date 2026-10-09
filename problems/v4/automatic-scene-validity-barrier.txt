@@ -62,3 +62,18 @@ zero stale raycast violations. Preserved baselinec89 checker exits1 for two
 settings violations. This establishes no violation in sampled intervals, not
 physical-display atomicity or absence between samples. Targeted37 scene/archive/
 editor cases and separate actual Html/tooltip checks remain pending.
+
+Expanded verification completed on the same frozen3f runtime:
+ Functional46972 terminal0:37/37 unique expected passes across2 fresh-server
+ partitions, exactly one actual passed attempt each, no errors/skips/flaky or
+ duplicates. Root independently reran strict union checker. Durations53168.488
+ and26962.873ms; wallspan81782.873ms. Reports:
+ test-results/v4-publicationfocus-DXiaOSed-3f074c9-part{1|2}-report.json.
+ Stationary-pointer Html probe10e53be:2/2 pass6381.392ms. Root --html checker
+ exits0:positive visible guide-tooltip/lane-label preflight, no pointermove/out
+ or drops, complete pending samples, no sampled DOM or raycast violations.
+ Report:test-results/v4-scenehtml-DXiaOSed-3f074c9-report.json.
+ These checks include actual Html portal visibility; they still do not prove
+ physical-pixel atomicity or every unsampled interval.
+ Current full384/86files/21partitions is running as48303 on exact3f snapshot;
+ no completion or quiet performance verdict is inferred from starting it.

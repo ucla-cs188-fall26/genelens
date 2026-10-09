@@ -14,7 +14,10 @@ AUT22/AC22 freshness correction3f074c9:783Node pass/build19.66s,
  scientific archives. Same four-case browser diagnostic57238 passes13408.26ms;
  root checker0 violations, baseline checker retains2 violations. This is bounded
  raycast evidence, not unsampled/physical-display proof. Broader37 regression
- and separate stationary-pointer Html/tooltip verification remain pending.
+ now passes strict2partition union (81782.873ms); separate2 Html/tooltip cases
+ pass6381.392ms with positive visible preflight/no pointerevents/no sampled DOM
+ or raycast violations. Root independently reran both checkers. Full384/86files
+ now running48303 on this frozenruntime; do not call it complete yet.
  Report:test-results/v4-scenepublication-DXiaOSed-3f074c9-report.json.
 Original AUT22/AC22 freshness defect: baselinec89 real-browser raycast diagnostic
  observes a disabled automatic guide still pickable for one sampled RAF after
