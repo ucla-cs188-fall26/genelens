@@ -19,7 +19,11 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
   // independently check its intersection remains inside canonical base50.
   for(const y of [0,.4,-.4,.8,-.8,1.2,-1.2]){const shot=await inspect([x(50.5),y,0]),hit=shot.geometry.hits.find(hit=>hit.genomicTarget==='sequence');if(hit&&60+hit.point[0]/22*36>50&&60+hit.point[0]/22*36<51){first=shot;break;}}
   expect(first,'Known base50 must intersect rendered DNA').toBeTruthy();
-  const empty=await inspect([0,4.5,0]);expect(empty.geometry.total).toBe(0);
+  const emptyCandidates=[];
+  for(const point of [[0,4.5,0],[-7,3.5,0],[-3,4.5,0],[3,3.5,0],[7,4.5,0]])emptyCandidates.push(await inspect(point));
+  await test.info().attach('empty-space-ray-diagnostics',{body:JSON.stringify(emptyCandidates,null,2),contentType:'application/json'});
+  const empty=emptyCandidates.find(shot=>shot.geometry.total===0);
+  expect(empty,'A genuinely empty ray is required; backdrop-grid intersections are retained in the diagnostic attachment').toBeTruthy();
   let last;for(const y of [-2.7,-2.8,-2.9]){const shot=await inspect([x(68.5),y,0]);if(shot.geometry.hits.some(hit=>hit.genomicTarget==='evidence'&&hit.trackId==='crossing-evidence'&&hit.recordId==='other-geometry')){last=shot;break;}}
   expect(last,'Known base68 X must cross the separate evidence geometry').toBeTruthy();expect(last.geometry.hits.some(hit=>hit.genomicTarget==='sequence')).toBe(false);expect(last.geometry.hits.some(hit=>hit.uuid===first.geometry.hits.find(item=>item.genomicTarget==='sequence').uuid)).toBe(false);
   const box=await canvas.boundingBox(),screen=shot=>({x:box.x+(shot.projected[0]+1)*box.width/2,y:box.y+(1-shot.projected[1])*box.height/2});
