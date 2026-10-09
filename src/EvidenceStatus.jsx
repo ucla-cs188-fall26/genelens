@@ -30,14 +30,18 @@ function SharedScaleControl({group,onSharedScale}){
     {error&&<p role="alert">{error}</p>}
   </fieldset>;
 }
-export default function EvidenceStatus({tracks,onRetry,onScale,onSharedScale}){
+export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onSharedScale}){
   return <details><summary>Evidence sources and coverage ({tracks.length})</summary>
     <button onClick={onRetry}>Retry enabled evidence</button>
+    {onCancel&&<><button onClick={()=>onCancel()}>Stop evidence retrieval</button><small>Stops this view's pending retrieval and further publication, not shared server work already issued. Enabled sources and loaded evidence remain. Retry resumes retrieval.</small></>}
     {onSharedScale&&<details><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={group.units} group={group} onSharedScale={onSharedScale}/>)}</details>}
     {tracks.map(track=><details key={track.id}><summary>{track.label||track.id} · {evidenceDisplayStatus(track)}</summary>
       <p>{track.source||'Source unspecified'} · {track.type||'Schema unspecified'} · Units: {track.units||track.metadata?.units||'unspecified'}</p>
       {track.fetchedAt&&<small>Retrieved {track.fetchedAt}; displayed {track.displayedAt||track.fetchedAt}</small>}
       {(track.error||track.viewportCoverage?.partial)&&<p role="status">{track.error||track.completeness?.limitation||'Some viewport tiles are unavailable; missing observations are not evidence of absence.'}</p>}
+      {track.retrievalMessage&&<p role="status">{track.retrievalMessage}</p>}
+      {onCancel&&track.status!=='cancelled'&&<button onClick={()=>onCancel(track.id)}>Stop retrieval for {track.label||track.id}</button>}
+      {track.status==='cancelled'&&<button onClick={()=>onRetry(track.id)}>Resume retrieval for {track.label||track.id}</button>}
       {['failed','partial'].includes(track.status)&&<button onClick={()=>onRetry(track.id)}>Retry this source</button>}
       {track.summary&&<details><summary>Observed density summary ({track.completeness?.returned??track.features.length} records{track.completeness?.complete?'':track.completeness?.countsAreLowerBounds?'; lower bound':'; inconsistent coverage'})</summary>
         <p>{track.summary.method}. Unobserved bases are gaps, not zero-valued measurements. Counts include distinct overlapping source records.</p>

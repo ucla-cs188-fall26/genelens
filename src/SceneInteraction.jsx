@@ -4,9 +4,10 @@ import Line from './StableLine.jsx';
 import * as THREE from "three";
 import { coordinateAtLocalX, localXAtCoordinate, sequenceInteractionTarget, sequenceDragPlaneNormal, sequenceGestureRange, sketchPoints } from "./scene-targets.js";
 import {refreshLensProjectionRecipient} from '../shared/lens-anchor-store.js';
+import {pinchContacts,genomicPinchView,chromosomePinchCoordinate,withPinchControlCleanup} from '../shared/genomic-pinch.js';
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onReferenceHighlight, onReferenceRange, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome, sceneLevel='sequence', readOnly=false, workspaceId, layout, onReferenceHighlight, onReferenceRange, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
@@ -15,7 +16,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const refreshSelection=useRef(()=>{});
   const previewRef=useRef(null);
   const setPreview=value=>{previewRef.current=value;setPreviewState(value);};
-  latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onReferenceHighlight, onReferenceRange, chromosomes };
+  latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,sceneLevel,readOnly,workspaceId,onReferenceHighlight, onReferenceRange, chromosomes };
   const raycaster = useRef(new THREE.Raycaster());
   const projected = useRef("");
   const projectedPublisher = useRef(null);
@@ -70,6 +71,79 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   }
   useEffect(() => {
     const canvas = gl.domElement;
+    const touches=new Map(),cancelledContacts=new Set(),ignoredContacts=new Set();let pinch=null,draining=false,cleaning=false;
+    const rememberCancelled=id=>{cancelledContacts.delete(id);cancelledContacts.add(id);while(cancelledContacts.size>32)cancelledContacts.delete(cancelledContacts.values().next().value);};
+    const cleanupControl=id=>{const event=new PointerEvent('pointercancel',{pointerId:id,pointerType:'touch',bubbles:true});event.biolensControlCleanup=true;withPinchControlCleanup(controls.current,()=>canvas.dispatchEvent(event));};
+    const ownerKey=()=>{const d=latest.current;return JSON.stringify([d.workspaceId,d.state.genome,d.state.chrom,d.state.start,d.state.sequenceRevision?.id,d.strand]);};
+    const block=event=>{event.preventDefault();event.stopImmediatePropagation();};
+    function finishPinch(){
+      if(!pinch&&!draining)return;
+      pinch=null;draining=false;suppressClick.current=performance.now()+500;
+      if(controls.current)controls.current.enabled=["orbit","inspect",undefined].includes(latest.current.interactionMode);
+      latest.current.onGestureState?.(null);
+    }
+    function cancelTouches(){
+      if(cleaning)return;cleaning=true;
+      const ids=[...new Set([...touches.keys(),...ignoredContacts])];touches.clear();ignoredContacts.clear();
+      // OrbitControls owns private first-touch state. Its public DOM cancel
+      // listener removes that state even when controls are disabled. Our own
+      // cancellation listener is guarded, so this cannot recurse or annotate.
+      for(const id of ids){rememberCancelled(id);cleanupControl(id);if(canvas.hasPointerCapture?.(id))canvas.releasePointerCapture(id);}
+      finishPinch();cleaning=false;
+    }
+    function beginPinch(){
+      const pair=pinchContacts([...touches.values()]);if(!pair)return;
+      release(undefined,true);setReferenceRange(null);setStroke(null);setPreview(null);latest.current.onPinPreview?.(null);
+      const data=latest.current,normal=sequenceDragPlaneNormal(camera.getWorldDirection(new THREE.Vector3()).toArray());
+      const plane=normal&&new THREE.Plane(new THREE.Vector3(...normal),0),point=plane&&ray(pair).intersectPlane(plane,new THREE.Vector3());
+      draining=true;
+      if(controls.current)controls.current.enabled=false;
+      data.onGestureState?.('pinch');
+      for(const id of touches.keys())try{canvas.setPointerCapture(id);}catch{}
+      if(!point)return;
+      if(data.sceneLevel==='genome'){
+        ray(pair);const hit=raycaster.current.intersectObjects(scene.children,true).find(hit=>hit.object.userData.pinchChromosome&&hit.object.visible);
+        if(hit){const chromosome=hit.object.userData.pinchChromosome,local=hit.object.parent.worldToLocal(hit.point.clone()),anchor=chromosomePinchCoordinate(chromosome,local.y);if(anchor!==null)pinch={...pair,plane,chromosome,anchor,opened:false};}
+      }else{
+        const size=data.chromosomes.find(c=>c.name===data.state.chrom)?.size||Math.max(data.state.start+data.state.sequence.length,1);
+        const capture=data.sceneLevel==='chromosome'?{center:size/2,span:size}:data.view;
+        const strand=data.sceneLevel==='chromosome'?'+':data.strand;
+        pinch={...pair,plane,span:capture.span,anchor:coordinateAtLocalX(point.x*(strand==='-'?-1:1),capture),strand};
+      }
+    }
+    function touchDown(event){
+      if(event.pointerType!=='touch'||event.target!==canvas||!latest.current.onPinchView)return false;
+      // A fresh down (including browser reuse of an ID) begins a new lifetime.
+      cancelledContacts.delete(event.pointerId);
+      ignoredContacts.delete(event.pointerId);
+      if(gesture.current&&['draw','pin'].includes(gesture.current.owner)){
+        ignoredContacts.add(event.pointerId);try{canvas.setPointerCapture(event.pointerId);}catch{}block(event);return true;
+      }
+      touches.set(event.pointerId,{clientX:event.clientX,clientY:event.clientY});
+      if(touches.size===2&&!draining)beginPinch();
+      if(draining){try{canvas.setPointerCapture(event.pointerId);}catch{}block(event);return true;}return false;
+    }
+    function touchMove(event){
+      if(ignoredContacts.has(event.pointerId)){block(event);return true;}
+      if(!touches.has(event.pointerId))return false;
+      touches.set(event.pointerId,{clientX:event.clientX,clientY:event.clientY});
+      if(!draining)return false;
+      block(event);const pair=pinchContacts([...touches.values()]);if(!pinch||!pair)return true;
+      if(pinch.chromosome){if(!pinch.opened&&pair.distance>pinch.distance*1.02){pinch.opened=true;latest.current.onPinchChromosome?.(pinch.chromosome,pinch.anchor);}return true;}
+      const point=ray(pair).intersectPlane(pinch.plane,new THREE.Vector3());
+      const next=point&&genomicPinchView(pinch,pair.distance,point.x);if(next)latest.current.onPinchView?.(next);
+      return true;
+    }
+    function touchUp(event){
+      if(ignoredContacts.delete(event.pointerId)){rememberCancelled(event.pointerId);cleaning=true;if(canvas.hasPointerCapture?.(event.pointerId))canvas.releasePointerCapture(event.pointerId);cleaning=false;block(event);return true;}
+      if(!touches.has(event.pointerId))return false;
+      touches.delete(event.pointerId);if(!draining)return false;
+      // Cleanup controls before stopping propagation to mesh event handlers.
+      rememberCancelled(event.pointerId);cleaning=true;cleanupControl(event.pointerId);
+      if(canvas.hasPointerCapture?.(event.pointerId))canvas.releasePointerCapture(event.pointerId);
+      cleaning=false;
+      block(event);if(!touches.size)finishPinch();return true;
+    }
     function release(event, cancel = false) {
       const active = gesture.current;
       if (!active || (event?.pointerId !== undefined && event.pointerId !== active.pointerId)) return;
@@ -80,7 +154,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if (controls.current) controls.current.enabled = ["orbit","inspect",undefined].includes(latest.current.interactionMode);
       latest.current.onGestureState?.(null);
       if (cancel) {
-        if(!active.target?.reference&&active.initialRange&&active.revision===latest.current.state.sequenceRevision?.id&&["selection","handle"].includes(active.owner))latest.current.onRange?.(active.initialRange,false);
+        if(!active.target?.reference&&active.initialRange&&active.ownerKey===ownerKey()&&active.revision===latest.current.state.sequenceRevision?.id&&["selection","handle"].includes(active.owner))latest.current.onRange?.(active.initialRange,false);
         setStroke(null); setPreview(null); latest.current.onPinPreview?.(null); return;
       }
       const data = latest.current;
@@ -105,6 +179,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }
     }
     function down(event) {
+      if(touchDown(event))return;
       const data = latest.current;
       if (!data.enabled || event.button !== 0) return;
       if (gesture.current) { release(undefined,true); return; }
@@ -153,12 +228,14 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         else {setDragRange({start:hit.start,end:hit.end});if(!hit.reference&&hit.start>=0&&hit.end<=data.state.sequence.length)data.onRange?.({start:hit.start,end:hit.end},false);}
       }
       if(controls.current)controls.current.enabled=false;
+      gesture.current.ownerKey=ownerKey();
       gesture.current.lastPointer={clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType};
       canvas.setPointerCapture(event.pointerId);
       data.onGestureState?.(gesture.current.owner);
       event.preventDefault();event.stopImmediatePropagation();
     }
     function move(event) {
+      if(touchMove(event))return;
       const data=latest.current,active=gesture.current;
       if(!active){
         if(data.interactionMode==="pin"||data.interactionMode==="text"){
@@ -199,9 +276,11 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         if(active.moved){active.range=active.target.reference||data.interactionMode==='highlight'?{start:Math.min(active.target.offset,hit.offset),end:Math.max(active.target.offset,hit.offset)+1}:sequenceGestureRange(active.target.offset,hit.offset,data.state.sequence.length);setDragRange(active.range);if(!active.target.reference&&active.range.start>=0&&active.range.end<=data.state.sequence.length)data.onRange?.(active.range,false);}
       }
     }
-    const up=event=>{if(gesture.current){event.stopImmediatePropagation();if(!(event.buttons&1))release(event);}};
+    const up=event=>{if(touchUp(event))return;if(gesture.current){event.stopImmediatePropagation();if(!(event.buttons&1))release(event);}};
     const mouseup=event=>{if(event.button===0&&gesture.current){event.stopImmediatePropagation();release();}};
     const lostCapture=event=>{
+      if(cleaning)return;
+      if(draining){cancel();return;}
       const active=gesture.current;
       if(!active||event.pointerId!==active.pointerId)return;
       // Some browser/control combinations release capture when the secondary
@@ -211,10 +290,17 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }
       release(undefined,true);
     };
-    const click=event=>{if(performance.now()<suppressClick.current)event.stopImmediatePropagation();};
+    const click=event=>{if(draining||cancelledContacts.has(event.pointerId)||performance.now()<suppressClick.current)event.stopImmediatePropagation();};
     const dragover=event=>{if(latest.current.interactionMode==="pin"){event.preventDefault();const hit=target(event);setPreview(hit);latest.current.onPinPreview?.(hit);}};
     const drop=event=>{if(latest.current.interactionMode==="pin"&&event.dataTransfer?.getData("application/x-biolens-tool")==="pin"){event.preventDefault();const hit=target(event);if(hit)latest.current.onPinPlace?.({offset:hit.offset,strand:latest.current.strand,presentation:{worldPoint:hit.point}});setPreview(null);latest.current.onPinPreview?.(null);}};
-    const cancel=()=>{release(undefined,true);setReferenceRange(null);setPreview(null);latest.current.onPinPreview?.(null);};
+    const cancel=()=>{if(cleaning)return;release(undefined,true);cancelTouches();setReferenceRange(null);setPreview(null);latest.current.onPinPreview?.(null);};
+    const cancelledContactEvent=event=>{
+      if(event.biolensControlCleanup===true||!cancelledContacts.has(event.pointerId))return;
+      // Stop old contacts reaching a new scene owner, but let other window
+      // capture listeners observe real releases (the layout barrier needs them).
+      event.preventDefault();event.stopPropagation();
+    };
+    const freshContact=event=>{cancelledContacts.delete(event.pointerId);ignoredContacts.delete(event.pointerId);};
     cancelGesture.current=cancel;
     refreshSelection.current=()=>{
       const active=gesture.current;
@@ -251,12 +337,14 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     canvas.addEventListener("lostpointercapture",lostCapture,true);
     canvas.addEventListener("wheel",wheel,{capture:true,passive:false});
     window.addEventListener("blur",cancel);window.addEventListener("keydown",key);
+    for(const type of ['pointermove','pointerup','pointercancel','click'])window.addEventListener(type,cancelledContactEvent,{capture:true,passive:false});
+    window.addEventListener('pointerdown',freshContact,true);
     canvas.dataset.interactionReady='true';
     canvas.dispatchEvent(new Event('biolens-interaction-ready'));
-    return()=>{delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
+    return()=>{delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};window.removeEventListener('pointerdown',freshContact,true);for(const type of ['pointermove','pointerup','pointercancel','click'])window.removeEventListener(type,cancelledContactEvent,true);canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
   },[camera,gl,controls]);
   useEffect(()=>{refreshSelection.current();},[view.center,view.span]);
-  useEffect(()=>{cancelGesture.current();setReferenceRange(null);},[interactionMode,enabled,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
+  useEffect(()=>{cancelGesture.current();setReferenceRange(null);},[interactionMode,enabled,sceneLevel,readOnly,workspaceId,layout,strand,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
   useEffect(()=>{
     if(!["pin","text"].includes(interactionMode))return;
     if(!Number.isInteger(previewBoundary)||previewBoundary<0||previewBoundary>state.sequence.length){if(previewRef.current?.source==="numeric")setPreview(null);return;}

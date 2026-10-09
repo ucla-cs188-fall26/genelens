@@ -1,0 +1,30 @@
+// Pixel contacts never become scientific selections. The captured genomic
+// anchor and camera-plane x coordinate define an absolute view, not an
+// accumulation of deltas against possibly uncommitted React state.
+export const PINCH_CONTROL_CLEANUP=Symbol('pinch-controls-cleanup');
+export function withPinchControlCleanup(control,callback){
+  if(!control)return callback();
+  const owned=Object.hasOwn(control,PINCH_CONTROL_CLEANUP),previous=control[PINCH_CONTROL_CLEANUP];
+  control[PINCH_CONTROL_CLEANUP]=true;
+  try{return callback();}finally{if(owned)control[PINCH_CONTROL_CLEANUP]=previous;else delete control[PINCH_CONTROL_CLEANUP];}
+}
+export function pinchContacts(points){
+  if(points.length!==2||points.some(p=>!Number.isFinite(p.clientX)||!Number.isFinite(p.clientY)))return null;
+  const [a,b]=points,distance=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  return distance>1?{distance,clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}:null;
+}
+export function genomicPinchView(initial,currentDistance,localX){
+  if(!initial||![initial.distance,initial.span,initial.anchor,currentDistance,localX].every(Number.isFinite)||initial.distance<=1||currentDistance<=1||initial.span<=0)return null;
+  const span=Math.max(12,Math.min(4e9,initial.span*initial.distance/currentDistance));
+  const center=initial.anchor-localX*(initial.strand==='-'?-1:1)*span/22;
+  return Number.isFinite(span)&&Number.isFinite(center)?{span,center}:null;
+}
+export function chromosomePinchCoordinate(chromosome,groupY){
+  if(!chromosome||![chromosome.size,chromosome.height,chromosome.axisCenter,groupY].every(Number.isFinite)||chromosome.size<=0||chromosome.height<=0)return null;
+  return Math.max(0,Math.min(chromosome.size,(.5-(groupY-chromosome.axisCenter)/chromosome.height)*chromosome.size));
+}
+export function boundGenomicPinchView(view,{start=0,end=1e12}={}){
+  if(!view||![view.span,view.center,start,end].every(Number.isFinite)||end<=start)return null;
+  const span=Math.max(12,Math.min(4e9,view.span));
+  return {span,center:Math.max(start+span/2,Math.min(Math.max(start+span/2,end-span/2),view.center))};
+}

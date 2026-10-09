@@ -1,0 +1,31 @@
+AUT06 / section 1.2 candidate: subscriber-owned retrieval controls
+
+Stop evidence retrieval / Stop retrieval for a source do not disable tracks,
+change shared intent, abort server computation, or cancel other subscribers.
+They stop scheduling further tiles and publishing late completions. Already
+issued requests may finish into the bounded dormant cache. Resume/retry is
+explicit. Stop state is scoped by owner, assembly, and individual retrieval
+source identity; pan/layout/scale changes and adding another source do not
+resume the stopped source. Owner or scientific source changes do not inherit it.
+
+Retry retains compatible viewport rows before timer dispatch. Exact raw active
+pages (not reconstructed merged rows) survive retries independently of dormant
+cache admission, preserving per-tile versions, offviewport records and coverage.
+Only current viewport/source page keys remain retained. Cancelled empty coverage
+is not evidence of evaluated absence. UI states explain subscriber semantics.
+
+Verification scope (execution status below):
+- tests/evidence-retrieval-state.test.js: immutable retry rows, unaffected track
+  identity, scope mismatch, cancelled coverage, presentation-independent keys.
+- tests/evidence-retrieval-mounted.test.js: actual hook with controlled timer/
+  fetch; late cancelled completion, explicit resume, pan, owner/source changes,
+  scale changes and added source, mixed versions, rejected cache admission.
+- e2e/v4-evidence-retrieval-controls.spec.js: both layouts, actual controls,
+  held retry response, source records remain, cancellation remains after late
+  response, explicit resume, unchanged enabled intent and no DNA/track mutation.
+
+Root reviewed the implementation and ran the two focused Node files above:
+4/4 tests passed (275.1175ms). This covers the declared helper/mounted-hook
+cases, not browser control delivery or complete application regression.
+No build or browser launch competed with the frozen functional census.
+The authored browser controls cases remain unexecuted.

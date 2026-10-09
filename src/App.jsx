@@ -115,6 +115,7 @@ import { locationPreview } from '../shared/location-preview.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
+import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
 import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
@@ -1731,7 +1732,7 @@ export default function App() {
             </small>
           </div>
           <div className="sidebar-bottom">
-            <EvidenceStatus tracks={trackData.tracks||[]} onRetry={evidence.retry} onScale={historyIndex===null?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}).catch(()=>{}):undefined} onSharedScale={historyIndex===null?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}/>
+            <EvidenceStatus tracks={trackData.tracks||[]} onRetry={evidence.retry} onCancel={evidence.cancel} onScale={historyIndex===null?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}).catch(()=>{}):undefined} onSharedScale={historyIndex===null?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}/>
             <button onClick={() => setModal("new")}>
               <FilePlus size={17} />
               Create DNA from scratch
@@ -2120,6 +2121,18 @@ export default function App() {
                                 Math.min(state.start + state.sequence.length - Math.min(current.span, state.sequence.length) / 2, current.center + delta))
                               : current.center + delta;
                             updateView({ center, camera });
+                          }}
+                          layout={layout}
+                          onPinchView={({span,center})=>{
+                            const size=chromosomes.find(c=>c.name===state.chrom)?.size;
+                            const bounded=boundGenomicPinchView({span,center},{start:state.genome==='custom'?state.start:0,end:size||(state.genome==='custom'?state.start+state.sequence.length:1e12)});if(!bounded)return;
+                            const next={...bounded,sceneLevel:bounded.span>=5e6?size&&bounded.span>size*1.05?'genome':'chromosome':'sequence'};
+                            if(historyIndex!==null)setReplayView({...shownView,...next});else updateView(next);
+                          }}
+                          onPinchChromosome={async(c,center)=>{
+                            const span=Math.min(c.size,100000),start=Math.max(0,Math.min(c.size-span,Math.floor(center-span/2)));
+                            if(historyIndex!==null){if(c.name===state.chrom)setReplayView({...shownView,center:start+span/2,span,sceneLevel:'sequence'});return;}
+                            try{await navigate({chrom:c.name,start,end:start+span});}catch(error){fail(error.message);}
                           }}
                           onNavigate={(center, span) => updateView({ center, span, sceneLevel: "sequence", geneView: false })}
                           onFocusRecord={focusSceneRecord}

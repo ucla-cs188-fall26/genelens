@@ -1,0 +1,38 @@
+AUT10 touch pinch implementation (browser validation pending)
+
+The scene previously disabled OrbitControls zoom and implemented genomic zoom
+only for the wheel/toolbar. Two touch contacts now have a dedicated genomic
+view gesture owned by SceneInteraction. Camera-plane midpoint projection and
+captured initial distance define absolute center/span, including reverse strand.
+Span limits are applied before deriving center; locus edges necessarily clamp
+focus. Chromosome overview uses its full displayed axis. Atlas picking uses
+the actual rendered chromosome axis, not the enlarged invisible hit collider.
+
+Second touch cancels/restores unfinished base selection without committing it.
+Pin/draw retain their original one-touch draft; extra contact does not steal it.
+Pinch drains remaining contacts rather than resuming one-touch editing. Source,
+layout, strand, level, capture loss and blur cancel safely. Bounded old-ID
+tombstones suppress delayed events; fresh pointerdown anywhere resets reused
+IDs. Internal OrbitControls pointercancel cleanup is explicitly distinguished
+from physical pointer termination so it cannot prematurely release layout.
+Private synchronous controls capability suppresses only synthetic cleanup's
+camera persistence; nested/throwing cleanup restores the prior capability.
+Replay zoom modifies only local replay view; cross-chromosome replay navigation
+is unavailable rather than fetching a future source. No scientific submissions.
+
+Focused production mounted/pure checks: 5/5 pass362.5782ms. Initial fixture
+errors (readonly Event.bubbles assignment and exact floating-point equality)
+were corrected; tolerance1e-9 covers coordinate arithmetic, not a target change.
+Root independent combined evidence+pinch checks9/9 pass445.6918ms.
+After cleanup capability regression added: focused6/6 pass252.1488ms.
+Root independent combined evidence+pinch final focused10/10 pass373.9787ms.
+JSX source and browser test syntax parse. No build/browser run by this agent.
+
+Authored e2e/v4-touch-pinch.spec.js: 4 real-server cases both layouts/strands,
+exact off-center focus, unchanged DNA/selection/annotations and queued layout
+barrier until final contact, then browser touchCancel followed by a fresh pinch
+with reused IDs; 4 synthetic reference catalog cases test both
+atlas and chromosome displayed coordinates and pinned-DNA preservation.
+CDP touch input is actual browser Pointer Event delivery, not physical device
+certification. Synthetic catalog/API cases isolate navigation mapping, not
+provider latency or biological sequence correctness. All 8 browser cases pending.

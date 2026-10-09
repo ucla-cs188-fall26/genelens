@@ -12,7 +12,10 @@ Fresh source audit after41f0a08: additional implementation gaps are OPEN.
 - AUT06 recovery retention: useEvidenceTracks resets all features to[] before
   the100ms retry timer, briefly dropping retrieved evidence, even on other sources.
 These findings qualify older I/D rows below; passing tests did not cover them.
-Implementation and targeted tests are in progress, not accepted. Current frozen
+Implementation is authored and source-reviewed; root focused helper/mounted
+checks10/10 pass373.9787ms. Full Node/build and new browser cases remain pending;
+these gaps are not yet accepted as closed. See evidence-retrieval-control.txt
+and touch-pinch-genomic-zoom.txt. Current frozen
 41f0a08/runtime25ca7ae full functional census contains408tests/94files across23
 fresh-server partitions; it cannot certify fixes authored after that snapshot.
 
