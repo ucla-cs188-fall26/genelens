@@ -102,3 +102,25 @@ main-thread-cpu-profile-incomplete plus error/clockmetadata and detaches even
 when modelworkload, sessionstart/stop, or attachmentfails. No worker/GPU CPU
 claim is made. report.cpuInstrumentation.enabled and instrumented:true ensure
 strictgate rejection. The separate native40 EventTiming test remains unchanged.
+
+Optional lower-overhead diagnostic (not acceptance): BIOLENS_LONG_FRAME_TRACE=1
+observes longtask and long-animation-frame before the same100 operation windows.
+It cannot be combined with BIOLENS_CPU_PROFILE=1; no profiler or busywait markers
+are installed. Feature support/setup errors are explicit, including unsupported
+empty captures. instrumented:true and longFrameInstrumentation.enabled reject
+these observations from the strict gate. Finally flushes takeRecords/disconnects
+and attaches long-frame-observations even when the workload fails.
+Native entry startTime/duration and script timestamps retain the document's
+performance clock for offline interval matching with operations; observedAt is
+delivery time, not task start. No inferred task CPU time or presentation claim.
+LoAF blockingDuration is not total script time. Longtask attribution identifies
+containers, not script stacks; LoAF does not attribute workers, cross-origin
+iframes or every short script. Absence of entries does not prove no blocking.
+Limits:1000 entries/type,32 scripts/attributions/entry,1024 characters/string,
+2Mi characters total strings; truncations/drops/errors and callback time are
+reported. Browser droppedEntriesCount is a buffer counter, not a per-delivery
+increment: retain latest raw value plus up to64 timestamped raw observations,
+never sum repeated counters. Null means no reported counter, not zero loss.
+Observer copying itself perturbs execution; callback cost is diagnostic only.
+Primary definitions: https://developer.chrome.com/docs/web-platform/long-animation-frames
+https://www.w3.org/TR/longtasks-1/ and https://www.w3.org/TR/performance-timeline/

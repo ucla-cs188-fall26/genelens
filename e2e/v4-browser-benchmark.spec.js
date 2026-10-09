@@ -6,9 +6,11 @@ import {localFeedbackBudgetFailures} from '../problems/v4/check-local-feedback-b
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 import {benchmarkEditorReplacement,benchmarkPreEditIdentity} from './helpers/benchmark-editor-target.js';
 import {startCpuCapture} from './helpers/cpu-capture.js';
+import {startLongFrameCapture} from './helpers/long-frame-capture.js';
 
 test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,browser},testInfo)=>{
  test.setTimeout(540000);
+ if(process.env.BIOLENS_LONG_FRAME_TRACE==='1'&&process.env.BIOLENS_CPU_PROFILE==='1')throw Error('Run observer and CPU diagnostics separately');
  const user={id:'perf',name:'Synthetic benchmark'},tracks=[{id:'synthetic-genes',kind:'genes',features:Array.from({length:400},(_,i)=>({start:i*240,end:i*240+200,name:'gene-'+i}))},{id:'synthetic-signal',kind:'acetylation',type:'wig',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'synthetic-benchmark',start:0,sequence:'ACGT'.repeat(25000),source:'SIMULATED',tracks}});state.view={...state.view,span:200,center:100,sceneLevel:'sequence',dockOpen:true};
  const work={id:'perf-work',owner:user.id,name:'Synthetic100kb benchmark',state,initial:structuredClone(state),events:[],revision:0,members:[user]},errors=[],unexpected=[];let scientific=0;
@@ -24,6 +26,7 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  });
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(page.locator('.automatic-analysis [role=status]').first()).toContainText('ready');
  const cpuCapture=await startCpuCapture(page,testInfo,{enabled:process.env.BIOLENS_CPU_PROFILE==='1'});
+ const longFrameCapture=await startLongFrameCapture(page,testInfo,{enabled:process.env.BIOLENS_LONG_FRAME_TRACE==='1'});
  try {
  let serial=0;
  async function measure(layout,kind,eventName,selector,trigger,expectedSequence,editTarget,preEditIdentity){
@@ -47,16 +50,18 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
   const canvas=page.locator('.scene canvas'),box=await canvas.boundingBox();for(let i=0;i<10;i++){const x=box.x+box.width/2,y=box.y+box.height/2,before=work.state.view.center;expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,{x,y})).toBe(true);await page.mouse.move(x,y);await page.mouse.down({button:'right'});await measure(layout,'pan','pointermove','.scene canvas',async()=>{await page.mouse.move(x+(i%2?10:-10),y,{steps:4});await page.mouse.up({button:'right'});});await expect.poll(()=>work.state.view.center).not.toBe(before);}
  }
  const cpuInstrumentation=await cpuCapture?.stop();
+ const longFrameInstrumentation=await longFrameCapture?.stop();
  const captured=await page.evaluate(()=>{const b=window.localFeedbackBench,gl=document.createElement('canvas').getContext('webgl'),ext=gl?.getExtension('WEBGL_debug_renderer_info');return {operations:b.operations,requests:b.requests,workers:b.workers,resources:b.resources,probe:{calls:b.probeCalls,timeMs:b.probeMs},device:{ua:navigator.userAgent,cores:navigator.hardwareConcurrency,memoryGB:navigator.deviceMemory??null,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,gpu:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unavailable'}};});
  const heap=captured.resources.map(row=>row.heap?.used).filter(Number.isFinite);
  const effectiveProfileIds=captured.operations.find(op=>op.identity?.motifs?.profileIds)?.identity.motifs.profileIds||[];
  const report={schema:'biolens-local-feedback-benchmark/2',browser:browser.version(),...captured,fixtureIdentity,instrumented:Boolean(process.env.BIOLENS_CPU_PROFILE==='1'||process.env.BIOLENS_TIMELINE_TRACE==='1'||process.env.BIOLENS_COMMIT_TRACE==='1'),scientific,errors,unexpected,editEvents:work.events.filter(event=>event.type==='edit').length,heapSummary:{availability:heap.length?'sampled':'unavailable',samples:heap.length,first:heap[0]??null,last:heap.at(-1)??null,sampledPeak:heap.length?Math.max(...heap):null},scope:{acknowledgment:'Separate native Event Timing gate; not measured here',feedback:'Trusted keydown to exact identity-matched committed ready DOM result; not compositor presentation',frames:'RAF intervals by operation/layout, at least250ms tail; not presented frames',resources:'Per-operation start/end heap/renderer, sampled not absolute peak',network:'Strict mocked HTTP; no external submissions',cache:'Warm explicit five-profile JASPAR preset (requested IDs/hash/count recorded), alternating substitutions/restorations on100kb',probe:'Demand exact sequence comparison after mutations/RAF; overhead included and reported',minimumDeviceCertification:false}};
  report.summaries=['Studio','Immersive'].flatMap(layout=>['edit','selection','layout','pan'].map(kind=>{const rows=report.operations.filter(op=>op.layout===layout&&op.kind===kind),feedback=rows.map(op=>op.feedbackMs).filter(Number.isFinite).sort((a,b)=>a-b),frames=rows.flatMap(op=>op.frameWindow.intervals);return {layout,kind,expected:kind==='edit'?20:10,observed:rows.length,timeouts:rows.filter(op=>op.status!=='complete').length,feedbackSamples:feedback.length,feedbackP95:feedback[Math.ceil(feedback.length*.95)-1]??null,frameSamples:frames.length,frameWithin33Fraction:frames.length?frames.filter(ms=>ms<=33).length/frames.length:null};}));
  if(cpuInstrumentation)report.cpuInstrumentation=cpuInstrumentation;
+ if(longFrameInstrumentation){report.longFrameInstrumentation=longFrameInstrumentation;report.instrumented=true;}
  report.effectiveProfiles={ids:effectiveProfileIds,count:effectiveProfileIds.length,sha256:sha(JSON.stringify([...effectiveProfileIds].sort())),scope:'Actual committed motif collection; each sample validates exact requested IDs and model-window coverage'};
  report.budgetFailures=localFeedbackBudgetFailures(report);console.log('AUT42_RESULT '+JSON.stringify(report));await testInfo.attach('local-feedback-observation',{body:JSON.stringify(report),contentType:'application/json'});
  expect(errors).toEqual([]);expect(unexpected).toEqual([]);expect(scientific).toBe(0);expect(report.editEvents).toBe(40);expect(report.operations.filter(op=>op.status!=='complete')).toEqual([]);
  // Standard run preserves observations; standalone CLI/explicit mode gates targets.
  if(process.env.BIOLENS_ENFORCE_LOCAL_BUDGET==='1')expect(report.budgetFailures).toEqual([]);
- } finally {await cpuCapture?.stop(true);}
+ } finally {await longFrameCapture?.stop(true);await cpuCapture?.stop(true);}
 });
