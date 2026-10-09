@@ -16,3 +16,27 @@ documentation55291fb), index-Cv1bYjaf.js,GenomeScene-B-lnMR5g.js,
 TrainingPanel-B5M7QC5C.js,automatic-analysis.worker-C0kTjyam.js.
 Current combined browser phase/timeline capture is requested but no result
 is established by this document. No latency improvement is claimed.
+
+Completed capture53879:exit0,25465.836ms, actual RTX3070TiLaptop D3D11.
+ Report:test-results/v4-phasetimelinecompact-Cv1bYjaf-c89fcc1-report.json.
+ All six new labels occur20times each. Native listener records complete;
+ runtime919render/570commit/519trigger/39worker, no drops/errors and
+ attributionComplete=true. Trace18233608bytes, EOFcomplete, no loss/truncation.
+ Root independently analyzed all20 keyboard windows. Storage ownership read
+ spans0..0.1ms; write0..1.4ms; codec1.5..7.1ms; whole retention1.6..8.5ms.
+ These are instrumented wall intervals, not exclusive CPU or quiet budgets.
+ The proposed storage-access bottleneck is not supported by this sample;
+ removing/defering recovery writes is not justified. Codec dominates retention
+ but does not explain the full interaction. No repeated hashing experiment.
+
+ Studio-key-5 diagnostic56ms:keydown11.428ms,input27.917ms; retention15.8..24.3
+ relative to event start (codec7.1/write1.4). App input commit33.1; automatic
+ publication33.3; extra App body33.4..36.0 without another observed App commit.
+ Immersive-key-0 diagnostic56ms:keydown9.716ms,input24.796ms; retention13.6..20.8
+ (codec6.5/write0.6). App input commit29.8; publication30; extra App body30.1..32.3
+ without a second input commit; acknowledgment App body begins52.5.
+ This is consistent with batched draft invalidation reducing commits, but a
+ redundant post-publication render may remain. Investigate rather than remove
+ safety clears without testing suspended/eagerly evaluated update rebasing.
+ Clock alignment120marks:median481703206.895ms,range481703206.814..206.987;
+ mainpid49800/tid33124. Nested dispatch durations must not be summed.
