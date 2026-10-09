@@ -7,7 +7,8 @@ import GuideConfiguration from './GuideConfiguration.jsx';
 import OrfConfiguration from './OrfConfiguration.jsx';
 import {useWorkspaceField} from './use-workspace-field.js';
 import {createLatestOnlyController} from '../shared/latest-only-controller.js';
-import {overlappingTranscripts,transcriptSelectionKey} from '../shared/transcript-selection.js';
+import {transcriptSelectionKey} from '../shared/transcript-selection.js';
+import {createTranscriptCatalogReader,selectTranscriptCatalog} from '../shared/transcript-catalog.js';
 import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
 import {transcriptReferenceIntervals,localReferenceRequestIdentities} from '../shared/transcript-reference.js';
 import AnalysisLayerControls from './AnalysisLayerControls.jsx';
@@ -20,13 +21,13 @@ const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A
 function readSettings(key) { try { return persistentAnalysisSettings({...defaults,...JSON.parse(localStorage.getItem(key)||'null')}); } catch { return {...defaults}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,transcripts=[],preferredTranscript,variantRequest,range,owner='workspace',settings,domain='project',coverage,enabled=true}) {
+export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=[],preferredTranscript,variantRequest,range,owner='workspace',settings,domain='project',coverage,enabled=true}) {
   const transcript=useMemo(()=>{
-    const selectedModel=transcriptModel(selected);
+    const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;
     return transcripts.find(model=>transcriptSelectionKey(model)===preferredTranscript)
       ||transcripts.find(model=>selectedModel&&transcriptSelectionKey(model)===transcriptSelectionKey(selectedModel))
       ||transcripts[0]||selectedModel||null;
-  },[selected,transcripts,preferredTranscript]);
+  },[selected,parsedSelected,transcripts,preferredTranscript]);
   const [halo,setHalo]=useState(null);
   const models=transcripts.length?transcripts:transcript?[transcript]:[];
   const requestIdentities=localReferenceRequestIdentities({state,owner,domain,models,fullExons:!!(settings.primers&&settings.primerTemplate==='transcript')});
@@ -120,17 +121,17 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
   const [preferredTranscript,setPreferredTranscript]=useWorkspaceField(owner,'preferred-transcript','input','');
   const [variantSample,setVariantSample]=useWorkspaceField(owner,'variant-sample','input','');
   const importedVariants=useMemo(()=>collectImportedVariants(workingState.tracks||[],workingState.overlays||{}),[workingState.tracks,workingState.overlays]);
-  const transcripts=useMemo(()=>{
-    const candidates=[selected,...tracks.flatMap(track=>track.features||[])].map(feature=>transcriptModel(feature)).filter(Boolean);
-    return overlappingTranscripts(candidates,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length});
-  },[tracks,selected,state.genome,state.chrom,state.start,state.sequence.length]);
+  const readCatalog=useMemo(()=>createTranscriptCatalogReader(transcriptModel),[]);
+  const catalogModels=readCatalog(tracks);
+  const selectedModel=useMemo(()=>transcriptModel(selected),[selected]);
+  const transcripts=useMemo(()=>selectTranscriptCatalog(catalogModels,selectedModel,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
   const [catalog,setCatalog]=useState(null);
   const variantRequest=useMemo(()=>prepareVariantRequest(state,importedVariants.records,variantSample),[importedVariants.records,variantSample,state.genome,state.chrom,state.start,state.reference.length]);
   const collectionId=settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'');
   useEffect(()=>{if(collectionId!==JASPAR_LIBRARY.id||!settings.profileIds)return;let cancelled=false;loadJasparVertebrates().then(value=>{if(!cancelled)setCatalog(value);}).catch(error=>{if(!cancelled)setImportError(error.message);});return()=>{cancelled=true;};},[collectionId,settings.profileIds]);
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
   const executionSettings={...effective,layers:executionLayerControls(effective,layerRequests,owner)};
-  const analysis=useAutomaticAnalysis({state,selected,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled});
+  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(persistentAnalysisSettings(settings)));}catch{}},[settings]);
   useEffect(()=>{onResults?.(analysis.result,analysis.status);},[analysis.result,analysis.status,onResults]);
