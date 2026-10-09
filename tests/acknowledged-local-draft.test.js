@@ -27,7 +27,9 @@ test('cleanup requires exact owner/locus/content and does not erase newer equal-
  assert.equal(acknowledgedLocalDraft(draft,work),null);
  for(const changed of [{...draft,owner:'other'},{...draft,genome:'hg38'},{...draft,chrom:'y'},{...draft,start:1},{...draft,sequence:'ACGT'},{...draft,operationId:'newer',sequenceRevision:{id:'newer',parentId:'draft'}}])assert.equal(acknowledgedLocalDraft(changed,work),changed);
  assert.equal(acknowledgedLocalDraft(draft,null),draft);assert.equal(acknowledgedLocalDraft(null,work),null);
- const recovered={...draft,sequenceRevision:null,status:'recovered'};assert.equal(acknowledgedLocalDraft(recovered,work),null);
+ const {operationId:omittedOperation,...legacyDraft}=draft;
+ const recovered={...legacyDraft,sequenceRevision:null,status:'recovered'};assert.equal(acknowledgedLocalDraft(recovered,work),null);
+ assert.equal(acknowledgedLocalDraft(legacyDraft,work),null);
  const unresolved={...recovered,sequence:'AAAA'};assert.equal(acknowledgedLocalDraft(unresolved,work),unresolved);
 });
 test('actual App publication lines batch acknowledged cleanup without a second passive render',async()=>{

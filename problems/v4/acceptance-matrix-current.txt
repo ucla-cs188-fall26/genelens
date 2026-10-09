@@ -1,7 +1,16 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Latest source integration: runtime9637db9, index-Bkje5SOr / Scene-Cy7BaCRV.
+Newest runtime integration: f59928c, index-ChgKNrvN / Scene-CdLXPhUg.
+ Root717Node tests pass4667.9996ms; production build18.61s. Exact acknowledged
+ draft cleanup now batches with accepted document publication. Existing operation
+ IDs distinguish newer queued drafts even when their text matches an older ack;
+ durable recovery and request ordering are unchanged. Focused browser recovery
+ and quiet performance verification are pending; no latency improvement claimed.
+ Previous archive/full-suite and quiet performance results below retain their
+ original build scope. See compact-frame-trace-9637db9.txt and
+ tests/acknowledged-local-draft.test.js for trace and lifecycle coverage.
+Previous source integration: runtime9637db9, index-Bkje5SOr / Scene-Cy7BaCRV.
  Root714Node tests pass8505.7591ms, build19.10s. Archive source summaries now
  distinguish stored-document from displayed-evidence contexts and disclose mixed
  or conflicting identities. Original snapshots/checksum format remain intact.
