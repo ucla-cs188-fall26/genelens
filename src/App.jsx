@@ -309,7 +309,16 @@ export default function App() {
           if (!cancelled && workRef.current?.id === request.workspaceId) accept(response.workspace);
           return response;
         }});
-        if (!cancelled) { setRecoveryCount(recoveryJournal.list(identity).length); if (result.status === "conflict") setNotice("Recovered operations need conflict review. The original proposals remain saved locally."); }
+        if (!cancelled) {
+          setRecoveryCount(recoveryJournal.list(identity).length);
+          if (result.status === "conflict") {
+            // A 409 records an authoritative conflict but carries no successful
+            // edit acknowledgment. Refresh that workspace's review inventory.
+            const refreshed=await api(`/workspaces/${identity.workspaceId}`);
+            if(!cancelled&&workRef.current?.id===identity.workspaceId&&refreshed.revision>=workRef.current.revision)accept(refreshed);
+            if(!cancelled&&workRef.current?.id===identity.workspaceId)setNotice("Recovered operations need conflict review. The original proposals remain saved locally.");
+          }
+        }
       } catch(error) { if (!cancelled) fail(error.message); }
     };
     recover(); window.addEventListener("online", recover);
@@ -449,7 +458,7 @@ export default function App() {
     const original=await api(`/workspaces/${originId}`);
     return api(`/workspaces/${originId}/events`,{id:crypto.randomUUID(),revision:original.revision,type,payload});
   }
-  function action(type, payload, allowHistorical = false, navigationGeneration = null) {
+  function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null) {
     if(state.browsingReference&&(['edit','batch'].includes(type)||type==='annotation'&&payload.anchor?.domain!=='reference'))return Promise.reject(new Error('Open this reference region as a working construct before editing or annotating project bases.'));
     if (navigationPreviewRef.current && ["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "selection", "batch", "track", "removeTrack", "restore"].includes(type)) {
       return Promise.reject(new Error("Wait for chromosome navigation to finish before changing its DNA or annotations."));
@@ -467,7 +476,7 @@ export default function App() {
       gestureSamples.current = [];
       action("view", { ...viewRef.current, samples }, allowHistorical).catch(() => {});
     }
-    const id = crypto.randomUUID(),
+    const id = operationId || crypto.randomUUID(),
       workspaceId = workRef.current?.id,
       originatingRevision = workRef.current?.revision,
       originatingStart = workRef.current?.state.start,
@@ -1041,11 +1050,11 @@ export default function App() {
       {(work.state.versionBookmarks || []).map(bookmark => <button key={bookmark.id} onClick={() => { setPlaying(false); setHistoryIndex(bookmark.revision); }}>{bookmark.label} · r{bookmark.revision}</button>)}
     </div>;
   }
-  function editDNA(payload, { expectedSequence }) {
+  function editDNA(payload, { expectedSequence, operationId }) {
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
     if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
-    return action("edit", payload);
+    return action("edit", payload, false, null, operationId);
   }
   async function applySequenceProposal(proposal) {
     const current=workRef.current;
@@ -2001,7 +2010,7 @@ export default function App() {
                       <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
                         onDraft={setLocalDraft}
                         strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
-                        onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
+                        acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
                     </section>}
                     {hintOpen && <aside className="first-use-hints"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
@@ -2104,7 +2113,7 @@ export default function App() {
                     state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
                     viewport={shownView}
                     strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} onUndo={() => undo(false)} onRedo={() => undo(true)}
-                    onRange={r => selectRange(r,false)} onEdit={editDNA}
+                    acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r => selectRange(r,false)} onEdit={editDNA}
                     onAnnotate={payload => action("annotation", payload)} onError={fail} />}
                   {(state.view.sequence2d||graphicsLost) && <SequenceTracks
                     state={state} view={shownView} data={trackData} onSelect={selectFeature}

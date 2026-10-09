@@ -35,6 +35,7 @@ import { verifyProjectArchive } from "../shared/project-archive.js";
 import { discoverGuides, primerCandidates } from "./optimization.js";
 import {
   startTraining,
+  validateTraining,
   cancelTraining,
   progress,
   generate,
@@ -49,6 +50,7 @@ import { dispatchComputation, reconcileComputationJob, installComputationPolicyR
 import { observeJobStatus } from './job-history.js';
 import { lookupAlphaFoldCoordinates } from './structure-files.js';
 import { retrieveStructureEvidence } from './structure-evidence.js';
+import { createAutomaticPolicyService } from './automatic-policy-service.js';
 await init();
 const recoveredRemoteSubmission = new Set();
 // A restart must not blindly resubmit a request that the remote GPU may have accepted.
@@ -569,7 +571,11 @@ app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (
   await save({ workspaceIds: [w.id] }); res.json({ workspace: data(w) });
 });
 app.get("/api/organisms", (req, res) => res.json(organisms));
-installComputationPolicyRoutes(app, { authorize, workspace, persist: id => save({workspaceIds:[id]}) });
+const automaticPolicyService=createAutomaticPolicyService({getUser:id=>db.users[id],config:alphaFoldConfig,submitAlphaFold:submitAlphaFoldJob,validateTraining,persist:id=>save({workspaceIds:[id]}),train:async(w,user,input)=>{
+  const created=await startTraining(w.id,input,completed=>recordModelEvent(w,user,'training',completed),update=>{if(reconcileComputationJob(w,update))save({workspaceIds:[w.id]}).catch(error=>console.error('Could not persist automatic training progress:',error.message));});
+  await recordModelEvent(w,user,'training',{...created,status:'loading'});return {...created,status:'loading'};
+}});
+installComputationPolicyRoutes(app, { authorize, workspace, persist: id => save({workspaceIds:[id]}),createAutomatic:(w,userId,body)=>automaticPolicyService.arm(w,userId,body) });
 app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConfig()));
 app.get("/api/alphafold/database/:accession", authorize, limited, async (req, res) =>
   res.json(await lookupAlphaFold(req.params.accession)),
@@ -888,9 +894,12 @@ app.use((err, req, res, next) => {
     .status(err.status || 400)
     .json({ error: err.message || "Request failed." });
 });
-server.listen(port, host, () =>
-  console.log(`BioLens server listening on http://${host}:${port}`),
-);
+server.listen(port, host, () => {
+  console.log(`BioLens server listening on http://${host}:${port}`);
+  // Recover only durable, explicitly armed activations. Unknown prior dispatches
+  // retain their request identity and never acquire a fresh reservation.
+  for(const w of Object.values(db.workspaces))automaticPolicyService.recover(w).catch(error=>console.error('Automatic policy recovery failed:',error.message));
+});
 for (const sig of ["SIGTERM", "SIGINT"])
   process.on(sig, async () => {
     for (const p of peers.values()) p.socket.close();

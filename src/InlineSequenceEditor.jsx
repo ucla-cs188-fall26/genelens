@@ -2,9 +2,10 @@ import React, { useEffect, useLayoutEffect, useRef, useState, useId } from "reac
 import { reverseComplement } from "../shared/model.js";
 import { editorWindowStart, editorWindowBounds } from "../shared/editor-window.js";
 import { prepareAnalysisDraft } from '../shared/automatic-analysis.js';
+import {recoverAcknowledgedDraft} from '../shared/editor-draft-recovery.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null }) {
   const reverse = strand === "-", id = useId();
   const shown = value => reverse ? reverseComplement(value) : value;
   const toCanonical = (a, b, length) => reverse ? { start: length - b, end: length - a } : { start: a, end: b };
@@ -18,6 +19,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const transaction = useRef(null);
   const input = useRef(null), shadow = useRef(sequence), authoritative = useRef(state.sequence || "");
   const analysisDraft=useRef(null);
+  const recoveryJournal=useRef(null);
   const queue = useRef(Promise.resolve()), pending = useRef(0), epoch = useRef(0);
   const caret = useRef(null), before = useRef(null), focused = useRef(false);
   const identity = `${state.genome}:${state.chrom}:${state.start}:${strand}`;
@@ -31,13 +33,14 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   useEffect(() => () => { epoch.current++; }, []);
 
   useEffect(() => {
-    if (failed && failed.sequence === shown(state.sequence || "")) { setFailed(null); if (storageKey) localStorage.removeItem(storageKey); }
+    if (failed && failed.sequence === shown(state.sequence || "")) {const proof=failed.journal?recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:state.sequence||'',currentSource:state}):null;if(!failed.journal||proof.status==='ready'&&!proof.remaining.length){setFailed(null);if(storageKey)localStorage.removeItem(storageKey);}}
     if (lastIdentity.current !== identity) {
       epoch.current++;
       pending.current = 0;
       setSaving(0);
       lastIdentity.current = identity;
       analysisDraft.current=null;
+      recoveryJournal.current=null;
       setFailed(null);
     }
     if (!pending.current && !failed) {
@@ -45,13 +48,14 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       shadow.current = shown(state.sequence || "");
       setSequence(shadow.current);
     }
-  }, [state.sequence, identity]);
+  }, [state.sequence, identity,acknowledgedEvents]);
 
   useEffect(() => {
     if (!storageKey) return;
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
       if (saved && typeof saved.sequence === "string" && saved.sequence !== authoritative.current) {
+        recoveryJournal.current=saved.journal||null;
         shadow.current = saved.sequence; setSequence(saved.sequence); setFailed({ ...saved, message: "Recovered a local draft. Review and retry syncing." });
         onDraft?.({owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:shown(saved.parentSequence||''),sequence:shown(saved.sequence),sequenceRevision:null,status:'recovered'});
       }
@@ -150,13 +154,16 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     }
     shadow.current = nextFull;
     setSequence(nextFull);
-    retain({ sequence: nextFull, parentSequence: authoritative.current, time: Date.now() });
     caret.current = { start: position, end: position };
     onRange?.(toCanonical(position, position, nextFull.length));
     const now = Date.now();
     if (!transaction.current || now - transaction.current.time > 750) transaction.current = { id: crypto.randomUUID(), time: now };
     transaction.current.time = now;
     const canonicalPayload = { ...toCanonical(payload.start, payload.end, expectedSequence.length), sequence: shown(payload.sequence), transactionId: transaction.current.id, strand };
+    const operationId=crypto.randomUUID();
+    if(!pending.current&&(authoritative.current===expectedSequence||!recoveryJournal.current))recoveryJournal.current={baseSequence:shown(expectedSequence),baseRevision:acknowledgedRevision,source:{genome:state.genome,chrom:state.chrom,start:state.start},operations:[]};
+    recoveryJournal.current.operations.push({id:operationId,payload:canonicalPayload,expectedSequence:shown(expectedSequence),nextSequence:shown(nextFull)});
+    retain({sequence:nextFull,parentSequence:authoritative.current,journal:recoveryJournal.current,time:Date.now()});
     const draft=prepareAnalysisDraft(state,analysisDraft.current,canonicalPayload,`draft:${crypto.randomUUID()}`);
     analysisDraft.current=draft;
     onDraft?.({...draft,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:shown(authoritative.current),status:'pending'});
@@ -166,7 +173,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     queue.current = queue.current.catch(() => {}).then(async () => {
       if (generation !== epoch.current) return;
       try {
-        await onEdit(canonicalPayload, { expectedSequence: shown(expectedSequence) });
+        await onEdit(canonicalPayload, { expectedSequence: shown(expectedSequence),operationId });
         if (generation === epoch.current) {
           pending.current--;
           setSaving(pending.current);
@@ -177,7 +184,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         epoch.current++;
         pending.current = 0;
         setSaving(0);
-        const draft = { sequence: shadow.current, parentSequence: expectedSequence, message: error.message, time: Date.now() };
+        const draft = { sequence: shadow.current, parentSequence: expectedSequence,journal:recoveryJournal.current, message: error.message, time: Date.now() };
         retain(draft); setFailed(draft);
         report(error);
       }
@@ -185,6 +192,11 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
 
   async function retry() {
+    if(failed.journal){
+      const recovery=recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:shown(authoritative.current),currentSource:state});
+      if(recovery.status!=='ready'){report(recovery.reason);return;}
+      try{setSaving(1);for(const operation of recovery.remaining)await onEdit(operation.payload,{expectedSequence:operation.expectedSequence,operationId:operation.id});setFailed(null);recoveryJournal.current=null;if(storageKey)localStorage.removeItem(storageKey);}catch(error){report(error);}finally{setSaving(0);}return;
+    }
     if (authoritative.current !== failed.parentSequence) { report("The saved DNA changed. Copy the local draft and compare it before resolving this conflict."); return; }
     try {
       setSaving(1);

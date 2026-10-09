@@ -11,7 +11,8 @@ function executionStatus(result) {
   if(result?.status==='failed'&&/may have reached|check.*before retry/i.test(result.error||''))return 'unknown';
   if(['failed','interrupted','ERROR','FAILURE'].includes(result?.status))return 'failed';
   if(['cancelled','canceled','CANCELLED'].includes(result?.status))return 'cancelled';
-  return 'completed';
+  if(result?.status==null||['complete','completed','ready','success','succeeded','COMPLETE','COMPLETED','SUCCESS','SUCCEEDED','FINISHED'].includes(result.status))return 'completed';
+  return 'unknown';
 }
 function reject(message, status = 409) { throw Object.assign(new Error(message), { status }); }
 export function computationInputHash(input) { return crypto.createHash('sha256').update(canonicalInput(input)).digest('hex'); }
@@ -50,6 +51,7 @@ export function reserveComputation(workspace, userId, { action, provider, input,
     policy = workspace.computationPolicies?.find(item => item.id === authorization.policyId);
     if (!policy || policy.userId !== userId || !policy.enabled || policy.expiresAt <= now) reject('Computation policy is missing, expired, or revoked.');
     if (policy.action !== action || policy.provider !== provider || policy.inputHash !== inputHash) reject('Computation policy does not match this action, provider, and exact dataset.');
+    if(policy.mode==='automatic-exact-once'&&(!policy.activation||authorization.activationId!==policy.activation.id||requestId!==policy.activation.requestId||policy.activation.consent?.granted!==true||policy.activation.consent.userId!==userId))reject('Automatic policy requires its original explicitly consented activation and fixed request identity.');
     const prior = workspace.computationRuns.filter(run => run.policyId === policy.id);
     if (prior.length >= policy.maxRuns) reject('Computation policy run budget is exhausted.');
     if (prior.filter(run => outstanding.has(run.status)).length >= policy.maxConcurrent) reject('Computation policy concurrency budget is reserved.');
@@ -114,16 +116,20 @@ export function reconcileComputationJob(workspace, job) {
   return changed;
 }
 
-export function installComputationPolicyRoutes(app, { authorize, workspace, persist }) {
+export function installComputationPolicyRoutes(app, { authorize, workspace, persist, createAutomatic }) {
   app.get('/api/workspaces/:id/computation-policies', authorize, (req, res) => {
     const w = workspace(req);
-    res.json({ policies: (w.computationPolicies || []).filter(p => p.userId === req.auth.userId), runs: (w.computationRuns || []).filter(r => r.userId === req.auth.userId).map(({input, output, context, ...summary}) => summary) });
+    res.json({ policies: (w.computationPolicies || []).filter(p => p.userId === req.auth.userId).map(p=>{if(!p.activation)return p;const {input,context,...activation}=p.activation;return {...p,activation};}), runs: (w.computationRuns || []).filter(r => r.userId === req.auth.userId).map(({input, output, context, ...summary}) => summary) });
   });
   app.get('/api/workspaces/:id/computation-runs/:runId', authorize, (req,res)=>{
     const run=workspace(req).computationRuns?.find(item=>item.id===req.params.runId&&item.userId===req.auth.userId);
     if(!run)reject('Computation run not found.',404);res.json(run);
   });
   app.post('/api/workspaces/:id/computation-policies', authorize, async (req, res) => {
+    if(req.body.mode==='automatic-exact-once'){
+      if(!createAutomatic)reject('Automatic workflow service is unavailable.',503);
+      return res.status(201).json(await createAutomatic(workspace(req),req.auth.userId,req.body));
+    }
     const w = workspace(req), policy = addComputationPolicy(w, req.auth.userId, req.body);
     await persist(w.id); res.status(201).json(policy);
   });

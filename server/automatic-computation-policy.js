@@ -15,6 +15,7 @@ export async function armAutomaticPolicy({workspace,userId,body,persist,now=Date
   const input=structuredClone(body.input),inputHash=computationInputHash(input);
   if(body.inputHash!==inputHash)reject('Prepared input does not match the explicitly authorized hash.',400);
   if(JSON.stringify(input).length>2_000_000)reject('Automatic prepared input exceeds the 2 MB limit.',400);
+  if(JSON.stringify(body.context||null).length>65536)reject('Automatic source context exceeds the 64 KB provenance limit.',400);
   const policy=addComputationPolicy(workspace,userId,{name:body.name,action:body.action,provider:body.provider,inputHash,maxRuns:1,maxConcurrent:1,expiresAt:body.expiresAt},now);
   policy.mode=AUTOMATIC_POLICY_MODE;
   policy.activation={id:crypto.randomUUID(),requestId:crypto.randomUUID(),status:'armed',armedAt:now,input,context:structuredClone(body.context||null),consent:{granted:true,at:now,userId},interpretation:'One immutable prepared input; no DNA proposal acceptance and no automatic reactivation.'};
@@ -34,7 +35,7 @@ export async function dispatchAutomaticActivation({workspace,policy,userId=polic
   activation.status='dispatching';
   try{
     await persist();
-    const output=await dispatchComputation({workspace,userId,action:policy.action,provider:policy.provider,input:activation.input,context:activation.context,authorization:{trigger:'policy',policyId:policy.id,requestId:activation.requestId},persist,
+    const output=await dispatchComputation({workspace,userId,action:policy.action,provider:policy.provider,input:activation.input,context:activation.context,authorization:{trigger:'policy',policyId:policy.id,activationId:activation.id,requestId:activation.requestId},persist,
       execute:run=>execute({workspace,policy,run,input:structuredClone(activation.input),context:structuredClone(activation.context),consent:true,userId,persist})});
     activation.status='acknowledged';activation.jobId=output?.id||null;activation.updatedAt=Date.now();await persist();
     return {status:activation.status,policyId:policy.id,requestId:activation.requestId,output,dispatched:true};

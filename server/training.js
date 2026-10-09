@@ -10,7 +10,7 @@ const root = path.resolve(process.env.BIOLENS_DATA || "data", "models"),
   jobs = new Map();
 const trainingControls=new Map();
 let active = 0;
-function validate(config) {
+export function validateTraining(config) {
   if (
     !Array.isArray(config.pairs) ||
     config.pairs.length < 2 ||
@@ -40,6 +40,7 @@ function validate(config) {
     throw new Error("Steps must be an integer.");
   return config;
 }
+const validate=validateTraining;
 async function processJob(command, dir, config, onProgress, timeoutMs = 900000, control=null) {
   const runtime = await pythonRuntime(),
     file = path.join(dir, command + "-" + crypto.randomUUID() + ".json");

@@ -5,6 +5,7 @@ import {addComputationPolicy,reserveComputation,dispatchComputation,reconcileCom
 const input={sequence:'ACGT',provider:'test'}, action='alphafold3',provider='configured-af3';
 function setup({maxRuns=2,maxConcurrent=1}={}){const workspace={id:crypto.randomUUID()};const policy=addComputationPolicy(workspace,'u',{name:'Test bounded input',action,provider,inputHash:computationInputHash(input),maxRuns,maxConcurrent,expiresAt:Date.now()+10000});return {workspace,policy};}
 function request(policy,id='request_001'){return {action,provider,input,authorization:{trigger:'policy',policyId:policy.id,requestId:id}};}
+test('explicit indeterminate or unrecognized adapter status retains unknown outcome budget',async()=>{for(const status of ['unknown','indeterminate','unsupported','NEW_PROVIDER_STATE']){const {workspace,policy}=setup();await dispatchComputation({workspace,userId:'u',...request(policy),persist:async()=>{},execute:async()=>({status})});assert.equal(workspace.computationRuns[0].status,'unknown');assert.throws(()=>reserveComputation(workspace,'u',request(policy,'different_request')),/unknown outcome/);}});
 test('revocation during durable reservation prevents provider dispatch',async()=>{
   const {workspace,policy}=setup();let executions=0,persists=0;
   await assert.rejects(dispatchComputation({workspace,userId:'u',...request(policy),persist:async()=>{if(++persists===1)policy.enabled=false;},execute:async()=>{executions++;return {status:'completed'};}}),/revoked before execution/);

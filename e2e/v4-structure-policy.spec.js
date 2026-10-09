@@ -1,0 +1,115 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+import {initialState,applyAction} from '../shared/model.js';
+import {parseImport} from '../shared/import-format.js';
+import {parseStructureCoordinates} from '../shared/structure-coordinates.js';
+
+const cif=`data_fixture
+loop_
+_pdbx_poly_seq_scheme.asym_id
+_pdbx_poly_seq_scheme.seq_id
+_pdbx_poly_seq_scheme.mon_id
+A 1 MET
+A 2 GLY
+A 3 ALA
+loop_
+_atom_site.label_atom_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_seq_id
+_atom_site.auth_asym_id
+_atom_site.auth_seq_id
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.occupancy
+_atom_site.pdbx_PDB_model_num
+CA MET A 1 X 10 1 2 3 1 1
+CA ALA A 3 X 12 4 5 6 1 1
+`;
+async function fixture(page){
+  const user={id:'structure-user',name:'Structure tester'};
+  const rows=[['gene','ID=g'],['mRNA','ID=tx;Parent=g'],['exon','Parent=tx'],['CDS','Parent=tx']].map(([type,attrs])=>['synthetic','fixture',type,1,12,'.','+',type==='CDS'?0:'.',attrs].join('\t')).join('\n');
+  const features=parseImport(rows,{format:'gff3',assembly:'custom'}).records;
+  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'synthetic',start:0,sequence:'ATGGGTGCTTAA',source:'Custom',tracks:[{id:'transcripts',source:'User import',kind:'gene',features}]}});
+  state.view={...state.view,center:6,span:36,sceneLevel:'sequence',dockOpen:true};
+  const work={id:'structure-document',owner:user.id,name:'Structure fixture',state,initial:structuredClone(state),events:[],revision:0,members:[user],structureEvidence:[]};
+  const record={entryId:'AF-P12345-F1',uniprotAccession:'P12345',uniprotSequence:'MGA',uniprotStart:1,uniprotEnd:3,latestVersion:6,cifUrl:'https://alphafold.ebi.ac.uk/files/AF-P12345-F1-model_v6.cif'};
+  const coordinateMap={...parseStructureCoordinates(cif),provenance:{sha256:'1'.repeat(64),fetchedAt:'2026-10-09T00:00:00Z',url:record.cifUrl}};
+  const policies=[],requests=[],errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>localStorage.setItem('biolens:hints-dismissed','1'));
+  await page.route('**/api/**',async route=>{
+    const path=new URL(route.request().url()).pathname,post=route.request().method()==='POST';let data=work;
+    if(post)requests.push({path,body:route.request().postDataJSON()});
+    if(path==='/api/auth/me')data={user};
+    else if(path==='/api/organisms'||path.endsWith('/chromosomes'))data=[];
+    else if(path==='/api/workspaces')data=[work];
+    else if(path==='/api/alphafold/config')data={configured:true,providerIdentity:'fixture-af3'};
+    else if(path==='/api/alphafold/database/P12345')data=[record];
+    else if(path.endsWith('/structure-evidence')){
+      if(post){const evidence={id:'coordinates-1',record,coordinateMap,coordinateMapHash:'2'.repeat(64),content:'parsed-coordinate-map-bundled',origin:{revision:work.revision,genome:'custom',chrom:'synthetic',start0:0,sequenceHash:'3'.repeat(64)},omissionReason:null};work.structureEvidence=[evidence];data={coordinateMap,evidence};}
+      else data=work.structureEvidence;
+    }else if(path.endsWith('/computation-policies')){
+      if(post){data={...route.request().postDataJSON(),id:'policy-'+(policies.length+1),enabled:true,activation:{status:'dispatched',requestId:'exact-once-request',jobId:'prepared-job'}};policies.push(data);}
+      else data={policies,runs:[]};
+    }else if(path.endsWith('/events')){const body=route.request().postDataJSON(),event={...body,revision:++work.revision,userId:user.id,time:Date.now()};work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};}
+    else if(path.endsWith('/models')||path.includes('/alphafold/jobs')||path.includes('/alphafold/similarity')||path.includes('/search'))data=[];
+    await route.fulfill({json:data});
+  });
+  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+  return {work,requests,policies,errors};
+}
+for(const mode of ['Studio','Immersive'])test(`${mode}: automatic policy arming sends one immutable consented input and never resubmits on panel/reload`,async({page})=>{
+  const {requests,policies,errors}=await fixture(page);
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}).click();
+  await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  await page.locator('#af-sequence').fill('GATTACA');
+  const policy=page.locator('.computation-policy').filter({has:page.getByRole('combobox',{name:'alphafold3 authorization'})});
+  await policy.locator('summary').click();
+  await policy.getByRole('textbox',{name:'Policy name',exact:true}).fill('One deliberate fixture run');
+  await policy.getByRole('checkbox',{name:/Automatically execute this exact prepared input ONCE/}).check();
+  await expect(policy.getByRole('button',{name:'Arm one immediate automatic run'})).toBeDisabled();
+  await page.getByRole('checkbox',{name:/I agree to send these sequences/}).check();
+  await policy.getByRole('button',{name:'Arm one immediate automatic run'}).click();
+  await expect.poll(()=>policies.length).toBe(1);
+  expect(policies[0]).toMatchObject({mode:'automatic-exact-once',maxRuns:1,confirmAutomatic:true,consent:true,input:{input:{sequence:'GATTACA'},providerIdentity:'fixture-af3'}});
+  expect(policies[0].inputHash).toMatch(/^[a-f0-9]{64}$/);
+  await expect(policy).toContainText('automatic activation dispatched');
+  await page.getByRole('button',{name:'Close tool panel'}).click();
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode==='Studio'?'Immersive':'Studio',exact:true}).click();
+  await page.reload();await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  await policy.locator('summary').click();await expect(policy).toContainText('automatic activation dispatched');
+  expect(requests.filter(request=>request.path.endsWith('/computation-policies'))).toHaveLength(1);
+  expect(requests.filter(request=>request.path.endsWith('/alphafold/jobs'))).toHaveLength(0);
+  expect(errors).toEqual([]);
+});
+
+for(const mode of ['Studio','Immersive'])test(`${mode}: same-origin structure evidence survives reload, exports missing coordinates, and rejects changed protein correspondence`,async({page})=>{
+  const {work,requests,errors}=await fixture(page);
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}).click();
+  await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  await page.locator('#af-accession').fill('P12345');await page.getByRole('button',{name:'Look up AlphaFold database'}).click();
+  const mapping=page.locator('.structure-residue-mapping');
+  await expect(mapping).toContainText('Applicability: exact-sequence');
+  await mapping.getByRole('button',{name:'Check actual structure coordinates'}).click();
+  await expect(mapping).toContainText('Coordinate availability: sequence-validated');
+  await mapping.locator('summary').filter({hasText:'Coordinate presence by query residue'}).click();
+  await expect(mapping).toContainText('Query 2: missing');
+  const download=page.waitForEvent('download');await mapping.getByRole('button',{name:'Export coordinates and correspondence'}).click();
+  const exported=JSON.parse(await fs.readFile(await (await download).path(),'utf8'));
+  expect(exported.coordinateMap.chains[0].missingLabelSeqIds).toEqual([2]);
+  expect(exported.evidence.content).toBe('parsed-coordinate-map-bundled');
+  expect(exported.coordinateMap.provenance.sha256).toBe('1'.repeat(64));
+  expect(exported.mapping.mapped).toHaveLength(3);
+  await page.reload();await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  await expect(mapping).toContainText('Recorded evidence: parsed-coordinate-map-bundled');
+  const input=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+  if(!await input.isVisible())await page.getByRole('button',{name:'Toggle sequence dock'}).click();
+  await input.fill('ATGGGTTCTTAA');
+  await expect.poll(()=>work.state.sequence).toBe('ATGGGTTCTTAA');
+  await expect(mapping).not.toContainText('Applicability: exact-sequence');
+  await expect(mapping).toContainText('Applicability: reference-only');
+  await expect(mapping.locator('summary').filter({hasText:'Residue-to-genome correspondence'})).toHaveCount(0);
+  expect(requests.filter(request=>request.path.endsWith('/structure-evidence'))).toHaveLength(1);
+  expect(work.structureEvidence[0].record.uniprotSequence).toBe('MGA');expect(errors).toEqual([]);
+});
