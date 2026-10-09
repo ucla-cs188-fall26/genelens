@@ -59,3 +59,20 @@ durable draft storage and actual edit dispatch are untouched. Stale accept branc
 does not publish or clean anything. Tests cover three queued edits/final ack,
 same-text older ack, foreign owner/locus, stale accept and real mounted batching
 (production publication snippet, inert renderer). No latency improvement claimed.
+
+Collaboration follow-up: latest sequenceRevision ID alone cannot acknowledge an
+edit when a coalesced snapshot includes later collaborator edits. Known native
+operation token now clears on exact accepted edit-ID membership in the same
+workspace even if text/locus later changed or a load reset occurred. A reset does
+not undo historical acknowledgment. Missing newer tokens remain pending regardless
+of equal text; tokenless recovered drafts still use locus/text comparison. The
+usual latest-ID case is constant-time; fallback scans backward over accepted
+history (worst O(history), including absent pending token). No premature revision
+index/lower-bound assumption introduced. Future indexing needs separate evidence.
+
+Editor sync effect also observes saving: an advanced authoritative state arriving
+while pending>0 was skipped, and final pending decrement previously did not rerun
+the effect. Final saving0 now reconciles current authoritative DNA only if !failed;
+pending/failed drafts remain protected. Actual extracted production effect mounted
+with React verifies this lifecycle; helper/model tests cover coalesced same-text,
+different-text and source-reset acknowledgments. Durable journals are unchanged.

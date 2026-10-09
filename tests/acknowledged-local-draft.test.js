@@ -25,7 +25,7 @@ test('real editor draft lineage distinguishes repeated text before queued acknow
 });
 test('cleanup requires exact owner/locus/content and does not erase newer equal-text lineage',()=>{
  assert.equal(acknowledgedLocalDraft(draft,work),null);
- for(const changed of [{...draft,owner:'other'},{...draft,genome:'hg38'},{...draft,chrom:'y'},{...draft,start:1},{...draft,sequence:'ACGT'},{...draft,operationId:'newer',sequenceRevision:{id:'newer',parentId:'draft'}}])assert.equal(acknowledgedLocalDraft(changed,work),changed);
+ for(const changed of [{...draft,owner:'other'},{...draft,operationId:undefined,genome:'hg38'},{...draft,operationId:undefined,chrom:'y'},{...draft,operationId:undefined,start:1},{...draft,operationId:undefined,sequence:'ACGT'},{...draft,operationId:'newer',sequenceRevision:{id:'newer',parentId:'draft'}}])assert.equal(acknowledgedLocalDraft(changed,work),changed);
  assert.equal(acknowledgedLocalDraft(draft,null),draft);assert.equal(acknowledgedLocalDraft(null,work),null);
  const {operationId:omittedOperation,...legacyDraft}=draft;
  const recovered={...legacyDraft,sequenceRevision:null,status:'recovered'};assert.equal(acknowledgedLocalDraft(recovered,work),null);
@@ -45,5 +45,30 @@ test('actual App publication lines batch acknowledged cleanup without a second p
   const newer={...draft,operationId:'next-op',sequenceRevision:{id:'next',parentId:'durable'}};await act(async()=>setDraft(newer));observed=[];await act(async()=>accept({...work,revision:1}));assert.equal(observed.length,0);assert.equal(ref.current,work);
   await act(async()=>accept({...work}));assert.equal(observed.at(-1).local,newer);
   await act(async()=>accept({...work,id:'other'}));assert.equal(observed.at(-1).local,null,'existing passive workspace-switch cleanup remains');
+ }finally{await act(async()=>root.unmount());}
+});
+test('accepted exact edit remains acknowledged through coalesced collaborators and source resets',()=>{
+ const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'x',start:0,sequence:'ACGT',tracks:[]}});
+ const own={id:'own',type:'edit',payload:{start:0,end:1,sequence:'T'}},pending={...draft,...prepareAnalysisDraft(state,null,own.payload),operationId:'own'};
+ let current=applyAction(state,own),events=[own];
+ for(const event of [{id:'same',type:'edit',payload:{start:0,end:1,sequence:'T'}},{id:'different',type:'edit',payload:{start:0,end:1,sequence:'G'}},{id:'load-other',type:'load',payload:{genome:'custom',chrom:'other',start:0,sequence:'AAAA',tracks:[]}}]){
+  current=applyAction(current,event);events=[...events,event];const accepted={id:'w',state:current,events};assert.equal(acknowledgedLocalDraft(pending,accepted),null);
+  const newer={...pending,operationId:'not-accepted',sequence:current.sequence};assert.equal(acknowledgedLocalDraft(newer,accepted),newer);
+ }
+ assert.equal(acknowledgedLocalDraft(pending,{id:'other-owner',state:current,events}),pending);
+ assert.equal(acknowledgedLocalDraft(pending,{id:'w',state:current,events:[{id:'own',type:'view'}]}),pending);
+});
+test('actual editor synchronization effect reconciles advanced authoritative DNA when final saving count clears',async()=>{
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const source=readFileSync(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8');
+ const ending='  }, [state.sequence, lifetimeIdentity,acknowledgedEvents,saving]);';
+ const normalized=source.replaceAll('\r',''),begin=normalized.indexOf('  useEffect(() => {\n    if (lastIdentity.current');assert.ok(begin>=0);const end=normalized.indexOf(ending,begin);assert.ok(end>begin);
+ const install=new Function('useEffect','scope',`with(scope){${normalized.slice(begin,end+ending.length)}}`);
+ const shadow={current:'TCGT'},pending={current:1},analysisDraft={current:{sequence:'TCGT'}};let state={sequence:'TCGT'},events=[],setSaving,shown,failed=null;
+ function Harness(){const [saving,save]=useState(1),[sequence,setSequence]=useState(shadow.current);setSaving=save;shown=sequence;install(useEffect,{state,lifetimeIdentity:'same',acknowledgedEvents:events,saving,lastIdentity:{current:'same'},readOnly:false,failed,displayedAuthoritative:state.sequence,pending,analysisDraft,shadow,setSequence});return null;}
+ const canvas={width:10,height:10},root=createRoot(canvas);
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness)));
+  state={sequence:'GCGT'};events=[{id:'own'},{id:'remote'}];await act(async()=>root.render(React.createElement(Harness)));assert.equal(shown,'TCGT');pending.current=0;await act(async()=>setSaving(0));assert.equal(shown,'GCGT');assert.equal(shadow.current,'GCGT');assert.equal(analysisDraft.current,null);
+  pending.current=1;await act(async()=>setSaving(1));failed={sequence:'AAAA'};state={sequence:'CCCC'};await act(async()=>root.render(React.createElement(Harness)));pending.current=0;await act(async()=>setSaving(0));assert.equal(shown,'GCGT','failed recovery is not overwritten');
  }finally{await act(async()=>root.unmount());}
 });

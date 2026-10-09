@@ -78,7 +78,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       shadow.current = displayedAuthoritative;
       setSequence(shadow.current);
     }
-  }, [state.sequence, lifetimeIdentity,acknowledgedEvents]);
+  }, [state.sequence, lifetimeIdentity,acknowledgedEvents,saving]);
 
   useEffect(() => {
       if(readOnly||pending.current)return;
