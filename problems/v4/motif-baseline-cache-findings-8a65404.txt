@@ -47,6 +47,13 @@ Regression: tests/motif-baseline-cache.test.js
  bound unchanged.
 Focused2/2 tests passed222ms. No browser or quiet performance run here.
 
+Integrated runtime8c3bd57 (includes400c1ad baseline LRU and reference skip):
+ npm test:667/667pass,0failed/skipped/cancelled,4608.9667ms.
+ npm run build: session85707 terminal0,19.39s; index-Bw5oeZs7 /
+ GenomeScene-vGBZEQR5 / TrainingPanel-xxJhystd; worker-CHNxO77Y.
+ Focused browser/profile-toggle and quiet native/schema2 measurements queued
+ on exact frozen source/assets. Prior8a timing is not a pass for this change.
+
 Separate follow-up: reference-domain browsing never uses baseline in its
 comparison branch (each observed current hit is labelled retained). Skip that
 unused scan/cache insertion only for explicit domain==='reference'. Project
