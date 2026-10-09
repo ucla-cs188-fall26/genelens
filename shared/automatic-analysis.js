@@ -88,6 +88,9 @@ const list=value=>Array.isArray(value)?value:String(value??'').split(',').filter
 export function transcriptModel(feature) {
   if(feature?.details?.transcriptModel?.schema==='biolens-transcript-model/1')return feature.details.transcriptModel;
   if(feature?.schema==='biolens-transcript-model/1')return feature;
+  // Ordinary imported JSON without exon starts cannot be genePred. Avoid
+  // copying every unrelated signal/motif record merely to reject it below.
+  if(!Object.hasOwn(feature||{},'exonStarts')&&!Object.hasOwn(feature?.details||{},'exonStarts'))return null;
   const raw={...feature,...feature?.details};
   const starts=list(raw.exonStarts),ends=list(raw.exonEnds);
   if(!starts.length || starts.length!==ends.length || !Number.isFinite(Number(raw.cdsStart)) || !Number.isFinite(Number(raw.cdsEnd))) return null;

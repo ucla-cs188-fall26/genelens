@@ -46,6 +46,20 @@ rebind and uncached key equality. Adding/removing imports, sample/locus/source
 changes invalidate. This fixes demonstrable identity churn, not yet measured
 native typing latency; no acceptance claim.
 
+81f9cbb complete PHASE follow-up: first Immersive ack analysis body3.3ms vs6.1ms;
+median first-postack body across19 operation-labeled acknowledgments0.9ms vs1.1ms.
+This comparison is diagnostic, not a controlled browser acceptance claim.
+
+Further bounded parser guard rejects ordinary records missing own exonStarts on
+both feature/details, after embedded transcript-schema returns. It avoids full
+record spread/list creation for unrelated signal/motif rows; no kind heuristic.
+Old-parser oracle covers inherited/nonenumerable fields, undefined/null overrides,
+empty arrays, real genePred, incomplete metadata and exact embedded identity.
+Arbitrary Proxy/getter side-effect equivalence is not promised for imported JSON.
+Node40 batches of2400 remapped fixture records, first5 warmup, alternating order:
+old median0.301ms/p950.610; guard0.054ms/p950.075. Approx0.25ms typical Node
+saving is small and does not explain the full browser residual or prove gate pass.
+
 Root integration ofca72aaf:695/695 Node tests pass4622.0437ms; build28194
 terminal success18.89s. Assets:index-C4Sgc2FD /GenomeScene-_HALq9d9 /
 TrainingPanel-4v8QzS-X; workerC293VYb6 unchanged. Browser checks delegated to
