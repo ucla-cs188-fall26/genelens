@@ -1,0 +1,22 @@
+Structure correspondence export: query versus retrieval provenance
+
+AUT21/AUT27 require residue-to-genome correspondence with reproducible inputs.
+The live structure export previously included current mapped base positions but
+only saved evidence's original retrieval origin. A later transcript at another
+locus encoding the same protein could therefore export locus-B positions beside
+locus-A provenance with no identification of B.
+
+The actual export button now uses structureCorrespondenceExport. Existing
+entryId/coordinateMap/mapping/evidence fields remain; record and full queryContext
+are added. The complete current transcript/CDS interpretation, source revision,
+residue bases and stop-codon metadata are captured on explicit export. Retrieved
+evidence origin remains separate and unchanged. Missing query context/origin is
+unavailable, never inferred from the saved evidence. Coordinate convention and
+null-meaning descriptions accompany the export. No provider call, automatic
+computation or archive schema change is introduced.
+
+Focused tests cover identical protein at distinct loci/transcripts/revisions,
+reference-only/missing context, explicit alignment, missing coordinate metadata,
+inserted source-null bases, full interpretation retention, detached snapshots
+and JSON roundtrip. Browser verification is separate; the currently running
+frozen full suite cannot certify this later source change.
