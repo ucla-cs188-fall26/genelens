@@ -6,7 +6,9 @@ import {fileURLToPath} from 'node:url';
 // certify frame presentation, local-result completion or a minimum device.
 export function eventTimingBudgetFailures(report) {
   const failures=[];
-  if(report?.cpuInstrumentation?.enabled)failures.push('CPU-instrumented timing is diagnostic, not acceptance evidence.');
+  for(const [field,label] of [['cpuInstrumentation','CPU'],['timelineInstrumentation','Timeline'],['commitInstrumentation','Commit/trigger']]){
+    if(report?.[field]?.enabled)failures.push(`${label}-instrumented timing is diagnostic, not acceptance evidence.`);
+  }
   if(!report?.calibrationBefore?.delivered||!report?.calibrationAfter?.delivered)failures.push('Both Event Timing calibration probes must be delivered.');
   if(report?.scientific!==0||!Array.isArray(report?.errors)||report.errors.length||!Array.isArray(report?.unexpected)||report.unexpected.length)failures.push('Workload contains errors, unexpected requests or scientific submissions.');
   if(!Array.isArray(report?.operations)||report.operations.length!==40)failures.push('Exactly 40 workload operations are required.');

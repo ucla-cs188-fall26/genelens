@@ -16,3 +16,12 @@ test('extracts all observations, never silently choosing the fastest retry',()=>
   assert.equal(reports.length,2);assert.equal(eventTimingBudgetFailures(reports[0]).length,0);assert.ok(eventTimingBudgetFailures(reports[1]).length);
   assert.deepEqual(extractEventTimingReports({suites:[]}),[]);
 });
+
+test('fast timeline and commit diagnostics cannot be mistaken for acceptance runs',()=>{
+  for(const field of ['cpuInstrumentation','timelineInstrumentation','commitInstrumentation']){
+    const report=fixture();report[field]={enabled:true,targetCertification:false};
+    assert.match(eventTimingBudgetFailures(report).join('\n'),/instrumented timing is diagnostic/);
+    report[field].enabled=false;
+    assert.deepEqual(eventTimingBudgetFailures(report),[]);
+  }
+});
