@@ -44,3 +44,12 @@ draft invalidation, exception/reentrant listeners and delayed hover callback.
 DOM-shaped nodes test binding lifecycle, not actual browser Html layout. The
 unchanged browser diagnostic and additional real Html visibility checks remain
 required after root build. No latency/performance gain is claimed.
+
+Root integration checkpoint3f074c9:783/783 Node tests pass5146.3475ms, zero
+failures/skips/cancellations. Build19.66s exit0:index-DXiaOSed.js,
+GenomeScene-C3xB7q9_.js,TrainingPanel-eufvdIA7.js,worker-C0kTjyam unchanged.
+Independent source review found no remaining blocker in inspected gate paths.
+Original browser raycast diagnostic and targeted scene/archive suite requested
+on matching frozen source/dist; actual browser outcomes not yet established.
+Root checker71320b0 rejects baselinec89 report with exactly two stale guide
+samples (Studio/Immersive settings); all four baseline observations complete.
