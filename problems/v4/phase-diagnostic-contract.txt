@@ -80,3 +80,19 @@ Integrated runtime7136048 checkpoint
  - Focused disabled-hook browser checks and separate phase-only native/schema2
    diagnostics queued on exact frozen source/assets. No new latency pass claimed.
 
+Trigger bridge addition (2026-10-09)
+Existing recordDiagnosticTrigger calls also enter the PHASE collector independently
+of the COMMIT flag. Runtime records use type trigger, fixed label, operationId,
+index and time; first 1000 retained, later calls counted as dropped. PHASE-only
+calls create no UserTiming marks. Disabled calls read no clock. Collector failures
+do not interrupt the operation or the other collector.
+
+New synchronous brackets: editor-prepare-begin/end surrounds prepareAnalysisDraft;
+action-journal-begin/end surrounds recovery enqueue and count read/publication;
+ack-apply-begin/end surrounds compact event applyAction plus accept. Existing
+editor-retain-begin/end measures durable draft retention. End marks occur only
+after successful return, not in finally: unmatched begin is not a completed span.
+Ack brackets cover the compact next-revision path only, not full workspace fetches.
+These markers do not measure subsequent React rendering or browser presentation.
+No scheduling, scientific input/output, or durable-before-dispatch order changes.
+

@@ -1,6 +1,7 @@
 // Opt-in measurements only. Never inspect props, DNA, keys, targets or results.
 const labels=new Set(['App','GenomeScene','Molecule','BasePairs','InlineSequenceEditor','AutomaticAnalysis']);
-const types=new Set(['render','commit','worker']);
+const types=new Set(['render','commit','worker','trigger']);
+export const diagnosticTriggerLabels=new Set(['editor-range','editor-retain-begin','editor-retain-end','editor-prepare-begin','editor-prepare-end','editor-draft-publication','editor-saving','editor-submit-queue','action-pending-increment','action-dispatch','action-pending-decrement','action-journal-begin','action-journal-end','ack-apply-begin','ack-apply-end','automatic-result-publication','ack-draft-clear']);
 const operation=value=>/^(?:(?:Studio|Immersive)-(?:key|click)-\d{1,3}|operation-\d{1,3})$/.test(value||'')?value:null;
 const instance=value=>['main','lens','dock'].includes(value)?value:'main';
 const active=host=>host?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true?host.__BIOLENS_PHASE_DIAGNOSTIC__:null;
@@ -26,6 +27,10 @@ export function endPhaseRender(token,element){
 export function recordPhaseCommit(host,component,tag='main'){
   const collector=active(host);if(!collector||!labels.has(component))return;
   try{append(collector,'commit',{component,instance:instance(tag),operationId:operation(collector.operationId),time:host.performance.now()});}catch{failure(collector);}
+}
+export function recordPhaseTrigger(host,label){
+  const collector=active(host);if(!collector||!diagnosticTriggerLabels.has(label))return;
+  try{append(collector,'trigger',{label,operationId:operation(collector.operationId),time:host.performance.now()});}catch{failure(collector);}
 }
 export function phaseDiagnosticTask(host,task){
   const collector=active(host);return collector?{...task,phaseDiagnostic:{enabled:true,operationId:operation(collector.operationId)}}:task;

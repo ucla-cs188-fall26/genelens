@@ -199,7 +199,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       report(retention.message||'Recovery ownership changed; submission was stopped.');
       return;
     }
+    recordDiagnosticTrigger(globalThis.window,'editor-prepare-begin');
     const draft=prepareAnalysisDraft(state,analysisDraft.current,canonicalPayload,`draft:${crypto.randomUUID()}`);
+    recordDiagnosticTrigger(globalThis.window,'editor-prepare-end');
     analysisDraft.current=draft;
     recordDiagnosticTrigger(globalThis.window,'editor-draft-publication');
     onDraft?.({...draft,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending'});

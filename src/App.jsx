@@ -565,7 +565,9 @@ export default function App() {
           };
           if (["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "rename"].includes(type) && user?.id) {
             recoveryRequest = { ...request, workspaceId, userId: user.id };
+            if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-begin');
             recoveryJournal.enqueue(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
+            if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-end');
           }
           const r = await api("/workspaces/" + workspaceId + "/events", request);
           if (recoveryRequest) { recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id}); }
@@ -575,7 +577,9 @@ export default function App() {
               const current = workRef.current;
               if (r.revision > current.revision) {
                 if (r.event?.revision === current.revision + 1 && r.revision === r.event.revision) {
+                  if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-apply-begin');
                   accept({ ...current, state: applyAction(current.state, r.event), events: [...current.events, r.event], revision: r.revision, updatedAt: r.event.time });
+                  if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-apply-end');
                 } else accept(await api(`/workspaces/${workspaceId}`));
               }
             }

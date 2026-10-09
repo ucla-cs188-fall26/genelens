@@ -1,8 +1,10 @@
+import {diagnosticTriggerLabels as triggers,recordPhaseTrigger} from './phase-diagnostic.js';
 const components=new Set(['App','GenomeScene','InlineSequenceEditor']);
-const triggers=new Set(['editor-range','editor-retain-begin','editor-retain-end','editor-draft-publication','editor-saving','editor-submit-queue','action-pending-increment','action-dispatch','action-pending-decrement','automatic-result-publication','ack-draft-clear']);
 export function recordDiagnosticTrigger(host,label){
+  recordPhaseTrigger(host,label);
   const collector=host?.__BIOLENS_COMMIT_DIAGNOSTIC__;
   if(collector?.enabled!==true||!triggers.has(label))return;
+  try {
   if(!Array.isArray(collector.triggers))collector.triggers=[];
   const operationId=/^(Studio|Immersive)-(key|click)-\d{1,3}$/.test(collector.operationId||'')?collector.operationId:null;
   const index=(collector.triggerCount||0)+1;collector.triggerCount=index;
@@ -10,6 +12,7 @@ export function recordDiagnosticTrigger(host,label){
   collector.triggers.push(record);
   while(collector.triggers.length>1000){host.performance.clearMarks(collector.triggers.shift().mark);collector.triggersDropped=(collector.triggersDropped||0)+1;}
   host.performance.mark(record.mark,{detail:{label,operationId,index,now:record.time}});
+  }catch{/* Optional diagnostics cannot interrupt scientific operations. */}
 }
 /** Optional timing evidence only: no props, sequences, targets or setState. */
 export function recordDiagnosticCommit(host,component,instance='main'){
