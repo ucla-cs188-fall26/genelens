@@ -1,6 +1,14 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Scheduling counterfactual5a91106 (immediate, NOT retained final scheduling):
+ smoke14pass. Quiet B1/A2/B2 comparisons retain exact source/renderer/protocol:
+ B1 immediate editRAF .933110/.940000 fails; A2 transition .970968/.980831
+ passes; B2 immediate .939597/.950820 failsStudio. Native typing still fails
+ every arm (B1 56/120ms, A2 64/120ms, B2 64/120ms). Existing A1 transition
+ proxy pass retained. Root selects transition restoration for sampled frame
+ behavior, not a demonstrated typing fix. All six capture reports preserved;
+ chronology6de5fcc records fullmetrics/order. Restoration verification pending.
 Newest experimental runtime:5a91106, index-CfYwdKVb / Scene-CERQ1H8x.
  Root725Node tests pass4713.8919ms; build19.75s. Same publication/ownership/export
  refactor as6dd8c23, but only ready-result scheduling changed to immediate apply
