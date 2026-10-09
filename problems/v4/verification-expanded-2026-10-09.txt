@@ -1826,3 +1826,19 @@ Selection-only partial binding c189a52 real-worker browser verification
   fallbackGETs, no missing/censorednative or discardedfirstsample. No demonstrated
   typingimprovement/overallAC42 completion. Futureprojectionreader mainchanges
   excluded from frozenruntime. All browsers terminal and held for next handoff.
+
+Shared automatic projection-reader runtimebe0836d
+  Exactsource5a12190 snapshotc8e69268686e4a56a409db4c04ac1257 matchingindex-ChOseXTW/
+  Scene-Ex-0YGQC/Training-B3yM_9pK, workerC293same. Root766Node4904.94ms/build19.31s.
+  Focus19683 terminal22/22pass50472.394ms: priorpartialbinding18+evidencearchive4,
+  no fixture changes. Bothlayouts real-worker retention/invalidation unchanged.
+    test-results/v4-readerfocus-ChOseXTW-be0836d-report.json
+  Quietforward production-compact nativeGPU/all diagnosticsoff16328 terminal0.
+    test-results/v4-forward-native-ChOseXTW-be0836d-report.json
+    test-results/v4-forward-schema-ChOseXTW-be0836d-report.json
+  Native40 complete14953.297ms, strictgate1 typing72/128ms upper76/132; docks40/32
+  pass. Schema100complete53501.588ms, strictgate0 feedback59.3/57.9ms editRAF
+  .9741100324/.9609120521; allotherwindows pass. ActualIntelIrisXeD3D11, zero
+  fallbackGETs, exactcanonicalchecks/no missingnative/no discardedfirstsamples.
+  Same typingp95 as precedingc189 sample, no observedtypinggain/overallAC42claim.
+  All browserprocesses terminal; no successor launched, full376 still118c.

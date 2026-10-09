@@ -1,6 +1,14 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest shared-reader runtimebe0836d/source5a12190: index-ChOseXTW/Scene-Ex-0YGQC,
+ root766Node4904.94ms/build19.31s. Focus19683 exact22/22pass50472.394ms includes
+ real-worker partial binding and four archive cases. Quietforwardcompact16328:
+ native40complete typing72/128ms upper76/132 stillfails, docks40/32pass; schema100
+ gate0 feedback59.3/57.9ms editRAF .974110032/.960912052. SameIrisXeD3D11/all
+ diagnostics off. No observed typinggain versusc189 or overallAC42 completion.
+ Reports v4-readerfocus and v4-forward-{native|schema}-ChOseXTW-be0836d under
+ test-results (readerfocus also has -ChOseXTW-be0836d-report.json suffix).
 Latest measured selection-only binding c189a52: index-CMiBhUpj/Scene-B1Jw1RDd.
  Real-worker hold tests8cfd977 bothlayouts verify retainedmotifs, pendingrange
  layers, exact partial/full archives and DNA-change invalidation. Focus12114
