@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {popupPosition} from '../src/scene-popup.js';
+import {popupPosition,scenePopupBounds,scenePopupObstacles} from '../src/scene-popup.js';
 test('scene popups prefer an adjacent position and flip away from the right edge',()=>{
   const bounds={left:60,top:40,right:1000,bottom:600,width:288,height:180};
   assert.deepEqual(popupPosition({...bounds,x:300,y:250}),{left:318,top:226,width:288,height:180});
@@ -8,4 +8,31 @@ test('scene popups prefer an adjacent position and flip away from the right edge
 });
 test('scene popups clamp measured size above the dock and inside small viewports',()=>{
   assert.deepEqual(popupPosition({x:250,y:400,width:288,height:300,left:60,top:40,right:300,bottom:200}),{left:60,top:40,width:240,height:160});
+});
+
+const element=rect=>({getBoundingClientRect:()=>rect,getClientRects:()=>[rect]});
+function popupFixture(isolated){
+ const rect={left:100,top:100,right:900,bottom:600,width:800,height:500};
+ const dock=element({left:100,top:450,right:900,bottom:650,width:800,height:200});
+ const inspector=element({left:700,top:100,right:900,bottom:600,width:200,height:500});
+ const toolbar=element({left:150,top:150,right:350,bottom:200,width:200,height:50});
+ const localToolbar=element({left:400,top:200,right:500,bottom:250,width:100,height:50});
+ const calls=[];
+ const documentRoot={querySelector:selector=>{calls.push(`document:${selector}`);return selector==='.studio-bottom-dock'?dock:inspector;}};
+ const workspace={querySelectorAll:()=>{calls.push('workspace:obstacles');return [toolbar];}};
+ const embedded={querySelector:selector=>{calls.push(`isolated:${selector}`);return null;},querySelectorAll:()=>{calls.push('isolated:obstacles');return [localToolbar];}};
+ const scene={getBoundingClientRect:()=>rect,ownerDocument:documentRoot,closest:selector=>selector==='[data-scene-popup-root]'?(isolated?embedded:null):selector==='.studio-app'?workspace:null};
+ return {scene,calls};
+}
+test('ordinary scene retains document dock and inspector bounds and workspace obstacles',()=>{
+ const {scene,calls}=popupFixture(false),bounds=scenePopupBounds(scene);
+ assert.equal(bounds.right,592);assert.equal(bounds.bottom,342);
+ assert.deepEqual(scenePopupObstacles(scene,bounds),[{left:60,top:44,width:196,height:62}]);
+ assert.deepEqual(calls,['document:.studio-bottom-dock','document:.inspector','workspace:obstacles']);
+});
+test('explicit embedded scene root excludes all background chrome but retains its own obstacles',()=>{
+ const {scene,calls}=popupFixture(true),bounds=scenePopupBounds(scene);
+ assert.equal(bounds.right,788);assert.equal(bounds.bottom,460);
+ assert.deepEqual(scenePopupObstacles(scene,bounds),[{left:294,top:94,width:112,height:62}]);
+ assert.deepEqual(calls,['isolated:.studio-bottom-dock','isolated:.inspector','isolated:obstacles']);
 });

@@ -8,9 +8,12 @@ export function popupPosition({x,y,width,height,left=12,top=40,right,bottom,gap=
 
 export function scenePopupBounds(scene) {
   const rect=scene.getBoundingClientRect();
-  const dock=document.querySelector('.studio-bottom-dock');
+  // An embedded read-only viewport must not avoid chrome behind its modal.
+  // Ordinary workspace scenes retain their existing document-wide bounds.
+  const root=scene.closest('[data-scene-popup-root]')||scene.ownerDocument||document;
+  const dock=root.querySelector('.studio-bottom-dock');
   const dockRect=dock?.getBoundingClientRect();
-  const inspectorRect=document.querySelector('.inspector')?.getBoundingClientRect();
+  const inspectorRect=root.querySelector('.inspector')?.getBoundingClientRect();
   const right=inspectorRect?.width&&inspectorRect.left>rect.left&&inspectorRect.left<rect.right&&inspectorRect.bottom>rect.top
     ?inspectorRect.left-rect.left-8:rect.width-12;
   const bottom=dockRect&&dockRect.width&&dockRect.height&&dockRect.top<rect.bottom&&dockRect.bottom>rect.top
@@ -27,7 +30,7 @@ export function clippedPopupObstacle(rect,bounds,padding=6) {
 
 /** Screen-space chrome can cover HTML cards even though it is outside WebGL. */
 export function scenePopupObstacles(scene,bounds) {
-  const root=scene.closest('.studio-app');
+  const root=scene.closest('[data-scene-popup-root]')||scene.closest('.studio-app');
   if(!root)return [];
   return [...root.querySelectorAll('.viewer-toolbar,.view-footer,.viewport-title,.genome-context,.scene-heading,.studio-toolrail,.annotation-help,.automation-panel,.exact-tools,.scene-sequence-lens,.tool-drawer')]
     .filter(node=>node.getClientRects().length)
