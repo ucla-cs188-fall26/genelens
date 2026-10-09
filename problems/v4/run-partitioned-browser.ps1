@@ -1,6 +1,7 @@
-param([string]$Label,[string]$OutputRoot)
+param([string]$Label,[string]$OutputRoot,[int]$MaxCases=24)
 $ErrorActionPreference='Stop'
 if(!$Label -or !$OutputRoot){throw 'Provide unique Label and absolute OutputRoot.'}
+if($MaxCases -lt 1 -or $MaxCases -gt 24){throw 'MaxCases must be 1 through24.'}
 $discovery = & npx playwright test --list
 if($LASTEXITCODE -ne 0){throw 'Discovery failed'}
 $files=$discovery | Where-Object {$_ -match '^\s+[^ ]+\.spec\.js:'} | ForEach-Object {($_.Trim() -split ':')[0]} | Group-Object
@@ -8,7 +9,7 @@ $partitions=[System.Collections.Generic.List[object]]::new()
 $current=@();$count=0
 foreach($file in $files){
   if($file.Name -in @('v4-gesture-matrix.spec.js','v4-tool-parity.spec.js')){continue}
-  if($count+$file.Count -gt 24){$partitions.Add(@{files=$current;count=$count});$current=@();$count=0}
+  if($count -gt 0 -and $count+$file.Count -gt $MaxCases){$partitions.Add(@{files=$current;count=$count});$current=@();$count=0}
   $current+=('e2e/'+$file.Name);$count+=$file.Count
 }
 if($count){$partitions.Add(@{files=$current;count=$count})}
@@ -24,6 +25,7 @@ Remove-Item Env:BIOLENS_NATIVE_GPU -ErrorAction SilentlyContinue
 Remove-Item Env:BIOLENS_CPU_PROFILE -ErrorAction SilentlyContinue
 Remove-Item Env:BIOLENS_MIXED_DURATION_MS -ErrorAction SilentlyContinue
 Remove-Item Env:BIOLENS_MIXED_CYCLES -ErrorAction SilentlyContinue
+Remove-Item Env:BIOLENS_MIXED_PACE_MS -ErrorAction SilentlyContinue
 $failed=@();$index=0
 foreach($partition in $partitions){
   $index++;$tag=$Label+'-part'+$index
