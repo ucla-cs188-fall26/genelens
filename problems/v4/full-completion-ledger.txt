@@ -2,6 +2,17 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest implementation25e54d7 preserves separate Optimization/Research tool drafts,
+results and replay scopes, migrates legacy data only to its original active tool,
+and guards late global inspection against unmounted/switched owners. Full Node
+suite488/488 passed3897.9576ms; production build passed18.03seconds:
+index-TQTki-Kq / GenomeScene-1AEmJEQh / CSS-BFKF_8aH. Four new browser draft
+cases and unchanged mixed40 workflow are pending on a new frozen snapshot.
+This build also includes b7e9ae0 selection no-op dedup; no new timing claim yet.
+Matched Studio visual captures now exist under visual-comparison/, with explicit
+Blender baseline/R5 discrepancy and mobile header-height tradeoff. Review is
+ongoing; no separate user-approval ceremony is required by AC28.
+
 Frozen3c5456f/BVFbaOIv focused35/35 passed77.322seconds, including all four
 resume cases after the plain-selection inspector fixture and pointer fix.
 Separate real-server producer/requester export2/2 passed6.297seconds using

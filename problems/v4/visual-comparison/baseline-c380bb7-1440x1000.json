@@ -1,0 +1,654 @@
+{
+  "label": "baseline-c380bb7",
+  "browser": "156.0.8078.4",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "dpr": 1,
+  "fixture": {
+    "sequence": "ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT",
+    "center": 60,
+    "span": 72,
+    "dockOpen": true,
+    "dockHeight": 28,
+    "camera": null
+  },
+  "assets": [
+    "http://127.0.0.1:3111/assets/index-ub_VYmBC.js",
+    "http://127.0.0.1:3111/assets/index-Boiyw5R6.css",
+    "http://127.0.0.1:3111/assets/GenomeScene-Dfe0UrlZ.js"
+  ],
+  "canvas": {
+    "x": 0,
+    "y": 82,
+    "width": 1440,
+    "height": 870
+  },
+  "editor": {
+    "x": 73,
+    "y": 772.40625,
+    "width": 1336,
+    "height": 44
+  },
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/api/organisms"
+    },
+    {
+      "method": "GET",
+      "path": "/api/genome/hg38/chromosomes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/matched-studio-document"
+    }
+  ],
+  "roles": "- banner:\n  - button \"Toggle navigation\":\n    - img\n  - img\n  - strong: BioLens\n  - group: File\n  - group: Edit\n  - group: View\n  - group: Tools\n  - group: Annotate\n  - group: Help\n  - img\n  - textbox \"Search genome\":\n    - /placeholder: Search a gene, chromosome or location…\n  - button \"Search\": ↵\n  - text: V\n  - button \"Share workspace\":\n    - img\n    - text: Share workspace\n  - button \"Account\": V\n- img\n- text: Genome Studio\n- navigation \"Workspace modes\":\n  - button \"Genome browser\":\n    - img\n    - text: Layout\n  - button \"Sequence editor\":\n    - img\n    - text: Sequence\n  - button \"Optimization studio\":\n    - img\n    - text: Design\n  - button \"Inverse design lab\":\n    - img\n    - text: Training\n  - button \"AlphaFold\":\n    - img\n    - text: AlphaFold\n  - button \"Research prototypes\":\n    - img\n    - text: Research\n  - button \"Version history\":\n    - img\n    - text: History\n- text: Untitled genome\n- main:\n  - text: Custom DNA\n  - img\n  - text: custom\n  - img\n  - text: sequence\n  - heading \"Untitled genome\" [level=1]\n  - button \"Rename workspace\":\n    - img\n  - text: LIVE WORKSPACE\n  - strong: sequence:25–96\n  - toolbar \"Viewport tools\":\n    - button \"Orbit molecule\" [pressed]:\n      - img\n    - button \"Select DNA in 3D\":\n      - img\n      - text: Select DNA\n    - button \"Pin between bases\":\n      - img\n    - button \"Highlight interval\":\n      - img\n    - button \"Anchored text\":\n      - img\n    - button \"Free-form annotation\":\n      - img\n    - button \"Toggle sequence dock\" [pressed]:\n      - img\n    - button \"Workspace controls\":\n      - img\n    - button \"Toggle properties\":\n      - img\n    - button \"Open history timeline\":\n      - img\n    - button \"Frame opened DNA\":\n      - img\n  - img\n  - text: 3D genome workspace Object Mode\n  - button \"2D tracks\":\n    - img\n    - text: 2D tracks\n  - button \"Pan left\":\n    - img\n  - button \"Pan right\":\n    - img\n  - button \"Zoom out\":\n    - img\n  - text: 72 bp\n  - button \"Zoom in\":\n    - img\n  - button \"Reset to head-on view\":\n    - img\n  - text: Base-pair detail 72 bp window · Sequence layout · + strand · 5′ → 3′ · schematic\n  - img \"Freeform viewport annotation canvas\"\n  - text: \"A T G C Watson–Crick pairing Wheel: zoom · Ctrl-click: zoom to target · Drag: select DNA / orbit background · Right-drag: pan\"\n  - group:\n    - img\n    - text: GENOMIC CONTEXT\n    - img\n  - button \"Bases\"\n  - button \"Helix\"\n  - button \"Gene\"\n  - button \"Chromosome\"\n  - button \"Genome\"\n  - text: Rotation\n  - slider \"Rotate DNA\": \"0.01\"\n  - img\n  - text: SEQUENCE EDITOR Height\n  - slider \"Conventional browser height\": \"28\"\n  - button \"+ strand\"\n  - button \"Advanced range editor\"\n  - button \"Close sequence dock\":\n    - img\n  - region \"Direct DNA editing\":\n    - text: Edit working DNA · + strand · 5′ → 3′ 1–120 · Working DNA Replace bases 1–1 (1 bp)\n    - textbox \"Edit DNA bases directly\":\n      - /placeholder: Type A, C, G, T or N to create DNA\n      - text: ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT\n    - textbox \"Name highlighted DNA annotation\":\n      - /placeholder: Name highlighted sequence\n    - button \"Annotate highlight\"\n    - button \"Undo\"\n    - button \"Redo\"\n    - text: 1 bases highlighted\n  - img \"DNA sequence and UCSC annotation tracks\": 25 37 49 61 73 85 97 Working DNA A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T A C G T Your annotations\n  - text: Wheel to zoom around the pointer · Shift-wheel scrolls track lanes · drag base labels to select · UCSC coordinates are 1-based in the ruler\n- contentinfo: Collaboration reconnecting Project sequence · custom coordinates · Schematic custom · sequence · 120 bp",
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Toggle navigation",
+      "visible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "role": null,
+      "label": "File",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "New DNA workspace",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Open workspace controls",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Import sequence, tracks or project",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Create my copy",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Export workspace",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Export DNA FASTA",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Export interval annotations (mapped BED)",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Export compatible difference (VCF)",
+      "visible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "role": null,
+      "label": "Edit",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Edit DNA directly",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Undo my last change Ctrl Z",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Redo my change Ctrl Shift Z",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Review edit conflicts (0)",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Advanced range editor",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "History & replay",
+      "visible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "role": null,
+      "label": "View",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Frame opened DNA",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Reset to head-on view",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Properties panel N",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Sequence dock",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Scene collection",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Reverse-complement display · +",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Light theme",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Reduce motion",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Conventional preset",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Reset immersive layout",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Accessible feature list",
+      "visible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "role": null,
+      "label": "Tools",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Optimization studio",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Inverse design lab",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "AlphaFold",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Research prototypes",
+      "visible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "role": null,
+      "label": "Annotate",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Base-snapped range",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Pin between bases",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Highlight interval",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Anchored text",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Locus sketch",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "View sketch (camera attached)",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Search and manage annotations",
+      "visible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "role": null,
+      "label": "Help",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Navigation and editing hints",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Search",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Share workspace",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Account",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Genome browser",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Sequence editor",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Optimization studio",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Inverse design lab",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "AlphaFold",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Research prototypes",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Version history",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Close workspace controls",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Add UCSC track",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Genes & transcripts",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Histone acetylation",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Methylation probe locations",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Conservation",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "CRISPR guide designs",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Add UCSC data track",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Create DNA from scratch",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Export workspace",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Close tool panel",
+      "visible": false
+    },
+    {
+      "tag": "DIV",
+      "role": "toolbar",
+      "label": "Viewport tools",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Orbit molecule",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Select DNA in 3D",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Pin between bases",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Highlight interval",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Anchored text",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Free-form annotation",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Toggle sequence dock",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Workspace controls",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Toggle properties",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Open history timeline",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Frame opened DNA",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "2D tracks",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Pan left",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Pan right",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Zoom out",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Zoom in",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Reset to head-on view",
+      "visible": true
+    },
+    {
+      "tag": "SUMMARY",
+      "role": null,
+      "label": "GENOMIC CONTEXT",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Open genome tracks",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Bases",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Helix",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Gene",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Chromosome",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Genome",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "+ strand",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Advanced range editor",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Close sequence dock",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Annotate highlight",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Undo",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Redo",
+      "visible": true
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Close inspector",
+      "visible": false
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Explore version history",
+      "visible": false
+    }
+  ]
+}

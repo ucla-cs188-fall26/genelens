@@ -71,6 +71,10 @@ SUPPORTED PATHS AND BOUNDED GAPS (NOT ASSERTED DEFECTS)
   real-participant pilot still require their own validation; mocked UI tests are
   not evidence of live assay semantics or participant success.
 Resolution checkpoint (not full acceptance):
+Latest evidence supersedes pending statements below: frozen3c5456f/BVFbaOIv
+passed focused35/35 including all four resume cases; separate real-server
+producer/requester export2/2 passed on the same runtime. These close those
+specific regression gaps, not the full v4 acceptance scope.
 AUT08 detection/staging implemented1e0dd5a, dedicated both-layout4 cases passed
 on3aad99e. AUT01 mapping/preserved unresolved context implemented992cfed;
 initial browser cases found an invalid Selection-card expectation and a real
