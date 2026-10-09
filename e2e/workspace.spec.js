@@ -128,7 +128,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page.getByRole("button", { name: "Restore this version" }).click();
   await expect(page.getByRole("dialog", { name: "Preview version restoration" })).toContainText("Existing history and named versions will remain available");
   await page.getByRole("button", { name: "Confirm restoration", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Version restored");
+  await expect(page.locator('.toast.notice[role="status"]').filter({ hasText: 'Version restored' })).toBeVisible();
   await page.getByLabel("Replay speed").selectOption("1");
   await page.getByRole("button", { name: "Play replay" }).click();
   await expect(page.getByRole("region", { name: "Historical playback" })).toContainText("Revision");
