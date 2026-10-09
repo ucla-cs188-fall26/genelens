@@ -24,3 +24,15 @@ stored focus survives unrelated render/presentation update/layout roundtrip,
 and storage failure/recovery visibility. No latency gain is claimed before new
 quiet benchmark. No input durability, scientific updates, sample order or budget
 was changed. Browser/full suite/build verification pending for this candidate.
+
+Runtime47276d9: full Node922/922 pass5324.9248ms; build19.18s passed
+index-CJbFcgln/GenomeScene-BejTEbTL. Frozen62151 functional layout/entry/compound/
+gesture41/41 unique single passes,81,679.892ms, no report errors. Root audited
+v4-layoutfocus-CJbFcgln-47276d9-part1/2-report.json. Cleanup confirmed.
+
+Quiet32060 native40 complete15,530.678ms, all40 observed uncensored. Strict gate
+still FAILS Studio typing48ms upper52ms. Studio dock32, Immersive typing40,
+Immersive dock32 pass their groups. ActualRTX3070TiLaptopD3D11 Chrome156.0.8078.4,
+forwardproductioncompact,0fallbackGETs, diagnostics off. Root reran gate on
+v4-forward-native-CJbFcgln-47276d9-report.json. Cleanup confirmed. A single
+before/after quiet difference is not causal performance proof; AC42 stays open.
