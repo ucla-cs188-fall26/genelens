@@ -16,7 +16,12 @@ reuse. Explicit whole-analysis refresh nonce must also match. Replay/disabled
 and catalog-loading hooks do not bind partial results. Failed completions and
 paused/failed/unresolved layers cannot be revived. Full worker scheduling and
 late-completion cancellation are unchanged; storage is one dispatched capture
-and one accepted completion, released with the hook.
+and one accepted completion, plus one committed full-binding baseline, released
+with the hook. A layout effect records that baseline only from the existing
+full-key oracle with matching accepted refresh nonce. This permits a legitimate
+draft-to-ack provenance rebind followed by selection without relaxing revision
+or mapping identity. Partial results never become a baseline; replay, errors,
+refresh, and incompatible source transitions clear it. Render never writes it.
 
 Partial metadata accompanies the result through publication and archive capture;
 UI explicitly identifies the pending selection. This is not a complete result,
@@ -27,5 +32,9 @@ is a separate identity concern.
 Focused tests cover retained payload identity, missing stale selection/guides/
 primers, immutable original results, JSON roundtrip disclosure, complete binder
 oracle, owner/source/settings/mapping/coverage rejection, refresh nonce, inactive
-layers, trusted dispatch provenance, and stale latest-only responses. Mounted
-browser verification and latency comparison remain pending root integration.
+layers, trusted dispatch provenance, and stale latest-only responses. A mounted
+production hook test (controlled Worker, inert renderer) verifies a project
+selection hit, draft-to-ack-to-selection, stable full-bound identity across
+equivalent input churn, spoofed worker input rejection, latest ordering, refresh
+rejection and replay suppression. Browser verification and latency comparison
+remain pending root integration.

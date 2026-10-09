@@ -14,6 +14,7 @@ test('range-only presentation retains exact independent payloads, never old sele
   for(const field of ['motifs','orfs','transcript','summary','source'])assert.equal(result[field],completed.result[field]);
   for(const field of ['selection','guides','primers'])assert.equal(result[field],undefined);
   assert.equal(result.layerStates.guides.status,'pending');assert.deepEqual(result.presentation.selection,{status:'pending',range:next.range});
+  assert.equal(result.layerStates.guides.dependencyKey,null);assert.deepEqual(result.layerStates.guides.requestedRange,next.range);
   assert.equal(JSON.parse(JSON.stringify(result)).presentation.status,'partial-pending');assert.deepEqual(completed,before);
   assert.equal(bindLocalResult(completed,next,'old'),completed.result);
 });
@@ -29,6 +30,14 @@ test('all non-range input identities reject reuse including equal-looking new ma
 test('paused, failed and unavailable independent layers cannot be revived',()=>{
   const {completed,next}=fixture();completed.result.layerStates.motifs.paused=true;completed.result.layerStates.orfs.status='failed';completed.result.layerStates.transcripts.status='unresolved';
   assert.equal(bindSelectionOnlyResult(completed,next),null);
+});
+test('partial inspection retains frozen original snapshots without putting them into active fields',()=>{
+  const {completed,next}=fixture();completed.result.layerStates.orfs={status:'paused-stale',paused:true,dependencyKey:'old-orfs'};
+  completed.result.layerStates.guides.dependencyKey='old-guides';
+  completed.result.frozenLayers={orfs:{source:{revision:'old'},result:{candidates:[1]},status:'stale'}};
+  const result=bindSelectionOnlyResult(completed,next);
+  assert.equal(result.frozenLayers,completed.result.frozenLayers);assert.equal(result.orfs,undefined);
+  assert.equal(result.layerStates.orfs.status,'paused-stale');assert.equal(result.layerStates.guides.previousDependencyKey,'old-guides');
 });
 test('locally dispatched input follows accepted completion, not worker-echoed input or stale queued task',()=>{
   let dispatched,accepted;const queue=createLatestOnlyController({send:task=>{dispatched={id:task.id,input:task.input};},publish:message=>{accepted={...message,dispatchedInput:dispatched?.id===message.id?dispatched.input:null};}});

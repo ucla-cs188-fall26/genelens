@@ -21,9 +21,9 @@ export function bindSelectionOnlyResult(completed,input,refreshNonce=0){
   const retained=independent.filter(layer=>original.layerStates?.[layer]?.status==='ready'&&!original.layerStates[layer].paused&&!input.settings?.layers?.[layer]?.paused);
   if(!retained.length)return null;
   const result={engine:original.engine,owner:original.owner,source:original.source,summary:original.summary,
-    presentation:{status:'partial-pending',reason:'Selection changed; unchanged layers retained while selection-dependent results refresh.',selection:{status:'pending',range:input.range?{...input.range}:null}},layerStates:{}};
+    presentation:{status:'partial-pending',reason:'Selection changed; unchanged layers retained while selection-dependent results refresh.',selection:{status:'pending',range:input.range?{...input.range}:null}},layerStates:{},...(original.frozenLayers?{frozenLayers:original.frozenLayers}:{})};
   for(const [layer,state] of Object.entries(original.layerStates||{})){
-    result.layerStates[layer]=retained.includes(layer)?state:state.status==='disabled'?state:{...state,status:'pending',reason:'Awaiting results for the current selection.'};
+    result.layerStates[layer]=retained.includes(layer)||state.status==='disabled'||state.paused||state.status==='failed'?state:{...state,status:'pending',dependencyKey:null,previousDependencyKey:state.dependencyKey,requestedRange:input.range?{...input.range}:null,reason:'Awaiting results for the current selection; requested dependency key not computed for partial presentation.'};
   }
   for(const layer of retained)for(const field of fields[layer])if(original[field]!==undefined)result[field]=original[field];
   return result;

@@ -111,7 +111,18 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     return()=>{queue?.invalidate();};
   },[key,nonce,settings.paused,enabled]);
   const current=completed?.key===key;
-  const boundResult=useMemo(()=>enabled&&!settings.catalogPending?(bindLocalResult(completed,input,key)||bindSelectionOnlyResult(completed,input,nonce)):null,[completed,input,key,nonce,state.sequenceRevision?.id,enabled,settings.catalogPending]);
+  const fullResult=useMemo(()=>enabled&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending]);
+  const fullBaseline=useRef(null);
+  const boundResult=useMemo(()=>fullResult||(enabled&&!settings.catalogPending?bindSelectionOnlyResult(fullBaseline.current,input,nonce):null),[fullResult,completed,input,nonce,enabled,settings.catalogPending]);
+  useLayoutEffect(()=>{
+    // Only a committed full-key binding can establish an acknowledged baseline.
+    // Never promote partial output, an explicit refresh, or an aborted render.
+    if(enabled&&!settings.paused&&!settings.catalogPending&&!completed?.error&&fullResult&&completed?.refreshNonce===nonce)
+      fullBaseline.current={result:fullResult,dispatchedInput:input,refreshNonce:nonce};
+    else if(!boundResult?.presentation||!enabled||settings.paused||settings.catalogPending||completed?.error||fullBaseline.current?.refreshNonce!==nonce)
+      fullBaseline.current=null;
+  },[fullResult,boundResult,input,nonce,enabled,settings.paused,settings.catalogPending,completed]);
+  useLayoutEffect(()=>()=>{fullBaseline.current=null;},[]);
   return {status:!enabled?'disabled during replay':!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:boundResult,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
 }
 
