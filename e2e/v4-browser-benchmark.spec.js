@@ -4,6 +4,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {installLocalFeedbackProbe} from './helpers/local-feedback-probe.js';
 import {localFeedbackBudgetFailures} from '../problems/v4/check-local-feedback-budget.mjs';
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
+import {benchmarkEditorReplacement} from './helpers/benchmark-editor-target.js';
 
 test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,browser},testInfo)=>{
  test.setTimeout(540000);
@@ -22,15 +23,21 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  });
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(page.locator('.automatic-analysis [role=status]').first()).toContainText('ready');
  let serial=0;
- async function measure(layout,kind,eventName,selector,trigger,expectedSequence){
-  await page.evaluate(options=>window.localFeedbackBench.arm(options),{id:`operation-${++serial}`,layout,kind,eventName,selector,expectedSequence,expectedProfileIds:profileIds,expectedModelWindows:fixtureIdentity.expectedModelWindows});await trigger();
+ async function measure(layout,kind,eventName,selector,trigger,expectedSequence,editTarget){
+  await page.evaluate(options=>window.localFeedbackBench.arm(options),{id:`operation-${++serial}`,layout,kind,eventName,selector,expectedSequence,editTarget,expectedProfileIds:profileIds,expectedModelWindows:fixtureIdentity.expectedModelWindows});await trigger();
   await page.waitForFunction(()=>{const op=window.localFeedbackBench.active;if(op.start===null)return false;const elapsed=performance.now()-op.start;return elapsed>=10000||elapsed>=250&&(op.kind!=='edit'||op.identityMatched);},null,{timeout:12000}).catch(()=>{});
   return page.evaluate(()=>window.localFeedbackBench.finish());
  }
  const layouts=page.getByRole('group',{name:'Workspace layout'}),editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
  for(const layout of ['Studio','Immersive']){
   await layouts.getByRole('button',{name:layout,exact:true}).click();if(!await editor.isVisible())await page.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();
-  for(let i=0;i<20;i++){await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');const next=(work.state.sequence[0]==='A'?'T':'A')+work.state.sequence.slice(1);await measure(layout,'edit','keydown','[aria-label="Edit DNA bases directly"]',()=>editor.press(next[0]),next);await expect.poll(()=>work.state.sequence).toBe(next);}
+  for(let i=0;i<20;i++){
+   await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');
+   const display=await editor.evaluate(node=>{const heading=node.closest('.inline-sequence-editor').querySelector('.inline-editor-heading');return {bounds:heading.querySelector('small').textContent,label:heading.querySelector('label').textContent,value:node.value,selectionStart:node.selectionStart,selectionEnd:node.selectionEnd};});
+   const target=benchmarkEditorReplacement(work.state,display),beforeEdits=work.events.filter(event=>event.type==='edit').length,{expectedSequence,...editTarget}=target;
+   await measure(layout,'edit','keydown','[aria-label="Edit DNA bases directly"]',()=>editor.press(target.displayReplacement),expectedSequence,editTarget);
+   await expect.poll(()=>work.state.sequence).toBe(expectedSequence);const edits=work.events.filter(event=>event.type==='edit');expect(edits).toHaveLength(beforeEdits+1);expect(edits.at(-1).payload).toMatchObject({start:target.start,end:target.end,sequence:target.sequence,strand:target.strand});
+  }
   for(let i=0;i<10;i++){await editor.focus();await editor.press('Control+Home');for(let n=0;n<i;n++)await editor.press('ArrowRight');await measure(layout,'selection','keydown','[aria-label="Edit DNA bases directly"]',()=>editor.press('Shift+ArrowRight'));await expect.poll(()=>editor.evaluate(node=>node.selectionEnd-node.selectionStart)).toBe(1);}
   for(let i=0;i<10;i++){await layouts.getByRole('button',{name:layout==='Studio'?'Immersive':'Studio',exact:true}).click();await measure(layout,'layout','click','[aria-label="Workspace layout"] button',()=>layouts.getByRole('button',{name:layout,exact:true}).click());await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());}
   await testInfo.attach(`${layout}-before-pan-observations`,{body:JSON.stringify(await page.evaluate(()=>window.localFeedbackBench)),contentType:'application/json'});

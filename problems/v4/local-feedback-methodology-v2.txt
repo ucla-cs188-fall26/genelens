@@ -73,3 +73,12 @@ clamped at100. Fixture now pans inwardfirst then alternates, with actual canvas
 hit and changedcenter assertions retained. Original report/screenshot remain in
 test-results/v4-schema2-NLSg7u7s-d59364f-report.json. Pre-pan observations are now
 attached so later precondition failures cannot erase completed earlier phases.
+
+The ca50d44/Bga0_gJw run completed Studio phases but failed firstImmersive edit:
+afterpanning the displayed canonicalwindow was[140,340), so nativeHome edited140
+while the oldfixture expected0. Only positions0/140 differed; this was not a lost
+edit. Testnow derives each target beforeinput from public editorbounds/strand and
+actualnative selection, verifies displayedtext against the authoritative source,
+and checks exactlyone persistededit with exactcanonicalinterval/replacement.
+The100measuredoperations remain unchanged; pannedediting is retained. Original
+test-results/v4-schema2-Bga0_gJw-ca50d44-report.json is preserved, not overwritten.
