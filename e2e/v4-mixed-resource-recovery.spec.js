@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {applyAction} from '../shared/model.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
 import {validateProjectBundle} from '../shared/import-format.js';
+import {decodeEditorDraftSync} from '../shared/editor-draft-codec.js';
 
 function configuredInteger(name,fallback,min,max){
   const raw=process.env[name];if(raw===undefined)return fallback;
@@ -68,7 +69,7 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
     const cycleStarted=Date.now();
     if(cycle>0&&cycle%10===0){
       rejectEdit=true;const next=(expectedSequence[0]==='T'?'G':'T')+expectedSequence.slice(1);await editor.fill(next);await expect(page.getByRole('button',{name:'Retry sync',exact:true})).toBeVisible();expect((await read()).state.sequence).toBe(expectedSequence);
-      const retained=await page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('biolens:draft:')).map(([,value])=>JSON.parse(value)));expect(retained.some(draft=>draft.sequence===next)).toBe(true);
+      const retained=await page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('biolens:draft:')).map(([,value])=>value));expect(retained.map(raw=>decodeEditorDraftSync(raw)).some(result=>result.status==='ready'&&result.draft.sequence===next)).toBe(true);
       rejectEdit=false;await page.getByRole('button',{name:'Retry sync',exact:true}).click();await expect.poll(async()=>(await read()).state.sequence).toBe(next);await expect(page.getByRole('button',{name:'Retry sync',exact:true})).toHaveCount(0);expectedSequence=next;const attempts=editRequests.slice(expectedEdits);expect(attempts.length).toBeGreaterThanOrEqual(2);expect(attempts.length).toBeLessThanOrEqual(12);expect(new Set(attempts.map(request=>request.id)).size).toBe(1);expectedEdits=editRequests.length;expectedSaved++;
       if(!await page.getByRole('button',{name:'Close workspace controls',exact:true}).isVisible())await page.getByRole('button',{name:'Workspace controls',exact:true}).first().click();
       if(!await coverage.evaluate(node=>node.parentElement.open))await coverage.click();sourceFailed=true;await coverage.locator('..').getByRole('button',{name:'Retry enabled evidence',exact:true}).click();await expect(source).toContainText(/failed|partial/);if(!await source.evaluate(node=>node.parentElement.open))await source.click();sourceFailed=false;await source.locator('..').getByRole('button',{name:'Retry this source',exact:true}).click();await expect(source).toContainText('complete');expect(sourceRequests.length-requestBaseline).toBeLessThanOrEqual(6);requestBaseline=sourceRequests.length;
