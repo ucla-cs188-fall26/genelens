@@ -1,5 +1,5 @@
 import React from "react";
-import { MousePointer2, Move3d, Scissors, Layers, Settings2, History, Maximize2, X, Search, Tag, Pencil } from "lucide-react";
+import { MousePointer2, Move3d, Scissors, Layers, Settings2, History, Maximize2, X, Search, Tag, Pencil, MapPin, Highlighter, Type } from "lucide-react";
 
 export function StudioMenu({ label, children }) {
   return <details className="studio-menu">
@@ -15,6 +15,9 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
   const tools = [
     ["Orbit molecule", Move3d, () => onMode("orbit"), mode === "orbit"],
     ["Select DNA in 3D", MousePointer2, () => onMode(mode === "select" ? "orbit" : "select"), mode === "select"],
+    ["Pin between bases", MapPin, () => onMode(mode === "pin" ? "orbit" : "pin"), mode === "pin"],
+    ["Highlight interval", Highlighter, () => onMode(mode === "highlight" ? "orbit" : "highlight"), mode === "highlight"],
+    ["Anchored text", Type, () => onMode(mode === "text" ? "orbit" : "text"), mode === "text"],
     ["Free-form annotation", Pencil, () => onMode(mode === "draw" ? "orbit" : "draw"), mode === "draw"],
     ["Toggle sequence dock", Scissors, onDock, dockOpen],
     ["Workspace controls", Layers, onLayers, false],
@@ -24,7 +27,8 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
   ];
   return <div className="studio-toolrail" role="toolbar" aria-label="Viewport tools">
     {tools.map(([label, Icon, callback, active]) => <button key={label} type="button" title={label}
-      aria-label={label} aria-pressed={active} disabled={busy && (label === "Select DNA in 3D" || label === "Free-form annotation")} className={active ? "active" : ""} onClick={callback}>
+      draggable={label === "Pin between bases"} onDragStart={event => { if (label === "Pin between bases") { event.dataTransfer.setData("application/x-biolens-tool", "pin"); onMode("pin"); } }}
+      aria-label={label} aria-pressed={active} disabled={busy && ["Select DNA in 3D", "Free-form annotation", "Pin between bases", "Highlight interval", "Anchored text"].includes(label)} className={active ? "active" : ""} onClick={callback}>
       <Icon size={18} />
       {label === "Select DNA in 3D" && <span className="sr-only">{active ? "Selecting DNA" : "Select DNA"}</span>}
     </button>)}

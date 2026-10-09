@@ -16,3 +16,8 @@ test("BED block offsets are relative and missing exon data is not invented",()=>
   assert.deepEqual(geneExons({start:0,end:100,details:{blockStarts:"0,bad,",blockSizes:"-2,5,"}}),[]);
   assert.match(geneWindowContext({start:0,end:100},0,72),/boundaries only/);
 });
+test('mapped exons split around inserted project sequence without inventing annotation',()=>{
+ const gene={start:100,end:230,details:{txStart:100,txEnd:200,exonStarts:'100,',exonEnds:'200,'},mappedSegments:[{start:100,end:150,referenceStart:100,referenceEnd:150},{start:180,end:230,referenceStart:150,referenceEnd:200}]};
+ assert.deepEqual(geneExons(gene).map(exon=>[exon.start,exon.end]),[[100,150],[180,230]]);
+ assert.match(geneWindowContext(gene,155,175),/no source annotation/);
+});

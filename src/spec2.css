@@ -1,0 +1,55 @@
+.spec2-app { --panel-surface: #292e36; --panel-text: #ecedf0; --panel-border: #626b77; }
+.spec2-app button:focus-visible,.spec2-app input:focus-visible,.spec2-app textarea:focus-visible,.spec2-app select:focus-visible { outline: 2px solid #f6bd60; outline-offset: 3px; }
+.spec2-app .studio-toolrail button { min-height: 36px; min-width: 36px; }
+.spec2-app .scene-sequence-lens,.spec2-app .exact-tools,.spec2-app .first-use-hints,.spec2-app .graphics-recovery { position: absolute; z-index: 24; border: 1px solid var(--panel-border); background: var(--panel-surface); color: var(--panel-text); padding: 12px; border-radius: 7px; box-shadow: 0 5px 22px #0005; font-size: 14px; }
+.spec2-app .scene-sequence-lens { width: min(440px,calc(100% - 85px)); max-height: 45%; overflow: auto; }
+.spec2-app .scene-sequence-lens::before { content: ''; position: absolute; height: 22px; top: -22px; left: 50%; border-left: 1px solid #f6bd60; }
+.spec2-app .scene-sequence-lens header,.spec2-app .exact-tools header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.spec2-app .scene-sequence-lens header button,.spec2-app .exact-tools button { min-height: 32px; }
+.spec2-app .sequence-focus-status { font-size: 12px; line-height: 1.5; color: #e4c991; padding: 4px 0 8px; }
+.spec2-app .sequence-focus-status span { display: block; color: #bec9d5; }
+.spec2-app .is-lens textarea[aria-label="Edit DNA bases directly"] { font-size: 18px; line-height: 1.7; letter-spacing: .17em; }
+.spec2-app .inline-annotation-controls { flex-wrap: wrap; }
+.spec2-app .exact-tools { right: 20px; top: 140px; width: min(285px,calc(100% - 84px)); max-height: 65%; overflow: auto; }
+.spec2-app .exact-tools label { display: flex; flex-direction: column; gap: 5px; margin: 8px 0; }
+.spec2-app .exact-tools output { display: block; padding: 6px; color: #f6bd60; font-family: monospace; }
+.spec2-app .exact-tools input,.spec2-app .exact-tools textarea { width: 100%; }
+.spec2-app .exact-tools input[type="color"] { width: 50px; min-height: 32px; }
+.spec2-app .first-use-hints { left: 64px; bottom: 80px; width: 300px; max-width: calc(100% - 90px); }
+.spec2-app .first-use-hints p { line-height: 1.4; }
+.spec2-app .graphics-recovery { top: 150px; left: 64px; max-width: 440px; }
+.spec2-app .anchored-note-editor { position: absolute; z-index: 28; top: 180px; left: 64px; width: 280px; max-width: calc(100% - 90px); background: var(--panel-surface); color: var(--panel-text); border: 1px solid #f6bd60; padding: 12px; border-radius: 6px; }
+.spec2-app .anchored-note-editor header { display: flex; justify-content: space-between; align-items: center; }
+.spec2-app .anchored-note-editor textarea { width: 100%; }
+.spec2-app .scene-record-card { width: 270px; max-width: calc(100vw - 100px); max-height: 260px; overflow: auto; padding: 12px; background: var(--panel-surface); color: var(--panel-text); border: 1px solid var(--panel-border); border-radius: 7px; font-size: 14px; box-shadow: 0 5px 20px #0006; }
+.spec2-app .scene-record-card header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.spec2-app .scene-record-card small,.spec2-app .scene-record-card p { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.spec2-app .scene-record-card button { min-height: 32px; }
+.spec2-app .scene-pin-preview,.spec2-app .scene-annotation-label { padding: 5px 8px; border: 1px solid #f6bd60; background: var(--panel-surface); color: var(--panel-text); white-space: nowrap; font-size: 12px; border-radius: 4px; }
+.spec2-app .annotation-manager article { padding: 10px; border-bottom: 1px solid var(--panel-border); }
+.spec2-app .annotation-manager small { display: block; overflow-wrap: anywhere; margin: 8px 0; }
+.spec2-app .annotation-manager input:not([type="checkbox"]),.spec2-app .import-preview textarea,.spec2-app .import-preview input:not([type="file"]) { width: 100%; }
+.spec2-app .import-preview { display: grid; gap: 12px; }
+.spec2-app .feature-list ul { padding: 0; list-style: none; }
+.spec2-app .feature-list li button { width: 100%; text-align: left; min-height: 36px; }
+.spec2-app .dock-header { flex-wrap: wrap; }
+.spec2-app .dock-header label { display: flex; align-items: center; gap: 8px; }
+.spec2-app .dock-header input[type="range"] { width: 80px; }
+.spec2-app .toast { pointer-events: none; right: 20px; left: auto; max-width: min(420px,calc(100vw - 40px)); }
+.spec2-app .toast button { pointer-events: auto; }
+.spec2-app .genome-context { max-width: 230px; font-size: 12px; }
+.spec2-app[data-theme="light"] { --panel-surface: #f8fafc; --panel-text: #182331; --panel-border: #7e8b98; --studio-text: #182331; --studio-muted: #455568; --studio-border: #94a3b8; color: #182331; background: #e2e7ed; }
+.spec2-app[data-theme="light"] :is(.topbar,.studio-workspace-bar,.viewer-toolbar,.studio-bottom-dock,.studio-popover,.inspector,.modal,.history-panel,.editor-panel,.annotation-help,.genome-context,.save-state) { background: #f0f4f8; color: #182331; border-color: #97a4b3; }
+.spec2-app[data-theme="light"] :is(button,input,textarea,select) { background: #fff; color: #182331; border-color: #7e8b98; }
+.spec2-app[data-theme="light"] :is(p,small,label,.sequence-focus-status,.sequence-focus-status span) { color: #374151; }
+.spec2-app[data-reduced-motion="true"] * { scroll-behavior: auto; }
+@media (prefers-reduced-motion: reduce) { .spec2-app * { scroll-behavior: auto; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.spec2-app[data-reduced-motion="true"] * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+@media (max-width: 760px) {
+  .spec2-app .studio-toolrail { top: auto; bottom: 45px; left: 8px; right: 8px; flex-direction: row; max-width: calc(100% - 16px); overflow-x: auto; }
+  .spec2-app .studio-toolrail button { min-height: 44px; min-width: 44px; }
+  .spec2-app .scene-sequence-lens { left: 8px !important; right: 8px; top: auto !important; bottom: 102px; width: auto; max-height: 42%; }
+  .spec2-app .exact-tools { top: 110px; right: 8px; max-height: 52%; }
+  .spec2-app .first-use-hints { left: 8px; bottom: 100px; }
+  .spec2-app .studio-bottom-dock { left: 8px; right: 8px; bottom: 102px; }
+}

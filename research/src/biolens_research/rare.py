@@ -149,4 +149,6 @@ def web_run(payload):
     import json
     cfg=RareConfig(**payload.get('config',{}))
     result=simulate(generate(cfg),payload.get('policy','greedy'))
-    return json.loads(json.dumps({'metrics':result['metrics'],**{k:v.head(500).replace({np.nan:None}).to_dict(orient='records') for k,v in result.items() if isinstance(v,pd.DataFrame)}},default=lambda value:value.item() if hasattr(value,'item') else str(value)))
+    frames={k:v for k,v in result.items() if isinstance(v,pd.DataFrame)}
+    sampling={k:{'total':len(v),'returned':min(500,len(v)),'partial':len(v)>500,'method':'first source rows','limit':500} for k,v in frames.items()}
+    return json.loads(json.dumps({'metrics':result['metrics'],'sampling':sampling,**{k:v.head(500).replace({np.nan:None}).to_dict(orient='records') for k,v in frames.items()}},default=lambda value:value.item() if hasattr(value,'item') else str(value)))

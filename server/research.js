@@ -2,15 +2,30 @@ import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pythonRuntime, trackPython, stopPython } from "./python.js";
+import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 let active = 0;
-export async function runResearch(kind, payload) {
+const runningJobs=new Map();
+export async function cancelResearch(workspaceId,runId){
+  const job=runningJobs.get(runId);
+  if(!job||job.workspaceId!==workspaceId)return {runId,status:'not-running'};
+  job.cancelled=true;
+  if(job.child)await stopPython(job.child);
+  return {runId,status:'cancelled'};
+}
+export async function runResearch(kind, payload, context={}) {
   if (!["rare", "tissue", "nanopore"].includes(kind))
     throw new Error("Unknown research prototype.");
   if (active >= 2)
     throw new Error("Two research jobs are running. Try again shortly.");
+  if(context.runId&&(!/^[\w-]{1,80}$/.test(context.runId)||runningJobs.has(context.runId)))throw new Error('Invalid or already active research run ID.');
+  const control={workspaceId:context.workspaceId,cancelled:false,child:null};
+  if(context.runId)runningJobs.set(context.runId,control);
   active++;
   try {
+    const originalManifest=await createAnalysisRun({module:kind,input:payload,scope:'scenario',valueKind:'simulated',modelVersion:'biolens-research 0.1.0',outputType:kind==='rare'?'cohort-allocation':'report'});
+    const manifest=context.runId?{...originalManifest,id:context.runId}:originalManifest;
     const runtime = await pythonRuntime();
+    if(control.cancelled)return {status:'cancelled',manifest:finishAnalysisRun(manifest,'cancelled')};
     return await new Promise((resolve, reject) => {
       const child = spawn(
         runtime.exe,
@@ -25,6 +40,7 @@ export async function runResearch(kind, payload) {
           },
         },
       );
+      control.child=child;
       let output = "",
         errors = "";
       trackPython(child);
@@ -55,12 +71,13 @@ export async function runResearch(kind, payload) {
         clearTimeout(timer);
         reject(new Error("Python research runtime unavailable: " + e.message));
       });
-      child.on("exit", (code) => {
+      child.on("close", (code) => {
         clearTimeout(timer);
+        if(control.cancelled){resolve({status:'cancelled',manifest:finishAnalysisRun(manifest,'cancelled')});return;}
         try {
           const result = JSON.parse(output.trim());
           if (code || result.error) reject(new Error(result.error || errors));
-          else resolve(result);
+          else resolve({...result,manifest:finishAnalysisRun(manifest)});
         } catch {
           reject(new Error("Research process failed: " + errors));
         }
@@ -69,6 +86,7 @@ export async function runResearch(kind, payload) {
     });
   } finally {
     active--;
+    if(context.runId)runningJobs.delete(context.runId);
   }
 }
 export async function researchArtifacts() {

@@ -8,6 +8,7 @@ export async function api(url, body) {
   if (!r.ok) {
     const error = new Error(j.error || "Request failed");
     error.workspace = j.workspace;
+    error.conflict = j.conflict;
     error.status = r.status;
     throw error;
   }

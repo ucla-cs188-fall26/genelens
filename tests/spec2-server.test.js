@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp } from 'node:fs/promises';
+import { once } from 'node:events';
+import os from 'node:os';
+import path from 'node:path';
+
+test('spec2 document API preserves authorship, exact annotations and safe imported history', async t => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'biolens-spec2-'));
+  const port = 42000 + Math.floor(Math.random() * 8000), base = `http://127.0.0.1:${port}/api`;
+  const process = spawn(globalThis.process.execPath, ['server/index.js'], { env: { ...globalThis.process.env, PORT: String(port), BIOLENS_DATA: directory }, stdio: 'pipe' });
+  let logs = ''; process.stderr.on('data', chunk => logs += chunk); process.stdout.on('data', chunk => logs += chunk);
+  t.after(async () => { if (process.exitCode === null) { const exited = once(process, 'exit'); process.kill(); await exited; } });
+  let ready = false;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    try { ready = (await fetch(`${base}/health`)).ok; } catch {}
+    if (ready) break;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  assert.ok(ready, `Server starts: ${logs}`);
+  const cookies = {};
+  async function request(actor, endpoint, payload) {
+    const response = await fetch(`${base}${endpoint}`, { method: payload === undefined ? 'GET' : 'POST', headers: { ...(cookies[actor] ? { Cookie: cookies[actor] } : {}), ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }) }, body: payload === undefined ? undefined : JSON.stringify(payload) });
+    if (response.headers.get('set-cookie')) cookies[actor] = response.headers.get('set-cookie').split(';')[0];
+    return { status: response.status, body: await response.json() };
+  }
+  const alice = (await request('alice', '/auth/guest', {})).body.user;
+  await request('bob', '/auth/guest', {}); await request('viewer', '/auth/guest', {});
+  let counter = 0;
+  async function create() {
+    const created = await request('alice', '/workspaces', { name: 'Spec2 API acceptance' });
+    assert.equal(created.status, 201);
+    return (await event(created.body, 'alice', 'load', { sequence: 'AACCGG', genome: 'custom', chrom: 'construct', start: 0 })).body.workspace;
+  }
+  function event(workspace, actor, type, payload, revision = workspace.revision) { return request(actor, `/workspaces/${workspace.id}/events`, { id: `spec2-${counter++}`, revision, type, payload }); }
+  async function join(workspace, actor, role = 'editor') {
+    const invitation = await request('alice', `/workspaces/${workspace.id}/invite`, { role });
+    assert.equal((await request(actor, '/join', { invite: invitation.body.invite })).status, 200);
+  }
+  await t.test('grouped local undo and redo preserve a later collaborator base', async () => {
+    let workspace = await create(); await join(workspace, 'bob');
+    workspace = (await event(workspace, 'alice', 'edit', { start: 1, end: 1, sequence: 'T', transactionId: 'typing' })).body.workspace;
+    workspace = (await event(workspace, 'alice', 'edit', { start: 2, end: 2, sequence: 'G', transactionId: 'typing' })).body.workspace;
+    workspace = (await event(workspace, 'bob', 'edit', { start: 7, end: 8, sequence: 'A' })).body.workspace;
+    const undone = await request('alice', `/workspaces/${workspace.id}/undo`, {});
+    assert.equal(undone.status, 200); assert.equal(undone.body.workspace.state.sequence, 'AACCGA');
+    assert.equal(undone.body.event.userId, alice.id); assert.equal(undone.body.event.undoGroup.length, 2);
+    const redone = await request('alice', `/workspaces/${workspace.id}/undo`, { redo: true });
+    assert.equal(redone.status, 200); assert.equal(redone.body.workspace.state.sequence, 'ATGACCGA');
+    const imported = await request('alice', '/workspaces/import', { format: 'biolens-project', workspace: redone.body.workspace });
+    assert.equal(imported.status, 201, JSON.stringify(imported.body));
+    assert.equal(imported.body.state.sequence, 'ATGACCGA');
+  });
+  await t.test('overlap stores the original proposal and explicit resolution is reversible', async () => {
+    let workspace = await create(); await join(workspace, 'bob'); const parent = workspace.revision;
+    workspace = (await event(workspace, 'alice', 'edit', { start: 1, end: 3, sequence: 'TT' })).body.workspace;
+    const proposal = { start: 1, end: 2, sequence: 'G' };
+    const rejected = await event(workspace, 'bob', 'edit', proposal, parent);
+    assert.equal(rejected.status, 409); assert.deepEqual(rejected.body.conflict.payload, proposal);
+    assert.equal(rejected.body.workspace.state.sequence, 'ATTCGG');
+    const conflict = rejected.body.conflict;
+    const resolved = await request('alice', `/workspaces/${workspace.id}/conflicts/${conflict.id}/resolve`, { revision: workspace.revision, resolution: 'apply-reviewed', payload: proposal });
+    assert.equal(resolved.status, 200); assert.equal(resolved.body.workspace.state.sequence, 'AGTCGG');
+    assert.equal(resolved.body.workspace.conflicts[0].status, 'resolved');
+    const undone = await request('alice', `/workspaces/${workspace.id}/undo`, {});
+    assert.equal(undone.body.workspace.state.sequence, 'ATTCGG');
+  });
+  await t.test('viewer cannot write but can create an independently editable copy', async () => {
+    const workspace = await create(); await join(workspace, 'viewer', 'viewer');
+    assert.equal((await event(workspace, 'viewer', 'edit', { start: 0, end: 1, sequence: 'T' })).status, 403);
+    assert.equal((await request('viewer', `/workspaces/${workspace.id}/undo`, {})).status, 403);
+    const copy = await request('viewer', `/workspaces/${workspace.id}/copy`, {});
+    assert.equal(copy.status, 201); assert.notEqual(copy.body.id, workspace.id);
+    const edited = await event(copy.body, 'viewer', 'edit', { start: 0, end: 1, sequence: 'T' });
+    assert.equal(edited.status, 200); assert.equal(edited.body.workspace.state.sequence, 'TACCGG');
+    assert.equal((await request('alice', `/workspaces/${workspace.id}`)).body.state.sequence, 'AACCGG');
+  });
+  await t.test('stale pin placement is rejected and client inverse metadata cannot alter mapping', async () => {
+    let workspace = await create(); const parent = workspace.revision;
+    workspace = (await event(workspace, 'alice', 'edit', { start: 0, end: 0, sequence: 'T', restoreSegments: [{ id: 'forged', offset: 0, length: 1, referenceStart: 999 }], restoreAnnotations: [{ id: 'forged', start: 0, end: 1 }] })).body.workspace;
+    assert.equal(workspace.state.sequenceRevision.segments[0].referenceStart, null);
+    assert.equal(workspace.state.annotations.length, 0);
+    const stale = await event(workspace, 'alice', 'annotation', { kind: 'pin', boundary: 2 }, parent);
+    assert.equal(stale.status, 409);
+    assert.equal(stale.body.workspace.state.annotations.length, 0);
+  });
+  await t.test('project roundtrip retains pin and locus sketch while rebuilding forged inverse data', async () => {
+    let workspace = await create();
+    workspace = (await event(workspace, 'alice', 'annotation', { kind: 'pin', boundary: 2, label: 'Between bases 2 and 3' })).body.workspace;
+    workspace = (await event(workspace, 'alice', 'annotation', { kind: 'locus-sketch', start: 1, end: 4, points: [[0,0,0.5],[1,1,1]], plane: { origin: [0,0,0], quaternion: [0,0,0,1] }, label: 'Anchored sketch' })).body.workspace;
+    workspace = (await event(workspace, 'alice', 'edit', { start: 5, end: 6, sequence: 'A' })).body.workspace;
+    const bundle = { format: 'biolens-project', workspace: structuredClone(workspace) };
+    bundle.workspace.events.at(-1).inverse = { type: 'edit', payload: { start: 0, end: 6, sequence: 'TTTTTT' } };
+    const imported = await request('alice', '/workspaces/import', bundle);
+    assert.equal(imported.status, 201, JSON.stringify(imported.body));
+    assert.deepEqual(imported.body.state.annotations, workspace.state.annotations);
+    assert.equal(imported.body.events.at(-1).inverse.payload.start, 5);
+    const undone = await request('alice', `/workspaces/${imported.body.id}/undo`, {});
+    assert.equal(undone.status, 200); assert.equal(undone.body.workspace.state.sequence, 'AACCGG');
+    assert.equal(undone.body.workspace.state.annotations[0].anchor.boundary, 2);
+    const invalid = structuredClone(bundle); invalid.workspace.state.annotations[0].label = 'Unrecorded mutation';
+    assert.equal((await request('alice', '/workspaces/import', invalid)).status, 400);
+  });
+});

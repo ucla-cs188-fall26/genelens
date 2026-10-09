@@ -8,6 +8,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { api, download } from "./api.js";
+import {createAnalysisRun,finishAnalysisRun,analysisCurrency} from '../shared/analysis-run.js';
+import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
 import {
   researchProjects,
   researchExamples,
@@ -58,12 +60,15 @@ function LinePlot({ rows, xKey, yKey, label }) {
     </div>
   );
 }
-export default function ResearchPanel({ state, onRecord, onError }) {
+export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus }) {
   const [kind, setKind] = useState("rare"),
     [input, setInput] = useState(
       JSON.stringify(researchExamples.rare, null, 2),
     ),
     [result, setResult] = useState(null),
+    [runManifest,setRunManifest]=useState(null),
+    [readIndex,setReadIndex]=useState(0),
+    [cancelPending,setCancelPending]=useState(false),
     [busy, setBusy] = useState(false),
     [artifacts, setArtifacts] = useState([]),
     [showPlots, setShowPlots] = useState(false);
@@ -75,21 +80,33 @@ export default function ResearchPanel({ state, onRecord, onError }) {
   async function run() {
     setBusy(true);
     setResult(null);
+    setRunManifest(null);
+    setReadIndex(0);
     try {
-      const data = JSON.parse(input),
-        r = await api("/research/" + kind, data);
+      const data = JSON.parse(input);
+      const manifest=await createAnalysisRun({module:kind,input:data,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
+      setRunManifest(manifest);
+      const r = await api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data}:data);
+      const completed=finishAnalysisRun(r.manifest||manifest,r.status==='cancelled'?'cancelled':'completed',{solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
+      setRunManifest(completed);
       setResult(r);
-      await onRecord("research", { kind, input: data, result: r });
+      await onRecord("research", { kind, input: data, result: r,manifest:completed });
       setArtifacts(await api("/research/artifacts"));
     } catch (e) {
+      setRunManifest(current=>current?finishAnalysisRun(current,'failed',{error:e.message}):null);
       onError(e.message);
     } finally {
       setBusy(false);
+      setCancelPending(false);
     }
   }
   const prefix = kind === "tissue" ? "tissue" : kind,
     files = artifacts.filter((a) => a.name.startsWith(prefix)),
     metrics = result?.metrics || result;
+  let activeInput;try{activeInput=JSON.parse(input);}catch{activeInput=null;}
+  const currency=analysisCurrency(runManifest,state,activeInput);
+  async function publishSimulation(options={}){try{await onPublishSimulation?.(nanoporeSceneWindow(result,runManifest,options));}catch(error){onError(error.message);}}
+  async function cancel(){if(!workspaceId||!runManifest)return;setCancelPending(true);try{await api(`/workspaces/${workspaceId}/research/${runManifest.id}/cancel`,{});}catch(error){setCancelPending(false);onError(error.message);}}
   return (
     <section className="optimization">
       <div className="section-title">
@@ -110,11 +127,13 @@ export default function ResearchPanel({ state, onRecord, onError }) {
         {researchProjects.map(([id, name]) => (
           <button
             key={id}
+            disabled={busy}
             className={kind === id ? "active" : ""}
             onClick={() => {
               setKind(id);
               setInput(JSON.stringify(researchExamples[id], null, 2));
               setResult(null);
+              setRunManifest(null);
             }}
           >
             {name}
@@ -190,7 +209,7 @@ export default function ResearchPanel({ state, onRecord, onError }) {
                 onClick={() =>
                   download(
                     kind + "-result.json",
-                    JSON.stringify(result, null, 2),
+                    JSON.stringify({manifest:runManifest,input:runManifest?.inputs,result}, null, 2),
                   )
                 }
               >
@@ -198,6 +217,8 @@ export default function ResearchPanel({ state, onRecord, onError }) {
               </button>
             )}
           </div>
+          {runManifest&&<p className="assumption" role="status">Run {runManifest.status} · {currency} · simulated scenario · seed {runManifest.randomSeed??'not declared'}. Input SHA-256 {runManifest.inputHash.slice(0,16)}…. This scenario has no verified assembly mapping.</p>}
+          {busy&&workspaceId&&runManifest&&<button disabled={cancelPending} onClick={cancel}>{cancelPending?'Cancelling experiment…':'Cancel experiment'}</button>}
           {!result ? (
             <div className="empty-solution">
               <LineChart size={38} />
@@ -251,6 +272,19 @@ export default function ResearchPanel({ state, onRecord, onError }) {
               {result.explanation && (
                 <p className="assumption">{result.explanation}</p>
               )}
+              {result.sampling&&<p className="assumption">Displayed samples: {Object.entries(result.sampling).map(([name,sample])=>`${name} ${sample.returned}/${sample.total}${sample.partial?' (partial)':''}`).join(' · ')}. Exports retain the declared sampling method.</p>}
+              {result.synthetic_reference&&<section aria-label="Synthetic nanopore timeline">
+                <h3>Synthetic nanopore timeline</h3><p>{result.limitations}</p>
+                {onPublishSimulation&&<button disabled={currency!=='current'} onClick={()=>publishSimulation()}>Open synthetic experiment in 3D</button>}
+                {!!result.reads?.length&&<>
+                  <label>Read timeline · {readIndex+1}/{result.reads.length}<input aria-label="Simulation read timeline" type="range" min="0" max={result.reads.length-1} value={readIndex} onChange={event=>setReadIndex(Number(event.target.value))}/></label>
+                  <p>Time {format(result.reads[readIndex]?.time)} s · {result.reads[readIndex]?.accepted?'accepted':'rejected'}</p>
+                  <h4>Information available at the decision</h4><pre>{JSON.stringify(result.reads[readIndex]?.decision||{status:'Decision observations unavailable in this older result'},null,2)}</pre>
+                  {onPublishSimulation&&<button disabled={currency!=='current'} onClick={()=>publishSimulation({readIndex})}>Show this read and prior reads in 3D</button>}
+                </>}
+                {onPublishSimulation&&result.hypotheses?.map((hypothesis,index)=><button key={index} disabled={currency!=='current'} onClick={()=>publishSimulation({hypothesisIndex:index})}>Focus simulated {hypothesis.kind} hypothesis · {hypothesis.start}–{hypothesis.end}</button>)}
+              </section>}
+              {onFocus&&[...(runManifest?.inputs?.cases||[]),...(runManifest?.inputs?.patient?.candidate_genes||[])].filter(suppliedResearchAnchor).map((item,index)=><button key={index} onClick={()=>onFocus(suppliedResearchAnchor(item))}>Focus source anchor: {item.id||item.gene||index+1}</button>)}
               {result.per_gene &&
                 Object.entries(result.per_gene).map(([gene, p]) => (
                   <div className="ancestry-row" key={gene}>

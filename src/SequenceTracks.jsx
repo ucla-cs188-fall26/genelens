@@ -54,7 +54,7 @@ function SequenceTracks({
     const signal = isSignalTrack(t);
     const visible = t.features.filter(feature => feature.end > min && feature.start < max);
     const projected = signal ? projectSignal(visible, min, max, 140) : visible;
-    const overflow = !signal && projected.length > 300 ? projected.length - 300 : 0;
+    const overflow = projected.length > 300 ? projected.length - 300 : 0;
     return [t.id, { signal, visible, displayed: overflow ? projected.slice(0, 300) : projected, overflow }];
   })), [data?.tracks, min, max]);
   const rows = (data?.tracks || []).filter(
@@ -184,27 +184,30 @@ function SequenceTracks({
           const { signal, visible, displayed, overflow } = projectedTracks.get(t.id);
           return (
           <g key={t.id}>
+            {signal&&<text x={left} y={top+row*rowHeight+26} fill="#8dabb9" fontSize="10">±{maxima.get(t.id)} · {t.units||'units not supplied'} · baseline 0</text>}
             <text x="14" y={top + row * rowHeight + 12} className="svg-label">
               {t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Methylation array probes" : t.label || t.kind}
             </text>
             <line
               x1={left}
               x2={right}
-              y1={top + row * rowHeight + 18}
-              y2={top + row * rowHeight + 18}
+              y1={top + row * rowHeight + (signal?12:18)}
+              y2={top + row * rowHeight + (signal?12:18)}
               stroke="#22323c"
             />
             {displayed
               .map((f, i) => {
                 const fx = x(Math.max(min, f.start)),
                   fw = Math.max(2, x(Math.min(max, f.end)) - fx),
-                  value = signal ? normalizedSignal(f.value,t.kind==="conservation"?1:maxima.get(t.id)) : 1,
+                  value = signal ? normalizedSignal(f.value,maxima.get(t.id)) : 1,
                   y = top + row * rowHeight;
                 const exons=t.kind==="genes"?geneExons(f).filter(exon=>exon.end>min&&exon.start<max):[];
                 return (
                   <g
-                    key={i}
+                    key={f.id||i}
                     className="track-feature"
+                    role="button" tabIndex="0" aria-label={`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}${signal?`, value ${f.value??'unavailable'}`:''}`}
+                    onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();onSelect({...f,kind:t.kind,track:t.id,url:t.url});}}}
                     data-kind={t.kind}
                     onPointerOver={() =>
                       onHover({ ...f, kind: t.kind, track: t.id,
@@ -226,11 +229,11 @@ function SequenceTracks({
                       })}
                       {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
                       {fw>65&&<text x={fx+3} y={y+24} fill="#a4dbbe" fontSize="10" pointerEvents="none">{f.name} · {geneWindowContext(f,min,max)}</text>}
-                    </>:<rect
+                    </>:value===null?<path d={`M ${fx} ${y+8} l 4 8 m -4 0 l 4 -8`} stroke="#82929e"><title>Missing value — unavailable</title></path>:<rect
                       x={fx}
-                      y={y + (t.kind === "genes" ? 4 : 16 - value * 14)}
+                      y={signal?y+12-Math.max(0,value)*10:y+2}
                       width={fw}
-                      height={t.kind === "genes" ? 10 : value * 14}
+                      height={signal?Math.max(.75,Math.abs(value)*10):14}
                       rx="2"
                       fill={TRACK_COLORS[t.kind] || TRACK_COLORS.custom}
                       opacity=".85"
@@ -243,7 +246,7 @@ function SequenceTracks({
               role="button" tabIndex="0" aria-label={`Inspect ${overflow} additional ${t.kind} features`}
               onKeyDown={(event)=>{if(["Enter"," "].includes(event.key)){event.preventDefault();event.currentTarget.dispatchEvent(new MouseEvent("click",{bubbles:true}));}}}
               onClick={()=>onSelect({kind:"Track overflow",name:`${overflow} additional ${t.label||t.kind} features`,start:min,end:max,
-                details:{visibleFeatureCount:visible.length,displayedFeatureCount:300,additionalFeatures:visible.slice(300)}})}>
+                details:{visibleFeatureCount:visible.length,displayedFeatureCount:300,additionalFeatures:(signal?projectSignal(visible,min,max,140):visible).slice(300)}})}>
               Showing 300 / {visible.length} · click for additional features
             </text>}
             {!t.features.length && (
@@ -253,7 +256,7 @@ function SequenceTracks({
                 fill="#60727f"
                 fontSize="10"
               >
-                No features in this interval
+                {t.status==='failed'?`Failed: ${t.error}`:t.status==='unsupported'?'Unsupported adapter':t.status==='loading'?'Loading evidence…':'No features in this interval'}
               </text>
             )}
           </g>

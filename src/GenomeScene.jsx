@@ -1,10 +1,13 @@
-import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect } from "react";
+import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Text, Line, Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { BASE_COLORS, complement, reverseComplement } from "../shared/model.js";
 import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
+import SceneInteraction from "./SceneInteraction.jsx";
+import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
+import { localXAtCoordinate, annotationFragments, evidenceFragments } from "./scene-targets.js";
 const colors = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -40,8 +43,9 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peer
     return [...named.values()].sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   },[matches,chromosomeOverview,data?.tracks,min,max,view.center]);
   const tracks=useMemo(()=>(data?.tracks||[]).filter(track=>track.kind!=="genes"&&state.overlays[track.kind]!==false&&state.overlays[track.id]!==false).map(track=>{
-    const visible=(track.features||[]).filter(feature=>feature.end>min&&feature.start<max),signal=isSignalTrack(track);
-    return {...track,signal,maximum:track.kind==="conservation"?1:signalMaximum(track.features),features:signal?projectSignal(visible,min,max,160):visible.slice(0,160),visibleCount:visible.length};
+    const visible=(track.features||[]).flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max),signal=isSignalTrack(track);
+    const projected=signal?projectSignal(visible,min,max,160):visible;
+    return {...track,signal,maximum:signalMaximum(track.features),features:projected.slice(0,160),visibleCount:visible.length,truncated:track.truncated||projected.length>160};
   }),[data?.tracks,state.overlays,min,max]);
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
@@ -70,9 +74,9 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peer
     })}
     {tracks.map((track,row)=><TrackInstances key={track.id} track={track} row={row} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover}/>)}
     {tracks.map((track,row)=><Html key={track.id+"-gene-label"} position={[-11,-1.65-row*.72+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom,fontSize:11}}>{trackContextLabel(track)} · {track.label||track.id}{track.truncated?" · partial":""}{!track.signal&&track.visibleCount>160?` · 160/${track.visibleCount} displayed`:""}{!track.features.length?" · no returned observations":""}</Html>)}
-    {state.annotations.filter(annotation=>annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
+    {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
       const start=Math.max(min,annotation.start+state.start),end=Math.min(max,annotation.end+state.start);
-      return <group key={annotation.id} position={[(x(start)+x(end))/2,3.45,0]}>
+      return <group key={annotation.renderKey||annotation.id} position={[(x(start)+x(end))/2,3.45,0]}>
         <mesh onClick={()=>onSelect({...annotation,start:annotation.start+state.start,end:annotation.end+state.start,kind:"Annotation"})}><boxGeometry args={[Math.max(.05,x(end)-x(start)),.14,.4]}/><meshStandardMaterial color={annotation.color||"#f3b776"}/></mesh>
         <Html position={[0,.3,.5]} center style={{pointerEvents:"none",fontSize:11,color:annotation.color||"#f3b776",whiteSpace:"nowrap"}}>{annotation.label||annotation.name||"Annotation"}</Html>
       </group>;
@@ -81,7 +85,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peer
     <Html position={[0,Math.min(-5.3,-2.4-tracks.length*.72),0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#9aabb7"}}>Reference gene annotations · boxes: representative exons · color: gene identity{genes.length>2?` · 2/${genes.length} nearest genes shown`:""}<br/>Reference tracks are not recomputed by DNA edits · not physical folding</Html>
   </group>;
 }
-function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, editableStart, editableLength }) {
+function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, editableStart, editableLength, displayedStrand="+" }) {
   const bonds=useRef(),sugars=useRef(),letters=useRef(),pickTargets=useRef();
   const selectionDrag=useRef(null);
   useLayoutEffect(()=>{onHover(null);},[points,onHover]);
@@ -114,7 +118,7 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D(),a=new THREE.Vector3(),b=new THREE.Vector3(),delta=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),color=new THREE.Color();
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
-      const instance=index*2+strand,base=strand?complement(point.base):point.base;
+      const instance=index*2+strand,base=(strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base;
       a.set(...(strand?[point.x,0,0]:point.a));b.set(...(strand?point.b:[point.x,0,0]));
       delta.copy(b).sub(a);transform.position.copy(a).add(b).multiplyScalar(.5);
       transform.quaternion.setFromUnitVectors(up,delta.clone().normalize());
@@ -125,6 +129,7 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
       transform.position.set(...(strand?point.b:point.a));transform.quaternion.identity();transform.scale.setScalar(radialScale);transform.updateMatrix();
       sugars.current.setMatrixAt(instance,transform.matrix);sugars.current.setColorAt(instance,color.set(strand?"#8198d4":"#81e0c2"));
       transform.position.set(point.x,(strand?-1.8:1.8)*radialScale,0);transform.scale.setScalar(Math.min(3,72/Math.max(1,points.length)));transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);
+      if(displayedStrand==="-"){transform.scale.x*=-1;transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);}
       labelGeometry.attributes.glyph.setX(instance,"ACGTN".indexOf(base));
       color.set(BASE_COLORS[base]);labelGeometry.attributes.letterColor.setXYZ(instance,color.r,color.g,color.b);
       transform.position.set(point.x,0,2.2);transform.quaternion.identity();
@@ -137,7 +142,7 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
       ref.current.computeBoundingSphere();
     }
     labelGeometry.attributes.glyph.needsUpdate=true;labelGeometry.attributes.letterColor.needsUpdate=true;
-  },[points,detailed,labelGeometry,selectedRange,editableStart,radialScale]);
+  },[points,detailed,labelGeometry,selectedRange,editableStart,radialScale,displayedStrand]);
   const feature=(event)=>{
     const point=points[Math.floor(event.instanceId/2)];
     return point?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
@@ -205,8 +210,10 @@ function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,
     const transform=new THREE.Object3D();
     for(const [index,feature] of track.features.entries()){
       const start=Math.max(min,feature.start),end=Math.min(max,feature.end);
-      transform.position.set((((start+end)/2-center)/span)*22,baseY-row*rowSpacing,0);
-      transform.scale.set(Math.max(.04,((end-start)/span)*22),track.signal?normalizedSignal(feature.value,track.maximum):1,1);
+      const normalized=track.signal?normalizedSignal(feature.value,track.maximum):1;
+      const missing=normalized===null||!Number.isFinite(normalized);
+      transform.position.set((((start+end)/2-center)/span)*22,baseY-row*rowSpacing+(track.signal&&!missing?normalized*.2:0),0);
+      transform.scale.set(Math.max(.04,((end-start)/span)*22),missing?0:track.signal?Math.max(.018,Math.abs(normalized)):1,missing?0:1);
       transform.updateMatrix();mesh.current.setMatrixAt(index,transform.matrix);
     }
     mesh.current.count=track.features.length;
@@ -220,7 +227,7 @@ function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,
     }} onPointerOut={()=>onHover(null)}
     onClick={event=>{
       event.stopPropagation();const feature=track.features[event.instanceId];
-      if(feature)onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url});
+      if(feature)onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description},{world:event.point.toArray()});
     }}>
     <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
     <meshStandardMaterial color={colors[track.kind]||colors.custom} transparent opacity={.88}/>
@@ -237,14 +244,14 @@ function GeneSpanMarker({gene,index,min,max,center,span,onSelect,onHover}){
     </button></Html>
   </group>;
 }
-function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange }) {
+function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+" }) {
   const group = useRef();
   const span = view.span,
     min = view.center - span / 2,
     max = view.center + span / 2,
     detailed = span <= 180,
     skeleton = span > 500,
-    radialScale = 72 / span;
+    radialScale = Math.min(1,72 / span);
   const count = Math.min(
       detailed ? 180 : skeleton ? 2 : 180,
       detailed ? Math.ceil(max)-Math.ceil(min) : Math.ceil(span),
@@ -259,8 +266,8 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         return {
           coord,
           x,
-          a: [x, skeleton?.025:Math.cos(angle) * 1.15*radialScale, skeleton?0:Math.sin(angle) * 1.15*radialScale],
-          b: [x, skeleton?-.025:-Math.cos(angle) * 1.15*radialScale, skeleton?0:-Math.sin(angle) * 1.15*radialScale],
+          a: [x, skeleton?.025:span<=90?1.15:Math.cos(angle) * 1.15*radialScale, skeleton||span<=90?0:Math.sin(angle) * 1.15*radialScale],
+          b: [x, skeleton?-.025:span<=90?-1.15:-Math.cos(angle) * 1.15*radialScale, skeleton||span<=90?0:-Math.sin(angle) * 1.15*radialScale],
           base: data?.sequence?.[Math.floor(coord - data.start)] || "N",
           index: Math.floor(coord - state.start),
         };
@@ -275,16 +282,17 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const projectedTracks=useMemo(()=>(data?.tracks||[])
     .filter(track=>state.overlays[track.kind]!==false&&state.overlays[track.id]!==false)
     .map(track=>{
-      const visible=track.features.filter(feature=>feature.end>min&&feature.start<max);
+      const visible=track.features.flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max);
       const signal=isSignalTrack(track);
-      return {...track,signal,maximum:track.kind==="conservation"?1:trackMaxima.get(track.id),features:signal?projectSignal(visible,min,max,160):visible.slice(0,160),
-        overflow:!signal&&visible.length>160?visible.slice(160):[],visibleCount:visible.length};
+      const projected=signal?projectSignal(visible,min,max,160):visible;
+      return {...track,signal,maximum:trackMaxima.get(track.id),features:projected.slice(0,160),
+        overflow:projected.length>160?projected.slice(160):[],truncated:track.truncated||projected.length>160,visibleCount:visible.length};
     }),[data?.tracks,trackMaxima,state.overlays,min,max]);
   const geneMarkers=useMemo(()=>{
     const genes=new Map();
     for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of track.features){
       const previous=genes.get(feature.name);
-      if(!previous||feature.end-feature.start>previous.end-previous.start)genes.set(feature.name,feature);
+      if(!previous||feature.end-feature.start>previous.end-previous.start)genes.set(feature.name,{...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end});
     }
     return [...genes.values()].slice(0,6);
   },[projectedTracks]);
@@ -400,8 +408,9 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
             );
           })}
       <BasePairs points={points} detailed={detailed} skeleton={skeleton} radialScale={radialScale}
+        displayedStrand={strand}
         labels={span<=90 && Boolean(data?.sequence)} chrom={state.chrom}
-        onSelect={onSelect} onHover={onHover} interactionMode={interactionMode} onRange={onRange}
+        onSelect={onSelect} onHover={onHover} interactionMode="inspect" onRange={onRange}
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
       <Html position={[0,-1.95,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8595a2"}}>
         {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":"idealized DNA helix, not predicted conformation"}
@@ -420,10 +429,11 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
           </button>
         </Html>)}
       {state.annotations
-        .filter((a) => a.end + state.start > min && a.start + state.start < max)
+        .flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`})))
+        .filter((a) => !a.hidden&&a.status!=="resolved"&&(!a.kind||a.kind==="highlight")&&a.end + state.start > min && a.start + state.start < max)
         .map((a) => (
           <mesh
-            key={a.id}
+            key={a.renderKey||a.id}
             position={[
               (((a.start + a.end) / 2 + state.start - view.center) / span) * 22,
               2.8,
@@ -642,13 +652,20 @@ function StudioGrid(){
 }
 export default function GenomeScene(props) {
   const [lost, setLost] = useState(false);
+  const [record,setRecord]=useState(null);
+  const recordPosition=useRef(null);
   const controls=useRef();
   const htmlPortal=useRef();
+  const hoverTimer=useRef();
+  const delayedHover=useCallback(feature=>{clearTimeout(hoverTimer.current);if(!feature)props.onHover?.(null);else hoverTimer.current=setTimeout(()=>props.onHover?.(feature),300);},[props.onHover]);
+  useLayoutEffect(()=>()=>clearTimeout(hoverTimer.current),[]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
+  useLayoutEffect(()=>setRecord(null),[props.state.genome,props.state.chrom,props.state.start,level]);
   return lost ? (
-    <div className="scene-fallback">
-      3D context unavailable. Use the synchronized sequence and track view
-      above.
+    <div className="scene-fallback" role="alert">
+      <p>3D context unavailable. Your sequence and annotations remain saved.</p>
+      <button onClick={()=>props.onContextLost?.()}>Open conventional browser</button>
+      <button onClick={()=>setLost(false)}>Retry 3D</button>
     </div>
   ) : (
     <HtmlPortalContext.Provider value={htmlPortal}>
@@ -657,9 +674,7 @@ export default function GenomeScene(props) {
       camera={{ position: [0, 2, 21], fov: 36 }}
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-      onCreated={({ gl }) =>
-        gl.domElement.addEventListener("webglcontextlost", () => setLost(true))
-      }
+      onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", event => {event.preventDefault();setLost(true);props.onContextLost?.();},{once:true})}
     >
       <color attach="background" args={["#252a30"]}/>
       <StudioGrid/>
@@ -667,15 +682,20 @@ export default function GenomeScene(props) {
       <directionalLight position={[8, 10, 12]} intensity={2.2} />
       <directionalLight position={[-10,-3,5]} color="#b0c9ed" intensity={.65}/>
       <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
+      <group scale={[props.strand==="-"&&level==="sequence"?-1:1,1,1]}>
       {level === "genome" ? (
         <Chromosomes {...props} />
       ) : props.sceneLevel === "chromosome" ? (
         <ChromosomeOverview {...props} />
       ) : props.geneView ? (
-        <GeneStructure {...props}/>
+        <GeneStructure {...props} onHover={delayedHover} onSelect={(feature,anchor)=>{setRecord(feature);recordPosition.current=anchor?.world||[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0];props.onSelect?.(feature);}}/>
       ) : (
-        <Molecule {...props} />
+        <Molecule {...props} onHover={delayedHover} onSelect={(feature,anchor)=>{setRecord(feature);recordPosition.current=anchor?.world||[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0];props.onSelect?.(feature);}} />
       )}
+      </group>
+      <SceneInteraction {...props} controls={controls} Html={Html} enabled={level==="sequence"&&!props.geneView&&!props.readOnly}/>
+      {level==="sequence"&&<SceneAnnotations {...props} Html={Html} onSelect={feature=>{setRecord(feature);recordPosition.current=[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0];props.onSelect?.(feature);}}/>}
+      {record&&<SceneRecordCard record={record} position={[localXAtCoordinate((record.start+record.end)/2,props.view)*(props.strand==="-"?-1:1),recordPosition.current?.[1]||0,recordPosition.current?.[2]||0]} Html={Html} onClose={()=>{setRecord(null);props.onDismissSelected?.();}} onFrame={feature=>props.onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2))} onInspect={props.onInspect||props.onSelect}/>}
       <OrbitControls
         key={level}
         ref={controls}
@@ -683,7 +703,7 @@ export default function GenomeScene(props) {
           if(props.interactionMode!=="orbit"||!controls.current)return;
           props.onCameraChange?.({position:controls.current.object.position.toArray(),target:controls.current.target.toArray()});
         }}
-        enabled={props.interactionMode==="orbit"}
+        enabled={["orbit","inspect",undefined].includes(props.interactionMode)}
         enableZoom={false}
         enablePan
         enableRotate

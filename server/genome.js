@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 export const organisms = [
   {
     id: "hg38",
@@ -46,8 +47,11 @@ export const organisms = [
 const dir = path.resolve(process.env.BIOLENS_DATA || "data", "cache"),
   memory = new Map(),
   pending = new Map();
-let queue = Promise.resolve(),
-  last = 0;
+let queue = Promise.resolve(), last = 0, backoffUntil = 0;
+function pacedStart(){
+  const started=queue.catch(()=>{}).then(async()=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,1050-(Date.now()-last),backoffUntil-Date.now())));last=Date.now();});
+  queue=started;return started;
+}
 export const stats = { hits: 0, misses: 0, upstream: 0 };
 export function genomeId(id) {
   if (!organisms.some((o) => o.id === id))
@@ -84,28 +88,30 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
   stats.misses++;
   // Serialize request starts, not entire responses. A slow metadata response
   // must not stall sequence delivery while still respecting UCSC spacing.
-  const started = queue
-    .catch(() => {})
-    .then(async () => {
-      await new Promise((r) =>
-        setTimeout(r, Math.max(0, 1050 - (Date.now() - last))),
-      );
-      last = Date.now();
-    });
-  queue = started;
-  const job = started.then(async () => {
+  const job = (async () => {
+      let j;
+      for(let attempt=0;attempt<3;attempt++){
+      await pacedStart();
       stats.upstream++;
       const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
-      const j = await r.json();
+      if([429,503].includes(r.status)){
+        const retry=r.headers?.get('retry-after');
+        const delay=retry&&Number.isFinite(Number(retry))?Number(retry)*1000:retry?Math.max(0,Date.parse(retry)-Date.now()):2000*2**attempt;
+        backoffUntil=Date.now()+Math.min(60000,Math.max(1050,Number.isFinite(delay)?delay:2000));
+        if(attempt<2)continue;
+      }
+      j = await r.json();
       if (!r.ok || j.error)
         throw new Error("UCSC: " + (j.error || r.statusText));
+      break;
+      }
       const c = { time: Date.now(), value: j };
       if (memory.size >= 128) memory.delete(memory.keys().next().value);
       memory.set(key, c);
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(path.join(dir, key + ".json"), JSON.stringify(c));
       return j;
-    });
+    })();
   pending.set(key, job);
   try {
     return await job;
@@ -130,13 +136,13 @@ export async function catalog(genome) {
     label: v.shortLabel,
     description: v.longLabel,
     type: v.type,
+    source:"UCSC",assembly:genome,parent:v.parent||null,sample:v.sample||null,
+    compatibility:trackCompatibility(v),
   }));
-  return all.filter((t) =>
-    /genePred|bigGenePred|bigBed|bigWig|wig/.test(t.type),
-  );
+  return all;
 }
 export async function defaultTracks(genome) {
-  const ts = await catalog(genome);
+  const ts = (await catalog(genome)).filter(t=>t.compatibility.state==='available');
   const find = (kind, re, preferred) => ({
     kind,
     ...(ts.find((t) => t.id === preferred) ||
@@ -211,6 +217,9 @@ export async function trackData(
   kind = "custom",
 ) {
   if (!/^[\w.-]+$/.test(track)) throw new Error("Invalid track.");
+  const definition=(await catalog(genome)).find(item=>item.id===track);
+  if(!definition)throw new Error('Track is not present in this assembly catalog.');
+  if(definition.compatibility.state==='unsupported')return {...definition,kind,features:[],status:'unsupported',error:definition.compatibility.failureReason,source:'UCSC'};
   const j = await ucsc("getData/track", {
     genome: genomeId(genome),
     track,
@@ -220,22 +229,19 @@ export async function trackData(
     maxItemsOutput: 5000,
   });
   const raw = rows(j, track, chrom);
-  const features = raw
-    .map((r, i) => ({
-      id: track + ":" + i,
-      start: Number(r.chromStart ?? r.txStart ?? r.start),
-      end: Number(r.chromEnd ?? r.txEnd ?? r.end),
-      name: r.name2 || r.geneName || r.name || track,
-      value: Number(r.value ?? r.score ?? 1),
-      strand: r.strand || ".",
-      details: r,
-    }))
-    .filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end));
+  const occurrences=new Map(),fetchedAt=new Date().toISOString();
+  const features = raw.map(r=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);return normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt,family:definition.compatibility.renderer,sourceVersion:definition.compatibility.sourceVersion,sample:definition.sample},occurrence);}).filter(Boolean);
+  const truncated=Boolean(j.maxItemsLimit)||raw.length>=5000;
   return {
+    ...definition,
     id: track,
     kind,
     features,
-    truncated: Boolean(j.maxItemsLimit),
+    truncated,
+    status:truncated||raw.length!==features.length?'partial':features.length?'ready':'empty',
+    compatibility:{...definition.compatibility,accessible:true},
+    completeness:{complete:!truncated&&raw.length===features.length,returned:raw.length,invalidCoordinates:raw.length-features.length,identity:'content fingerprint plus occurrence; identical source rows have no provider identifier',limitation:truncated?(end-start<=1?'Minimum-width request is still capped; use a supported bulk download.':'Bounded REST result is capped; narrow the interval or use a bulk download.'):raw.length!==features.length?'Some source rows have unmapped coordinates.':null},
+    fetchedAt,
     source: "UCSC",
     url: `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${genome}&position=${chrom}%3A${start + 1}-${end}&${track}=full`,
   };
@@ -271,7 +277,7 @@ export async function region({ genome, chrom, start, end, tracks = true }) {
         };
       } catch (e) {
         warnings.push(d.label + ": " + e.message);
-        return null;
+        return {...d,features:[],status:'failed',error:e.message,source:'UCSC'};
       }
     }));
     data = results.filter(Boolean);

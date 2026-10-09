@@ -15,15 +15,20 @@ test("dense signal projection spans the complete viewport and retains exact sour
 test("invalid samples cannot suppress a finite peak in the same bin",()=>{
   const features=[{start:0,end:1,value:NaN},{start:0,end:1,value:6,name:"finite peak"},{start:0,end:1,value:Infinity},{start:0,end:1}];
   const projected=projectSignal(features,0,1,1);
-  assert.equal(projected[0].value,6);
-  assert.equal(projected[0].name,"finite peak");
-  assert.equal(projected[0].details.aggregation.originalFeatures.length,4);
+  assert(projected.some(item=>item.value===6&&item.name==='finite peak'));
+  assert.equal(projected.flatMap(item=>item.details.aggregation.originalFeatures).length,4);
 });
 test("zero signal remains zero and missing or unbounded signals never create invalid heights",()=>{
   const features=Array.from({length:400},(_,index)=>({start:index/4,end:(index+1)/4,value:0}));
   assert(projectSignal(features,0,100,140).every(feature=>feature.value===0));
   assert.equal(normalizedSignal(0,signalMaximum(features)),0);
-  for(const value of [undefined,NaN,Infinity,-Infinity])assert.equal(normalizedSignal(value,NaN),0);
+  for(const value of [null,undefined,NaN,Infinity,-Infinity])assert.equal(normalizedSignal(value,NaN),null);
   assert.equal(signalMaximum([{value:Infinity},{value:2},{value:NaN}]),2);
   assert.equal(normalizedSignal(1,2),.5);
+});
+test('signed signal retains negative extrema and gaps',()=>{
+ const features=[{start:0,end:1,value:-5},{start:1,end:2,value:2},{start:4,end:5,value:0},{start:6,end:7,value:null}];
+ const result=projectSignal(features,0,8,1);
+ assert.equal(result[0].value,-5);assert.equal(result[0].end,2);assert.equal(result[1].start,4);assert.equal(result[2].value,null);
+ assert.equal(normalizedSignal(-5,signalMaximum(features)),-1);
 });

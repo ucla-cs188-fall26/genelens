@@ -11,37 +11,47 @@ import {
 import { tools, examples } from "../shared/examples.js";
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
+import {createAnalysisRun,finishAnalysisRun,analysisCurrency,genomicRunTarget} from '../shared/analysis-run.js';
 export default function OptimizationPanel({
   state,
   onRecord,
   onAnnotate,
   onError,
   onShowGuides,
+  onFocus,
 }) {
   const [kind, setKind] = useState("crispr"),
     [input, setInput] = useState(JSON.stringify(examples.crispr, null, 2)),
     [result, setResult] = useState(null),
     [resultInput, setResultInput] = useState(null),
     [resultSource, setResultSource] = useState(null),
+    [runManifest,setRunManifest]=useState(null),
     [busy, setBusy] = useState(false),
     [showModel, setShowModel] = useState(false);
   const change = (k) => {
     setKind(k);
     setInput(JSON.stringify(examples[k], null, 2));
     setResult(null);
+    setRunManifest(null);
   };
   async function run() {
     setBusy(true);
     setResult(null);
+    setRunManifest(null);
     try {
       const data = JSON.parse(input),
-        source = { genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source },
-        r = await api("/optimize/" + kind, data);
+        source = { genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
+      const manifest=await createAnalysisRun({module:kind,input:data,state,scope:['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
+      setRunManifest(manifest);
+      const r = await api("/optimize/" + kind, data);
+      const completed=finishAnalysisRun(manifest,'completed',{solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
+      setRunManifest(completed);
       setResultInput(data);
       setResultSource(source);
       setResult(r);
-      await onRecord("analysis", { kind, input: data, result: r });
+      await onRecord("analysis", { kind, input: data, result: r,manifest:completed });
     } catch (e) {
+      setRunManifest(current=>current?finishAnalysisRun(current,'failed',{error:e.message}):null);
       onError(e.message);
     } finally {
       setBusy(false);
@@ -145,6 +155,8 @@ export default function OptimizationPanel({
       onError(e.message);
     }
   }
+  let currentInput;try{currentInput=JSON.parse(input);}catch{currentInput=null;}
+  const currency=analysisCurrency(runManifest,state,currentInput);
   return (
     <section className="optimization">
       <div className="section-title">
@@ -163,6 +175,7 @@ export default function OptimizationPanel({
         {tools.map(([id, label]) => (
           <button
             key={id}
+            disabled={busy}
             className={kind === id ? "active" : ""}
             onClick={() => change(id)}
           >
@@ -234,7 +247,7 @@ export default function OptimizationPanel({
                   download(
                     "biolens-" + kind + ".json",
                     JSON.stringify(
-                      { kind, input: JSON.parse(input), result },
+                      { kind:runManifest?.module||kind, input: resultInput, result,manifest:runManifest },
                       null,
                       2,
                     ),
@@ -245,6 +258,7 @@ export default function OptimizationPanel({
               </button>
             )}
           </div>
+          {runManifest&&<p className="assumption" role="status">Run {runManifest.status} · {currency} · {runManifest.valueKind}. Input SHA-256 {runManifest.inputHash.slice(0,16)}… · seed {runManifest.randomSeed??'not declared / deterministic method'}. {currency!=='current'&&'Results remain tied to their original inputs; rerun before applying.'}</p>}
           {!result ? (
             <div className="empty-solution">
               <FlaskConical size={38} />
@@ -297,9 +311,9 @@ export default function OptimizationPanel({
               {result.selected?.some(
                 (g) => g.sequence && Number.isFinite(g.position),
               ) && (
-                <button disabled={!guidesMatchWorkspace(result.selected, resultSource, state)}
+                <button disabled={currency!=='current'||!guidesMatchWorkspace(result.selected, resultSource, state)}
                   title="Guides must match the loaded or captured reference DNA, strand and PAM; synthetic examples are not genomic evidence."
-                  onClick={() => { if (guidesMatchWorkspace(result.selected, resultSource, state)) onShowGuides(result.selected); }}>
+                  onClick={() => { if (currency==='current'&&guidesMatchWorkspace(result.selected, resultSource, state)) onShowGuides(result.selected); }}>
                   <Dna size={15} />
                   View selected CRISPR guides in 3D
                 </button>
@@ -337,17 +351,18 @@ export default function OptimizationPanel({
                 <>
                   <p>{result.hits.length} motif matches on both strands.</p>
                   <button
-                    disabled={!motifMatchesWorkspace(resultInput, resultSource, state)}
+                    disabled={currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)}
                     onClick={async () => {
-                      if (!motifMatchesWorkspace(resultInput, resultSource, state)) return;
+                      if (currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)) return;
                       try {
                         for (const hit of result.hits.slice(0, 100))
-                          await onAnnotate({ ...hit, label: `Motif ${result.pattern} (${hit.strand})`, color: "#d2a5fa" });
+                          await onAnnotate({ ...hit, label: `Motif ${result.pattern} (${hit.strand})`, color: "#d2a5fa",runId:runManifest.id });
                       } catch (error) { onError(error.message); }
                     }}
                   >
                     Annotate matches (up to 100)
                   </button>
+                  {onFocus&&currency==='current'&&motifMatchesWorkspace(resultInput,resultSource,state)&&result.hits.slice(0,20).map((hit,index)=><button key={index} onClick={()=>{const target=genomicRunTarget(runManifest,resultSource.start+hit.start,resultSource.start+hit.end,hit.strand);if(target)onFocus(target);}}>Focus match {index+1}</button>)}
                   {!motifMatchesWorkspace(resultInput, resultSource, state) && <p className="assumption">Annotation disabled: these matches are from another sequence or locus. Use open sequence and rerun the analysis.</p>}
                 </>
               )}

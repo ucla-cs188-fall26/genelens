@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { dna } from "../shared/model.js";
+import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 import { pythonRuntime, trackPython, stopPython } from "./python.js";
 const root = path.resolve(process.env.BIOLENS_DATA || "data", "models"),
   jobs = new Map();
@@ -142,6 +143,7 @@ export async function startTraining(
     status: "loading",
     createdAt: Date.now(),
     baseModel: "HuggingFaceTB/SmolLM2-135M",
+    manifest:await createAnalysisRun({module:'function-to-DNA-training',input:config,scope:'scenario',modelVersion:'HuggingFaceTB/SmolLM2-135M + LoRA',outputType:'report'}),
   };
   jobs.set(id, job);
   processJob("train", dir, config, (progress) => {
@@ -150,11 +152,13 @@ export async function startTraining(
   })
     .then(async (result) => {
       Object.assign(job, result);
+      job.manifest=finishAnalysisRun(job.manifest);
       await onComplete({ ...job, completedAt: Date.now() });
     })
     .catch(async (e) => {
       job.status = "failed";
       job.error = e.message;
+      job.manifest=finishAnalysisRun(job.manifest,'failed',{error:e.message});
       await onComplete({ ...job, completedAt: Date.now() });
     })
     .finally(() => {

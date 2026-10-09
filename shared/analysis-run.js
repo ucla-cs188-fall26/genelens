@@ -1,0 +1,35 @@
+export const RUN_STATES = ['queued','running','completed','failed','cancelled'];
+export function canonicalInput(value){
+  return JSON.stringify(value,(_,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
+}
+export async function inputHash(value){
+  const bytes=new TextEncoder().encode(canonicalInput(value));
+  const hash=await globalThis.crypto.subtle.digest('SHA-256',bytes);
+  return [...new Uint8Array(hash)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
+export async function createAnalysisRun({module,input,state,scope='sequence',modelVersion='BioLens 1.0.0',outputType='report',valueKind='predicted'}){
+  const inputs=structuredClone(input),source=scope==='sequence'?{assembly:state.genome,contig:state.chrom,start0:state.start,end0:state.start+state.sequence.length,revision:state.sequenceRevision?.id||null,coordinateDomain:state.sequenceRevision||state.genome==='custom'?'project':'reference',sequence:state.sequence,release:state.sourceVersion||'not supplied'}:null;
+  const [contentHash,sequenceHash]=await Promise.all([inputHash(inputs),source?inputHash(source.sequence):null]);
+  return freeze({schemaVersion:1,id:globalThis.crypto.randomUUID(),module,status:'running',createdAt:new Date().toISOString(),scope,
+    inputs,inputHash:contentHash,source:source?{...source,sequenceHash}:null,modelVersion,
+    samples:structuredClone(inputs.samples||inputs.individuals?.map(person=>person.id)||[]),
+    randomSeed:inputs.seed??inputs.config?.seed??null,objective:inputs.objective||'Module-defined objective; see immutable configuration and result assumptions',
+    units:inputs.units||'Module-specific; see result',constraints:structuredClone(inputs.constraints||inputs.config||{}),
+    outputType,valueKind,limitations:['A predicted or simulated result is not measured biological efficacy.']});
+}
+export function finishAnalysisRun(run,status='completed',details={}){
+  if(!RUN_STATES.includes(status))throw new Error('Unknown analysis execution state.');
+  return freeze({...structuredClone(run),...structuredClone(details),status,finishedAt:new Date().toISOString()});
+}
+export function analysisCurrency(run,state,input){
+  if(!run)return 'incompatible';
+  if(input!==undefined&&canonicalInput(input)!==canonicalInput(run.inputs))return 'stale';
+  if(run.scope!=='sequence')return 'current';
+  if(!run.source||run.source.assembly!==state.genome||run.source.contig!==state.chrom)return 'incompatible';
+  return run.source.start0===state.start&&run.source.sequence===state.sequence&&(!run.source.revision||run.source.revision===state.sequenceRevision?.id)?'current':'stale';
+}
+export function genomicRunTarget(run,start0,end0,strand='.'){
+  if(run?.scope!=='sequence'||!Number.isSafeInteger(start0)||!Number.isSafeInteger(end0)||start0<run.source.start0||end0<start0||end0>run.source.end0)return null;
+  return {assembly:run.source.assembly,contig:run.source.contig,revision:run.source.revision,coordinateDomain:run.source.coordinateDomain,kind:start0===end0?'boundary':'interval',start0,end0,strand,runId:run.id};
+}

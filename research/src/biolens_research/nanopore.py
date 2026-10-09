@@ -189,6 +189,7 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
     records, traces = [], []
     bases, informative, irrelevant = 0, 0, 0
     overhead = 0.0
+    decisions = {}
     reached_time = reached_bases = np.nan
     start_clock = time.perf_counter()
 
@@ -236,6 +237,11 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
             }[policy]()
             overhead += time.perf_counter()-decision_start
             if m.length <= config.prefix: accepted = True
+            decisions[pore] = dict(decision_time=t, mapped_start=m.mapped_start,
+                                   strand=m.strand, observed_prefix=min(m.length, config.prefix),
+                                   posterior=model.posterior.tolist(), information_gain=gain,
+                                   expected_remaining_seconds=expected_remaining_time(config),
+                                   accepted=bool(accepted), policy=policy)
             delay = config.decision_delay + ((m.length-min(m.length, config.prefix))/config.speed if accepted else config.recovery)
             serial += 1
             heapq.heappush(queue, (t+delay, serial, "finish", pore, m, arrival, accepted))
@@ -267,7 +273,8 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
             else: irrelevant += read_bases
             records.append(dict(time=t, pore=pore, start=m.start, strand=m.strand, length=m.length,
                                 source=m.source, variant_allele=m.variant_allele, accepted=accepted,
-                                bases=read_bases, informative=bool(crossed), evidence=observed))
+                                bases=read_bases, informative=bool(crossed), evidence=observed,
+                                decision=decisions.pop(pore, None)))
             traces.append(dict(time=t, correct_posterior=model.posterior[truth], entropy=entropy(model.posterior),
                                information=initial_entropy-entropy(model.posterior), bases=bases,
                                **{f"posterior_{i}":p for i,p in enumerate(model.posterior)}))
@@ -296,10 +303,19 @@ def web_run(payload):
     hypotheses = [Hypothesis(**h) for h in payload["hypotheses"]] if "hypotheses" in payload else [
         Hypothesis("reference", 0, 0), Hypothesis("deletion", config.genome_size//2, config.genome_size//2+min(10000,config.genome_size//4))]
     metrics, trace, reads, coverage = simulate(config, hypotheses, payload.get("truth",1), payload.get("policy","sv_information"))
-    def records(frame):
-        return frame.iloc[::max(1,len(frame)//500)].head(500).astype(object).where(pd.notna(frame),None).to_dict("records")
+    sampling = {}
+    def records(frame, name):
+        indices = np.linspace(0, len(frame)-1, min(500, len(frame)), dtype=int) if len(frame) else []
+        sampled = frame.iloc[indices]
+        sampling[name] = dict(total=len(frame), returned=len(sampled), partial=len(sampled)<len(frame),
+                              method="evenly spaced source row indices including endpoints", limit=500)
+        return sampled.astype(object).where(pd.notna(sampled),None).to_dict("records")
     def scalar(v):
         if isinstance(v,np.generic): v=v.item()
         return None if isinstance(v,float) and not np.isfinite(v) else v
     return dict(status="ok", metrics={k:scalar(v) for k,v in metrics.items()},
-                trace=records(trace), reads=records(reads), breakpoint_coverage=records(coverage))
+                trace=records(trace, "trace"), reads=records(reads, "reads"), breakpoint_coverage=records(coverage, "breakpoint_coverage"),
+                sampling=sampling, synthetic_reference=dict(id="synthetic-nanopore", length=config.genome_size,
+                    sequence_available=False, coordinate_convention="0-based-half-open"),
+                hypotheses=[dict(kind=h.kind, start=h.start, end=h.end, uncertainty=h.uncertainty, allele_fraction=h.allele_fraction) for h in hypotheses],
+                limitations="Simulated coordinates on a synthetic chromosome. Base sequence is unavailable. Decision cards expose prefix-time observations only; separate evaluator records contain simulator truth.")

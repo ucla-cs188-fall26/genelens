@@ -1,3 +1,5 @@
+import { IUPAC_COMPLEMENT, createAnchor, sequenceRevision, reviseSequence, mapAnnotation, projectReferenceInterval, sliceSegments } from './coordinate-model.js';
+export { displayedEdit, createAnchor, projectReferenceInterval } from './coordinate-model.js';
 export const BASE_COLORS = {
   A: "#66dfb1",
   T: "#f6b96b",
@@ -9,19 +11,28 @@ export const complement = (s) =>
   s
     .toUpperCase()
     .replace(
-      /[ATGCN]/g,
-      (b) => ({ A: "T", T: "A", G: "C", C: "G", N: "N" })[b],
+      /[ACGTRYSWKMBDHVN]/g,
+      (b) => IUPAC_COMPLEMENT[b],
     );
 export const reverseComplement = (s) =>
   complement(s).split("").reverse().join("");
+function validPresentation(value = {}) {
+  if (!value || typeof value !== 'object' || JSON.stringify(value).length > 4000) throw new Error('Invalid annotation presentation.');
+  return structuredClone(value);
+}
+function validateSketch(p) {
+  if (!Array.isArray(p.points) || p.points.length < 2 || p.points.length > 4096 || !p.points.every(point => Array.isArray(point) && point.length >= 2 && point.length <= 3 && point.every(Number.isFinite))) throw new Error('A locus sketch requires 2–4096 finite vector points.');
+  if (!p.plane || !Array.isArray(p.plane.origin) || p.plane.origin.length !== 3 || !p.plane.origin.every(Number.isFinite) || !Array.isArray(p.plane.quaternion) || p.plane.quaternion.length !== 4 || !p.plane.quaternion.every(Number.isFinite)) throw new Error('A locus sketch requires an authoring plane.');
+  if (JSON.stringify(p.style || {}).length > 2000) throw new Error('Sketch style is too large.');
+}
 export function dna(s, allowEmpty = false) {
   if (
     typeof s !== "string" ||
     (!allowEmpty && !s.length) ||
-    /[^ACGTN]/i.test(s) ||
+    /[^ACGTRYSWKMBDHVN]/i.test(s) ||
     s.length > 100000
   )
-    throw new Error("Use A, C, G, T or N; maximum 100,000 bases.");
+    throw new Error("Use IUPAC DNA symbols A C G T R Y S W K M B D H V N; maximum 100,000 bases.");
   return s.toUpperCase();
 }
 export const initialState = () => ({
@@ -34,6 +45,8 @@ export const initialState = () => ({
   reference: "",
   source: "empty",
   annotations: [],
+  deletedAnnotations: [],
+  conflictResolutions: [],
   annotationLibrary: [],
   freeformAnnotations: [],
   tracks: [],
@@ -54,6 +67,15 @@ export function applyAction(state, action) {
   const s = structuredClone(state),
     p = action.payload || {};
   switch (action.type) {
+    case 'conflictResolution': {
+      if (typeof p.id !== 'string' || !p.id || p.id.length > 100 || !['keep-current','apply-reviewed'].includes(p.resolution) || !Number.isSafeInteger(p.parentRevision) || p.parentRevision < 0) throw new Error('Invalid conflict resolution.');
+      s.conflictResolutions = [...(s.conflictResolutions || []), { id: p.id, resolution: p.resolution, parentRevision: p.parentRevision, operationId: action.id, author: action.userId, time: action.time }];
+      break;
+    }
+    case 'batch': {
+      if (!Array.isArray(p.actions) || !p.actions.length || p.actions.length > 1000) throw new Error('Invalid operation transaction.');
+      return p.actions.reduce((state, child, index) => applyAction(state, { ...child, id: `${action.id}:${index}`, userId: action.userId }), s);
+    }
     case "edit": {
       const start = Number(p.start),
         end = Number(p.end),
@@ -68,75 +90,78 @@ export function applyAction(state, action) {
         throw new Error("Edit is outside the loaded sequence.");
       if (s.sequence.length + sequence.length - (end - start) > 100000)
         throw new Error("Sequence limit is 100,000 bases.");
+      const revision = reviseSequence(s, { start, end, sequence, ...(p.restoreSegments ? { restoreSegments: p.restoreSegments } : {}) }, action.id || `${sequenceRevision(s).id}:edit`);
+      const mapped = s.annotations.map(annotation => mapAnnotation(annotation, s, { start, end, sequence }, revision));
+      s.deletedAnnotations = [...(s.deletedAnnotations || []), ...mapped.filter(annotation => annotation.mappingStatus === 'deleted-target')];
+      s.annotations = mapped.filter(annotation => annotation.mappingStatus !== 'deleted-target');
+      s.sequenceRevision = revision;
       s.sequence =
         s.sequence.slice(0, start) + sequence + s.sequence.slice(end);
-      const shift = sequence.length - (end - start);
-      s.annotations = s.annotations
-        .map((a) => ({
-          ...a,
-          start:
-            a.start >= end
-              ? a.start + shift
-              : a.start > start
-                ? start
-                : a.start,
-          end:
-            a.end >= end
-              ? a.end + shift
-              : a.end > start
-                ? start + sequence.length
-                : a.end,
-        }))
-        .filter((a) => a.end > a.start);
       s.tracks = s.tracks.map((t) => ({
         ...t,
-        features: t.features
-          .map((f) => {
-            const a = f.start - s.start,
-              b = f.end - s.start;
-            return {
-              ...f,
-              referenceStart: f.referenceStart ?? f.start,
-              referenceEnd: f.referenceEnd ?? f.end,
-              start: s.start + (a >= end ? a + shift : a > start ? start : a),
-              end:
-                s.start +
-                (b >= end
-                  ? b + shift
-                  : b > start
-                    ? start + sequence.length
-                    : b),
-            };
-          })
-          .filter((f) => f.end > f.start),
+        mappingStatus: 'source-evidence-mapped-to-draft',
+        features: (t.features || []).map(f => {
+          const referenceStart = f.referenceStart ?? f.start, referenceEnd = f.referenceEnd ?? f.end;
+          const segments = projectReferenceInterval(revision, referenceStart, referenceEnd).map(segment => ({ ...segment, start: segment.start + s.start, end: segment.end + s.start }));
+          return { ...f, referenceStart, referenceEnd, mappedSegments: segments, start: segments[0]?.start ?? f.start, end: segments.at(-1)?.end ?? f.end, mappingStatus: segments.length ? 'source-evidence-mapped-to-draft' : 'unmapped' };
+        }),
       }));
       s.end = s.start + s.sequence.length;
+      if (p.restoreAnnotations) {
+        const ids = new Set(p.restoreAnnotations.map(annotation => annotation.id));
+        s.annotations = [...s.annotations.filter(annotation => !ids.has(annotation.id)), ...structuredClone(p.restoreAnnotations).map(annotation => ({ ...annotation, ...(annotation.anchor ? { anchor: { ...annotation.anchor, revision: revision.id } } : {}) }))];
+        s.deletedAnnotations = s.deletedAnnotations.filter(annotation => !ids.has(annotation.id));
+      }
       break;
     }
     case "annotation": {
-      if (
-        !Number.isInteger(p.start) ||
-        !Number.isInteger(p.end) ||
-        p.start < 0 ||
-        p.end <= p.start ||
-        p.end > s.sequence.length
-      )
-        throw new Error("Choose a valid sequence range.");
-      if (!p.label?.trim() || p.label.length > 200)
-        throw new Error("Annotation requires a label (up to 200 characters).");
+      const kind = p.kind || 'highlight';
+      if (!['pin', 'text', 'highlight', 'locus-sketch'].includes(kind)) throw new Error('Unknown annotation kind.');
+      const anchor = createAnchor(s, { ...p, ...p.anchor, kind: kind === 'pin' || p.anchor?.kind === 'boundary' ? 'boundary' : 'interval' });
+      if (p.label !== undefined && (typeof p.label !== 'string' || p.label.length > 2000)) throw new Error('Annotation text is limited to 2,000 characters.');
+      if (kind === 'locus-sketch') validateSketch(p);
       s.annotations.push({
         id: action.id,
-        start: p.start,
-        end: p.end,
-        label: p.label,
+        kind, anchor, status: 'open', mappingStatus: 'mapped', hidden: false,
+        start: anchor.start,
+        end: anchor.end,
+        label: p.label || '',
         color: /^#[\da-f]{6}$/i.test(p.color) ? p.color : "#66dfb1",
         author: action.userId,
+        ...(kind === 'locus-sketch' ? { points: p.points, plane: p.plane, style: p.style || {} } : {}),
+        presentation: validPresentation(p.presentation),
       });
       break;
     }
-    case "removeAnnotation":
+    case 'updateAnnotation': {
+      const index = s.annotations.findIndex(annotation => annotation.id === p.id);
+      if (index < 0) throw new Error('Annotation is unavailable. Restore it before editing.');
+      const annotation = s.annotations[index];
+      if (p.label !== undefined) { if (typeof p.label !== 'string' || p.label.length > 2000) throw new Error('Invalid annotation text.'); annotation.label = p.label; }
+      if (p.color !== undefined) { if (!/^#[\da-f]{6}$/i.test(p.color)) throw new Error('Invalid annotation color.'); annotation.color = p.color; }
+      if (p.status !== undefined) { if (!['open','resolved'].includes(p.status)) throw new Error('Invalid annotation status.'); annotation.status = p.status; }
+      if (p.hidden !== undefined) annotation.hidden = Boolean(p.hidden);
+      if (p.presentation !== undefined) annotation.presentation = validPresentation(p.presentation);
+      if (p.anchor) { annotation.anchor = createAnchor(s, p.anchor); annotation.start = annotation.anchor.start; annotation.end = annotation.anchor.end; annotation.mappingStatus = 'mapped'; }
+      annotation.updatedBy = action.userId;
+      break;
+    }
+    case "removeAnnotation": {
+      const annotation = s.annotations.find(a => a.id === p.id);
+      if (annotation) s.deletedAnnotations = [...(s.deletedAnnotations || []), { ...annotation, status: 'deleted' }];
       s.annotations = s.annotations.filter((a) => a.id !== p.id);
       break;
+    }
+    case 'restoreAnnotation': {
+      const annotation = (s.deletedAnnotations || []).find(a => a.id === p.id);
+      if (!annotation) throw new Error('Deleted annotation is unavailable.');
+      if (annotation.mappingStatus === 'deleted-target' && !p.anchor) throw new Error('Deleted target requires an explicit new anchor.');
+      const restored = { ...annotation, status: 'open' };
+      if (p.anchor) { restored.anchor = createAnchor(s, p.anchor); restored.start = restored.anchor.start; restored.end = restored.anchor.end; restored.mappingStatus = 'mapped'; }
+      s.annotations.push(restored);
+      s.deletedAnnotations = s.deletedAnnotations.filter(a => a.id !== p.id);
+      break;
+    }
     case "freeformAnnotation": {
       const anchor = p.anchor;
       if (!anchor || typeof anchor.genome !== "string" || !anchor.genome || anchor.genome.length > 80 ||
@@ -181,13 +206,20 @@ export function applyAction(state, action) {
       delete s.overlays[p.id];
       break;
     case "selection":
-      s.selection = {
+      s.selection = p.kind ? {
+        ...createAnchor(s, { ...p, kind: p.kind === 'boundary' ? 'boundary' : 'interval' }),
+        targetKind: p.kind, focusOwner: String(p.focusOwner || 'scene'), name: String(p.name || '').slice(0,200),
+      } : {
         start: p.start,
         end: p.end,
         name: String(p.name || "").slice(0, 200),
       };
       break;
     case "view": {
+      if (p.strand !== undefined && !['+','-'].includes(p.strand)) throw new Error('Invalid strand.');
+      if (p.theme !== undefined && !['dark','light'].includes(p.theme)) throw new Error('Invalid theme.');
+      if (p.layout !== undefined && !['immersive','conventional'].includes(p.layout)) throw new Error('Invalid layout.');
+      if (p.dockHeight !== undefined && (!Number.isFinite(p.dockHeight) || p.dockHeight < 20 || p.dockHeight > 50)) throw new Error('Dock height must be 20–50 percent.');
       if (p.geneView !== undefined && typeof p.geneView !== "boolean") throw new Error("Invalid gene view.");
       if (p.sceneLevel !== undefined && !["sequence", "chromosome", "genome"].includes(p.sceneLevel)) throw new Error("Invalid scene level.");
       if (p.camera != null && (!["position", "target"].every(key => Array.isArray(p.camera[key]) && p.camera[key].length === 3 && p.camera[key].every(value => Number.isFinite(value) && Math.abs(value) < 100000)))) throw new Error("Invalid camera view.");
@@ -214,7 +246,7 @@ export function applyAction(state, action) {
         ...s.view,
         ...Object.fromEntries(
           Object.entries(p).filter(([k]) =>
-            ["center", "span", "rotation", "sequence2d", "panel", "sceneLevel", "camera", "geneView"].includes(k),
+            ["center", "span", "rotation", "sequence2d", "panel", "sceneLevel", "camera", "geneView", "strand", "theme", "dockOpen", "dockHeight", "layout", "reducedMotion"].includes(k),
           ),
         ),
       };
@@ -225,7 +257,7 @@ export function applyAction(state, action) {
       const library = [...(s.annotationLibrary || [])];
       const previousRegion = library.findIndex(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence);
       if (s.annotations.length || previousRegion >= 0) {
-        const saved = { genome: s.genome, chrom: s.chrom, start: s.start, sequence: s.sequence, annotations: structuredClone(s.annotations) };
+        const saved = { genome: s.genome, chrom: s.chrom, start: s.start, sequence: s.sequence, sequenceRevision: sequenceRevision(s), reference: s.reference, annotations: structuredClone(s.annotations) };
         const existing = previousRegion;
         if (existing >= 0) library[existing] = saved;
         else {
@@ -241,8 +273,11 @@ export function applyAction(state, action) {
       s.start = p.start;
       s.end = p.start + s.sequence.length;
       s.source = p.source;
+      s.sequenceRevision = sequenceRevision({ ...s, sequenceRevision: null }, action.id || `load:${s.genome}:${s.chrom}:${s.start}`);
       s.tracks = p.tracks || [];
       s.annotations = structuredClone(library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence)?.annotations || []);
+      const savedRegion = library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence);
+      if (savedRegion?.sequenceRevision) { s.sequenceRevision = structuredClone(savedRegion.sequenceRevision); s.reference = savedRegion.reference; }
       s.view = {
         ...s.view,
         center: s.start + s.sequence.length / 2,
@@ -305,6 +340,7 @@ export function gestureView(samples, elapsed, initialView) {
 export function transformEdit(payload, events) {
   let p = { ...payload };
   for (const e of events) {
+    if (e.type === 'batch') { p = transformEdit(p, e.payload.actions); continue; }
     if (["load", "restore"].includes(e.type))
       throw new Error("The region changed. Review and retry your edit.");
     if (e.type !== "edit") continue;
@@ -319,4 +355,72 @@ export function transformEdit(payload, events) {
       );
   }
   return p;
+}
+
+/** Server-generated inverse data, never accepted directly from an untrusted client. */
+export function inverseAction(state, event) {
+  const p = event.payload || {};
+  if (event.type === 'batch') {
+    const inverses = []; let next = state;
+    for (const [index, action] of p.actions.entries()) {
+      const inverse = inverseAction(next, action);
+      if (!inverse) return null;
+      inverses.unshift(inverse);
+      next = applyAction(next, { ...action, id: `${event.id}:${index}`, userId: event.userId });
+    }
+    return { type: 'batch', payload: { actions: inverses } };
+  }
+  if (event.type === 'edit') return { type: 'edit', payload: { start: p.start, end: p.start + p.sequence.length, sequence: state.sequence.slice(p.start, p.end), restoreSegments: sliceSegments(sequenceRevision(state).segments, p.start, p.end), restoreAnnotations: structuredClone(state.annotations.filter(a => a.end > p.start && a.start < p.end || a.anchor?.kind === 'boundary' && a.start >= p.start && a.start <= p.end)) } };
+  if (event.type === 'annotation') return { type: 'removeAnnotation', payload: { id: event.id } };
+  if (event.type === 'removeAnnotation') return { type: 'restoreAnnotation', payload: { id: p.id } };
+  if (event.type === 'restoreAnnotation') return { type: 'removeAnnotation', payload: { id: p.id } };
+  if (event.type === 'updateAnnotation') {
+    const annotation = state.annotations.find(a => a.id === p.id);
+    return annotation ? { type: 'updateAnnotation', payload: structuredClone(annotation) } : null;
+  }
+  if (event.type === 'freeformAnnotation') return { type: 'removeFreeformAnnotation', payload: { id: event.id } };
+  if (event.type === 'rename') return { type: 'rename', payload: { name: state.name } };
+  return null;
+}
+
+/** Choose only the actor's latest undoable document transaction; reject overlapping newer work. */
+export function prepareUndo(events, actor, { redo = false } = {}) {
+  const undone = new Set(events.filter(event => event.undoOf).flatMap(event => [event.undoOf, ...(event.undoGroup || [])]));
+  const redone = new Set(events.filter(event => event.redoOf).map(event => event.redoOf));
+  const target = [...events].reverse().find(event => event.userId === actor && event.inverse && (redo ? event.undoOf && !redone.has(event.id) : !event.undoOf && !undone.has(event.id)));
+  if (!target) throw new Error(redo ? 'Nothing to redo.' : 'Nothing to undo.');
+  const transactionId = target.payload?.transactionId;
+  const group = !redo && transactionId ? events.filter(event => event.userId === actor && event.payload?.transactionId === transactionId && event.inverse && !undone.has(event.id)) : [target];
+  if (group.length > 1 || target.inverse.type === 'batch') {
+    const first = events.indexOf(group[0]), last = events.indexOf(group.at(-1));
+    if (events.slice(first, last + 1).some(event => event.type === 'edit' && !group.includes(event))) throw new Error('Grouped undo conflicts with interleaved collaborator edits. Review both proposals.');
+    let later = structuredClone(events.slice(last + 1));
+    const inverses = group.length > 1 ? [...group].reverse().map(event => structuredClone(event.inverse)) : structuredClone(target.inverse.payload.actions);
+    const actions = inverses.map(inverse => {
+      if (inverse.type !== 'edit') {
+        if (later.some(event => !['view','selection','overlay'].includes(event.type))) throw new Error('Transaction undo conflicts with newer document changes.');
+        return inverse;
+      }
+      const originalStart = inverse.payload.start;
+      inverse.payload = transformEdit(inverse.payload, later);
+      if (inverse.payload.restoreAnnotations?.length && later.some(event => !['view','selection','overlay'].includes(event.type))) throw new Error('Annotation mapping requires review before grouped undo.');
+      const offset = inverse.payload.start - originalStart;
+      inverse.payload.restoreAnnotations = (inverse.payload.restoreAnnotations || []).map(annotation => ({ ...annotation, start: annotation.start + offset, end: annotation.end + offset }));
+      later = later.map(event => event.type === 'edit' ? { ...event, payload: transformEdit(event.payload, [inverse]) } : event);
+      return inverse;
+    });
+    return { type: 'batch', payload: { actions }, [redo ? 'redoOf' : 'undoOf']: target.id, ...(!redo ? { undoGroup: group.map(event => event.id) } : {}) };
+  }
+  const later = events.slice(events.indexOf(target) + 1);
+  let inverse = structuredClone(target.inverse);
+  if (inverse.type === 'edit') {
+    const before = inverse.payload.start;
+    inverse.payload = transformEdit(inverse.payload, later);
+    const shift = inverse.payload.start - before;
+    inverse.payload.restoreAnnotations = (inverse.payload.restoreAnnotations || []).map(annotation => {
+      if (later.some(event => event.payload?.id === annotation.id || event.type === 'edit' && event.payload.start < annotation.end && event.payload.end > annotation.start)) throw new Error('Undo conflicts with later annotation changes. Review both proposals.');
+      return { ...annotation, start: annotation.start + shift, end: annotation.end + shift, anchor: annotation.anchor ? { ...annotation.anchor, start: annotation.start + shift, end: annotation.end + shift, ...(annotation.anchor.kind === 'boundary' ? { boundary: annotation.start + shift } : {}) } : annotation.anchor };
+    });
+  } else if (later.some(event => ['load','restore'].includes(event.type) || event.payload?.id === inverse.payload.id || event.type === 'edit' && ['restoreAnnotation','updateAnnotation'].includes(inverse.type))) throw new Error('Undo conflicts with newer changes. Review both proposals.');
+  return { ...inverse, [redo ? 'redoOf' : 'undoOf']: target.id };
 }

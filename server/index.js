@@ -23,7 +23,10 @@ import {
   replay,
   transformEdit,
   dna,
+  inverseAction,
+  prepareUndo,
 } from "../shared/model.js";
+import { parseImport, validateProjectBundle } from "../shared/import-format.js";
 import { discoverGuides, primerCandidates } from "./optimization.js";
 import {
   startTraining,
@@ -32,7 +35,7 @@ import {
   generatePretrained,
   checkpointDirectory,
 } from "./training.js";
-import { runResearch, researchArtifacts, artifactPath } from "./research.js";
+import { runResearch, cancelResearch, researchArtifacts, artifactPath } from "./research.js";
 import { stopAllPython } from "./python.js";
 import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob } from "./alphafold.js";
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
@@ -124,6 +127,9 @@ function workspace(req) {
     e.status = 404;
     throw e;
   }
+  if (req.method !== "GET" && w.owner !== req.auth.userId && w.roles?.[req.auth.userId] === "viewer" && !req.path.endsWith("/copy")) {
+    const error = new Error("This project is read-only. Create your own copy to edit."); error.status = 403; throw error;
+  }
   return w;
 }
 async function issueSession(res, u) {
@@ -157,6 +163,7 @@ function newWorkspace(u, name = "Untitled genome") {
     id,
     owner: u.id,
     members: [u.id],
+    roles: { [u.id]: "owner" },
     initial,
     state: structuredClone(initial),
     events: [],
@@ -280,6 +287,7 @@ app.post("/api/workspaces/:id/invite", authorize, async (req, res) => {
       .status(403)
       .json({ error: "Only the owner can create invitations." });
   w.invite = crypto.randomBytes(24).toString("hex");
+  w.inviteRole = req.body.role === "viewer" ? "viewer" : "editor";
   await save();
   res.json({ invite: w.invite });
 });
@@ -291,7 +299,7 @@ app.post("/api/join", authorize, limited, async (req, res) => {
     return res
       .status(404)
       .json({ error: "Invitation is invalid or was replaced." });
-  if (!w.members.includes(req.auth.userId)) w.members.push(req.auth.userId);
+  if (!w.members.includes(req.auth.userId)) { w.members.push(req.auth.userId); w.roles = { ...(w.roles || {}), [req.auth.userId]: w.inviteRole || "editor" }; }
   await save();
   broadcast(w.id, {
     type: "members",
@@ -316,7 +324,7 @@ function presence(id) {
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
-  if (!["edit", "annotation", "removeAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
+  if (!["edit", "annotation", "updateAnnotation", "restoreAnnotation", "removeAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
     return res.status(400).json({ error: "This action is not client-writable." });
   if (!Number.isInteger(revision) || revision < 0 || revision > w.revision)
     return res.status(400).json({ error: "Invalid revision." });
@@ -324,7 +332,9 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
     return res.status(400).json({ error: "An action id is required." });
   const existing = w.events.find((e) => e.id === id);
   if (existing) return res.json({ event: existing, workspace: data(w) });
-  let p = payload || {};
+  let p = { ...(payload || {}) };
+  delete p.restoreAnnotations;
+  delete p.restoreSegments;
   if (type === "restore") {
     if (
       !Number.isInteger(p.revision) ||
@@ -354,13 +364,16 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
       try {
         p = transformEdit(p, later);
       } catch (e) {
-        return res.status(409).json({ error: e.message, workspace: data(w) });
+        const conflict = { id: crypto.randomUUID(), operationId: id, actor: req.auth.userId, actorName: req.auth.user.name,
+          parentRevision: revision, currentRevision: w.revision, type, payload: p, reason: e.message, time: Date.now(), status: "open" };
+        w.conflicts = [...(w.conflicts || []), conflict].slice(-200);
+        await save();
+        return res.status(409).json({ error: e.message, conflict, workspace: data(w) });
       }
     } else if (type === "annotation") {
-      const transformed = transformEdit({ ...p, sequence: "" }, later);
-      p = { ...p, start: transformed.start, end: transformed.end };
+      if (later.some(event => ["edit", "batch", "load", "restore"].includes(event.type))) return res.status(409).json({ error: "Sequence changed while placing this annotation. The preview must be reviewed at the current revision.", workspace: data(w) });
     } else if (
-      ["load", "restore", "removeAnnotation", "analysis", "track"].includes(
+      ["load", "restore", "removeAnnotation", "updateAnnotation", "restoreAnnotation", "analysis", "track"].includes(
         type,
       )
     )
@@ -398,7 +411,12 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
         });
       p = trusted;
     } else {
-      p = { ...p, source: "Custom sequence", tracks: [] };
+      if (p.genome !== "custom") throw new Error("Imported or simulated DNA must use a custom sequence identity.");
+      const simulationTracks = p.source === "SIMULATED" && Array.isArray(p.tracks) ? p.tracks.slice(0, 12).map(track => {
+        if (!Array.isArray(track.features) || track.features.length > 20000 || !track.features.every(f => Number.isSafeInteger(f.start) && Number.isSafeInteger(f.end) && f.start >= p.start && f.end > f.start && f.end <= p.start + p.sequence.length)) throw new Error("Simulated evidence is outside the supplied sequence window.");
+        return { ...track, source: "SIMULATED", provenance: { ...track.provenance, source: "SIMULATED" } };
+      }) : [];
+      p = { ...p, source: p.source === "SIMULATED" ? "SIMULATED" : "Custom sequence", tracks: simulationTracks };
     }
   }
   const event = {
@@ -412,6 +430,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
     revision: w.revision + 1,
   };
   const next = applyAction(w.state, event);
+  event.inverse = inverseAction(w.state, event);
   w.state = next;
   w.events.push(event);
   w.revision++;
@@ -419,6 +438,85 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   await save();
   broadcast(w.id, { type: "event", event, revision: w.revision });
   res.json({ event, workspace: data(w) });
+});
+app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
+  const w = workspace(req);
+  try {
+    const operation = prepareUndo(w.events, req.auth.userId, { redo: req.body.redo === true });
+    const event = { ...operation, id: crypto.randomUUID(), userId: req.auth.userId, userName: req.auth.user.name,
+      color: req.auth.user.color, time: Date.now(), revision: w.revision + 1 };
+    event.inverse = inverseAction(w.state, event);
+    w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
+    await save(); broadcast(w.id, { type: "event", event, revision: w.revision });
+    res.json({ event, workspace: data(w) });
+  } catch (error) { res.status(409).json({ error: error.message, workspace: data(w) }); }
+});
+app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
+  const w = workspace(req);
+  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Workspace changed. Preview this import again.", workspace: data(w) });
+  const contigs = w.state.genome === "custom" ? { [w.state.chrom]: w.state.sequence.length } : Object.fromEntries((await chromosomes(w.state.genome)).map(c => [c.name, c.size]));
+  const parsed = parseImport(req.body.text, { format: req.body.format, assembly: w.state.genome, contigs, name: req.body.name });
+  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Workspace changed while validating the import. Preview it again.", workspace: data(w) });
+  if (!parsed.records) throw new Error("Choose an interval format for track import.");
+  const features = parsed.records.filter(record => record.chrom === w.state.chrom || record.anchor?.contig === w.state.chrom);
+  if (!features.length) throw new Error("No records match the opened chromosome.");
+  const track = { id: `import-${crypto.randomUUID()}`, label: String(req.body.name || "Imported intervals").slice(0, 120), kind: "custom", type: req.body.format,
+    features, source: "User import", status: "ready", warnings: parsed.warnings, sourceConvention: parsed.sourceConvention };
+  const event = { id: crypto.randomUUID(), type: "track", payload: track, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
+  w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
+  await save(); broadcast(w.id, { type: "event", event, revision: w.revision }); res.json({ workspace: data(w) });
+});
+app.post("/api/workspaces/import", authorize, async (req, res) => {
+  const bundle = validateProjectBundle(req.body), source = bundle.workspace || bundle;
+  const imported = { ...initialState(), ...structuredClone(source.state) };
+  const importedInitial = { ...initialState(), ...structuredClone(source.initial || imported) };
+  const importedEvents = Array.isArray(source.events) ? structuredClone(source.events) : [];
+  let historical = structuredClone(importedInitial);
+  for (const event of importedEvents) {
+    // Inverse metadata is derived from the imported operation history, never trusted from the file.
+    event.inverse = inverseAction(historical, event);
+    historical = applyAction(historical, event);
+  }
+  // Replay only local data; external provider jobs are never restarted by import.
+  if (importedEvents.length) {
+    const restored = replay(importedInitial, importedEvents, importedEvents.length);
+    for (const field of ["sequence", "annotations", "deletedAnnotations", "freeformAnnotations", "genome", "chrom", "start"])
+      if (JSON.stringify(restored[field] ?? null) !== JSON.stringify(imported[field] ?? null)) throw new Error(`Project history does not match the exported ${field}.`);
+  }
+  const w = newWorkspace(req.auth.user, `${imported.name || "Project"} · imported`);
+  w.initial = importedInitial; w.events = importedEvents;
+  w.state = imported; w.revision = w.events.length; w.importedFrom = { project: source.id, revision: source.revision, importedAt: Date.now() };
+  await save(); res.status(201).json(data(w));
+});
+app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
+  const source = workspace(req), w = newWorkspace(req.auth.user, `${source.state.name} · my copy`);
+  w.initial = { ...structuredClone(source.state), name: w.state.name }; w.state = structuredClone(w.initial);
+  w.parentProject = { id: source.id, revision: source.revision }; await save(); res.status(201).json(data(w));
+});
+app.post("/api/workspaces/:id/research/:runId/cancel", authorize, async (req, res) => {
+  const w = workspace(req); res.json(await cancelResearch(w.id, req.params.runId));
+});
+app.post("/api/workspaces/:id/research/:kind", authorize, limited, async (req, res) => {
+  const w = workspace(req); res.json(await runResearch(req.params.kind, req.body.input, { workspaceId: w.id, runId: req.body.runId }));
+});
+app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (req, res) => {
+  const w = workspace(req), conflict = w.conflicts?.find(c => c.id === req.params.conflictId);
+  if (!conflict || conflict.status !== "open") throw new Error("Conflict is unavailable or already resolved.");
+  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Project changed. Review the conflict again.", workspace: data(w) });
+  if (!["keep-current", "apply-reviewed"].includes(req.body.resolution)) throw new Error("Choose an explicit conflict resolution.");
+  if (req.body.resolution === "apply-reviewed") {
+    const p = req.body.payload;
+    if (!p || !Number.isInteger(p.start) || !Number.isInteger(p.end)) throw new Error("Specify the reviewed current interval.");
+    const event = { id: crypto.randomUUID(), type: "edit", payload: { start: p.start, end: p.end, sequence: dna(p.sequence, true), conflictId: conflict.id },
+      userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
+    event.inverse = inverseAction(w.state, event); w.state = applyAction(w.state, event); w.events.push(event); w.revision++;
+    broadcast(w.id, { type: "event", event, revision: w.revision });
+  }
+  conflict.status = "resolved"; conflict.resolution = req.body.resolution; conflict.resolvedBy = req.auth.userId; conflict.resolvedAt = Date.now();
+  const resolution = { id: crypto.randomUUID(), type: "conflictResolution", payload: { id: conflict.id, resolution: req.body.resolution, parentRevision: conflict.parentRevision }, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
+  w.state = applyAction(w.state, resolution); w.events.push(resolution); w.revision++;
+  broadcast(w.id, { type: "event", event: resolution, revision: w.revision });
+  await save(); res.json({ workspace: data(w) });
 });
 app.get("/api/organisms", (req, res) => res.json(organisms));
 app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConfig()));

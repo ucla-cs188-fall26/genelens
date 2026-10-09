@@ -63,6 +63,8 @@ import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import GenomeContext from "./GenomeContext.jsx";
+import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
+import { exportBed, exportFasta } from "../shared/import-format.js";
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
   TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
@@ -109,6 +111,7 @@ class SceneBoundary extends React.Component {
   static getDerivedStateFromError() {
     return { error: true };
   }
+  componentDidCatch() { this.props.onFailure?.(); }
   render() {
     return this.state.error ? (
       <div className="scene-fallback">
@@ -146,6 +149,7 @@ export default function App() {
     [newSequence, setNewSequence] = useState(""),
     [newName, setNewName] = useState("My sequence"),
     [invite, setInvite] = useState(""),
+    [inviteRole, setInviteRole] = useState("editor"),
     [catalog, setCatalog] = useState([]),
     [trackFilter, setTrackFilter] = useState(""),
     [authMode, setAuthMode] = useState("register"),
@@ -163,7 +167,15 @@ export default function App() {
     [advancedEditing, setAdvancedEditing] = useState(false),
     [contextMenu, setContextMenu] = useState(null),
     [chromosomeOverview, setChromosomeOverview] = useState(null),
-    [loadingOverview, setLoadingOverview] = useState(false);
+    [loadingOverview, setLoadingOverview] = useState(false),
+    [lensOpen, setLensOpen] = useState(false),
+    [editAnchor, setEditAnchor] = useState(null),
+    [focusToken, setFocusToken] = useState(0),
+    [pinPreview, setPinPreview] = useState(null),
+    [noteEditor, setNoteEditor] = useState(null),
+    [graphicsLost, setGraphicsLost] = useState(false),
+    [sketchShape, setSketchShape] = useState("pen"),
+    [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const contextGesture = useRef(null);
   const workRef = useRef(work),
     socket = useRef(null),
@@ -192,6 +204,8 @@ export default function App() {
     [work, historyIndex],
   );
   const shownView = historyIndex === null ? view : replayView || state.view;
+  const activeStrand = shownView.strand || "+";
+  const readOnlyProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
@@ -209,6 +223,14 @@ export default function App() {
   useEffect(() => {
     if (shownPanel === "edit") setDockOpen(true);
   }, [shownPanel, work?.id]);
+  useEffect(() => {
+    if (work?.id && historyIndex === null && dockOpen !== !!viewRef.current.dockOpen) updateView({ dockOpen });
+  }, [dockOpen]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 5500);
+    return () => clearTimeout(timer);
+  }, [notice]);
   useEffect(() => {
     if (shownPanel === "explore") document.querySelector(".browser-main")?.scrollTo({ top: 0 });
   }, [shownPanel]);
@@ -244,6 +266,7 @@ export default function App() {
     setTimeout(() => setError(""), 12000);
   }
   function accept(w) {
+    const sameWorkspace = workRef.current?.id === w.id;
     if (
       !workRef.current ||
       w.id !== workRef.current.id ||
@@ -259,7 +282,8 @@ export default function App() {
         setSelected(null);
         setHover(null);
         setPropertiesOpen(false);
-        setDockOpen(false);
+        setDockOpen(!!w.state.view.dockOpen);
+        setLensOpen(false);
         setAdvancedEditing(false);
         setContextMenu(null);
         setInteractionMode("orbit");
@@ -267,7 +291,8 @@ export default function App() {
       workRef.current = w;
       setWork(w);
       if (viewDirty.current && ["center", "span", "rotation"].every(key => w.state.view[key] === viewRef.current[key])) viewDirty.current = false;
-      if (!viewDirty.current && !gestureSamples.current.length) setView(w.state.view);
+      const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
+      if (!remotePresentation && !viewDirty.current && !gestureSamples.current.length) setView(w.state.view);
     }
   }
   async function refreshList() {
@@ -314,13 +339,14 @@ export default function App() {
           let outgoingPayload = capturedPayload;
           if (type === "selection" && later.length) {
             const transformed = transformEdit({
-              start: capturedPayload.start - originatingStart,
-              end: capturedPayload.end - originatingStart,
+              start: capturedPayload.kind ? capturedPayload.start : capturedPayload.start - originatingStart,
+              end: capturedPayload.kind ? capturedPayload.end : capturedPayload.end - originatingStart,
               sequence: "",
             }, later);
             outgoingPayload = { ...capturedPayload,
-              start: transformed.start + workRef.current.state.start,
-              end: transformed.end + workRef.current.state.start };
+              start: transformed.start + (capturedPayload.kind ? 0 : workRef.current.state.start),
+              end: transformed.end + (capturedPayload.kind ? 0 : workRef.current.state.start),
+              ...(capturedPayload.kind === "boundary" ? { boundary: transformed.start } : {}) };
           }
           const r = await api("/workspaces/" + workspaceId + "/events", {
             revision,
@@ -332,6 +358,7 @@ export default function App() {
           return r.event;
         } catch (e) {
           if (e.workspace && workRef.current?.id === workspaceId) accept(e.workspace);
+          if (e.conflict) setModal("conflicts");
           fail(e.message);
           throw e;
         }
@@ -700,6 +727,47 @@ export default function App() {
       name: f.name || f.label,
     }).catch(() => {});
   }
+  function sceneSelectFeature(feature) {
+    selectFeature(feature);
+    setPropertiesOpen(false);
+  }
+  function openLens() {
+    setLensOpen(true); setFocusToken(value => value + 1);
+    if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
+  }
+  async function undo(redo = false) {
+    try {
+      await queue.current.catch(() => {});
+      const result = await api(`/workspaces/${work.id}/undo`, { redo });
+      accept(result.workspace); setNotice(redo ? "Your change was redone." : "Your change was undone.");
+    } catch (error) { if (error.workspace) accept(error.workspace); fail(error.message); }
+  }
+  function editDNA(payload, { expectedSequence }) {
+    if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
+    if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
+    return action("edit", payload);
+  }
+  async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation }) {
+    if (historyIndex !== null) return;
+    const event = await action("annotation", { kind: "pin", start: offset, end: offset, boundary: offset, strand,
+      label: label || `Between ${offset} and ${offset + 1}`, color: pinColor || color, presentation });
+    setNoteEditor(event.id);
+    setRange({ start: offset, end: offset }); setNotice(`Pin saved at boundary ${offset}.`);
+  }
+  function chooseTool(mode) {
+    setInteractionMode(mode); setContextMenu(null);
+    if (["pin", "highlight", "select", "text"].includes(mode) && state.sequence.length) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
+  }
+  async function importData({ format, text, name, preview }) {
+    if (format === "project") { const result = await api("/workspaces/import", preview.project); accept(result); }
+    else if (format === "fasta") {
+      for (const item of preview.sequences) {
+        const result = await api("/workspaces", { name: item.id || name }); accept(result);
+        await action("load", { genome: "custom", chrom: item.id, start: 0, sequence: item.sequence, source: "FASTA import", tracks: [] });
+      }
+    } else { const result = await api(`/workspaces/${work.id}/import-tracks`, { format, text, name, revision: work.revision }); accept(result.workspace); }
+    await refreshList(); setModal(null); setNotice("Import saved with its coordinate convention and source.");
+  }
   function selectRange(r, persist = true) {
     if (historyIndex !== null) return;
     setRange(r);
@@ -711,14 +779,16 @@ export default function App() {
       end: r.end + state.start,
     });
     if (!persist) return;
-    setDockOpen(true);
+    setLensOpen(true);
+    setFocusToken(value => value + 1);
+    if (interactionMode === "highlight" && r.end > r.start) action("annotation", { kind: "highlight", start: r.start, end: r.end, label: "Highlight", strand: activeStrand, color }).catch(() => {});
     socket.current?.readyState === 1 &&
       socket.current.send(
         JSON.stringify({ type: "cursor", position: r.start }),
       );
     action("selection", {
-      start: r.start + state.start,
-      end: r.end + state.start,
+      kind: r.start === r.end ? "boundary" : r.end - r.start === 1 ? "base" : "interval",
+      start: r.start, end: r.end, boundary: r.start, strand: activeStrand,
       name: "Sequence range",
     }).catch(() => {});
   }
@@ -819,7 +889,7 @@ export default function App() {
   }
   async function share() {
     try {
-      const r = await api("/workspaces/" + work.id + "/invite", {});
+      const r = await api("/workspaces/" + work.id + "/invite", { role: inviteRole });
       setInvite(location.origin + "/?invite=" + r.invite);
       setModal("share");
     } catch (e) {
@@ -875,6 +945,7 @@ export default function App() {
     const shortcuts = event => {
       if (event.key === "Escape") {
         setContextMenu(null); setMenuOpen(false); setPropertiesOpen(false); setModal(null); setAdvancedEditing(false);
+        setLensOpen(false); setInteractionMode("orbit"); setNoteEditor(null);
         document.querySelectorAll(".studio-menu[open]").forEach(menu => { menu.open = false; });
         if (toolOpen) activatePanel("explore");
         return;
@@ -883,11 +954,12 @@ export default function App() {
       if (event.key === "F3") { event.preventDefault(); document.querySelector('[aria-label="Search genome"]')?.focus(); }
       if (event.key.toLowerCase() === "n") { event.preventDefault(); setPropertiesOpen(open => !open); }
       if (event.key === "Home" && historyIndex === null) { event.preventDefault(); frameOpenedDNA(); }
+      if (event.key.toLowerCase() === "f" && historyIndex === null) { event.preventDefault(); updateView({ center: state.start + (range.start + range.end) / 2, span: Math.max(36, (range.end - range.start) * 1.4), sceneLevel: "sequence" }); }
     };
     window.addEventListener("pointerdown", closePopups);
     window.addEventListener("keydown", shortcuts);
     return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
-  }, [toolOpen, historyIndex, state.start, state.sequence.length]);
+  }, [toolOpen, historyIndex, state.start, state.sequence.length, range.start, range.end]);
   const diff = useMemo(() => {
     if (!work) return [];
     const from = replay(
@@ -909,7 +981,7 @@ export default function App() {
       </div>
     );
   return (
-    <div className={`app studio-app${propertiesOpen ? " has-properties" : ""}`}>
+    <div className={`app studio-app spec2-app${propertiesOpen ? " has-properties" : ""}`} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches}>
       <header className="topbar">
         <button
           className="mobile-menu"
@@ -929,11 +1001,17 @@ export default function App() {
           <StudioMenu label="File">
             <button onClick={() => { setNewSequence(""); setModal("new"); }}><FilePlus size={14} />New DNA workspace</button>
             <button onClick={() => setMenuOpen(true)}><Layers size={14} />Open workspace controls</button>
-            <button onClick={() => download("biolens-workspace.json", JSON.stringify(work, null, 2))}><Download size={14} />Export workspace</button>
-            <button onClick={() => download("sequence.fasta", ">" + state.name + "\n" + state.sequence + "\n")}><Dna size={14} />Export DNA FASTA</button>
+            <button onClick={() => setModal("import")}><FilePlus size={14} />Import sequence, tracks or project</button>
+            <button onClick={async () => { try { accept(await api(`/workspaces/${work.id}/copy`, {})); await refreshList(); } catch(error) { fail(error.message); } }}>Create my copy</button>
+            <button onClick={() => download("biolens-workspace.json", JSON.stringify({ format: "biolens-project", version: 2, exportedAt: new Date().toISOString(), snapshotsIncluded: true, workspace: work }, null, 2))}><Download size={14} />Export workspace</button>
+            <button onClick={() => download("sequence.fasta", exportFasta(state.sequence, state.name))}><Dna size={14} />Export DNA FASTA</button>
+            <button onClick={() => { try { download("annotations.bed", exportBed(state.annotations.filter(a => a.end > a.start).map(a => ({ ...a, chrom: state.chrom })))); } catch(error) { fail(error.message); } }}><Download size={14} />Export interval annotations (project coordinates)</button>
           </StudioMenu>
           <StudioMenu label="Edit">
-            <button onClick={() => activatePanel("edit")}><Scissors size={14} />Edit DNA directly</button>
+            <button onClick={openLens}><Scissors size={14} />Edit DNA directly</button>
+            <button onClick={() => undo(false)}>Undo my last change <kbd>Ctrl Z</kbd></button>
+            <button onClick={() => undo(true)}>Redo my change <kbd>Ctrl Shift Z</kbd></button>
+            <button onClick={() => setModal("conflicts")}>Review edit conflicts ({(work.conflicts || []).filter(c => c.status === "open").length})</button>
             <button onClick={() => { activatePanel("edit"); setAdvancedEditing(true); }}><Settings2 size={14} />Advanced range editor</button>
             <button onClick={() => activatePanel("history")}><History size={14} />History & replay</button>
           </StudioMenu>
@@ -942,6 +1020,12 @@ export default function App() {
             <button onClick={() => setPropertiesOpen(open => !open)}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
             <button onClick={() => setDockOpen(open => !open)}><Scissors size={14} />Sequence dock</button>
             <button onClick={() => setMenuOpen(open => !open)}><Layers size={14} />Scene collection</button>
+            <button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse-complement display · {activeStrand}</button>
+            <button onClick={() => updateView({ theme: shownView.theme === "light" ? "dark" : "light" })}>{shownView.theme === "light" ? "Dark" : "Light"} theme</button>
+            <button onClick={() => updateView({ reducedMotion: !shownView.reducedMotion })}>{shownView.reducedMotion ? "Allow" : "Reduce"} motion</button>
+            <button onClick={() => { setDockOpen(true); updateView({ layout: "conventional", dockOpen: true }); }}>Conventional preset</button>
+            <button onClick={() => { setDockOpen(false); updateView({ layout: "immersive", dockOpen: false, dockHeight: 28 }); }}>Reset immersive layout</button>
+            <button onClick={() => setModal("features")}>Accessible feature list</button>
           </StudioMenu>
           <StudioMenu label="Tools">
             {nav.filter(([id]) => ["analysis", "training", "alphafold", "research"].includes(id)).map(([id, Icon, label]) =>
@@ -949,8 +1033,14 @@ export default function App() {
           </StudioMenu>
           <StudioMenu label="Annotate">
             <button disabled={!!busy} onClick={() => { setInteractionMode("select"); frameOpenedDNA(); }}><MousePointer2 size={14} />Base-snapped range</button>
-            <button disabled={!!busy} onClick={() => setInteractionMode("draw")}><Tag size={14} />Free-form pen & notes</button>
+            <button disabled={!!busy} onClick={() => chooseTool("pin")}>Pin between bases</button>
+            <button disabled={!!busy} onClick={() => chooseTool("highlight")}>Highlight interval</button>
+            <button disabled={!!busy} onClick={() => chooseTool("text")}>Anchored text</button>
+            <button disabled={!!busy} onClick={() => chooseTool("draw")}><Tag size={14} />Locus sketch</button>
+            <button disabled={!!busy} onClick={() => chooseTool("view-sketch")}>View sketch (camera attached)</button>
+            <button onClick={() => setModal("annotations")}>Search and manage annotations</button>
           </StudioMenu>
+          <StudioMenu label="Help"><button onClick={() => setHintOpen(true)}>Navigation and editing hints</button></StudioMenu>
         </div>
         <form className="search-form" onSubmit={searchGenome}>
           <Search size={17} />
@@ -1261,7 +1351,9 @@ export default function App() {
                 </div>
               }
             >
-              <ResearchPanel state={state} onRecord={action} onError={fail} />
+              <ResearchPanel workspaceId={work.id} state={state} onRecord={action} onError={fail}
+                onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); await refreshList(); activatePanel("explore"); }}
+                onFocus={target => { if (target.assembly && target.assembly !== state.genome || target.contig && target.contig !== state.chrom) { fail("Open the result's source sequence before focusing this evidence."); return; } updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}/>
             </Suspense>
           ) : shownPanel === "training" ? (
             <Suspense
@@ -1337,7 +1429,7 @@ export default function App() {
             <div className="browser-layout">
               <div className="browser-main">
                 <section className="browser-card">
-                  <StudioToolShelf busy={!!busy} mode={interactionMode} onMode={mode => { setInteractionMode(mode); if (mode === "select") frameOpenedDNA(); }}
+                  <StudioToolShelf busy={!!busy} mode={interactionMode} onMode={chooseTool}
                     onDock={() => setDockOpen(open => !open)} dockOpen={dockOpen}
                     onLayers={() => setMenuOpen(open => !open)}
                     onProperties={() => setPropertiesOpen(open => !open)} propertiesOpen={propertiesOpen}
@@ -1462,7 +1554,7 @@ export default function App() {
                         )}
                       </span>
                     </div>
-                    <SceneBoundary>
+                    <SceneBoundary onFailure={() => { setGraphicsLost(true); setDockOpen(true); }}>
                       <Suspense
                         fallback={
                           <div className="scene-fallback">
@@ -1479,11 +1571,26 @@ export default function App() {
                           chromosomes={chromosomes}
                           sceneLevel={sceneLevel}
                           interactionMode={interactionMode}
+                          strand={activeStrand}
+                          readOnly={historyIndex !== null || !!busy || readOnlyProject}
+                          selectedFeature={selected}
+                          onDismissSelected={() => setSelected(null)}
+                          onInspect={feature => { setSelected(feature); setPropertiesOpen(true); }}
+                          onBoundary={offset => selectRange({ start: offset, end: offset }, true)}
+                          onEditAnchor={setEditAnchor}
+                          onPinPreview={setPinPreview}
+                          onPinPlace={payload => placePin(payload).catch(error => fail(error.message))}
+                          onSketchCreate={payload => action("annotation", { kind: "locus-sketch", start: payload.anchor.start, end: payload.anchor.end,
+                            label: "Locus sketch", strand: activeStrand, color: payload.style.color, points: payload.points, plane: payload.plane,
+                            style: payload.style, shape: payload.shape }).catch(() => {})}
+                          sketchShape={sketchShape}
+                          onContextLost={() => { setGraphicsLost(true); setDockOpen(true); }}
+                          onRequestExact={coordinate => { updateView({ center: coordinate, span: 36, sceneLevel: "sequence", geneView: false }); setLensOpen(true); }}
                           selectedRange={range}
                           onRange={(r, final) => selectRange(r, final)}
                           onCameraChange={camera => updateView({ camera })}
                           onNavigate={(center, span) => updateView({ center, span, sceneLevel: "sequence", geneView: false })}
-                          onSelect={selectFeature}
+                          onSelect={sceneSelectFeature}
                           onHover={setHover}
                           peers={shownPeers}
                           onChromosome={async c => { await navigate({ chrom: c.name, start: 0, end: c.size }); }}
@@ -1491,11 +1598,22 @@ export default function App() {
                       </Suspense>
                     </SceneBoundary>
                     <AnnotationOverlay key={work.id} annotations={state.freeformAnnotations || []}
-                      active={interactionMode === "draw" && historyIndex === null && !busy} anchor={annotationAnchor}
+                      active={interactionMode === "view-sketch" && historyIndex === null && !busy} anchor={annotationAnchor}
                       onCreate={payload => {
                         if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
                         return action("freeformAnnotation", payload);
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
+                    {graphicsLost && <div className="graphics-recovery" role="alert">Graphics are unavailable. Your project and conventional editor remain available.<button onClick={() => { setDockOpen(true); setGraphicsLost(false); }}>Use conventional browser</button></div>}
+                    {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={noteEditor} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
+                    {lensOpen && !dockOpen && sceneLevel === "sequence" && <section className="scene-sequence-lens" aria-label="Local sequence lens"
+                      style={{ left: editAnchor?.visible ? Math.max(60, Math.min(editAnchor.x - 220, (sceneElement.current?.clientWidth || 1000) - 480)) : 64,
+                        top: editAnchor?.visible ? Math.max(150, Math.min(editAnchor.y + 48, (sceneElement.current?.clientHeight || 700) - 280)) : 180 }}>
+                      <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" onClick={() => setLensOpen(false)}>×</button></header>
+                      <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject}
+                        strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
+                        onRange={setRange} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
+                    </section>}
+                    {hintOpen && <aside className="first-use-hints"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
                     {hover && (
                       <div className="molecule-tooltip">
                         <span>{hover.kind}</span>
@@ -1527,7 +1645,12 @@ export default function App() {
                   <GenomeContext state={state} view={shownView} data={trackData}
                     level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview}
                     onTracks={() => setDockOpen(true)} />
-                  {interactionMode === "draw" && <div className="annotation-help">
+                  {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
+                    onRange={selectRange} onPin={placePin} onAnnotation={payload => action("annotation", payload)} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
+                  {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
+                    <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
+                    <button onClick={() => setModal("annotations")}>Erase or manage strokes</button><button onClick={() => chooseTool("orbit")}>Done</button></div>}
+                  {interactionMode === "view-sketch" && <div className="annotation-help">
                     <strong>FREE-FORM PEN</strong><span>Draw anywhere · double-click to type a note · no base snapping</span>
                     <small>Viewport notes, not genomic coordinates. Bound to this region and zoom.</small>
                     <button onClick={() => setInteractionMode("orbit")}>Done</button>
@@ -1580,18 +1703,17 @@ export default function App() {
                       />
                     </label>
                   </div>
-                  <div className="studio-bottom-dock" hidden={!dockOpen}>
+                  <div className="studio-bottom-dock" hidden={!dockOpen} style={{ height: `${shownView.dockHeight || 28}%`, maxHeight: "50%" }}>
                     <div className="dock-header"><span><Scissors size={13} /> SEQUENCE EDITOR</span>
+                      <label>Height <input aria-label="Conventional browser height" type="range" min="20" max="50" value={shownView.dockHeight || 28} onChange={e => updateView({ dockHeight: Number(e.target.value) })}/></label>
+                      <button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>{activeStrand} strand</button>
                       <button aria-pressed={advancedEditing} onClick={() => { setAdvancedEditing(open => !open); setPanel("edit"); }}>Advanced range editor</button>
                       <button aria-label="Close sequence dock" onClick={() => { setDockOpen(false); setAdvancedEditing(false); }}><X size={14} /></button>
                     </div>
-                  {sceneLevel === "sequence" && <InlineSequenceEditor key={work.id}
-                    state={state} range={range} readOnly={historyIndex !== null}
-                    onRange={r => setRange(r)} onEdit={(payload, { expectedSequence }) => {
-                      if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the action."));
-                      if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Review current sequence and retry."));
-                      return action("edit", payload);
-                    }}
+                  {sceneLevel === "sequence" && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
+                    state={state} range={range} readOnly={historyIndex !== null || readOnlyProject}
+                    strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} onUndo={() => undo(false)} onRedo={() => undo(true)}
+                    onRange={r => setRange(r)} onEdit={editDNA}
                     onAnnotate={payload => action("annotation", payload)} onError={fail} />}
                   {state.view.sequence2d && <SequenceTracks
                     state={state} view={shownView} data={trackData} onSelect={selectFeature}
@@ -2242,6 +2364,8 @@ export default function App() {
           </p>
           <label className="field-label">Workspace invitation</label>
           <input readOnly aria-label="Invitation link" value={invite} />
+          <label>Invitation role <select aria-label="Invitation role" value={inviteRole} onChange={e => setInviteRole(e.target.value)}><option value="editor">Editor</option><option value="viewer">Viewer (read-only)</option></select></label>
+          <button onClick={async () => { try { const result = await api(`/workspaces/${work.id}/invite`, { role: inviteRole }); setInvite(location.origin + "/?invite=" + result.invite); } catch(error) { fail(error.message); } }}>Replace invitation with selected role</button>
           <button
             className="primary"
             onClick={async () => {
@@ -2360,6 +2484,7 @@ export default function App() {
               .map((t) => (
                 <button
                   key={t.id}
+                  disabled={t.compatibility?.state === "unsupported"}
                   onClick={async () => {
                     setBusy("Loading UCSC track");
                     try {
@@ -2384,9 +2509,10 @@ export default function App() {
                   <div>
                     <strong>{t.label}</strong>
                     <small>
-                      {t.id} · {t.type}
+                      {t.id} · {t.type} · {t.compatibility?.state || "unverified"}
                     </small>
                     <p>{t.description}</p>
+                    {t.compatibility?.failureReason && <p>{t.compatibility.failureReason}</p>}
                   </div>
                   <Plus size={17} />
                 </button>
@@ -2394,6 +2520,15 @@ export default function App() {
           </div>
         </Modal>
       )}
+      {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} chromosomes={chromosomes} onImport={importData} onError={fail}/></Modal>}
+      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={a => { setRange({ start: a.start, end: a.end }); updateView({ center: state.start + (a.start + a.end) / 2, span: Math.max(36, (a.end - a.start) * 1.3), sceneLevel: "sequence" }); setModal(null); }}/></Modal>}
+      {modal === "features" && <Modal title="Genomic evidence records" onClose={() => setModal(null)}><FeatureList data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }}/></Modal>}
+      {modal === "conflicts" && <Modal title="Preserved edit proposals" onClose={() => setModal(null)}>
+        {(work.conflicts || []).filter(c => c.status === "open").length === 0 && <p>No unresolved proposals.</p>}
+        {(work.conflicts || []).filter(c => c.status === "open").map(c => <article key={c.id}><h3>{c.actorName} · revision {c.parentRevision}</h3><p>{c.reason}</p><pre>{JSON.stringify(c.payload, null, 2)}</pre><p>Current selected project interval: [{range.start}, {range.end}). Applying uses this reviewed interval.</p>
+          {["keep-current", "apply-reviewed"].map(resolution => <button key={resolution} onClick={async () => { try { const result = await api(`/workspaces/${work.id}/conflicts/${c.id}/resolve`, { revision: work.revision, resolution, payload: { start: range.start, end: range.end, sequence: c.payload.sequence } }); accept(result.workspace); } catch(error) { fail(error.message); } }}>{resolution === "keep-current" ? "Keep current DNA" : "Apply proposal to selected interval"}</button>)}
+        </article>)}
+      </Modal>}
     </div>
   );
 }

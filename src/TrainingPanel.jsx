@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { api, download } from "./api.js";
 import { trainingExample } from "../shared/training-example.js";
+import {createAnalysisRun,finishAnalysisRun,analysisCurrency} from '../shared/analysis-run.js';
 export default function TrainingPanel({ work, onError, onCreate, readOnly = false }) {
   const [config, setConfig] = useState(
       JSON.stringify(trainingExample, null, 2),
@@ -84,15 +85,18 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   async function generate() {
     if (readOnly || pretrainedBusy) return;
     setBusy(true);
+    setResult(null);
     try {
-      setResult(
-        await api("/workspaces/" + work.id + "/generate", {
+      const input={
           modelId,
           function: functionText,
           maxTokens: 100,
           temperature,
-        }),
-      );
+        };
+      const epoch=pretrainedEpoch.current;
+      const manifest=await createAnalysisRun({module:'function-to-DNA',input,state:work.state,modelVersion:modelId,outputType:'proposed-sequence'});
+      const generated=await api("/workspaces/" + work.id + "/generate",input);
+      if(epoch===pretrainedEpoch.current)setResult({...generated,manifest:finishAnalysisRun(manifest)});
     } catch (e) {
       onError(e.message);
     } finally {
@@ -100,6 +104,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     }
   }
   const active = models.some((m) => ["training", "loading"].includes(m.status));
+  const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
   return (
     <section className="optimization">
       <div className="section-title">
@@ -363,10 +368,12 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
                 "The model generated an end-of-sequence token."}
             </pre>
             <p className="assumption">{result.limitations}</p>
+            <p className="assumption">Proposal {resultCurrency} · predicted sequence, not validated function. {resultCurrency!=='current'&&'Generate again against the current inputs before opening this proposal.'}</p>
+            <button onClick={()=>download('dna-proposal.json',JSON.stringify(result,null,2))}>Export proposal and run inputs</button>
             <button
-              disabled={readOnly || !result.sequence}
+              disabled={readOnly || !result.sequence || resultCurrency!=='current'}
               onClick={() =>
-                onCreate(result.sequence, "Generated DNA candidate")
+                resultCurrency==='current'&&onCreate(result.sequence, "Generated DNA candidate",result.manifest)
               }
             >
               <Dna size={14} />

@@ -1,0 +1,724 @@
+# BioLens Product and Interaction Specification
+
+Version 2.0 | 8 October 2026
+React and React Three Fiber genomic workspace
+
+BioLens is an immersive, coordinate-exact workspace for exploring genomes, inspecting genomic evidence, annotating regions, and editing versioned DNA sequences. The three-dimensional scene occupies the application viewport. Genomic data and tools attach to the sequence or structure they describe. A synchronized conventional genome browser remains available as an optional bottom dock.
+
+This specification defines the product behavior, visual hierarchy, interaction rules, data contracts, and release criteria. It also assigns the optimization and research projects in the supplied specifications to modules that share the same genomic workspace. The first release establishes trustworthy browsing, selection, annotation, and direct sequence editing; subsequent releases extend the available evidence and analyses.
+
+MUST identifies a release requirement. SHOULD identifies a recommended default. MAY identifies an optional extension. Dimensions, timings, workload limits, and usability targets below are proposed engineering and design targets, not measured results. Changes to those defaults require a documented reason and validation against the same tasks.
+
+## 1 Product contract
+
+### 1.1 The experience to build
+
+The user should feel that the genome is the place where they work. They point to a gene to inspect it, follow evidence along the sequence, place a note between adjacent positions, drag across bases to highlight them, and type at a visible cursor to change a working sequence. The surrounding interface explains location, available actions, and save state while leaving the genome visually dominant.
+
+BioLens MUST support this complete workflow without opening the conventional dock: locate a gene, enable an evidence track, inspect an individual record, select an exact interval, create an annotation, edit a short sequence, inspect the change, and undo it.
+
+### 1.2 Product invariants
+
+- CORE01 The canvas fills the application viewport and continues beneath the floating controls. The page itself does not scroll during ordinary genome navigation.
+- CORE02 Every supported coordinate-bearing evidence layer has a selectable spatial representation attached to its genomic anchor. An enabled track never requires the bottom dock for basic inspection.
+- CORE03 Camera position, molecular geometry, screen coordinates, and genomic identity are separate. Rotating or reshaping the model cannot change the selected bases.
+- CORE04 A base, an interval, and an insertion boundary are distinct targets. The interface shows which is active before any edit or annotation placement.
+- CORE05 Reference assemblies remain immutable. Editing creates or changes a project sequence with an explicit version and reference mapping.
+- CORE06 The same selection, sequence, track visibility, and document history drive both the 3D scene and conventional dock.
+- CORE07 Readable text and input controls may face the screen while remaining visually tethered to the relevant 3D object. Perspective distortion must not make the interface difficult to read.
+- CORE08 Aggregation, missing data, loading, uncertainty, and biological provenance remain visible at every scale.
+- CORE09 Every committed sequence and annotation change is reversible and attributable. A local undo cannot silently erase another person's later work.
+- CORE10 Research modules publish their genomic results into the scene through the same anchor and evidence contracts as imported tracks.
+
+### 1.3 Scope and scientific meaning
+
+BioLens distinguishes three representations. Schematic sequence geometry arranges genomic coordinates for browsing. A chromatin conformation model represents a specified dataset and reconstruction method. A molecular structure represents experimentally determined or computationally predicted coordinates with explicit chain mapping and provenance. Changing between these representations is a semantic transition, with a visible representation label.
+
+Genomic annotation tracks alone do not specify a unique physical chromosome structure. Contact data provides evidence about contacts at a stated resolution; a reconstructed shape is a separate model. The interface MUST keep those meanings distinct. [R4]
+
+The primary release begins with schematic chromosome and DNA views. Structural representations become available only where their source and coordinate mappings exist. Unknown bases, gaps, unmapped residues, and absent structure remain visibly unknown. A schematic DNA helix may communicate sequence and pairing without claiming atomic accuracy.
+
+The current immersive requirement supersedes the older source specification's default of opening the conventional panel. The immersive preset starts with the dock collapsed. The conventional preset opens it and becomes the user's saved preference after selection. [U1]
+
+## 2 A complete first session
+
+### 2.1 Opening the workspace
+
+For a new visitor, load a small cached reference demonstration locus, with its actual organism, assembly, locus, source date, and Schematic label. A curated gene such as HBB may be used, but resolve its coordinates from the selected assembly and transcript source; do not hard-code an unverified interval. If real data is unavailable, show a separately labeled synthetic demonstration rather than substituting invented data under a real genome label.
+
+The opening camera shows a gently curved sequence path occupying most of the useful width. The default evidence is one gene annotation layer and, when present in the demonstration, one clearly identified quantitative layer. A chromosome breadcrumb and locus address explain where the user is. The scene remains still until the user interacts.
+
+First-use hints identify three actions: drag empty space to rotate, drag on sequence to select, and scroll to zoom. Hints disappear after use or dismissal and remain accessible from Help. A returning project restores its saved locus, representation, layers, camera, dock preference, and annotation state.
+
+### 2.2 The reference journey
+
+1. The user searches for a gene. Results identify the organism, assembly, gene or transcript, and available source. Selecting a result frames its interval and highlights the corresponding model segment.
+2. The user enables a signal track from Layers. A quantitative ribbon appears beside the same sequence path, with a small scale label. Hovering a peak illuminates the underlying genomic interval.
+3. Clicking the peak pins a readable record card to its anchor. The card shows exact values, source, sample, and region. Dismissing it restores the clear scene.
+4. The user selects Bases for a small region. A local portion of the molecule straightens into an editing orientation, retaining connectors to the surrounding locus. Readable base labels appear.
+5. The user drags Pin from the tool shelf. A ghost cursor snaps between neighboring positions, and a label shows the exact boundary. Releasing places the pin and opens a text field at that location.
+6. The user drags across several bases. The selected span gains an outline and two endpoint handles; its length and strand remain visible.
+7. Typing a nucleotide replaces the selected span in the working sequence. The reference remains available as a faint comparison. The operation appears in history.
+8. Undo restores the previous sequence and affected annotation mapping. Opening the conventional dock reveals the same locus and selection.
+
+This journey is the central product acceptance scenario. A visually impressive scene that cannot complete it is incomplete.
+
+## 3 Viewport and visual hierarchy
+
+### 3.1 Desktop composition
+
+Design first at 1440 by 900 CSS pixels, then verify 1280 by 800, 1024 by 768, and narrow layouts. At rest, persistent controls SHOULD cover no more than 15 percent of the scene. A normal selected-object state SHOULD preserve at least 70 percent of the scene as unobstructed working area. Measure the screen area occluded by control rectangles rather than counting canvas pixels underneath opaque UI.
+
+| Region | Contents | Default behavior |
+| --- | --- | --- |
+| Top left | Project name, reference or branch, save state | Compact and persistent |
+| Top center | Organism, assembly, locus search | One address control; expands while searching |
+| Top right | Layers, history, project menu | Compact labeled controls |
+| Left edge | Inspect, Pin, Highlight, Draw, Text | Small labeled tool shelf; active tool unmistakable |
+| Lower left | Scale level, representation, genomic span | Persistent location and meaning |
+| Lower center | Open conventional browser | Collapsed dock handle in immersive preset |
+| Lower right | Frame selection, orientation, help | Compact navigation controls |
+| Near selected object | Context actions and record details | Appears on demand, tethered to its anchor |
+
+Controls use 16 to 24 pixel edge spacing and an 8 pixel internal spacing rhythm. Primary pointer controls SHOULD offer 36 to 40 pixel targets; touch controls SHOULD offer approximately 44 pixel targets. Main UI text SHOULD be 14 to 16 pixels. Exact coordinates and sequence use a legible monospaced face. On-scene labels must remain at least 12 screen pixels when displayed.
+
+### 3.2 Material and color
+
+Offer dark and light themes with equivalent semantics. Use a quiet, low-contrast background; restrained depth lighting; matte geometry; and opaque, readable text surfaces. Avoid persistent particles, auto-rotation, strong bloom, lens effects, or motion that implies biological activity without data.
+
+The reference path is neutral. Track colors identify evidence categories, with the same colors in the scene, legend, and conventional dock. Selection uses a bright outline plus handles. Pending edits use an explicit insertion, deletion, or substitution shape. Confidence uses a separate symbol, pattern, or stated value. No scientific meaning depends on color alone.
+
+Depth should come from form, lighting, overlap, and controlled perspective. The selected sequence, cursor, annotation endpoints, and current edit always receive sufficient contrast against both the genome and overlays. User-selected colors cannot make those controls disappear.
+
+### 3.3 Scene labels and details
+
+Use three kinds of text: a short object label, a transient hover description, and a pinned detail card. They share the same underlying record identifier. Hover appears after approximately 300 milliseconds of stillness, closes when the pointer leaves its interactive region, and never steals keyboard focus. Click pins the detail card and exposes actions. Touch and keyboard users can open the same card without hovering.
+
+A pinned card faces the screen, has a leader to its exact anchor, and remains readable as the camera moves. The layout engine finds free space around the selected region, avoids the cursor and base labels, and clamps the card to the viewport. If the anchor moves behind the camera or outside the viewport, show a directional tether with a Focus action rather than placing the card over an unrelated position.
+
+At most one hover description appears. The default allows one active detail card and two explicitly pinned comparison cards. Further cards enter a compact stack with a count. Closing a card does not deselect the region unless the user explicitly clears selection.
+
+Long metadata opens an expanded anchored inspector with internal scrolling. This inspector is temporary and remains associated with the model. Administration, imports, sharing, and analysis configuration may use ordinary dialogs; genomic evidence remains discoverable in the scene.
+
+## 4 Scale and camera behavior
+
+### 4.1 Semantic scale levels
+
+| Level | Main representation | Evidence form | Main actions |
+| --- | --- | --- | --- |
+| Genome | Labeled chromosome or contig objects | Density and selected locus markers | Choose chromosome, search, frame region |
+| Chromosome | Continuous coordinate path with broad bands | Regional summaries and large intervals | Navigate, select approximate region, inspect density |
+| Locus | Locally readable path with gene features | Exons, interval sleeves, signal ribbons, interaction arcs | Inspect tracks, select interval, annotate |
+| Bases | Labeled base-pair ladder or helix | Exact variants, sites, boundary anchors | Type, insert, replace, highlight, place exact pins |
+| Structure | Available atom or residue representation | Mapped chain and structure annotations | Inspect mapped structure and confidence |
+
+The level depends on projected information density and data availability, not only camera distance. Initial heuristics may use approximately 1 pixel per base as the start of a sequence texture, 12 to 16 pixels per base for readable labels, and 24 pixels per base inside the exact editing lens. These are tuning values. No exact edit is allowed merely because a subpixel feature was hit by a ray.
+
+The chromosome level does not instantiate every base. A gene view does not instantiate every atom. Each level carries an exact mapping between the visible geometry and a genomic interval. The sequence path has a monotonic coordinate parameter in the displayed project sequence even when it bends through space. Its mapping to reference coordinates may be reversed, split, absent, or one-to-many after structural edits.
+
+### 4.2 Continuous transitions
+
+Camera zoom and representation changes MUST keep the selected genomic anchor near the same screen position. During a level transition, preserve the old geometry until the new representation is ready, then interpolate or cross-fade while retaining the same anchor. Introduce hysteresis around thresholds to prevent repeated switching when the user pauses near a boundary.
+
+Normal focus transitions SHOULD complete in approximately 250 to 450 milliseconds. Reduced-motion mode removes camera flights and uses immediate reframing or a short non-spatial fade. The system never flies through a nucleus or molecular interior unless the user selected a representation that supports that view.
+
+### 4.3 Explore and sequence layouts
+
+Explore follows the current chromosome or conformation path. Sequence layout locally straightens the focused interval into a readable horizontal orientation with modest depth. The original context remains visible as a subdued surrounding path connected at both ends. Straightening changes the display mapping only; it does not change sequence or make a structural claim.
+
+Selecting Bases opens this local sequence layout. A small orientation control shows both 5-prime and 3-prime ends and identifies the active strand. Reverse-complement display is an explicit view action. The world orientation cannot silently switch the editing strand when the camera moves around the helix.
+
+At atomic scale, the sequence remains the selection authority. Atom selection can reveal a mapped base or residue, but editing uses an explicit genomic cursor. Atoms without a valid mapping cannot accept sequence edits.
+
+### 4.4 Navigation contract
+
+| Input | Result | Constraint |
+| --- | --- | --- |
+| Primary click on a feature | Select feature and show local actions | Exact record identifier preserved |
+| Primary click on a readable base | Select that base | Sequence editor receives visible focus |
+| Primary click between readable bases | Place insertion cursor | Exact boundary displayed |
+| Primary drag starting on sequence | Select a contiguous genomic interval | Lock molecule and strand for the gesture |
+| Primary drag starting on empty scene | Orbit around current focus | Preserve focus distance and orientation limits |
+| Shift plus primary drag on empty scene | Pan in the camera plane | Determined at pointer down |
+| Middle-button drag outside controls | Pan | Never edits or annotates |
+| Wheel or pinch in scene | Zoom about the current pointer or selected focus | Clamp near clipping and semantic limits |
+| Double-click feature outside editing | Frame that feature | Does not activate an edit |
+| F outside text entry | Frame selection | Equivalent labeled button always available |
+| Escape | Cancel active unfinished gesture, then leave local edit or tool focus | Does not discard already saved changes |
+
+After a pointer moves approximately 4 CSS pixels on a fine pointer, treat the gesture as a drag rather than a click. Coarse pointers use a larger configurable threshold. Pointer down chooses exactly one owner: UI, cursor or handle, active annotation tool, genomic selection, or camera. Ownership does not change until release or cancel. Modifiers pressed mid-gesture do not reassign ownership.
+
+UI controls stop propagation to the scene. Drawing, range dragging, and insertion previews suspend camera navigation. Releasing outside the canvas ends or cancels the same captured gesture. Window blur and pointer cancellation release all gesture state.
+
+On touch, one finger on sequence selects or moves the active handle; one finger on empty space orbits; two fingers pan and pinch. A second touch cancels an unfinished selection before starting camera navigation. Offer click-start and click-end controls for precise intervals and pins. A visible Rotate or Pan control supplies alternatives where device gestures conflict.
+
+## 5 UCSC evidence as spatial layers
+
+### 5.1 Coverage contract
+
+The long-term coverage goal is every accessible UCSC dataset relevant to the selected assembly. Each supported, accessible coordinate-bearing record MUST have a spatial selection path, a complete metadata path, and provenance. Every discovered track MUST have a declared support state. Specialized renderers are introduced by data family. New or unsupported schemas remain discoverable; they never silently disappear or masquerade as empty data.
+
+UCSC's REST API supports a defined set of track types, while other data requires indexed-file or additional format adapters. Its documentation recommends bounded requests and alternative access methods for large datasets. Therefore complete compatibility is a versioned adapter program, rather than a promise that one endpoint returns every browser display. [R1]
+
+For every track maintain a compatibility entry: discoverable, accessible, adapter, renderer, available interactions, source version, and failure reason. Coordinate-bearing records with known basic interval semantics may use a generic spatial renderer and raw-field inspection. A schema with unknown coordinate semantics remains unavailable for spatial display until mapped correctly.
+
+### 5.2 Visual grammar
+
+The following encodings are proposed BioLens designs. The underlying format families follow UCSC documentation. [R2]
+
+| Evidence family | Default spatial encoding | Detail that must remain recoverable |
+| --- | --- | --- |
+| Genes and transcripts | Exon sleeves connected along the sequence, with strand arrows | Gene and transcript IDs, exon bounds, CDS and UTR, strand |
+| Generic intervals and repeats | Thin ribbons or cuffs covering exact spans | Interval, category, name, all source fields |
+| Quantitative signal | Offset ribbon following the path; height or fill represents value | Value, units, scale, transformation, sample, bin width |
+| Peaks and regulatory evidence | Raised canopy across interval; summit marker when supplied | Span, summit, signal, significance fields, assay |
+| Methylation or base modifications | Site marker with fractional fill; aggregated ribbon at distance | Modification, fraction, valid coverage, strand, sample |
+| Small variants | Site glyph, alternate-base label, insertion bracket, or deletion ghost | REF and ALT, genotype if present, phase, classification |
+| Structural variants | Oriented breakpoint handles and an alternate-path preview | Endpoints, orientation, uncertainty, inserted sequence if known |
+| Read alignments | Short parallel paths with mismatches, indels, and splice links | Alignment operations, mapping quality, strand, filtering |
+| Conservation | Quantitative ribbon with species or score label | Score type, species context, resolution |
+| Comparative alignment | Homologous paths joined at aligned blocks | Assembly pairs, gaps, blocks, strand, alignment source |
+| Paired interactions | Curves linking two genomic intervals | Both endpoints, relationship type, score, direction if known |
+| Contact matrices | Selected contact arcs and an attached matrix surface on demand | Bin size, normalization, contact values, sample |
+| Expression across categories | Small anchored bar fan or heat strip at the gene | Tissue or category names, values, units, sample context |
+
+The reference path, spatial evidence, and active callout share the same hover and selection highlight. Hovering a signal value highlights the corresponding sequence bin. Clicking a contact highlights both endpoints. Selecting an exon illuminates its transcript path. Every such selection also appears in the conventional browser if it is open.
+
+### 5.3 Placement and scale
+
+Parallel evidence lanes follow a stable local frame along the sequence. Use a frame construction that avoids sudden rotation around the path; lane identity must remain stable across zoom and camera changes. Users can move a whole layer farther from the molecule without altering its genomic mapping. Selected lanes can temporarily expand into a fan to expose overlapping transcripts or samples.
+
+A quantitative layer exposes its scale, units, transformation, and aggregation. Zero has a defined baseline. Negative values occupy the opposite side of that baseline or use a signed diverging scale. Missing data creates a gap with an unavailable state; it never becomes zero. Comparing two samples uses the same scale by default, with an explicit warning when separate scales are selected.
+
+A methylation marker represents the measured fraction and coverage for the stated sample or aggregate. It does not imply that every physical molecule is modified. Regional histone modification evidence appears over its assay interval. Exact modified histone atoms or nucleosome positions require a separate structural source. [R5, R6]
+
+An interaction arc represents the source relationship. It is not automatically a causal connection or a physical bond. Arc height is a layout parameter unless explicitly assigned to a labeled quantity. Hi-C contact strengths do not become distances in nanometers without a separate reconstruction model. [R4]
+
+### 5.4 Layer controls and clutter
+
+Layers opens a temporary searchable palette with the assembly's hierarchy, track descriptions, sample metadata, compatibility states, and visibility controls. Selecting a layer previews its spatial representation. The palette closes after activation unless pinned by the user.
+
+The default emphasis budget is one active analytical layer and up to two expanded context layers. Other enabled layers remain represented as subdued summaries. The user may pin additional expanded layers. When the density budget is exceeded, label the aggregation and show how many records or lanes were collapsed; do not silently turn a layer off.
+
+Clutter priority is cursor and handles, active selection, active tool preview, selected evidence, explicitly pinned annotations, then background labels and context. The selected sequence remains visible through an outline or controlled transparency when an overlay obscures it. X-ray display is explicit and never changes the hit-test target invisibly.
+
+Aggregate in genomic bins sized to the current screen density. Preserve counts and representative extrema appropriate to the data, and state the statistic shown. Never discard variants or annotations randomly to make the view look sparse. Clicking a cluster zooms or expands it to expose the underlying records.
+
+Track states are independently visible: loading, ready, empty in this region, filtered, aggregated, unavailable, unsupported, stale, and failed. Per-layer failures preserve usable sequence and other loaded layers. Repeated loading or error indicators must not cover the current selection.
+
+### 5.5 Spatial and nonspatial information
+
+All genomic evidence remains linked to the scene. Nonspatial metadata, cohort summaries, solver settings, and charts may use readable local surfaces or a dedicated analysis workspace. Selecting a gene, interval, read, or hypothesis in those views focuses its genomic anchor. This rule preserves meaningful spatial interaction without inventing positions for records that have no genomic location.
+
+## 6 Exact identity and selection
+
+### 6.1 Coordinate domains
+
+Use zero-based, half-open intervals internally: start0 is included and end0 is excluded. Display ordinary genomic ranges as one-based, inclusive coordinates. Parse imported formats according to their own conventions and convert once at the adapter boundary. UCSC browser positions and BED/database intervals use different conventions; format-specific inputs such as WIG must retain their documented handling. [R3]
+
+Every target carries assembly or custom reference ID, sequence or contig ID, sequence revision, coordinate domain, strand, and sample or haplotype when applicable. A location label such as chr1:101 is insufficient as an internal identity.
+
+| User-visible target in a synthetic example | Canonical internal target |
+| --- | --- |
+| Base chrDemo:101 | Interval [100,101) |
+| Bases chrDemo:101 to 110 | Interval [100,110), length 10 |
+| Between bases 105 and 106 | Boundary 105 |
+| Before the first base | Boundary 0 |
+| After the final base of length L | Boundary L |
+
+An inter-base boundary is the position between adjacent sequence indices, along the genomic axis. It is not the space between the two complementary bases in one base pair. The pin preview MUST explicitly show Between 105 and 106, rather than relying only on the cursor's appearance.
+
+### 6.2 Selection forms
+
+Support feature selection, a single base, a contiguous interval, a boundary caret, and an explicitly created set of intervals. Whole-transcript selection preserves its exon structure. A drag between two points selects genomic order along the locked path, even if the molecule bends back across the screen. It does not select whichever unrelated segment happens to cross a rectangular screen area.
+
+An optional lasso selects multiple objects and is visibly distinct from sequence-range selection. Operations that require one contiguous interval are disabled for a discontiguous selection until the user chooses a supported operation or reduces the selection.
+
+Range handles expose exact start, end, length, and strand. Users can drag them, type coordinates, click start and end, or adjust them with keys. Selection never crosses to another chromosome or haplotype during one gesture. A translocation or paired-locus operation asks for its second target as a separate step.
+
+### 6.3 Precision under overlap
+
+Hit testing returns semantic targets from genomic geometry rather than only mesh or atom IDs. Candidate priority follows active tool intent, depth, and the locked molecule. If several eligible features overlap, expose a small choice list attached to that location. Do not resolve a biologically meaningful ambiguity by an invisible nearest-mesh rule.
+
+When bases are too dense, display a coarse interval preview and a Zoom for exact position action. A local magnifying sequence lens uses the same genomic mapping and remains tethered to the region. Only the lens's legible exact targets can accept a base edit or boundary pin. The rest of the scene stays visible.
+
+### 6.4 Stable anchors
+
+Store annotation anchors separately from visual placement. A durable anchor includes the source coordinate domain and revision, target kind, stable sequence-segment identifiers when editing is supported, interval or boundary, strand, and insertion affinity. Display offsets, label positions, and drawing planes belong to presentation metadata.
+
+Project sequences use persistent segments or an equivalent sequence data structure that can map anchors across insertions, deletions, substitutions, and later structural operations. A raw base offset or a Three.js object UUID is insufficient as an annotation's only identity.
+
+For interval endpoints, default affinity preserves the originally annotated bases: insertion exactly at the outer boundary is excluded; insertion within the interval is included and marks the annotation affected by an edit. An option can explicitly change that policy. A point pin attached after a specific base stays with that base. Store affinity using canonical left and right stable neighbor identities; translate displayed before and after through the active strand before storage. In a concurrent ambiguous insertion, show the stable ordering and allow reassignment.
+
+When a base or region is deleted, retain its annotation with a deleted-target status and a historical ghost or local count marker. Never silently move the note onto a different surviving base. Partial overlap keeps the surviving anchored portion and records the changed mapping. Duplicating a region does not silently clone every note; Copy annotations is an explicit option.
+
+Equal-length substitutions preserve positional anchors and mark affected annotations as sequence changed. An unequal-length replacement is treated as a deletion plus insertion for target identity: annotations wholly inside the removed span become deleted-target annotations; partial survivors retain their mapped segments. They do not automatically transfer their meaning to the newly typed replacement. A user may explicitly reanchor them. A boundary whose attached base is removed retains a deleted-target status as well.
+
+## 7 Annotation tools
+
+### 7.1 Pin placement and snapping
+
+ANN01 Pin is available by dragging its tool onto the sequence or by selecting Pin and clicking a location. Both routes enter the same placement state. Before release, render a ghost marker, a boundary cursor, a tether, and the exact assembly, contig, strand, and between-bases label. A preview is not a saved annotation.
+
+When a valid target first enters approximately 12 CSS pixels of the pointer, acquire that molecule and boundary candidate. Retain the candidate until it moves more than approximately 18 pixels away; this hysteresis reduces flicker. Within the locked molecule, moving along the sequence advances through candidate boundaries. Use an exact genomic axis or local sequence lens, never the nearest decorative backbone atom.
+
+If the candidate is not resolvable, the preview says Choose exact position and offers the sequence lens. If another molecule overlaps, provide an explicit target-switch action. Arrow keys move an active snapped boundary by one sequence position; Page Up and Page Down move by ten. Enter commits the preview. Escape cancels it. Numeric coordinate entry is an equivalent placement route.
+
+Dropping on a valid target creates one annotation and opens its local text editor. Dropping in empty space cancels genomic placement and returns the tool to its shelf. It cannot silently create a note at an unrelated default base. A visible Add scene note action is available if the user intended a non-genomic note.
+
+### 7.2 Interval highlighting
+
+ANN02 Drag across DNA to select an interval, then choose Highlight from the local actions; alternatively, activate Highlight and drag once. The preview shows a translucent sleeve, a thin outline, two boundary handles, exact endpoints, and length. The molecule itself remains readable through the highlight.
+
+Commit the initial interval on release. A title or note is optional. Moving either handle is a separate reversible operation with an exact preview. Typing start and end coordinates gives the same result. Overlapping annotations use narrow parallel annotation lanes and a visible count, with the active annotation expanded.
+
+Highlight coverage follows genomic coordinates through rotations, level changes, sequence layout, and the conventional dock. A color alone is insufficient: the annotation exposes its title, author, interval, and selected state.
+
+### 7.3 Text and freehand sketches
+
+ANN03 Text creates a label tethered to a base, boundary, interval, or explicitly identified scene anchor. Text is entered in a native text field next to the selected object. Moving the label changes its visual offset; moving its anchor uses a separate visible handle. This prevents a cosmetic reposition from changing the annotated bases.
+
+ANN04 Draw supports pen strokes, arrows, simple shapes, erasing, and text. Store vector strokes, pressure when available, style, author, anchor, and authoring plane. Do not store only a screenshot. Drawing must work with mouse, stylus, and touch, with equivalent text-note and shape actions for users who cannot draw accurately.
+
+The default is a locus sketch. Selecting Draw on a genomic region creates a lightly indicated plane through that anchor, facing the camera at stroke start. Freeze that plane and the camera for the duration of the stroke. After release, keep the sketch attached to the locus frame. Orbiting may reveal that it is a planar annotation; its tether remains visible. Face sketch to view rotates the annotation plane around its anchor as an explicit presentation action.
+
+Within a locus sketch, stroke coordinates are drawing coordinates, not individual genomic coordinates. Exact genomic extent is supplied by the sketch's anchor or interval. An arrow visually pointing to a base can be given a separate snapped endpoint anchor. Its tip then follows that base when geometry changes.
+
+Two optional alternatives are explicitly named. Surface drawing stores points on a supported structural surface, with object and mapping identity; leaving the surface ends the stroke segment rather than guessing depth. View sketch stores a camera bookmark and screen-relative artwork for presentations. A View sketch is labeled as view-attached and does not claim genomic precision.
+
+The active plane or anchor type remains visible while drawing. Navigation never changes it mid-stroke. Escape cancels only the unfinished stroke. Erasing a whole stroke is the initial behavior; partial stroke erasing may be added as a vector split operation. Undo restores the complete stroke or erasure.
+
+### 7.4 Annotation lifecycle
+
+Annotations support rename, color and style, resolve or reopen, hide or show, reanchor, delete, and restore. Project permissions govern editing. A resolved annotation remains in history and can be revealed. Deleted-target annotations remain accessible through a local marker and the annotation list.
+
+Text autosaves with an approximately 750 millisecond debounce and on blur. Show local, syncing, saved, and failed states. A save failure preserves the text and provides retry. A finished placement is one history action; its subsequent text changes are grouped into coherent editing transactions.
+
+Search annotations by text, author, tag, status, or region. A result frames its anchor. Export genomic annotations in a suitable coordinate format plus a richer project format for visual placement, drawings, history, and unresolved targets. The project export is the lossless representation.
+
+## 8 Direct sequence editing
+
+### 8.1 Entering edit focus
+
+EDIT01 Clicking a legible base selects it. Clicking a legible gap places a caret. The local status shows Insert at boundary or Replace selected bases, the working sequence, active strand, and exact coordinates. Typing begins immediately at that focus; an ordinary single-base edit requires no separate menu or modal dialog.
+
+If the user is browsing an immutable reference, the first edit creates a named local working copy derived from that reference. Show Editing working copy and its parent reference at the cursor. A read-only shared project instead offers Create my copy. The underlying reference is never rewritten.
+
+Editing requires verified sequence for the selected revision. Aggregates, unloaded sequence, unrecognized assembly mappings, and unsupported structural gaps cannot receive typing. Offer Load exact sequence or Open sequence lens in place, preserving the user's target.
+
+### 8.2 Typing semantics
+
+| Focus | Input | Result |
+| --- | --- | --- |
+| Boundary caret | Nucleotide text | Insert at boundary and advance caret |
+| Base or contiguous interval | Nucleotide text | Replace exactly that selection |
+| Caret | Backspace | Delete preceding base in displayed sequence direction |
+| Caret | Delete | Delete following base in displayed sequence direction |
+| Interval | Backspace or Delete | Delete selected interval |
+| Sequence editor | Arrow keys | Move caret by one displayed base |
+| Sequence editor | Shift plus arrow | Extend or reduce the selection |
+| Sequence editor | Paste | Validate and insert or replace as one operation |
+| Sequence editor | Undo or Redo | Revert or reapply the corresponding local transaction |
+
+There is no hidden overwrite mode. Selection determines replacement; a boundary determines insertion. The visible paired strand updates in the same sequence operation. The editor represents a working double-stranded construct by a canonical strand and its derived complement; independent mismatched strands require a separate explicit molecular-construct mode.
+
+DNA accepts uppercase or lowercase nucleotide input and normalizes display to uppercase. Support IUPAC ambiguity symbols with an explicit ambiguity indication. Whitespace may be removed on paste with a visible normalization summary. Invalid symbols cannot be silently discarded, U cannot silently become T, and alignment gaps cannot silently become sequence bases. A long paste opens an inline preview showing sequence type, inserted length, replaced interval, and invalid positions before applying the bulk change.
+
+Use native input handling for keyboard composition, clipboard, accessibility, and focus. While a sequence field, annotation field, or search field has focus, letter shortcuts are disabled. A, C, G, T, and other nucleotide symbols never navigate the camera during sequence input. Browser search and clipboard conventions remain intact.
+
+### 8.3 Strand behavior
+
+The editor exposes the active displayed strand and 5-prime to 3-prime direction. Reverse-complement display changes presentation and input interpretation together. Input typed on the reverse view is transformed back to canonical sequence coordinates, with a visible canonical preview for replacements. Backspace, Delete, caret movement, and pasted text follow the displayed text direction.
+
+For example, replacing a displayed reverse-strand G with A changes the corresponding canonical C to T. This transformation belongs in the shared sequence model, not separate 2D and 3D implementations. It must be tested at both ends of a sequence and across insertions.
+
+Reverse-view insertion at canonical boundary b inserts the reverse complement of the complete input string at b. The displayed caret advances after the new text while its canonical boundary remains b, before the inserted canonical block. Reverse-view replacement of canonical interval [s,e) uses the reverse complement of the complete replacement string. This rule applies to both a paste and a grouped typing transaction.
+
+Use this synthetic acceptance example: canonical AACG displays as CGTT. At displayed cursor CG|TT, entering AC produces CGAC|TT and canonical AAGTCG. This verifies input order as well as complementation; complementing characters without handling their order is incorrect.
+
+### 8.4 Transaction and difference display
+
+Typing is immediate in the local working copy. Group contiguous keystrokes into one undo transaction until approximately 750 milliseconds of inactivity, a caret move, a selection change, or a different operation. A paste is one transaction. A drag preview is never committed keystroke by keystroke.
+
+Show insertions as new sequence with insertion brackets, deletions as an optional ghost span, and substitutions as old and new base identities. Position and shape accompany color. The current branch and parent version remain visible. Diff can compare any two compatible versions, with a linked 3D focus and exact text representation.
+
+Selecting a large region and deleting it opens a local operation preview when the change exceeds the configurable bulk-edit threshold, initially 1,000 bases. The preview reports the exact length and affected annotations. Ordinary short edits remain immediate and undoable.
+
+### 8.5 Evidence after edits
+
+EDIT02 Keep source coordinates and project coordinates separately. A source measurement projected onto a working sequence is labeled Source evidence mapped to this draft. Recomputed results identify the exact draft revision. Stale or unmappable results expose that state and the reason.
+
+An insertion has project positions without invented reference coordinates. Deletion retains historical reference positions. Inversion or rearrangement may split a feature into several mapped segments. It must not be redrawn as a continuous source interval if continuity has changed.
+
+Changing sequence does not establish that binding, expression, methylation, chromatin contacts, ancestry, or predicted structure remains valid. Recomputing an analysis is a separate run. A completed recomputation attaches to its input revision; it cannot silently replace a newer revision's result.
+
+### 8.6 Larger operations and new sequences
+
+Support blank sequences and imported constructs from the first editing release. They use project-local coordinates, a declared DNA type and topology, and no UCSC assembly identity until an explicit alignment or reference mapping is available.
+
+Later operations include reverse-complementing an interval, duplication, inversion, joining sequences, and translocation. Each uses selected source and destination anchors, an alternate-path preview, a stated orientation, and an atomic apply action. Circular constructs require explicit wraparound intervals and origin handling. These operations do not reuse ambiguous screen dragging as their only definition.
+
+## 9 Conventional browser compatibility
+
+The conventional bottom dock contains a coordinate ruler, sequence at appropriate zoom, conventional track rows, and the same annotation and edit selection. Its initial height SHOULD be approximately 28 percent of the viewport when opened, adjustable between roughly 20 and 50 percent. Closing it returns the full working area without changing the selection or locus.
+
+The immersive preset starts collapsed. The conventional preset opens the dock and selects the horizontal sequence layout. User preference persists per workspace or profile, with an explicit Reset layout action. Opening the dock shifts the camera projection's safe working region so the selected object remains visible; it does not issue a new genomic navigation request.
+
+2D and 3D share the active genomic locus, branch, strand, selected record, range, cursor, layers, filters, and undo history. Changes originating in one view update the other through a single store with an origin identifier to prevent feedback loops. An optional unlocked comparison view must be labeled Unlinked and must expose its own assembly and range.
+
+No core genomic capability is deliberately withheld from either presentation. The 2D dock also supplies a conventional accessible path to sequence and exact values when 3D interaction is unsuitable. Its availability does not excuse making the default 3D workflow unusable.
+
+## 10 History replay and collaboration
+
+### 10.1 Durable document history
+
+HIST01 Record every committed sequence operation, annotation change, anchor change, applied analysis proposal, and meaningful project mutation. Each event includes an operation ID, actor, causal or server ordering information, client time, sequence revision, affected anchors, parameters, and enough before or inverse data to support the chosen undo model.
+
+Use immutable revisions with periodic snapshots. A named version is a bookmark on a revision. Restore creates a new revision or branch based on an earlier state; it does not erase intervening work. Show what will change, including annotations and sequence, before a broad restoration.
+
+### 10.2 Session replay
+
+HIST02 Store document changes and presentation events as separate streams. Presentation events include camera keyframes, locus navigation, scale and representation changes, layer visibility, selection, pinned detail cards, and follow mode. Capture final camera positions plus sampled keyframes while moving; recording every rendered frame is unnecessary.
+
+Replay supports original timing, pause, seek, speed adjustment, and skip idle time. The document stream remains authoritative for sequence state. Presentation replay can be disabled while reviewing just the edits. The user can choose whose camera stream to follow during a collaborative session.
+
+Pin external source releases or retain the necessary payload snapshots and content hashes for a reproducible replay. If a referenced payload is unavailable, show that evidence as unavailable for the historical view; do not quietly fetch today's changed track and call it the original session.
+
+Replay must not rerun external analyses, send jobs, or apply edits to the live branch. Returning to live work restores the user's current local view and current revision.
+
+### 10.3 Presence and simultaneous work
+
+COL01 Show collaborator names at their selected interval or cursor. Presence is ephemeral; committed operations retain authorship in history. The default shows collaborators working nearby, while distant collaborators appear in a compact presence control with their current locus.
+
+Remote actions do not move the local camera. Follow collaborator is explicit and visibly active. Manual navigation exits follow mode. Multiple people can inspect different regions, annotate independently, and edit nonconflicting locations in the same project.
+
+The collaboration model must distinguish deterministic sequence convergence from biological edit conflict. Edits touching the same base, overlapping replaced spans, or an anchor deleted by another operation enter a visible conflict state. Preserve both proposals and their authors, show the affected locus, and require an explicit resolution operation. A text CRDT alone is insufficient as the complete conflict policy.
+
+Concurrent insertion order at one boundary is deterministic and visible. Undo reverses only the user's intended operation while preserving later remote changes where possible. If the inverse overlaps newer changes, create a conflict or reversible proposal instead of silently deleting other work.
+
+### 10.4 Save and connection behavior
+
+Reading a demonstration requires no account. Local edits and notes receive local recovery storage immediately. Saving a project across devices uses authenticated project storage and roles: owner, editor, and viewer. Show Local only, Syncing, Saved, Offline, or Sync failed accurately.
+
+Offline work records queued operations against its known parent revision. Reconnection reconciles them and surfaces conflicts. A sync failure never clears the visible draft. A source fetch failure is separate from a project-save failure.
+
+## 11 Search imports and project data
+
+### 11.1 Search and location
+
+Support organism, assembly, chromosome or contig, coordinate range, gene symbol, transcript identifier, available variant identifier, and project annotation search. Scope gene and variant queries to the current assembly by default and show the scope in results. Ambiguous results remain selectable; do not silently choose a different species, assembly, or transcript.
+
+Coordinate parsing previews the interpreted range and convention. Invalid or out-of-bounds ranges remain in the input with a clear correction. An assembly change requires a matching data source or an explicit mapping workflow; a lifted interval retains mapping provenance, split mappings, and failures.
+
+Search destinations choose an appropriate semantic scale. Chromosome results frame the chromosome, gene results include modest flanking context, transcript results expose the transcript, and exact coordinates preserve their requested interval. A breadcrumb and view history let users return to their previous locus.
+
+### 11.2 Import and export
+
+The initial supported import set is FASTA for sequence, BED for intervals, GFF3 or GTF for supported gene features, and the BioLens project format. Adapter validation checks declared coordinate conventions, identifiers, strand, sequence alphabet, interval bounds, and reference compatibility. The UI previews how an import will attach before committing it to the project.
+
+Later adapters include indexed BAM or CRAM with their required indexes and reference dependencies, VCF or BCF with sample and normalization semantics, bigWig, bigBed, track hubs, contact data, and supported molecular-structure formats. Large uploads use bounded processing and resumable transfer where needed. The supported-format catalog states version and limitations.
+
+Exports include working sequence FASTA, supported interval annotations, compatible variant differences when a valid reference mapping exists, and a lossless project bundle. A structural rearrangement that cannot be represented faithfully by an export format must produce an explicit limitation or a different export choice. An arbitrary working-copy difference is not automatically a valid VCF record.
+
+The project bundle contains sequence identities and references, revisions, annotations and vector sketches, track definitions and source manifests, saved views, analysis-run metadata, and the document history required by the export option. Snapshot data inclusion is separately stated. Exporting a screenshot includes the visible representation, scale, source status, and selected legend so it can be interpreted later.
+
+## 12 React and Three Fiber implementation contract
+
+### 12.1 Application responsibilities
+
+React manages the application shell, accessible controls, forms, project state, and record cards. React Three Fiber manages scene objects and rendering. Three.js supplies geometry, materials, transforms, picking support, and other lower-level rendering facilities as needed. The application should not rebuild its entire React tree on every camera movement.
+
+Use one persistent canvas per main workspace. Place DOM controls and projected labels over that canvas with explicit pointer routing. Reuse geometry and materials; instance repeated bases, markers, and other suitable objects; simplify distant objects; and render on demand while the scene is idle. These strategies are consistent with the R3F performance guidance. [R7]
+
+Pointer capture must be implemented with awareness of R3F event propagation. Its event system can deliver intersections to multiple objects, and capture behavior differs from DOM hit replacement. A central interaction controller must choose semantic ownership and stop unintended propagation rather than relying on mesh handlers independently. [R8]
+
+### 12.2 Required shared models
+
+| Model | Required information |
+| --- | --- |
+| Workspace | Project identity, permissions, active revision, save state |
+| Reference source | Assembly, contigs and lengths, source version, coordinate rules |
+| Sequence revision | Parent revision, stable segments, edits, reference mapping |
+| View state | Locus, representation, camera, active strand, semantic scale |
+| Selection | Target kind, genomic identity, interval or boundary, focus owner |
+| Evidence record | Typed geometry semantics, exact source fields, sample, provenance |
+| Annotation | Durable anchor, content or vector data, placement, author, status |
+| Analysis run | Immutable inputs, model and parameters, state, outputs, reproducibility |
+| Operation | Actor, ordering, revision, affected targets, reversible payload |
+
+The genome-coordinate model is authoritative. Render objects receive mappings from it. The shared selection store supplies both presentations. Camera state and pointer previews may use fast transient stores without becoming durable document edits until a relevant operation is committed.
+
+### 12.3 Data delivery
+
+The server brokers public sequence and track requests, discovers schemas, caches bounded genomic tiles, and exposes typed data to clients. Use indexed-file access where it fits the source. Cache keys include source, release or validation token, assembly, track, sample, contig, interval or tile, resolution, and filter semantics. Private sample data must not enter a public shared cache.
+
+UCSC currently documents a maximum of 1,000,000 returned track items and recommends approximately one API request per second. The broker must pace requests centrally, deduplicate simultaneous client demand, and back off on upstream throttling. Use interval subdivision and stable deduplication when possible, but detect the terminal case where even a minimum-width request is truncated. Then use a supported bulk or indexed-file route, or return a visible Partial data state with its limitation. Never label a capped response complete. Do not let each animation frame or client independently poll UCSC. Some tracks also have access restrictions. [R1, R9]
+
+Fetch visible tiles first, then a bounded neighborhood for likely pan or zoom. Cancel obsolete requests and reject stale responses using the requested assembly, region, layer, and revision identity. Use workers for parsing, aggregation, mapping, and large sequence calculations. Keep the previous verified level visible while the next one loads. Deduplication removes repeated retrievals of the same source record while preserving distinct records with identical coordinates or values. Where stable identity and completeness cannot be established, report that limitation rather than guessing.
+
+Store durable genomic coordinates as exact integers appropriate to the supported range. Rebase local rendering coordinates around the current focus before passing them to GPU float buffers. Never derive a genomic index by reading a rounded world-space position back out of the mesh.
+
+### 12.4 Resource and failure handling
+
+Maintain explicit geometry, label, tile-cache, and worker budgets. Release resources when their tiles are evicted. Prefer lower geometric detail, fewer expanded evidence lanes, and lower render pixel ratio under load while preserving exact selection and data semantics. An unloaded detail remains a labeled pending state.
+
+Handle WebGL context loss with a recovery screen that preserves project state and offers the conventional view. A missing graphics capability cannot block access to saved sequences and annotations. Long analyses execute as cancellable jobs and never block camera or typing input.
+
+Project storage authenticates every request and authorizes access by project role. Imported text is rendered as text or sanitized markup. External prediction jobs expose provider, input scope, retention terms when available, and expected compute cost before submission. A research run never transmits additional project sequences merely because they are loaded nearby.
+
+## 13 Performance and accessibility targets
+
+### 13.1 Performance budgets
+
+Separate immediate local interaction from remote data readiness. Camera movement, cursor placement, and visible selection must not wait for UCSC. Loading new evidence remains asynchronous with truthful status. The following targets apply to a documented benchmark profile, not every device and network.
+
+| Measure | Proposed release target | Measurement context |
+| --- | --- | --- |
+| Local pointer or key feedback | 95th percentile below 50 milliseconds | Already loaded region |
+| Complete short local edit and diff | 95th percentile below 100 milliseconds | Working sequence in memory |
+| Normal camera animation | Approximately 60 frames per second | Standard desktop profile |
+| Degraded rendering floor | 95 percent of frames within 33 milliseconds | Minimum supported profile and declared workload |
+| Initial usable cached demonstration | Within 2 seconds warm and 4 seconds cold | Controlled 50 Mbps and 40 millisecond network profile |
+| Focus transition | Approximately 250 to 450 milliseconds | Target geometry already available |
+| Long processing | Cancellable with continuing scene interaction | Large import or analysis run |
+
+Record browser version, operating system, CPU, GPU, memory, viewport, device pixel ratio, dataset hashes, cache state, and network conditions with every benchmark. Suggested baseline devices are an Apple M1 laptop with 8 GB memory and an Intel i5-1235U laptop with Iris Xe graphics and 16 GB memory; identify the minimum supported tier from measured results before release.
+
+Use fixed fixtures spanning chromosome overview, a 100 kb evidence-rich locus with 100,000 source features aggregated by the current view, three expanded evidence layers, and a base-level editor with 1,000 project annotations of which at most 50 are in the view. Geometry and label budgets must be recorded alongside results. Run loading, dragging, editing, and history scenarios; a blank-canvas frame rate is insufficient.
+
+Test sustained pan and zoom for ten minutes and confirm that evicted tile and geometry resources are released. If a target is missed, report the workload and degraded mode. Do not remove features from the benchmark silently or display fabricated instantaneous data to meet a loading target.
+
+### 13.2 Accessible interaction
+
+Target WCAG 2.2 AA for the application interface, including keyboard operation, visible focus, text contrast, target size, and alternatives to dragging. Every precise drag interaction has a click or coordinate-entry equivalent. The W3C explicitly calls for non-drag pointer alternatives where dragging is not essential. [R10]
+
+Provide a semantic, virtualized list of the active features and an accessible sequence editor tied to the same selection store. A keyboard user can search, choose a feature, inspect source fields, select an interval, place a pin, edit sequence, undo, and save. Reading order follows the active task rather than the depth order of 3D objects.
+
+Support reduced motion, light and dark themes, adjustable text, keyboard remapping outside text input, color-independent encodings, and accessible status announcements. Do not announce every camera frame or hover event. Important loading failures and save conflicts are announced when they occur.
+
+At narrow widths, convert the tool shelf to a compact toolbar and use one anchored detail sheet at a time. Preserve the genome, location, and active action. Collapse optional secondary controls before shrinking essential labels. Touch exploration and annotation must remain usable; advanced editing can use the local sequence lens or conventional view with equal underlying capability.
+
+## 14 Analysis and research modules
+
+### 14.1 Shared run contract
+
+Each module takes an immutable input revision and a declared interval, gene set, sample set, or scenario. Record source assemblies and releases, selected samples, objective, units, constraints, model or solver version, parameters, random seed when relevant, and input content hashes. Run execution states are queued, running, completed, failed, and cancelled. Separately, record whether a result is current, stale, or incompatible relative to the active inputs. A historical result remains associated with its original immutable inputs when the active sequence or scenario changes; its scientific validity is still governed by the recorded model and evidence.
+
+Outputs declare their type: site, interval, paired-region relationship, read or alignment, proposed sequence, cohort allocation, graph, table, or report. Genomic outputs attach to the scene. Configuration and nonspatial comparisons open in a temporary analysis workspace with a clear return to the saved genomic view.
+
+Every value identifies whether it is measured, predicted, simulated, or user-authored. An estimated utility is named according to the model, rather than relabeled as proven biological success. Results expose feasibility, objective value, uncertainty, solver gap when relevant, and limitations. Infeasible constraints produce an explanation; the solver cannot silently drop them.
+
+A completed run never edits the sequence automatically. Apply proposal creates a reviewed sequence operation with the run ID and parent revision. If the active sequence has changed, recompute, map with explicit review, or preserve the result on its original revision. All modules export their configuration and results for reproducibility.
+
+### 14.2 Motifs and ancestry
+
+Motif search is the first small analysis module. Specify the input sequence revision, interval, motif syntax, strand handling, ambiguity rules, threshold, and whether overlapping matches are included. Exact and probabilistic motif methods have separate result labels. Matches appear as sequence-attached highlights; selecting one reveals its sequence and score. Relevant edits mark results stale or trigger an explicitly enabled background recomputation.
+
+Ancestry estimation is a later module requiring a suitable genotype dataset, a declared reference panel, quality checks, population labels, and a validated model. An arbitrary short sequence or a loaded reference assembly cannot be presented as a person's ancestry estimate. Cohort-level results may use a dedicated chart, with supporting variants selectable in the genome.
+
+### 14.3 Optimizer catalog
+
+Retain every optimizer family requested in the source spec. The suggested method is a starting candidate, not a universal guarantee of tractability or biological validity. Original numerical examples become configurable presets. [U1]
+
+| Module | Optimization intent | Scene output and model dependency |
+| --- | --- | --- |
+| CRISPR guide selection | Efficiency and risk tradeoff under coverage and candidate constraints | Guide spans and off-target links; declared generator and scoring model |
+| Minimal guide set | Smallest guide collection covering targets | Selected spans and uncovered targets; explicit coverage semantics |
+| Multiplex CRISPR | Joint selection with incompatible candidates | Guide groups and conflicts; set-level compatibility model |
+| Primer design | Binding coverage and cost under primer constraints | Binding sites and amplicons; thermodynamic assumptions |
+| Multiplex PCR panels | Group compatible amplification targets | Amplicon pools and conflicts; pool compatibility model |
+| Codon optimization | Improve specified surrogate while preserving protein sequence | Codon-aligned proposal and diff; fixed translation and objective |
+| Genome assembly | Infer paths explaining sequence reads | Assembly graph and paths; a graph and read-evidence model |
+| Haplotype assembly | Infer phased sequences consistent with reads | Haplotype lanes and phase blocks; ploidy and uncertainty |
+| Genetic cross planning | Desired alleles under generations and breeding costs | Pedigree linked to haplotypes; inheritance and recombination model |
+| Knockout selection | Small intervention satisfying a phenotype model | Selected genes and predicted effect; explicit pathway model |
+| Metabolic engineering | Production objective under metabolic constraints | Gene and enzyme links; stoichiometric model |
+| Sequencing budget design | Information under sample and depth costs | Allocation and target coverage; relatedness and uncertainty model |
+| Variant panel selection | Compact marker set for discrimination or coverage | Selected variants and coverage; linkage and cohort definition |
+| Regulatory intervention | Reach modeled expression state with limited intervention | Regulatory targets and trajectories; dynamic network model |
+| Population-aware CRISPR | Library size and predicted cohort coverage tradeoff | Guides and population coverage; individual or haplotype compatibility |
+
+A CRISPR result shows the target interval, strand, declared nuclease and guide context, and a schematic complex aligned to the selected target when structural coordinates are unavailable. Its geometry is an explanatory placement. Predicted binding or editing scores remain attached as model outputs; the 3D placement itself supplies no extra evidence of efficacy.
+
+Before showing a percentage such as 99 percent covered, define the cohort, weights, reference release, allele or haplotype assumptions, required targets per individual, and whether one or both alleles count. Distinguish sequence compatibility, predicted editing outcome, and measured efficacy. Aggregate allele frequencies alone do not establish complete person-level compatibility.
+
+### 14.4 Adaptive Nanopore sampling research
+
+Preserve the simulation-first project described in nanopore.txt. Its initial deliverable runs without sequencing hardware, GPUs, or mandatory external executables. Start with a synthetic chromosome and deletion hypothesis, then add competing hypotheses, inversions and duplications, uncertainty and noise, and later insertions and translocations. [U2]
+
+Simulate pores, incoming molecules, read prefixes, continued sequencing, rejection and recovery, mapping delay, decision delay, and read-length distributions. The policy uses prefix observations and prior evidence to estimate breakpoint-crossing probability and expected information gain per additional time. Simulator truth is available only to the evaluator. Remaining read length must be conditioned on the observed prefix.
+
+Compare sequence-all, random, fixed intervals, candidate-breakpoint proximity, coverage balancing, sitewise-information approximation, and SV-information policies. Measure identification time, sequenced bases, posterior trajectories, informative reads, breakpoint coverage, sensitivity and precision, calibration, and compute overhead over seeded repeated experiments. Include uncertainty and allele-fraction sweeps and account for all time costs.
+
+The scene shows breakpoint hypotheses, accepted and rejected prefix traces, completed reads, and hypothesis-specific alternate paths. Clicking a decision reveals only the information available to the policy at that moment. A simulation timeline links the scene to posterior and policy-comparison plots.
+
+An initial fixed hypothesis set demonstrates hypothesis discrimination. Open-ended discovery requires an unknown-hypothesis or candidate-generation mechanism. Simultaneous SVs require an appropriate joint model. Information gain divided by expected time is a declared heuristic unless stronger optimality is established. No superiority claim is allowed before comparative evaluation.
+
+### 14.5 Rare disease reanalysis scheduling research
+
+Preserve the research scheduler in rare.txt, with a separate simulator and optimization model. It allocates analyst hours among unresolved cases using explicit diagnosis-probability estimates, value weights, costs, time since review, phenotype categories, and evolving evidence. It remains a research prototype. [U3]
+
+Implement seeded probability dynamics, monthly greedy and knapsack baselines, a multi-period formulation, and later dynamic methods. Retain capacity, cooldown, repeat-review, urgency, and optional fairness constraints. Compare random, oldest-first, probability-first, severity-first, benefit-first, benefit-per-hour, and fixed-interval policies; do not count duplicate greedy rules as different algorithms without a real distinction.
+
+Probability must be conditional on remaining unresolved and on prior review. Diagnosed cases leave the queue. Repeated reviews cannot collect the same unchanged expected benefit repeatedly. State how future evidence and outcomes become known, and use rolling-horizon or scenario evaluation when appropriate.
+
+The analysis workspace presents the schedule, capacity, group outcomes, waiting times including unresolved cases, expected and simulated diagnoses, runtime, solver gap, and calibration sensitivity. Selecting a case focuses its associated genes, variants, and evidence in the genome. Case-level schedules remain nonspatial objects.
+
+Large scenarios require explicit runtime limits and scalable methods. The source's upper scenario sizes are experiments, not a promise of interactive exact optimization. Infeasible fairness or capacity constraints stay visible. Value weights and fairness choices are declared assumptions.
+
+### 14.6 Tissue and sequencing depth research
+
+Preserve the joint tissue and RNA-sequencing depth project in joint.txt. Inputs include candidate genes and priors, abnormality types, tissue expression and variability, availability, collection and preparation costs, invasiveness, timing, and discrete depth choices. At most one depth is selected per tissue. [U4]
+
+Jointly choose tissues and depths to maximize the declared expected useful-observation utility across candidate genes. Enforce the sequencing budget, maximum tissue or sample count, tissue feasibility, and any declared hard invasiveness or turnaround limits. Cost, invasiveness, and turnaround may also appear as explicitly weighted objectives; distinguish these penalties from hard constraints.
+
+Provide synthetic input and a small GTEx-compatible expression CSV route. Define whether depth counts reads, pairs, or fragments. The detection model states its expression-to-coverage assumptions and distinguishes total expression, splice-event evidence, and allele-specific evidence. Useful observation is not automatically a diagnosis.
+
+Retain nonlinear and MILP-compatible formulations, small-instance enumeration as a reference where practical, and the eight requested baseline designs: blood only, fibroblast only, muscle only, highest expression, cheapest, deepest affordable single tissue, equal budget allocation, and greedy marginal gain.
+
+The product-of-failure approximation must state its independence assumptions. Collection and preparation cost count once per tissue; sequencing cost varies with depth. Turnaround specifies whether activities run in parallel or sequence. Report predicted useful observations, per-gene detection probabilities, cost, invasiveness, timing, Pareto tradeoffs, runtime, and sensitivity to priors, expression uncertainty, and tissue availability.
+
+Selecting a design displays predicted tissue-specific evidence at the candidate genes. Comparing designs preserves the same genomic anchors. A design is called dominant only if the declared objectives support that statement. Simulated outcomes remain clearly labeled.
+
+### 14.7 Research delivery requirements
+
+The three supplementary projects retain their detailed mathematical, simulator, baseline, parameter-sweep, and deliverable requirements from U2 through U4, subject to the corrections above. Each ships a modular Python package, a seeded data generator, separate optimization logic, reproducible configurations, meaningful tests, an experiment runner, setup documentation, formulations, measured results, figures, CSV outputs, and limitations.
+
+The shared web application consumes versioned results from these engines. Initial tools may use the source-requested Python 3.12 or later environment and appropriate scientific and optimization libraries, pinned to tested versions. Browser interactivity is not contingent on those engines running in the rendering thread.
+
+### 14.8 Structure prediction and sequence design
+
+Correct the original AlphaFold description: AlphaFold2 predicts protein structure from amino-acid sequence with supporting inputs, rather than mapping genomic DNA directly to function. AlphaFold3 supports specified molecular entities, including proteins, DNA, RNA, and ligands. Neither capability should be described as general validation of a genomic edit's function or phenotype. [R11, R12]
+
+The structure adapter specifies provider, model version, supported entities, size limits, input validation, job status, and result provenance. It can support provider submission where available and job-file export or result import elsewhere. Access, quotas, pricing, and licensing are verified per configured provider at implementation time. The specification assumes neither an unrestricted free prediction API nor the absence of all programmatic services.
+
+Protein prediction from genomic DNA requires an explicit transcript or coding sequence, splice interpretation, reading frame, and translation. DNA or RNA prediction uses the provider's declared entity schema. Ambiguous sequence must be resolved or rejected according to that schema, never filled in silently. Molecular results retain chain-to-genome mapping, confidence, unmapped regions, and predicted or experimental status.
+
+The source's function-to-DNA ambition becomes a separate sequence-design research module. Its first experiment must define the target property, sequence class, candidate model, training data, constraints, held-out evaluation, and limitations. Protein design followed by coding-sequence design and regulatory-DNA design are separate workflows. Generated candidates remain proposals until explicitly applied to a working sequence. Predicted structure can contribute evidence without being relabeled as verified function.
+
+## 15 Delivery sequence
+
+| Stage | Required outcome | Exit gate |
+| --- | --- | --- |
+| Foundation | Coordinate model, anchors, gesture controller, design tokens, synthetic fixtures | Unambiguous selection, strand, boundary, and edit rules |
+| Immersive browser | Real reference data, genome-to-base navigation, genes, intervals, signal, spatial details, optional dock | Main browsing tasks work without the dock |
+| Editable workspace | Direct typing, pins, highlights, sketches, imports, local recovery, saved revisions, diffs, replay | Exact editing and annotation tasks survive reload and export |
+| Collaboration and runs | Presence, permissions, conflict handling, job contract, stale-result behavior | Reproducible multi-user and asynchronous workflows |
+| First analysis modules | Motifs and a bounded guide-set optimizer, then selected PCR, cross, or budget demonstrations | Small reference cases and measured baselines pass |
+| Research expansion | Nanopore, rare-reanalysis, tissue-depth prototypes, more track adapters and optimizers | Each module satisfies its independent experiment gates |
+| Structure and design | Mapped structures, configured prediction providers, narrowly evaluated sequence design | Provenance, mapping, and claimed capabilities validated |
+
+Stages describe dependency order, not calendar commitments. Independent research engines may progress alongside the browser after the run and coordinate contracts are stable. The complete UCSC compatibility goal remains visible in the adapter catalog and release notes; no partial release may label unsupported types as fully supported.
+
+## 16 Acceptance and verification
+
+### 16.1 Critical correctness scenarios
+
+| ID | Scenario | Passing behavior |
+| --- | --- | --- |
+| A01 | Open a fresh workspace | Scene dominates; valid source and representation shown; dock collapsed |
+| A02 | Search an ambiguous gene name | Assembly and transcript choices shown; no silent reassignment |
+| A03 | Zoom and rotate a selected locus | Target identity remains identical through every representation |
+| A04 | Inspect each supported track family | Geometry selects exact record, anchor, values, and provenance without dock |
+| A05 | Place pin between bases 105 and 106 | Anchor is boundary 105; drag, click, keyboard, and coordinate entry agree |
+| A06 | Select displayed bases 101 through 110 | Internal interval [100,110) and length 10 in both views |
+| A07 | Insert, replace, delete, and undo on both strands | Canonical sequence, complement, caret, length, and diff are correct |
+| A08 | Drag over overlapping helices | Target does not jump molecules or strands mid-gesture |
+| A09 | Draw and then rotate | Plane stays fixed during stroke; sketch preserves anchor and vector content |
+| A10 | Edit an annotated region | Mapping follows explicit policy; deleted targets and stale evidence remain visible |
+| A11 | Open or resize conventional dock | Locus, record, interval, caret, strand, and history match exactly |
+| A12 | Lose network or receive a late response | Draft survives; wrong assembly or revision data is never applied |
+| A13 | Upstream data is capped or unavailable | Partial or unavailable state shown; no false completeness or zero signal |
+| A14 | Two people edit overlapping bases | Both proposals preserved; conflict resolution and authorship visible |
+| A15 | Undo after another person's edit | Other work retained or conflict shown; no silent overwrite |
+| A16 | Replay a saved session | Historical sequence and presentation restored without rerunning external jobs |
+| A17 | Run analysis and edit input before completion | Result stays tied to original input; no automatic sequence mutation |
+| A18 | Export and reimport a project | Sequence, anchors, sketches, revisions, and declared included metadata agree |
+| A19 | Complete core tasks with keyboard only | Search, inspect, select, pin, edit, undo, and save succeed |
+| A20 | Trigger context loss or low graphics capability | Recoverable project state and conventional access remain available |
+
+Coordinate verification includes first and last bases, empty and whole-sequence intervals, chromosome ends, reverse display, multi-allelic records, multiple haplotypes, insertions, deletions, equal and unequal replacements, split mappings, and later circular or rearranged sequences. Verify identity round trips rather than relying solely on screenshots.
+
+### 16.2 Visual verification
+
+Capture real application screenshots for genome overview, a dense locus, a base-level edit, a snapped pin preview, overlapping annotations, a freehand sketch, a missing-data state, a conventional dock comparison, and collaborative presence. Cover light and dark themes, reduced motion, supported viewport sizes, and browser text enlargement.
+
+Inspect for clipped labels, wrong leader endpoints, unreadable sequence, occluded cursor or handles, contradictory scale legends, hidden save errors, and changing target identity. Record short interaction videos for zoom continuity and drag ownership; a still screenshot cannot validate either behavior.
+
+### 16.3 Usability validation
+
+Test at least eight participants unfamiliar with the interface, including people with genomics knowledge and people learning the coordinate model. Ask each to find a gene, enable and interpret a track, pin an exact boundary, highlight ten bases, insert three bases, sketch a note, undo the change, and open the synchronized conventional view.
+
+The proposed target is at least 90 percent task completion without facilitator rescue, zero wrong-locus or wrong-strand edits, and a median ease rating of at least 5 out of 7. Record completion time, misclicks, recovery behavior, and requests for explanation. This initial study is a design gate rather than proof of universal usability; repeat failed tasks after correcting their causes.
+
+No performance, accuracy, usability, or optimizer superiority claim is considered achieved until its named measurement has been run and recorded. The deliverable described here is the product specification; implementation and measured product validation remain release work.
+
+## 17 Traceability to the supplied specifications
+
+| Source requirement | Defined location and disposition |
+| --- | --- |
+| Immersive 3D React and Three Fiber browser | Sections 1 through 4 and 12; persistent scene and exact coordinate model |
+| Chromosomes through labeled DNA and structure | Sections 1 and 4; semantic levels with explicit scientific representation |
+| UCSC overlays, toggles, hover and full details | Sections 3 and 5; spatial grammar and compatibility catalog |
+| Conventional sequence graph and horizontal view | Sections 4 and 9; retained as explicit layout and dock presets |
+| Search and organism choice | Sections 2 and 11; assembly-scoped navigation |
+| Annotation snapping, highlighting, handwriting | Sections 6 and 7; precise targets and durable drawing anchors |
+| Direct typing, any locus, and new sequences | Section 8; editable derivatives and de novo project sequences |
+| Diff, rollback, Draftback-style replay | Section 10; document history plus presentation replay |
+| Multi-user editing and named presence | Section 10; causal operations and explicit overlapping-edit conflicts |
+| Authentication, persistence, cache, smooth UI | Sections 10 through 13; save states, service contract, budgets |
+| Motifs, ancestry, all listed optimizers | Section 14; preserved with declared data and model dependencies |
+| Population guides and 3D CRISPR depiction | Section 14; cohort semantics and schematic or sourced geometry |
+| AlphaFold integration and function-to-DNA research | Section 14; corrected scientific meaning and separate run contracts |
+| Nanopore adaptive sampling | Sections 14.4 and 14.7; full source research scope retained |
+| Rare-disease scheduling | Sections 14.5 and 14.7; full source research scope retained |
+| Tissue and sequencing-depth design | Sections 14.6 and 14.7; full source research scope retained |
+| Screenshot and interaction verification | Section 16; explicit visual, correctness, and usability gates |
+
+The diagrams and layouts used to explain this specification are illustrative. Synthetic scene labels, example sequences, and mock signal values must be identified as such. They are not UCSC downloads, biological results, or implemented product capabilities.
+
+## 18 Sources and reference notes
+
+The visual encodings, product defaults, timing budgets, architecture choices, and acceptance criteria are proposed requirements. External references support source-data semantics, platform behavior, and scientific corrections. Web references were checked on 8 October 2026; integration implementations must recheck current interfaces and limits.
+
+U1 Supplied specs(1).txt. BioLens browser, editing, collaboration, optimization, and structure goals.
+U2 Supplied nanopore.txt. Online adaptive Nanopore sampling optimized for structural-variant information.
+U3 Supplied rare.txt. Resource-constrained rare-disease reanalysis scheduling.
+U4 Supplied joint.txt. Joint tissue and sequencing-depth optimization for diagnostic RNA sequencing.
+
+R1 UCSC Genome Browser. REST API data interface. Supported types, request guidance, schemas, and item limits.
+https://genome.ucsc.edu/goldenPath/help/api.html
+
+R2 UCSC Genome Browser. Supported data formats. Format families and their source semantics.
+https://genome.ucsc.edu/FAQ/FAQformat.html
+
+R3 UCSC Genome Browser. Coordinate counting systems. Browser, BED/database, and format-specific conventions.
+https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/
+
+R4 UCSC Genome Browser. Hic track help. Proximity bins, contact values, and normalization.
+https://genome.ucsc.edu/goldenpath/help/hgHicTrackHelp.html
+
+R5 UCSC Genome Browser. BedMethyl format. Modification fraction, valid coverage, and related fields.
+https://genome.ucsc.edu/goldenPath/help/bedMethyl.html
+
+R6 ENCODE. Histone ChIP-seq assay overview. Histone-associated protein and modification evidence.
+https://www.encodeproject.org/chip-seq/histone/
+
+R7 React Three Fiber. Scaling performance. Reuse, instancing, level of detail, and on-demand rendering.
+https://r3f.docs.pmnd.rs/advanced/scaling-performance
+
+R8 React Three Fiber. Events. Event propagation and pointer capture behavior.
+https://r3f.docs.pmnd.rs/api/events
+
+R9 UCSC Genome Browser. Download FAQ. Source availability and restrictions.
+https://genome.ucsc.edu/FAQ/FAQdownloads.html
+
+R10 W3C. WCAG 2.2 explanations for dragging movements and target size.
+https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+
+R11 Google DeepMind. AlphaFold methodology and protein-structure prediction inputs.
+https://deepmind.google/blog/enabling-high-accuracy-protein-structure-prediction-at-the-proteome-scale/
+
+R12 Google DeepMind. AlphaFold 3 input documentation. Molecular entities and input schemas.
+https://github.com/google-deepmind/alphafold3/blob/main/docs/input.md

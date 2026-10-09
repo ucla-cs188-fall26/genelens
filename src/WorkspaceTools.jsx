@@ -1,0 +1,96 @@
+import React, { useEffect, useState } from "react";
+import { parseImport } from "../shared/import-format.js";
+
+export function AnchoredNoteEditor({ annotation, onSave, onClose, onError }) {
+  const [text, setText] = useState(annotation.label || ""), [status, setStatus] = useState("Saved");
+  const draftKey = `biolens:annotation-draft:${annotation.id}`;
+  useEffect(() => { const saved = localStorage.getItem(draftKey); if (saved !== null && saved !== annotation.label) { setText(saved); setStatus("Local only"); } }, [draftKey]);
+  async function save() {
+    if (text === annotation.label) return;
+    setStatus("Syncing");
+    try { await onSave({ id: annotation.id, label: text }); localStorage.removeItem(draftKey); setStatus("Saved"); }
+    catch (error) { setStatus("Sync failed"); onError(error.message); }
+  }
+  useEffect(() => { if (text === annotation.label) return; const timer = setTimeout(save, 750); return () => clearTimeout(timer); }, [text]);
+  return <section className="anchored-note-editor"><header><strong>{annotation.kind === "pin" ? `Boundary ${annotation.start}` : `${annotation.start + 1}–${annotation.end}`}</strong><button aria-label="Close annotation editor" onClick={() => { save(); onClose(); }}>×</button></header>
+    <textarea aria-label="Edit anchored annotation text" autoFocus rows={3} maxLength={2000} value={text} onChange={e => { setText(e.target.value); setStatus("Local only"); localStorage.setItem(draftKey, e.target.value); }} onBlur={save}/><small role="status">{status}</small>{status === "Sync failed" && <button onClick={save}>Retry annotation save</button>}
+  </section>;
+}
+
+export function ExactTools({ state, range, strand, mode, preview, onRange, onPin, onAnnotation, onClose, onError }) {
+  const [start, setStart] = useState(range.start + 1), [end, setEnd] = useState(range.end), [boundary, setBoundary] = useState(range.start);
+  const [text, setText] = useState(""), [color, setColor] = useState("#f6bd60");
+  useEffect(() => { setStart(range.start + 1); setEnd(range.end); setBoundary(range.start); }, [range.start, range.end]);
+  useEffect(() => { if (Number.isInteger(preview?.offset)) setBoundary(preview.offset); }, [preview?.offset]);
+  const validRange = Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start && end <= state.sequence.length;
+  const validBoundary = Number.isInteger(boundary) && boundary >= 0 && boundary <= state.sequence.length;
+  const place = () => validBoundary && Promise.resolve(onPin({ offset: boundary, strand, label: text, color })).catch(onError);
+  return <section className="exact-tools" aria-label="Exact genomic tools" onKeyDown={event => {
+    if (mode !== "pin" || event.target.matches("input,textarea,select")) return;
+    const delta = ({ ArrowLeft: -1, ArrowRight: 1, PageUp: -10, PageDown: 10 })[event.key];
+    if (delta) { event.preventDefault(); setBoundary(value => Math.max(0, Math.min(state.sequence.length, value + delta * (strand === "-" ? -1 : 1)))); }
+    if (event.key === "Enter") { event.preventDefault(); place(); }
+  }} tabIndex={0}>
+    <header><strong>{mode === "pin" ? "Pin at boundary" : mode === "text" ? "Text at selection" : "Exact interval"}</strong><button aria-label="Close exact tools" onClick={onClose}>×</button></header>
+    <small>{state.genome} · {state.chrom} · {strand} strand · project coordinates</small>
+    {mode === "pin" ? <>
+      <label>Boundary <input aria-label="Pin boundary" type="number" min="0" max={state.sequence.length} value={boundary} onChange={e => setBoundary(Number(e.target.value))}/></label>
+      <output>{boundary === 0 ? "Before the first base" : boundary === state.sequence.length ? `After the final base ${boundary}` : `Between ${boundary} and ${boundary + 1}`}</output>
+      <small>Arrow keys move one boundary; Page Up/Down move ten. Enter places the pin.</small>
+    </> : <div className="coordinate-fields">
+      <label>First base <input aria-label="Selection first base" type="number" min="1" max={state.sequence.length} value={start} onChange={e => setStart(Number(e.target.value))}/></label>
+      <label>Last base <input aria-label="Selection last base" type="number" min="1" max={state.sequence.length} value={end} onChange={e => setEnd(Number(e.target.value))}/></label>
+      <button disabled={!validRange} onClick={() => onRange({ start: start - 1, end })}>Select exact interval</button>
+      <output>{validRange ? `${end - start + 1} bases · internal [${start - 1}, ${end})` : "Choose an interval within the working sequence."}</output>
+    </div>}
+    <label>Note <textarea aria-label="Genomic annotation text" value={text} maxLength={200} onChange={e => setText(e.target.value)} placeholder="Optional title or note"/></label>
+    <label>Color <input aria-label="Genomic annotation color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
+    {mode === "pin" ? <button disabled={!validBoundary} onClick={place}>Place pin</button> : <button disabled={!validRange} onClick={() => Promise.resolve(onAnnotation({ start: start - 1, end, label: text || (mode === "text" ? "Note" : "Highlight"), kind: mode === "text" ? "text" : "highlight", color, strand })).catch(onError)}>{mode === "text" ? "Add anchored text" : "Save highlight"}</button>}
+  </section>;
+}
+
+export function AnnotationManager({ state, range, onAction, onFocus, onError }) {
+  const [query, setQuery] = useState(""), [includeDeleted, setIncludeDeleted] = useState(false);
+  const items = [...state.annotations, ...(includeDeleted ? state.deletedAnnotations || [] : [])].filter(a => `${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase()));
+  const call = (type, payload) => Promise.resolve(onAction(type, payload)).catch(onError);
+  return <section className="annotation-manager" aria-label="Project annotations">
+    <input aria-label="Search annotations" placeholder="Text, author, tag, status…" value={query} onChange={e => setQuery(e.target.value)}/>
+    <label><input type="checkbox" checked={includeDeleted} onChange={e => setIncludeDeleted(e.target.checked)}/> Include deleted targets and notes</label>
+    {items.length === 0 && <p>No matching annotations.</p>}
+    {items.map(a => <article key={a.id}><button onClick={() => onFocus(a)}>{a.label || a.kind || "Annotation"}</button><small>{a.anchor?.kind === "boundary" ? `Boundary ${a.start}` : `${a.start + 1}–${a.end}`} · {a.status || "open"} · {a.mappingStatus || "anchored"} · {a.author}</small>
+      <input aria-label={`Rename annotation ${a.id}`} defaultValue={a.label} maxLength={200} onBlur={e => { if (e.target.value !== a.label) call("updateAnnotation", { id: a.id, label: e.target.value }); }}/>
+      <div>{(state.deletedAnnotations || []).some(item => item.id === a.id) ? <button onClick={() => call("restoreAnnotation", { id: a.id, ...(a.mappingStatus === "deleted-target" ? { anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } } : {}) })}>{a.mappingStatus === "deleted-target" ? "Restore at current selection" : "Restore"}</button> : <>
+        <button onClick={() => call("updateAnnotation", { id: a.id, status: a.status === "resolved" ? "open" : "resolved" })}>{a.status === "resolved" ? "Reopen" : "Resolve"}</button>
+        <button onClick={() => call("updateAnnotation", { id: a.id, hidden: !a.hidden })}>{a.hidden ? "Show" : "Hide"}</button>
+        <button onClick={() => call("removeAnnotation", { id: a.id })}>Delete</button>
+        <button onClick={() => call("updateAnnotation", { id: a.id, anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } })}>Reanchor to current selection</button>
+        <input aria-label={`Color annotation ${a.id}`} type="color" value={a.color || "#66dfb1"} onChange={e => call("updateAnnotation", { id: a.id, color: e.target.value })}/>
+      </>}</div>
+    </article>)}
+  </section>;
+}
+
+export function ImportPreview({ state, chromosomes, onImport, onError }) {
+  const [format, setFormat] = useState("fasta"), [text, setText] = useState(""), [preview, setPreview] = useState(null), [name, setName] = useState("Imported data"), [saving, setSaving] = useState(false);
+  function inspect() {
+    try { setPreview(parseImport(text, { format, assembly: state.genome, name, contigs: state.genome === "custom" ? { [state.chrom]: state.sequence.length } : Object.fromEntries(chromosomes.map(c => [c.name, c.size])) })); }
+    catch (error) { setPreview(null); onError(error.message); }
+  }
+  return <section className="import-preview"><label>Format <select aria-label="Import format" value={format} onChange={e => { setFormat(e.target.value); setPreview(null); }}>{["fasta", "bed", "gff3", "gtf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
+    <input aria-label="Import name" value={name} onChange={e => setName(e.target.value)}/>
+    <input aria-label="Choose import file" type="file" accept=".fa,.fasta,.bed,.gff,.gff3,.gtf,.json" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 10_000_000) { onError("Import limit is 10 MB."); return; } setText(await file.text()); setPreview(null); }}/>
+    <textarea aria-label="Import content" rows={8} value={text} onChange={e => { setText(e.target.value); setPreview(null); }} placeholder="Paste sequence, intervals, gene features or a BioLens project"/>
+    <button onClick={inspect}>Preview import</button>
+    {preview && <div role="status"><p>{preview.sequences ? `${preview.sequences.length} sequence(s), ${preview.sequences.reduce((n,s) => n + s.sequence.length, 0)} bases; each becomes a custom workspace.` : preview.records ? `${preview.records.length} intervals · ${preview.assembly} · ${preview.sourceConvention} converted to [start,end).` : "Project bundle: sequence, annotations, saved views and document history."}</p>{preview.warnings.map(w => <p key={w}>{w}</p>)}
+      <button disabled={saving} onClick={async () => { setSaving(true); try { await onImport({ format, text, name, preview }); } catch(error) { onError(error.message); } finally { setSaving(false); } }}>Import previewed data</button></div>}
+  </section>;
+}
+
+export function FeatureList({ data, view, onSelect }) {
+  const [filter, setFilter] = useState(""), [page, setPage] = useState(0);
+  const records = (data?.tracks || []).flatMap(t => (t.features || []).map(f => ({ ...f, kind: t.kind, track: t.id, provenance: f.provenance || t.provenance }))).filter(f => f.end > view.center - view.span / 2 && f.start < view.center + view.span / 2 && `${f.name} ${f.track}`.toLowerCase().includes(filter.toLowerCase()));
+  return <section className="feature-list" aria-label="Accessible genomic features"><input aria-label="Find evidence record" placeholder="Filter active evidence" value={filter} onChange={e => { setFilter(e.target.value); setPage(0); }}/><p>{records.length} records in view. Page {page + 1}.</p>
+    <ul>{records.slice(page * 50, page * 50 + 50).map((f,i) => <li key={f.id || `${page}-${i}`}><button onClick={() => onSelect(f)}>{f.name || f.kind} · {f.start + 1}–{f.end}{f.value != null ? ` · ${f.value}` : ""}</button></li>)}</ul>
+    <button disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous records</button><button disabled={(page + 1) * 50 >= records.length} onClick={() => setPage(p => p + 1)}>Next records</button>
+  </section>;
+}

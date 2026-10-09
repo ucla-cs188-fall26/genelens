@@ -16,6 +16,20 @@ def test_all_genome_transformations_and_error():
     assert genome.sequence_read(h,0,100,1,rng,error=0)==genome.reference
     assert all(a!=b for a,b in zip(genome.reference,genome.sequence_read(h,0,100,1,rng,error=1)))
 
+def test_web_sampling_and_policy_time_observations():
+    result=web_run({'config':{'duration':120,'pores':16,'seed':12},'policy':'random'})
+    assert result['synthetic_reference']['sequence_available'] is False
+    for name, sample in result['sampling'].items():
+        assert sample['returned']==len(result[name])
+        assert sample['partial']==(sample['total']>sample['returned'])
+        assert sample['returned']<=500
+    assert result['reads']
+    for read in result['reads']:
+        decision=read['decision']
+        assert decision['decision_time']<=read['time']
+        assert {'source','variant_allele','length','evidence','correct_posterior'}.isdisjoint(decision)
+        assert sum(decision['posterior'])==pytest.approx(1)
+
 
 def test_orientation_and_conditional_length():
     c=Config()

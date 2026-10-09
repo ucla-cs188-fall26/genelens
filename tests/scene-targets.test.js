@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {coordinateAtLocalX,localXAtCoordinate,exactSequenceTarget,sequenceGestureRange,annotationFragments,evidenceFragments,sketchPoints} from "../src/scene-targets.js";
+
+test("scene genomic mapping round trips large reference coordinates independently of geometry",()=>{
+  const view={center:248956421,span:72};
+  for(const coordinate of [248956400,248956421,248956440])assert.equal(coordinateAtLocalX(localXAtCoordinate(coordinate,view),view),coordinate);
+});
+test("readable targets distinguish bases and legal end boundaries; dense sequence is not editable",()=>{
+  const state={start:100,sequence:"AACG"};
+  assert.equal(exactSequenceTarget(101.5,state,8),null);
+  assert.deepEqual(exactSequenceTarget(101.5,state,24),{kind:"base",offset:1,start:1,end:2,strand:"+"});
+  assert.deepEqual(exactSequenceTarget(102,state,24),{kind:"boundary",offset:2,start:2,end:2,strand:"+"});
+  assert.equal(exactSequenceTarget(100,state,24,"pin").offset,0);
+  assert.equal(exactSequenceTarget(104,state,24,"pin").offset,4);
+  assert.equal(exactSequenceTarget(104.1,state,24,"pin"),null);
+  assert.equal(exactSequenceTarget(101.5,state,24,"inspect","-").strand,"-");
+});
+test("captured selection follows canonical order and remains inside one sequence",()=>{
+  assert.deepEqual(sequenceGestureRange(8,2,12),{start:2,end:9});
+  assert.deepEqual(sequenceGestureRange(2,200,12),{start:2,end:12});
+  assert.deepEqual(sequenceGestureRange(2,-20,12),{start:0,end:3});
+});
+test("stable annotation fragments exclude new replacement DNA and evidence gaps",()=>{
+  const state={sequenceRevision:{segments:[{id:"source",offset:0,length:2},{id:"insert",offset:0,length:3},{id:"source",offset:5,length:3}]}};
+  const annotation={start:1,end:7,anchor:{segments:[{id:"source",offset:1,length:1},{id:"source",offset:5,length:2}]}};
+  assert.deepEqual(annotationFragments(annotation,state),[{start:1,end:2},{start:5,end:7}]);
+  const evidence={id:"gene",start:1,end:7,mappedSegments:[{start:1,end:2},{start:5,end:7}]};
+  assert.deepEqual(evidenceFragments(evidence).map(f=>[f.id,f.start,f.end]),[["gene",1,2],["gene",5,7]]);
+  assert.deepEqual(evidenceFragments({...evidence,mappedSegments:[]}),[]);
+});
+test("shape drawings remain vector paths with closed shapes and pressure",()=>{
+  const path=[[0,0,.4],[1,1,.8],[2,3,.6]];
+  const rectangle=sketchPoints(path,"rectangle");assert.deepEqual(rectangle[0],rectangle.at(-1));
+  const ellipse=sketchPoints(path,"ellipse");assert.equal(ellipse.length,49);assert.ok(Math.abs(ellipse[0][0]-ellipse.at(-1)[0])<1e-10);
+  assert.equal(sketchPoints(path,"arrow").length,5);assert.deepEqual(sketchPoints(path),path);
+});
