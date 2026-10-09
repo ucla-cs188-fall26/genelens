@@ -1,0 +1,18 @@
+Live public AlphaFold Database smoke check
+Command: node problems/v4/check-live-afdb.mjs
+Observed: 2026-10-09T08:20:12.146Z
+Accession P68871, entry AF-P68871-F1, metadata version6.
+The real server adapters retrieved metadata and mmCIF from the public provider.
+Parsed chainA sequence matched all147 residues of returned sequence metadata;
+1131 atoms,0unassigned atoms,0missing polymer positions. Full polymer sequence
+was complete and unambiguous under the parser's explicit mapping rules.
+File143532bytes, SHA256:
+0c1603478734a034d38f807a57badc41c2e2086daaa98334d218a9c70ace1f4e
+Resolver: https://alphafold.ebi.ac.uk/files/AF-P68871-F1-model_v6.cif
+Elapsed238.14ms in this invocation; not a latency guarantee or p95 measurement.
+
+This check performs only public read requests and in-memory parsing/cache work.
+No user sequence, job, consented compute request or workspace write is submitted.
+AF3 endpoint configuration was absent in this shell (configured:false).
+This is live AFDB retrieval/parser evidence, NOT full AF3 inference, BLAST,
+training/GPU validation, structural biological validation, or all-accession proof.

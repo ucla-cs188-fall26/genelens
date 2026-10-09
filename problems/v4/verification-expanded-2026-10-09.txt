@@ -367,3 +367,38 @@ Focused fixes on deb85a5
   All earlier automatic/IME/import ownership and mobile chrome checks also pass.
   Full174-case run launched separately on the same immutable runtime with fresh
   data and its own evidence directory; its outcome must be reported separately.
+  Full run completed on that SAME deb85a5 snapshot:174/174 passed, zero skipped
+  or flaky,451.529seconds (7.5minutes), start08:06:49.837Z.
+    test-results/v4-full-D45iM8Id-deb85a5-report.json
+  This is one complete clean invocation, not an aggregate of split runs. Later
+  main changes, including newer status/diff/camera/resource tests, are excluded.
+  Snapshot baseline screenshots stayed isolated; only four v4 layout images were
+  copied to main artifacts. Real Python cases used the installed .venv junction.
+  Software benchmark completeness passed40/40feedback samples/edits,0timeouts:
+  Studio/Immersive ready p95 57.3/118.2ms; RAF p95 50ms,max283.4ms. Thus Studio
+  met observed100ms DOM-feedback target, Immersive and33ms RAF target missed.
+  SwiftShader, mocked acknowledgments, no visible-paint/minimum-device claim.
+  Worker p95 41.1ms, first1282.8ms,41sends/completions; zero interaction rescans.
+  Live UCSC case observed sequence1646ms,overlays4280ms; warm1024bp responses
+  11.66/5.98/4.28ms. Chromosome shell appeared94ms while save was blocked.
+  These are scoped observations, not uncached remote or p95 navigation guarantees.
+
+Ownership/archive/camera/resource focused run on 070a1ee
+  Snapshot070a1ee with index-Bp98grFc / GenomeScene-RWBOJVIb /
+  worker-C9rzXCfa / import-worker-DHy0tiue. Archive test alone copied from
+  test-only commit4091a96; no newer runtime copied. Both junctions installed.
+  55 passed,2 failed,zero skipped/flaky,286.305seconds; start08:15:01.192Z.
+    test-results/v4-focused-Bp98grFc-070a1ee-report.json
+  Replay5, real-server compute ownership4, evidence archive roundtrip2, and
+  tool parity44 passed. A result finishing after workspace switch stays in A;
+  reversed completions retain both immutable revisions and newer inspected
+  export; layout changes create no duplicate collaboration connection.
+  Archive export/import preserves declared evidence distinctions without
+  scientific computation. Delayed imports preserve exact draft and pinned status.
+  Camera pose/locus/canvas/selection assertions passed, but final unexpected[]
+  rejected initial GET /api/genome/hg38/chromosomes. Approved correction declares
+  only that exact read-only GET as an empty list; assertions/writes unchanged.
+  Resource case timed out at180seconds: Escape did not close Automatic context,
+  so the next cycle toggled it off and waited for visibility. This is a real
+  dismissal defect, not a leak result. Root fixed newer main; no resource trend
+  or native benchmark claim is made from this failed run. Next build required.
