@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line, Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { BASE_COLORS, complement, reverseComplement } from "../shared/model.js";
+import { genomicPan, sequenceBase } from "../shared/sequence-navigation.js";
 import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import SceneInteraction from "./SceneInteraction.jsx";
@@ -327,11 +328,11 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
           x,
           a: [x,y,z],
           b: [x,-y,-z],
-          base: data?.sequence?.[Math.floor(coord - data.start)] || "N",
+          base: sequenceBase(coord, state, data),
           index: Math.floor(coord - state.start),
         };
       }),
-    [count, step, min, span, view.center, detailed, skeleton,radialScale,data?.sequence, data?.start, state.start,transition],
+    [count, step, min, span, view.center, detailed, skeleton,radialScale,data?.sequence, data?.start, state.start,state.sequence,transition],
   );
   const lines = useMemo(
     () => [points.map((p) => p.a), points.map((p) => p.b)],
@@ -713,6 +714,7 @@ export default function GenomeScene(props) {
   const [comparisons,setComparisons]=useState(()=>props.view.pinnedCards||[]);
   const recordPosition=useRef(null);
   const controls=useRef();
+  const cameraGesture=useRef(false), recentering=useRef(false);
   const htmlPortal=useRef();
   const hoverTimer=useRef();
   const delayedHover=useCallback(feature=>{clearTimeout(hoverTimer.current);if(!feature)props.onHover?.(null);else hoverTimer.current=setTimeout(()=>props.onHover?.(feature),300);},[props.onHover]);
@@ -778,8 +780,26 @@ export default function GenomeScene(props) {
       <OrbitControls
         key={level}
         ref={controls}
+        onStart={()=>{cameraGesture.current=true;}}
+        onChange={()=>{
+          const control=controls.current;
+          if(!cameraGesture.current||recentering.current||level!=="sequence"||!control||!props.onGenomicPan)return;
+          const shift=control.target.x;
+          if(Math.abs(shift)<1e-7)return;
+          // Move the genomic window, not the finite DNA mesh off screen. Keep
+          // the orbit direction/distance and vertical framing unchanged.
+          recentering.current=true;
+          control.target.x-=shift;
+          control.object.position.x-=shift;
+          control.update();
+          props.onGenomicPan(genomicPan(shift,props.view.span,props.strand),{
+            position:control.object.position.toArray(),target:control.target.toArray(),
+          });
+          recentering.current=false;
+        }}
         onEnd={()=>{
-          if(props.interactionMode!=="orbit"||!controls.current)return;
+          cameraGesture.current=false;
+          if(!["orbit","inspect",undefined].includes(props.interactionMode)||!controls.current)return;
           props.onCameraChange?.({position:controls.current.object.position.toArray(),target:controls.current.target.toArray()});
         }}
         enabled={["orbit","inspect",undefined].includes(props.interactionMode)}

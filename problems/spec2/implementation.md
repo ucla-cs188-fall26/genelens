@@ -4,6 +4,7 @@ Source: `specs/spec2.txt`. Branch: `feature/spec2-implementation`, based on the 
 
 ## Implemented foundations
 
+- Horizontal camera panning now advances the genomic window on either strand and recenters the scene, with buffered reference tile loading before the visible edge is reached. Project DNA/edits remain authoritative within the opened interval; custom sequences stop at their real ends. Orbit rotation remains independent. Five mocked browser regressions cover buffered loading, real mouse drags on both strands, custom bounds/rotation, and retained conflicting drafts; unavailable upstream sequence can still require a loading wait.
 - Canonical zero-based, half-open interval and boundary identities; IUPAC DNA and reverse-complement input; persistent sequence segments with separate reference mapping.
 - Annotation affinity, retained deleted targets, split mappings, explicit reanchoring, lifecycle operations, vector locus sketches, and separate view sketches.
 - Authored inverse operations, grouped typing undo/redo, explicit overlapping-edit proposals and resolution history, viewer/editor roles, editable copies, separate document/presentation indexes, and periodic snapshots.

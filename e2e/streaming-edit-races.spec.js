@@ -37,7 +37,7 @@ async function mock(page, work, { events, region } = {}) {
   });
 }
 
-test("crossing loaded bounds within a stable snapped tile triggers sequence loading", async ({ page }) => {
+test("approaching loaded bounds preloads a buffered reference tile", async ({ page }) => {
   const work = workspace(), requested = [], errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await mock(page, work, { region: async (route, url) => {
@@ -48,15 +48,67 @@ test("crossing loaded bounds within a stable snapped tile triggers sequence load
   } });
   await page.goto("/");
   await expect(page.getByLabel("Pan right")).toBeVisible();
-  await page.waitForTimeout(450);
-  expect(requested).toEqual([]);
-  await page.getByLabel("Pan right").click();
   await expect.poll(() => requested.filter(request => request.tracks === "false").length).toBe(1);
   const request = requested.find(request => request.tracks === "false");
-  expect(Number(request.start)).toBe(1024);
-  expect(Number(request.end)).toBe(1536);
+  expect(Number(request.start)).toBe(768);
+  expect(Number(request.end)).toBe(1280);
+  await page.getByLabel("Pan right").click();
   await expect(page.getByText("Browsing a streamed reference region.")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+for (const strand of ['+', '-']) test(`camera pan streams neighboring DNA without replacing the project (${strand} strand)`, async ({ page }) => {
+  const work=workspace(), requested=[], original=work.state.sequence;
+  work.initial.view.strand=strand; work.state.view.strand=strand;
+  await mock(page, work, {region:async(route,url)=>{
+    const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));
+    if(url.searchParams.get('tracks')==='false')requested.push(start);
+    await route.fulfill({json:{genome:'hg38',chrom:'chr1',start,end,sequence:'C'.repeat(end-start),source:'UCSC',tracks:[]}});
+  }});
+  await page.goto('/');
+  const canvas=page.locator('.scene canvas');
+  await expect(canvas).toBeVisible();
+  await expect.poll(()=>requested.length).toBeGreaterThan(0);
+  const bounds=await canvas.boundingBox(), initialCenter=work.state.view.center;
+  for(let i=0;i<5;i++){
+    await page.mouse.move(bounds.x+bounds.width*.72,bounds.y+bounds.height*.6);
+    await page.mouse.down({button:'right'});
+    await page.mouse.move(bounds.x+bounds.width*.3,bounds.y+bounds.height*.6,{steps:16});
+    await page.mouse.up({button:'right'});
+    await page.waitForTimeout(160);
+  }
+  await expect.poll(()=>strand==='+'?work.state.view.center-initialCenter:initialCenter-work.state.view.center).toBeGreaterThan(80);
+  await expect.poll(()=>new Set(requested).size).toBeGreaterThan(1);
+  expect(Math.abs(work.state.view.camera.target[0])).toBeLessThan(.00001);
+  expect(work.state.sequence).toBe(original);
+  expect(work.state.start).toBe(1024);
+  expect(work.events.some(event=>event.type==='load')).toBe(false);
+});
+
+test("orbit remains rotation and custom sequence panning stops at real ends", async ({ page }) => {
+  const work=workspace({custom:true}), requests=[];
+  await mock(page,work,{region:async route=>{requests.push(route.request().url());await route.fulfill({json:{}});}});
+  await page.goto('/');
+  const canvas=page.locator('.scene canvas');
+  await expect(canvas).toBeVisible();
+  await expect(page.getByText(/bp window · Sequence layout/).first()).toBeVisible();
+  // Empty scene background owns orbit; dragging directly on bases selects DNA.
+  const bounds=await canvas.boundingBox(), y=bounds.y+bounds.height*.8;
+  await page.mouse.move(bounds.x+bounds.width*.5,y);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x+bounds.width*.55,y,{steps:8});
+  await page.mouse.up();
+  await expect.poll(()=>work.events.filter(event=>event.type==='view').length).toBeGreaterThan(0);
+  expect(work.state.view.center).toBe(60);
+  for(let i=0;i<3;i++){
+    await page.mouse.move(bounds.x+bounds.width*.75,y);
+    await page.mouse.down({button:'right'});
+    await page.mouse.move(bounds.x+bounds.width*.25,y,{steps:12});
+    await page.mouse.up({button:'right'});
+  }
+  await expect.poll(()=>work.state.view.center).toBe(84);
+  expect(requests).toEqual([]);
+  expect(work.state.sequence).toBe('A'.repeat(120));
 });
 
 test("queued typing stops instead of applying stale coordinates after a collaborator insertion", async ({ page }) => {

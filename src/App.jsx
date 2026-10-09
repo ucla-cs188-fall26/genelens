@@ -67,6 +67,7 @@ import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
 import { exportFasta } from "../shared/import-format.js";
 import { viewAcknowledged } from "../shared/presentation-sync.js";
+import { referenceTile } from "../shared/sequence-navigation.js";
 import { geneExons } from "../shared/gene-annotation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
@@ -608,15 +609,13 @@ export default function App() {
   }, [state.genome]);
   const tilePlan = useMemo(() => {
     if (view.span > 100000 || sceneLevel !== "sequence") return null;
-    const size = Math.min(100000, 2 ** Math.ceil(Math.log2(Math.max(512, view.span * 2)))),
-      step = view.span > size / 2 ? 1 : size / 2,
-      start = Math.max(0, Math.floor((view.center - view.span / 2) / step) * step),
-      chr = chromosomes.find(c => c.name === state.chrom), end = Math.min(chr?.size || 1e12, start + size);
+    const chr = chromosomes.find(c => c.name === state.chrom);
+    const { start, end } = referenceTile(view.center, view.span, chr?.size);
     return { start, end, key: `${state.genome}:${state.chrom}:${start}:${end}` };
   }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes]);
   const viewportInsideLoaded = !!state.sequence &&
-    Math.max(0, Math.floor(view.center - view.span / 2)) >= state.start &&
-    Math.ceil(view.center + view.span / 2) <= state.end;
+    Math.max(0, Math.floor(view.center - view.span)) >= state.start &&
+    Math.ceil(view.center + view.span) <= state.end;
   useEffect(() => {
     if (!work || historyIndex !== null || state.genome === "custom") return;
     if (
@@ -668,7 +667,7 @@ export default function App() {
       } finally {
         if (!dead) setLoadingTiles(false);
       }
-    }, 350);
+    }, 80);
     return () => {
       dead = true;
       clearTimeout(timer);
@@ -1708,6 +1707,14 @@ export default function App() {
                           selectedRange={range}
                           onRange={(r, final) => selectRange(r, final)}
                           onCameraChange={camera => updateView({ camera })}
+                          onGenomicPan={(delta, camera) => {
+                            const current = viewRef.current;
+                            const center = state.genome === "custom"
+                              ? Math.max(state.start + Math.min(current.span, state.sequence.length) / 2,
+                                Math.min(state.start + state.sequence.length - Math.min(current.span, state.sequence.length) / 2, current.center + delta))
+                              : current.center + delta;
+                            updateView({ center, camera });
+                          }}
                           onNavigate={(center, span) => updateView({ center, span, sceneLevel: "sequence", geneView: false })}
                           onSelect={sceneSelectFeature}
                           onHover={setHover}
