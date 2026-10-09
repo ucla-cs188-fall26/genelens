@@ -790,3 +790,15 @@ Full compact-recovery integration checkpoint f91f44f / runtime b9944ad
   authoritative edit and cleared recovery storage. This does not prove the
   original failed attempt's trigger ordering; its original failure stays recorded.
     test-results/v4-retrydiag-Ct48WzP2-report.json
+  Controlled explicit-retry fixture now releases the outage only when an actual
+  trusted Retry click is captured, not before Playwright dispatch. It additionally
+  asserts one trusted trigger, every accepted attempt after that trigger, exact
+  operation identity, one saved edit and cleared storage. Both layouts2/2passed
+  in7.4seconds on the same frozen runtime, traces/chronology attached:
+    test-results/v4-retryintent-Ct48WzP2-report.json
+  New exact-scene test79d6eff on same runtime:runner94961 failed4/4. A07 clicked
+  the existing numeric pin's HTML label instead of canvas at projected coordinate;
+  author investigating exact same-boundary unobstructed point. A13 successfully
+  picked zero and cleared card at missing data, then failed because negative text
+  assertion required an absent tooltip node. Original screenshots/context kept:
+    test-results/v4-exactscene-Ct48WzP2-report.json
