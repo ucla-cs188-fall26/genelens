@@ -97,3 +97,17 @@ Schema100complete52069.908ms gate0: feedback58.4/60ms, editRAF fractions
 firstsamplesretained,0fallbackGETs/timeouts. Root independently checked bothgates.
 Reports v4-directgcguards-zsuepJkY-1e0fafd-part1/2-report.json and
 v4-forward-{native|schema}-zsuepJkY-1e0fafd-report.json. No latency pass claimed.
+
+Same-runtime diagnostic45030 completes40 in19502.75ms. Trace19305164bytes
+completeEOFtrue, no loss/truncation. Phase1084renders/84dropped,666commits,
+673triggers39workers; DOMdrops/errors0. Early target records retained. Root
+independently extracted Studio-click-0 using --kind dock-toggle: exactspan18.914ms,
+three App bodies .3/.2/.2ms, focusin2.409ms, click2.290ms, Layout3.182ms.
+It does not reproduce quiet click48ms and cannot explain that capture's delay.
+Immersive-key-0 exactspan41.141ms: codec4.4..10.7ms, storage10.7..11.3,
+App11.6..13.0, AutomaticAnalysis13.7..15.1, input dispatch4.069..25.470,
+scene callback20.778..23.591, Layout25.933..27.964. Nested events overlap.
+Report v4-phasetimelinecompact-zsuepJkY-1e0fafd-report.json. Not acceptance.
+Next action is bounded opt-in codec substage attribution (preparation/canonical
+JSON/UTF8/SHA/final bounds) to distinguish remaining costs before changing them.
+No change to recovery timing, checksum contract, diagnostic caps or workload.
