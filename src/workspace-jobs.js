@@ -70,7 +70,7 @@ export function createWorkspaceJobService({ request, delay = 10000, schedule = s
     // publish runs, so traversing the live Map would revisit that entry forever.
     suspend() { suspended=true;for(const e of [...entries.values()]){e.stopped=true;e.rediscover=false;if(e.timer)unschedule(e.timer);e.timer=null;publish(e,{status:'paused'});} },
     resume() { suspended=false; },
-    diagnostics() { return {workspaces:entries.size,monitors:[...entries.values()].filter(e=>e.pending || e.timer).length,subscribers:[...entries.values()].reduce((sum,e)=>sum+e.listeners.size,0)}; },
+    diagnostics() { return {workspaces:entries.size,monitors:[...entries.values()].filter(e=>e.pending || e.timer).length,subscribers:[...entries.values()].reduce((sum,e)=>sum+e.listeners.size,0),retainedWorkspaces,protectedWorkspaces:[...entries.values()].filter(e=>e.listeners.size||e.pending||e.timer||hasActiveJobs(e)).length,pressure:entries.size>retainedWorkspaces}; },
     dispose() { disposed=true; for (const e of entries.values()) { e.stopped = true; e.listeners.clear(); if (e.timer) unschedule(e.timer); } entries.clear(); },
   };
 }

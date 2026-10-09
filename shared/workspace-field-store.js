@@ -52,6 +52,6 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     status,
     subscribeStatus(id,listener){if(!statusListeners.has(id))statusListeners.set(id,new Set());const listeners=statusListeners.get(id);listeners.add(listener);return()=>{listeners.delete(listener);if(!listeners.size)statusListeners.delete(id);sweep();};},
     sweep,
-    diagnostics:()=>({entries:fields.size,bytes:[...fields.values()].reduce((sum,entry)=>sum+entry.bytes,0),statuses:statuses.size,statusListenerGroups:statusListeners.size,listeners:[...fields.values()].reduce((sum,entry)=>sum+entry.listeners.size,0),pressure}),
+    diagnostics:()=>({entries:fields.size,bytes:[...fields.values()].reduce((sum,entry)=>sum+entry.bytes,0),statuses:statuses.size,statusListenerGroups:statusListeners.size,statusListeners:[...statusListeners.values()].reduce((sum,listeners)=>sum+listeners.size,0),listeners:[...fields.values()].reduce((sum,entry)=>sum+entry.listeners.size,0),maxEntries,maxBytes,pressure}),
   };
 }

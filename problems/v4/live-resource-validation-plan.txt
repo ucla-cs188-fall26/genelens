@@ -27,5 +27,23 @@ Next implementation and verification, not completed evidence:
   mixed failure/retry/reload assertions. Instrumented resource checks do not
   replace quiet performance measurements or establish all-day leak freedom.
 
-No runtime instrumentation or browser extension has been implemented by this
-audit. Coordinate changes after the active quietca72aaf measurements finish.
+Opt-in observability implementation (browser workload extension still pending):
+Set window.__BIOLENS_RESOURCE_DIAGNOSTIC__={enabled:true} before App mount.
+Dispatch biolens:resource-snapshot with detail {requestId,expectedOwner}; requestId
+must be1-100 ASCII alphanumeric/colon/underscore/hyphen characters. The response
+is detail.snapshot. Wrong committed owner yields unavailable without enumerating
+counters. Installation/cleanup follows the mounted evidence hook; no persistent
+global cache handles are exposed. Disabled requests/renders do not scan counters,
+read storage or clocks, start jobs, touch cache LRU, or alter scientific state.
+Returned frozen copied primitives contain mounted evidence budget/count/bytes,
+global service monitor/subscriber counts and protected pressure, individual field
+and status listeners, field budget/count/bytes/pressure, committed owner/locus
+and view bounds. Global service scope is explicit, not falsely workspace-local.
+Pressure permits protected work/drafts beyond target budgets; it is not an
+absolute heap guarantee. Evidence byte accounting is not JavaScript heap size.
+This event is observation only, not a general app administration/test mutation
+API. Scientific values, keys, record lists, job records and draft text are absent.
+After quiet measurements ended, resource-snapshot/cache/field-store/job-service
+focused suite passed28/28 (208.9ms), including mounted off/on/owner/unmount and
+read-only LRU/network/subscriber invariants. Browser eviction/subscription
+workload remains pending; unit success does not establish that browser proof.

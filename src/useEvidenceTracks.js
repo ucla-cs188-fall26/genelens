@@ -3,11 +3,13 @@ import { api } from './api.js';
 import { enabledTrackIntents } from '../shared/browsing.js';
 import { evidenceTiles, mergeEvidenceTiles } from '../shared/evidence-viewport.js';
 import { EvidenceCache } from '../shared/evidence-cache.js';
+import {useMountedResourceDiagnostics} from './use-resource-snapshot.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
-export function useEvidenceTracks(state, location, view, enabled = true) {
+export function useEvidenceTracks(state, location, view, enabled = true, owner = null) {
   const cache = useRef(null);
   if (!cache.current) cache.current = new EvidenceCache();
+  useMountedResourceDiagnostics(owner,location,view,enabled,cache);
   const [result, setResult] = useState({ key: '', tracks: [] });
   const [retry, setRetry] = useState(0);
   const lastRetry = useRef(0);

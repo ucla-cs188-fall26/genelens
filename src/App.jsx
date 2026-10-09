@@ -365,7 +365,7 @@ export default function App() {
     const records=selectedRun?[{id:selectedRun.manifest.id,kind:selectedRun.manifest.module,result:selectedRun.result,manifest:selectedRun.manifest}]:state.analyses;
     return {...state,analyses:records.filter(record=>record.manifest&&analysisCurrency(record.manifest,state)==='current')};
   },[state,activeAnalysis,work?.id]);
-  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null);
+  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id);
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   useEffect(() => {
     if (historyIndex !== null || state.genome === "custom" || !wideTrackView || sceneLevel === "genome") return;
