@@ -20,6 +20,7 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
     {runs.slice().reverse().map(run=><div key={run.id}>{new Date(run.createdAt).toLocaleString()} · {run.status} · {run.id}
       <button onClick={()=>retrieve(run,true)}>Export immutable run</button>
       {run.status==='completed'&&<button onClick={()=>retrieve(run)}>Inspect recorded output</button>}
+      {['failed','cancelled'].includes(run.status)&&<button onClick={()=>retrieve(run)}>Inspect recorded status</button>}
       {run.error&&<span>{run.error}</span>}
       <details><summary>Observed status history ({run.statusHistory?.length||0})</summary>
         <p>Recorded observations, not reconstructed provider event times. Latest snapshot: {run.snapshotObservedAt?new Date(run.snapshotObservedAt).toLocaleString():'unknown (legacy record)'}.</p>

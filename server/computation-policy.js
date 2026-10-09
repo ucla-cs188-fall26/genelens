@@ -46,7 +46,7 @@ export function reserveComputation(workspace, userId, { action, provider, input,
     if (previous.userId !== userId || previous.inputHash !== inputHash || previous.action !== action || previous.provider !== provider) reject('Request identity was already used for different input.');
     return { run: previous, existing: true };
   }
-  if(workspace.computationRuns.some(run=>run.userId===userId&&run.action===action&&run.provider===provider&&run.inputHash===inputHash&&run.status==='unknown'))reject('An earlier request for this exact input has an unknown outcome. Reconcile its original provider identity before another submission.');
+  if(workspace.computationRuns.some(run=>run.userId===userId&&run.action===action&&run.provider===provider&&run.inputHash===inputHash&&outstanding.has(run.status)))reject('An earlier request for this exact input is outstanding or has an unknown outcome. Reconcile its original provider identity before another submission.');
   let policy;
   if (authorization.trigger === 'policy' || authorization.policyId) {
     policy = workspace.computationPolicies?.find(item => item.id === authorization.policyId);

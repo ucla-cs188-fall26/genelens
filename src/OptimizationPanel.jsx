@@ -12,7 +12,7 @@ import {
 import { tools, examples } from "../shared/examples.js";
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
-import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,genomicRunTarget,restoreComputationManifest} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,genomicRunTarget,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
@@ -58,18 +58,25 @@ export default function OptimizationPanel({
   };
   async function run() {
     if (readOnly || busy || binding.preparing) return;
+    let manifest=null,completed=null,dispatched=false;
+    try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
     setBusy(true);
     setResult(null);
     setRunManifest(null);
     try {
       const data = JSON.parse(input),
         source = { genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
-      const manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
+      if(workspaceId){
+        const existing=await findOutstandingAnalysis({workspaceId,action:'optimization',provider:'local-optimizer',module:kind,input:data,readSummaries:()=>api(`/workspaces/${workspaceId}/computation-policies`),readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
+        if(existing){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(existing.source?{genome:existing.source.assembly,chrom:existing.source.contig,start:existing.source.start0,sequence:existing.source.sequence,reference:existing.source.sequence}:null);return;}
+      }
+      manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
       setRunManifest(manifest);
+      dispatched=true;
       const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{...authorization,workspaceId,requestId:manifest.id}}:{})});
       if(workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
-      const completed=finishRemoteAnalysisRun(manifest,'completed',r,{solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
+      completed=finishRemoteAnalysisRun(manifest,analysisExecutionStatus(r),r,{solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
       setRunManifest(completed);
       setResultInput(data);
       setResultSource(source);
@@ -77,7 +84,13 @@ export default function OptimizationPanel({
       if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
       await onRecord("analysis", { kind, input: data, result: r,manifest:completed }, workspaceId);
     } catch (e) {
-      setRunManifest(current=>current?finishAnalysisRun(current,'failed',{error:e.message}):null);
+      const recovered=completed?{...completed,recordingError:e.message}:await reconcileAnalysisFailure({run:manifest,error:e,dispatched,action:'optimization',readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
+      setRunManifest(recovered);
+      if(!completed&&recovered?.reconciliation==='durable-ledger'){
+        setResult(recovered.output||null);setResultInput(recovered.inputs);
+        setResultSource(recovered.source?{genome:recovered.source.assembly,chrom:recovered.source.contig,start:recovered.source.start0,sequence:recovered.source.sequence,reference:recovered.source.sequence}:null);
+        if(recovered.status==='completed'&&recovered.output&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(recovered,recovered.output);
+      }
       onError(e.message);
     } finally {
       setBusy(false);
@@ -249,7 +262,7 @@ export default function OptimizationPanel({
           />
           <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} readOnly={readOnly || binding.preparing} onAuthorization={setAuthorization} onError={onError}
             sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
-          <button className="primary run-solver" disabled={busy || readOnly || binding.preparing} onClick={run}>
+          <button className="primary run-solver" disabled={busy || readOnly || binding.preparing || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}
           </button>

@@ -9,7 +9,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { api, download } from "./api.js";
-import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
 import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
@@ -91,25 +91,37 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
   }, []);
   async function run() {
     if (readOnly || busy) return;
+    let manifest=null,completed=null,dispatched=false;
+    try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
     setBusy(true);
     setResult(null);
     setRunManifest(null);
     setReadIndex(0);
     try {
       const data = JSON.parse(input);
-      const manifest=await createAnalysisRun({module:kind,input:data,workspaceId,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
+      if(workspaceId){
+        const existing=await findOutstandingAnalysis({workspaceId,action:'research',provider:'local-research',module:kind,input:data,readSummaries:()=>api(`/workspaces/${workspaceId}/computation-policies`),readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
+        if(existing){setRunManifest(existing);setResult(existing.output||null);return;}
+      }
+      manifest=await createAnalysisRun({module:kind,input:data,workspaceId,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
       setRunManifest(manifest);
+      dispatched=true;
       const operation=api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data,computation:authorization}:data);
       if(workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
-      const completed=finishAnalysisRun(r.manifest||manifest,r.status==='cancelled'?'cancelled':'completed',{workspaceId,output:r,solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
+      completed=finishAnalysisRun(r.manifest||manifest,analysisExecutionStatus(r),{workspaceId,output:r,solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
       setRunManifest(completed);
       setResult(r);
       if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
       await onRecord("research", { kind, input: data, result: r,manifest:completed }, workspaceId);
       setArtifacts(await api("/research/artifacts"));
     } catch (e) {
-      setRunManifest(current=>current?finishAnalysisRun(current,'failed',{error:e.message}):null);
+      const recovered=completed?{...completed,recordingError:e.message}:await reconcileAnalysisFailure({run:manifest,error:e,dispatched,action:'research',readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
+      setRunManifest(recovered);
+      if(!completed&&recovered?.reconciliation==='durable-ledger'){
+        setResult(recovered.output||null);
+        if(recovered.status==='completed'&&recovered.output&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(recovered,recovered.output);
+      }
       onError(e.message);
     } finally {
       setBusy(false);
@@ -209,7 +221,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             onChange={(e) => setInput(e.target.value)}
           />
           <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} onAuthorization={setAuthorization} onError={onError}/>
-          <button className="primary run-solver" onClick={run} disabled={busy || readOnly}>
+          <button className="primary run-solver" onClick={run} disabled={busy || readOnly || unresolvedRunBlocksSubmission(runManifest,activeInput)}>
             {busy ? <Loader2 size={15} className="spin" /> : <Play size={15} />}{" "}
             {busy ? "Running research model…" : "Run research model"}
           </button>

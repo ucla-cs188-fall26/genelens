@@ -1,5 +1,5 @@
 import {applicationLineage} from './application-lineage.js';
-export const RUN_STATES = ['queued','running','completed','failed','cancelled'];
+export const RUN_STATES = ['queued','running','completed','failed','cancelled','unknown'];
 /** Existing synchronous solvers may omit status. A supplied status must name a
  * known successful terminal result, not an unknown/pending/provider failure. */
 export function successfulAnalysisOutput(output){
@@ -28,7 +28,45 @@ export async function createAnalysisRun({module,input,state,workspaceId=null,own
 }
 export function finishAnalysisRun(run,status='completed',details={}){
   if(!RUN_STATES.includes(status))throw new Error('Unknown analysis execution state.');
-  return freeze({...structuredClone(run),...structuredClone(details),status,finishedAt:new Date().toISOString()});
+  return freeze({...structuredClone(run),...structuredClone(details),status,finishedAt:['completed','failed','cancelled'].includes(status)?new Date().toISOString():null});
+}
+export function analysisExecutionStatus(output) {
+  const status=String(output?.manifest?.status??output?.status??'completed').toLowerCase();
+  if(['complete','completed','ready','success','succeeded','optimal','feasible'].includes(status))return 'completed';
+  if(['failed','failure','error','interrupted'].includes(status))return 'failed';
+  if(['cancelled','canceled'].includes(status))return 'cancelled';
+  if(['queued','reserved','pending'].includes(status))return 'queued';
+  if(['running','submitted','submitting'].includes(status))return 'running';
+  return 'unknown';
+}
+export function unresolvedRunBlocksSubmission(run,input) {
+  return !!run&&['unknown','queued','running'].includes(run.status)&&canonicalInput(run.inputs)===canonicalInput(input);
+}
+/** Find the original outstanding request after reload, without submitting work. */
+export async function findOutstandingAnalysis({workspaceId,action,provider,module,input,readSummaries,readRun}) {
+  const hash=await inputHash({kind:module,input});
+  const response=await readSummaries();
+  if(!Array.isArray(response?.runs))throw new Error('Cannot verify existing computation identities. No new computation was submitted.');
+  const matches=response.runs.filter(record=>record.workspaceId===workspaceId&&record.action===action&&record.provider===provider&&record.inputHash===hash&&['reserved','queued','running','submitted','submitting','unknown'].includes(record.status));
+  if(!matches.length)return null;
+  const record=await readRun(matches[0].id);
+  if(record?.id!==matches[0].id||record.workspaceId!==workspaceId||record.action!==action||record.provider!==provider||record.input?.kind!==module||canonicalInput(record.input.input)!==canonicalInput(input))throw new Error('Existing computation identity could not be verified. No new computation was submitted.');
+  return restoreComputationManifest(record);
+}
+/** Reconcile only the original identity; this function never submits execution. */
+export async function reconcileAnalysisFailure({run,error,dispatched,action,readRun}) {
+  if(!run)return null;
+  if(!dispatched)return finishAnalysisRun(run,'failed',{error:error.message,submission:'not-dispatched'});
+  if(run.workspaceId&&readRun)try{
+    const record=await readRun(run.id);
+    if(record?.id===run.id&&record.workspaceId===run.workspaceId&&record.action===action&&record.input?.kind===run.module&&canonicalInput(record.input.input)===canonicalInput(run.inputs)){
+      const restored=await restoreComputationManifest(record);
+      return freeze({...restored,reconciliation:'durable-ledger'});
+    }
+  }catch{/* No proof of execution failure from a missing/unavailable ledger. */}
+  // A proxy's status (including 409/503) is not execution evidence. Without
+  // authenticated matching ledger data, preserve uncertainty for this identity.
+  return finishAnalysisRun(run,'unknown',{error:error.message,reconciliation:'ledger-unavailable',submission:'outcome-unconfirmed'});
 }
 /** The requesting browser may have been built before the execution server. */
 export function finishRemoteAnalysisRun(run,status,output,details={}){
@@ -54,7 +92,7 @@ export async function restoreComputationManifest(record){
   const module=record.input?.kind||record.action,input=record.input?.input||record.input;
   const sequence=typeof record.context?.sequence==='string'&&typeof record.context.genome==='string'&&typeof record.context.chrom==='string'&&Number.isSafeInteger(record.context.start)&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(module);
   const manifest=await createAnalysisRun({module,input,state:record.context,workspaceId:record.workspaceId,scope:sequence?'sequence':'scenario',valueKind:record.action==='research'?'simulated':'predicted'});
-  const status=RUN_STATES.includes(record.status)?record.status:'unknown',terminal=['completed','failed','cancelled'].includes(status);
+  const status=record.status==null?'unknown':analysisExecutionStatus({status:record.status}),terminal=['completed','failed','cancelled'].includes(status);
   const iso=value=>value!=null&&Number.isFinite(new Date(value).getTime())?new Date(value).toISOString():null;
   // Restoring stored output is not a new completion. Unknown historical times
   // stay unknown instead of using this browser's current wall clock.

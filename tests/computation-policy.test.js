@@ -29,7 +29,7 @@ test('reservation atomically enforces concurrency, budgets and stable idempotenc
   const {workspace,policy}=setup();
   const first=reserveComputation(workspace,'u',request(policy));
   assert.equal(reserveComputation(workspace,'u',request(policy)).existing,true);
-  assert.throws(()=>reserveComputation(workspace,'u',request(policy,'request_002')),/concurrency/);
+  assert.throws(()=>reserveComputation(workspace,'u',request(policy,'request_002')),/outstanding/);
   first.run.status='completed';reserveComputation(workspace,'u',request(policy,'request_002')).run.status='completed';
   assert.throws(()=>reserveComputation(workspace,'u',request(policy,'request_003')),/exhausted/);
 });
