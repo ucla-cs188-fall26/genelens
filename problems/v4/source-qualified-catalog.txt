@@ -1,5 +1,11 @@
 AUT04 explicit catalog source identity correction
 
+Concrete defect: catalog preset de-duplication and server track reuse compared
+only the provider-facing track ID. A retained hg38 source prevented explicitly
+adding the same provider ID while browsing supported mm39, or reused old hg38
+metadata. Fix25ad782 separates current catalog selection from local presentation
+updates; preserving the old pin must not block a distinct assembly source.
+
 Legacy workspace IDs remain unchanged. Explicit catalogSelection:true requests
 resolve authoritative assembly/hub catalog metadata. New local source IDs are
 SHA256-derived from assembly/provider/catalog/native-track/declared-sample and
@@ -25,3 +31,13 @@ Browser two-layout test uses explicit synthetic catalog HTTP fixtures to isolate
 UI source/sample/pin behavior; actual server resolution is independently tested.
 Browser execution pending. No migration, provider request or scientific work is
 performed merely by importing the new helpers.
+
+Verification boundary: focused18/18 pass690.2533ms across
+tests/evidence-source-identity.test.js, evidence-routes.test.js,
+evidence-viewport.test.js, archive-track-source.test.js, project-archive.test.js.
+Root current25ad782 full Node792/792 pass5000.9991ms. Integrated build58306 is
+running at this checkpoint; no build result claimed here. New two-layout
+v4-source-qualified-catalog browser cases are authored/syntax-checked, not run.
+UI cases use explicit mocked catalog/event HTTP fixtures, not live provider
+certification; actual server qualification/settings behavior has route coverage.
+Older3f full384 and0e resource/lifecycle reports do not include this fix.

@@ -13,6 +13,10 @@ Test names below refer to e2e/ unless prefixed tests/. All AC01–27 map respect
 to AUT01–27. Layout and cross-cutting mappings are explicit below.
 
 Checkpoint boundary (do not combine different runtimes into one certification)
+- Current source25ad782: root full Node792/792 pass5000.9991ms; integrated
+  build58306 running at this checkpoint. AUT04 source-qualified selection and
+  native selection fixes are newer than the frozen browser results below.
+  New catalog browser2 remain pending; no new full-browser claim.
 - Runtime 3f074c9: 783 Node tests pass; production build 19.66s;
   index-DXiaOSed / Scene-C3xB7q9_. Original scene diagnostic 4 complete, separate
   stationary-hover Html diagnostic 2 complete, and focused regression 37 pass.
@@ -49,6 +53,10 @@ AC03 AUT03 I/D — Edited/annotated construct A survives browsing B and return:
   v4-continuity, v4-reference-ownership.
 AC04 AUT04 I/P — Catalog/sample/support/source controls and validated adapters:
   v4-evidence, tests/evidence-routes. Not exhaustive live hub/schema metadata.
+  Source-qualified selection25ad782 fixes same-ID cross-assembly reuse and
+  preserves legacy IDs/pins/samples; UI/server Core selector is shared. Focused
+  route/identity/archive18 pass; new both-layout catalog2 browser pending.
+  See source-qualified-catalog.txt. Status remains I/P, not upgraded by units.
 AC05 AUT05 I/D — Enabled evidence source identity and viewport loading:
   v4-evidence, tests/evidence-viewport/cache/broker; no implicit DNA replacement.
 AC06 AUT06 I/D — Bounded completion/retry and honest coverage:
