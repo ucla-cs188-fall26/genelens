@@ -17,6 +17,7 @@ import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplaySegments,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 import SceneInteraction from "./SceneInteraction.jsx";
+import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
 import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
@@ -849,8 +850,9 @@ export default function GenomeScene(props) {
   };
   const recordLocation=(feature,position,anchorCoordinate)=>level!=="sequence"&&position?position:[localXAtCoordinate(Number.isFinite(anchorCoordinate)?anchorCoordinate:(feature.start+feature.end)/2,props.view)*(props.strand==="-"?-1:1),position?.[1]||0,position?.[2]||0];
   return lost ? (
-    <div className="scene-fallback" role="alert">
-      <p>3D context unavailable. Your sequence and annotations remain saved.</p>
+    <div className="scene-fallback">
+      <p>3D context unavailable. Your working sequence and draft remain available in the conventional editor.</p>
+      <GraphicsRecoveryNotice onKeep={props.onKeepConventional}/>
       <button onClick={()=>props.onContextLost?.()}>Open conventional browser</button>
       <button onClick={()=>{setLost(false);props.onContextRestored?.();}}>Retry 3D</button>
     </div>

@@ -20,3 +20,12 @@ Verification pending: unchanged A25 bothlayouts, plus maximum dockheight and
 mobile pointer reachability. Passing default desktop is not universal viewport
 certification; the separate graphics notice may need further small-screen layout.
 Evidence: test-results/v4-graphicsdiag-snLlOBMm-report.json and retained trace.
+
+Follow-up890da7d: unchanged A25 both layouts and maximum-height desktop dock
+both pass (4/6 recovery cases). Both390x844 mobile cases fail actual pointer-hit
+reachability: the separately positioned graphics notice covers Retry3D.
+Second correction places GraphicsRecoveryNotice in normal flow inside each
+recovery fallback (context loss and renderer boundary). The recovery region
+reserves the dock's bottom offset as well as its maximum50%height and scrolls
+its contents. The notice can no longer independently float over the retry action.
+Latest source requires a new build and unchanged desktop/mobile recovery checks.

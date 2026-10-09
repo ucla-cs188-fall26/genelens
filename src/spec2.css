@@ -30,9 +30,16 @@
 .spec2-app .scene-with-dock .scene-fallback {
   /* The dock can occupy half the viewport. Keep the recovery actions together
      above it instead of distributing implicit grid rows across the full scene. */
-  height: 50%;
+  height: calc(50% - 40px);
+  align-content: start;
   padding: 16px 12px;
   overflow: auto;
+}
+.spec2-app .scene-fallback .graphics-recovery {
+  position: static;
+  max-width: 440px;
+  box-shadow: none;
+  margin: 0;
 }
 .spec2-app .anchored-note-editor { position: absolute; z-index: 28; top: 180px; left: 64px; width: 280px; max-width: calc(100% - 90px); background: var(--panel-surface); color: var(--panel-text); border: 1px solid #f6bd60; padding: 12px; border-radius: 6px; }
 .spec2-app .anchored-note-editor header { display: flex; justify-content: space-between; align-items: center; }
@@ -83,6 +90,7 @@
   .spec2-app .exact-tools { top: 110px; right: 8px; max-height: 52%; }
   .spec2-app .first-use-hints { left: 8px; bottom: 100px; }
   .spec2-app .studio-bottom-dock { left: 8px; right: 8px; bottom: 102px; }
+  .spec2-app .scene-with-dock .scene-fallback { height: calc(50% - 105px); }
 }
 .spec2-app .studio-bottom-dock .stream-note { position: static; flex-shrink: 0; max-width: none; margin: 4px 10px; z-index: auto; }
 .spec2-app .dock-reference-preview { padding: 8px 12px; font-size: 12px; flex-shrink: 0; }

@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
+import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import {
   Dna,
   BrainCircuit,
@@ -148,6 +149,7 @@ class SceneBoundary extends React.Component {
     return this.state.error ? (
       <div className="scene-fallback">
         3D rendering failed. The 2D sequence browser remains available.
+        <GraphicsRecoveryNotice onKeep={this.props.onKeep}/>
         <button onClick={()=>{this.setState({error:false});this.props.onRetry?.();}}>Retry 3D renderer</button>
       </div>
     ) : (
@@ -1775,7 +1777,7 @@ export default function App() {
                 </div>
               }
             >
-              <ResearchPanel workspaceId={work.id} state={historyIndex===null?work.state:state} onRecord={recordAnalysis} onError={fail} readOnly={historyIndex!==null}
+              <ResearchPanel replayRevision={historyIndex} workspaceId={work.id} state={historyIndex===null?work.state:state} onRecord={recordAnalysis} onError={fail} readOnly={historyIndex!==null}
                 onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
                 onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
                 onFocus={target => { if (target.assembly && target.assembly !== state.genome || target.contig && target.contig !== state.chrom) { fail("Open the result's source sequence before focusing this evidence."); return; } updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}/>
@@ -1806,7 +1808,7 @@ export default function App() {
                 </div>
               }
             >
-              <OptimizationPanel
+              <OptimizationPanel replayRevision={historyIndex}
                 state={historyIndex===null?work.state:state} workspaceId={work.id} selection={range} readOnly={historyIndex!==null}
                 transcript={compatibleTranscript}
                 onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal}
@@ -1977,7 +1979,7 @@ export default function App() {
                         )}
                       </span>
                     </div>
-                    <SceneBoundary onFailure={() => { setGraphicsLost(true);window.dispatchEvent(new Event('biolens-renderer-failed')); }} onRetry={()=>{if(activeDockDraft()||localDraft?.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);setGraphicsLost(false);}}>
+                    <SceneBoundary onKeep={()=>setDockOpen(true)} onFailure={() => { setGraphicsLost(true);window.dispatchEvent(new Event('biolens-renderer-failed')); }} onRetry={()=>{if(activeDockDraft()||localDraft?.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);setGraphicsLost(false);}}>
                       <Suspense
                         fallback={
                           <div className="scene-fallback">
@@ -1986,6 +1988,7 @@ export default function App() {
                         }
                       >
                         <GenomeScene
+                          onKeepConventional={()=>setDockOpen(true)}
                           workspaceId={work.id}
                           onCardPlacementChange={(key,position)=>setPresentation(old=>{const cardPositions={...old.cardPositions};if(position)cardPositions[key]=position;else delete cardPositions[key];return {cardPositions};})}
                           state={sceneState}
@@ -2048,7 +2051,6 @@ export default function App() {
                         if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
                         return action("freeformAnnotation", payload);
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
-                    {graphicsLost && <div className="graphics-recovery" role="alert">Graphics are unavailable. A temporary conventional editor is open; your saved dock arrangement is unchanged.<button onClick={() => { setDockOpen(true); }}>Keep conventional browser open</button></div>}
                     {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={noteEditor} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
                     {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence") && <section className="scene-sequence-lens" aria-label="Local sequence lens"
                       style={{ left: editAnchor?.visible ? Math.max(60, Math.min(editAnchor.x - 220, (sceneElement.current?.clientWidth || 1000) - 480)) : 64,
