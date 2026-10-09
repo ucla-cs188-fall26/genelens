@@ -47,9 +47,11 @@ Acceptance map
 A01: App layout-preferences + scene shell/save-state/address implement entry;
   spec2-immersive asserts collapsed dock/local lens. V4 fresh Studio default is
   intentional; do not flag absence of immersive default as inherited regression.
-A02: browse/working separation and reference ownership in App; v4-reference-
-  ownership asserts B cannot reuse A editing context. Exact edit+note A/searchB/
-  returnA journey is stronger than that test, so retains compound verification gap.
+A02: Exact edit+note A/searchB/returnA now passes both layouts on a5b59a4.
+  Test210cae8 uses actual native edit/note controls and real server persistence;
+  only external reference transport is simulated. Exact DNA, reference,
+  sequenceRevision, annotations and single-edit history survive returning A.
+  test-results/v4-browse-return-D_MYpb5s-a5b59a4-report.json:2/2,9.1seconds.
 A03: scene-targets ownership and v4-reference-ownership explicitly block reference
   editing until a working copy. Both-layout indel-domain-pan checks now pass on
   frozenQ5gWOK9Y:exact working insertion text, native edit and outside-reference
