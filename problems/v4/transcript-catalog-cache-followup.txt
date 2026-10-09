@@ -1,0 +1,42 @@
+Edit-path catalog cache correction
+=================================
+Worker/request inspection of v4-schema2-CJiEwO_F-db464f1-report.json found
+exactly one worker send inside each of40edit windows. Draft->authoritative
+acknowledgment therefore did not cause an extra numerical request in these
+windows. IDs often advance3 because preparation Home/selection changes also
+request summaries outside edit windows; those requests are not duplicate edits.
+
+Illustrative original diagnostic windows, relative to trusted edit start:
+operation7: POST64.6..108.3ms; worker send93.4/done122.3; feedback138.
+operation15: POST49.9..97.7; worker87.9/111.0; feedback124.2.
+operation55: POST47.5..83.8; worker72.7/93.8; feedback106.1.
+Worker send/done is transport roundtrip, not isolated worker CPU. The major
+ordinary slow-edit delay precedes send, not just the motif computation itself.
+The initial report's prior-identity fixture issue is superseded by corrected
+v4-schema2-validprior-CJiEwO_F-db464f1-report.json (same runtime, test9ab5f62):
+100valid windows,40edits; feedback p95120.2/108.7ms; edit RAF<=33ms
+91.75/90.72%; other phases>=99.3%. These four metric failures remain baseline.
+
+Concrete redundant source path: App recomposes data.tracks on automatic-result
+publication/invalidation. createTranscriptCatalogReader formerly cached only
+the entire tracks array, then flatMapped and reparsed every feature when that
+outer array changed. Unchanged loaded gene/signal arrays therefore got reparsed
+when an automatic motif track appeared/disappeared or its result changed.
+Existing17182bb CPU profile sampled transcriptModel -> catalog map ->
+AutomaticAnalysis during typing; this is observed work, not assumed huge UI.
+
+Reader now has a private WeakMap keyed by each immutable features array. Only
+new feature arrays are parsed. The outer catalog still retains just one ordered
+snapshot, and weak keys do not deliberately retain dormant evidence sources.
+Exact feature/source/version replacement invalidates parsing; same arrays use
+the same immutable models. Selection/source filtering remains unchanged.
+Model order and duplicates are preserved; reader instances never share caches.
+In-place mutation remains unsupported under the existing immutability contract.
+
+Eight catalog/key tests pass90.1ms. A2002feature fixture parses2002initially,
+then only1new automatic feature on track insertion, zero on its removal, and
+only2when the gene feature array is replaced with a changed source version.
+Independent original pipeline comparison covers source/isoform precedence,
+order/duplicates/sparse arrays, reader isolation and unchanged prior snapshots.
+No browser/build or performance claim accompanies this patch. A new frozen
+run is necessary to measure whether reduced parsing materially affects p95.

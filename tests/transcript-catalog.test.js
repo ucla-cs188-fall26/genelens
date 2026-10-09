@@ -19,7 +19,7 @@ test('caret selection changes never reparse an unchanged catalog; a new evidence
   const refreshed=structuredClone(tracks);refreshed[0].features[0].sourceVersion='v2';
   const updated=read(refreshed);assert.equal(calls,6);assert.equal(updated[0].sourceVersion,'v2');
   assert.notEqual(updated,first);assert.equal(read(refreshed),updated);
-  assert.deepEqual(read([]),[]);assert.equal(read(tracks)[0].sourceVersion,'v1');assert.equal(calls,9);
+  assert.deepEqual(read([]),[]);assert.equal(read(tracks)[0].sourceVersion,'v1');assert.equal(calls,6);
 });
 
 test('split catalog parsing matches original source/version/isoform precedence and scope selection',()=>{
@@ -39,4 +39,35 @@ test('legacy genePred selection is parsed from original evidence and preserved a
   assert.equal(selected.format,'genePred');
   const output=selectTranscriptCatalog([],selected,scope);
   assert.equal(output[0],selected);assert.deepEqual(output[0].exons,[{start:10,end:30},{start:50,end:90}]);
+});
+
+test('automatic-result track changes reuse immutable evidence arrays and parse only replaced features',()=>{
+  const calls=[],read=createTranscriptCatalogReader(feature=>{calls.push(feature);return transcriptModel(feature);});
+  const genes=Object.freeze([Object.freeze(model('a')),Object.freeze(model('b'))]);
+  const signal=Object.freeze(Array.from({length:2000},(_,i)=>Object.freeze({name:'signal-'+i,value:i})));
+  const first=read([{id:'genes',features:genes},{id:'signal',features:signal}]);assert.equal(calls.length,2002);
+  const motif=Object.freeze({name:'motif',start:10,end:12});
+  const updated=read([{id:'genes',features:genes},{id:'signal',features:signal},{id:'automatic',features:[motif]}]);
+  assert.deepEqual(updated,first);assert.equal(calls.length,2003);
+  assert.deepEqual(read([{id:'genes',features:genes},{id:'signal',features:signal}]),first);assert.equal(calls.length,2003);
+  const changed=Object.freeze([{...genes[0],sourceVersion:'v2'},genes[1]]);
+  const refreshed=read([{id:'genes',features:changed},{id:'signal',features:signal}]);
+  assert.equal(calls.length,2005);assert.equal(refreshed[0].sourceVersion,'v2');assert.equal(first[0].sourceVersion,'v1');
+  assert.deepEqual(read([{id:'genes',features:genes},{id:'signal',features:signal}]),first);assert.equal(calls.length,2005);
+});
+
+test('per-array cache preserves order, duplicates, sparse arrays and reader/source isolation',()=>{
+  const a=Object.freeze(model('same','v1')),b=Object.freeze(model('same','v2'));
+  const features=Object.freeze([a,,b,a]),other=Object.freeze([model('other','v3','chr2')]);
+  const read=createTranscriptCatalogReader(transcriptModel);
+  const tracks=[{features},{features:other},{features}];
+  assert.deepEqual(read(tracks),tracks.flatMap(track=>track.features).map(transcriptModel).filter(Boolean));
+  assert.deepEqual(read([{features:other},{features}]),[other[0],a,b,a]);
+  assert.deepEqual(read([]),[]);
+  assert.deepEqual(read([{features}]),[a,b,a]);
+  const otherReader=createTranscriptCatalogReader(feature=>({...transcriptModel(feature),testReader:'different owner/context'}));
+  assert.equal(otherReader([{features:[a]}])[0].testReader,'different owner/context');
+  assert.equal(read([{features:[a]}])[0].testReader,undefined);
+  const prior=read([{features}]);read([{features:other}]);assert.deepEqual(prior,[a,b,a]);
+  assert.deepEqual(read([{features:a}]),[a]);
 });
