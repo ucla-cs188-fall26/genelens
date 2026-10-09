@@ -17,10 +17,10 @@ test('guarded draft acceptance covers stale ownership/replay/source, recovery an
   assert.equal(stored,'unset');assert.equal(clears,0);
   assert.equal(acceptEditorDraft({...options,draft:{...draft,status:'recovered',sequenceRevision:null}}),true);assert.equal(shown,null);assert.equal(publisher.getLatest('A'),result);
   actualContext={...context,sequence:draft.sequence,revision:'draft1'};
-  assert.equal(acceptEditorDraft({...options,draft:null}),true);assert.equal(stored,null);assert.equal(clears,2);
+  assert.equal(acceptEditorDraft({...options,draft:null}),true);assert.equal(stored,null);assert.equal(clears,1,'already-enqueued literal clear need not be repeated on discard');
   actualContext={...context,domain:'reference'};shown=result;
-  assert.equal(acceptEditorDraft({...options,draft}),true);assert.equal(shown,result);assert.equal(clears,2);
-  actualContext={...context};assert.equal(publisher.invalidateDraft(context),false);assert.equal(clears,2);
+  assert.equal(acceptEditorDraft({...options,draft}),true);assert.equal(shown,result);assert.equal(clears,1);
+  actualContext={...context};assert.equal(publisher.invalidateDraft(context),false);assert.equal(clears,1);
 });
 test('mounted same-event draft and urgent clear commit together; suspended prior ready cannot return and archive retains original lineage',async()=>{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;

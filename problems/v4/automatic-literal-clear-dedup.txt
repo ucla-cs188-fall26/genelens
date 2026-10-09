@@ -1,0 +1,29 @@
+Literal draft clear deduplication, 2026-10-09
+
+Observed c89 PHASE evidence (root analysis): child pending publication was
+followed by an App body without a commit despite same-event draft invalidation.
+Storage reads/writes were not dominant; this change does not alter retention.
+
+Retained old publisher fixture provides a real React/Fiber control. A harness
+performs literal same-event draft clear, committed context reconciliation and
+child passive publish(null,pending). App-like body count falls 2 -> 1 with ready
+prior output, and 3 -> 2 with a suspended prior ready; commit count stays 1 -> 1
+in both. This proves redundant render elimination in the harness, not browser
+latency or a native EventTiming target result.
+
+Only an enqueued literal null establishes the new proof flag, initially false.
+Repeated invalidateDraft still increments generation. Pending null publication
+still changes latest and generation. Reconciliation still increments generation
+when required. Setter calls alone are omitted when the literal clear already
+supersedes presentation. Every accepted nonnull publication resets the flag
+before invoking the scheduler. Rejected publications leave it untouched.
+Conditional reconciliation and guarded publish(null) do NOT establish proof:
+their updater may preserve compatible previous state or be generation-rejected.
+No mutable bookkeeping occurs inside React state updater callbacks.
+
+Tests preserve source/version/owner/replay/archive and suspended/eager rebase
+checks, explicit delayed scheduler callbacks, subsequent ready output, and
+compatible previous presentation during conditional reconciliation. An existing
+setter-count assertion changed from two clears to one on recovered-draft discard;
+draft, historical result and visible state assertions remain intact.
+No browser/build/full suite run by this agent. No scientific/persistence changes.

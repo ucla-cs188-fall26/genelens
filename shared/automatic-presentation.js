@@ -38,7 +38,7 @@ export function captureAutomaticEvidence(publisher,owner,context,overview){
 
 /** Immediate scientific snapshot; only its UI presentation may be interruptible. */
 export function createAutomaticPublisher({setPresentation,transition,readContext}){
-  let latest=null,generation=0;
+  let latest=null,generation=0,literalClearEnqueued=false;
   const compatible=(result,context)=>!result||!!context&&context.historyIndex===null&&result.owner===context.owner&&result.source?.sequence===context.sequence&&result.source?.genome===context.genome&&result.source?.chrom===context.chrom&&result.source?.start===context.start&&result.source?.domain===context.domain&&result.source?.revision===context.revision&&(result.source?.sourceVersion??null)===(context.sourceVersion??null);
   return {
     invalidateDraft(next){
@@ -48,12 +48,18 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
         typeof next.sequence!=='string'||next.sequence===context.sequence&&next.revision===context.revision)return false;
       // Same-event presentation invalidation, without deleting historical output
       // or speculatively changing the last committed publication context.
-      ++generation;setPresentation(null);return true;
+      ++generation;
+      if(!literalClearEnqueued){literalClearEnqueued=true;setPresentation(null);}
+      return true;
     },
     publish(result,status){
       const context=readContext();
       if(!compatible(result,context))return;
       latest=result;const token=++generation;
+      // Only a literal urgent clear proves the pending presentation is null.
+      // A conditional reconciliation updater may preserve compatible state.
+      if(result)literalClearEnqueued=false;
+      else if(literalClearEnqueued)return;
       const apply=()=>setPresentation(previous=>token===generation&&compatible(result,readContext())?result:previous);
       if(result&&status==='ready')transition(apply);else apply();
     },
@@ -62,7 +68,7 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       // explicit urgent clear must supersede that queued presentation too.
       if(latest&&!compatible(latest,readContext())){
         ++generation;
-        setPresentation(previous=>previous&&!compatible(previous,readContext())?null:previous);
+        if(!literalClearEnqueued)setPresentation(previous=>previous&&!compatible(previous,readContext())?null:previous);
       }
     },
     getLatest(owner){return latest?.owner===owner?latest:null;},
