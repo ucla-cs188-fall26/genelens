@@ -92,6 +92,7 @@ import { locationPreview } from '../shared/location-preview.js';
 import { resultLayers } from '../shared/result-layers.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy } from '../shared/session-resume.js';
+import { withJoinedWorkspace } from '../shared/workspace-entry.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
   TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
@@ -660,6 +661,10 @@ export default function App() {
         const join = new URLSearchParams(location.search).get("invite");
         if (join) {
           w = await api("/join", { invite: join });
+          // The pre-join list cannot contain a newly granted workspace. Use the
+          // successful join response directly; a second list request must not
+          // turn successful entry into an apparent failure when offline.
+          ws = withJoinedWorkspace(ws,w);
           history.replaceState(null, "", location.pathname);
         } else if (ws.length) {
           const last = readLocal(`biolens:resume:${me.id}`);
