@@ -5,8 +5,18 @@ Newest runtime integration: f59928c, index-ChgKNrvN / Scene-CdLXPhUg.
  Root717Node tests pass4667.9996ms; production build18.61s. Exact acknowledged
  draft cleanup now batches with accepted document publication. Existing operation
  IDs distinguish newer queued drafts even when their text matches an older ack;
- durable recovery and request ordering are unchanged. Focused browser recovery
- and quiet performance verification are pending; no latency improvement claimed.
+ durable recovery and request ordering are unchanged. Frozen focused recovery
+ 40774 passes14/14 in34051.188ms; independent exact-single-pass checks pass.
+ Quiet production-compact native99786: Studio typing48ms (upper52), dock64ms
+ (upper68), Immersive typing120ms (upper124); strict gate EXIT1.
+ Quiet compact schema64133:100valid windows, feedback64.7/66.5ms passes100ms;
+ editRAF Studio0.9292929293 fails0.95, Immersive0.950166113 passes this sample.
+ Strict schema gate EXIT1, independently repeated by root. Reports use prefixes
+ v4-ackfocus-, v4-nativecompact-, v4-schemacompact-ChgKNrvN-f59928c.
+ All runners terminal. Subsequent source review found coalesced collaborator
+ acknowledgment can retain an already-saved draft, and editor pending completion
+ can miss authoritative text reconciliation. Fix and browser coverage in progress;
+ the14 focused cases do not prove these newly identified scenarios correct.
  Previous archive/full-suite and quiet performance results below retain their
  original build scope. See compact-frame-trace-9637db9.txt and
  tests/acknowledged-local-draft.test.js for trace and lifecycle coverage.
