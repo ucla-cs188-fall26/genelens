@@ -1,6 +1,15 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+New open AUT22/AC22 freshness defect: baselinec89 real-browser raycast diagnostic
+ observes a disabled automatic guide still pickable for one sampled RAF after
+ local analysis is committed pending AND null output has already published.
+ Both layouts reproduce; next sample removes it. This is a scene-bridge
+ eligibility gap, not proof of stale physical pixels. Source fix/verification
+ pending; older eventual-state passes do not establish transition atomicity.
+ Report:test-results/v4-scenepublication-Cv1bYjaf-c89fcc1-report.json (4/4 complete
+ diagnostics, no caps/errors/drops, software renderer). Laterc5 clear-dedup
+ targets redundant draft render work and does not claim to fix this defect.
 Latest measured draft-batch runtime60fe9cc/source342e600: C8eAhSmT/IqxnqxP8,
  root770Node5239.2028ms/build19.39s. Original focus71411:21pass/2fixture failures
  (archive dialog occluded recovery export); test-only9e803e1 closes that dialog
