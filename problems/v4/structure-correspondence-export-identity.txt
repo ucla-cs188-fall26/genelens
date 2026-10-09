@@ -20,3 +20,17 @@ reference-only/missing context, explicit alignment, missing coordinate metadata,
 inserted source-null bases, full interpretation retention, detached snapshots
 and JSON roundtrip. Browser verification is separate; the currently running
 frozen full suite cannot certify this later source change.
+
+Verification checkpoint (1958368 runtime, b5482ab browser tests)
+Root independently ran the three focused export unit tests: 3/3 pass,
+90.5356 ms. Source review confirms the actual export button passes the same
+current context used by StructureMapping, plus the current workspace ID; saved
+retrieval evidence remains a separate field. The new browser file has two
+layout cases using parsed GFF transcripts txA and txB encoding the same MGA
+protein. It switches the actual Preferred transcript control and waits for
+visible correspondence at working/source bases 12,13,14 before exporting B.
+It asserts unchanged retrieved evidence and coordinate map, including missing
+residue 2, one retrieval, and no DNA edits. API transport is mocked, including
+workspace persistence; transcript interpretation and mapping are production
+worker/UI paths. This is not a real-server or live-provider test.
+Browser execution and production build for this runtime remain pending.
