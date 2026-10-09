@@ -1,6 +1,15 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Current selection-only partial runtime c189a52, test harness HEAD304b80a:
+ root repeated full Node suite:761/761 pass, zero failures/skips,4946.7032ms.
+ Previous build19.52s:index-CMiBhUpj/Scene-B1Jw1RDd/Training-Dc57ncDZ;
+ worker-C293VYb6. Ready selection-independent layers can remain visible during
+ selection refresh; range-dependent summaries/guides/primers stay pending or
+ stale, with immediate failure/source/refresh/replay invalidation. See
+ selection-only-partial-binding.txt. Real-browser verification and quiet latency
+ measurement of this runtime remain pending. The full376 browser result below
+ belongs to118c, not this revision. No new AC42 completion or speedup claim.
 Latest per-track projection runtime4a87d0e: index-D03sH-WK/Scene-Uatd_H-K,
  root754Node pass5052.8766ms/build19.96s. Focus27544 passes22/22. Quietforward
  compact47045: native40complete typing72/112ms upper76/116 stillfails50ms,
