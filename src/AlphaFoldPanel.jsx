@@ -117,6 +117,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
         finally { await workspaceJobs.refresh(work.id); }
       })}>Find similar proteins</button>
       {searchJobs.map(job => <article key={job.id}><strong>BLAST: {job.status}</strong>
+        {typeof job.sequence==='string'&&<button onClick={()=>download('blast-'+job.id+'-query.json',JSON.stringify({jobId:job.id,sequence:job.sequence,database:job.database,provider:job.provider,inputHash:job.inputHash,historicalObservation:job.historicalObservation,limitations:'Stored query only. Contact email and unspecified request fields are not reconstructed.'},null,2))}>Export stored search query</button>}
         {readOnly&&<HistoricalJobNotice job={job}/>}
         {job.error && <p>{job.error}</p>}
         {job.noHits && <p>No significant hits reported by BLAST.</p>}
@@ -163,6 +164,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
       {!readOnly&&!config?.cancellationSupported&&<p>The configured AlphaFold3 adapter has not declared cancellation support. Manage running jobs at the original provider.</p>}
       {cancelMessage&&<p role="status">{cancelMessage}</p>}
       {jobs.map(job => <article key={job.id}><strong>{job.input?.name || "AF3 job"}: {job.status}</strong>
+        {job.input&&<button onClick={()=>download('af3-'+job.id+'-input.json',JSON.stringify({jobId:job.id,input:job.input,inputHash:job.inputHash,historicalObservation:job.historicalObservation},null,2))}>Export stored job input</button>}
         {readOnly&&<HistoricalJobNotice job={job}/>}
         {!['completed','failed','cancelled'].includes(job.status)&&<button disabled={readOnly||!!cancellingJob||!config?.cancellationSupported||['requested','unknown'].includes(job.cancellation?.status)} onClick={()=>cancelJob(job)}>Request cancellation of {job.input?.name||job.id}</button>}
         {job.cancellation&&<p>Cancellation {job.cancellation.status}; confirmed cancellation is separate from a request. {job.cancellation.error}</p>}
