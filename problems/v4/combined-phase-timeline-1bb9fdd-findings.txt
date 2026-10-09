@@ -1,0 +1,54 @@
+Same-capture attribution, 2026-10-09
+
+test-results/v4-phasetimelinecompact-Dgo3tktc-1bb9fdd-report.json; runtime1bb9fdd,
+test overlay1d961a4. Trace18,186,860bytes, complete/EOF/no errors/truncation/loss.
+Native160 callbacks; runtime915render/583commit/381trigger/39worker, no drops or
+errors, attributionComplete=true. Diagnostic only, not quiet performance.
+UserTiming offset median473871096.398ms, range.308..492ms (~0.184ms spread).
+First Immersive trusted mark ts473878021085us,pid34352,main tid25868.
+
+First Immersive same-capture task-to-component association (relative ms):
+0.274..9.875 ReactDOM root microtask: App2.4ms, Automatic2.0, editor0.1,
+  their commits through9.41; pending result publication9.81.
+9.922..13.382 Fiber root microtask: Molecule0.2ms, BasePairs below0.1ms.
+18.596..36.356 ReactDOM discrete input wrapper:
+  editor retain18.81..26.31 (7.5ms); prepare26.31..26.41;
+  draft App2.4ms, Automatic2.0, editor0.2, commits through36.11.
+36.425..40.122 Fiber root microtask: Molecule0.8ms/BasePairs0.1ms.
+64.618..74.306 ReactDOM ack microtask: App3.4ms, Automatic1.1, editor0.2,
+  commits through74.11; no second ack cleanup commit.
+76.353..83.379 shared Scheduler callback contains Molecule1.2ms/BasePairs0.
+91.271..94.011 shared Scheduler contains Automatic0.8/editor0.4 +commits.
+97.564..102.677 shared Scheduler contains ready App2.8/Automatic0.4.
+102.880..108.291 continuation contains GenomeScene/editor +App commit108.21.
+108.651..111.947 contains App-only body3.1ms, no matching App commit.
+112.222..116.466 contains Molecule0.9/BasePairs0.
+
+Thus shared Scheduler late work includes BOTH DOM root and Fiber root, not
+exclusively one. Body presence is proven; uninstrumented child reconciliation and
+effects cannot be assigned exclusive CPU from these markers. Do not sum bodies
+with enclosing callback durations. The callbacks' thread durations closely track
+their wall durations, consistent with active thread work, not a GPU-only wait.
+
+Representative input capture/bubble spans from this exact run:
+                   input     retain    App body   Automatic   Fiber flush
+Studio key5        25.1ms     7.0       2.6        1.5         4.3
+Studio key9        23.9       7.4       2.5        1.5         4.2
+Immersive key0     24.0       7.5       2.4        2.0         3.7
+Immersive key3     22.3       6.7       2.5        1.3         3.7
+Immersive key1      6.7       1.8       0.8        0.7         1.0
+Immersive key5      5.8       1.9       0.6        0.5         0.9
+Multiple distinct synchronous sections slow together; these data do not prove
+one component alone explains the bimodality, and changing first-key setup is not
+an acceptable workaround.
+
+Bounded next source investigation: unchanged evidence-lane instance/gene-marker
+subtree during base selection. Existing projection reader retains identical
+tracks/features when selection does not match evidence, but children have no memo
+boundaries and receive newly created event callbacks. Mounted exact-prop tests
+could establish avoidable repeated traversal before implementing memoization with
+committed-current callback delegates. Do not memoize away changed sequence,
+source provenance, scales, row priorities, selected evidence or actual base
+selection colors. Changed ack track identity must still invalidate. Whole
+Molecule memo cannot skip required draft/ack/ready source changes. No source fix
+or performance gain is claimed by this report.
