@@ -1,0 +1,28 @@
+Native selection synchronization correctness discriminator
+
+Run only when the browser owner schedules an isolated server and no quiet timing:
+  node problems/v4/probe-native-selection.mjs http://127.0.0.1:3125
+The script creates four disposable guest workspaces via the actual API; it never
+changes application source or the EventTiming workload. Output is JSON stdout.
+No run has been performed by the author. node --check is syntax validation only.
+
+Each layout/strand uses a full 96-base visible textarea. A trusted keyboard
+Control+Home/Shift+Right range is a positive control with exact reverse/canonical
+mapping. Then native select + selectionchange events and canonical label changes
+are observed around programmatic setSelectionRange(4,7), with NO subsequent typing.
+All observations have bounded arrays and explicit drop counts. A two-second stale
+range is reported as timeout-stale-canonical-range, never missing/fast success.
+Setup/control failures are incomplete and exit nonzero. Stale outcomes are valid
+diagnostic observations, not automatically implementation bugs or performance data.
+
+Reject adding a native select listener if current no-typing cases already sync.
+If they fail, inspect event ordering first: a native select event without canonical
+publication suggests a missing native path; absence of select/selectionchange does
+not prove React ignored an event. Browser-generated isTrusted after programmatic
+selection does not make the initiating action trusted/assistive input.
+
+Remaining guards require separate targeted tests before any listener change:
+application-generated caret updates, clipped logical targets/full replacement,
+IME/candidate selection, real pointer drag, physical assistive technologies,
+window/owner/revision changes and transaction grouping. The current diagnostic
+does not fabricate their expected behavior or modify benchmark preparation waits.
