@@ -40,3 +40,25 @@ Original provider-input/query export assertions require a newer9a72614 build.
 This is not complete A21 certification. Pretrained conversation/result persistence
 and durable computation recovery are still being implemented; no legacy history
 will be invented. Performance target remains unfulfilled.
+
+Superseding pretrained implementation checkpoint da06bd1 / tests29e993c
+Manual pretrained inference now reserves a durable computation identity before
+execution, retains resolved original inputs and producer/requester provenance,
+and persists output before appending its deterministic historical analysis event.
+Same-ID retry and event-persistence recovery reuse stored output, not inference.
+Unknown execution refuses automatic resubmission; unrelated event-ID collisions
+are rejected. Live conversation drafts remain separate from immutable run records.
+Historical playback shows only recorded results in the selected historical state;
+legacy panel-only responses remain explicitly unavailable.
+17focused tests and4additional input/history tests passed. Full605tests passed
+on29e993c. A build overlapping new diagnostic edits was discarded as a release
+checkpoint; no matching-source browser certification was inferred from it.
+After opt-in trigger instrumentation a5b59a4, full606tests pass4174.3172ms.
+Clean matching a5b59a4 production build passes18.47seconds:
+index-D_MYpb5s / GenomeScene-BBdt3inY / TrainingPanel-B9hA4pDm /
+AlphaFoldPanel-CKiW8VmB. New pretrained browser cases and original AFinput
+exports await execution on this build. No real Python inference was executed
+by these injected tests.
+The pretrained late-response refresh guard is defense-in-depth: existing global
+monitor suspension already prevents reads in settled replay. No reproduced
+settled-replay network leak is claimed. Performance remains an open requirement.

@@ -51,8 +51,12 @@ A02: browse/working separation and reference ownership in App; v4-reference-
   ownership asserts B cannot reuse A editing context. Exact edit+note A/searchB/
   returnA journey is stronger than that test, so retains compound verification gap.
 A03: scene-targets ownership and v4-reference-ownership explicitly block reference
-  editing until a working copy. Coordinate-model tests cover inserted source-null
-  segments; not a complete arbitrary pan-across-indel browser equivalence proof.
+  editing until a working copy. Both-layout indel-domain-pan checks now pass on
+  frozenQ5gWOK9Y:exact working insertion text, native edit and outside-reference
+  ownership assertions. Initial fixture400 was corrected with a checksummed
+  reference-shaped archive, not by relaxing source validation. Report:
+  test-results/v4-indelfixed-Q5gWOK9Y-b807996-report.json (2/2,8.5seconds).
+  This tests the declared fixture, not every arbitrary structural edit.
 A04: coordinate-model equal replacement test plus boundary-substitution tests
   assert stable coordinates and changed sequence state. Implemented.
 A05: App remote target remapping; v4-compound-recovery follow/reconnect case asserts
