@@ -1233,3 +1233,36 @@ Motif controls checkpoint8a65404
   OverallAUT42 remains incomplete owing both discrete and frame requirements.
   Rootquiet clearance sent at terminal; noactivebrowser remains.
     test-results/v4-schema2-39lTfkwa-8a65404-report.json
+
+Baseline cache and reference-only scan checkpoint 8c3bd57
+  Exact immutable archive 8c3bd57, including baseline LRU 400c1ad, with
+  index-Bw5oeZs7 / GenomeScene-vGBZEQR5 / TrainingPanel-xxJhystd /
+  automatic-analysis.worker-CHNxO77Y. Root full 667 Node tests passed
+  4608.9667ms; production build completed in 19.39 seconds.
+  Test-only overlay 02af2ed adds both-layout JASPAR profile toggle/re-enable
+  coverage. Actual five-profile IDs, selected-model coverage, known MYC hit,
+  reduced four-profile output, restored exact hits/comparison and zero implicit
+  manual scientific submissions are asserted; no scientific scope reduction.
+  Focused session 29822 terminal exit0: 24/24 passed (1.1 minutes), including
+  automatic8, reference ownership2, continuity4, construct browse return2 and
+  transcript/scales8. No assertion changes or retries during this run.
+    test-results/v4-baseline-Bw5oeZs7-8c3bd57-report.json
+  Initial native command failed before browser startup because PowerShell split
+  an unquoted reporter comma; corrected command quoting, no measured workload
+  occurred in that failed invocation. Native session 15327 then completed
+  sampling1/1 in15.5seconds. Actual renderer Intel Iris Xe Direct3D11, all
+  diagnostic instrumentation flags disabled and root quiet clearance retained.
+  Strict EventTiming gate EXIT1: typing p95 Studio64ms (upper68), Immersive120ms
+  (upper124), neither establishes <50ms. Both dock groups pass. Complete40
+  interactions, not a timing certification from the sampling-test pass.
+    test-results/v4-eventtiming-Bw5oeZs7-8c3bd57-report.json
+  Quiet schema2 session 55881 completed sampling1/1 in57.0seconds, 100 valid
+  attributed windows including40 exact edits, five committed profiles and
+  499900 model windows per edit. Feedback p95 Studio60.4ms/Immersive73.8ms
+  passes <100ms. Studio edit RAF fraction0.947368 remains below0.95;
+  Immersive0.964286 passes. Strict local budget gate EXIT1 only Studio RAF.
+  All other operation/layout RAF groups exceed0.98. Sampled heap23.1MB constant
+  is coarse evidence, not proof of no leaks or unsampled peaks. AUT42 remains
+  incomplete; no target waiver or claim that DOM/RAF proxies measure actual
+  compositor presentation. Quiet window ended after both runners terminated.
+    test-results/v4-schema2-Bw5oeZs7-8c3bd57-report.json
