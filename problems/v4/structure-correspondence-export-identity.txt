@@ -33,4 +33,9 @@ It asserts unchanged retrieved evidence and coordinate map, including missing
 residue 2, one retrieval, and no DNA edits. API transport is mocked, including
 workspace persistence; transcript interpretation and mapping are production
 worker/UI paths. This is not a real-server or live-provider test.
-Browser execution and production build for this runtime remain pending.
+Integrated verification: root npm test passes731/731, no failures/skips,
+4714.9192ms. Production build passes18.98s, index-BGdOpFub /
+GenomeScene-DEdBRbkQ / AlphaFoldPanel-Bw7Asuxh; worker-C293VYb6 unchanged.
+Runtime1958368, built at documentation/test HEAD1452996. Focused browser
+execution is now authorized on a matching frozen source/build; its result
+remains pending. Earlier full370 is frozen1bb, not this runtime.
