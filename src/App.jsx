@@ -92,7 +92,7 @@ import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
 import { resultLayers } from '../shared/result-layers.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
-import { resumePresentationPolicy } from '../shared/session-resume.js';
+import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import { withJoinedWorkspace } from '../shared/workspace-entry.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
@@ -173,6 +173,7 @@ export default function App() {
     [panel, setPanel] = useState("explore"),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
+    [unresolvedResume, setUnresolvedResume] = useState(null),
     [busy, setBusy] = useState("Opening workspace"),
     [search, setSearch] = useState(""),
     [searchComposing, setSearchComposing] = useState(false),
@@ -270,23 +271,25 @@ export default function App() {
     if(resumedWorkspace.current!==work.id){
       resumedWorkspace.current=work.id;
       const saved=readLocal(`${key}:${work.id}`);
-      if(saved?.genome===work.state.genome&&saved?.chrom===work.state.chrom){
+      setUnresolvedResume(null);
+      if(saved){
         const restore=resumePresentationPolicy(saved,work,user.id);
+        const recovered=recoverResumeTarget(saved,work);
         if(restore.browse&&'browseLocation' in saved)setLocalBrowse({workspaceId:work.id,location:saved.browseLocation});
-        if(restore.view&&saved.view){viewRef.current={...viewRef.current,...saved.view};setView(viewRef.current);}
-        if(restore.browse&&(saved.revision===work.revision||saved.sequenceRevision&&saved.sequenceRevision===work.state.sequenceRevision?.id)){if(saved.range)setRange(saved.range);setSelected(saved.selected||null);}
-        else if(saved.selected)setNotice('Previous target needs review after document changes; drafts remain recoverable.');
+        if(restore.view&&recovered.status==='resolved'&&saved.view){viewRef.current={...viewRef.current,...recovered.view};setView(viewRef.current);}
+        if(restore.browse&&recovered.status==='resolved'){if(recovered.range)setRange(recovered.range);setSelected(recovered.selected);}
+        else if(recovered.status==='unresolved'&&(saved.selected||saved.range||saved.unresolvedTarget))setUnresolvedResume({workspaceId:work.id,...recovered});
       }
     }
     try{localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));}catch{setNotice('Session position cannot be saved locally on this device.');}
     const timer=setTimeout(()=>{
       try{
         localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));
-        localStorage.setItem(`${key}:${work.id}`,JSON.stringify({revision:work.revision,sequenceRevision:work.state.sequenceRevision?.id,genome:work.state.genome,chrom:work.state.chrom,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation,view:splitPresentation(viewRef.current)[1],range,selected}));
+        localStorage.setItem(`${key}:${work.id}`,JSON.stringify({revision:work.revision,sequenceRevision:work.state.sequenceRevision?.id||'initial',genome:work.state.genome,chrom:work.state.chrom,start:work.state.start,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation,view:splitPresentation(viewRef.current)[1],range,selected,unresolvedTarget:unresolvedResume?.workspaceId===work.id?unresolvedResume:null}));
       }catch{setNotice('Session position cannot be saved locally on this device.');}
     },250);
     return()=>clearTimeout(timer);
-  },[user?.id,work?.id,work?.revision,view,range,selected,historyIndex,localBrowse]);
+  },[user?.id,work?.id,work?.revision,view,range,selected,historyIndex,localBrowse,unresolvedResume]);
   useEffect(()=>{
     const epoch=++searchEpoch.current;
     setMatches([]);setSuggestionIndex(-1);
@@ -1703,6 +1706,15 @@ export default function App() {
               <button aria-label="Dismiss notice" onClick={() => setNotice("")}>
                 <X size={14} />
               </button>
+            </div>
+          )}
+          {unresolvedResume?.workspaceId===work?.id && (
+            <div className="toast notice" role="status" aria-label="Unresolved previous target">
+              <details><summary>Previous target unresolved: {unresolvedResume.reason}</summary>
+                <p>Prior context is retained below. No old coordinates were applied. Draft recovery is separate.</p>
+                <pre style={{maxHeight:200,overflow:'auto',whiteSpace:'pre-wrap'}}>{JSON.stringify(unresolvedResume.priorContext,null,2)}</pre>
+              </details>
+              <button aria-label="Dismiss unresolved previous target" onClick={()=>setUnresolvedResume(null)}><X size={14}/></button>
             </div>
           )}
           {historyIndex !== null && (
