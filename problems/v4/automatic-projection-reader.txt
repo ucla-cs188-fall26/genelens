@@ -30,3 +30,16 @@ new source wrappers, revision rebinds and valid changed scientific layers still
 project anew. A React abandoned render may replace the cache; the next invocation
 rechecks all identities and guards, so this affects reuse only, never correctness.
 No browser, build or heavy benchmark was run for this patch by its author.
+
+Root integration, source5a12190/runtimebe0836d:
+ Expanded11 focused cases pass207.3521ms, including actual partial-pending
+ metadata, removed/readded layers, warmed measured collisions and mounted Fiber
+ memo-consumer identity reuse. Mounted proof is not a browser latency result.
+ Root full Node766/766 pass4904.94ms, no failures/skips. Production build19.31s:
+ index-ChOseXTW.js, GenomeScene-Ex-0YGQC.js, TrainingPanel-B3yM_9pK.js,
+ automatic-analysis.worker-C293VYb6.js. Independent read-only review found no
+ additional defect; immutable input identity remains required. Browser focus
+ and quiet measurements for this exact runtime are pending separately.
+ Root independently checked prior c189 focus18: exact one pass per case,
+ zero report errors,44648.566ms. Prior c189 strict native gate fails72/128ms;
+ its schema2 proxy gate passes. These are not new-reader measurements.
