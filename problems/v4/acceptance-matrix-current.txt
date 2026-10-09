@@ -9,8 +9,10 @@ Newest full functional checkpoint: frozen runtime1bb9fdd, index-Dgo3tktc /
  Wall span1017430.520ms; summed report durations987411.693ms. This is functional
  software-renderer evidence, not native performance acceptance. Newer structure
  correspondence export runtime1958368 and browser testb5482ab are excluded;
- their focused unit checks pass but production build/browser verification is
- still pending. Historical pending-full statements below are superseded only
+ root731Node pass4714.9192ms/build18.98s, index-BGdOpFub/Scene-DEdBRbkQ.
+ Focus71423 now passes26/26 in69232.445ms (neworigin2/manualAF4/history2/
+ policy14/archive4), no skips/flaky/errors. This targeted newer-build evidence
+ does not relabel the older full370. Historical pending-full statements below are superseded only
  for this exact frozen1bb census. AC42 and human/device/provider gates stay open.
 Retained restored runtime1bb9fdd: index-Dgo3tktc/Scene-C6g3WPV6; root725Node
  tests pass4719.2592ms/build19.57s. Only two comment lines differ from6dd source,

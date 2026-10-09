@@ -1632,3 +1632,14 @@ Full restored1bb9fdd functional regression and separate timeline
   gate replacement. Fulltraceembedded and forwarded to local attribution via
   followup task. All owned browser processes terminal.
     test-results/v4-timelinecompact-Dgo3tktc-1bb9fdd-report.json
+
+Structure correspondence current-query origin1958368
+  FrozenHEAD1452996 (runtime1958368 +b5482abtests) matchingassets index-BGdOpFub/
+  Scene-DEdBRbkQ/Training-CnjnREXr/AlphaFold-Bw7Asuxh, workerC293same; snapshot
+  ff663766489549b981f3804505752ec1. Root731Node pass4714.9192ms/build18.98s.
+  Focus71423 terminal26/26pass69232.445ms, zero skips/flaky/unexpected/errors:
+  newstructurequeryorigin2, manualAF4, historicalAF2, structurepolicy14,
+  evidencearchive4. New same-protein shifted-transcript selection/export cases
+  pass unchanged. All diagnostics off. This focused newer-build result does not
+  relabel frozen1bb full370 or performance captures. No browser remains active.
+    test-results/v4-aforigin-BGdOpFub-1958368-report.json
