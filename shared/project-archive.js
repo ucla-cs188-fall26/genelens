@@ -1,6 +1,7 @@
 import { inputHash, analysisCurrency } from './analysis-run.js';
 import {applicationLineage} from './application-lineage.js';
 import { replacementDifference } from './sequence-proposal.js';
+import { archiveTrackSource } from './archive-track-source.js';
 
 // JSON normalization makes hashes identical before and after download/import.
 const snapshot = value => JSON.parse(JSON.stringify(value));
@@ -26,14 +27,10 @@ export async function createProjectArchive(workspace, { evidence = null, automat
   const inheritedArchive = work.archivedSnapshots || null;
   delete work.archivedSnapshots;
   const runs = [...(state.analyses || []), ...(state.researchRuns || []), ...(state.designs || [])];
-  const sources = [...(state.tracks || []), ...(captured.evidence?.tracks || [])].map(track => ({
-    id: track.id ?? null, source: track.source ?? null, version: track.sourceVersion ?? track.compatibility?.sourceVersion ?? 'not supplied',
-    assembly: track.assembly ?? captured.evidence?.genome ?? state.genome,
-    interval: track.scope ?? { start: captured.evidence?.start ?? state.start, end: captured.evidence?.end ?? state.end },
-    status: track.status ?? 'unknown', completeness: track.completeness ?? null, truncated: track.truncated ?? null,
-    resolver: track.url || track.sourceUrl || (/ucsc/i.test(String(track.source || track.compatibility?.adapter || '')) ? `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${encodeURIComponent(track.assembly || state.genome)}&${encodeURIComponent(track.id)}=full` : null),
-    availability: 'recorded-snapshot-only',
-  }));
+  const sources = [
+    ...(state.tracks || []).map(track => archiveTrackSource(track,state,'stored-document')),
+    ...(captured.evidence?.tracks || []).map(track => archiveTrackSource(track,captured.evidence,'displayed-evidence')),
+  ];
   const sections = {
     application: applicationLineage(),
     document: work,

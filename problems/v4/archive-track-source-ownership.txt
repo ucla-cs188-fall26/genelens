@@ -1,0 +1,21 @@
+Archive track-source context ownership
+
+Stored document tracks and displayed evidence tracks formerly shared the
+displayed viewport fallback assembly and interval. Browsing a different locus
+could therefore mislabel a saved track in sources.tracks, despite preserving its
+raw stored snapshot correctly.
+
+Summaries now identify origin (stored-document / displayed-evidence), assembly,
+contig and interval basis. Each group only uses its own owner context. An owner
+window is explicitly not source coverage. Declared track/scope identities and
+scope are preserved; per-feature declarations can establish another locus or
+mixed identities. Unrelated or mixed loci do not inherit a viewport interval.
+Conflicting declared scopes remain verbatim with an unresolved-identity label.
+Missing provenance is unknown; UCSC resolver assembly follows resolved identity.
+
+Original stored/displayed snapshots are unchanged. Archive format and checksum
+verification are unchanged; no source retrieval or scientific work is added.
+Unit coverage includes separate assemblies/contigs, explicit scope, mixed import
+records, genome aliases, singleton legacy features, malformed feature payloads,
+conflicts and JSON/checksum roundtrip. Browser execution belongs to continuity;
+this correction is not claimed covered by the older frozen full-suite run.
