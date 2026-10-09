@@ -50,3 +50,11 @@ Root integration ofca72aaf:695/695 Node tests pass4622.0437ms; build28194
 terminal success18.89s. Assets:index-C4Sgc2FD /GenomeScene-_HALq9d9 /
 TrainingPanel-4v8QzS-X; workerC293VYb6 unchanged. Browser checks delegated to
 the sole runner against an exact frozen snapshot; results not yet established.
+
+Integrated follow-up81f9cbb (includesc5aed83 opt-in resource observability):
+Root npm test701/701 pass4685.8942ms, zero failed/skipped/cancelled. Build61354
+terminal0 in19.45s; index-yXsGG8lN /GenomeScene-pPCOPPUB /
+TrainingPanel-Dvj2qjnv, workerC293VYb6 unchanged. Diff check passes. The sole
+browser runner is assigned exact-build functional checks, quiet compact native/
+schema measurements with resource diagnostics off, then separate instrumented
+live-resource coverage. These integrated checks do not claim a timing pass.
