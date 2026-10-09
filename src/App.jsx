@@ -408,7 +408,10 @@ export default function App() {
     const suspend=()=>controller.stop();
     activate();window.addEventListener('online',activate);window.addEventListener('offline',suspend);
     return()=>{cancelled=true;controller.dispose();if(recoveryRetry.current?.controller===controller)recoveryRetry.current=null;window.removeEventListener('online',activate);window.removeEventListener('offline',suspend);};
-  }, [work?.id, user?.id, online, syncPause.paused, historyIndex===null, readOnlyProject]);
+  // Collaboration socket churn is not a network reconnection and must not
+  // replenish the bounded HTTP-save retry budget. Window online/offline events
+  // above handle actual connectivity transitions independently.
+  }, [work?.id, user?.id, syncPause.paused, historyIndex===null, readOnlyProject]);
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const draftPending = hasPendingWorkingDraft(localDraft,work);

@@ -46,3 +46,7 @@ pending and the next bounded attempt delivers the newer immutable request.
 Four browser cases (two layouts) cover automatic recovery and exhaustion followed
 by explicit retry, exact immutable requests, and one authoritative saved event.
 They are authored but not yet executed; no browser-verification claim is made.
+
+Review follow-up removes collaboration WebSocket online state from the recovery
+effect lifetime. Socket reconnect churn must not reset an exhausted HTTP-save
+retry budget; browser online/offline events remain explicit connectivity triggers.
