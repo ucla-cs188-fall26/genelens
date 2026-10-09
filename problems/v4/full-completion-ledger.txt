@@ -2,6 +2,15 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Frozen895245b renderer-focused24/24 and gesture matrix30/30 passed separately.
+Quiet uninstrumented native session47758 passed1/1,12.9seconds:40/40 complete
+feedback samples,0timeouts, Intel IrisXeD3D11. Studio/Immersive edit-ready p95
+70.4/70.4ms meets observed100ms target; RAFp9516.8ms meets33ms proxy, max166.7ms.
+Workerp9520.7ms,41completions;0errors/scientific submissions/interaction rescans.
+These results support the line-lifetime fix on this workload, not visible-paint
+acknowledgment, minimum-device certification, or full AC42 completion. Separate
+CPU repeat and new40-cycle mixed recovery/resource case235a036 remain pending.
+
 Latest source7dacaad includes renderer fix895245b: repo-owned StableLine keeps
 material lifetime independent from replacement geometry, with deferred lease
 cleanup for StrictMode effect replay. All446 Node tests pass; production build
