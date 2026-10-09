@@ -43,9 +43,11 @@ for(const layout of ['Studio','Immersive'])for(const scenario of ['surviving-ind
       await expect.poll(async()=>{const snapshot=await stored();return {range:snapshot.range,start:snapshot.selected?.start,end:snapshot.selected?.end,center:snapshot.view.center};}).toEqual({range:{start:53,end:61},start:53,end:61,center:57.5});
       // Plain range selections deliberately have no anchored feature card;
       // verify their restored context in the existing properties inspector.
-      await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
-      await page.getByRole('button',{name:/^Properties panel/}).click();
       const inspector=page.locator('.inspector');
+      if(!await inspector.isVisible()){
+        await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
+        await page.getByRole('button',{name:/^Properties panel/}).click();
+      }
       await expect(inspector.getByRole('heading',{name:'Previous selected interval',exact:true})).toBeVisible();
       await expect(inspector.locator('dt').filter({hasText:/^Start$/}).locator('xpath=following-sibling::dd[1]')).toHaveText('54');
       await expect(inspector.locator('dt').filter({hasText:/^End$/}).locator('xpath=following-sibling::dd[1]')).toHaveText('61');
