@@ -848,3 +848,44 @@ Reference catalog/research presentation checkpoint fd863bb/runtime146e118
   Before-finally-release chronology and trace retained:
     test-results/v4-graphicsdiag-snLlOBMm-report.json
     test-results/v4-graphicsdiag-snLlOBMm/v4-graphics-draft-recovery-d8b95-its-original-operation-once/trace.zip
+
+Recovery/A12 checkpoint890da7d
+  Snapshot61731144355c451187960c4766baa15c uses exact890da7d source and
+  index-kF2xTW-q / GenomeScene-DX7HpBJf / CSS-DHkfuivR. Initial archive shell
+  argument expression failed before extraction; explicit archive path corrected,
+  complete source and both dependency junctions verified before browser launch.
+  Reachability source-only test blob e1981a8b20f3d9109f8946a4b078b296f5258d98
+  copied separately. Runner35104:4/6pass54.4seconds. Unchanged A25bothlayouts
+  now pass exact draft/retry/graphics recovery. Maximum50percent dock desktop
+  bothlayouts pass pointer reachability;390x844 mobile bothlayouts fail actual
+  elementFromPoint visibility: notice overlaps recovery control. No forcedclick.
+    test-results/v4-recoveryfixed-kF2xTW-q-890da7d-report.json
+  Inherited25197:6/8pass59.9seconds. A12 Gene/Helix CDS and orientedUTR exact
+  transcript/source/phase picking4pass; sketch orbit/locus relocation/reload2pass.
+  A17both fail fixture expected anchoredfeaturecard for generic Selection; native
+  lens focus and exact selected text passed before failure. Selection card is
+  intentionally suppressed; author reviewing contract-correct range assertions.
+    test-results/v4-inherited-kF2xTW-q-890da7d-report.json
+  Timeline-only diagnostic on prior frozen146e118/snLlOBMm:initial launch failed
+  before test discovery because the new e2e/helpers directory was absent. Kept
+  original zero-case report; created directory and copied test/helper only.
+  Runner71170 terminal0, sampling1/1passed20.0seconds. Complete19,047,914byte
+  browser-timeline-trace attachment, no data loss/truncation/captureerror; CPU
+  profile off, Intel IrisXe D3D11, other workloads stopped. Diagnostic only,
+  NOT latency certification or GPU presentation measurement.
+    test-results/v4-timeline-snLlOBMm-fd863bb-report.json
+    test-results/v4-timelinefixed-snLlOBMm-fd863bb-report.json
+
+Recovery/mobile and inherited interaction checkpoint f688551/runtime b6baf7c
+  Snapshot1a03801edeb14c55a425df77be68158c contains exact gitarchivef688551,
+  both dependency junctions, matching index-SshKrp_a / GenomeScene-IxhfvQLq /
+  CSS-BxHgFkSk. Source-only A17 fixture correction compares actual native/lens/
+  dock ranges instead of an intentionally absent generic Selection featurecard;
+  exact single-edit/history assertions remain unchanged.
+  Runner41716 terminal0:18/18passed36.8seconds on fresh production3111 data:
+  unchanged A25pending-draftgraphics2; max50percentdockdesktop/mobile4;
+  Optimization/Research exact historical input/output/read-only snapshots4;
+  freehand orbit/locus/reload2; native scene/lens/dock sharedtarget2; precise
+  Gene/Helix transcript CDS/orientedUTR picking4. Native click hit testing,
+  no forced clicks. Original failed reports preserved, not overwritten.
+    test-results/v4-recoveryinherited-SshKrp_a-f688551-report.json
