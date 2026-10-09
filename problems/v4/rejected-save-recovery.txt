@@ -20,3 +20,9 @@ Includes exact rejected roundtrip, no second drain dispatch, archival/unblocking
 and408/429 exclusions. Browser coverage being authored; no browser acceptance or
 current build/full-suite claim. Live45854 uses earlier frozen9e36b5c and excludes
 this change. Preserve that run unchanged.
+
+Four browser cases now authored for both layouts and highlight403/sketch422:
+exact retained request/export, reload and online no-resend, paused queued proposal,
+explicit archival preserving original payload and unblocking the queued operation.
+They are not executed yet. Unit archival test also verifies quota failure leaves
+the original rejected record byte-equivalent; no destructive fallback occurs.

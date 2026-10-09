@@ -17,6 +17,11 @@ test('permanent rejection persists across reload/drains; deliberate archive pres
   let result=await journal.replay(options);assert.equal(result.retryable,false);assert.equal(result.entry.status,'rejected');assert.deepEqual(result.entry.request,request('rejected-first'));
   result=await journal.replay(options);assert.equal(sent.length,1);assert.equal(result.entry.status,'rejected');
   const reloaded=journal.list(identity);assert.equal(reloaded[0].status,'rejected');assert.deepEqual(reloaded[0].request.payload,request('rejected-first').payload);
+  const write=globalThis.localStorage.setItem;
+  globalThis.localStorage.setItem=(key,value)=>{if(key.startsWith('biolens.recovery-archive.v1:'))throw new Error('Archive quota exceeded');write(key,value);};
+  assert.throws(()=>journal.archive(request('rejected-first')),/quota/);
+  assert.deepEqual(journal.list(identity)[0],reloaded[0],'failed archive must leave the exact rejected proposal intact');
+  globalThis.localStorage.setItem=write;
   journal.archive(request('rejected-first'));const archived=[...values.entries()].find(([key])=>key.startsWith('biolens.recovery-archive.v1:'));
   assert.deepEqual(JSON.parse(archived[1]).request,request('rejected-first'));
   result=await journal.replay({...identity,send:async value=>{sent.push(value);return {saved:true};}});assert.equal(result.status,'saved');assert.deepEqual(sent.map(value=>value.id),['rejected-first','later']);
