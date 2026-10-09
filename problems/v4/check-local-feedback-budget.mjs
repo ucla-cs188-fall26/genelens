@@ -17,7 +17,7 @@ export function localFeedbackBudgetFailures(report){
     return times[0]-intervals[0]<=op.start&&op.end-times.at(-1)<=33;
   };
   if(report?.schema!=='biolens-local-feedback-benchmark/2')failures.push('Unsupported or unattributed benchmark schema.');
-  if(report?.instrumented!==false)failures.push('Explicit instrumented:false required; profiled/undeclared observations are not budget evidence.');
+  if(report?.instrumented!==false||report?.cpuInstrumentation?.enabled||report?.timelineInstrumentation?.enabled||report?.commitInstrumentation?.enabled)failures.push('Explicit instrumented:false required; profiled/undeclared observations are not budget evidence.');
   if(report?.scientific!==0||report?.errors?.length!==0||report?.unexpected?.length!==0)failures.push('Errors, unexpected requests or scientific submissions invalidate workload.');
   if(!report?.fixtureIdentity?.sequence||!report?.fixtureIdentity?.tracks||!report?.device?.gpu)failures.push('Declared fixture/device identity is required.');
   const profileIds=report?.fixtureIdentity?.requestedProfileIds,profileIdentityValid=Array.isArray(profileIds)&&profileIds.length>0&&profileIds.length<=100&&profileIds.every(id=>typeof id==='string')&&new Set(profileIds).size===profileIds.length&&report.fixtureIdentity.requestedProfileCount===profileIds.length&&report.fixtureIdentity.profileIdsSha256===createHash('sha256').update(JSON.stringify([...profileIds].sort())).digest('hex')&&Number.isInteger(report.fixtureIdentity.expectedModelWindows)&&report.fixtureIdentity.expectedModelWindows>0;

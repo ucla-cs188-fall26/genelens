@@ -92,3 +92,13 @@ observedPriorRevision records the transient result observation. The gate still
 requires a nonnull original identity, changed resultidentity, exactexpectedDNA,
 and successful exactmotifscope. The existing run also misses timing targets
 (feedback124.2/106.1ms; editRAFwithin33ms87.73%/87.00%), independently of attribution.
+
+Optional diagnostic capture: BIOLENS_CPU_PROFILE=1 uses Chromium main-thread
+Profiler sampling at1000us for this identical schema2 workload. Named20ms
+biolensCpuClockBeforeWorkload/AfterWorkload markers occur outside alloperation
+windows; browser-before/after-start/stop brackets remain fallback clockbounds.
+The aftermarker is omitted on incomplete/failedworkloads. Finally cleanup saves
+main-thread-cpu-profile-incomplete plus error/clockmetadata and detaches even
+when modelworkload, sessionstart/stop, or attachmentfails. No worker/GPU CPU
+claim is made. report.cpuInstrumentation.enabled and instrumented:true ensure
+strictgate rejection. The separate native40 EventTiming test remains unchanged.
