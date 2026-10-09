@@ -1,0 +1,36 @@
+Inspector GC derivation memo
+
+Source-backed finding after input-attribution-2d063d4.txt: App's OPEN SEQUENCE
+inspector was always included in explore JSX, even when CSS-closed. Its inline
+GC percentage expression scanned saved/viewed state.sequence and allocated a
+regex match per uppercase G/C on every render. The100kb ACGT timing fixture
+therefore created about50000 matches during unrelated selection/draft renders.
+This lies inside App render, not solely inside a separately profiled child.
+
+Change: useSequenceGC(state.sequence) memoizes the identical formatting function
+by the primitive sequence alone. It preserves uppercase-only matching, denominator,
+rounding, empty='0', and saved/viewed rather than unsaved-draft ownership. It does
+not skip changes to DNA from editing, history navigation or source switching.
+This does not change selection publication, recovery storage or scientific keys.
+
+Verification
+Mounted actual hook counts the exact GC regex invocation: one scan for100kb DNA
+across unrelated context renders, rescans for changed viewed DNA, no scan for
+empty. Formatting cases preserve lower-case exclusion and rounding. Root full
+Node suite863/863 passed5247.7868ms.
+Build exit0 in19.41s: index-BAGwjyBz / GenomeScene-C7oox5-i /
+TrainingPanel-BGC7bbpm; scientific/import workers unchanged.
+
+Isolated benchmark, same source before commit
+Two executions of benchmark-sequence-gc.mjs, no concurrent browser/build work,
+100 samples per scenario/implementation, no warmup/discards, alternating order,
+exact formatted equality checked each sample. Memo models one primitive dependency,
+not a complete React render. Raw local reports:
+test-results/v4-gc-754e9db-report.json
+test-results/v4-gc-754e9db-repeat-report.json
+Unchanged median original1.0939/1.0826ms; memo.0004/.0003ms. Cold memo first
+sample1.4203/1.3990ms retained. Changed DNA median original1.3990/1.4148ms;
+memo1.3942/1.3911ms. Cold samples and changed-sequence costs are not omitted.
+This supports avoiding repeated scans, not assigning1.1ms of exclusive browser
+cost or claiming the strict native latency gate is satisfied. Fresh browser
+regression checks and unchanged quiet native/schema measurements remain required.

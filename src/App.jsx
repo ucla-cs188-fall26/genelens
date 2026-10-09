@@ -106,6 +106,7 @@ import './v4.css';
 import { browsingState } from '../shared/browsing.js';
 import TrackCatalog from './TrackCatalog.jsx';
 import { useEvidenceTracks } from './useEvidenceTracks.js';
+import {useSequenceGC} from './use-sequence-gc.js';
 import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
 import EvidenceStatus from './EvidenceStatus.jsx';
@@ -299,6 +300,7 @@ export default function App() {
         : initialState(),
     [work, historyIndex, navigationPreview, localBrowse],
   );
+  const sequenceGCContent=useSequenceGC(state.sequence);
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const activeStrand = shownView.strand || "+";
   const {store:lensAnchors,scope:lensAnchorScope,publish:publishLensAnchor}=useLensAnchor({owner:work?.id,state,historyIndex,strand:activeStrand,layout,view:shownView,range,dockOpen,propertiesOpen,menuOpen,presentation});
@@ -2744,13 +2746,7 @@ export default function App() {
                   <div className="stat-row">
                     <span>GC content</span>
                     <strong>
-                      {state.sequence.length
-                        ? (
-                            ((state.sequence.match(/[GC]/g) || []).length /
-                              state.sequence.length) *
-                            100
-                          ).toFixed(1)
-                        : "0"}
+                      {sequenceGCContent}
                       %
                     </strong>
                   </div>
