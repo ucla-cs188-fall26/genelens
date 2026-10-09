@@ -1,0 +1,67 @@
+Compact timeline1bb9fdd, 2026-10-09
+
+Report test-results/v4-timelinecompact-Dgo3tktc-1bb9fdd-report.json.
+18,402,155 bytes, EOF, complete, no truncation/loss/capture error. Snapshot
+110cebbc138f4975a2eb6b5bf8537d04, index-Dgo3tktc.js/GenomeScene-C6g3WPV6.js.
+This is an instrumented diagnostic, not quiet acceptance. Existing analyzer:
+node problems/v4/analyze-interaction-timeline.mjs <report>
+120 marks give median trace/page offset473524359.506ms, range .414..585ms.
+Do not interpret sub-0.2ms cross-clock differences as exact.
+
+First Immersive trusted-event mark ts473531560879us, pid39740/main tid13852,
+compositor tid47708. Mark detail eventTime7201ms, now7201.4ms. Offsets below are
+relative to that exact trace mark (not the slightly earlier native eventTime).
+EventTiming rounded128ms; traced span126.622ms.
+
+Main-thread RunTask -1.142..53.712ms: duration54.854ms, thread duration54.063ms.
+keydown -0.068..14.946ms; input18.684..42.642ms (23.958ms, thread23.783ms),
+nested inside keypress/textInput. Do not sum nested durations.
+Exact bundle callbacks:
+- index49:138021,0.308..10.888ms: ReactDOM root schedule microtask Iv -> lg;
+- scene3871:6750,10.924..13.927ms: Fiber root schedule microtask we -> Ne;
+- index50:42620,18.757..35.488ms: ReactDOM discrete event wrapper zb -> Hf;
+- scene3871:6750,35.565..39.960ms: Fiber root schedule microtask.
+The wrapper includes descendant handlers/reconciliation; it is not editor self.
+
+Compact API response request39740.58 finishes59.001ms, decoded498bytes.
+RunTask59.099..71.449 includes ONE ReactDOM root schedule callback
+61.070..70.356ms (9.286ms, thread9.171ms). Old9637 had two corresponding
+callbacks14.538+12.431ms inside a30.583ms task. This is consistent with removal
+of passive acknowledgment cleanup, but differing runs cannot assign every saved
+millisecond to that change.
+
+Later Scheduler pe callbacks at80.779,90.181,97.149,103.206,110.823,114.103ms
+last7.228,3.182,5.799,7.219,3.062,5.180ms respectively (~31.67ms total).
+index26:1394 pe dispatches a queued React scheduler callback. It is shared by
+ReactDOM and Fiber, NOT uniquely either root. No nested FunctionCall records
+inside these callbacks identify which root/component ran. Corresponding RunTask
+thread durations are close to wall durations; this is not demonstrated idle.
+
+Matched SubmitCompositorFrameToPresentationCompositorFrame flow category
+cc,benchmark,disabled-by-default-devtools.timeline.frame IDs0x49/0x1 begins
+55.629ms and ends126.318ms (70.689ms). Mirrored input category ID0x28 has same
+endpoints and must not be added. Another flow IDs0x48/0x66 begins64.679 and ends
+126.663ms. The first matched flow end also closes relevant EventTiming entries.
+Old9637 analogous flow51.420..117.347ms lasted65.927ms. Both overlap substantial
+main-thread work; neither proves GPU execution cost, photons, nor that all wait
+was caused by the main thread. Current base trace lacks decisive GPU attribution.
+
+Not uniquely a first-layout phenomenon:
+Immersive-key1 fast24ms: input task11.723ms/thread11.330ms.
+Immersive-key3 slow56ms: input task40.470ms/thread39.712ms;
+  native input22.265ms/thread21.890ms, discrete wrapper17.166ms/thread16.883ms.
+Studio-key4 slow64ms: input task49.262ms/thread46.794ms;
+  native input27.393ms/thread25.590ms, wrapper19.457ms/thread18.424ms.
+Fast Immersive-key5 has native input5.454ms and wrapper4.052ms.
+Main-thread recorded intervals cover most slow windows, but interval unions are
+wall coverage, not process-wide CPU measurement. First-layout special work and
+variable repeated input work must not be conflated.
+
+No speculative runtime change justified. The exact missing attribution is
+ReactDOM vs Fiber/component work inside shared Scheduler callbacks and discrete
+input root reconciliation in the SAME capture. A narrowly labeled diagnostic
+combination of existing TIMELINE and PHASE (without CPU profiler) can associate
+body/commit/retain markers with these tasks. Current independent captures cannot
+do that safely. Preserve the native workload/first sample, buffers/drop honesty,
+quiet rejection of diagnostics and all scientific/durability ordering. This is a
+recommendation, not authorization to change capture policy or evidence of a fix.
