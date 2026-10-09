@@ -19,6 +19,15 @@ The supplementary requirements have phase/section labels, not AUT-style IDs;
 references below use their real labels rather than invented requirement numbers.
 
 Concrete remaining mathematical/experiment gaps
+Latest40671f7 checkpoint: research67/67 tests pass, including calibration
+analytic scores/counts/figures, preserved default channel and actual mismatched
+channel observations. The full200replicates x7policies x3conditions calibration
+experiment is running separately; no production experiment result is claimed.
+Rare uncertainty metrics now explicitly separate raw cumulative evidence from
+conditional completed-review opportunities, with denominator and no-review null.
+Original findings below are retained as audit history; updated rare benchmark
+artifacts and clean-install verification remain outstanding.
+
 
 1. Repeated unchanged reanalysis benefit violates v2 section14.5 paragraph3.
    Requirement: conditional probability must account for prior unresolved review;

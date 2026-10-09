@@ -5,6 +5,14 @@ not evidence of current defects. V4's two-layout default supersedes immersive-on
 entry. References below identify assertions inspected, not universal coverage.
 
 Concrete current defects
+Latest implementation checkpoint40671f7: the three findings below now have
+source corrections and direct helper tests: full-target preview preservation,
+atomic paste transactions, and retained invalid-input correction with caret.
+Full Node545/545 passes; the new eleven long-selection/correction browser cases
+and existing editor/recovery cases are running on an immutable40671f7 snapshot.
+Thus the following descriptions preserve the original defect evidence, not a
+claim those exact faulty paths remain unchanged. Browser acceptance is pending.
+
 1. A06 high: InlineSequenceEditor visible=sequence.slice(windowStart,windowStart+200).
    External range is passed to native setSelectionRange, which clamps to textarea
    length. edit/onPaste then derive payload from windowStart+native selection.
