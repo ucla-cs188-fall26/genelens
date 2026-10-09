@@ -1,0 +1,22 @@
+Draft depth scanner checkpoint17182bb, 2026-10-09
+
+The depth guard now scans structural tokens in the regexp engine instead of
+interpreting every DNA character in JavaScript. JSON parsing, metadata bounds,
+checksums, journal validation and synchronous persistence are unchanged.
+3000seeded arbitrary strings, malformed input, escaped quotes/backslashes,
+Unicode and long DNA fixtures agree with the original exhaustive scanner.
+All20focused codec/storage/depth tests pass147.8ms.
+
+Controlled Node benchmark replaces exactly one production guard with the old
+scanner, verifies byte-identical100403-byte complete encoded output, warms both
+then interleaves200samples each. Median1.4421->0.8401ms, p951.8163->1.0106ms.
+This is approximately0.61ms mean local reduction, not a browser target verdict.
+Script: problems/v4/benchmark-draft-depth.mjs.
+
+Full620Node tests pass4201.576ms. Clean production build18.88seconds:
+index-DEwEMWEN / GenomeScene-CYfE2GJS / TrainingPanel-CQWa1zIY.
+Pending browser checkpoint: compact/editor smoke, quiet uninstrumented native
+latency gate, separate CPU attribution, then full current-suite discovery and
+fresh-server partitions. Earlier quiet72/128ms typing still defines the open
+performance gap until a new measured verdict exists. No work is marked complete
+based solely on fewer component commits or the isolated encoding speedup.
