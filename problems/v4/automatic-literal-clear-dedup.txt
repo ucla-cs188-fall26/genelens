@@ -37,3 +37,17 @@ measurement requested on a matching frozen snapshot; no outcome inferred yet.
 Separate baselinec89 scene diagnostic found a transient settings-change picking
 mismatch. This optimization does not claim to fix that issue. See
 scene-publication-probe.txt for the diagnostic scope and subsequent findings.
+
+Frozen c5befee focused92721 terminal0:23/23 expected passes, exactly one actual
+passed attempt each, zero errors/skips/flaky,56141.697ms. Report:
+test-results/v4-publisherfocus-DUd88ebf-c5befee-report.json.
+Quiet27667 terminal0, forward/production-compact, all diagnostics off, actual
+RTX3070TiLaptop D3D11 in both captures, zero fallbackGETs. Native40complete
+14717.785ms:typing32/48ms,docks48/32ms. Strictgate1:Studio dock and Immersive
+typing48ms have upper quantization bound52ms, so <50ms is not established.
+Schema100complete52982.03ms strictgate0:feedback49/58.5ms;editRAF fractions
+.993650794/.993630573, other groups1.0, no timeouts. Root reran gates (1/0).
+Reports:test-results/v4-forward-{native|schema}-DUd88ebf-c5befee-report.json.
+First samples retained. Renderer matches prior60fe64/48ms typing sample, but
+single ordered captures do not establish causal improvement or repeatability.
+AC42 remains open; separate scene freshness changes are excluded.

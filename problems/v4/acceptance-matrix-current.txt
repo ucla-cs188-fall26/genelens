@@ -1,6 +1,13 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest literal-clear dedup c5befee:776Node pass/build18.93s; focused23 exact
+single passes56141.697ms. Quiet forwardcompact DUd88ebf/DIU00FJV on RTX3070Ti:
+native40 typing32/48ms,docks48/32ms; strictgate1 (48ms upperbound52 for Immersive
+typing and Studio dock). Schema100gate0:feedback49/58.5ms,editRAF .993650794/
+.993630573. Diagnostics off/zero fallbackGETs/all firstsamples. Root reran gates.
+Reports:test-results/v4-{publisherfocus|forward-native|forward-schema}-DUd88ebf-
+c5befee-report.json. AC42 still open; no causal/repeated-certification claim.
 New open AUT22/AC22 freshness defect: baselinec89 real-browser raycast diagnostic
  observes a disabled automatic guide still pickable for one sampled RAF after
  local analysis is committed pending AND null output has already published.
