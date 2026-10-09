@@ -79,7 +79,8 @@ A09: spec2-immersive reverse insertion independently expects AACG -> AAGTCG;
   coordinate-model tests full reverse complement and endpoints. New8604cdb
   actual-server native replacement matrix passes all4layout/strand combinations
   oncada89a, checking literal DNA/reverse complements, exact canonical intervals,
-  one authored edit, reference preservation and undo. See statusA report above.
+  one authored edit, reference preservation and undo. Report:
+  test-results/v4-statusA-FwTiWREK-cada89a-report.json (19/21overall; A10separate).
 A10: SceneInteraction latches owner/target; v4-gesture-matrix asserts one operation
   and cancellation behavior, but nonempty interval is weaker than known exact
   identity across every geometry crossing. Existing broad/helix selection tests

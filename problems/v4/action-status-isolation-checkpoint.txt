@@ -47,3 +47,17 @@ shows the decorative grid's2world-unit line spacing and default ray tolerance1
 can report background hits in visually empty scientific space. Raw-hit diagnostic
 capture and explicitly identified decorative-grid handling are pending; no unknown
 mesh may be silently classified as empty. Exact interval/camera assertions remain.
+
+Measured result, not an overall speedup
+Quiet native42467 on cada89a/FwTiWREK observed all40samples with all three
+instrumentation flags off; actual Intel IrisXe D3D11. Strict acceptance gate exits1:
+Studio typing p95=72ms (upper quantization bound76), Immersive128ms (upper132).
+Dock p95=40/32ms passes its discrete target. Earlier quiet146e118 typing96/80ms
+means this mixed result does not establish overall improvement; AC42 stays open.
+test-results/v4-eventtiming-FwTiWREK-cada89a-report.json
+Root independently reran the strict gate and confirmed the same failure.
+Separate diagnostic91373 complete19,089,833-byte timeline,479commits/259triggers,
+zero dropped. Instrumented timing is not acceptance evidence:
+test-results/v4-triggerdiagnostic-FwTiWREK-cada89a-report.json
+Next: compare operation-local commit/trigger paths, not aggregate counts alone,
+before selecting another optimization. Do not remove necessary result invalidation.
