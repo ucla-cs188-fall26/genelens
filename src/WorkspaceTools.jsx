@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { detectImportFormat } from '../shared/import-detection.js';
 import { parseImportInWorker } from "./parse-import-worker.js";
 import { parseIntervalSelection } from "../shared/selection-input.js";
 const annotationCoordinates = annotation => annotation.anchor?.domain === 'reference'
@@ -100,24 +101,32 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError }) 
 }
 
 export function ImportPreview({ state, chromosomes, onImport, onError }) {
-  const [format, setFormat] = useState("fasta"), [text, setText] = useState(""), [preview, setPreview] = useState(null), [name, setName] = useState("Imported data"), [saving, setSaving] = useState(false);
-  const controller = useRef(null), [parsing, setParsing] = useState(false);
-  useEffect(() => () => controller.current?.abort(), []);
-  useEffect(() => { controller.current?.abort(); setPreview(null); }, [text, format, state.genome, state.chrom]);
+  const [format, setFormat] = useState("auto"), [text, setText] = useState(""), [prepared, setPrepared] = useState(null), [name, setName] = useState("Imported data"), [saving, setSaving] = useState(false), [parseError,setParseError]=useState('');
+  const controller = useRef(null), scheduled=useRef(null), epoch=useRef(0),fileEpoch=useRef(0), [parsing, setParsing] = useState(false);
+  const detection=useMemo(()=>detectImportFormat(text),[text]),resolvedFormat=format==='auto'?detection.format:format;
+  const contigsKey=JSON.stringify(state.genome==='custom'?{[state.chrom]:state.sequence.length}:Object.fromEntries(chromosomes.map(c=>[c.name,c.size])));
+  const inputKey=JSON.stringify([text,resolvedFormat,name,state.genome,state.chrom,contigsKey]);
+  const preview=prepared?.key===inputKey?prepared.result:null;
+  useEffect(() => () => {epoch.current++;fileEpoch.current++;controller.current?.abort();}, []);
+  useEffect(()=>{controller.current?.abort();epoch.current++;setPrepared(null);setParseError('');setParsing(false);if(!resolvedFormat||!text.trim())return;scheduled.current=setTimeout(()=>inspect(),300);return()=>{clearTimeout(scheduled.current);controller.current?.abort();epoch.current++;};},[inputKey]);
   async function inspect() {
-    controller.current?.abort(); controller.current = new AbortController(); setParsing(true);
-    try { setPreview(await parseImportInWorker(text, { format, assembly: state.genome, name, contigs: state.genome === "custom" ? { [state.chrom]: state.sequence.length } : Object.fromEntries(chromosomes.map(c => [c.name, c.size])) }, { signal: controller.current.signal })); }
-    catch (error) { setPreview(null); if (error.name !== "AbortError") onError(error.message); }
-    finally { setParsing(false); }
+    if(!resolvedFormat)return;clearTimeout(scheduled.current);controller.current?.abort();const generation=++epoch.current;controller.current = new AbortController();setPrepared(null);setParseError('');setParsing(true);
+    try { const result=await parseImportInWorker(text, { format:resolvedFormat, assembly: state.genome, name, contigs:JSON.parse(contigsKey) }, { signal: controller.current.signal });if(generation===epoch.current)setPrepared({key:inputKey,result}); }
+    catch (error) { if(generation===epoch.current&&error.name!=="AbortError")setParseError(error.message); }
+    finally { if(generation===epoch.current)setParsing(false); }
   }
-  return <section className="import-preview"><label>Format <select aria-label="Import format" value={format} onChange={e => { setFormat(e.target.value); setPreview(null); }}>{["fasta", "bed", "gff3", "gtf", "vcf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
-    <input aria-label="Import name" value={name} onChange={e => setName(e.target.value)}/>
-    <input aria-label="Choose import file" type="file" accept=".fa,.fasta,.bed,.gff,.gff3,.gtf,.vcf,.json" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 10_000_000) { onError("Import limit is 10 MB."); return; } setText(await file.text()); setPreview(null); }}/>
-    <textarea aria-label="Import content" rows={8} value={text} onChange={e => { setText(e.target.value); setPreview(null); }} placeholder="Paste sequence, intervals, gene features or a BioLens project"/>
-    <button disabled={parsing} onClick={inspect}>{parsing ? "Parsing import…" : "Preview import"}</button>{parsing && <button onClick={() => controller.current.abort()}>Cancel parsing</button>}
+  async function readFile(file){if(!file)return;const generation=++fileEpoch.current;clearTimeout(scheduled.current);epoch.current++;controller.current?.abort();setPrepared(null);setParsing(false);if(file.size>10_000_000){onError('Import limit is 10 MB.');return;}try{const content=await file.text();if(generation===fileEpoch.current){if(content===text)inspect();else setText(content);}}catch(error){if(generation===fileEpoch.current)onError(error.message);}}
+  function replaceText(value){fileEpoch.current++;setText(value);}
+  return <section className="import-preview" aria-label="Import staging area" onDragOver={event=>{event.preventDefault();}} onDrop={event=>{event.preventDefault();if(saving)return;const files=event.dataTransfer.files;if(files.length>1){onError('Drop one file at a time; records within a file remain separate.');return;}if(files.length)readFile(files[0]);else replaceText(event.dataTransfer.getData('text/plain'));}}><label>Format <select aria-label="Import format" disabled={saving} value={format} onChange={e => setFormat(e.target.value)}><option value="auto">Detect from content</option>{["fasta", "bed", "gff3", "gtf", "vcf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
+    <p role="status">{format==='auto'?`${detection.status}${resolvedFormat?` · ${resolvedFormat.toUpperCase()}`:''}: ${detection.reason}`:`Explicit ${format.toUpperCase()} parser; automatic detection will not replace your choice.`} Drop or paste to stage; only Import previewed data creates records.</p>
+    <input aria-label="Import name" disabled={saving} value={name} onChange={e => setName(e.target.value)}/>
+    <input aria-label="Choose import file" disabled={saving} type="file" accept=".fa,.fasta,.bed,.gff,.gff3,.gtf,.vcf,.json" onChange={e=>readFile(e.target.files?.[0])}/>
+    <textarea aria-label="Import content" disabled={saving} rows={8} value={text} onChange={e=>replaceText(e.target.value)} placeholder="Paste sequence, intervals, gene features or a BioLens project"/>
+    <button disabled={parsing||!resolvedFormat||!text.trim()||saving} onClick={inspect}>{parsing ? "Parsing import…" : "Preview import"}</button>{parsing && <button onClick={() => {epoch.current++;controller.current.abort();setParsing(false);}}>Cancel parsing</button>}
+    {parseError&&<p role="alert">{parseError} Original input is unchanged; correct it before importing.</p>}
     {preview && <div role="status"><p>{preview.sequences ? `${preview.sequences.length} sequence(s), ${preview.sequences.reduce((n,s) => n + s.sequence.length, 0)} bases; each becomes a custom workspace.` : preview.records ? `${preview.records.length} intervals · ${preview.assembly} · ${preview.sourceConvention} converted to [start,end).` : "Project bundle: sequence, annotations, saved views and document history."}</p>{preview.warnings.map(w => <p key={w}>{w}</p>)}
       {preview.format==='vcf'&&<p>Variant evidence only: importing does not change working DNA. Samples: {preview.samples?.join(', ')||'none declared'}. Genotypes and haplotype phase remain separate from transcript reading-frame phase; unresolved alleles require review.</p>}
-      <button disabled={saving} onClick={async () => { setSaving(true); try { await onImport({ format, text, name, preview }); } catch(error) { onError(error.message); } finally { setSaving(false); } }}>Import previewed data</button></div>}
+      <button disabled={saving} onClick={async () => { setSaving(true); try { await onImport({ format:resolvedFormat, text, name, preview }); } catch(error) { onError(error.message); } finally { setSaving(false); } }}>Import previewed data</button></div>}
   </section>;
 }
 
