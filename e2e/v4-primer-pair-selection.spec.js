@@ -36,7 +36,7 @@ for(const layout of ['Studio','Immersive'])for(const template of ['genomic','tra
  expect(await page.evaluate(()=>window.primerProbe.submitted)).toBe(before.submitted);expect(await page.evaluate(()=>window.primerProbe.latest.primers.target)).toEqual(before.target);
  await open();await panel.getByRole('spinbutton',{name:'Primer length',exact:true}).fill('16');await expect(card).toBeHidden();await expect(page.locator('.scene').getByText(/^Selected pair ·/)).toHaveCount(0);
  await expect(details.locator('summary').first()).toContainText('ready');
- if(template==='transcript')await details.getByRole('button',{name:'Select primer pair transcript-primer:tx:0:45',exact:true}).click();else await details.getByRole('button',{name:/^primer:0:65:/}).click();
+ if(template==='transcript'){const pair=details.locator('details').filter({has:page.locator('summary').filter({hasText:/^transcript-primer:tx:0:45 /})});await pair.locator('summary').click();await pair.getByRole('button',{name:'Select primer pair transcript-primer:tx:0:45',exact:true}).click();}else await details.getByRole('button',{name:/^primer:0:65:/}).click();
  await expect(card).toBeVisible();
  // Reject only the explicit edit save: the real worker still computes the draft.
  // A failed save must not resurrect the selected pre-edit candidate.
