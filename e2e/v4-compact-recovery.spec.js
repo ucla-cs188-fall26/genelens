@@ -2,10 +2,10 @@ import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {decodeEditorDraftSync} from '../shared/editor-draft-codec.js';
 
-async function fixture(page,layout,{second=false}={}){
+async function fixture(page,layout,{second=false,sequence='ACGT'.repeat(24)}={}){
   const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBeTruthy();const {user}=await auth.json();
   async function create(name,sequence){let work=await(await page.request.post('/api/workspaces',{data:{name}})).json();for(const [type,payload]of[['load',{genome:'custom',chrom:'compact',start:0,sequence,source:'SIMULATED',tracks:[]}],['view',{center:48,span:72,sceneLevel:'sequence',dockOpen:true}]]){const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok()).toBeTruthy();work=(await response.json()).workspace;}return work;}
-  const a=await create('Compact A','ACGT'.repeat(24)),b=second?await create('Compact B','TGCA'.repeat(24)):null;
+  const a=await create('Compact A',sequence),b=second?await create('Compact B','TGCA'.repeat(24)):null;
   await page.addInitScript(({userId,workspaceId,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');const resume='biolens:resume:'+userId;if(!localStorage.getItem(resume))localStorage.setItem(resume,JSON.stringify({workspaceId}));const key='biolens:layout:'+userId;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({layout:layout.toLowerCase(),arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{userId:user.id,workspaceId:a.id,layout});
   const errors=[],scientific=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&/\/optimize\/|\/research\/(rare|tissue|nanopore)$|\/train$|\/generate$|\/alphafold\/(jobs|similarity)$/.test(new URL(request.url()).pathname))scientific.push(request.url());});
   const key=id=>`biolens:draft:${id}:custom:compact:0:+`,read=async id=>(await page.request.get(`/api/workspaces/${id}`)).json();
@@ -18,6 +18,39 @@ async function choose(page,id){const control=page.getByRole('combobox',{name:'Se
 function clean(f){expect(f.errors).toEqual([]);expect(f.scientific).toEqual([]);}
 
 for(const layout of ['Studio','Immersive']){
+  test(`${layout}: first successful acknowledgment preserves a newer pending draft journal and automatic motif result`,async({page},testInfo)=>{
+    const original='GAATTC'+'C'.repeat(90),f=await fixture(page,layout,{sequence:original}),attempts=[],timeline=[];
+    await page.addInitScript(()=>localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false})));
+    let releaseFirst,releaseSecond;const first=new Promise(resolve=>releaseFirst=resolve),second=new Promise(resolve=>releaseSecond=resolve);
+    await page.route(`**/api/workspaces/${f.a.id}/events`,async route=>{
+      const body=route.request().postDataJSON();if(body.type!=='edit')return route.continue();
+      attempts.push(body);timeline.push({phase:'request',id:body.id,time:Date.now()});
+      await(attempts.length===1?first:second);await route.continue();
+    });
+    const retained=async()=>decodeEditorDraftSync(await page.evaluate(key=>localStorage.getItem(key),f.key(f.a.id)));
+    const panel=page.getByRole('region',{name:'Automatic local analysis'});
+    try{
+      await f.open();await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();
+      await expect(panel.getByText(/Motifs · 1 sites/)).toBeVisible();
+      await replaceFirst(f.editor,'C');await expect.poll(()=>attempts.length).toBe(1);
+      await expect(panel.getByText(/Motifs · 0 sites/)).toBeVisible();
+      await replaceFirst(f.editor,'G');await expect(f.editor).toHaveValue(original);
+      await expect(panel.getByText(/Motifs · 1 sites/)).toBeVisible();
+      const before=await retained();expect(before.status).toBe('ready');expect(before.draft.sequence).toBe(original);expect(before.draft.journal.operations).toHaveLength(2);
+      const ids=before.draft.journal.operations.map(operation=>operation.id);expect(ids[0]).toBe(attempts[0].id);
+      timeline.push({phase:'release-first',time:Date.now()});releaseFirst();
+      // Request two is dispatched only after request one's acknowledgment has
+      // resolved through the real document queue. Keep two held at this boundary.
+      await expect.poll(()=>attempts.length).toBe(2);expect(attempts[1].id).toBe(ids[1]);
+      const saved=await f.read(f.a.id);expect(saved.state.sequence).toBe('C'+original.slice(1));expect(saved.events.filter(event=>event.type==='edit').map(event=>event.id)).toEqual([ids[0]]);
+      await expect(f.editor).toHaveValue(original);await expect(panel.getByText(/Intended local draft/)).toBeVisible();await expect(panel.getByText(/Motifs · 1 sites/)).toBeVisible();
+      const pending=await retained();expect(pending.status).toBe('ready');expect(pending.draft.sequence).toBe(original);expect(pending.draft.journal.operations.map(operation=>operation.id)).toContain(ids[1]);
+      timeline.push({phase:'first-ack-newer-draft-verified',journalIds:pending.draft.journal.operations.map(operation=>operation.id),time:Date.now()});releaseSecond();
+      await expect.poll(async()=>(await f.read(f.a.id)).events.filter(event=>event.type==='edit').length).toBe(2);
+      const final=await f.read(f.a.id);expect(final.state.sequence).toBe(original);expect(final.events.filter(event=>event.type==='edit').map(event=>event.id)).toEqual(ids);
+      await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),f.key(f.a.id))).toBeNull();await expect(panel.getByText(/Intended local draft/)).toHaveCount(0);await expect(panel.getByText(/Motifs · 1 sites/)).toBeVisible();clean(f);
+    }finally{try{await testInfo.attach('atomic-ack-draft-boundaries',{contentType:'application/json',body:JSON.stringify({timeline,attempts,server:await f.read(f.a.id)})});}finally{releaseFirst();releaseSecond();}}
+  });
   test(`${layout}: compact failed draft reconstructs exact DNA and retries the same operation after reload`,async({page},testInfo)=>{
     const f=await fixture(page,layout),attempts=[],timeline=[];
     // Restored drafts may automatically retry. Keep this controlled outage active
