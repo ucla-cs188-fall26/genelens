@@ -83,6 +83,7 @@ import TrackCatalog from './TrackCatalog.jsx';
 import { useEvidenceTracks } from './useEvidenceTracks.js';
 import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
+import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
 import EvidenceStatus from './EvidenceStatus.jsx';
 import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
@@ -899,7 +900,7 @@ export default function App() {
       if(automaticResult.motifs)tracks.set('automatic-motifs',{id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:automaticResult.motifs.capped?'partial':'complete',source:'Local versioned motif scan',features:hits.map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))});
       for(const [key,label] of [['orfs','ORF candidates'],['guides','Local guide candidates'],['primers','Primer geometry']]){
         const layer=automaticResult[key];if(!layer)continue;
-        const features=(layer.candidates||[]).flatMap(item=>key==='primers'?[{...item,id:item.id+':forward',...item.forward,name:'Forward primer'},{...item,id:item.id+':reverse',...item.reverse,name:'Reverse primer'},{...item,id:item.id+':amplicon',...item.amplicon,name:'Candidate amplicon'}]:[item]);
+        const features=(layer.candidates||[]).flatMap(item=>item.coordinateDomain==='transcript'?projectTranscriptPrimer(item,layer.templateContext,{domain:resultSource.domain,expectedSource:{genome:resultSource.genome,chrom:resultSource.chrom,revision:resultSource.revision}}).segments.map(segment=>({...segment,start:segment.start-(resultSource.domain==='reference'?resultSource.start:0),end:segment.end-(resultSource.domain==='reference'?resultSource.start:0)})):key==='primers'?[{...item,id:item.id+':forward',...item.forward,name:'Forward primer'},{...item,id:item.id+':reverse',...item.reverse,name:'Reverse primer'},{...item,id:item.id+':amplicon',...item.amplicon,name:'Candidate amplicon'}]:[item]);
         tracks.set(`automatic-${key}`,{id:`automatic-${key}`,label,kind:'custom',status:layer.capped?'partial':layer.status||'complete',source:'Bounded local prediction',features:features.map(item=>({...item,start:resultSource.start+item.start,end:resultSource.start+item.end,kind:label,description:layer.specificity||layer.assumptions||'Candidate, not an annotated or verified product.'}))});
       }
     }
@@ -1486,7 +1487,7 @@ export default function App() {
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>setAutomationOpen(false)}>×</button></header>
-          <AutomaticAnalysis layout={layout} enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+          <AutomaticAnalysis layout={layout} enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} tracks={data.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={setAutomaticResult} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
         </section>
@@ -1592,7 +1593,7 @@ export default function App() {
             </small>
           </div>
           <div className="sidebar-bottom">
-            <EvidenceStatus tracks={trackData.tracks||[]} onRetry={evidence.retry} onScale={historyIndex===null?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}).catch(()=>{}):undefined}/>
+            <EvidenceStatus tracks={trackData.tracks||[]} onRetry={evidence.retry} onScale={historyIndex===null?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}).catch(()=>{}):undefined} onSharedScale={historyIndex===null?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}/>
             <button onClick={() => setModal("new")}>
               <FilePlus size={17} />
               Create DNA from scratch

@@ -2,6 +2,7 @@ import {normalizeEvidence,recordFingerprint} from './evidence.js';
 import { applyAction, initialState } from './model.js';
 import { createReferenceAnchor } from './coordinate-model.js';
 import { browseLocation } from './browsing.js';
+import { assembleImportedTranscripts, importedTranscriptFeatures } from './transcript-model.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','project'];
 export const PROJECT_EVENT_TYPES = new Set(['browse','bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
@@ -102,7 +103,9 @@ export function parseImport(text, options={}){
       const attributes=Object.create(null);
       if(format==='gff3')for(const pair of f[8].split(';').filter(Boolean)){const at=pair.indexOf('=');if(at<1)fail('Malformed GFF3 attribute.',index+1);attributes[decodeURIComponent(pair.slice(0,at))]=decodeURIComponent(pair.slice(at+1));}
       else {const pattern=/([\w.-]+)\s+"([^"]*)"\s*;?/g;for(const match of f[8].matchAll(pattern))attributes[match[1]]=match[2];if(f[8].replace(pattern,'').trim())fail('Malformed GTF attribute.',index+1);}
-      row={chrom:f[0],chromStart:Number(f[3])-1,chromEnd:Number(f[4]),name:attributes.Name||attributes.gene_name||attributes.ID||attributes.transcript_id||f[2],strand:f[6],score:f[5]==='.'?null:Number(f[5]),featureType:f[2],attributes,sourceFields:f};
+      row={chrom:f[0],chromStart:Number(f[3])-1,chromEnd:Number(f[4]),name:attributes.Name||attributes.gene_name||attributes.ID||attributes.transcript_id||f[2],strand:f[6],score:f[5]==='.'?null:Number(f[5]),featureType:f[2],phase:f[7]==='.'?null:Number(f[7]),attributes,sourceFields:f,
+        parentIds:format==='gff3'?(f[8].split(';').find(pair=>pair.startsWith('Parent='))?.slice(7).split(',').map(decodeURIComponent)||[]):[],
+        attributeTags:format==='gtf'?[...f[8].matchAll(/\btag\s+"([^"]*)"/g)].map(match=>match[1]):[]};
     }
     if(!['+','-','.','?'].includes(row.strand))fail('Invalid strand.',index+1);
     if(!row.chrom||/\s/.test(row.chrom))fail('Invalid contig identifier.',index+1);
@@ -117,7 +120,8 @@ export function parseImport(text, options={}){
     records.push(record);
   });
   if(!records.length)fail('No supported intervals found.');
-  return {format,records,assembly:options.assembly,coordinateConvention:'0-based-half-open',sourceConvention:format==='bed'?'0-based-half-open':'1-based-inclusive',warnings:format==='bed'?[]:['Gene features are imported as exact source intervals; transcript hierarchy is retained in attributes.']};
+  const transcriptModels=assembleImportedTranscripts(records,{format,assembly:options.assembly,sourceVersion});
+  return {format,records:[...records,...importedTranscriptFeatures(transcriptModels)],transcriptModels,assembly:options.assembly,coordinateConvention:'0-based-half-open',sourceConvention:format==='bed'?'0-based-half-open':'1-based-inclusive',warnings:format==='bed'?[]:['Original feature rows and assembled transcript models are retained; missing/contradictory phase or hierarchy remains explicit.',...transcriptModels.filter(model=>model.status==='unresolved'||model.status==='partial').map(model=>`${model.id}: ${model.status}; ${model.diagnostics.join(' ')||'Partial CDS annotation.'}`)]};
 }
 export function exportFasta(sequence,id='working-sequence'){
   if(!/^[ACGTRYSWKMBDHVN]*$/i.test(sequence))fail('Invalid DNA sequence.');

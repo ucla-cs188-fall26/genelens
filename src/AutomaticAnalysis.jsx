@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { automaticSource, importProfileCollection, localDependencyKey, MOTIF_COLLECTIONS, transcriptModel } from '../shared/automatic-analysis.js';
+import { automaticSource, bindLocalResult, importProfileCollection, localDependencyKey, MOTIF_COLLECTIONS, transcriptModel } from '../shared/automatic-analysis.js';
 import { createAnnotationProvenance } from '../shared/annotation-provenance.js';
 import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
 import JasparCollection from './JasparCollection.jsx';
@@ -7,13 +7,20 @@ import GuideConfiguration from './GuideConfiguration.jsx';
 import OrfConfiguration from './OrfConfiguration.jsx';
 import {useWorkspaceField} from './use-workspace-field.js';
 import {createLatestOnlyController} from '../shared/latest-only-controller.js';
+import {overlappingTranscripts,transcriptSelectionKey} from '../shared/transcript-selection.js';
+import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
 
 const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A:.25,C:.25,G:.25,T:.25},profileThreshold:'',orfs:false,orfMinLength:30,guides:false,primers:false,primerLength:20,paused:false};
 function readSettings(key) { try { return {...defaults,...JSON.parse(localStorage.getItem(key)||'null')}; } catch { return {...defaults}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,range,owner='workspace',settings,domain='project',coverage,enabled=true}) {
-  const transcript=useMemo(()=>transcriptModel(selected),[selected]);
+export function useAutomaticAnalysis({state,selected,transcripts=[],preferredTranscript,range,owner='workspace',settings,domain='project',coverage,enabled=true}) {
+  const transcript=useMemo(()=>{
+    const selectedModel=transcriptModel(selected);
+    return transcripts.find(model=>transcriptSelectionKey(model)===preferredTranscript)
+      ||transcripts.find(model=>selectedModel&&transcriptSelectionKey(model)===transcriptSelectionKey(selectedModel))
+      ||transcripts[0]||selectedModel||null;
+  },[selected,transcripts,preferredTranscript]);
   const [halo,setHalo]=useState(null);
   const haloIdentity=JSON.stringify([domain,state.genome,state.chrom,state.start,state.sequence]);
   useEffect(()=>{
@@ -27,15 +34,18 @@ export function useAutomaticAnalysis({state,selected,range,owner='workspace',set
     })).then(parts=>{if(!cancelled)setHalo({identity:haloIdentity,...Object.fromEntries(parts.map(part=>[part.side,part.sequence])),partial:parts.some(part=>part.unavailable)});});
     return()=>{cancelled=true;controller.abort();};
   },[haloIdentity,enabled,settings.paused,settings.motifs]);
-  const referenceIdentity=JSON.stringify({owner,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.reference.length,transcript});
+  const models=transcripts.length?transcripts:transcript?[transcript]:[];
+  const referenceIdentity=JSON.stringify({owner,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.reference.length,models});
   const [completion,setCompletion]=useState(null);
   useEffect(()=>{
     if(!enabled||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return;
-    const missing=transcript.exons.flatMap(exon=>{
-      const start=Math.max(exon.start,transcript.cdsStart),end=Math.min(exon.end,transcript.cdsEnd);
+    const intervals=models.filter(model=>(!model.chrom||model.chrom===state.chrom)&&(!model.genome||model.genome===state.genome)).flatMap(model=>[...(settings.primers&&settings.primerTemplate==='transcript'?model.exons:(model.cdsSegments||model.exons.map(exon=>({start:Math.max(exon.start,model.cdsStart),end:Math.min(exon.end,model.cdsEnd)})))),...(model.stopCodonSegments||[])].flatMap(exon=>{
+      const {start,end}=exon;
       if(end<=start)return [];
       return [{start,end:Math.min(end,state.start)},{start:Math.max(start,state.start+state.reference.length),end}].filter(segment=>segment.end>segment.start);
-    });
+    })).sort((a,b)=>a.start-b.start);
+    const missing=[];
+    for(const interval of intervals){const previous=missing[missing.length-1];if(previous&&interval.start<=previous.end)previous.end=Math.max(previous.end,interval.end);else missing.push({...interval});}
     if(!missing.length){setCompletion({identity:referenceIdentity,segments:[]});return;}
     if(missing.length>64||missing.reduce((sum,segment)=>sum+segment.end-segment.start,0)>100000){setCompletion({identity:referenceIdentity,segments:[],error:'Reference CDS completion exceeds the 64-segment / 100 kb local limit.'});return;}
     const controller=new AbortController();let stopped=false;
@@ -50,12 +60,12 @@ export function useAutomaticAnalysis({state,selected,range,owner='workspace',set
       if(!stopped)setCompletion({identity:referenceIdentity,segments});
     })().catch(error=>{if(!stopped)setCompletion({identity:referenceIdentity,segments:[],error:error.message});});
     return()=>{stopped=true;controller.abort();};
-  },[referenceIdentity,enabled,settings.paused]);
+  },[referenceIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate]);
   const completedReference=completion?.identity===referenceIdentity?completion:null;
   // Never structured-clone histories, tracks, or saved jobs into scientific workers.
   const currentHalo=halo?.identity===haloIdentity?halo:null;
   const sourceManifest={validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table};
-  const input={state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:completedReference?.segments||[],analysisHalo:currentHalo},range,owner,transcript,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined};
+  const input={state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:completedReference?.segments||[],analysisHalo:currentHalo},range,owner,transcript,transcripts:models,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined};
   const key=localDependencyKey(input),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
   const queueRef=useRef(null);
   useEffect(()=>{
@@ -81,10 +91,11 @@ export function useAutomaticAnalysis({state,selected,range,owner='workspace',set
     return()=>{clearTimeout(timer);queue?.invalidate();};
   },[key,nonce,settings.paused,enabled]);
   const current=completed?.key===key;
-  return {status:!enabled?'disabled during replay':!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:enabled&&!settings.catalogPending&&current?completed.result:null,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
+  const boundResult=useMemo(()=>enabled&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending]);
+  return {status:!enabled?'disabled during replay':!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:boundResult,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,range:workingRange,owner,onSelect,onAnnotate,onResults,reference,browsingReference=false,draft,enabled=true,layout='studio'}) {
+export default function AutomaticAnalysis({state:workingState,selected,tracks=[],range:workingRange,owner,onSelect,onAnnotate,onResults,reference,browsingReference=false,draft,enabled=true,layout='studio'}) {
   const storageKey='biolens:automatic-local:v1';
   const [settings,setSettings]=useState(()=>readSettings(storageKey));
   // Presentation lives outside the conditional result subtree and scientific
@@ -97,11 +108,16 @@ export default function AutomaticAnalysis({state:workingState,selected,range:wor
   const [importError,setImportError]=useState('');
   const source=automaticSource({state:workingState,reference,browsingReference,draft,owner,range:browsingReference?selected?.anchor:workingRange});
   const {state,range,domain,coverage}=source;
+  const [preferredTranscript,setPreferredTranscript]=useWorkspaceField(owner,'preferred-transcript','input','');
+  const transcripts=useMemo(()=>{
+    const candidates=[selected,...tracks.flatMap(track=>track.features||[])].map(feature=>transcriptModel(feature)).filter(Boolean);
+    return overlappingTranscripts(candidates,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length});
+  },[tracks,selected,state.genome,state.chrom,state.start,state.sequence.length]);
   const [catalog,setCatalog]=useState(null);
   const collectionId=settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'');
   useEffect(()=>{if(collectionId!==JASPAR_LIBRARY.id||!settings.profileIds)return;let cancelled=false;loadJasparVertebrates().then(value=>{if(!cancelled)setCatalog(value);}).catch(error=>{if(!cancelled)setImportError(error.message);});return()=>{cancelled=true;};},[collectionId,settings.profileIds]);
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
-  const analysis=useAutomaticAnalysis({state,selected,range,owner,settings:effective,domain,coverage,enabled});
+  const analysis=useAutomaticAnalysis({state,selected,transcripts,preferredTranscript,range,owner,settings:effective,domain,coverage,enabled});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(settings));}catch{}},[settings]);
   useEffect(()=>{onResults?.(analysis.result,analysis.status);},[analysis.result,analysis.status,onResults]);
@@ -123,6 +139,8 @@ export default function AutomaticAnalysis({state:workingState,selected,range:wor
     {coverage&&<p>Coverage [{coverage.start}, {coverage.end}): {coverage.scope}. {coverage.boundaryPolicy}</p>}
     <div><label><input type="checkbox" checked={settings.paused} onChange={event=>update({paused:event.target.checked})}/> Pause local refresh</label> <button disabled={settings.paused||!enabled} onClick={analysis.runNow}>Run now</button></div>
     {analysis.error&&<p role="alert">{analysis.error}</p>}
+    {!!transcripts.length&&<fieldset><legend>Overlapping transcript isoforms</legend><label>Preferred transcript <select value={transcripts.some(model=>transcriptSelectionKey(model)===preferredTranscript)?preferredTranscript:''} onChange={event=>setPreferredTranscript(event.target.value)}><option value="">Selected transcript or first available</option>{transcripts.map(model=><option key={transcriptSelectionKey(model)} value={transcriptSelectionKey(model)}>{model.name||model.id} · {model.id} · {model.version||'version unspecified'} · {model.strand} strand</option>)}</select></label><small>Preference selects the protein handoff; all {transcripts.length} loaded overlapping isoforms remain in consequence analysis. This is not a claim of complete annotation coverage.</small></fieldset>}
+    {!!result?.isoforms?.length&&<details {...disclosure('isoforms',true)}><summary>Consequences across {result.isoforms.length} loaded isoforms</summary>{result.isoforms.map(item=><section key={transcriptSelectionKey(item.transcript)}><h4>{item.transcript.name||item.transcript.id} · {item.transcript.id}</h4><p>{item.transcript.strand} strand · {item.context.status} · {item.context.reason||`${item.context.residues?.length||0} mapped residues`}</p><p>Version: {item.transcript.version||'unspecified'} · Code {item.transcript.geneticCode}: {item.transcript.geneticCodeSource||'annotation/default declaration'}. {item.transcript.phasePolicy}</p><p>{item.consequences.status==='ready'?`${item.consequences.changes.length} changed codons · ${item.consequences.frameChanged?'coding-frame change':'frame retained'} · ${item.consequences.spliceOverlap.length} affected splice boundaries (outcome uncertain)`:item.consequences.reason||item.consequences.status}</p>{item.consequences.spliceAssessment&&<p>{item.consequences.spliceAssessment}</p>}{!!item.transcript.diagnostics?.length&&<pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(item.transcript.diagnostics,null,2)}</pre>}</section>)}</details>}
     <fieldset><legend>Local layers</legend>
       <label><input type="checkbox" checked={settings.motifs} onChange={event=>update({motifs:event.target.checked})}/> Automatic motifs</label>
       <label>Motif collection <select value={effective.collection} onChange={event=>update({collection:event.target.value})}><option value="">Choose a compatible collection</option>{[...MOTIF_COLLECTIONS,...(settings.importedCollection?[settings.importedCollection]:[])].map(collection=><option key={collection.id} value={collection.id}>{collection.label}</option>)}</select></label>
@@ -138,6 +156,7 @@ export default function AutomaticAnalysis({state:workingState,selected,range:wor
       <label><input type="checkbox" checked={settings.guides} onChange={event=>update({guides:event.target.checked})}/> Local guide candidates</label>
       {settings.guides&&<GuideConfiguration value={settings.guideConfig} onChange={guideConfig=>update({guideConfig})}/>}
       <label><input type="checkbox" checked={settings.primers} onChange={event=>update({primers:event.target.checked})}/> Primer geometry around exact selection</label>
+      {settings.primers&&<label>Primer template <select value={settings.primerTemplate||'genomic'} onChange={event=>update({primerTemplate:event.target.value})}><option value="genomic">Genomic working sequence</option><option value="transcript">Selected full spliced transcript (including UTRs)</option></select></label>}
       {settings.primers&&<label>Primer length <input type="number" min="15" max="35" value={settings.primerLength} onChange={event=>update({primerLength:event.target.value})}/></label>}
     </fieldset>
     {result&&<>
@@ -149,14 +168,21 @@ export default function AutomaticAnalysis({state:workingState,selected,range:wor
       {result.motifs&&<details {...disclosure('motifs',true)}><summary>Motifs · {result.motifs.total} sites{result.motifs.capped?' · capped at 1,000':''}</summary><p>{result.motifs.collection.meaning} {result.motifs.coverage.evaluated}/{result.motifs.coverage.windows} windows evaluated; {result.motifs.coverage.skipped} skipped for ambiguity. Both strands; dual-strand sites grouped. {result.motifs.collection.motifs.length} selected models evaluated{result.motifs.collection.count?' out of '+result.motifs.collection.count:''}. Output caps do not change the statistical family.</p><p>Compared with immutable baseline: {['gained','lost','retained','changed-score','not-evaluable'].map(type=>`${result.motifs.comparison.changes.filter(change=>change.type===type).length} ${type}`).join(' · ')}.</p><ResultList items={result.motifs.hits} onSelect={item=>select(item,'Motif prediction')} onAnnotate={onAnnotate&&source.status!=='draft'?annotateMotif:null}/></details>}
       {result.orfs&&<details {...disclosure('orfs')}><summary>ORF candidates · {result.orfs.total||0}{result.orfs.capped?' · capped':''}</summary><p>{result.orfs.reason||result.orfs.partialPolicy}</p><p>Code {result.orfs.codeSelection?.geneticCode??result.orfs.geneticCode} · {result.orfs.codeSelection?.source||'chosen default'} · NCBI release {result.orfs.codeSelection?.version||result.orfs.geneticCodeVersion}. {result.orfs.startPolicy}. {result.orfs.scope}</p><ResultList items={result.orfs.candidates} onSelect={item=>select(item,'ORF candidate')}/></details>}
       {result.guides&&<details {...disclosure('guides')}><summary>Guide candidates · {result.guides.total||0}{result.guides.capped?' · capped at 500':''}</summary><p>{result.guides.specificity}</p><ResultList items={result.guides.candidates} onSelect={item=>select(item,'Guide candidate')}/></details>}
-      {result.primers&&<details {...disclosure('primers',true)}><summary>Primer geometry · {result.primers.status} · {result.primers.total||0}{result.primers.capped?' · capped at 100':''}</summary><p>{result.primers.reason||result.primers.assumptions}</p><ResultList items={result.primers.candidates} onSelect={item=>select(item,'Primer candidate')}/></details>}
+      {result.primers&&<details {...disclosure('primers',true)}><summary>Primer geometry · {result.primers.status} · {result.primers.total||0}{result.primers.capped?' · capped at 100':''}</summary><p>{result.primers.reason||result.primers.assumptions}</p>{result.primers.templateContext?<TranscriptPrimerResults layer={result.primers} domain={domain} source={result.source} onSelect={segment=>select({...segment,start:segment.start-(domain==='reference'?state.start:0),end:segment.end-(domain==='reference'?state.start:0)},segment.name)}/>:<ResultList items={result.primers.candidates} onSelect={item=>select(item,'Primer candidate')}/>}</details>}
       <details {...disclosure('transcript',true)}><summary>Selected transcript context · {result.transcript?.status||'unresolved'}</summary><p>{result.transcript?.reason||(!result.transcript?'Select an annotated transcript with exon/CDS metadata.':`${result.transcript.transcript.id} · ${result.transcript.transcript.strand} strand · Standard genetic code 1`)}</p>{result.transcript?.protein&&<><p>{result.transcript.input}</p><code style={{overflowWrap:'anywhere'}}>{result.transcript.protein}</code><p>{result.transcript.residues.length} mapped residues · {result.transcript.incompleteCodon} trailing bases</p></>}{result.consequences?.status==='ready'&&<p>Full-draft consequences: {result.consequences.changes.length} changed codons · {result.consequences.frameChanged?'coding-frame change':'frame retained'} · {result.consequences.spliceOverlap.length} affected splice boundaries (outcome uncertain). {result.consequences.interpretation}</p>}</details>
       {result.transcript?.residues&&<details {...disclosure('codon-maps')}><summary>Codon and source-base mappings</summary><p>Coordinates below are zero-based. Inserted bases have no source coordinate; reference flanks have no working coordinate.</p><ol>{result.transcript.residues.slice(0,200).map(residue=><li key={residue.index}>{residue.index}: {residue.codon} → {residue.aminoAcid} · working [{residue.bases.map(base=>base.working??'reference').join(', ')}] · source [{residue.bases.map(base=>base.source??'inserted').join(', ')}]</li>)}</ol>{result.transcript.residues.length>200&&<small>Showing first 200 residue mappings; complete mapping retained in result.</small>}</details>}
       {result.consequences?.changes?.length>0&&<details {...disclosure('consequences')}><summary>Codon consequences</summary><ul>{result.consequences.changes.slice(0,200).map(change=><li key={change.residue}>Residue {change.residue}: {change.before||'—'} ({change.beforeAminoAcid||'—'}) → {change.after||'—'} ({change.afterAminoAcid||'—'}) · {change.type}</li>)}</ul><small>First 200 shown. Baseline: immutable loaded reference; current: full constructed working draft. Unphased imported alternatives are not combined.</small></details>}
     </>}
   </section>;
 }
+function TranscriptPrimerResults({layer,domain,source,onSelect}) {
+  const [limit,setLimit]=useState(20);
+  return <><p>Each selectable segment excludes introns. Template coordinates and source coordinates remain distinct.</p>{layer.candidates.slice(0,limit).map(candidate=>{
+    const projected=projectTranscriptPrimer(candidate,layer.templateContext,{domain,expectedSource:{genome:source.genome,chrom:source.chrom,revision:source.revision}});
+    return <details key={candidate.id}><summary>{candidate.id} · transcript [{candidate.start}, {candidate.end})</summary>{projected.reason&&<p>{projected.reason}</p>}{Object.entries(projected.parts).map(([part,mapping])=><section key={part}><h4>{part}</h4><p>{candidate[part].sequence}</p><p>{mapping.omittedBases} of {mapping.totalBases} bases unavailable in this display domain.</p>{mapping.segments.map(segment=><button key={segment.id} onClick={()=>onSelect(segment)}>{segment.name}: {domain} [{segment.start}, {segment.end}) · {segment.strand} strand · exon {segment.exonIndex+1}</button>)}</section>)}</details>;
+  })}{layer.candidates.length>limit&&<button onClick={()=>setLimit(value=>value+20)}>Show 20 more primer pairs</button>}</>;
+}
 function ResultList({items=[],onSelect,onAnnotate}) {
   const [limit,setLimit]=useState(20);
-  return <><ul>{items.slice(0,limit).map(item=><li key={item.id}><button onClick={()=>onSelect(item)}>{item.name||item.id}: [{item.start}, {item.end}) {item.strand||''}{item.partial?' · partial':''}{item.wrapsOrigin?' · wraps origin: '+item.segments.map(segment=>'['+segment.start+', '+segment.end+')').join(' + '):''}{item.pValue!=null?' · score '+item.score.toFixed(2)+' · p ≤ '+item.pValue.toExponential(2)+' · adjusted p ≤ '+item.adjustedPValue.toExponential(2):''}</button>{onAnnotate&&<button onClick={()=>onAnnotate(item)}>Save hit as annotation</button>}</li>)}</ul>{items.length>limit&&<button onClick={()=>setLimit(value=>value+50)}>Show 50 more ({items.length-limit} remaining)</button>}</>;
+  return <><ul>{items.slice(0,limit).map(item=><li key={item.id}>{item.coordinateDomain==='transcript'?<details><summary>{item.name||item.id}: spliced transcript [{item.start}, {item.end})</summary><p>Transcript offsets are not genomic coordinates. Exon-junction mappings below retain each source segment separately.</p>{['forward','reverse','amplicon'].map(part=><section key={part}><strong>{part}</strong><p>{item[part]?.sequence}</p><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(item[part],null,2)}</pre></section>)}</details>:<button onClick={()=>onSelect(item)}>{item.name||item.id}: [{item.start}, {item.end}) {item.strand||''}{item.partial?' · partial':''}{item.wrapsOrigin?' · wraps origin: '+item.segments.map(segment=>'['+segment.start+', '+segment.end+')').join(' + '):''}{item.pValue!=null?' · score '+item.score.toFixed(2)+' · p ≤ '+item.pValue.toExponential(2)+' · adjusted p ≤ '+item.adjustedPValue.toExponential(2):''}</button>}{onAnnotate&&<button onClick={()=>onAnnotate(item)}>Save hit as annotation</button>}</li>)}</ul>{items.length>limit&&<button onClick={()=>setLimit(value=>value+50)}>Show 50 more ({items.length-limit} remaining)</button>}</>;
 }
