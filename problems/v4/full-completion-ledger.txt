@@ -2,6 +2,21 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Current implementation checkpoint ea941be builds as index-CLk4RyDH /
+GenomeScene-0WE-Bfc0 / worker-C9rzXCfa;426 Node tests passed before the
+additional malformed-draft import guard. It includes source-version provenance,
+motif allocation fastpaths, global IME Escape guards, and imported datasets owning
+omitted fields. Frozen52 browser cases are running; no terminal pass claim yet.
+The earlier ORF disclosure regression passed all6 automatic focused cases on
+675f082; its old full122/123 record remains historical, not a clean latest run.
+Corrected675f082 tool parity completed39/40; the sole imported-primer ownership
+race is fixed in ea941be with two deterministic cases awaiting terminal evidence.
+An adjacent valid-import-after-malformed-JSON guard is now implemented with6/6
+focused binding tests; it postdates the frozen ea941be browser snapshot.
+See remaining-acceptance-audit-20261009.txt for compound acceptance, performance,
+live provider and real-user pilot requirements still outstanding.
+
+Historical checkpoints (newer notes above take precedence):
 Latest safety checkpoint675f082 builds as index-BW8_DCOl /
 GenomeScene-C3-rWsLo / worker-Bw3qvSov;421 Node tests pass. IME composition,
 cancelled card placement, search composition and synchronous disclosure intent

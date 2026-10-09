@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { api } from './api.js';
-import { mergeLinkedFields, changedInputFields, selectedPrimerTarget, codonContextBinding } from '../shared/analysis-binding.js';
+import { mergeLinkedFields, editedInputOwnership, selectedPrimerTarget, codonContextBinding } from '../shared/analysis-binding.js';
 import { useWorkspaceField } from './use-workspace-field.js';
 
 export function useAnalysisBinding({ workspaceId, kind, state, selection, input, setInput, transcript, enabled = true }) {
@@ -15,9 +15,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const primer = ['primer','multiplex-pcr'].includes(kind);
   function edit(text, imported = false) {
     try {
-      const next = JSON.parse(text), previous = JSON.parse(input);
-      const keys = imported ? Object.keys(next) : changedInputFields(previous, next);
-      const owned = { ...ownerRef.current, ...Object.fromEntries(keys.map(key => [key, 'user-supplied'])),...(imported?{$dataset:'user-supplied'}:{}) };
+      const owned = editedInputOwnership(input,text,ownerRef.current,imported);
       ownerRef.current = owned; setOwnership(owned);
     } catch { /* Keep incomplete JSON verbatim; no automatic replacement. */ }
     setInput(text);

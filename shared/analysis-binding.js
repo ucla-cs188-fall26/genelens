@@ -4,6 +4,15 @@ export function changedInputFields(previous, next) {
   if (!previous || !next || Array.isArray(next) || typeof next !== 'object') return [];
   return [...new Set([...Object.keys(previous), ...Object.keys(next)])].filter(key => canonicalInput(previous[key]) !== canonicalInput(next[key]));
 }
+export function editedInputOwnership(previousText,nextText,ownership={},imported=false) {
+  const next=JSON.parse(nextText);
+  // A valid import does not depend on the abandoned draft being valid JSON.
+  // Recovering a malformed manual draft also pins all supplied fields.
+  let previous;
+  try { previous=JSON.parse(previousText); } catch { previous=null; }
+  const keys=imported||!previous?Object.keys(next):changedInputFields(previous,next);
+  return {...ownership,...Object.fromEntries(keys.map(key=>[key,'user-supplied'])),...(imported?{$dataset:'user-supplied'}:{})};
+}
 export function mergeLinkedFields(input, derived, ownership = {}) {
   // An imported dataset owns omissions too. A late preparation response must
   // not fill absent fields from a different, formerly linked source.
