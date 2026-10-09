@@ -108,10 +108,11 @@ export function primerCandidates(sequence,target,{length=20,flank=100,cap=100}={
   }
   return {status:total?'ready':'insufficient-flanks',candidates,total,capped:total>cap,target,template:'genomic working sequence',assumptions:'Geometry-only preview. No thermodynamic, dimer, specificity, or experimental validation.'};
 }
-export function localDependencyKey(input) {
+export function localDependencyObject(input) {
   // Exact scientific dependency string intentionally excludes view, annotations, and layout.
-  return JSON.stringify({engine:LOCAL_ENGINE_VERSION,owner:input.owner,domain:input.domain,sequence:input.state.sequence,reference:input.state.reference,genome:input.state.genome,chrom:input.state.chrom,start:input.state.start,sourceVersion:declaredSourceVersion(input.state),geneticCodeMetadata:{validated:input.state.sourceManifest?.validated===true,geneticCode:input.state.sourceManifest?.geneticCode,transl_table:input.state.sourceManifest?.transl_table},segments:input.state.sequenceRevision?.segments,draftMappingUnknown:!!input.state.draftMappingUnknown,halo:input.state.analysisHalo,referenceSegments:input.state.analysisReferenceSegments,range:input.range,transcript:input.transcript,transcripts:input.transcripts,variants:input.variants,variantSample:input.variantSample,variantRequest:input.variantRequest,settings:scientificSettings(input.settings)});
+  return {engine:LOCAL_ENGINE_VERSION,owner:input.owner,domain:input.domain,sequence:input.state.sequence,reference:input.state.reference,genome:input.state.genome,chrom:input.state.chrom,start:input.state.start,sourceVersion:declaredSourceVersion(input.state),geneticCodeMetadata:{validated:input.state.sourceManifest?.validated===true,geneticCode:input.state.sourceManifest?.geneticCode,transl_table:input.state.sourceManifest?.transl_table},segments:input.state.sequenceRevision?.segments,draftMappingUnknown:!!input.state.draftMappingUnknown,halo:input.state.analysisHalo,referenceSegments:input.state.analysisReferenceSegments,range:input.range,transcript:input.transcript,transcripts:input.transcripts,variants:input.variants,variantSample:input.variantSample,variantRequest:input.variantRequest,settings:scientificSettings(input.settings)};
 }
+export function localDependencyKey(input){return JSON.stringify(localDependencyObject(input));}
 export function localExecutionKey(input){return JSON.stringify([localDependencyKey(input),input.settings?.layers||{}]);}
 export function runAutomaticAnalysis(input,cache=new Map()){
   const historyKey=JSON.stringify(['layer-history',input.owner,input.domain,input.state.genome,input.state.chrom]),history=cache.get(historyKey)||{},plan=layerPlan(input,history),settings={...input.settings};

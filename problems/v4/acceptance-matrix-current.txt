@@ -16,8 +16,20 @@ does not establish<50); schema100complete gate0, feedback44/55.8ms, editRAF<=33
 fractions .977635783/.993710692, other6groups1.0. DiagnosticsOFF, first samples
 retained, forwardproductioncompact. Root independently checked both gates.
 The failing sample is Immersive-key-0; other Immersive typing samples are<=40.
-Reports v4-forward-{native|schema}-CWQRq_1o-9e833a1-report.json. A fresh
-instrumented attribution capture is planned, not a replacement acceptance run.
+Reports v4-forward-{native|schema}-CWQRq_1o-9e833a1-report.json. Follow-up
+instrumented capture64357 completed; see first-immersive-input-9e833a1.txt.
+It identifies queued selection work and synchronous input/retention work in
+the sampled first Immersive input, not exclusive costs or a quiet-run cause.
+The full404 browser census on frozen9e833a1 is still running. No full pass
+is claimed. A primitive DNA key-encoding candidate is disconnected from
+production; correctness checks alone do not establish a latency improvement.
+
+Historical checkpoint notes (superseded by the current runtime summary above)
+The following chronological notes preserve earlier findings and failures.
+Their phrases "current", "planned", "pending" and "under investigation"
+describe those earlier checkpoints, not the present status. In particular,
+the import source fix, focus ownership and lens Close correction are now
+included in9e833a1 and have the targeted verification stated above.
 
 Latest import runtimee7a1b96: root Node846/846 pass5214.3759ms; build19.45s,
 index-DnnR7Qzm/Scene-6rFSowr4. Existing staging4 passed18532.204ms; new source

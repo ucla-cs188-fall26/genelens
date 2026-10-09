@@ -1,0 +1,44 @@
+Primitive execution-key encoding candidate
+
+Status: NOT connected to useAutomaticAnalysis or any other production consumer.
+The existing localDependencyKey/localExecutionKey protocol remains authoritative.
+Its ordered dependency object is shared with the candidate to prevent field drift.
+
+Motivation
+The first Immersive input trace on runtime9e833a1 contains legitimate selection
+work before keydown processing. Selection changes require a new scientific key,
+but sequence/reference strings often remain unchanged. The current key encodes
+those strings and then encodes the complete dependency key a second time.
+This is a candidate for avoiding repeated work, not an attribution of the entire
+selection task or proof that serialization causes the quiet56ms measurement.
+
+Contract
+Two last-value slots retain only immutable primitive sequence/reference strings
+and their escaped fragments. Mutable ranges, maps, settings, collections and
+layer controls are serialized on every read. Keys preserve the existing exact
+bytes, field order and scientific dependencies; no hash, omission, asynchronous
+selection publication or weakened result-binding check is introduced.
+The supported application input is JSON data. Pure nested toJSON hooks preserve
+their field/index context; prototype-wide hooks fall back to the original key
+functions. Adversarial side-effectful serialization hooks are not an application
+contract. Retained entries are bounded by two slots, not a per-sequence map.
+
+Measurement plan
+node problems/v4/benchmark-primitive-execution-key.mjs
+Run only after the shared browser runner is idle. It compares exact keys before
+measurement, records all50 samples in each of10 paired alternating-order batches
+for selection changes, DNA edits and fresh readers. First samples remain in the
+output. This is isolated Node serialization evidence, not browser acceptance.
+The candidate still assembles large strings; selection-only savings may not
+transfer to editing. No benefit has been measured or claimed at this checkpoint.
+
+Activation requires review plus useful measurement. Any production activation
+needs fresh source/dist, regression tests and unchanged quiet browser acceptance.
+Never substitute this microbenchmark for the strict native input latency gate.
+
+Focused verification
+Root ran primitive-execution-key-reader, local-execution-memo and local-layer-
+state tests together:20/20 passed139.734ms. Includes an independent literal
+protocol fixture, in-place dependency changes, escaping, prototype-hook fallback,
+slot clearing and layer/source binding behavior. Benchmark script syntax passes;
+timings have deliberately not been collected during the live full browser census.
