@@ -2,6 +2,20 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest broad regression on frozen895245b: remaining193/193 passed458.510seconds,
+0skipped/flaky. Separate same-runtime matrix30/30 gives223 unique passing cases
+across quota-aware partitions, NOT one uninterrupted223-case run. These results
+exclude later reduced-motion, cache, imports, resume and build-lineage changes.
+Main now adds source-tree/Git application lineage with explicit unknown legacy
+producers, Python dependency manifests, automatic staged import detection, and
+live reduced-motion subscription. Focused tests pass; next integrated build and
+browser validation remain pending. Additional review found producer/requester
+lineage distinction and restored timestamps need correction (in progress).
+Mixed-session fixture remains unverified: original load rejection was correct;
+after archive setup, a released outage permitted automatic retry on reload, so
+the fixture must hold the outage until explicit release. No runtime recovery bug
+has been established by these setup failures.
+
 Frozen895245b renderer-focused24/24 and gesture matrix30/30 passed separately.
 Quiet uninstrumented native session47758 passed1/1,12.9seconds:40/40 complete
 feedback samples,0timeouts, Intel IrisXeD3D11. Studio/Immersive edit-ready p95
