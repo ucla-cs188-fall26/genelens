@@ -1,0 +1,34 @@
+Action status isolation checkpoint cada89a, 2026-10-09
+
+Cause evidence: trigger-timeline-findings-be25a4a.txt associates two prepaint
+whole-App commit groups with pending-count and recovery-count publications.
+The first draft publication and scientific result invalidation remain necessary.
+Instrumented timings establish ordering, not an uninstrumented latency verdict.
+
+Implementation:
+ - App-owned synchronous store retains queue-global pending count.
+ - Small subscribed save labels and recovery inventory update independently.
+ - Proposal safety guard reads the current pending count synchronously.
+ - Recovery inventory is workspace/user scoped; late completions cannot replace
+   the current owner's count. Logout/owner changes cannot display old inventory.
+ - Notification delivery snapshots subscribers to avoid reattachment loops.
+ - Labels read the current dirty-view ref and network state when notified, not
+   stale values captured before parent render isolation.
+ - Journal enqueue/remove, API submission order and automatic analysis invalidation
+   are unchanged. No paint-delay scheduler or deferred durability was introduced.
+
+Six focused tests pass, including mounted React reconciler checks proving child
+updates without parent rerenders and current dirty/network reads. These are not
+browser latency measurements. Full618Node tests pass4143.4243ms; production
+build18.80seconds: index-FwTiWREK / GenomeScene-DBt3CM11.
+
+Build also includes A09four source-only native orientation tests and A10two
+geometry-crossing tests with opt-in ray inspection. Diagnostic metadata verifies
+the actual sequence/evidence mesh identity; Three may initialize bounding caches,
+but camera/document state is not changed. New browser cases await execution.
+
+Next verification: editing/recovery/proposal regressions, then quiet native
+EventTiming with CPU/timeline/commit instrumentation off and strict budget gate,
+followed by separate trigger attribution comparison. No measured latency gain
+or AC42 completion is claimed yet. Gatefdfcd88 explicitly rejects all three
+instrumentation types so diagnostic reports cannot accidentally certify targets.
