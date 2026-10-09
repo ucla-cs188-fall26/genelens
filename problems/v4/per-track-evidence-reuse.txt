@@ -32,3 +32,11 @@ Focused cache and mounted lane suites pass 12/12. This establishes preserved
 outputs and eliminated repeated projection calls, not browser latency or overall
 AC42 performance compliance. Separate coordinated functional/quiet captures are
 required before drawing runtime performance conclusions.
+Integrated checkpoint4a87d0e:
+Root reviewed exact cache keys, guide-filter semantics and unchanged value
+oracles. Full Node754/754 passes5052.8766ms, no failures/skips. Production
+build passes19.96s: index-D03sH-WK / GenomeScene-Uatd_H-K /
+TrainingPanel-C_Nt_xep; automatic worker-C293VYb6 unchanged. Matching frozen
+browser correctness and quiet forward native/schema captures are authorized
+next, not yet passed. Reduced projection calls alone do not establish AC42.
+
