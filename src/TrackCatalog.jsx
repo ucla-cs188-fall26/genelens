@@ -3,6 +3,7 @@ import {api} from './api.js';
 import {evidencePresets,resolveEvidencePreset} from '../shared/evidence-presets.js';
 import {useWorkspaceField} from './use-workspace-field.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
+import {sameEvidenceSource} from '../shared/evidence-source-identity.js';
 
 export default function TrackCatalog({workspaceId,genome,enabledTracks=[],onAdd}) {
   const [preferences,setPreferences]=useWorkspaceField(workspaceId,'source-catalog:'+genome,'input',{hub:'',source:'',preset:'core',sample:''});
@@ -20,10 +21,10 @@ export default function TrackCatalog({workspaceId,genome,enabledTracks=[],onAdd}
     return()=>{epoch.current++;};
   },[genome,source]);
   const filtered=catalog.filter(track=>(track.id+' '+track.label+' '+track.description).toLowerCase().includes(filter.toLowerCase()));
-  const resolved=resolveEvidencePreset(catalog,{preset,sample:sample||null,pinned:enabledTracks.filter(track=>track.pinned).map(track=>track.id)});
+  const resolved=resolveEvidencePreset(catalog,{preset,sample:sample||null,pinnedTracks:enabledTracks.filter(track=>track.pinned)});
   async function add(tracks){
     setAdding(true);setError('');
-    try{for(const track of tracks)await onAdd({id:track.id,hubUrl:track.hubUrl,kind:track.compatibility?.renderer==='gene'?'genes':track.compatibility?.renderer==='signal'?'signal':'custom',...(track.sample?{sample:track.sample}:{})});}
+    try{for(const track of tracks)await onAdd({catalogSelection:true,id:track.id,catalogId:track.id,assembly:genome,hubUrl:track.hubUrl,kind:track.kind|| (track.compatibility?.renderer==='gene'?'genes':track.compatibility?.renderer==='signal'?'signal':'custom')});}
     catch(error){setError(error.message);}finally{setAdding(false);}
   }
   async function inspect(track){
@@ -40,7 +41,7 @@ export default function TrackCatalog({workspaceId,genome,enabledTracks=[],onAdd}
       <label>Task <select value={preset} onChange={event=>setPreset(event.target.value)}>{evidencePresets.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
       <label>Explicit sample or tissue <input value={sample} onChange={event=>setSample(event.target.value)} placeholder="Required for sample-dependent evidence"/></label>
       <p>{resolved.status}: {resolved.reason||`${resolved.tracks.length} sources; existing enabled and pinned sources are preserved.`}</p>
-      <button disabled={resolved.status!=='resolved'} onClick={()=>add(resolved.tracks.filter(track=>!enabledTracks.some(current=>current.id===track.id)))}>Add preset sources</button>
+      <button disabled={resolved.status!=='resolved'} onClick={()=>add(resolved.tracks.filter(track=>!enabledTracks.some(current=>current===track||sameEvidenceSource(current,track))))}>Add preset sources</button>
     </fieldset>
     <label>Filter tracks <input value={filter} onChange={event=>{setFilter(event.target.value);setLimit(100);}}/></label>
     <p>{filtered.length} matching sources; showing {Math.min(limit,filtered.length)}.</p>

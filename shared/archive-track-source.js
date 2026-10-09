@@ -24,13 +24,13 @@ export function archiveTrackSource(track, context, origin) {
   const compatible = !malformed && !mixed && !conflict && assembly && contig && assembly === context?.genome && contig === context?.chrom;
   const contextInterval = compatible && Number.isSafeInteger(context?.start) && Number.isSafeInteger(context?.end) && context.start >= 0 && context.end >= context.start ? {start:context.start,end:context.end} : null;
   return {
-    id:track.id ?? null, origin, source:track.source ?? null,
+    id:track.id ?? null, catalogId:track.catalogId??null, sourceTrack:track.sourceTrack??null, origin, source:track.source ?? null,
     version:track.sourceVersion ?? track.compatibility?.sourceVersion ?? 'not supplied',
     assembly, contig, interval:scope ?? contextInterval,
     intervalBasis:scope != null ? conflict || mixed || malformed ? 'declared-scope-with-unresolved-identity' : 'declared-track-scope' : contextInterval ? 'owner-context-window-not-source-coverage' : 'unknown',
     identityStatus:malformed ? 'malformed-record-identities' : mixed || conflict ? 'mixed-or-conflicting-record-identities' : declaredAssembly || declaredContig || assemblies.size || contigs.size ? 'declared-record-or-track-identity' : 'owner-context-only',
     status:track.status ?? 'unknown', completeness:track.completeness ?? null, truncated:track.truncated ?? null,
-    resolver:track.url || track.sourceUrl || (assembly && /ucsc/i.test(String(track.source || track.compatibility?.adapter || '')) ? `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${encodeURIComponent(assembly)}&${encodeURIComponent(track.id)}=full` : null),
+    resolver:track.url || track.sourceUrl || (assembly && /ucsc/i.test(String(track.source || track.compatibility?.adapter || '')) ? `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${encodeURIComponent(assembly)}&${encodeURIComponent(track.sourceTrack||track.catalogId||track.id)}=full${track.hubUrl?'&hubUrl='+encodeURIComponent(track.hubUrl):''}` : null),
     availability:'recorded-snapshot-only',
   };
 }

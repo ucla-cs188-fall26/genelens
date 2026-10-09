@@ -3,6 +3,7 @@ import { api } from './api.js';
 import { enabledTrackIntents } from '../shared/browsing.js';
 import { evidenceTiles, mergeEvidenceTiles } from '../shared/evidence-viewport.js';
 import { EvidenceCache } from '../shared/evidence-cache.js';
+import {evidenceProviderId} from '../shared/evidence-source-identity.js';
 import {useMountedResourceDiagnostics} from './use-resource-snapshot.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
@@ -53,7 +54,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
             if(pages[tileIndex] && !retryThisSource && !['partial','failed'].includes(pages[tileIndex].status))continue;
             pages[tileIndex]={...pages[tileIndex],features:pages[tileIndex]?.features||[],status:retryThisSource?'retrying':'loading'};publish();
             try {
-              const data=await api('/track?' + new URLSearchParams({genome:location.genome,chrom:location.chrom,...tile,id:intent.id,kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{})}));
+              const data=await api('/track?' + new URLSearchParams({genome:location.genome,chrom:location.chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{})}));
               if(!data||!Array.isArray(data.features))throw new Error('Source returned an invalid evidence record list; coverage is unavailable.');
               cache.current.set(tileKey,data);pages[tileIndex]=data;
             } catch(error){pages[tileIndex]={...pages[tileIndex],features:pages[tileIndex]?.features||[],status:'failed',error:error.message};}

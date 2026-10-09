@@ -15,6 +15,9 @@ test('track HTTP route accepts whole-chromosome evidence and rejects unsafe coor
   await writeFile(path.join(directory,'cache',crypto.createHash('sha256').update(url).digest('hex')+'.json'),JSON.stringify({time:Date.now(),value}));
  };
  await seed('list/chromosomes',{genome:'hg38'},{chromosomes:{chr1:10000000}});
+ await seed('list/chromosomes',{genome:'mm39'},{chromosomes:{chr1:10000000}});
+ await seed('list/tracks',{genome:'mm39',trackLeavesOnly:1},{mm39:{testSignal:{type:'bigWig',shortLabel:'Older assembly signal',sample:'heart'}}});
+ await seed('getData/track',{genome:'mm39',track:'testSignal',chrom:'chr1',start:0,end:4,maxItemsOutput:5000},{testSignal:[{start:0,end:4,value:2}]});
  await seed('list/tracks',{genome:'hg38',trackLeavesOnly:1},{hg38:{testSignal:{type:'bigWig',shortLabel:'Observed signal',longLabel:'Fixture'}}});
  await seed('getData/track',{genome:'hg38',track:'testSignal',chrom:'chr1',start:0,end:10000000,maxItemsOutput:5000},{testSignal:[{start:0,end:1,value:0},{start:9999999,end:10000000,value:-3}]});
  const hubUrl='https://example.org/hub.txt';
@@ -54,5 +57,17 @@ test('track HTTP route accepts whole-chromosome evidence and rejects unsafe coor
   assert.equal((await event('track',{id:original.id,pinned:'yes'})).status,400);
   assert.equal((await event('track',{id:original.id,scaleLock:null})).status,200);
   assert.deepEqual(work.state.tracks[0],{...authoritative,scaleLock:null});
+  const pinned={id:'testSignal',sourceTrack:'testSignal',source:'UCSC',assembly:'hg38',sample:'brain',pinned:true,features:[]};
+  assert.equal((await event('load',{genome:'custom',chrom:'local',start:0,sequence:'ACGT',source:'SIMULATED',tracks:[pinned]})).status,200);
+  const old=structuredClone(work.state.tracks[0]);
+  assert.equal((await event('browse',{genome:'mm39',chrom:'chr1',start:0,end:4})).status,200);
+  const addition=await event('track',{catalogSelection:true,id:'testSignal',catalogId:'testSignal',assembly:'mm39',kind:'signal'});assert.equal(addition.status,200,addition.ok?'':await addition.text());
+  assert.equal(work.state.tracks.length,2);assert.deepEqual(work.state.tracks[0],old);
+  const added=work.state.tracks[1];assert.match(added.id,/^source-/);assert.equal(added.catalogId,'testSignal');assert.equal(added.sourceTrack,'testSignal');assert.equal(added.assembly,'mm39');assert.equal(added.sample,'heart');assert.equal(added.features[0].value,2);
+  assert.equal((await event('track',{...added,pinned:true,sample:'explicit display sample',scaleLock:[-2,5]})).status,200);
+  assert.equal((await event('track',{catalogSelection:true,id:'testSignal',catalogId:'testSignal',assembly:'mm39'})).status,200);
+  assert.equal(work.state.tracks.length,2);assert.equal(work.state.tracks.find(t=>t.id===added.id).sample,'explicit display sample');assert.equal(work.state.tracks.find(t=>t.id===added.id).pinned,true);assert.deepEqual(work.state.tracks.find(t=>t.id===added.id).scaleLock,[-2,5]);
+  assert.equal((await event('track',{catalogSelection:true,id:'testSignal',catalogId:'testSignal',assembly:'hg38'})).status,400);
+  assert.equal((await event('removeTrack',{id:added.id})).status,200);assert.deepEqual(work.state.tracks,[old]);
  } finally {if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill();await exited;}}
 });

@@ -1,0 +1,27 @@
+AUT04 explicit catalog source identity correction
+
+Legacy workspace IDs remain unchanged. Explicit catalogSelection:true requests
+resolve authoritative assembly/hub catalog metadata. New local source IDs are
+SHA256-derived from assembly/provider/catalog/native-track/declared-sample and
+explicit snapshot identity; mutable retrieval timestamps are not new sources.
+Unknown legacy assembly never silently matches current catalog assembly.
+Equivalent declared legacy sources retain their ID and pin/sample/scale settings.
+Request marker is not persisted; full spread settings updates containing catalogId
+remain ordinary local-ID updates. Renderer kind derives from registered adapter,
+not arbitrary client labels. Live catalog does not claim historical retrieval.
+
+Provider tile queries use catalogId while sourceTrack remains provider-native;
+workspace maps, intents, overlays, retries and removals continue using local IDs.
+Archive summaries preserve both IDs and fallback resolvers use sourceTrack.
+Pinned source objects survive preset selection without being reinterpreted as a
+same-ID track in another assembly. UI/server share registered Core fallback.
+
+Executable server regression uses supported hg38/mm39 identities with a pinned
+hg38 source on a custom construct browsing mm39. The initial audit's hg19 example
+was illustrative but hg19 is not a configured organism here. Tests cover same-ID
+coexistence, settings full-spread, deliberate reselect, wrong assembly rejection,
+provider identity, removal, archive, unknown identity and array-target exclusion.
+Browser two-layout test uses explicit synthetic catalog HTTP fixtures to isolate
+UI source/sample/pin behavior; actual server resolution is independently tested.
+Browser execution pending. No migration, provider request or scientific work is
+performed merely by importing the new helpers.

@@ -9,6 +9,7 @@ import { isDeepStrictEqual } from "node:util";
 import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
 import {trackSettings} from './track-settings.js';
+import {evidenceSourceIdentity,sameEvidenceSource} from '../shared/evidence-source-identity.js';
 import { db, init, save } from "./store.js";
 import {
   organisms,
@@ -384,6 +385,21 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   }
   if (type === "track") {
     const settings = trackSettings(p);
+    if(p.catalogSelection===true){
+      const location=w.state.browseLocation||w.state;
+      if(typeof p.catalogId!=='string'||p.assembly!==location.genome)throw Object.assign(new Error('Catalog selection must match the current assembly.'),{status:400});
+      const definition=(await catalog(location.genome,{hubUrl:p.hubUrl})).find(track=>track.id===p.catalogId);
+      if(!definition||definition.compatibility?.state!=='available')throw Object.assign(new Error('Select an available source from the current catalog.'),{status:400});
+      const selected={...definition,catalogId:definition.id,sourceSample:definition.sample??null};
+      const kind=definition.compatibility.renderer==='gene'?'genes':definition.compatibility.renderer==='signal'?((definition.sourceTrack||definition.id)==='phastCons100way'&&p.kind==='conservation'?'conservation':'signal'):'custom';
+      const existing=w.state.tracks.find(track=>sameEvidenceSource(track,selected));
+      if(existing)p=existing; // Deliberate selection never resets pins/sample/scales.
+      else{
+        const id='source-'+crypto.createHash('sha256').update(JSON.stringify(evidenceSourceIdentity(selected))).digest('hex').slice(0,32);
+        if(w.state.tracks.some(track=>track.id===id))throw Object.assign(new Error('Source identity conflicts with an existing local track.'),{status:409});
+        p={...selected,...await trackData(location.genome,location.chrom,location.start,Math.min(location.end,location.start+1000000),definition.id,kind,{hubUrl:definition.hubUrl}),id,catalogId:definition.id,sourceSample:definition.sample??null};
+      }
+    }else{
     const existing = w.state.tracks.find(track => track.id === p.id);
     if(existing) {
       p = {...existing, ...settings};
@@ -400,6 +416,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
       p.kind || "custom",
       {hubUrl:p.hubUrl},
     ), ...settings };
+    }
     }
   }
   if (revision < w.revision) {

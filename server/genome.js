@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import {referenceSequenceCatalog} from '../shared/reference-sequences.js';
+import {selectCoreEvidence} from '../shared/evidence-source-identity.js';
 import { completeEvidence } from './evidence-completion.js';
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
@@ -214,18 +215,7 @@ export async function defaultTracks(genome) {
   return coreTrackPreset(await catalog(genome));
 }
 export function coreTrackPreset(tracks) {
-  const ts = tracks.filter(t=>t.compatibility.state==='available');
-  const find = (kind, re, preferred) => ({
-    kind,
-    ...(ts.find((t) => t.id === preferred) ||
-      (kind==='genes'?ts.find(t=>t.compatibility.renderer==='gene'):null) ||
-      {}),
-  });
-  return [
-    find("genes", /refseq.*curated|ncbiRefSeq|ensGene/i, "ncbiRefSeqCurated"),
-    // Core context never guesses a tissue/assay or treats array targets as measurements.
-    find("conservation", /phastCons/i, "phastCons100way"),
-  ].filter((t) => t.id);
+  return selectCoreEvidence(tracks);
 }
 export function summarizeChromosomeGenes(raw,size,binCount=128){
   const named=new Map();
