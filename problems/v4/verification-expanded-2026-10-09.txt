@@ -1030,3 +1030,15 @@ Action-status isolation functional checkpoint cada89a
   latency acceptance. Root/local/jobs held heavy work during both measurements;
   terminal clearance sent before unit checks or later builds resumed.
     test-results/v4-triggerdiagnostic-FwTiWREK-cada89a-report.json
+
+A10 semantic background classification rerun
+  Fresh immutable db7117e snapshot and matching index-pwQW4m8q /
+  GenomeScene-BuCOt44I / TrainingPanel-ByfcexAX production build.
+  Session75816 exited0: both layout cases passed in8.5seconds. Explicitly
+  tagged decorative background grid intersections remain in raw diagnostics;
+  empty-scientific-space precondition rejects unidentified hits/truncation.
+  Actual trusted drag crosses DNA, background-only space and distinct evidence
+  geometry while preserving exact canonical [50,69] selection and camera.
+  Prior strict-zero raw-ray failures remain retained; no pixel-blank claim or
+  native performance measurement is inferred from this tagging-only build.
+    test-results/v4-A10-pwQW4m8q-db7117e-report.json
