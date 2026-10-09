@@ -1,0 +1,56 @@
+Fiber publication architecture: test-only feasibility, 2026-10-09
+
+Installed source evidence, @react-three/fiber9.8.1:
+node_modules/@react-three/fiber/dist/react-three-fiber.esm.js:78 has a layout
+effect without dependencies. On each committed Canvas render it configures the
+root and calls root.render with bridged children (line122). Context/StrictMode/
+Activity bridging is separate from scheduling-priority preservation.
+events-9ce18a08.esm.js:17206 root.render uses updateContainer for subsequent
+renders; only initial mount uses updateContainerSync/flushSyncWork. Host priority
+resolution16977 uses its current priority or window.event.type; getEventPriority
+16767 classifies input/keydown/keyup as discrete. ReactDOM installed production
+flushLayoutEffects13118 clears transition context while running layout effects.
+Consequently DOM transition priority is not automatically inherited through the
+Canvas layout-effect bridge. This is installed implementation evidence, not a
+public promise to depend on private priority functions or window.event mutation.
+
+Public APIs checked: https://r3f.docs.pmnd.rs/api/canvas documents createRoot and
+its manual sizing responsibility but no Canvas priority option.
+https://react.dev/reference/react/startTransition documents explicit transition
+setters, interruptibility, and prohibition on transitioning controlled inputs.
+Do not patch node_modules or build a custom Canvas fork merely to change priority.
+
+Tests/scene-publication-feasibility.test.js:2passing focused Node tests.
+The first extracts the exact installed Canvas layout-effect body with fail-closed
+source checks. Two actual Fiber roots with inert renderers mount the outer harness
+and scene. Initial commit plus6unrelated outer commits produce7root.render calls
+through the installed effect; stable initial scene children plus an in-scene
+setter produce1. A required source publication still renders the scene in both.
+The same child element can bail out while root forwarding occurs, so forwarding
+count is NOT saved scene traversal, wall latency, browser priority or CPU benefit.
+The outer harness is Fiber, not ReactDOM; DOM measurement remains necessary.
+
+The second mounts real Fiber state and Suspense. Optional ready publication is an
+explicit transition. A newer urgent owner/sequence/revision/selection snapshot
+replaces it while suspended. Actual THREE.Mesh userData and the installed host
+click handler bind the newer snapshot; resolving old ready work cannot restore
+the old target. Host handler invocation is direct test inspection, not trusted
+pointer/raycast browser evidence. No production hit manager, scene projection,
+scientific freshness predicate or renderer was changed/tested by this harness.
+
+Practical candidate would keep official Canvas with stable configuration/children
+and publish explicit snapshots to React state INSIDE its scene root. Urgent
+selection, bases, source/revision, stale derived overlays and scientific guide
+complex invalidation must remain urgent. Only optional ready presentation may
+transition. useSyncExternalStore alone does not provide this scheduling policy.
+All scene controls, peers, record cards, Html portal, budget context, camera/resize,
+owner-correct callbacks, graphics recovery and event cancellation must be included
+or independently subscribed. Moving only Molecule props does not stabilize the
+other Canvas children. Existing saved-guide-complex draft invalidation defect is
+being fixed separately and must not be hidden by this experiment.
+
+Conclusion: explicit Fiber setter/Suspense feasibility and redundant forwarding
+counts are proven in the bounded harness. No convincing native performance
+benefit or drop-in production equivalence is yet proven. Required draft/ack scene
+work still occurs. Do not replace the production bridge without a complete
+snapshot contract, original-scene equivalence tests, and controlled browser proof.
