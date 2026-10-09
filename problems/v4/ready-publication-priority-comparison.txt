@@ -1,0 +1,20 @@
+Ready-result priority comparison (2026-10-09)
+
+Baseline:6dd8c23, index-D-jTTjeT / GenomeScene-N-ALOjMg. Its quiet compact
+native test fails typing56/136ms; its separate100-window schema test passes
+feedback66.2/68.7ms and editRAF0.9540983607/0.9642857143. This single pair does
+not establish causality or complete responsiveness acceptance.
+
+Counterfactual changes only the App publisher's injected scheduling callback
+from startTransition to immediate apply(). Worker execution, scientific input,
+projection, context invalidation, coherent exports and workload remain identical.
+React startTransition elsewhere (reference streaming) is unchanged.
+
+Compare frozen production assets with identical compact-protocol fixtures and
+all diagnostic flags unset. Record each run separately, including failures;
+alternate priority modes after the initial immediate-mode run. Do not pool away
+first-interaction tails or lower existing targets. Functional smoke precedes
+timing. The controlled comparison remains pending; current source is an experiment,
+not a claim that immediate publication is faster or the final chosen policy.
+
+Root counterfactual Node suite:725/725 pass4713.8919ms, zero failures/skips.
