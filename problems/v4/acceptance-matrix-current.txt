@@ -2,6 +2,12 @@ V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
 Current checkpoint (supersedes the historical checkpoint below)
+ - Newest clean runtimea5b59a4:606/606Node tests pass4174.3172ms and production
+   build passes18.47seconds; index-D_MYpb5s / GenomeScene-BBdt3inY.
+   da06bd1 adds durable manual pretrained inference, exact input/output records,
+   deterministic history events, recovery and exports. Same-ID/event-save retries
+   do not execute again; unknown outcomes refuse automatic resubmission.
+   Focused both-layout browser verification remains in progress on this build.
  - Runtime25773ba:595/595Node tests and production build pass; index-Q5gWOK9Y /
    GenomeScene-BRPGl-mZ. Training historical replay2/2 and corrected phase-scoped
    AlphaFold historical replay2/2 pass on this frozen runtime. Initial live monitor
@@ -11,8 +17,8 @@ Current checkpoint (supersedes the historical checkpoint below)
    sketch relocation, scene/lens/dock target continuity and exact CDS/UTR picking.
  - Runtime146e118 catalog2 and research outcome checks passed. Alternate-reference
    discovery is no longer awaiting its first browser verification.
- - Source9a72614 stored provider-input/query exports still await a matching build
-   and browser run. Pretrained durable run/history work remains in progress.
+ - Source9a72614 stored provider-input/query exports are included in the clean
+   a5b59a4 build; their matching browser verification remains in progress.
  - No complete browser regression has passed against all these integrated changes.
    The earlier275/276run remains historical, not newest-runtime certification.
  - Latest quiet native measurement146e118:Studio typing96ms, Immersive80ms;
