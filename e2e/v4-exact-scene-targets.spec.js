@@ -32,9 +32,12 @@ for(const layout of ['studio','immersive']){
     await expect.poll(async()=>(await fixture.read()).state.annotations.length).toBe(1);
     const numeric=(await fixture.read()).state.annotations[0];
     expect(numeric).toMatchObject({start:105,end:105,anchor:{kind:'boundary',boundary:105,domain:'project'}});
-    // Near the edge of the allowed sequence plane, away from helix geometry:
-    // x=0 is exactly boundary105 for the explicit center105/span36 view.
-    const point=await projected(fixture.canvas,[0,1.99,0]);
+    // Original Ct48WzP2 failure used [0,1.99,0], underneath the newly placed
+    // numeric pin's HTML label. Use the clear inter-base gap instead: x=0
+    // remains exactly boundary105. Require actual canvas ownership, not a
+    // synthetic forwarded click or an assertion relaxed to a nearby boundary.
+    const point=await projected(fixture.canvas,[0,0,0]);
+    expect(await fixture.canvas.evaluate((node,point)=>document.elementFromPoint(point.x,point.y)===node,point)).toBe(true);
     await page.mouse.click(point.x,point.y);
     await expect.poll(async()=>(await fixture.read()).state.annotations.length).toBe(2);
     const after=await fixture.read(),pointer=after.state.annotations[1];
@@ -53,7 +56,8 @@ for(const layout of ['studio','immersive']){
     const missing=await projected(fixture.canvas,[(113-105)/36*22,-3,.325]);
     await page.mouse.move(missing.x,missing.y);await page.mouse.click(missing.x,missing.y);
     await page.waitForTimeout(350); // Existing hover disclosure has a 300ms stillness delay.
-    await expect(card).toHaveCount(0);await expect(page.locator('.molecule-tooltip')).not.toContainText('Measured zero fixture');
+    // No tooltip at all is the correct absent-hit case too (Ct48WzP2).
+    await expect(card).toHaveCount(0);await expect(page.locator('.molecule-tooltip').filter({hasText:'Measured zero fixture'})).toHaveCount(0);
     // Re-pick zero to prove this is active hit testing, not a disabled renderer.
     await page.mouse.click(zero.x,zero.y);await expect(card).toContainText('Measured zero fixture');await expect(card.getByText('Value: 0',{exact:true})).toBeVisible();
     const after=await fixture.read();expect(after.state.tracks[0].features.map(feature=>feature.value)).toEqual([0,null]);expect(after.state.tracks[0].missingIntervals).toEqual([{start:112,end:114}]);
