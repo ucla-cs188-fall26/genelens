@@ -4,7 +4,18 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Latest runtime2d063d4 trial-integrates bounded primitive DNA key encodings.
+Latest runtime803a5cf memoizes the saved/viewed inspector GC statistic by DNA.
+Node863/863 pass5247.7868ms; build19.41s, index-BAGwjyBz/Scene-C7oox5-i.
+Guard41860 strict34 unique single passes; root audited no duplicates/errors.
+Quiet80598 still FAIL: native40 typing48/48 upper52, docks32/32 (Studio/Immersive).
+Schema100 gate0, feedback60.5/62.9ms, all8 RAF groups meet declared threshold,
+0timeouts/fallbackGETs. RTX3070TiLaptopD3D11, forwardcompact, diagnosticsOFF,
+first samples retained. Root independently checked both gates. Reports
+v4-gcguards-BAGwjyBz-803a5cf-part1/2-report.json and
+v4-forward-{native|schema}-BAGwjyBz-803a5cf-report.json. No typing p95 improvement
+is demonstrated over2d063d4; isolated GC savings do not satisfy AC42.
+
+Prior runtime2d063d4 trial-integrates bounded primitive DNA key encodings.
 Full Node861/861 pass5170.0732ms; build19.54s, index-D1GZPiYa/Scene-Bnh1YT-I.
 Focused browser13279:34 unique single-attempt passes, no errors/duplicates.
 Root independently audited both reports v4-keyguards-D1GZPiYa-2d063d4-part1/2.

@@ -34,3 +34,16 @@ memo1.3942/1.3911ms. Cold samples and changed-sequence costs are not omitted.
 This supports avoiding repeated scans, not assigning1.1ms of exclusive browser
 cost or claiming the strict native latency gate is satisfied. Fresh browser
 regression checks and unchanged quiet native/schema measurements remain required.
+
+Browser result, frozen803a5cf
+Guard41860 strict34unique single passes, errors/duplicates0 (root independently
+audited). Quiet80598 native40complete15226.829ms, gate1: typing48/48 upper52
+cannot establish<50; docks32/32. Schema100complete51495.715ms gate0, feedback
+60.5/62.9ms; edit RAF fractions .987301587/.977491961, Studio pan .993548387,
+other5 groups1.0;0timeouts. Actual RTX3070TiLaptopD3D11, forwardcompact,
+diagnosticsOFF, firstsamplesretained,0fallbackGETs. Root checked both gates.
+No typing p95 gain demonstrated over2d; no causal claim from these captures.
+Reports v4-gcguards-BAGwjyBz-803a5cf-part1/2-report.json and
+v4-forward-{native|schema}-BAGwjyBz-803a5cf-report.json.
+Fresh same-runtime phase/timeline diagnostic authorized to inspect remaining
+App and downstream costs; not a quiet rerun or acceptance evidence.
