@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialState, applyAction} from '../shared/model.js';
 import {browsingState} from '../shared/browsing.js';
-import {projectFastaExport} from '../shared/project-fasta.js';
+import {projectExportState,projectFastaExport} from '../shared/project-fasta.js';
+import {exportAnnotationBed} from '../shared/annotation-export.js';
+import {exportVariantVcf} from '../shared/variant-export.js';
 
 function fixture() {
   const initial = applyAction(initialState(), {type:'load',payload:{genome:'hg38',chrom:'chrFixture',start:100,sequence:'ACGT'.repeat(24),source:'Synthetic test fixture',tracks:[]}});
@@ -40,4 +42,34 @@ test('workspace ownership is explicit and a genuinely empty construct remains ex
   assert.equal(projectFastaExport({...work,state:{...work.state,sequence:''}}),'>project-construct-a\n\n');
   assert.throws(()=>projectFastaExport(null),/construct/);
   assert.throws(()=>projectFastaExport({...work,state:{}}),/recorded sequence/);
+});
+
+test('document BED retains project intervals and independent reference anchors while browsing away', () => {
+  const work=fixture();
+  const project={id:'project-note',type:'annotation',payload:{start:2,end:6,label:'Project interval'}};
+  const reference={id:'reference-note',type:'annotation',payload:{start:700,end:710,label:'Other assembly interval',anchor:{domain:'reference',kind:'interval',assembly:'hg19',contig:'chr7',start:700,end:710,strand:'-'}}};
+  work.events.push(project,reference);
+  work.state=applyAction(applyAction(work.state,project),reference);
+  const before=structuredClone(work);
+  assert.equal(browsingState(work.state).annotations.length,1);
+  const bed=exportAnnotationBed(projectExportState(work),work.id);
+  assert.match(bed,/chrFixture\t102\t106\tProject interval\t0\t\+/);
+  assert.match(bed,/# referenceAssembly=hg19\nchr7\t700\t710\tOther assembly interval\t0\t-/);
+  assert.doesNotMatch(exportAnnotationBed(projectExportState(work,0),work.id),/Project interval|Other assembly interval/);
+  const earlier=exportAnnotationBed(projectExportState(work,4),work.id);
+  assert.match(earlier,/Project interval/);
+  assert.doesNotMatch(earlier,/Other assembly interval/);
+  assert.deepEqual(work,before);
+});
+
+test('document VCF exports saved and historical alleles independently of viewport and still rejects invalid mappings', () => {
+  const work=fixture();
+  assert.throws(()=>exportVariantVcf(browsingState(work.state)),/reference|unambiguous/);
+  assert.match(exportVariantVcf(projectExportState(work)),/chrFixture\t101\t\.\tAC\tTA\t/);
+  assert.match(exportVariantVcf(projectExportState(work,1)),/chrFixture\t101\t\.\tA\tT\t/);
+  assert.equal(exportVariantVcf(projectExportState(work,0)).split('\n').filter(line=>line&&!line.startsWith('#')).length,0);
+  const invalid=structuredClone(work);
+  invalid.state.sequenceRevision.segments[0].orientation='-';
+  assert.throws(()=>exportVariantVcf(projectExportState(invalid)),/Rearranged/);
+  assert.throws(()=>projectExportState(work,999),/historical/);
 });

@@ -80,7 +80,7 @@ import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
 import { parseImport } from "../shared/import-format.js";
-import { projectFastaExport } from '../shared/project-fasta.js';
+import { projectExportState, projectFastaExport } from '../shared/project-fasta.js';
 import { createProjectArchive, verifyProjectArchive } from "../shared/project-archive.js";
 import { viewAcknowledged } from "../shared/presentation-sync.js";
 import { referenceTile, referenceExcerpt } from "../shared/sequence-navigation.js";
@@ -1415,8 +1415,8 @@ export default function App() {
             <button onClick={async () => { try { accept(await api(`/workspaces/${work.id}/copy`, {})); await refreshList(); } catch(error) { fail(error.message); } }}>Create my copy</button>
             <button onClick={exportWorkspaceArchive}><Download size={14} />Export workspace</button>
             <button title={historyIndex === null ? 'Export the saved working construct; excludes reference browsing and unsaved editor drafts.' : 'Export the working construct at the selected historical snapshot.'} onClick={() => download("sequence.fasta", projectFastaExport(work, historyIndex))}><Dna size={14} />Export DNA FASTA</button>
-            <button onClick={() => { try { download("annotations.bed", exportAnnotationBed(state,work.id)); } catch(error) { fail(error.message); } }}><Download size={14} />Export interval annotations (mapped BED)</button>
-            <button title="One complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." onClick={()=>{try{download('working-copy-difference.vcf',exportVariantVcf(state),'text/plain');}catch(error){fail(error.message);}}}>Export compatible difference (VCF)</button>
+            <button title="Export saved project and reference interval annotations at the current document or selected historical snapshot, independent of reference browsing." onClick={() => { try { download("annotations.bed", exportAnnotationBed(projectExportState(work,historyIndex),work.id)); } catch(error) { fail(error.message); } }}><Download size={14} />Export interval annotations (mapped BED)</button>
+            <button title="Saved working construct or selected historical snapshot: one complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." onClick={()=>{try{download('working-copy-difference.vcf',exportVariantVcf(projectExportState(work,historyIndex)),'text/plain');}catch(error){fail(error.message);}}}>Export compatible difference (VCF)</button>
           </StudioMenu>
           <StudioMenu label="Edit">
             <button onClick={openLens}><Scissors size={14} />Edit DNA directly</button>

@@ -18,3 +18,12 @@ Unit/model tests exercise another-contig browsing, exact initial/backward
 history, latest-state exclusion, owner change, immutability, malformed history,
 and legitimate empty DNA. Continuity owns the separate both-layout browser
 regression; these unit tests do not claim browser acceptance or server durability.
+
+Adjacent File BED and VCF commands now share the same project state selector.
+Previously browsingState silently filtered project annotations out of BED while
+retaining reference-only notes; it also caused compatible working-copy VCF
+exports to fail validation on the empty viewport projection. BED still preserves
+each reference note's own assembly/contig/strand, including other assemblies.
+VCF mapping/ambiguity/flank validation is unchanged. Added regressions cover
+project and independent reference notes, exact earlier history, initial no-variant
+VCF, saved SNP/complex alleles, and continued rejection of reversed mappings.
