@@ -19,6 +19,19 @@ layouts and repeated matched layout/expansion/hover/disabled phases, with a
 positive subscription preflight and no zero claim until automatic consumers
 and tooltip are actually unmounted. Syntax-only evidence is not execution.
 
+First focused execution77760 on BtR0k86V/0e98: eight other cases pass, both
+lifecycle cases fail their positive unobstructed-guide preflight. Report:
+test-results/v4-lifecyclefocus-BtR0k86V-0e98-report.json. Each raw attachment
+contains20 attempts and five exact automatic-guides hits at y=-5.4 (records
+guide:+:0/23/46/69/92), but no unobstructed canvas hit. Screenshots show the
+fourth lane behind the open sequence dock. Counts reached collapsed/expanded
+preflight only; later lifecycle assertions did not run and are not claimed.
+Fixture correction closes the dock through its normal button after each layout
+switch and records actual hit-test occluder metadata. Exact guide identity,
+canvas hit, positive hover and all subscriber assertions are unchanged. This
+is a fixture visibility correction, not evidence of a runtime gate defect.
+Corrected browser execution remains pending; original failure is preserved.
+
 Full384 browser census48303 is terminal and independently audited384 unique
 exact passes across21 fresh-server partitions on frozen3f074c9/DXiaOSed, not
 this later observation extension or its new two browser cases. Preserve scope.

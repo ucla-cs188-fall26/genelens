@@ -36,6 +36,10 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: automatic scene subs
    const active=cycle%2===0?layout:(layout==='Studio'?'Immersive':'Studio');
    await layoutGroup.getByRole('button',{name:active,exact:true}).click();
    await expect(layoutGroup.getByRole('button',{name:active,exact:true})).toHaveAttribute('aria-pressed','true');
+   // Four expanded lanes extend behind the open editor. Expose them through the
+   // normal UI; preserve the unobstructed actual-canvas picking precondition.
+   const closeDock=page.getByRole('button',{name:'Close sequence dock',exact:true});
+   if(await closeDock.isVisible())await closeDock.click();
    await guides.check();await motifs.check();await expect(panel.getByRole('status').first()).toContainText('ready');
    await clearHover();await expect(expand).toBeVisible();
    const reset=page.getByRole('button',{name:'Reset to three expanded layers',exact:true});if(await reset.isVisible())await reset.click();
@@ -52,7 +56,9 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: automatic scene subs
     const point=[(((candidate.start+candidate.end)/2-length/2)/length)*22,y,0],detail={point,inspectGeometry:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const snapshot=detail.snapshot;attempts.push({point,geometry:snapshot?.geometry});
     const rect=node.getBoundingClientRect(),projected=snapshot?.projected;if(!projected||snapshot.geometry?.truncated)continue;
     const screen={x:rect.x+(projected[0]+1)*rect.width/2,y:rect.y+(1-projected[1])*rect.height/2};
-    if(document.elementFromPoint(screen.x,screen.y)===node&&snapshot.geometry.hits.some(hit=>hit.trackId==='automatic-guides'&&hit.recordId===candidate.id))return {point,candidate:{id:candidate.id,start:candidate.start,end:candidate.end},screen,geometry:snapshot.geometry,attempts};
+    const target=document.elementFromPoint(screen.x,screen.y);
+    Object.assign(attempts.at(-1),{screen,canvasHit:target===node,occluder:target===node?null:{tag:target?.tagName||null,className:String(target?.className||'').slice(0,160),ariaLabel:target?.getAttribute('aria-label')?.slice(0,160)||null}});
+    if(target===node&&snapshot.geometry.hits.some(hit=>hit.trackId==='automatic-guides'&&hit.recordId===candidate.id))return {point,candidate:{id:candidate.id,start:candidate.start,end:candidate.end},screen,geometry:snapshot.geometry,attempts};
    }return {point:null,attempts};
   },sequence.length);
   expect(preflight.point,'A real identified old guide must be raycastable on unobstructed canvas before observing').toBeTruthy();
