@@ -30,6 +30,7 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  });
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(page.locator('.automatic-analysis [role=status]').first()).toContainText('ready');
  const cpuCapture=await startCpuCapture(page,testInfo,{enabled:process.env.BIOLENS_CPU_PROFILE==='1'});
+ await phaseCapture?.startWorkload();
  const longFrameCapture=await startLongFrameCapture(page,testInfo,{enabled:process.env.BIOLENS_LONG_FRAME_TRACE==='1'});
  try {
  let serial=0;

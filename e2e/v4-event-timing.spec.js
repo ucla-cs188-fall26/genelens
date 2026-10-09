@@ -61,6 +61,7 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
     return {label,delivered:result.length>0,entries:result};
   }
   const calibrationBefore=await calibrate('Calibrate before workload');
+  await phaseCapture?.startWorkload();
   const cpuInstrumented=process.env.BIOLENS_CPU_PROFILE==='1';
   const timelineInstrumented=process.env.BIOLENS_TIMELINE_TRACE==='1';
   const commitInstrumented=process.env.BIOLENS_COMMIT_TRACE==='1';

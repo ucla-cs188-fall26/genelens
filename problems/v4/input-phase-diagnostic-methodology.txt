@@ -8,6 +8,11 @@ required. Both workloads refuse combination with CPU, timeline, commit or
 long-frame diagnostic flags before startup, preserving the isolated diagnostic.
 Both strict gates reject phaseInstrumentation.enabled, even if a report claims
 instrumented:false. Normal disabled test paths do not install these listeners.
+Immediately after warmup/before operations, a one-time explicit workload boundary
+summarizes startup event/runtime counts and drops with timestamps, then clears
+only those pre-workload buffers. No measured operation is discarded/reset.
+Workload overflow or errors mark attributionComplete:false; missing pairs remain
+unresolved even when this collection-completeness flag is true.
 
 Document capture and bubble listeners record keydown/beforeinput/input/keyup
 with exact per-event IDs, trusted flag, native event timestamp and document
