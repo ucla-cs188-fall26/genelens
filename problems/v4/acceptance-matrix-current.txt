@@ -8,12 +8,20 @@ typing and Studio dock). Schema100gate0:feedback49/58.5ms,editRAF .993650794/
 .993630573. Diagnostics off/zero fallbackGETs/all firstsamples. Root reran gates.
 Reports:test-results/v4-{publisherfocus|forward-native|forward-schema}-DUd88ebf-
 c5befee-report.json. AC42 still open; no causal/repeated-certification claim.
-New open AUT22/AC22 freshness defect: baselinec89 real-browser raycast diagnostic
+AUT22/AC22 freshness correction3f074c9:783Node pass/build19.66s,
+ index-DXiaOSed/Scene-C3xB7q9_. Explicit automatic-layer validity blocks old
+ meshes, queued picking and delayed hover; Symbol capabilities stay out of
+ scientific archives. Same four-case browser diagnostic57238 passes13408.26ms;
+ root checker0 violations, baseline checker retains2 violations. This is bounded
+ raycast evidence, not unsampled/physical-display proof. Broader37 regression
+ and separate stationary-pointer Html/tooltip verification remain pending.
+ Report:test-results/v4-scenepublication-DXiaOSed-3f074c9-report.json.
+Original AUT22/AC22 freshness defect: baselinec89 real-browser raycast diagnostic
  observes a disabled automatic guide still pickable for one sampled RAF after
  local analysis is committed pending AND null output has already published.
  Both layouts reproduce; next sample removes it. This is a scene-bridge
- eligibility gap, not proof of stale physical pixels. Source fix/verification
- pending; older eventual-state passes do not establish transition atomicity.
+ eligibility gap, not proof of stale physical pixels. Source fix and original
+ reproduction verification are recorded above; additional UI checks pending.
  Report:test-results/v4-scenepublication-Cv1bYjaf-c89fcc1-report.json (4/4 complete
  diagnostics, no caps/errors/drops, software renderer). Laterc5 clear-dedup
  targets redundant draft render work and does not claim to fix this defect.
