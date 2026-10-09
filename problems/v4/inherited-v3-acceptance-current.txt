@@ -5,6 +5,12 @@ not evidence of current defects. V4's two-layout default supersedes immersive-on
 entry. References below identify assertions inspected, not universal coverage.
 
 Concrete current defects
+Latest runtimeb9944ad verification supersedes pending editor statements below:
+28editor/long/reverse/recovery cases plus9compact/mixed cases pass. InheritedA22
+now has4real two-user browser cases (both layouts, exact disjoint preservation
+and overlapping409 with unchanged history). A23 has2both-layout genuine keyboard
+search/inspect/pin/highlight/edit/undo journeys, no pointer or injected focus.
+This is automated keyboard evidence, not physical assistive-technology testing.
 Latest implementation checkpoint40671f7: the three findings below now have
 source corrections and direct helper tests: full-target preview preservation,
 atomic paste transactions, and retained invalid-input correction with caret.

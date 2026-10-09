@@ -1,4 +1,7 @@
 import {test,expect} from '@playwright/test';
+import {applyAction} from '../shared/model.js';
+import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
+import {validateProjectBundle} from '../shared/import-format.js';
 
 // Every UI action below uses keyboard events. Locators only observe the target;
 // no locator.focus/click/fill or injected DOM selection substitutes for navigation.
@@ -23,10 +26,14 @@ for(const layout of ['studio','immersive'])test(`${layout}: keyboard-only search
   const {user}=await (await page.request.post('/api/auth/guest',{data:{}})).json();
   let work=await (await page.request.post('/api/workspaces',{data:{name:'Keyboard-only synthetic journey'}})).json();
   const sequence='ACGT'.repeat(24),errors=[];
-  for(const [type,payload] of [['load',{genome:'hg38',chrom:'chr1',start:1000,sequence,source:'SIMULATED',tracks:[]}],['view',{center:1048,span:96,sceneLevel:'sequence',dockOpen:false}]]){
-    const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});
-    expect(response.ok()).toBe(true);work=(await response.json()).workspace;
+  // Reference-shaped synthetic data enters through an inert validated archive.
+  // A live reference load must re-fetch trusted DNA, not accept fabricated bases.
+  for(const [type,payload] of [['load',{genome:'hg38',chrom:'chr1',start:1000,sequence,source:'UCSC',tracks:[]}],['view',{center:1048,span:96,sceneLevel:'sequence',dockOpen:false}]]){
+    const event={id:crypto.randomUUID(),revision:++work.revision,userId:user.id,time:Date.now(),type,payload};
+    work.state=applyAction(work.state,event);work.events.push(event);
   }
+  const archive=await createProjectArchive(work);validateProjectBundle(archive);expect(await verifyProjectArchive(archive)).toBe(true);
+  const imported=await page.request.post('/api/workspaces/import',{data:archive});expect(imported.ok(),await imported.text()).toBe(true);work=await imported.json();
   // Deterministic reference services; actual workspace edits/undo use the server.
   await page.route('**/api/organisms',route=>route.fulfill({json:[{id:'hg38',name:'Human fixture'}]}));
   await page.route('**/api/genome/**',async route=>{

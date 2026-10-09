@@ -1,6 +1,12 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest browser checkpoint runtimeb9944ad/Ct48WzP2:43unique focused cases pass
+across compact/mixed9, editor28, collaborativeundo4 and keyboardjourney2 batches.
+Initial fixture-only failures and corrected reruns remain preserved; this is not
+a full-suite pass. Real two-user undo and keyboard-only search/inspect/pin/
+highlight/edit/undo now have direct both-layout evidence. Live UCSC smoke also
+validates catalog/schema/sequence/genes/conservation at HBB, not all providers.
 Newest runtime checkpoint: compact editor recovery is integrated with synchronous
 single-write persistence, checksum/bounds validation, raw recovery export and
 owner/generation/version guards. Full557Node tests pass4131.1984ms; production

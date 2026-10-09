@@ -2,6 +2,11 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest focused browser runtimeb9944ad/Ct48WzP2:43unique cases pass across9compact/
+mixed,28editor/recovery,4collaborativeundo,2keyboardjourney. Fixture-only initial
+failures corrected without changing runtime/assertion scope. Full regression and
+nativeperformance on this runtime still pending. LiveUCSC smoke passes HBB
+catalog/schema/sequence/two selected tracks; no exhaustive provider claim.
 Newest runtime: compact editor persistence integrated,557/557Node pass4131.1984ms,
 build17.99s index-Ct48WzP2/GenomeScene-CCsAH3tc. New runtime browser checks and
 native latency measurement pending; no performance improvement inferred.

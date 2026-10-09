@@ -732,3 +732,33 @@ Frozen40671f7 / index-uNK1uQDO / GenomeScene-UvXe_Jir:
   preview reload/replay, invalid key correction and multiline reverse paste
   passed. No native timing during concurrent scientific verification; no
   runtime edits or four main screenshot changes by browser agent.
+
+Frozen e59c9d4 test source/runtimeb9944ad, index-Ct48WzP2/GenomeScene-CCsAH3tc:
+  Compact8+mixed40 runner10500 completed7/9passed; both same-locus cases waited
+  for B failure before releasing A, but the command queue correctly held B.
+  Original report preserved:
+    test-results/v4-compact-Ct48WzP2-e59c9d4-report.json
+  Fixture now records B compact pending snapshot first, releases A, holds B
+  response, asserts exact raw B snapshot and operation identity unchanged,
+  then releases B503 and checks Retry/exactDNA. No ownership assertion weakened.
+  Same-runtime corrected2 passed6.0seconds:
+    test-results/v4-ownerfixed-Ct48WzP2-e59c9d4-report.json
+  Other compact cases proved checksum schema/reconstructed DNA/exact-ID retry,
+  corrupt verbatim raw export and explicit discard, memory-only quota recovery
+  remaining editable/exportable. Mixed40 decodes compact storage for exactDNA.
+  Separate editor/long/reverse/recovery/resume3931 passed28/28 in56.8seconds:
+    test-results/v4-editor-Ct48WzP2-e59c9d4-report.json
+  Additional keyboard629e4b0+precommit collaborative source runner13868:4/6pass,
+  keyboard2failed setup400 (SIMULATED cannot claim hg38). No UI conclusion:
+    test-results/v4-keyboardundo-Ct48WzP2-e59c9d4-report.json
+  Updated explicit-resume collaborative fixture e9ea477 copied test-only into
+  snapshot;3378 passed4/4 in10.9seconds. Real users/sockets/disjoint undo and
+  overlapping409 without mutation pass both layouts:
+    test-results/v4-undofinal-Ct48WzP2-e9ea477-report.json
+  Keyboard fixture awaits root correction. No native timing while independent
+  scientific experiments run; all main screenshot artifacts untouched.
+  Root corrected keyboard setup to a validated checksummed inert project import,
+  preserving live workspace events and all keyboard-only interaction assertions.
+  Test blob97e8e67ed2c08f00ab602216064aec102dee9cf4 copied into same snapshot;
+  runner4262 passed2/2 in12.6seconds, no runtime changes or pointer substitutes.
+    test-results/v4-keyboardfixed-Ct48WzP2-e59c9d4-report.json
