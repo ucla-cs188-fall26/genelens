@@ -31,7 +31,7 @@ Focused controller/editor/journal suite:20/20 pass243.6095ms (controller7). Cove
 finite/exhausted policy, repeated notifications, success, cancellation, stale
 completion after reset, dispatch guards, conflict/permanent termination, and
 reentrant stop/display callback failure. No full suite, build or browser run;
-App/journal integration remains root-owned. No commit made.
+App/journal integration committed in63b24db and pushed. Browser validation pending.
 
 Integration now checks owner, replay/read-only mode, pause and online state.
 The journal retains exact requests and distinguishes retryable HTTP failures.

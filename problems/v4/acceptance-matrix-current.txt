@@ -4,7 +4,17 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Latest runtimee52a27c fixes retained-editor retry after history/panel revisions:
+Current implementation update: runtime63b24db adds AUT24 bounded automatic save
+retry (1/2/4 seconds, three retries) after owner-scoped pause syncing in fe02f8a.
+Focused controller/editor/journal20/20 pass243.6095ms, including newly failed
+operations joining an older drain. Four automatic-retry browser cases are authored
+but unexecuted. Neither current full Node/build nor browser acceptance is claimed.
+Test-only1939ee3 scopes the restoration toast assertion without changing runtime.
+The frozen e52a27c census92612 is still running: its part22 has one ambiguous
+status-selector failure, and part23 has selection/pin release/lostcapture failures
+under investigation. Do not count this census as green or as current-runtime proof.
+
+Earlier runtimee52a27c fixes retained-editor retry after history/panel revisions:
 reuse the exact stored request parent, not a new revision for its existing ID.
 Strict journal payload/conflict checks remain. Full Node893/893 passed5417.9563ms;
 build19.47s index-D5YXQZQq/Scene-qpFSWHr8. Frozen targeted98492 passes13/13 unique
