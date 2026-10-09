@@ -10,6 +10,8 @@ import React, {
 import {useReducedMotion} from './use-reduced-motion.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
+import {createActionStatus} from '../shared/action-status.js';
+import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import {historyPosition} from '../shared/history-position.js';
@@ -222,12 +224,14 @@ export default function App() {
     [numericPinBoundary, setNumericPinBoundary] = useState(null),
     [noteEditor, setNoteEditor] = useState(null),
     [graphicsLost, setGraphicsLost] = useState(false),
-    [recoveryCount, setRecoveryCount] = useState(0),
-    [pendingActions, setPendingActions] = useState(0),
     [bookmarkName, setBookmarkName] = useState(""),
     [restorePreview, setRestorePreview] = useState(null),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
+  const statusIdentity=useRef(null);
+  statusIdentity.current={workspaceId:work?.id,userId:user?.id};
+  const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
+  const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
   const {layout,presentation,requestLayout:changeLayout,setPresentation,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
   const followingRef=useRef(null);followingRef.current=following;
@@ -325,12 +329,12 @@ export default function App() {
     return()=>{clearTimeout(timer);if(searchEpoch.current===epoch)searchEpoch.current++;};
   },[search,searchComposing,state.genome,chromosomes,chromosomeAssembly]);
   useEffect(() => {
-    if (!work?.id || !user?.id) return;
+    if (!work?.id || !user?.id) {setRecoveryCount(0,statusIdentity.current);return;}
     const identity = { workspaceId: work.id, userId: user.id };
     let cancelled = false;
     const recover = async () => {
       try {
-        setRecoveryCount(recoveryJournal.list(identity).length);
+        setRecoveryCount(recoveryJournal.list(identity).length,identity);
         if (!navigator.onLine || readOnlyProject) return;
         const result = await recoveryJournal.replay({ ...identity, send: async request => {
           const response = await api(`/workspaces/${request.workspaceId}/events`, { id: request.id, revision: request.revision, type: request.type, payload: request.payload });
@@ -338,7 +342,7 @@ export default function App() {
           return response;
         }});
         if (!cancelled) {
-          setRecoveryCount(recoveryJournal.list(identity).length);
+          setRecoveryCount(recoveryJournal.list(identity).length,identity);
           if (result.status === "conflict") {
             // A 409 records an authoritative conflict but carries no successful
             // edit acknowledgment. Refresh that workspace's review inventory.
@@ -439,7 +443,7 @@ export default function App() {
       }
       try {
         if (recoveryJournal.acknowledgeResolutions(w, user?.id)) {
-          setRecoveryCount(recoveryJournal.list({ workspaceId: w.id, userId: user.id }).length);
+          setRecoveryCount(recoveryJournal.list({ workspaceId: w.id, userId: user.id }).length,{workspaceId:w.id,userId:user.id});
           window.dispatchEvent(new Event("online"));
         }
       } catch (error) { fail(error.message); }
@@ -559,10 +563,10 @@ export default function App() {
           };
           if (["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "rename"].includes(type) && user?.id) {
             recoveryRequest = { ...request, workspaceId, userId: user.id };
-            recoveryJournal.enqueue(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length);
+            recoveryJournal.enqueue(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
           }
           const r = await api("/workspaces/" + workspaceId + "/events", request);
-          if (recoveryRequest) { recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length); }
+          if (recoveryRequest) { recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id}); }
           if (workRef.current?.id === workspaceId) {
             if (r.workspace) accept(r.workspace);
             else {
@@ -1092,7 +1096,7 @@ export default function App() {
   }
   async function applySequenceProposal(proposal) {
     const current=workRef.current;
-    if(historyIndex!==null||readOnlyProject||draftPending||pendingActions||!current||current.id!==work.id||proposal.workspaceId&&proposal.workspaceId!==current.id)throw new Error('Finish the active draft and return to the original live working construct before applying a proposal.');
+    if(historyIndex!==null||readOnlyProject||draftPending||actionStatus.getSnapshot().pending||!current||current.id!==work.id||proposal.workspaceId&&proposal.workspaceId!==current.id)throw new Error('Finish the active draft and return to the original live working construct before applying a proposal.');
     const applicability=proposalApplicability({source:proposal.source},current.state);
     if(!proposal.canApply||!applicability.applicable||proposal.original!==current.state.sequence)throw new Error(applicability.reason||'Proposal input no longer matches the working construct.');
     const difference=proposal.difference;
@@ -1572,9 +1576,7 @@ export default function App() {
             </select>
             <div className="collection-status">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              {busy || pendingActions || viewDirty.current ? (busy || "Syncing changes…") : online
-                ? "Live · all changes saved"
-                : "Reconnecting collaboration…"}
+              <ActionStatusText store={actionStatus} busy={busy} viewDirtyRef={viewDirty} online={online}/>
             </div>
           </div>
           <div className="panel-header"><h3><Layers size={14} /> Scene collection</h3><button aria-label="Close workspace controls" onClick={() => setMenuOpen(false)}><X size={14} /></button></div>
@@ -2741,9 +2743,7 @@ export default function App() {
           <footer className="app-footer studio-statusbar">
             <span className="save-state">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              {busy || pendingActions || viewDirty.current ? (busy || "Syncing changes…") : recoveryCount ? `${navigator.onLine ? "Sync pending" : "Offline"} · ${recoveryCount} local operation(s)` : online
-                ? "Live · all changes saved"
-                : "Collaboration reconnecting"}
+              <ActionStatusText store={actionStatus} identity={statusIdentity.current} busy={busy} viewDirtyRef={viewDirty} online={online} footer/>
             </span>
             <span>
               {state.source === "SIMULATED" ? (state.syntheticReference?.unknownSequence ? "SIMULATED · unknown sequence shown as N" : "SIMULATED · synthetic sequence") : state.genome === "custom" ? "Project sequence · custom coordinates" : "UCSC reference data · source evidence mapped to working copies"} · Schematic
@@ -2955,13 +2955,15 @@ export default function App() {
       {modal === 'layout-arrangement' && <Modal title={`Arrange ${layout} layout`} onClose={()=>setModal(null)}><LayoutArrangement layout={layout} presentation={presentation} onChange={setPresentation}/></Modal>}
       {modal === "features" && <Modal title="Genomic evidence records" onClose={() => setModal(null)}><FeatureList data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }}/></Modal>}
       {modal === "conflicts" && <Modal title="Preserved edit proposals" onClose={() => setModal(null)}>
+        <RecoveryInventory store={actionStatus} identity={statusIdentity.current}>{recoveryCount=><>
         {recoveryCount > 0 && <button onClick={() => download("biolens-pending-operations.json", JSON.stringify(recoveryJournal.list({ workspaceId: work.id, userId: user.id }), null, 2))}>Export local pending operations</button>}
         {recoveryCount > 0 && recoveryJournal.list({ workspaceId: work.id, userId: user.id }).filter(entry => entry.status === "conflict" && !(work.conflicts || []).some(conflict => conflict.operationId === entry.request.id)).map(entry => <article key={entry.key}>
           <h3>Unapplied local {entry.request.type} proposal</h3><p>{entry.error}</p><pre>{JSON.stringify(entry.request.payload, null, 2)}</pre>
           <p>This operation was not applied. Export it before archiving if you want a portable copy. Archiving keeps a local copy and unblocks later queued operations.</p>
           <button onClick={() => download("biolens-unapplied-proposal.json", JSON.stringify(entry, null, 2))}>Export proposal</button>
-          <button onClick={() => { try { recoveryJournal.archive(entry.request); setRecoveryCount(recoveryJournal.list({ workspaceId: work.id, userId: user.id }).length); window.dispatchEvent(new Event("online")); } catch (error) { fail(error.message); } }}>Archive unapplied proposal locally</button>
+          <button onClick={() => { try { recoveryJournal.archive(entry.request); setRecoveryCount(recoveryJournal.list({ workspaceId: work.id, userId: user.id }).length,{workspaceId:work.id,userId:user.id}); window.dispatchEvent(new Event("online")); } catch (error) { fail(error.message); } }}>Archive unapplied proposal locally</button>
         </article>)}
+        </>}</RecoveryInventory>
         {(work.conflicts || []).filter(c => c.status === "open").length === 0 && <p>No unresolved proposals.</p>}
         {(work.conflicts || []).filter(c => c.status === "open").map(c => <article key={c.id}><h3>{c.actorName} · revision {c.parentRevision}</h3><p>{c.reason}</p><pre>{JSON.stringify(c.payload, null, 2)}</pre><p>Current selected project interval: [{range.start}, {range.end}). Applying uses this reviewed interval.</p>
           {["keep-current", "apply-reviewed"].map(resolution => <button key={resolution} onClick={async () => { try { const result = await api(`/workspaces/${work.id}/conflicts/${c.id}/resolve`, { revision: work.revision, resolution, payload: { start: range.start, end: range.end, sequence: c.payload.sequence } }); accept(result.workspace); } catch(error) { fail(error.message); } }}>{resolution === "keep-current" ? "Keep current DNA" : "Apply proposal to selected interval"}</button>)}

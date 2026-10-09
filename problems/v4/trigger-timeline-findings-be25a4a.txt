@@ -1,0 +1,36 @@
+Trigger attribution and narrow status isolation
+==============================================
+Evidence: test-results/v4-triggerdiagnostic-C2g4u6dt-be25a4a-report.json.
+Runtime be25a4a, index-C2g4u6dt; Intel Iris Xe D3D11. Trace complete,
+20,040,382 bytes; 570 commits and 257 triggers, zero dropped. This is an
+instrumented diagnostic, not quiet target certification.
+
+Operation-local times relative to trusted keydown, milliseconds:
+Studio-key-4: draft publication 13.9; App commit 30.0; pending increment
+39.5; App commit 50.4; dispatch 65.5; App commit 76.6. EventTiming 120.
+Immersive-key-6: draft publication 28.1; App commit 39.6; pending increment
+45.5; App commit 55.8; dispatch 58.9; App commit 68.6. EventTiming 88.
+Fast Studio-key-2 has the same order: draft 9.7 / commit 13.3; pending 15.0 /
+commit 18.4; dispatch 19.0 / commit 21.3. EventTiming 32.
+
+Source confirms pending increment is a presentation counter publication;
+the next queued dispatch synchronously saves the recovery journal, then
+publishes recoveryCount. These two count changes previously rerendered App,
+and consequently its scene/editor tree. Intervals between markers are not
+exclusive CPU costs. No claim that subtracting them predicts a new p95.
+
+Patch isolates both counters into an App-lifetime synchronous external store.
+Only save labels and the open recovery inventory subscribe. Proposal safety
+reads the current pending count synchronously, including before React paints.
+Journal retention, API dispatch, queued ordering, draft publication, selection
+and immediate automatic-result invalidation are unchanged. The latter cannot
+simply be suppressed: archive capture also consumes automaticResult.
+Recovery inventory updates carry user/workspace identity and reject old-owner
+completion; changing identity cannot display another owner's stored count.
+Pending continues to count all outstanding actions in this App lifetime.
+
+Focused tests cover immutable snapshots, immediate count/guard visibility,
+functional counter updates, reentrant subscription/publication, late ownership,
+logout/new-store lifetime, label precedence, actual mounted child subscription
+without parent rerender, and disposal. Browser correctness and quiet latency
+must be measured on a newly frozen build; no performance target claimed here.
