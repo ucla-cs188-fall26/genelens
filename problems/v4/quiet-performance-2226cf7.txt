@@ -1,0 +1,22 @@
+Quiet performance checkpoint runtime2226cf7
+
+Exact frozen0ab79ab source and production index-BTYGqYUW/GenomeScene-RpA6QS9b.
+Sequential native40/schema100 runner99580 terminal0. Browser/server cleanup
+confirmed. Diagnostics/profile flags off; original forward production-compact
+workloads, counts, operation order, first samples and thresholds unchanged.
+
+Native reportv4-forward-native-BTYGqYUW-2226cf7-report.json:40/40 observations,
+no censoring,15,741.65ms. Strict native gate FAIL (root reran verifier):
+Studio typing p9548ms and dock48ms each have upper quantization bound52ms,
+not proven below50ms. Immersive typing40ms and dock32ms pass their groups.
+Native test completion is NOT native performance acceptance.
+
+Schema reportv4-forward-schema-BTYGqYUW-2226cf7-report.json:100 observations,
+52,457.756ms. DOM/RAF proxy gate PASS (root reran verifier): edit feedback p95
+Studio53.6ms/Immersive55ms; edit RAFwithin33 fractions.996845426/.996855346;
+other six groups1.0; timeouts0. Both reports actualRTX3070TiLaptop D3D11,
+Chrome156.0.8078.4, no fallbackGETs. This is not minimum-device certification.
+
+AC42 stays OPEN. Next separate diagnostic uses existing phase/timeline capture
+to attribute current Studio failures. No optimization, threshold relaxation,
+sample omission, or scientific/persistence shortcut is justified by this result.

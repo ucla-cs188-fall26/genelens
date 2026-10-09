@@ -4,6 +4,13 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Latest checkpoint: runtime2226cf7 rejected-save retention passes full Node920/920,
+build19.51s, targeted browser12/12 on62705, root independently audited. Earlier
+c3a29ea recovery/layout targeted40/40 also audited. Quiet current native40 FAILS
+Studio typing/dock48ms (upper52), while schema100 proxy gates pass. See
+rejected-save-recovery.txt and quiet-performance-2226cf7.txt. AC42 remains open;
+neither targeted run constitutes a full current-runtime browser census.
+
 Current implementation update: runtime63b24db adds AUT24 bounded automatic save
 retry (1/2/4 seconds, three retries) after owner-scoped pause syncing in fe02f8a.
 Focused controller/editor/journal20/20 pass243.6095ms, including newly failed
