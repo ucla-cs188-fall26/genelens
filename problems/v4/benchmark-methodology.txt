@@ -1,0 +1,38 @@
+AUT42 browser measurement methodology
+
+The workload is forty one-base substitutions/restorations, twenty per layout,
+on a 100,000-base loaded sequence with five pinned JASPAR profiles. A short
+edit is not a short analysis scope: all declared loaded-scope statistics remain
+required. The editor displays at most 200 bases. The synthetic fixture includes
+400 intervals and 2,000 signal records; these are not biological measurements.
+
+After the initial full scan the cache is warm. Substitutions alternate with
+restoration, so unchanged exact-sequence results may be reused. The fixture
+uses mocked workspace HTTP acknowledgments. No external scientific job starts.
+
+Input dispatch times only synchronous DOM event dispatch/handlers. It is NOT
+paint or visible acknowledgment. HTTP acknowledgment measures mocked fetch
+completion and is also NOT visible acknowledgment. The under-50-ms visible
+acknowledgment target is therefore explicitly reported as not measured.
+
+Edit feedback measures performance.now from input dispatch to a MutationObserver
+seeing current analysis ready after a new worker completion. This is a DOM-ready
+feedback measure, not confirmed compositor presentation. The target is strictly
+below 100 ms at p95. Each layout must contain exactly twenty finite feedback
+measurements. A ten-second timeout is counted, reported and fails completeness;
+it cannot silently vanish from the percentile sample.
+
+All summaries report requested/finite/missing sample counts. Target verdicts are
+met/missed/incomplete; timing target misses remain explicit observational results,
+while missing samples or missing/extra DNA events fail the benchmark test.
+Forty requested changes must create exactly forty authoritative edit events.
+
+RAF callback intervals report a strict p95-below-33-ms proxy. Callback timing is
+not compositor-presented frame timing; GPU/driver and contention must be reported
+alongside the result. Selection/layout/pan two-RAF timing is likewise a scheduling
+proxy rather than a measured input-to-photon latency.
+
+Device/browser/GPU/viewport/DPR, memory where available, request counts, worker
+sends/completions, first-scan latency and interaction-triggered repeated work are
+reported. Results on the current device do not certify the agreed minimum device
+profile. Compare only equivalent scope, cache policy, build and contention state.
