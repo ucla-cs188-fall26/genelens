@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { parseImportInWorker } from "./parse-import-worker.js";
 import { parseIntervalSelection } from "../shared/selection-input.js";
+const annotationCoordinates = annotation => annotation.anchor?.domain === 'reference'
+  ? `${annotation.anchor.assembly} ${annotation.anchor.contig}:${annotation.start + 1}–${annotation.end} · Reference`
+  : annotation.anchor?.kind === 'boundary' ? `Project boundary ${annotation.start}` : `Project ${annotation.start + 1}–${annotation.end}`;
 
 export function AnchoredNoteEditor({ annotation, onSave, onClose, onError }) {
   const [text, setText] = useState(annotation.label || ""), [status, setStatus] = useState("Saved");
@@ -13,7 +16,7 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError }) {
     catch (error) { setStatus("Sync failed"); onError(error.message); }
   }
   useEffect(() => { if (text === annotation.label) return; const timer = setTimeout(save, 750); return () => clearTimeout(timer); }, [text]);
-  return <section className="anchored-note-editor"><header><strong>{annotation.kind === "pin" ? `Boundary ${annotation.start}` : `${annotation.start + 1}–${annotation.end}`}</strong><button aria-label="Close annotation editor" onClick={() => { save(); onClose(); }}>×</button></header>
+  return <section className="anchored-note-editor"><header><strong>{annotationCoordinates(annotation)}</strong><button aria-label="Close annotation editor" onClick={() => { save(); onClose(); }}>×</button></header>
     <textarea aria-label="Edit anchored annotation text" autoFocus rows={3} maxLength={2000} value={text} onChange={e => { setText(e.target.value); setStatus("Local only"); localStorage.setItem(draftKey, e.target.value); }} onBlur={save}/><small role="status">{status}</small>{status === "Sync failed" && <button onClick={save}>Retry annotation save</button>}
   </section>;
 }
@@ -65,19 +68,19 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
 
 export function AnnotationManager({ state, range, onAction, onFocus, onError }) {
   const [query, setQuery] = useState(""), [includeDeleted, setIncludeDeleted] = useState(false);
-  const items = [...state.annotations, ...(includeDeleted ? state.deletedAnnotations || [] : [])].filter(a => `${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase()));
+  const items = [...state.annotations, ...(includeDeleted ? state.deletedAnnotations || [] : [])].filter(a => `${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${annotationCoordinates(a)} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase()));
   const call = (type, payload) => Promise.resolve(onAction(type, payload)).catch(onError);
   return <section className="annotation-manager" aria-label="Project annotations">
     <input aria-label="Search annotations" placeholder="Text, author, tag, status…" value={query} onChange={e => setQuery(e.target.value)}/>
     <label><input type="checkbox" checked={includeDeleted} onChange={e => setIncludeDeleted(e.target.checked)}/> Include deleted targets and notes</label>
     {items.length === 0 && <p>No matching annotations.</p>}
-    {items.map(a => <article key={a.id}><button onClick={() => onFocus(a)}>{a.label || a.kind || "Annotation"}</button><small>{a.anchor?.kind === "boundary" ? `Boundary ${a.start}` : `${a.start + 1}–${a.end}`} · {a.status || "open"} · {a.mappingStatus || "anchored"} · {a.author}</small>
+    {items.map(a => <article key={a.id}><button title="Inspect annotation; Ctrl-click to frame" onClick={event => onFocus(a,{zoom:event.ctrlKey})}>{a.label || a.kind || "Annotation"}</button><small>{annotationCoordinates(a)} · {a.status || "open"} · {a.mappingStatus || "anchored"} · {a.author}</small>
       <input aria-label={`Rename annotation ${a.id}`} defaultValue={a.label} maxLength={200} onBlur={e => { if (e.target.value !== a.label) call("updateAnnotation", { id: a.id, label: e.target.value }); }}/>
       <div>{(state.deletedAnnotations || []).some(item => item.id === a.id) ? <button onClick={() => call("restoreAnnotation", { id: a.id, ...(a.mappingStatus === "deleted-target" ? { anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } } : {}) })}>{a.mappingStatus === "deleted-target" ? "Restore at current selection" : "Restore"}</button> : <>
         <button onClick={() => call("updateAnnotation", { id: a.id, status: a.status === "resolved" ? "open" : "resolved" })}>{a.status === "resolved" ? "Reopen" : "Resolve"}</button>
         <button onClick={() => call("updateAnnotation", { id: a.id, hidden: !a.hidden })}>{a.hidden ? "Show" : "Hide"}</button>
         <button onClick={() => call("removeAnnotation", { id: a.id })}>Delete</button>
-        <button onClick={() => call("updateAnnotation", { id: a.id, anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } })}>Reanchor to current selection</button>
+        {a.anchor?.domain !== 'reference' && <button onClick={() => call("updateAnnotation", { id: a.id, anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } })}>Reanchor to current selection</button>}
         <input aria-label={`Color annotation ${a.id}`} type="color" value={a.color || "#66dfb1"} onChange={e => call("updateAnnotation", { id: a.id, color: e.target.value })}/>
       </>}</div>
     </article>)}

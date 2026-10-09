@@ -383,7 +383,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
         return res.status(409).json({ error: e.message, conflict, workspace: data(w) });
       }
     } else if (type === "annotation") {
-      if (later.some(event => ["edit", "batch", "load", "restore"].includes(event.type))) return res.status(409).json({ error: "Sequence changed while placing this annotation. The preview must be reviewed at the current revision.", workspace: data(w) });
+      if (p.anchor?.domain !== 'reference' && later.some(event => ["edit", "batch", "load", "restore"].includes(event.type))) return res.status(409).json({ error: "Sequence changed while placing this annotation. The preview must be reviewed at the current revision.", workspace: data(w) });
     } else if (
       ["load", "restore", "removeAnnotation", "updateAnnotation", "restoreAnnotation", "analysis", "track"].includes(
         type,

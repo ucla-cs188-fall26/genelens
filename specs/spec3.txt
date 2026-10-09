@@ -1,0 +1,168 @@
+# BioLens Navigation and Multiscale Annotation Update
+
+Version 3.0 | 8 October 2026
+Addendum to specs/spec2.txt
+
+This update records the requested changes to navigation, zoom, and highlighting.
+It supersedes conflicting interaction rules in spec2; all other scientific,
+provenance, collaboration, accessibility, and recovery requirements still apply.
+Requirements are not claims that every acceptance scenario has been verified.
+Implementation evidence and remaining limits live in problems/spec2/implementation.md.
+
+## 1. Summary of changes
+
+- Horizontal camera panning follows genomic coordinates and streams neighboring
+  reference DNA instead of moving a finite sequence mesh off the screen.
+- Ordinary scene clicks select or inspect. They MUST NOT change zoom implicitly.
+- Ctrl-click explicitly zooms to a target. Choosing an annotation tool MUST NOT
+  change the current camera scale or semantic level.
+- Highlighting is available in base, helix, gene, chromosome, and genome views.
+  The base-readability threshold controls precise base editing, not whether a
+  genomic region may be highlighted.
+- A region can be larger than the current viewport. During a left-button range
+  drag, wheel zoom remains available; holding the right button adds panning where
+  supported by the active view, without committing the highlight early.
+- Reference-region highlights have immutable assembly/chromosome coordinates,
+  separate from annotations attached to the editable project sequence.
+
+## 2. Continuous genomic navigation
+
+NAV01 In sequence and helix views, right-drag or middle-drag advances the genomic
+window. The DNA remains centered horizontally and keeps its current scale and
+orientation. Reverse-strand display reverses the coordinate direction correctly.
+
+NAV02 Reference sequence requests SHOULD start before the visible window reaches
+the loaded edge. Tile requests remain bounded and cached. Late responses from an
+older region MUST NOT replace a newer active region.
+
+NAV03 Streaming is browsing, not a project load or edit. It MUST NOT replace
+project DNA, discard edits, relocate local annotations, or silently change the
+opened sequence's identity. In overlapping displayed regions, project DNA takes
+precedence over unedited reference bases.
+
+NAV04 Custom DNA has no implied upstream continuation. Navigation clamps to its
+real extent. Reference browsing stops at chromosome bounds. Missing or delayed
+sequence MUST remain visibly unknown/loading, never fabricated as biological data.
+
+NAV05 Buffered loading is not a promise of zero network latency or unlimited base
+resolution. Coarse scales may use schematic geometry and aggregated evidence.
+
+## 3. Click and zoom contract
+
+CLICK01 An ordinary click on DNA, a gene, a chromosome, a genome chromosome rod,
+an annotation, or a supported evidence record selects or inspects that target
+without automatically changing zoom. Low-density DNA clicks MUST NOT silently
+switch to base detail.
+
+CLICK02 Ctrl-click requests target-focused zoom. DNA Ctrl-click requests base
+detail; chromosome/genome Ctrl-click drills into the selected locus/chromosome.
+Feature-specific focus actions remain explicit navigation commands.
+
+CLICK03 Explicit wheel zoom, plus/minus controls, semantic-level buttons, search
+navigation, and labeled Focus commands still work without Ctrl. This restriction
+concerns implicit zoom during selection/inspection, not intentional navigation.
+
+CLICK04 Selecting Highlight, Select, Pin, or Text MUST preserve the current view.
+If precise pin placement is unavailable at the current density, numeric entry or
+Ctrl-click provides an explicit route to exact coordinates.
+
+## 4. Highlighting at every level
+
+HILITE01 Base and helix drags map the pointer to genomic coordinates, round to
+valid base intervals, and display the selected range. Gene view uses the same
+coordinate contract rather than requiring a switch back to base detail.
+
+HILITE02 At chromosome scale, dragging along the chromosome selects a reference
+interval. At genome scale, dragging along a chromosome rod selects an interval
+on that chromosome. The preview includes chromosome, coordinates, and length.
+
+HILITE03 A single drag has one assembly/chromosome identity. Moving across another
+rod MUST NOT join two chromosomes into a fabricated continuous interval. Multiple
+chromosomes require separate highlights or an explicitly supported interval set.
+
+HILITE04 The displayed region may contain fewer distinguishable pixels than bases.
+The stored interval still has integer, zero-based, half-open bounds, but the UI
+MUST NOT suggest the pointer can distinguish individual bases at that density.
+One-based inclusive coordinates are used for human-readable range labels.
+
+HILITE05 Highlights remain available after zooming, panning, changing levels,
+reloading, and reopening history. Rendering clips to the viewport; stored bounds
+MUST NOT be shortened to the visible portion.
+
+HILITE06 Existing project highlights may appear at chromosome/genome scales only
+where a verified reference mapping exists. Inserted or unmapped custom DNA MUST
+NOT be assigned an invented reference location.
+
+## 5. Navigation during a selection drag
+
+DRAG01 Left-button down establishes an anchor. Moving the pointer changes the
+focus/end point. View changes MUST NOT reinterpret the original anchor.
+
+DRAG02 Wheel zoom during a range drag changes the view and reprojects the endpoint
+under the pointer. It MUST NOT commit, erase, or restart the range by itself.
+
+DRAG03 In sequence/helix/gene views, hold right while left remains held to pan.
+Release right to resume extending the range. Releasing right alone MUST NOT save
+the annotation; releasing left commits once. Rotation MUST NOT steal this gesture.
+
+DRAG04 Escape cancels the active gesture, preserves existing annotations, and
+restores the previous selection when the sequence revision is still compatible.
+Unexpected pointer cancellation or focus loss MUST NOT create a partial annotation.
+
+DRAG05 Editing the underlying sequence during a drag invalidates its local
+coordinate interpretation. The app MUST cancel or explicitly resolve that drag,
+not apply stale local coordinates to changed DNA.
+
+DRAG06 Keeping a drag alive across a semantic-level remount, or panning a broad
+chromosome/genome rod while selecting it, requires explicit continuity handling.
+Until verified, cancel safely rather than silently committing a different region.
+
+## 6. Coordinate domains and persistence
+
+DATA01 Project-sequence highlights use local offsets and stable sequence anchors.
+Edits and undo follow the existing mapping and conflict rules from spec2.
+
+DATA02 Reference highlights use:
+  anchor.domain = "reference"
+  anchor.kind = "interval"
+  anchor.assembly = assembly identifier
+  anchor.contig = chromosome identifier
+  anchor.start / anchor.end = zero-based, half-open reference bounds
+
+DATA03 A reference highlight is not an editable slice of the opened DNA. Its
+reference coordinates remain fixed through project edits and region loads.
+Changing its assembly/chromosome identity is not a silent reanchor operation.
+
+DATA04 Annotation lists, record details, imports, exports, and both visualizations
+MUST identify the coordinate domain. Reference BED export uses reference bounds;
+project-only intervals retain an explicit project contig.
+
+## 7. Acceptance checks
+
+V3-A01 Pan past the opened reference window in both directions and on both strands.
+Verify buffered loading, horizontal scene continuity, and unchanged project DNA.
+V3-A02 Orbit on empty background without advancing genomic center. Pan custom DNA
+to either end and verify no upstream request or invented continuation.
+V3-A03 Ordinary helix/feature/chromosome/genome clicks preserve scale; Ctrl-click
+zooms deliberately. Annotation-tool selection preserves scale.
+V3-A04 Create a highlight in each of the five semantic levels and inspect its
+stored domain, assembly/chromosome identity, and bounds.
+V3-A05 Begin a helix highlight, wheel-zoom, hold right to pan while holding left,
+release right, extend beyond the original window, then release left. Verify one
+annotation, an unchanged anchor, and a length larger than the initial viewport.
+V3-A06 Escape or lose pointer capture mid-drag. Verify no partial annotation.
+V3-A07 Create a reference highlight outside the opened DNA, change regions, edit
+project DNA, reload, and export BED. Verify unchanged reference identity/bounds.
+V3-A08 Verify reference highlights and mapped project highlights in the 2D dock,
+gene view, chromosome view, and genome view without false offsets or invented maps.
+V3-A09 Zoom across a semantic-level boundary while dragging. Verify documented
+continuity or safe cancellation, never an unintended partial commit.
+
+## 8. Implementation and evidence status
+
+Continuous sequence panning and buffered streaming were delivered in commit
+2fca858. Ctrl-click-only implicit zoom, multiscale highlighting, reference anchors,
+and sequence-level drag navigation are implemented with dedicated unit/API and
+browser regressions. Verified results and limitations are recorded separately in
+the implementation notes; this document is the
+requested behavior contract, not a blanket release-gate sign-off.

@@ -1,10 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {coordinateAtLocalX,localXAtCoordinate,exactSequenceTarget,sequenceGestureRange,annotationFragments,evidenceFragments,sketchPoints,semanticDetail} from "../src/scene-targets.js";
+import {coordinateAtLocalX,localXAtCoordinate,exactSequenceTarget,regionSequenceTarget,sequenceGestureRange,annotationFragments,evidenceFragments,sketchPoints,semanticDetail} from "../src/scene-targets.js";
 
 test("scene genomic mapping round trips large reference coordinates independently of geometry",()=>{
   const view={center:248956421,span:72};
   for(const coordinate of [248956400,248956421,248956440])assert.equal(coordinateAtLocalX(localXAtCoordinate(coordinate,view),view),coordinate);
+});
+
+test('coarse region targets do not require readable bases and respect their coordinate domain',()=>{
+  const state={genome:'hg38',chrom:'chr1',start:100,sequence:'AACG'};
+  assert.equal(regionSequenceTarget(101.8,state).start,1);
+  assert.equal(regionSequenceTarget(900,state,'-',1000).start,800);
+  assert.equal(regionSequenceTarget(1005,state,'+',1000).end,900);
+  assert.equal(regionSequenceTarget(-100,{...state,genome:'custom'}).start,0);
+  assert.equal(regionSequenceTarget(1005,{...state,genome:'custom'}).end,4);
+});
+
+test('reference highlights render flanks and mapped project pieces without false chromosome offsets',()=>{
+  const state={genome:'hg38',chrom:'chr1',start:100,sequence:'AACG',reference:'AACG'};
+  const annotation={anchor:{domain:'reference',assembly:'hg38',contig:'chr1',start:90,end:110}};
+  const fragments=annotationFragments(annotation,state);
+  assert.deepEqual(fragments.map(({start,end})=>({start,end})),[{start:-10,end:0},{start:0,end:4},{start:4,end:10}]);
+  assert.deepEqual(annotationFragments(annotation,{...state,chrom:'chr2'}),[]);
 });
 test("readable targets distinguish bases and legal end boundaries; dense sequence is not editable",()=>{
   const state={start:100,sequence:"AACG"};

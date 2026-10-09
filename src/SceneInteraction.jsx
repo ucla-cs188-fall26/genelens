@@ -2,16 +2,18 @@ import React, { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
-import { coordinateAtLocalX, localXAtCoordinate, exactSequenceTarget, sequenceGestureRange, sketchPoints } from "./scene-targets.js";
+import { coordinateAtLocalX, localXAtCoordinate, exactSequenceTarget, regionSequenceTarget, sketchPoints } from "./scene-targets.js";
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onReferenceHighlight, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
+  const [dragRange,setDragRange]=useState(null);
+  const refreshSelection=useRef(()=>{});
   const previewRef=useRef(null);
   const setPreview=value=>{previewRef.current=value;setPreviewState(value);};
-  latest.current = { state, view, selectedRange, interactionMode, enabled, strand, sketchShape, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact };
+  latest.current = { state, view, selectedRange, interactionMode, enabled, strand, sketchShape, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onReferenceHighlight, chromosomes };
   const raycaster = useRef(new THREE.Raycaster());
   const projected = useRef("");
   const direction=()=>latest.current.strand==="-"?-1:1;
@@ -31,7 +33,12 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     if (!point || (!captured && (Math.abs(point.y)>2.1 || Math.abs(point.x)>11.05))) return null;
     const rawCoordinate = coordinateAtLocalX(point.x*direction(), data.view);
     const coordinate = captured?Math.max(data.state.start,Math.min(data.state.start+data.state.sequence.length,rawCoordinate)):rawCoordinate;
-    const exact = exactSequenceTarget(coordinate, data.state, pixelsPerBase(), data.interactionMode, data.strand);
+    const rangeIntent=["orbit","inspect","select","highlight",undefined].includes(data.interactionMode);
+    const referenceLimit=data.interactionMode==='highlight'&&data.state.genome!=='custom'
+      ? data.chromosomes.find(c=>c.name===data.state.chrom)?.size??1e12 : null;
+    const pickedCoordinate=referenceLimit!==null?rawCoordinate:coordinate;
+    const exact = (referenceLimit===null ? exactSequenceTarget(pickedCoordinate, data.state, pixelsPerBase(), data.interactionMode, data.strand) : null)
+      || (rangeIntent ? regionSequenceTarget(pickedCoordinate,data.state,data.strand,referenceLimit) : null);
     if(exact&&["pin","text"].includes(data.interactionMode)){
       const distance=Math.abs(coordinate-data.state.start-exact.offset)*pixelsPerBase();
       const threshold=previewRef.current?.offset===exact.offset?18:12;
@@ -42,7 +49,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   function endpointAt(event){
     const data=latest.current,range=data.selectedRange;
     if(data.state.selection?.kind==="interval-set")return null;
-    if(!range||range.start===range.end||pixelsPerBase()<12)return null;
+    if(!range||range.start===range.end)return null;
     const rect=gl.domElement.getBoundingClientRect();
     for(const edge of ["start","end"]){
       const point=new THREE.Vector3(localXAtCoordinate(data.state.start+range[edge],data.view)*direction(),-1.9,0).project(camera);
@@ -57,6 +64,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       const active = gesture.current;
       if (!active || (event?.pointerId !== undefined && event.pointerId !== active.pointerId)) return;
       gesture.current = null;
+      setDragRange(null);
       suppressClick.current=performance.now()+300;
       if (canvas.hasPointerCapture?.(active.pointerId)) canvas.releasePointerCapture(active.pointerId);
       if (controls.current) controls.current.enabled = ["orbit","inspect",undefined].includes(latest.current.interactionMode);
@@ -66,6 +74,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         setStroke(null); setPreview(null); latest.current.onPinPreview?.(null); return;
       }
       const data = latest.current;
+      if(active.owner==='selection'&&data.interactionMode==='highlight'&&(active.range.start<0||active.range.end>data.state.sequence.length)){
+        data.onReferenceHighlight?.({genome:data.state.genome,chrom:data.state.chrom,start:data.state.start+active.range.start,end:data.state.start+active.range.end});
+        return;
+      }
       if (active.owner === "handle")data.onRange?.(active.range,true);
       else if (active.owner === "selection") {
         if (active.moved) data.onRange?.(active.range, true);
@@ -85,6 +97,14 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if (!data.enabled || event.button !== 0) return;
       if (gesture.current) { release(undefined,true); return; }
       if (event.target !== canvas) return;
+      if(event.ctrlKey){
+        const point=ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
+        if(point&&Math.abs(point.x)<=11&&Math.abs(point.y)<=2.1){
+          data.onRequestExact?.(coordinateAtLocalX(point.x*direction(),data.view));
+          suppressClick.current=performance.now()+300;
+          event.preventDefault();event.stopImmediatePropagation();return;
+        }
+      }
       // Visible evidence owns its hit before the broad mathematical sequence
       // plane. Real base geometry still wins when it is the nearer target.
       if(["orbit","inspect",undefined].includes(data.interactionMode)){
@@ -113,17 +133,14 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         setStroke({...gesture.current});
       } else {
         const hit=target(event);
-        if(!hit){
-          const point=ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
-          if(point&&Math.abs(point.x)<11&&Math.abs(point.y)<1.9&&pixelsPerBase()<12&&data.onRequestExact){data.onRequestExact(coordinateAtLocalX(point.x*direction(),data.view));event.stopImmediatePropagation();}
-          return;
-        }
+        if(!hit)return;
         const owner=data.interactionMode==="pin"||data.interactionMode==="text"?"pin":"selection";
         gesture.current={owner,pointerId:event.pointerId,target:hit,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end},initialRange:data.selectedRange?{...data.selectedRange}:null,revision:data.state.sequenceRevision?.id};
         if(owner==="pin") {setPreview(hit);data.onPinPreview?.(hit);}
-        else data.onRange?.({start:hit.start,end:hit.end},false);
+        else {setDragRange({start:hit.start,end:hit.end});if(hit.start>=0&&hit.end<=data.state.sequence.length)data.onRange?.({start:hit.start,end:hit.end},false);}
       }
       if(controls.current)controls.current.enabled=false;
+      gesture.current.lastPointer={clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType};
       canvas.setPointerCapture(event.pointerId);
       data.onGestureState?.(gesture.current.owner);
       event.preventDefault();event.stopImmediatePropagation();
@@ -138,6 +155,16 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }
       if(active.pointerId!==event.pointerId)return;
       event.preventDefault();event.stopImmediatePropagation();
+      if(['selection','handle'].includes(active.owner)){
+        if(!(event.buttons&1)){release(event);return;}
+        if((event.buttons&2)&&active.lastPointer){
+          const previous=ray(active.lastPointer).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
+          const current=ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
+          if(previous&&current)data.onGenomicPan?.((previous.x-current.x)*data.view.span/22*direction(),{position:camera.position.toArray(),target:controls.current?.target.toArray()||[0,0,0]});
+          active.moved=true;
+        }
+        active.lastPointer={clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType};
+      }
       if(active.owner==="draw"){
         const point=ray(event).intersectPlane(active.worldPlane,new THREE.Vector3());
         if(!point)return;
@@ -156,16 +183,34 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         }
         if(active.owner==="pin"){setPreview(hit);data.onPinPreview?.(hit);return;}
         if(Math.hypot(event.clientX-active.x,event.clientY-active.y)>=(event.pointerType==="touch"?8:4))active.moved=true;
-        if(active.moved){active.range=sequenceGestureRange(active.target.offset,hit.offset,data.state.sequence.length);data.onRange?.(active.range,false);}
+        if(active.moved){active.range={start:Math.min(active.target.offset,hit.offset),end:Math.max(active.target.offset,hit.offset)+1};setDragRange(active.range);if(active.range.start>=0&&active.range.end<=data.state.sequence.length)data.onRange?.(active.range,false);}
       }
     }
-    const up=event=>{if(gesture.current){event.stopImmediatePropagation();release(event);}};
+    const up=event=>{if(gesture.current){event.stopImmediatePropagation();if(!(event.buttons&1))release(event);}};
+    const mouseup=event=>{if(event.button===0&&gesture.current){event.stopImmediatePropagation();release();}};
+    const lostCapture=event=>{
+      const active=gesture.current;
+      if(!active||event.pointerId!==active.pointerId)return;
+      // Some browser/control combinations release capture when the secondary
+      // button is released, even though the primary selection drag continues.
+      if(active.lastPointer?.buttons&1){
+        try{canvas.setPointerCapture(active.pointerId);return;}catch{}
+      }
+      release(undefined,true);
+    };
     const click=event=>{if(performance.now()<suppressClick.current)event.stopImmediatePropagation();};
     const dragover=event=>{if(latest.current.interactionMode==="pin"){event.preventDefault();const hit=target(event);setPreview(hit);latest.current.onPinPreview?.(hit);}};
     const drop=event=>{if(latest.current.interactionMode==="pin"&&event.dataTransfer?.getData("application/x-biolens-tool")==="pin"){event.preventDefault();const hit=target(event);if(hit)latest.current.onPinPlace?.({offset:hit.offset,strand:latest.current.strand,presentation:{worldPoint:hit.point}});setPreview(null);latest.current.onPinPreview?.(null);}};
     const cancel=()=>{release(undefined,true);setPreview(null);latest.current.onPinPreview?.(null);};
     cancelGesture.current=cancel;
-    const wheel=event=>{if(gesture.current){event.preventDefault();event.stopImmediatePropagation();}};
+    refreshSelection.current=()=>{
+      const active=gesture.current;
+      if(!active?.lastPointer||!['selection','handle'].includes(active.owner))return;
+      active.moved=true;
+      // Reproject the endpoint after zoom/pan, retaining the original anchor.
+      move({...active.lastPointer,buttons:1,preventDefault(){},stopImmediatePropagation(){}});
+    };
+    const wheel=event=>{if(gesture.current&&!['selection','handle'].includes(gesture.current.owner)){event.preventDefault();event.stopImmediatePropagation();}};
     const key=event=>{
       if(event.key==="Escape"){cancel();return;}
       if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current||event.target.closest?.("input,textarea,select,.exact-tools"))return;
@@ -182,10 +227,13 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     canvas.addEventListener("pointerdown",down,true);canvas.addEventListener("pointermove",move,true);canvas.addEventListener("pointerup",up,true);canvas.addEventListener("pointercancel",cancel,true);
     canvas.addEventListener("dragover",dragover);canvas.addEventListener("drop",drop);
     canvas.addEventListener("click",click,true);
+    canvas.addEventListener("mouseup",mouseup,true);
+    canvas.addEventListener("lostpointercapture",lostCapture,true);
     canvas.addEventListener("wheel",wheel,{capture:true,passive:false});
     window.addEventListener("blur",cancel);window.addEventListener("keydown",key);
-    return()=>{cancel();canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
+    return()=>{cancel();refreshSelection.current=()=>{};canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
   },[camera,gl,controls]);
+  useEffect(()=>{refreshSelection.current();},[view.center,view.span]);
   useEffect(()=>{cancelGesture.current();},[interactionMode,enabled,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
   useEffect(()=>{
     if(!["pin","text"].includes(interactionMode))return;
@@ -204,14 +252,16 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const key=JSON.stringify({...value,x:Math.round(x),y:Math.round(y)});
     if(key!==projected.current){projected.current=key;data.onEditAnchor?.(value);}
   });
-  const start=selectedRange?localXAtCoordinate(state.start+selectedRange.start,view)*(strand==="-"?-1:1):null;
-  const end=selectedRange?localXAtCoordinate(state.start+selectedRange.end,view)*(strand==="-"?-1:1):null;
+  const visibleRange=dragRange||selectedRange;
+  const start=visibleRange?localXAtCoordinate(state.start+visibleRange.start,view)*(strand==="-"?-1:1):null;
+  const end=visibleRange?localXAtCoordinate(state.start+visibleRange.end,view)*(strand==="-"?-1:1):null;
   return <group>
     {enabled&&state.selection?.kind==="interval-set"&&state.selection.intervals.map((range,index)=>{
       const left=localXAtCoordinate(state.start+range.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+range.end,view)*(strand==="-"?-1:1);
       return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<Line key={index} points={[[Math.max(-11,Math.min(left,right)),-1.9,.03],[Math.min(11,Math.max(left,right)),-1.9,.03]]} color="#ffe58c" lineWidth={4}/>:null;
     })}
-    {enabled&&state.selection?.kind!=="interval-set"&&selectedRange&&Math.min(start,end)<=11&&Math.max(start,end)>=-11&&<group>
+    {enabled&&state.selection?.kind!=="interval-set"&&visibleRange&&Math.min(start,end)<=11&&Math.max(start,end)>=-11&&<group>
+      {dragRange&&<Html position={[0,-2.5,0]} center><div className="scene-user" role="status">Region: {state.chrom}:{(state.start+dragRange.start+1).toLocaleString()}–{(state.start+dragRange.end).toLocaleString()} · Wheel zoom · Hold right button to pan</div></Html>}
       <Line points={[[Math.max(-11,Math.min(start,end)),-1.9,.03],[Math.min(11,Math.max(start,end)),-1.9,.03]]} color="#ffe58c" lineWidth={3}/>
       {[start,end].map((x,i)=><Line key={i} points={[[x,-2.1,.03],[x,2,.03]]} color="#ffe58c" lineWidth={2}/>)}
       {[start,end].map((x,i)=><mesh key={`handle-${i}`} position={[x,-1.9,0]}><sphereGeometry args={[.095,12,8]}/><meshBasicMaterial color="#fff2bd" depthTest={false}/></mesh>)}

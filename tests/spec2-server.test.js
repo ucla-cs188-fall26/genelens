@@ -85,6 +85,37 @@ test('spec2 document API preserves authorship, exact annotations and safe import
     assert.equal(stale.status, 409);
     assert.equal(stale.body.workspace.state.annotations.length, 0);
   });
+  await t.test('anchor-only reference highlights survive stale edits, region loads and project roundtrips', async () => {
+    let workspace = await create();
+    const demo = await event(workspace, 'alice', 'load', { demonstration: true });
+    assert.equal(demo.status, 200, JSON.stringify(demo.body));
+    workspace = demo.body.workspace;
+    const parent = workspace.revision;
+    const anchor = { domain: 'reference', kind: 'interval', assembly: workspace.state.genome,
+      contig: workspace.state.chrom, start: 50, end: 10_000_000, strand: '+' };
+    const edited = await event(workspace, 'alice', 'edit', { start: 0, end: 0, sequence: 'T' });
+    assert.equal(edited.status, 200, JSON.stringify(edited.body));
+    workspace = edited.body.workspace;
+    // No legacy payload.start/end: broad scene gestures send their explicit identity only.
+    const placed = await event(workspace, 'alice', 'annotation', { kind: 'highlight', anchor, label: 'Broad reference region' }, parent);
+    assert.equal(placed.status, 200, JSON.stringify(placed.body));
+    workspace = placed.body.workspace;
+    const annotation = workspace.state.annotations[0];
+    assert.deepEqual(annotation.anchor, anchor);
+    assert.equal(annotation.start, anchor.start); assert.equal(annotation.end, anchor.end);
+    assert.equal(annotation.author, alice.id);
+    const loaded = await event(workspace, 'alice', 'load', { genome: 'custom', chrom: 'different-region', start: 0, sequence: 'GGCC' });
+    assert.equal(loaded.status, 200, JSON.stringify(loaded.body));
+    workspace = loaded.body.workspace;
+    assert.deepEqual(workspace.state.annotations, [annotation]);
+    const current = await request('alice', `/workspaces/${workspace.id}`);
+    assert.deepEqual(current.body.state.annotations, [annotation]);
+    const imported = await request('alice', '/workspaces/import', { format: 'biolens-project', workspace });
+    assert.equal(imported.status, 201, JSON.stringify(imported.body));
+    assert.deepEqual(imported.body.state.annotations, [annotation]);
+    const malformed = await event(workspace, 'alice', 'annotation', { kind: 'highlight', anchor: { ...anchor, end: -1 } });
+    assert.equal(malformed.status, 400);
+  });
   await t.test('optional compact acknowledgements preserve default responses and duplicate operation identity', async () => {
     const workspace=await create(), id=`compact-${counter++}`;
     const payload={id,revision:workspace.revision,type:'edit',payload:{start:0,end:1,sequence:'T'},compact:true};

@@ -2,6 +2,7 @@ import React, { useRef, useMemo,useEffect } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
 import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
+import { annotationFragments } from './scene-targets.js';
 export const TRACK_COLORS = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -269,12 +270,14 @@ function SequenceTracks({
           Your annotations
         </text>
         {state.annotations
+          .filter(a => !a.hidden)
+          .flatMap(a => annotationFragments(a,state).map((fragment,index) => ({...a,...fragment,fragmentIndex:index,annotationStart:a.start,annotationEnd:a.end})))
           .filter(
             (a) => a.end + state.start > min && a.start + state.start < max,
           )
           .map((a) => (
             <g
-              key={a.id}
+              key={`${a.id}:${a.fragmentIndex}`}
               onClick={() =>
                 onSelect({
                   ...a,
@@ -282,6 +285,7 @@ function SequenceTracks({
                   kind: "Annotation",
                   start: a.start + state.start,
                   end: a.end + state.start,
+                  ...(a.anchor?.domain === 'reference' ? { referenceStart:a.anchor.start,referenceEnd:a.anchor.end,assembly:a.anchor.assembly,chrom:a.anchor.contig } : {}),
                 })
               }
             >

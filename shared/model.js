@@ -1,4 +1,4 @@
-import { IUPAC_COMPLEMENT, createAnchor, sequenceRevision, reviseSequence, mapAnnotation, projectReferenceInterval, sliceSegments } from './coordinate-model.js';
+import { IUPAC_COMPLEMENT, createAnchor, createReferenceAnchor, sequenceRevision, reviseSequence, mapAnnotation, projectReferenceInterval, sliceSegments } from './coordinate-model.js';
 export { displayedEdit, createAnchor, projectReferenceInterval } from './coordinate-model.js';
 export const BASE_COLORS = {
   A: "#66dfb1",
@@ -19,6 +19,16 @@ export const reverseComplement = (s) =>
 function validPresentation(value = {}) {
   if (!value || typeof value !== 'object' || JSON.stringify(value).length > 4000) throw new Error('Invalid annotation presentation.');
   return structuredClone(value);
+}
+function annotationAnchor(state, target, kind, previous) {
+  if (target.domain !== 'reference') {
+    if (previous?.domain === 'reference') throw new Error('Reference highlight identity cannot be changed to a project target.');
+    return createAnchor(state, target);
+  }
+  if (kind !== 'highlight') throw new Error('Only interval highlights may target an unloaded reference region.');
+  const anchor = createReferenceAnchor(target);
+  if (previous && (previous.domain !== anchor.domain || previous.assembly !== anchor.assembly || previous.contig !== anchor.contig)) throw new Error('Highlight coordinate identity cannot be changed.');
+  return anchor;
 }
 function pinnedCardSnapshots(cards) {
   if (!Array.isArray(cards) || cards.length > 10) throw new Error('At most 10 pinned record cards may be saved.');
@@ -165,7 +175,7 @@ export function applyAction(state, action) {
     case "annotation": {
       const kind = p.kind || 'highlight';
       if (!['pin', 'text', 'highlight', 'locus-sketch'].includes(kind)) throw new Error('Unknown annotation kind.');
-      const anchor = createAnchor(s, { ...p, ...p.anchor, kind: kind === 'pin' || p.anchor?.kind === 'boundary' ? 'boundary' : 'interval' });
+      const anchor = annotationAnchor(s, { ...p, ...p.anchor, kind: kind === 'pin' || p.anchor?.kind === 'boundary' ? 'boundary' : 'interval' }, kind);
       if (p.label !== undefined && (typeof p.label !== 'string' || p.label.length > 2000)) throw new Error('Annotation text is limited to 2,000 characters.');
       if (kind === 'locus-sketch') validateSketch(p);
       s.annotations.push({
@@ -190,7 +200,7 @@ export function applyAction(state, action) {
       if (p.status !== undefined) { if (!['open','resolved'].includes(p.status)) throw new Error('Invalid annotation status.'); annotation.status = p.status; }
       if (p.hidden !== undefined) annotation.hidden = Boolean(p.hidden);
       if (p.presentation !== undefined) annotation.presentation = validPresentation(p.presentation);
-      if (p.anchor) { annotation.anchor = createAnchor(s, p.anchor); annotation.start = annotation.anchor.start; annotation.end = annotation.anchor.end; annotation.mappingStatus = 'mapped'; }
+      if (p.anchor) { annotation.anchor = annotationAnchor(s, p.anchor, annotation.kind, annotation.anchor); annotation.start = annotation.anchor.start; annotation.end = annotation.anchor.end; annotation.mappingStatus = 'mapped'; }
       annotation.updatedBy = action.userId;
       break;
     }
@@ -205,7 +215,7 @@ export function applyAction(state, action) {
       if (!annotation) throw new Error('Deleted annotation is unavailable.');
       if (annotation.mappingStatus === 'deleted-target' && !p.anchor) throw new Error('Deleted target requires an explicit new anchor.');
       const restored = { ...annotation, status: 'open' };
-      if (p.anchor) { restored.anchor = createAnchor(s, p.anchor); restored.start = restored.anchor.start; restored.end = restored.anchor.end; restored.mappingStatus = 'mapped'; }
+      if (p.anchor) { restored.anchor = annotationAnchor(s, p.anchor, restored.kind, restored.anchor); restored.start = restored.anchor.start; restored.end = restored.anchor.end; restored.mappingStatus = 'mapped'; }
       s.annotations.push(restored);
       s.deletedAnnotations = s.deletedAnnotations.filter(a => a.id !== p.id);
       break;
@@ -311,10 +321,12 @@ export function applyAction(state, action) {
     }
     case "load": {
       s.selection = null;
+      const referenceAnnotations = s.annotations.filter(annotation => annotation.anchor?.domain === 'reference');
+      const projectAnnotations = s.annotations.filter(annotation => annotation.anchor?.domain !== 'reference');
       const library = [...(s.annotationLibrary || [])];
       const previousRegion = library.findIndex(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence);
-      if (s.annotations.length || previousRegion >= 0) {
-        const saved = { genome: s.genome, chrom: s.chrom, start: s.start, sequence: s.sequence, sequenceRevision: sequenceRevision(s), reference: s.reference, annotations: structuredClone(s.annotations) };
+      if (projectAnnotations.length || previousRegion >= 0) {
+        const saved = { genome: s.genome, chrom: s.chrom, start: s.start, sequence: s.sequence, sequenceRevision: sequenceRevision(s), reference: s.reference, annotations: structuredClone(projectAnnotations) };
         const existing = previousRegion;
         if (existing >= 0) library[existing] = saved;
         else {
@@ -335,7 +347,7 @@ export function applyAction(state, action) {
       s.warnings = Array.isArray(p.warnings) ? p.warnings.map(String).slice(0, 100) : [];
       s.sequenceRevision = sequenceRevision({ ...s, sequenceRevision: null }, action.id || `load:${s.genome}:${s.chrom}:${s.start}`);
       s.tracks = p.tracks || [];
-      s.annotations = structuredClone(library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence)?.annotations || []);
+      s.annotations = [...referenceAnnotations, ...structuredClone(library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence)?.annotations || [])];
       const savedRegion = library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence);
       if (savedRegion?.sequenceRevision) { s.sequenceRevision = structuredClone(savedRegion.sequenceRevision); s.reference = savedRegion.reference; }
       s.view = {
@@ -462,7 +474,7 @@ export function inverseAction(state, event) {
     }
     return { type: 'batch', payload: { actions: inverses } };
   }
-  if (event.type === 'edit') return { type: 'edit', payload: { start: p.start, end: p.start + p.sequence.length, sequence: state.sequence.slice(p.start, p.end), restoreSegments: sliceSegments(sequenceRevision(state).segments, p.start, p.end), restoreAnnotations: structuredClone(state.annotations.filter(a => a.end > p.start && a.start < p.end || a.anchor?.kind === 'boundary' && a.start >= p.start && a.start <= p.end)) } };
+  if (event.type === 'edit') return { type: 'edit', payload: { start: p.start, end: p.start + p.sequence.length, sequence: state.sequence.slice(p.start, p.end), restoreSegments: sliceSegments(sequenceRevision(state).segments, p.start, p.end), restoreAnnotations: structuredClone(state.annotations.filter(a => a.anchor?.domain !== 'reference' && (a.end > p.start && a.start < p.end || a.anchor?.kind === 'boundary' && a.start >= p.start && a.start <= p.end))) } };
   if (event.type === 'annotation') return { type: 'removeAnnotation', payload: { id: event.id } };
   if (event.type === 'removeAnnotation') return { type: 'restoreAnnotation', payload: { id: p.id } };
   if (event.type === 'restoreAnnotation') return { type: 'removeAnnotation', payload: { id: p.id } };

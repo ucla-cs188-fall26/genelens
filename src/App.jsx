@@ -862,7 +862,6 @@ export default function App() {
   function chooseTool(mode) {
     setNumericPinBoundary(null);
     setInteractionMode(mode); setContextMenu(null);
-    if (["pin", "highlight", "select", "text"].includes(mode) && state.sequence.length) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
   async function importData({ format, text, name, preview }) {
     if (format === "project") { const result = await api("/workspaces/import", preview.project); accept(result); }
@@ -885,7 +884,7 @@ export default function App() {
       end: r.end + state.start,
     });
     if (!persist) return;
-    setLensOpen(true);
+    if (shownView.span <= 180 && interactionMode !== "highlight") setLensOpen(true);
     setFocusToken(value => value + 1);
     if (interactionMode === "highlight" && r.end > r.start) action("annotation", { kind: "highlight", start: r.start, end: r.end, label: "Highlight", strand: activeStrand, color }).catch(() => {});
     socket.current?.readyState === 1 &&
@@ -1704,6 +1703,10 @@ export default function App() {
                           sketchShape={sketchShape}
                           onContextLost={() => { setGraphicsLost(true); setDockOpen(true); }}
                           onRequestExact={coordinate => { updateView({ center: coordinate, span: 36, sceneLevel: "sequence", geneView: false }); setLensOpen(true); }}
+                          onReferenceHighlight={({genome,chrom,start,end}) => action("annotation", {
+                            kind:"highlight", label:"Highlight", color, strand:activeStrand,
+                            anchor:{domain:"reference",kind:"interval",assembly:genome,contig:chrom,start,end},
+                          }).catch(() => {})}
                           selectedRange={range}
                           onRange={(r, final) => selectRange(r, final)}
                           onCameraChange={camera => updateView({ camera })}
@@ -1765,7 +1768,7 @@ export default function App() {
                           Watson–Crick pairing
                         </span>
                       </div>
-                      <span>Wheel: zoom · Drag: orbit · Right-drag: pan</span>
+                      <span>Wheel: zoom · Ctrl-click: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span>
                     </div>
                   </div>
                   <GenomeContext state={state} view={shownView} data={trackData}
@@ -2659,7 +2662,18 @@ export default function App() {
         }}>Confirm restoration</button>
       </Modal>}
       {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} chromosomes={chromosomes} onImport={importData} onError={fail}/></Modal>}
-      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={a => { setRange({ start: a.start, end: a.end }); updateView({ center: state.start + (a.start + a.end) / 2, span: Math.max(36, (a.end - a.start) * 1.3), sceneLevel: "sequence" }); setModal(null); }}/></Modal>}
+      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
+        const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
+        setSelected({...a,start,end,kind:"Annotation"});setPropertiesOpen(true);
+        if(!reference)setRange({start:a.start,end:a.end});
+        if(zoom){
+          if(reference&&(a.anchor.assembly!==state.genome||a.anchor.contig!==state.chrom)){
+            if(a.anchor.assembly!==state.genome)fail("Switch to the annotation's assembly before focusing it.");
+            else navigate({chrom:a.anchor.contig,start,end});
+          }else updateView({center:(start+end)/2,span:Math.max(36,(end-start)*1.3),sceneLevel:end-start>=5e6?"chromosome":"sequence"});
+        }
+        setModal(null);
+      }}/></Modal>}
       {modal === "features" && <Modal title="Genomic evidence records" onClose={() => setModal(null)}><FeatureList data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }}/></Modal>}
       {modal === "conflicts" && <Modal title="Preserved edit proposals" onClose={() => setModal(null)}>
         {recoveryCount > 0 && <button onClick={() => download("biolens-pending-operations.json", JSON.stringify(recoveryJournal.list({ workspaceId: work.id, userId: user.id }), null, 2))}>Export local pending operations</button>}

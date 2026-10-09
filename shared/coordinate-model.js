@@ -41,6 +41,16 @@ export function createAnchor(state, target = {}) {
   const revision = sequenceRevision(state);
   return { kind, domain: 'project', assembly: state.genome, contig: state.chrom, revision: revision.id, strand: target.strand === '-' ? '-' : '+', start, end, ...(kind === 'boundary' ? { boundary } : {}), affinity: ['left','right'].includes(target.affinity) ? target.affinity : kind === 'boundary' && start === 0 ? 'right' : 'left', segments: sliceSegments(revision.segments, start, end), leftNeighbor: stableNeighbor(revision, start - 1), rightNeighbor: stableNeighbor(revision, kind === 'boundary' ? start : end) };
 }
+/** Broad highlights describe immutable assembly intervals, not offsets in an editable draft. */
+export function createReferenceAnchor(target = {}) {
+  if (target.domain !== 'reference' || target.kind !== 'interval' ||
+      ![target.assembly, target.contig].every(value => typeof value === 'string' && /^[A-Za-z0-9_.-]{1,80}$/.test(value)) ||
+      target.assembly === 'custom' || !Number.isSafeInteger(target.start) || !Number.isSafeInteger(target.end) ||
+      target.start < 0 || target.end <= target.start || target.end > 5e9 ||
+      target.strand !== undefined && !['+', '-'].includes(target.strand)) throw new Error('Choose a valid reference assembly interval.');
+  return { kind: 'interval', domain: 'reference', assembly: target.assembly, contig: target.contig,
+    start: target.start, end: target.end, strand: target.strand || '+' };
+}
 /** Intersect stable base identities, rather than filling a possibly discontinuous bounding interval. */
 function anchoredPieces(segments, revision) {
   const byId = new Map();
@@ -60,6 +70,7 @@ function anchoredPieces(segments, revision) {
   });
 }
 export function mapAnnotation(annotation, state, edit, revision) {
+  if (annotation.anchor?.domain === 'reference') return annotation;
   const anchor = annotation.anchor || createAnchor(state, annotation), { start: a, end: b } = anchor, { start: x, end: y, sequence } = edit;
   const length = sequence.length, delta = length - (y - x), equal = x !== y && length === y - x;
   let start = a, end = b, deleted = false, changed = false, mappedSegments = anchor.segments;

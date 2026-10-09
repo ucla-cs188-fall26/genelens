@@ -1,3 +1,4 @@
+import { sequenceRevision, projectReferenceInterval } from '../shared/coordinate-model.js';
 /** Genomic mapping is computed from the view, never recovered from GPU buffers. */
 export function coordinateAtLocalX(x, view) {
   return view.center + x / 22 * view.span;
@@ -21,7 +22,28 @@ export function sequenceGestureRange(first, last, length) {
   const b = Math.max(0, Math.min(length - 1, last));
   return { start: Math.min(a, b), end: Math.max(a, b) + 1 };
 }
+/** Region picking works at every scale; density limits only precise base editing. */
+export function regionSequenceTarget(coordinate, state, strand = "+", referenceLimit = null) {
+  if (!Number.isFinite(coordinate)) return null;
+  const reference = state.genome !== 'custom' && referenceLimit !== null;
+  const lower = reference ? 0 : state.start;
+  const upper = reference ? referenceLimit : state.start + state.sequence.length;
+  if (upper <= lower) return null;
+  const absolute = Math.max(lower, Math.min(upper - 1, Math.floor(coordinate)));
+  const start = absolute - state.start;
+  return { kind: 'base', offset: start, start, end: start + 1, strand, region: true };
+}
 export function annotationFragments(annotation, state) {
+  if(annotation.anchor?.domain==='reference'){
+    const anchor=annotation.anchor;
+    if(anchor.assembly!==state.genome||anchor.contig!==state.chrom)return [];
+    const revision=sequenceRevision(state),reference=revision.reference;
+    const start=reference?.start??state.start,end=start+(reference?.length??state.reference?.length??state.sequence.length);
+    const fragments=projectReferenceInterval(revision,anchor.start,anchor.end);
+    if(anchor.start<start)fragments.unshift({start:anchor.start-state.start,end:Math.min(start,anchor.end)-state.start});
+    if(anchor.end>end)fragments.push({start:Math.max(end,anchor.start)-state.start,end:anchor.end-state.start});
+    return fragments.filter(fragment=>fragment.end>fragment.start);
+  }
   if (!annotation.anchor?.segments || !state.sequenceRevision?.segments) return [{start:annotation.start,end:annotation.end}];
   let cursor=0;
   return state.sequenceRevision.segments.flatMap(segment=>{

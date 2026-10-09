@@ -1,0 +1,61 @@
+import {test,expect} from '@playwright/test';
+
+async function fixture(page,geneView=false){
+  await page.request.post('/api/auth/guest',{data:{}});
+  let work=await (await page.request.post('/api/workspaces',{data:{name:'Helix navigation acceptance'}})).json();
+  const tracks=geneView?[{id:'fixture-genes',kind:'genes',features:[{name:'Test gene',start:5700,end:6400,strand:'+',exons:[{start:5700,end:5900},{start:6100,end:6400}]}]}]:[];
+  for(const [type,payload] of [['load',{genome:'custom',chrom:'helixTest',start:0,sequence:'ACGT'.repeat(3000),source:'SIMULATED',tracks}],['view',{center:6000,span:500,sceneLevel:'sequence',geneView,camera:null,dockOpen:false}]]){
+    const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});
+    expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;
+  }
+  await page.goto('/');
+  await expect(geneView?page.getByRole('button',{name:/^Test gene/}).first():page.getByText(/500 bp window/).first()).toBeVisible();
+  const box=await page.locator('.scene canvas').boundingBox();
+  return {box,read:async()=> (await page.request.get(`/api/workspaces/${work.id}`)).json()};
+}
+test('ordinary helix clicks and highlight tool preserve scale; Ctrl-click explicitly zooms',async({page})=>{
+  const f=await fixture(page),x=f.box.x+f.box.width/2,y=f.box.y+f.box.height/2;
+  await page.mouse.click(x,y);
+  await expect.poll(async()=> (await f.read()).state.selection?.kind).toBeTruthy();
+  expect((await f.read()).state.view.span).toBe(500);
+  await page.getByRole('button',{name:'Highlight interval',exact:true}).first().click();
+  await page.mouse.move(x-80,y);await page.mouse.down();await page.mouse.move(x+80,y,{steps:10});await page.mouse.up();
+  await expect.poll(async()=> (await f.read()).state.annotations.length).toBe(1);
+  expect((await f.read()).state.view.span).toBe(500);
+  await page.keyboard.down('Control');await page.mouse.click(x,y);await page.keyboard.up('Control');
+  await expect.poll(async()=> (await f.read()).state.view.span).toBe(36);
+});
+
+test('gene-level drag highlights without changing scale or leaving gene view',async({page})=>{
+  const f=await fixture(page,true),x=f.box.x+f.box.width/2,y=f.box.y+f.box.height/2;
+  await page.getByRole('button',{name:'Highlight interval',exact:true}).first().click();
+  await page.mouse.move(x-100,y);await page.mouse.down();await page.mouse.move(x+100,y,{steps:12});await page.mouse.up();
+  await expect.poll(async()=> (await f.read()).state.annotations.length).toBe(1);
+  const state=(await f.read()).state;
+  expect(state.view.span).toBe(500);expect(state.view.geneView).toBe(true);
+  expect(state.annotations[0].end-state.annotations[0].start).toBeGreaterThan(1);
+});
+test('held highlight supports wheel zoom and right-button panning before a single commit',async({page})=>{
+  const f=await fixture(page),x=f.box.x+f.box.width/2,y=f.box.y+f.box.height/2;
+  await page.getByRole('button',{name:'Highlight interval',exact:true}).first().click();
+  await page.mouse.move(x-160,y);await page.mouse.down();await page.mouse.move(x+160,y,{steps:12});
+  await expect(page.getByText(/^Region: helixTest:/)).toBeVisible();
+  for(let i=0;i<3;i++){await page.mouse.wheel(0,500);await page.waitForTimeout(130);}
+  await expect.poll(async()=> (await f.read()).state.view.span).toBeGreaterThan(1500);
+  await expect(page.getByText(/^Region: helixTest:/)).toBeVisible();
+  await page.mouse.down({button:'right'});
+  await page.mouse.move(x-220,y,{steps:16});
+  await page.mouse.up({button:'right'});
+  await expect(page.getByText(/^Region: helixTest:/)).toBeVisible();
+  await expect.poll(async()=> (await f.read()).state.view.center).toBeGreaterThan(6200);
+  expect((await f.read()).state.annotations).toHaveLength(0);
+  await page.mouse.move(x+240,y,{steps:16});await page.mouse.up();
+  await expect.poll(async()=> (await f.read()).state.annotations.length).toBe(1);
+  const annotation=(await f.read()).state.annotations[0];
+  expect(annotation.end-annotation.start).toBeGreaterThan(500);
+  expect(annotation.start).toBeGreaterThanOrEqual(0);
+  expect(annotation.end).toBeLessThanOrEqual(12000);
+  await page.mouse.move(x-40,y);await page.mouse.down();await page.mouse.move(x+40,y,{steps:6});
+  await page.keyboard.press('Escape');await page.mouse.up();
+  expect((await f.read()).state.annotations).toHaveLength(1);
+});

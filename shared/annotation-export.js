@@ -7,6 +7,12 @@ export function exportAnnotationBed(state,projectId='working-copy'){
   const safe=value=>String(value).replace(/[\t\r\n]/g,' ');
   for(const annotation of state.annotations||[]){
     if(annotation.end<=annotation.start)continue;
+    if(annotation.anchor?.domain==='reference'){
+      const anchor=annotation.anchor;
+      lines.push(`# referenceAssembly=${safe(anchor.assembly)}`);
+      lines.push([anchor.contig,anchor.start,anchor.end,safe(annotation.label||annotation.id||'annotation'),0,anchor.strand||'+'].join('\t'));
+      continue;
+    }
     let local=0;
     const anchored=annotation.anchor?.segments;
     const pieces=anchored?revision.segments.flatMap(segment=>{const origin=local;local+=segment.length;return anchored.filter(anchor=>anchor.id===segment.id).flatMap(anchor=>{
