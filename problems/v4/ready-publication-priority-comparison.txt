@@ -18,3 +18,8 @@ timing. The controlled comparison remains pending; current source is an experime
 not a claim that immediate publication is faster or the final chosen policy.
 
 Root counterfactual Node suite:725/725 pass4713.8919ms, zero failures/skips.
+Runtime5a91106 build64933 terminal0 in19.75s: index-CfYwdKVb /
+GenomeScene-CERQ1H8x / TrainingPanel-BZ8JE0do. WorkerC293VYb6 unchanged.
+Planned order after functional smoke: immediate B1, transition A2 repeat on exact
+6dd8c23 snapshot, immediate B2 repeat. Each comprises separate quiet native and
+schema runs; original transition A1 remains preserved. Results pending.
