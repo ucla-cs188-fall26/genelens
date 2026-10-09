@@ -1,0 +1,18 @@
+Draft retention subphase diagnostic, 2026-10-09
+
+Runtimec89fcc1 adds six fixed opt-in PHASE trigger labels around storage
+read/ownership comparison, compact codec encoding and storage write. The
+synchronous order, exact persisted bytes and recovery behavior are unchanged.
+Failed stages have no fabricated end marker. Labels contain no key or DNA;
+diagnostic failures cannot change retention. Disabled mode reads no clock.
+
+The existing first1000-trigger bound remains. Twenty successful edits add120
+triggers; retries and setup also count. A capture with drops is not complete
+attribution. These measurements are diagnostic, not quiet performance evidence.
+
+Author focused23 tests pass236.5286ms. Root full773 tests pass10159.7132ms,
+zero failures/skips/cancellations. Build39.09s exit0, sourcef2756fa (later
+documentation55291fb), index-Cv1bYjaf.js,GenomeScene-B-lnMR5g.js,
+TrainingPanel-B5M7QC5C.js,automatic-analysis.worker-C0kTjyam.js.
+Current combined browser phase/timeline capture is requested but no result
+is established by this document. No latency improvement is claimed.
