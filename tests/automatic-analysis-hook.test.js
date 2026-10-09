@@ -7,6 +7,7 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {initialState,applyAction} from '../shared/model.js';
 import {prepareAnalysisDraft,localExecutionKey as keyOracle} from '../shared/automatic-analysis.js';
+import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-consequences.js';
 
 // Mount the exact production hook with React's real effects/reconciler. Only
 // Worker transport and the renderer are fake; dependencies and queue are real.
@@ -34,6 +35,35 @@ function localExecutionKey(input){measurements.keyCalls++;return originalExecuti
 ${hook.replace(workerURL,JSON.stringify(new URL('../src/automatic-analysis.worker.js',import.meta.url).href))}`;
 const {useAutomaticAnalysis,measurements}=await import('data:text/javascript;base64,'+Buffer.from(body).toString('base64'));
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+
+test('parent-equivalent empty imported variants survive dense compact acknowledgment without key serialization',async()=>{
+ const previousWorker=globalThis.Worker,workers=[];
+ class Worker{sent=[];constructor(){workers.push(this);}postMessage(task){this.sent.push(task);}terminate(){}complete(task){this.onmessage({data:{id:task.id,key:task.key,result:{source:{revision:task.input.state.sequenceRevision.id}}}});}}
+ globalThis.Worker=Worker;
+ const canvas={width:100,height:100},root=createRoot(canvas);let props,visible,currentInputRequest;
+ function Parent(){
+  const imported=React.useMemo(()=>collectImportedVariants(props.workingState.tracks,props.workingState.overlays),[props.workingState.tracks,props.workingState.overlays]);
+  const request=React.useMemo(()=>prepareVariantRequest(props.state,imported.records,props.sample),[imported.records,props.sample,props.state.genome,props.state.chrom,props.state.start,props.state.reference.length]);
+  currentInputRequest=request;visible=useAutomaticAnalysis({...props,variantRequest:request});return null;
+ }
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Parent)));};
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:100,height:100,top:0,left:0},frameloop:'never',dpr:1});
+  const tracks=[{id:'genes',features:Array.from({length:400},(_,i)=>({start:i*240,end:i*240+200}))},{id:'signal',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
+  const base=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'x',start:0,sequence:'ACGT'.repeat(25000),tracks}}),edit={start:0,end:1,sequence:'T'};
+  const draft={...base,...prepareAnalysisDraft(base,null,edit,'draft'),draftMappingUnknown:false},ack=applyAction(base,{id:'durable',type:'edit',payload:edit});
+  props={state:draft,workingState:base,owner:'one',settings:{motifs:true},sample:'',range:null};await render({});const worker=workers[0],task=worker.sent[0];await act(async()=>worker.complete(task));const calls=measurements.keyCalls,request=currentInputRequest;
+  await render({state:ack,workingState:ack});assert.equal(measurements.keyCalls,calls);assert.equal(currentInputRequest,request);assert.equal(worker.sent.length,1);assert.equal(visible.result.source.revision,'durable');assert.equal(task.key,keyOracle({...task.input,state:{...task.input.state,...ack},variantRequest:currentInputRequest}));
+  const variant={id:'v',genome:'custom',chrom:'x',start:0,reference:'A',alternates:['T'],genotype:{sample:'s',alleles:[1],phased:false}};
+  for(const patch of [
+   {workingState:{...ack,tracks:[...ack.tracks,{id:'vcf',features:[{details:{variantRecords:[variant]}}]}]}},
+   {sample:'s'},
+   {state:{...ack,chrom:'other'}},
+   {state:{...ack,sourceVersion:'v2'}},
+   {workingState:ack}
+  ]){const before=measurements.keyCalls;await render(patch);assert.equal(measurements.keyCalls,before+1);const latest=worker.sent.at(-1);assert.equal(latest.key,keyOracle(latest.input));await act(async()=>worker.complete(latest));}
+ }finally{await act(async()=>root.unmount());if(previousWorker===undefined)delete globalThis.Worker;else globalThis.Worker=previousWorker;}
+});
 
 test('mounted exact mapping memo skips equal draft acknowledgment keys but rebinds current revision',async()=>{
  const previousWorker=globalThis.Worker,workers=[];

@@ -28,6 +28,24 @@ source and settings invalidate. Unrelated renders do not reserialize full key.
 Fake worker/renderer tests establish lifecycle behavior, not browser performance.
 No latency magnitude or acceptance improvement claimed until quiet verification.
 
+Follow-up ca72aaf diagnostic: v4-compactphase-C4Sgc2FD-ca72aaf-report.json.
+All streams complete. First Immersive ack AutomaticAnalysis6.1ms versus6.0ms
+previously; next key3.9ms both. Total20-key Automatic bodies67.4ms versus66.8ms.
+No observed improvement established. Real parent had another invalidator missing
+from prior hook test: remapped track arrays cause collectImportedVariants to
+return new empty records, rebuilding an identical variantRequest.
+
+Empty collection now returns frozen shared empty records/samples only after
+actual enabled evidence scanning finds no records. Nonempty extraction and order
+are unchanged. Sole runtime consumer AutomaticAnalysis only reads/maps/filters
+these arrays, never mutates them. Locus/sample still belong to prepareVariantRequest
+dependencies, so empty identity reuse cannot retain a different scope silently.
+Mounted parent-equivalent2400-feature compact ack test now verifies the complete
+collect→prepare→hook chain, zero extra full-key call/worker send, durable revision
+rebind and uncached key equality. Adding/removing imports, sample/locus/source
+changes invalidate. This fixes demonstrable identity churn, not yet measured
+native typing latency; no acceptance claim.
+
 Root integration ofca72aaf:695/695 Node tests pass4622.0437ms; build28194
 terminal success18.89s. Assets:index-C4Sgc2FD /GenomeScene-_HALq9d9 /
 TrainingPanel-4v8QzS-X; workerC293VYb6 unchanged. Browser checks delegated to
