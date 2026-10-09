@@ -1,0 +1,28 @@
+Publisher enqueue diagnostic capture - 2026-10-09
+
+Exact committed source7bfb18c was archived into isolated snapshot
+8288c41be5f747c09c8f75e5bd38d1bb. Dependencies were junctioned; main dist was
+not copied. Isolated build29591 exited0 in29.46s, with own matching assets
+index-D0XvYQra / GenomeScene-DQNR6_7L / worker-CkMqzMwD /
+Training-Bpwcz7lt. Main working source and dist were untouched.
+Root independently ran publisher/presentation/phase focused tests:14/14 pass,
+182.7915ms. This is not a full functional certification of this new build.
+
+Single capture19431 exited0, one sampling case passed29119.830ms on actual
+RTX3070Ti Laptop D3D11. Same forward production-compact acknowledgment,
+nativeGPU, PHASE_TRACE+PHASE_TIMELINE+TIMELINE_TRACE only. No preparation,
+workload, cap or threshold changes. No quiet acceptance run or retry.
+Report: test-results/v4-phasetimelinecompact-D0XvYQra-7bfb18c-report.json.
+
+INCOMPLETE diagnostic: trace reached20971520bytes; truncated=true, EOF=false,
+complete=false. No dataLoss flag/captureError does not negate truncation.
+Phase attributionComplete=false:1323 attempted renders/323 dropped at the
+unchanged1000 cap;807 commits/663 triggers/39 workers had no other drops or
+errors. Native event drops0/errors[]. Captured enqueue markers: draft-clear20,
+ready54, immediate19, reconcile17. Missing later work is unknown, not zero.
+
+Only retained early phase records, or independently justified complete early
+trace intervals if available, may inform the next causal investigation. Marker
+proximity alone does not prove which update caused a particular React commit.
+Sampling success is not performance acceptance or complete attribution.
+All owned browsers stopped after capture; no successor/retry was launched.
