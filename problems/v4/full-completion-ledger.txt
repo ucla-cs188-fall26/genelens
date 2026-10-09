@@ -2,6 +2,16 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest verified integration checkpoint: commit 388d2d7, production
+index-CdeNXRUw / GenomeScene-74w1hM-X / automatic-analysis.worker-D1HslaBS.
+334 Node tests passed. Corrected focused browser run: 13/13 passed, including
+staged GFF3/GTF imports, preferred isoforms, shared scales, split transcript-primer
+segments, persistent Stop/Resume monitoring, card drag regression, and independent
+layout widths/order/density. Full 102-case frozen-snapshot run is still pending.
+The first 12-case attempt passed 10; two monitor fixtures counted independent
+policy discovery as recurring job polling. Corrected checks assert actual model/
+AF job endpoints, preserve no-cancel/no-submit checks, and pass across reload.
+Newer transcript-reference refactor/structure work is not covered by this build.
 Every contract below requires evidence on the final integrated build. Earlier passing
 fixtures and bounded implementation do not establish a whole requirement.
 
@@ -71,7 +81,10 @@ AUT23 / AC23: panel-independent durable job identity and separate cancel/stop.
   bounded without dropping active monitors. Observed durable status transitions now
   timestamped, input-hashed and explicitly bounded. Provider-wide cancel outstanding.
   Explicit browser-local Stop/Resume monitoring now persists independently from
-  replay suspension; 12 service tests pass. Cancellation implementation in progress.
+  replay suspension; 12 service tests pass. Training cancellation waits for owned
+  process exit; AF3 cancellation requires explicit adapter capability and original
+  backend identity. Ambiguous responses remain unknown. BLAST cancellation is
+  explicitly unsupported. Mock/route tests pass; live provider deployment untested.
 AUT24 / AC24: durable journal, two failed edits, idempotent retries, conflicts/reload.
   Existing recovery; full compound-failure acceptance outstanding.
 AUT25 / AC25: deliberate collaborator follow, local-intent pause, safe reconnect.
@@ -87,8 +100,10 @@ LAY01-03: discoverable explicit switch, migration/persistence, no automatic swit
 LAY04-06: shared camera/target/drafts/history/jobs and pointer/composition barrier.
 LAY07-09: identical semantic adapters/controls, private presentation, no duplicate work.
 LAY10: both-layout screenshot/interaction/accessibility/reduced-motion regression.
-  Existing baseline tests cover parts. Per-layout positions/panels/shelf/focus and
-  complete parity remain outstanding; do not infer completion from shared components.
+  Private card positions, panel widths, shelf order/density and guarded focus
+  restoration now implemented. Width/order/density reload browser case passes;
+  full card drag/cancel/resize and focus/IME parity remain to verify. Do not infer
+  completion from shared components or a subset of layout checks.
 
 AC28: explicit Studio baseline image comparison and intended-difference approval.
 AC29: one document/history across layouts with no layout undo event.
