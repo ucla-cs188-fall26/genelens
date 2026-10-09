@@ -48,6 +48,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { diffChars } from "diff";
+import { visibleHistoryDiff } from '../shared/visible-history-diff.js';
 import { api, download } from "./api.js";
 import {
   initialState,
@@ -1316,14 +1317,8 @@ export default function App() {
     return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
   }, [toolOpen, historyIndex, work?.id, readOnlyProject, state.start, state.sequence.length, range.start, range.end]);
   const diff = useMemo(() => {
-    if (!work) return [];
-    const from = replay(
-      work.initial,
-      work.events,
-      Math.min(diffFrom, work.revision),
-    );
-    return diffChars(from.sequence, state.sequence);
-  }, [work, state.sequence, diffFrom]);
+    return visibleHistoryDiff({work,sequence:state.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
+  }, [work, state.sequence, diffFrom,shownPanel,historyIndex]);
   const newSequencePreview=useMemo(()=>{
     try{
       const fasta=newSequence.trimStart().startsWith('>');
