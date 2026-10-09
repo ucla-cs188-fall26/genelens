@@ -987,6 +987,9 @@ body { overflow: hidden; }
   height: 100%;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 12px;
+  box-sizing: border-box;
   color: #6c889a;
   font-size: 12px;
 }

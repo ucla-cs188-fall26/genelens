@@ -1,0 +1,22 @@
+Graphics recovery obstruction, 2026-10-09
+
+Frozen146e118/snLlOBMm: both A25 tests timed out. Diagnostic87474 preserved
+unchanged actions plus chronology and trace. It confirms draft recovery succeeded:
+held initial request, controlled503, explicit Retry sync, same-ID second request,
+exactly one saved edit and cleared storage by1939ms. Retry3D began1959ms and
+could not complete before121791ms timeout.
+
+Trace swcn@168 shows the dock textarea intercepting the Retry3D pointer at
+(720,805). The fallback used a full-height grid with implicit rows distributed
+over the scene. The forced conventional dock covered the final recovery button.
+This is an actual pointer-accessibility defect, not evidence of lost draft DNA.
+
+Correction: group fallback rows with align-content:center and12pxgap. When the
+dock is open, limit the fallback to the upper50% with bounded overflow. The dock
+may use up to50%; controls should not spread into its lower viewport area.
+No raised-overlay click bypass or forced Playwright click was added.
+
+Verification pending: unchanged A25 bothlayouts, plus maximum dockheight and
+mobile pointer reachability. Passing default desktop is not universal viewport
+certification; the separate graphics notice may need further small-screen layout.
+Evidence: test-results/v4-graphicsdiag-snLlOBMm-report.json and retained trace.

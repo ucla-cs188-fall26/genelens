@@ -802,3 +802,49 @@ Full compact-recovery integration checkpoint f91f44f / runtime b9944ad
   picked zero and cleared card at missing data, then failed because negative text
   assertion required an absent tooltip node. Original screenshots/context kept:
     test-results/v4-exactscene-Ct48WzP2-report.json
+  Corrected exact-scene b2d6eb7:2/4pass10.3seconds; A13 passes, A07 creates
+  boundary105 but matcher incorrectly demanded own strand:undefined property.
+  d412af8 compares optional strand values separately, full anchor unchanged;
+  final same-runtime4/4passed8.0seconds:
+    test-results/v4-exactfixed-Ct48WzP2-report.json
+    test-results/v4-exactfinal-Ct48WzP2-report.json
+
+Reference catalog/research presentation checkpoint fd863bb/runtime146e118
+  Immutable snapshot2601b4b7b3be48e48513a08249487417; matching production
+  index-snLlOBMm / GenomeScene-C1jOSpoB and both dependency junctions.
+  Focus77845 terminal1:17/19passed; both new actual graphics-loss/pending-draft
+  cases timed out120seconds without step attribution. Failure finally releases
+  held save, so saved screenshot does NOT establish pre-timeout server state.
+  Retain original artifacts; diagnostic-only trace/steps requested before any
+  runtime conclusion. Catalog2, solver-outcomes2, real research2, keyboard2,
+  direct editor1 and compact8 all passed. Research parity6 separately passed
+ 12.0seconds (runner85440). No timing certification from these functional runs.
+    test-results/v4-referencefocus-snLlOBMm-fd863bb-report.json
+    test-results/v4-researchparity-snLlOBMm-fd863bb-report.json
+  Quiet native EventTiming54337 terminal0 sampling1/1 in15.8seconds. Explicit
+  budget gate exited1:Studio typing96ms/dock48ms, Immersive typing80ms/dock32ms.
+  Upper8ms-quantization bounds100/52/84/36ms respectively; only Immersive dock
+  establishes strict<50ms. All40completed/observed, none censored/missing.
+  Actual renderer Intel IrisXe D3D11, Chromium156.0.8078.4; all other browser,
+  root build/test and scientific/render workloads stopped for this measurement.
+    test-results/v4-eventtiming-snLlOBMm-fd863bb-report.json
+  Separate CPU31482 sampling1/1passed14.6seconds, diagnostic NOT certification.
+  Named clock markers15/12samples narrow CDP38.682ms bracket to3.914ms.
+  Ten typing-window self sample weights, certain/possible membership:
+    App D2 index279:88299 Studio18.396/29.733ms, Immersive16.098/27.977ms.
+    Draft JSON-depth scanner h0 index270:116437 Studio12.857/12.857ms.
+    SHA256 process index270:112942 Studio12.388ms, Immersive10.090ms.
+  These aggregate sample weights are NOT p95 latency components or rigorous
+  execution-time bounds; asynchronous worker time excluded. Reproduce using
+  problems/v4/attribute-event-cpu.mjs against:
+    test-results/v4-eventcpu-snLlOBMm-fd863bb-report.json
+  A25 diagnostic b1f4bac on same frozen runtime:runner87474 failed1/1, trace
+  confirms actual UI obstruction rather than a scientific save failure. Native
+  edit retained through graphics loss; explicit Retry sync reused exact operation
+  1ab914e3-daf4-416d-8cbb-781e17902d25, one saved edit/storage clear verified
+  by1939ms. Retry3D attempted1959ms, blocked until121791ms: forced fallback
+  dock textarea intercepts button's pointer at720,805. No forced click or weakened
+  assertion used. Root notified to fix accessible fallback recovery placement.
+  Before-finally-release chronology and trace retained:
+    test-results/v4-graphicsdiag-snLlOBMm-report.json
+    test-results/v4-graphicsdiag-snLlOBMm/v4-graphics-draft-recovery-d8b95-its-original-operation-once/trace.zip
