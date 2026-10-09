@@ -27,3 +27,13 @@ compatible previous presentation during conditional reconciliation. An existing
 setter-count assertion changed from two clears to one on recovered-draft discard;
 draft, historical result and visible state assertions remain intact.
 No browser/build/full suite run by this agent. No scientific/persistence changes.
+
+Root integration c5befee:776/776 Node tests pass5105.7032ms, zero failures,
+skips/cancellations. Production build18.93s exit0:index-DUd88ebf.js,
+GenomeScene-DIU00FJV.js,TrainingPanel-Bqaj9zrw.js,worker-C0kTjyam unchanged.
+Source and tests reviewed. Browser focused23 and quiet forward native/schema
+measurement requested on a matching frozen snapshot; no outcome inferred yet.
+
+Separate baselinec89 scene diagnostic found a transient settings-change picking
+mismatch. This optimization does not claim to fix that issue. See
+scene-publication-probe.txt for the diagnostic scope and subsequent findings.
