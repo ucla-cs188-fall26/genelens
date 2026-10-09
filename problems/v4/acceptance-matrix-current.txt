@@ -10,7 +10,10 @@ Current checkpoint (supersedes the historical checkpoint below)
    Earlier intermediate builds failed these cases and remain recorded as failures.
  - Exact AlphaFold stored-input/query export2 and Traininghistory2 passed on
    a5b59a4. Both-layout actual edit/note A->browseB->returnA2 also passed.
-   All20registered-tool historical replay matrix40 is authored; execution pending.
+   Production be25a4a replay batch46/46passed74.948835seconds:all20registered
+   tools in both layouts40, AF2stored-input exports, Training2 and A02journeys2.
+   Zero skips/unexpected/flaky. Report:
+   test-results/v4-history46-production-C2g4u6dt-be25a4a-report.json.
  - Newest clean runtimea5b59a4:606/606Node tests pass4174.3172ms and production
    build passes18.47seconds; index-D_MYpb5s / GenomeScene-BBdt3inY.
    da06bd1 adds durable manual pretrained inference, exact input/output records,

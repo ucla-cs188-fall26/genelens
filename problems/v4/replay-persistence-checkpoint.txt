@@ -62,3 +62,16 @@ by these injected tests.
 The pretrained late-response refresh guard is defense-in-depth: existing global
 monitor suspension already prevents reads in settled replay. No reproduced
 settled-replay network leak is claimed. Performance remains an open requirement.
+
+Latest browser verification be25a4a / index-C2g4u6dt
+Pretrained4/4pass13.11893seconds after two independently reproduced collection
+notification loops were fixed (see field-notification-reentrancy.txt). These
+cover lost acknowledgments, original identity, exact exports, backward seeks,
+live draft retention and delayed completion without historical output injection.
+The field-only fix did not pass; original failing reports remain preserved.
+Separate production46/46pass74.948835seconds:all20registered optimization/
+research tools in both layouts40, AlphaFold exact captured-input exports2,
+Training2 and actual-server edit/note/browse/return2. Zero skipped/flaky/unexpected.
+test-results/v4-history46-production-C2g4u6dt-be25a4a-report.json
+These are controlled UI contract tests plus real persistence where specified,
+not fresh execution of every solver or a deployed AF3/Python inference proof.
