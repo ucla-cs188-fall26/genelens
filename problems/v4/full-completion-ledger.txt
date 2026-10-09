@@ -2,6 +2,20 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Current3c5456f/runtime3d43b23 builds successfully17.83seconds as
+index-BVFbaOIv / GenomeScene-_DQAk4k8 / CSS-BFKF_8aH;480 Node tests pass
+on the preceding same scientific logic (final change is resume-notice pointer
+interaction). Includes viewport-first evidence expansion and independent cached
+transcript catalog parsing with exact-output tests. Browser35 is running; no
+latest full-pass claim. Prior3aad99e focused35 completed31pass/4resume failures:
+surviving-range fixture incorrectly demanded a feature card for Selection;
+unresolved details had a real inherited pointer-events:none bug, now fixed.
+Do not count either correction as verified until the new browser run completes.
+Trusted keyboard Event Timing on older895245b captured40/40 interactions but
+keyboard rendering-update p9596/160ms misses50ms. Dock48ms overlaps50 under
+8ms quantization; Immersive dock32ms meets. These are different boundaries from
+the successful70.4ms local-analysis-ready result. Overall AC42 remains open.
+
 Latest broad regression on frozen895245b: remaining193/193 passed458.510seconds,
 0skipped/flaky. Separate same-runtime matrix30/30 gives223 unique passing cases
 across quota-aware partitions, NOT one uninterrupted223-case run. These results
