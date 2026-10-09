@@ -1042,3 +1042,32 @@ A10 semantic background classification rerun
   Prior strict-zero raw-ray failures remain retained; no pixel-blank claim or
   native performance measurement is inferred from this tagging-only build.
     test-results/v4-A10-pwQW4m8q-db7117e-report.json
+
+Scanner optimization checkpoint17182bb
+  Immutable source17182bb, matching index-DEwEMWEN / GenomeScene-CYfE2GJS /
+  TrainingPanel-CQWa1zIY. Root620Node tests passed4201.576ms; build18.88seconds.
+  Fresh compact/editor smoke session77286 passed12/12 in26.5seconds.
+    test-results/v4-smoke-DEwEMWEN-17182bb-report.json
+  Quiet native uninstrumented session75089 passed the sampling harness1/1 in
+  15.5seconds, actualIrisXeD3D11. Strict budget EXIT1: Studio typing72ms upper76,
+  Studio dock56ms upper60, Immersive typing128ms upper132; Immersive dock passes.
+  Sampling success does not erase those target misses or certify minimumdevice.
+    test-results/v4-eventtiming-DEwEMWEN-17182bb-report.json
+  Separate native CPU diagnostic72938 passed1/1 in14.6seconds, CPUonly with
+  named before/after clock markers; timeline/commit instrumentation disabled.
+  Main-thread profile attached for offline operation-window attribution, not
+  latency certification. Root/local heavy work held until terminal notification.
+    test-results/v4-eventcpu-DEwEMWEN-17182bb-report.json
+  Full frozen regression62612 then discovered356cases in20 quota partitions,
+  freshserver/data each, software renderer and defaultquick mixed40. Fullsuite
+  timing workload is functional evidence only, not a native performance gate.
+  Full62612 TERMINAL exit0:356/356 passed, all20partitions successful.
+  Independent summarizer validates356unique cases, no duplicates/report errors,
+  no skipped/unexpected/flaky cases. First start2026-10-09T12:03:23.032Z;
+  elapsed across partitions913755.058ms. This is a complete frozen-checkpoint
+  suite across fresh-server quota partitions, not one uninterrupted server.
+    test-results/v4-full-DEwEMWEN-17182bb-part1-report.json through part20.
+  No fixture or runtime modifications occurred within this full run. Earlier
+  failed checkpoint reports remain preserved and are not retroactively passed.
+  Full checkpoint17182bb does not include subsequent renderer or codec changes;
+  those have separate immutable snapshots and verification scopes.
