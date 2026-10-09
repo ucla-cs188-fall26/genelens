@@ -31,7 +31,7 @@ try{
    record.programmatic=await editor.evaluate((node,expected)=>new Promise(resolve=>{
     const label=node.closest('.inline-sequence-editor').querySelector('.sequence-focus-status'),events=[],updates=[];
     const start=performance.now();let dropped=0,finished=false;
-    const sample=(type,event)=>{const value={type,at:performance.now()-start,start:node.selectionStart,end:node.selectionEnd,canonical:label.textContent,...(event?{trusted:event.isTrusted}: {})};if(events.length<100)events.push(value);else dropped++;};
+    const sample=(type,event)=>{const value={type,at:performance.now()-start,start:node.selectionStart,end:node.selectionEnd,canonical:label.textContent,...(event?{trusted:event.isTrusted,bubbles:event.bubbles,eventPhase:event.eventPhase,target:event.target===node?'observed-textarea':event.target===document?'document':event.target===window?'window':'other',currentTarget:event.currentTarget===node?'observed-textarea':event.currentTarget===document?'document':event.currentTarget===window?'window':'other'}: {})};if(events.length<100)events.push(value);else dropped++;};
     const selected=e=>sample('select',e),changed=e=>sample('selectionchange',e);
     node.addEventListener('select',selected);document.addEventListener('selectionchange',changed,true);
     const finish=outcome=>{if(finished)return;finished=true;clearTimeout(timer);observer.disconnect();node.removeEventListener('select',selected);document.removeEventListener('selectionchange',changed,true);resolve({outcome,expected,canonical:label.textContent,native:[node.selectionStart,node.selectionEnd],elapsed:performance.now()-start,events,updates,dropped});};
