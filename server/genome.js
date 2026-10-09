@@ -2,6 +2,45 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
+const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
+const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+export function validateDemonstrationFixture(fixture){
+  if(fixture?.schemaVersion!==1||fixture.assembly!=='hg38'||fixture.chrom!=='chr11'||!Number.isSafeInteger(fixture.start)||!Number.isSafeInteger(fixture.end)||fixture.end<=fixture.start||fixture.end-fixture.start>10000)throw new Error('Bundled demonstration identity is invalid.');
+  for(const field of ['sequenceResponse','geneResponse','signalResponse'])if(fixture[field]&&sha256(fixture[field])!==fixture.hashes?.[field])throw new Error('Bundled demonstration checksum mismatch.');
+  const sequence=fixture.sequenceResponse;
+  if(sequence.genome!==fixture.assembly||sequence.chrom!==fixture.chrom||sequence.start!==fixture.start||sequence.end!==fixture.end||typeof sequence.dna!=='string'||sequence.dna.length!==fixture.end-fixture.start||!/^[ACGTN]+$/i.test(sequence.dna))throw new Error('Bundled demonstration sequence does not match its coordinates.');
+  const resolved=fixture.resolvedSearch,genes=fixture.geneResponse?.ncbiRefSeqCurated;
+  if(!Array.isArray(genes)||!genes.some(gene=>gene.name===resolved?.id&&gene.name2==='HBB'&&gene.chrom===fixture.chrom&&gene.txStart===resolved.start&&gene.txEnd===resolved.end&&gene.txStart>=fixture.start&&gene.txEnd<=fixture.end))throw new Error('Bundled transcript does not match its resolved search result.');
+  if(fixture.geneResponse.maxItemsLimit||fixture.signalResponse?.maxItemsLimit)throw new Error('Bundled demonstration is unexpectedly capped.');
+  for(const record of fixture.signalResponse?.phastCons100way||[])if(record.chrom!==fixture.chrom||!Number.isSafeInteger(record.start)||!Number.isSafeInteger(record.end)||record.start<fixture.start||record.end>fixture.end||record.end<=record.start||!Number.isFinite(record.value)||record.value<0||record.value>1)throw new Error('Bundled conservation coordinates or probability are invalid.');
+  return fixture;
+}
+let demonstrationCache;
+export async function demonstration(){
+  if(!demonstrationCache)demonstrationCache=(async()=>{
+    try{
+      const fixture=validateDemonstrationFixture(JSON.parse(await fs.readFile(demoPath,'utf8')));
+      const {assembly:genome,chrom,start,end,retrievedAt:fetchedAt}=fixture;
+      const definitions=[{id:'ncbiRefSeqCurated',kind:'genes',type:'genePred',label:'HBB · RefSeq curated',response:fixture.geneResponse},
+        ...(fixture.signalResponse?[{id:'phastCons100way',kind:'conservation',type:'bigWig',label:'100-way vertebrate conservation',units:'conservation probability (0–1)',response:fixture.signalResponse}]:[])];
+      const tracks=definitions.map(({response,...definition})=>({...definition,source:'UCSC',status:'ready',truncated:false,
+        compatibility:{...trackCompatibility(definition),accessible:true,sourceVersion:response.dataTime},
+        sourceVersion:response.dataTime,sourceDate:response.dataTime,fetchedAt,
+        features:response[definition.id].map(row=>normalizeEvidence(row,{assembly:genome,chrom,track:definition.id,family:definition.kind==='genes'?'gene':'signal',sourceVersion:response.dataTime,fetchedAt,units:definition.units})),
+        url:`https://genome.ucsc.edu/cgi-bin/hgTracks?db=${genome}&position=${chrom}%3A${start+1}-${end}&${definition.id}=full`,
+        completeness:{complete:true,returned:response[definition.id].length,limitation:null}}));
+      return {name:'HBB · verified reference demonstration',genome,chrom,start,end,sequence:fixture.sequenceResponse.dna.toUpperCase(),source:'UCSC',tracks,fetchedAt,representation:'Schematic',
+        organism:fixture.organism,assemblyName:fixture.assemblyName,sourceStatus:'Bundled public reference snapshot',
+        sourceManifest:{kind:'bundled-reference-demonstration',retrievedAt:fetchedAt,resolvedTranscript:fixture.resolvedSearch,hashAlgorithm:'SHA-256',hashes:fixture.hashes,
+          queries:{search:'https://api.genome.ucsc.edu/search?genome=hg38;search=HBB',sequence:`https://api.genome.ucsc.edu/getData/sequence?genome=${genome};chrom=${chrom};start=${start};end=${end}`,genes:`https://api.genome.ucsc.edu/getData/track?genome=${genome};chrom=${chrom};track=ncbiRefSeqCurated;start=${start};end=${end}`,signal:`https://api.genome.ucsc.edu/getData/track?genome=${genome};chrom=${chrom};track=phastCons100way;start=${start};end=${end}`},
+          sourceDates:{sequence:fixture.sequenceResponse.downloadTime,genes:fixture.geneResponse.dataTime,signal:fixture.signalResponse?.dataTime||null},
+          meaning:'Reference annotation and predicted evolutionary conservation; not patient measurements or molecular structure.'},warnings:[]};
+    }catch(error){
+      return {name:'Synthetic demonstration · reference snapshot unavailable',genome:'custom',chrom:'synthetic-demo',start:0,end:240,sequence:'ACGT'.repeat(60),source:'SYNTHETIC',tracks:[],representation:'Schematic',sourceStatus:'Synthetic example',sourceManifest:{kind:'synthetic-demonstration',reason:error.message},warnings:['The bundled reference snapshot could not be verified. This is an explicitly synthetic sequence with no biological evidence.']};
+    }
+  })();
+  return structuredClone(await demonstrationCache);
+}
 export const organisms = [
   {
     id: "hg38",
@@ -229,8 +268,8 @@ export async function trackData(
     maxItemsOutput: 5000,
   });
   const raw = rows(j, track, chrom);
-  const occurrences=new Map(),fetchedAt=new Date().toISOString();
-  const features = raw.map(r=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);return normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt,family:definition.compatibility.renderer,sourceVersion:definition.compatibility.sourceVersion,sample:definition.sample},occurrence);}).filter(Boolean);
+  const occurrences=new Map(),fetchedAt=new Date().toISOString(),sourceVersion=j.dataTime||definition.compatibility.sourceVersion;
+  const features = raw.map(r=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);return normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt,family:definition.compatibility.renderer,sourceVersion,sample:definition.sample},occurrence);}).filter(Boolean);
   const truncated=Boolean(j.maxItemsLimit)||raw.length>=5000;
   return {
     ...definition,
@@ -239,7 +278,8 @@ export async function trackData(
     features,
     truncated,
     status:truncated||raw.length!==features.length?'partial':features.length?'ready':'empty',
-    compatibility:{...definition.compatibility,accessible:true},
+    compatibility:{...definition.compatibility,accessible:true,sourceVersion},
+    sourceVersion,sourceDate:j.dataTime||null,
     completeness:{complete:!truncated&&raw.length===features.length,returned:raw.length,invalidCoordinates:raw.length-features.length,identity:'content fingerprint plus occurrence; identical source rows have no provider identifier',limitation:truncated?(end-start<=1?'Minimum-width request is still capped; use a supported bulk download.':'Bounded REST result is capped; narrow the interval or use a bulk download.'):raw.length!==features.length?'Some source rows have unmapped coordinates.':null},
     fetchedAt,
     source: "UCSC",

@@ -1,0 +1,49 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createRecoveryEntry,enqueueRecovery,orderedRecovery,updateRecovery,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
+import * as journal from '../src/recovery-journal.js';
+import {parseImportInWorker} from '../src/parse-import-worker.js';
+const request=(id='operation-a',revision=4)=>({workspaceId:'project',userId:'user',id,revision,type:'edit',payload:{start:0,end:1,sequence:'G'}});
+test('journal keeps immutable parent revision and rejects reused ID with different content',()=>{
+ let entries=enqueueRecovery([],request(),10);entries=enqueueRecovery(entries,request(),20);assert.equal(entries.length,1);
+ assert.throws(()=>enqueueRecovery(entries,{...request(),revision:8}),/reused/);
+ entries=enqueueRecovery(entries,request('operation-0',5),10);
+ assert.deepEqual(orderedRecovery(entries).map(e=>e.request.revision),[4,5]);
+ const conflict=updateRecovery(entries[0],{status:'conflict',error:'Overlapping edit'},30);
+ assert.equal(conflict.request.revision,4);assert.equal(entries[0].status,'queued');
+ const extra=createRecoveryEntry({...request(),token:'do not store',password:'never'},1);assert.equal(extra.request.token,undefined);
+ assert.throws(()=>enqueueRecovery(Array.from({length:JOURNAL_LIMITS.entries},(_,index)=>createRecoveryEntry(request('x'+index),index)),request('overflow')),/full/);
+});
+test('replay retains network failures and conflicts, serializes requests and removes only acknowledged IDs',async()=>{
+ const previous=globalThis.localStorage,values=new Map();
+ globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)};
+ try{
+  journal.enqueue(request());journal.enqueue(request('later',5));
+  const failed=await journal.replay({workspaceId:'project',userId:'user',send:async()=>{throw new Error('offline');}});
+  assert.equal(failed.status,'pending');assert.equal(journal.list().length,2);
+  const conflict=await journal.replay({workspaceId:'project',userId:'user',send:async()=>{throw Object.assign(new Error('overlap'),{status:409,conflict:{id:'c1'}});}});
+  assert.equal(conflict.status,'conflict');assert.equal(journal.list()[0].request.revision,4);
+  let calls=0;await journal.replay({workspaceId:'project',userId:'user',send:async()=>calls++});assert.equal(calls,0);
+  assert.equal(journal.acknowledgeResolutions({id:'other',conflicts:[{status:'resolved',actor:'user',operationId:'operation-a'}]},'user'),0);
+  assert.equal(journal.acknowledgeResolutions({id:'project',conflicts:[{status:'open',actor:'user',operationId:'operation-a'}]},'user'),0);
+  assert.equal(journal.acknowledgeResolutions({id:'project',conflicts:[{status:'resolved',actor:'user',operationId:'operation-a'}]},'user'),1);
+  const seen=[];const options={workspaceId:'project',userId:'user',send:async value=>{seen.push(value);await Promise.resolve();return {saved:true};}};
+  const first=journal.replay(options),second=journal.replay(options);assert.equal(first,second);await first;
+  assert.deepEqual(seen.map(item=>item.revision),[5]);assert.equal(journal.list().length,0);
+ }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
+test('worker fallback validates imports and respects pre-cancelled input',async()=>{
+ const result=await parseImportInWorker('>test\nACGT',{format:'fasta'});assert.equal(result.sequences[0].sequence,'ACGT');
+ const controller=new AbortController();controller.abort();
+ await assert.rejects(parseImportInWorker('>test\nACGT',{format:'fasta'},{signal:controller.signal}),{name:'AbortError'});
+ await assert.rejects(parseImportInWorker('>test\nINVALID',{format:'fasta'}),/alphabet/);
+});
+test('cancelling an active import terminates its worker without accepting a late result',async()=>{
+ const previous=globalThis.Worker;let instance;
+ globalThis.Worker=class{constructor(){instance=this;}postMessage(message){this.message=message;}terminate(){this.terminated=true;}};
+ try{
+  const controller=new AbortController(),pending=parseImportInWorker('>test\nACGT',{format:'fasta'},{signal:controller.signal});
+  controller.abort();await assert.rejects(pending,{name:'AbortError'});assert.equal(instance.terminated,true);
+  instance.onmessage({data:{id:instance.message.id,result:{shouldNotBeAccepted:true}}});
+ }finally{if(previous===undefined)delete globalThis.Worker;else globalThis.Worker=previous;}
+});

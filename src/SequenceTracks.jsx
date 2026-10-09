@@ -137,10 +137,10 @@ function SequenceTracks({
         <text x="14" y="45" className="svg-label">
           {baseVisible ? (data?.genome==="custom"||(data===state&&state.sequence!==state.reference)?"Working DNA":"Reference DNA") : "Sequence interval"}
         </text>
-        {selectedRange?.end > selectedRange?.start && selectedRange.end + state.start > min && selectedRange.start + state.start < max &&
-          <rect x={Math.max(left, x(selectedRange.start + state.start))} y="32"
-            width={Math.max(0, Math.min(right, x(selectedRange.end + state.start)) - Math.max(left, x(selectedRange.start + state.start)))}
-            height="19" fill="#f6bd60" fillOpacity=".28" stroke="#f6bd60" strokeWidth=".7" pointerEvents="none" />}
+        {(state.selection?.kind === "interval-set" ? state.selection.intervals : [selectedRange]).filter(r => r?.end > r?.start && r.end + state.start > min && r.start + state.start < max).map((r, index) =>
+          <rect key={index} x={Math.max(left, x(r.start + state.start))} y="32"
+            width={Math.max(0, Math.min(right, x(r.end + state.start)) - Math.max(left, x(r.start + state.start)))}
+            height="19" fill="#f6bd60" fillOpacity=".28" stroke="#f6bd60" strokeWidth=".7" pointerEvents="none" />)}
         {baseVisible ? (
           Array.from({ length: Math.ceil(view.span) }, (_, i) => {
             const p = Math.ceil(min) + i,

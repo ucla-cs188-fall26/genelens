@@ -8,3 +8,9 @@ test('simulation publication uses custom identity and only observed mapping, nev
  const record=scene.tracks[1].features[0];assert.equal(record.start,120000);assert.equal(record.details.source,undefined);assert.equal(record.details.variant_allele,undefined);assert.equal(record.details.decision.mapped_start,120000);assert.equal(scene.tracks[1].status,'partial');
  assert.equal(suppliedResearchAnchor({gene:'TP53'}),null);
 });
+test('simulation clips crossing geometry while retaining exact source interval',()=>{
+ const result={synthetic_reference:{length:200000},hypotheses:[{kind:'deletion',start:40000,end:180000}],reads:[{time:2,strand:1,bases:90000,accepted:true,decision:{mapped_start:140000}}]};
+ const scene=nanoporeSceneWindow(result,{id:'run2'});
+ assert(scene.tracks.flatMap(track=>track.features).every(row=>row.start>=scene.start&&row.end<=scene.end));
+ const hypothesis=scene.tracks[0].features[0];assert.deepEqual(hypothesis.details.sourceInterval,{start0:40000,end0:180000,contig:'synthetic-run2'});assert.equal(hypothesis.details.displayClipped,true);
+});

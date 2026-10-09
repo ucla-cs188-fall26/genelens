@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Text, Line, Html as DreiHtml, OrbitControls } from "@react-three/drei";
+import { Line, Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { BASE_COLORS, complement, reverseComplement } from "../shared/model.js";
 import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
-import { localXAtCoordinate, annotationFragments, evidenceFragments } from "./scene-targets.js";
+import { localXAtCoordinate, annotationFragments, evidenceFragments, semanticDetail } from "./scene-targets.js";
 const colors = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -16,10 +16,11 @@ const colors = {
   custom: "#b4bece",
 };
 const INSTANCE_CAPACITY = 384;
+const BASE_GLYPHS="ACGTRYSWKMBDHVN";
 const HtmlPortalContext=createContext(null);
 function Html({style,...props}){
   const portal=useContext(HtmlPortalContext);
-  return <DreiHtml {...props} portal={portal} style={{pointerEvents:"auto",...style}}/>;
+  return <DreiHtml zIndexRange={[8,0]} {...props} portal={portal} style={{pointerEvents:"auto",...style,fontSize:Math.max(12,typeof style?.fontSize==="number"?style.fontSize:12)}}/>;
 }
 function geneColor(name){
   let hash=2166136261;
@@ -30,7 +31,7 @@ function trackContextLabel(track){
   if(track.kind==="methylation"&&!isSignalTrack(track))return "Methylation sites/probes (not beta values)";
   return track.kind==="acetylation"?"Acetylation":track.kind==="genes"?"Gene annotations":track.kind;
 }
-function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peers=[]}){
+function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peers=[],strand="+"}){
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom;
   const genes=useMemo(()=>{
@@ -59,7 +60,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peer
         {transcriptEnd>min&&transcriptStart<max&&<Line points={[[x(Math.max(min,transcriptStart)),0,0],[x(Math.min(max,transcriptEnd)),0,0]]} color={color} lineWidth={2}/>}
         <Html position={[x(Math.max(min,gene.start)),.55,.4]} style={{whiteSpace:"nowrap"}}>
           <button onClick={()=>onSelect(feature)} style={{color:color.getStyle(),fontSize:13,fontWeight:700,background:"#242b31",border:"1px solid #52616a",padding:"4px 8px",borderRadius:3,cursor:"pointer"}}>
-            {gene.name} {gene.strand==="-"?"←":gene.strand==="+"?"→":""} · {exons.length?`${exons.length} exons`:"gene boundaries only; exon metadata unavailable"}
+            {gene.name} {["+","-"].includes(gene.strand)?gene.strand===strand?"→":"←":""} · {exons.length?`${exons.length} exons`:"gene boundaries only; exon metadata unavailable"}
           </button>
         </Html>
         {visible.map(exon=>{
@@ -85,15 +86,15 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peer
     <Html position={[0,Math.min(-5.3,-2.4-tracks.length*.72),0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#9aabb7"}}>Reference gene annotations · boxes: representative exons · color: gene identity{genes.length>2?` · 2/${genes.length} nearest genes shown`:""}<br/>Reference tracks are not recomputed by DNA edits · not physical folding</Html>
   </group>;
 }
-function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, editableStart, editableLength, displayedStrand="+" }) {
+function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark" }) {
   const bonds=useRef(),sugars=useRef(),letters=useRef(),pickTargets=useRef();
   const selectionDrag=useRef(null);
   useLayoutEffect(()=>{onHover(null);},[points,onHover]);
   const atlas=useMemo(()=>{
-    const canvas=document.createElement("canvas");canvas.width=1280;canvas.height=256;
+    const canvas=document.createElement("canvas");canvas.width=BASE_GLYPHS.length*256;canvas.height=256;
     const context=canvas.getContext("2d");context.font="bold 210px monospace";
     context.textAlign="center";context.textBaseline="middle";context.fillStyle="#ffffff";
-    for(const [index,base] of [..."ACGTN"].entries())context.fillText(base,index*256+128,135);
+    for(const [index,base] of [...BASE_GLYPHS].entries())context.fillText(base,index*256+128,135);
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
     return texture;
   },[]);
@@ -106,7 +107,7 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
   const labelMaterial=useMemo(()=>new THREE.ShaderMaterial({
     uniforms:{atlas:{value:atlas}},transparent:true,depthWrite:false,
     vertexShader:`attribute float glyph; attribute vec3 letterColor; varying vec2 letterUV; varying vec3 tint;
-      void main(){letterUV=vec2((uv.x+glyph)/5.0,uv.y);tint=letterColor;
+      void main(){letterUV=vec2((uv.x+glyph)/15.0,uv.y);tint=letterColor;
       gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);}`,
     fragmentShader:`uniform sampler2D atlas; varying vec2 letterUV; varying vec3 tint;
       void main(){vec4 ink=texture2D(atlas,letterUV);if(ink.a<0.05)discard;gl_FragColor=vec4(tint,ink.a);
@@ -124,14 +125,15 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
       transform.quaternion.setFromUnitVectors(up,delta.clone().normalize());
       transform.scale.set((detailed?.065:.035)*radialScale,delta.length(),(detailed?.065:.035)*radialScale);transform.updateMatrix();
       const offset=Math.floor(point.coord)-editableStart;
-      const highlighted=selectedRange&&offset>=selectedRange.start&&offset<selectedRange.end;
-      bonds.current.setMatrixAt(instance,transform.matrix);bonds.current.setColorAt(instance,color.set(highlighted?"#fff19c":BASE_COLORS[base]));
+      const highlighted=(selectedIntervals||(selectedRange?[selectedRange]:[])).some(range=>offset>=range.start&&offset<range.end);
+      const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
+      bonds.current.setMatrixAt(instance,transform.matrix);bonds.current.setColorAt(instance,color.set(highlighted?theme==="light"?"#a35a00":"#fff19c":baseColor));
       transform.position.set(...(strand?point.b:point.a));transform.quaternion.identity();transform.scale.setScalar(radialScale);transform.updateMatrix();
       sugars.current.setMatrixAt(instance,transform.matrix);sugars.current.setColorAt(instance,color.set(strand?"#8198d4":"#81e0c2"));
       transform.position.set(point.x,(strand?-1.8:1.8)*radialScale,0);transform.scale.setScalar(Math.min(3,72/Math.max(1,points.length)));transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);
       if(displayedStrand==="-"){transform.scale.x*=-1;transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);}
-      labelGeometry.attributes.glyph.setX(instance,"ACGTN".indexOf(base));
-      color.set(BASE_COLORS[base]);labelGeometry.attributes.letterColor.setXYZ(instance,color.r,color.g,color.b);
+      labelGeometry.attributes.glyph.setX(instance,Math.max(0,BASE_GLYPHS.indexOf(base)));
+      color.set(baseColor);labelGeometry.attributes.letterColor.setXYZ(instance,color.r,color.g,color.b);
       transform.position.set(point.x,0,2.2);transform.quaternion.identity();
       transform.scale.set(Math.max(.04,Math.abs(points[1]?.x-points[0]?.x)||.3),4,.02);transform.updateMatrix();
       pickTargets.current.setMatrixAt(instance,transform.matrix);
@@ -142,7 +144,7 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
       ref.current.computeBoundingSphere();
     }
     labelGeometry.attributes.glyph.needsUpdate=true;labelGeometry.attributes.letterColor.needsUpdate=true;
-  },[points,detailed,labelGeometry,selectedRange,editableStart,radialScale,displayedStrand]);
+  },[points,detailed,labelGeometry,selectedRange,selectedIntervals,editableStart,radialScale,displayedStrand,theme]);
   const feature=(event)=>{
     const point=points[Math.floor(event.instanceId/2)];
     return point?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
@@ -220,40 +222,50 @@ function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,
     mesh.current.instanceMatrix.needsUpdate=true;
     mesh.current.computeBoundingSphere();
   },[track.features,track.signal,track.maximum,row,min,max,center,span,baseY,rowSpacing]);
-  return <instancedMesh ref={mesh} args={[undefined,undefined,160]}
+  return <group>
+    {track.signal&&<Line points={[[-11,baseY-row*rowSpacing,0],[11,baseY-row*rowSpacing,0]]} color="#72828c" lineWidth={1}/>}
+    <instancedMesh ref={mesh} args={[undefined,undefined,160]}
     onPointerOver={event=>{
       event.stopPropagation();const feature=track.features[event.instanceId];
       if(feature)onHover({...feature,kind:feature.kind||track.kind,track:track.id});
     }} onPointerOut={()=>onHover(null)}
     onClick={event=>{
       event.stopPropagation();const feature=track.features[event.instanceId];
-      if(feature)onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description},{world:event.point.toArray()});
+      const eligible=[...new Set(event.intersections.filter(hit=>hit.object===event.object&&Number.isInteger(hit.instanceId)).map(hit=>hit.instanceId))].map(index=>track.features[index]).filter(Boolean).map(candidate=>({...candidate,kind:candidate.kind||track.kind,track:track.id,url:track.url,source:track.source,description:candidate.description||track.description}));
+      if(feature)onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description},{world:event.point.toArray(),candidates:eligible});
     }}>
     <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
     <meshStandardMaterial color={colors[track.kind]||colors.custom} transparent opacity={.88}/>
-  </instancedMesh>;
+  </instancedMesh></group>;
 }
-function GeneSpanMarker({gene,index,min,max,center,span,onSelect,onHover}){
+function GeneSpanMarker({gene,index,min,max,center,span,onSelect,onHover,strand="+"}){
   const start=Math.max(min,gene.start),end=Math.min(max,gene.end),x=((start+end)/2-center)/span*22,y=2.65+index*.42;
   const track=useMemo(()=>({id:gene.id||gene.name,kind:"genes",exon:true,signal:false,features:geneExons(gene).filter(exon=>exon.end>min&&exon.start<max).slice(0,128).map(exon=>({...gene,...exon,kind:"Exon",name:`${gene.name} · exon ${exon.start+1}–${exon.end}`,description:"Reference exon interval in representative transcript; DNA edits do not recompute annotation."}))}),[gene,min,max]);
   return <group>
     <Line points={[[((start-center)/span)*22,y,0],[((end-center)/span)*22,y,0]]} color="#66dfb1" lineWidth={1}/>
     <TrackInstances track={track} row={0} baseY={y} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-    <Html position={[x,y+.25,.4]} center><button onClick={()=>onSelect({...gene,kind:"genes"})} style={{fontSize:11,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
-      {gene.name} {gene.strand==="-"?"←":gene.strand==="+"?"→":""} · {geneWindowContext(gene,min,max)}
+    <Html position={[x,y+.25,.4]} center><button onClick={()=>onSelect({...gene,kind:"genes"})} style={{fontSize:12,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
+      {gene.name} {["+","-"].includes(gene.strand)?gene.strand===strand?"→":"←":""} · {geneWindowContext(gene,min,max)}
     </button></Html>
   </group>;
 }
 function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+" }) {
   const group = useRef();
+  const invalidate=useThree(state=>state.invalidate);
+  const reducedMotion=view.reducedMotion||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [detail,setDetail]=useState(()=>semanticDetail(view.span));
+  useLayoutEffect(()=>{setDetail(previous=>{const next=semanticDetail(view.span,previous);return Object.keys(next).every(key=>next[key]===previous[key])?previous:next;});},[view.span]);
+  const shape=detail.skeleton?"coarse":detail.labels?"straight":"helix";
+  const [transition,setTransition]=useState(()=>({from:shape,to:shape,t:1}));
+  useLayoutEffect(()=>{setTransition(previous=>previous.to===shape?previous:{from:previous.t>.5?previous.to:previous.from,to:shape,t:reducedMotion?1:0});},[shape,reducedMotion]);
   const span = view.span,
     min = view.center - span / 2,
     max = view.center + span / 2,
-    detailed = span <= 180,
-    skeleton = span > 500,
+    detailed = detail.detailed&&span<=180,
+    skeleton = detail.skeleton,
     radialScale = Math.min(1,72 / span);
   const count = Math.min(
-      detailed ? 180 : skeleton ? 2 : 180,
+      detailed ? 180 : skeleton&&transition.t===1 ? 2 : 180,
       detailed ? Math.ceil(max)-Math.ceil(min) : Math.ceil(span),
     ),
     step = span / (count - 1);
@@ -263,16 +275,19 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         const coord = detailed ? Math.ceil(min)+i+.5 : min + i * step,
           x = ((coord-view.center)/span)*22,
           angle = (coord / 10.5) * Math.PI * 2;
+        const sample=mode=>mode==="coarse"?[.025,0]:mode==="straight"?[1.15,0]:[Math.cos(angle)*1.15*radialScale,Math.sin(angle)*1.15*radialScale];
+        const from=sample(transition.from),to=sample(transition.to),t=transition.t*transition.t*(3-2*transition.t);
+        const y=THREE.MathUtils.lerp(from[0],to[0],t),z=THREE.MathUtils.lerp(from[1],to[1],t);
         return {
           coord,
           x,
-          a: [x, skeleton?.025:span<=90?1.15:Math.cos(angle) * 1.15*radialScale, skeleton||span<=90?0:Math.sin(angle) * 1.15*radialScale],
-          b: [x, skeleton?-.025:span<=90?-1.15:-Math.cos(angle) * 1.15*radialScale, skeleton||span<=90?0:-Math.sin(angle) * 1.15*radialScale],
+          a: [x,y,z],
+          b: [x,-y,-z],
           base: data?.sequence?.[Math.floor(coord - data.start)] || "N",
           index: Math.floor(coord - state.start),
         };
       }),
-    [count, step, min, span, view.center, detailed, skeleton,radialScale,data?.sequence, data?.start, state.start],
+    [count, step, min, span, view.center, detailed, skeleton,radialScale,data?.sequence, data?.start, state.start,transition],
   );
   const lines = useMemo(
     () => [points.map((p) => p.a), points.map((p) => p.b)],
@@ -297,14 +312,16 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
     return [...genes.values()].slice(0,6);
   },[projectedTracks]);
   useFrame((_, delta) => {
+    if(transition.t<1){setTransition(current=>({...current,t:Math.min(1,current.t+delta/.3)}));invalidate();}
     if (group.current) {
       const target = view.rotation || 0;
-      group.current.rotation.x = THREE.MathUtils.damp(
+      group.current.rotation.x = reducedMotion?target:THREE.MathUtils.damp(
         group.current.rotation.x,
         target,
         8,
         delta,
       );
+      if(Math.abs(group.current.rotation.x-target)>.001)invalidate();
     }
   });
   return (
@@ -387,9 +404,9 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
                   color="#f3b776"
                   lineWidth={6}
                 />
-                <Text position={[0, 3.2, 0]} fontSize={0.3} color="#d2a5fa">
+                <Html position={[0, 3.2, 0]} center style={{fontSize:12,color:"#d2a5fa",whiteSpace:"nowrap",pointerEvents:"none"}}>
                   Cas9 · {g.id}{matches ? "" : " · schematic"}
-                </Text>
+                </Html>
                 <mesh
                   position={[
                     ((g.position + 21.5 - view.center) / span) * 22 - x,
@@ -409,17 +426,19 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
           })}
       <BasePairs points={points} detailed={detailed} skeleton={skeleton} radialScale={radialScale}
         displayedStrand={strand}
-        labels={span<=90 && Boolean(data?.sequence)} chrom={state.chrom}
+        theme={view.theme}
+        selectedIntervals={state.selection?.kind==="interval-set"?state.selection.intervals:undefined}
+        labels={detail.labels && Boolean(data?.sequence)} chrom={state.chrom}
         onSelect={onSelect} onHover={onHover} interactionMode="inspect" onRange={onRange}
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
-      <Html position={[0,-1.95,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8595a2"}}>
-        {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":"idealized DNA helix, not predicted conformation"}
+      <Html position={[0,-2.35,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:12,color:view.theme==="light"?"#435669":"#a5b6c3"}}>
+        {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":detail.labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
       </Html>
-      {geneMarkers.map((gene,index)=><GeneSpanMarker key={gene.name} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover}/>)}
+      {geneMarkers.map((gene,index)=><GeneSpanMarker key={gene.name} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
       {projectedTracks.map((track,row)=><TrackInstances key={track.id} track={track} row={row}
         min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover}/>)}
       {projectedTracks.map((track,row)=><Html key={track.id+"-label"} position={[-11,-3-row*.8+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom,fontSize:11,textShadow:"0 1px 3px #111"}}>
-        {trackContextLabel(track)} · {track.label||track.id}{track.truncated?" · partial":""}{track.features.length===0?" · no returned observations":""}
+        {trackContextLabel(track)} · {track.label||track.id}{track.signal?` · scale ±${track.maximum} · baseline 0; gaps unknown`:""}{track.truncated?" · partial":""}{track.features.length===0?" · no returned observations":""}
       </Html>)}
       {projectedTracks.map((track,row)=>track.overflow.length>0&&
         <Html key={track.id+"-overflow"} position={[0,-3-row*.8,.6]} center>
@@ -532,15 +551,15 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover }) {
               <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
             </mesh>
             <Html position={[0, -2.05, 0]} center style={{ pointerEvents: "none", color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center", whiteSpace:"nowrap" }}>
-              <strong>{c.name.replace("chr", "")}</strong><br/><span style={{fontSize:10,opacity:.65}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span>
+              <strong>{c.name.replace("chr", "")}</strong><br/><span style={{fontSize:12,opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span>
             </Html>
           </group>
         );
       })}
       <Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} style={{pointerEvents:"none"}}>
-        <div style={{position:"absolute",bottom:58,left:0,width:"100%",padding:"0 10px",boxSizing:"border-box",textAlign:"center",color:"#a5b0bb",fontSize:11}}>
+        <div style={{position:"absolute",bottom:58,left:0,width:"100%",padding:"0 10px",boxSizing:"border-box",textAlign:"center",color:"#a5b0bb",fontSize:12}}>
         Reference chromosome atlas · lengths scaled to bp · not physical folding
-        <br/><span style={{display:"block",textAlign:"center",marginTop:5,fontSize:10,opacity:.7}}>
+        <br/><span style={{display:"block",textAlign:"center",marginTop:5,fontSize:12,opacity:.85}}>
           {cs.length} of {chromosomes.length} reference sequences shown{primary.length&&primary.length<chromosomes.length?" · underscore-named sequences omitted":""}
         </span>
         </div>
@@ -592,7 +611,7 @@ function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover, chr
       const x=((gene.start+gene.end)/2)/size*22-11;
       return <group key={gene.name+gene.start} position={[x,0,0]}>
         <Line points={[[0,.5,.5],[0,1.15,.5]]} color="#8addbc" lineWidth={1}/>
-        <Html position={[0,1.35,.5]} center><button onClick={()=>onNavigate?.(Math.round((gene.start+gene.end)/2),Math.min(100000,Math.max(1000,gene.end-gene.start+2000)))} style={{fontSize:11,color:"#b8ead4",background:"#253d33",border:"1px solid #507764",padding:"2px 5px",borderRadius:3,cursor:"pointer"}}>{gene.name}</button></Html>
+        <Html position={[0,1.35,.5]} center><button onClick={()=>onNavigate?.(Math.round((gene.start+gene.end)/2),Math.min(100000,Math.max(1000,gene.end-gene.start+2000)))} style={{fontSize:12,color:"#b8ead4",background:"#253d33",border:"1px solid #507764",padding:"2px 5px",borderRadius:3,cursor:"pointer"}}>{gene.name}</button></Html>
       </group>;
     })}
     <mesh position={[marker, 0, .5]}>
@@ -619,7 +638,7 @@ function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover, chr
     </Html>
   </group>;
 }
-function CameraFraming({ level, savedCamera, controls,contentExtent=6 }) {
+function CameraFraming({ level, savedCamera, controls,contentExtent=6,dockOpen=false,dockHeight=28 }) {
   const { camera, size } = useThree();
   useLayoutEffect(() => {
     const aspect=Math.max(.2,size.width/Math.max(1,size.height));
@@ -631,13 +650,16 @@ function CameraFraming({ level, savedCamera, controls,contentExtent=6 }) {
     const target=valid?new THREE.Vector3().fromArray(savedCamera.target):new THREE.Vector3();
     camera.lookAt(target);
     if(controls.current){controls.current.target.copy(target);controls.current.update();}
+    const reserved=dockOpen?size.height*Math.min(.5,Math.max(.2,dockHeight/100)):0;
+    if(reserved)camera.setViewOffset(size.width,size.height,0,reserved/2,size.width,size.height);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
-  }, [camera, level, size.width, size.height, controls,contentExtent,
+  }, [camera, level, size.width, size.height, controls,contentExtent,dockOpen,dockHeight,
     savedCamera?.position?.[0],savedCamera?.position?.[1],savedCamera?.position?.[2],
     savedCamera?.target?.[0],savedCamera?.target?.[1],savedCamera?.target?.[2]]);
   return null;
 }
-function StudioGrid(){
+function StudioGrid({light=false}){
   const geometry=useMemo(()=>{
     const positions=[];
     for(let n=-40;n<=40;n+=2){positions.push(-40,n,-4,40,n,-4,n,-40,-4,n,40,-4);}
@@ -645,7 +667,7 @@ function StudioGrid(){
   },[]);
   useLayoutEffect(()=>()=>geometry.dispose(),[geometry]);
   return <group>
-    <lineSegments geometry={geometry}><lineBasicMaterial color="#3f474f" transparent opacity={.2} depthWrite={false}/></lineSegments>
+    <lineSegments geometry={geometry}><lineBasicMaterial color={light?"#8d9cab":"#3f474f"} transparent opacity={light?.24:.2} depthWrite={false}/></lineSegments>
     <Line points={[[-40,0,-4],[40,0,-4]]} color="#725350" transparent opacity={.35} lineWidth={1}/>
     <Line points={[[0,-40,-4],[0,40,-4]]} color="#4c6756" transparent opacity={.35} lineWidth={1}/>
   </group>;
@@ -653,6 +675,8 @@ function StudioGrid(){
 export default function GenomeScene(props) {
   const [lost, setLost] = useState(false);
   const [record,setRecord]=useState(null);
+  const [candidates,setCandidates]=useState([]);
+  const [comparisons,setComparisons]=useState(()=>props.view.pinnedCards||[]);
   const recordPosition=useRef(null);
   const controls=useRef();
   const htmlPortal=useRef();
@@ -660,7 +684,25 @@ export default function GenomeScene(props) {
   const delayedHover=useCallback(feature=>{clearTimeout(hoverTimer.current);if(!feature)props.onHover?.(null);else hoverTimer.current=setTimeout(()=>props.onHover?.(feature),300);},[props.onHover]);
   useLayoutEffect(()=>()=>clearTimeout(hoverTimer.current),[]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
-  useLayoutEffect(()=>setRecord(null),[props.state.genome,props.state.chrom,props.state.start,level]);
+  useLayoutEffect(()=>{setRecord(null);setCandidates([]);},[props.state.genome,props.state.chrom,props.state.start]);
+  useLayoutEffect(()=>{setComparisons(props.view.pinnedCards||[]);},[props.view.pinnedCards]);
+  useLayoutEffect(()=>{
+    const feature=props.selectedFeature;
+    if(!feature||feature.kind==="Selection"||!Number.isFinite(feature.start)||!Number.isFinite(feature.end))return;
+    setRecord(feature);
+    if(feature!==record){
+      const row=(props.data?.tracks||[]).filter(track=>props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).findIndex(track=>track.id===feature.track);
+      recordPosition.current=[localXAtCoordinate((feature.start+feature.end)/2,props.view),row<0?0:props.geneView?-1.65-row*.72:-3-row*.8,0];
+    }
+  },[props.selectedFeature]);
+  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0];props.onSelect?.(feature);};
+  const changeComparisons=next=>{setComparisons(next);props.onPinnedCardsChange?.(next);};
+  const pinRecord=feature=>{
+    const key=[props.state.genome,props.state.chrom,feature.id||feature.name,feature.track,feature.start,feature.end].join(":");
+    const snapshot={key,record:feature,position:recordPosition.current,assembly:props.state.genome,chrom:props.state.chrom};
+    changeComparisons([...comparisons.filter(item=>item.key!==key),snapshot].slice(-10));setRecord(null);setCandidates([]);
+  };
+  const recordLocation=(feature,position)=>[localXAtCoordinate((feature.start+feature.end)/2,props.view)*(props.strand==="-"?-1:1),position?.[1]||0,position?.[2]||0];
   return lost ? (
     <div className="scene-fallback" role="alert">
       <p>3D context unavailable. Your sequence and annotations remain saved.</p>
@@ -669,33 +711,36 @@ export default function GenomeScene(props) {
     </div>
   ) : (
     <HtmlPortalContext.Provider value={htmlPortal}>
-    <div ref={htmlPortal} data-scene-html-portal style={{position:"absolute",inset:0,pointerEvents:"none"}}/>
+    <div ref={htmlPortal} data-scene-html-portal style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:4,isolation:"isolate"}}/>
     <Canvas
+      frameloop="demand"
       camera={{ position: [0, 2, 21], fov: 36 }}
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", event => {event.preventDefault();setLost(true);props.onContextLost?.();},{once:true})}
     >
-      <color attach="background" args={["#252a30"]}/>
-      <StudioGrid/>
+      <color attach="background" args={[props.view.theme==="light"?"#e8edf3":"#252a30"]}/>
+      <StudioGrid light={props.view.theme==="light"}/>
       <ambientLight intensity={1.1} />
       <directionalLight position={[8, 10, 12]} intensity={2.2} />
       <directionalLight position={[-10,-3,5]} color="#b0c9ed" intensity={.65}/>
-      <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
+      <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} dockOpen={props.view.dockOpen} dockHeight={props.view.dockHeight} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
       <group scale={[props.strand==="-"&&level==="sequence"?-1:1,1,1]}>
       {level === "genome" ? (
         <Chromosomes {...props} />
       ) : props.sceneLevel === "chromosome" ? (
         <ChromosomeOverview {...props} />
       ) : props.geneView ? (
-        <GeneStructure {...props} onHover={delayedHover} onSelect={(feature,anchor)=>{setRecord(feature);recordPosition.current=anchor?.world||[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0];props.onSelect?.(feature);}}/>
+        <GeneStructure {...props} onHover={delayedHover} onSelect={selectFeature}/>
       ) : (
-        <Molecule {...props} onHover={delayedHover} onSelect={(feature,anchor)=>{setRecord(feature);recordPosition.current=anchor?.world||[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0];props.onSelect?.(feature);}} />
+        <Molecule {...props} onHover={delayedHover} onSelect={selectFeature} />
       )}
       </group>
       <SceneInteraction {...props} controls={controls} Html={Html} enabled={level==="sequence"&&!props.geneView&&!props.readOnly}/>
-      {level==="sequence"&&<SceneAnnotations {...props} Html={Html} onSelect={feature=>{setRecord(feature);recordPosition.current=[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0];props.onSelect?.(feature);}}/>}
-      {record&&<SceneRecordCard record={record} position={[localXAtCoordinate((record.start+record.end)/2,props.view)*(props.strand==="-"?-1:1),recordPosition.current?.[1]||0,recordPosition.current?.[2]||0]} Html={Html} onClose={()=>{setRecord(null);props.onDismissSelected?.();}} onFrame={feature=>props.onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2))} onInspect={props.onInspect||props.onSelect}/>}
+      {level==="sequence"&&<SceneAnnotations {...props} Html={Html} onSelect={selectFeature}/>}
+      {record&&<SceneRecordCard record={record} position={recordLocation(record,recordPosition.current)} Html={Html} candidates={candidates} onChoose={feature=>{setRecord(feature);setCandidates([]);props.onSelect?.(feature);}} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={feature=>props.onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2))} onInspect={props.onInspect||props.onSelect}/>}
+      {comparisons.slice(0,2).map((item,index)=><SceneRecordCard key={item.key} record={item.record} position={recordLocation(item.record,item.position)} Html={Html} pinned cardIndex={index+1} anchorAvailable={item.assembly===props.state.genome&&item.chrom===props.state.chrom} anchorLabel={`${item.assembly} ${item.chrom}`} onClose={()=>changeComparisons(comparisons.filter(other=>other.key!==item.key))} onFrame={feature=>props.onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2))} onInspect={props.onInspect||props.onSelect}/>)}
+      {comparisons.length>2&&<Html fullscreen style={{pointerEvents:"none"}}><details className="scene-comparison-stack" style={{position:"absolute",right:16,bottom:64,pointerEvents:"auto",background:"var(--panel-surface,#252a30)",padding:10}}><summary>{comparisons.length-2} more pinned comparisons</summary>{comparisons.slice(2).map(item=><button key={item.key} onClick={()=>changeComparisons([item,...comparisons.filter(other=>other.key!==item.key)])}>{item.record.name||item.record.kind}</button>)}</details></Html>}
       <OrbitControls
         key={level}
         ref={controls}

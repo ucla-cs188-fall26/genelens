@@ -25,6 +25,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   useEffect(() => () => { epoch.current++; }, []);
 
   useEffect(() => {
+    if (failed && failed.sequence === shown(state.sequence || "")) { setFailed(null); if (storageKey) localStorage.removeItem(storageKey); }
     if (lastIdentity.current !== identity) {
       epoch.current++;
       pending.current = 0;

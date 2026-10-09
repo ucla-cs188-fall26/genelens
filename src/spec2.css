@@ -1,4 +1,13 @@
 .spec2-app { --panel-surface: #292e36; --panel-text: #ecedf0; --panel-border: #626b77; }
+.spec2-app { font-size: 14px; }
+.spec2-app :is(button,input,textarea,select) { font-size: 14px; }
+.spec2-app .topbar { height: 44px; min-height: 44px; }
+.spec2-app .studio-modebar { height: 38px; min-height: 38px; }
+.spec2-app .studio-menubar summary { font-size: 14px; min-height: 36px; display: flex; align-items: center; }
+.spec2-app .studio-popover { width: 290px; }
+.spec2-app .search-form input { font-size: 14px; }
+.spec2-app .search-form { height: 34px; }
+.spec2-app .scene-heading .eyebrow,.spec2-app .scene-live,.spec2-app .viewport-title :is(h1,strong,.breadcrumb) { font-size: 12px; }
 .spec2-app button:focus-visible,.spec2-app input:focus-visible,.spec2-app textarea:focus-visible,.spec2-app select:focus-visible { outline: 2px solid #f6bd60; outline-offset: 3px; }
 .spec2-app .studio-toolrail button { min-height: 36px; min-width: 36px; }
 .spec2-app .scene-sequence-lens,.spec2-app .exact-tools,.spec2-app .first-use-hints,.spec2-app .graphics-recovery { position: absolute; z-index: 24; border: 1px solid var(--panel-border); background: var(--panel-surface); color: var(--panel-text); padding: 12px; border-radius: 7px; box-shadow: 0 5px 22px #0005; font-size: 14px; }
@@ -27,6 +36,7 @@
 .spec2-app .scene-record-card button { min-height: 32px; }
 .spec2-app .scene-pin-preview,.spec2-app .scene-annotation-label { padding: 5px 8px; border: 1px solid #f6bd60; background: var(--panel-surface); color: var(--panel-text); white-space: nowrap; font-size: 12px; border-radius: 4px; }
 .spec2-app .annotation-manager article { padding: 10px; border-bottom: 1px solid var(--panel-border); }
+.spec2-app .deleted-target-marker { position: absolute; z-index: 18; left: 64px; bottom: 70px; background: var(--panel-surface); border: 1px dashed #f6bd60; color: var(--panel-text); }
 .spec2-app .annotation-manager small { display: block; overflow-wrap: anywhere; margin: 8px 0; }
 .spec2-app .annotation-manager input:not([type="checkbox"]),.spec2-app .import-preview textarea,.spec2-app .import-preview input:not([type="file"]) { width: 100%; }
 .spec2-app .import-preview { display: grid; gap: 12px; }
@@ -42,10 +52,17 @@
 .spec2-app[data-theme="light"] :is(.topbar,.studio-workspace-bar,.viewer-toolbar,.studio-bottom-dock,.studio-popover,.inspector,.modal,.history-panel,.editor-panel,.annotation-help,.genome-context,.save-state) { background: #f0f4f8; color: #182331; border-color: #97a4b3; }
 .spec2-app[data-theme="light"] :is(button,input,textarea,select) { background: #fff; color: #182331; border-color: #7e8b98; }
 .spec2-app[data-theme="light"] :is(p,small,label,.sequence-focus-status,.sequence-focus-status span) { color: #374151; }
+.spec2-app[data-theme="light"] :is(.main,.browser-card,.browser-main,.scene) { background: #e8edf3; }
+.spec2-app[data-theme="light"] :is(.studio-modebar,.studio-toolrail,.view-footer,.inline-sequence-editor,.dock-header,.viewer-toolbar,.search-form,.search-results,.annotation-help,.replay-controls,.sidebar,.lod-switch) { background: #edf2f7; color: #182331; border-color: #97a4b3; }
+.spec2-app[data-theme="light"] :is(.studio-menubar summary,.scene-heading,.scene-heading .eyebrow,.scene-live,.viewer-title,.viewport-interaction-mode,.genome-context summary,.inline-editor-heading,.studio-session-label,.studio-project-name,.breadcrumb,.viewport-title,.viewport-title h1,.region-summary strong,.studio-statusbar,.dock-header,.base-legend,.legend-detail,.viewport-title .region-summary strong) { color: #334155; }
+.spec2-app[data-theme="light"] .studio-menubar summary:hover,.spec2-app[data-theme="light"] .studio-menubar details[open] > summary { color: #0f172a; background: #dbe4ee; }
+.spec2-app[data-theme="light"] button.active,.spec2-app[data-theme="light"] button[aria-pressed="true"] { color: #40270e; background: #f8d8ac; border-color: #a66c29; }
 .spec2-app[data-reduced-motion="true"] * { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) { .spec2-app * { scroll-behavior: auto; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 .spec2-app[data-reduced-motion="true"] * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 @media (max-width: 760px) {
+  .spec2-app .topbar { height: 80px; min-height: 80px; }
+  .spec2-app .studio-menubar summary { font-size: 12px; padding: 4px 6px; }
   .spec2-app .studio-toolrail { top: auto; bottom: 45px; left: 8px; right: 8px; flex-direction: row; max-width: calc(100% - 16px); overflow-x: auto; }
   .spec2-app .studio-toolrail button { min-height: 44px; min-width: 44px; }
   .spec2-app .scene-sequence-lens { left: 8px !important; right: 8px; top: auto !important; bottom: 102px; width: auto; max-height: 42%; }

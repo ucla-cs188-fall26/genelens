@@ -39,3 +39,10 @@ test('lossless project accepts bounded undo batches and rejects broken segment m
  assert.throws(()=>validateProjectBundle({...bundle,state:{...state,annotations:[{id:'a',start:0,end:1,anchor:{kind:'interval',domain:'project',assembly:'hg38',contig:'chr1',start:0,end:1,strand:'+',segments:[]}}]}}),/anchor/);
  assert.throws(()=>validateProjectBundle({...bundle,initial:{sequence:'BAD?',annotations:[]}}),/sequence/);
 });
+test('snapshot-only project imports cannot bypass view and exact-selection bounds',()=>{
+ const state={sequence:'AC',genome:'custom',chrom:'demo',start:0,annotations:[]};
+ assert.throws(()=>validateProjectBundle({state:{...state,view:{span:12,camera:{position:[0,0],target:[0,0,0]}}}}),/camera/);
+ assert.throws(()=>validateProjectBundle({state:{...state,view:{span:12,pinnedCards:Array(11).fill({})}}}),/10/);
+ assert.throws(()=>validateProjectBundle({state:{...state,view:{span:-100}}}),/span/);
+ assert.throws(()=>validateProjectBundle({state:{...state,selection:{kind:'interval-set',intervals:[{start:0,end:3}]}}}),/exact loaded/);
+});

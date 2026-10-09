@@ -82,3 +82,39 @@ test('conflict decisions remain attributable document events without undoing oth
   assert.equal(state.sequence,'AC'); assert.deepEqual(state.conflictResolutions[0],{id:'conflict',resolution:'keep-current',parentRevision:4,operationId:'resolution-op',author:'reviewer',time:123});
   assert.throws(()=>applyAction(state,{type:'conflictResolution',payload:{id:'conflict',resolution:'overwrite',parentRevision:4}}),/Invalid/);
 });
+test('partial replacement gaps remain excluded through later unrelated and equal-length edits', () => {
+  let state=note(load('AACCGGTT'),1,7);
+  state=edit(state,3,5,'AAA','replacement');
+  const replacementId='replacement:insert';
+  assert.ok(!state.annotations[0].anchor.segments.some(segment=>segment.id===replacementId));
+  state=edit(state,8,9,'C','unrelated');
+  assert.ok(!state.annotations[0].anchor.segments.some(segment=>segment.id===replacementId),'An unrelated edit cannot reattach the annotation to replacement bases');
+  state=edit(state,4,5,'G','substitute-gap');
+  assert.ok(!state.annotations[0].anchor.segments.some(segment=>segment.id===replacementId),'Substituting an unannotated replacement base cannot restore its annotation');
+});
+test('insertion within a replacement gap stays excluded while insertion within surviving coverage joins the annotation', () => {
+  let state=note(load('AACCGGTT'),1,7);
+  state=edit(state,3,5,'AAA','replacement');
+  state=edit(state,4,4,'T','gap-insertion');
+  assert.ok(!state.annotations[0].anchor.segments.some(segment=>segment.id==='gap-insertion:insert'));
+  state=edit(state,2,2,'T','covered-insertion');
+  assert.ok(state.annotations[0].anchor.segments.some(segment=>segment.id==='covered-insertion:insert'));
+});
+test('first-boundary pin defaults to the existing right neighbor and is deleted when that base is removed', () => {
+  let state=note(load('AACG'),0,0,{kind:'pin',boundary:0});
+  assert.equal(state.annotations[0].anchor.affinity,'right');
+  state=edit(state,0,0,'T','prepend');
+  assert.equal(state.annotations[0].anchor.boundary,1);
+  state=edit(state,1,2,'','delete-attached');
+  assert.equal(state.deletedAnnotations[0].mappingStatus,'deleted-target');
+  const explicit=note(load('AACG'),0,0,{kind:'pin',boundary:0,affinity:'left'});
+  assert.equal(edit(explicit,0,0,'T','explicit-prepend').annotations[0].anchor.boundary,0);
+});
+test('removing the last surviving fragment does not reattach a highlight to its replacement gap', () => {
+  let state=note(load('AACCGGTT'),1,7);
+  state=edit(state,3,5,'AAA','replacement');
+  state=edit(state,1,3,'','remove-left');
+  assert.deepEqual([state.annotations[0].start,state.annotations[0].end],[4,6]);
+  state=edit(state,4,6,'','remove-right');
+  assert.equal(state.annotations.length,0); assert.equal(state.deletedAnnotations[0].mappingStatus,'deleted-target');
+});

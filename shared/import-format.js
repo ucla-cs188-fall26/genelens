@@ -1,4 +1,5 @@
 import {normalizeEvidence,recordFingerprint} from './evidence.js';
+import { applyAction, initialState } from './model.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','project'];
 export const PROJECT_EVENT_TYPES = new Set(['conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
@@ -24,6 +25,18 @@ export function validateProjectBundle(bundle){
   if(state.reference!==undefined&&(typeof state.reference!=='string'||state.reference.length>100000||!/^[ACGTRYSWKMBDHVN]*$/i.test(state.reference)))fail('Project reference sequence is invalid.');
   if(!Number.isSafeInteger(state.start)||state.start<0||typeof state.chrom!=='string'||typeof state.genome!=='string')fail('Project reference identity is invalid.');
   if(!Array.isArray(state.annotations))fail('Project annotations must be an array.');
+  const hydrated = { ...initialState(), ...state };
+  if(state.view!==undefined){
+    if(!state.view||typeof state.view!=='object'||Array.isArray(state.view))fail('Invalid project view.');
+    if(state.view.span!==undefined&&(!Number.isFinite(state.view.span)||state.view.span<12||state.view.span>5e9))fail('Invalid project view span.');
+    for(const key of ['sequence2d','dockOpen','reducedMotion'])if(state.view[key]!==undefined&&typeof state.view[key]!=='boolean')fail(`Invalid project view ${key}.`);
+    applyAction(hydrated,{type:'view',payload:state.view});
+  }
+  if(state.selection){
+    if(typeof state.selection!=='object'||Array.isArray(state.selection))fail('Invalid project selection.');
+    if(state.selection.kind)applyAction(hydrated,{type:'selection',payload:state.selection});
+    else if(!Number.isSafeInteger(state.selection.start)||!Number.isSafeInteger(state.selection.end)||state.selection.start<0||state.selection.end<state.selection.start)fail('Invalid project selection.');
+  }
   if(state.sequenceRevision){
     const revision=state.sequenceRevision;
     if(typeof revision.id!=='string'||!Array.isArray(revision.segments)||revision.segments.length>200000)fail('Invalid sequence revision.');

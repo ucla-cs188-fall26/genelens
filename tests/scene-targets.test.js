@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {coordinateAtLocalX,localXAtCoordinate,exactSequenceTarget,sequenceGestureRange,annotationFragments,evidenceFragments,sketchPoints} from "../src/scene-targets.js";
+import {coordinateAtLocalX,localXAtCoordinate,exactSequenceTarget,sequenceGestureRange,annotationFragments,evidenceFragments,sketchPoints,semanticDetail} from "../src/scene-targets.js";
 
 test("scene genomic mapping round trips large reference coordinates independently of geometry",()=>{
   const view={center:248956421,span:72};
@@ -34,4 +34,13 @@ test("shape drawings remain vector paths with closed shapes and pressure",()=>{
   const rectangle=sketchPoints(path,"rectangle");assert.deepEqual(rectangle[0],rectangle.at(-1));
   const ellipse=sketchPoints(path,"ellipse");assert.equal(ellipse.length,49);assert.ok(Math.abs(ellipse[0][0]-ellipse.at(-1)[0])<1e-10);
   assert.equal(sketchPoints(path,"arrow").length,5);assert.deepEqual(sketchPoints(path),path);
+});
+test("semantic thresholds have hysteresis to avoid oscillation near a boundary",()=>{
+  const bases=semanticDetail(72);assert.equal(bases.labels,true);
+  assert.equal(semanticDetail(85,bases).labels,true);
+  const helix=semanticDetail(95,bases);assert.equal(helix.labels,false);
+  assert.equal(semanticDetail(85,helix).labels,false);
+  const coarse=semanticDetail(550,helix);assert.equal(coarse.skeleton,true);
+  assert.equal(semanticDetail(500,coarse).skeleton,true);
+  assert.equal(semanticDetail(455,coarse).skeleton,false);
 });

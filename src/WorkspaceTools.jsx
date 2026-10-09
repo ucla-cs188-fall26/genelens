@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { parseImport } from "../shared/import-format.js";
+import React, { useEffect, useRef, useState } from "react";
+import { parseImportInWorker } from "./parse-import-worker.js";
+import { parseIntervalSelection } from "../shared/selection-input.js";
 
 export function AnchoredNoteEditor({ annotation, onSave, onClose, onError }) {
   const [text, setText] = useState(annotation.label || ""), [status, setStatus] = useState("Saved");
@@ -17,13 +18,20 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError }) {
   </section>;
 }
 
-export function ExactTools({ state, range, strand, mode, preview, onRange, onPin, onAnnotation, onClose, onError }) {
+export function ExactTools({ state, range, strand, mode, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPin, onAnnotation, onClose, onError }) {
   const [start, setStart] = useState(range.start + 1), [end, setEnd] = useState(range.end), [boundary, setBoundary] = useState(range.start);
   const [text, setText] = useState(""), [color, setColor] = useState("#f6bd60");
-  useEffect(() => { setStart(range.start + 1); setEnd(range.end); setBoundary(range.start); }, [range.start, range.end]);
+  const [intervalText, setIntervalText] = useState("");
+  useEffect(() => { setStart(range.start + 1); setEnd(range.end); }, [range.start, range.end]);
+  // A previous pin's late acknowledgement must not overwrite the next entry.
+  useEffect(() => { setBoundary(range.start); }, [mode]);
   useEffect(() => { if (Number.isInteger(preview?.offset)) setBoundary(preview.offset); }, [preview?.offset]);
+  useEffect(() => { if (Number.isInteger(previewBoundary)) setBoundary(previewBoundary); }, [previewBoundary]);
+  useEffect(() => { if (mode === "pin") onPreviewBoundary?.(Number.isInteger(boundary) && boundary >= 0 && boundary <= state.sequence.length ? boundary : null); }, [boundary, mode, state.sequence.length]);
   const validRange = Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start && end <= state.sequence.length;
   const validBoundary = Number.isInteger(boundary) && boundary >= 0 && boundary <= state.sequence.length;
+  let intervals = null, intervalError = "";
+  try { intervals = parseIntervalSelection(intervalText, state.sequence.length); } catch (error) { intervalError = error.message; }
   const place = () => validBoundary && Promise.resolve(onPin({ offset: boundary, strand, label: text, color })).catch(onError);
   return <section className="exact-tools" aria-label="Exact genomic tools" onKeyDown={event => {
     if (mode !== "pin" || event.target.matches("input,textarea,select")) return;
@@ -34,8 +42,8 @@ export function ExactTools({ state, range, strand, mode, preview, onRange, onPin
     <header><strong>{mode === "pin" ? "Pin at boundary" : mode === "text" ? "Text at selection" : "Exact interval"}</strong><button aria-label="Close exact tools" onClick={onClose}>×</button></header>
     <small>{state.genome} · {state.chrom} · {strand} strand · project coordinates</small>
     {mode === "pin" ? <>
-      <label>Boundary <input aria-label="Pin boundary" type="number" min="0" max={state.sequence.length} value={boundary} onChange={e => setBoundary(Number(e.target.value))}/></label>
-      <output>{boundary === 0 ? "Before the first base" : boundary === state.sequence.length ? `After the final base ${boundary}` : `Between ${boundary} and ${boundary + 1}`}</output>
+      <label>Boundary <input aria-label="Pin boundary" type="number" min="0" max={state.sequence.length} value={boundary} onChange={e => setBoundary(e.target.value === "" ? "" : Number(e.target.value))}/></label>
+      <output>{!validBoundary ? "Choose an exact boundary within the working sequence." : boundary === 0 ? "Before the first base" : boundary === state.sequence.length ? `After the final base ${boundary}` : `Between ${boundary} and ${boundary + 1}`}</output>
       <small>Arrow keys move one boundary; Page Up/Down move ten. Enter places the pin.</small>
     </> : <div className="coordinate-fields">
       <label>First base <input aria-label="Selection first base" type="number" min="1" max={state.sequence.length} value={start} onChange={e => setStart(Number(e.target.value))}/></label>
@@ -43,6 +51,12 @@ export function ExactTools({ state, range, strand, mode, preview, onRange, onPin
       <button disabled={!validRange} onClick={() => onRange({ start: start - 1, end })}>Select exact interval</button>
       <output>{validRange ? `${end - start + 1} bases · internal [${start - 1}, ${end})` : "Choose an interval within the working sequence."}</output>
     </div>}
+    {mode !== "pin" && onSelectIntervals && <fieldset className="interval-set-fields"><legend>Disjoint interval selection</legend>
+      <label>Inclusive base ranges <input aria-label="Disjoint selection intervals" value={intervalText} placeholder="1-3, 6-8" onChange={event => setIntervalText(event.target.value)}/></label>
+      <small>Project bases, one-based and inclusive. Commas keep separate intervals; no bases between ranges are selected.</small>
+      <output>{intervals ? `${intervals.length} interval(s) · ${intervals.reduce((total, interval) => total + interval.end - interval.start, 0)} bases · ${intervals.map(interval => `[${interval.start}, ${interval.end})`).join(", ")}` : intervalText ? intervalError : "Enter ranges to preview their exact coverage."}</output>
+      <button disabled={!intervals} onClick={() => Promise.resolve(onSelectIntervals(intervals)).catch(onError)}>Select disjoint intervals</button>
+    </fieldset>}
     <label>Note <textarea aria-label="Genomic annotation text" value={text} maxLength={200} onChange={e => setText(e.target.value)} placeholder="Optional title or note"/></label>
     <label>Color <input aria-label="Genomic annotation color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
     {mode === "pin" ? <button disabled={!validBoundary} onClick={place}>Place pin</button> : <button disabled={!validRange} onClick={() => Promise.resolve(onAnnotation({ start: start - 1, end, label: text || (mode === "text" ? "Note" : "Highlight"), kind: mode === "text" ? "text" : "highlight", color, strand })).catch(onError)}>{mode === "text" ? "Add anchored text" : "Save highlight"}</button>}
@@ -72,15 +86,20 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError }) 
 
 export function ImportPreview({ state, chromosomes, onImport, onError }) {
   const [format, setFormat] = useState("fasta"), [text, setText] = useState(""), [preview, setPreview] = useState(null), [name, setName] = useState("Imported data"), [saving, setSaving] = useState(false);
-  function inspect() {
-    try { setPreview(parseImport(text, { format, assembly: state.genome, name, contigs: state.genome === "custom" ? { [state.chrom]: state.sequence.length } : Object.fromEntries(chromosomes.map(c => [c.name, c.size])) })); }
-    catch (error) { setPreview(null); onError(error.message); }
+  const controller = useRef(null), [parsing, setParsing] = useState(false);
+  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => { controller.current?.abort(); setPreview(null); }, [text, format, state.genome, state.chrom]);
+  async function inspect() {
+    controller.current?.abort(); controller.current = new AbortController(); setParsing(true);
+    try { setPreview(await parseImportInWorker(text, { format, assembly: state.genome, name, contigs: state.genome === "custom" ? { [state.chrom]: state.sequence.length } : Object.fromEntries(chromosomes.map(c => [c.name, c.size])) }, { signal: controller.current.signal })); }
+    catch (error) { setPreview(null); if (error.name !== "AbortError") onError(error.message); }
+    finally { setParsing(false); }
   }
   return <section className="import-preview"><label>Format <select aria-label="Import format" value={format} onChange={e => { setFormat(e.target.value); setPreview(null); }}>{["fasta", "bed", "gff3", "gtf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
     <input aria-label="Import name" value={name} onChange={e => setName(e.target.value)}/>
     <input aria-label="Choose import file" type="file" accept=".fa,.fasta,.bed,.gff,.gff3,.gtf,.json" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 10_000_000) { onError("Import limit is 10 MB."); return; } setText(await file.text()); setPreview(null); }}/>
     <textarea aria-label="Import content" rows={8} value={text} onChange={e => { setText(e.target.value); setPreview(null); }} placeholder="Paste sequence, intervals, gene features or a BioLens project"/>
-    <button onClick={inspect}>Preview import</button>
+    <button disabled={parsing} onClick={inspect}>{parsing ? "Parsing import…" : "Preview import"}</button>{parsing && <button onClick={() => controller.current.abort()}>Cancel parsing</button>}
     {preview && <div role="status"><p>{preview.sequences ? `${preview.sequences.length} sequence(s), ${preview.sequences.reduce((n,s) => n + s.sequence.length, 0)} bases; each becomes a custom workspace.` : preview.records ? `${preview.records.length} intervals · ${preview.assembly} · ${preview.sourceConvention} converted to [start,end).` : "Project bundle: sequence, annotations, saved views and document history."}</p>{preview.warnings.map(w => <p key={w}>{w}</p>)}
       <button disabled={saving} onClick={async () => { setSaving(true); try { await onImport({ format, text, name, preview }); } catch(error) { onError(error.message); } finally { setSaving(false); } }}>Import previewed data</button></div>}
   </section>;

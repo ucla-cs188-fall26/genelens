@@ -20,6 +20,34 @@ function validPresentation(value = {}) {
   if (!value || typeof value !== 'object' || JSON.stringify(value).length > 4000) throw new Error('Invalid annotation presentation.');
   return structuredClone(value);
 }
+function pinnedCardSnapshots(cards) {
+  if (!Array.isArray(cards) || cards.length > 10) throw new Error('At most 10 pinned record cards may be saved.');
+  const keys = new Set();
+  const metadata = (value, depth = 0, budget = { nodes: 0 }) => {
+    if (++budget.nodes > 2000 || depth > 8) throw new Error('Pinned record metadata exceeds the supported nesting budget.');
+    if (value === null || typeof value === 'boolean') return value;
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string' && value.length <= 8000) return value;
+    if (Array.isArray(value) && value.length <= 200) return value.map(item => metadata(item, depth + 1, budget));
+    if (value && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value)) && Object.keys(value).length <= 100) {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => {
+        if (['__proto__', 'prototype', 'constructor'].includes(key) || key.length > 200) throw new Error('Invalid pinned record metadata key.');
+        return [key, metadata(item, depth + 1, budget)];
+      }));
+    }
+    throw new Error('Pinned record metadata must contain bounded JSON values.');
+  };
+  return cards.map(card => {
+    if (!card || typeof card.key !== 'string' || !card.key || card.key.length > 200 || keys.has(card.key)) throw new Error('Pinned cards require distinct record keys.');
+    keys.add(card.key);
+    if (!['assembly', 'chrom'].every(key => typeof card[key] === 'string' && card[key].length > 0 && card[key].length <= 80)) throw new Error('Pinned cards require an assembly and chromosome.');
+    if (!Array.isArray(card.position) || card.position.length !== 3 || !card.position.every(value => Number.isFinite(value) && Math.abs(value) < 1e8)) throw new Error('Pinned cards require a finite scene anchor.');
+    if (!card.record || typeof card.record !== 'object' || Array.isArray(card.record)) throw new Error('Pinned cards require a record snapshot.');
+    const record = metadata(card.record);
+    if (JSON.stringify(record).length > 16384) throw new Error('Pinned record snapshots are limited to 16 KB each.');
+    return { key: card.key, record, position: [...card.position], assembly: card.assembly, chrom: card.chrom };
+  });
+}
 function validateSketch(p) {
   if (!Array.isArray(p.points) || p.points.length < 2 || p.points.length > 4096 || !p.points.every(point => Array.isArray(point) && point.length >= 2 && point.length <= 3 && point.every(Number.isFinite))) throw new Error('A locus sketch requires 2–4096 finite vector points.');
   if (!p.plane || !Array.isArray(p.plane.origin) || p.plane.origin.length !== 3 || !p.plane.origin.every(Number.isFinite) || !Array.isArray(p.plane.quaternion) || p.plane.quaternion.length !== 4 || !p.plane.quaternion.every(Number.isFinite)) throw new Error('A locus sketch requires an authoring plane.');
@@ -91,6 +119,7 @@ export function applyAction(state, action) {
       if (s.sequence.length + sequence.length - (end - start) > 100000)
         throw new Error("Sequence limit is 100,000 bases.");
       const revision = reviseSequence(s, { start, end, sequence, ...(p.restoreSegments ? { restoreSegments: p.restoreSegments } : {}) }, action.id || `${sequenceRevision(s).id}:edit`);
+      if (s.selection) s.selection = mapSelectionAfterEdit(s.selection, s, action, revision);
       const mapped = s.annotations.map(annotation => mapAnnotation(annotation, s, { start, end, sequence }, revision));
       s.deletedAnnotations = [...(s.deletedAnnotations || []), ...mapped.filter(annotation => annotation.mappingStatus === 'deleted-target')];
       s.annotations = mapped.filter(annotation => annotation.mappingStatus !== 'deleted-target');
@@ -205,8 +234,13 @@ export function applyAction(state, action) {
       s.tracks = s.tracks.filter((t) => t.id !== p.id);
       delete s.overlays[p.id];
       break;
-    case "selection":
-      s.selection = p.kind ? {
+    case "selection": {
+      if (p.kind === 'interval-set') {
+        if (!Array.isArray(p.intervals) || p.intervals.length < 1 || p.intervals.length > 100) throw new Error('Choose 1–100 exact disjoint intervals.');
+        const intervals = p.intervals.map(interval => createAnchor(s, { ...interval, kind: 'interval', strand: p.strand || '+' })).sort((left, right) => left.start - right.start);
+        if (intervals.some((interval, index) => index > 0 && interval.start < intervals[index - 1].end)) throw new Error('Interval-set selections must not overlap.');
+        s.selection = { kind: 'interval-set', targetKind: 'interval-set', domain: 'project', assembly: s.genome, contig: s.chrom, revision: sequenceRevision(s).id, strand: p.strand || '+', intervals, focusOwner: String(p.focusOwner || 'scene').slice(0, 80), name: String(p.name || '').slice(0, 200) };
+      } else s.selection = p.kind ? {
         ...createAnchor(s, { ...p, kind: p.kind === 'boundary' ? 'boundary' : 'interval' }),
         targetKind: p.kind, focusOwner: String(p.focusOwner || 'scene'), name: String(p.name || '').slice(0,200),
       } : {
@@ -215,7 +249,9 @@ export function applyAction(state, action) {
         name: String(p.name || "").slice(0, 200),
       };
       break;
+    }
     case "view": {
+      const pinnedCards = p.pinnedCards === undefined ? undefined : pinnedCardSnapshots(p.pinnedCards);
       if (p.strand !== undefined && !['+','-'].includes(p.strand)) throw new Error('Invalid strand.');
       if (p.theme !== undefined && !['dark','light'].includes(p.theme)) throw new Error('Invalid theme.');
       if (p.layout !== undefined && !['immersive','conventional'].includes(p.layout)) throw new Error('Invalid layout.');
@@ -246,14 +282,16 @@ export function applyAction(state, action) {
         ...s.view,
         ...Object.fromEntries(
           Object.entries(p).filter(([k]) =>
-            ["center", "span", "rotation", "sequence2d", "panel", "sceneLevel", "camera", "geneView", "strand", "theme", "dockOpen", "dockHeight", "layout", "reducedMotion"].includes(k),
+            ["center", "span", "rotation", "sequence2d", "panel", "sceneLevel", "camera", "geneView", "strand", "theme", "dockOpen", "dockHeight", "layout", "reducedMotion", "pinnedCards"].includes(k),
           ),
         ),
       };
       s.view.span = Math.max(12, Math.min(5e9, s.view.span));
+      if (pinnedCards !== undefined) s.view.pinnedCards = pinnedCards;
       break;
     }
     case "load": {
+      s.selection = null;
       const library = [...(s.annotationLibrary || [])];
       const previousRegion = library.findIndex(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence);
       if (s.annotations.length || previousRegion >= 0) {
@@ -273,6 +311,9 @@ export function applyAction(state, action) {
       s.start = p.start;
       s.end = p.start + s.sequence.length;
       s.source = p.source;
+      s.sourceManifest = p.manifest || p.sourceManifest ? structuredClone(p.manifest || p.sourceManifest) : null;
+      s.syntheticReference = p.source === "SIMULATED" && p.syntheticReference ? structuredClone(p.syntheticReference) : null;
+      s.warnings = Array.isArray(p.warnings) ? p.warnings.map(String).slice(0, 100) : [];
       s.sequenceRevision = sequenceRevision({ ...s, sequenceRevision: null }, action.id || `load:${s.genome}:${s.chrom}:${s.start}`);
       s.tracks = p.tracks || [];
       s.annotations = structuredClone(library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence)?.annotations || []);
@@ -355,6 +396,33 @@ export function transformEdit(payload, events) {
       );
   }
   return p;
+}
+
+/** Map a local typed selection, or legacy absolute interval, without following another user's selection. */
+export function mapSelectionAfterEdit(selection, stateBefore, event, nextRevision) {
+  if (!selection || ['load', 'restore'].includes(event.type)) return null;
+  if (event.type === 'batch') {
+    let result = selection, state = stateBefore;
+    for (const [index, child] of event.payload.actions.entries()) {
+      const operation = { ...child, id: `${event.id}:${index}`, userId: event.userId };
+      result = mapSelectionAfterEdit(result, state, operation);
+      state = applyAction(state, operation);
+    }
+    return result;
+  }
+  if (event.type !== 'edit') return structuredClone(selection);
+  const revision = nextRevision || reviseSequence(stateBefore, event.payload, event.id || `${sequenceRevision(stateBefore).id}:edit`);
+  if (selection.kind === 'interval-set') {
+    const intervals = selection.intervals.map(interval => mapSelectionAfterEdit(interval, stateBefore, event, revision)).filter(Boolean);
+    return intervals.length ? { ...selection, revision: revision.id, intervals } : null;
+  }
+  const legacy = !selection.kind;
+  const start = selection.start - (legacy ? stateBefore.start : 0), end = selection.end - (legacy ? stateBefore.start : 0);
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > stateBefore.sequence.length) return null;
+  const anchor = selection.domain === 'project' && selection.segments ? selection : createAnchor(stateBefore, { ...selection, start, end, kind: start === end ? 'boundary' : 'interval', boundary: start });
+  const mapped = mapAnnotation({ start, end, anchor }, stateBefore, event.payload, revision);
+  if (mapped.mappingStatus === 'deleted-target') return null;
+  return legacy ? { ...selection, start: stateBefore.start + mapped.start, end: stateBefore.start + mapped.end } : { ...selection, ...mapped.anchor, mappingStatus: mapped.mappingStatus };
 }
 
 /** Server-generated inverse data, never accepted directly from an untrusted client. */

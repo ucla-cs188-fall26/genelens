@@ -1,0 +1,208 @@
+import {test,expect} from "@playwright/test";
+
+async function fixture(page,sequence="ACGT".repeat(24),tracks=[]){
+  await page.request.post("/api/auth/guest",{data:{}});
+  const created=await page.request.post("/api/workspaces",{data:{name:"Synthetic spec2 acceptance"}});
+  expect(created.ok()).toBeTruthy();
+  let work=await created.json();
+  async function event(type,payload){
+    const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});
+    expect(response.ok(),await response.text()).toBeTruthy();
+    work=(await response.json()).workspace;
+  }
+  await event("load",{genome:"custom",chrom:"syntheticAcceptance",start:0,sequence,tracks,source:"SIMULATED"});
+  await event("view",{center:sequence.length/2,span:36,sceneLevel:"sequence",dockOpen:false,layout:"immersive",camera:null});
+  await page.addInitScript(()=>localStorage.setItem("biolens:hints-dismissed","1"));
+  const errors=[];page.on("pageerror",error=>errors.push(error.message));
+  await page.goto("/");
+  await expect(page.locator(".scene canvas")).toBeVisible();
+  await expect(page.locator(".save-state")).toContainText("all changes saved");
+  return {id:work.id,errors,read:async()=> (await page.request.get(`/api/workspaces/${work.id}`)).json()};
+}
+async function center(page){const box=await page.locator(".scene canvas").boundingBox();return {x:box.x+box.width/2,y:box.y+box.height/2,box};}
+async function menu(page,label){await page.locator(".studio-menu > summary").filter({hasText:new RegExp(`^${label}$`)}).click();}
+async function evidencePoint(page,name){
+  const p=await center(page);
+  for(let dy=50;dy<230;dy+=6){
+    await page.mouse.move(p.x,p.y+dy);await page.waitForTimeout(350);
+    const text=await page.locator(".molecule-tooltip").textContent({timeout:100}).catch(()=>"");
+    if(text.includes(name))return {x:p.x,y:p.y+dy};
+  }
+  return null;
+}
+
+test("drag sequence in orbit mode, type in its local lens, and undo without opening the dock",async({page})=>{
+  const f=await fixture(page),point=await center(page);
+  const original=(await f.read()).state.sequence;
+  await expect(page.locator(".studio-bottom-dock")).toBeHidden();
+  await page.mouse.move(point.x-65,point.y);await page.mouse.down();await page.mouse.move(point.x+65,point.y,{steps:12});await page.mouse.up();
+  const lens=page.getByRole("region",{name:"Local sequence lens"});
+  await expect(lens).toBeVisible();
+  const editor=lens.getByRole("textbox",{name:"Edit DNA bases directly"});
+  const selection=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));
+  expect(selection.end-selection.start).toBeGreaterThan(1);
+  await expect(editor).toBeFocused();
+  await page.keyboard.type("T");
+  await expect.poll(async()=> (await f.read()).state.sequence).not.toBe(original);
+  await expect(page.locator(".studio-bottom-dock")).toBeHidden();
+  await expect(page.locator(".save-state")).toContainText("all changes saved");
+  await lens.getByRole("button",{name:"Undo",exact:true}).click();
+  await expect.poll(async()=> (await f.read()).state.sequence).toBe(original);
+  await expect(page.locator(".save-state").locator("..")).toContainText("96 bp");
+  await page.screenshot({path:"artifacts/spec2-base-edit.png"});
+  expect(f.errors).toEqual([]);
+});
+
+test("pin numeric endpoints and mouse boundary preserve exact stable anchors",async({page})=>{
+  const f=await fixture(page);
+  await page.getByRole("button",{name:"Pin between bases",exact:true}).first().click();
+  const tools=page.getByRole("region",{name:"Exact genomic tools"});
+  await tools.getByLabel("Pin boundary").fill("2");
+  await expect(page.locator(".scene-pin-preview")).toContainText("Between 2 and 3");
+  await tools.getByLabel("Pin boundary").fill("0");
+  await tools.getByLabel("Genomic annotation text").fill("Before first synthetic base");
+  await tools.getByRole("button",{name:"Place pin",exact:true}).click();
+  await expect.poll(async()=> (await f.read()).state.annotations.length).toBe(1);
+  await tools.getByLabel("Pin boundary").fill("96");
+  await tools.getByLabel("Genomic annotation text").fill("After final synthetic base");
+  await tools.getByRole("button",{name:"Place pin",exact:true}).click();
+  await expect.poll(async()=> (await f.read()).state.annotations.length).toBe(2);
+  // Reframe the middle before pointer placement, then use the actual canvas.
+  await page.getByRole("button",{name:"Pin between bases",exact:true}).first().click();
+  await page.getByRole("button",{name:"Frame opened DNA",exact:true}).click();
+  await page.getByRole("button",{name:"Pin between bases",exact:true}).first().click();
+  const p=await center(page);await page.mouse.move(p.x,p.y);
+  await expect(page.locator(".scene-pin-preview")).toBeVisible();
+  await page.screenshot({path:"artifacts/spec2-snapped-pin.png"});
+  await page.mouse.click(p.x,p.y);
+  await expect.poll(async()=> (await f.read()).state.annotations.length).toBe(3);
+  const annotations=(await f.read()).state.annotations;
+  expect(annotations.map(a=>a.anchor.kind)).toEqual(["boundary","boundary","boundary"]);
+  expect(annotations[0].start).toBe(0);expect(annotations[1].start).toBe(96);
+  expect(annotations[2].anchor.leftNeighbor||annotations[2].anchor.rightNeighbor).toBeTruthy();
+  expect(f.errors).toEqual([]);
+});
+
+test("locus vector sketch persists through orbit and reload",async({page})=>{
+  const f=await fixture(page);
+  await page.getByRole("button",{name:"Free-form annotation",exact:true}).click();
+  const p=await center(page);
+  await page.mouse.move(p.x-100,p.y-80);await page.mouse.down();await page.mouse.move(p.x+70,p.y-120,{steps:14});await page.mouse.up();
+  await expect.poll(async()=> (await f.read()).state.annotations.filter(a=>a.kind==="locus-sketch").length).toBe(1);
+  const sketch=(await f.read()).state.annotations.find(a=>a.kind==="locus-sketch");
+  expect(sketch.points.length).toBeGreaterThan(2);expect(sketch.plane.quaternion).toHaveLength(4);
+  expect(sketch.anchor.revision).toBeTruthy();
+  await page.getByRole("button",{name:"Orbit molecule",exact:true}).click();
+  await page.mouse.move(p.x+240,p.y+190);await page.mouse.down();await page.mouse.move(p.x+320,p.y+140,{steps:10});await page.mouse.up();
+  await expect(page.locator(".save-state")).toContainText("all changes saved");
+  expect((await f.read()).state.annotations.find(a=>a.id===sketch.id).points).toEqual(sketch.points);
+  await page.reload();await expect(page.getByRole("button",{name:"Locus sketch",exact:true})).toBeVisible();
+  await page.screenshot({path:"artifacts/spec2-locus-sketch.png"});
+  expect(f.errors).toEqual([]);
+});
+
+test("reverse native lens inserts complete reverse complement at canonical boundary",async({page})=>{
+  const f=await fixture(page,"AACG");
+  await menu(page,"Edit");await page.getByRole("button",{name:"Edit DNA directly",exact:true}).click();
+  const lens=page.getByRole("region",{name:"Local sequence lens"});
+  await lens.getByRole("button",{name:"Reverse complement",exact:true}).click();
+  const editor=lens.getByRole("textbox",{name:"Edit DNA bases directly"});await expect(editor).toHaveValue("CGTT");
+  await editor.focus();await page.keyboard.press("Home");await page.keyboard.press("ArrowRight");await page.keyboard.press("ArrowRight");
+  await page.keyboard.insertText("AC");
+  await expect(editor).toHaveValue("CGACTT");
+  await expect.poll(async()=> (await f.read()).state.sequence).toBe("AAGTCG");
+  expect(f.errors).toEqual([]);
+});
+
+test("theme, saved dock height and context loss retain conventional access",async({page})=>{
+  const f=await fixture(page);
+  await menu(page,"View");await page.getByRole("button",{name:"Light theme",exact:true}).click();
+  await expect(page.locator(".spec2-app")).toHaveAttribute("data-theme","light");
+  await page.getByRole("button",{name:"Toggle sequence dock",exact:true}).click();
+  const slider=page.getByRole("slider",{name:"Conventional browser height"});await slider.fill("40");
+  await expect.poll(async()=> (await f.read()).state.view.dockHeight).toBe(40);
+  await page.reload();await expect(page.getByRole("slider",{name:"Conventional browser height"})).toHaveValue("40");
+  await expect(page.locator(".spec2-app")).toHaveAttribute("data-theme","light");
+  await expect(page.getByText(/36 bp window/)).toBeVisible();
+  await page.screenshot({path:"artifacts/spec2-conventional-light.png"});
+  await page.locator(".scene canvas").evaluate(canvas=>canvas.dispatchEvent(new Event("webglcontextlost",{cancelable:true})));
+  await expect(page.locator(".scene-fallback")).toBeVisible();
+  await expect(page.locator(".studio-bottom-dock")).toBeVisible();
+  await expect(page.getByRole("textbox",{name:"Edit DNA bases directly"})).toBeVisible();
+  expect((await f.read()).state.sequence).toBe("ACGT".repeat(24));
+  expect(f.errors).toEqual([]);
+});
+
+test("synthetic evidence record opens an anchored readable card without the dock",async({page})=>{
+  const f=await fixture(page,"ACGT".repeat(24),[{id:"synthetic-signal",kind:"custom",type:"bigWig",label:"Synthetic negative signal",features:[{id:"negative-record",start:35,end:60,name:"Synthetic signed observation",value:-4,description:"Synthetic test value, not a biological observation"}]}]);
+  const hit=await evidencePoint(page,"Synthetic signed observation");
+  expect(hit,"Rendered negative signal must be selectable").toBeTruthy();
+  await page.mouse.click(hit.x,hit.y);
+  await expect(page.getByRole("article",{name:"Anchored feature details"})).toContainText("-4");
+  await expect(page.locator(".studio-bottom-dock")).toBeHidden();
+  await page.screenshot({path:"artifacts/spec2-evidence-card.png"});
+  expect(f.errors).toEqual([]);
+});
+
+test("overlapping records require explicit choice and three comparison pins form a bounded stack",async({page})=>{
+  const f=await fixture(page,"ACGT".repeat(24),[{id:"synthetic-overlap",kind:"custom",type:"bigWig",label:"Synthetic overlap",features:["A","B","C"].map(name=>({id:`record-${name}`,name:`Synthetic record ${name}`,start:35,end:60,value:-4}))}]);
+  const hit=await evidencePoint(page,"Synthetic record");expect(hit).toBeTruthy();
+  for(const name of ["A","B","C"]){
+    await page.mouse.click(hit.x,hit.y);
+    const card=page.getByRole("article",{name:"Anchored feature details",exact:true});
+    await expect(card).toContainText("3 overlapping records");
+    await card.getByRole("button",{name:new RegExp(`Synthetic record ${name} ·`)}).click();
+    await expect(card.locator("header")).toContainText(`Synthetic record ${name}`);
+    await card.getByRole("button",{name:"Pin comparison",exact:true}).click();
+    await expect.poll(async()=> (await f.read()).state.view.pinnedCards?.length||0).toBe(["A","B","C"].indexOf(name)+1);
+  }
+  await expect(page.getByRole("article",{name:"Pinned comparison details",exact:true})).toHaveCount(2);
+  await expect(page.locator(".scene-comparison-stack")).toContainText("1 more pinned comparisons");
+  await page.reload();await expect(page.getByText(/36 bp window/)).toBeVisible();
+  await expect(page.getByRole("article",{name:"Pinned comparison details",exact:true})).toHaveCount(2);
+  await page.screenshot({path:"artifacts/spec2-comparison-cards.png"});
+  expect(f.errors).toEqual([]);
+});
+
+test("selection endpoint handles resize the range and sketch facing is a saved presentation action",async({page})=>{
+  const f=await fixture(page),p=await center(page);
+  await page.mouse.move(p.x-65,p.y);await page.mouse.down();await page.mouse.move(p.x+65,p.y,{steps:10});await page.mouse.up();
+  const lens=page.getByRole("region",{name:"Local sequence lens"}),editor=lens.getByRole("textbox",{name:"Edit DNA bases directly"});
+  await expect(lens).toBeVisible();
+  const before=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));
+  await expect.poll(async()=> (await f.read()).state.selection?.end||0).toBeGreaterThan(1);
+  await page.getByRole("button",{name:"Close sequence lens",exact:true}).click();
+  // The selection endpoints are projected from the exact canonical interval.
+  // Locate the visible handle by the current selection's known geometry and camera.
+  const state=(await f.read()).state,view=state.view;
+  const bounds=p.box,aspect=bounds.width/bounds.height,tan=Math.tan(36*Math.PI/360);
+  const distance=Math.max(19,6.5/tan,12.5/(tan*aspect));
+  const selection=state.selection;
+  const start=selection.start-state.start,end=selection.end-state.start;
+  const xWorld=((state.start+start-view.center)/view.span)*22;
+  const scale=bounds.height/(2*distance*tan);
+  const hx=p.x+xWorld*scale,hy=p.y+1.9*scale;
+  await page.mouse.move(hx,hy);await page.mouse.down();await page.mouse.move(hx-65,hy,{steps:10});await page.mouse.up();
+  await expect(lens).toBeVisible();
+  const after=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));
+  expect(after.end-after.start).toBeGreaterThan(before.end-before.start);
+  await expect(page.locator(".save-state")).toContainText("all changes saved");
+  const beforeCancel=(await f.read()).state.selection;
+  await page.getByRole("button",{name:"Close sequence lens",exact:true}).click();
+  await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+150,p.y,{steps:6});await page.keyboard.press("Escape");await page.mouse.up();
+  expect((await f.read()).state.selection).toEqual(beforeCancel);
+  await menu(page,"Edit");await page.getByRole("button",{name:"Edit DNA directly",exact:true}).click();
+  const restored=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));
+  expect(restored.end-restored.start).toBe(after.end-after.start);
+  await page.getByRole("button",{name:"Close sequence lens",exact:true}).click();
+  await page.getByRole("button",{name:"Free-form annotation",exact:true}).click();
+  await page.mouse.move(p.x-60,p.y-80);await page.mouse.down();await page.mouse.move(p.x+70,p.y-100,{steps:8});await page.mouse.up();
+  await expect.poll(async()=> (await f.read()).state.annotations.filter(a=>a.kind==="locus-sketch").length).toBe(1);
+  const annotation=(await f.read()).state.annotations.find(a=>a.kind==="locus-sketch");
+  await page.getByRole("button",{name:"Orbit molecule",exact:true}).click();
+  await page.mouse.move(p.x+260,p.y+220);await page.mouse.down();await page.mouse.move(p.x+310,p.y+175,{steps:10});await page.mouse.up();
+  await page.getByRole("button",{name:`Face sketch to view ${annotation.id}`,exact:true}).click();
+  await expect.poll(async()=> (await f.read()).state.annotations.find(a=>a.id===annotation.id).presentation?.quaternion?.length||0).toBe(4);
+  expect((await f.read()).state.annotations.find(a=>a.id===annotation.id).anchor).toEqual(annotation.anchor);
+  expect(f.errors).toEqual([]);
+});

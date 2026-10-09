@@ -39,12 +39,30 @@ export function createAnchor(state, target = {}) {
   const start = kind === 'boundary' ? boundary : target.start, end = kind === 'boundary' ? boundary : target.end;
   if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start || end > state.sequence.length || (kind === 'interval' && end === start)) throw new Error('Choose an exact loaded sequence target.');
   const revision = sequenceRevision(state);
-  return { kind, domain: 'project', assembly: state.genome, contig: state.chrom, revision: revision.id, strand: target.strand === '-' ? '-' : '+', start, end, ...(kind === 'boundary' ? { boundary } : {}), affinity: target.affinity === 'right' ? 'right' : 'left', segments: sliceSegments(revision.segments, start, end), leftNeighbor: stableNeighbor(revision, start - 1), rightNeighbor: stableNeighbor(revision, kind === 'boundary' ? start : end) };
+  return { kind, domain: 'project', assembly: state.genome, contig: state.chrom, revision: revision.id, strand: target.strand === '-' ? '-' : '+', start, end, ...(kind === 'boundary' ? { boundary } : {}), affinity: ['left','right'].includes(target.affinity) ? target.affinity : kind === 'boundary' && start === 0 ? 'right' : 'left', segments: sliceSegments(revision.segments, start, end), leftNeighbor: stableNeighbor(revision, start - 1), rightNeighbor: stableNeighbor(revision, kind === 'boundary' ? start : end) };
+}
+/** Intersect stable base identities, rather than filling a possibly discontinuous bounding interval. */
+function anchoredPieces(segments, revision) {
+  const byId = new Map();
+  for (const segment of segments) {
+    if (!byId.has(segment.id)) byId.set(segment.id, []);
+    byId.get(segment.id).push(segment);
+  }
+  let position = 0;
+  return revision.segments.flatMap(segment => {
+    const origin = position; position += segment.length;
+    return (byId.get(segment.id) || []).flatMap(anchored => {
+      const left = Math.max(segment.offset, anchored.offset), right = Math.min(segment.offset + segment.length, anchored.offset + anchored.length);
+      if (right <= left) return [];
+      const delta = left - segment.offset;
+      return [{ start: origin + delta, end: origin + delta + right - left, segment: { ...segment, offset: left, length: right - left, referenceStart: segment.referenceStart == null ? null : segment.referenceStart + delta } }];
+    });
+  });
 }
 export function mapAnnotation(annotation, state, edit, revision) {
   const anchor = annotation.anchor || createAnchor(state, annotation), { start: a, end: b } = anchor, { start: x, end: y, sequence } = edit;
   const length = sequence.length, delta = length - (y - x), equal = x !== y && length === y - x;
-  let start = a, end = b, deleted = false, changed = false;
+  let start = a, end = b, deleted = false, changed = false, mappedSegments = anchor.segments;
   if (anchor.kind === 'boundary') {
     const attached = anchor.affinity === 'right' ? a : a - 1;
     deleted = !equal && x <= attached && attached < y;
@@ -52,22 +70,31 @@ export function mapAnnotation(annotation, state, edit, revision) {
     if (x === y && x === a) start = anchor.affinity === 'right' ? a + length : a;
     else start = a >= y ? a + delta : a > x ? x : a;
     end = start;
-  } else if (equal) changed = a < y && b > x;
-  else if (x === y) {
-    start = a >= x ? a + length : a;
-    end = b > x ? b + length : b;
-    changed = a < x && x < b;
   } else {
-    deleted = a >= x && b <= y;
-    changed = a < y && b > x;
-    start = a >= y ? a + delta : a >= x ? x + length : a;
-    end = b >= y ? b + delta : b > x ? x : b;
-    if (deleted) start = end = x;
+    const oldRevision = sequenceRevision(state), identities = anchor.segments || sliceSegments(oldRevision.segments, a, b);
+    const previous = anchoredPieces(identities, oldRevision), pieces = anchoredPieces(identities, revision);
+    const contains = position => previous.some(piece => piece.start <= position && piece.end > position);
+    // Both neighbors must already belong to the annotation. This excludes its outer
+    // boundaries and also boundaries or interiors of a prior replacement gap.
+    const includesInsertion = x === y && contains(x - 1) && contains(x);
+    if (includesInsertion && length) {
+      let position = 0;
+      for (const segment of revision.segments) {
+        if (segment.id === `${revision.id}:insert`) pieces.push({ start: position, end: position + segment.length, segment });
+        position += segment.length;
+      }
+    }
+    pieces.sort((left, right) => left.start - right.start);
+    deleted = pieces.length === 0;
+    changed = x === y ? includesInsertion : previous.some(piece => piece.start < y && piece.end > x);
+    start = pieces[0]?.start ?? x;
+    end = pieces.at(-1)?.end ?? start;
+    mappedSegments = pieces.map(piece => piece.segment);
   }
   const next = { ...anchor, start, end, revision: revision.id, ...(anchor.kind === 'boundary' ? { boundary: start } : {}) };
   // The original stable identities remain available even for deleted targets.
   next.sourceAnchor = anchor.sourceAnchor || { ...anchor };
-  if (!deleted) next.segments = sliceSegments(revision.segments, start, end).filter(segment => equal || x === y || segment.id !== `${revision.id}:insert`);
+  if (!deleted) next.segments = mappedSegments;
   return { ...annotation, start, end, anchor: next, mappingStatus: deleted ? 'deleted-target' : changed ? equal ? 'sequence-changed' : 'partially-mapped' : annotation.mappingStatus || 'mapped' };
 }
 export function projectReferenceInterval(revision, start, end) {

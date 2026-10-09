@@ -5,9 +5,9 @@ import * as THREE from "three";
 import { coordinateAtLocalX, localXAtCoordinate, exactSequenceTarget, sequenceGestureRange, sketchPoints } from "./scene-targets.js";
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
   const { camera, gl, size } = useThree();
-  const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0);
+  const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
   const previewRef=useRef(null);
   const setPreview=value=>{previewRef.current=value;setPreviewState(value);};
@@ -39,6 +39,18 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     }
     return exact ? { ...exact, point: [localXAtCoordinate(data.state.start + (exact.kind === "boundary" ? exact.offset : exact.offset+.5), data.view)*direction(),0,0] } : null;
   }
+  function endpointAt(event){
+    const data=latest.current,range=data.selectedRange;
+    if(data.state.selection?.kind==="interval-set")return null;
+    if(!range||range.start===range.end||pixelsPerBase()<12)return null;
+    const rect=gl.domElement.getBoundingClientRect();
+    for(const edge of ["start","end"]){
+      const point=new THREE.Vector3(localXAtCoordinate(data.state.start+range[edge],data.view)*direction(),-1.9,0).project(camera);
+      const x=rect.left+(point.x+1)*rect.width/2,y=rect.top+(1-point.y)*rect.height/2;
+      if(Math.hypot(x-event.clientX,y-event.clientY)<=12)return {edge,fixed:range[edge==="start"?"end":"start"]};
+    }
+    return null;
+  }
   useEffect(() => {
     const canvas = gl.domElement;
     function release(event, cancel = false) {
@@ -47,11 +59,15 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       gesture.current = null;
       suppressClick.current=performance.now()+300;
       if (canvas.hasPointerCapture?.(active.pointerId)) canvas.releasePointerCapture(active.pointerId);
-      if (controls.current) controls.current.enabled = true;
+      if (controls.current) controls.current.enabled = ["orbit","inspect",undefined].includes(latest.current.interactionMode);
       latest.current.onGestureState?.(null);
-      if (cancel) { setStroke(null); setPreview(null); latest.current.onPinPreview?.(null); return; }
+      if (cancel) {
+        if(active.initialRange&&active.revision===latest.current.state.sequenceRevision?.id&&["selection","handle"].includes(active.owner))latest.current.onRange?.(active.initialRange,false);
+        setStroke(null); setPreview(null); latest.current.onPinPreview?.(null); return;
+      }
       const data = latest.current;
-      if (active.owner === "selection") {
+      if (active.owner === "handle")data.onRange?.(active.range,true);
+      else if (active.owner === "selection") {
         if (active.moved) data.onRange?.(active.range, true);
         else if (active.target.kind === "boundary") data.onBoundary?.(active.target.offset, { worldPoint: active.target.point, strand: data.strand });
         else data.onRange?.({start:active.target.start,end:active.target.end},true);
@@ -69,7 +85,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if (!data.enabled || event.button !== 0) return;
       if (gesture.current) { release(undefined,true); return; }
       if (event.target !== canvas) return;
-      if (data.interactionMode === "draw") {
+      const handle=["orbit","inspect","select","highlight"].includes(data.interactionMode)?endpointAt(event):null;
+      if(handle){
+        gesture.current={owner:"handle",pointerId:event.pointerId,fixed:handle.fixed,range:{...data.selectedRange},initialRange:{...data.selectedRange},revision:data.state.sequenceRevision?.id};
+      }else if (data.interactionMode === "draw") {
         const selection=data.selectedRange;
         const offset=Math.max(0,Math.min(data.state.sequence.length-1,Math.floor(data.view.center-data.state.start)));
         const range=selection&&selection.end>selection.start&&selection.end+data.state.start>data.view.center-data.view.span/2&&selection.start+data.state.start<data.view.center+data.view.span/2?selection:{start:offset,end:offset+1};
@@ -89,7 +108,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
           return;
         }
         const owner=data.interactionMode==="pin"||data.interactionMode==="text"?"pin":"selection";
-        gesture.current={owner,pointerId:event.pointerId,target:hit,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end}};
+        gesture.current={owner,pointerId:event.pointerId,target:hit,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end},initialRange:data.selectedRange?{...data.selectedRange}:null,revision:data.state.sequenceRevision?.id};
         if(owner==="pin") {setPreview(hit);data.onPinPreview?.(hit);}
         else data.onRange?.({start:hit.start,end:hit.end},false);
       }
@@ -119,6 +138,11 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }else{
         const hit=target(event,true);
         if(!hit)return;
+        if(active.owner==="handle"){
+          const point=ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
+          const boundary=Math.max(0,Math.min(data.state.sequence.length,Math.round(coordinateAtLocalX(point.x*direction(),data.view)-data.state.start)));
+          active.range={start:Math.min(active.fixed,boundary),end:Math.max(active.fixed,boundary)};data.onRange?.(active.range,false);return;
+        }
         if(active.owner==="pin"){setPreview(hit);data.onPinPreview?.(hit);return;}
         if(Math.hypot(event.clientX-active.x,event.clientY-active.y)>=(event.pointerType==="touch"?8:4))active.moved=true;
         if(active.moved){active.range=sequenceGestureRange(active.target.offset,hit.offset,data.state.sequence.length);data.onRange?.(active.range,false);}
@@ -129,6 +153,8 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const dragover=event=>{if(latest.current.interactionMode==="pin"){event.preventDefault();const hit=target(event);setPreview(hit);latest.current.onPinPreview?.(hit);}};
     const drop=event=>{if(latest.current.interactionMode==="pin"&&event.dataTransfer?.getData("application/x-biolens-tool")==="pin"){event.preventDefault();const hit=target(event);if(hit)latest.current.onPinPlace?.({offset:hit.offset,strand:latest.current.strand,presentation:{worldPoint:hit.point}});setPreview(null);latest.current.onPinPreview?.(null);}};
     const cancel=()=>{release(undefined,true);setPreview(null);latest.current.onPinPreview?.(null);};
+    cancelGesture.current=cancel;
+    const wheel=event=>{if(gesture.current){event.preventDefault();event.stopImmediatePropagation();}};
     const key=event=>{
       if(event.key==="Escape"){cancel();return;}
       if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current||event.target.closest?.("input,textarea,select,.exact-tools"))return;
@@ -145,9 +171,16 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     canvas.addEventListener("pointerdown",down,true);canvas.addEventListener("pointermove",move,true);canvas.addEventListener("pointerup",up,true);canvas.addEventListener("pointercancel",cancel,true);
     canvas.addEventListener("dragover",dragover);canvas.addEventListener("drop",drop);
     canvas.addEventListener("click",click,true);
+    canvas.addEventListener("wheel",wheel,{capture:true,passive:false});
     window.addEventListener("blur",cancel);window.addEventListener("keydown",key);
-    return()=>{cancel();canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
+    return()=>{cancel();canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
   },[camera,gl,controls]);
+  useEffect(()=>{cancelGesture.current();},[interactionMode,enabled,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
+  useEffect(()=>{
+    if(!["pin","text"].includes(interactionMode))return;
+    if(!Number.isInteger(previewBoundary)||previewBoundary<0||previewBoundary>state.sequence.length){if(previewRef.current?.source==="numeric")setPreview(null);return;}
+    setPreview({kind:"boundary",offset:previewBoundary,start:previewBoundary,end:previewBoundary,strand,source:"numeric",point:[localXAtCoordinate(state.start+previewBoundary,view)*(strand==="-"?-1:1),0,0]});
+  },[previewBoundary,interactionMode,state.start,state.sequence.length,view.center,view.span,strand]);
   useFrame(()=>{
     const data=latest.current;
     if(!data.selectedRange||!data.enabled){if(projected.current!=="hidden"){projected.current="hidden";data.onEditAnchor?.(null);}return;}
@@ -155,16 +188,22 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const position=new THREE.Vector3(localXAtCoordinate(data.state.start+offset,data.view)*direction(),0,0).project(camera);
     const x=(position.x+1)*size.width/2,y=(1-position.y)*size.height/2;
     const visible=position.z>=-1&&position.z<=1&&Math.abs(position.x)<=1&&Math.abs(position.y)<=1;
-    const value={x,y,visible,offset,kind:data.selectedRange.start===data.selectedRange.end?"boundary":"interval",exact:pixelsPerBase()>=12};
+    const disjoint=data.state.selection?.kind==="interval-set";
+    const value={x,y,visible,offset,kind:disjoint?"interval-set":data.selectedRange.start===data.selectedRange.end?"boundary":"interval",exact:!disjoint&&pixelsPerBase()>=12};
     const key=JSON.stringify({...value,x:Math.round(x),y:Math.round(y)});
     if(key!==projected.current){projected.current=key;data.onEditAnchor?.(value);}
   });
   const start=selectedRange?localXAtCoordinate(state.start+selectedRange.start,view)*(strand==="-"?-1:1):null;
   const end=selectedRange?localXAtCoordinate(state.start+selectedRange.end,view)*(strand==="-"?-1:1):null;
   return <group>
-    {enabled&&selectedRange&&Math.min(start,end)<=11&&Math.max(start,end)>=-11&&<group>
-      <Line points={[[Math.max(-11,Math.min(start,end)),-1.9,2.4],[Math.min(11,Math.max(start,end)),-1.9,2.4]]} color="#ffe58c" lineWidth={3}/>
-      {[start,end].map((x,i)=><Line key={i} points={[[x,-2.1,2.4],[x,2,2.4]]} color="#ffe58c" lineWidth={2}/>)}
+    {enabled&&state.selection?.kind==="interval-set"&&state.selection.intervals.map((range,index)=>{
+      const left=localXAtCoordinate(state.start+range.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+range.end,view)*(strand==="-"?-1:1);
+      return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<Line key={index} points={[[Math.max(-11,Math.min(left,right)),-1.9,.03],[Math.min(11,Math.max(left,right)),-1.9,.03]]} color="#ffe58c" lineWidth={4}/>:null;
+    })}
+    {enabled&&state.selection?.kind!=="interval-set"&&selectedRange&&Math.min(start,end)<=11&&Math.max(start,end)>=-11&&<group>
+      <Line points={[[Math.max(-11,Math.min(start,end)),-1.9,.03],[Math.min(11,Math.max(start,end)),-1.9,.03]]} color="#ffe58c" lineWidth={3}/>
+      {[start,end].map((x,i)=><Line key={i} points={[[x,-2.1,.03],[x,2,.03]]} color="#ffe58c" lineWidth={2}/>)}
+      {[start,end].map((x,i)=><mesh key={`handle-${i}`} position={[x,-1.9,0]}><sphereGeometry args={[.095,12,8]}/><meshBasicMaterial color="#fff2bd" depthTest={false}/></mesh>)}
     </group>}
     {preview&&<group position={preview.point}>
       <Line points={[[0,-1.8,0],[0,2.2,0]]} color="#ffcf69" lineWidth={3}/>

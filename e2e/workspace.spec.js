@@ -13,7 +13,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   ).toBeVisible();
   await expect(page.locator(".region-summary")).toContainText("UCSC");
   await expect(page.locator(".scene canvas")).toBeVisible();
-  await expect(page.locator(".sequence-svg")).toContainText("TP53");
+  await expect(page.locator(".sequence-svg")).toContainText("HBB");
   await expect(page.locator(".save-state")).toContainText("all changes saved");
   await page.waitForFunction(
     () =>
@@ -28,7 +28,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   });
   const inspectedGene = page.locator('.track-feature[data-kind="genes"] [data-exon="true"]').last();
   await inspectedGene.hover({ timeout: 20000 });
-  await expect(page.locator(".molecule-tooltip")).toContainText("TP53");
+  await expect(page.locator(".molecule-tooltip")).toContainText("HBB");
   await inspectedGene.click({ timeout: 20000 });
   await expect(page.locator(".inspection")).toContainText(
     "UCSC feature details",

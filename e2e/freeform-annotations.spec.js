@@ -13,7 +13,8 @@ test("freeform viewport ink and notes persist separately from base-coordinate an
   await page.getByRole("button", { name: "Bases", exact: true }).click();
   await expect(page.locator(".zoom-level")).toContainText("72 bp");
   await expect(page.locator(".save-state")).toContainText("all changes saved");
-  await page.getByRole("button", { name: "Free-form annotation", exact: true }).click();
+  await page.locator(".studio-menu > summary").filter({ hasText: /^Annotate$/ }).click();
+  await page.getByRole("button", { name: "View sketch (camera attached)", exact: true }).click();
   const surface = page.getByTestId("freeform-annotation-canvas");
   const bounds = await surface.boundingBox();
   const x = bounds.x + bounds.width * .42, y = bounds.y + bounds.height * .42;
@@ -38,7 +39,8 @@ test("freeform viewport ink and notes persist separately from base-coordinate an
   await page.reload();
   await expect(page.locator(".freeform-note")).toContainText("Viewport observation, not a base range");
   await expect(surface.locator("polyline")).toHaveCount(2);
-  await page.getByRole("button", { name: "Free-form annotation", exact: true }).click();
+  await page.locator(".studio-menu > summary").filter({ hasText: /^Annotate$/ }).click();
+  await page.getByRole("button", { name: "View sketch (camera attached)", exact: true }).click();
   const noteRemoved = annotationResponse(page, "removeFreeformAnnotation");
   await page.getByRole("button", { name: "Remove freeform note Viewport observation, not a base range", exact: true }).click();
   expect((await noteRemoved).ok()).toBeTruthy();

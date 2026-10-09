@@ -3,12 +3,14 @@ import http from "node:http";
 import crypto from "node:crypto";
 import path from "node:path";
 import fs from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { Worker } from "node:worker_threads";
 import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
 import { db, init, save } from "./store.js";
 import {
   organisms,
+  demonstration,
   chromosomes,
   chromosomeOverview,
   catalog,
@@ -383,6 +385,12 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
       });
   }
   if (type === "load") {
+    const bundledDemo=p.demonstration===true;
+    if(bundledDemo){
+      const trusted=await demonstration();
+      if(w.revision!==revision)return res.status(409).json({error:'Workspace changed while loading the demonstration. Retry.',workspace:data(w)});
+      p={...trusted,manifest:{...trusted.sourceManifest,organism:trusted.organism||'Synthetic example',assemblyName:trusted.assemblyName||'Custom',representation:trusted.representation,sourceStatus:trusted.sourceStatus}};
+    }
     if (
       typeof p.genome !== "string" ||
       typeof p.chrom !== "string" ||
@@ -391,7 +399,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
     )
       throw new Error("Invalid region.");
     dna(p.sequence, true);
-    if (p.source === "UCSC") {
+    if (p.source === "UCSC"&&!bundledDemo) {
       let trusted;
       if (p.overview === true && !p.sequence.length) {
         const chromosome = (await chromosomes(p.genome)).find(c => c.name === p.chrom);
@@ -410,7 +418,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
           workspace: data(w),
         });
       p = trusted;
-    } else {
+    } else if(!bundledDemo) {
       if (p.genome !== "custom") throw new Error("Imported or simulated DNA must use a custom sequence identity.");
       const simulationTracks = p.source === "SIMULATED" && Array.isArray(p.tracks) ? p.tracks.slice(0, 12).map(track => {
         if (!Array.isArray(track.features) || track.features.length > 20000 || !track.features.every(f => Number.isSafeInteger(f.start) && Number.isSafeInteger(f.end) && f.start >= p.start && f.end > f.start && f.end <= p.start + p.sequence.length)) throw new Error("Simulated evidence is outside the supplied sequence window.");
@@ -479,9 +487,9 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   }
   // Replay only local data; external provider jobs are never restarted by import.
   if (importedEvents.length) {
-    const restored = replay(importedInitial, importedEvents, importedEvents.length);
-    for (const field of ["sequence", "annotations", "deletedAnnotations", "freeformAnnotations", "genome", "chrom", "start"])
-      if (JSON.stringify(restored[field] ?? null) !== JSON.stringify(imported[field] ?? null)) throw new Error(`Project history does not match the exported ${field}.`);
+    const restored = JSON.parse(JSON.stringify(historical));
+    for (const field of new Set([...Object.keys(restored), ...Object.keys(imported)]))
+      if (!isDeepStrictEqual(restored[field], imported[field])) throw new Error(`Project history does not match the exported ${field}.`);
   }
   const w = newWorkspace(req.auth.user, `${imported.name || "Project"} · imported`);
   w.initial = importedInitial; w.events = importedEvents;
@@ -630,6 +638,7 @@ app.get(
 app.get("/api/genome/:genome/chromosomes", async (req, res) =>
   res.json(await chromosomes(req.params.genome)),
 );
+app.get('/api/demo',async(req,res)=>res.json(await demonstration()));
 app.get("/api/genome/:genome/chromosome-overview",async(req,res)=>
   res.json(await chromosomeOverview(req.params.genome,req.query.chrom)),
 );

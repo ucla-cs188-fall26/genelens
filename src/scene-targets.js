@@ -46,3 +46,10 @@ export function sketchPoints(points, shape="pen") {
   }
   return points;
 }
+export function semanticDetail(span, previous) {
+  return {
+    detailed:previous?.detailed?span<=180:span<=144,
+    labels:previous?.labels?span<=90:span<=72,
+    skeleton:previous?.skeleton?span>460:span>540,
+  };
+}

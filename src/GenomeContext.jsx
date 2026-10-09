@@ -10,9 +10,15 @@ export default function GenomeContext({ state, view, data, level, overview, load
   const genes = tracks.filter(track => track.kind === "genes").flatMap(track => track.features || [])
     .filter(feature => feature.start < maximum && feature.end > minimum);
   const geneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))].slice(0, 5);
-  return <details className="genome-context" open>
+  return <details className="genome-context">
     <summary><Layers size={12} /> GENOMIC CONTEXT <ChevronDown size={12} /></summary>
     <div className="genome-context-body">
+      {state.sourceManifest&&<div className="context-source" aria-label="Reference source provenance">
+        <strong>{state.sourceManifest.representation||'Schematic'} · {state.sourceManifest.organism||state.genome} · {state.sourceManifest.assemblyName||state.genome}</strong>
+        <small>{state.sourceManifest.sourceStatus||state.source} · retrieved {state.sourceManifest.retrievedAt||'date not supplied'}</small>
+        {state.sourceManifest.sourceDates&&Object.entries(state.sourceManifest.sourceDates).map(([name,date])=><small key={name}>{name} source date: {date||'not supplied'}</small>)}
+        {state.sourceManifest.meaning&&<small>{state.sourceManifest.meaning}</small>}
+      </div>}
       {level === "chromosome" ? <>
         <strong>Annotated gene regions</strong>
         <div className="gene-identity-legend" aria-label="Gene region colors">{["#b789c5", "#72bac8", "#cdae70", "#82bc82", "#c58d85"].map(color => <i key={color} style={{ background: color }} />)}</div>
@@ -28,10 +34,10 @@ export default function GenomeContext({ state, view, data, level, overview, load
           return <div className="context-track-row" key={track.id}>
             <i style={{ background: TRACK_COLORS[track.kind] || TRACK_COLORS.custom }} />
             <span title={track.label || track.id}>{track.label || track.id}</span>
-            <small>{features.length ? `${features.length} ${isSignalTrack(track) ? "signal bins" : track.kind === "methylation" ? "sites" : "regions"}` : "No records here"}</small>
+            <small>{track.status && !["ready", "empty"].includes(track.status) ? track.status + " · " : ""}{features.length ? `${features.length} ${isSignalTrack(track) ? "signal bins" : track.kind === "methylation" ? "sites" : "regions"}` : track.status === "failed" || track.status === "unsupported" ? "Unavailable" : "No records here"}</small>
           </div>;
         })}
-        {!tracks.length && <small>Reference tracks are loading or unavailable. DNA alone does not show gene activity.</small>}
+        {!tracks.length && <small>{state.genome === "custom" ? "No evidence tracks attached to this project sequence." : "Reference tracks are loading or unavailable. DNA alone does not show gene activity."}</small>}
         {data?.warnings?.length > 0 && <small>{data.warnings.join(" · ")}</small>}
       </>}
       <button onClick={onTracks}>Open genome tracks</button>

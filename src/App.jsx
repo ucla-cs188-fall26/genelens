@@ -54,6 +54,7 @@ import {
   replay,
   applyAction,
   transformEdit,
+  mapSelectionAfterEdit,
   gestureView,
   BASE_COLORS,
   complement,
@@ -65,6 +66,10 @@ import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
 import { exportBed, exportFasta } from "../shared/import-format.js";
+import { geneExons } from "../shared/gene-annotation.js";
+import {exportAnnotationBed} from '../shared/annotation-export.js';
+import {exportVariantVcf} from '../shared/variant-export.js';
+import * as recoveryJournal from "./recovery-journal.js";
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
   TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
@@ -172,8 +177,10 @@ export default function App() {
     [editAnchor, setEditAnchor] = useState(null),
     [focusToken, setFocusToken] = useState(0),
     [pinPreview, setPinPreview] = useState(null),
+    [numericPinBoundary, setNumericPinBoundary] = useState(null),
     [noteEditor, setNoteEditor] = useState(null),
     [graphicsLost, setGraphicsLost] = useState(false),
+    [recoveryCount, setRecoveryCount] = useState(0),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const contextGesture = useRef(null);
@@ -206,11 +213,30 @@ export default function App() {
   const shownView = historyIndex === null ? view : replayView || state.view;
   const activeStrand = shownView.strand || "+";
   const readOnlyProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
+  useEffect(() => {
+    if (!work?.id || !user?.id) return;
+    const identity = { workspaceId: work.id, userId: user.id };
+    let cancelled = false;
+    const recover = async () => {
+      try {
+        setRecoveryCount(recoveryJournal.list(identity).length);
+        if (!navigator.onLine || readOnlyProject) return;
+        const result = await recoveryJournal.replay({ ...identity, send: async request => {
+          const response = await api(`/workspaces/${request.workspaceId}/events`, { id: request.id, revision: request.revision, type: request.type, payload: request.payload });
+          if (!cancelled && workRef.current?.id === request.workspaceId) accept(response.workspace);
+          return response;
+        }});
+        if (!cancelled) { setRecoveryCount(recoveryJournal.list(identity).length); if (result.status === "conflict") setNotice("Recovered operations need conflict review. The original proposals remain saved locally."); }
+      } catch(error) { if (!cancelled) fail(error.message); }
+    };
+    recover(); window.addEventListener("online", recover);
+    return () => { cancelled = true; window.removeEventListener("online", recover); };
+  }, [work?.id, user?.id, online]);
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   useEffect(() => {
-    if (state.genome === "custom" || !wideTrackView || sceneLevel === "genome") return;
+    if (historyIndex !== null || state.genome === "custom" || !wideTrackView || sceneLevel === "genome") return;
     let cancelled = false;
     setLoadingOverview(true);
     api(`/genome/${encodeURIComponent(state.genome)}/chromosome-overview?` + new URLSearchParams({ chrom: state.chrom }))
@@ -218,7 +244,7 @@ export default function App() {
       .catch(error => { if (!cancelled) setChromosomeOverview({ genome: state.genome, chrom: state.chrom, genes: [], bins: [], warnings: [error.message] }); })
       .finally(() => { if (!cancelled) setLoadingOverview(false); });
     return () => { cancelled = true; };
-  }, [state.genome, state.chrom, wideTrackView, sceneLevel]);
+  }, [state.genome, state.chrom, wideTrackView, sceneLevel, historyIndex]);
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
   useEffect(() => {
     if (shownPanel === "edit") setDockOpen(true);
@@ -245,7 +271,7 @@ export default function App() {
       } else if (event.type === "selection") {
         cursors.set(event.userId, {
           connectionId: "recorded-" + event.userId,
-          position: event.payload.start,
+          position: event.payload.kind ? regionStart + (event.payload.start ?? event.payload.intervals?.[0]?.start ?? event.payload.boundary ?? 0) : event.payload.start,
           user: { id: event.userId, name: event.userName, color: event.color },
         });
       } else if (event.type === "edit") {
@@ -272,6 +298,28 @@ export default function App() {
       w.id !== workRef.current.id ||
       w.revision >= workRef.current.revision
     ) {
+      if (sameWorkspace && user && w.revision > workRef.current.revision) {
+        const previous = workRef.current;
+        const changes = w.events.slice(previous.revision);
+        if (changes.some(event => ["load", "restore"].includes(event.type))) {
+          setRange({ start: 0, end: Math.min(1, w.state.sequence.length) }); setLensOpen(false); setSelected(null);
+        } else if (changes.some(event => event.userId !== user.id && ["edit", "batch"].includes(event.type))) {
+          setRange(current => {
+            let before = previous.state, mapped = { kind: current.start === current.end ? "boundary" : "interval", ...current, boundary: current.start, strand: before.view.strand || "+" };
+            for (const event of changes) {
+              if (event.userId !== user.id) mapped = mapped && mapSelectionAfterEdit(mapped, before, event);
+              before = applyAction(before, event);
+            }
+            return mapped && Number.isInteger(mapped.start) ? { start: mapped.start, end: mapped.end } : { start: 0, end: 0 };
+          });
+        }
+      }
+      try {
+        if (recoveryJournal.acknowledgeResolutions(w, user?.id)) {
+          setRecoveryCount(recoveryJournal.list({ workspaceId: w.id, userId: user.id }).length);
+          window.dispatchEvent(new Event("online"));
+        }
+      } catch (error) { fail(error.message); }
       if (!workRef.current || w.id !== workRef.current.id) {
         loadGeneration.current++;
         setStream(null);
@@ -292,7 +340,8 @@ export default function App() {
       setWork(w);
       if (viewDirty.current && ["center", "span", "rotation"].every(key => w.state.view[key] === viewRef.current[key])) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
-      if (!remotePresentation && !viewDirty.current && !gestureSamples.current.length) setView(w.state.view);
+      const appliesPresentation = !sameWorkspace || ["view", "load", "restore"].includes(w.events.at(-1)?.type);
+      if (appliesPresentation && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) setView(w.state.view);
     }
   }
   async function refreshList() {
@@ -327,6 +376,7 @@ export default function App() {
       .then(async () => {
         if (!workRef.current || workspaceId !== workRef.current.id)
           throw new Error("Workspace switched. Retry the action.");
+        let recoveryRequest;
         try {
           const later = workRef.current.events.slice(originatingRevision);
           // Coordinate edits retain their original revision: the server transforms
@@ -338,6 +388,12 @@ export default function App() {
             ? workRef.current.revision : originatingRevision;
           let outgoingPayload = capturedPayload;
           if (type === "selection" && later.length) {
+            if (capturedPayload.kind === "interval-set") {
+              outgoingPayload = { ...capturedPayload, intervals: capturedPayload.intervals.map(interval => {
+                const mapped = transformEdit({ ...interval, sequence: "" }, later);
+                return { start: mapped.start, end: mapped.end };
+              }) };
+            } else {
             const transformed = transformEdit({
               start: capturedPayload.kind ? capturedPayload.start : capturedPayload.start - originatingStart,
               end: capturedPayload.kind ? capturedPayload.end : capturedPayload.end - originatingStart,
@@ -347,16 +403,27 @@ export default function App() {
               start: transformed.start + (capturedPayload.kind ? 0 : workRef.current.state.start),
               end: transformed.end + (capturedPayload.kind ? 0 : workRef.current.state.start),
               ...(capturedPayload.kind === "boundary" ? { boundary: transformed.start } : {}) };
+            }
           }
-          const r = await api("/workspaces/" + workspaceId + "/events", {
+          const request = {
             revision,
             type,
-            payload: outgoingPayload,
+            payload: JSON.parse(JSON.stringify(outgoingPayload)),
             id,
-          });
+          };
+          if (["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "rename"].includes(type) && user?.id) {
+            recoveryRequest = { ...request, workspaceId, userId: user.id };
+            recoveryJournal.enqueue(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length);
+          }
+          const r = await api("/workspaces/" + workspaceId + "/events", request);
+          if (recoveryRequest) { recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length); }
           if (workRef.current?.id === workspaceId) accept(r.workspace);
           return r.event;
         } catch (e) {
+          if (recoveryRequest) {
+            if (e.status === 409) recoveryJournal.update(recoveryRequest, { status: "conflict", error: e.message, ...(e.conflict ? { conflict: e.conflict } : {}) });
+            else if (e.status && e.status < 500) recoveryJournal.remove(recoveryRequest);
+          }
           if (e.workspace && workRef.current?.id === workspaceId) accept(e.workspace);
           if (e.conflict) setModal("conflicts");
           fail(e.message);
@@ -427,13 +494,17 @@ export default function App() {
           w = await api("/join", { invite: join });
           history.replaceState(null, "", location.pathname);
         } else if (ws.length) w = await api("/workspaces/" + ws[0].id);
-        else w = await api("/workspaces", { name: "TP53 · Human reference" });
+        else w = await api("/workspaces", { name: "HBB · Human reference demonstration" });
         if (dead) return;
         accept(w);
         setWorkspaces(ws);
         setBusy("");
         if (!w.state.sequence && !w.events.length) {
-          await loadRegion("hg38", "chr17", 7668920, 7669220, 72);
+          await action("load", { demonstration: true });
+          const demo = workRef.current.state;
+          const demoGene = demo.tracks.find(track => track.kind === "genes")?.features[0];
+          const firstExon = demoGene && geneExons(demoGene)[0];
+          await action("view", { center: firstExon ? firstExon.start + Math.min(36, (firstExon.end - firstExon.start) / 2) : demo.start + demo.sequence.length / 2, span: 72, sceneLevel: "sequence" });
           await refreshList();
         }
       } catch (e) {
@@ -651,7 +722,7 @@ export default function App() {
     return () => element.removeEventListener("wheel", wheel);
   }, [work?.id]);
   const data = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
-  const matchingOverview = chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
+  const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
   const trackData = useMemo(() => {
     if (!wideTrackView || !matchingOverview) return data;
     return { ...data, sequence: "", start: 0, end: matchingOverview.size || state.end,
@@ -673,6 +744,7 @@ export default function App() {
   function updateView(p) {
     if (historyIndex !== null) return;
     const v = { ...viewRef.current, ...p };
+    if (readOnlyProject) { viewRef.current = v; setView(v); return; }
     if (p.sceneLevel && p.sceneLevel !== viewRef.current.sceneLevel) v.camera = null;
     const chr = chromosomes.find((c) => c.name === state.chrom);
     v.span = Math.max(12, Math.min(4e9, v.span));
@@ -743,18 +815,20 @@ export default function App() {
     } catch (error) { if (error.workspace) accept(error.workspace); fail(error.message); }
   }
   function editDNA(payload, { expectedSequence }) {
+    if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
     if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
     return action("edit", payload);
   }
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation }) {
     if (historyIndex !== null) return;
-    const event = await action("annotation", { kind: "pin", start: offset, end: offset, boundary: offset, strand,
+    const event = await action("annotation", { kind: interactionMode === "text" ? "text" : "pin", anchor: { kind: "boundary", boundary: offset }, start: offset, end: offset, boundary: offset, strand,
       label: label || `Between ${offset} and ${offset + 1}`, color: pinColor || color, presentation });
     setNoteEditor(event.id);
     setRange({ start: offset, end: offset }); setNotice(`Pin saved at boundary ${offset}.`);
   }
   function chooseTool(mode) {
+    setNumericPinBoundary(null);
     setInteractionMode(mode); setContextMenu(null);
     if (["pin", "highlight", "select", "text"].includes(mode) && state.sequence.length) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
@@ -831,6 +905,7 @@ export default function App() {
     await loadRegion(id, o.defaultChrom, o.start, o.start + 300, 72);
   }
   async function applyEdit(mode) {
+    if (state.selection?.kind === "interval-set") return fail("Choose one contiguous interval before editing DNA.");
     try {
       await action("edit", {
         start: range.start,
@@ -950,7 +1025,9 @@ export default function App() {
         if (toolOpen) activatePanel("explore");
         return;
       }
-      if (event.target.closest("input, textarea, select, [contenteditable=true]") || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target.closest("input, textarea, select, [contenteditable=true]")) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && historyIndex === null && !readOnlyProject) { event.preventDefault(); undo(event.shiftKey); return; }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "F3") { event.preventDefault(); document.querySelector('[aria-label="Search genome"]')?.focus(); }
       if (event.key.toLowerCase() === "n") { event.preventDefault(); setPropertiesOpen(open => !open); }
       if (event.key === "Home" && historyIndex === null) { event.preventDefault(); frameOpenedDNA(); }
@@ -1005,7 +1082,8 @@ export default function App() {
             <button onClick={async () => { try { accept(await api(`/workspaces/${work.id}/copy`, {})); await refreshList(); } catch(error) { fail(error.message); } }}>Create my copy</button>
             <button onClick={() => download("biolens-workspace.json", JSON.stringify({ format: "biolens-project", version: 2, exportedAt: new Date().toISOString(), snapshotsIncluded: true, workspace: work }, null, 2))}><Download size={14} />Export workspace</button>
             <button onClick={() => download("sequence.fasta", exportFasta(state.sequence, state.name))}><Dna size={14} />Export DNA FASTA</button>
-            <button onClick={() => { try { download("annotations.bed", exportBed(state.annotations.filter(a => a.end > a.start).map(a => ({ ...a, chrom: state.chrom })))); } catch(error) { fail(error.message); } }}><Download size={14} />Export interval annotations (project coordinates)</button>
+            <button onClick={() => { try { download("annotations.bed", exportAnnotationBed(state,work.id)); } catch(error) { fail(error.message); } }}><Download size={14} />Export interval annotations (mapped BED)</button>
+            <button title="One complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." onClick={()=>{try{download('working-copy-difference.vcf',exportVariantVcf(state),'text/plain');}catch(error){fail(error.message);}}}>Export compatible difference (VCF)</button>
           </StudioMenu>
           <StudioMenu label="Edit">
             <button onClick={openLens}><Scissors size={14} />Edit DNA directly</button>
@@ -1352,7 +1430,7 @@ export default function App() {
               }
             >
               <ResearchPanel workspaceId={work.id} state={state} onRecord={action} onError={fail}
-                onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); await refreshList(); activatePanel("explore"); }}
+                onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
                 onFocus={target => { if (target.assembly && target.assembly !== state.genome || target.contig && target.contig !== state.chrom) { fail("Open the result's source sequence before focusing this evidence."); return; } updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}/>
             </Suspense>
           ) : shownPanel === "training" ? (
@@ -1383,6 +1461,7 @@ export default function App() {
             >
               <OptimizationPanel
                 state={state}
+                onFocus={target => { if (target.assembly !== state.genome || target.contig !== state.chrom) return fail("Open the result's source sequence before focusing this evidence."); activatePanel("explore"); updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}
                 onRecord={action}
                 onAnnotate={annotate}
                 onError={fail}
@@ -1429,7 +1508,7 @@ export default function App() {
             <div className="browser-layout">
               <div className="browser-main">
                 <section className="browser-card">
-                  <StudioToolShelf busy={!!busy} mode={interactionMode} onMode={chooseTool}
+                  <StudioToolShelf busy={!!busy || readOnlyProject} mode={interactionMode} onMode={chooseTool}
                     onDock={() => setDockOpen(open => !open)} dockOpen={dockOpen}
                     onLayers={() => setMenuOpen(open => !open)}
                     onProperties={() => setPropertiesOpen(open => !open)} propertiesOpen={propertiesOpen}
@@ -1564,7 +1643,7 @@ export default function App() {
                       >
                         <GenomeScene
                           state={state}
-                          view={shownView}
+                          view={{ ...shownView, dockOpen }}
                           data={trackData}
                           chromosomeOverview={matchingOverview}
                           geneView={!!shownView.geneView}
@@ -1574,11 +1653,14 @@ export default function App() {
                           strand={activeStrand}
                           readOnly={historyIndex !== null || !!busy || readOnlyProject}
                           selectedFeature={selected}
-                          onDismissSelected={() => setSelected(null)}
+                          onDismissSelected={() => {}}
                           onInspect={feature => { setSelected(feature); setPropertiesOpen(true); }}
                           onBoundary={offset => selectRange({ start: offset, end: offset }, true)}
                           onEditAnchor={setEditAnchor}
                           onPinPreview={setPinPreview}
+                          previewBoundary={numericPinBoundary}
+                          onPinnedCardsChange={cards => updateView({ pinnedCards: JSON.parse(JSON.stringify(cards)) })}
+                          onAnnotationPresentation={(id, presentation) => action("updateAnnotation", { id, presentation }).catch(() => {})}
                           onPinPlace={payload => placePin(payload).catch(error => fail(error.message))}
                           onSketchCreate={payload => action("annotation", { kind: "locus-sketch", start: payload.anchor.start, end: payload.anchor.end,
                             label: "Locus sketch", strand: activeStrand, color: payload.style.color, points: payload.points, plane: payload.plane,
@@ -1605,7 +1687,7 @@ export default function App() {
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
                     {graphicsLost && <div className="graphics-recovery" role="alert">Graphics are unavailable. Your project and conventional editor remain available.<button onClick={() => { setDockOpen(true); setGraphicsLost(false); }}>Use conventional browser</button></div>}
                     {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={noteEditor} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
-                    {lensOpen && !dockOpen && sceneLevel === "sequence" && <section className="scene-sequence-lens" aria-label="Local sequence lens"
+                    {lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence" && <section className="scene-sequence-lens" aria-label="Local sequence lens"
                       style={{ left: editAnchor?.visible ? Math.max(60, Math.min(editAnchor.x - 220, (sceneElement.current?.clientWidth || 1000) - 480)) : 64,
                         top: editAnchor?.visible ? Math.max(150, Math.min(editAnchor.y + 48, (sceneElement.current?.clientHeight || 700) - 280)) : 180 }}>
                       <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" onClick={() => setLensOpen(false)}>×</button></header>
@@ -1645,7 +1727,10 @@ export default function App() {
                   <GenomeContext state={state} view={shownView} data={trackData}
                     level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview}
                     onTracks={() => setDockOpen(true)} />
+                  {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
+                    previewBoundary={numericPinBoundary} onPreviewBoundary={setNumericPinBoundary}
+                    onSelectIntervals={intervals => { setLensOpen(false); action("selection", { kind: "interval-set", intervals, strand: activeStrand }).catch(() => {}); }}
                     onRange={selectRange} onPin={placePin} onAnnotation={payload => action("annotation", payload)} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
                   {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
                     <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
@@ -1711,7 +1796,7 @@ export default function App() {
                       <button aria-label="Close sequence dock" onClick={() => { setDockOpen(false); setAdvancedEditing(false); }}><X size={14} /></button>
                     </div>
                   {sceneLevel === "sequence" && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
-                    state={state} range={range} readOnly={historyIndex !== null || readOnlyProject}
+                    state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
                     strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} onUndo={() => undo(false)} onRedo={() => undo(true)}
                     onRange={r => setRange(r)} onEdit={editDNA}
                     onAnnotate={payload => action("annotation", payload)} onError={fail} />}
@@ -2286,12 +2371,12 @@ export default function App() {
           <footer className="app-footer studio-statusbar">
             <span className="save-state">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              {online
+              {recoveryCount ? `${navigator.onLine ? "Sync pending" : "Offline"} · ${recoveryCount} local operation(s)` : online
                 ? "Live · all changes saved"
                 : "Collaboration reconnecting"}
             </span>
             <span>
-              UCSC reference data · edited sequences are workspace copies
+              {state.source === "SIMULATED" ? (state.syntheticReference?.unknownSequence ? "SIMULATED · unknown sequence shown as N" : "SIMULATED · synthetic sequence") : state.genome === "custom" ? "Project sequence · custom coordinates" : "UCSC reference data · source evidence mapped to working copies"} · Schematic
             </span>
             <span>
               {state.genome} · {state.chrom} ·{" "}
@@ -2524,6 +2609,13 @@ export default function App() {
       {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={a => { setRange({ start: a.start, end: a.end }); updateView({ center: state.start + (a.start + a.end) / 2, span: Math.max(36, (a.end - a.start) * 1.3), sceneLevel: "sequence" }); setModal(null); }}/></Modal>}
       {modal === "features" && <Modal title="Genomic evidence records" onClose={() => setModal(null)}><FeatureList data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }}/></Modal>}
       {modal === "conflicts" && <Modal title="Preserved edit proposals" onClose={() => setModal(null)}>
+        {recoveryCount > 0 && <button onClick={() => download("biolens-pending-operations.json", JSON.stringify(recoveryJournal.list({ workspaceId: work.id, userId: user.id }), null, 2))}>Export local pending operations</button>}
+        {recoveryCount > 0 && recoveryJournal.list({ workspaceId: work.id, userId: user.id }).filter(entry => entry.status === "conflict" && !(work.conflicts || []).some(conflict => conflict.operationId === entry.request.id)).map(entry => <article key={entry.key}>
+          <h3>Unapplied local {entry.request.type} proposal</h3><p>{entry.error}</p><pre>{JSON.stringify(entry.request.payload, null, 2)}</pre>
+          <p>This operation was not applied. Export it before archiving if you want a portable copy. Archiving keeps a local copy and unblocks later queued operations.</p>
+          <button onClick={() => download("biolens-unapplied-proposal.json", JSON.stringify(entry, null, 2))}>Export proposal</button>
+          <button onClick={() => { try { recoveryJournal.archive(entry.request); setRecoveryCount(recoveryJournal.list({ workspaceId: work.id, userId: user.id }).length); window.dispatchEvent(new Event("online")); } catch (error) { fail(error.message); } }}>Archive unapplied proposal locally</button>
+        </article>)}
         {(work.conflicts || []).filter(c => c.status === "open").length === 0 && <p>No unresolved proposals.</p>}
         {(work.conflicts || []).filter(c => c.status === "open").map(c => <article key={c.id}><h3>{c.actorName} · revision {c.parentRevision}</h3><p>{c.reason}</p><pre>{JSON.stringify(c.payload, null, 2)}</pre><p>Current selected project interval: [{range.start}, {range.end}). Applying uses this reviewed interval.</p>
           {["keep-current", "apply-reviewed"].map(resolution => <button key={resolution} onClick={async () => { try { const result = await api(`/workspaces/${work.id}/conflicts/${c.id}/resolve`, { revision: work.revision, resolution, payload: { start: range.start, end: range.end, sequence: c.payload.sequence } }); accept(result.workspace); } catch(error) { fail(error.message); } }}>{resolution === "keep-current" ? "Keep current DNA" : "Apply proposal to selected interval"}</button>)}

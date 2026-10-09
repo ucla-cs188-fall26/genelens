@@ -101,5 +101,11 @@ test('spec2 document API preserves authorship, exact annotations and safe import
     assert.equal(undone.body.workspace.state.annotations[0].anchor.boundary, 2);
     const invalid = structuredClone(bundle); invalid.workspace.state.annotations[0].label = 'Unrecorded mutation';
     assert.equal((await request('alice', '/workspaces/import', invalid)).status, 400);
+    const forgedReference = structuredClone(bundle); forgedReference.workspace.state.reference = 'TTTTTT';
+    const rejectedReference = await request('alice', '/workspaces/import', forgedReference);
+    assert.equal(rejectedReference.status, 400); assert.match(rejectedReference.body.error, /reference/);
+    const forgedMapping = structuredClone(bundle); forgedMapping.workspace.state.sequenceRevision.segments[0].referenceStart = 999;
+    const rejectedMapping = await request('alice', '/workspaces/import', forgedMapping);
+    assert.equal(rejectedMapping.status, 400); assert.match(rejectedMapping.body.error, /sequenceRevision/);
   });
 });

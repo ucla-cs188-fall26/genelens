@@ -3,21 +3,22 @@ import { test, expect } from "@playwright/test";
 test("reference gene and epigenetic context remain visible without opening the 2D graph", async ({ page }) => {
   page.setDefaultTimeout(20000);
   await page.route("**/api/genome/*/chromosome-overview?*", route => route.fulfill({ json: {
-    genome: "hg38", chrom: "chr17", size: 83257441,
+    genome: "hg38", chrom: "chr11", size: 135086622,
     track: { id: "ncbiRefSeqCurated", label: "RefSeq Curated" },
     bins: [{ start: 0, end: 41628720, coverage: .2, geneCount: 1 }, { start: 41628720, end: 83257441, coverage: .7, geneCount: 1 }],
-    genes: [{ start: 7668402, end: 7687490, name: "TP53", strand: "-" }],
+    genes: [{ start: 5225463, end: 5227071, name: "HBB", strand: "-" }],
     geneCount: 1, truncated: true, warnings: ["Partial annotation: unobserved regions are unknown."]
   } }));
   await page.goto("/");
   await expect(page.locator(".save-state")).toContainText("all changes saved");
   await expect(page.locator(".genome-context")).toBeVisible();
-  await expect(page.locator(".context-gene-names")).toContainText("TP53");
+  await page.locator(".genome-context > summary").click();
+  await expect(page.locator(".context-gene-names")).toContainText("HBB");
   await expect(page.getByRole("textbox", { name: "Edit DNA bases directly" })).toBeHidden();
   await expect(page.locator(".context-track-row")).not.toHaveCount(0);
   await page.getByRole("button", { name: "Gene", exact: true }).click();
   await expect(page.getByText(/Reference gene annotations · boxes: representative exons/)).toBeVisible();
-  await expect(page.getByText(/TP53.*exons/).first()).toBeVisible();
+  await expect(page.getByText(/HBB.*exons/).first()).toBeVisible();
   await page.screenshot({ path: "artifacts/blender-gene-structure.png", fullPage: true });
   await page.getByRole("button", { name: "2D tracks", exact: true }).click();
   // Isoforms share a lane; the last painted exon is the actual hit-test target.
@@ -52,7 +53,7 @@ test("reference gene and epigenetic context remain visible without opening the 2
   // A horizontal SVG line has a zero-height DOM box even though its stroke is
   // visible. Hit its real screen coordinate with the native pointer.
   await page.mouse.move(genePointer.x, genePointer.y);
-  await expect(page.locator(".molecule-tooltip")).toContainText("TP53");
+  await expect(page.locator(".molecule-tooltip")).toContainText("HBB");
   await page.getByRole("button", { name: "2D tracks", exact: true }).click();
   await page.screenshot({ path: "artifacts/blender-chromosome-context.png", fullPage: true });
 });
