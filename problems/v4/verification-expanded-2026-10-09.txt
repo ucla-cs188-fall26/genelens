@@ -402,3 +402,253 @@ Ownership/archive/camera/resource focused run on 070a1ee
   so the next cycle toggled it off and waited for visibility. This is a real
   dismissal defect, not a leak result. Root fixed newer main; no resource trend
   or native benchmark claim is made from this failed run. Next build required.
+
+Extended manual parity and cancellation matrix on a14ff3f
+  Frozen a14ff3f, index-B6UoQsYC / GenomeScene-Ct39hlKX /
+  worker-C9rzXCfa / CSS-CCc4CiBs; both dependency junctions.
+  Initial45:37passed/8failed,87.357seconds,zero skipped/flaky.
+    test-results/v4-focused-B6UoQsYC-a14ff3f-report.json
+  One AFDB export fixture assumed DNA without selecting type; annotated protein
+  preparation correctly retained protein type. Approved correction explicitly
+  selects DNA and asserts the choice persists, keeping export values unchanged.
+  Seven other cases failed guest authentication before their scenarios; dense
+  execution exceeded unchanged production30requests/minute/path/IP limit.
+  Six were final gesture cases, one Studio manual training case. No runtime
+  limiter bypass introduced. Reruns split matrix30 and other15 onto fresh servers.
+  Matrix-only30/30passed52.9seconds with unchanged gesture assertions:
+    test-results/v4-matrix-B6UoQsYC-a14ff3f-report.json
+  Gestures start via mouse; cancellation/context-loss stimuli are synthetic,
+  not a claim of hardware disconnect coverage. Latest queued layouts are tested.
+  Initial corrected-resource observation passed24cycles: warmed geometries6-8,
+  textures1,programs4-5; first/last used heap13.4MB,allocated23.1MB; one canvas
+  and one socket creation throughout. No card placement cycles, forced GC or
+  long-session/all-feature leak certification. Resource payload is in the report.
+  Corrected other15 passed15/15,41.8seconds on a fresh server, same runtime:
+    test-results/v4-parity15-B6UoQsYC-a14ff3f-report.json
+  All45 unique scenarios therefore pass across two invocations, not one clean45.
+  Camera retained pose/selection, mobile context stays above primary molecular
+  band, Escape closes Automatic context, both-layout manual training/generation
+  and proposal controls passed. Providers/models mocked in these UI cases.
+  Repeated resource run: geometries6-8,textures1,programs4-5;14.3MB used heap
+  first/last,23.1MB allocated,one socket and canvas,zero card placement cycles.
+
+Quiet native a14ff3f benchmark
+  Root confirmed no builds/profiles/tests competing; native1/1passed13.9seconds.
+    test-results/v4-native-B6UoQsYC-a14ff3f-report.json
+  Intel Iris Xe D3D11, browser156.0.8078.4,1440x1000,DPR1,20cores/16GB.
+  Forty edits and forty finite feedback samples,zero timeouts. Studio/Immersive
+  DOM-ready p95 112.5/116.6ms: both miss strict100ms. RAF p95 33.4ms,max150.1ms:
+  misses33ms. Worker p95 29.4ms,first1117.1ms,41sends/completions. Synchronous
+  dispatch p95 31.8/29.0ms and mock HTTP ack46.2ms are not visible acknowledgment.
+  Selection/layout/pan two-RAF p95 34.2/35.1/18.1ms,zero worker rescans. Zero
+  scientific requests/errors. Completeness pass does not mean timing acceptance;
+  no minimum-device or confirmed compositor-presentation certification.
+
+Entry/reference ownership and CPU diagnosis on 3cb5da7
+  Frozen3cb5da7 with index-K9de_f3U / GenomeScene-7GojhLi9 /worker-C9rzXCfa,
+  both junctions. Entry2/reference ownership2 passed4/4 in13.0seconds:
+    test-results/v4-entry-K9de_f3U-3cb5da7-report.json
+  Invitation destination beats another saved workspace; chosen layout survives
+  resize/collaboration/graphics loss. Reference browsing cannot borrow project
+  editing ownership. No fixture correction needed.
+  Separate quiet native CPU-instrumented benchmark passed1/1 in12.1seconds,
+  forty edits/feedback samples and zero missing samples/errors/scientific jobs.
+    test-results/v4-cpu-K9de_f3U-3cb5da7-report.json
+  Raw CPU JSON is embedded in that report's base64 main-thread-cpu-profile
+  attachment, not a standalone file. summarize-cpu-profile.mjs reads it directly.
+  4575samples,7383.8ms duration: idle3328.5ms(45.1%),getProgramInfoLog1342.6ms
+  (18.18%),program826.0ms(11.19%),GC110.2ms(1.49%). Largest application frame
+  sS is App at index-K9de_f3U.js:279:85413, repeated across call paths; individual
+  self samples50.2/45.9/32.5ms. index270:46324 clones mappedSegments records.
+  Three renderer program setup is GenomeScene-7GojhLi9.js:3840:34404.
+  Native Intel Iris Xe renderer; instrumented DOM-ready p95 61.6/50.1ms and
+  RAFp95 16.8ms are diagnostic only. Sampling changes timing; do not replace
+  the earlier uninstrumented misses with a performance certification claim.
+
+Stable line-material lifetime verification on 895245b
+  Frozen895245b with index-DB3RvUfL / GenomeScene-Bmco7g7M /
+  worker-C9rzXCfa / import-worker-DHy0tiue / CSS-CCc4CiBs; both junctions.
+  Renderer/card/camera/selection/gesture/resource24/24passed; separate cancellation
+  matrix30/30passed45.4seconds, fresh server to respect authentication limits.
+    test-results/v4-render-DB3RvUfL-895245b-report.json
+    test-results/v4-matrix-DB3RvUfL-895245b-report.json
+  Resource24cycles: geometries6-8,textures1,programs5constant; one canvas/socket,
+  heap16.1MB used/24.5MB allocated first/last. Still bounded/no card placement.
+  Quiet native, profiling OFF:1/1passed12.9seconds,40/40samples/edits,no timeouts.
+    test-results/v4-native-DB3RvUfL-895245b-report.json
+  Intel Iris Xe D3D11. Studio/Immersive DOM-ready p95 70.4/70.4ms meets100ms
+  for this measured workload; RAFp95 16.8ms meets33ms,max166.7ms. Workerp95
+  20.7ms,first1144.5ms; synchronousdispatch28.9/27.6ms,mockack45.8ms remain
+  not visible acknowledgment. Zero errors/scientific requests/interaction rescans.
+  This is scoped target evidence, not a minimum-device or presented-paint claim.
+  Separate CPU repeat1/1passed11.7seconds; raw embeddedprofile:
+    test-results/v4-cpu-DB3RvUfL-895245b-report.json
+  4356samples/7127ms; getProgramInfoLog has zero sampled nodes/time versus
+  prior1342.6ms(18.18%). Sampling absence does not prove zero calls, but supports
+  removal of recurring shader-program work. Idle61.17%,program11.60%,GC1.67%;
+  App sS largest JSself frames77.95/49.86/42.98ms. Instrumented37.1/44.4ms
+  feedback is diagnostic only; uninstrumented results above are kept separate.
+  New mixed-resource test copied from test-only235a036 onto same runtime failed
+  before scenario setup: server correctly rejects simulated DNA with hg38 identity.
+    test-results/v4-mixed-DB3RvUfL-895245b-report.json
+  No mixed-session acceptance claim; fixture correction awaits review.
+  Full remaining regression on original895245b snapshot passed193/193,
+  zero skipped/flaky,458.510seconds,start08:42:54.242Z:
+    test-results/v4-fullremaining-DB3RvUfL-895245b-report.json
+  Combined with separate30/30matrix,223unique scenarios pass on that runtime;
+  this is quota-partitioned evidence, not one uninterrupted223-case invocation.
+  An initial223runner was stopped aroundcase5 at root's partition instruction,
+  no observed failure or completion claim. Mixed test intentionally excluded.
+  Newer reduced-motion/cache/runtime additions are absent from this snapshot.
+  Four v4 screenshots copied; generated baseline images stayed in temp snapshot.
+  Software fullrun benchmark40/40complete: DOM-ready p95 62.1/60.6ms,RAFp95
+  16.8ms,max216.6ms. LiveUCSC sequence110ms,overlay2081ms; warm1024bp8.44/
+  3.59/5.97ms. Navigation shell90ms while saveblocked, all scoped observations.
+  Mixed retry with testee6f602 imported a checksummed synthetic reference snapshot,
+  then failed afterreload because fixture rejected onlyfirstsave and permitted
+  automatic retry, while asserting manualRetry remained visible. Also unmocked
+  chrFixture sequence requests reached realUCSC and failed. No runtime defect or
+  completed40cycleclaim; outage/regionfixture correction requires review.
+    test-results/v4-mixedretry-DB3RvUfL-895245b-report.json
+  Separate native Event Timing testf059feb copied onto runtime895245b passed
+  sampling/completion1/1 in15.6seconds:
+    test-results/v4-eventtiming-DB3RvUfL-895245b-report.json
+  Intel Iris Xe D3D11;40trusted discrete operations completed and observed,
+  zero missing/censored/unsupported events,zero science/errors/unexpected paths.
+  Keyboard rendering-update p95 Studio96ms/Immersive160ms: both miss50ms.
+  Dock-toggle p95 Studio48ms overlaps target due8ms quantization; Immersive32ms
+  meets observed50ms. Calibration delivered before/after. This rendering-update
+  estimate is not GPU presentation, asynchronous local-result completion, or
+  continuous-wheel/pointermove evidence. It does not negate earlier70.4ms
+  worker-feedback measurements: the measured boundaries/workloads differ.
+  CPU-instrumented trusted Event Timing test7258247 on the same runtime passed
+  sampling/completion1/1,14.9seconds:
+    test-results/v4-eventcpu-DB3RvUfL-895245b-report.json
+  Embedded profile6155samples/9970.9ms,one unknown delta; idle74.2%,program8.51%,
+  GC1.125%. App sS individual self83.2/50.1ms; mappedSegments cloning22.37/
+  17.93ms. Automation query41.47ms and calibrationonclick22.19ms also sampled.
+  No dominant shader-log hotspot; causal attribution needs event-window analysis.
+  Instrumented timing not certification and not substituted for uninstrumented
+  keyboard96/160ms misses.
+  Subsequent mixed fixture attempts on oldruntime remained incomplete:
+    test-results/v4-mixedfixed-DB3RvUfL-895245b-report.json
+    test-results/v4-mixedcomplete-DB3RvUfL-895245b-report.json
+  Held save outage/strict region mock corrected initial fixture; save/reload and
+  idempotentRetry then passed. Evidence recovery correctly displayed complete,
+  not fixture's ready label; root approved changing two summary assertions only.
+  Next attempt reached socket accounting but observed two Playwright unclosed
+  records afterreload instead of one. Actual live browser socket count versus
+  discarded-document close-event accounting is under investigation; no weakened
+  resource bound or40cycle success claim. New runtime focused run is separate.
+
+Import/resume/motion integration on 3aad99e
+  Snapshot3aad99e/runtime992cfed, index-W2-18Z2o / GenomeScene-DItMhSol /
+  worker-C9rzXCfa. Focused35:31passed/4failed,357.281seconds,zero skipped/flaky.
+    test-results/v4-integrated-W2-18Z2o-3aad99e-report.json
+  Import staging4, archive build-hash2, live reduced motion/layout/camera,
+  manual training/proposals/jobmonitoring passed. All four new resume cases failed:
+  two surviving-indel fixtures incorrectly expected a range Selection to produce
+  a feature card (selection state/range/center actually restored correctly).
+  Approved corrected fixture verifies selected inspector and coordinates instead.
+  Two unresolved-target cases exposed a real pointer-events:none toast rule that
+  made new details summary unclickable; screenshots/click logs confirm canvas
+  intercepts input. Root's scoped CSS fix goes into a newer snapshot, not this pass.
+
+Corrected integration on 3c5456f
+  Snapshot3c5456f/runtime3d43b23, index-BVFbaOIv / GenomeScene-_DQAk4k8 /
+  CSS-BFKF_8aH /worker-C9rzXCfa. Same focused35passed35/35,77.322seconds,
+  zero skipped/flaky; start09:04:17.664Z.
+    test-results/v4-integrated-BVFbaOIv-3c5456f-report.json
+  Resume selection inspector/range/center survive indels; unresolved prior
+  context is normally clickable and persists across reload in both layouts.
+  All import/buildhash/motion/layout/manual/job/proposal checks also pass.
+  Mixed scenario now verifies one actual native live WebSocket plus one server
+  presence peer; historical Playwright close callbacks remain diagnostic only.
+  That baseline passed, but a later cycle re-clicked the active Motif tool and
+  reset manual input to examples. Root reviewing active-tool selection semantics;
+  no40cycle success claim and no assertion weakened.
+    test-results/v4-mixed-BVFbaOIv-3c5456f-report.json
+  Separate quiet native Event Timing1/1passed15.6seconds with40/40 observed,
+  completed operations and no missing/censored entries/errors/scientific requests:
+    test-results/v4-eventtiming-BVFbaOIv-3c5456f-report.json
+  Intel Iris Xe; keyboard rendering-update p95 88/88ms still misses50ms.
+  Dock toggle40/32ms meets observed50ms. Quantized rendering-update proxy,
+  not minimum-device/compositor certification. Earlier96/160ms remains history.
+  Test-only producer-lineage f8a6be9 copied onto same3c5456f snapshot passed
+  2/2 in6.3seconds, both layouts. Real motif execution/export distinguishes
+  server producer build identity from captured browser requester identity.
+    test-results/v4-lineage-BVFbaOIv-3c5456f-report.json
+  No runtime change, mocked computation, fixture correction or competing run.
+
+AC28 matched visual capture: baseline c380bb7 built in its isolated archive,
+  current frozen3c5456f/runtime3d43b23 unchanged. Both2/2passed (6.6s/6.1s),
+  identical120bp custom fixture, head-on center60/span72, dock28%, DPR1,
+  desktop1440x1000 and mobile390x844. No existing baseline images overwritten.
+  New images/metadata and explicit source-discrepancy/intentional-change review:
+    problems/v4/visual-comparison/README.txt
+  Desktop canvas/editor geometry identical; mobile adds41px layout-choice header.
+  No pixel-identity, complete visual coverage, or user-approval claim.
+
+Frozen25e54d7 / index-TQTki-Kq / GenomeScene-1AEmJEQh focused draft+mixed run:
+  Runner42018 exited1; 2/5passed,3failed, zero skipped/flaky,68.893seconds.
+    test-results/v4-drafts-TQTki-Kq-25e54d7-report.json
+  Both research raw-draft cases passed. Both optimization cases failed exact
+  raw-format preservation when switching back to Motif: values survived, but
+  binding serialized unchanged JSON. Root fixed this after the frozen run;
+  unchanged raw-text assertions require a new-build rerun.
+  Mixed scenario reached the later DNA edit and retained manual pattern TTAA,
+  but the originally unchanged sequence field followed its linked dependency.
+  AUT19 intentionally retains that linkage; this was an invalid manual-ownership
+  fixture, not proof of scientific-field loss. Authorized fixture correction
+  uses distinct C.repeat(96), explicitly asserts sequence user-supplied, and
+  retains the same unchanged full-object assertions afterward. No completed
+  40-cycle claim. Original report retained; corrected rerun awaits next build.
+
+Frozen df006b6/runtime2e60e0d, index-BmzqTjeZ / GenomeScene-ghVUt4EO:
+  Draft4+corrected mixed40+mobile1 runner44557 exited1,3/6passed,3failed,
+  104.006seconds; report v4-drafts-BmzqTjeZ-df006b6-report.json in test-results.
+  Mixed40 now PASSED27.703seconds: all40 samples geometry11/texture1/program6,
+  one actual native socket/server peer/canvas,9 edit attempts,18 evidence requests.
+  It verifies bounded retries and recovery, not an all-day heap-leak claim.
+  Both research draft cases passed. Both optimization cases now preserve Motif
+  text but fail Codon return: automatic binding adds absent sequence:"" to
+  manual protein JSON. Root fixing omission handling; exact assertions retained.
+  Mobile fixture initially lacked a selection, so Annotate highlight correctly
+  disabled. Approved correction creates one base selection using native Home,
+  Shift+ArrowRight; no focus/visibility/no-mutation assertions removed.
+  Same-runtime corrected mobile + editor/reverse/recovery run45339 exited1:
+  13/14passed50.5seconds. All13 editor/recovery cases passed. Mobile now passes
+  dock traversal but exposes real workspace-strip focus clipping: AlphaFold
+  focused at right edge, center outside scroll viewport. Original/new reports
+  and screenshots retained; mobile not claimed complete.
+    test-results/v4-editors-BmzqTjeZ-df006b6-report.json
+  Root authorized separate quiet native EventTiming despite unrelated failures.
+  Runner5954 passed sampling1/1,15.5seconds; all40 operations observed/completed,
+  zero missing/censored/errors/scientific requests; Intel Iris Xe D3D11.
+  Keyboard rendering-update p95 Studio96ms/Immersive88ms MISSES50ms;
+  dock32/32ms meets observed threshold. No minimum-device/presentation claim.
+    test-results/v4-eventtiming-BmzqTjeZ-df006b6-report.json
+  Separate instrumented diagnostic60694 passed1/1,14.5seconds, same runtime.
+    test-results/v4-eventcpu-BmzqTjeZ-df006b6-report.json
+  Raw profile and clock brackets attached:6038samples/9732ms,zero unknown deltas;
+  idle76.30%,program7.91%,GC0.96%. App xx,index-BmzqTjeZ.js279:90337 self86.949+
+  40.699ms across two nodes; O1,270:94455 self17.307ms. Automation/calibration
+  remain in whole-profile totals. Instrumented timings are diagnostic only.
+
+Frozen67fac83 / index-CM5BAAz- / GenomeScene-BpXj_LSJ:
+  Focused97195 passed24/24 in48.803seconds: draft4, mobile1, native editor
+  selection zoom2, reference records2, unknown computation2, producer2,
+  resume4 and analysis/jobs7. Raw Codon omission, mobile clipping and native
+  selection anchoring assertions pass unchanged except the previously approved
+  mobile range-creation fixture correction.
+    test-results/v4-focus-CM5BAAz-67fac83-report.json
+  Separate fresh-server parity55326 passed44/44 in65.326seconds; all20 tools
+  in both layouts plus4 delayed import cases. Total68 unique functional cases
+  across two batches; not a full-suite claim. Zero skipped/flaky in both.
+    test-results/v4-parity-CM5BAAz-67fac83-report.json
+  Quiet native CPU-marker diagnostic63659 passed1/1 in15.112seconds.
+    test-results/v4-marker-CM5BAAz-67fac83-report.json
+  Named markers sampled13times each; consistent bounds narrow32.4ms CDP
+  uncertainty to3.916ms including1ms sample padding. Operation-window findings
+  documented in problems/v4/event-cpu-window-attribution.txt. Instrumented run
+  is not target certification. No runtime edits or main build by browser agent.
