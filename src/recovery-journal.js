@@ -19,7 +19,7 @@ export function archive(identity) {
   const key = journalKey(identity), raw = storage().getItem(PREFIX + key);
   if (raw === null) return;
   const entry = readRecoveryEntry(raw);
-  if (entry.status !== 'conflict') throw new Error('Only a reviewed conflict can be archived.');
+  if (!['conflict','rejected'].includes(entry.status)) throw new Error('Only a reviewed conflict or rejected operation can be archived.');
   // Write first: a quota failure must leave the blocking proposal intact.
   storage().setItem('biolens.recovery-archive.v1:' + key, JSON.stringify({ ...entry, archivedAt: Date.now() }));
   remove(identity);
@@ -45,6 +45,7 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true}){
   for(const entry of list({workspaceId,userId})){
     if(isSyncPaused({workspaceId,userId})||!shouldContinue())return {status:'paused',acknowledged};
     if(entry.status==='conflict')return {status:'conflict',acknowledged,entry};
+    if(entry.status==='rejected')return {status:'pending',retryable:false,acknowledged,entry,error:entry.error};
     try{
       const response=await send(structuredClone(entry.request));
       if(response?.conflict||response?.status==='conflict'){
@@ -55,7 +56,10 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true}){
       remove(entry.request);acknowledged++;
     }catch(error){
       if(error.status===409||error.conflict){const conflict=update(entry.request,{status:'conflict',error:error.message,conflict:error.conflict||{reason:error.message}});return {status:'conflict',acknowledged,entry:conflict};}
-      update(entry.request,{status:'queued',error:error.message});return {status:'pending',acknowledged,error:error.message,retryable:retryableRecoveryError(error)};
+      const retryable=retryableRecoveryError(error);
+      const permanent=Number.isInteger(error.status)&&error.status>=400&&error.status<500&&!retryable;
+      const retained=update(entry.request,{status:permanent?'rejected':'queued',error:error.message});
+      return {status:'pending',acknowledged,error:error.message,retryable,entry:retained};
     }
   }
   // A caller can join this drain after its entry snapshot was captured. Do not
@@ -63,7 +67,7 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true}){
   const remaining=list({workspaceId,userId});
   if(remaining.length)return remaining[0].status==='conflict'
     ?{status:'conflict',acknowledged,entry:remaining[0]}
-    :{status:'pending',acknowledged,retryable:true};
+    :{status:'pending',acknowledged,retryable:remaining[0].status!=='rejected',entry:remaining[0]};
   return {status:'saved',acknowledged};
 }
 export function replay(options){

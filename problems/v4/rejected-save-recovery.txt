@@ -1,0 +1,22 @@
+AUT24 permanent-rejection retention
+
+Audit found direct permanent4xx failures deleted recovery payloads while the
+footer claimed they remained reviewable. Non-DNA annotations had no second editor
+journal. Replay instead kept permanent failures queued, so reload could resend.
+
+Both paths now retain additive v1 status rejected with original ID/revision/type/
+payload and error. Reload/reconnect drains stop without dispatch at that entry.
+408/429 remain transient;409 remains semantic conflict. Exact editor retry refuses
+rejected IDs pending review and cannot clear the permanent-review footer state.
+
+Review rejected saves opens Preserved edit proposals, shows payload and reason,
+and permits export or explicit local archive. Archive writes its copy before
+removing the blocking pending record, preserving data on storage failure. Later
+queued operations can then proceed. No automatic mutation/rebase/resubmission of
+the rejected request occurs; correcting a cause requires a deliberate new action.
+
+Focused actual journal/controller/App-effect suites18/18 pass172.6533ms.
+Includes exact rejected roundtrip, no second drain dispatch, archival/unblocking,
+and408/429 exclusions. Browser coverage being authored; no browser acceptance or
+current build/full-suite claim. Live45854 uses earlier frozen9e36b5c and excludes
+this change. Preserve that run unchanged.

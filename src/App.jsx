@@ -656,7 +656,7 @@ export default function App() {
         } catch (e) {
           if (recoveryRequest) {
             if (e.status === 409) recoveryJournal.update(recoveryRequest, { status: "conflict", error: e.message, ...(e.conflict ? { conflict: e.conflict } : {}) });
-            else if (e.status && e.status < 500 && !retryableRecoveryError(e)) recoveryJournal.remove(recoveryRequest);
+            else if (e.status && e.status < 500 && !retryableRecoveryError(e)) recoveryJournal.update(recoveryRequest,{status:'rejected',error:e.message});
           }
           if (e.workspace && workRef.current?.id === workspaceId) accept(e.workspace);
           if (e.conflict) setModal("conflicts");
@@ -1160,7 +1160,7 @@ export default function App() {
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
     if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
-    if(retry&&recoveryRetry.current?.workspaceId===work.id&&recoveryRetry.current.userId===user?.id)recoveryRetry.current.controller.start({status:'saved'});
+    if(retry&&recoveryRetry.current?.workspaceId===work.id&&recoveryRetry.current.userId===user?.id&&!['permanent','conflict'].includes(recoveryRetry.current.controller.state().status))recoveryRetry.current.controller.start({status:'saved'});
     return action("edit", payload, false, null, operationId);
   }
   async function applySequenceProposal(proposal) {
@@ -2873,6 +2873,7 @@ export default function App() {
               <button onClick={()=>setSyncPaused(syncIdentity,!syncPause.paused)} disabled={!syncIdentity} title="Pause queued document writes and draft retries; navigation remains available. Already sent requests may finish.">{syncPause.paused?'Resume syncing':'Pause syncing'}</button>
               {syncPause.error&&<span role="alert">{syncPause.error}</span>}
               {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&recoveryRetryStatus.status==='exhausted'&&<button onClick={()=>recoveryRetry.current?.controller.start()}>Retry pending saves</button>}
+              {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&recoveryRetryStatus.status==='permanent'&&<button onClick={()=>setModal('conflicts')}>Review rejected saves</button>}
               {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&['waiting','retrying','exhausted','permanent'].includes(recoveryRetryStatus.status)&&<span role="status">{recoveryRetryStatus.status==='waiting'?`Automatic save retry ${recoveryRetryStatus.attempt+1}/3 in ${recoveryRetryStatus.nextDelay/1000}s`:recoveryRetryStatus.status==='retrying'?`Automatic save retry ${recoveryRetryStatus.attempt}/3`:recoveryRetryStatus.status==='exhausted'?'Automatic save retries exhausted; draft retained. Use Retry sync to try again.':'Automatic save retry stopped; review the retained operation.'}</span>}
             </span>
             <span>
@@ -3088,14 +3089,15 @@ export default function App() {
       {modal === "conflicts" && <Modal title="Preserved edit proposals" onClose={() => setModal(null)}>
         <RecoveryInventory store={actionStatus} identity={statusIdentity.current}>{recoveryCount=><>
         {recoveryCount > 0 && <button onClick={() => download("biolens-pending-operations.json", JSON.stringify(recoveryJournal.list({ workspaceId: work.id, userId: user.id }), null, 2))}>Export local pending operations</button>}
-        {recoveryCount > 0 && recoveryJournal.list({ workspaceId: work.id, userId: user.id }).filter(entry => entry.status === "conflict" && !(work.conflicts || []).some(conflict => conflict.operationId === entry.request.id)).map(entry => <article key={entry.key}>
+        {recoveryCount > 0 && recoveryJournal.list({ workspaceId: work.id, userId: user.id }).filter(entry => entry.status === 'rejected' || entry.status === "conflict" && !(work.conflicts || []).some(conflict => conflict.operationId === entry.request.id)).map(entry => <article key={entry.key}>
           <h3>Unapplied local {entry.request.type} proposal</h3><p>{entry.error}</p><pre>{JSON.stringify(entry.request.payload, null, 2)}</pre>
+          {entry.status==='rejected'&&<p>The server rejected this request. Automatic retries are stopped, including after reload. Correct the cause and create a new operation if needed; this exact proposal remains available for export or local archival.</p>}
           <p>This operation was not applied. Export it before archiving if you want a portable copy. Archiving keeps a local copy and unblocks later queued operations.</p>
           <button onClick={() => download("biolens-unapplied-proposal.json", JSON.stringify(entry, null, 2))}>Export proposal</button>
           <button onClick={() => { try { recoveryJournal.archive(entry.request); setRecoveryCount(recoveryJournal.list({ workspaceId: work.id, userId: user.id }).length,{workspaceId:work.id,userId:user.id}); window.dispatchEvent(new Event("online")); } catch (error) { fail(error.message); } }}>Archive unapplied proposal locally</button>
         </article>)}
         </>}</RecoveryInventory>
-        {(work.conflicts || []).filter(c => c.status === "open").length === 0 && <p>No unresolved proposals.</p>}
+        {(work.conflicts || []).filter(c => c.status === "open").length === 0 && <p>No unresolved server proposals.</p>}
         {(work.conflicts || []).filter(c => c.status === "open").map(c => <article key={c.id}><h3>{c.actorName} · revision {c.parentRevision}</h3><p>{c.reason}</p><pre>{JSON.stringify(c.payload, null, 2)}</pre><p>Current selected project interval: [{range.start}, {range.end}). Applying uses this reviewed interval.</p>
           {["keep-current", "apply-reviewed"].map(resolution => <button key={resolution} onClick={async () => { try { const result = await api(`/workspaces/${work.id}/conflicts/${c.id}/resolve`, { revision: work.revision, resolution, payload: { start: range.start, end: range.end, sequence: c.payload.sequence } }); accept(result.workspace); } catch(error) { fail(error.message); } }}>{resolution === "keep-current" ? "Keep current DNA" : "Apply proposal to selected interval"}</button>)}
         </article>)}

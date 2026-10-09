@@ -33,12 +33,13 @@ export function originalRecoveryRequest(entries,request){
   if(!existing)return request; // ordinary enqueue validates/serializes once
   const proposed=createRecoveryEntry(request);
   if(existing.status==='conflict')throw new Error('This operation has a conflict. Review it before retrying.');
+  if(existing.status==='rejected')throw new Error('This operation was rejected. Review it before retrying.');
   const originalParent={...proposed.request,revision:existing.request.revision};
   if(canonicalInput(originalParent)!==canonicalInput(existing.request))throw new Error('An operation ID cannot be reused for different content.');
   return structuredClone(existing.request);
 }
 export function updateRecovery(entry,change,now=Date.now()){
-  if(!['queued','conflict'].includes(change.status))throw new Error('Invalid recovery status.');
+  if(!['queued','conflict','rejected'].includes(change.status))throw new Error('Invalid recovery status.');
   return {...structuredClone(entry),status:change.status,updatedAt:now,
     ...(change.error===undefined?{}:{error:String(change.error).slice(0,2000)}),
     ...(change.conflict===undefined?{}:{conflict:jsonClone(change.conflict)})};
@@ -49,7 +50,7 @@ export function orderedRecovery(entries,filter={}){
 }
 export function readRecoveryEntry(value){
   const entry=typeof value==='string'?JSON.parse(value):value;
-  if(entry?.version!==1||!['queued','conflict'].includes(entry.status)||!Number.isFinite(entry.createdAt)||!Number.isFinite(entry.updatedAt))throw new Error('Unreadable local recovery record.');
+  if(entry?.version!==1||!['queued','conflict','rejected'].includes(entry.status)||!Number.isFinite(entry.createdAt)||!Number.isFinite(entry.updatedAt))throw new Error('Unreadable local recovery record.');
   const checked=createRecoveryEntry(entry.request,entry.createdAt);
   if(checked.key!==entry.key)throw new Error('Local recovery identity mismatch.');
   return updateRecovery(checked,{status:entry.status,...(entry.error===undefined?{}:{error:entry.error}),...(entry.conflict===undefined?{}:{conflict:entry.conflict})},entry.updatedAt);
