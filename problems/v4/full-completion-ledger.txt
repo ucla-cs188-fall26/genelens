@@ -2,6 +2,18 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Frozen3c5456f/BVFbaOIv focused35/35 passed77.322seconds, including all four
+resume cases after the plain-selection inspector fixture and pointer fix.
+Separate real-server producer/requester export2/2 passed6.297seconds using
+testf8a6be9 with the same runtime. Native trusted Event Timing40/40 completed
+and observed; keyboardp9588/88ms still misses50ms, dock40/32ms meets observed
+target. No missing/censored samples. Nonpersisted selection no-op optimization
+b7e9ae0 is newer and still awaits browser/performance verification.
+Mixed session exposed a real AUT19 issue: clicking the active Motif tool resets
+manual JSON to its example. Per-tool draft preservation is in progress; the
+40-cycle mixed workflow has not completed. Actual socket/presence baseline now
+passes with document-owned transport accounting, not stale Playwright records.
+
 Current3c5456f/runtime3d43b23 builds successfully17.83seconds as
 index-BVFbaOIv / GenomeScene-_DQAk4k8 / CSS-BFKF_8aH;480 Node tests pass
 on the preceding same scientific logic (final change is resume-notice pointer
