@@ -12,8 +12,9 @@ Scheduling counterfactual5a91106 (immediate, NOT retained final scheduling):
 Newest experimental runtime:5a91106, index-CfYwdKVb / Scene-CERQ1H8x.
  Root725Node tests pass4713.8919ms; build19.75s. Same publication/ownership/export
  refactor as6dd8c23, but only ready-result scheduling changed to immediate apply
- for a controlled priority comparison. Functional14 smoke and alternating quiet
- comparison runs pending. No chosen final scheduling policy or speedup claimed.
+ for a controlled priority comparison. Functional14 smoke passes; alternating
+ comparison is terminal as above. Immediate scheduling is not retained; no
+ typing speedup or overall performance completion claimed.
  See ready-publication-priority-comparison.txt; previous evidence retains scope.
 Previous runtime integration:6dd8c23, index-D-jTTjeT / Scene-N-ALOjMg.
  Root725Node tests pass4626.2936ms; production build18.74s. Ready automatic
