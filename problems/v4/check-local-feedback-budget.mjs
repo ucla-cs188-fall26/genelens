@@ -6,25 +6,39 @@ import {fileURLToPath} from 'node:url';
 // compositor presentation, network latency or minimum-hardware certification.
 export function localFeedbackBudgetFailures(report){
   const failures=[];
+  const finite=value=>Number.isFinite(value)&&value>=0,operations=Array.isArray(report?.operations)?report.operations:[];
+  const validWindow=op=>{
+    const w=op?.frameWindow,times=w?.timestamps,intervals=w?.intervals;
+    if(!finite(op?.start)||!finite(op?.end)||op.end-op.start<250||w?.start!==op.start||w?.end!==op.end||w.complete!==true||w.visibility!=='visible'||!Array.isArray(times)||!Array.isArray(intervals)||times.length<2||times.length!==intervals.length)return false;
+    if(times.some((at,index)=>!finite(at)||at<op.start||at>op.end||!finite(intervals[index])||intervals[index]<=0||index>0&&(at<=times[index-1]||Math.abs(at-times[index-1]-intervals[index])>.001)))return false;
+    // Keep the complete leading interval spanning input receipt. The trailing
+    // interval is right-censored; a gap already >33ms cannot establish this gate.
+    return times[0]-intervals[0]<=op.start&&op.end-times.at(-1)<=33;
+  };
   if(report?.schema!=='biolens-local-feedback-benchmark/2')failures.push('Unsupported or unattributed benchmark schema.');
-  if(report?.instrumented)failures.push('Profiled observations are diagnostic, not budget evidence.');
+  if(report?.instrumented!==false)failures.push('Explicit instrumented:false required; profiled/undeclared observations are not budget evidence.');
   if(report?.scientific!==0||report?.errors?.length!==0||report?.unexpected?.length!==0)failures.push('Errors, unexpected requests or scientific submissions invalidate workload.');
   if(!report?.fixtureIdentity?.sequence||!report?.fixtureIdentity?.tracks||!report?.device?.gpu)failures.push('Declared fixture/device identity is required.');
   if(!Array.isArray(report?.operations)||report.operations.length!==100)failures.push('Exactly100 declared operation windows required.');
+  const ids=new Set();let previousEnd=-1;
+  for(const op of operations){if(typeof op?.id!=='string'||!op.id||ids.has(op.id)||!finite(op.start)||!finite(op.end)||op.start<previousEnd||op.end<op.start)failures.push('Operation IDs must be unique with finite ordered nonoverlapping timestamps.');ids.add(op?.id);previousEnd=op?.end;}
   for(const layout of ['Studio','Immersive']){
-    const edits=(report?.operations||[]).filter(op=>op.layout===layout&&op.kind==='edit');
+    const edits=operations.filter(op=>op?.layout===layout&&op.kind==='edit');
     const identityValid=op=>op.identity?.status==='ready'&&op.identity?.sourceVersionAvailable===true&&op.identity?.sequenceMatchesExpected===true&&op.identity?.revision!=null&&op.priorRevision!=null&&op.identity.revision!==op.priorRevision&&op.expectedIdentity?.owner==='perf-work'&&op.expectedIdentity?.genome==='custom'&&op.expectedIdentity?.chrom==='synthetic-benchmark'&&op.expectedIdentity?.start===0&&op.expectedIdentity?.domain==='project'&&['owner','genome','chrom','start','domain','sourceVersion'].every(key=>Object.hasOwn(op.expectedIdentity,key)&&op.identity[key]===op.expectedIdentity[key]);
-    if(edits.length!==20||edits.some(op=>op.status!=='complete'||op.trusted!==true||!op.identityMatched||!identityValid(op)||!Number.isFinite(op.feedbackMs)||op.feedbackMs<0))failures.push(`${layout}: exactly20 trusted, identity-matched, uncensored feedback samples required.`);
+    if(edits.length!==20||edits.some(op=>op.status!=='complete'||op.trusted!==true||!op.identityMatched||!identityValid(op)||!finite(op.feedbackMs)||!finite(op.start)||!finite(op.end)||op.start+op.feedbackMs>op.end))failures.push(`${layout}: exactly20 trusted, identity-matched, uncensored feedback samples required.`);
     else{const values=edits.map(op=>op.feedbackMs).sort((a,b)=>a-b);if(values[Math.ceil(values.length*.95)-1]>=100)failures.push(`${layout}: p95 local DOM feedback must be below100ms.`);}
     for(const kind of ['edit','selection','layout','pan']){
-      const windows=(report?.operations||[]).filter(op=>op.layout===layout&&op.kind===kind),expected=kind==='edit'?20:10;
-      if(windows.length!==expected||windows.some(op=>op.status!=='complete'||op.trusted!==true||!op.frameWindow?.complete||op.frameWindow.visibility!=='visible'||!Array.isArray(op.frameWindow.intervals)||op.frameWindow.intervals.length<2||op.frameWindow.intervals.some(value=>!Number.isFinite(value)||value<0))){failures.push(`${layout} ${kind}: complete attributable RAF windows required.`);continue;}
+      const windows=operations.filter(op=>op?.layout===layout&&op.kind===kind),expected=kind==='edit'?20:10;
+      if(windows.length!==expected||windows.some(op=>op.status!=='complete'||op.trusted!==true||!validWindow(op))){failures.push(`${layout} ${kind}: complete attributable RAF windows required.`);continue;}
       const intervals=windows.flatMap(op=>op.frameWindow.intervals),within=intervals.filter(ms=>ms<=33).length/intervals.length;
       if(within<.95)failures.push(`${layout} ${kind}: fewer than95% RAF callback intervals are within33ms.`);
     }
   }
   if(report?.editEvents!==40)failures.push('Exactly40 authoritative fixture edits required.');
-  if(!Array.isArray(report?.resources)||report.resources.length<2)failures.push('Resource time series required (unavailable fields must be explicit).');
+  const resources=Array.isArray(report?.resources)?report.resources:[],byId=new Map(operations.filter(Boolean).map(op=>[op.id,op]));let previousSample=-1;
+  const counts=new Map(),validNumbers=(value,keys)=>value===null||value&&keys.every(key=>finite(value[key]));
+  for(const row of resources){const op=byId.get(row?.operationId);if(!op||!finite(row.at)||row.at<previousSample||row.at<op.start||row.at>op.end||!Object.hasOwn(row,'heap')||!Object.hasOwn(row,'renderer')||!validNumbers(row.heap,['used','total'])||row.heap&&row.heap.total<row.heap.used||!validNumbers(row.renderer,['geometries','textures','programs']))failures.push('Resource samples require ordered in-window attribution and explicit valid or null availability.');previousSample=row?.at;counts.set(row?.operationId,(counts.get(row?.operationId)||0)+1);}
+  if(operations.length!==100||operations.some(op=>(counts.get(op?.id)||0)<2))failures.push('Each operation requires at least two attributed resource samples.');
   if(!Array.isArray(report?.requests))failures.push('Timestamped request attribution required.');
   return failures;
 }

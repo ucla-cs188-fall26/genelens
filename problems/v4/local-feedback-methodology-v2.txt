@@ -3,7 +3,8 @@ AC42 local feedback / frame callback observation schema2
 This replaces the previous pooled-startup synthetic-input benchmark. Old reports
 remain evidence of their declared workload, not comparable schema2 target passes.
 Forty trusted one-base edits:20 perlayout on100kb with400intervals/2000signals,
-warm five-profile motif collection. Selection/layout/pan each10 perlayout.
+warm full JASPAR core vertebrates2026 motif collection (no profile subset).
+Selection/layout/pan each10 perlayout.
 Scientific APIs do not execute; strict mock acknowledges document edits only.
 
 Observation is armed before trusted input. Feedback requires the committed
@@ -20,6 +21,12 @@ is active before input; a cached result need not create a new worker request.
 RAF samples are timestamped peroperation and layout from actual event receipt
 through a minimum250ms tail (or feedback timeout). Startup/between-operation
 waits are excluded; long intervals crossing an operation start remain included.
+Operation IDs are unique and windows finite, ordered and nonoverlapping. Every
+frame timestamp must be within its window, ordered, and agree with its interval.
+The complete first interval may begin before input receipt: its slow portion is
+not discarded. A callback timestamp before receipt is outside the window; the
+next callback retains the entire interval crossing receipt. The final partial
+interval is right-censored; if already >33ms the gate rejects completeness.
 The gate requires95% of recorded intervals <=33ms separately for eachlayout and
 kind, not a pooled percentile dominated by idle startup. This is RAF callback
 timing, NOT compositor presentation, GPU-renderedframes or minimumdevice proof.
@@ -29,6 +36,10 @@ censoring contract. Profiling flags invalidate acceptance, even if timing looksf
 
 Peroperation start/end heap and renderer counters retain timestamped samples;
 heapSummary reports sampledpeak/first/last, not absolutepeak or memoryleak proof.
+Each operation must contain at least two timestamped resource samples attributed
+to that exact ID and inside its window. Missing API fields must be explicitnull;
+available heap/renderer fields must be finite nonnegative counters. Unordered,
+unattributed or missing samples fail, as does omitted instrumented:false.
 Fetch records keep operation atrequeststart and end/status/error; workerrecords
 keep IDs/owner/revision for repeated-work review. Availability is explicit when
 performance.memory or renderer counters are absent. Device/browser/GPU/viewport/
