@@ -9,6 +9,7 @@ import {useWorkspaceField} from './use-workspace-field.js';
 import {createLatestOnlyController} from '../shared/latest-only-controller.js';
 import {overlappingTranscripts,transcriptSelectionKey} from '../shared/transcript-selection.js';
 import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
+import {transcriptReferenceIntervals} from '../shared/transcript-reference.js';
 
 const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A:.25,C:.25,G:.25,T:.25},profileThreshold:'',orfs:false,orfMinLength:30,guides:false,primers:false,primerLength:20,paused:false};
 function readSettings(key) { try { return {...defaults,...JSON.parse(localStorage.getItem(key)||'null')}; } catch { return {...defaults}; } }
@@ -39,15 +40,10 @@ export function useAutomaticAnalysis({state,selected,transcripts=[],preferredTra
   const [completion,setCompletion]=useState(null);
   useEffect(()=>{
     if(!enabled||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return;
-    const intervals=models.filter(model=>(!model.chrom||model.chrom===state.chrom)&&(!model.genome||model.genome===state.genome)).flatMap(model=>[...(settings.primers&&settings.primerTemplate==='transcript'?model.exons:(model.cdsSegments||model.exons.map(exon=>({start:Math.max(exon.start,model.cdsStart),end:Math.min(exon.end,model.cdsEnd)})))),...(model.stopCodonSegments||[])].flatMap(exon=>{
-      const {start,end}=exon;
-      if(end<=start)return [];
-      return [{start,end:Math.min(end,state.start)},{start:Math.max(start,state.start+state.reference.length),end}].filter(segment=>segment.end>segment.start);
-    })).sort((a,b)=>a.start-b.start);
-    const missing=[];
-    for(const interval of intervals){const previous=missing[missing.length-1];if(previous&&interval.start<=previous.end)previous.end=Math.max(previous.end,interval.end);else missing.push({...interval});}
+    const needed=transcriptReferenceIntervals(models,state,{fullExons:settings.primers&&settings.primerTemplate==='transcript'});
+    const missing=needed.intervals;
+    if(needed.error){setCompletion({identity:referenceIdentity,segments:[],error:needed.error});return;}
     if(!missing.length){setCompletion({identity:referenceIdentity,segments:[]});return;}
-    if(missing.length>64||missing.reduce((sum,segment)=>sum+segment.end-segment.start,0)>100000){setCompletion({identity:referenceIdentity,segments:[],error:'Reference CDS completion exceeds the 64-segment / 100 kb local limit.'});return;}
     const controller=new AbortController();let stopped=false;
     (async()=>{
       const segments=[];
