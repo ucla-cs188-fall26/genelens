@@ -1141,3 +1141,15 @@ Governor checkpoint db464f1
   Both raw evidence and failed gate retained; jobs investigates prior identity
   capture before further measurement. Quiet clearance sent at terminal.
     test-results/v4-schema2-CJiEwO_F-db464f1-report.json
+  Corrected test-only9ab5f62 captures authoritative prior sequenceRevision
+  before each edit and separately retains nullable observed prior identity;
+  same frozen db464f1 runtime, strict gate unchanged. Native quiet38594 passed
+  sampling1/1 in54.4seconds. All100 windows and40 exact edits validate, including
+  prior/final identity, selected five-profile499900-window scope and resources.
+  Standalone gate EXIT1 now contains ONLY metric failures: Studio feedbackp95
+  120.2ms, Immersive108.7ms (target<100); editRAF<=33ms fractions0.9175/0.9072
+  (target>=0.95). Selection/layout/pan groups each>=0.993. No skipped/timed-out
+  samples. These are DOM-result/RAF proxies, not compositor presentation or
+  minimumdevice certification. Probe410calls15.8ms; sampledheap21.7MB constant
+  is bounded sampling, not absence-of-leaks proof. Root quiet clearance sent.
+    test-results/v4-schema2-validprior-CJiEwO_F-db464f1-report.json
