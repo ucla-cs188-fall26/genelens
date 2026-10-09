@@ -70,3 +70,12 @@ Focused scene/guide/result-layer unit checks pass11/11 (129.0859ms). Latest-sour
 full Node suite, build and browser eligibility checks remain pending. Do not
 attribute frozen118c regression results to these newer runtime changes.
 
+Latest-source integration2bec7f9 (built from13c9f76; later6c4464d is docs only):
+Root full Node suite744/744 passes5136.8037ms, zero failures/skips/cancellations.
+Production build passes19.54s: index-BF1fhYgv / GenomeScene-DuWryvw6 /
+TrainingPanel-CiUYCHXK; automatic worker-C293VYb6 unchanged. Frozen118c full
+376/376 browser regression is independently verified across21 partitions with
+no retries/skips/duplicates/report errors, but excludes these latest guards.
+Matching latest-source focused eligibility/history/proposal browser checks and
+old118c eligibility negative control are next; no new latency claim.
+
