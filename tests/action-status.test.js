@@ -48,11 +48,48 @@ test('save labels preserve busy, pending, view, collaboration and local recovery
   const options={identity,footer:true,online:true};
   assert.equal(actionStatusText(status,options),'Sync pending · 2 local operation(s)');
   assert.equal(actionStatusText(status,{...options,networkOnline:false}),'Offline · 2 local operation(s)');
-  assert.equal(actionStatusText(status,{...options,footer:false}),'Live · all changes saved');
+  assert.equal(actionStatusText(status,{...options,footer:false}),'Sync pending · 2 local operation(s)');
   assert.equal(actionStatusText(status,{...options,busy:'Saving'}),'Saving');
   assert.equal(actionStatusText({...status,pending:1},options),'Syncing changes…');
   assert.equal(actionStatusText(status,{...options,viewDirty:true}),'Syncing changes…');
   assert.equal(actionStatusText({...status,recovery:0},{...options,online:false}),'Collaboration reconnecting');
+});
+
+test('both labels refuse saved claim for scoped recovery or unjournaled local DNA',()=>{
+ const identity={workspaceId:'a',userId:'u'},status={pending:0,recovery:2,recoveryIdentity:identity};
+ for(const footer of [false,true]){
+  const options={identity,footer,online:true};
+  assert.equal(actionStatusText(status,options),'Sync pending · 2 local operation(s)');
+  const clean={...status,recovery:0};
+  assert.equal(actionStatusText(clean,{...options,draftPending:true}),'Sync pending · unsynced local DNA');
+  assert.equal(actionStatusText(clean,{...options,draftPending:true,networkOnline:false}),'Offline · unsynced local DNA');
+  assert.equal(actionStatusText(clean,{...options,draftPending:true,busy:'Saving'}),'Saving');
+  assert.equal(actionStatusText({...clean,pending:1},{...options,draftPending:true}),'Syncing changes…');
+  assert.equal(actionStatusText(clean,{...options,draftPending:false}),'Live · all changes saved');
+  assert.equal(actionStatusText(status,{...options,identity:{workspaceId:'b',userId:'u'}}),'Live · all changes saved');
+  assert.equal(actionStatusText(status,{...options,identity:{workspaceId:'a',userId:'other'}}),'Live · all changes saved');
+ }
+});
+
+test('mounted header/footer agree through memory-only draft, recovery, owner switch and restored clear',async()=>{
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const a={workspaceId:'a',userId:'u'},b={workspaceId:'b',userId:'u'};let identity=a;
+ const store=createActionStatus(()=>identity),visible={};
+ function Label({footer,draftPending,owner}){visible[footer?'footer':'header']=ActionStatusText({store,identity:owner,draftPending,footer,online:true});return null;}
+ function Parent({draftPending=false}){return React.createElement(React.Fragment,null,[false,true].map(footer=>React.createElement(Label,{key:String(footer),footer,draftPending,owner:identity})));}
+ const canvas={width:10,height:10},root=createRoot(canvas);
+ const draw=draftPending=>act(async()=>root.render(React.createElement(Parent,{draftPending})));
+ const both=expected=>{assert.equal(visible.header,expected);assert.equal(visible.footer,expected);};
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
+  await draw(true);both('Sync pending · unsynced local DNA');
+  await act(async()=>store.setRecovery(1,a));both('Sync pending · 1 local operation(s)');
+  await draw(false);both('Sync pending · 1 local operation(s)');
+  identity=b;await draw(false);both('Live · all changes saved');
+  await act(async()=>store.setRecovery(0,a));both('Live · all changes saved');
+  identity=a;await draw(false);both('Sync pending · 1 local operation(s)');
+  await act(async()=>store.setRecovery(0,a));both('Live · all changes saved');
+ }finally{await act(async()=>root.unmount());}
 });
 
 test('mounted recovery subscriber updates without rerendering its App-like parent, and disposes',async()=>{

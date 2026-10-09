@@ -1589,7 +1589,7 @@ export default function App() {
             </select>
             <div className="collection-status">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              <ActionStatusText store={actionStatus} busy={busy} viewDirtyRef={viewDirty} online={online}/>
+              <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online}/>
             </div>
           </div>
           <div className="panel-header"><h3><Layers size={14} /> Scene collection</h3><button aria-label="Close workspace controls" onClick={() => setMenuOpen(false)}><X size={14} /></button></div>
@@ -2759,7 +2759,7 @@ export default function App() {
           <footer className="app-footer studio-statusbar">
             <span className="save-state">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              <ActionStatusText store={actionStatus} identity={statusIdentity.current} busy={busy} viewDirtyRef={viewDirty} online={online} footer/>
+              <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} footer/>
             </span>
             <span>
               {state.source === "SIMULATED" ? (state.syntheticReference?.unknownSequence ? "SIMULATED · unknown sequence shown as N" : "SIMULATED · synthetic sequence") : state.genome === "custom" ? "Project sequence · custom coordinates" : "UCSC reference data · source evidence mapped to working copies"} · Schematic

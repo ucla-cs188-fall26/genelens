@@ -29,10 +29,11 @@ export function createActionStatus(currentIdentity=()=>null) {
 function sameStatusIdentity(a,b){return (a?.workspaceId??null)===(b?.workspaceId??null)&&(a?.userId??null)===(b?.userId??null);}
 export function recoveryFor(snapshot,identity){return sameStatusIdentity(snapshot.recoveryIdentity,identity)?snapshot.recovery:0;}
 
-export function actionStatusText(snapshot,{busy,viewDirty,online,networkOnline=true,footer=false,identity}) {
+export function actionStatusText(snapshot,{busy,viewDirty,online,networkOnline=true,footer=false,identity,draftPending=false}) {
   const {pending}=snapshot,recovery=recoveryFor(snapshot,identity);
   if(busy||pending||viewDirty)return busy||'Syncing changes…';
-  if(footer&&recovery)return `${networkOnline?'Sync pending':'Offline'} · ${recovery} local operation(s)`;
+  if(recovery)return `${networkOnline?'Sync pending':'Offline'} · ${recovery} local operation(s)`;
+  if(draftPending)return `${networkOnline?'Sync pending':'Offline'} · unsynced local DNA`;
   if(online)return 'Live · all changes saved';
   return footer?'Collaboration reconnecting':'Reconnecting collaboration…';
 }
