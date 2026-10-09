@@ -1,0 +1,48 @@
+Compact frame trace9637db9 (2026-10-09)
+
+Report test-results/v4-compositorcompact-Bkje5SOr-9637db9-report.json.
+17,953,349bytes,EOF/no truncation/loss/errors. Exact assets index-Bkje5SOr.js,
+GenomeScene-Cy7BaCRV.js; snapshot0cb73273321848c0ac74866a59b87b48.
+All offsets below relative trusted-event mark biolens-operation:Immersive-key-0,
+trace ts469835152828us,pid38260,main tid43676,compositor tid51692.
+Mark records eventTime6953.9ms/now6954ms. Keydown EventTiming120ms rounded.
+
+Input RunTask spans approximately-0.07..38.91ms. keydown9.55ms; input22.94ms
+nested within keypress/textInput (do not add nested durations). Several layout
+passes total about3.3ms during input. Subsequent paint/frame task38.94..49.06ms:
+Paint2.12ms,Layerize1.85ms,Commit0.91ms. Transitionend callbacks occur around41ms;
+their presence alone does not identify the cause of latency.
+
+Exact matched flow: SubmitCompositorFrameToPresentationCompositorFrame category
+cc,benchmark,disabled-by-default-devtools.timeline.frame,pid38260,id2.local0x44
+and0x1,begin+51.420/end+117.347ms (65.927ms). Mirrored category
+cc,benchmark,input,input.scrolling id0x2a has identical endpoints. EventTiming
+input/beforeinput/keyup entries end+117.347ms too. DrawFrame419+51.51ms and
+420+54.87ms do not imply that relevant frame was presented immediately.
+These flow durations describe browser tracing, not independently measured photons
+or proof of GPU bottleneck. Category aliases/duplicate flows must not be summed.
+
+Unlike earlier CPU-profile run, main thread is busy during this interval:
+compact API request38260.58 finishes+50.84ms,decoded498bytes. RunTask50.882..
+81.465ms includes FunctionCall53.039..67.577(14.538ms) and67.895..80.326
+(12.431ms). Exact bundle49:138017 is React root-schedule microtask callback
+_v(){Xv(function(){...ig()})}; these are inclusive React root flushes, not App
+self time. Further work82.017..91.861,96.454..104.375,106.807..111.978,
+113.884..120.187ms includes Scheduler pe() callbacks (bundle26:1394).
+The trace alone does not split component render/effect self time.
+
+Existing PHASE evidence independently showed accept then passive ack-draft-clear
+producing another App/scene commit. Concrete candidate for controlled next work:
+batch exact owner+sequence acknowledgment draft cleanup with accepted workspace
+publication, avoiding passive second root update while preserving unresolved,
+newer and foreign-owner drafts. Must test actual lifecycle/operation ordering;
+do not assert the full12.431ms belongs to that effect without direct attribution.
+No runtime changes made by this analysis.
+
+Discovery metadata says cc/viz/gpu exact names absent, but trace actually includes
+cc composite categories listed above, enabled by existing timeline categories.
+Raw Tracing.getCategories response was not saved; cannot conclude tags unsupported.
+Next discovery implementation should distinguish exact category group strings
+from comma-delimited tags and retain bounded raw discovery evidence if requested.
+This complete base trace already provides useful compositor flow; no new capture
+is required merely to prove cc presence. Instrumented run is not acceptance.
