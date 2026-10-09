@@ -17,6 +17,18 @@ Full402 census90020 is running across92 files/23 fresh-server partitions on
 frozen72b4ee1; no full pass is claimed before terminal/strict unique-case audit.
 Reports v4-full-C4pS-BvV-72b4ee1-partN-report.json. The current runtime has not
 received a new quiet latency capture; measured7050 results below remain failing.
+Interim census finding: part4 endpoint-handle drag assertion failed (native
+selection length remained4 rather than increasing); the original report is
+retained. Cause is under investigation, not classified as a fixture issue.
+The unchanged census continues; partial results do not establish a full pass.
+
+New source audit contradicts complete AUT08 acceptance: ImportPreview parses
+against the browsed assembly, but import-tracks reparses against working DNA's
+assembly and silently filters other contigs. A stable workspace revision does
+not prevent this mismatch. A source-bound preview/commit contract and complete
+multi-contig retention are being implemented, including source isolation for
+rendering, edit projection, transcript context and variant analysis. No corrected
+runtime or verification is claimed yet.
 
 Earlier runtime7050a64 adds AUT18 source-bound selected primer-pair presentation
 and isolated lens anchor positioning. Full Node811/811 pass5039.8591ms after
@@ -133,8 +145,10 @@ AC06 AUT06 I/D — Bounded completion/retry and honest coverage:
   tests/evidence-completion/cache/broker, v4-evidence-archive.
 AC07 AUT07 I/D — Explicit compatible scale locks and signed/zero/missing values:
   v4-transcripts-scales, v4-reference-records, v4-evidence-archive.
-AC08 AUT08 I/D — Detected/staged imports, ambiguity and explicit application:
+AC08 AUT08 I/P — Detected/staged imports, ambiguity and explicit application:
   v4-import-staging, v4-continuity, tests/import-detection/evidence-import.
+  OPEN: browsed-versus-working assembly mismatch and silent other-contig loss;
+  prior tests do not cover this contract. See current source-audit finding above.
 AC09 AUT09 I/D — Native/scene selection ownership and first-character behavior:
   scene-selection, inline-editor, editor-boundaries, v4-gesture-matrix.
   Native-selection diagnostic on3f has four complete programmatic range cases
