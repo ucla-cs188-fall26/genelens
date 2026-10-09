@@ -204,7 +204,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     recordDiagnosticTrigger(globalThis.window,'editor-prepare-end');
     analysisDraft.current=draft;
     recordDiagnosticTrigger(globalThis.window,'editor-draft-publication');
-    onDraft?.({...draft,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending'});
+    onDraft?.({...draft,operationId,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending'});
     pending.current++;
     recordDiagnosticTrigger(globalThis.window,'editor-saving');
     setSaving(pending.current);

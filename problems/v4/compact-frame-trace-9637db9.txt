@@ -46,3 +46,16 @@ Next discovery implementation should distinguish exact category group strings
 from comma-delimited tags and retain bounded raw discovery evidence if requested.
 This complete base trace already provides useful compositor flow; no new capture
 is required merely to prove cc presence. Instrumented run is not acceptance.
+
+Implemented candidate: accepted workspace publication now batches functional
+local-draft cleanup alongside setWork. Exact owner/locus/sequence must match.
+Native draft includes its already-existing canonical operationId; cleanup also
+requires that ID equal accepted sequenceRevision.id. This avoids mistaking an
+earlier equal-text acknowledgment for a newer queued edit. Draft parentId is NOT
+used: second pending draft points to draft UUID while durable parent uses eventID.
+Legacy/recovered drafts without operationId keep exact-content matching behavior.
+Passive fallback retains existing workspace-switch cleanup; recovery journals,
+durable draft storage and actual edit dispatch are untouched. Stale accept branch
+does not publish or clean anything. Tests cover three queued edits/final ack,
+same-text older ack, foreign owner/locus, stale accept and real mounted batching
+(production publication snippet, inert renderer). No latency improvement claimed.

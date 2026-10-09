@@ -11,6 +11,7 @@ import {useReducedMotion} from './use-reduced-motion.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
+import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
@@ -283,7 +284,7 @@ export default function App() {
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
   const readOnlyProject = !!navigationPreview || !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
-  useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||work?.state.sequence===localDraft.sequence)){recordDiagnosticTrigger(globalThis.window,'ack-draft-clear');setLocalDraft(null);}},[work?.id,work?.state.sequence,localDraft]);
+  useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||acknowledgedLocalDraft(localDraft,work)===null)){recordDiagnosticTrigger(globalThis.window,'ack-draft-clear');setLocalDraft(previous=>previous?.owner!==work?.id?null:acknowledgedLocalDraft(previous,work));}},[work?.id,work?.state.sequence,work?.state.sequenceRevision?.id,localDraft]);
   // Publish a newly opened workspace immediately. Caret/selection changes use
   // the existing debounced position save below, not a synchronous duplicate
   // write of this unchanged workspace identifier on every key event.
@@ -470,6 +471,7 @@ export default function App() {
         setInteractionMode("orbit");
       }
       workRef.current = w;
+      setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));
       setWork(w);
       if (viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
