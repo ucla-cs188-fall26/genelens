@@ -42,3 +42,14 @@ corrects both; all14job-service tests pass99.4765ms, full610Node pass4761.4886ms
 No scientific submission, polling authorization or saved job identity is changed.
 Combined browser verification remains required on the be25a4a build, which
 passes19.20seconds: index-C2g4u6dt / GenomeScene-BwfUcPu5.
+
+Verified resolution on the combined fix
+test-results/v4-jobsfixed-C2g4u6dt-be25a4a-report.json records4/4passed,
+13.11893seconds, zero skips/unexpected/flaky. Both layouts now complete the
+unchanged lost-acknowledgment same-ID recovery, exact stored export, backward
+history seeks and delayed-live-completion isolation checks without page errors.
+The previous field-only run remains0/4failed106.032133seconds in
+test-results/v4-storefixed-DU0Xm0ym-ba2fe6d-report.json. It is not relabeled a pass.
+Independent review of both changes also passed26focused notification/store/
+ownership/job tests and found no confirmed regression. This resolves the tested
+replay crash; it does not certify all tools, all device behavior or performance.
