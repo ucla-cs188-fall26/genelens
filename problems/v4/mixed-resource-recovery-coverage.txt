@@ -72,3 +72,35 @@ no source retry loop, not internal tile-cache byte occupancy/eviction (covered
 separately by EvidenceCache unit tests). Even the opt-in twenty-minute run is not an all-day
 session, exhaustive feature matrix, minimum-device benchmark or real-user pilot.
 Only actual execution by the coordinated browser runner can establish a pass.
+
+Strengthened methodology (new execution required; prior passes do not cover it):
+- Partial samples and current phase/error are attached in finally, including
+  failure before cycles complete. Timer APIs are restored without cancelling
+  application-owned work. Setup import failures before instrumentation remain
+  ordinary test errors, not a claimed sampled mixed session.
+- Active timer records include exact lifetime ID, creation phase/callsite,
+  delay and nominal earliest due time. Native clamping/throttling means this
+  nominal time is not a promise to fire then. Inventory caps at1000 live records;
+  any dropped inventory invalidates the bound assertion. Stack collection is
+  test instrumentation, not an uninstrumented performance measurement.
+- Compare closed-panel intervals separately by layout after two samples of
+  each layout warmup. Same callsite+delay replacement handles are allowed;
+  added simultaneous recurring timers at that site fail. Exact surviving,
+  added and removed IDs remain in the report. This distinguishes reconnection
+  replacement from accumulation without requiring a never-changing handle.
+- Existing +2/+12 timer and +16 GPU thresholds remain historical regression
+  ceilings, not justified runtime capacity limits. Per-layout first/last/peak
+  geometry/texture/program values and non-GC-normalized heap observations are
+  reported separately. No heap acceptance or all-allocation reclamation claim.
+  An all-sampled-cycle summary additionally preserves warmup peaks; neither
+  summary covers unsampled setup or claims the true absolute peak. Timer stack
+  and callback bookkeeping overhead invalidate performance certification from
+  this instrumented resource workflow, irrespective of passing resource gates.
+- Each successful failed-save recovery must remove this workspace's retained
+  native editor recovery journal. After the mixed phase, a real reload must
+  preserve exact manually supplied motif input; this is distinct from merely
+  retaining it across mounted tool switches. Reload precedes fallback check.
+- Fixed96bp viewport still does not observe live tile eviction or React/store
+  subscriber counts. EvidenceCache entry/byte-budget tests, workspace-field
+  listener/retention tests, and workspace-jobs monitor/subscriber lifecycle
+  tests are separate deterministic evidence, not secretly browser assertions.
