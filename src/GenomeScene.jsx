@@ -726,9 +726,14 @@ function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSe
     </Html>
   </group>;
 }
-function CameraFraming({ level, savedCamera, controls,contentExtent=6,dockOpen=false,dockHeight=28 }) {
+function CameraFraming({ level, savedCamera, controls, gesture,contentExtent=6,dockOpen=false,dockHeight=28 }) {
   const { camera, size } = useThree();
+  const framedLevel=useRef(level);
   useLayoutEffect(() => {
+    // Live controls own the pose until pointer release. React snapshots can lag
+    // a frame and evidence arrival can change extent during the same drag.
+    if(framedLevel.current!==level){framedLevel.current=level;gesture.current=false;}
+    if(gesture.current)return;
     const aspect=Math.max(.2,size.width/Math.max(1,size.height));
     const distance=Math.max(level==="genome"?32:19,(contentExtent+.5)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),12.5/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));
     const valid=savedCamera?.position?.length===3&&savedCamera?.target?.length===3&&
@@ -813,7 +818,6 @@ export default function GenomeScene(props) {
       <ambientLight intensity={1.1} />
       <directionalLight position={[8, 10, 12]} intensity={2.2} />
       <directionalLight position={[-10,-3,5]} color="#b0c9ed" intensity={.65}/>
-      <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} dockOpen={props.view.dockOpen} dockHeight={props.view.dockHeight} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
       <group scale={[props.strand==="-"&&level==="sequence"?-1:1,1,1]}>
       {level === "genome" ? (
         <Chromosomes {...props} />
@@ -862,6 +866,7 @@ export default function GenomeScene(props) {
         enableDamping={false}
         mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN }}
       />
+      <CameraFraming level={level} savedCamera={props.view.camera} controls={controls} gesture={cameraGesture} dockOpen={props.view.dockOpen} dockHeight={props.view.dockHeight} contentExtent={props.geneView?Math.max(6,3.2+(props.data?.tracks||[]).filter(track=>track.kind!=="genes"&&props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).length*.72):6}/>
     </Canvas>
     </HtmlPortalContext.Provider>
   );

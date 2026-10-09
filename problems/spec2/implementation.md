@@ -23,6 +23,12 @@ Source: `specs/spec2.txt`. Branch: `feature/spec2-implementation`, based on the 
 
 ## Acceptance evidence
 
+### Camera jitter and saved-state audit
+
+Right-held vertical panning at gene scale reproduced a roughly 51-pixel label snap when late evidence changed framing extent. Camera framing now defers to live controls during a gesture; explicit semantic-level changes reset gesture ownership. A second regression found a roughly 214-pixel reload jump because framing restored the camera before OrbitControls had its target reference. Framing now runs after controls mount. The mocked native-production camera test verifies late evidence/stale acknowledgements, monotonic diagonal movement, and saved pose restoration within 3 pixels. No user workspace mutations were required by these tests.
+
+A read-only audit of the running store found no invalid coordinate/view values, sequence alphabets, segment lengths, project anchors, or event/revision counts in 271 workspaces. Browsing away from the opened working copy is valid; Home / View → Frame opened DNA returns without resetting edits. A separate unresolved performance concern is whole-store synchronous serialization: the roughly 145 MB store took about 716 ms to stringify in one local measurement. This can delay saves/API responses; it is not evidence of corrupt data and does not justify deleting workspaces. Persistence optimization remains separate from the camera fixes.
+
 Automated evidence is being accumulated against A01–A20. Exact-coordinate tests cover reverse insertion (`AACG` to `AAGTCG`), endpoint affinity, equal and unequal replacements, deleted targets, split reference exons, and safe undo around another actor's edit. Isolated API tests cover preserved conflict proposals, explicit resolution, read-only roles and copies, stale pin rejection, and project roundtrips with pins, sketches and undo history.
 
 Browser acceptance uses explicit synthetic custom sequences so it can test interaction independently of upstream availability. Real UCSC behavior is separately checked by bounded adapter tests. Screenshots and browser results will be recorded after the final integration run.
