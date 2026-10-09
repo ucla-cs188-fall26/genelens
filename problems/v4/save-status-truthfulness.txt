@@ -1,0 +1,30 @@
+Save-status truthfulness, 2026-10-09
+
+Observed in original v4-batchfocus-C8eAhSmT-60fe9cc quota-discard screenshot:
+ workspace header says "Live - all changes saved" while footer reports one local
+ pending operation and editor shows failed synchronization/memory-only recovery.
+ Root inspected the screenshot at test-results/v4-batchfocus-C8eAhSmT-60fe9cc/
+ v4-draft-batch-publication-29151-context-without-a-DNA-write/test-failed-1.png.
+ The failed browser assertion itself was a separate fixture sidebar occlusion;
+ this status contradiction is an independent product defect visible in that image.
+
+Source causes: header omitted the current recovery identity; actionStatusText
+ considered scoped recovery only for footer=true. Neither label considered
+ the existing pending working-DNA-draft state if no journal operation remained.
+
+Runtimee8d44f4 passes identity and draftPending to both labels. Both show scoped
+ recovery pending, or unsynced local DNA when applicable, before claiming saved.
+ Existing busy/pending/view precedence and offline wording remain. No journal,
+ retry, scientific operation, draft discard or cancellation behavior is changed.
+
+Eight focused unit/mounted tests pass: author175.9426ms, root1071.5504ms.
+ Cover current workspace/user scope, memory-only draft with zero recovery,
+ restored clear state and live dirty/network reads. Render subscriptions remain
+ confined to status consumers. Source reviewed; no browser verification yet.
+
+Current C8eAhSmT/60fe focus and quiet timing exclude this later status change.
+ Test fixture correction9e803e1 only closes Workspace controls normally after
+ archive download; it does not alter runtime, force clicks or weaken assertions.
+ Original focus21passes/2blocked-discard failures remains preserved; corrected
+ focus23 now passes. Status-specific browser assertions and full build follow
+ the current isolated timing window.
