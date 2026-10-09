@@ -125,6 +125,8 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   if (await page.getByRole("button", { name: "Dismiss notice" }).isVisible())
     await page.getByRole("button", { name: "Dismiss notice" }).click();
   await page.getByRole("button", { name: "Restore this version" }).click();
+  await expect(page.getByRole("dialog", { name: "Preview version restoration" })).toContainText("Existing history and named versions will remain available");
+  await page.getByRole("button", { name: "Confirm restoration", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Version restored");
   await page.getByLabel("Replay speed").selectOption("1");
   await page.getByRole("button", { name: "Play replay" }).click();
@@ -212,7 +214,11 @@ test("gene and chromosome search navigate to appropriate scales", async ({
     .click();
   expect((await chromosomeSearch).ok()).toBeTruthy();
   await expect(page.locator(".search-results button").first()).toContainText("Genomic coordinates");
+  const chromosomeLoad=page.waitForResponse(response=>response.url().endsWith('/events')&&response.request().method()==='POST'&&response.request().postDataJSON()?.type==='load'&&response.request().postDataJSON()?.payload?.overview===true);
   await page.locator(".search-results button").first().click();
+  const loaded=await chromosomeLoad;
+  const loadResult=await loaded.json();
+  expect(loaded.ok(),JSON.stringify({request:loaded.request().postDataJSON(),error:loadResult.error})).toBeTruthy();
   await expect(page.locator(".scene-heading")).toContainText(
     "WHOLE CHROMOSOME",
   );

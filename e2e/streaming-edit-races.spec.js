@@ -65,8 +65,8 @@ test("queued typing stops instead of applying stale coordinates after a collabor
   const gate = new Promise(resolve => { release = resolve; });
   await mock(page, work, { events: async route => {
     const body = route.request().postDataJSON();
-    requests.push(body);
-    if (requests.length === 1) {
+    if(body.type==='edit')requests.push(body);
+    if (body.type==='edit'&&requests.length === 1) {
       await gate;
       record(work, { id: "remote-insertion", type: "edit", revision: work.revision, payload: { start: 0, end: 0, sequence: "C" } });
     }
@@ -84,7 +84,8 @@ test("queued typing stops instead of applying stale coordinates after a collabor
   release();
   await expect(page.getByText("DNA changed while typing. Your draft is retained for conflict review.", { exact: true })).toBeVisible();
   await expect(page.locator(".inline-editor-heading")).not.toContainText("Saving edits");
-  await expect(editor).toHaveValue("CAT" + "A".repeat(119));
+  await expect(editor).toHaveValue("ATG" + "A".repeat(119));
+  await expect(editor).toHaveAttribute("readonly", "");
   expect(requests).toHaveLength(1);
   expect(work.state.sequence).toBe("CAT" + "A".repeat(119));
 });

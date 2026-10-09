@@ -56,6 +56,10 @@
 .spec2-app[data-theme="light"] :is(.studio-modebar,.studio-toolrail,.view-footer,.inline-sequence-editor,.dock-header,.viewer-toolbar,.search-form,.search-results,.annotation-help,.replay-controls,.sidebar,.lod-switch) { background: #edf2f7; color: #182331; border-color: #97a4b3; }
 .spec2-app[data-theme="light"] :is(.app-footer,.studio-statusbar) { background: #edf2f7; color: #334155; border-color: #97a4b3; }
 .spec2-app[data-theme="light"] :is(.zoom-level,.viewer-toolbar strong,.dock-header strong,.scene-status) { color: #334155; }
+.spec2-app[data-theme="light"] .viewer-tabs .active { color: #334155; }
+.named-versions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.named-versions input { width: 180px; }
+@media (min-width: 900px) { .spec2-app .scene-with-dock .genome-context { top: 14px; left: auto; right: 16px; } }
 .spec2-app[data-theme="light"] :is(.studio-menubar summary,.scene-heading,.scene-heading .eyebrow,.scene-live,.viewer-title,.viewport-interaction-mode,.genome-context summary,.inline-editor-heading,.studio-session-label,.studio-project-name,.breadcrumb,.viewport-title,.viewport-title h1,.region-summary strong,.studio-statusbar,.dock-header,.base-legend,.legend-detail,.viewport-title .region-summary strong) { color: #334155; }
 .spec2-app[data-theme="light"] .studio-menubar summary:hover,.spec2-app[data-theme="light"] .studio-menubar details[open] > summary { color: #0f172a; background: #dbe4ee; }
 .spec2-app[data-theme="light"] button.active,.spec2-app[data-theme="light"] button[aria-pressed="true"] { color: #40270e; background: #f8d8ac; border-color: #a66c29; }

@@ -17,6 +17,9 @@ const colors = {
 };
 const INSTANCE_CAPACITY = 384;
 const BASE_GLYPHS="ACGTRYSWKMBDHVN";
+// Three's raycaster does not exclude invisible objects automatically.
+// Hidden precision targets must never occlude a visible evidence object.
+function visibleInstanceRaycast(raycaster,hits){if(this.visible)THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);}
 const HtmlPortalContext=createContext(null);
 function Html({style,...props}){
   const portal=useContext(HtmlPortalContext);
@@ -41,14 +44,16 @@ function OverflowChoice({records,label,onSelect,onNavigate}){
     onSelect(feature);onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2));
   }}><option value="">Choose record to focus</option>{records.slice(current*100,(current+1)*100).map((record,index)=><option key={index+current*100} value={index+current*100}>{record.name||record.kind||"Record"} · {record.start+1}–{record.end}</option>)}</select>{pageCount>1&&<span><button disabled={current===0} aria-label="Previous overflow records" onClick={()=>setPage(current-1)}>Previous</button> {current+1}/{pageCount} <button disabled={current>=pageCount-1} aria-label="Next overflow records" onClick={()=>setPage(current+1)}>Next</button></span>}</label>;
 }
-function EvidenceLanes({tracks,onSelect,onHover,onNavigate,min,max,center,span,baseY=-3,rowSpacing=.8}){
+function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const [pinned,setPinned]=useState([]);
   const scaled=useMemo(()=>{
     const groups=new Map();
     for(const track of tracks)if(track.signal&&track.units){const key=`${track.kind}:${track.units}:${track.transform||"linear"}`;groups.set(key,Math.max(groups.get(key)||0,track.maximum||0));}
     return tracks.map(track=>track.signal&&track.units?{...track,maximum:groups.get(`${track.kind}:${track.units}:${track.transform||"linear"}`),sharedScale:true}:track);
   },[tracks]);
-  const expanded=scaled.filter((track,index)=>index<3||pinned.includes(track.id)),collapsed=scaled.filter(track=>!expanded.includes(track));
+  const active=scaled.find(track=>track.id===selectedFeature?.track);
+  const defaultTracks=(active?[active,...scaled.filter(track=>track!==active)]:scaled).slice(0,3);
+  const expanded=scaled.filter(track=>defaultTracks.includes(track)||pinned.includes(track.id)),collapsed=scaled.filter(track=>!expanded.includes(track));
   return <group>
     {expanded.map((track,row)=><group key={track.id}>
       <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
@@ -102,7 +107,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
         <Html position={[x(Math.min(max,gene.end)),-.45,.4]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8999a6"}}>Gene span {(gene.start+1).toLocaleString()}–{gene.end.toLocaleString()} bp{visible.length>=128?" · exon detail capped at 128":""}</Html>
       </group>;
     })}
-    <EvidenceLanes tracks={tracks} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
+    <EvidenceLanes tracks={tracks} selectedFeature={selectedFeature} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
     {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
       const start=Math.max(min,annotation.start+state.start),end=Math.min(max,annotation.end+state.start);
       return <group key={annotation.renderKey||annotation.id} position={[(x(start)+x(end))/2,3.45,0]}>
@@ -116,6 +121,17 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
 }
 function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark" }) {
   const bonds=useRef(),sugars=useRef(),letters=useRef(),pickTargets=useRef();
+  const {camera,size}=useThree();
+  const projection=useMemo(()=>[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],[]);
+  useFrame(()=>{
+    if(!letters.current||points.length<2)return;
+    const [a,b,c]=projection,scale=Math.min(3,72/Math.max(1,points.length));
+    a.set(points[0].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld).project(camera);
+    b.set(points[1].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld).project(camera);
+    c.set(points[0].x,1.8*radialScale+.29*scale,0).applyMatrix4(letters.current.matrixWorld).project(camera);
+    const spacing=Math.hypot((b.x-a.x)*size.width/2,(b.y-a.y)*size.height/2),height=Math.hypot((c.x-a.x)*size.width/2,(c.y-a.y)*size.height/2);
+    letters.current.visible=Boolean(labels&&spacing>=12&&height>=12);
+  });
   const selectionDrag=useRef(null);
   useLayoutEffect(()=>{onHover(null);},[points,onHover]);
   const atlas=useMemo(()=>{
@@ -222,16 +238,16 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
     {/* Selection targets cover each base's column, not only its tiny bond.
         This makes an initial drag reliable without requiring a preparatory click. */}
     <instancedMesh ref={pickTargets} args={[undefined,undefined,INSTANCE_CAPACITY]}
-      visible={interactionMode==="select"&&detailed} {...interaction}>
+      visible={interactionMode==="select"&&detailed} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}>
       <boxGeometry args={[1,1,1]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
     </instancedMesh>
-    <instancedMesh ref={bonds} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={!skeleton} {...interaction}>
+    <instancedMesh ref={bonds} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={!skeleton} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}>
       <cylinderGeometry args={[1,1,1,6]}/><meshStandardMaterial/>
     </instancedMesh>
-    <instancedMesh ref={sugars} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={detailed} {...interaction}>
+    <instancedMesh ref={sugars} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={detailed} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}>
       <sphereGeometry args={[.13,10,8]}/><meshStandardMaterial roughness={.4}/>
     </instancedMesh>
-    <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} {...interaction}/>
+    <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}/>
   </group>;
 }
 function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
@@ -412,6 +428,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
                 }}
               >
                 <mesh
+                  userData={{genomicTarget:"evidence"}}
                   position={[0, 0.5, -0.3]}
                   scale={[Math.max(0.7, width / 2), 1.7, 1.3]}
                 >
@@ -463,7 +480,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":detail.labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
       </Html>
       {geneMarkers.map((gene,index)=><GeneSpanMarker key={gene.name} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
-      <EvidenceLanes tracks={projectedTracks} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
+      <EvidenceLanes tracks={projectedTracks} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
       {state.annotations
         .flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`})))
         .filter((a) => !a.hidden&&a.status!=="resolved"&&(!a.kind||a.kind==="highlight")&&a.end + state.start > min && a.start + state.start < max)

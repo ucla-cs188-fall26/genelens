@@ -7,12 +7,15 @@ Source: `specs/spec2.txt`. Branch: `feature/spec2-implementation`, based on the 
 - Canonical zero-based, half-open interval and boundary identities; IUPAC DNA and reverse-complement input; persistent sequence segments with separate reference mapping.
 - Annotation affinity, retained deleted targets, split mappings, explicit reanchoring, lifecycle operations, vector locus sketches, and separate view sketches.
 - Authored inverse operations, grouped typing undo/redo, explicit overlapping-edit proposals and resolution history, viewer/editor roles, editable copies, separate document/presentation indexes, and periodic snapshots.
+- Named version bookmarks persist with validated history targets. Restoring a prior version first opens a non-mutating preview; confirmation records a new restore event rather than deleting later history.
 - Native local sequence lens, conventional editor using the same range and strand, bulk-edit preview, draft recovery on failed saves, exact coordinate alternatives, and keyboard feature inspection.
-- Scene gesture ownership, base-density precision threshold, snapped boundary preview, pin drag/click, locus-plane sketch capture, anchored record cards, reverse display, and graphics-loss conventional access.
+- Scene gesture ownership, base-density precision threshold, snapped boundary preview, pin drag/click, locus-plane sketch capture, anchored record cards, reverse display, and graphics-loss conventional access. Endpoint handles, explicit overlap choices, two expanded comparison cards with a bounded stack, Face sketch to view, and whole-sketch erasure are available.
+- Scene evidence defaults to one active layer plus two context layers. Additional enabled layers remain labeled summaries and can explicitly expand. Compatible declared units/kind/transformation share quantitative scales; unknown units remain explicitly independent. Additional lane expansion is local scene presentation state, not a persisted workspace preference.
 - Discoverable track compatibility catalog, supported gene/interval/signal families, signed signal baseline, missing-value gaps, stable record IDs, provenance, central request pacing, deduplication, backoff, and explicit partial data.
 - FASTA, BED, GFF3/GTF interval and project import previews; FASTA/BED export; project history validation and regenerated inverse metadata on import.
 - BED annotation export maps stable surviving fragments to reference coordinates, preserving replacement gaps. Inserted or custom annotations use an explicitly named project contig with local coordinates. VCF export represents a verified linear reference window as one complex allele; it does not infer genotypes or decompose linked changes into independent calls.
 - Immutable analysis input manifests with content hashes, independent execution/freshness state, stale proposal gates, original-input exports, cancellable research jobs, and explicitly synthetic Nanopore scene publication.
+- Compact save acknowledgements preserve structural sharing, while complete presentation comparison prevents an older acknowledgement from overwriting newer pinned cards or layout. The saved indicator waits for pending actions and dirty presentation state. Superseded gene loads cannot overwrite a newer chromosome navigation.
 
 ## Acceptance evidence
 
@@ -29,7 +32,7 @@ This table identifies existing checks, not a blanket pass result. A passing indi
 | A01 Fresh workspace | `tests/demonstration.test.js`, `tests/demonstration-routes.test.js`, `e2e/scene-workspace.spec.js` | Offline bundled reference integrity and shell composition; final source-date presentation and control occlusion measurement remain separate checks. |
 | A02 Ambiguous search | `e2e/workspace.spec.js`, UCSC search adapter | Existing search navigation; exhaustive ambiguous gene/transcript keyboard choice scenario is not established by adapter tests. |
 | A03 Zoom/rotate identity | `tests/coordinate-model.test.js`, `e2e/spec2-immersive.spec.js`, `e2e/replay.spec.js` | Canonical identities, retained sketches and pointer-centered genomic zoom; every semantic transition requires explicit visual verification. |
-| A04 Supported evidence inspection | `tests/evidence-import.test.js`, `tests/track-projection.test.js`, `e2e/spec2-immersive.spec.js`, `e2e/genomic-context.spec.js` | Exact raw fields, signed signal and scene cards; specialized unsupported families are outside claimed support. Dense overflow access in every scene mode remains an audit item. |
+| A04 Supported evidence inspection | `tests/evidence-import.test.js`, `tests/track-projection.test.js`, `e2e/spec2-immersive.spec.js`, `e2e/genomic-context.spec.js` | Exact raw fields, signed signal and scene cards; specialized unsupported families are outside claimed support. Gene and sequence modes now provide paginated overflow record choices with spatial focus and retain selected records within bounded geometry. Exhaustive keyboard traversal of every overflow page is not yet an automated acceptance scenario. |
 | A05 Boundary pin | `tests/coordinate-model.test.js`, `e2e/spec2-immersive.spec.js` | Numeric endpoints, snapped mouse boundaries and stable affinity. Verify all drag/click/key alternatives against the same target. |
 | A06 Exact interval | `e2e/scene-selection.spec.js`, `e2e/spec2-immersive.spec.js`, `tests/coordinate-model.test.js` | Actual mesh drag and endpoint handles; both presentations share the interval model. |
 | A07 Both-strand editing | `tests/coordinate-model.test.js`, `e2e/spec2-immersive.spec.js`, `e2e/inline-editor.spec.js` | Reverse-complement insertion, replacements, deletion and undo; complete keyboard/browser matrix remains broader than unit coverage. |
@@ -49,6 +52,24 @@ This table identifies existing checks, not a blanket pass result. A passing indi
 
 Performance budgets, the eight-participant study, controlled network timing, ten-minute resource soak and minimum hardware tier remain measurements, not outcomes inferred from this matrix.
 
+### Native-browser validation and performance
+
+The final unit suite passed **148 tests**, and the final production build passed. The first integrated production browser run executed 26 cases: **20 passed, 6 failed (9.5 minutes)**. The failures exposed invisible scene picking targets, stale presentation acknowledgements, and outdated legacy assertions/locators. This initial run is not represented as an all-pass suite.
+
+After corrections, the 14-case targeted production run passed **11 and failed 3 (6.3 minutes)**. Two remaining failures were legacy test assumptions: an upstream reference base was mistaken for editable project DNA, and a presentation save was counted as a DNA edit. The third exposed a real superseded gene-load/chromosome-navigation race. After correcting those assumptions and invalidating obsolete navigation, the final isolated retry passed **all 3 cases (54.8 seconds)**. Thus all 14 targeted scenarios have passing final evidence, but they were not rerun together as a single clean 14-case suite. A short retry that overlapped rebuilding `dist` was discarded because the test server temporarily had no `index.html`.
+
+The final targeted evidence includes real Cas9 mesh hover and anchored-card selection, automatic sequence drag/native editing, boundary pins, endpoint handles, Escape cancellation, saved sketch facing, signed evidence inspection, persistent comparison stacking, light/dock/context-loss behavior, named-version restore preview, collaboration conflict recovery, full workspace editing/account/collaboration, and an acknowledged rapid gene-to-chromosome navigation. The real selection retry reads the opened project's bounds before raycast scanning; it does not synthesize a selection or bypass the scene.
+
+The eight new immersive scenarios and two recovery/import scenarios use explicit synthetic fixtures. Nine of these ten passed in the first production run; the comparison-card case exposed the stale presentation acknowledgement race and passed the final targeted run after its fix. Named-version restore is an additional scenario. Locus-sketch persistence, reverse-complement insertion, failed-save replay, and worker import passed the first production run; the final targeted run did not redundantly rerun those four unchanged scenarios.
+
+The production performance case used Intel Iris Xe via Chromium ANGLE D3D11, at 1440 × 1000. Across 24 wheel events, the measured animation-callback interval averaged **16.6657 ms**, p95/max **16.8 ms**, with **zero intervals above 50 ms**. Sequence response was 15 ms and the separate evidence response 3,134 ms; quiet background requests and page errors were both zero. The first sequence probe took 1,256.6 ms, followed by cached probes of 5.94 and 3.48 ms. Exact observed values are in `benchmark-production.json`.
+
+The final repeat began at the corrected 72-base demonstration zoom and ended at 111 bases, crossing the sequence-detail threshold. It again averaged **16.6657 ms**, with p95 **16.7 ms**, maximum **16.8 ms**, and zero intervals above 50 ms. Sequence/evidence responses in that repeat took **2,253 / 4,398 ms**, demonstrating that source-loading latency varies despite smooth local interaction. The exact repeat is retained in the same JSON file.
+
+These are scheduling measurements, not GPU-presented frame measurements or a universal 60 FPS guarantee. The earlier development-mode sample averaged 46.409 ms during zoom; `benchmark-before.json` retains the rounded run notes. Development/Vite and production differ, so the two runs do **not** constitute a controlled causal before/after optimization comparison. Cold upstream latency, minimum hardware, prolonged memory/resource behavior and every camera interaction remain separate measurements.
+
+Production browser validation is opt-in: build first, then set `BIOLENS_E2E_PRODUCTION=1` and `BIOLENS_NATIVE_GPU=1` before running Playwright. The default development test configuration remains unchanged.
+
 ### Cached reference demonstration provenance
 
 `fixtures/hbb-hg38-ucsc.json` stores the public UCSC responses fetched on **2026-10-09 at 01:28 UTC** (8 October local Pacific time). A live assembly-scoped HBB search resolved curated RefSeq **NM_000518.5** to **hg38 chr11:[5225463,5227071)**, minus strand, three exons. The demonstration includes 96 flanking bases on either side, yielding the 1,800-base window **[5225367,5227167)**. It contains the actual reference DNA and all 1,800 returned one-base `phastCons100way` observations.
@@ -66,6 +87,7 @@ Provider data dates are **2025-08-13** for curated RefSeq and **2015-05-08** for
 - Synthetic Nanopore geometry is clipped to the published window while original source intervals remain in record details. This display clipping does not claim that the original read or hypothesis ended at the window boundary.
 - Genomic geometry is schematic. Simulated Nanopore windows contain explicitly unknown `N` bases and retain their synthetic identity; simulation output is not mapped onto a human assembly.
 - Conservative undo conflicts require review when a grouped transaction is interleaved with overlapping newer work.
+- Latest screenshots verify opaque local editing cards, readable light-theme geometry/footer and visible dock-safe working DNA. Minor light-theme toolbar/context placement polish remains: the left context/detail labels can overlap a few edge glyphs with a tall dock, though the native editor and its caret remain unobscured.
 - The eight-participant usability study, controlled network loading measurements, ten-minute resource soak, and cross-device minimum-tier benchmarks require their named measurements. Unit tests and screenshots do not establish those targets.
 
 ## Data documentation checked

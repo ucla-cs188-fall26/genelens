@@ -75,6 +75,7 @@ export const initialState = () => ({
   annotations: [],
   deletedAnnotations: [],
   conflictResolutions: [],
+  versionBookmarks: [],
   annotationLibrary: [],
   freeformAnnotations: [],
   tracks: [],
@@ -97,6 +98,22 @@ export function applyAction(state, action) {
     : structuredClone(state),
     p = action.payload || {};
   switch (action.type) {
+    case 'bookmark': {
+      if (typeof p.label !== 'string' || !p.label.trim() || p.label.length > 120) throw new Error('A version label must contain 1–120 characters.');
+      if (!Number.isSafeInteger(p.revision) || p.revision < 0) throw new Error('Invalid bookmark revision.');
+      const id = p.bookmarkId || action.id;
+      if (typeof id !== 'string' || !id || id.length > 100) throw new Error('Invalid bookmark identity.');
+      const bookmarks = s.versionBookmarks || [];
+      if (bookmarks.length >= 200) throw new Error('Maximum 200 named versions per project.');
+      if (bookmarks.some(bookmark => bookmark.id === id)) throw new Error('Version bookmark already exists.');
+      s.versionBookmarks = [...bookmarks, { id, label: p.label.trim(), revision: p.revision, author: action.userId, time: action.time }];
+      break;
+    }
+    case 'removeBookmark': {
+      if (!(s.versionBookmarks || []).some(bookmark => bookmark.id === p.id)) throw new Error('Version bookmark is unavailable.');
+      s.versionBookmarks = s.versionBookmarks.filter(bookmark => bookmark.id !== p.id);
+      break;
+    }
     case 'conflictResolution': {
       if (typeof p.id !== 'string' || !p.id || p.id.length > 100 || !['keep-current','apply-reviewed'].includes(p.resolution) || !Number.isSafeInteger(p.parentRevision) || p.parentRevision < 0) throw new Error('Invalid conflict resolution.');
       s.conflictResolutions = [...(s.conflictResolutions || []), { id: p.id, resolution: p.resolution, parentRevision: p.parentRevision, operationId: action.id, author: action.userId, time: action.time }];
@@ -350,7 +367,7 @@ export function applyAction(state, action) {
       break;
     case "restore":
       if (!p.state) throw new Error("Missing revision.");
-      return structuredClone(p.state);
+      return { ...structuredClone(p.state), versionBookmarks: structuredClone(state.versionBookmarks || []) };
     default:
       throw new Error("Unknown action.");
   }
@@ -430,6 +447,11 @@ export function mapSelectionAfterEdit(selection, stateBefore, event, nextRevisio
 /** Server-generated inverse data, never accepted directly from an untrusted client. */
 export function inverseAction(state, event) {
   const p = event.payload || {};
+  if (event.type === 'bookmark') return { type: 'removeBookmark', payload: { id: p.bookmarkId || event.id } };
+  if (event.type === 'removeBookmark') {
+    const bookmark = (state.versionBookmarks || []).find(item => item.id === p.id);
+    return bookmark ? { type: 'bookmark', payload: { bookmarkId: bookmark.id, label: bookmark.label, revision: bookmark.revision } } : null;
+  }
   if (event.type === 'batch') {
     const inverses = []; let next = state;
     for (const [index, action] of p.actions.entries()) {
@@ -491,6 +513,6 @@ export function prepareUndo(events, actor, { redo = false } = {}) {
       if (later.some(event => event.payload?.id === annotation.id || event.type === 'edit' && event.payload.start < annotation.end && event.payload.end > annotation.start)) throw new Error('Undo conflicts with later annotation changes. Review both proposals.');
       return { ...annotation, start: annotation.start + shift, end: annotation.end + shift, anchor: annotation.anchor ? { ...annotation.anchor, start: annotation.start + shift, end: annotation.end + shift, ...(annotation.anchor.kind === 'boundary' ? { boundary: annotation.start + shift } : {}) } : annotation.anchor };
     });
-  } else if (later.some(event => ['load','restore'].includes(event.type) || event.payload?.id === inverse.payload.id || event.type === 'edit' && ['restoreAnnotation','updateAnnotation'].includes(inverse.type))) throw new Error('Undo conflicts with newer changes. Review both proposals.');
+  } else if (later.some(event => ['load','restore'].includes(event.type) || (inverse.payload.id || inverse.payload.bookmarkId) && event.payload?.id === (inverse.payload.id || inverse.payload.bookmarkId) || event.type === 'edit' && ['restoreAnnotation','updateAnnotation'].includes(inverse.type))) throw new Error('Undo conflicts with newer changes. Review both proposals.');
   return { ...inverse, [redo ? 'redoOf' : 'undoOf']: target.id };
 }

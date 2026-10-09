@@ -6,7 +6,7 @@ import { coordinateAtLocalX, localXAtCoordinate, exactSequenceTarget, sequenceGe
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
 export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
-  const { camera, gl, size } = useThree();
+  const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
   const previewRef=useRef(null);
@@ -85,6 +85,17 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if (!data.enabled || event.button !== 0) return;
       if (gesture.current) { release(undefined,true); return; }
       if (event.target !== canvas) return;
+      // Visible evidence owns its hit before the broad mathematical sequence
+      // plane. Real base geometry still wins when it is the nearer target.
+      if(["orbit","inspect",undefined].includes(data.interactionMode)){
+        ray(event);
+        const hit=raycaster.current.intersectObjects(scene.children,true).find(item=>{
+          if(!item.object.userData.genomicTarget)return false;
+          for(let node=item.object;node;node=node.parent)if(!node.visible)return false;
+          return true;
+        });
+        if(hit?.object.userData.genomicTarget==="evidence")return;
+      }
       const handle=["orbit","inspect","select","highlight"].includes(data.interactionMode)?endpointAt(event):null;
       if(handle){
         gesture.current={owner:"handle",pointerId:event.pointerId,fixed:handle.fixed,range:{...data.selectedRange},initialRange:{...data.selectedRange},revision:data.state.sequenceRevision?.id};

@@ -1,7 +1,7 @@
 import {normalizeEvidence,recordFingerprint} from './evidence.js';
 import { applyAction, initialState } from './model.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','project'];
-export const PROJECT_EVENT_TYPES = new Set(['conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
+export const PROJECT_EVENT_TYPES = new Set(['bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
 function safeJson(value,depth=0,budget={nodes:0}){
   if(++budget.nodes>1_000_000||depth>48)fail('Project exceeds the supported object budget.');
@@ -25,6 +25,14 @@ export function validateProjectBundle(bundle){
   if(state.reference!==undefined&&(typeof state.reference!=='string'||state.reference.length>100000||!/^[ACGTRYSWKMBDHVN]*$/i.test(state.reference)))fail('Project reference sequence is invalid.');
   if(!Number.isSafeInteger(state.start)||state.start<0||typeof state.chrom!=='string'||typeof state.genome!=='string')fail('Project reference identity is invalid.');
   if(!Array.isArray(state.annotations))fail('Project annotations must be an array.');
+  if(state.versionBookmarks!==undefined){
+    if(!Array.isArray(state.versionBookmarks)||state.versionBookmarks.length>200)fail('Invalid or oversized version bookmarks.');
+    const bookmarkIds=new Set();
+    for(const bookmark of state.versionBookmarks){
+      if(!bookmark||typeof bookmark.id!=='string'||!bookmark.id||bookmark.id.length>100||bookmarkIds.has(bookmark.id)||typeof bookmark.label!=='string'||!bookmark.label.trim()||bookmark.label.length>120||!Number.isSafeInteger(bookmark.revision)||bookmark.revision<0||typeof bookmark.author!=='string'||!Number.isFinite(bookmark.time))fail('Invalid version bookmark.');
+      bookmarkIds.add(bookmark.id);
+    }
+  }
   const hydrated = { ...initialState(), ...state };
   if(state.view!==undefined){
     if(!state.view||typeof state.view!=='object'||Array.isArray(state.view))fail('Invalid project view.');
@@ -52,6 +60,7 @@ export function validateProjectBundle(bundle){
   for(const track of state.tracks||[]){if(!track||typeof track.id!=='string'||!Array.isArray(track.features)||track.features.length>100000)fail('Invalid project track.');for(const record of track.features){if(!record||!Number.isSafeInteger(record.start)||!Number.isSafeInteger(record.end)||record.start<0||record.end<record.start)fail('Invalid project evidence interval.');}}
   const events=bundle.events||bundle.workspace?.events||[];
   if(!Array.isArray(events)||events.length>10000)fail('Project history exceeds 10,000 operations.');
+  if((state.versionBookmarks||[]).some(bookmark=>bookmark.revision>events.length))fail('Version bookmark targets unavailable project history.');
   const ids=new Set();
   const validateOperation=(event,depth=0)=>{if(!event||!PROJECT_EVENT_TYPES.has(event.type)||!event.payload||typeof event.payload!=='object'||Array.isArray(event.payload)||depth>2)fail('Invalid or unsupported project history operation.');if(event.type==='batch'){if(!Array.isArray(event.payload.actions)||!event.payload.actions.length||event.payload.actions.length>1000)fail('Invalid project transaction.');for(const action of event.payload.actions)validateOperation(action,depth+1);}};
   for(const event of events){validateOperation(event);if(typeof event.id!=='string'||!event.id||ids.has(event.id))fail('Invalid or duplicate history operation identity.');ids.add(event.id);}

@@ -54,3 +54,27 @@ test("worker parses import preview and preserves exact BED coordinates in a spat
   await expect(page.locator(".studio-bottom-dock")).toBeHidden();
   await page.screenshot({ path: "artifacts/spec2-imported-interval.png" });
 });
+
+test("named versions survive a previewed non-destructive restore", async ({ page }) => {
+  const fixture = await openSynthetic(page);
+  await page.getByRole("button", { name: "Version history", exact: true }).click();
+  await page.getByLabel("Version bookmark name").fill("Before edit");
+  await page.getByRole("button", { name: "Save named version", exact: true }).click();
+  await expect.poll(async () => (await fixture.read()).state.versionBookmarks?.length).toBe(1);
+  await page.getByRole("button", { name: "Genome browser", exact: true }).click();
+  const editor = await openEditor(page);
+  await editor.fill("TACCGGTT");
+  await expect.poll(async () => (await fixture.read()).state.sequence).toBe("TACCGGTT");
+  await page.getByRole("button", { name: "Version history", exact: true }).click();
+  await page.getByRole("button", { name: /^Before edit · r/ }).click();
+  await page.getByRole("button", { name: "Restore this version", exact: true }).click();
+  const preview = page.getByRole("dialog", { name: "Preview version restoration" });
+  await expect(preview).toContainText("Working DNA will change");
+  expect((await fixture.read()).state.sequence).toBe("TACCGGTT");
+  await page.getByRole("button", { name: "Confirm restoration", exact: true }).click();
+  await expect.poll(async () => (await fixture.read()).state.sequence).toBe("AACCGGTT");
+  const restored = await fixture.read();
+  expect(restored.state.versionBookmarks).toHaveLength(1);
+  expect(restored.events.some(event => event.type === "edit")).toBe(true);
+  expect(restored.events.at(-1).type).toBe("restore");
+});

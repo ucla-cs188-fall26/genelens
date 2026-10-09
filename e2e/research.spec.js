@@ -48,7 +48,7 @@ test('population CRISPR design renders selected guide Cas9 complexes',async({pag
  await expect(page.locator('.save-state')).toContainText('all changes saved');
  await page.waitForTimeout(1200);
  const bounds=await page.locator('.scene canvas').boundingBox();
- let actualComplex=false;
+ let actualComplex=false,complexPoint;
  const raycastEvidence = new Set();
  for(const dy of [-70,-90,-50,-110,-30,0]){
   for(const dx of [-80,-60,-40,-20,0,20,40,60,80]){
@@ -56,11 +56,13 @@ test('population CRISPR design renders selected guide Cas9 complexes',async({pag
    await page.waitForTimeout(350); // Explicit hover stillness delay is 300 ms.
    const tooltip=await page.locator('.molecule-tooltip').textContent({timeout:150}).catch(()=>'');
    if(tooltip)raycastEvidence.add(tooltip);
-   if(tooltip.includes('Sequence/PAM matches displayed reference')){actualComplex=true;break;}
+   if(tooltip.includes('Sequence/PAM matches displayed reference')){actualComplex=true;complexPoint={x:bounds.x+bounds.width/2+dx,y:bounds.y+bounds.height/2+dy};break;}
   }
   if(actualComplex)break;
  }
  if(!actualComplex)console.log('Cas9 raycast evidence',JSON.stringify([...raycastEvidence]));
  expect(actualComplex,'A rendered Cas9 complex must expose a matching sequence/PAM through actual raycasting').toBeTruthy();
+ await page.mouse.click(complexPoint.x,complexPoint.y);
+ await expect(page.getByRole('article',{name:'Anchored feature details',exact:true})).toContainText('CRISPR guide');
  await page.screenshot({path:'artifacts/population-crispr-3d.png',fullPage:true});
 });

@@ -329,7 +329,7 @@ function presence(id) {
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
-  if (!["edit", "annotation", "updateAnnotation", "restoreAnnotation", "removeAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
+  if (!["bookmark", "removeBookmark", "edit", "annotation", "updateAnnotation", "restoreAnnotation", "removeAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
     return res.status(400).json({ error: "This action is not client-writable." });
   if (!Number.isInteger(revision) || revision < 0 || revision > w.revision)
     return res.status(400).json({ error: "Invalid revision." });
@@ -345,6 +345,8 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   let p = { ...(payload || {}) };
   delete p.restoreAnnotations;
   delete p.restoreSegments;
+  delete p.bookmarkId;
+  if (type === 'bookmark' && (!Number.isSafeInteger(p.revision) || p.revision < 0 || p.revision > w.revision)) throw new Error('Choose an existing revision for the named version.');
   if (type === "restore") {
     if (
       !Number.isInteger(p.revision) ||
@@ -506,7 +508,7 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
   const source = workspace(req), w = newWorkspace(req.auth.user, `${source.state.name} · my copy`);
-  w.initial = { ...structuredClone(source.state), name: w.state.name }; w.state = structuredClone(w.initial);
+  w.initial = { ...structuredClone(source.state), name: w.state.name, versionBookmarks: [] }; w.state = structuredClone(w.initial);
   w.parentProject = { id: source.id, revision: source.revision }; await save(); res.status(201).json(data(w));
 });
 app.post("/api/workspaces/:id/research/:runId/cancel", authorize, async (req, res) => {

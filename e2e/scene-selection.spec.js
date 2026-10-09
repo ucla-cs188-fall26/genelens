@@ -14,6 +14,9 @@ test("drag actual 3D base meshes to highlight DNA and annotate the selected rang
   const dock=await page.locator('.studio-bottom-dock').boundingBox();
   const safeCenterY=bounds.y+bounds.height/2-(dock?.height||0)/2;
   const highlighted=page.locator(".inline-annotation-controls small");
+  const works=await (await page.request.get('/api/workspaces')).json();
+  const opened=await (await page.request.get(`/api/workspaces/${works[0].id}`)).json();
+  const editableStart=opened.state.start+1,editableEnd=opened.state.start+opened.state.sequence.length;
   let hit;
   // Find a real rendered bond near the helix center. No mocked scene events or
   // programmatic selection: hover confirms R3F raycasting actually hit a base.
@@ -26,8 +29,6 @@ test("drag actual 3D base meshes to highlight DNA and annotate the selected rang
       await page.waitForTimeout(350); // Intentional 300 ms hover stillness.
       const kind=await page.locator(".molecule-tooltip > span").textContent({timeout:150}).catch(()=>"");
       const description=await page.locator(".molecule-tooltip small").first().textContent({timeout:150}).catch(()=>"");
-      const editableWindow=(await page.locator(".inline-editor-heading small").textContent()).replaceAll(",","").match(/(\d+)\D+(\d+)/);
-      const editableStart=Number(editableWindow[1]),editableEnd=Number(editableWindow[2]);
       const coordinate=Number(description.replaceAll(",","").match(/:(\d+)/)?.[1]);
       if(kind.trim()==="Base pair"&&coordinate>=editableStart&&coordinate<=editableEnd){
         hit=position;break;

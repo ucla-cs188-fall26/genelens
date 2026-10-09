@@ -1,0 +1,27 @@
+{
+  "measuredAt": "2026-10-09T02:00:31.135Z",
+  "mode": "production build; native GPU; existing workspace store and UCSC cache",
+  "renderer": {"renderer":"ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)","version":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},
+  "baseline": {"durationMs":1500,"callbacks":91,"meanIntervalMs":16.666666666666668,"p50IntervalMs":16.69999999999891,"p95IntervalMs":16.799999999999272,"maxIntervalMs":16.799999999999272,"longIntervalsOver50Ms":0},
+  "zoom": {"durationMs":3016.5,"callbacks":182,"meanIntervalMs":16.665745856353592,"p50IntervalMs":16.69999999999891,"p95IntervalMs":16.799999999999272,"maxIntervalMs":16.80000000000109,"longIntervalsOver50Ms":0},
+  "wheelEvents":24,
+  "initialZoom":"1.8 kb",
+  "finalZoom":"2.4 kb",
+  "warmSequenceResponses":[{"milliseconds":1256.6065999999992,"bases":8192,"tracks":0},{"milliseconds":5.941599999998289,"bases":8192,"tracks":0},{"milliseconds":3.4824999999982538,"bases":8192,"tracks":0}],
+  "sequenceLatencyMs":15,
+  "overlayLatencyMs":3134,
+  "requests":[{"path":"/api/region?genome=hg38&chrom=chr11&start=5222400&end=5230592&tracks=false","status":200,"latencyMs":15},{"path":"/api/region?genome=hg38&chrom=chr11&start=5222400&end=5230592&tracks=true","status":200,"latencyMs":3134}],
+  "quietRequests":0,
+  "pageErrors":[],
+  "finalRepeat": {
+    "measuredAt":"2026-10-09T02:16:00.928Z",
+    "baseline":{"durationMs":1500,"callbacks":91,"meanIntervalMs":16.666666666666668,"p50IntervalMs":16.69999999999891,"p95IntervalMs":16.700000000000728,"maxIntervalMs":16.799999999999272,"longIntervalsOver50Ms":0},
+    "zoom":{"durationMs":3016.5,"callbacks":182,"meanIntervalMs":16.665745856353592,"p50IntervalMs":16.69999999999891,"p95IntervalMs":16.700000000000728,"maxIntervalMs":16.80000000000109,"longIntervalsOver50Ms":0},
+    "wheelEvents":24,"initialZoom":"72 bp","finalZoom":"111 bp",
+    "warmSequenceResponses":[{"milliseconds":57.53229999999894,"bases":65536,"tracks":0},{"milliseconds":10.35229999999865,"bases":65536,"tracks":0},{"milliseconds":13.587400000000343,"bases":65536,"tracks":0}],
+    "sequenceLatencyMs":2253,"overlayLatencyMs":4398,
+    "requests":[{"path":"/api/region?genome=hg38&chrom=chr11&start=5224960&end=5225984&tracks=false","status":200,"latencyMs":254},{"path":"/api/region?genome=hg38&chrom=chr11&start=5210112&end=5275648&tracks=false","status":200,"latencyMs":2253},{"path":"/api/region?genome=hg38&chrom=chr11&start=5210112&end=5275648&tracks=true","status":200,"latencyMs":4398}],
+    "quietRequests":0,"pageErrors":[]
+  },
+  "limitations":"Animation callback timing measures main-thread scheduling, not GPU-presented FPS. Both isolated production runs sustained roughly 60 Hz callbacks; no cross-device or all-interactions guarantee follows. Before benchmark used Vite development mode, so this is not a controlled optimization before/after comparison. Final repeat starts at the corrected 72bp bootstrap and crosses semantic detail thresholds. Network response durations vary substantially between runs. UCSC responses use existing server cache; independently cold upstream latency was not established."
+}

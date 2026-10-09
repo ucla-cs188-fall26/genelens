@@ -94,6 +94,18 @@ test('spec2 document API preserves authorship, exact annotations and safe import
     assert.deepEqual(duplicate.body,result.body);
     const current=await request('alice',`/workspaces/${workspace.id}`);assert.equal(current.body.state.sequence,'TACCGG');
   });
+  await t.test('named revision bookmarks reject future targets and viewer writes', async () => {
+    let workspace=await create();await join(workspace,'viewer','viewer');const target=workspace.revision;
+    const invalid=await event(workspace,'alice','bookmark',{label:'Future',revision:target+1});assert.equal(invalid.status,400);
+    const created=await event(workspace,'alice','bookmark',{label:'Before edits',revision:target,bookmarkId:'client-forged-id'});
+    assert.equal(created.status,200);workspace=created.body.workspace;
+    const bookmark=workspace.state.versionBookmarks[0];assert.equal(bookmark.revision,target);assert.equal(bookmark.author,alice.id);assert.equal(bookmark.id,created.body.event.id);
+    const copy=await request('alice',`/workspaces/${workspace.id}/copy`,{});assert.equal(copy.status,201);assert.deepEqual(copy.body.state.versionBookmarks,[]);assert.deepEqual(copy.body.initial.versionBookmarks,[]);
+    const imported=await request('alice','/workspaces/import',{format:'biolens-project',workspace});assert.equal(imported.status,201);assert.equal(imported.body.state.versionBookmarks[0].id,bookmark.id);
+    assert.equal((await event(workspace,'viewer','bookmark',{label:'Read only',revision:target})).status,403);
+    const removed=await event(workspace,'alice','removeBookmark',{id:bookmark.id});assert.deepEqual(removed.body.workspace.state.versionBookmarks,[]);
+    const restored=await request('alice',`/workspaces/${workspace.id}/undo`,{});assert.equal(restored.status,200);assert.equal(restored.body.workspace.state.versionBookmarks[0].id,bookmark.id);
+  });
   await t.test('project roundtrip retains pin and locus sketch while rebuilding forged inverse data', async () => {
     let workspace = await create();
     workspace = (await event(workspace, 'alice', 'annotation', { kind: 'pin', boundary: 2, label: 'Between bases 2 and 3' })).body.workspace;

@@ -48,8 +48,7 @@ test("queued edits retain their originating revision and rebase through our own 
     await route.fulfill({ json: { workspace: work, event } });
   });
   await page.goto("/");
-  if (!(await page.getByRole("button", { name: "Advanced range editor", exact: true }).isVisible()))
-    await page.getByRole("button", { name: "Toggle sequence dock" }).click();
+  await expect(page.getByRole("button", { name: "Advanced range editor", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Advanced range editor", exact: true }).click();
   await expect(page.getByLabel("Replacement DNA")).toBeVisible();
   await page.getByLabel("Edit start").fill("2");

@@ -47,6 +47,8 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     if(leader.current){leader.current.style.display=anchorAvailable?"":"none";leader.current.setAttribute("x1",String(Math.max(0,Math.min(size.width,x))));leader.current.setAttribute("y1",String(Math.max(0,Math.min(size.height,y))));leader.current.setAttribute("x2",String(targetX));leader.current.setAttribute("y2",String(targetY));}
   });
   if(!record)return null;
+  const projectAnchor=record.anchor?.domain==="project"?record.anchor:null;
+  const displayStart=projectAnchor?.start??record.start,displayEnd=projectAnchor?.end??record.end;
   return <Html fullscreen zIndexRange={[20,15]} style={{pointerEvents:"none"}}>
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>
     <article ref={attachCard} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
@@ -54,7 +56,8 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
       <small ref={outside} hidden>{anchorAvailable?"Anchor outside the viewport. Focus to return to this record.":`Anchor belongs to ${anchorLabel}. Open that assembly and contig to focus.`}</small>
       <div>{record.kind}{record.track?` · ${record.track}`:""}</div>
       {candidates.length>1&&<details className="scene-overlap-choices" open><summary>{candidates.length} overlapping records · choose target</summary>{candidates.map((candidate,index)=><button key={candidate.id||`${candidate.start}:${candidate.end}:${index}`} onClick={()=>onChoose?.(candidate)}>{candidate.name||candidate.kind} · {candidate.start+1}–{candidate.end}{candidate.details?.name?` · ${candidate.details.name}`:""}</button>)}</details>}
-      {Number.isFinite(record.start)&&<p>{record.start===record.end?`Boundary ${record.start}`:`${(record.start+1).toLocaleString()}–${record.end?.toLocaleString()} bp`}</p>}
+      {Number.isFinite(displayStart)&&<p>{projectAnchor?"Project: ":"Displayed coordinates: "}{displayStart===displayEnd?`Boundary ${displayStart}`:`${(displayStart+1).toLocaleString()}–${displayEnd?.toLocaleString()} bp`}</p>}
+      {Number.isFinite(record.referenceStart)&&<p>Source reference: {record.referenceStart+1}–{record.referenceEnd}</p>}
       {record.value!==undefined&&<p>Value: {record.value}</p>}
       {record.description&&<p>{record.description}</p>}
       <div className="scene-card-actions"><button disabled={!anchorAvailable} onClick={()=>onFrame?.(record)}>Focus</button><button onClick={()=>onInspect?.(record)}>All source fields</button>{onPin&&!pinned&&<button onClick={()=>onPin(record)}>Pin comparison</button>}</div>

@@ -65,7 +65,8 @@ import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.j
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
-import { exportBed, exportFasta } from "../shared/import-format.js";
+import { exportFasta } from "../shared/import-format.js";
+import { viewAcknowledged } from "../shared/presentation-sync.js";
 import { geneExons } from "../shared/gene-annotation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
@@ -181,6 +182,9 @@ export default function App() {
     [noteEditor, setNoteEditor] = useState(null),
     [graphicsLost, setGraphicsLost] = useState(false),
     [recoveryCount, setRecoveryCount] = useState(0),
+    [pendingActions, setPendingActions] = useState(0),
+    [bookmarkName, setBookmarkName] = useState(""),
+    [restorePreview, setRestorePreview] = useState(null),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const contextGesture = useRef(null);
@@ -200,7 +204,6 @@ export default function App() {
     tileCache = useRef(new Map()),
     loadGeneration = useRef(0);
   workRef.current = work;
-  viewRef.current = view;
   const state = useMemo(
     () =>
       work
@@ -338,10 +341,13 @@ export default function App() {
       }
       workRef.current = w;
       setWork(w);
-      if (viewDirty.current && ["center", "span", "rotation"].every(key => w.state.view[key] === viewRef.current[key])) viewDirty.current = false;
+      if (viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
       const appliesPresentation = !sameWorkspace || ["view", "load", "restore"].includes(w.events.at(-1)?.type);
-      if (appliesPresentation && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) setView(w.state.view);
+      if (appliesPresentation && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
+        viewRef.current = w.state.view;
+        setView(w.state.view);
+      }
     }
   }
   async function refreshList() {
@@ -371,6 +377,7 @@ export default function App() {
       originatingStart = workRef.current?.state.start,
       capturedPayload = structuredClone(payload);
     submittedActions.current.add(id);
+    setPendingActions(count => count + 1);
     const promise = queue.current
       .catch(() => {})
       .then(async () => {
@@ -440,7 +447,7 @@ export default function App() {
           fail(e.message);
           throw e;
         }
-      });
+      }).finally(() => setPendingActions(count => Math.max(0, count - 1)));
     queue.current = promise;
     return promise;
   }
@@ -509,7 +516,6 @@ export default function App() {
         if (dead) return;
         accept(w);
         setWorkspaces(ws);
-        setBusy("");
         if (!w.state.sequence && !w.events.length) {
           await action("load", { demonstration: true });
           const demo = workRef.current.state;
@@ -518,6 +524,7 @@ export default function App() {
           await action("view", { center: firstExon ? firstExon.start + Math.min(36, (firstExon.end - firstExon.start) / 2) : demo.start + demo.sequence.length / 2, span: 72, sceneLevel: "sequence" });
           await refreshList();
         }
+        setBusy("");
       } catch (e) {
         fail(e.message);
         setBusy("");
@@ -825,6 +832,21 @@ export default function App() {
       accept(result.workspace); setNotice(redo ? "Your change was redone." : "Your change was undone.");
     } catch (error) { if (error.workspace) accept(error.workspace); fail(error.message); }
   }
+  function previewRestore() {
+    if (historyIndex === null || readOnlyProject) return;
+    setPlaying(false);
+    setRestorePreview({ revision: historyIndex, parentRevision: workRef.current.revision, target: state });
+    setModal("restore-preview");
+  }
+  function namedVersions() {
+    return <div className="named-versions" aria-label="Named versions">
+      <input aria-label="Version bookmark name" placeholder="Name this version" maxLength={120} value={bookmarkName} onChange={event => setBookmarkName(event.target.value)}/>
+      <button disabled={readOnlyProject || !bookmarkName.trim()} onClick={async () => {
+        try { await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true); setBookmarkName(""); setNotice("Named version saved."); } catch {}
+      }}>Save named version</button>
+      {(work.state.versionBookmarks || []).map(bookmark => <button key={bookmark.id} onClick={() => { setPlaying(false); setHistoryIndex(bookmark.revision); }}>{bookmark.label} · r{bookmark.revision}</button>)}
+    </div>;
+  }
   function editDNA(payload, { expectedSequence }) {
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
@@ -895,6 +917,10 @@ export default function App() {
   async function navigate(m) {
     setMatches([]);
     setSearch("");
+    // A deliberate destination supersedes pending camera saves and older loads.
+    clearTimeout(viewTimer.current);
+    gestureSamples.current = [];
+    viewDirty.current = false;
     if (m.end - m.start <= 100000)
       await loadRegion(
         state.genome,
@@ -905,8 +931,12 @@ export default function App() {
       );
     else {
       // Chromosome navigation needs metadata only, not a blocking DNA fetch.
+      const generation = ++loadGeneration.current;
       await action("load", { genome: state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), sequence: "", source: "UCSC", tracks: [], overview: true });
+      if (generation !== loadGeneration.current) return;
       await action("view", { center: (m.start + m.end) / 2, span: m.end - m.start, sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence" });
+      if (generation !== loadGeneration.current) return;
+      setBusy("");
       setStream(null);
     }
     setSelected({ ...m, kind: "Search result" });
@@ -1092,7 +1122,7 @@ export default function App() {
             <button onClick={() => setModal("import")}><FilePlus size={14} />Import sequence, tracks or project</button>
             <button onClick={async () => { try { accept(await api(`/workspaces/${work.id}/copy`, {})); await refreshList(); } catch(error) { fail(error.message); } }}>Create my copy</button>
             <button onClick={() => download("biolens-workspace.json", JSON.stringify({ format: "biolens-project", version: 2, exportedAt: new Date().toISOString(), snapshotsIncluded: true, workspace: work }, null, 2))}><Download size={14} />Export workspace</button>
-            <button onClick={() => download("sequence.fasta", exportFasta(state.sequence, state.name))}><Dna size={14} />Export DNA FASTA</button>
+            <button onClick={() => download("sequence.fasta", exportFasta(state.sequence, `project-${work.id}`))}><Dna size={14} />Export DNA FASTA</button>
             <button onClick={() => { try { download("annotations.bed", exportAnnotationBed(state,work.id)); } catch(error) { fail(error.message); } }}><Download size={14} />Export interval annotations (mapped BED)</button>
             <button title="One complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." onClick={()=>{try{download('working-copy-difference.vcf',exportVariantVcf(state),'text/plain');}catch(error){fail(error.message);}}}>Export compatible difference (VCF)</button>
           </StudioMenu>
@@ -1234,7 +1264,7 @@ export default function App() {
             </select>
             <div className="collection-status">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              {online
+              {busy || pendingActions || viewDirty.current ? (busy || "Syncing changes…") : online
                 ? "Live · all changes saved"
                 : "Reconnecting collaboration…"}
             </div>
@@ -1414,14 +1444,9 @@ export default function App() {
               <select aria-label="Replay speed" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
                 {[1,5,20,100].map((value) => <option key={value} value={value}>{value}×</option>)}
               </select>
-              <button onClick={async () => {
-                try {
-                  await action("restore", { revision: historyIndex });
-                  setHistoryIndex(null); setPlaying(false);
-                  setNotice("Version restored as a new revision.");
-                } catch { /* action displays the conflict message */ }
-              }}>Restore this version</button>
+              <button disabled={readOnlyProject} onClick={previewRestore}>Restore this version</button>
               <button onClick={() => { setPlaying(false); setHistoryIndex(null); }}>Return to live</button>
+              {namedVersions()}
             </div>
           )}
           <div className="tool-drawer" hidden={!toolOpen}>
@@ -1600,7 +1625,7 @@ export default function App() {
                     </div>
                   </div>
                   <div
-                    className="scene"
+                    className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
                     tabIndex={0}
                     aria-label="3D genome viewport"
@@ -1621,7 +1646,7 @@ export default function App() {
                     }}
                   >
                     <div className="scene-heading">
-                      <span className="eyebrow">
+                      <span className="eyebrow" hidden={dockOpen && sceneLevel === "sequence" && shownView.span <= 3000}>
                         {sceneLevel === "genome" ? "GENOME OVERVIEW" : sceneLevel === "chromosome"
                           ? `${state.chrom.toUpperCase()} · WHOLE CHROMOSOME`
                           : shownView.span > 3000
@@ -1843,6 +1868,7 @@ export default function App() {
                       <button aria-label="Close history panel" onClick={() => activatePanel("explore")}><X size={14} /></button>
                     </div>
                     <div className="replay-controls">
+                      {namedVersions()}
                       <button
                         className="primary"
                         onClick={() => {
@@ -1910,13 +1936,8 @@ export default function App() {
                         />
                       </label>
                       <button
-                        disabled={historyIndex === null}
-                        onClick={async () => {
-                          await action("restore", { revision: historyIndex });
-                          setHistoryIndex(null);
-                          setPlaying(false);
-                          setNotice("Version restored as a new revision.");
-                        }}
+                        disabled={historyIndex === null || readOnlyProject}
+                        onClick={previewRestore}
                       >
                         Restore this version
                       </button>
@@ -2383,7 +2404,7 @@ export default function App() {
           <footer className="app-footer studio-statusbar">
             <span className="save-state">
               <span className={"status-dot " + (!online ? "offline" : "")} />
-              {recoveryCount ? `${navigator.onLine ? "Sync pending" : "Offline"} · ${recoveryCount} local operation(s)` : online
+              {busy || pendingActions || viewDirty.current ? (busy || "Syncing changes…") : recoveryCount ? `${navigator.onLine ? "Sync pending" : "Offline"} · ${recoveryCount} local operation(s)` : online
                 ? "Live · all changes saved"
                 : "Collaboration reconnecting"}
             </span>
@@ -2617,6 +2638,19 @@ export default function App() {
           </div>
         </Modal>
       )}
+      {modal === "restore-preview" && restorePreview && <Modal title="Preview version restoration" onClose={() => setModal(null)}>
+        <p>Restore revision {restorePreview.revision} as a new revision. Existing history and named versions will remain available.</p>
+        <dl><dt>Sequence and locus</dt><dd>{work.state.genome} {work.state.chrom}: {work.state.sequence.length.toLocaleString()} bases → {restorePreview.target.genome} {restorePreview.target.chrom}: {restorePreview.target.sequence.length.toLocaleString()} bases. {work.state.sequence === restorePreview.target.sequence ? "Sequence unchanged." : "Working DNA will change."}</dd>
+          <dt>Genomic annotations</dt><dd>{work.state.annotations.length} current → {restorePreview.target.annotations.length} in the selected version; text, anchors and status revert to that version.</dd>
+          <dt>View sketches</dt><dd>{work.state.freeformAnnotations?.length || 0} current → {restorePreview.target.freeformAnnotations?.length || 0} in the selected version.</dd>
+          <dt>Evidence and presentation</dt><dd>The selected version's saved tracks, view and analysis metadata will be restored. External analyses will not run again.</dd></dl>
+        <label>Restored DNA preview (first 1,000 bases)<textarea readOnly rows={4} value={restorePreview.target.sequence.slice(0, 1000)}/></label>
+        <button onClick={() => setModal(null)}>Cancel restoration</button>
+        <button disabled={readOnlyProject} onClick={async () => {
+          if (workRef.current.revision !== restorePreview.parentRevision) { fail("The project changed after this preview. Review the version again before restoring."); setModal(null); return; }
+          try { await action("restore", { revision: restorePreview.revision }); setHistoryIndex(null); setPlaying(false); setModal(null); setRestorePreview(null); setNotice("Version restored as a new revision."); } catch {}
+        }}>Confirm restoration</button>
+      </Modal>}
       {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} chromosomes={chromosomes} onImport={importData} onError={fail}/></Modal>}
       {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={a => { setRange({ start: a.start, end: a.end }); updateView({ center: state.start + (a.start + a.end) / 2, span: Math.max(36, (a.end - a.start) * 1.3), sceneLevel: "sequence" }); setModal(null); }}/></Modal>}
       {modal === "features" && <Modal title="Genomic evidence records" onClose={() => setModal(null)}><FeatureList data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }}/></Modal>}
