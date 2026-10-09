@@ -1,7 +1,28 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Current checkpoint: runtimee2c10dc (supersedes all older checkpoint claims below)
+Current protocol-aware checkpoint: runtime3b00964 / test overlay6d1887e
+ - Integrated690Node tests pass4639.1105ms. Runtime build19.42s:
+   index-Cy01vmt0 / GenomeScene-Bswiv2UK / TrainingPanel-BGuGHCRE.
+   Disabled-marker focused75213 passes11/11 (automatic8, compound recovery3).
+ - App requests compact:true; real server successful response is event+revision.
+   Historical mocks instead returned event+workspace. Explicit fixture modes now
+   preserve that legacy default and separately model production compact success.
+   Both are route mocks, not real-server disk/network latency measurements.
+ - Quiet production-compact native69796: typing64/56ms (upper68/60), both fail
+   <50ms; dock passes. Responses~498bytes, compact flags/shape/revisions valid,
+   no full-workspace fallback. Report v4-nativecompact-Cy01vmt0-3b00964-report.json.
+ - Quiet production-compact schema45209:100valid windows, feedback63.9/61.5ms
+   passes<100; edit RAF0.889680/0.879004 both fail>=0.95. No protocol errors.
+   Report v4-schemacompact-Cy01vmt0-3b00964-report.json. Scientific scope unchanged.
+ - Separate legacy-full-snapshot PHASE17182: trigger/native/worker streams
+   complete,2 render records dropped; diagnostic only. Responses~1.10MB.
+   Report v4-bridgephase-Cy01vmt0-3b00964-report.json. No comparison substitutes
+   an instrumented run for a quiet result. All runners terminal at checkpoint.
+ - Both modes remain below performance acceptance. Human/device/provider gates
+   below remain open; neither protocol mode certifies the complete application.
+
+Previous quiet legacy-full-snapshot checkpoint: runtimee2c10dc
  - Latest integrated Node suite683/683 passes4537.9475ms. Runtime build19.49s:
    index-BaNgsXGD / GenomeScene-BBr2reYY / TrainingPanel-5qbIUylB.
  - Full frozenb277391 regression39786 terminal0:356unique passes across20fresh
@@ -305,6 +326,10 @@ AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
 AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
   complete sample counts, requests, workers, RAF, memory proxies and native GPU.
   Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
+  Latest production-compact mock on3b00964 fails typing64/56ms (upper68/60),
+  and both editRAF fractions0.889680/0.879004; feedback63.9/61.5ms passes<100.
+  See protocol-aware checkpoint above for exact reports and actual-server caveat.
+  Following figures are the preceding, separately retained legacy fixture mode:
   Latest quiete2c10dc keyboard timing56/120ms misses p95<50ms
   (upper quantization bounds60/124ms); dock groups pass this discrete gate.
   Report:test-results/v4-eventtiming-BaNgsXGD-e2c10dc-report.json.
