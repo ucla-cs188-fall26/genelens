@@ -1,0 +1,38 @@
+Acknowledgment cleanup verification / PHASE526b800 (2026-10-09)
+
+Current test-results/v4-compactphase-DAK8Fjnu-526b800-report.json versus
+prior test-results/v4-compactphase-yXsGG8lN-81f9cbb-report.json.
+Current native160/runtime881render578commit382trigger39worker, no drops/errors.
+Prior960render647commit404trigger39worker, complete. Counts are whole diagnostic
+workload, not CPU time or independently controlled latency measurements.
+Passive ack-draft-clear20→0. Worker count unchanged. Removal is observed.
+
+First Immersive offsets from captured native keydown:
+Prior ack apply53.4..55.2,App55.2/body3.2,Automatic59.6/body3.3,
+passive clear67.3 then App67.4/body2.9,Automatic71.2/body0.4.
+Current ack apply69.3..71.2,App71.3/body2.6,Automatic74.9/body1.6,
+editor78.9/body0.2,pending decrement83.4. No extra acknowledgment App flush.
+Current ack records have null operation label because visible verification ended;
+they are retained chronologically, not discarded or counted as missing.
+
+Remaining late chain: worker22 receipt85.5ms (worker duration18.6ms on its own
+clock),Automatic95.5/body1.0,editor97.9/body0.6,automatic-result-publication100.1,
+App101.7/body4.6,Automatic107.6/body0.6,editor111/body0.3. This is a separate
+result-publication root update, not failed acknowledged-draft cleanup. Saving0
+reconciliation does not independently cause another parent publication here.
+
+Input still costly: first Immersive keydown10.5ms, input24.3ms including durable
+retain6.8,prepare0.1,journal0.4. Slow Studio key5 input26.8ms,retain7.7,journal1.6.
+Component bodies account only part of these spans; do not add nested parent/child
+times or infer unmeasured remainder is GPU. Instrumented firstImmersive120ms vs
+prior112ms; firstStudio48ms vs56ms. No overall performance acceptance claim.
+
+Next evidence-supported target: result publication currently sets App's entire
+automaticResult state, forcing all App JSX and scene/editor/chrome consumers to
+reconcile. Consider isolating publication to exact consuming subtrees via scoped
+result store/selectors, while App scientific handoff/proposal/export paths read
+current owner/source-validated result and invalidations remain immediate. This is
+a deliberate refactor, not a blind memo: inventory every automaticResult consumer,
+then prove no stale overlays/handoffs/exports and no parent update for irrelevant
+result changes. Do not merely suppress null publications or delay freshness.
+No runtime changes proposed as already validated; root approval/design required.
