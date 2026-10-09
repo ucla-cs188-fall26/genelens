@@ -1,0 +1,48 @@
+Operation-local CPU evidence and BasePairs dependency split
+==========================================================
+Report: test-results/v4-eventcpu-DEwEMWEN-17182bb-report.json.
+Native CPU instrumentation, not quiet certification. Named markers intersect
+clock offset to459616654.267..459616658.266ms (~3.999ms uncertainty).
+The separate quiet typing72/128ms and Studio dock56ms remain failing evidence.
+This CPU run does NOT reproduce those steady slow typing samples:18/20 typing
+operations are24..32ms. Only first Studio56ms and first Immersive88ms are slow.
+
+First Studio: queue delay0.2ms, keydown handler5.8ms, post-keydown46..54ms.
+Within-window self sampled weights (certain/possible membership, milliseconds):
+idle13.37/18.10; React reconciler10.88/10.88; other application/library JS
+18.29/23.30; program3.31/10.12; GC1.60/1.60; native unknown0/1.68.
+First Immersive: queue delay0.2ms, keydown4.4ms, post-keydown79.4..87.4ms.
+idle41.12/49.28; React12.44/14.19; other JS13.93/13.93; program11.10/16.04;
+native unknown1.78/1.78; no observed GC sample in window.
+Post-keydown includes subsequent default-action input JavaScript; it is not
+pure presentation delay. Idle cannot establish GPU latency. These weights
+are preceding sample deltas, not exact wall-time buckets/confidence intervals.
+
+Identifiable within20 typing windows: SHA256 process self17.091ms Studio and
+13.726ms Immersive. App self9.286..18.456 and7.452..10.373ms respectively.
+JASPAR filter callback possible3.437/5.792ms; these samples do not support
+a claim that a huge scientific result table is the dominant cause.
+
+Concrete redundant work identified by compiled Scene-CYfE2GJS4326:110:
+BasePairs synchronous layout effect recalculated every bond/sugar/letter/pick
+matrix and four bounding spheres on every selectedRange/selectedIntervals
+change. Selection actually changes only bond colors. Stack examples:
+setStyle -> effect: Studio5.655ms and Immersive4.94ms certainly-in-window self;
+Immersive-key-6 fromArray -> getMatrixAt -> computeBoundingSphere -> effect:
+2.196ms sampled. Source points memo does not depend on selection, so splitting
+these dependencies prevents genuinely redundant work without hiding selection.
+
+Implementation separates geometry, bond selection colors, and glyph/theme
+effects, all synchronous useLayoutEffect. Geometry still invalidates on actual
+points/window/sequence, radial scale, detail, strand and resource changes.
+Theme recolors intrinsic letters and bonds; selection only recolors bonds.
+No science/selection scheduling, bounds rules, source identity or budgets change.
+
+Mounted production-component test uses actual React/Fiber/Three reconciliation,
+with only GPU/canvas drawing inert. Two base pairs/four instances measured:
+selection-only change:0setMatrixAt,0computeBoundingSphere,4setColorAt;
+all instance-matrix upload versions and glyph/letter-color versions unchanged.
+Reverse strand and actual source/window geometry changes each recompute all four
+bounding spheres and matrices; exact highlighted/base colors, reverse glyphs,
+letter mirroring, absolute source offsets and remount initialization checked.
+No browser/native timing benefit claimed until fresh frozen validation.

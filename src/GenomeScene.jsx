@@ -177,32 +177,49 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D(),a=new THREE.Vector3(),b=new THREE.Vector3(),delta=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),color=new THREE.Color();
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
-      const instance=index*2+strand,base=(strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base;
+      const instance=index*2+strand;
       a.set(...(strand?[point.x,0,0]:point.a));b.set(...(strand?point.b:[point.x,0,0]));
       delta.copy(b).sub(a);transform.position.copy(a).add(b).multiplyScalar(.5);
       transform.quaternion.setFromUnitVectors(up,delta.clone().normalize());
       transform.scale.set((detailed?.065:.035)*radialScale,delta.length(),(detailed?.065:.035)*radialScale);transform.updateMatrix();
-      const offset=Math.floor(point.coord)-editableStart;
-      const highlighted=(selectedIntervals||(selectedRange?[selectedRange]:[])).some(range=>offset>=range.start&&offset<range.end);
-      const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
-      bonds.current.setMatrixAt(instance,transform.matrix);bonds.current.setColorAt(instance,color.set(highlighted?theme==="light"?"#a35a00":"#fff19c":baseColor));
+      bonds.current.setMatrixAt(instance,transform.matrix);
       transform.position.set(...(strand?point.b:point.a));transform.quaternion.identity();transform.scale.setScalar(radialScale);transform.updateMatrix();
       sugars.current.setMatrixAt(instance,transform.matrix);sugars.current.setColorAt(instance,color.set(strand?"#8198d4":"#81e0c2"));
       transform.position.set(point.x,(strand?-1.8:1.8)*radialScale,0);transform.scale.setScalar(Math.min(3,72/Math.max(1,points.length)));transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);
       if(displayedStrand==="-"){transform.scale.x*=-1;transform.updateMatrix();letters.current.setMatrixAt(instance,transform.matrix);}
-      labelGeometry.attributes.glyph.setX(instance,Math.max(0,BASE_GLYPHS.indexOf(base)));
-      color.set(baseColor);labelGeometry.attributes.letterColor.setXYZ(instance,color.r,color.g,color.b);
       transform.position.set(point.x,0,2.2);transform.quaternion.identity();
       transform.scale.set(Math.max(.04,Math.abs(points[1]?.x-points[0]?.x)||.3),4,.02);transform.updateMatrix();
       pickTargets.current.setMatrixAt(instance,transform.matrix);
     }
     for(const ref of [bonds,sugars,letters,pickTargets]){
       ref.current.count=points.length*2;ref.current.instanceMatrix.needsUpdate=true;
-      if(ref.current.instanceColor)ref.current.instanceColor.needsUpdate=true;
       ref.current.computeBoundingSphere();
     }
+    sugars.current.instanceColor&&(sugars.current.instanceColor.needsUpdate=true);
+  },[points,detailed,labelGeometry,radialScale,displayedStrand]);
+  // Native caret/interval changes only recolor bonds. They must not rebuild
+  // matrices, precision-pick geometry, letter glyphs or four bounding spheres.
+  useLayoutEffect(()=>{
+    const color=new THREE.Color(),ranges=selectedIntervals||(selectedRange?[selectedRange]:[]);
+    for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
+      const base=(strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base;
+      const offset=Math.floor(point.coord)-editableStart;
+      const highlighted=ranges.some(range=>offset>=range.start&&offset<range.end);
+      const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
+      bonds.current.setColorAt(index*2+strand,color.set(highlighted?theme==="light"?"#a35a00":"#fff19c":baseColor));
+    }
+    if(bonds.current.instanceColor)bonds.current.instanceColor.needsUpdate=true;
+  },[points,selectedRange,selectedIntervals,editableStart,displayedStrand,theme]);
+  useLayoutEffect(()=>{
+    const color=new THREE.Color();
+    for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
+      const instance=index*2+strand,base=(strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base;
+      const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
+      labelGeometry.attributes.glyph.setX(instance,Math.max(0,BASE_GLYPHS.indexOf(base)));
+      color.set(baseColor);labelGeometry.attributes.letterColor.setXYZ(instance,color.r,color.g,color.b);
+    }
     labelGeometry.attributes.glyph.needsUpdate=true;labelGeometry.attributes.letterColor.needsUpdate=true;
-  },[points,detailed,labelGeometry,selectedRange,selectedIntervals,editableStart,radialScale,displayedStrand,theme]);
+  },[points,labelGeometry,displayedStrand,theme]);
   const feature=(event)=>{
     const point=points[Math.floor(event.instanceId/2)];
     return point?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
