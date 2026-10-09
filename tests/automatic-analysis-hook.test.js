@@ -17,7 +17,8 @@ const start=source.indexOf('export function useAutomaticAnalysis(');
 const end=source.indexOf('export default function AutomaticAnalysis(',start);
 assert.ok(start>=0&&end>start);
 const imports=[
-  ['{bindLocalResult,localExecutionKey as originalExecutionKey,transcriptModel}','automatic-analysis.js'],
+  ['{bindLocalResult,transcriptModel}','automatic-analysis.js'],
+  ['{createPrimitiveExecutionKeyReader as originalKeyReader}','primitive-execution-key-reader.js'],
   ['{bindSelectionOnlyResult}','selection-only-binding.js'],
   ['{createLatestOnlyController}','latest-only-controller.js'],
   ['{transcriptSelectionKey}','transcript-selection.js'],
@@ -31,11 +32,39 @@ assert.equal(hook.split(workerURL).length,2);
 const body=`import {useEffect,useLayoutEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 ${imports}
 const EMPTY_MODELS=[],EMPTY_SEGMENTS=[];
-export const measurements={keyCalls:0};
-function localExecutionKey(input){measurements.keyCalls++;return originalExecutionKey(input);}
+export const measurements={keyCalls:0,readers:[]};
+function createPrimitiveExecutionKeyReader(){const reader=originalKeyReader();measurements.readers.push(reader);return {...reader,read(input){measurements.keyCalls++;return reader.read(input);}};}
 ${hook.replace(workerURL,JSON.stringify(new URL('../src/automatic-analysis.worker.js',import.meta.url).href))}`;
 const {useAutomaticAnalysis,measurements}=await import('data:text/javascript;base64,'+Buffer.from(body).toString('base64'));
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+
+test('mounted range changes reuse primitive slots while owner changes reject late results',async()=>{
+ const previousWorker=globalThis.Worker,workers=[];
+ class Worker{sent=[];constructor(){workers.push(this);}postMessage(task){this.sent.push(task);}terminate(){}complete(task){this.onmessage({data:{id:task.id,key:task.key,result:{owner:task.input.owner,source:{revision:task.input.state.sequenceRevision.id}}}});}}
+ globalThis.Worker=Worker;
+ const canvas={width:100,height:100},root=createRoot(canvas);let visible;
+ let props={state:{sequence:'ACGT'.repeat(25000),reference:'ACGT'.repeat(25000),genome:'custom',chrom:'x',start:0,sequenceRevision:{id:'r',segments:[]}},owner:'one',settings:{motifs:true},range:null};
+ function Harness(){visible=useAutomaticAnalysis(props);return null;}
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:100,height:100,top:0,left:0},frameloop:'never',dpr:1});
+  const initialReaders=measurements.readers.length;await render({});
+  const reader=measurements.readers.at(-1),worker=workers[0];
+  for(let index=0;index<4;index++){
+   const task=worker.sent.at(-1);assert.equal(task.key,keyOracle(task.input));await act(async()=>worker.complete(task));
+   const calls=measurements.keyCalls;await render({range:{start:index,end:index+2}});assert.equal(measurements.keyCalls,calls+1);
+  }
+  const previous=worker.sent.at(-1);await render({owner:'two'});assert.equal(visible.result,null);
+  await act(async()=>worker.complete(previous));assert.equal(visible.result,null,'Previous owner completion cannot publish');
+  const latest=worker.sent.at(-1);assert.equal(latest.input.owner,'two');assert.notEqual(latest.key,previous.key);assert.equal(latest.key,keyOracle(latest.input));
+  await act(async()=>worker.complete(latest));assert.equal(visible.result.owner,'two');
+  assert.equal(measurements.readers.length,initialReaders+1,'One bounded reader per mounted hook');
+  assert.deepEqual(reader.diagnostics(),{primitiveEncodings:{sequence:1,reference:1},retainedSlots:2});
+  await act(async()=>root.render(null));await render({});assert.equal(measurements.readers.length,initialReaders+2);
+  assert.notEqual(measurements.readers.at(-1),reader,'Remount owns fresh slots');
+  assert.deepEqual(measurements.readers.at(-1).diagnostics(),{primitiveEncodings:{sequence:1,reference:1},retainedSlots:2});
+ }finally{await act(async()=>root.unmount());if(previousWorker===undefined)delete globalThis.Worker;else globalThis.Worker=previousWorker;}
+});
 
 test('parent-equivalent empty imported variants survive dense compact acknowledgment without key serialization',async()=>{
  const previousWorker=globalThis.Worker,workers=[];

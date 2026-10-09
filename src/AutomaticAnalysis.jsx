@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {attachLocalAnalysisSnapshot} from '../shared/local-analysis-snapshot.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
-import { automaticSource, bindLocalResult, importProfileCollection, localExecutionKey, MOTIF_COLLECTIONS, transcriptModel } from '../shared/automatic-analysis.js';
+import { automaticSource, bindLocalResult, importProfileCollection, MOTIF_COLLECTIONS, transcriptModel } from '../shared/automatic-analysis.js';
+import {createPrimitiveExecutionKeyReader} from '../shared/primitive-execution-key-reader.js';
 import { createAnnotationProvenance } from '../shared/annotation-provenance.js';
 import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
 import JasparCollection from './JasparCollection.jsx';
@@ -86,7 +87,9 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   // Compare the exact serialized mapping only when its immutable array changes.
   // Acknowledgment may replace draft segment objects without changing this key.
   const segmentsToken=useMemo(()=>JSON.stringify(state.sequenceRevision?.segments),[state.sequenceRevision?.segments]);
-  const key=useMemo(()=>localExecutionKey(input),localExecutionDependencies(input,segmentsToken)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
+  const keyReader=useRef(null);
+  if(!keyReader.current)keyReader.current=createPrimitiveExecutionKeyReader();
+  const key=useMemo(()=>keyReader.current.read(input).executionKey,localExecutionDependencies(input,segmentsToken)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
   const queueRef=useRef(null);
   const refreshNonce=useRef(nonce);
   useEffect(()=>{

@@ -1,8 +1,10 @@
 Primitive execution-key encoding candidate
 
-Status: NOT connected to useAutomaticAnalysis or any other production consumer.
+Status: trial integrated into useAutomaticAnalysis after two isolated comparisons;
+browser verification remains pending. See primitive-key-measurement-4b2e80b.txt.
 The existing localDependencyKey/localExecutionKey protocol remains authoritative.
-Its ordered dependency object is shared with the candidate to prevent field drift.
+Its ordered dependency object is shared with the reader to prevent field drift.
+The hook uses one reader per mount, inside the unchanged useMemo dependency list.
 
 Motivation
 The first Immersive input trace on runtime9e833a1 contains legitimate selection
@@ -35,11 +37,12 @@ comparison work outside the measured region. No complete React render is modeled
 Each scenario also has a separate structured-clone consumer mode to include
 one key-cloning boundary even for the first sample (whose previous key is absent).
 It does not model the full worker payload, worker scheduling or the return trip.
-The candidate still assembles large strings; selection-only savings may not
-transfer to editing. No benefit has been measured or claimed at this checkpoint.
+The reader still assembles large strings; selection-only savings may not
+transfer to editing. Isolated observations and regressions are recorded in
+primitive-key-measurement-4b2e80b.txt; no browser benefit is established yet.
 
-Activation requires review plus useful measurement. Any production activation
-needs fresh source/dist, regression tests and unchanged quiet browser acceptance.
+Activation review and isolated measurement are complete. Production integration
+still needs fresh source/dist browser guards and unchanged quiet acceptance.
 Never substitute this microbenchmark for the strict native input latency gate.
 
 Focused verification
@@ -58,3 +61,12 @@ renders can replace primitive slots but only cause later misses, not stale keys.
 Any activation must keep the reader local to each mounted hook and preserve the
 existing dependency list. Two slots retain DNA plus raw/escaped strings; they
 must not become an unbounded map or retain full input/source/history objects.
+
+Integration verification
+Root reviewed the hook/harness diff and ran the full Node suite:861/861 passed
+5170.0732ms. New mounted coverage verifies four selection changes reuse both
+100kb DNA encodings, owner changes still change exact keys and reject late
+results, and remount creates fresh slots. The earlier404 browser pass applies
+only to frozen9e833a1, not this new runtime. No latency pass is claimed.
+Build exit0 in19.54s: index-D1GZPiYa / GenomeScene-Bnh1YT-I /
+TrainingPanel-BS-kY1Xf; import and automatic workers unchanged.

@@ -20,9 +20,12 @@ Reports v4-forward-{native|schema}-CWQRq_1o-9e833a1-report.json. Follow-up
 instrumented capture64357 completed; see first-immersive-input-9e833a1.txt.
 It identifies queued selection work and synchronous input/retention work in
 the sampled first Immersive input, not exclusive costs or a quiet-run cause.
-The full404 browser census on frozen9e833a1 is still running. No full pass
-is claimed. A primitive DNA key-encoding candidate is disconnected from
-production; correctness checks alone do not establish a latency improvement.
+The full404 browser census28333 on frozen9e833a1 completed exit0. Root strict
+audit:404 unique single-attempt passes across23 fresh-server partitions; no
+duplicates, retries, skips or report errors. Both previously failing workflows
+passed. Reports v4-full-CWQRq_1o-9e833a1-part1..23-report.json. This software-
+renderer functional run does not satisfy the separate native latency gate.
+Later key-encoding work is not covered by this frozen runtime's browser pass.
 
 Historical checkpoint notes (superseded by the current runtime summary above)
 The following chronological notes preserve earlier findings and failures.

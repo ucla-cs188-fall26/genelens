@@ -1,0 +1,34 @@
+Exact-key candidate measurement, source4b2e80b
+
+Preconditions: full frozen9e833a1 browser census28333 terminal0; owner verified
+all owned browser/server processes stopped. No concurrent browser/build work.
+Two executions of the unchanged benchmark-primitive-execution-key.mjs on
+Node v22.11.0; each scenario/consumer records500 samples per implementation,
+10 paired alternating-order batches,50 samples each. First samples retained.
+Exact-key checks run before timings; readers are newly created for each batch.
+
+Raw reports (local generated evidence):
+test-results/v4-key-4b2e80b-report.json
+test-results/v4-key-4b2e80b-repeat-report.json
+
+Median milliseconds, oracle -> candidate, run1 / run2:
+Selection, comparison:       .5394 -> .1868 / .5323 -> .1851
+Selection, structured clone: .4848 -> .2425 / .4725 -> .2391
+Edit, comparison:            .3933 -> .3175 / .3954 -> .3229
+Edit, structured clone:      .4606 -> .3812 / .4537 -> .3854
+Cold reader, comparison:     .4035 -> .4927 / .4049 -> .4968
+Cold reader, clone:          .5337 -> .5578 / .4919 -> .5575
+
+Limits and decision
+Selection-only savings are repeatable in this isolated experiment (~.35ms
+comparison, ~.24ms with one clone). This does not explain the whole11ms selection
+task or establish a browser acknowledgment gain. Cold reader cost increases.
+Edit+clone p95 is worse: .7190 -> .8019 and .6451 -> .6593. Cold+clone tails are
+also noisy (oracle2.5194/2.4375 vs candidate2.6776/2.5576). Do not cherry-pick
+selection medians as a universal win. Comparisons and cloning are synthetic:
+no full React render, worker payload, scheduling, storage or GPU presentation.
+
+Proceed with per-mounted-hook trial integration, preserving dependency lists,
+result binding, synchronous selection publication, durable drafts and exact key
+protocol. Require focused/mounted tests, full Node/build, frozen browser guards
+and unchanged quiet acceptance. The strict AC42 latency gate remains open.

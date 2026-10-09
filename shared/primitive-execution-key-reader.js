@@ -1,7 +1,6 @@
 import {localDependencyObject,localDependencyKey,localExecutionKey} from './automatic-analysis.js';
 
-/** Candidate only: not connected to a production call site.
- * Two last-value slots cache immutable primitive DNA strings, never scientific
+/** Two last-value slots cache immutable primitive DNA strings, never scientific
  * object identity. All other fields are serialized on every read, including
  * mutable ranges, settings, maps, profiles and toJSON-bearing nested values.
  * Output remains byte-identical to the existing double-encoded key protocol.
@@ -17,7 +16,7 @@ export function createPrimitiveExecutionKeyReader(){
   // Prototype-wide JSON hooks can observe the wrapper itself. Preserve their
   // semantics with the untouched oracle, not a fragment-based approximation.
   if(typeof Object.prototype.toJSON==='function'||typeof Array.prototype.toJSON==='function')return {dependencyKey:localDependencyKey(input),executionKey:localExecutionKey(input)};
-  // The oracle and candidate share the full ordered dependency construction.
+  // Both readers share the full ordered dependency construction.
   const fields=localDependencyObject(input);
   const fragments=[];
   for(const [name,value]of Object.entries(fields)){
