@@ -2,6 +2,18 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Runtime4b38aa3 now separates viewport evidence aggregation from selected-record
+prioritization and disables Canvas measurement debounce. Root focused12/12 tests
+pass (projection equivalence/invalidation, existing track projection, camera
+snapshot helpers); browser/build/native timing on this runtime remain pending.
+The separate discrete-acknowledgment budget gate7d6ab28 correctly exits1 for
+the old b193120 keyboard88/152ms report. Four gate unit tests pass. This is not
+a performance improvement claim or full AC42 certification.
+Inherited v3 A06 source audit found a current correctness defect: an external
+400-base selection can be clamped by the200-base textarea, and edit/paste builds
+the replacement from that shorter native range. Fix and browser regression are
+in progress; exact long-selection acceptance is NOT satisfied by existing tests.
+
 Current b193120 verification checkpoint (supersedes pending statements below):
 Focused browser22/22 and transcript/dependency8/8 passed. Quiet native Event
 Timing observed/completed all40 interactions with no missing/censored samples:
