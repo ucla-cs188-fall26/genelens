@@ -1,17 +1,24 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction,replay} from '../shared/model.js';
+import {tools,examples} from '../shared/examples.js';
+import {researchProjects,researchExamples} from '../shared/research-examples.js';
 
-// Stored-event fixtures, not fresh solver output or live-provider validation.
-for(const layout of ['Studio','Immersive'])for(const family of ['optimization','research'])test(`${layout}: ${family} replay seeks bind original input/output and exclude future ledger`,async({page})=>{
-  const user={id:`historical-${family}-${layout}`,name:'Historical fixture'};
-  const panel=family==='optimization'?'analysis':'research',kind=family==='optimization'?'motif':'rare',eventType=family==='optimization'?'analysis':'research';
-  const earlyInput=family==='optimization'?{sequence:'AACCAA',pattern:'AA'}:{cases:20,months:2,seed:71};
-  const lateInput=family==='optimization'?{sequence:'CCGGCC',pattern:'CC'}:{cases:30,months:3,seed:92};
-  const result=tag=>family==='optimization'?{status:tag,matches:[],count:0}:{status:tag,metrics:{marker:tag,expected_benefit:tag==='recorded-early'?17:29},monthly:[],groups:[]};
+// Every registered tool gets the same historical contract. These are explicit
+// stored-event fixtures, not fresh solver output or scientific correctness proof.
+// Input examples contain each tool's structured dataset; fixture labels distinguish
+// successive immutable snapshots without claiming a new solver parameter.
+const registry=[...tools.map(([id])=>({id,family:'optimization'})),...researchProjects.map(([id])=>({id,family:'research'}))];
+for(const layout of ['Studio','Immersive'])for(const {id:kind,family} of registry)test(`${layout}: ${family}/${kind} replay seeks bind original input/output and exclude future ledger`,async({page})=>{
+  const user={id:`historical-${family}-${kind}-${layout}`,name:'Historical fixture'};
+  const panel=family==='optimization'?'analysis':'research',eventType=family==='optimization'?'analysis':'research';
+  const dataset=structuredClone(family==='optimization'?examples[kind]:researchExamples[kind]);
+  const earlyInput={...dataset,historicalFixture:'Explicit early saved dataset'},lateInput={...structuredClone(dataset),historicalFixture:'Explicit later saved dataset'};
+  if(kind==='motif'){Object.assign(earlyInput,{sequence:'AACCAA',pattern:'AA'});Object.assign(lateInput,{sequence:'CCGGCC',pattern:'CC'});}
+  const result=tag=>({status:tag,fixtureLabel:`Stored ${kind} UI output; not executed`,selected:[],matches:[],count:0,...(family==='research'?{metrics:{marker:tag,expected_benefit:tag==='recorded-early'?17:29},monthly:[],groups:[]}:{} )});
   const initial=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'historical',start:0,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks:[]}});initial.view={...initial.view,center:60,span:72};
   const event=(type,payload,revision)=>({id:`historical-event-${revision}`,type,payload,revision,time:revision*100,userId:user.id});
   const events=[event('view',{panel},1),event(eventType,{kind,input:earlyInput,result:result('recorded-early')},2),event(eventType,{kind,input:lateInput,result:result('recorded-late')},3),event('view',{panel:'history'},4)];
-  const work={id:`history-${family}`,owner:user.id,name:'Historical source events',initial,state:replay(initial,events),events,revision:4,members:[user]},writes=[],unexpected=[],errors=[];
+  const work={id:`history-${family}-${kind}`,owner:user.id,name:'Historical source events',initial,state:replay(initial,events),events,revision:4,members:[user]},writes=[],unexpected=[],errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(({userId,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout:layout.toLowerCase()}));},{userId:user.id,layout});
   await page.route('**/api/**',async route=>{const request=route.request(),path=new URL(request.url()).pathname;let data;
