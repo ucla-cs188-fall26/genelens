@@ -5,7 +5,7 @@ import {createRoot} from '@react-three/fiber';
 import {sequenceGC,useSequenceGC} from '../src/use-sequence-gc.js';
 
 test('GC formatting retains uppercase-only matching, empty and rounding semantics',()=>{
- for(const [sequence,expected] of [['','0'],['gcacgt','0.0'],['GC','100.0'],['GAA','33.3'],['GCAA','50.0'],['NRYgcG','16.7']])assert.equal(sequenceGC(sequence),expected);
+ for(const [sequence,expected] of [['','0'],['gcacgt','0.0'],['GC','100.0'],['GCNN','50.0'],['GAA','33.3'],['GCAA','50.0'],['NRYgcG','16.7']])assert.equal(sequenceGC(sequence),expected);
 });
 
 test('allocation-free GC matches original regex across IUPAC, Unicode and dense inputs',()=>{

@@ -1,0 +1,26 @@
+Intended-draft difference preview and inspector denominator
+
+The live Version history difference surface now compares the selected historical
+baseline with the intended local draft when its workspace, assembly, contig and
+origin match the current document. It explicitly labels that comparison as not
+yet acknowledged. It does not insert a draft into events, rewrite saved history,
+or display it as historical replay. Exact acknowledged operation identity retires
+the draft comparison even if later collaborator edits have changed the sequence.
+The existing hidden-panel guard remains: no history replay/diff work while the
+history surface is hidden. This is a live review surface, not a new saved event.
+
+Focused history target/comparison tests3/3 passed81.4533ms. Includes owner/locus
+rejection, replay exclusion, acknowledgement identity, unchanged work object,
+actual diff output and hidden-consumer guards. Two new real-server browser cases
+are authored for held503 save, visible intended changes, replay separation and
+eventual one-operation acknowledgement in Studio and Immersive. They are not yet
+executed. Full suite/build for this candidate is pending annotation integration.
+
+Inspector GC is now labeled "GC content (all positions)". Calculation and existing
+memoization are unchanged. This distinguishes it from automatic analysis's
+unambiguous-base percentage; unknown bases are not silently removed from its
+denominator. No new biological inference is made.
+
+Integrated root verification: full Node891/891 passed5404.0525ms with no skips;
+production build19.50s passed, index-BpXyIChs / GenomeScene-u4L3XfQ2.
+Runtime includes annotation style reuse. Browser cases remain pending.

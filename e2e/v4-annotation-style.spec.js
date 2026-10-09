@@ -1,0 +1,32 @@
+import {test,expect} from '@playwright/test';
+
+for(const layout of ['studio','immersive'])test(`${layout}: annotation placement reuses the last chosen color across tools`,async({page})=>{
+ const json=async response=>{expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
+ const {user}=await json(await page.request.post('/api/auth/guest',{data:{}}));
+ let work=await json(await page.request.post('/api/workspaces',{data:{name:'Annotation style reuse'}}));
+ for(const [type,payload] of [['load',{genome:'custom',chrom:'style',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}],['selection',{start:20,end:30}],['view',{center:48,span:96,sceneLevel:'sequence',dockOpen:true}]])work=(await json(await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}}))).workspace;
+ const read=async()=>(await json(await page.request.get(`/api/workspaces/${work.id}`))).state,errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
+ await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+ const tool=async name=>{await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name,exact:true}).click();};
+ await tool('Highlight interval');await page.getByLabel('Genomic annotation color',{exact:true}).fill('#123456');
+ await page.getByLabel('Genomic annotation text',{exact:true}).fill('Exact shared style');await page.getByRole('button',{name:'Save highlight',exact:true}).click();
+ await expect.poll(async()=>(await read()).annotations.find(a=>a.label==='Exact shared style')?.color).toBe('#123456');
+ await page.getByRole('button',{name:'Close exact tools',exact:true}).click();await tool('Pin between bases');
+ await expect(page.getByLabel('Genomic annotation color',{exact:true})).toHaveValue('#123456');
+ await page.getByLabel('Genomic annotation text',{exact:true}).fill('Pin shared style');await page.getByRole('button',{name:'Place pin',exact:true}).click();
+ await expect.poll(async()=>(await read()).annotations.find(a=>a.label==='Pin shared style')?.color).toBe('#123456');
+ await page.getByRole('button',{name:'Close exact tools',exact:true}).click();
+ const dock=page.locator('.studio-bottom-dock'),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+ await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');
+ await dock.getByLabel('Name highlighted DNA annotation',{exact:true}).fill('Inline shared style');await dock.getByRole('button',{name:'Annotate highlight',exact:true}).click();
+ await expect.poll(async()=>(await read()).annotations.find(a=>a.label==='Inline shared style')?.color).toBe('#123456');
+ await tool('Locus sketch');await expect(page.getByLabel('Locus sketch color',{exact:true})).toHaveValue('#123456');
+ await page.getByLabel('Locus sketch color',{exact:true}).fill('#abcdef');
+ const box=await page.locator('.scene canvas').boundingBox();expect(box).toBeTruthy();
+ await page.mouse.move(box.x+box.width*.48,box.y+box.height*.5);await page.mouse.down();await page.mouse.move(box.x+box.width*.52,box.y+box.height*.5,{steps:6});await page.mouse.up();
+ await expect.poll(async()=>(await read()).annotations.find(a=>a.kind==='locus-sketch')?.style?.color).toBe('#abcdef');
+ await page.locator('.annotation-help').getByRole('button',{name:'Done',exact:true}).click();await tool('Highlight interval');
+ await expect(page.getByLabel('Genomic annotation color',{exact:true})).toHaveValue('#abcdef');expect(errors).toEqual([]);
+});

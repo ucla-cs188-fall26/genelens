@@ -16,7 +16,7 @@ import {createEditorDraftStorage,editorLifetimeIdentity,editorOperationCurrent,e
 import {attachNativeEditorSelection,ownedSelectionReceipt,sameNativeSelectionContext} from '../shared/native-editor-selection.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1" }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -274,7 +274,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   async function annotate() {
     if (!range || range.end <= range.start || saving || readOnly || compositionBlocked()) return;
     try {
-      await onAnnotate({ start: range.start, end: range.end, label: label.trim() || "Highlight", color: "#66dfb1", strand });
+      await onAnnotate({ start: range.start, end: range.end, label: label.trim() || "Highlight", color: annotationColor, strand });
       setLabel("");
     } catch (error) { report(error); }
   }

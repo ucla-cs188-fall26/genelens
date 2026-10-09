@@ -1,0 +1,17 @@
+AUT11 annotation style reuse
+
+App owns one current placement color for the mounted session. ExactTools, both
+inline sequence editors, legacy annotation form, pin preview/placement, locus
+sketch and screen-attached sketch use that color. Tool/layout/workspace changes
+do not reset the preference. Existing annotation edits retain their own styles
+and do not alter the placement preference. Reload persistence is not added.
+
+Locus strokes and pin placement capture color at pointerdown; changing the
+preference mid-gesture affects the next placement, not the current ghost/result.
+Screen sketch already captures its color at pointerdown. Sketch shape continues
+to use the existing App-owned preference and start-of-stroke capture.
+
+Focused mounted production SceneInteraction tests: 2/2 pass (286.2532 ms),
+including midstroke color change, next stroke after layout/workspace change,
+and owner-switch cancellation. Browser cases for both layouts are authored in
+e2e/v4-annotation-style.spec.js but not executed by this task.

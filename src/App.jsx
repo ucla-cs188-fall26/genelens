@@ -68,7 +68,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { diffChars } from "diff";
-import { visibleHistoryDiff } from '../shared/visible-history-diff.js';
+import { visibleHistoryDiff, historyComparisonTarget } from '../shared/visible-history-diff.js';
 import { api, download } from "./api.js";
 import {
   initialState,
@@ -1430,9 +1430,10 @@ export default function App() {
     window.addEventListener("keydown", shortcuts);
     return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
   }, [toolOpen, historyIndex, work?.id, readOnlyProject, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection]);
+  const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
-    return visibleHistoryDiff({work,sequence:state.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
-  }, [work, state.sequence, diffFrom,shownPanel,historyIndex]);
+    return visibleHistoryDiff({work,sequence:historyTarget.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
+  }, [work, historyTarget.sequence, diffFrom,shownPanel,historyIndex]);
   const newSequencePreview=useMemo(()=>{
     try{
       const fasta=newSequence.trimStart().startsWith('>');
@@ -2106,6 +2107,7 @@ export default function App() {
                             label: "Locus sketch", strand: activeStrand, color: payload.style.color, points: payload.points, plane: payload.plane,
                             style: payload.style, shape: payload.shape }).catch(() => {})}
                           sketchShape={sketchShape}
+                          annotationColor={color}
                           onContextLost={() => { setGraphicsLost(true);window.dispatchEvent(new Event('biolens-renderer-failed')); }}
                           onContextRestored={() => {if(activeDockDraft()||localDraft?.owner===work?.id&&localDraft.sequence!==work?.state.sequence)setKeepDraftDock(true);setGraphicsLost(false);}}
                           onRequestExact={coordinate => { updateView({ center: coordinate, span: 36, sceneLevel: "sequence", geneView: false }); setLensOpen(coordinate>=state.start&&coordinate<state.start+state.sequence.length); }}
@@ -2145,7 +2147,7 @@ export default function App() {
                         />
                       </Suspense>
                     </SceneBoundary>
-                    <AnnotationOverlay key={work.id} annotations={state.freeformAnnotations || []}
+                    <AnnotationOverlay key={work.id} color={color} annotations={state.freeformAnnotations || []}
                       active={interactionMode === "view-sketch" && historyIndex === null && !busy && !readOnlyProject} anchor={annotationAnchor}
                       onCreate={payload => {
                         if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
@@ -2155,7 +2157,7 @@ export default function App() {
                     {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence") && <AnchoredSequenceLens store={lensAnchors} scope={lensAnchorScope} sceneRef={sceneElement}>
                       <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" disabled={!!bulkEditPreview} title={bulkEditPreview?'Apply or explicitly cancel the retained edit preview before closing.':undefined} onClick={() => setLensOpen(false)}>×</button></header>
                       <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
-                        bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
+                        annotationColor={color} bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
                         onDraft={onEditorDraft}
                         strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
                         acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
@@ -2184,15 +2186,18 @@ export default function App() {
                     onTracks={() => setDockOpen(true)} />
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
+                    color={color} onColor={setColor}
                     previewBoundary={numericPinBoundary} onPreviewBoundary={setNumericPinBoundary}
                     onSelectIntervals={intervals => { setLensOpen(false); action("selection", { kind: "interval-set", intervals, strand: activeStrand }).catch(() => {}); }}
                     onRange={selectRange} onPin={placePin} onAnnotation={payload => action("annotation", payload)} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
                   {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
                     <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
+                    <label>Color <input aria-label="Locus sketch color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
                     <button onClick={() => setModal("annotations")}>Erase or manage strokes</button><button onClick={() => chooseTool("orbit")}>Done</button></div>}
                   {interactionMode === "view-sketch" && <div className="annotation-help">
                     <strong>FREE-FORM PEN</strong><span>Draw anywhere · double-click to type a note · no base snapping</span>
                     <small>Viewport notes, not genomic coordinates. Bound to this region and zoom.</small>
+                    <label>Color <input aria-label="Free-form annotation color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
                     <button onClick={() => setInteractionMode("orbit")}>Done</button>
                     {(state.freeformAnnotations || []).slice(-6).map(ink => <button key={ink.id} aria-label={`Remove freeform annotation ${ink.id}`}
                       onClick={() => action("removeFreeformAnnotation", { id: ink.id }).catch(() => {})}>Remove {ink.label || "ink stroke"}</button>)}
@@ -2257,6 +2262,7 @@ export default function App() {
                       <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
                   </section>}
                   {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
+                    annotationColor={color}
                     bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview} showBulkPreview={false}
                     onDraft={onEditorDraft}
                     state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
@@ -2369,6 +2375,7 @@ export default function App() {
                         Restore this version
                       </button>
                     </div>
+                    {historyIndex===null&&<p role="status">{historyTarget.isDraft?'Comparing intended local draft (not yet acknowledged)':'Comparing acknowledged working sequence'} against revision {Math.min(diffFrom,work.revision)}. This preview does not change saved history.</p>}
                     <div className="diff-view">
                       {diff.length ? (
                         diff.map((p, i) => (
@@ -2759,7 +2766,7 @@ export default function App() {
                     <strong>{state.sequence.length.toLocaleString()} bp</strong>
                   </div>
                   <div className="stat-row">
-                    <span>GC content</span>
+                    <span>GC content (all positions)</span>
                     <strong>
                       {sequenceGCContent}
                       %

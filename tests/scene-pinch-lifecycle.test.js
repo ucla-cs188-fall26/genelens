@@ -37,3 +37,20 @@ test('mounted production pinch cancels unfinished selection, drains contacts and
   const freshClick=new Pointer('click',{pointerId:3,clientX:1200,clientY:10});window.dispatchEvent(freshClick);assert.equal(freshClick.defaultPrevented,false,'reused touch ID outside canvas is not an old-contact tombstone');
  }finally{await act(async()=>root.unmount());if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;if(oldPointer===undefined)delete globalThis.PointerEvent;else globalThis.PointerEvent=oldPointer;if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
 });
+
+test('mounted locus strokes retain start style across color changes and later strokes reuse the new color',async()=>{
+ const oldWindow=globalThis.window,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();
+ const canvas=new EventTarget();Object.assign(canvas,{width:1000,height:800,style:{},dataset:{},getBoundingClientRect:()=>({left:0,top:0,width:1000,height:800}),setPointerCapture(){},hasPointerCapture:()=>false});
+ const root=createRoot(canvas),annotations=[],controls={current:{enabled:true,target:new THREE.Vector3()}};
+ let color='#123456',layout='studio',workspaceId='one';
+ const render=()=>act(async()=>root.render(React.createElement(SceneInteraction,{state:{genome:'custom',chrom:'a',start:0,sequence:'A'.repeat(1000)},view:{center:500,span:200},workspaceId,layout,sceneLevel:'sequence',interactionMode:'draw',annotationColor:color,controls,selectedRange:{start:490,end:510},onSketchCreate:v=>annotations.push(v),Html:()=>null})));
+ const send=(type,x)=>act(async()=>canvas.dispatchEvent(new Pointer(type,{pointerType:'mouse',pointerId:1,clientX:x,clientY:400})));
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},camera:{position:[0,0,28]},size:{width:1000,height:800,top:0,left:0},frameloop:'never',dpr:1});await render();
+  await send('pointerdown',480);await send('pointermove',500);color='#abcdef';await render();await send('pointermove',520);await send('pointerup',520);
+  assert.deepEqual(annotations.map(a=>a.style),[{color:'#123456',width:2}]);
+  layout='immersive';workspaceId='two';await render();await send('pointerdown',480);await send('pointermove',520);await send('pointerup',520);
+  assert.deepEqual(annotations.map(a=>a.style),[{color:'#123456',width:2},{color:'#abcdef',width:2}]);
+  await send('pointerdown',480);await send('pointermove',520);workspaceId='three';await render();await send('pointerup',520);assert.equal(annotations.length,2,'owner switch cancels unfinished stroke');
+ }finally{await act(async()=>root.unmount());if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
+});

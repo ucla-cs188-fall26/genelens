@@ -7,7 +7,7 @@ import {refreshLensProjectionRecipient} from '../shared/lens-anchor-store.js';
 import {pinchContacts,genomicPinchView,chromosomePinchCoordinate,withPinchControlCleanup} from '../shared/genomic-pinch.js';
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome, sceneLevel='sequence', readOnly=false, workspaceId, layout, onReferenceHighlight, onReferenceRange, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome, sceneLevel='sequence', readOnly=false, workspaceId, layout, onReferenceHighlight, onReferenceRange, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
@@ -16,7 +16,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const refreshSelection=useRef(()=>{});
   const previewRef=useRef(null);
   const setPreview=value=>{previewRef.current=value;setPreviewState(value);};
-  latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,sceneLevel,readOnly,workspaceId,onReferenceHighlight, onReferenceRange, chromosomes };
+  latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, annotationColor, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,sceneLevel,readOnly,workspaceId,onReferenceHighlight, onReferenceRange, chromosomes };
   const raycaster = useRef(new THREE.Raycaster());
   const projected = useRef("");
   const projectedPublisher = useRef(null);
@@ -171,10 +171,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         else data.onRange?.({start:active.target.start,end:active.target.end},true);
       } else if (active.owner === "pin") {
         const end = target(event);
-        if (end) data.onPinPlace?.({offset:end.offset,strand:data.strand,presentation:{worldPoint:end.point}});
+        if (end) data.onPinPlace?.({offset:end.offset,strand:data.strand,color:active.style.color,presentation:{worldPoint:end.point}});
         setPreview(null); data.onPinPreview?.(null);
       } else if (active.owner === "draw" && active.points.length > 1) {
-        data.onSketchCreate?.({ anchor:active.anchor, points:sketchPoints(active.points,active.shape), plane:active.plane, style:{color:"#f6bd60",width:2}, shape:active.shape });
+        data.onSketchCreate?.({ anchor:active.anchor, points:sketchPoints(active.points,active.shape), plane:active.plane, style:active.style, shape:active.shape });
         setStroke(null);
       }
     }
@@ -217,13 +217,13 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         const point=ray(event).intersectPlane(plane,new THREE.Vector3());
         if(!point)return;
         const local=point.sub(origin).applyQuaternion(quaternion.clone().invert());
-        gesture.current={owner:"draw",pointerId:event.pointerId,anchor:{...range},plane:{origin:origin.toArray(),quaternion:quaternion.toArray()},worldPlane:plane,points:[[local.x,local.y,event.pressure||.5]],shape:data.sketchShape};
+        gesture.current={owner:"draw",pointerId:event.pointerId,anchor:{...range},plane:{origin:origin.toArray(),quaternion:quaternion.toArray()},worldPlane:plane,points:[[local.x,local.y,event.pressure||.5]],shape:data.sketchShape,style:{color:data.annotationColor,width:2}};
         setStroke({...gesture.current});
       } else {
         const hit=target(event);
         if(!hit)return;
         const owner=data.interactionMode==="pin"||data.interactionMode==="text"?"pin":"selection";
-        gesture.current={owner,pointerId:event.pointerId,target:hit,pickPlane:hit.pickPlane,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end},initialRange:data.selectedRange?{...data.selectedRange}:null,revision:data.state.sequenceRevision?.id};
+        gesture.current={owner,pointerId:event.pointerId,target:hit,pickPlane:hit.pickPlane,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end},initialRange:data.selectedRange?{...data.selectedRange}:null,revision:data.state.sequenceRevision?.id,style:{color:data.annotationColor,width:2}};
         if(owner==="pin") {setPreview(hit);data.onPinPreview?.(hit);}
         else {setDragRange({start:hit.start,end:hit.end});if(!hit.reference&&hit.start>=0&&hit.end<=data.state.sequence.length)data.onRange?.({start:hit.start,end:hit.end},false);}
       }
@@ -378,11 +378,11 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       {!referenceRange&&!gesture.current?.target?.reference&&[start,end].map((x,i)=><mesh key={`handle-${i}`} position={[x,-1.9,0]}><sphereGeometry args={[.095,12,8]}/><meshBasicMaterial color="#fff2bd" depthTest={false}/></mesh>)}
     </group>}
     {preview&&<group position={preview.point}>
-      <Line points={[[0,-1.8,0],[0,2.2,0]]} color="#ffcf69" lineWidth={3}/>
+      <Line points={[[0,-1.8,0],[0,2.2,0]]} color={gesture.current?.style?.color||annotationColor} lineWidth={3}/>
       <Html position={[0,2.4,0]} center><div className="scene-pin-preview" role="status">{state.genome} · {state.chrom} · {strand}<br/>Project: {preview.offset===0?"Before first base":preview.offset===state.sequence.length?"After last base":`Between ${preview.offset} and ${preview.offset+1}`}</div></Html>
     </group>}
     {stroke&&<group position={stroke.plane.origin} quaternion={stroke.plane.quaternion}>
-      {stroke.points.length>1&&<Line points={sketchPoints(stroke.points,stroke.shape).map(p=>[p[0],p[1],0])} color="#f6bd60" lineWidth={2}/>}
+      {stroke.points.length>1&&<Line points={sketchPoints(stroke.points,stroke.shape).map(p=>[p[0],p[1],0])} color={stroke.style.color} lineWidth={stroke.style.width}/>}
       <mesh><planeGeometry args={[26,16]}/><meshBasicMaterial color="#e8c46c" opacity={.025} transparent depthWrite={false} side={THREE.DoubleSide}/></mesh>
     </group>}
   </group>;
