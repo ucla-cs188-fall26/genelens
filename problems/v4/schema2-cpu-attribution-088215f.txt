@@ -91,3 +91,9 @@ quiet baseline separate; unsupported observer types and unobserved sub50ms
 tasks must be explicit. For worker-wait tails, optional worker-side receipt,
 compute-end and posting timestamps with declared clock origin can separate
 scientific execution from main-thread delivery, not from GPU presentation.
+Integration checkpoint for timer removal b277391:652/652Node tests pass
+4441.9905ms; productionbuild terminal0 in19.36s (session91479).
+Assets:index-CPl5udSz / GenomeScene-rn1tPcV0 / TrainingPanel-iQAbD_f6.
+Browser functional and quiet performance verification requested on frozen build.
+These checks do not establish improvement against the quiet performance targets.
+
