@@ -4,7 +4,19 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Latest runtime1e0fafd uses allocation-free inspector GC counting. Node864/864
+Latest runtime25ca7ae enables optional SHA acceleration with synchronous fallback.
+Node868/868 pass5538.9153ms; build20.07s index-G7b9ptGh/Scene-BFf7656p.
+Fallback50572 four blocked/delayed-loader recovery cases passed; guards5458
+strict34 clean. Root independently audited38 single passes/errors0. Quiet8439
+native40 complete but gate1: onlyImmersive-key-0 is48ms (upper52); Studio typing40,
+docks40/32. Schema100 gate0, feedback45.3/55ms, editRAF .987301587/.993690852,
+other6 groups1.0. RTX3070TiLaptopD3D11 Chrome156.0.8078.4, forwardcompact,
+diagnosticsOFF, firstsamplesretained,0fallbackGETs/timeouts. No single-capture
+causal gain or minimum-device claim. Reports v4-hashfallback-G7b9ptGh-25ca7ae,
+v4-wasmguards-G7b9ptGh-25ca7ae-part1/2 and v4-forward-{native|schema}-G7b9ptGh-
+25ca7ae-report.json. AC42 remains OPEN.
+
+Prior runtime1e0fafd uses allocation-free inspector GC counting. Node864/864
 pass5228.4069ms; build19.17s index-zsuepJkY/Scene-BsjiEFC0. Guard37734 strict34
 unique single passes, root-audited errors/duplicates0. Quiet35239 remains FAIL:
 40 actions completed but only39 native observations plus one censored-candidate
