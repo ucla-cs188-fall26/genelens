@@ -32,6 +32,16 @@ input identity. Raw unsuccessful records remain inspectable/exportable. The
 focused matrix covers nonterminal/failed/cancelled states, contradictory output
 statuses, feasible false, and all existing success aliases. A separate both-layout
 guide-output-eligibility browser test is authored, not executed by this agent.
+
+Adapter contract follow-up: successful scenario/nonspatial/unknown-module outputs
+could also resemble guide objects. A metadata-only shared adapter registry now
+limits specialized complexes to sequence-scoped crispr, minimal-guides,
+multiplex-crispr and population-crispr runs. Legitimate bare-position guides keep
+their explicitly schematic geometry with unknown PAM; no PAM is invented.
+Generic declared-source-anchor scenarios are not globally suppressed. The public
+result-layers RESULT_ADAPTERS export remains compatible. Browser negative controls
+include later successful ancestry/scenario and unknown/sequence guide-shaped
+outputs; all original saved records remain intact.
 Integrated verification118c7b5
 Root full742Node tests pass4843.5266ms, no failures/skips. Production build
 passes19.31s: index-Co3Txoaw / GenomeScene-Cz1f5GwM / TrainingPanel-CRPKCa9R;

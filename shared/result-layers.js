@@ -1,17 +1,11 @@
 import { eligibleAnalysisRecord } from './analysis-run.js';
 import { reverseComplement } from './automatic-analysis.js';
+import {RESULT_ADAPTERS} from './result-adapters.js';
+export {RESULT_ADAPTERS} from './result-adapters.js';
 // Legacy start0/end0 analysis targets use absolute display coordinates, even
 // for project space. Annotation {domain,start,end} local offsets are different.
 export const ANALYSIS_ANCHOR_SCHEMA = 'biolens-analysis-display-interval-v1';
 
-export const RESULT_ADAPTERS = Object.freeze({
-  'crispr':'oriented-guide-sites','minimal-guides':'oriented-guide-sites','multiplex-crispr':'oriented-guide-sites','population-crispr':'oriented-guide-sites',
-  primer:'paired-sites', 'multiplex-pcr':'paired-sites', motif:'sequence-intervals',
-  codon:'sequence-proposal', assembly:'sequence-proposal',
-  knockout:'declared-source-anchors', 'variant-panel':'declared-source-anchors', regulatory:'declared-source-anchors',
-  metabolic:'nonspatial-fluxes',sequencing:'nonspatial-allocation',haplotype:'nonspatial-binary-haplotypes',breeding:'nonspatial-cross-plan',ancestry:'nonspatial-population-likelihoods',
-  rare:'declared-source-anchors',tissue:'declared-source-anchors',nanopore:'separate-synthetic-coordinate-space',
-});
 export function resultPresentation(module) {
   const adapter=RESULT_ADAPTERS[module]||'unsupported';
   return {adapter,spatial:!adapter.startsWith('nonspatial')&&!['sequence-proposal','unsupported'].includes(adapter),note:adapter==='declared-source-anchors'?'Only explicit source anchors are locatable; identifiers do not establish genomic coordinates.':adapter==='separate-synthetic-coordinate-space'?'Synthetic reads/hypotheses require their own run-specific reference; never overlay the current genome.':adapter.startsWith('nonspatial')?'This output has no genomic coordinate contract; keep its analysis view.':'Mapping and source compatibility must be validated before presentation.'};

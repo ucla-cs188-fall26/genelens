@@ -1,8 +1,9 @@
 import { guideGeometry } from './guide-geometry.js';
+import {hasGuideSceneContract} from './result-adapters.js';
 
 export function displayedGuideComplexes(state,min,max,limit=12) {
   if(state.overlays.crispr===false)return {displayed:[],total:0};
-  const record=state.analyses.findLast(item=>item.result?.selected?.some(guide=>guideGeometry(guide)));
+  const record=state.analyses.findLast(item=>hasGuideSceneContract(item.manifest)&&item.result?.selected?.some(guide=>guideGeometry(guide)));
   if(!record||state.overlays[`result:${record.manifest?.id||record.id}`]===false)return {displayed:[],total:0};
   const visible=record.result.selected.map(g=>({g,geometry:guideGeometry(g),runId:record.manifest?.id||record.id})).filter(({g,geometry})=>geometry&&(!g.chrom||g.chrom===state.chrom)&&geometry.site.end>min&&geometry.site.start<max);
   return {displayed:visible.slice(0,limit),total:visible.length};
