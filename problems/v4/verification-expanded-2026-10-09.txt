@@ -1842,3 +1842,5 @@ Shared automatic projection-reader runtimebe0836d
   fallbackGETs, exactcanonicalchecks/no missingnative/no discardedfirstsamples.
   Same typingp95 as precedingc189 sample, no observedtypinggain/overallAC42claim.
   All browserprocesses terminal; no successor launched, full376 still118c.
+  Root independently verifies22 expectedpass/singleactualpass/errors0 and exact
+  duration50472.394ms, plus strict nativeexit1/schemaexit0 unchanged.
