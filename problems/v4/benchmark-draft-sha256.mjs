@@ -53,6 +53,13 @@ function draft(queued,strand){const base='ACGT'.repeat(25000),operations=[];let 
 }
 const fixtures=[['single','+',false],['queued','+',true],['reverse','-',true]].map(([name,strand,queued])=>({name,strand,draft:draft(queued,strand)}));
 for(const fixture of fixtures){const options={strand:fixture.strand},before=structuredClone(fixture.draft),a=baseline.encodeEditorDraftSync(fixture.draft,options),b=candidateModule.encodeEditorDraftSync(fixture.draft,options);assert.equal(b,a);assert.deepEqual(baseline.decodeEditorDraftSync(b,options).draft,fixture.draft);assert.deepEqual(candidateModule.decodeEditorDraftSync(a,options),baseline.decodeEditorDraftSync(a,options));assert.deepEqual(fixture.draft,before);const corrupt=JSON.parse(b);corrupt.integrity.digest='0'.repeat(64);assert.equal(baseline.decodeEditorDraftSync(JSON.stringify(corrupt),options).status,'invalid');assert.equal(candidateModule.decodeEditorDraftSync(JSON.stringify(corrupt),options).status,'invalid');fixture.canonicalBytes=encoder.encode(canonicalInput(baseline.prepareEditorDraftBody(fixture.draft,options)));fixture.envelopeHash=hash(encoder.encode(a));}
+for(const fixture of fixtures){
+ const options={strand:fixture.strand},raw=JSON.stringify(fixture.draft),reference=baseline.decodeEditorDraftSync(raw,options),candidate=candidateModule.decodeEditorDraftSync(raw,options);
+ assert.equal(reference.status,'ready');assert.equal(reference.format,'legacy');assert.equal(reference.raw,raw);assert.deepEqual(reference.draft,fixture.draft);
+ assert.deepEqual(candidate,reference,'Legacy decoding must preserve format, status, raw and full checkpoints');
+}
+assert.equal(hasher.init().update(encoder.encode('a')).update(encoder.encode('bc')).digest('hex'),hash(encoder.encode('abc')),'Multiple updates retain exact state until digest');
+assert.equal(candidateHash(new Uint8Array()),hash(new Uint8Array()),'init after a split-update digest resets all state');
 let deep={};for(let i=0;i<40;i++)deep={nested:deep};
 const malformed=[{...fixtures[0].draft,sequence:'N'.repeat(100001)}, {...fixtures[0].draft,journal:{...fixtures[0].draft.journal,source:{genome:'custom',chrom:'sha-benchmark',start:-1}}}, {...fixtures[0].draft,sequence:'!'}, {...fixtures[0].draft,extra:deep}, {...fixtures[0].draft,message:'\u0000'.repeat(400000)}];
 const fail=fn=>{try{fn();return null;}catch(error){return `${error.name}:${error.message}`;}};
