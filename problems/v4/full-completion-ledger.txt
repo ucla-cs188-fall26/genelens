@@ -2,6 +2,16 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Verified deb85a5 focused57:57/57 pass,102.363seconds,0skipped/flaky;
+both boundary-pin and card-occlusion reproductions passed unchanged. Separate
+full174-case run is still live; no terminal full-pass claim yet. Later main
+changes are deliberately excluded from that frozen runtime.
+Next integration includes hidden-history diff gating, imported binding-status
+ownership, on-demand read-only camera/resource snapshots, and new camera/async
+workspace ownership/resource smoke browser checks. Missing evidence status no
+longer displays as complete; unresolved coverage no longer says No records here.
+These later runtime changes require their own build and browser verification.
+
 Newest fixes: equal-length edits now retain interior boundary-pin positions,
 consistent with preserved stable base neighbors; automatic comparison cards now
 include viewport chrome in their collision obstacles; pending halo/transcript

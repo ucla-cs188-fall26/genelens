@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback } from "react";
+import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line, Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -13,6 +13,7 @@ import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
+import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
 import { localXAtCoordinate, annotationFragments, evidenceFragments, semanticDetail } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 const PresentationBudgetContext=createContext(presentationBudgets.full);
@@ -739,7 +740,8 @@ function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSe
   </group>;
 }
 function CameraFraming({ level, savedCamera, controls, gesture,contentExtent=6,dockOpen=false,dockHeight=28 }) {
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
+  useEffect(()=>attachCameraSnapshot(gl.domElement,()=>({camera,target:controls.current?.target,renderer:gl})),[gl,camera,controls]);
   const framedLevel=useRef(level);
   const framedCamera=useRef(undefined);
   useLayoutEffect(() => {

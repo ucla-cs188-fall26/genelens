@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {isSignalTrack} from './track-projection.js';
 import {signalScaleGroups,validateSharedSignalScale} from '../shared/shared-signal-scale.js';
+import {evidenceDisplayStatus} from '../shared/evidence-display-status.js';
 function ScaleControl({track,onScale}){
   const [minimum,setMinimum]=useState(track.scaleLock?.[0]??-1),[maximum,setMaximum]=useState(track.scaleLock?.[1]??1);
   useEffect(()=>{setMinimum(track.scaleLock?.[0]??-1);setMaximum(track.scaleLock?.[1]??1);},[track.id,track.scaleLock?.[0],track.scaleLock?.[1]]);
@@ -33,7 +34,7 @@ export default function EvidenceStatus({tracks,onRetry,onScale,onSharedScale}){
   return <details><summary>Evidence sources and coverage ({tracks.length})</summary>
     <button onClick={onRetry}>Retry enabled evidence</button>
     {onSharedScale&&<details><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={group.units} group={group} onSharedScale={onSharedScale}/>)}</details>}
-    {tracks.map(track=><details key={track.id}><summary>{track.label||track.id} · {track.status||'complete'}{track.truncated?' · partial':''}</summary>
+    {tracks.map(track=><details key={track.id}><summary>{track.label||track.id} · {evidenceDisplayStatus(track)}</summary>
       <p>{track.source||'Source unspecified'} · {track.type||'Schema unspecified'} · Units: {track.units||track.metadata?.units||'unspecified'}</p>
       {track.fetchedAt&&<small>Retrieved {track.fetchedAt}; displayed {track.displayedAt||track.fetchedAt}</small>}
       {(track.error||track.viewportCoverage?.partial)&&<p role="status">{track.error||track.completeness?.limitation||'Some viewport tiles are unavailable; missing observations are not evidence of absence.'}</p>}

@@ -2,6 +2,7 @@ import React from "react";
 import { Layers, ChevronDown } from "lucide-react";
 import { TRACK_COLORS } from "./SequenceTracks.jsx";
 import { isSignalTrack } from "./track-projection.js";
+import {evidenceDisplayStatus,emptyEvidenceMessage} from '../shared/evidence-display-status.js';
 
 /** Visible metadata context; absence is not interpreted as a negative assay. */
 export default function GenomeContext({ state, view, data, level, overview, loadingOverview, onTracks }) {
@@ -34,7 +35,7 @@ export default function GenomeContext({ state, view, data, level, overview, load
           return <div className="context-track-row" key={track.id}>
             <i style={{ background: TRACK_COLORS[track.kind] || TRACK_COLORS.custom }} />
             <span title={track.label || track.id}>{track.label || track.id}</span>
-            <small>{track.status && !["ready", "empty"].includes(track.status) ? track.status + " · " : ""}{features.length ? `${features.length} ${isSignalTrack(track) ? "signal bins" : track.kind === "methylation" ? "sites" : "regions"}` : track.status === "failed" || track.status === "unsupported" ? "Unavailable" : "No records here"}</small>
+            <small>{evidenceDisplayStatus(track)} · {features.length ? `${features.length} ${isSignalTrack(track) ? "signal bins" : track.kind === "methylation" ? "sites" : "regions"}` : emptyEvidenceMessage(track)}</small>
           </div>;
         })}
         {!tracks.length && <small>{state.genome === "custom" ? "No evidence tracks attached to this project sequence." : "Reference tracks are loading or unavailable. DNA alone does not show gene activity."}</small>}

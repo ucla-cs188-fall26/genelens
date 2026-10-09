@@ -355,3 +355,15 @@ Focused integration on 7931c9c
   Studio dragging passed. Screenshots and error contexts are retained beside
   the report. Root/jobs are fixing both on a newer build; this snapshot is not
   retroactively passed. Full-suite launch held because focused was not clean.
+
+Focused fixes on deb85a5
+  Immutable snapshot deb85a5 with index-D45iM8Id / GenomeScene-b_mEBt-L /
+  worker-C9rzXCfa / import-worker-DHy0tiue and both dependency junctions.
+  Same focused57 passed57/57, zero skipped/flaky,102.363seconds;
+  start08:04:56.400Z. No fixture or assertion changes.
+    test-results/v4-focused-D45iM8Id-deb85a5-report.json
+  Equal-length full-editor replacement now preserves exact boundary note8;
+  real card dragging and independent layout arrangements pass in both layouts.
+  All earlier automatic/IME/import ownership and mobile chrome checks also pass.
+  Full174-case run launched separately on the same immutable runtime with fresh
+  data and its own evidence directory; its outcome must be reported separately.
