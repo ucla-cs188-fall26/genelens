@@ -31,7 +31,7 @@ export function finishAnalysisRun(run,status='completed',details={}){
   return freeze({...structuredClone(run),...structuredClone(details),status,finishedAt:['completed','failed','cancelled'].includes(status)?new Date().toISOString():null});
 }
 export function analysisExecutionStatus(output) {
-  const status=String(output?.manifest?.status??output?.status??'completed').toLowerCase();
+  const status=String(output?.manifest?.status??output?.executionState??output?.status??'completed').toLowerCase();
   if(['complete','completed','ready','success','succeeded','optimal','feasible'].includes(status))return 'completed';
   if(['failed','failure','error','interrupted'].includes(status))return 'failed';
   if(['cancelled','canceled'].includes(status))return 'cancelled';
@@ -96,5 +96,5 @@ export async function restoreComputationManifest(record){
   const iso=value=>value!=null&&Number.isFinite(new Date(value).getTime())?new Date(value).toISOString():null;
   // Restoring stored output is not a new completion. Unknown historical times
   // stay unknown instead of using this browser's current wall clock.
-  return freeze({...manifest,id:record.id,status,createdAt:iso(record.createdAt),finishedAt:terminal?iso(record.finishedAt??record.updatedAt):null,output:structuredClone(record.output),trigger:record.trigger,error:record.error||null,application:structuredClone(record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),executionApplication:structuredClone(record.output?.executionApplication??record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),requesterApplication:structuredClone(record.requesterApplication??null)});
+  return freeze({...manifest,id:record.id,status,createdAt:iso(record.createdAt),finishedAt:terminal?iso(record.finishedAt??record.updatedAt):null,output:structuredClone(record.output),trigger:record.trigger,error:record.error||null,persistenceError:structuredClone(record.persistenceError??null),application:structuredClone(record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),executionApplication:structuredClone(record.output?.executionApplication??record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),requesterApplication:structuredClone(record.requesterApplication??null)});
 }

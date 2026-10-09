@@ -3,6 +3,7 @@ import {buildAlphaFold3,normalizeSequence} from '../shared/alphafold.js';
 import {tools} from '../shared/examples.js';
 import {computationInputHash} from './computation-policy.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
+import {markPreDispatchRejection} from './execution-rejection.js';
 const reject=(message,status=409)=>{throw Object.assign(new Error(message),{status});};
 /** Server-owned execution: no panel lifecycle or mutable draft participates. */
 export function createAutomaticPolicyService({getUser,config,submitAlphaFold,train,validateTraining,submitProtein,solve,research,generate,validateGeneration,persist}) {
@@ -33,9 +34,13 @@ export function createAutomaticPolicyService({getUser,config,submitAlphaFold,tra
     }else reject('No automatic adapter is registered for this action.',400);
   }
   async function execute({workspace,policy,input,userId,consent,context}){
-    if(policy.action==='generation'&&!context?.automaticModelIdentity)reject('Prepared generation model provenance is missing.');
-    validate(workspace,userId,policy.action,policy.provider,input,context);
-    if(consent!==true)reject('Automatic execution consent is absent.',400);
+    // Only synchronous checks before entering any scientific adapter prove no
+    // submission occurred. Never include adapter execution in this catch.
+    try {
+      if(policy.action==='generation'&&!context?.automaticModelIdentity)reject('Prepared generation model provenance is missing.');
+      validate(workspace,userId,policy.action,policy.provider,input,context);
+      if(consent!==true)reject('Automatic execution consent is absent.',400);
+    } catch(error) { throw markPreDispatchRejection(error); }
     if(policy.action==='alphafold3')return submitAlphaFold(workspace,{input:input.input,consent:true},userId,()=>persist(workspace.id));
     if(policy.action==='protein-similarity')return submitProtein(workspace,{...input,consent:true},userId,()=>persist(workspace.id));
     if(policy.action==='optimization')return solve(input.kind,input.input);

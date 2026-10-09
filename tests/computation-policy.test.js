@@ -64,10 +64,9 @@ test('failed and cancelled provider outcomes stay distinct from completed runs',
   await dispatchComputation({workspace,userId:'u',action,provider,input,authorization:{requestId:'request_001'},persist:async()=>{},execute:async()=>({id:'job',status:'failed',error:'Submission may have reached the backend; check it before retrying.'})});
   assert.equal(workspace.computationRuns[0].status,'unknown');
 });
-test('deterministic pre-submission validation failure does not poison a later consented request',async()=>{
+test('an HTTP status thrown inside an adapter is not proof that execution never began',async()=>{
   const workspace={id:crypto.randomUUID()},args={workspace,userId:'u',action,provider,input,persist:async()=>{}};
   await assert.rejects(()=>dispatchComputation({...args,authorization:{requestId:'request_no_consent'},execute:async()=>{throw Object.assign(new Error('Consent required'),{status:400});}}),/Consent/);
-  assert.equal(workspace.computationRuns[0].status,'failed');
-  const result=await dispatchComputation({...args,authorization:{requestId:'request_consented'},execute:async()=>({id:'remote1',status:'queued'})});
-  assert.equal(result.id,'remote1');
+  assert.equal(workspace.computationRuns[0].status,'unknown');
+  await assert.rejects(()=>dispatchComputation({...args,authorization:{requestId:'request_consented'},execute:async()=>({id:'remote1',status:'queued'})}),/outstanding/);
 });

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import {markPreDispatchRejection} from './execution-rejection.js';
 import { observeJobStatus, jobInputHash } from './job-history.js';
 import { buildAlphaFold3 } from "../shared/alphafold.js";
 
@@ -67,20 +68,26 @@ function adapterStatus(result) {
   return result.status;
 }
 export async function submitAlphaFoldJob(workspace, body, userId, persist, fetcher = fetch) {
+  let base,input,job;
+  try {
   if (body?.consent !== true) fail("Explicit consent is required before sending sequences to the configured AlphaFold3 backend.");
-  const base = endpoint();
+  base = endpoint();
   if (!base) fail("No AlphaFold3 backend is configured. Export an input JSON instead.", 503);
-  let input;
   try { input=buildAlphaFold3(body.input); }
   catch(error){fail(error.message,400);}
   workspace.alphafoldJobs ||= [];
   if (workspace.alphafoldJobs.filter(job => !terminal.has(job.status)).length >= 5)
     fail("Five AlphaFold3 jobs are already active in this workspace.", 429);
   if (workspace.alphafoldJobs.length >= 200) fail("This workspace has reached its 200-job history limit. Export inputs or use a new workspace.", 409);
-  const job = { id: crypto.randomUUID(), status: "submitting", userId, input, backendKey: crypto.createHash("sha256").update(base).digest("hex"), createdAt: Date.now(), updatedAt: Date.now() };
+  job = { id: crypto.randomUUID(), status: "submitting", userId, input, backendKey: crypto.createHash("sha256").update(base).digest("hex"), createdAt: Date.now(), updatedAt: Date.now() };
   job.inputHash=jobInputHash(input); observeJobStatus(job,{source:'submission-reservation'});
   workspace.alphafoldJobs.push(job);
   await persist();
+  } catch(error) {
+    if(job){job.status='failed';job.error=error.message;job.submissionState='not-dispatched';observeJobStatus(job,{source:'pre-dispatch-rejection'});}
+    throw markPreDispatchRejection(error);
+  }
+  // No network request is inside the trusted pre-dispatch boundary above.
   try {
     const result = await jsonRequest(base + "/jobs", { method: "POST", headers: adapterHeaders(), body: JSON.stringify({ input }) }, fetcher);
     if (!result || typeof result.id !== "string" || !/^[A-Za-z0-9_-]{1,200}$/.test(result.id)) fail("AlphaFold3 adapter returned an invalid job identifier.", 502);

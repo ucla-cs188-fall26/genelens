@@ -2,12 +2,15 @@ import crypto from 'node:crypto';
 import {applicationLineage} from '../shared/application-lineage.js';
 import { canonicalInput } from '../shared/analysis-run.js';
 import { observeJobStatus } from './job-history.js';
+import {localSolverOutcome} from './local-solver-execution.js';
+import {isPreDispatchRejection} from './execution-rejection.js';
 
 export const COMPUTATION_PROVIDERS = Object.freeze({ alphafold3: 'configured-af3', 'protein-similarity': 'embl-ebi-blastp', training: 'local-training', optimization:'local-optimizer',research:'local-research',generation:'local-generation' });
 const outstanding = new Set(['reserved','running','submitted','unknown']);
 const liveJobs = new Set(['queued','running','submitting','loading','training','cancelling','RUNNING','PENDING']);
 const requests = new Map();
 function executionStatus(result) {
+  if(localSolverOutcome(result)==='completed')return 'completed';
   if(liveJobs.has(result?.status))return 'submitted';
   if(result?.status==='failed'&&/may have reached|check.*before retry/i.test(result.error||''))return 'unknown';
   if(['failed','interrupted','ERROR','FAILURE'].includes(result?.status))return 'failed';
@@ -73,12 +76,14 @@ export async function dispatchComputation({ workspace, userId, action, provider,
     reject('This request already has a reserved or unknown outcome. Reconcile its saved identity before submitting another job.');
   }
   const operation = (async () => {
+    let dispatched=false,executionRecorded=false;
     try {
       await persist(); // No scientific side effect before durable reservation.
       run.status = 'running'; run.updatedAt = Date.now();
       observeJobStatus(run,{source:'dispatch'});
       await persist();
       if(run.policyId){const policy=workspace.computationPolicies?.find(item=>item.id===run.policyId);if(!policy?.enabled||policy.expiresAt<=Date.now())reject('Computation policy expired or was revoked before execution.');}
+      dispatched=true;
       const result = await execute(run);
       run.output = structuredClone(result);
       run.jobId = result?.id || null;
@@ -86,13 +91,21 @@ export async function dispatchComputation({ workspace, userId, action, provider,
       run.status = executionStatus(result);
       run.updatedAt = Date.now();
       observeJobStatus(run,{source:'execution-response',providerStatus:result?.status || null});
+      executionRecorded=true;
       await persist();
       return result;
     } catch (error) {
-      // A timeout is not permission to dispatch again. Keep its budget reserved.
-      // Adapters return ambiguous remote failures as saved job records. Their
-      // explicit validation/capacity rejections happen before provider dispatch.
-      run.status = [400,404,409,429,503].includes(error.status) ? 'failed' : 'unknown'; run.error = error.message; run.updatedAt = Date.now();
+      if(executionRecorded) {
+        // The live server knows what executed even when durable storage failed.
+        // GET reconciliation may recover this output; restart recovery is not
+        // promised until persistence succeeds. Never replace scientific status.
+        run.persistenceError={message:error.message,status:'unconfirmed',at:Date.now()};
+        throw error;
+      }
+      // HTTP status alone cannot prove whether a provider received the request.
+      // Only our pre-execute boundary or a private, confirmed local-worker stop
+      // proves failure. Other adapters may need equally explicit rejection proof.
+      run.status = !dispatched || isPreDispatchRejection(error) || localSolverOutcome(error)==='failed' ? 'failed' : 'unknown'; run.error = error.message; run.updatedAt = Date.now();
       observeJobStatus(run,{source:'execution-error'});
       try { await persist(); } catch { /* original error remains actionable */ }
       throw error;

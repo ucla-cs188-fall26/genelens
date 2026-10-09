@@ -3,9 +3,9 @@ import {createAutomaticPolicyService} from '../server/automatic-policy-service.j
 import {installComputationPolicyRoutes,computationInputHash} from '../server/computation-policy.js';
 import {armAutomaticPolicy} from '../server/automatic-computation-policy.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
-function fixture(){
+function fixture({providerError=null}={}){
   const workspace={id:crypto.randomUUID(),owner:'u',members:['u'],state:{sequence:'ATG'}},calls=[];let backend='original',saved;
-  const service=createAutomaticPolicyService({getUser:id=>id==='u'?{id}:null,config:()=>({configured:true,providerIdentity:backend}),submitAlphaFold:async(w,body,userId)=>{calls.push({body,userId});return {id:'af-job',status:'queued'};},train:async(w,user,input)=>{calls.push({input,user});return {id:'training-job',status:'loading'};},validateTraining:input=>{if(!input.pairs?.length)throw new Error('pairs missing');},
+  const service=createAutomaticPolicyService({getUser:id=>id==='u'?{id}:null,config:()=>({configured:true,providerIdentity:backend}),submitAlphaFold:async(w,body,userId)=>{calls.push({body,userId});if(providerError)throw providerError;return {id:'af-job',status:'queued'};},train:async(w,user,input)=>{calls.push({input,user});return {id:'training-job',status:'loading'};},validateTraining:input=>{if(!input.pairs?.length)throw new Error('pairs missing');},
     submitProtein:async(w,body,userId)=>{calls.push({body,userId});return {id:'blast-job',status:'queued'};},solve:async(kind,input)=>{calls.push({kind,input});return {candidate:'ATG'};},research:async(kind,input,context)=>{calls.push({kind,input,context});return {status:'completed',report:'saved'};},generate:async(w,user,model,input)=>{calls.push({model,input});return {sequence:'AAA'};},validateGeneration:(model,input)=>{if(model.status!=='complete'||!input.function)throw new Error('Invalid generation input');},persist:async()=>{saved=structuredClone(workspace);}});
   const input={input:{name:'Prepared',type:'protein',sequence:'MKL',seed:1,partners:[]},providerIdentity:'original'};
   const body={mode:'automatic-exact-once',action:'alphafold3',provider:'configured-af3',name:'Pinned one shot',input,inputHash:computationInputHash(input),consent:true,confirmAutomatic:true,expiresAt:Date.now()+60000};
@@ -32,6 +32,15 @@ test('recovery checks current membership and original provider before dispatch, 
     if(reason==='membership')f.workspace.members=[];else f.setBackend('different');
     await f.service.recover(f.workspace);assert.equal(f.calls.length,0);assert.equal(f.workspace.computationPolicies[0].activation.status,'failed');await f.service.recover(f.workspace);assert.equal(f.calls.length,0);
   }
+});
+
+test('provider-called 503 is not marked as a pre-dispatch validation failure',async()=>{
+  const f=fixture({providerError:Object.assign(new Error('proxy lost response'),{status:503})});
+  await f.service.arm(f.workspace,'u',f.body);await f.service.wait();
+  assert.equal(f.calls.length,1);
+  assert.equal(f.workspace.computationRuns[0].status,'unknown');
+  assert.equal(f.workspace.computationPolicies[0].activation.status,'needs-reconciliation');
+  await f.service.recover(f.workspace);assert.equal(f.calls.length,1);
 });
 test('armed training recovers immutable prepared examples independent of current document',async()=>{
   const f=fixture(),input={pairs:[{function:'example',dna:'ATG'}]};

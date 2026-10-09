@@ -1,12 +1,11 @@
 import express from "express";
 import './runtime-lineage.js';
-import {applicationLineage} from '../shared/application-lineage.js';
+import {executeSolver} from './local-solver-execution.js';
 import http from "node:http";
 import crypto from "node:crypto";
 import path from "node:path";
 import fs from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
-import { Worker } from "node:worker_threads";
 import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
 import {trackSettings} from './track-settings.js';
@@ -774,37 +773,6 @@ app.post("/api/guides", authorize, (req, res) =>
 app.post("/api/primers", authorize, (req, res) =>
   res.json(primerCandidates(req.body)),
 );
-let activeSolvers = 0;
-async function executeSolver(kind,input) {
-  const executionApplication=applicationLineage();
-  if (activeSolvers >= 2) throw Object.assign(new Error('Two solver jobs are running. Try again shortly.'),{status:429});
-  activeSolvers++;
-  const worker = new Worker(new URL("./solver-worker.js", import.meta.url));
-  try {
-    const result = await new Promise((resolve, reject) => {
-      const timer = setTimeout(
-        () =>
-          reject(
-            new Error("Solver time limit exceeded; reduce the problem size."),
-          ),
-        35000,
-      );
-      worker.once("message", (m) => {
-        clearTimeout(timer);
-        m.error ? reject(new Error(m.error)) : resolve(m.result);
-      });
-      worker.once("error", (e) => {
-        clearTimeout(timer);
-        reject(e);
-      });
-      worker.postMessage({ kind, input });
-    });
-    return {...result,executionApplication};
-  } finally {
-    activeSolvers--;
-    await worker.terminate();
-  }
-}
 app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
   const {computation,...input}=req.body;
   if(!computation?.workspaceId){

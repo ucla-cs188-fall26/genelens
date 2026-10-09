@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import {markPreDispatchRejection} from './execution-rejection.js';
 import { observeJobStatus, jobInputHash } from './job-history.js';
 import { normalizeSequence } from "../shared/alphafold.js";
 import {parseGappedProteinHsps} from '../shared/protein-alignment.js';
@@ -62,10 +63,12 @@ export function parseProteinHits(output) {
 }
 
 export async function submitProteinSearch(workspace, body, userId, persist, fetcher = fetch) {
+  let sequence,email,job;
+  try {
   if (body?.consent !== true) fail("Explicit consent is required to send the protein sequence and email to EMBL-EBI.");
-  const sequence = normalizeSequence(body.sequence, "protein");
+  sequence = normalizeSequence(body.sequence, "protein");
   if (sequence.length < 10 || sequence.length > 10000) fail("Protein searches require 10–10,000 amino acids.");
-  const email = String(body.email || "").trim();
+  email = String(body.email || "").trim();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("EMBL-EBI requires a valid email address for protein search jobs.");
   workspace.proteinSearchJobs ||= [];
   if (workspace.proteinSearchJobs.filter(job => !terminal.has(job.status)).length >= 5) fail("Five protein search jobs are already active in this workspace.", 429);
@@ -74,11 +77,16 @@ export async function submitProteinSearch(workspace, body, userId, persist, fetc
   while (submissionTimes.length && submissionTimes[0] < now - 60000) submissionTimes.shift();
   if (submissionTimes.length >= 30) fail("Protein search submission limit reached. Wait before submitting another job.", 429);
   submissionTimes.push(now);
-  const job = { id: crypto.randomUUID(), status: "submitting", userId, sequence,
+  job = { id: crypto.randomUUID(), status: "submitting", userId, sequence,
     provider: "EMBL-EBI NCBI BLAST", database: "uniprotkb_swissprot", createdAt: now, updatedAt: now, hits: [] };
   job.inputHash=jobInputHash({sequence,database:job.database}); observeJobStatus(job,{source:'submission-reservation'});
   workspace.proteinSearchJobs.push(job);
   await persist();
+  } catch(error) {
+    if(job){job.status='failed';job.error=error.message;job.submissionState='not-dispatched';observeJobStatus(job,{source:'pre-dispatch-rejection'});}
+    throw markPreDispatchRejection(error);
+  }
+  // Provider calls must remain outside the trusted rejection boundary.
   try {
     const form = new URLSearchParams({ email, program: "blastp", stype: "protein", database: "uniprotkb_swissprot", sequence, alignments: "25", scores: "25" });
     const remoteId = await request("/run", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString() }, fetcher);
