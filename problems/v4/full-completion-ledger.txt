@@ -1,0 +1,110 @@
+V4 full-scope completion ledger
+Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
+Branch: feature/v4-automation-layouts
+Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Every contract below requires evidence on the final integrated build. Earlier passing
+fixtures and bounded implementation do not establish a whole requirement.
+
+AUT01 / AC01: resume identity, camera, target revision mapping, drafts and invites.
+  Existing implementation; final integration + unmappable/deleted-target proof needed.
+AUT02 / AC02: scoped suggestions, authoritative aliases, keyboard and stale rejection.
+  Existing fixtures; final both-layout/keyboard proof needed.
+AUT03 / AC03: browse without replacing edited constructs.
+  Existing continuity fixtures; final integration proof needed.
+AUT04 / AC04: assembly/hub/schema discovery, core/task/sample presets.
+  In progress: public hub identities, lazy schema, explicit sample, paged catalog.
+AUT05 / AC05: enabled source intent and complete viewport/scale coverage.
+  In progress: whole viewport tiles replace central-1Mb clipping; bounded prefetch.
+AUT06 / AC06: capped completion, stable IDs, bounded classified retry, status.
+  In progress: preserve successful tiles, per-tile partial/failure states.
+AUT07 / AC07: typed geometry, values/units/gaps/counts/scales and provenance.
+  In progress: density summaries and records; requested shared-scale controls audit needed.
+AUT08 / AC08: staged imports, separate FASTA, ambiguity, mapping/mismatch review.
+  Existing bounded formats; all supported format paths need acceptance evidence.
+AUT09 / AC09: gesture ownership and direct typing first character.
+  Existing fixtures; keyboard/touch and simultaneous-button matrix outstanding.
+AUT10 / AC10: shared typed target, stable zoom focus and secondary targets.
+  Existing fixtures; full pointer/pinch/toolbar parity outstanding.
+AUT11 / AC11: exact pins, interval handles/numeric, sketch plane, cancellation/undo.
+  Existing implementation; full normal/cancel/non-drag matrix outstanding.
+AUT12 / AC12: operation mappings, tombstones, immutable evidence, full intended diff.
+  Existing implementation; all relevant coordinate/import combinations outstanding.
+AUT13 / AC13: curated profiles, score/statistical scope, incremental edit scanning.
+  In progress: JASPAR collection, validated score distribution, scope correction,
+  incremental fixed-width rescanning, coverage and cap semantics.
+AUT14 / AC14: statistics and explicit ORF/code/start/stop/strand/frame policies.
+  Standard-code linear-only engine; configurable policies/code metadata outstanding.
+AUT15 / AC15: phased exon/CDS/UTR/transcript residue context + preferred isoforms.
+  Bounded genePred context exists; phase-aware formats and isoform choices outstanding.
+AUT16 / AC16: full constructed draft consequences per relevant transcript.
+  Basic codon/frame/splice overlap exists; isoform and variant phase coverage outstanding.
+AUT17 / AC17: configured guide/PAM previews, invalidation, orientation/completeness.
+  In progress: configurable IUPAC PAM, 5'/3' geometry, scope and count tests.
+AUT18 / AC18: exact primer target, flanks, explicit genomic/transcript template.
+  Genomic geometry exists; transcript template workflow outstanding.
+AUT19 / AC19: validated linked/default/override ownership, pinned imported datasets.
+  Existing bindings; tool-by-tool schema/units/context validation audit outstanding.
+AUT20 / AC20: own-run typed layers, safe proposals, old runs, no focus steal.
+  Selected adapters exist; all applicable tool output adapters outstanding.
+AUT21 / AC21: verified structures with residue mappings and applicability.
+  Exact/fragment metadata exists; related alignments/internal missing residues outstanding.
+AUT22 / AC22: immediate precise dependency invalidation and late-result ownership.
+  Supported keys exist; per-object dependency coverage/per-layer controls outstanding.
+AUT23 / AC23: panel-independent durable job identity and separate cancel/stop.
+  In progress: suspended discovery and stopped late completion fixed; dormant cache
+  bounded without dropping active monitors. Provider-wide cancel contract outstanding.
+AUT24 / AC24: durable journal, two failed edits, idempotent retries, conflicts/reload.
+  Existing recovery; full compound-failure acceptance outstanding.
+AUT25 / AC25: deliberate collaborator follow, local-intent pause, safe reconnect.
+  Existing follow; real multi-user recovery/anchor tests outstanding.
+AUT26 / AC26: measured-load adaptation, contextual collision avoidance, fallback.
+  Fallback exists; load-adaptive detail and card-placement proof outstanding.
+AUT27 / AC27: immutable runs + coherent verified archive/replay.
+  In progress: checksummed document/run/evidence/provenance archive and inert import.
+
+LAY01-03: discoverable explicit switch, migration/persistence, no automatic switch.
+LAY04-06: shared camera/target/drafts/history/jobs and pointer/composition barrier.
+LAY07-09: identical semantic adapters/controls, private presentation, no duplicate work.
+LAY10: both-layout screenshot/interaction/accessibility/reduced-motion regression.
+  Existing baseline tests cover parts. Per-layout positions/panels/shelf/focus and
+  complete parity remain outstanding; do not infer completion from shared components.
+
+AC28: explicit Studio baseline image comparison and intended-difference approval.
+AC29: one document/history across layouts with no layout undo event.
+AC30: DNA/search/annotation native draft, caret, selection and IME switch matrix.
+AC31: select/pin/sketch switch + release/cancel/lostcapture/blur/renderer matrix.
+AC32: rotated/off-center base target and camera aspect preservation.
+AC33: unchanged subscriptions/submissions, late origin attachment exactly once.
+AC34: existing/new migration, invites, reload, resize and failure preference stability.
+AC35: every registered optimization/research/protein/training/export tool in both
+      layouts with keyboard/non-drag/touch workflows, not just representative tools.
+AC36: independent saved panel/card/dock/shelf arrangement with same scientific state.
+AC37: reference B and construct A explicit identity and safe editing scope.
+AC38: workspace and revision asynchronous ownership under reordered completions.
+AC39: unknown/missing/partial/zero distinctions also retained in export.
+AC40: minimal dependency invalidation, source changes and compatible revert lineage.
+AC41: intervening-edit proposal revalidation or separate construct.
+AC42: declared 100kb/dense workload, both-layout latency/frame/memory/request metrics.
+AC43: sustained failure/mixed workflow resource bounds and recoverable drafts.
+AC44: zero implicit external submissions; matching/expired/revoked/exhausted policies,
+      atomic reservation and no automatic DNA acceptance.
+  AC28-44 all require complete final-build evidence, not a aggregate passed-test count.
+
+Architecture 9.1: independent construct/browse/target/camera/intent/run/journal/layout.
+Architecture 9.2: identity/input/dependencies/trigger/execution/applicability/completeness/provenance.
+Architecture 9.3: prioritized deduplicated scheduling and distinct cancellation contracts.
+Architecture 9.4: coherent incremental invalidation/publish and reusable lineage.
+Architecture 9.5: per-layer Pause/Resume/Run now/why-this-result + accessible status.
+Journeys 10.1-10.4: browse/annotate, edit/consequences, switch during jobs, old-locus run.
+Gates 1-5: all remain unproven pending relevant cases in BOTH layouts.
+Performance 12.2: final declared device/GPU/browser/viewport/DPR, source/dataset hashes,
+  cache/network/layers; p95 acknowledgment <50ms, short-edit feedback <100ms,
+  95% frame intervals <=33ms. Earlier SwiftShader sample does not meet/prove this.
+Usability 12.3: real >=8 participants spanning new/experienced, >=90% unaided core
+  completion, no wrong-locus/strand commits/lost drafts, median ease >=5/7, layout
+  switch and Studio tasks, active scope/sample/freshness/prediction understanding.
+  No participant results exist. Requires real recruitment, not synthetic agents.
+
+Latest focused checks (not final-release certification):
+  23 Node tests passed across local-guides, workspace-jobs, evidence-viewport,
+  project-archive. App/TrackCatalog/GuideConfiguration JSX syntax checked.

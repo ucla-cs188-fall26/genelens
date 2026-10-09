@@ -53,3 +53,44 @@ test('replay suspension cannot be undone by a late completion asking for refresh
   await service.ensure('a');service.suspend();await service.refresh('a');assert.equal(calls,4);
   service.resume();await service.refresh('a');assert.equal(calls,8);service.dispose();
 });
+
+test('replay also prevents discovery through ensure for newly encountered workspaces',async()=>{
+  let calls=0;const service=createWorkspaceJobService({request:async()=>{calls++;return [];}});
+  service.suspend();await service.ensure('new');await service.refresh('new');
+  assert.equal(calls,0);
+  service.resume();await service.refresh('new');assert.equal(calls,4);service.dispose();
+});
+
+test('a response arriving after stop retains output without resuming monitoring',async()=>{
+  let release;const barrier=new Promise(resolve=>release=resolve),timers=[];
+  const service=createWorkspaceJobService({request:async url=>{await barrier;return url.endsWith('/jobs')?[{id:'j',status:'running'}]:[];},schedule:fn=>{timers.push(fn);return fn;}});
+  const pending=service.ensure('a');service.stop('a');release();await pending;
+  assert.equal(service.snapshot('a').status,'paused');
+  assert.equal(service.snapshot('a').jobs[0].id,'j');assert.equal(timers.length,0);service.dispose();
+});
+
+test('dormant workspace caches remain bounded and evicted jobs rediscover from ledger',async()=>{
+  const calls=[];const service=createWorkspaceJobService({retainedWorkspaces:3,request:async url=>{calls.push(url);return [];}});
+  for(let i=0;i<100;i++)await service.ensure(String(i));
+  assert.equal(service.diagnostics().workspaces,3);
+  await service.ensure('0');assert.equal(calls.filter(url=>url==='/workspaces/0/models').length,2);
+  assert.equal(service.diagnostics().monitors,0);service.dispose();
+});
+
+test('cache eviction preserves mounted subscribers and running job monitors',async()=>{
+  const timers=new Set();const service=createWorkspaceJobService({retainedWorkspaces:2,request:async url=>url==='/workspaces/running/alphafold/jobs'?[{id:'j',status:'running'}]:[],schedule:fn=>{timers.add(fn);return fn;},unschedule:fn=>timers.delete(fn)});
+  const unsubscribe=service.subscribe('mounted',()=>{});
+  await service.ensure('mounted');const snapshot=service.snapshot('mounted');await service.ensure('running');
+  for(let i=0;i<20;i++)await service.ensure(String(i));
+  assert.equal(service.snapshot('mounted'),snapshot);
+  assert.equal(service.snapshot('running').jobs[0].id,'j');
+  assert.equal(service.diagnostics().monitors,1);assert.equal(timers.size,1);
+  unsubscribe();service.dispose();assert.equal(timers.size,0);
+});
+
+test('disposing a service suppresses late notifications and retries',async()=>{
+  let release;const barrier=new Promise(resolve=>release=resolve);let notifications=0,timers=0;
+  const service=createWorkspaceJobService({request:async()=>{await barrier;return [];},schedule:()=>++timers});
+  service.subscribe('a',()=>notifications++);const pending=service.ensure('a');service.dispose();release();await pending;
+  assert.equal(notifications,0);assert.equal(timers,0);assert.equal(service.diagnostics().workspaces,0);
+});
