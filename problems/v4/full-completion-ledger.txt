@@ -2,6 +2,18 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest checkpoint: immutable92f0e57/runtime4b38aa3 full Node529/529 passes;
+build19.55s, assets index-Qt49RE_T / GenomeScene-BKJ2E-N0 / CSS-J8nL6YuH.
+Focused camera/evidence/layout browser25/25 passed47.6s. Original full b193120
+suite completed250/251 distinct cases across11 partitions; only resize failed.
+New quiet timing still MISSES: Studio keyboard96ms/dock48ms (upper rounding
+bound52ms), Immersive keyboard88ms.40/40 observed; explicit budget gate exits1.
+Sustained20min recovery is now running on that frozen build; no pass inferred.
+Research correction3ab4600 conditions reviews on prior exhausted evidence with
+a persistent latent threshold. All60 research tests pass10.78s; historical model
+artifacts remain labeled legacy, not regenerated.26 captured dependency versions
+match installed metadata, but clean-install reproducibility is still unverified.
+
 Runtime4b38aa3 now separates viewport evidence aggregation from selected-record
 prioritization and disables Canvas measurement debounce. Root focused12/12 tests
 pass (projection equivalence/invalidation, existing track projection, camera

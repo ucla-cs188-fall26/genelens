@@ -652,3 +652,54 @@ Frozen67fac83 / index-CM5BAAz- / GenomeScene-BpXj_LSJ:
   uncertainty to3.916ms including1ms sample padding. Operation-window findings
   documented in problems/v4/event-cpu-window-attribution.txt. Instrumented run
   is not target certification. No runtime edits or main build by browser agent.
+
+Frozen b193120 / index-Dkkn1dye / GenomeScene-CQIafqe7 / CSS-J8nL6YuH:
+  Focus22/22passed52.6s and transcript dependencies8/8passed24.3s.
+    test-results/v4-focus-Dkkn1dye-b193120-report.json
+    test-results/v4-dependencies-Dkkn1dye-b193120-report.json
+  Quiet native EventTiming42113 passed sampling1/1 in15.4s, all40 observed and
+  completed; zero missing/censored. Intel Iris Xe D3D11 keyboard p95 Studio88ms,
+  Immersive152ms MISSES50ms; dock32/40ms meets observed threshold. Sampling
+  success is not a target pass or minimum-device/presentation certification.
+    test-results/v4-eventtiming-Dkkn1dye-b193120-report.json
+
+  Full latest-source regression runner41590 completed all251 UNIQUE cases in
+  11 fresh-server quota partitions:250passed,1failed,zero skipped/flaky.
+  Report paths: test-results/v4-full2-Dkkn1dye-b193120-part1-report.json through
+  part11-report.json. Union independently checked by exact file/title IDs;
+  no duplicates. Elapsed across partitions663.346seconds, not an uninterrupted
+  single-server run. Per-partition passed/total:22/22,21/21,20/20,23/24,23/23,
+  22/22,13/13,18/18,14/14,30/30,44/44.
+  Sole failure:
+    v4-camera-layout.spec.js::rotated off-center base retains pose, locus and
+    selection across layouts and aspect changes
+  After resize expected aspect1100/670=1.641791, got1100/708=1.553672.
+  Exact pose/projection assertions remain. Jobs agent diagnosed installed
+  measurement debounce and prepared runtime/test correction for next snapshot;
+  no retrospective pass claim. Full run's mixed default40 passed using test-only
+  duration-capable source27e2d78, runtimeb193120 unchanged. Sustained20min remains
+  pending corrected-camera build; no sustained-session claim from quick40.
+  Initial orchestration29839 had PowerShell array argument error, found no tests,
+  and was stopped; first-prefix reports retained separately. Corrected variable
+  splatting launched41590; no runtime/fixture/assertion edits to hide failures.
+  Partition2 live remote observation: DNA1.804s, overlay21.333s, warm sequence
+  requests10.7–21.4ms; SwiftShader RAFp9516.8ms. Live provider latency retained
+  honestly, not converted into a cached/target latency claim.
+
+Immutable git archive92f0e57 (runtime4b38aa3), built INSIDE its own snapshot:
+  npm test529/529passed4119.882ms; build59757 exited0,19.55seconds.
+  index-Qt49RE_T / GenomeScene-BKJ2E-N0 / CSS-J8nL6YuH; main dist untouched.
+  Archive has no.git, therefore embedded revision/sourceDirty are null, not an
+  invented commit. External archive commit above identifies the source; actual
+  sourceTreeSha256=4d4b5eee0645b937d863b918eb071ad0e26395d6f84e7a3216263b1804699905
+  (170sourcefiles). Both dependency junctions reused installed environment.
+  Camera/projection/evidence/layout focused13693 passed25/25 in47.6seconds.
+    test-results/v4-projection-Qt49RE_T-92f0e57-report.json
+  Prior stale-aspect failure retained; exact convergence/pose/projection nowpass.
+  Quiet native EventTiming29501 passed sampling1/1 in15.8seconds, all40 observed
+  and completed. Separate check-event-timing-budget gate EXIT1:
+    Studio keyboard96ms, Immersive keyboard88ms miss50ms;
+    Studio dock48ms quantization upper52ms does not establish strict<50ms.
+    test-results/v4-eventtiming-Qt49RE_T-92f0e57-report.json
+  Instrumentation disabled. Native timing ended before root research-test window;
+  sustained20min not yet begun at this entry. No performance-target waiver.

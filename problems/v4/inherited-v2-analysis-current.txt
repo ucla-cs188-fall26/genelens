@@ -1,6 +1,14 @@
 Inherited v2 optimization/research audit — 2026-10-09
 Read-only source/test/artifact inspection; no research runs, tests, build or browser.
 
+Subsequent implementation checkpoint (original findings retained below):
+3ab4600 corrects repeated evidence with declared cumulative opportunities and
+prior-review conditioning; full research suite60/60 passed10.78s. Original
+benchmark artifacts are legacy and still need new-model regeneration. Installed
+scientific dependency pins now exist in research-constraints-py313-win64.txt;
+26versions match metadata, but clean installation is pending. Nanopore calibration
+evaluation is in progress, not completed by this audit.
+
 Authority and exact requirement references
 specs/v3/biolens-example-audit-and-spec-v3.txt:13 explicitly retains the detailed
 mathematical v2 specifications. specs/spec2.txt sections14.3-14.7 retain all
