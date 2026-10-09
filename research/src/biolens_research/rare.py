@@ -4,7 +4,7 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 from sklearn.isotonic import IsotonicRegression
-from .rare_evidence import conditional_opportunity, cumulative_forecast, MODEL_VERSION
+from .rare_evidence import conditional_opportunity, cumulative_forecast, probability_interval_coverage, MODEL_VERSION
 
 @dataclass
 class RareConfig:
@@ -22,7 +22,7 @@ class RareConfig:
     max_reviews:int=3
     planning_horizon:int=4
     time_limit:float=15.0
-    robust_radius:float=0.0
+    robust_radius:float=0.0  # Conditional remaining-opportunity units at solver entry.
     fairness_min_share:float=0.0
     max_allocation_disparity:float|None=None
     fixed_interval:int=12
@@ -149,7 +149,15 @@ def simulate(data:RareData,policy:str,config:RareConfig|None=None):
     group_frame['mean_wait']=[float(np.mean(h-last[(cases.group.to_numpy()==group)&unresolved])) if np.any((cases.group.to_numpy()==group)&unresolved) else 0.0 for group in group_frame.group]
     metrics={'policy':policy,'seed':config.seed,'cases':n,'months':h,'capacity':config.capacity,'expected_diagnoses':float(monthly.expected_diagnoses.sum()),'expected_benefit':float(monthly.expected_benefit.sum()),'realized_diagnoses':diagnoses,'analyst_hours':float(total_hours),'diagnoses_per_1000_hours':diagnoses/total_hours*1000 if total_hours else 0,'mean_time_to_diagnosis':float(np.nanmean(diagnosed_at)) if diagnoses else None,'median_time_to_diagnosis':float(np.nanmedian(diagnosed_at)) if diagnoses else None,'worst_wait':int(waiting.max()) if len(waiting) else 0,'allocation_disparity':float(allocation_rates.max()-allocation_rates.min()),'worst_group_diagnosis_probability':float(group_frame.diagnostic_opportunity.min()),'runtime':runtime,'max_solver_gap':max((g for g in gaps if g is not None),default=None),'data_source':'SIMULATED'}
     metrics.update(runtime=perf_counter()-start,solver_runtime=runtime,solver_failures=int((~monthly.feasible).sum()),forecast_mode=config.forecast_mode,worst_group_expected_diagnostic_opportunity=float(group_frame.expected_diagnostic_opportunity.min()))
-    metrics['uncertainty_interval_coverage']=float(np.mean(np.abs(data.estimated_probability-data.true_probability)<=config.robust_radius))
+    raw_coverage=probability_interval_coverage(data.estimated_probability,data.true_probability,config.robust_radius)
+    conditional_coverage=probability_interval_coverage(allocation.p_hat if len(allocation) else [],allocation.p_true if len(allocation) else [],config.robust_radius)
+    metrics['robust_radius_domain']='Conditional remaining-evidence opportunity at solver entry; not a transformed cumulative-evidence interval.'
+    metrics['raw_cumulative_probability_interval_coverage']=raw_coverage['coverage']
+    metrics['raw_cumulative_probability_interval_count']=raw_coverage['count']
+    metrics['raw_cumulative_probability_interval_scope']='All supplied case/month estimates before review conditioning; descriptive use of same numeric radius only.'
+    metrics['completed_review_conditional_interval_coverage']=conditional_coverage['coverage']
+    metrics['completed_review_conditional_interval_count']=conditional_coverage['count']
+    metrics['completed_review_conditional_interval_scope']='Completed reviews only, conditional on prior failed reviews; selection-conditioned diagnostic, not population coverage or a robustness guarantee.'
     metrics['solver_warmstart']=config.solver_warmstart
     metrics['model_version']=MODEL_VERSION
     metrics['review_semantics']='Completed negative review exhausts current evidence; independent logistics failures are not modeled.'

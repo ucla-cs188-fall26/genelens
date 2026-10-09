@@ -21,6 +21,11 @@ test("direct DNA typing queues edits, native highlight creates annotations, and 
   const valid = await editor.inputValue();
   await editor.press("x");
   await expect(editor).toHaveValue(valid);
+  const correction=page.getByRole('dialog',{name:'Review bulk DNA edit'});
+  await expect(correction.getByRole('textbox',{name:'Reviewed replacement DNA'})).toHaveValue('x');
+  await expect(correction.getByRole('button',{name:'Apply bulk edit'})).toBeDisabled();
+  await correction.getByRole('button',{name:'Cancel',exact:true}).click();
+  await editor.focus();
   await editor.evaluate(element => {
     element.setSelectionRange(1, 4);
     element.dispatchEvent(new Event("select", { bubbles: true }));

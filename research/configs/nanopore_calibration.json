@@ -1,0 +1,17 @@
+{
+  "seed": 20261009,
+  "replicates": 200,
+  "bins": 10,
+  "bootstrap": 1000,
+  "simulation": {"genome_size": 200000, "pores": 4, "duration": 120, "error": 0.08},
+  "hypotheses": [
+    {"kind": "reference", "start": 0, "end": 0, "prior": 0.5},
+    {"kind": "deletion", "start": 100000, "end": 110000, "prior": 0.3},
+    {"kind": "inversion", "start": 100000, "end": 110000, "prior": 0.2}
+  ],
+  "conditions": [
+    {"name": "matched"},
+    {"name": "prior_mismatch", "truth_prior": [0.2, 0.4, 0.4]},
+    {"name": "channel_mismatch", "observation_error": 0.25}
+  ]
+}

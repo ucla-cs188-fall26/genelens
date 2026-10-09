@@ -703,3 +703,15 @@ Immutable git archive92f0e57 (runtime4b38aa3), built INSIDE its own snapshot:
     test-results/v4-eventtiming-Qt49RE_T-92f0e57-report.json
   Instrumentation disabled. Native timing ended before root research-test window;
   sustained20min not yet begun at this entry. No performance-target waiver.
+
+  Subsequent sustained96568 on the SAME92f0e57 snapshot exited0,1/1passed,
+  total1210801.782ms, zero skipped/flaky.80cycles/80samples at15s pacing;
+  mixed interval1203921ms excludes setup/final check. Actual native socket and
+  independent server peer counts1 throughout, geometry11/texture1/program6
+  throughout, no pending tracked timers at paced samples. Final graphics-loss
+  recovery assertions passed. Evidence34requests,edit17attempts including
+  intentional rejection/retry; exact IDs and single application enforced.
+    test-results/v4-sustained-Qt49RE_T-92f0e57-report.json
+    problems/v4/sustained-session-92f0e57.txt
+  Coarse heap33100000bytes unchanged is not zero-allocation/leak proof.
+  No competing builds/tests/profiles; no universal or all-day stability claim.

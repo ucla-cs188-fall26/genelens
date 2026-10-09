@@ -32,6 +32,32 @@ reviews; the simulator executes only the first step and replans unresolved cases
 The legacy multiplicative update described below is retained only as historical
 artifact context and is superseded by this section.
 
+### Uncertainty domains in the corrected model
+
+`robust_radius` is a radius in the solver's **conditional remaining-opportunity**
+probability inputs. The robust monthly model maximizes the pessimistic endpoint
+max(0, conditional_probability-radius). This is not the result of transforming a
+same-radius interval on original cumulative evidence. For example, probabilities
+.54 and .58 differ by .04, but after a negative review at .5 their conditional
+opportunities differ by .08. Prior-review uncertainty also affects this conversion.
+
+The ambiguous old `uncertainty_interval_coverage` field is replaced with:
+
+- `raw_cumulative_probability_interval_coverage` and `_count`: all supplied
+  case/month estimates before review conditioning, using the same numeric radius
+  for descriptive comparison only, not the solver's asserted uncertainty domain.
+- `completed_review_conditional_interval_coverage` and `_count`: comparison of
+  estimated and true conditional opportunities at actually completed reviews,
+  using their separately tracked review floors. Zero reviews reports count0 and
+  null coverage, never perfect coverage. This is selection-conditioned and not
+  population calibration, independent samples or a robust-benefit guarantee.
+
+Metric scope strings and `robust_radius_domain` travel with the outputs. The
+multi-period API, if explicitly given a radius, applies it to cumulative remaining
+opportunities conditioned on reviews completed before that solve; it does not
+claim the same interval remains valid after every hypothetical future review.
+Historical CSV fields/figures remain unchanged under the legacy-artifact notice.
+
 ## Run
 
 From the repository root after installing `research` and its dependencies:

@@ -2,6 +2,12 @@
 
 This package investigates whether an online breakpoint-information policy can resolve a finite set of structural-variant hypotheses with fewer sequenced bases or less elapsed time. It runs entirely on CPU without nanopore hardware, aligners, or external executables. It is a hypothesis-discovery simulation, not a validated SV caller.
 
+The separate fixed-deadline calibration evaluator is documented in
+[nanopore-calibration.md](nanopore-calibration.md). It preserves these historical
+benchmark artifacts and evaluates all-policy matched/mismatched synthetic trials
+with proper scores and explicit sample uncertainty. Its implementation alone is
+not a measured calibration result or real-world calibration validation.
+
 ## Reproduce
 
 From the repository root, install `python -m pip install -e ./research` and run `python -m biolens_research.experiments nanopore --config research/configs/nanopore.json --output research/results` (see central CLI help for current flag spelling). The stable Python API is:

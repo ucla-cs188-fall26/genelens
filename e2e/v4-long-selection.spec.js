@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 
 async function fixture(page){
  const {user}=await (await page.request.post('/api/auth/guest',{data:{}})).json();let work=await (await page.request.post('/api/workspaces',{data:{name:'Exact long selection'}})).json();const sequence='AACG'.repeat(200);
@@ -6,9 +7,9 @@ async function fixture(page){
  await page.addInitScript(({id,userId})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+userId,JSON.stringify({workspaceId:id}));},{id:work.id,userId:user.id});
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');return {id:work.id,sequence,read:async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json()};
 }
-async function selectLong(page){
+async function selectLong(page,first=101,last=500){
  await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name:'Highlight interval',exact:true}).click();
- await page.getByLabel('Selection first base',{exact:true}).fill('101');await page.getByLabel('Selection last base',{exact:true}).fill('500');await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
+ await page.getByLabel('Selection first base',{exact:true}).fill(String(first));await page.getByLabel('Selection last base',{exact:true}).fill(String(last));await page.getByRole('button',{name:'Select exact interval',exact:true}).click();
  await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();await page.getByRole('button',{name:'Edit DNA directly',exact:true}).click();
  return page.getByRole('region',{name:'Local sequence lens'}).getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
 }
@@ -58,4 +59,15 @@ test('reload retains inert source-bound preview and replay cannot apply it',asyn
 test('review text retains invalid symbols for correction without changing exact target',async({page})=>{
  const f=await fixture(page);await selectLong(page);await page.keyboard.type('AC');const preview=page.getByRole('dialog',{name:'Review bulk DNA edit'}),replacement=preview.getByRole('textbox',{name:'Reviewed replacement DNA'});await replacement.fill('ACU-');await expect(replacement).toHaveValue('ACU-');await expect(preview.getByRole('button',{name:'Apply bulk edit'})).toBeDisabled();await expect(preview).toContainText('[100, 500)');expect((await f.read()).state.sequence).toBe(f.sequence);
  await page.reload();await expect(replacement).toHaveValue('ACU-');await replacement.fill('GT');await expect(preview.getByRole('button',{name:'Apply bulk edit'})).toBeEnabled();await preview.getByRole('button',{name:'Apply bulk edit'}).click();await expect.poll(async()=>(await f.read()).state.sequence).toBe(f.sequence.slice(0,100)+'GT'+f.sequence.slice(500));
+});
+test('ordinary invalid key retains exact target and caret, then explicit correction applies once',async({page})=>{
+ const f=await fixture(page),editor=await selectLong(page,101,103);await editor.press('u');const preview=page.getByRole('dialog',{name:'Review bulk DNA edit'}),draft=preview.getByRole('textbox',{name:'Reviewed replacement DNA'});await expect(draft).toHaveValue('u');await expect(draft).toBeFocused();expect(await draft.evaluate(node=>[node.selectionStart,node.selectionEnd])).toEqual([1,1]);await expect(preview).toContainText('[100, 103)');expect((await f.read()).state.sequence).toBe(f.sequence);
+ await draft.fill('ac');await preview.getByRole('button',{name:'Apply bulk edit'}).click();await expect.poll(async()=>(await f.read()).state.sequence).toBe(f.sequence.slice(0,100)+'AC'+f.sequence.slice(103));expect((await f.read()).events.filter(event=>event.type==='edit')).toHaveLength(1);
+});
+test('ordinary invalid reverse paste retains raw multiline clipboard through export and reload',async({page})=>{
+ const f=await fixture(page);await selectLong(page,101,103);await page.getByRole('region',{name:'Local sequence lens'}).getByRole('button',{name:'Reverse complement',exact:true}).click();const editor=await selectLong(page,101,103),raw='aU\r\n- t';
+ await editor.evaluate((node,raw)=>{const data=new DataTransfer();data.setData('text',raw);node.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data}));},raw);
+ const preview=page.getByRole('dialog',{name:'Review bulk DNA edit'}),draft=preview.getByRole('textbox',{name:'Reviewed replacement DNA'});await expect(draft).toHaveValue(raw.replace(/\r\n/g,'\n'));await expect(preview.getByRole('button',{name:'Apply bulk edit'})).toBeDisabled();await expect(preview).toContainText('[100, 103); - input strand');
+ const downloadPromise=page.waitForEvent('download');await preview.getByRole('button',{name:'Export retained edit preview'}).click();const exported=JSON.parse(await readFile(await (await downloadPromise).path(),'utf8'));expect(exported.replacementDraft).toBe(raw);expect(exported.canonicalRange).toEqual({start:100,end:103});
+ await page.reload();await expect(draft).toHaveValue(raw.replace(/\r\n/g,'\n'));expect((await f.read()).events.filter(event=>event.type==='edit')).toEqual([]);await draft.fill('ac');await preview.getByRole('button',{name:'Apply bulk edit'}).click();await expect.poll(async()=>(await f.read()).state.sequence).toBe(f.sequence.slice(0,100)+'GT'+f.sequence.slice(103));
 });

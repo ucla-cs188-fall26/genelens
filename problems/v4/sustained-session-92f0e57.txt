@@ -1,0 +1,42 @@
+AC43 sustained mixed-session observation — 2026-10-09
+
+Frozen git archive92f0e57, runtime4b38aa3, built inside snapshot:
+index-Qt49RE_T / GenomeScene-BKJ2E-N0 / CSS-J8nL6YuH.
+Source hash4d4b5eee0645b937d863b918eb071ad0e26395d6f84e7a3216263b1804699905.
+No current dirty workspace code included. Installed dependencies/.venv reused.
+
+Runner96568, isolated production3111, fresh temporary BIOLENS_DATA,
+single Playwright worker, Chromium software SwiftShader, no CPU profiling.
+BIOLENS_MIXED_DURATION_MS=1200000; BIOLENS_MIXED_PACE_MS=15000.
+Root confirmed no competing builds/tests/profiles throughout observation.
+
+Report: test-results/v4-sustained-Qt49RE_T-92f0e57-report.json
+Start2026-10-09T10:00:26.344Z; Playwright total1210801.782ms.
+Terminal exit0:1/1passed,zero skipped/flaky.
+Actual mixed interval1203921ms (20min3.921s), excluding setup and final check.
+Test body total1207608ms. Completed80paced cycles and80resource samples.
+
+The scenario repeatedly switches layouts/panels, retains manually owned tool
+input, recovers evidence outages and rejected saves using exact operation IDs,
+checks actual document-owned native WebSocket state plus independent server
+presence, and finally exercises real graphics-context loss with retained draft.
+These final assertions passed; this is more than an idle browser left open.
+
+Observed first/last/min/max across80samples:
+  Geometries11/11/11/11; textures1/1/1/1; shader programs6/6/6/6.
+  Native OPEN sockets1/1/1/1; server presence peers1/1/1/1; canvases1/1/1/1.
+  Tracked pending timers0/0/0/0 and intervals0/0/0/0 at paced sample points.
+  Reported JS heap33100000bytes at every sample.
+  Total evidence requests34; edit attempts17 (including intentionally rejected
+  attempts), with exact-ID retry and single saved edit per phase asserted.
+
+Limitations
+Heap reporting is coarse browser telemetry; constant reported bytes do not
+prove zero allocations or absence of leaks. No forced-GC retained-heap analysis.
+Timers are tracked by the fixture and sampled after paced settling, not every
+browser internal timer. This synthetic 96bp reference-shaped fixture does not
+represent every scientific panel, large genome, device, network or an all-day
+session. Provider responses/failures are deterministic fixtures, while document
+storage/events/collaboration and UI interactions use the real application.
+This run supports the stated20-minute bounded-workflow result only; no universal
+stability, scientific-validity or latency-target certification is claimed.

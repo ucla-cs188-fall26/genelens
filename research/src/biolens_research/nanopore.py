@@ -174,7 +174,10 @@ def expected_remaining_time(config):
     return max(0, mean_conditional-config.prefix)/config.speed
 
 
-def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
+def simulate(config: Config, hypotheses, truth=1, policy="sv_information", *, observation_error=None):
+    # Evaluation-only channel mismatch: policies/inference retain config.error.
+    data_error=config.error if observation_error is None else float(observation_error)
+    if not np.isfinite(data_error) or not 0<=data_error<1:raise ValueError('Observation error must be finite and in [0,1).')
     if policy not in POLICIES: raise ValueError("Unknown sampling policy")
     if not 0 <= truth < len(hypotheses): raise ValueError("Invalid true hypothesis")
     rng = np.random.default_rng(config.seed)
@@ -259,14 +262,14 @@ def simulate(config: Config, hypotheses, truth=1, policy="sv_information"):
                 channel = model.channel(breakpoint)[truth].copy()
                 # Simulated allele identity is known to the simulator only.
                 if not m.variant_allele:
-                    channel = np.full(len(SV_TYPES), config.error/len(SV_TYPES)); channel[0] += 1-config.error
+                    channel = np.full(len(SV_TYPES), data_error/len(SV_TYPES)); channel[0] += 1-data_error
                 else:
                     active = hypotheses[truth]
                     distance = min(abs(breakpoint-active.start),abs(breakpoint-active.end))
                     proximity = np.exp(-0.5*(distance/max(1,active.uncertainty))**2)
-                    channel = np.full(len(SV_TYPES),config.error/len(SV_TYPES))
-                    channel[0] += (1-config.error)*(1-proximity)
-                    channel[SV_TYPES.index(active.kind)] += (1-config.error)*proximity
+                    channel = np.full(len(SV_TYPES),data_error/len(SV_TYPES))
+                    channel[0] += (1-data_error)*(1-proximity)
+                    channel[SV_TYPES.index(active.kind)] += (1-data_error)*proximity
                 observed = int(rng.choice(len(SV_TYPES), p=channel))
                 model.update(breakpoint, observed)
                 informative += 1

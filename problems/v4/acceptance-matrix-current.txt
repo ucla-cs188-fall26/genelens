@@ -1,6 +1,15 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Newest checkpoint: sustained92f0e57 scenario passed80cycles over1203921ms of
+mixed workload, with stable rendering/socket counts and final graphics recovery.
+Current editor corrections (long-target, invalid-input retention, pending-preview
+acknowledgment/caret) pass the full545-test Node suite; browser verification is
+still pending. Current research suite67/67 passes including synthetic calibration
+and explicit conditional-opportunity uncertainty metrics. Calibration production
+experiment and corrected rare benchmarks remain unexecuted. Current production
+build passes20.88s (index-uNK1uQDO / GenomeScene-UvXe_Jir). These newest results
+supersede running/pending statements below only for the named checks.
 Latest follow-up checkpoint: full b193120 regression finished250/251 unique
 cases across11 partitions, sole camera-resize failure. Fixed runtime4b38aa3 on
 archive92f0e57 passed529 Node tests and25 focused browser cases including resize.

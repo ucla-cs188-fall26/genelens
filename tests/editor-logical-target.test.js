@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {clippedEditorTarget,editorTargetMatches,editorTransaction,validEditorPreview,changeEditorPreviewReplacement} from '../shared/editor-logical-target.js';
+import {clippedEditorTarget,editorTargetMatches,editorTransaction,validEditorPreview,changeEditorPreviewReplacement,editorReviewCaret,retainEditorPreviewCaret} from '../shared/editor-logical-target.js';
 import {reverseComplement} from '../shared/model.js';
 test('400-base external selection remains whole despite140 visible selected characters',()=>{
  const target=clippedEditorTarget({start:100,end:500},40,200);assert.deepEqual(target,{start:100,end:500});
@@ -29,4 +29,13 @@ test('persisted proposals validate full source-bound shape and reverse coordinat
  const edited=changeEditorPreviewReplacement(preview,'ac');assert.equal(edited.payload.sequence,'AC');assert.equal(validEditorPreview(edited),true);assert.deepEqual(edited.context,preview.context);assert.deepEqual(edited.canonicalRange,preview.canonicalRange);
  const invalid=changeEditorPreviewReplacement(edited,'ACU-');assert.equal(invalid.replacementDraft,'ACU-');assert.equal(validEditorPreview(invalid),false);assert.deepEqual(invalid.payload,edited.payload);
  const oversized=changeEditorPreviewReplacement(edited,'A'.repeat(100000));assert.equal(oversized.replacementDraft.length,100000);assert.deepEqual(oversized.payload,edited.payload);assert.equal(validEditorPreview(oversized),false);const corrected=changeEditorPreviewReplacement(oversized,'T');assert.equal(validEditorPreview(corrected),true);assert.equal(corrected.payload.sequence,'T');
+});
+test('selection during pending application cannot invalidate acknowledgment clear identity',()=>{
+ const preview={payload:{sequence:'AC'},reviewCaret:{start:2,end:2}},captured=preview;
+ const current=retainEditorPreviewCaret(preview,{start:0,end:1},{pending:true});assert.equal(current,captured);assert.equal(current===captured?null:current,null);
+ assert.equal(retainEditorPreviewCaret(preview,{start:0,end:1},{readOnly:true}),preview);
+ const moved=retainEditorPreviewCaret(preview,{start:0,end:1});assert.notEqual(moved,preview);assert.equal(moved.payload,preview.payload);assert.deepEqual(moved.reviewCaret,{start:0,end:1});
+});
+test('persisted caret is clamped to finite integer native text bounds',()=>{
+ assert.deepEqual(editorReviewCaret({start:NaN,end:Infinity},4),{start:4,end:4});assert.deepEqual(editorReviewCaret({start:-4,end:99},4),{start:0,end:4});assert.deepEqual(editorReviewCaret({start:3.5,end:1},4),{start:1,end:4});assert.deepEqual(editorReviewCaret(null,4),{start:4,end:4});assert.deepEqual(editorReviewCaret({start:3,end:2},4),{start:2,end:3});
 });

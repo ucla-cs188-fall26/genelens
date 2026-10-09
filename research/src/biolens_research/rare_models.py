@@ -5,6 +5,7 @@ from .solver import solve
 from .rare_evidence import cumulative_forecast
 
 def static_milp(cases, probabilities, capacity, *, fairness_min_share=0, max_disparity=None, robust_radius=0, urgency=None,time_limit=15,warmstart=True):
+    """Radius is in the supplied conditional opportunity domain, not raw evidence."""
     n=len(cases);m=pyo.ConcreteModel();m.I=pyo.RangeSet(0,n-1) if n else pyo.Set(initialize=[])
     m.x=pyo.Var(m.I,domain=pyo.Binary)
     weights=np.maximum(0,np.asarray(probabilities)-robust_radius)*cases.clinical_value.to_numpy()
@@ -29,6 +30,11 @@ def static_milp(cases, probabilities, capacity, *, fairness_min_share=0, max_dis
     return result
 
 def multiperiod_milp(cases, probabilities, capacity, cooldown=3,max_reviews=3,*,fairness_min_share=0,max_disparity=None,robust_radius=0,time_limit=15,current_month=0,enforce_urgency=False,warmstart=True):
+    """Forecasts/radius describe remaining cumulative opportunity after past reviews.
+
+    They are conditioned at entry; no claim transforms a raw evidence interval
+    into the same-radius conditional interval after hypothetical future reviews.
+    """
     n,h=probabilities.shape;m=pyo.ConcreteModel();m.I=pyo.RangeSet(0,n-1);m.T=pyo.RangeSet(0,h-1);m.x=pyo.Var(m.I,m.T,domain=pyo.Binary);m.rules=pyo.ConstraintList()
     p=np.maximum(0,cumulative_forecast(probabilities)-robust_radius)
     m.u=pyo.Var(m.I,range(h+1),bounds=(0,1));m.z=pyo.Var(m.I,m.T,bounds=(0,1))

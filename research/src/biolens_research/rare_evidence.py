@@ -16,3 +16,11 @@ def cumulative_forecast(probabilities, reviewed_floor=0):
     floor=np.asarray(reviewed_floor,dtype=float)
     if floor.ndim:floor=floor[:,None]
     return conditional_opportunity(np.maximum.accumulate(p,axis=1),floor)
+
+def probability_interval_coverage(estimated,truth,radius):
+    """Descriptive coverage in the supplied probability domain, never a guarantee."""
+    estimated=np.asarray(estimated,dtype=float);truth=np.asarray(truth,dtype=float)
+    if estimated.shape!=truth.shape or not np.isfinite(estimated).all() or not np.isfinite(truth).all() or not np.isfinite(radius) or radius<0:
+        raise ValueError('Coverage requires matching finite probabilities and a nonnegative radius.')
+    count=int(estimated.size)
+    return {'count':count,'coverage':float(np.mean(np.abs(estimated-truth)<=radius)) if count else None}

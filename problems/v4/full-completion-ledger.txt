@@ -2,6 +2,15 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Newest checkpoint: sustained92f0e57 passed80cycles/80samples,1203921ms mixed
+workload excluding setup/final graphics recovery; rendering and live socket/peer
+counts stayed bounded. Current Node545/545 passes4079.7845ms, research67/67
+passes12.09s, production build20.88s (index-uNK1uQDO/GenomeScene-UvXe_Jir).
+Includes retained invalid-input correction and pending-preview caret guards,
+synthetic nanopore calibration evaluator and explicit rare uncertainty domains.
+Latest editor browser verification and full scientific experiments remain pending.
+Compact recovery codec has unit coverage but is NOT integrated; no serialization
+latency improvement is claimed. AC42 native latency remains unmet.
 Latest checkpoint: immutable92f0e57/runtime4b38aa3 full Node529/529 passes;
 build19.55s, assets index-Qt49RE_T / GenomeScene-BKJ2E-N0 / CSS-J8nL6YuH.
 Focused camera/evidence/layout browser25/25 passed47.6s. Original full b193120
