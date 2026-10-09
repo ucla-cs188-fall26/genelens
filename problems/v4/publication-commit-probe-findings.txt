@@ -1,0 +1,36 @@
+Commit-boundary publication diagnostic, 2026-10-09
+
+Executed: node problems/v4/publication-commit-probe.mjs
+Exit 0, approximately 0.24 seconds shell elapsed. No runtime edits, browser,
+build or profiling. Script is outside npm tests: this is a current-behavior
+observation, not an invariant requiring an intermediate mismatch indefinitely.
+
+Real production useAutomaticAnalysis hook extracted unchanged apart from Worker
+URL; real computation via runAutomaticAnalysis, manually delivered responses;
+production publisher/projection reader; React/Fiber reconciler with inert GPU.
+Parent/child publication composition is a diagnostic harness, not full App or
+the independent production DOM-to-Canvas bridge. Child-local settings and
+parent-owned selection reproduce their respective state ownership.
+
+Observed current passive publication:
+  range 0..115 -> 30..70: child-layout pending, child guides absent, parent
+  projection still has 5 old guides and prior published selection 0..115;
+  publication pending follows, then next committed observation has no guides.
+  New worker completion produces 3 guides for 30..70.
+  settings guides=true -> false: child-layout pending, child guides absent,
+  parent projection still has those 3 guides; passive publication then removes.
+  Exact range-state no-op causes no recorded commit. Source DNA and owner changes
+  show no parent guides at any observed pending commit (asserted non-vacuously).
+  Script reports requested range, exact projected guide IDs, child/parent counts,
+  publication status and last published selection for inspection.
+
+Counterfactual layout publication (harness only): publication pending occurs
+before the child-layout observer, but that SAME commit still contains old parent
+projection props (5 or 3 guides); the next commit removes them. This demonstrates
+earlier effect ordering, not elimination of every intermediate committed value.
+
+Conclusion: an actual committed parent/child mismatch is reproduced in this
+composition. Neither observation proves that the user sees a stale painted frame.
+No physical paint, frame presentation, raycast interleaving or GPU scene bridge
+is measured. Switching effect type alone cannot be claimed to make the entire
+commit atomic, and this diagnostic makes no recommendation to change runtime.
