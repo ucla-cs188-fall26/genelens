@@ -1,0 +1,33 @@
+Synchronous draft serialization change
+======================================
+Source audit found one SHA256 call per successful native edit, not a duplicate
+hash: InlineSequenceEditor.commit -> retain -> draftStorage.retain ->
+encodeEditorDraftSync. Controller creation/recovery decodes and checks stored
+data separately; ordinary status reads do not decode/hash.
+
+Avoidable repeated work was serializing the bounded compact object twice:
+canonicalInput for checksum, then JSON.stringify for the storage envelope.
+The synchronous encoder now prepares/validates the same bounded object, obtains
+its canonical JSON once, hashes those exact UTF8 bytes, and appends the small
+integrity property before the final object brace. Preparation forbids accessors,
+functions and nonplain objects; the canonical serializer is JSON.stringify with
+sorted object keys. The encoder checks the serialized object delimiters before
+splicing. Final size and nesting checks remain unchanged and synchronous.
+
+Public finishEditorDraftBody retains its prior contract and insertion-order
+wire output. Async encoding also retains that old output, giving an independent
+compatibility oracle. Synchronous wire key order changes, not JSON data, schema,
+canonical checksum bytes or decoded draft. No cache, deferred persistence,
+changed-owner overwrite, automatic DNA acceptance or submission-order change.
+
+Focused codec/storage/depth suite:22/22 pass240.8ms. Tests compare both wire
+orders, digests and decoded data for both strands, literal parent fallback,
+quoted/bracket/backslash/Unicode/numeric-key metadata, and tampering refusal.
+Runtime JSON.stringify counting confirms exactly one large-body serialization
+on the100kb sync path. Existing malformed/legacy/unsupported/size/depth/source/
+operation-chain and durable-before-dispatch tests remain active.
+One storage fixture selected a foreign locus via a JSON key-order prefix;
+it now declares that foreign source explicitly, preserving the same refusal.
+
+No benchmark, browser run or build was performed for this change. No latency
+improvement or target compliance is claimed without fresh native measurement.

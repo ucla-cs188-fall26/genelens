@@ -72,6 +72,9 @@ export function prepareEditorDraftBody(draft,{strand='+'}={}){
 export function finishEditorDraftBody(body,digest){
   if(typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest))throw new Error('Invalid draft integrity digest.');
   const serialized=JSON.stringify({...body,integrity:{algorithm:'SHA-256',digest}});
+  return boundedSerializedDraft(serialized);
+}
+function boundedSerializedDraft(serialized){
   if(serialized.length>EDITOR_DRAFT_LIMITS.serializedCharacters)throw new Error('Compact draft exceeds its storage bound.');
   checkRawDepth(serialized);
   return serialized;
@@ -84,7 +87,16 @@ export async function encodeEditorDraft(draft,{strand='+'}={}){
   return finishEditorDraftBody(body,await inputHash(body));
 }
 const syncInputHash=value=>bytesToHex(sha256(new TextEncoder().encode(canonicalInput(value))));
-export function encodeEditorDraftSync(draft,options={}){const body=prepareEditorDraftBody(draft,options);return finishEditorDraftBody(body,syncInputHash(body));}
+export function encodeEditorDraftSync(draft,options={}){
+  // Preparation returns a bounded plain object (no getters/toJSON), and the
+  // canonical serializer returns that exact object as JSON text. Hash once,
+  // then reuse its text instead of serializing the full DNA payload again.
+  const body=prepareEditorDraftBody(draft,options),canonical=canonicalInput(body);
+  if(canonical[0]!=='{'||canonical.at(-1)!=='}')throw new Error('Invalid canonical draft object.');
+  const digest=bytesToHex(sha256(new TextEncoder().encode(canonical)));
+  const integrity=JSON.stringify({algorithm:'SHA-256',digest});
+  return boundedSerializedDraft(`${canonical.slice(0,-1)},"integrity":${integrity}}`);
+}
 
 /** Failure preserves the raw persisted value for explicit copy/export/recovery.
  * Callers must not clear or replace it merely because decoding failed. */

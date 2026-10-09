@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {encodeEditorDraft,decodeEditorDraft,EDITOR_DRAFT_LIMITS,prepareEditorDraftBody,encodeEditorDraftSync,decodeEditorDraftSync} from '../shared/editor-draft-codec.js';
+import {encodeEditorDraft,decodeEditorDraft,EDITOR_DRAFT_LIMITS,prepareEditorDraftBody,finishEditorDraftBody,encodeEditorDraftSync,decodeEditorDraftSync} from '../shared/editor-draft-codec.js';
 import {inputHash} from '../shared/analysis-run.js';
 import {recoverAcknowledgedDraft} from '../shared/editor-draft-recovery.js';
 import {reverseComplement} from '../shared/model.js';
@@ -74,8 +74,38 @@ test('bounded codec rejects invalid source, symbols and oversized intermediate g
   }
   const raw=' '.repeat(EDITOR_DRAFT_LIMITS.serializedCharacters+1);assert.equal((await decodeEditorDraft(raw)).raw,raw);
 });
-test('synchronous wrappers preserve exact canonical checksum and async wire representation',async()=>{
- for(const strand of ['+','-']){const draft=fixture(undefined,strand);draft.metadata={z:'nested',a:[true,null,0]};const body=prepareEditorDraftBody(draft,{strand}),encoded=encodeEditorDraftSync(draft,{strand});assert.equal(JSON.parse(encoded).integrity.digest,await inputHash(body));assert.equal(encoded,await encodeEditorDraft(draft,{strand}));assert.deepEqual(decodeEditorDraftSync(encoded,{strand}),await decodeEditorDraft(encoded,{strand}));}
+test('synchronous wrappers preserve exact canonical checksum and async wire data',async()=>{
+ for(const strand of ['+','-']){const draft=fixture(undefined,strand);draft.metadata={z:'nested',a:[true,null,0]};const body=prepareEditorDraftBody(draft,{strand}),encoded=encodeEditorDraftSync(draft,{strand});assert.equal(JSON.parse(encoded).integrity.digest,await inputHash(body));assert.deepEqual(JSON.parse(encoded),JSON.parse(await encodeEditorDraft(draft,{strand})));assert.deepEqual(decodeEditorDraftSync(encoded,{strand}),await decodeEditorDraft(encoded,{strand}));}
+});
+
+test('old wire ordering and single-serialization ordering decode identically; corruption still fails',async()=>{
+ for(const strand of ['+','-']){
+  const draft=fixture(undefined,strand);draft.metadata={z:'braces } { and quote " and slash \\ and unicode 💡',a:[0,-0,true,null],nested:{'10':'ten','2':'two'}};
+  draft.parentSequence='CCCC'; // preserves literal parent independently of acknowledgment
+  const body=prepareEditorDraftBody(draft,{strand}),digest=await inputHash(body);
+  const original=finishEditorDraftBody(body,digest),optimized=encodeEditorDraftSync(draft,{strand});
+  assert.notEqual(original,optimized);assert.deepEqual(JSON.parse(original),JSON.parse(optimized));
+  const expected=JSON.parse(JSON.stringify(draft));
+  for(const raw of [original,optimized]){
+   assert.deepEqual(decodeEditorDraftSync(raw,{strand}).draft,expected);
+   const corrupted=JSON.parse(raw);corrupted.metadata.metadata.z+='tampered';
+   const changed=JSON.stringify(corrupted),decoded=decodeEditorDraftSync(changed,{strand});
+   assert.equal(decoded.status,'invalid');assert.match(decoded.reason,/checksum/);assert.equal(decoded.raw,changed);
+  }
+ }
+ assert.throws(()=>finishEditorDraftBody({},'invalid'),/digest/);
+ assert.equal(finishEditorDraftBody({z:1,a:2},'a'.repeat(64)),JSON.stringify({z:1,a:2,integrity:{algorithm:'SHA-256',digest:'a'.repeat(64)}}));
+});
+
+test('synchronous encoding serializes the large canonical body only once',()=>{
+ const draft=fixture('ACGT'.repeat(24999)),original=JSON.stringify;
+ let largeSerializations=0,encoded;
+ try{
+  JSON.stringify=function(...args){const raw=original.apply(this,args);if(raw?.length>10000)largeSerializations++;return raw;};
+  encoded=encodeEditorDraftSync(draft);
+ }finally{JSON.stringify=original;}
+ assert.equal(largeSerializations,1);
+ assert.deepEqual(decodeEditorDraftSync(encoded).draft,draft);
 });
 test('preparation captures compact metadata independently without using structuredClone',()=>{
  const draft=fixture(),original=globalThis.structuredClone;draft.custom={nested:{label:'old'}};
