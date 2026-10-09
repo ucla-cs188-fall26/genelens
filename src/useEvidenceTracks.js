@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api.js';
 import { enabledTrackIntents } from '../shared/browsing.js';
 import { evidenceTiles, mergeEvidenceTiles } from '../shared/evidence-viewport.js';
+import { EvidenceCache } from '../shared/evidence-cache.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
 export function useEvidenceTracks(state, location, view, enabled = true) {
-  const cache = useRef(new Map());
+  const cache = useRef(null);
+  if (!cache.current) cache.current = new EvidenceCache();
   const [result, setResult] = useState({ key: '', tracks: [] });
   const [retry, setRetry] = useState(0);
   const lastRetry = useRef(0);
@@ -51,7 +53,6 @@ export function useEvidenceTracks(state, location, view, enabled = true) {
             try {
               const data=await api('/track?' + new URLSearchParams({genome:location.genome,chrom:location.chrom,...tile,id:intent.id,kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{})}));
               if(!data||!Array.isArray(data.features))throw new Error('Source returned an invalid evidence record list; coverage is unavailable.');
-              if(cache.current.size>=96)cache.current.delete(cache.current.keys().next().value);
               cache.current.set(tileKey,data);pages[tileIndex]=data;
             } catch(error){pages[tileIndex]={...pages[tileIndex],features:pages[tileIndex]?.features||[],status:'failed',error:error.message};}
             publish();

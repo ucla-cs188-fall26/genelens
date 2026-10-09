@@ -15,6 +15,9 @@ AUT04 / AC04: assembly/hub/schema discovery, core/task/sample presets.
   In progress: public hub identities, lazy schema, explicit sample, paged catalog.
 AUT05 / AC05: enabled source intent and complete viewport/scale coverage.
   In progress: whole viewport tiles replace central-1Mb clipping; bounded prefetch.
+  Dormant browser tile retention now has LRU 96-entry and 32MiB serialized UTF-16
+  payload accounting limits. Oversized tiles remain usable in the live viewport but
+  are not cached. This is not a total browser heap bound. Three cache tests pass.
 AUT06 / AC06: capped completion, stable IDs, bounded classified retry, status.
   In progress: preserve successful tiles, per-tile partial/failure states.
 AUT07 / AC07: typed geometry, values/units/gaps/counts/scales and provenance.
