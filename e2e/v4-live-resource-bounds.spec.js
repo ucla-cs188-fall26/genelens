@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
 import {liveResourceFixture,resourceSnapshot,navigateWindow,settleTiles,sourceKey,visibleEvidence,SOURCE_VERSION} from './helpers/live-resource-fixture.js';
 
 for(const layout of ['Studio','Immersive'])test(`${layout}: mounted evidence LRU and service subscriptions remain bounded across moving viewports`,async({page},testInfo)=>{
@@ -53,6 +54,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: mounted evidence LRU
   }
   phase='draft-reload';await page.reload();await settleTiles(page,fixture);await page.getByRole('button',{name:'AlphaFold',exact:true}).click();await expect(page.locator('#af-accession')).toHaveValue('P12345');await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
   expect(fixture.work.state.sequence).toBe(fixture.original.sequence);expect(fixture.work.state.reference).toBe(fixture.original.reference);expect(fixture.work.state.sequenceRevision).toEqual(fixture.original.sequenceRevision);expect(fixture.work.state.trackIntents[0].sourceVersion).toBe(SOURCE_VERSION);
+  phase='client-construct-export';await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export DNA FASTA',exact:true}).click();const fasta=await fs.readFile(await(await download).path(),'utf8');expect(fasta.split(/\r?\n/).filter(line=>line&&!line.startsWith('>')).join('')).toBe(fixture.original.sequence);
   expect(fixture.work.events.every(event=>['view','browse','selection'].includes(event.type))).toBe(true);
   expect(requests.every(item=>item.query.id==='fixture-signal'&&item.query.genome==='hg38'&&item.query.chrom==='chrFixture')).toBe(true);
   expect(fixture.unexpected).toEqual([]);expect(fixture.errors).toEqual([]);complete=true;
