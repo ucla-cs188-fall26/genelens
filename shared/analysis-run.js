@@ -30,6 +30,11 @@ export function finishAnalysisRun(run,status='completed',details={}){
   if(!RUN_STATES.includes(status))throw new Error('Unknown analysis execution state.');
   return freeze({...structuredClone(run),...structuredClone(details),status,finishedAt:new Date().toISOString()});
 }
+/** The requesting browser may have been built before the execution server. */
+export function finishRemoteAnalysisRun(run,status,output,details={}){
+  const producer=structuredClone(output?.executionApplication??{name:'BioLens',status:'unknown-execution-runtime',revision:null,sourceTreeSha256:null});
+  return finishAnalysisRun(run,status,{...details,output,requesterApplication:structuredClone(run.requesterApplication??run.application),application:producer,executionApplication:producer});
+}
 export function analysisCurrency(run,state,input){
   if(!run)return 'incompatible';
   if(input!==undefined&&canonicalInput(input)!==canonicalInput(run.inputs))return 'stale';
@@ -49,5 +54,9 @@ export async function restoreComputationManifest(record){
   const module=record.input?.kind||record.action,input=record.input?.input||record.input;
   const sequence=typeof record.context?.sequence==='string'&&typeof record.context.genome==='string'&&typeof record.context.chrom==='string'&&Number.isSafeInteger(record.context.start)&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(module);
   const manifest=await createAnalysisRun({module,input,state:record.context,workspaceId:record.workspaceId,scope:sequence?'sequence':'scenario',valueKind:record.action==='research'?'simulated':'predicted'});
-  return finishAnalysisRun(manifest,record.status==='completed'?'completed':'failed',{id:record.id,createdAt:new Date(record.createdAt).toISOString(),finishedAt:new Date(record.updatedAt).toISOString(),output:record.output,trigger:record.trigger,error:record.error||null,application:structuredClone(record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null})});
+  const status=RUN_STATES.includes(record.status)?record.status:'unknown',terminal=['completed','failed','cancelled'].includes(status);
+  const iso=value=>value!=null&&Number.isFinite(new Date(value).getTime())?new Date(value).toISOString():null;
+  // Restoring stored output is not a new completion. Unknown historical times
+  // stay unknown instead of using this browser's current wall clock.
+  return freeze({...manifest,id:record.id,status,createdAt:iso(record.createdAt),finishedAt:terminal?iso(record.finishedAt??record.updatedAt):null,output:structuredClone(record.output),trigger:record.trigger,error:record.error||null,application:structuredClone(record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),executionApplication:structuredClone(record.output?.executionApplication??record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),requesterApplication:structuredClone(record.requesterApplication??null)});
 }

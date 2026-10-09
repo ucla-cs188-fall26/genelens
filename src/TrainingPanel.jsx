@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { api, download } from "./api.js";
 import { trainingExample } from "../shared/training-example.js";
-import {createAnalysisRun,finishAnalysisRun,analysisCurrency} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishRemoteAnalysisRun,analysisCurrency} from '../shared/analysis-run.js';
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
 import { useWorkspaceField } from './use-workspace-field.js';
 import ComputationPolicyControls from './ComputationPolicyControls.jsx';
@@ -89,7 +89,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         };
       const manifest=await createAnalysisRun({module:'function-to-DNA',input,state:work.state,modelVersion:modelId,outputType:'proposed-sequence'});
       const generated=await api("/workspaces/" + work.id + "/generate",{...input,computation:{...generationAuthorization,requestId:manifest.id}});
-      setResult({...generated,manifest:finishAnalysisRun(manifest,'completed',{output:generated})});
+      setResult({...generated,manifest:finishRemoteAnalysisRun(manifest,'completed',generated)});
     } catch (e) {
       onError(e.message);
     } finally {

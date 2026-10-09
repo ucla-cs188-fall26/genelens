@@ -11,7 +11,7 @@ import {
 import { tools, examples } from "../shared/examples.js";
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
-import {createAnalysisRun,finishAnalysisRun,analysisCurrency,genomicRunTarget,restoreComputationManifest} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,genomicRunTarget,restoreComputationManifest} from '../shared/analysis-run.js';
 import { useWorkspaceField } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
@@ -68,7 +68,7 @@ export default function OptimizationPanel({
       const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{...authorization,workspaceId,requestId:manifest.id}}:{})});
       if(workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
-      const completed=finishAnalysisRun(manifest,'completed',{output:r,solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
+      const completed=finishRemoteAnalysisRun(manifest,'completed',r,{solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
       setRunManifest(completed);
       setResultInput(data);
       setResultSource(source);

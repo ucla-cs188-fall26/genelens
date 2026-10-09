@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { dna } from "../shared/model.js";
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
+import {applicationLineage} from '../shared/application-lineage.js';
 import { pythonRuntime, trackPython, stopPython } from "./python.js";
 import { observeJobStatus, jobInputHash } from './job-history.js';
 const root = path.resolve(process.env.BIOLENS_DATA || "data", "models"),
@@ -120,13 +121,14 @@ export function validatePretrained(config) {
   return { model, mode: config.mode, prompt: config.prompt, messages: config.messages?.map(({ role, content }) => ({ role, content })), maxTokens: config.maxTokens ?? 128, temperature: config.temperature ?? 0 };
 }
 export async function generatePretrained(workspaceId, config) {
+  const executionApplication=applicationLineage();
   const checked = validatePretrained(config);
   if (active) throw new Error("A model job is already running. Wait for it to finish.");
   active++;
   try {
     const dir = checkpointDirectory(workspaceId, crypto.randomUUID());
     await fs.mkdir(dir, { recursive: true });
-    return await processJob("pretrained", dir, checked, undefined, 300000);
+    return {...await processJob("pretrained", dir, checked, undefined, 300000),executionApplication};
   } finally { active--; }
 }
 export async function startTraining(
@@ -207,12 +209,13 @@ export function progress(models) {
   }));
 }
 export async function generate(workspaceId, model, config) {
+  const executionApplication=applicationLineage();
   if (active)
     throw new Error("A model job is already running. Wait for it to finish.");
   validateGeneration(model,config);
   active++;
   try {
-    return await processJob("generate",checkpointDirectory(workspaceId, model.id),config);
+    return {...await processJob("generate",checkpointDirectory(workspaceId, model.id),config),executionApplication};
   } finally { active--; }
 }
 export function validateGeneration(model,config) {

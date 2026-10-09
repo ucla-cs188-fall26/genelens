@@ -1,5 +1,6 @@
 import express from "express";
 import './runtime-lineage.js';
+import {applicationLineage} from '../shared/application-lineage.js';
 import http from "node:http";
 import crypto from "node:crypto";
 import path from "node:path";
@@ -775,6 +776,7 @@ app.post("/api/primers", authorize, (req, res) =>
 );
 let activeSolvers = 0;
 async function executeSolver(kind,input) {
+  const executionApplication=applicationLineage();
   if (activeSolvers >= 2) throw Object.assign(new Error('Two solver jobs are running. Try again shortly.'),{status:429});
   activeSolvers++;
   const worker = new Worker(new URL("./solver-worker.js", import.meta.url));
@@ -797,7 +799,7 @@ async function executeSolver(kind,input) {
       });
       worker.postMessage({ kind, input });
     });
-    return result;
+    return {...result,executionApplication};
   } finally {
     activeSolvers--;
     await worker.terminate();
