@@ -365,7 +365,7 @@ AC22 AUT22 I/D — Exact dependencies, partial/pending versus frozen results and
 AC23 AUT23 I/D — Durable manual/armed jobs, idempotent unknown recovery,
   monitor versus cancellation distinction: v4-analysis-jobs,
   v4-unknown-computation, policy/provider tests. BLAST cancel unsupported.
-AC24 AUT24 I/D — Exact-ID durable recovery, lost acknowledgment and conflict
+AC24 AUT24 I/P — Exact-ID durable recovery, lost acknowledgment and conflict
   preservation: v4-compound-recovery, compact/native recovery suites.
 AC25 AUT25 I/D — Deliberate collaboration follow and local-intent pause:
   v4-compound-recovery and collaboration helpers; not arbitrary topology proof.
@@ -380,8 +380,10 @@ AC28 LAY10 I/D — Matched visual review: visual-comparison/README.txt. Static
 AC29 LAY04/05/09 I/D — One document/history across layouts: v4-layout-compound.
 AC30 LAY04/06 I/P — Draft/composition-preserving queued layout changes:
   v4-gesture-cancellation. Native OS IME candidate-window validation remains.
-AC31 LAY06 I/D — Both-layout select/pin/freehand cancellation matrix:
-  v4-gesture-matrix. Synthetic pointer cases are not physical-touch proof.
+AC31 LAY06 I/P — Both-layout select/pin/freehand cancellation matrix:
+  v4-gesture-matrix. Frozen e52a27c release/lostcapture failures are preserved;
+  c3a29ea release-order fix awaits browser verification. Synthetic pointer cases
+  are not physical-touch proof. See gesture-layout-release-order.txt.
 AC32 LAY04/05 I/D — Camera pose/target/aspect and off-center base retention:
   v4-camera-layout demand snapshots, not merely retained canvas identity.
 AC33 LAY05/09 I/D — Owner/revision-safe completion and bounded connections:

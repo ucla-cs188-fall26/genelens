@@ -26,3 +26,9 @@ build or browser run while census92612 is active.
 
 Follow-up focused layout15/15 pass166.9954ms adds composition-end ordering,
 new-composition ownership, and explicit unmount cancellation of pending frames.
+
+Part23 is now terminal:18 cancellation passes and12 release/lostcapture failures
+(selection/pin/freehand in both layouts), each one attempt. Root independently
+audited reports1-23:385 unique cases,372 clean passes,13 failures including the
+separate workspace status-selector failure, zero duplicate IDs/report errors.
+Final parity part24 remains live; this is not the full-census final verdict.
