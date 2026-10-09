@@ -20,3 +20,24 @@ records. Existing recovery tests remain intact. Attribution is not acceptance;
 no quiet rerun or timing budget change is justified by this instrumentation.
 Build exit0 in19.13s: index-CvnA4xm- / GenomeScene-BOany0qR /
 TrainingPanel-BzmoLguR / automatic-analysis.worker-DNpguqTv.
+
+Capture26979, frozen source77260dd/runtime8b2fb9d
+Native40 diagnostic completes22969.083ms; trace19644015bytes completeEOFtrue,
+no loss/truncation/errors. Phase globally incomplete1069renders/69dropped;
+661commits865triggers39workers, no otherdrops/errors. All10 codecstage labels
+are retained20times each; outer begin/end likewise20. Trigger cap not reached.
+Raw report v4-phasetimelinecompact-CvnA4xm--8b2fb9d-report.json.
+Root independently extracted stage pairs using analyze-interaction-timeline.mjs.
+
+First Immersive edit milliseconds: preparation1.2, canonical JSON.2, UTF8.6,
+SHA+hex4.1, final envelope.2; outer codec6.3. Across20 retained edits hashing
+ranges1.1..4.4ms and is the largest stage in every sampled call. First Studio
+edit: .5/.6/.1/3.2/.1ms in the same stage order. Labels include diagnostic cost;
+these are instrumented observations, not quiet timings or a latency gate pass.
+
+Next inquiry: browser-specific isolated SHA/whole-codec comparison, with exact
+wire/error equivalence and synchronous durability. Prior Node hash-wasm4.12.0
+experiment remains rejected as adoption evidence (small gain and worse queued
+tails); do not reinterpret it as success. A read-only feasibility plan precedes
+any new experiment. No dependency adoption, protocol change, skipped first sample,
+or acceptance workload modification is authorized by this finding.
