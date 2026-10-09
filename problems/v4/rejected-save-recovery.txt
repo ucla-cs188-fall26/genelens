@@ -30,3 +30,9 @@ the original rejected record byte-equivalent; no destructive fallback occurs.
 Current full Node920/920 pass5688.5327ms. Production build19.51s passed:
 index-BTYGqYUW / GenomeScene-RpA6QS9b. Read-only integration review found no new
 blocker. Browser verification still pending on an exact frozen current archive.
+
+Frozen0ab79ab/runtime2226cf7 browser62705 terminal0:12/12 unique single passes,
+88,594.96ms, errors0, all12 traces retained. Root independently audited report
+test-results/v4-rejectionguards-BTYGqYUW-2226cf7-report.json. Rejection4,
+automatic-retry4, pause2 and draft/history2 all pass. Browser/server cleanup
+confirmed. This is targeted functional proof, not full current census or AC42.
