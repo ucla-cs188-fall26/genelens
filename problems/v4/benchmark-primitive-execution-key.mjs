@@ -23,15 +23,22 @@ function inputsFor(scenario){
 function measure(inputs,scenario,candidate){
   const reader=createPrimitiveExecutionKeyReader();
   const samples=[];
+  let previous,changes=0;
   for(const input of inputs){
     const start=performance.now();
     const key=candidate
       ?(scenario==='cold-reader'?createPrimitiveExecutionKeyReader():reader).read(input).executionKey
       :localExecutionKey(input);
+    // React consumes this value as an exact dependency. Compare consecutive
+    // keys inside the timed region so a lazy concatenated string cannot appear
+    // cheaper merely by deferring its real comparison cost to the consumer.
+    if(key!==previous)changes++;
+    previous=key;
     samples.push(performance.now()-start);
     consumed+=key.length;
   }
-  return {samples,diagnostics:reader.diagnostics()};
+  assert.equal(changes,inputs.length,'Every fixture changes its exact range dependency');
+  return {samples,changes,diagnostics:reader.diagnostics()};
 }
 const results=[];
 for(const scenario of scenarios){

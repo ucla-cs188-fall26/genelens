@@ -29,6 +29,9 @@ Run only after the shared browser runner is idle. It compares exact keys before
 measurement, records all50 samples in each of10 paired alternating-order batches
 for selection changes, DNA edits and fresh readers. First samples remain in the
 output. This is isolated Node serialization evidence, not browser acceptance.
+Each timed sample includes exact comparison with the preceding key, as the UI
+dependency consumer does. This prevents lazy string concatenation from hiding
+comparison work outside the measured region. No complete React render is modeled.
 The candidate still assembles large strings; selection-only savings may not
 transfer to editing. No benefit has been measured or claimed at this checkpoint.
 
@@ -42,3 +45,7 @@ state tests together:20/20 passed139.734ms. Includes an independent literal
 protocol fixture, in-place dependency changes, escaping, prototype-hook fallback,
 slot clearing and layer/source binding behavior. Benchmark script syntax passes;
 timings have deliberately not been collected during the live full browser census.
+Root additionally ran automatic-analysis-hook and selection-binding-mounted:
+4/4 passed231.1974ms against the production hook after builder extraction.
+These exercise current revision rebinding, latest-request ownership, selection
+presentation and acknowledgment reuse, not the still-disconnected candidate.
