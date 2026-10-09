@@ -93,6 +93,7 @@ import { locationPreview } from '../shared/location-preview.js';
 import { resultLayers } from '../shared/result-layers.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
+import {retainExactSelectionState} from '../shared/selection-state.js';
 import { withJoinedWorkspace } from '../shared/workspace-entry.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
@@ -1129,14 +1130,15 @@ export default function App() {
   }
   function selectRange(r, persist = true) {
     if (historyIndex !== null) return;
-    setRange(r);
+    setRange(persist?r:previous=>retainExactSelectionState(previous,r));
     setEditSequence(state.sequence.slice(r.start, r.end));
-    setSelected({
+    const target={
       name: "Selected sequence",
       kind: "Selection",
       start: r.start + state.start,
       end: r.end + state.start,
-    });
+    };
+    setSelected(persist?target:previous=>retainExactSelectionState(previous,target));
     if (!persist) return;
     if (shownView.span <= 180 && interactionMode !== "highlight") setLensOpen(true);
     setFocusToken(value => value + 1);
