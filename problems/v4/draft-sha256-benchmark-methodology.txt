@@ -1,4 +1,26 @@
-Prepared experiment, NOT RUN (2026-10-09)
+Prepared experiment and completed Node feasibility result (2026-10-09)
+
+Root ran this only after browser sessions95491 and21840 were terminal, with no
+other build/browser benchmark running. Session71839 exited0. Complete raw report:
+problems/v4/draft-sha256-node-20261009.json. Temporary install used exact4.12.0,
+--ignore-scripts --no-audit --no-fund, outside the repository. Project dependencies
+and runtime were not changed. npm tarball integrity:
+sha512-+/2B2rYLb48I/evdOIhP+K/DD2ca2fgBjp6O+GBEnCDk2e4rpeXIK8GvIyRPjTezgmWn9gmKwkQjjx6BtqDHVQ==
+All132 Unicode/oracle cases,5 malformed cases, exact compact envelopes, legacy
+parity and split-update/reset validations passed. Raw samples/source/module
+digests/host are in the report. Import18.279ms and initialization6.507ms separate.
+
+Observed Node p50/p95 milliseconds (baseline noble -> candidate WASM):
+single hash .389/.431 -> .261/.293; codec .962/1.192 -> .847/1.097.
+queued hash .386/.455 -> .261/.301; codec1.114/1.339 ->1.005/1.911.
+reverse hash .411/.442 -> .279/.309; codec55.268/60.836 ->54.619/62.083.
+Decision: do NOT adopt hash-wasm from this result. The absolute gain is small,
+whole-codec queued/reverse tails worsen in this sample, and native typing is
+unmeasured. The reverse codec cost instead motivates an exact-semantics audit of
+reverse-complement conversion; this is a next investigation, not causal proof.
+No dependency/license adoption claim and no browser responsiveness claim.
+
+Original experiment protocol follows:
 
 After the full browser runner is terminal and root authorizes a quiet window,
 use a separately installed pinned hash-wasm4.12.0 package, not a project dependency
