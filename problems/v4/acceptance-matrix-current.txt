@@ -4,6 +4,18 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Fresh source audit after41f0a08: additional implementation gaps are OPEN.
+- AUT10: physical two-touch pinch has no genomic zoom path. Existing
+  projected wheel zoom is not equivalent; OrbitControls camera zoom is disabled.
+- Section1.2 context/evidence control and AUT06: no user cancel-pending-retrieval
+  control preserving enabled source intent. Track hiding is not cancellation.
+- AUT06 recovery retention: useEvidenceTracks resets all features to[] before
+  the100ms retry timer, briefly dropping retrieved evidence, even on other sources.
+These findings qualify older I/D rows below; passing tests did not cover them.
+Implementation and targeted tests are in progress, not accepted. Current frozen
+41f0a08/runtime25ca7ae full functional census contains408tests/94files across23
+fresh-server partitions; it cannot certify fixes authored after that snapshot.
+
 Latest runtime25ca7ae enables optional SHA acceleration with synchronous fallback.
 Node868/868 pass5538.9153ms; build20.07s index-G7b9ptGh/Scene-BFf7656p.
 Fallback50572 four blocked/delayed-loader recovery cases passed; guards5458
