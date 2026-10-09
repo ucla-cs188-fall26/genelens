@@ -1,6 +1,7 @@
 import {test, expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
 import {initialState, applyAction} from '../shared/model.js';
+import {startTimelineCapture} from './helpers/timeline-capture.js';
 
 test('AUT42 trusted discrete interactions: Event Timing rendering-update observations', async ({page, browser}, testInfo) => {
   test.setTimeout(240000);
@@ -24,6 +25,7 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
       const op=timing.active;
       if(!op || event.type!==op.eventName || !event.target.closest(op.selector)) return;
       op.events.push({name:event.type,startTime:event.timeStamp,trusted:event.isTrusted,key:event.key??null});
+      if(timing.traceEnabled)performance.mark(`biolens-operation:${op.id}:trusted-event`,{detail:{eventTime:event.timeStamp,now:performance.now(),trusted:event.isTrusted}});
     },true);
   });
   await page.route('**/api/**',async route=>{
@@ -56,6 +58,8 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   }
   const calibrationBefore=await calibrate('Calibrate before workload');
   const cpuInstrumented=process.env.BIOLENS_CPU_PROFILE==='1';
+  const timelineInstrumented=process.env.BIOLENS_TIMELINE_TRACE==='1';
+  let timeline=null,timelineMetadata=null;
   let profiler=null,profileStarted=false,clockAnchor=null;
   async function cpuClockMarker(phase){
     return page.evaluate(phase=>{
@@ -77,8 +81,9 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
     clockAnchor.markers=[await cpuClockMarker('before')];
   }
   try {
-  async function begin(op){await page.evaluate(op=>{const b=window.eventTimingBench;b.active={...op,events:[],began:performance.now(),visibleVerified:false};b.operations.push(b.active);},op);}
-  async function end(){await page.evaluate(()=>{const b=window.eventTimingBench;b.active.visibleVerified=true;b.active.verifiedAt=performance.now();b.active=null;});await page.waitForTimeout(120);}
+  if(timelineInstrumented){timeline=await startTimelineCapture(page,testInfo);await page.evaluate(()=>{window.eventTimingBench.traceEnabled=true;performance.mark('biolens-workload:begin',{detail:{now:performance.now(),timeOrigin:performance.timeOrigin}});});}
+  async function begin(op){await page.evaluate(op=>{const b=window.eventTimingBench;b.active={...op,events:[],began:performance.now(),visibleVerified:false};b.operations.push(b.active);if(b.traceEnabled)performance.mark(`biolens-operation:${op.id}:begin`,{detail:{now:b.active.began}});},op);}
+  async function end(){await page.evaluate(()=>{const b=window.eventTimingBench;b.active.visibleVerified=true;b.active.verifiedAt=performance.now();if(b.traceEnabled)performance.mark(`biolens-operation:${b.active.id}:visible-verified`,{detail:{now:b.active.verifiedAt}});b.active=null;});await page.waitForTimeout(120);}
   for(const layout of ['Studio','Immersive']){
     await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
     const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
@@ -106,6 +111,7 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
       await end();
     }
   }
+  if(timeline){await page.evaluate(()=>{performance.mark('biolens-workload:end',{detail:{now:performance.now()}});window.eventTimingBench.traceEnabled=false;});timelineMetadata=await timeline.stop();}
   if(profileStarted)clockAnchor.markers.push(await cpuClockMarker('after'));
   const calibrationAfter=await calibrate('Calibrate after workload');
   if(profileStarted){
@@ -130,12 +136,14 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   }));
   const report={browser:browser.version(),fixtureIdentity,device:data.device,assets:data.assets,calibrationBefore,calibrationAfter,reports,operations,scientific,unexpected,errors,scope:{bases:100000,genes:400,signals:2000,profiles:5,cache:'warm default five JASPAR profiles',acknowledgments:'mocked workspace API',localScience:'real worker',externalScientificSubmissions:0,minimumDeviceCertification:false},limitations:'Event Timing rendering-update estimate, not GPU presentation or asynchronous local-result completion. 8ms quantization; threshold16ms. Unreported events are candidates for censoring, never counted as fast. Continuous wheel/pointermove excluded. Calibration busy-wait excluded from workload.'};
   if(cpuInstrumented)report.cpuInstrumentation={enabled:true,samplingIntervalUs:1000,clockAnchor,targetCertification:false,warning:'Profiling and two 20ms named clock markers change timing; diagnostic only. Markers occur outside measured operations. CDP brackets remain the fallback if named stack samples are absent or inconsistent; no exact shared-clock timestamp is claimed.'};
+  if(timelineInstrumented)report.timelineInstrumentation=timelineMetadata;
   await testInfo.attach('event-timing-observations',{body:Buffer.from(JSON.stringify(report)),contentType:'application/json'});
   console.log('AUT42_EVENT_TIMING '+JSON.stringify(report));
   expect(operations).toHaveLength(40);expect(operations.every(op=>op.visibleVerified&&op.events.length===1&&op.events[0].trusted)).toBe(true);
   expect(work.events.filter(e=>e.type==='edit')).toHaveLength(20);expect(work.state.sequence.length).toBe(100000);
   expect(scientific).toBe(0);expect(unexpected).toEqual([]);expect(errors).toEqual([]);
   } finally {
+    if(timeline)await timeline.stop(true);
     if(profiler){if(profileStarted){try{const {profile}=await profiler.send('Profiler.stop');await testInfo.attach('main-thread-cpu-profile-incomplete',{body:Buffer.from(JSON.stringify(profile)),contentType:'application/json'});}catch(error){await testInfo.attach('cpu-profile-capture-error',{body:Buffer.from(String(error)),contentType:'text/plain'});}}await profiler.detach();}
   }
 });

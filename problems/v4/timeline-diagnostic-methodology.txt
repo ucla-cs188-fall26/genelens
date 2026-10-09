@@ -1,0 +1,46 @@
+Optional trusted-interaction Chromium timeline diagnostic
+
+Enable BIOLENS_TIMELINE_TRACE=1 when running e2e/v4-event-timing.spec.js.
+The browser verification owner must schedule an isolated diagnostic window.
+Default quiet acceptance operations, Event Timing attribution and target gates
+remain unchanged. This flag does not convert diagnostics into acceptance proof.
+BIOLENS_CPU_PROFILE is independent; combining both adds more instrumentation.
+
+Capture starts after application/profile warmup and pre-workload calibration,
+then stops before post-workload calibration. Same 40 trusted interactions:
+20 keyboard substitutions and 20 dock-toggle clicks, ten of each per layout.
+Named blink.user_timing marks:
+  biolens-workload:begin / end
+  biolens-operation:<layout>-key-<index>:begin / trusted-event / visible-verified
+  biolens-operation:<layout>-click-<index>:begin / trusted-event / visible-verified
+Mark details retain performance.now and, at workload start, performance.timeOrigin.
+Trusted-event mark retains the native event timeStamp and isTrusted value.
+
+Raw trace categories include devtools.timeline, blink.user_timing, input,
+latencyInfo, disabled-by-default-devtools.timeline and its frame category.
+Use named marks to locate operations, then inspect event dispatch, main-thread
+tasks, style/layout/paint, frame/compositor and available input-latency events.
+Missing category/event evidence is unavailable, not zero duration. Trace times
+are Chromium monotonic microseconds; Event Timing and operation times are browser
+performance-clock milliseconds. Never assume common zero; named marks provide
+correspondence and bound attribution. Overlapping event categories are not
+independent durations to sum. Visible-verified marks occur after Playwright
+checks and may include acknowledgment/automation delay, not just rendering.
+Neither mark boundaries nor compositor events measure physical photons.
+
+CDP ReturnAsStream JSON is read in 64 KiB chunks, capped at 20 MiB. The browser
+trace buffer is also bounded at 20 MiB in recordContinuously mode. The metadata
+records dataLossOccurred, stream EOF, truncation, read/close error and incomplete
+workload. A capped/error capture is labeled partial, not complete valid JSON.
+Known stream handles are closed even when reads fail or the attachment cap is
+reached. Stop is idempotent; the finally path captures an interrupted workload.
+Capture metadata and raw bytes attach to Playwright's report; no production
+source or scientific request is added. Full raw traces may include source URLs
+and timing metadata; this fixture uses synthetic DNA and local mocked transport.
+
+Protocol references (primary documentation):
+https://chromedevtools.github.io/devtools-protocol/tot/Tracing/
+https://chromedevtools.github.io/devtools-protocol/tot/IO/
+Unit checks cover completed stream, repeated stop, bounded base64 truncation,
+and stream-read failure cleanup. Actual trace/category availability still needs
+the scheduled Chromium diagnostic execution; no such run was launched here.
