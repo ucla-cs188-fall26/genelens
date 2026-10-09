@@ -76,8 +76,10 @@ A07: v4-exact-scene-targets now verifies numeric/keyboard and actual canvas
 A08: coordinate-model deleted point/interval tests retain unresolved historical
   identity; annotation manager restore tests exist. No silent disappearance claim.
 A09: spec2-immersive reverse insertion independently expects AACG -> AAGTCG;
-  coordinate-model tests full reverse complement and endpoints. Native replacement
-  matrix across both orientations remains narrower than complete A09 coverage.
+  coordinate-model tests full reverse complement and endpoints. New8604cdb
+  actual-server native replacement matrix passes all4layout/strand combinations
+  oncada89a, checking literal DNA/reverse complements, exact canonical intervals,
+  one authored edit, reference preservation and undo. See statusA report above.
 A10: SceneInteraction latches owner/target; v4-gesture-matrix asserts one operation
   and cancellation behavior, but nonempty interval is weaker than known exact
   identity across every geometry crossing. Existing broad/helix selection tests

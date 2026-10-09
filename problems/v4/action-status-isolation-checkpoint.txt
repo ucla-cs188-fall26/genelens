@@ -32,3 +32,18 @@ EventTiming with CPU/timeline/commit instrumentation off and strict budget gate,
 followed by separate trigger attribution comparison. No measured latency gain
 or AC42 completion is claimed yet. Gatefdfcd88 explicitly rejects all three
 instrumentation types so diagnostic reports cannot accidentally certify targets.
+
+Functional browser checkpoint on frozen cada89a/FwTiWREK
+Part A19/21passed36.909374seconds:all4A09native orientation replacements,
+compact8 and editor7 pass. Both A10cases fail the pre-drag empty-ray assertion,
+not the exact selection assertion: the expected blank ray reports3intersections.
+Part B14/14passed54.484877seconds:compound recovery3, graphics draft2,
+maximum-dock reachability4, mixed40cycles1 and proposals4. No skips/flakes.
+Reports:
+test-results/v4-statusA-FwTiWREK-cada89a-report.json
+test-results/v4-statusB-FwTiWREK-cada89a-report.json
+The33passed cases are not a35case pass or a performance verdict. Source audit
+shows the decorative grid's2world-unit line spacing and default ray tolerance1
+can report background hits in visually empty scientific space. Raw-hit diagnostic
+capture and explicitly identified decorative-grid handling are pending; no unknown
+mesh may be silently classified as empty. Exact interval/camera assertions remain.
