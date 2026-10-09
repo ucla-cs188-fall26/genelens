@@ -1,7 +1,25 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Current checkpoint (supersedes the historical checkpoint below)
+Current checkpoint: runtime b277391 (supersedes all older checkpoint claims below)
+ - 652/652 Node tests and production build pass; assets index-CPl5udSz /
+   GenomeScene-rn1tPcV0 / TrainingPanel-iQAbD_f6. Focused browser24/24 passes
+   automatic updates, source ownership, transcript/catalog/scales and pretrained
+   historical ownership. Full356 passed on earlier17182bb, not this runtime.
+ - Quiet native typing p95 Studio56ms / Immersive120ms misses <50ms;
+   upper quantization bounds60/124ms. Dock groups pass.
+ - Quiet schema2 validates100windows and40exact edits. DOM feedback p95
+   62.5/64.9ms meets <100ms. Edit RAF<=33ms fractions94.0%/94.7368% miss95%.
+   These are rendering-update/DOM/RAF proxies, not physical display certification.
+ - Separate observer-only diagnostic completed:8 long-animation-frame entries,
+   zero reported drops/errors. Instrumented results cannot replace quiet gates.
+ - Human pilot, physical IME/touch/assistive technology, agreed minimum-device
+   certification and live full AF3 backend validation remain unestablished.
+ - Exact reports and terminal sessions: verification-expanded-2026-10-09.txt,
+   section Direct analysis dispatch checkpointb277391. No browser runner remains
+   active at this checkpoint. Performance attribution/optimization continues.
+
+Historical integrated checkpoints (retain provenance; not current pending status)
  - Full frozen17182bb browser regression completed:356/356 unique cases pass
    across20 fresh-server partitions,0duplicates/reporterrors/skips/flaky/unexpected.
    Session62612 terminal0; elapsed across partitions913755.058ms. Root repeated
@@ -263,14 +281,15 @@ AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
 AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
   complete sample counts, requests, workers, RAF, memory proxies and native GPU.
   Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
-  Latest completed quiet b437c50 keyboard timing64/112ms misses p95<50ms
-  (upper quantization bounds68/116ms); dock32/40ms passes this discrete gate.
-  Report:test-results/v4-eventtiming-CTV_Zb6J-b437c50-report.json. All40samples
-  observed on nativeIrisXeD3D11 without profiling. Newer db464f1 governor timing
-  remains pending. Schema2 DOM/RAF benchmark attempts to date are incomplete:
-  first pan clamped at the source boundary; next fixture assumed base0 after
-  panning to base140. Tests now bind the actual displayed target and exact edit.
-  Neither incomplete attempt is a budget pass. No minimum-device certification. A test
+  Latest quiet b277391 keyboard timing56/120ms misses p95<50ms
+  (upper quantization bounds60/124ms); dock groups pass this discrete gate.
+  Report:test-results/v4-eventtiming-CPl5udSz-b277391-report.json.
+  Valid schema2 report:test-results/v4-schema2-CPl5udSz-b277391-report.json:
+  100validated windows/40exact edits, DOM feedback62.5/64.9ms passes<100ms,
+  edit RAF<=33ms fractions0.9400/0.947368 miss>=0.95. Five selected JASPAR
+  profiles,499900modelwindows,100kb,400genes,2000signals; not a full1019-profile
+  scan. Earlier incomplete or invalid-prior attempts remain historical failures.
+  No minimum-device certification. A test
   passing sample completeness does NOT mean its recorded target verdict passed.
 AC43 AUT06/23/24/26 LAY05 I/P: 24-cycle resource smoke and real-server mixed40
   (df006b6) demonstrate bounded geometry11/texture1/program6, one live socket/peer,
