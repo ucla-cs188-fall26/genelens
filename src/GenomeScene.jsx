@@ -558,7 +558,7 @@ function ReferenceHighlightMarks({state,chrom,size,length,vertical=false,positio
     const start=Math.max(0,Math.min(size,from)),end=Math.max(start,Math.min(size,to));
     if(end<=start)return null;
     const center=((start+end)/2/size-.5)*length,width=Math.max(.025,(end-start)/size*length);
-    return <mesh key={`${annotation.id}:${index}`} position={vertical?[0,-center,0]:[center,0,0]} onClick={event=>{event.stopPropagation();const record={...annotation,genome:state.genome,chrom,start,end,kind:"Annotation"};if(event.ctrlKey)onFocusRecord?.(record);else onSelect?.(record);}}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color={annotation.color||"#f3b776"} transparent opacity={.7}/></mesh>;
+    return <mesh key={`${annotation.id}:${index}`} position={vertical?[0,-center,0]:[center,0,0]} onClick={event=>{event.stopPropagation();const record={...annotation,genome:state.genome,chrom,start,end,kind:"Annotation"};if(event.ctrlKey)onFocusRecord?.(record);else onSelect?.(record,{world:event.point.toArray()});}}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color={annotation.color||"#f3b776"} transparent opacity={.7}/></mesh>;
   })}</group>;
 }
 function ReferenceHighlightSurface({genome,chrom,size,length,vertical=false,position=[0,0,.9],onReferenceHighlight}) {
@@ -604,7 +604,7 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocu
           height = (3 * c.size) / maximum,
           radius = Math.min(.24,height/2),
           selected = c.name === state.chrom;
-        const choose=event=>{event.stopPropagation();if(event.ctrlKey)onChromosome(c);else onSelect?.({kind:"Chromosome",name:c.name,genome:state.genome,chrom:c.name,start:0,end:c.size});};
+        const choose=event=>{event.stopPropagation();onHover(null);if(event.ctrlKey)onChromosome(c);else onSelect?.({kind:"Chromosome",name:c.name,genome:state.genome,chrom:c.name,start:0,end:c.size},{world:event.point?.toArray()||[x,y-2.05,0]});};
         return (
           <group
             key={c.name}
@@ -671,7 +671,7 @@ function ChromosomeGeneBands({ overview,onNavigate,onHover,onSelect }){
     onPointerOver={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene)onHover({kind:"Gene region",name:gene.name,start:gene.start,end:gene.end,
       description:`Annotated gene span · ${overview.track?.label||overview.track?.id||"UCSC annotation"}. Color encodes gene identity, not expression/activity. Overlapping gene spans may occlude each other. ${overview.truncated?"Partial upstream annotation; missing observations are unknown.":""}`});}}
     onPointerOut={()=>onHover(null)}
-    onClick={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene){onSelect?.({...gene,kind:"genes"});if(event.ctrlKey)onNavigate?.(Math.round((gene.start+gene.end)/2),Math.max(1000,Math.round((gene.end-gene.start)*1.2)));}}}>
+    onClick={event=>{event.stopPropagation();onHover(null);const gene=overview.genes[event.instanceId];if(gene){onSelect?.({...gene,kind:"genes"},{world:event.point.toArray()});if(event.ctrlKey)onNavigate?.(Math.round((gene.start+gene.end)/2),Math.max(1000,Math.round((gene.end-gene.start)*1.2)));}}}>
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={.45}/>
   </instancedMesh>;
 }
@@ -683,10 +683,11 @@ function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSe
   return <group>
     <mesh rotation={[0,0,-Math.PI/2]} onClick={event=>{
       event.stopPropagation();
+      onHover(null);
       const local=event.object.worldToLocal(event.point.clone());
       const center=THREE.MathUtils.clamp((local.y+11)/22,0,1)*size;
       if(event.ctrlKey)onNavigate?.(Math.round(center),Math.min(size,100000));
-      else onSelect?.({kind:"Chromosome region",name:state.chrom,start:Math.floor(center),end:Math.min(size,Math.floor(center)+1)});
+      else onSelect?.({kind:"Chromosome region",name:state.chrom,start:Math.floor(center),end:Math.min(size,Math.floor(center)+1)},{world:event.point.toArray()});
     }} onPointerOver={() => onHover({ kind: "Chromosome", name: state.chrom, start: 0, end: size,
       description: `${size.toLocaleString()} base pairs. Schematic coordinate overview, not measured chromosome conformation. Ctrl-click to explore a region.` })}
       onPointerOut={() => onHover(null)}>
@@ -700,7 +701,7 @@ function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSe
       const x=((gene.start+gene.end)/2)/size*22-11;
       return <group key={gene.name+gene.start} position={[x,0,0]}>
         <Line points={[[0,.5,.5],[0,1.15,.5]]} color="#8addbc" lineWidth={1}/>
-        <Html position={[0,1.35,.5]} center><button onClick={event=>{onSelect?.({...gene,kind:"genes"});if(event.ctrlKey)onNavigate?.(Math.round((gene.start+gene.end)/2),Math.min(100000,Math.max(1000,gene.end-gene.start+2000)));}} style={{fontSize:12,color:"#b8ead4",background:"#253d33",border:"1px solid #507764",padding:"2px 5px",borderRadius:3,cursor:"pointer"}}>{gene.name}</button></Html>
+        <Html position={[0,1.35,.5]} center><button onClick={event=>{onSelect?.({...gene,kind:"genes"},{world:[x,1.35,.5]});if(event.ctrlKey)onNavigate?.(Math.round((gene.start+gene.end)/2),Math.min(100000,Math.max(1000,gene.end-gene.start+2000)));}} style={{fontSize:12,color:"#b8ead4",background:"#253d33",border:"1px solid #507764",padding:"2px 5px",borderRadius:3,cursor:"pointer"}}>{gene.name}</button></Html>
       </group>;
     })}
     <mesh position={[marker, 0, .5]}>
@@ -768,6 +769,7 @@ function StudioGrid({light=false}){
 }
 export default function GenomeScene(props) {
   const [lost, setLost] = useState(false);
+  const [interactiveReady,setInteractiveReady]=useState(false);
   const [record,setRecord]=useState(null);
   const [candidates,setCandidates]=useState([]);
   const [comparisons,setComparisons]=useState(()=>props.view.pinnedCards||[]);
@@ -779,18 +781,30 @@ export default function GenomeScene(props) {
   const delayedHover=useCallback(feature=>{clearTimeout(hoverTimer.current);if(!feature)props.onHover?.(null);else hoverTimer.current=setTimeout(()=>props.onHover?.(feature),300);},[props.onHover]);
   useLayoutEffect(()=>()=>clearTimeout(hoverTimer.current),[]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
+  const broadFeaturePosition=feature=>{
+    const chrom=feature.chrom||feature.anchor?.contig||props.state.chrom;
+    if(level==="genome"){
+      const primary=props.chromosomes.filter(item=>!item.name.includes("_"));
+      const cs=[...(primary.length?primary:props.chromosomes)].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,32);
+      const index=cs.findIndex(item=>item.name===chrom);
+      if(index>=0)return [((index%8)-3.5)*2.8,((Math.ceil(cs.length/8)-1)/2-Math.floor(index/8))*4.5,0];
+    }
+    const size=props.chromosomes.find(item=>item.name===chrom)?.size;
+    return [size?((feature.start+feature.end)/2/size)*22-11:0,0,.5];
+  };
   useLayoutEffect(()=>{setRecord(null);setCandidates([]);},[props.state.genome,props.state.chrom,props.state.start]);
   useLayoutEffect(()=>{setComparisons(props.view.pinnedCards||[]);},[props.view.pinnedCards]);
   useLayoutEffect(()=>{
     const feature=props.selectedFeature;
-    if(!feature||feature.kind==="Selection"||!Number.isFinite(feature.start)||!Number.isFinite(feature.end))return;
+    if(!feature||feature.kind==="Selection"){setRecord(null);setCandidates([]);return;}
+    if(!Number.isFinite(feature.start)||!Number.isFinite(feature.end))return;
     setRecord(feature);
     if(feature!==record){
       const row=(props.data?.tracks||[]).filter(track=>props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).findIndex(track=>track.id===feature.track);
-      recordPosition.current=[localXAtCoordinate((feature.start+feature.end)/2,props.view),row<0?0:props.geneView?-1.65-row*.72:-3-row*.8,0];
+      recordPosition.current=level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),row<0?0:props.geneView?-1.65-row*.72:-3-row*.8,0];
     }
   },[props.selectedFeature]);
-  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0];props.onSelect?.(feature);};
+  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||(level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0]);props.onSelect?.(feature);};
   const changeComparisons=next=>{setComparisons(next);props.onPinnedCardsChange?.(next);};
   const pinRecord=feature=>{
     const assembly=feature.anchor?.assembly||feature.genome||props.state.genome,chrom=feature.anchor?.contig||feature.chrom||props.state.chrom;
@@ -798,7 +812,7 @@ export default function GenomeScene(props) {
     const snapshot={key,record:feature,position:recordPosition.current,assembly,chrom};
     changeComparisons([...comparisons.filter(item=>item.key!==key),snapshot].slice(-10));setRecord(null);setCandidates([]);
   };
-  const recordLocation=(feature,position)=>[localXAtCoordinate((feature.start+feature.end)/2,props.view)*(props.strand==="-"?-1:1),position?.[1]||0,position?.[2]||0];
+  const recordLocation=(feature,position)=>level!=="sequence"&&position?position:[localXAtCoordinate((feature.start+feature.end)/2,props.view)*(props.strand==="-"?-1:1),position?.[1]||0,position?.[2]||0];
   return lost ? (
     <div className="scene-fallback" role="alert">
       <p>3D context unavailable. Your sequence and annotations remain saved.</p>
@@ -808,12 +822,18 @@ export default function GenomeScene(props) {
   ) : (
     <HtmlPortalContext.Provider value={htmlPortal}>
     <div ref={htmlPortal} data-scene-html-portal style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:4,isolation:"isolate"}}/>
+    {!interactiveReady&&<div role="status" style={{position:"absolute",inset:0,zIndex:7,display:"grid",placeItems:"center",background:props.view.theme==="light"?"#e8edf3":"#252a30",pointerEvents:"auto"}}>Loading interactive 3D view…</div>}
     <Canvas
+      style={{visibility:interactiveReady?"visible":"hidden"}}
       frameloop="demand"
       camera={{ position: [0, 2, 21], fov: 36 }}
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", event => {event.preventDefault();setLost(true);props.onContextLost?.();},{once:true})}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener("biolens-interaction-ready",()=>setInteractiveReady(true),{once:true});
+        if(gl.domElement.dataset.interactionReady==="true")setInteractiveReady(true);
+        gl.domElement.addEventListener("webglcontextlost", event => {event.preventDefault();setInteractiveReady(false);setLost(true);props.onContextLost?.();},{once:true});
+      }}
     >
       <color attach="background" args={[props.view.theme==="light"?"#e8edf3":"#252a30"]}/>
       <StudioGrid light={props.view.theme==="light"}/>

@@ -356,6 +356,9 @@ export function applyAction(state, action) {
         span: Math.max(12, s.sequence.length),
         geneView: false,
       };
+      // A navigation load and its framing are one durable event. Reuse the
+      // lightweight view reducer so imported values receive identical validation.
+      if (p.view !== undefined) s.view = applyAction(s, { type: "view", payload: p.view }).view;
       break;
     }
     case "rename":

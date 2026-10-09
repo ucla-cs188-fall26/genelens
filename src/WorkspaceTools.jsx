@@ -23,29 +23,41 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError }) {
 
 export function ExactTools({ state, range, strand, mode, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPin, onAnnotation, onClose, onError }) {
   const [start, setStart] = useState(range.start + 1), [end, setEnd] = useState(range.end), [boundary, setBoundary] = useState(range.start);
+  const formRef = useRef(null), boundaryInput = useRef(null), numericEditedAt = useRef(-Infinity);
   const [text, setText] = useState(""), [color, setColor] = useState("#f6bd60");
   const [intervalText, setIntervalText] = useState("");
   useEffect(() => { setStart(range.start + 1); setEnd(range.end); }, [range.start, range.end]);
   // A previous pin's late acknowledgement must not overwrite the next entry.
-  useEffect(() => { setBoundary(range.start); }, [mode]);
-  useEffect(() => { if (Number.isInteger(preview?.offset)) setBoundary(preview.offset); }, [preview?.offset]);
-  useEffect(() => { if (Number.isInteger(previewBoundary)) setBoundary(previewBoundary); }, [previewBoundary]);
-  useEffect(() => { if (mode === "pin") onPreviewBoundary?.(Number.isInteger(boundary) && boundary >= 0 && boundary <= state.sequence.length ? boundary : null); }, [boundary, mode, state.sequence.length]);
+  function changeBoundary(value) {
+    numericEditedAt.current = performance.now();
+    setBoundary(value);
+    onPreviewBoundary?.(Number.isInteger(value) && value >= 0 && value <= state.sequence.length ? value : null);
+  }
+  useEffect(() => { if(mode === 'pin') changeBoundary(range.start); }, [mode]);
+  // The parent value is an outgoing scene preview, not a second source of form
+  // state. Echoing it back can restore an older boundary after the next keystroke.
+  // Likewise, pointer previews must not rewrite a number while its form is active.
+  useEffect(() => {
+    if (Number.isInteger(preview?.offset) && preview.source !== 'numeric' && preview.observedAt > numericEditedAt.current && !formRef.current?.contains(document.activeElement)) setBoundary(preview.offset);
+  }, [preview?.offset, preview?.observedAt]);
   const validRange = Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start && end <= state.sequence.length;
   const validBoundary = Number.isInteger(boundary) && boundary >= 0 && boundary <= state.sequence.length;
   let intervals = null, intervalError = "";
   try { intervals = parseIntervalSelection(intervalText, state.sequence.length); } catch (error) { intervalError = error.message; }
-  const place = () => validBoundary && Promise.resolve(onPin({ offset: boundary, strand, label: text, color })).catch(onError);
-  return <section className="exact-tools" aria-label="Exact genomic tools" onKeyDown={event => {
+  const place = () => {
+    const offset = boundaryInput.current?.valueAsNumber ?? boundary;
+    if(Number.isInteger(offset) && offset >= 0 && offset <= state.sequence.length) Promise.resolve(onPin({ offset, strand, label: text, color, openEditor: false })).catch(onError);
+  };
+  return <section ref={formRef} className="exact-tools" aria-label="Exact genomic tools" onKeyDown={event => {
     if (mode !== "pin" || event.target.matches("input,textarea,select")) return;
     const delta = ({ ArrowLeft: -1, ArrowRight: 1, PageUp: -10, PageDown: 10 })[event.key];
-    if (delta) { event.preventDefault(); setBoundary(value => Math.max(0, Math.min(state.sequence.length, value + delta * (strand === "-" ? -1 : 1)))); }
+    if (delta) { event.preventDefault(); changeBoundary(Math.max(0, Math.min(state.sequence.length, boundary + delta * (strand === "-" ? -1 : 1)))); }
     if (event.key === "Enter") { event.preventDefault(); place(); }
   }} tabIndex={0}>
     <header><strong>{mode === "pin" ? "Pin at boundary" : mode === "text" ? "Text at selection" : "Exact interval"}</strong><button aria-label="Close exact tools" onClick={onClose}>×</button></header>
     <small>{state.genome} · {state.chrom} · {strand} strand · project coordinates</small>
     {mode === "pin" ? <>
-      <label>Boundary <input aria-label="Pin boundary" type="number" min="0" max={state.sequence.length} value={boundary} onChange={e => setBoundary(e.target.value === "" ? "" : Number(e.target.value))}/></label>
+      <label>Boundary <input ref={boundaryInput} aria-label="Pin boundary" type="number" min="0" max={state.sequence.length} value={boundary} onChange={e => changeBoundary(e.target.value === "" ? "" : Number(e.target.value))}/></label>
       <output>{!validBoundary ? "Choose an exact boundary within the working sequence." : boundary === 0 ? "Before the first base" : boundary === state.sequence.length ? `After the final base ${boundary}` : `Between ${boundary} and ${boundary + 1}`}</output>
       <small>Arrow keys move one boundary; Page Up/Down move ten. Enter places the pin.</small>
     </> : <div className="coordinate-fields">

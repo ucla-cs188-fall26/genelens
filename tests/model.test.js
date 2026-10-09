@@ -2,6 +2,17 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {initialState,applyAction,replay,transformEdit,reverseComplement,dna,gestureView} from '../shared/model.js';
 const load={id:'load',type:'load',payload:{sequence:'AACCGGTT',genome:'custom',chrom:'sequence',start:0,source:'Custom sequence'}};
+test('navigation load atomically frames its destination with validated view data',()=>{
+  const event={...load,payload:{...load.payload,view:{center:50000000,span:100000000,sceneLevel:'chromosome',camera:null}}};
+  const result=applyAction(initialState(),event);
+  assert.equal(result.view.center,50000000);
+  assert.equal(result.view.span,100000000);
+  assert.equal(result.view.sceneLevel,'chromosome');
+  assert.equal(result.view.camera,null);
+  assert.deepEqual(replay(initialState(),[event]),result);
+  assert.throws(()=>applyAction(initialState(),{...event,payload:{...event.payload,view:{span:Infinity}}}),/Invalid view/);
+  assert.throws(()=>applyAction(initialState(),{...event,payload:{...event.payload,view:{sceneLevel:'unknown'}}}),/Invalid scene level/);
+});
 test('DNA validation and reverse complement',()=>{assert.equal(reverseComplement('AACCGTN'),'NACGGTT');assert.throws(()=>dna('AXGT'));assert.equal(dna('',true),'');});
 test('editing at arbitrary positions, insertion, deletion and reference retention',()=>{let s=applyAction(initialState(),load);s=applyAction(s,{type:'edit',payload:{start:8,end:8,sequence:'AAA'}});s=applyAction(s,{type:'edit',payload:{start:0,end:2,sequence:''}});assert.equal(s.sequence,'CCGGTTAAA');assert.equal(s.reference,'AACCGGTT');assert.equal(s.end,9);assert.throws(()=>applyAction(s,{type:'edit',payload:{start:100,end:101,sequence:'A'}}));});
 test('annotation and reference tracks move with insertions and deletions',()=>{let s=applyAction(initialState(),load);s.tracks=[{id:'gene',features:[{start:2,end:6}]}];s=applyAction(s,{id:'a',userId:'u',type:'annotation',payload:{start:2,end:6,label:'exon'}});s=applyAction(s,{type:'edit',payload:{start:0,end:0,sequence:'AA'}});assert.deepEqual([s.annotations[0].start,s.annotations[0].end],[4,8]);assert.deepEqual([s.tracks[0].features[0].start,s.tracks[0].features[0].end],[4,8]);assert.equal(s.tracks[0].features[0].referenceStart,2);s=applyAction(s,{type:'edit',payload:{start:4,end:8,sequence:''}});assert.equal(s.annotations.length,0);});

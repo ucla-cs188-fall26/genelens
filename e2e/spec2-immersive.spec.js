@@ -15,7 +15,7 @@ async function fixture(page,sequence="ACGT".repeat(24),tracks=[]){
   await page.addInitScript(()=>localStorage.setItem("biolens:hints-dismissed","1"));
   const errors=[];page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
-  await expect(page.locator(".scene canvas")).toBeVisible();
+  await expect(page.locator('.scene canvas[data-interaction-ready="true"]')).toBeVisible();
   await expect(page.locator(".save-state")).toContainText("all changes saved");
   return {id:work.id,errors,read:async()=> (await page.request.get(`/api/workspaces/${work.id}`)).json()};
 }
@@ -141,6 +141,10 @@ test("synthetic evidence record opens an anchored readable card without the dock
   await expect(page.getByRole("article",{name:"Anchored feature details"})).toContainText("-4");
   await expect(page.locator(".studio-bottom-dock")).toBeHidden();
   await page.screenshot({path:"artifacts/spec2-evidence-card.png"});
+  const p=await center(page);
+  await page.mouse.move(p.x-65,p.y);await page.mouse.down();await page.mouse.move(p.x+65,p.y,{steps:12});await page.mouse.up();
+  await expect(page.getByRole("article",{name:"Anchored feature details"})).toBeHidden();
+  await expect(page.getByRole("region",{name:"Local sequence lens"})).toBeVisible();
   expect(f.errors).toEqual([]);
 });
 

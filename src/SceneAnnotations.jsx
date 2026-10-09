@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
 import { localXAtCoordinate } from "./scene-targets.js";
+import { popupPosition, scenePopupBounds } from "./scene-popup.js";
 
 export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly}){
   const {camera}=useThree();
@@ -29,7 +30,7 @@ export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotati
 
 /** Screen-facing record; the tether starts at the record's picked world point. */
 export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel=""}){
-  const {camera,size,invalidate}=useThree(),card=useRef(),leader=useRef(),outside=useRef();
+  const {camera,size,invalidate,gl}=useThree(),card=useRef(),leader=useRef(),outside=useRef();
   const attachCard=useCallback(node=>{card.current=node;if(node)invalidate();},[invalidate]);
   useLayoutEffect(()=>{invalidate();},[invalidate,record,position?.[0],position?.[1],position?.[2],cardIndex,anchorAvailable]);
   const positionRef=useRef(new THREE.Vector3());
@@ -41,16 +42,18 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     const offscreen=!anchorAvailable||projected.z>1||projected.z< -1||x<0||x>size.width||y<0||y>size.height;
     card.current.dataset.offscreen=String(offscreen);
     if(outside.current)outside.current.hidden=!offscreen;
-    const desiredX=cardIndex===1?x-310:cardIndex===2?x-144:x+24,desiredY=cardIndex===2?110:y-100;
-    const targetX=Math.max(12,Math.min(size.width-310,desiredX)),targetY=Math.max(72,Math.min(size.height-240,desiredY))+36;
-    card.current.style.transform=`translate(${targetX}px,${targetY-36}px)`;
-    if(leader.current){leader.current.style.display=anchorAvailable?"":"none";leader.current.setAttribute("x1",String(Math.max(0,Math.min(size.width,x))));leader.current.setAttribute("y1",String(Math.max(0,Math.min(size.height,y))));leader.current.setAttribute("x2",String(targetX));leader.current.setAttribute("y2",String(targetY));}
+    const bounds=scenePopupBounds(gl.domElement);
+    card.current.style.maxWidth=`${Math.max(1,bounds.right-bounds.left)}px`;
+    card.current.style.maxHeight=`${Math.max(1,bounds.bottom-bounds.top)}px`;
+    const target=popupPosition({...bounds,x:cardIndex===1?x-320:x,y:cardIndex===2?110:y,width:card.current.offsetWidth,height:card.current.offsetHeight});
+    card.current.style.transform=`translate(${target.left}px,${target.top}px)`;
+    if(leader.current){leader.current.style.display=anchorAvailable?"":"none";leader.current.setAttribute("x1",String(Math.max(0,Math.min(size.width,x))));leader.current.setAttribute("y1",String(Math.max(0,Math.min(size.height,y))));leader.current.setAttribute("x2",String(Math.max(target.left,Math.min(target.left+target.width,x))));leader.current.setAttribute("y2",String(Math.max(target.top,Math.min(target.top+target.height,y))));}
   });
   if(!record)return null;
   const projectAnchor=record.anchor?.domain==="project"?record.anchor:null;
   const referenceAnchor=record.anchor?.domain==="reference"?record.anchor:null;
   const displayStart=projectAnchor?.start??record.start,displayEnd=projectAnchor?.end??record.end;
-  return <Html fullscreen zIndexRange={[20,15]} style={{pointerEvents:"none"}}>
+  return <Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} zIndexRange={[20,15]} style={{pointerEvents:"none"}}>
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>
     <article ref={attachCard} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
       <header><strong>{record.name||record.kind||"Genomic record"}</strong><button aria-label="Close feature card" onClick={onClose}>×</button></header>

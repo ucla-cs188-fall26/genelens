@@ -22,6 +22,21 @@ export function sequenceGestureRange(first, last, length) {
   const b = Math.max(0, Math.min(length - 1, last));
   return { start: Math.min(a, b), end: Math.max(a, b) + 1 };
 }
+/** Reference browsing never masquerades as a working-copy editing selection. */
+export function sequenceInteractionTarget(coordinate, state, pixelsPerBase, intent, strand, referenceLimit, referenceGesture = false) {
+  const rangeIntent = ['orbit', 'inspect', 'select', 'highlight', undefined].includes(intent);
+  const outside = !state.sequence?.length || coordinate < state.start || coordinate > state.start + state.sequence.length;
+  const reference = rangeIntent && state.genome !== 'custom' && referenceLimit != null && (outside || referenceGesture);
+  const referencePicking = reference || (intent === 'highlight' && state.genome !== 'custom' && referenceLimit != null);
+  const target = (!referencePicking && exactSequenceTarget(coordinate, state, pixelsPerBase, intent, strand)) ||
+    (rangeIntent && regionSequenceTarget(coordinate, state, strand, referencePicking ? referenceLimit : null));
+  return target ? { ...target, reference } : null;
+}
+/** Face the camera while retaining the genomic X axis in the drag plane. */
+export function sequenceDragPlaneNormal([, y, z]) {
+  const length = Math.hypot(y, z);
+  return length < 1e-8 ? null : [0, y / length, z / length];
+}
 /** Region picking works at every scale; density limits only precise base editing. */
 export function regionSequenceTarget(coordinate, state, strand = "+", referenceLimit = null) {
   if (!Number.isFinite(coordinate)) return null;

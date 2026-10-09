@@ -1,8 +1,6 @@
-import fs from "node:fs/promises";
 import path from "node:path";
-import { createSnapshotWriter } from './persistence-queue.js';
+import { createWorkspacePersistence } from './workspace-persistence.js';
 const dir = path.resolve(process.env.BIOLENS_DATA || "data");
-const file = path.join(dir, "workspaces.json");
 export let db = { users: {}, sessions: {}, workspaces: {} };
 const presentationTypes = new Set(['view', 'selection', 'overlay']);
 const historyIndexes = new WeakMap();
@@ -24,21 +22,10 @@ export function indexWorkspaceHistory(workspace) {
   }
 }
 export async function init() {
-  await fs.mkdir(dir, { recursive: true });
-  try {
-    db = JSON.parse(await fs.readFile(file, "utf8"));
-    for (const workspace of Object.values(db.workspaces || {})) indexWorkspaceHistory(workspace);
-  } catch (e) {
-    if (e.code !== "ENOENT") throw e;
-  }
+  db = await persistence.load();
+  for (const workspace of Object.values(db.workspaces || {})) indexWorkspaceHistory(workspace);
 }
-export const save = createSnapshotWriter({
-  snapshot: () => {
-    for (const workspace of Object.values(db.workspaces || {})) indexWorkspaceHistory(workspace);
-    return JSON.stringify(db);
-  },
-  persist: async text => {
-    await fs.writeFile(file + '.tmp', text);
-    await fs.rename(file + '.tmp', file);
-  },
+const persistence = createWorkspacePersistence({
+  directory: dir, getDatabase: () => db, beforeWorkspaceSave: indexWorkspaceHistory,
 });
+export const save = persistence.save;

@@ -1,6 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {coordinateAtLocalX,localXAtCoordinate,exactSequenceTarget,regionSequenceTarget,sequenceGestureRange,annotationFragments,evidenceFragments,sketchPoints,semanticDetail} from "../src/scene-targets.js";
+import {coordinateAtLocalX,localXAtCoordinate,exactSequenceTarget,regionSequenceTarget,sequenceInteractionTarget,sequenceDragPlaneNormal,sequenceGestureRange,annotationFragments,evidenceFragments,sketchPoints,semanticDetail} from "../src/scene-targets.js";
+
+test('default base dragging selects streamed reference without implying editable project offsets',()=>{
+  const state={genome:'hg38',start:1000,sequence:''};
+  for(const mode of ['orbit','inspect','select',undefined]) {
+    const target=sequenceInteractionTarget(1500.5,state,30,mode,'+',2000);
+    assert.equal(target.reference,true);assert.equal(target.start+state.start,1500);
+  }
+  assert.equal(sequenceInteractionTarget(1500,state,30,'pin','+',2000),null);
+  const opened={...state,sequence:'A'.repeat(100)};
+  assert.equal(sequenceInteractionTarget(1050.5,opened,30,'orbit','+',2000).reference,false);
+  assert.equal(sequenceInteractionTarget(1050.5,opened,30,'orbit','+',2000,true).reference,true);
+  assert.equal(sequenceInteractionTarget(1050.5,opened,30,'highlight','+',2000).reference,false);
+});
+
+test('oblique drag plane retains genomic axis and refuses degenerate end-on picking',()=>{
+  const normal=sequenceDragPlaneNormal([.3,.6,.8]);
+  assert.deepEqual(normal,[0,.6,.8]);
+  assert.equal(sequenceDragPlaneNormal([1,0,0]),null);
+  assert.deepEqual(sequenceDragPlaneNormal([0,0,-1]),[0,0,-1]);
+});
 
 test("scene genomic mapping round trips large reference coordinates independently of geometry",()=>{
   const view={center:248956421,span:72};

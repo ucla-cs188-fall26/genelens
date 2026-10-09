@@ -42,12 +42,12 @@ import { stopAllPython } from "./python.js";
 import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob } from "./alphafold.js";
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
 await init();
-let recoveredRemoteSubmission = false;
+const recoveredRemoteSubmission = new Set();
 // A restart must not blindly resubmit a request that the remote GPU may have accepted.
 for (const w of Object.values(db.workspaces)) {
   for (const job of w.alphafoldJobs || []) {
     if (job.status === "submitting") {
-      recoveredRemoteSubmission = true;
+      recoveredRemoteSubmission.add(w.id);
       job.status = "failed";
       job.error = "BioLens restarted during submission. The job may have reached the backend; check it before retrying.";
       job.updatedAt = Date.now();
@@ -55,14 +55,14 @@ for (const w of Object.values(db.workspaces)) {
   }
   for (const job of w.proteinSearchJobs || []) {
     if (job.status === "submitting") {
-      recoveredRemoteSubmission = true;
+      recoveredRemoteSubmission.add(w.id);
       job.status = "failed";
       job.error = "BioLens restarted during protein search submission. Check the remote service before retrying.";
       job.updatedAt = Date.now();
     }
   }
 }
-if (recoveredRemoteSubmission) await save();
+if (recoveredRemoteSubmission.size) await save({ workspaceIds: [...recoveredRemoteSubmission] });
 const app = express(),
   server = http.createServer(app),
   wss = new WebSocketServer({ noServer: true, maxPayload: 20000 }),
@@ -147,7 +147,7 @@ async function issueSession(res, u) {
     maxAge: 30 * 86400000,
     path: "/",
   });
-  await save();
+  await save({ auth: true });
 }
 function createUser(name, guest = true) {
   const u = {
@@ -260,7 +260,7 @@ app.post("/api/auth/logout", async (req, res) => {
     delete db.sessions[s.token];
     for (const peer of peers.values())
       if (peer.token === s.token) peer.socket.close(4001, "Signed out");
-    await save();
+    await save({ auth: true });
   }
   res.clearCookie("biolens", { path: "/" });
   res.json({ ok: true });
@@ -279,7 +279,7 @@ app.post("/api/workspaces", authorize, async (req, res) => {
       ? req.body.name.trim().slice(0, 120)
       : "Untitled genome";
   const w = newWorkspace(req.auth.user, name || "Untitled genome");
-  await save();
+  await save({ workspaceIds: [w.id] });
   res.status(201).json(data(w));
 });
 app.get("/api/workspaces/:id", authorize, (req, res) =>
@@ -293,7 +293,7 @@ app.post("/api/workspaces/:id/invite", authorize, async (req, res) => {
       .json({ error: "Only the owner can create invitations." });
   w.invite = crypto.randomBytes(24).toString("hex");
   w.inviteRole = req.body.role === "viewer" ? "viewer" : "editor";
-  await save();
+  await save({ workspaceIds: [w.id] });
   res.json({ invite: w.invite });
 });
 app.post("/api/join", authorize, limited, async (req, res) => {
@@ -305,7 +305,7 @@ app.post("/api/join", authorize, limited, async (req, res) => {
       .status(404)
       .json({ error: "Invitation is invalid or was replaced." });
   if (!w.members.includes(req.auth.userId)) { w.members.push(req.auth.userId); w.roles = { ...(w.roles || {}), [req.auth.userId]: w.inviteRole || "editor" }; }
-  await save();
+  await save({ workspaceIds: [w.id] });
   broadcast(w.id, {
     type: "members",
     members: w.members.map((id) => publicUser(db.users[id])),
@@ -339,7 +339,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   if (existing) {
     // The original request may have mutated memory but failed its disk write.
     // An idempotent retry acknowledges the event only after durable persistence.
-    await save();
+    await save({ workspaceIds: [w.id] });
     return res.json(req.body.compact === true ? { event: existing, revision: w.revision } : { event: existing, workspace: data(w) });
   }
   let p = { ...(payload || {}) };
@@ -379,7 +379,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
         const conflict = { id: crypto.randomUUID(), operationId: id, actor: req.auth.userId, actorName: req.auth.user.name,
           parentRevision: revision, currentRevision: w.revision, type, payload: p, reason: e.message, time: Date.now(), status: "open" };
         w.conflicts = [...(w.conflicts || []), conflict].slice(-200);
-        await save();
+        await save({ workspaceIds: [w.id] });
         return res.status(409).json({ error: e.message, conflict, workspace: data(w) });
       }
     } else if (type === "annotation") {
@@ -427,7 +427,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
           error: "Workspace changed while loading. Retry.",
           workspace: data(w),
         });
-      p = trusted;
+      p = { ...trusted, ...(p.view ? { view: p.view } : {}) };
     } else if(!bundledDemo) {
       if (p.genome !== "custom") throw new Error("Imported or simulated DNA must use a custom sequence identity.");
       const simulationTracks = p.source === "SIMULATED" && Array.isArray(p.tracks) ? p.tracks.slice(0, 12).map(track => {
@@ -453,7 +453,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   w.events.push(event);
   w.revision++;
   w.updatedAt = event.time;
-  await save();
+  await save({ workspaceIds: [w.id] });
   broadcast(w.id, { type: "event", event, revision: w.revision });
   res.json(req.body.compact === true ? { event, revision: w.revision } : { event, workspace: data(w) });
 });
@@ -465,7 +465,7 @@ app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
       color: req.auth.user.color, time: Date.now(), revision: w.revision + 1 };
     event.inverse = inverseAction(w.state, event);
     w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
-    await save(); broadcast(w.id, { type: "event", event, revision: w.revision });
+    await save({ workspaceIds: [w.id] }); broadcast(w.id, { type: "event", event, revision: w.revision });
     res.json({ event, workspace: data(w) });
   } catch (error) { res.status(409).json({ error: error.message, workspace: data(w) }); }
 });
@@ -482,7 +482,7 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
     features, source: "User import", status: "ready", warnings: parsed.warnings, sourceConvention: parsed.sourceConvention };
   const event = { id: crypto.randomUUID(), type: "track", payload: track, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
   w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
-  await save(); broadcast(w.id, { type: "event", event, revision: w.revision }); res.json({ workspace: data(w) });
+  await save({ workspaceIds: [w.id] }); broadcast(w.id, { type: "event", event, revision: w.revision }); res.json({ workspace: data(w) });
 });
 app.post("/api/workspaces/import", authorize, async (req, res) => {
   const bundle = validateProjectBundle(req.body), source = bundle.workspace || bundle;
@@ -504,12 +504,12 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   const w = newWorkspace(req.auth.user, `${imported.name || "Project"} · imported`);
   w.initial = importedInitial; w.events = importedEvents;
   w.state = imported; w.revision = w.events.length; w.importedFrom = { project: source.id, revision: source.revision, importedAt: Date.now() };
-  await save(); res.status(201).json(data(w));
+  await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
   const source = workspace(req), w = newWorkspace(req.auth.user, `${source.state.name} · my copy`);
   w.initial = { ...structuredClone(source.state), name: w.state.name, versionBookmarks: [] }; w.state = structuredClone(w.initial);
-  w.parentProject = { id: source.id, revision: source.revision }; await save(); res.status(201).json(data(w));
+  w.parentProject = { id: source.id, revision: source.revision }; await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
 });
 app.post("/api/workspaces/:id/research/:runId/cancel", authorize, async (req, res) => {
   const w = workspace(req); res.json(await cancelResearch(w.id, req.params.runId));
@@ -534,7 +534,7 @@ app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (
   const resolution = { id: crypto.randomUUID(), type: "conflictResolution", payload: { id: conflict.id, resolution: req.body.resolution, parentRevision: conflict.parentRevision }, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
   w.state = applyAction(w.state, resolution); w.events.push(resolution); w.revision++;
   broadcast(w.id, { type: "event", event: resolution, revision: w.revision });
-  await save(); res.json({ workspace: data(w) });
+  await save({ workspaceIds: [w.id] }); res.json({ workspace: data(w) });
 });
 app.get("/api/organisms", (req, res) => res.json(organisms));
 app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConfig()));
@@ -545,10 +545,10 @@ app.get("/api/workspaces/:id/alphafold/jobs", authorize, (req, res) =>
   res.json(workspace(req).alphafoldJobs || []),
 );
 app.post("/api/workspaces/:id/alphafold/jobs", authorize, limited, async (req, res) =>
-  res.status(202).json(await submitAlphaFoldJob(workspace(req), req.body, req.auth.userId, save)),
+  res.status(202).json(await submitAlphaFoldJob(workspace(req), req.body, req.auth.userId, () => save({ workspaceIds: [req.params.id] }))),
 );
 app.get("/api/workspaces/:id/alphafold/jobs/:jobId", authorize, limited, async (req, res) =>
-  res.json(await pollAlphaFoldJob(workspace(req), req.params.jobId, save)),
+  res.json(await pollAlphaFoldJob(workspace(req), req.params.jobId, () => save({ workspaceIds: [req.params.id] }))),
 );
 app.get("/api/workspaces/:id/alphafold/similarity", authorize, (req, res) =>
   res.json(workspace(req).proteinSearchJobs || []),
@@ -558,10 +558,10 @@ app.post("/api/workspaces/:id/alphafold/similarity", authorize, limited, async (
   const activeCount = Object.values(db.workspaces).reduce((count, item) =>
     count + (item.proteinSearchJobs || []).filter(job => !["completed", "failed"].includes(job.status)).length, 0);
   if (activeCount >= 30) return res.status(429).json({ error: "Thirty protein searches are already active on this server. Wait for existing jobs to finish." });
-  res.status(202).json(await submitProteinSearch(w, req.body, req.auth.userId, save));
+  res.status(202).json(await submitProteinSearch(w, req.body, req.auth.userId, () => save({ workspaceIds: [w.id] })));
 });
 app.get("/api/workspaces/:id/alphafold/similarity/:jobId", authorize, limited, async (req, res) =>
-  res.json(await pollProteinSearch(workspace(req), req.params.jobId, save)),
+  res.json(await pollProteinSearch(workspace(req), req.params.jobId, () => save({ workspaceIds: [req.params.id] }))),
 );
 app.get("/api/research/artifacts", authorize, async (req, res) =>
   res.json(await researchArtifacts()),
@@ -587,7 +587,7 @@ async function recordModelEvent(w, user, type, payload) {
   w.events.push(event);
   w.revision++;
   w.updatedAt = event.time;
-  await save();
+  await save({ workspaceIds: [w.id] });
   broadcast(w.id, { type: "event", event, revision: w.revision });
 }
 app.get("/api/workspaces/:id/models", authorize, (req, res) =>
@@ -818,7 +818,8 @@ server.listen(port, host, () =>
 for (const sig of ["SIGTERM", "SIGINT"])
   process.on(sig, async () => {
     for (const p of peers.values()) p.socket.close();
-    await save();
+    // Drain captured saves/retry failed scopes without serializing unrelated projects.
+    await save({});
     await stopAllPython();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 1000).unref();

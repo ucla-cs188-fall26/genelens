@@ -22,6 +22,13 @@ npm start
 
 Production runs at http://127.0.0.1:3001. Set `HOST`, `PORT`, `PUBLIC_ORIGIN`, and `COOKIE_SECURE=1` when serving behind HTTPS. Persistent data is written to `data/`; `BIOLENS_DATA` changes that location. Run one server process per data directory. Back up the data directory, including model adapters.
 
+Persistence loads an existing `workspaces.json` as a legacy baseline and saves changed
+workspaces atomically under `workspace-shards/`, with accounts/sessions in `auth.json`.
+The legacy file is preserved, not rewritten on each navigation. Back up the **entire
+data directory**: `workspaces.json` alone no longer contains all recent changes.
+Restart the API server after upgrading; do not run old and new versions against the
+same data directory or downgrade without exporting the current workspaces first.
+
 ## Workspace
 
 - Search genes or `chr17:7668921-7669220`; displayed coordinates are 1-based, while edit ranges and API ranges are 0-based / end-exclusive.

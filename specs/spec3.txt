@@ -178,6 +178,33 @@ DOCK03 Reset to head-on view clears camera pose and rotation while preserving
 locus, zoom, semantic level and strand. Frame opened DNA (Home) is a separate
 navigation command that returns to the opened working sequence.
 
+NAV01 Ctrl-clicking a chromosome or explicitly opening it MUST display the target
+chromosome and framing without waiting for persistence or gene annotation data.
+The pending view is a preview, not a saved-state acknowledgement. Editing remains
+disabled until the destination is acknowledged; reference annotations load lazily.
+
+NAV02 A navigation load and its initial view are persisted as one validated event.
+Rapid successive destinations keep the latest preview; superseded queued loads
+are skipped. Required queued edits are retained. Failure restores the latest
+acknowledged workspace/view instead of presenting an unsaved load as committed.
+
+NAV03 Saving a navigation MUST NOT serialize unrelated workspaces. Incremental
+workspace files and account/session metadata must survive restart, retain the
+legacy baseline, and acknowledge saves only after successful persistence.
+
+PICK01 Genome-grid chromosome cards use the picked chromosome's world position,
+not its genomic midpoint projected into a sequence view. Hover details follow
+the pointer. Cards and tooltips remain bounded by the visible scene and dock.
+
+PICK02 Ordinary base-pair dragging also selects streamed reference DNA. Such a
+selection is transient and reference-anchored; it MUST NOT silently create an
+annotation, edit the working copy, or zoom. The explicit Highlight tool retains
+its annotation-creation behavior.
+
+PICK03 Base picking under an angled camera starts from visible DNA geometry.
+Dragging preserves the genomic axis. The canvas must show a loading state until
+its interaction handlers are installed rather than silently losing early drags.
+
 ## 9. Implementation and evidence status
 
 Continuous sequence panning and buffered streaming were delivered in commit

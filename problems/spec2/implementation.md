@@ -154,6 +154,119 @@ stopped when the suite finishes. Live UCSC paths and local research models are
 covered; configured external AF3/LLM deployments and cross-device benchmarks
 remain separate integration/environment checks.
 
+## Chromosome-switch latency correction (8 October 2026)
+
+The prior correctness suite did not establish switch latency against the user's
+large database. The blocking path was the action queue followed by separate load
+and view acknowledgements; each acknowledgement waited for serialization and disk
+persistence of the entire database. Cold chromosome metadata could add a network
+wait. This identifies the blocking mechanisms, not a trace assigning every
+millisecond of the reported seven-second interaction.
+
+Navigation now presents a target chromosome preview before the save response,
+and loads annotations independently. DNA/annotation changes are disabled while
+that preview is unacknowledged. A load carries its validated initial view in one
+event; superseded queued navigation is skipped, existing queued edits retained,
+and failures restore the latest acknowledged workspace. Rapid navigation keeps
+the latest destination visible instead of letting an older response replace it.
+
+Persistence writes only explicitly changed workspace shards or authentication
+metadata. Shards use flushed temporary writes followed by atomic rename; saves
+are not acknowledged before persistence. Startup overlays these files onto the
+untouched legacy database. Backups must include the entire data directory, and
+the API must be restarted after this upgrade. Startup still reads the legacy
+baseline once; a single unusually large active workspace still has a proportional
+serialization cost.
+
+The read-only source benchmark in `navigation-save-benchmark.json` used a
+146,566,114-byte snapshot with 275 workspaces and an 814,995-byte active workspace.
+Three full serializations took 783.37 / 739.13 / 1,236.20 ms, excluding disk I/O.
+Three scoped, flushed saves into a fresh temporary directory took 31.67 / 22.38 /
+57.14 ms. Reproduce with `node problems/spec2/benchmark-navigation-store.mjs`.
+These are local storage measurements, not promised browser timings or a controlled
+cross-hardware benchmark. No user database was rewritten by this measurement.
+
+## Interaction workflow audit (8 October 2026)
+
+The expanded audit reproduced ordinary reference-DNA dragging failing because
+picking was restricted to opened working DNA except in explicit Highlight mode.
+Ordinary reference selection is now transient and reference-anchored, with no
+implicit edit, annotation or zoom. Angled-camera picking starts at visible DNA
+geometry and uses a camera-facing drag plane containing the genomic axis. The
+previous project editing handles are hidden for a reference-only selection.
+
+Two early-drag tests exposed a separate startup race: the canvas was visible
+before the 3D interaction handlers were installed. Pointer events reached the
+canvas but produced neither a selection nor a camera action. The scene now shows
+a loading cover until its explicit interaction-ready signal; tests wait for that
+signal rather than adding a sleep. Starting a new DNA selection also dismisses
+the previous inspection card.
+
+The expanded full run also reproduced a numeric pin being saved at boundary 0
+after the user entered the final boundary. The numeric input and two preview
+echoes were competing state writers. The form now owns its numeric value, sends
+preview changes in one direction, ignores pointer previews while the form is
+active, rejects previews older than the latest numeric input, and captures the
+current input value at placement. Repeated testing exposed an additional late
+save acknowledgement stealing focus through an automatically opened note editor.
+Numeric placement now keeps focus in its existing form (which already has a note
+field); mouse placement still opens the note editor. A regression holds the first
+save acknowledgement while entering the next boundary, verifies focus is retained,
+then checks rapid alternating first/final-boundary placements.
+
+Genome-grid popups previously used sequence-coordinate projection, and the
+fullscreen card container introduced another screen offset. Cards now retain
+the actual broad-view pick point, hover descriptions follow the pointer, and
+both use shared measured bounds that avoid the dock. Regressions check multiple
+chromosomes, body and label clicks, tether endpoints, pointer passthrough and an
+open dock rather than only checking that a popup exists.
+
+### Feature verification coverage
+
+This maps intended workflows to executable checks; it is not a claim that every
+possible input, device or external deployment has been tested.
+
+| Workflow | Verification |
+| --- | --- |
+| Chromosome selection, immediate Ctrl-click, slow/failing saves, rapid destinations | `e2e/chromosome-navigation.spec.js`; delayed-save timing and canonical-state checks |
+| Hover/click placement and dock-safe popups | `e2e/chromosome-popup.spec.js`, `tests/scene-popup.test.js` |
+| Ordinary base dragging, angled view, streamed reference selection | `e2e/reference-selection.spec.js`, `e2e/scene-selection.spec.js`, `e2e/spec2-immersive.spec.js` |
+| Highlights across semantic levels, wheel/right-button drag, cancellation | `e2e/broad-highlights.spec.js`, `e2e/helix-highlights.spec.js` |
+| Annotation rename, hide/show, resolve/reopen, delete/restore and reload | `e2e/annotation-lifecycle.spec.js` |
+| Pins, exact endpoints, sketches, comparisons, lens editing and undo | `e2e/spec2-immersive.spec.js`, `e2e/freeform-annotations.spec.js` |
+| Editor following, typing/caret, reverse strand, head-on reset, empty/edge DNA | `e2e/editor-viewport.spec.js`, `e2e/editor-boundaries.spec.js`, `e2e/inline-editor.spec.js` |
+| Streaming, working-copy protection, camera pan, graph zoom and dense tracks | `e2e/streaming-edit-races.spec.js`, `e2e/camera-pan.spec.js`, `e2e/replay.spec.js` |
+| Gene/chromosome context and desktop/mobile layouts | `e2e/genomic-context.spec.js`, `e2e/scene-workspace.spec.js` |
+| Import, history, restore, recovery and collaboration | `e2e/spec2-recovery-import.spec.js`, `e2e/workspace.spec.js`, server API tests |
+| Incremental durable saves, restart, failures and authentication | `tests/workspace-persistence.test.js`, `tests/server.test.js`, `tests/startup-persistence.test.js` |
+| Optimization and local research workflows | solver unit tests, `e2e/research.spec.js`, `e2e/workspace.spec.js`; research Python tests |
+| AlphaFold export/adapter UI and pretrained-model UI | `e2e/alphafold.spec.js`, `e2e/pretrained-playground.spec.js`; adapter unit tests. These do not establish a live remote AF3 deployment or model quality. |
+
+Actual configured external AF3/LLM services, full UCSC format compatibility,
+scientific validation of model outputs, every GPU/browser combination and long
+resource soaks remain separate checks. Existing declared scope limitations above
+still apply.
+
+### Final correction verification
+
+- Production build passed; 171 JavaScript tests and 56 research Python tests passed.
+- All 63 browser cases passed in 206.7 seconds, with zero skipped or flaky cases.
+- Both numeric-pin regressions passed ten repetitions each (20/20), including
+  delayed acknowledgements, retained input focus and alternating endpoints.
+- The delayed-save navigation fixture displayed the target chromosome in 82 ms
+  before releasing the blocked save response. This is a fixture measurement,
+  not an end-to-end upstream data guarantee.
+- Browser runs used fresh temporary data, isolated port 3111 and SwiftShader;
+  the existing server and user data were left untouched. Local evidence is in
+  `test-results/final-fixed-report.json` and `test-results/pin-final-report.json`.
+- The software-rendered performance sample still had 200–250 ms scheduling
+  outliers and independently loaded overlays around 4.5 seconds. This audit
+  does not establish hitch-free rendering or hardware GPU frame rates.
+
+The newly supplied files under `specs/v3/` were not implemented or modified.
+Restart the running API to activate the persistence changes; refreshing the
+browser alone does not update the backend.
+
 ## Data documentation checked
 
 The evidence adapter work checked the official [UCSC API documentation](https://genome.ucsc.edu/goldenPath/help/api.html) and [format documentation](https://genome.ucsc.edu/FAQ/FAQformat.html). Compatibility is declared per family; discovery alone does not establish accessibility or complete support.

@@ -6,7 +6,7 @@ const sizes = [248956422,242193529,198295559,190214555,181538259,170805979,15934
 const chromosomes = sizes.map((size,index)=>({name:`chr${index<22?index+1:index===22?'X':'Y'}`,size}));
 const chr11 = chromosomes[10];
 
-async function fixture(page, highlighted=false) {
+async function fixture(page, highlighted=false, options={}) {
   page.setDefaultTimeout(20000);
   const user={id:'atlas-tester',name:'Atlas tester',color:'#66dfb1'};
   const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'A'.repeat(120),reference:'A'.repeat(120),source:'UCSC'};
@@ -27,7 +27,12 @@ async function fixture(page, highlighted=false) {
       regionRequests.push({chrom:url.searchParams.get('chrom'),start,end});
       data={genome:'hg38',chrom:url.searchParams.get('chrom'),start,end,sequence:'C'.repeat(Math.min(100000,Math.max(0,end-start))),source:'UCSC',tracks:[],warnings:[]};
     }else if(path.endsWith('/events')){
-      const body=route.request().postDataJSON(),event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
+      const body=route.request().postDataJSON();
+      if(body.type==='load'&&options.beforeLoad){
+        const fail=await options.beforeLoad(body);
+        if(fail){await route.fulfill({status:500,json:{error:'Navigation save failed'}});return;}
+      }
+      const event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
       work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};
     }else if(path.endsWith('/models'))data=[];
     else data=work;
@@ -66,6 +71,63 @@ test('atlas ordinary chromosome inspection preserves scale; explicit Focus switc
   await expect.poll(()=>work.state.view.sceneLevel).toBe('chromosome');
   expect(work.state.view.camera).toBeNull();
   expect(errors).toEqual([]);
+});
+
+test('chromosome shell appears before a delayed save, without old DNA or duplicate framing saves',async({page},testInfo)=>{
+  let release,received=false;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const {work,regionRequests}=await fixture(page,false,{beforeLoad:async()=>{received=true;await gate;}});
+  const clickStarted=Date.now();
+  await page.getByRole('button',{name:'Select chr11',exact:true}).click({modifiers:['Control']});
+  try {
+    await expect(page.getByText(/Ctrl-click chromosome to explore/)).toBeVisible({timeout:1500});
+    await expect(page.locator('.scene strong').filter({hasText:/^chr11$/})).toBeVisible();
+    const visibleAfterMs=Date.now()-clickStarted;
+    console.log(`Chromosome Ctrl-click to visible shell: ${visibleAfterMs} ms (save still blocked)`);
+    await testInfo.attach('chromosome-switch-latency',{body:JSON.stringify({visibleAfterMs,saveBlocked:true}),contentType:'application/json'});
+    expect(visibleAfterMs).toBeLessThan(1500);
+    await expect.poll(()=>received).toBe(true);
+    expect(work.state.chrom).toBe('chr1');
+    expect(regionRequests).toEqual([]);
+    await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeHidden();
+  } finally {release();}
+  await expect.poll(()=>work.state.chrom).toBe('chr11');
+  await expect(page.locator('.save-state')).not.toContainText('Syncing');
+  expect(work.events.filter(event=>event.type==='load')).toHaveLength(1);
+  expect(work.events.filter(event=>event.type==='load')[0].payload.view.sceneLevel).toBe('chromosome');
+  expect(work.events.some(event=>event.type==='view'&&event.payload.span===chr11.size)).toBe(false);
+});
+
+test('latest chromosome wins when a previous chromosome save is still pending',async({page})=>{
+  let release,received=false;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const {work}=await fixture(page,false,{beforeLoad:async body=>{if(body.payload.chrom==='chr11'){received=true;await gate;}}});
+  await page.getByRole('button',{name:'Select chr11',exact:true}).click({modifiers:['Control']});
+  try {
+    await expect.poll(()=>received).toBe(true);
+    await page.locator('.lod-switch').getByRole('button',{name:'Genome',exact:true}).click();
+    await page.getByRole('button',{name:'Select chr2',exact:true}).click({modifiers:['Control']});
+    await expect(page.locator('.scene strong').filter({hasText:/^chr2$/})).toBeVisible({timeout:1500});
+    expect(work.state.chrom).toBe('chr1');
+  } finally {release();}
+  await expect.poll(()=>work.state.chrom).toBe('chr2');
+  await expect(page.locator('.save-state')).not.toContainText('Syncing');
+  await expect(page.locator('.scene strong').filter({hasText:/^chr2$/})).toBeVisible();
+  expect(work.state.view.span).toBe(sizes[1]);
+});
+
+test('failed chromosome save rolls back the preview without losing opened DNA',async({page})=>{
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const {work}=await fixture(page,false,{beforeLoad:async()=>{await gate;return true;}});
+  await page.getByRole('button',{name:'Select chr11',exact:true}).click({modifiers:['Control']});
+  try {await expect(page.getByText(/Ctrl-click chromosome to explore/)).toBeVisible({timeout:1500});}
+  finally {release();}
+  await expect(page.getByText(/Reference chromosome atlas ·/)).toBeVisible();
+  await expect(page.getByText('Navigation save failed',{exact:true})).toBeVisible();
+  expect(work.state.chrom).toBe('chr1');
+  expect(work.state.sequence).toBe('A'.repeat(120));
+  expect(work.events.some(event=>event.type==='load')).toBe(false);
 });
 
 test('Ctrl-click atlas body switches chr1 to chr11 then Ctrl-click chromosome loads chr11 DNA',async({page})=>{

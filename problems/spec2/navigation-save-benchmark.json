@@ -1,0 +1,10 @@
+{
+  "measuredAt": "2026-10-09T04:26:30.400Z",
+  "snapshotBytes": 146566114,
+  "workspaceCount": 275,
+  "activeWorkspaceBytes": 814995,
+  "fullSerializationMs": [783.3692, 739.1263, 1236.1974],
+  "scopedDurableSaveMs": [31.6671, 22.3800, 57.1371],
+  "method": "node problems/spec2/benchmark-navigation-store.mjs; original snapshot read only, writes to fresh temporary directory",
+  "limitation": "One local snapshot and its most recently updated workspace. Full serialization excludes disk I/O; scoped saves include flushed writes. Not an end-to-end browser latency measurement."
+}

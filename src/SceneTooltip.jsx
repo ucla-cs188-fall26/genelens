@@ -1,0 +1,27 @@
+import React,{useLayoutEffect,useRef} from 'react';
+import {popupPosition,scenePopupBounds} from './scene-popup.js';
+
+export default function SceneTooltip({feature,chrom,sceneRef,pointerRef}) {
+  const tooltip=useRef(null);
+  useLayoutEffect(()=>{
+    const scene=sceneRef.current,node=tooltip.current;
+    if(!scene||!node)return;
+    let frame;
+    const place=()=>{
+      frame=null;
+      const bounds=scenePopupBounds(scene),point=pointerRef.current||{x:bounds.rect.left+bounds.rect.width/2,y:bounds.rect.top+bounds.rect.height/2};
+      node.style.maxWidth=`${Math.max(80,Math.min(280,bounds.right-bounds.left))}px`;
+      node.style.maxHeight=`${Math.max(40,bounds.bottom-bounds.top)}px`;
+      const position=popupPosition({...bounds,x:point.x-bounds.rect.left,y:point.y-bounds.rect.top,width:node.offsetWidth,height:node.offsetHeight,gap:20});
+      node.style.transform=`translate(${position.left}px,${position.top}px)`;
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(place);};
+    place();scene.addEventListener('pointermove',schedule);window.addEventListener('resize',schedule);
+    return()=>{cancelAnimationFrame(frame);scene.removeEventListener('pointermove',schedule);window.removeEventListener('resize',schedule);};
+  },[feature,sceneRef,pointerRef]);
+  return <div ref={tooltip} className="molecule-tooltip" role="tooltip" style={{top:0,left:0,right:'auto',overflow:'hidden'}}>
+    <span>{feature.kind}</span><strong>{feature.name||feature.label}</strong>
+    <small>{feature.description||`${chrom}:${(feature.start+1).toLocaleString()}–${feature.end.toLocaleString()}`}</small>
+    <small>Click to inspect</small>
+  </div>;
+}

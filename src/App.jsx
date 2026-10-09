@@ -64,6 +64,7 @@ import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
+import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
 import { exportFasta } from "../shared/import-format.js";
@@ -133,6 +134,7 @@ class SceneBoundary extends React.Component {
 export default function App() {
   const [user, setUser] = useState(null),
     [work, setWork] = useState(null),
+    [navigationPreview, setNavigationPreview] = useState(null),
     [workspaces, setWorkspaces] = useState([]),
     [organisms, setOrganisms] = useState([]),
     [chromosomes, setChromosomes] = useState([]),
@@ -190,6 +192,7 @@ export default function App() {
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const contextGesture = useRef(null);
+  const scenePointer = useRef(null);
   const workRef = useRef(work),
     socket = useRef(null),
     queue = useRef(Promise.resolve()),
@@ -204,20 +207,21 @@ export default function App() {
     viewFrame = useRef(null),
     viewDirty = useRef(false),
     tileCache = useRef(new Map()),
-    loadGeneration = useRef(0);
+    loadGeneration = useRef(0),
+    navigationPreviewRef = useRef(null);
   workRef.current = work;
   const state = useMemo(
     () =>
       work
         ? historyIndex === null
-          ? work.state
+          ? navigationPreview?.workspaceId === work.id ? navigationPreview.state : work.state
           : replay(work.initial, work.events, historyIndex)
         : initialState(),
-    [work, historyIndex],
+    [work, historyIndex, navigationPreview],
   );
   const shownView = historyIndex === null ? view : replayView || state.view;
   const activeStrand = shownView.strand || "+";
-  const readOnlyProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
+  const readOnlyProject = !!navigationPreview || !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   useEffect(() => {
     if (!work?.id || !user?.id) return;
     const identity = { workspaceId: work.id, userId: user.id };
@@ -327,6 +331,8 @@ export default function App() {
       } catch (error) { fail(error.message); }
       if (!workRef.current || w.id !== workRef.current.id) {
         loadGeneration.current++;
+        navigationPreviewRef.current = null;
+        setNavigationPreview(null);
         setStream(null);
         clearTimeout(viewTimer.current);
         gestureSamples.current = [];
@@ -346,7 +352,7 @@ export default function App() {
       if (viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
       const appliesPresentation = !sameWorkspace || ["view", "load", "restore"].includes(w.events.at(-1)?.type);
-      if (appliesPresentation && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
+      if (appliesPresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
         viewRef.current = w.state.view;
         setView(w.state.view);
       }
@@ -359,7 +365,10 @@ export default function App() {
       fail(e.message);
     }
   }
-  function action(type, payload, allowHistorical = false) {
+  function action(type, payload, allowHistorical = false, navigationGeneration = null) {
+    if (navigationPreviewRef.current && ["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "selection", "batch", "track", "removeTrack", "restore"].includes(type)) {
+      return Promise.reject(new Error("Wait for chromosome navigation to finish before changing its DNA or annotations."));
+    }
     if (historyIndex !== null && type !== "restore" && !allowHistorical) {
       const message = "Return to live before changing this workspace.";
       fail(message);
@@ -378,11 +387,14 @@ export default function App() {
       originatingRevision = workRef.current?.revision,
       originatingStart = workRef.current?.state.start,
       capturedPayload = structuredClone(payload);
+    const presentationGeneration = type === "view" ? loadGeneration.current : null;
     submittedActions.current.add(id);
     setPendingActions(count => count + 1);
     const promise = queue.current
       .catch(() => {})
       .then(async () => {
+        if (navigationGeneration !== null && navigationGeneration !== loadGeneration.current ||
+            presentationGeneration !== null && presentationGeneration !== loadGeneration.current) return;
         if (!workRef.current || workspaceId !== workRef.current.id)
           throw new Error("Workspace switched. Retry the action.");
         let recoveryRequest;
@@ -393,7 +405,7 @@ export default function App() {
           // Metadata actions can advance over our own harmless queued view events.
           const revision = !["edit", "annotation", "selection"].includes(type) &&
             later.every((event) => submittedActions.current.has(event.id) &&
-              !["edit", "load", "restore"].includes(event.type))
+              (navigationGeneration !== null || !["edit", "load", "restore"].includes(event.type)))
             ? workRef.current.revision : originatingRevision;
           let outgoingPayload = capturedPayload;
           if (type === "selection" && later.length) {
@@ -453,8 +465,37 @@ export default function App() {
     queue.current = promise;
     return promise;
   }
+  function previewNavigation(generation, payload) {
+    const preview = { generation, workspaceId: workRef.current.id,
+      state: applyAction(workRef.current.state, { type: "load", payload }) };
+    navigationPreviewRef.current = preview;
+    setNavigationPreview(preview);
+    viewRef.current = preview.state.view;
+    setView(preview.state.view);
+    setStream(null);
+    setSelected(null);
+    setHover(null);
+    setLensOpen(false);
+    setRange({ start: 0, end: 0 });
+  }
+  function finishNavigation(generation, failed = false) {
+    if (generation !== loadGeneration.current) return;
+    navigationPreviewRef.current = null;
+    setNavigationPreview(null);
+    if (failed) viewDirty.current = false;
+    if (failed || !viewDirty.current) {
+      viewRef.current = workRef.current.state.view;
+      setView(workRef.current.state.view);
+    } else action("view", viewRef.current).catch(() => {});
+    setBusy("");
+  }
   async function loadRegion(genome, chrom, start, end, span = end - start) {
+    clearTimeout(viewTimer.current);
+    gestureSamples.current = [];
+    viewDirty.current = false;
     const generation = ++loadGeneration.current;
+    const destinationView = { center: (start + end) / 2, span, sceneLevel: span >= 5e6 ? "chromosome" : "sequence", camera: null };
+    previewNavigation(generation, { genome, chrom, start: Math.max(0, Math.round(start)), sequence: "", tracks: [], source: "UCSC", view: destinationView });
     setBusy("Streaming UCSC region");
     try {
       const r = await api(
@@ -468,10 +509,9 @@ export default function App() {
           }),
       );
       if (generation !== loadGeneration.current) return;
-      await action("load", r);
+      await action("load", { ...r, view: destinationView }, false, generation);
       if (generation !== loadGeneration.current) return;
-      await action("view", { center: (start + end) / 2, span, sceneLevel: span >= 5e6 ? "chromosome" : "sequence", camera:null });
-      if (generation !== loadGeneration.current) return;
+      finishNavigation(generation);
       setStream(null);
       setSelected(null);
       setRange({ start: 0, end: 1 });
@@ -488,7 +528,9 @@ export default function App() {
         }).catch(e => { if (generation === loadGeneration.current) fail(e.message); });
       if (r.warnings.length)
         setNotice("Some tracks unavailable: " + r.warnings.join(" · "));
+      return true;
     } catch (e) {
+      finishNavigation(generation, true);
       fail(e.message);
     } finally {
       if (generation === loadGeneration.current) setBusy("");
@@ -767,7 +809,10 @@ export default function App() {
   function updateView(p) {
     if (historyIndex !== null) return;
     const v = { ...viewRef.current, ...p };
-    if (readOnlyProject) { viewRef.current = v; setView(v); return; }
+    if (readOnlyProject) {
+      if (navigationPreviewRef.current) viewDirty.current = true;
+      viewRef.current = v; setView(v); return;
+    }
     if (p.sceneLevel && p.sceneLevel !== viewRef.current.sceneLevel) v.camera = null;
     const chr = chromosomes.find((c) => c.name === state.chrom);
     v.span = Math.max(12, Math.min(4e9, v.span));
@@ -870,11 +915,13 @@ export default function App() {
     if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
     return action("edit", payload);
   }
-  async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation }) {
+  async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
     if (historyIndex !== null) return;
     const event = await action("annotation", { kind: interactionMode === "text" ? "text" : "pin", anchor: { kind: "boundary", boundary: offset }, start: offset, end: offset, boundary: offset, strand,
       label: label || `Between ${offset} and ${offset + 1}`, color: pinColor || color, presentation });
-    setNoteEditor(event.id);
+    // Numeric placements already have an editable note field. A late save must
+    // not open an autofocus editor and steal the user's next boundary entry.
+    if (openEditor) setNoteEditor(event.id);
     setRange({ start: offset, end: offset }); setNotice(`Pin saved at boundary ${offset}.`);
   }
   function chooseTool(mode) {
@@ -937,23 +984,30 @@ export default function App() {
     clearTimeout(viewTimer.current);
     gestureSamples.current = [];
     viewDirty.current = false;
-    if (m.end - m.start <= 100000)
-      await loadRegion(
+    if (m.end - m.start <= 100000) {
+      const loaded = await loadRegion(
         state.genome,
         m.chrom,
         m.start,
         m.end,
         Math.max(72, m.end - m.start),
       );
+      if (!loaded) return;
+    }
     else {
       // Chromosome navigation needs metadata only, not a blocking DNA fetch.
       const generation = ++loadGeneration.current;
-      await action("load", { genome: state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), sequence: "", source: "UCSC", tracks: [], overview: true });
-      if (generation !== loadGeneration.current) return;
-      await action("view", { center: (m.start + m.end) / 2, span: m.end - m.start, sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera:null });
-      if (generation !== loadGeneration.current) return;
-      setBusy("");
-      setStream(null);
+      const payload = { genome: state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), sequence: "", source: "UCSC", tracks: [], overview: true,
+        view: { center: (m.start + m.end) / 2, span: m.end - m.start, sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera: null } };
+      previewNavigation(generation, payload);
+      try {
+        await action("load", payload, false, generation);
+        if (generation !== loadGeneration.current) return;
+        finishNavigation(generation);
+      } catch (error) {
+        finishNavigation(generation, true);
+        throw error;
+      }
     }
     setSelected({ ...m, kind: "Search result" });
   }
@@ -1641,6 +1695,7 @@ export default function App() {
                     ref={sceneElement}
                     tabIndex={0}
                     aria-label="3D genome viewport"
+                    onPointerMoveCapture={event => { scenePointer.current = { x: event.clientX, y: event.clientY }; }}
                     onContextMenu={event => event.preventDefault()}
                     onPointerDown={event => { if (event.button === 2) contextGesture.current = { x: event.clientX, y: event.clientY }; }}
                     onPointerUp={event => {
@@ -1704,8 +1759,10 @@ export default function App() {
                           onDismissSelected={() => {}}
                           onInspect={feature => { setSelected(feature); setPropertiesOpen(true); }}
                           onBoundary={offset => selectRange({ start: offset, end: offset }, true)}
+                          onReferenceRange={({genome,chrom,start,end}) => {setLensOpen(false);setSelected({kind:"Reference selection",name:"Selected reference region",genome,chrom,start,end,
+                            anchor:{domain:"reference",kind:"interval",assembly:genome,contig:chrom,start,end}});}}
                           onEditAnchor={setEditAnchor}
-                          onPinPreview={setPinPreview}
+                          onPinPreview={preview => setPinPreview(preview ? { ...preview, observedAt: performance.now() } : null)}
                           previewBoundary={numericPinBoundary}
                           onPinnedCardsChange={cards => updateView({ pinnedCards: JSON.parse(JSON.stringify(cards)) })}
                           onAnnotationPresentation={(id, presentation) => action("updateAnnotation", { id, presentation }).catch(() => {})}
@@ -1742,7 +1799,7 @@ export default function App() {
                       </Suspense>
                     </SceneBoundary>
                     <AnnotationOverlay key={work.id} annotations={state.freeformAnnotations || []}
-                      active={interactionMode === "view-sketch" && historyIndex === null && !busy} anchor={annotationAnchor}
+                      active={interactionMode === "view-sketch" && historyIndex === null && !busy && !readOnlyProject} anchor={annotationAnchor}
                       onCreate={payload => {
                         if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
                         return action("freeformAnnotation", payload);
@@ -1758,17 +1815,7 @@ export default function App() {
                         onRange={setRange} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
                     </section>}
                     {hintOpen && <aside className="first-use-hints"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
-                    {hover && (
-                      <div className="molecule-tooltip">
-                        <span>{hover.kind}</span>
-                        <strong>{hover.name || hover.label}</strong>
-                        <small>
-                          {hover.description ||
-                            `${state.chrom}:${(hover.start + 1).toLocaleString()}–${hover.end.toLocaleString()}`}
-                        </small>
-                        <small>Click to inspect</small>
-                      </div>
-                    )}
+                    {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
                     <div className="scene-bottom">
                       <div className="base-legend">
                         {Object.entries(BASE_COLORS)
