@@ -29,6 +29,15 @@
   .studio-app .brand strong { display:none; }
   .studio-app.layout-immersive .studio-modebar { left:52px; right:5px; transform:none; max-width:none; width:auto; overflow-x:auto; }
   .studio-app.layout-immersive .viewer-toolbar { left:52px; overflow-x:auto; }
+  /* Keep the collapsed context control beside the title, above the molecule.
+     Opening it is an explicit request for the larger overlay. */
+  .studio-app.spec2-app .genome-context:not([open]) { top:83px; left:auto; right:8px; width:94px; max-height:none; }
+  .studio-app.spec2-app.layout-immersive .genome-context:not([open]) { top:128px; }
+  .studio-app.spec2-app .genome-context:not([open]) summary { padding:5px; gap:4px; }
+  .studio-app.spec2-app .genome-context:not([open]) .genome-context-label { font-size:0; }
+  .studio-app.spec2-app .genome-context:not([open]) .genome-context-label::after { content:'Context'; font-size:11px; }
+  .studio-app.spec2-app .viewport-title { max-width:calc(100% - 160px); }
+  .studio-app.spec2-app .viewport-title h1 { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
 @media(prefers-reduced-motion:reduce) { .layout-immersive * { scroll-behavior:auto!important; transition:none!important; } }
 @media (pointer: fine) and (min-width: 801px) {

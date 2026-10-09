@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 
-async function fixture(page,stale=false){
+async function fixture(page,stale=false,layout){
   const user={id:'proposal-user',name:'Proposal tester'};
   let state=applyAction(initialState(),{id:'source',type:'load',payload:{genome:'custom',chrom:'construct',start:0,sequence:'ATGGCTTAA',source:'Custom',tracks:[]}});
   const input={sequence:state.sequence,protein:'MA*'},result={sequence:'ATGGCCTAG',status:'optimal',feasible:true};
@@ -26,14 +26,17 @@ async function fixture(page,stale=false){
     await route.fulfill({json:data});
   });
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());
   await page.getByRole('button',{name:'Optimization studio',exact:true}).click();
   await page.locator('.saved-analyses').getByRole('button',{name:/Codon optimization/}).click();
   await expect(page.getByRole('region',{name:'Prepared sequence proposal'})).toBeVisible();
   return {work,works,requests,errors};
 }
 
-test('saved codon proposal shows original comparison and applies exactly one deliberate edit',async({page})=>{
-  const {work,requests,errors}=await fixture(page),panel=page.getByRole('region',{name:'Prepared sequence proposal'});
+for(const layout of ['Studio','Immersive']){
+test(`${layout}: saved codon proposal shows original comparison and applies exactly one deliberate edit`,async({page})=>{
+  const {work,requests,errors}=await fixture(page,false,layout),panel=page.getByRole('region',{name:'Prepared sequence proposal'});
   await expect(panel.getByText(/Translation preserved/)).toBeVisible();
   await panel.getByText('Difference: original and candidate segments',{exact:true}).click();
   await expect(panel.getByText(/Replacement envelope/)).toBeVisible();
@@ -44,8 +47,8 @@ test('saved codon proposal shows original comparison and applies exactly one del
   expect(requests.filter(request=>/\/optimize\//.test(request.path))).toEqual([]);expect(errors).toEqual([]);
 });
 
-test('stale proposal cannot overwrite newer DNA and opens as a separate construct without scientific rerun',async({page})=>{
-  const {work,works,requests,errors}=await fixture(page,true),original=work.state.sequence,panel=page.getByRole('region',{name:'Prepared sequence proposal'});
+test(`${layout}: stale proposal cannot overwrite newer DNA and opens as a separate construct without scientific rerun`,async({page})=>{
+  const {work,works,requests,errors}=await fixture(page,true,layout),original=work.state.sequence,panel=page.getByRole('region',{name:'Prepared sequence proposal'});
   await expect(panel.getByRole('button',{name:'Apply reviewed proposal',exact:true})).toBeDisabled();
   await panel.getByRole('button',{name:'Open proposal as separate construct',exact:true}).click();
   await expect.poll(()=>works.find(item=>item.id==='separate-candidate')?.state.sequence).toBe('ATGGCCTAG');
@@ -53,3 +56,4 @@ test('stale proposal cannot overwrite newer DNA and opens as a separate construc
   expect(work.state.sequence).toBe(original);expect(work.events.filter(event=>event.type==='edit')).toHaveLength(0);
   expect(requests.filter(request=>/\/optimize\//.test(request.path))).toEqual([]);expect(errors).toEqual([]);
 });
+}

@@ -12,7 +12,7 @@ export default function GenomeContext({ state, view, data, level, overview, load
     .filter(feature => feature.start < maximum && feature.end > minimum);
   const geneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))].slice(0, 5);
   return <details className="genome-context">
-    <summary><Layers size={12} /> GENOMIC CONTEXT <ChevronDown size={12} /></summary>
+    <summary><Layers size={12} /> <span className="genome-context-label">GENOMIC CONTEXT</span><ChevronDown size={12} /></summary>
     <div className="genome-context-body">
       {state.sourceManifest&&<div className="context-source" aria-label="Reference source provenance">
         <strong>{state.sourceManifest.representation||'Schematic'} · {state.sourceManifest.organism||state.genome} · {state.sourceManifest.assemblyName||state.genome}</strong>

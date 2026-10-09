@@ -1298,6 +1298,7 @@ export default function App() {
       if(event.isComposing||event.keyCode===229||event.defaultPrevented)return;
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
       if (event.key === "Escape") {
+        setAutomationOpen(false);
         setContextMenu(null); setMenuOpen(false); setPropertiesOpen(false); setModal(null); setAdvancedEditing(false);
         setLensOpen(false); setInteractionMode("orbit"); setNoteEditor(null);
         document.querySelectorAll(".studio-menu[open]").forEach(menu => { menu.open = false; });

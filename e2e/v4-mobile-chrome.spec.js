@@ -28,6 +28,13 @@ test('both mobile layouts keep menu, layout choice and search within the header'
       await file.focus();await file.press('Enter');
       await expect(page.getByRole('button',{name:'New DNA workspace',exact:true})).toBeVisible();
       await file.press('Enter');
+      const context=page.locator('.genome-context'),contextBox=await context.boundingBox(),sceneBox=await page.locator('.scene canvas').boundingBox();
+      await expect(context).not.toHaveAttribute('open','');
+      expect(contextBox.y+contextBox.height).toBeLessThanOrEqual(sceneBox.y+(layout==='Studio'?120:165));
+      expect(contextBox.x+contextBox.width).toBeLessThanOrEqual(width);
+      await context.locator('summary').click();await expect(context).toHaveAttribute('open','');
+      await expect(context.getByRole('button',{name:'Open genome tracks',exact:true})).toBeVisible();
+      await context.locator('summary').click();
     }
   }
 });

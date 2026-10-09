@@ -19,6 +19,7 @@ test('bounded repeated layout and panel workload reports renderer resources and 
     await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();
     await page.getByRole('region',{name:'Automatic local analysis'}).waitFor({state:'visible'});
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('region',{name:'Automatic context controls',exact:true})).toBeHidden();
     // User camera interaction exercises controls without resetting the view.
     const bounds=await canvas.boundingBox();await page.mouse.move(bounds.x+bounds.width*.5,bounds.y+bounds.height*.4);await page.mouse.down({button:'right'});await page.mouse.move(bounds.x+bounds.width*.5+3,bounds.y+bounds.height*.4+2);await page.mouse.up({button:'right'});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

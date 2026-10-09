@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-test("pretrained base and chat inference run without starting fine-tuning", async ({ page }) => {
+for(const layout of ['Studio','Immersive']){
+test(`${layout}: pretrained base and chat inference run without starting fine-tuning`, async ({ page }) => {
   page.setDefaultTimeout(20000);
   const requests = [];
   await page.route("**/api/workspaces/*/pretrained-generate", async route => {
@@ -13,9 +14,11 @@ test("pretrained base and chat inference run without starting fine-tuning", asyn
   });
   const trainingWrites = [];
   page.on("request", request => {
-    if (request.method() === "POST" && /\/training(?:\?|$)/.test(request.url())) trainingWrites.push(request.url());
+    if (request.method() === "POST" && /\/(?:train|training)(?:\?|$)/.test(request.url())) trainingWrites.push(request.url());
   });
   await page.goto("/");
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());
   await page.getByRole("button", { name: "Inverse design lab", exact: true }).click();
   const playground = page.getByRole("region", { name: "Pretrained model playground" });
   await expect(playground).toBeVisible();
@@ -32,3 +35,4 @@ test("pretrained base and chat inference run without starting fine-tuning", asyn
   expect(trainingWrites).toEqual([]);
   await expect(page.locator(".scene canvas")).toBeVisible();
 });
+}

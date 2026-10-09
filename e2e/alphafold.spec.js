@@ -1,8 +1,11 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs/promises";
 
-test("AlphaFold database lookup and native export are usable without a GPU backend", async ({ page }) => {
+for(const layout of ['Studio','Immersive']){
+test(`${layout}: AlphaFold database lookup and native export are usable without a GPU backend`, async ({ page }) => {
   await page.goto("/");
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());
   await expect(page.locator(".save-state")).toContainText("all changes saved");
   await page.route("**/api/alphafold/database/P04637", route => route.fulfill({ json: [{ entryId: "AF-P04637-F1", uniprotDescription: "Cellular tumor antigen p53", organismScientificName: "Homo sapiens", uniprotStart: 1, uniprotEnd: 393, latestVersion: 6, cifUrl: "https://alphafold.ebi.ac.uk/files/AF-P04637-F1-model_v6.cif" }] }));
   await page.getByRole("button", { name: "AlphaFold", exact: true }).click();
@@ -25,9 +28,10 @@ test("AlphaFold database lookup and native export are usable without a GPU backe
   await expect(page.getByText(/AlphaFold3 DNA requires/)).toBeVisible();
 });
 
-test("AF3 submission and similarity UI require consent and display adapter results", async ({ page }) => {
+test(`${layout}: AF3 submission and similarity UI require consent and display adapter results`, async ({ page }) => {
   let submitted = null;
   const jobs = [], searches = [];
+  const dnaEdits=[];page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.endsWith('/events')&&request.postDataJSON()?.type==='edit')dnaEdits.push(request.postDataJSON());});
   await page.route("**/api/alphafold/config", route => route.fulfill({ json: { configured: true } }));
   await page.route("**/api/workspaces/*/alphafold/jobs", async route => {
     if (route.request().method() === "POST") {
@@ -46,6 +50,8 @@ test("AF3 submission and similarity UI require consent and display adapter resul
     } else await route.fulfill({ json: searches });
   });
   await page.goto("/");
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());
   await expect(page.locator(".save-state")).toContainText("all changes saved");
   await page.getByRole("button", { name: "AlphaFold", exact: true }).click();
   await expect(page.getByRole("button", { name: "Submit AlphaFold3 job", exact: true })).toBeDisabled();
@@ -62,4 +68,6 @@ test("AF3 submission and similarity UI require consent and display adapter resul
   await page.getByRole("button", { name: "Find similar proteins", exact: true }).click();
   await expect(page.getByRole("button", { name: "Look up P04637 in AlphaFold DB", exact: true })).toBeVisible();
   await expect(page.getByText(/95% identity/)).toBeVisible();
+  expect(jobs).toHaveLength(1);expect(searches).toHaveLength(1);expect(dnaEdits).toEqual([]);
 });
+}
