@@ -1844,3 +1844,19 @@ Shared automatic projection-reader runtimebe0836d
   All browserprocesses terminal; no successor launched, full376 still118c.
   Root independently verifies22 expectedpass/singleactualpass/errors0 and exact
   duration50472.394ms, plus strict nativeexit1/schemaexit0 unchanged.
+
+Currentbe083 combined phase/timeline diagnostic
+  Frozen c8e69268686e4a56a409db4c04ac1257 ChOseXTW/Ex-0YGQC, explicitforward
+  production-compact/nativeGPU with PHASE_TIMELINE+PHASE_TRACE+TIMELINE_TRACE
+  only. Session74107 terminal0,1capturepass19161.764ms; diagnosticnotacceptance.
+    test-results/v4-phasetimelinecompact-ChOseXTW-be0836d-report.json
+  Trace18,300,666bytes complete/EOFtrue, no loss/truncation/incomplete/error.
+  PHASE attributionComplete true: native160 (40eachkeydown/beforeinput/input/
+  keyup), alldropped0/errors[]; runtime980render/649commit/400trigger/39worker,
+  dropped{}/errors[]. Browserorigin1791567133758.7,start16.5/end16279.6ms;
+  namedUserTimingmarks aligntrace, originsnotassumedidentical.40opsretained.
+  All browsers stopped. Discovery-only subsequentcensus380tests/85files;
+  excludingtwo explicitbenchmarkfiles gives378functional/83files,21partitions.
+  Nativeorientation4 already inprior376; neweligibility2+partialbinding2 account
+  for4additionalcases. Priorfull376 includedbenchmark2, so planned378functional
+  is an explicitlydifferentcensus, not an identical-scope relabel. Not launched.
