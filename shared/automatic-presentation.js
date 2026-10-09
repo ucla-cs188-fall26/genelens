@@ -1,5 +1,6 @@
 import {resultLayers} from './result-layers.js';
 import {projectTranscriptPrimer} from './transcript-primer-projection.js';
+import {recordDiagnosticTrigger} from './commit-diagnostic.js';
 
 /** Exact display projection, shared with coherent archive capture. No mutation. */
 export function projectEvidenceData(context,automaticResult,projectLayer=projectAutomaticLayer){
@@ -54,7 +55,7 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       // Same-event presentation invalidation, without deleting historical output
       // or speculatively changing the last committed publication context.
       ++generation;sceneInvalidated=true;
-      if(!literalClearEnqueued){literalClearEnqueued=true;setPresentation(null);}
+      if(!literalClearEnqueued){literalClearEnqueued=true;recordDiagnosticTrigger(globalThis.window,'automatic-enqueue-draft-clear');setPresentation(null);}
       notifyScene();
       return true;
     },
@@ -66,7 +67,10 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       // A conditional reconciliation updater may preserve compatible state.
       if(result)literalClearEnqueued=false;
       else if(literalClearEnqueued){notifyScene();return;}
-      const apply=()=>setPresentation(previous=>token===generation&&compatible(result,readContext())?result:previous);
+      const apply=()=>{
+        recordDiagnosticTrigger(globalThis.window,result&&status==='ready'?'automatic-enqueue-ready':'automatic-enqueue-immediate');
+        return setPresentation(previous=>token===generation&&compatible(result,readContext())?result:previous);
+      };
       if(result&&status==='ready')transition(apply);else apply();
       notifyScene();
     },
@@ -75,7 +79,7 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       // explicit urgent clear must supersede that queued presentation too.
       if(latest&&!compatible(latest,readContext())){
         ++generation;sceneInvalidated=true;
-        if(!literalClearEnqueued)setPresentation(previous=>previous&&!compatible(previous,readContext())?null:previous);
+        if(!literalClearEnqueued){recordDiagnosticTrigger(globalThis.window,'automatic-enqueue-reconcile');setPresentation(previous=>previous&&!compatible(previous,readContext())?null:previous);}
         notifyScene();
       }
     },

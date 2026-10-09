@@ -1,0 +1,46 @@
+Selection generation diagnostic comparison and next attribution
+2026-10-09; no performance acceptance claim
+
+Reports: test-results/v4-phasetimelinecompact-CamfvSGG-2517190-report.json
+versus v4-phasetimelinecompact-wqPtYmLU-25ad782-report.json. Both timelines
+complete. New render1351 attempts/351 dropped at1000 cap; commits826,
+triggers558,workers39 have no drops. All conclusions below use retained early
+Studio render windows and complete timeline/commit/trigger records. Missing
+later renders are unknown, not zero. No cross-run causal latency magnitude is
+claimed; quiet native still fails Studio typing48 ms upperbound52 ms.
+
+The intended callback mechanism changed: Studio-key4 keyup9.13 ms previously
+contained App body42.7/2.8 ms; new keyup45.4/.507 ms has no such App body.
+Studio-key5 keyup7.81 ms previously contained App27/1.3 ms; new keyup35.1/.224
+ms has no such body. This agrees with the guarded duplicate-publication proof.
+
+Remaining input cost is27.457 ms (Studio4) and22.547 ms (Studio5), including
+retention7.2/3.9 ms and required draft publication/commit at24.9/16.8 ms.
+Do not add nested EventDispatch/textInput/keyPress intervals. Fiber callbacks
+are4.267/3.012 ms. Storage/hash optimization is not re-proposed here.
+
+Separate Scheduler ge callbacks execute App at46.5/4.2 ms (Studio4) and
+35.9/2.6 ms (Studio5), with real commits54.9/43.6 ms. They are NOT the old
+keyup callback. They precede new worker receipts56.5/45.8 ms and acknowledgment
+application67/57.5 ms, so cannot be attributed to those later events. Existing
+automatic-result-publication labels25.3/17.2 ms do not distinguish rejected,
+redundant-null, immediate partial, or ready-transition setter paths. Earlier
+selection/preparation publications exist too. Source inference alone cannot
+assign these Scheduler commits to a particular queued update.
+
+Minimal diagnostic extension
+Four fixed labels now mark actual setPresentation enqueue attempts:
+automatic-enqueue-ready, automatic-enqueue-immediate,
+automatic-enqueue-draft-clear, automatic-enqueue-reconcile.
+Markers are outside React updater callbacks; replaying an updater cannot add
+them. A delayed transition records only when its callback actually enqueues.
+Rejected publication and already-enqueued literal clear do not record a setter.
+No result/source/sequence payload is collected. Disabled mode reads no clock.
+Existing first1000 trigger cap and drop reporting remain unchanged; additional
+markers may reach the cap, and any affected attribution must remain incomplete.
+No scheduler, scientific predicate, retention, benchmark or acceptance change.
+
+Focused11/11 passed192.1402 ms: automatic-publisher-diagnostic,
+commit-diagnostic, editor-draft-publication. Tests cover delayed callback timing,
+updater replay, disabled clock transparency, setter errors, fixed labels, and
+existing collector bounds. Capture is delegated to the sole browser runner.
