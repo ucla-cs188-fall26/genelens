@@ -1,0 +1,27 @@
+Compact retry investigation,2026-10-09
+
+Frozen sourcef91f44f/runtimeb9944ad, index-Ct48WzP2.
+Full partition7 Studio compact-recovery case timed out120seconds waiting for
+Retry sync. Playwright found the button, waited for it to be stable, then saw
+it detach before click completion. Immersive equivalent passed. Initial focused
+Studio case also passed; this later failure remains preserved, not dismissed.
+
+Report: test-results/v4-full-Ct48WzP2-f91f44f-part7-report.json
+Screenshot/context: part7/v4-compact-recovery-Studio-b34fd-same-operation-after-reload
+within that report's corresponding output directory. Trace was disabled, so the
+original run cannot establish whether a click, automatic retry or reconciliation
+caused the successful save. Optimistic editor text alone would not prove a save.
+
+Root independently read the retained authoritative workspace shard:
+C:\Users\ryanm\AppData\Local\Temp\biolens-v4-full-Ct48WzP2-f91f44f-part7-e7ebac1683b241a28522736dc5a89100\workspace-shards\f082d4fc9b134a071472c09aa7915fe1ccb901ab941e86e5ea873764dea2252d.json
+Workspace475038ae-47d7-47ff-aa47-e568d2054136 revision3 contains the expected
+96-base TCGT... sequence and exactly one edit53eb9f41-3d17-4069-bf57-94e95ea421ac.
+Thus durable DNA loss or duplicate persistence is not demonstrated by this
+failure. Precise trigger chronology remains unproven; do not infer it from the
+global saved indicator or call this an established automatic-retry bug.
+
+Next verification: after the full regression, repeat the unchanged failing case
+with trace plus request/trusted-click timestamps; retain all reports. A controlled
+outage should remain active until the explicit trusted Retry action when testing
+manual retry, with exact-ID, single-server-edit, recoveredDNA and storage cleanup
+assertions retained. No runtime or test assertions were weakened for this note.
