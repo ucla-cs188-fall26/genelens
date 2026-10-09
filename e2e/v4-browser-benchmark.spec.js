@@ -7,10 +7,11 @@ import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 import {benchmarkEditorReplacement,benchmarkPreEditIdentity} from './helpers/benchmark-editor-target.js';
 import {startCpuCapture} from './helpers/cpu-capture.js';
 import {startLongFrameCapture} from './helpers/long-frame-capture.js';
-import {prepareInputPhaseCapture} from './helpers/input-phase-capture.js';
+import {prepareInputPhaseCapture,assertIsolatedPhaseCapture} from './helpers/input-phase-capture.js';
 
 test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,browser},testInfo)=>{
  test.setTimeout(540000);
+ assertIsolatedPhaseCapture(process.env);
  if(process.env.BIOLENS_LONG_FRAME_TRACE==='1'&&process.env.BIOLENS_CPU_PROFILE==='1')throw Error('Run observer and CPU diagnostics separately');
  const user={id:'perf',name:'Synthetic benchmark'},tracks=[{id:'synthetic-genes',kind:'genes',features:Array.from({length:400},(_,i)=>({start:i*240,end:i*240+200,name:'gene-'+i}))},{id:'synthetic-signal',kind:'acetylation',type:'wig',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'synthetic-benchmark',start:0,sequence:'ACGT'.repeat(25000),source:'SIMULATED',tracks}});state.view={...state.view,span:200,center:100,sceneLevel:'sequence',dockOpen:true};

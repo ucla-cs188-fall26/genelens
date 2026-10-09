@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 // certify frame presentation, local-result completion or a minimum device.
 export function eventTimingBudgetFailures(report) {
   const failures=[];
+  if(report?.instrumented===true)failures.push('Instrumented timing is diagnostic, not acceptance evidence.');
   for(const [field,label] of [['cpuInstrumentation','CPU'],['timelineInstrumentation','Timeline'],['commitInstrumentation','Commit/trigger'],['phaseInstrumentation','Input/render/worker phase']]){
     if(report?.[field]?.enabled)failures.push(`${label}-instrumented timing is diagnostic, not acceptance evidence.`);
   }

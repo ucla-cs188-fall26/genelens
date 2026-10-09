@@ -1,3 +1,8 @@
+export function assertIsolatedPhaseCapture(environment){
+ if(environment.BIOLENS_PHASE_TRACE!=='1')return;
+ const conflicts=['BIOLENS_CPU_PROFILE','BIOLENS_TIMELINE_TRACE','BIOLENS_COMMIT_TRACE','BIOLENS_LONG_FRAME_TRACE'].filter(key=>environment[key]==='1');
+ if(conflicts.length)throw Error(`BIOLENS_PHASE_TRACE must run separately from ${conflicts.join(', ')}`);
+}
 /** Self-contained test listener installation; intentionally records no key/data/DNA. */
 export function installInputPhaseCapture(){
  const host=globalThis,limit=1000,types=['keydown','beforeinput','input','keyup'];

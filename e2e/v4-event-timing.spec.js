@@ -2,10 +2,11 @@ import {test, expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
 import {initialState, applyAction} from '../shared/model.js';
 import {startTimelineCapture} from './helpers/timeline-capture.js';
-import {prepareInputPhaseCapture} from './helpers/input-phase-capture.js';
+import {prepareInputPhaseCapture,assertIsolatedPhaseCapture} from './helpers/input-phase-capture.js';
 
 test('AUT42 trusted discrete interactions: Event Timing rendering-update observations', async ({page, browser}, testInfo) => {
   test.setTimeout(240000);
+  assertIsolatedPhaseCapture(process.env);
   const user = {id:'event-timing', name:'Synthetic timing', color:'#66dfb1'};
   const tracks = [{id:'genes', kind:'genes', label:'Synthetic genes', features:Array.from({length:400}, (_,i)=>({start:i*240,end:i*240+200,name:`gene-${i}`}))}, {id:'signal',kind:'acetylation',type:'wig',label:'Synthetic signal',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
   const state = applyAction(initialState(), {id:'seed',type:'load',payload:{genome:'custom',chrom:'event-timing',start:0,sequence:'ACGT'.repeat(25000),source:'SIMULATED',tracks}});

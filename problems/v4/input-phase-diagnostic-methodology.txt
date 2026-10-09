@@ -4,7 +4,8 @@ Set BIOLENS_PHASE_TRACE=1 for either v4-event-timing.spec.js (unchanged40
 operations) or v4-browser-benchmark.spec.js (unchanged100 operations).
 The test init script creates the runtime opt-in collector before app startup.
 No CPU profiler, busywait marker, additional wait or scientific mutation is
-required. For least interference run separately from other diagnostic flags.
+required. Both workloads refuse combination with CPU, timeline, commit or
+long-frame diagnostic flags before startup, preserving the isolated diagnostic.
 Both strict gates reject phaseInstrumentation.enabled, even if a report claims
 instrumented:false. Normal disabled test paths do not install these listeners.
 
