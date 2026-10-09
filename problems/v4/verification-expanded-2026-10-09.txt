@@ -1266,3 +1266,32 @@ Baseline cache and reference-only scan checkpoint 8c3bd57
   incomplete; no target waiver or claim that DOM/RAF proxies measure actual
   compositor presentation. Quiet window ended after both runners terminated.
     test-results/v4-schema2-Bw5oeZs7-8c3bd57-report.json
+
+Opt-in phase diagnostic checkpoint 7136048
+  Exact7136048 archive and matching index-XLpg7PpM / GenomeScene-DbQVVWti /
+  TrainingPanel-h7SfH6li / worker-C293VYb6. Root681Node tests passed4557.2386ms;
+  productionbuild19.02seconds. Disabled-hook functional session94507 passed
+  16/16 in37.1seconds: automatic8, nativeorientation4, camera1, crossgeometry2,
+  actualscene-selection1. No failures, retries or assertion changes.
+    test-results/v4-phasefocus-XLpg7PpM-7136048-report.json
+  Root-cleared native GPU diagnostic window, BIOLENS_PHASE_TRACE=1 only; CPU,
+  timeline, commit and long-frame flags unset. Actual Intel Iris Xe D3D11.
+  Native40 session54698 passed sampling1/1 in15.9seconds. Workload complete,
+  attributionComplete=true; eight installed listeners/160 calls, listenercost
+  1.5ms, zero native drops/errors. Runtime render994/commit650/worker39, no
+  runtime drops/errors. Startup51renders/32commits/1worker explicitly summarized
+  before the workload reset. Missing event pairs still cannot be treated as zero
+  duration merely because buffer collection is complete.
+    test-results/v4-nativephase-XLpg7PpM-7136048-report.json
+  Separate schema2 session92037 passed sampling1/1 in57.7seconds, unchanged100
+  operations. Workload incomplete=false, but attributionComplete=false owing
+  bounded first1000 runtime retention: render7332 attempted/6332 dropped,
+  commit4935 attempted/3935 dropped, worker251 retained. Native listeners1640
+  calls/16.8ms, zero native drops/errors and zero runtime errors. Later missing
+  runtime records are unavailable, never evidence of absent render work.
+    test-results/v4-schemaphase-XLpg7PpM-7136048-report.json
+  Both reports attach input-phase-observations. Both strict gates EXIT1 and
+  explicitly reject phase instrumentation as acceptance evidence. No timing
+  certification, exclusive-CPU sum or main/worker-clock subtraction is claimed.
+  Quiet window ended after both diagnostic runners terminated; no CPU profiler
+  was launched. Preserved complete raw reports for subsequent offline analysis.
