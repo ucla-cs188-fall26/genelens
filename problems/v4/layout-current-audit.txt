@@ -1,0 +1,44 @@
+Current LAY01-10 / AC29-36 source audit
+Read-only review, 2026-10-09. No browser execution in this audit.
+
+Two concrete implementation counterexamples remain:
+
+1. Custom Properties width does not update Studio dock clearance.
+   src/LayoutArrangement.jsx allows inspector widths 240-600px; App supplies
+   --inspector-width and studio.css uses it for the inspector. But the desktop
+   .has-properties .studio-bottom-dock/.editor-panel rule retains right:318px.
+   At inspector width600 and right12, the inspector overlaps the dock by294px;
+   its z-index20 is above the dock's18. Default290 happens to fit. Thus AC36
+   preferences restore correctly but can obscure sequence editing controls.
+   Proposed fix: derive dock clearance from the actual capped inspector width
+   plus its right margin and gap. Test both layouts with inspector and dock open
+   at240/410/600, including narrow desktop. Existing layout-compound coverage
+   verifies saved values/card positions, not the resulting panel intersection.
+
+2. Move feature card has no keyboard/non-drag placement path.
+   SceneAnnotations.jsx SceneRecordCard renders a focusable Move feature card
+   button with only pointerdown/move/up/cancel/lostcapture handlers. Enter/Space
+   does not move it; there is no keyboard handler. LayoutArrangement exposes
+   widths/shelf settings but no card position inputs. Automatic placement resets
+   a prior manual position but cannot create a desired manual placement.
+   This is a LAY10/AC35 accessibility gap for the arrangement supported by AC36.
+   Proposed fix: keyboard arrow nudge or explicit normalized position controls
+   through the existing placement callback, independently persisted per layout.
+   Add both-layout keyboard placement and reset assertions without DNA changes.
+
+Existing evidence must not be mislabeled missing:
+ - layout-compound: shared history and per-layout arrangement persistence.
+ - gesture-matrix/cancellation: both layouts, selection/pin/freehand lifecycle,
+   composition barriers, queued transitions, cancellation and renderer-loss events.
+ - camera-layout: retained canvas and actual read-only camera matrices/projection
+   with off-center selected base, rotated pose and unequal aspect.
+ - layout-entry, job/status parity, tool/manual/export parity and resource smoke
+   exercise migration/invitations, outstanding work, shared features/subscriptions.
+ - Mobile scroll/focus and zoom fixes are intentionally not reported as current
+   defects on the basis of obsolete screenshots or earlier failing snapshots.
+
+Evidence limitations, not demonstrated implementation defects:
+ Synthetic composition/touch/cancellation/context-loss events do not certify
+ native OS IME candidate UI, physical touchscreen interactions or hardware GPU
+ loss recovery. The bounded resource-cycle smoke is not a long-session leak
+ certification. These distinctions do not erase the existing functional coverage.

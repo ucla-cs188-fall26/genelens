@@ -43,6 +43,19 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
   function startDrag(event){if(event.button!==0||!onPlacementChange)return;event.stopPropagation();const rect=card.current.getBoundingClientRect(),bounds=scenePopupBounds(gl.domElement);drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left-bounds.rect.left,top:rect.top-bounds.rect.top};event.currentTarget.setPointerCapture(event.pointerId);}
   function moveDrag(event){if(drag.current?.id!==event.pointerId)return;event.stopPropagation();const bounds=scenePopupBounds(gl.domElement);draftPlacement.current=normalizedCardPosition(drag.current.left+event.clientX-drag.current.x,drag.current.top+event.clientY-drag.current.y,bounds,card.current.offsetWidth,card.current.offsetHeight);invalidate();}
   function endDrag(event,cancel=false){if(drag.current?.id!==event.pointerId)return;event.stopPropagation();drag.current=null;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);const next=draftPlacement.current;if(cancel)draftPlacement.current=null;else if(next)onPlacementChange?.(next);invalidate();}
+  function nudgeCard(dx,dy){
+    if(!onPlacementChange||!card.current||drag.current)return;
+    const bounds=scenePopupBounds(gl.domElement),node=card.current,rect=node.getBoundingClientRect();
+    const manual=draftPlacement.current||placement;
+    const current=manual?placedCard(manual,bounds,node.offsetWidth,node.offsetHeight):{left:rect.left-bounds.rect.left,top:rect.top-bounds.rect.top};
+    const next=normalizedCardPosition(current.left+dx,current.top+dy,bounds,node.offsetWidth,node.offsetHeight);
+    draftPlacement.current=next;onPlacementChange(next);invalidate();
+  }
+  function keyMoveCard(event){
+    const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+    if(!direction||event.ctrlKey||event.metaKey||event.altKey||event.nativeEvent?.isComposing)return;
+    event.preventDefault();event.stopPropagation();const step=event.shiftKey?1:10;nudgeCard(direction[0]*step,direction[1]*step);
+  }
   useFrame(()=>{
     if(!card.current||!position)return;
     positionRef.current.fromArray(position).project(camera);
@@ -78,7 +91,9 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>
     <article ref={attachCard} data-card-order={cardIndex} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
       <header><strong>{record.name||record.kind||"Genomic record"}</strong><button aria-label="Close feature card" onClick={onClose}>×</button></header>
-      {onPlacementChange&&<div><button aria-label="Move feature card" style={{touchAction:'none',cursor:'move'}} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={event=>endDrag(event)} onPointerCancel={event=>endDrag(event,true)} onLostPointerCapture={event=>endDrag(event,true)}>Move card</button>{placement&&<button onClick={()=>onPlacementChange(null)}>Automatic placement</button>}</div>}
+      {onPlacementChange&&<div><button aria-label="Move feature card" title="Drag or use arrow keys to move; Shift moves one pixel. Position controls offer click alternatives." style={{touchAction:'none',cursor:'move'}} onKeyDown={keyMoveCard} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={event=>endDrag(event)} onPointerCancel={event=>endDrag(event,true)} onLostPointerCapture={event=>endDrag(event,true)}>Move card</button>{placement&&<button onClick={()=>onPlacementChange(null)}>Automatic placement</button>}
+        <details><summary>Position controls</summary><p>Move 10 pixels per click, or use arrow keys on Move card. Shift + arrow moves one pixel.</p>{[['left',-10,0],['right',10,0],['up',0,-10],['down',0,10]].map(([label,dx,dy])=><button key={label} aria-label={`Move card ${label}`} onClick={()=>nudgeCard(dx,dy)}>{label}</button>)}</details>
+      </div>}
       <small ref={outside} hidden>{anchorAvailable?"Anchor outside the viewport. Focus to return to this record.":`Anchor belongs to ${anchorLabel}. Open that assembly and contig to focus.`}</small>
       <div>{record.kind}{record.track?` · ${record.track}`:""}</div>
       {candidates.length>1&&<details className="scene-overlap-choices" open><summary>{candidates.length} overlapping records · choose target</summary>{candidates.map((candidate,index)=><button key={candidate.id||`${candidate.start}:${candidate.end}:${index}`} onClick={()=>onChoose?.(candidate)}>{candidate.name||candidate.kind} · {candidate.start+1}–{candidate.end}{candidate.details?.name?` · ${candidate.details.name}`:""}</button>)}</details>}

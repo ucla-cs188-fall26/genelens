@@ -205,7 +205,7 @@
 .studio-app .studio-bottom-dock .inline-sequence-editor { padding: 8px 12px; background: #303238; border: 0; }
 @media (min-width: 761px) {
   .studio-app.has-properties .studio-bottom-dock,
-  .studio-app.has-properties .editor-panel { right: 318px; }
+  .studio-app.has-properties .editor-panel { right: calc(min(var(--inspector-width, 290px), calc(100% - 70px)) + 28px); }
 }
 .studio-app .dock-header { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 8px 3px 12px; background: #3a3e46; border-bottom: 1px solid #555b67; }
 .studio-app .dock-header > span { display: flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: .7px; color: #c4cad5; flex: 1; }

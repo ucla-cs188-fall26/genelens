@@ -16,12 +16,16 @@ import VariantConsequenceResults from './VariantConsequenceResults.jsx';
 import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-consequences.js';
 import {download} from './api.js';
 import {persistentAnalysisSettings,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
+import {localExecutionDependencies} from '../shared/local-execution-memo.js';
+
+const EMPTY_MODELS=[];
+const EMPTY_SEGMENTS=[];
 
 const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A:.25,C:.25,G:.25,T:.25},profileThreshold:'',orfs:false,orfMinLength:30,guides:false,primers:false,primerLength:20,paused:false};
 function readSettings(key) { try { return persistentAnalysisSettings({...defaults,...JSON.parse(localStorage.getItem(key)||'null')}); } catch { return {...defaults}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=[],preferredTranscript,variantRequest,range,owner='workspace',settings,domain='project',coverage,enabled=true}) {
+export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',settings,domain='project',coverage,enabled=true}) {
   const transcript=useMemo(()=>{
     const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;
     return transcripts.find(model=>transcriptSelectionKey(model)===preferredTranscript)
@@ -29,8 +33,9 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       ||transcripts[0]||selectedModel||null;
   },[selected,parsedSelected,transcripts,preferredTranscript]);
   const [halo,setHalo]=useState(null);
-  const models=transcripts.length?transcripts:transcript?[transcript]:[];
-  const requestIdentities=localReferenceRequestIdentities({state,owner,domain,models,fullExons:!!(settings.primers&&settings.primerTemplate==='transcript')});
+  const models=useMemo(()=>transcripts.length?transcripts:transcript?[transcript]:EMPTY_MODELS,[transcripts,transcript]);
+  const fullExons=!!(settings.primers&&settings.primerTemplate==='transcript');
+  const requestIdentities=useMemo(()=>localReferenceRequestIdentities({state,owner,domain,models,fullExons}),[owner,domain,state.genome,state.chrom,state.start,state.sequence,state.reference.length,state.sourceVersion,state.sourceManifest?.sourceVersion,state.sourceManifest?.version,state.sourceManifest?.release,models,fullExons]);
   const haloIdentity=requestIdentities.halo;
   useEffect(()=>{
     if(!enabled||settings.paused||domain!=='reference'||!settings.motifs||!state.sequence)return;
@@ -67,9 +72,10 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const completedReference=completion?.identity===referenceIdentity?completion:null;
   // Never structured-clone histories, tracks, or saved jobs into scientific workers.
   const currentHalo=halo?.identity===haloIdentity?halo:null;
-  const sourceManifest={validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table,sourceVersion:state.sourceManifest?.sourceVersion,version:state.sourceManifest?.version,release:state.sourceManifest?.release};
-  const input={state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:state.sourceVersion,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:completedReference?.segments||[],analysisHalo:currentHalo},range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined};
-  const key=localExecutionKey(input),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
+  const sourceManifest=useMemo(()=>({validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table,sourceVersion:state.sourceManifest?.sourceVersion,version:state.sourceManifest?.version,release:state.sourceManifest?.release}),[state.sourceManifest?.validated,state.sourceManifest?.geneticCode,state.sourceManifest?.transl_table,state.sourceManifest?.sourceVersion,state.sourceManifest?.version,state.sourceManifest?.release]);
+  const referenceSegments=completedReference?.segments||EMPTY_SEGMENTS;
+  const input=useMemo(()=>({state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:state.sourceVersion,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:referenceSegments,analysisHalo:currentHalo},range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined}),[state.sequence,state.reference,state.genome,state.chrom,state.start,state.sourceVersion,sourceManifest,state.sequenceRevision,state.draftMappingUnknown,referenceSegments,currentHalo,range,owner,transcript,models,variantRequest,settings,domain,coverage]);
+  const key=useMemo(()=>localExecutionKey(input),localExecutionDependencies(input)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
   const queueRef=useRef(null);
   useEffect(()=>{
     let worker;
@@ -116,7 +122,7 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
     setDisclosures(previous=>({...previous,[id]:!(previous[id]??initial)}));
   }});
   const [importError,setImportError]=useState('');
-  const source=automaticSource({state:workingState,reference,browsingReference,draft,owner,range:browsingReference?selected?.anchor:workingRange});
+  const source=useMemo(()=>automaticSource({state:workingState,reference,browsingReference,draft,owner,range:browsingReference?selected?.anchor:workingRange}),[workingState,reference,browsingReference,draft,owner,selected?.anchor,workingRange]);
   const {state,range,domain,coverage}=source;
   const [preferredTranscript,setPreferredTranscript]=useWorkspaceField(owner,'preferred-transcript','input','');
   const [variantSample,setVariantSample]=useWorkspaceField(owner,'variant-sample','input','');
@@ -130,7 +136,7 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
   const collectionId=settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'');
   useEffect(()=>{if(collectionId!==JASPAR_LIBRARY.id||!settings.profileIds)return;let cancelled=false;loadJasparVertebrates().then(value=>{if(!cancelled)setCatalog(value);}).catch(error=>{if(!cancelled)setImportError(error.message);});return()=>{cancelled=true;};},[collectionId,settings.profileIds]);
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
-  const executionSettings={...effective,layers:executionLayerControls(effective,layerRequests,owner)};
+  const executionSettings=useMemo(()=>({...effective,layers:executionLayerControls(effective,layerRequests,owner)}),[effective,layerRequests,owner]);
   const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(persistentAnalysisSettings(settings)));}catch{}},[settings]);

@@ -47,3 +47,24 @@ attributed wholesale to typing; operation-window attribution is much narrower.
 Asynchronous worker CPU is absent. This diagnostic cannot resolve precise
 causality at the50ms target; tighter clock anchoring and browser rendering traces
 would be needed for finer decomposition. Instrumented latency is not certification.
+
+Follow-up: explicit named markers on frozen67fac83 (2026-10-09)
+Input: test-results/v4-marker-CM5BAAz-67fac83-report.json
+Build index-CM5BAAz- / GenomeScene-BpXj_LSJ.
+Separate native instrumented run1/1passed15.112s; no concurrent workload.
+Both 20ms named markers, outside measured operations, yielded13 stack samples.
+CDP bracket width32.4ms narrowed to3.916ms after consistent marker intersection
+and one configured1ms sampling-interval padding. The resulting offset is
+[450683734.815,450683738.731]ms. This is improved diagnostic alignment, not exact
+clock synchronization. Absence/inconsistency retains the original CDP fallback.
+
+Keyboard-window self sample weights (certain/possible, across10ops/layout):
+App Ax,index279:92062: Studio22.506/29.023ms; Immersive26.607/41.083ms.
+Automatic-work-key JSON.stringify D1,index270:96474: Studio14.323/16.179ms.
+localStorage setItem: Studio8.183/8.183ms; Immersive16.544/16.544ms.
+All-frame totals: Studio306.085/461.771ms; Immersive239.049/397.982ms.
+The compiled App and automatic-key roles were verified against this exact bundle.
+These values are aggregate samples inside10 windows, not single-operation p95,
+nor proof that eliminating these functions achieves50ms. Browser/idle, React,
+rendering, automation and sampling uncertainty remain. No target certification
+uses the instrumented run; the preceding quiet96/88ms miss remains historical.
