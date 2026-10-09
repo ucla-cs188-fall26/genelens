@@ -83,3 +83,17 @@ first values are not independent cold-function comparisons. No browser latency
 or full-render causality is established by this derivation benchmark.
 Build exit0 in19.17s: index-zsuepJkY / GenomeScene-BsjiEFC0 /
 TrainingPanel-Djnt6pUg; workers unchanged. Browser guards/timing pending.
+
+Frozen1e0fafd browser evidence
+Guard37734 root-audited34 unique single passes, errors/duplicates0. Quiet35239
+native capture15412.379ms:40 actions completed,39 observed plus one censored
+Immersive-click-2. That action has one trusted click and expected visibility
+verified15.9ms later, but no native duration entry. Do not infer an exact duration
+or count it as passed. Studio-click-0 and Immersive-key-0 each48ms/upper52 also
+fail the strict target. Their key/click processing starts16.7/.2ms after enqueue
+and lasts10.1/5.4ms; these entries do not explain nested render/input work.
+Schema100complete52069.908ms gate0: feedback58.4/60ms, editRAF fractions
+.993650794/.983974359. ActualRTX3070TiLaptopD3D11, forwardcompact, diagnosticsOFF,
+firstsamplesretained,0fallbackGETs/timeouts. Root independently checked bothgates.
+Reports v4-directgcguards-zsuepJkY-1e0fafd-part1/2-report.json and
+v4-forward-{native|schema}-zsuepJkY-1e0fafd-report.json. No latency pass claimed.

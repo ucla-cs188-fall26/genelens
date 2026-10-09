@@ -4,7 +4,19 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Latest runtime803a5cf memoizes the saved/viewed inspector GC statistic by DNA.
+Latest runtime1e0fafd uses allocation-free inspector GC counting. Node864/864
+pass5228.4069ms; build19.17s index-zsuepJkY/Scene-BsjiEFC0. Guard37734 strict34
+unique single passes, root-audited errors/duplicates0. Quiet35239 remains FAIL:
+40 actions completed but only39 native observations plus one censored-candidate
+Immersive-click-2. Studio-click-0 and Immersive-key-0 each48ms (upper52).
+No complete Immersive dock p95 claim. Schema100 complete gate0, feedback58.4/60ms,
+editRAF .993650794/.983974359;0timeouts/fallbackGETs. RTX3070TiLaptopD3D11,
+forwardcompact, diagnosticsOFF, firstsamplesretained. Root checked both gates.
+Reports v4-directgcguards-zsuepJkY-1e0fafd-part1/2-report.json and
+v4-forward-{native|schema}-zsuepJkY-1e0fafd-report.json. No acceptance rerun or
+reclassification of the missing observation as fast/pass. AC42 remains OPEN.
+
+Prior runtime803a5cf memoizes the saved/viewed inspector GC statistic by DNA.
 Node863/863 pass5247.7868ms; build19.41s, index-BAGwjyBz/Scene-C7oox5-i.
 Guard41860 strict34 unique single passes; root audited no duplicates/errors.
 Quiet80598 still FAIL: native40 typing48/48 upper52, docks32/32 (Studio/Immersive).
