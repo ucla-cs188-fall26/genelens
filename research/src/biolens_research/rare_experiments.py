@@ -1,6 +1,9 @@
 """Reproducible simulated benchmarks; all result rows arise from actual execution."""
 import argparse
 import json
+import hashlib
+import importlib.metadata
+import platform
 from pathlib import Path
 from dataclasses import replace,asdict
 from time import perf_counter
@@ -10,6 +13,19 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from .rare import RareConfig,generate,simulate,POLICIES,calibrate
+from .rare_evidence import MODEL_VERSION
+
+
+def experiment_provenance():
+    """Identify the executed scientific model, not merely the plot generator."""
+    names=['rare_experiments.py','rare.py','rare_evidence.py','rare_models.py','solver.py']
+    return {'model_version':MODEL_VERSION,
+        'source_sha256':{name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names},
+        'libraries':{name:importlib.metadata.version(name) for name in ['numpy','pandas','scipy','scikit-learn','pyomo','highspy','matplotlib']},
+        'python':platform.python_version(),'platform':platform.platform(),
+        'review_semantics':'A persistent latent threshold per case; failed completed reviews exhaust current cumulative evidence.',
+        'robust_radius_domain':'Remaining-evidence opportunity conditioned on prior completed reviews, not raw cumulative probability.',
+        'limitations':'Synthetic model and solver outcomes only; not clinical validation. Runtime depends on host and concurrent load.'}
 
 def plot_sweeps(frame,output,warm=None):
     keys=['capacity','cases','months','discovery_rate','uncertainty','clinical_weight','review_log_sigma','calibration_bias','robust_radius']
@@ -62,7 +78,7 @@ def run(output,config=None,quick=False):
     plot_sweeps(frame,output,warm)
     g=pd.concat(groups);g.pivot(index='group',columns='policy',values='expected_diagnoses').plot.bar(figsize=(12,5));plt.title('SIMULATED expected diagnoses by group');plt.tight_layout();plt.savefig(output/'rare_fairness.png',dpi=180);plt.close()
     start=perf_counter();large=generate(replace(cfg,cases=100000,months=60));pd.DataFrame([{'cases':100000,'months':60,'generation_seconds':perf_counter()-start,'probability_array_bytes':large.true_probability.nbytes+large.estimated_probability.nbytes,'evidence_events':len(large.evidence),'data_source':'SIMULATED'}]).to_csv(output/'rare_scale.csv',index=False)
-    (output/'rare_manifest.json').write_text(json.dumps({'configuration':asdict(cfg),'scenarios':[{'name':name,'config':asdict(c)} for name,c in scenarios],'data_source':'SIMULATED','forecast':'causal trend; no future evidence supplied','solver':'Pyomo appsi HiGHS','calibration':'independent seed +1000 training cohort'},indent=2))
+    (output/'rare_manifest.json').write_text(json.dumps({**experiment_provenance(),'configuration':asdict(cfg),'scenarios':[{'name':name,'config':asdict(c)} for name,c in scenarios],'data_source':'SIMULATED','forecast':'causal trend; no future evidence supplied','solver':'Pyomo appsi HiGHS','calibration':'independent seed +1000 training cohort'},indent=2))
     return frame
 
 def validate_warmstarts(output,config=None):
@@ -78,7 +94,7 @@ def validate_warmstarts(output,config=None):
             result=simulate(data,policy,c);row=result['metrics'];row.update(scenario=name,solver_warmstart=True);rows.append(row)
             print('warmstart',name,c.seed,policy,row['expected_benefit'],row['solver_failures'],flush=True)
     frame=pd.DataFrame(rows);frame.to_csv(output/'rare_warmstart.csv',index=False)
-    (output/'rare_warmstart_manifest.json').write_text(json.dumps({'data_source':'SIMULATED','base_configuration':asdict(cfg),'reference_seeds':[42,43,44],'additional_scenarios':{'scale_5000':{'cases':5000},'low_capacity':{'capacity':60}},'solver_warmstart':True},indent=2))
+    (output/'rare_warmstart_manifest.json').write_text(json.dumps({**experiment_provenance(),'data_source':'SIMULATED','base_configuration':asdict(cfg),'reference_seeds':[42,43,44],'additional_scenarios':{'scale_5000':{'cases':5000},'low_capacity':{'capacity':60}},'solver_warmstart':True},indent=2))
     ref=frame[frame.scenario=='reference'];ref.groupby('policy').expected_benefit.agg(['mean','std']).plot.bar(y='mean',yerr='std',legend=False,figsize=(7,4));plt.title('SIMULATED: three seeds, feasible MILP warm starts');plt.ylabel('Expected clinical benefit (mean ± SD)');plt.tight_layout();plt.savefig(output/'rare_replicates.png',dpi=180);plt.close()
     return frame
 
@@ -89,6 +105,7 @@ def audit_fairness(output,config=None):
     pd.DataFrame([result['metrics']]).to_csv(output/'rare_fairness_audit.csv',index=False)
     result['monthly'].to_csv(output/'rare_fairness_monthly.csv',index=False)
     result['groups'].to_csv(output/'rare_fairness_groups.csv',index=False)
+    (output/'rare_fairness_manifest.json').write_text(json.dumps({**experiment_provenance(),'data_source':'SIMULATED','configuration':asdict(cfg),'policy':'fair_milp'},indent=2))
     return result
 
 if __name__=='__main__':

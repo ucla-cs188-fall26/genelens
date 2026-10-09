@@ -715,3 +715,20 @@ Immutable git archive92f0e57 (runtime4b38aa3), built INSIDE its own snapshot:
     problems/v4/sustained-session-92f0e57.txt
   Coarse heap33100000bytes unchanged is not zero-allocation/leak proof.
   No competing builds/tests/profiles; no universal or all-day stability claim.
+
+Frozen40671f7 / index-uNK1uQDO / GenomeScene-UvXe_Jir:
+  Focused long-selection/editor/reverse/recovery/resume runner55970 completed
+  16/28passed,12failed before useful assertions at ambiguous fixture locators.
+  Long-selection helper matched both menu and toolbar Highlight interval;
+  updated invalid-base workflow exposed both lens and dock editor textareas.
+    test-results/v4-long-uNK1uQDO-40671f7-report.json
+  Authorized fixture correction scopes Highlight interval to opened Annotate
+  menu and original inline editor to its dock. No behavior/assertion changes.
+  Same frozen runtime corrected12 rerun11495 passed12/12 in25.4seconds.
+    test-results/v4-longfixed-uNK1uQDO-40671f7-report.json
+  Combined28unique focused cases pass across16original+12corrected; not a single
+  clean28 invocation. Full400-base forward/reverse replacement, native window
+  select-all, paste transaction boundaries, source/revision/strand guards,
+  preview reload/replay, invalid key correction and multiline reverse paste
+  passed. No native timing during concurrent scientific verification; no
+  runtime edits or four main screenshot changes by browser agent.
