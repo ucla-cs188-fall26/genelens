@@ -25,6 +25,14 @@ Assertions: exactly one saved edit per rejection/recovery phase; every attempt
 in that phase reuses its operation ID (2-12 attempts allowed including bounded
 automatic retries across reload). Rejection stays active through reload until
 deliberate Retry sync. This avoids assuming supported automatic retries absent.
+Socket lifetime is measured using real WebSocket.readyState per document epoch
+plus server-supplied presence peer connection IDs for the test user. Exactly one
+open transport and one server peer are required after reload and each cycle.
+Playwright cross-reload close-event records are retained as diagnostics, not
+treated as current readyState. A prior attempt counted two unclosed automation
+records across reload; that alone cannot distinguish a live duplicate from
+missing destroyed-document close callbacks. New diagnostics preserve that
+distinction without relaxing the one-live-connection requirement.
 No repeat saves
 or evidence fetches during the stable viewport loop; one live socket; manual
 parameters unchanged; no scientific submissions; usable recovered DNA editor.
