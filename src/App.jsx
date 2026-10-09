@@ -85,6 +85,7 @@ import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
 import { parseImport } from "../shared/import-format.js";
 import { projectExportState, projectFastaExport } from '../shared/project-fasta.js';
+import {hasPendingWorkingDraft,sceneAnalyses} from '../shared/scene-analysis-state.js';
 import { createProjectArchive, verifyProjectArchive } from "../shared/project-archive.js";
 import { viewAcknowledged } from "../shared/presentation-sync.js";
 import { referenceTile, referenceExcerpt } from "../shared/sequence-navigation.js";
@@ -367,11 +368,10 @@ export default function App() {
   }, [work?.id, user?.id, online]);
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
+  const draftPending = hasPendingWorkingDraft(localDraft,work);
   const sceneState = useMemo(()=>{
-    const selectedRun=activeAnalysis?.manifest?.workspaceId===work?.id?activeAnalysis:null;
-    const records=selectedRun?[{id:selectedRun.manifest.id,kind:selectedRun.manifest.module,result:selectedRun.result,manifest:selectedRun.manifest}]:state.analyses;
-    return {...state,analyses:records.filter(record=>record.manifest&&analysisCurrency(record.manifest,state)==='current')};
-  },[state,activeAnalysis,work?.id]);
+    return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,draftPending,historyIndex})};
+  },[state,activeAnalysis,work?.id,draftPending,historyIndex]);
   const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id);
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   useEffect(() => {
@@ -956,7 +956,6 @@ export default function App() {
     return () => element.removeEventListener("wheel", wheel);
   }, [work?.id]);
   const sourceData = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
-  const draftPending = Boolean(localDraft && work && localDraft.owner === work.id && localDraft.genome === work.state.genome && localDraft.chrom === work.state.chrom && localDraft.start === work.state.start && localDraft.sequence !== work.state.sequence);
   const transcriptSource = automaticResult?.source;
   const compatibleTranscript = work && !draftPending && historyIndex === null && automaticResult?.owner === work.id && transcriptSource?.domain === 'project' && transcriptSource.sequence === work.state.sequence && transcriptSource.revision === (work.state.sequenceRevision?.id || 'initial') && transcriptSource.start === work.state.start && transcriptSource.genome === work.state.genome && transcriptSource.chrom === work.state.chrom ? automaticResult.transcript : null;
   const evidenceProjection=useMemo(()=>({sourceData,state,historyIndex,draftPending,workspaceId:work?.id,analyses:sceneState.analyses,evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent}),[sourceData,state,historyIndex,draftPending,work?.id,sceneState.analyses,evidence.tracks,evidence.hasIntent]);
