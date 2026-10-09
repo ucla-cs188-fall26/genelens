@@ -78,9 +78,17 @@ AUT20 / AC20: own-run typed layers, safe proposals, old runs, no focus steal.
   Research inspection callback wired. Duplicate legacy/typed guide rendering fixed
   with overflow retained; complete tool-by-tool browser acceptance outstanding.
 AUT21 / AC21: verified structures with residue mappings and applicability.
-  Exact/fragment metadata exists; related alignments/internal missing residues outstanding.
+  Explicit validated gapped HSP correspondence and mmCIF coordinate availability
+  implemented. Chain/model/auth IDs, insertion codes and internal missing residues
+  retained; no offset-only correspondence or sequence-to-function inference.
+  Durable coordinate snapshots and checksummed archive sections implemented with
+  explicit raw-file omissions and offline fallback. Focused tests pass; HTTP/UI
+  integration across both layouts and all mapping edge cases remains to verify.
 AUT22 / AC22: immediate precise dependency invalidation and late-result ownership.
-  Supported keys exist; per-object dependency coverage/per-layer controls outstanding.
+  Independent layer controls, dependency identities, stale snapshot export and
+  error isolation implemented. Manual requests are transient/owner-scoped, not
+  replayed from stored settings. Per-object coverage and complete browser matrix
+  remain outstanding; new per-layer browser tests are running on8141b95.
 AUT23 / AC23: panel-independent durable job identity and separate cancel/stop.
   In progress: suspended discovery and stopped late completion fixed; dormant cache
   bounded without dropping active monitors. Observed durable status transitions now
@@ -136,6 +144,8 @@ Architecture 9.2: identity/input/dependencies/trigger/execution/applicability/co
 Architecture 9.3: prioritized deduplicated scheduling and distinct cancellation contracts.
 Architecture 9.4: coherent incremental invalidation/publish and reusable lineage.
 Architecture 9.5: per-layer Pause/Resume/Run now/why-this-result + accessible status.
+  Implemented for local motif/ORF/guide/primer/transcript layers; browser acceptance
+  pending. External source/tool coverage is not inferred from local-layer controls.
 Journeys 10.1-10.4: browse/annotate, edit/consequences, switch during jobs, old-locus run.
 Gates 1-5: all remain unproven pending relevant cases in BOTH layouts.
 Performance 12.2: final declared device/GPU/browser/viewport/DPR, source/dataset hashes,
