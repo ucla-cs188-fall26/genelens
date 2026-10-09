@@ -1,0 +1,31 @@
+AC43 mixed-session acceptance: e2e/v4-mixed-resource-recovery.spec.js
+
+One real-server scenario combines a rejected save, persisted draft reload,
+explicit idempotent retry, evidence-source outage and explicit recovery, forty
+alternating layouts, two repeatedly opened/closed panels, persisted user-owned
+motif input, actual collaboration sockets and actual WebGL context loss fallback.
+Only chromosome metadata and evidence responses are deterministic synthetic
+fixtures; one event rejection occurs before persistence. No scientific solver
+output or successful document save is mocked.
+
+Every tenth cycle repeats a failed save with exact local draft-content checks,
+explicit same-ID retry, and a fresh evidence outage/recovery. The initial draft
+also survives a real page reload. BIOLENS_MIXED_CYCLES configures the workload
+(minimum 24, default 40); elapsed duration is recorded, not artificially slept.
+
+Assertions: exactly one saved edit per two same-id submissions; no repeat saves
+or evidence fetches during the stable viewport loop; one live socket; manual
+parameters unchanged; no scientific submissions; usable recovered DNA editor.
+After three warmup cycles, active intervals stay within baseline+2, active
+timeouts within baseline+12, renderer geometries/textures/programs within +16.
+These finite regression ceilings allow asynchronous cleanup/normal UI timers;
+they are not a proof that every allocation is reclaimed. JSON samples attach
+heap observations, timer counts and GPU resource counts to the test report.
+
+Limits: native timers are instrumented without changing delays; browser-internal,
+worker and requestAnimationFrame scheduling is not counted. Heap is observed,
+not thresholded or forced-GC normalized. Stable viewport request reuse verifies
+no source retry loop, not internal tile-cache byte occupancy/eviction (covered
+separately by EvidenceCache unit tests). Forty mixed cycles are not an all-day
+session, exhaustive feature matrix, minimum-device benchmark or real-user pilot.
+Only actual execution by the coordinated browser runner can establish a pass.
