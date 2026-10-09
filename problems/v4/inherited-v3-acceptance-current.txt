@@ -108,9 +108,14 @@ A24: pointerType touch threshold, non-drag numeric pin and screen-space endpoint
 A25: visible fallback/dock behavior in spec2-immersive, actual WEBGL_lose_context
   in mixed test; compound failures verify pending drafts separately. Exact pending
   unsaved draft + collapsed dock + loss compound proof remains narrower.
-A26: capability catalog/discovery retains unsupported schemas; v4-evidence tests
-  pagination/hub-schema status/source selection. Assembly/alternate-contig exact
-  discovery fixture coverage should not be inferred from track pagination alone.
+A26: further direct source audit found chromosomes() removed every underscore-
+  named reference sequence. Corrected with retained discovery and a filterable,
+  paginated Reference sequences picker. Categories are explicitly name-inferred,
+  unknown/scaffold names remain discoverable. Two helper tests and one server
+  discovery/direct-alternate-address test pass; both-layout browser verification
+  is pending. See reference-sequence-discovery-fix.txt. Existing v4-evidence tests
+  separately cover unsupported tracks/pagination/hub-schema/source selection;
+  these do not establish arbitrary-assembly discovery or live provider coverage.
 
 Limits: no physical assistive-technology audit, real touchscreen certification,
 eight-participant formative pilot or agreed-minimum-device benchmark was performed

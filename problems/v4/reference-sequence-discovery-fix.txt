@@ -1,0 +1,25 @@
+Inherited A26 reference discovery correction, 2026-10-09
+
+Source audit found server/genome.js chromosomes() removed every name containing
+an underscore. This hid alternate, unplaced and unlocalized UCSC sequences before
+the browser could discover them. The earlier inherited audit understated this as
+only a verification gap; it is a corrected implementation defect.
+
+Discovery now retains all positive safe-integer-length reference entries.
+The navigation sidebar has a Reference sequences catalog, exact-name substring
+search, category filters and incremental 50-entry presentation. Opening an entry
+uses the existing reference-browse navigation path, not a new sequence load/edit.
+The picker is disabled in historical playback and for custom constructs.
+Categories are explicitly name-inferred, not authoritative assembly metadata;
+unrecognized names remain available as Other / scaffolds / unknown and All.
+The bounded 3D atlas remains a subset; the catalog provides access to all entries.
+
+Verification:
+ - Full Node suite 562/562 passed, 4481.0068ms (includes two category/filter tests).
+ - Subsequently added server discovery/cache/direct alternate-address test:1/1
+   passed25.3022ms test duration. Uses controlled upstream metadata, no live claim.
+ - Production build passed19.19s: index-snLlOBMm / GenomeScene-C1jOSpoB.
+ - Both-layout picker browser regression being authored; not yet verified.
+
+Does not establish arbitrary-assembly discovery, authoritative sequence-role
+metadata, physical-device usability, or support for every external track family.

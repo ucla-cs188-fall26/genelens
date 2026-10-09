@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import {referenceSequenceCatalog} from '../shared/reference-sequences.js';
 import { completeEvidence } from './evidence-completion.js';
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
@@ -172,10 +173,7 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
 }
 export async function chromosomes(genome) {
   const j = await ucsc("list/chromosomes", { genome: genomeId(genome) });
-  return Object.entries(j.chromosomes || {})
-    .filter(([k]) => !k.includes("_"))
-    .map(([name, size]) => ({ name, size }))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return referenceSequenceCatalog(j.chromosomes);
 }
 export function hubSource(hubUrl) {
   if(!hubUrl)return {};

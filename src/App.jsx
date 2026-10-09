@@ -8,6 +8,7 @@ import React, {
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
+import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import {
   Dna,
   BrainCircuit,
@@ -1592,6 +1593,10 @@ export default function App() {
                 "User-created sequence"}
             </small>
           </div>
+          <ReferenceSequencePicker key={state.genome} assembly={state.genome}
+            sequences={chromosomeAssembly===state.genome?chromosomes:[]}
+            disabled={historyIndex!==null || state.genome==='custom'}
+            onOpen={async sequence => {try {await navigate({chrom:sequence.name,start:0,end:sequence.size});} catch(error) {fail(error.message);}}}/>
           <div className="sidebar-section">
             <div className="sidebar-heading">
               <span className="eyebrow">ANNOTATION LAYERS</span>
