@@ -1,0 +1,24 @@
+Deferred layout focus ownership correction
+
+Full frozen72b census: Immersive optimization/primer parity failed because
+Run optimization was not focused. Screenshot showed Design navigation focused;
+the button was enabled in sampled assertion snapshots. No focus-event trace
+exists, so the original failure's exact cause is NOT proven.
+
+Source review found a concrete race: layout restoration schedules a RAF and
+allows an active BUTTON, while the focus listener ignores controls without an
+id/aria-label. A newer deliberate focus on the unlabeled Run button can therefore
+be overwritten by the old layout callback.
+
+The hook now records a focus generation for every non-layout focus event before
+descriptor filtering. Layout requests capture that generation and a unique
+request token. Deferred restoration requires both still match; later focus or a
+new layout request supersedes it. Normal layout-toggle restoration and existing
+typing/composition protections remain.
+
+Production hook mounted under installed React renderer, with controlled focus
+events/RAF delivery: four regression cases cover focus before and after effect
+scheduling, pointer-delayed switching, obsolete callbacks and intended restore.
+Combined with existing layout helper tests, root12/12 pass164.1838ms.
+This is hook-ordering evidence, not native browser/accessibility certification.
+Full suite/build and browser checks of this runtime change remain pending.

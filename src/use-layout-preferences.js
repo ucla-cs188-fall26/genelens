@@ -7,6 +7,7 @@ export function useLayoutPreferences(user, legacyView) {
   const [pending, setPending] = useState(null), [storageError, setStorageError] = useState('');
   const identity = useRef(null), pointers = useRef(new Set()), composing = useRef(false), requested = useRef(null);
   const pointerButtons=useRef(new Map());
+  const focusGeneration=useRef(0),focusRequest=useRef(null);
   const latest = useRef(value); latest.current = value;
   useEffect(() => {
     if (!user?.id || !legacyView || identity.current === `biolens:layout:${user.id}`) return;
@@ -14,6 +15,7 @@ export function useLayoutPreferences(user, legacyView) {
     const saved = readLocal(identity.current);
     const next = initialLayoutPreferences(saved, !user.newSession);
     if (!saved) Object.assign(next.arrangements.studio, splitPresentation(legacyView)[0]);
+    focusRequest.current={layout:next.layout,generation:focusGeneration.current};
     latest.current = next; setValue(next);
     try { localStorage.setItem(identity.current,JSON.stringify(next)); }
     catch { setStorageError('Layout preferences cannot be saved on this device.'); }
@@ -42,6 +44,7 @@ export function useLayoutPreferences(user, legacyView) {
   }, []);
   function requestLayout(layout) {
     if (!layoutNames.includes(layout)) return;
+    focusRequest.current={layout,generation:focusGeneration.current};
     requested.current = layout; setPending(layout); finishRef.current();
   }
   function setPresentation(patch) {
@@ -50,12 +53,17 @@ export function useLayoutPreferences(user, legacyView) {
   }
   const presentationRef=useRef(setPresentation);presentationRef.current=setPresentation;
   useEffect(()=>{
-    const focus=event=>{const node=event.target;if(!node?.getAttribute||node.closest('[aria-label="Workspace layout"]'))return;const label=node.getAttribute('aria-label'),descriptor=node.id?{kind:'id',value:node.id}:label?{kind:'label',value:label}:null;if(!descriptor||descriptor.value.length>200)return;const old=latest.current.arrangements[latest.current.layout].lastFocus;if(JSON.stringify(old)!==JSON.stringify(descriptor))presentationRef.current({lastFocus:descriptor});};
+    const focus=event=>{const node=event.target;if(!node?.getAttribute||node.closest('[aria-label="Workspace layout"]'))return;
+      // Every newer focus intent wins, including controls without a persisted
+      // descriptor. Do not let a deferred layout RAF steal an action button.
+      focusGeneration.current++;
+      const label=node.getAttribute('aria-label'),descriptor=node.id?{kind:'id',value:node.id}:label?{kind:'label',value:label}:null;if(!descriptor||descriptor.value.length>200)return;const old=latest.current.arrangements[latest.current.layout].lastFocus;if(JSON.stringify(old)!==JSON.stringify(descriptor))presentationRef.current({lastFocus:descriptor});};
     window.addEventListener('focusin',focus);return()=>window.removeEventListener('focusin',focus);
   },[]);
   const priorLayout=useRef(value.layout);
   useEffect(()=>{if(priorLayout.current===value.layout)return;priorLayout.current=value.layout;
-    const frame=requestAnimationFrame(()=>{const descriptor=latest.current.arrangements[value.layout].lastFocus;if(!descriptor)return;const node=descriptor.kind==='id'?document.getElementById(descriptor.value):[...document.querySelectorAll('[aria-label]')].find(node=>node.getAttribute('aria-label')===descriptor.value&&node.getClientRects().length);const active=document.activeElement;
+    const request=focusRequest.current;
+    const frame=requestAnimationFrame(()=>{if(!request||request!==focusRequest.current||request.layout!==value.layout||request.generation!==focusGeneration.current)return;const descriptor=latest.current.arrangements[value.layout].lastFocus;if(!descriptor)return;const node=descriptor.kind==='id'?document.getElementById(descriptor.value):[...document.querySelectorAll('[aria-label]')].find(node=>node.getAttribute('aria-label')===descriptor.value&&node.getClientRects().length);const active=document.activeElement;
       if(node&&mayRestoreLayoutFocus({composing:composing.current,activeTag:active?.tagName,contentEditable:active?.isContentEditable,targetVisible:!!node.getClientRects().length&&!node.closest('[hidden],[inert]')&&!node.disabled}))node.focus({preventScroll:true});
     });return()=>cancelAnimationFrame(frame);
   },[value.layout]);

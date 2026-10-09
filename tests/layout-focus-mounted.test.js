@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {useLayoutPreferences} from '../src/use-layout-preferences.js';
+
+// Actual production hook + installed React renderer. DOM focus notifications
+// and RAF delivery are controlled to prove ownership ordering; this is not a
+// claim about native browser accessibility or the original parity failure.
+async function mounted(run){
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const keys=['window','document','localStorage','requestAnimationFrame','cancelAnimationFrame'],originals=new Map(keys.map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
+ const listeners=new Map(),frames=new Map(),storage=new Map(),nodes=[];let counter=0,current;
+ const document={activeElement:null,getElementById:id=>nodes.find(node=>node.id===id),querySelectorAll:()=>nodes.filter(node=>node.label)};
+ const window={addEventListener:(name,fn)=>{if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn);},removeEventListener:(name,fn)=>listeners.get(name)?.delete(fn)};
+ const emit=(name,event)=>{for(const listener of listeners.get(name)||[])listener(event);};
+ const node=(id='',label=null,layout=false)=>{const value={id,label,tagName:'BUTTON',disabled:false,isContentEditable:false,getAttribute:key=>key==='aria-label'?label:null,closest:selector=>selector==='[aria-label="Workspace layout"]'&&layout?{}:null,getClientRects:()=>[{}],focus(){document.activeElement=value;emit('focusin',{target:value});}};nodes.push(value);return value;};
+ const saved=node('saved-design'),toggle=node('',null,true),action=node();
+ storage.set('biolens:layout:owner',JSON.stringify({layout:'studio',arrangements:{studio:{lastFocus:{kind:'id',value:'saved-design'}},immersive:{lastFocus:{kind:'id',value:'saved-design'}}}}));
+ Object.assign(globalThis,{window,document,localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},requestAnimationFrame:fn=>{const id=++counter;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
+ const canvas={width:20,height:20},root=createRoot(canvas),user={id:'owner'},legacy={};
+ function Harness(){current=useLayoutPreferences(user,legacy);return null;}
+ const flush=async()=>{const pending=[...frames.values()];frames.clear();await act(async()=>{for(const callback of pending)callback(0);});};
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  await act(async()=>root.render(React.createElement(Harness)));await flush();
+  await run({get current(){return current;},document,saved,toggle,action,emit,flush,frames});
+ }finally{await act(async()=>root.unmount());for(const [key,descriptor]of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
+}
+test('mounted layout restore cannot steal newer unlabeled action focus after RAF scheduled',()=>mounted(async f=>{
+ await act(async()=>{f.toggle.focus();f.current.requestLayout('immersive');});assert.ok(f.frames.size);
+ await act(async()=>f.action.focus());await f.flush();assert.equal(f.document.activeElement,f.action);
+}));
+test('mounted layout restore cannot steal focus acquired before layout effect schedules RAF',()=>mounted(async f=>{
+ await act(async()=>{f.toggle.focus();f.current.requestLayout('immersive');f.action.focus();});await f.flush();assert.equal(f.document.activeElement,f.action);
+}));
+test('mounted layout toggle focus still restores the saved destination control',()=>mounted(async f=>{
+ await act(async()=>{f.toggle.focus();f.current.requestLayout('immersive');});await f.flush();assert.equal(f.document.activeElement,f.saved);
+}));
+test('mounted pointer-delayed switch retains later focus intent and latest layout request',()=>mounted(async f=>{
+ await act(async()=>{f.toggle.focus();f.emit('pointerdown',{pointerId:1,buttons:1});f.current.requestLayout('immersive');});assert.equal(f.current.layout,'studio');
+ await act(async()=>f.action.focus());await act(async()=>f.emit('pointerup',{pointerId:1,buttons:0}));assert.equal(f.current.layout,'immersive');await f.flush();assert.equal(f.document.activeElement,f.action);
+ await act(async()=>{f.toggle.focus();f.current.requestLayout('studio');});const obsolete=[...f.frames.values()];
+ await act(async()=>f.current.requestLayout('immersive'));await act(async()=>{for(const callback of obsolete)callback(0);});assert.equal(f.document.activeElement,f.toggle);await f.flush();assert.equal(f.document.activeElement,f.saved);
+}));
