@@ -24,6 +24,14 @@ Focused helper and transcript mapping tests: 10 passing. New browser suite
 e2e/v4-primer-pair-selection.spec.js has four authored cases (both layouts,
 genomic and transcript), using real worker/server, exact target/submission
 counts, 2D colors, independent spliced segments, actual identified 3D rays,
-settings invalidation and failed-save draft invalidation. Browser execution is
-pending the sole runner; syntax checks are not acceptance evidence. These
+settings invalidation and failed-save draft invalidation. Initial execution
+61148 had2 passes/2 transcript disclosure-fixture failures. Test3f13edd reopens
+the exact refreshed candidate; rerun59010 had3 passes/1 failed ray observation.
+Test6d4d369 retains the exact three unobstructed identified-ray requirement in
+a bounded readiness poll with per-attempt evidence. Run77386 passed all4 on
+unchanged7050 runtime in20925.949ms; root checked each single actual pass.
+Immersive transcript required two observations after dock resize; all others
+passed first observation, with no dropped attempt records. Original failures
+remain preserved. Report: test-results/v4-primerpair-rays-BM44Nbww-7050a64-report.json.
+Broader66 regressions and quiet latency are still pending. These
 geometry-only predictions do not establish thermodynamics or specificity.
