@@ -25,7 +25,7 @@ async function mounted(run){
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Harness)));await flush();
   await run({get current(){return current;},document,saved,toggle,action,emit,flush,frames});
- }finally{await act(async()=>root.unmount());for(const [key,descriptor]of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
+ }finally{await act(async()=>root.unmount());assert.equal(frames.size,0,'unmount cancels deferred layout and focus frames');for(const [key,descriptor]of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 }
 test('mounted layout restore cannot steal newer unlabeled action focus after RAF scheduled',()=>mounted(async f=>{
  await act(async()=>{f.toggle.focus();f.current.requestLayout('immersive');});assert.ok(f.frames.size);
@@ -50,4 +50,16 @@ test('deferred layout rechecks newer gesture ownership and applies only latest r
  await act(async()=>f.emit('pointerdown',{pointerId:2,buttons:1}));await f.flush();assert.equal(f.current.layout,'studio');
  await act(async()=>{f.current.requestLayout('studio');f.current.requestLayout('immersive');f.emit('pointerup',{pointerId:2,buttons:0});});
  assert.equal(f.current.layout,'studio');await f.flush();assert.equal(f.current.layout,'immersive');
+}));
+
+test('composition completion waits for target handlers and respects a newer composition',()=>mounted(async f=>{
+ await act(async()=>{f.emit('compositionstart',{});f.current.requestLayout('immersive');f.emit('compositionend',{});});
+ assert.equal(f.current.layout,'studio');
+ await act(async()=>f.emit('compositionstart',{}));await f.flush();assert.equal(f.current.layout,'studio');
+ await act(async()=>f.emit('compositionend',{}));assert.equal(f.current.layout,'studio');await f.flush();assert.equal(f.current.layout,'immersive');
+}));
+
+test('unmount cancels a queued gesture-release layout frame',()=>mounted(async f=>{
+ await act(async()=>{f.emit('pointerdown',{pointerId:3,buttons:1});f.current.requestLayout('immersive');f.emit('pointerup',{pointerId:3,buttons:0});});
+ assert.equal(f.current.layout,'studio');assert.ok(f.frames.size,'release frame is pending before unmount');
 }));

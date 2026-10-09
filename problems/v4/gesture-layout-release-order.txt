@@ -23,3 +23,6 @@ microtasks, then changes on the frame; a newer active contact blocks that frame,
 and latest request wins after its release. Focus ownership checks still pass.
 Focused layout suites13/13 pass160.4308ms. Browser fix not yet verified; no new
 build or browser run while census92612 is active.
+
+Follow-up focused layout15/15 pass166.9954ms adds composition-end ordering,
+new-composition ownership, and explicit unmount cancellation of pending frames.
