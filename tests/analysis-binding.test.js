@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { changedInputFields, mergeLinkedFields, mergeLinkedDraft, codonContextBinding, selectedPrimerTarget, proposalApplicability } from '../shared/analysis-binding.js';
+import { changedInputFields, editedInputOwnership, mergeLinkedFields, mergeLinkedDraft, codonContextBinding, selectedPrimerTarget, proposalApplicability } from '../shared/analysis-binding.js';
 import { createAnalysisRun, finishAnalysisRun, analysisCurrency } from '../shared/analysis-run.js';
 
 test('codon binding clears inherited opposite input without inventing omitted fields',()=>{
@@ -28,6 +28,7 @@ test('non-object JSON remains an editable invalid draft instead of becoming deri
   for(const text of ['null','[]','"unfinished object"','17','false']){
     const owner={pattern:'user-supplied'},merged=mergeLinkedDraft(text,{sequence:'ACGT'},owner);
     assert.equal(merged.text,text);assert.equal(merged.ownership,owner);
+    assert.equal(editedInputOwnership('{"pattern":"AA"}',text,owner),owner);
   }
 });
 

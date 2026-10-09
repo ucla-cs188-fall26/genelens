@@ -1,5 +1,6 @@
 import {applyAction, mapSelectionAfterEdit, replay} from './model.js';
 import {sequenceRevision} from './coordinate-model.js';
+import {recordReferenceAnchor} from './record-reference-anchor.js';
 
 /** Private presentation recovery only: never emits a document command. */
 export function recoverResumeTarget(saved, workspace) {
@@ -16,11 +17,19 @@ export function recoverResumeTarget(saved, workspace) {
     if(saved.revision!==workspace.revision&&!saved.sequenceRevision)return unresolved('Legacy target lacks a sequence revision needed for safe remapping.');
     let range=saved.range?{...saved.range,kind:saved.range.start===saved.range.end?'boundary':'interval',domain:'project'}:null;
     const selected=saved.selected;
-    const reference=selected?.domain==='reference'||selected?.anchor?.domain==='reference';
+    const referenceAnchor=recordReferenceAnchor(selected);
+    const reference=selected?.domain==='reference'||selected?.anchor?.domain==='reference'||selected?.anchor?.coordinateDomain==='reference'||!!referenceAnchor;
+    if(reference&&selected?.anchor&&!referenceAnchor)return unresolved('Selected reference anchor is invalid; its immutable coordinates need review.');
     const foreign=selected&&(selected.genome&&selected.genome!==state.genome||selected.chrom&&selected.chrom!==state.chrom||selected.anchor?.assembly&&selected.anchor.assembly!==state.genome||selected.anchor?.contig&&selected.anchor.contig!==state.chrom);
     if(foreign&&!reference)return unresolved('Selected target belongs to a different source.');
-    let target=selected&&!reference?{start:selected.start-state.start,end:selected.end-state.start,kind:selected.start===selected.end?'boundary':'interval',domain:'project'}:null;
+    // Broker records retain source anchors while their visible fragments may
+    // follow a working construct. Explicit reference annotations remain fixed.
+    const projectedReference=referenceAnchor&&selected?.anchor?.coordinateDomain==='reference'&&!saved.browseLocation&&referenceAnchor.assembly===state.genome&&referenceAnchor.contig===state.chrom&&selected.start>=state.start&&selected.end<=state.start+state.sequence.length;
+    const independentReference=!!referenceAnchor&&!projectedReference;
+    let rangeRecovery=null;
+    let target=selected&&(!reference||projectedReference)?{start:selected.start-state.start,end:selected.end-state.start,kind:selected.start===selected.end?'boundary':'interval',domain:'project'}:null;
     const valid=t=>!t||Number.isSafeInteger(t.start)&&Number.isSafeInteger(t.end)&&t.start>=0&&t.end>=t.start&&t.end<=state.sequence.length;
+    if(!valid(range)&&independentReference){range=null;rangeRecovery={status:'unresolved',reason:'Prior working range is outside its recorded sequence.'};}
     if(!valid(range)||!valid(target))return unresolved('Saved project target is outside its recorded sequence.');
     const view=structuredClone(saved.view||{}),center=view.center-state.start;
     let focal=!saved.browseLocation&&Number.isFinite(center)&&center>=0&&center<=state.sequence.length?{kind:'boundary',domain:'project',start:Math.floor(center),end:Math.floor(center)}:null;
@@ -33,7 +42,10 @@ export function recoverResumeTarget(saved, workspace) {
       for(const [name,value] of [['range',range],['target',target],['focal',focal]]){
         if(!value)continue;
         const mapped=mapSelectionAfterEdit(value,state,event);
-        if(!mapped||mapped.mappingStatus==='partially-mapped')return unresolved(`The saved ${name} was removed or only partially survives.`);
+        if(!mapped||mapped.mappingStatus==='partially-mapped'){
+          if(name==='range'&&independentReference){range=null;rangeRecovery={status:'unresolved',reason:'Prior working range was removed or only partially survives.'};continue;}
+          return unresolved(`The saved ${name} was removed or only partially survives.`);
+        }
         if(name==='range')range=mapped;else if(name==='target')target=mapped;else focal=mapped;
       }
       state=applyAction(state,event);
@@ -42,8 +54,8 @@ export function recoverResumeTarget(saved, workspace) {
     if(focal)view.center=state.start+focal.start+fraction;
     // References are immutable coordinates. Project feature metadata is retained
     // as prior context, not re-certified scientific evidence for an edited locus.
-    const mappedSelected=selected?reference?structuredClone(selected):{...structuredClone(selected),start:state.start+target.start,end:state.start+target.end,anchor:target,resumeMapping:{status:later.some(e=>e.type==='edit'||e.type==='batch')?'mapped':'unchanged',priorRevision:saved.sequenceRevision,revision:sequenceRevision(state).id}}:null;
-    return {status:'resolved',range:range?{start:range.start,end:range.end}:null,selected:mappedSelected,view,priorContext};
+    const mappedSelected=selected?reference&&!projectedReference?structuredClone(selected):{...structuredClone(selected),start:state.start+target.start,end:state.start+target.end,...(projectedReference?{displayAnchor:target,referenceAnchor}:{anchor:target}),resumeMapping:{status:later.some(e=>e.type==='edit'||e.type==='batch')?'mapped':'unchanged',priorRevision:saved.sequenceRevision,revision:sequenceRevision(state).id}}:null;
+    return {status:'resolved',range:range?{start:range.start,end:range.end}:null,...(rangeRecovery?{rangeRecovery}:{}),selected:mappedSelected,view,priorContext};
   } catch { return unresolved('The saved target could not be mapped through recorded events.'); }
 }
 

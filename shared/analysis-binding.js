@@ -6,6 +6,7 @@ export function changedInputFields(previous, next) {
 }
 export function editedInputOwnership(previousText,nextText,ownership={},imported=false) {
   const next=JSON.parse(nextText);
+  if(!next||typeof next!=='object'||Array.isArray(next))return ownership;
   // A valid import does not depend on the abandoned draft being valid JSON.
   // Recovering a malformed manual draft also pins all supplied fields.
   let previous;

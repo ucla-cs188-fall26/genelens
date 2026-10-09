@@ -6,6 +6,7 @@ import { localXAtCoordinate } from "./scene-targets.js";
 import { scenePopupBounds,scenePopupObstacles } from "./scene-popup.js";
 import { placeContextCards, interactionEnvelope } from '../shared/adaptive-presentation.js';
 import {placedCard,normalizedCardPosition} from '../shared/layout-preferences.js';
+import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
 
 export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly}){
   const {camera}=useThree();
@@ -70,8 +71,8 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     if(leader.current){leader.current.style.display=anchorAvailable?"":"none";leader.current.setAttribute("x1",String(Math.max(0,Math.min(size.width,x))));leader.current.setAttribute("y1",String(Math.max(0,Math.min(size.height,y))));leader.current.setAttribute("x2",String(Math.max(target.left,Math.min(target.left+target.width,x))));leader.current.setAttribute("y2",String(Math.max(target.top,Math.min(target.top+target.height,y))));}
   });
   if(!record)return null;
-  const projectAnchor=record.anchor?.domain==="project"?record.anchor:null;
-  const referenceAnchor=record.anchor?.domain==="reference"?record.anchor:null;
+  const projectAnchor=record.displayAnchor?.domain==='project'?record.displayAnchor:record.anchor?.domain==="project"?record.anchor:null;
+  const referenceAnchor=recordReferenceAnchor(record);
   const displayStart=projectAnchor?.start??record.start,displayEnd=projectAnchor?.end??record.end;
   return <Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} zIndexRange={[20,15]} style={{pointerEvents:"none"}}>
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>

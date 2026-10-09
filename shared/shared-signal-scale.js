@@ -6,6 +6,9 @@ export function declaredSignalUnits(track){
   const units=value.trim();
   return !units||/^(unknown|unspecified|unavailable|n\/?a|none|arbitrary|arbitrary units|a\.?u\.?)$/i.test(units)?null:units;
 }
+/** Automatic geometry never establishes cross-source comparability. Explicit
+ * user-approved locks already travel with each track and remain untouched. */
+export function independentSignalScales(tracks){return tracks.map(track=>track.sharedScale?{...track,sharedScale:false}:track);}
 export function signalScaleGroups(tracks){
   const groups=new Map();for(const track of tracks){const units=declaredSignalUnits(track);if(!units)continue;const group=groups.get(units)||[];group.push(track);groups.set(units,group);}
   return [...groups].filter(([,tracks])=>tracks.length>=2).map(([units,tracks])=>({units,tracks}));

@@ -57,11 +57,24 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   const calibrationBefore=await calibrate('Calibrate before workload');
   const cpuInstrumented=process.env.BIOLENS_CPU_PROFILE==='1';
   let profiler=null,profileStarted=false,clockAnchor=null;
+  async function cpuClockMarker(phase){
+    return page.evaluate(phase=>{
+      function holdMarker(){const until=performance.now()+20;while(performance.now()<until){} }
+      function biolensCpuClockBeforeWorkload(){holdMarker();}
+      function biolensCpuClockAfterWorkload(){holdMarker();}
+      const functionName=phase==='before'?'biolensCpuClockBeforeWorkload':'biolensCpuClockAfterWorkload';
+      const browserBeforeMs=performance.now();
+      if(phase==='before')biolensCpuClockBeforeWorkload();else biolensCpuClockAfterWorkload();
+      const browserAfterMs=performance.now();
+      return {phase,functionName,browserBeforeMs,browserAfterMs};
+    },phase);
+  }
   if(cpuInstrumented){
     profiler=await page.context().newCDPSession(page);await profiler.send('Profiler.enable');await profiler.send('Profiler.setSamplingInterval',{interval:1000});
     clockAnchor={browserBeforeStartMs:await page.evaluate(()=>performance.now())};
     await profiler.send('Profiler.start');profileStarted=true;
     clockAnchor.browserAfterStartMs=await page.evaluate(()=>performance.now());
+    clockAnchor.markers=[await cpuClockMarker('before')];
   }
   try {
   async function begin(op){await page.evaluate(op=>{const b=window.eventTimingBench;b.active={...op,events:[],began:performance.now(),visibleVerified:false};b.operations.push(b.active);},op);}
@@ -93,6 +106,7 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
       await end();
     }
   }
+  if(profileStarted)clockAnchor.markers.push(await cpuClockMarker('after'));
   const calibrationAfter=await calibrate('Calibrate after workload');
   if(profileStarted){
     clockAnchor.browserBeforeStopMs=await page.evaluate(()=>performance.now());
@@ -115,7 +129,7 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
     return {layout,kind,expected:10,completed:samples.filter(o=>o.visibleVerified).length,observed:observed.length,censoredCandidates:samples.filter(o=>o.status==='censored-candidate').length,missing:samples.filter(o=>o.status==='missing').length,unsupported:samples.filter(o=>o.status==='unsupported').length,observedOnlyP95Ms:p95,thresholdMs:50,verdict:observed.length!==10?'inconclusive':p95+4<50?'met':p95-4>=50?'missed':'quantization-overlaps-target'};
   }));
   const report={browser:browser.version(),fixtureIdentity,device:data.device,assets:data.assets,calibrationBefore,calibrationAfter,reports,operations,scientific,unexpected,errors,scope:{bases:100000,genes:400,signals:2000,profiles:5,cache:'warm default five JASPAR profiles',acknowledgments:'mocked workspace API',localScience:'real worker',externalScientificSubmissions:0,minimumDeviceCertification:false},limitations:'Event Timing rendering-update estimate, not GPU presentation or asynchronous local-result completion. 8ms quantization; threshold16ms. Unreported events are candidates for censoring, never counted as fast. Continuous wheel/pointermove excluded. Calibration busy-wait excluded from workload.'};
-  if(cpuInstrumented)report.cpuInstrumentation={enabled:true,samplingIntervalUs:1000,clockAnchor,targetCertification:false,warning:'Profiling changes timing; this run is diagnostic only. Browser/profile alignment is bounded by before/after brackets, not an exact shared-clock timestamp.'};
+  if(cpuInstrumented)report.cpuInstrumentation={enabled:true,samplingIntervalUs:1000,clockAnchor,targetCertification:false,warning:'Profiling and two 20ms named clock markers change timing; diagnostic only. Markers occur outside measured operations. CDP brackets remain the fallback if named stack samples are absent or inconsistent; no exact shared-clock timestamp is claimed.'};
   await testInfo.attach('event-timing-observations',{body:Buffer.from(JSON.stringify(report)),contentType:'application/json'});
   console.log('AUT42_EVENT_TIMING '+JSON.stringify(report));
   expect(operations).toHaveLength(40);expect(operations.every(op=>op.visibleVerified&&op.events.length===1&&op.events[0].trusted)).toBe(true);

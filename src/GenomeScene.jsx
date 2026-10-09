@@ -12,6 +12,7 @@ import { guideReferenceMatch } from '../shared/guide-geometry.js';
 import { displayedGuideComplexes, withoutDisplayedGuideSites } from '../shared/guide-presentation.js';
 import { isSignalTrack, projectSignal, projectIntervals, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
 import { evidenceCoverageLabel } from '../shared/evidence.js';
+import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
@@ -65,9 +66,9 @@ function OverflowChoice({records,label,onSelect,onNavigate}){
 function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const [pinned,setPinned]=useState([]);
   const scaled=useMemo(()=>{
-    const groups=new Map();
-    for(const track of tracks)if(track.signal&&track.units&&!track.scaleLock){const key=`${track.kind}:${track.units}:${track.transform||"linear"}`;groups.set(key,Math.max(groups.get(key)||0,track.maximum||0));}
-    return tracks.map(track=>track.signal&&track.units&&!track.scaleLock?{...track,maximum:groups.get(`${track.kind}:${track.units}:${track.transform||"linear"}`),sharedScale:true}:track);
+    // Automatic axes are independent. Explicit comparison commands persist
+    // validated scaleLock values; matching names/units do not request sharing.
+    return independentSignalScales(tracks);
   },[tracks]);
   const active=scaled.find(track=>track.id===selectedFeature?.track);
   const defaultTracks=(active?[active,...scaled.filter(track=>track!==active)]:scaled).slice(0,3);

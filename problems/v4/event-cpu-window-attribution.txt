@@ -1,0 +1,49 @@
+Event-window CPU attribution, 2026-10-09
+
+Input: test-results/v4-eventcpu-BmzqTjeZ-df006b6-report.json
+Frozen runtime2e60e0d, source/testdf006b6, index-BmzqTjeZ.
+Reproduce read-only:
+node problems/v4/attribute-event-cpu.mjs <report path>
+
+The profiler and browser clocks are not assumed identical. Start brackets span
+87.3ms; stop brackets27.6ms. Their constant-offset intersection is
+[450106046.811,450106074.411]ms, still27.6ms wide. No midpoint is selected as
+the true offset. A contradictory intersection would reject attribution.
+
+For each layout/type, ten measured Event Timing windows run from trusted event
+start to rendering-update duration, allowing +/-4ms duration quantization.
+Sample timestamps map to browser-time intervals. A sample is certain only when
+the entire interval fits within a window's lower-duration bound, and possible
+when it overlaps an upper-duration window. Reported sample weights use preceding
+CPU sample deltas, so they are NOT rigorous lower/upper function execution times,
+statistical confidence bounds, or per-operation latency decompositions.
+
+Keyboard window results (10 operations each; milliseconds of self sample weight):
+                                   Studio certain/possible  Immersive certain/possible
+All frames                         52.205 /684.746           8.023 /639.325
+App xx, index279:90337               2.592 /27.018            0     /34.780
+Idle                                0     /263.963           0     /274.951
+Program                             0     /90.328            1.151 /84.090
+GC                                  4.109 /15.949            0     /11.183
+O1 automatic key, index270:94455     not top16                0     /14.123
+localStorage setItem               not top16                1.478 /13.790
+
+Compiled-source inspection identifies xx as the App component and O1 as a
+JSON.stringify wrapper around the automatic-work key plus layer settings.
+Hy at index270:93636 serializes the scientific work key containing sequence,
+reference, mapped segments and source metadata. It has0/8.941ms Studio possible
+keyboard-window weight. These locations are leads for independent source
+profiling, not proof that any single component explains the96/88ms quiet p95.
+
+Dock windows have zero certainly-in-window sample weight because27.6ms clock
+uncertainty plus duration quantization consumes their short interiors. Their
+possible weights are474.783ms Studio and479.409ms Immersive across10 operations;
+App possible weights19.739/17.102ms. Those possible totals must not be mistaken
+for actual dock execution times.
+
+Automation query/ARIA frames remain inside some possible windows. Idle/program
+time dominates broad possible ranges. The whole-profile App127.648ms cannot be
+attributed wholesale to typing; operation-window attribution is much narrower.
+Asynchronous worker CPU is absent. This diagnostic cannot resolve precise
+causality at the50ms target; tighter clock anchoring and browser rendering traces
+would be needed for finer decomposition. Instrumented latency is not certification.
