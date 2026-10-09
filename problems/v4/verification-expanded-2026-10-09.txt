@@ -1104,3 +1104,40 @@ Compact codec checkpoint b437c50
     test-results/v4-eventtiming-CTV_Zb6J-b437c50-report.json
   Root/jobs quiet window clearance sent only after terminal; corrected schema2
   measurement remains pending separately from these completed functional checks.
+
+Schema2 corrected scope checkpoint ca50d44
+  Exact ca50d44 archive with index-Bga0_gJw / GenomeScene-DpeobN2D /
+  TrainingPanel-_APqBWWO, both dependency junctions. Root632Node tests passed;
+  build18.98seconds. Native quiet measurement29469 exited1 after61.264seconds.
+  Studio-before-pan attachment records40 complete edit/selection/layout windows;
+  corrected inward pan passes earlier boundary precondition. Later first
+  Immersive edit fails exactDNA expectation: expected and received100000bp differ
+  only at0(expectedT,receivedA) and140(expectedA,receivedT). The native editor
+  is at the panned viewport140 while fixture still assumes document0.
+  Original failure retained; no complete100-window report or valid budget
+  verdict exists from this attempt. Jobs investigating explicit fixture reset
+  without changing exact sequence assertions. Quiet clearance sent at terminal.
+    test-results/v4-schema2-Bga0_gJw-ca50d44-report.json
+
+Governor checkpoint db464f1
+  Exact db464f1 source, index-CJiEwO_F / GenomeScene-dRibhgeF /
+  TrainingPanel-DiQdz-dG. Governor renderer/camera/graphics smoke12792 passed
+  11/11 in28.3seconds, including actual context loss and maximum-dock recovery.
+    test-results/v4-governor-CJiEwO_F-db464f1-report.json
+  Quiet uninstrumented native5108 sampling1pass15.5seconds; strictgate EXIT1:
+  Studio typing64ms upper68, Immersive120ms upper124; dockgroups pass.
+    test-results/v4-eventtiming-CJiEwO_F-db464f1-report.json
+  Test-only72e9445 benchmark and native-target helper copied into this frozen
+  runtime: derives exact canonical native-window interval rather than assuming
+  global0 after pan. No runtime or expectedDNA assertion weakened.
+  Quiet schema2 session3200 sampling1pass54.5seconds,100 complete operation
+  statuses and40 exact authored edits; five committed requested profiles and
+  499900 modelwindows. Standalone local budget EXIT1: edit RAF<=33ms fractions
+  Studio0.8773 and Immersive0.8700, below0.95. Observed feedback p95 values
+  124.2/106.1ms are not valid certified distributions: baseline priorRevision is
+  null in some operations, correctly causing identity-provenance validation
+  failure. Complete statuses must not be relabeled as100 valid gated samples.
+  Probe386calls~17ms total; sampledheap26MB constant is not leak certification.
+  Both raw evidence and failed gate retained; jobs investigates prior identity
+  capture before further measurement. Quiet clearance sent at terminal.
+    test-results/v4-schema2-CJiEwO_F-db464f1-report.json
