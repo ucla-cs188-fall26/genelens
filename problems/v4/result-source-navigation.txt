@@ -36,5 +36,24 @@ unrelated to the captured construct cannot acquire a genomic location. Original
 snapshot helper adds its own validated-result target checks. Workspace change
 closes stored inspection; returning later does not resurrect its modal. Current
 project framing uses one view event, no load/edit command. New reference-source
-browser cases (both layouts) and separate snapshot browser cases are authored;
-they have not yet been run on this runtime.
+browser cases (both layouts) and separate snapshot browser cases are authored.
+
+Integration verification chronology (not a complete acceptance claim)
+- Runtime5ae8dc4: root full Node824/824 pass5298.4332ms; build exit0 in18.62s,
+  index-BbT535KB / Scene-CmiIhynf. Snapshot test195c848 strengthens coverage to
+  both layouts with/without failed-save drafts, actual identified 3D rays,
+  exact retained draft bytes/selection and zero document events/POSTs.
+- Reference2 failed fixture construction: simulation example has no cases
+  array. Test9d32571 supplies the explicit source-context item without inventing
+  cohort data. Next run failed ambiguous Research prototypes locator; test
+  7e5ceff scopes the normal click to the opened Tools menu. Assertions retained.
+- Snapshot4 run89866 failed real repeated null.querySelectorAll errors after
+  preceding geometry/draft/document preservation checks. SceneAnnotations
+  requires a .scene ancestor; the embedded snapshot lacked it. Runtime72b4ee1
+  supplies that ancestor plus explicit data-scene-popup-root isolation, so
+  background dock/inspector/chrome cannot affect snapshot card placement.
+  Main workspace popup behavior is preserved; focused11 tests pass85.785ms.
+- Runtime72b4ee1: full Node826/826 pass5151.5422ms; root build exit0 in19.27s,
+  index-C4pS-BvV / Scene-B_DGYvAi / Training-JpcbybKl / worker-CkMqzMwD.
+  New6 real-browser rerun and full functional census remain pending. Original
+  failed reports are preserved; no failure has been relabeled a pass.
