@@ -2,7 +2,7 @@ import path from "node:path";
 import { createWorkspacePersistence } from './workspace-persistence.js';
 const dir = path.resolve(process.env.BIOLENS_DATA || "data");
 export let db = { users: {}, sessions: {}, workspaces: {} };
-const presentationTypes = new Set(['view', 'selection', 'overlay']);
+const presentationTypes = new Set(['view', 'selection', 'overlay', 'browse']);
 const historyIndexes = new WeakMap();
 /** Separate stream indexes retain legacy total ordering and payloads for deterministic replay. */
 export function indexWorkspaceHistory(workspace) {

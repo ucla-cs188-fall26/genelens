@@ -1,6 +1,17 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {projectSignal,isSignalTrack,signalMaximum,normalizedSignal} from "../src/track-projection.js";
+import {projectSignal,isSignalTrack,signalMaximum,normalizedSignal,lockedSignalRange,signalScaleLabel} from "../src/track-projection.js";
+test('declared scale lock survives changing viewport extrema and preserves zero and missing semantics', () => {
+  const track = { scaleLock: [-2, 4] };
+  assert.equal(signalMaximum([{value:100}], track), 4);
+  assert.equal(signalMaximum([{value:.1}], track), 4);
+  assert.equal(normalizedSignal(-100, 4, track), -.5);
+  assert.equal(normalizedSignal(100, 4, track), 1);
+  assert.equal(normalizedSignal(0, 4, track), 0);
+  assert.equal(normalizedSignal(null, 4, track), null);
+  assert.match(signalScaleLabel(track, 4), /locked/);
+  for (const scaleLock of [[4,2],[1,4],[-4,-2],[0,0],[0,Infinity]]) assert.equal(lockedSignalRange({scaleLock}), null);
+});
 test("dense signal projection spans the complete viewport and retains exact source records",()=>{
   const features=Array.from({length:2000},(_,index)=>({start:index/20,end:(index+1)/20,value:index,name:"feature-"+index}));
   const projected=projectSignal(features,0,100,160);

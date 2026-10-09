@@ -1,8 +1,9 @@
 import {normalizeEvidence,recordFingerprint} from './evidence.js';
 import { applyAction, initialState } from './model.js';
 import { createReferenceAnchor } from './coordinate-model.js';
+import { browseLocation } from './browsing.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','project'];
-export const PROJECT_EVENT_TYPES = new Set(['bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
+export const PROJECT_EVENT_TYPES = new Set(['browse','bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
 function safeJson(value,depth=0,budget={nodes:0}){
   if(++budget.nodes>1_000_000||depth>48)fail('Project exceeds the supported object budget.');
@@ -35,6 +36,7 @@ export function validateProjectBundle(bundle){
     }
   }
   const hydrated = { ...initialState(), ...state };
+  if (state.browseLocation) browseLocation(state.browseLocation);
   if(state.view!==undefined){
     if(!state.view||typeof state.view!=='object'||Array.isArray(state.view))fail('Invalid project view.');
     if(state.view.span!==undefined&&(!Number.isFinite(state.view.span)||state.view.span<12||state.view.span>5e9))fail('Invalid project view span.');

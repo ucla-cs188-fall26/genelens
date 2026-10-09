@@ -1,0 +1,33 @@
+import { canonicalInput } from './analysis-run.js';
+
+export function changedInputFields(previous, next) {
+  if (!previous || !next || Array.isArray(next) || typeof next !== 'object') return [];
+  return [...new Set([...Object.keys(previous), ...Object.keys(next)])].filter(key => canonicalInput(previous[key]) !== canonicalInput(next[key]));
+}
+export function mergeLinkedFields(input, derived, ownership = {}) {
+  const values = { ...input }, states = { ...ownership };
+  for (const [key, value] of Object.entries(derived)) {
+    if (states[key] === 'user-supplied') continue;
+    values[key] = structuredClone(value);
+    states[key] = 'linked';
+  }
+  for (const key of Object.keys(values)) states[key] ||= 'defaulted';
+  return { values, ownership: states };
+}
+export function selectedPrimerTarget(sequence, selection) {
+  const length = sequence?.length || 0;
+  if (!Number.isSafeInteger(selection?.start) || !Number.isSafeInteger(selection?.end) || selection.start < 0 || selection.end <= selection.start || selection.end > length) return null;
+  return { id: 'selected-target', start: selection.start, end: selection.end };
+}
+export function codonContextBinding(transcript,ownership={}) {
+  if(ownership.protein==='user-supplied')return {derived:ownership.sequence==='user-supplied'?{}:{sequence:''},status:'User-supplied protein is pinned and is the codon objective; no transcript CDS is substituted.'};
+  if(ownership.sequence==='user-supplied')return {derived:{protein:''},status:'User-supplied CDS is pinned; inherited example protein cleared so the solver translates this CDS.'};
+  if(transcript?.status==='ready'&&transcript.cds?.length&&transcript.protein?.length&&!transcript.incompleteCodon)return {derived:{sequence:transcript.cds,protein:transcript.protein},status:'CDS and translated protein linked to the selected annotated transcript, Standard genetic code; review constraints before optimizing.'};
+  return {derived:Object.fromEntries(['sequence','protein'].filter(key=>ownership[key]==='linked').map(key=>[key,''])),status:'Choose a complete coding interpretation before supplying a CDS; arbitrary genomic DNA is not automatically translated.'};
+}
+export function proposalApplicability(run, state) {
+  if (!run?.source) return { applicable: false, reason: 'No verified working-sequence input. Open as a separate construct.' };
+  if (run.source.assembly !== state.genome || run.source.contig !== state.chrom || run.source.start0 !== state.start || run.source.sequence !== state.sequence || (run.source.revision && run.source.revision!==state.sequenceRevision?.id))
+    return { applicable: false, reason: 'The working sequence changed. Keep the candidate separate or revalidate against the current construct.' };
+  return { applicable: true, reason: 'Matches the original sequence; application still requires your explicit command.' };
+}

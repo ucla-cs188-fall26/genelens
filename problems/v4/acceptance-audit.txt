@@ -1,0 +1,156 @@
+BioLens v4 implementation acceptance audit
+Date: 2026-10-09 UTC (2026-10-08 Pacific)
+Scope: read-only review of this branch against specs/v4/biolens-automation-and-layout-spec-v4.txt.
+This is not a declaration that all 44 acceptance cases or the entire specification pass.
+Runtime code was still being integrated during review. Full-suite results must be recorded separately after the final build.
+
+IMPLEMENTED CONTRACTS AND BOUNDED COVERAGE
+
+1. Browsing versus working DNA (AUT03, AC03/37)
+   shared/browsing.js and the browse model event keep working sequence, reference,
+   revision, annotations and selection distinct from reference browsing location.
+   Explicit opening creates another workspace; ordinary search does not replace DNA.
+   Browser coverage exercises edited A -> reference B -> A, reference-only editing
+   restrictions, chromosome navigation and explicit new-construct opening.
+   This is not a multi-construct document database: separate constructs are separate
+   workspaces. Arbitrary imported rearrangements still depend on supported coordinate maps.
+
+2. Evidence continuity and completeness (AUT04-07, AC04-07)
+   Persistent intent preserves selected source/sample/scale settings across viewport
+   requests. Supported tracks remain represented during loading/failure. The core
+   preset uses reference genes and conservation, not an invented tissue assay.
+   Unsupported source formats remain discoverable with adapter reasons.
+   UCSC requests are paced across this server process, coalesced and cached. Transport
+   retries are bounded. Capped queries subdivide twice (maximum seven page requests);
+   unresolved caps and child failures remain partial rather than claiming completeness.
+   Distinct co-located records survive; overlapping identical rows use fingerprint and
+   occurrence multiplicity because many sources do not supply stable record IDs.
+   Signed signal, missing versus zero and explicit zero-crossing scale locks are shared
+   by 2D/3D projection; clipped rendering does not overwrite source values.
+
+3. Imports (AUT08, AC08)
+   FASTA staging keeps records separate, retains IUPAC ambiguity and reports invalid
+   symbols. New-DNA multi-record import creates named workspaces, not concatenation.
+   Existing BED/GFF3/GTF/project paths retain declared coordinate conventions and
+   require unresolved assembly/mapping review. This is not every genomic file format.
+
+4. Shared layouts (LAY01-10, AC28-36)
+   A local Studio/Immersive preference and per-layout arrangements sit outside the
+   document. The same canvas/editor instances remain mounted. Migration, explicit
+   switching, composition and pointer barriers have dedicated browser coverage.
+   Layout changes create no DNA event or duplicate scientific submission.
+   Native draft ownership and temporary rendering fallback have dedicated code paths.
+   Both presentations reuse scientific components rather than separate implementations.
+
+5. Local context (AUT13-18)
+   Worker-backed bounded summaries, exact/profile motif matching, ORF candidates,
+   SpCas9 guide candidates, primer geometry, complete genePred CDS assembly and
+   draft consequences use explicit source identities. Missing sequence, caps,
+   ambiguity, unsupported genetic codes and uncertain splice outcomes are labeled.
+   Reference motif scans retrieve a bounded halo; transcript completion may fetch
+   missing CDS segments without replacing working DNA. Results are invalidated by
+   input identity and do not become current just because a panel/layout changes.
+   Motif background probabilities and profile thresholds are configurable, validated,
+   persisted and included in cache identity and saved-hit provenance. Invalid settings
+   withhold current results. Saved hits retain bounded provenance and a SHA-256 source
+   identity rather than duplicating full sequences in every annotation.
+
+6. Jobs, input ownership and recorded runs (AUT19/22-24/27)
+   Linked/user-supplied analysis fields, immutable input snapshots, saved run outputs,
+   workspace-owned job monitoring and server-side reservation/idempotence foundations
+   exist. AF3, protein similarity and training retain their provider/job identities.
+   Imported scientific datasets are not generated from a selected gene.
+   Computation policy reservation is bounded to an exact input hash, provider,
+   operation, user, expiry, run count and concurrency count.
+   Sequence-producing optimization results prepare an immutable comparison and
+   explicit application/open-separately commands. Application requires matching
+   workspace, source revision/content and whole-construct input, no pending draft,
+   and (for codon designs) supported translation consistency. Composite CDS and
+   stale candidates can be opened separately, never blindly inserted across introns.
+   Known motif and primer outputs have verified typed spatial layers, including both
+   oriented primer sites and the amplicon. Rendering caps do not discard run outputs.
+   Protein preparation removes only a terminal translation stop from the amino-acid
+   chain; the original stop-codon mapping remains. Explicit validated accession
+   metadata can trigger lookup. Exact protein identity supports reported structure
+   fragment bounds, mapped residues and unavailable ranges without invented alignment.
+
+SUBSTANTIAL REMAINING LIMITATIONS / NOT FULLY SATISFIED
+
+A. Broad data discovery and scientific source catalogs (AUT04-07)
+   No general external hub ingestion, comprehensive schema adapter suite, or complete
+   task/sample preset catalog. Supported assembly choices remain restricted.
+   Evidence requests cover at most the central 1 Mb at broad scale and explicitly
+   report partial viewport coverage; this is not full chromosome-resolution access
+   to every enabled remote signal. Bounded subdivision cannot guarantee completion.
+   Cache invalidation is not a universal immutable source-release/version service.
+   Cross-server-process request pacing and source quotas are not provided.
+
+B. Regulatory motif science (AUT13, AC13)
+   Built-in human consensus examples are explicitly not a JASPAR library. Imported
+   versioned PFM/profile collections are supported, but there is no bundled complete
+   curated regulatory collection or independent FIMO-equivalence validation.
+   Profile log-odds use declared background/count pseudocounts; p-values, q-values and
+   scope-wide multiple-testing estimates are not computed and are not implied.
+   Bounded scans currently rescan supplied inputs after changes; no guarantee of
+   optimal edit-local incremental recomputation or global reference-genome coverage.
+   A 99-base halo supports the bounded <=100-base motif engine, not arbitrary models.
+
+C. Translation and consequences (AUT14-16, AC14-16)
+   ORFs support Standard code 1, linear sequence and ATG starts. Alternate genetic
+   codes, circular templates and more general initiation rules are unsupported.
+   CDS translation supports the implemented complete genePred interpretation;
+   partial CDS/unsupported codes remain unresolved. GFF phase semantics, complex
+   transcript inference, all splice products and exhaustive isoform consequence
+   interpretation are not a full annotation/variant-effect engine.
+   Reference completion is bounded to 64 segments / 100 kb. It uses source responses
+   and identity checks, not a provider-enforced immutable release transaction.
+   Unphased variant alternatives are not combined; no general phased-variant or
+   uncertain-haplotype inference is implemented. Splice overlap is not splice prediction.
+
+D. Guides and primers (AUT17-18)
+   Automatic guides are SpCas9 20-base NGG candidates only, not a generalized nuclease
+   catalog, genome-wide specificity search or validated activity score.
+   Primer automation is bounded genomic geometry, not a thermodynamic/dimer engine,
+   assay validation or complete transcript-template product designer.
+
+E. Result handoffs and protein context (AUT20-21)
+   Not every registered research/optimization output has a typed spatial adapter or
+   an automatically prepared, validated DNA proposal/difference workflow. Nonspatial
+   results remain tables/reports. Full parity needs tool-by-tool acceptance evidence.
+   AFDB metadata lookup uses verified accession when supplied; exact-sequence versus
+   reference-only labeling avoids claiming an edited prediction. Exact-identity CDS
+   maps and reported fragment bounds are supported, but this is not a full structure
+   renderer or related-protein alignment adapter. Internal missing structure residues
+   require richer provider data and are not inferred from fragment endpoints.
+
+F. Freshness architecture and recovery (AUT22-27)
+   Implemented dependency keys cover supported local contexts and recorded runs, not
+   a universal dependency DAG for every transcript/source/model/sample/result object.
+   Local draft persistence and retry paths are bounded by browser storage availability.
+   Not all combinations of disconnected collaboration, two failed edits, composition,
+   pending annotation text, renderer loss and reload have end-to-end acceptance proof.
+   Computation reservation assumes one server per data directory; it is not a
+   distributed transactional scheduler. Existing explicit REST submissions remain
+   explicit user-intent endpoints. Scoped policy controls are available, but there is
+   no general autonomous standing-policy scheduler. Remote cancellation and stop-monitoring are not
+   universally available for every provider.
+   There is not yet one complete archival export containing every remote artifact,
+   source snapshot, applicability object and content checksum for every workflow.
+
+G. Verification and release gates (AC28-44, sections 12.2-12.3)
+   Targeted automated tests are evidence for their fixtures, not proof of all features.
+   No complete 44-case matrix across both layouts, keyboard, touch, all research tools,
+   provider deployments and real multi-user devices is established by this audit.
+   Studio visual continuity needs explicit image review; regenerating screenshots is
+   not itself approval of visual differences.
+   No qualifying long-session resource/leak study or measured minimum-device p95 input,
+   p95 edit latency and 95%-frame-interval performance certification has been completed.
+   Software-rendered Playwright latency samples are not hardware performance guarantees.
+   No eight-person usability pilot, 90% unaided completion result or broad accessibility
+   certification has been performed. External AF3/BLAST/training provider tests must
+   distinguish mocks from live configured infrastructure and scientific validation.
+
+RELEASE COMMUNICATION
+Describe this branch as implemented v4 workflows with the bounded capabilities above,
+not as complete compliance with every v4 scientific, data, performance or usability
+requirement. Preserve the full regression report and list unresolved failures explicitly.

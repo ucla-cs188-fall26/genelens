@@ -31,6 +31,51 @@ same data directory or downgrade without exporting the current workspaces first.
 
 ## Workspace
 
+### Version 4 layouts and automation
+
+Use the **Studio / Immersive** switch in the main toolbar (also available in View
+and the Ctrl+K command menu). Both layouts use the same document, camera, editors,
+history, jobs and collaboration connection. Existing users start in Studio; new
+users start in Immersive. Dock height, open panels and pinned cards are saved
+separately on this device. Switching waits for an active gesture or text composition.
+
+Browsing another locus now keeps the editable construct intact. Opening reference
+DNA for editing is an explicit action and creates a separate construct when needed.
+Enabled evidence sources persist while panning; their coverage, failures, source
+metadata and optional signal-scale locks are available under evidence status.
+Multi-record FASTA imports create separate constructs and retain ambiguity codes.
+
+Open **Tools > Automatic local context** for live statistics, declared motif collections,
+optional ORF/guide/primer candidates and supported transcript/edit interpretation.
+These are bounded local predictions, not experimental evidence or genome-wide
+specificity checks. Imported position-frequency matrices require collection and
+version metadata. Unsupported genetic codes, incomplete CDS and missing reference
+coverage remain explicitly unresolved; no significance p-values are inferred.
+Profile scans expose background probabilities and threshold overrides. Saved hits
+retain collection/scoring provenance and a SHA-256 identity for their source sequence.
+
+Tool fields distinguish linked defaults from your overrides. Executed analyses
+retain their original inputs, outputs and source identity; exporting an old run
+does not substitute the current input editor. Job status continues after closing
+a panel. Saved tool drafts are private to this device; durable scientific run
+records live with the workspace. Check the recovery warning if browser storage
+is unavailable or a field exceeds the 256 KB local limit.
+Sequence-producing runs show a proposal comparison. Apply is explicit and requires
+the original compatible whole construct; stale or spliced-CDS candidates can instead
+open in a separate construct. Known motif and primer results appear in viewer tracks.
+
+External scientific submissions remain explicit by default. Optional computation
+policies are scoped to user, action, provider and exact input, with expiry and
+run/concurrency limits. They do not grant permission to apply DNA proposals.
+Ambiguous submission outcomes block duplicate requests instead of silently
+resubmitting. Replay does not start new scientific jobs.
+
+Implementation coverage and outstanding validation are recorded in
+`problems/v4/acceptance-audit.txt`. Remote providers and performance/usability
+targets require separate validation with the intended hardware and services.
+
+### Core interactions
+
 - Search genes or `chr17:7668921-7669220`; displayed coordinates are 1-based, while edit ranges and API ranges are 0-based / end-exclusive.
 - The nearly full-window 3D editor has compact workspace tabs, a tool shelf, right-click actions, and optional properties/tool panels. The **2D tracks** button opens companion sequence tracks. Gene view frames annotated transcript/exon structure; chromosome regions use distinct gene-identity colors. Detailed DNA requests are limited to 100,000 bases, while annotation-only chromosome summaries retain wide-zoom genomic context without downloading full genomes.
 - Toggle UCSC gene, histone-acetylation, methylation and conservation tracks, or add another track from the assembly catalog. Features include original UCSC metadata and outbound browser links. Probe-site tracks mark assay locations, not measured methylation percentages. Missing tracks and empty intervals are distinguished.

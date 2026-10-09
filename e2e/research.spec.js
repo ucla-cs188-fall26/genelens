@@ -56,7 +56,7 @@ test('population CRISPR design renders selected guide Cas9 complexes',async({pag
    await page.waitForTimeout(350); // Explicit hover stillness delay is 300 ms.
    const tooltip=await page.locator('.molecule-tooltip').textContent({timeout:150}).catch(()=>'');
    if(tooltip)raycastEvidence.add(tooltip);
-   if(tooltip.includes('Sequence/PAM matches displayed reference')){actualComplex=true;complexPoint={x:bounds.x+bounds.width/2+dx,y:bounds.y+bounds.height/2+dy};break;}
+   if(tooltip.includes('SpCas9 guide complex')&&tooltip.includes('Declared guide and PAM intervals match the displayed sequence')){actualComplex=true;complexPoint={x:bounds.x+bounds.width/2+dx,y:bounds.y+bounds.height/2+dy};break;}
   }
   if(actualComplex)break;
  }

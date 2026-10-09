@@ -67,13 +67,26 @@ import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
-import { exportFasta } from "../shared/import-format.js";
+import { exportFasta,parseImport } from "../shared/import-format.js";
 import { viewAcknowledged } from "../shared/presentation-sync.js";
 import { referenceTile, referenceExcerpt } from "../shared/sequence-navigation.js";
 import { geneExons } from "../shared/gene-annotation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
 import * as recoveryJournal from "./recovery-journal.js";
+import { useLayoutPreferences } from './use-layout-preferences.js';
+import { readLocal, splitPresentation } from '../shared/layout-preferences.js';
+import './v4.css';
+import { browsingState } from '../shared/browsing.js';
+import { useEvidenceTracks } from './useEvidenceTracks.js';
+import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
+import AutomaticAnalysis from './AutomaticAnalysis.jsx';
+import EvidenceStatus from './EvidenceStatus.jsx';
+import { analysisCurrency } from '../shared/analysis-run.js';
+import { locationPreview } from '../shared/location-preview.js';
+import { resultLayers } from '../shared/result-layers.js';
+import { proposalApplicability } from '../shared/analysis-binding.js';
+import { resumePresentationPolicy } from '../shared/session-resume.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
   OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
   TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
@@ -125,6 +138,7 @@ class SceneBoundary extends React.Component {
     return this.state.error ? (
       <div className="scene-fallback">
         3D rendering failed. The 2D sequence browser remains available.
+        <button onClick={()=>{this.setState({error:false});this.props.onRetry?.();}}>Retry 3D renderer</button>
       </div>
     ) : (
       this.props.children
@@ -135,9 +149,17 @@ export default function App() {
   const [user, setUser] = useState(null),
     [work, setWork] = useState(null),
     [navigationPreview, setNavigationPreview] = useState(null),
+    [localBrowse, setLocalBrowse] = useState(null),
+    [automationOpen, setAutomationOpen] = useState(false),
+    [automaticResult, setAutomaticResult] = useState(null),
+    [activeAnalysis, setActiveAnalysis] = useState(null),
+    [localDraft, setLocalDraft] = useState(null),
+    [keepDraftDock, setKeepDraftDock] = useState(false),
+    [following, setFollowing] = useState(null),
     [workspaces, setWorkspaces] = useState([]),
     [organisms, setOrganisms] = useState([]),
     [chromosomes, setChromosomes] = useState([]),
+    [chromosomeAssembly, setChromosomeAssembly] = useState(null),
     [view, setView] = useState(initialState().view),
     [stream, setStream] = useState(null),
     [panel, setPanel] = useState("explore"),
@@ -147,6 +169,7 @@ export default function App() {
     [search, setSearch] = useState(""),
     [matches, setMatches] = useState([]),
     [searching, setSearching] = useState(false),
+    [suggestionIndex, setSuggestionIndex] = useState(-1),
     [selected, setSelected] = useState(null),
     [hover, setHover] = useState(null),
     [peers, setPeers] = useState([]),
@@ -169,11 +192,8 @@ export default function App() {
     [replayView, setReplayView] = useState(null),
     [speed, setSpeed] = useState(1),
     [diffFrom, setDiffFrom] = useState(0),
-    [menuOpen, setMenuOpen] = useState(false),
     [loadingTiles, setLoadingTiles] = useState(false),
     [interactionMode, setInteractionMode] = useState("orbit"),
-    [dockOpen, setDockOpen] = useState(false),
-    [propertiesOpen, setPropertiesOpen] = useState(false),
     [advancedEditing, setAdvancedEditing] = useState(false),
     [contextMenu, setContextMenu] = useState(null),
     [chromosomeOverview, setChromosomeOverview] = useState(null),
@@ -192,7 +212,19 @@ export default function App() {
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const contextGesture = useRef(null);
+  const {layout,presentation,requestLayout:changeLayout,setPresentation,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
+  const followingRef=useRef(null);followingRef.current=following;
+  const dockOpen = !!presentation.dockOpen || graphicsLost || keepDraftDock;
+  const propertiesOpen = !!presentation.propertiesOpen;
+  const menuOpen = !!presentation.menuOpen;
+  const setMenuOpen = value => setPresentation(old => ({menuOpen:typeof value==='function'?value(old.menuOpen):value}));
+  const setDockOpen = value => {setKeepDraftDock(false);setPresentation(old => ({dockOpen: typeof value === 'function' ? value(old.dockOpen) : value}));};
+  const setPropertiesOpen = value => setPresentation(old => ({propertiesOpen: typeof value === 'function' ? value(old.propertiesOpen) : value}));
+  function activeDockDraft(){return document.activeElement?.matches('textarea,input[type="text"],input:not([type])')&&document.activeElement.closest('.inline-sequence-editor');}
+  function requestLayout(name){if(activeDockDraft()||dockOpen&&localDraft&&work&&localDraft.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);changeLayout(name);}
+  function pauseFollow(event){if(followingRef.current&&!event.target.closest('[data-follow-command]')){followingRef.current=null;setFollowing(null);}}
   const scenePointer = useRef(null);
+  const searchEpoch = useRef(0), resumedWorkspace = useRef(null), workingTargets = useRef(new Map());
   const workRef = useRef(work),
     socket = useRef(null),
     queue = useRef(Promise.resolve()),
@@ -214,14 +246,54 @@ export default function App() {
     () =>
       work
         ? historyIndex === null
-          ? navigationPreview?.workspaceId === work.id ? navigationPreview.state : work.state
+          ? browsingState(navigationPreview?.workspaceId === work.id ? navigationPreview.state : {...work.state,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation})
           : replay(work.initial, work.events, historyIndex)
         : initialState(),
-    [work, historyIndex, navigationPreview],
+    [work, historyIndex, navigationPreview, localBrowse],
   );
-  const shownView = historyIndex === null ? view : replayView || state.view;
+  const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const activeStrand = shownView.strand || "+";
   const readOnlyProject = !!navigationPreview || !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
+  useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
+  useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||work?.state.sequence===localDraft.sequence))setLocalDraft(null);},[work?.id,work?.state.sequence,localDraft]);
+  useEffect(() => {
+    if (!user?.id || !work?.id || historyIndex !== null) return;
+    const key=`biolens:resume:${user.id}`;
+    if(resumedWorkspace.current!==work.id){
+      resumedWorkspace.current=work.id;
+      const saved=readLocal(`${key}:${work.id}`);
+      if(saved?.genome===work.state.genome&&saved?.chrom===work.state.chrom){
+        const restore=resumePresentationPolicy(saved,work,user.id);
+        if(restore.browse&&'browseLocation' in saved)setLocalBrowse({workspaceId:work.id,location:saved.browseLocation});
+        if(restore.view&&saved.view){viewRef.current={...viewRef.current,...saved.view};setView(viewRef.current);}
+        if(restore.browse&&(saved.revision===work.revision||saved.sequenceRevision&&saved.sequenceRevision===work.state.sequenceRevision?.id)){if(saved.range)setRange(saved.range);setSelected(saved.selected||null);}
+        else if(saved.selected)setNotice('Previous target needs review after document changes; drafts remain recoverable.');
+      }
+    }
+    try{localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));}catch{setNotice('Session position cannot be saved locally on this device.');}
+    const timer=setTimeout(()=>{
+      try{
+        localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));
+        localStorage.setItem(`${key}:${work.id}`,JSON.stringify({revision:work.revision,sequenceRevision:work.state.sequenceRevision?.id,genome:work.state.genome,chrom:work.state.chrom,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation,view:splitPresentation(viewRef.current)[1],range,selected}));
+      }catch{setNotice('Session position cannot be saved locally on this device.');}
+    },250);
+    return()=>clearTimeout(timer);
+  },[user?.id,work?.id,work?.revision,view,range,selected,historyIndex,localBrowse]);
+  useEffect(()=>{
+    const epoch=++searchEpoch.current;
+    setMatches([]);setSuggestionIndex(-1);
+    if(search.trim().length<2){setSearching(false);return;}
+    const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
+    if(preview){setMatches(preview);setSearching(false);return;}
+    const timer=setTimeout(()=>{
+      setSearching(true);
+      api(`/genome/${encodeURIComponent(state.genome)}/search?q=${encodeURIComponent(search.trim())}`)
+        .then(result=>{if(epoch===searchEpoch.current)setMatches(result);})
+        .catch(error=>{if(epoch===searchEpoch.current)fail(error.message);})
+        .finally(()=>{if(epoch===searchEpoch.current)setSearching(false);});
+    },300);
+    return()=>{clearTimeout(timer);if(searchEpoch.current===epoch)searchEpoch.current++;};
+  },[search,state.genome,chromosomes,chromosomeAssembly]);
   useEffect(() => {
     if (!work?.id || !user?.id) return;
     const identity = { workspaceId: work.id, userId: user.id };
@@ -243,6 +315,12 @@ export default function App() {
   }, [work?.id, user?.id, online]);
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
+  const sceneState = useMemo(()=>{
+    const selectedRun=activeAnalysis?.manifest?.workspaceId===work?.id?activeAnalysis:null;
+    const records=selectedRun?[{id:selectedRun.manifest.id,kind:selectedRun.manifest.module,result:selectedRun.result,manifest:selectedRun.manifest}]:state.analyses;
+    return {...state,analyses:records.filter(record=>record.manifest&&analysisCurrency(record.manifest,state)==='current')};
+  },[state,activeAnalysis,work?.id]);
+  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null&&sceneLevel!=='genome');
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   useEffect(() => {
     if (historyIndex !== null || state.genome === "custom" || !wideTrackView || sceneLevel === "genome") return;
@@ -258,9 +336,6 @@ export default function App() {
   useEffect(() => {
     if (shownPanel === "edit") setDockOpen(true);
   }, [shownPanel, work?.id]);
-  useEffect(() => {
-    if (work?.id && historyIndex === null && dockOpen !== !!viewRef.current.dockOpen) updateView({ dockOpen });
-  }, [dockOpen]);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(""), 5500);
@@ -333,6 +408,8 @@ export default function App() {
         loadGeneration.current++;
         navigationPreviewRef.current = null;
         setNavigationPreview(null);
+        setLocalBrowse({workspaceId:w.id,location:w.state.browseLocation||null});
+        setFollowing(null);
         setStream(null);
         clearTimeout(viewTimer.current);
         gestureSamples.current = [];
@@ -341,7 +418,6 @@ export default function App() {
         setSelected(null);
         setHover(null);
         setPropertiesOpen(false);
-        setDockOpen(!!w.state.view.dockOpen);
         setLensOpen(false);
         setAdvancedEditing(false);
         setContextMenu(null);
@@ -351,7 +427,7 @@ export default function App() {
       setWork(w);
       if (viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
-      const appliesPresentation = !sameWorkspace || ["view", "load", "restore"].includes(w.events.at(-1)?.type);
+      const appliesPresentation = !sameWorkspace || ["view", "browse", "load", "restore"].includes(w.events.at(-1)?.type);
       if (appliesPresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
         viewRef.current = w.state.view;
         setView(w.state.view);
@@ -365,7 +441,14 @@ export default function App() {
       fail(e.message);
     }
   }
+  async function recordAnalysis(type,payload,originId=work.id) {
+    if(historyIndex!==null)throw new Error('Replay cannot submit or record scientific computation.');
+    if(originId===workRef.current?.id)return action(type,payload);
+    const original=await api(`/workspaces/${originId}`);
+    return api(`/workspaces/${originId}/events`,{id:crypto.randomUUID(),revision:original.revision,type,payload});
+  }
   function action(type, payload, allowHistorical = false, navigationGeneration = null) {
+    if(state.browsingReference&&(['edit','batch'].includes(type)||type==='annotation'&&payload.anchor?.domain!=='reference'))return Promise.reject(new Error('Open this reference region as a working construct before editing or annotating project bases.'));
     if (navigationPreviewRef.current && ["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "selection", "batch", "track", "removeTrack", "restore"].includes(type)) {
       return Promise.reject(new Error("Wait for chromosome navigation to finish before changing its DNA or annotations."));
     }
@@ -465,9 +548,10 @@ export default function App() {
     queue.current = promise;
     return promise;
   }
-  function previewNavigation(generation, payload) {
+  function previewNavigation(generation, payload, type='load') {
+    if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,{selected,range});
     const preview = { generation, workspaceId: workRef.current.id,
-      state: applyAction(workRef.current.state, { type: "load", payload }) };
+      state: applyAction(workRef.current.state, { type, payload }) };
     navigationPreviewRef.current = preview;
     setNavigationPreview(preview);
     viewRef.current = preview.state.view;
@@ -476,13 +560,16 @@ export default function App() {
     setSelected(null);
     setHover(null);
     setLensOpen(false);
-    setRange({ start: 0, end: 0 });
+    if(type!=='browse')setRange({ start: 0, end: 0 });
   }
   function finishNavigation(generation, failed = false) {
     if (generation !== loadGeneration.current) return;
     navigationPreviewRef.current = null;
     setNavigationPreview(null);
     if (failed) viewDirty.current = false;
+    if(!failed)setLocalBrowse({workspaceId:workRef.current.id,location:workRef.current.state.browseLocation||null});
+    const priorTarget=workingTargets.current.get(workRef.current.id);
+    if(priorTarget&&!browsingState(workRef.current.state).browsingReference){setRange(priorTarget.range);setSelected(priorTarget.selected);}
     if (failed || !viewDirty.current) {
       viewRef.current = workRef.current.state.view;
       setView(workRef.current.state.view);
@@ -490,6 +577,11 @@ export default function App() {
     setBusy("");
   }
   async function loadRegion(genome, chrom, start, end, span = end - start) {
+    // Opening an editable reference is deliberate, but must not replace another construct.
+    if(workRef.current?.state.sequence.length){
+      const created=await api('/workspaces',{name:`${chrom}:${Math.round(start)+1}–${Math.round(end)} working construct`});
+      accept(created);await refreshList();
+    }
     clearTimeout(viewTimer.current);
     gestureSamples.current = [];
     viewDirty.current = false;
@@ -548,14 +640,17 @@ export default function App() {
         setOrganisms(os);
         const me = u || (await api("/auth/guest", {})).user;
         if (dead) return;
-        setUser(me);
+        setUser({...me,newSession:!u});
         let ws = await api("/workspaces"),
           w;
         const join = new URLSearchParams(location.search).get("invite");
         if (join) {
           w = await api("/join", { invite: join });
           history.replaceState(null, "", location.pathname);
-        } else if (ws.length) w = await api("/workspaces/" + ws[0].id);
+        } else if (ws.length) {
+          const last = readLocal(`biolens:resume:${me.id}`);
+          w = await api("/workspaces/" + (ws.some(item=>item.id===last?.workspaceId) ? last.workspaceId : ws[0].id));
+        }
         else w = await api("/workspaces", { name: "HBB · Human reference demonstration" });
         if (dead) return;
         accept(w);
@@ -608,6 +703,11 @@ export default function App() {
                 updatedAt: m.event.time,
               };
               accept(next);
+              if(m.event.userId===followingRef.current){
+                if(m.event.type==='browse')setLocalBrowse({workspaceId:work.id,location:m.event.payload});
+                const remote=m.event.type==='view'?m.event.payload:m.event.type==='browse'?m.event.payload.view:null;
+                if(remote){const cameraPatch=Object.fromEntries(Object.entries(remote).filter(([key])=>['center','span','camera','rotation','sceneLevel','geneView','strand'].includes(key)));viewRef.current={...viewRef.current,...cameraPatch};setView(viewRef.current);}
+              }
             } else if (m.revision > w.revision)
               api("/workspaces/" + work.id)
                 .then(accept)
@@ -632,6 +732,7 @@ export default function App() {
   }, [work?.id, user?.id]);
   useEffect(() => {
     if (!state.genome || state.genome === "custom") {
+      setChromosomeAssembly(state.genome);
       setChromosomes([
         { name: "sequence", size: Math.max(1, state.sequence.length) },
       ]);
@@ -641,7 +742,7 @@ export default function App() {
     api("/genome/" + state.genome + "/chromosomes")
       .then((cs) => {
         if (!Array.isArray(cs)) throw new Error("Chromosome metadata must be a list.");
-        if (!dead) setChromosomes(cs);
+        if (!dead) {setChromosomes(cs);setChromosomeAssembly(state.genome);}
       })
       .catch((e) => {
         if (!dead) fail(e.message);
@@ -768,7 +869,7 @@ export default function App() {
     };
   }, [playing, historyIndex, speed, work?.events.length]);
   useEffect(() => () => { clearTimeout(viewTimer.current); cancelAnimationFrame(viewFrame.current); }, []);
-  zoomHandler.current = factor => zoom(factor);
+  zoomHandler.current = (factor,anchor) => zoom(factor,anchor);
   useEffect(() => {
     const element = sceneElement.current;
     if (!element) return;
@@ -778,12 +879,32 @@ export default function App() {
       // The atlas wheel pick already opened the chromosome under the pointer.
       if (event.biolensChromosomeZoom) return;
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1);
-      zoomHandler.current(Math.exp(Math.max(-250, Math.min(250, delta)) * 0.0018));
+      zoomHandler.current(Math.exp(Math.max(-250, Math.min(250, delta)) * 0.0018),event.biolensZoomCoordinate);
     };
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
   }, [work?.id]);
-  const data = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
+  const sourceData = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
+  const draftPending = Boolean(localDraft && work && localDraft.owner === work.id && localDraft.genome === work.state.genome && localDraft.chrom === work.state.chrom && localDraft.start === work.state.start && localDraft.sequence !== work.state.sequence);
+  const transcriptSource = automaticResult?.source;
+  const compatibleTranscript = work && !draftPending && historyIndex === null && automaticResult?.owner === work.id && transcriptSource?.domain === 'project' && transcriptSource.sequence === work.state.sequence && transcriptSource.revision === (work.state.sequenceRevision?.id || 'initial') && transcriptSource.start === work.state.start && transcriptSource.genome === work.state.genome && transcriptSource.chrom === work.state.chrom ? automaticResult.transcript : null;
+  const data = useMemo(()=>{
+    const tracks=new Map((sourceData.tracks||[]).map(track=>[track.id,track]));
+    if(historyIndex===null&&!draftPending)for(const track of resultLayers(sceneState.analyses.at(-1),state))tracks.set(track.id,track);
+    if(historyIndex===null&&evidence.hasIntent&&state.genome!=='custom')for(const track of evidence.tracks)tracks.set(track.id,track);
+    const resultSource=automaticResult?.source;
+    const resultInput=resultSource?.domain==='reference'?sourceData:state;
+    if(automaticResult&&historyIndex===null&&automaticResult.owner===work?.id&&resultSource?.sequence===resultInput.sequence&&resultSource?.start===resultInput.start&&resultSource?.genome===state.genome&&resultSource?.chrom===state.chrom&&!(resultSource.domain==='project'&&draftPending)){
+      const hits=automaticResult.motifs?.hits||[];
+      if(automaticResult.motifs)tracks.set('automatic-motifs',{id:'automatic-motifs',label:'Automatic motifs · predictions',kind:'custom',status:automaticResult.motifs.capped?'partial':'complete',source:'Local versioned motif scan',features:hits.map(hit=>({...hit,start:resultSource.start+hit.start,end:resultSource.start+hit.end,kind:'Motif prediction'}))});
+      for(const [key,label] of [['orfs','ORF candidates'],['guides','Local guide candidates'],['primers','Primer geometry']]){
+        const layer=automaticResult[key];if(!layer)continue;
+        const features=(layer.candidates||[]).flatMap(item=>key==='primers'?[{...item,id:item.id+':forward',...item.forward,name:'Forward primer'},{...item,id:item.id+':reverse',...item.reverse,name:'Reverse primer'},{...item,id:item.id+':amplicon',...item.amplicon,name:'Candidate amplicon'}]:[item]);
+        tracks.set(`automatic-${key}`,{id:`automatic-${key}`,label,kind:'custom',status:layer.capped?'partial':layer.status||'complete',source:'Bounded local prediction',features:features.map(item=>({...item,start:resultSource.start+item.start,end:resultSource.start+item.end,kind:label,description:layer.specificity||layer.assumptions||'Candidate, not an annotated or verified product.'}))});
+      }
+    }
+    return {...sourceData,tracks:[...tracks.values()]};
+  },[sourceData,evidence.tracks,evidence.hasIntent,automaticResult,historyIndex,state.browsingReference,state.sequence,state.start,state.genome,state.chrom,draftPending,work?.id,sceneState.analyses]);
   const browsingOutsideProject = historyIndex === null && state.genome !== 'custom' &&
     (!state.sequence.length || shownView.center < state.start ||
       shownView.center >= state.start + state.sequence.length);
@@ -810,6 +931,10 @@ export default function App() {
   }
   function updateView(p) {
     if (historyIndex !== null) return;
+    const [local,shared] = splitPresentation(p);
+    if (Object.keys(local).length) setPresentation(local);
+    p = shared;
+    if (!Object.keys(p).length) return;
     const v = { ...viewRef.current, ...p };
     if (readOnlyProject) {
       if (navigationPreviewRef.current) viewDirty.current = true;
@@ -825,10 +950,12 @@ export default function App() {
         v.center,
       ),
     );
+    const sampleTime=Date.now();
+    if(!gestureSamples.current.length)gestureSamples.current.push({time:sampleTime-1,center:viewRef.current.center,span:viewRef.current.span,rotation:viewRef.current.rotation});
     viewRef.current = v;
     viewDirty.current = true;
     if (!viewFrame.current) viewFrame.current = requestAnimationFrame(() => { viewFrame.current = null; setView(viewRef.current); });
-    gestureSamples.current.push({ time: Date.now(), center: v.center, span: v.span, rotation: v.rotation });
+    gestureSamples.current.push({ time: sampleTime, center: v.center, span: v.span, rotation: v.rotation });
     clearTimeout(viewTimer.current);
     const flush = () => {
       const samples = gestureSamples.current;
@@ -840,6 +967,7 @@ export default function App() {
     else viewTimer.current = setTimeout(flush, 350);
   }
   function zoom(factor, anchorCoordinate) {
+    if(!Number.isFinite(anchorCoordinate)&&state.selection&&!state.browsingReference)anchorCoordinate=state.start+(range.start+range.end)/2;
     const span = viewRef.current.span * factor;
     const center = Number.isFinite(anchorCoordinate)
       ? anchorCoordinate + (viewRef.current.center - anchorCoordinate) * factor
@@ -917,6 +1045,30 @@ export default function App() {
     if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
     return action("edit", payload);
   }
+  async function applySequenceProposal(proposal) {
+    const current=workRef.current;
+    if(historyIndex!==null||readOnlyProject||draftPending||pendingActions||!current||current.id!==work.id||proposal.workspaceId&&proposal.workspaceId!==current.id)throw new Error('Finish the active draft and return to the original live working construct before applying a proposal.');
+    const applicability=proposalApplicability({source:proposal.source},current.state);
+    if(!proposal.canApply||!applicability.applicable||proposal.original!==current.state.sequence)throw new Error(applicability.reason||'Proposal input no longer matches the working construct.');
+    const difference=proposal.difference;
+    if(!difference||proposal.original.slice(0,difference.start)+difference.inserted+proposal.original.slice(difference.end)!==proposal.candidate)throw new Error('Proposal difference does not reconstruct its candidate.');
+    if(proposal.candidate===proposal.original){setNotice('The candidate already matches the working DNA.');return;}
+    await editDNA({start:difference.start,end:difference.end,sequence:difference.inserted},{expectedSequence:proposal.original});
+    setNotice('Reviewed sequence proposal applied as one undoable edit.');
+  }
+  async function openSequenceProposal(sequence,name,manifest) {
+    if(historyIndex!==null)throw new Error('Return to live before creating a construct.');
+    const originWorkspace=workRef.current?.id;
+    applyAction(initialState(),{id:'validate-proposal',type:'load',payload:{genome:'custom',chrom:'candidate',start:0,sequence}});
+    const created=await api('/workspaces',{name});
+    const loaded=await api(`/workspaces/${created.id}/events`,{id:crypto.randomUUID(),revision:created.revision,type:'load',payload:{genome:'custom',chrom:'candidate',start:0,sequence,source:`Sequence proposal from run ${manifest?.id||'unknown'}`}});
+    const prepared=loaded.workspace||await api(`/workspaces/${created.id}`);
+    const recorded=await api(`/workspaces/${created.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'analysis',payload:{kind:'sequence-proposal',input:{originWorkspace:manifest?.workspaceId,runId:manifest?.id},result:{sequence},manifest}});
+    if(workRef.current?.id!==originWorkspace){await refreshList();setNotice(`Candidate saved as ${name}; your current workspace was not changed.`);return;}
+    accept(recorded.workspace||await api(`/workspaces/${created.id}`));
+    setLocalBrowse({workspaceId:created.id,location:null});setActiveAnalysis(null);activatePanel('explore');
+    await refreshList();setNotice('Candidate opened in a separate construct; the original DNA is unchanged.');
+  }
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
     if (historyIndex !== null) return;
     const event = await action("annotation", { kind: interactionMode === "text" ? "text" : "pin", anchor: { kind: "boundary", boundary: offset }, start: offset, end: offset, boundary: offset, strand,
@@ -966,17 +1118,20 @@ export default function App() {
   }
   async function searchGenome(e) {
     e?.preventDefault();
+    if(suggestionIndex>=0&&matches[suggestionIndex]){navigate(matches[suggestionIndex]);return;}
+    const epoch=++searchEpoch.current;
+    const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
+    if(preview){setMatches(preview);setSearching(false);return;}
     setSearching(true);
     try {
-      setMatches(
-        await api(
+      const results=await api(
           "/genome/" + state.genome + "/search?q=" + encodeURIComponent(search),
-        ),
-      );
+        );
+      if(epoch===searchEpoch.current)setMatches(results);
     } catch (e) {
       fail(e.message);
     } finally {
-      setSearching(false);
+      if(epoch===searchEpoch.current)setSearching(false);
     }
   }
   async function navigate(m) {
@@ -986,24 +1141,14 @@ export default function App() {
     clearTimeout(viewTimer.current);
     gestureSamples.current = [];
     viewDirty.current = false;
-    if (m.end - m.start <= 100000) {
-      const loaded = await loadRegion(
-        state.genome,
-        m.chrom,
-        m.start,
-        m.end,
-        Math.max(72, m.end - m.start),
-      );
-      if (!loaded) return;
-    }
-    else {
+    {
       // Chromosome navigation needs metadata only, not a blocking DNA fetch.
       const generation = ++loadGeneration.current;
-      const payload = { genome: state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), sequence: "", source: "UCSC", tracks: [], overview: true,
-        view: { center: (m.start + m.end) / 2, span: m.end - m.start, sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera: null } };
-      previewNavigation(generation, payload);
+      const payload = { genome: m.genome||state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), end:Math.max(Math.floor(m.start)+1,Math.ceil(m.end)),
+        view: { center: (m.start + m.end) / 2, span: Math.max(72,m.end - m.start), sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera: null } };
+      previewNavigation(generation, payload,'browse');
       try {
-        await action("load", payload, false, generation);
+        await action("browse", payload, false, generation);
         if (generation !== loadGeneration.current) return;
         finishNavigation(generation);
       } catch (error) {
@@ -1011,11 +1156,11 @@ export default function App() {
         throw error;
       }
     }
-    setSelected({ ...m, kind: "Search result" });
+    if(browsingState(workRef.current.state).browsingReference||!workingTargets.current.has(workRef.current.id))setSelected({ ...m, kind: "Search result" });
   }
   async function organismChange(id) {
     const o = organisms.find((o) => o.id === id);
-    await loadRegion(id, o.defaultChrom, o.start, o.start + 300, 72);
+    await navigate({genome:id,chrom:o.defaultChrom,start:o.start,end:o.start+300});
   }
   async function applyEdit(mode) {
     if (state.selection?.kind === "interval-set") return fail("Choose one contiguous interval before editing DNA.");
@@ -1036,19 +1181,13 @@ export default function App() {
   }
   async function newDocument() {
     try {
-      const w = await api("/workspaces", { name: newName });
-      accept(w);
-      await action("load", {
-        sequence: newSequence.replace(/\s/g, ""),
-        genome: "custom",
-        chrom: "sequence",
-        start: 0,
-        source: "Custom sequence",
-      });
-      await action("view", {
-        center: Math.max(36, newSequence.replace(/\s/g, "").length / 2),
-        span: Math.max(12, Math.min(72, newSequence.replace(/\s/g, "").length)),
-      });
+      if(newSequencePreview.error)throw new Error(newSequencePreview.error);
+      for(const record of newSequencePreview.records){
+        const w = await api("/workspaces", { name: newSequencePreview.fasta?record.id:newName });
+        accept(w);
+        await action("load", {sequence:record.sequence,genome:'custom',chrom:record.id,start:0,source:newSequencePreview.fasta?'FASTA import':'Custom sequence'});
+        await action("view", {center:Math.max(36,record.sequence.length/2),span:Math.max(12,Math.min(72,record.sequence.length))});
+      }
       setModal(null);
       await refreshList();
     } catch (e) {
@@ -1093,8 +1232,8 @@ export default function App() {
     }
   }
   async function openStream() {
-    if (!canOpenStream || readOnlyProject) return;
-    try { await action("load", stream); setStream(null); }
+    if (!canOpenStream || navigationPreview || historyIndex!==null) return;
+    try { await loadRegion(stream.genome,stream.chrom,stream.start,stream.end,shownView.span); setStream(null); }
     catch(error) { fail(error.message); }
   }
   const nav = [
@@ -1119,7 +1258,9 @@ export default function App() {
       action("view", { panel: id }, true).catch(() => {});
   }
   function frameOpenedDNA() {
-    updateView({ center: state.start + state.sequence.length / 2, span: 72,
+    const working=workRef.current.state;
+    setLocalBrowse({workspaceId:work.id,location:null});
+    updateView({ center: working.start + working.sequence.length / 2, span: 72,
       rotation: 0, sceneLevel: "sequence", geneView: false, camera: null });
   }
   function resetHeadOn() {
@@ -1133,6 +1274,7 @@ export default function App() {
       });
     };
     const shortcuts = event => {
+      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
       if (event.key === "Escape") {
         setContextMenu(null); setMenuOpen(false); setPropertiesOpen(false); setModal(null); setAdvancedEditing(false);
         setLensOpen(false); setInteractionMode("orbit"); setNoteEditor(null);
@@ -1161,6 +1303,14 @@ export default function App() {
     );
     return diffChars(from.sequence, state.sequence);
   }, [work, state.sequence, diffFrom]);
+  const newSequencePreview=useMemo(()=>{
+    try{
+      const fasta=newSequence.trimStart().startsWith('>');
+      const records=fasta?parseImport(newSequence,{format:'fasta'}).sequences:[{id:'sequence',sequence:newSequence.replace(/\s/g,'').toUpperCase()}];
+      for(const record of records)applyAction(initialState(),{type:'load',payload:{...record,genome:'custom',chrom:record.id,start:0}});
+      return {records,fasta};
+    }catch(error){return {records:[],error:error.message};}
+  },[newSequence]);
   if (!work)
     return (
       <div className="boot">
@@ -1173,7 +1323,7 @@ export default function App() {
       </div>
     );
   return (
-    <div className={`app studio-app spec2-app${propertiesOpen ? " has-properties" : ""}`} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches}>
+    <div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches}>
       <header className="topbar">
         <button
           className="mobile-menu"
@@ -1209,6 +1359,10 @@ export default function App() {
             <button onClick={() => activatePanel("history")}><History size={14} />History & replay</button>
           </StudioMenu>
           <StudioMenu label="View">
+            {peers.filter(peer=>peer.user.id!==user.id).map(peer=><button key={peer.connectionId||peer.user.id} data-follow-command onClick={()=>setFollowing(peer.user.id)}>Follow {peer.user.name}</button>)}
+            <button onClick={() => requestLayout('studio')}>Studio layout</button>
+            <button onClick={() => requestLayout('immersive')}>Immersive layout</button>
+            <button onClick={() => setModal('commands')}>Command palette <kbd>Ctrl K</kbd></button>
             <button onClick={frameOpenedDNA}><Maximize2 size={14} />Frame opened DNA</button>
             <button onClick={resetHeadOn}><RotateCcw size={14} />Reset to head-on view</button>
             <button onClick={() => setPropertiesOpen(open => !open)}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
@@ -1222,6 +1376,7 @@ export default function App() {
             <button onClick={() => setModal("features")}>Accessible feature list</button>
           </StudioMenu>
           <StudioMenu label="Tools">
+            <button onClick={()=>setAutomationOpen(value=>!value)}>Automatic local context</button>
             {nav.filter(([id]) => ["analysis", "training", "alphafold", "research"].includes(id)).map(([id, Icon, label]) =>
               <button key={id} onClick={() => activatePanel(id)}><Icon size={14} />{label}</button>)}
           </StudioMenu>
@@ -1236,10 +1391,21 @@ export default function App() {
           </StudioMenu>
           <StudioMenu label="Help"><button onClick={() => setHintOpen(true)}>Navigation and editing hints</button></StudioMenu>
         </div>
+        <div className="layout-switch" role="group" aria-label="Workspace layout">
+          {['studio','immersive'].map(name=><button key={name} aria-pressed={layout===name} onMouseDown={e=>e.preventDefault()} onClick={()=>requestLayout(name)}>{name==='studio'?'Studio':'Immersive'}</button>)}
+        </div>
+        {pendingLayout && <span className="layout-pending" role="status">Finish the active gesture or composition to switch to {pendingLayout}.</span>}
+        {layoutError && <span role="alert">{layoutError}</span>}
         <form className="search-form" onSubmit={searchGenome}>
           <Search size={17} />
           <input
             aria-label="Search genome"
+            role="combobox" aria-expanded={matches.length>0} aria-controls="genome-suggestions" aria-autocomplete="list"
+            aria-activedescendant={suggestionIndex>=0?`genome-suggestion-${suggestionIndex}`:undefined}
+            onKeyDown={event=>{
+              if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSuggestionIndex(-1);}
+              if(['ArrowDown','ArrowUp'].includes(event.key)&&matches.length){event.preventDefault();setSuggestionIndex(index=>(index+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length);}
+            }}
             placeholder="Search a gene, chromosome or location…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -1252,9 +1418,9 @@ export default function App() {
             )}
           </button>
           {matches.length > 0 && (
-            <div className="search-results">
+            <div className="search-results" id="genome-suggestions" role="listbox">
               {matches.map((m, i) => (
-                <button type="button" key={i} onClick={() => navigate(m)}>
+                <button type="button" key={i} id={`genome-suggestion-${i}`} role="option" aria-selected={suggestionIndex===i} onClick={() => navigate(m)}>
                   <strong>{decode(m.name)}</strong>
                   <small>
                     {m.chrom}:{(m.start + 1).toLocaleString()}–
@@ -1315,6 +1481,13 @@ export default function App() {
         <span className="studio-project-name">{state.name}</span>
       </div>
       <div className="app-body">
+        {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
+        <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
+          <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>setAutomationOpen(false)}>×</button></header>
+          <AutomaticAnalysis enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+            onResults={setAutomaticResult} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
+            onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
+        </section>
         <aside className={"sidebar " + (menuOpen ? "open" : "")}>
           <div className="workspace-picker">
             <span className="eyebrow">WORKSPACE</span>
@@ -1417,6 +1590,7 @@ export default function App() {
             </small>
           </div>
           <div className="sidebar-bottom">
+            <EvidenceStatus tracks={trackData.tracks||[]} onRetry={evidence.retry} onScale={historyIndex===null?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}).catch(()=>{}):undefined}/>
             <button onClick={() => setModal("new")}>
               <FilePlus size={17} />
               Create DNA from scratch
@@ -1529,7 +1703,8 @@ export default function App() {
           {shownPanel === "alphafold" ? (
             <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
               <AlphaFoldPanel key={(historyIndex === null ? "live-" : "replay-") + work.id}
-                work={{ ...work, state }} readOnly={historyIndex !== null} onError={fail}
+                proteinContext={compatibleTranscript} structureEnabled
+                work={{ ...work, state:historyIndex===null?work.state:state }} readOnly={historyIndex !== null} onError={fail}
                 onCreate={(sequence, name) => { setNewSequence(sequence); setNewName(name); setModal("new"); }} />
             </Suspense>
           ) : shownPanel === "research" ? (
@@ -1540,7 +1715,7 @@ export default function App() {
                 </div>
               }
             >
-              <ResearchPanel workspaceId={work.id} state={state} onRecord={action} onError={fail}
+              <ResearchPanel workspaceId={work.id} state={historyIndex===null?work.state:state} onRecord={recordAnalysis} onError={fail} readOnly={historyIndex!==null}
                 onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
                 onFocus={target => { if (target.assembly && target.assembly !== state.genome || target.contig && target.contig !== state.chrom) { fail("Open the result's source sequence before focusing this evidence."); return; } updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}/>
             </Suspense>
@@ -1552,7 +1727,7 @@ export default function App() {
             >
               <TrainingPanel
                 key={historyIndex === null ? "live-" + work.id : "replay-" + work.id}
-                work={{ ...work, state }}
+                work={{ ...work, state:historyIndex===null?work.state:state }}
                 readOnly={historyIndex !== null}
                 onError={fail}
                 onCreate={(sequence, name) => {
@@ -1571,9 +1746,12 @@ export default function App() {
               }
             >
               <OptimizationPanel
-                state={state}
+                state={historyIndex===null?work.state:state} workspaceId={work.id} selection={range} readOnly={historyIndex!==null}
+                transcript={compatibleTranscript}
+                onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal}
+                onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
                 onFocus={target => { if (target.assembly !== state.genome || target.contig !== state.chrom) return fail("Open the result's source sequence before focusing this evidence."); activatePanel("explore"); updateView({ center: (target.start0 + target.end0) / 2, span: Math.max(36, target.end0 - target.start0), sceneLevel: "sequence" }); }}
-                onRecord={action}
+                onRecord={recordAnalysis}
                 onAnnotate={annotate}
                 onError={fail}
                 onShowGuides={async (guides) => {
@@ -1738,7 +1916,7 @@ export default function App() {
                         )}
                       </span>
                     </div>
-                    <SceneBoundary onFailure={() => { setGraphicsLost(true); setDockOpen(true); }}>
+                    <SceneBoundary onFailure={() => { setGraphicsLost(true);window.dispatchEvent(new Event('biolens-renderer-failed')); }} onRetry={()=>{if(activeDockDraft()||localDraft?.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);setGraphicsLost(false);}}>
                       <Suspense
                         fallback={
                           <div className="scene-fallback">
@@ -1747,7 +1925,7 @@ export default function App() {
                         }
                       >
                         <GenomeScene
-                          state={state}
+                          state={sceneState}
                           view={{ ...shownView, dockOpen }}
                           data={trackData}
                           chromosomeOverview={matchingOverview}
@@ -1774,7 +1952,8 @@ export default function App() {
                             label: "Locus sketch", strand: activeStrand, color: payload.style.color, points: payload.points, plane: payload.plane,
                             style: payload.style, shape: payload.shape }).catch(() => {})}
                           sketchShape={sketchShape}
-                          onContextLost={() => { setGraphicsLost(true); setDockOpen(true); }}
+                          onContextLost={() => { setGraphicsLost(true);window.dispatchEvent(new Event('biolens-renderer-failed')); }}
+                          onContextRestored={() => {if(activeDockDraft()||localDraft?.owner===work?.id&&localDraft.sequence!==work?.state.sequence)setKeepDraftDock(true);setGraphicsLost(false);}}
                           onRequestExact={coordinate => { updateView({ center: coordinate, span: 36, sceneLevel: "sequence", geneView: false }); setLensOpen(coordinate>=state.start&&coordinate<state.start+state.sequence.length); }}
                           onReferenceHighlight={({genome,chrom,start,end}) => action("annotation", {
                             kind:"highlight", label:"Highlight", color, strand:activeStrand,
@@ -1806,15 +1985,16 @@ export default function App() {
                         if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
                         return action("freeformAnnotation", payload);
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
-                    {graphicsLost && <div className="graphics-recovery" role="alert">Graphics are unavailable. Your project and conventional editor remain available.<button onClick={() => { setDockOpen(true); setGraphicsLost(false); }}>Use conventional browser</button></div>}
+                    {graphicsLost && <div className="graphics-recovery" role="alert">Graphics are unavailable. A temporary conventional editor is open; your saved dock arrangement is unchanged.<button onClick={() => { setDockOpen(true); }}>Keep conventional browser open</button></div>}
                     {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={noteEditor} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
                     {lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence" && <section className="scene-sequence-lens" aria-label="Local sequence lens"
                       style={{ left: editAnchor?.visible ? Math.max(60, Math.min(editAnchor.x - 220, (sceneElement.current?.clientWidth || 1000) - 480)) : 64,
                         top: editAnchor?.visible ? Math.max(150, Math.min(editAnchor.y + 48, (sceneElement.current?.clientHeight || 700) - 280)) : 180 }}>
                       <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" onClick={() => setLensOpen(false)}>×</button></header>
-                      <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject}
+                      <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
+                        onDraft={setLocalDraft}
                         strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
-                        onRange={setRange} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
+                        onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
                     </section>}
                     {hintOpen && <aside className="first-use-hints"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
@@ -1906,26 +2086,27 @@ export default function App() {
                       <button aria-pressed={advancedEditing} onClick={() => { setAdvancedEditing(open => !open); setPanel("edit"); }}>Advanced range editor</button>
                       <button aria-label="Close sequence dock" onClick={() => { setDockOpen(false); setAdvancedEditing(false); }}><X size={14} /></button>
                     </div>
-                  {stream&&<div className="stream-note">Browsing a streamed reference region. <button disabled={!canOpenStream||readOnlyProject} onClick={openStream}>Open this region for editing</button></div>}
+                  {stream&&<div className="stream-note">Reference browsing · your working construct is preserved. <button disabled={!canOpenStream||!!navigationPreview} onClick={openStream}>Open this region for editing</button></div>}
                   {sceneLevel === "sequence" && browsingOutsideProject && <section className="dock-reference-preview" aria-label="Visible reference preview">
-                    <div role="status">Reference browsing only. Open this region before editing its DNA. {state.sequence.length>0&&<button onClick={frameOpenedDNA}>Return to opened DNA</button>}</div>
+                    <div role="status">Reference browsing only. Open this region as a new construct before editing its DNA. {work.state.sequence.length>0&&<button onClick={frameOpenedDNA}>Return to opened DNA</button>}</div>
                     {visibleReference?<><label htmlFor="visible-reference-dna">{state.genome} {state.chrom}:{(visibleReference.start+1).toLocaleString()}–{visibleReference.end.toLocaleString()} · {activeStrand} strand · Read-only{visibleReference.excerpt?' · 200 bp excerpt centered on view':''}</label>
                       <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
                   </section>}
                   {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
+                    onDraft={setLocalDraft}
                     state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
                     viewport={shownView}
                     strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} onUndo={() => undo(false)} onRedo={() => undo(true)}
-                    onRange={r => setRange(r)} onEdit={editDNA}
+                    onRange={r => selectRange(r,false)} onEdit={editDNA}
                     onAnnotate={payload => action("annotation", payload)} onError={fail} />}
-                  {state.view.sequence2d && <SequenceTracks
+                  {(state.view.sequence2d||graphicsLost) && <SequenceTracks
                     state={state} view={shownView} data={trackData} onSelect={selectFeature}
                     onHover={setHover} onRange={selectRange} onZoom={zoom} selectedRange={range} peers={shownPeers} />}
                   </div>
                   {stream && !dockOpen && (
                     <div className="stream-note">
                       Browsing a streamed reference region.{" "}
-                      <button disabled={!canOpenStream||readOnlyProject} onClick={openStream}>
+                      <button disabled={!canOpenStream||!!navigationPreview} onClick={openStream}>
                         Open this region for editing
                       </button>
                     </div>
@@ -2503,6 +2684,12 @@ export default function App() {
         onAnnotate={() => { setDockOpen(true); setTimeout(() => document.querySelector('[aria-label="Name highlighted DNA annotation"]')?.focus(), 0); }}
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
+      {modal === 'commands' && <Modal title="Command palette" onClose={()=>setModal(null)}><div className="command-list">
+        {['studio','immersive'].map(name=><button key={name} onClick={()=>{requestLayout(name);setModal(null);}}>Switch to {name==='studio'?'Studio':'Immersive'}</button>)}
+        <button onClick={()=>{setModal(null);document.querySelector('[aria-label="Search genome"]')?.focus();}}>Search genome</button>
+        <button onClick={()=>{setDockOpen(true);setModal(null);}}>Open conventional sequence browser</button>
+        <button onClick={()=>setModal('annotations')}>Manage annotations</button>
+      </div></Modal>}
       {modal === "new" && (
         <Modal title="Create a DNA sequence" onClose={() => setModal(null)}>
           <p>
@@ -2517,16 +2704,12 @@ export default function App() {
             aria-label="New DNA sequence"
             value={newSequence}
             onChange={(e) =>
-              setNewSequence(
-                e.target.value
-                  .replace(/^>.*$/gm, "")
-                  .replace(/\s/g, "")
-                  .toUpperCase(),
-              )
+              setNewSequence(e.target.value)
             }
             placeholder="ACGTACGT…"
           />
-          <button className="primary" onClick={newDocument}>
+          <div role="status">{newSequencePreview.error||`${newSequencePreview.records.length} separate record(s): ${newSequencePreview.records.map(record=>`${record.id} · ${record.sequence.length} bases`).join('; ')}. IUPAC symbols preserved; assembly and circularity unresolved.`}</div>
+          <button className="primary" onClick={newDocument} disabled={!!newSequencePreview.error}>
             <FilePlus size={15} />
             Create workspace
           </button>

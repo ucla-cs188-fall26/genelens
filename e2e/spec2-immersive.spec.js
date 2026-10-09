@@ -120,7 +120,9 @@ test("theme, saved dock height and context loss retain conventional access",asyn
   await expect(page.locator(".spec2-app")).toHaveAttribute("data-theme","light");
   await page.getByRole("button",{name:"Toggle sequence dock",exact:true}).click();
   const slider=page.getByRole("slider",{name:"Conventional browser height"});await slider.fill("40");
-  await expect.poll(async()=> (await f.read()).state.view.dockHeight).toBe(40);
+  const {user}=await (await page.request.get('/api/auth/me')).json();
+  await expect.poll(()=>page.evaluate(key=>{const saved=JSON.parse(localStorage.getItem(key)||'null');return saved?.arrangements?.[saved.layout]?.dockHeight;},`biolens:layout:${user.id}`)).toBe(40);
+  expect((await f.read()).state.view.dockHeight).toBeUndefined();
   await page.reload();await expect(page.getByRole("slider",{name:"Conventional browser height"})).toHaveValue("40");
   await expect(page.locator(".spec2-app")).toHaveAttribute("data-theme","light");
   await expect(page.getByText(/36 bp window/)).toBeVisible();
@@ -158,7 +160,8 @@ test("overlapping records require explicit choice and three comparison pins form
     await card.getByRole("button",{name:new RegExp(`Synthetic record ${name} ·`)}).click();
     await expect(card.locator("header")).toContainText(`Synthetic record ${name}`);
     await card.getByRole("button",{name:"Pin comparison",exact:true}).click();
-    await expect.poll(async()=> (await f.read()).state.view.pinnedCards?.length||0).toBe(["A","B","C"].indexOf(name)+1);
+    const {user}=await (await page.request.get('/api/auth/me')).json();
+    await expect.poll(()=>page.evaluate(key=>{const saved=JSON.parse(localStorage.getItem(key)||'null');return saved?.arrangements?.[saved.layout]?.pinnedCards?.length||0;},`biolens:layout:${user.id}`)).toBe(["A","B","C"].indexOf(name)+1);
   }
   await expect(page.getByRole("article",{name:"Pinned comparison details",exact:true})).toHaveCount(2);
   await expect(page.locator(".scene-comparison-stack")).toContainText("1 more pinned comparisons");

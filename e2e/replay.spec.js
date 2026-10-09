@@ -26,7 +26,8 @@ async function mockWorkspace(page, work, handler) {
     else if (path.endsWith("/chromosomes")) data = [{ name: "chr17", size: 83257441 }];
     else if (path === "/api/workspaces") data = [work];
     else if (path.endsWith("/events")) return handler(route);
-    else if (path.endsWith("/models")) data = [];
+    else if (path.endsWith('/computation-policies')) data = { policies: [], runs: [] };
+    else if (path.endsWith("/models") || path.endsWith('/alphafold/jobs') || path.endsWith('/alphafold/similarity')) data = [];
     else data = work;
     await route.fulfill({ json: data });
   });
@@ -93,8 +94,9 @@ test("historical panel, collaborator cursor and training state come from recorde
   await page.getByLabel("History revision").fill("3");
   await expect(page.getByText("Recorded failure",{exact:true})).toBeVisible();
   await expect(page.getByRole("button",{name:"Start supervised fine-tuning"})).toBeDisabled();
+  const pollsAtReplay = modelPolls;
   await page.waitForTimeout(2100);
-  expect(modelPolls).toBe(0);
+  expect(modelPolls).toBe(pollsAtReplay);
 });
 
 test("a zoom-out-and-back gesture records both samples before switching panels", async ({ page }) => {

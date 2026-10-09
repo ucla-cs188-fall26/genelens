@@ -1,4 +1,6 @@
 import { IUPAC_COMPLEMENT, createAnchor, createReferenceAnchor, sequenceRevision, reviseSequence, mapAnnotation, projectReferenceInterval, sliceSegments } from './coordinate-model.js';
+import { normalizeAnnotationProvenance } from './annotation-provenance.js';
+import { browseLocation } from './browsing.js';
 export { displayedEdit, createAnchor, projectReferenceInterval } from './coordinate-model.js';
 export const BASE_COLORS = {
   A: "#66dfb1",
@@ -89,6 +91,8 @@ export const initialState = () => ({
   annotationLibrary: [],
   freeformAnnotations: [],
   tracks: [],
+  trackIntents: [],
+  browseLocation: null,
   overlays: {
     genes: true,
     acetylation: true,
@@ -103,11 +107,16 @@ export const initialState = () => ({
   researchRuns: [],
 });
 export function applyAction(state, action) {
-  const s = ['view', 'selection', 'overlay'].includes(action.type)
+  const s = ['browse', 'view', 'selection', 'overlay'].includes(action.type)
     ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}) }
     : structuredClone(state),
     p = action.payload || {};
   switch (action.type) {
+    case 'browse': {
+      s.browseLocation = browseLocation(p);
+      s.view = applyAction(s, { type: 'view', payload: p.view || { center: (p.start + p.end) / 2, span: p.end - p.start, camera: null } }).view;
+      break;
+    }
     case 'bookmark': {
       if (typeof p.label !== 'string' || !p.label.trim() || p.label.length > 120) throw new Error('A version label must contain 1–120 characters.');
       if (!Number.isSafeInteger(p.revision) || p.revision < 0) throw new Error('Invalid bookmark revision.');
@@ -188,6 +197,7 @@ export function applyAction(state, action) {
         author: action.userId,
         ...(kind === 'locus-sketch' ? { points: p.points, plane: p.plane, style: p.style || {} } : {}),
         presentation: validPresentation(p.presentation),
+        ...(p.provenance ? {provenance:normalizeAnnotationProvenance(p.provenance)} : {}),
       });
       break;
     }
@@ -257,10 +267,12 @@ export function applyAction(state, action) {
       break;
     case "track":
       s.tracks = [...s.tracks.filter((t) => t.id !== p.id), p];
+      s.trackIntents = [...(s.trackIntents || s.tracks).filter(t => t.id !== p.id).map(({features, ...intent}) => intent), Object.fromEntries(Object.entries(p).filter(([key]) => !['features','warnings','completeness','status','error'].includes(key)))];
       s.overlays[p.id] = true;
       break;
     case "removeTrack":
       s.tracks = s.tracks.filter((t) => t.id !== p.id);
+      s.trackIntents = (s.trackIntents || []).filter(t => t.id !== p.id);
       delete s.overlays[p.id];
       break;
     case "selection": {
@@ -320,6 +332,7 @@ export function applyAction(state, action) {
       break;
     }
     case "load": {
+      s.browseLocation = null;
       s.selection = null;
       const referenceAnnotations = s.annotations.filter(annotation => annotation.anchor?.domain === 'reference');
       const projectAnnotations = s.annotations.filter(annotation => annotation.anchor?.domain !== 'reference');
@@ -347,6 +360,7 @@ export function applyAction(state, action) {
       s.warnings = Array.isArray(p.warnings) ? p.warnings.map(String).slice(0, 100) : [];
       s.sequenceRevision = sequenceRevision({ ...s, sequenceRevision: null }, action.id || `load:${s.genome}:${s.chrom}:${s.start}`);
       s.tracks = p.tracks || [];
+      s.trackIntents = (s.trackIntents || []).length ? s.trackIntents : s.tracks.map(({features, ...intent}) => intent);
       s.annotations = [...referenceAnnotations, ...structuredClone(library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence)?.annotations || [])];
       const savedRegion = library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence);
       if (savedRegion?.sequenceRevision) { s.sequenceRevision = structuredClone(savedRegion.sequenceRevision); s.reference = savedRegion.reference; }

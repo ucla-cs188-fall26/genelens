@@ -1,0 +1,26 @@
+.layout-switch { display:inline-flex; flex-shrink:0; gap:2px; padding:2px; border:1px solid var(--border); border-radius:5px; }
+.layout-switch button { min-width:58px; }
+.layout-pending { position:fixed; top:42px; left:50%; transform:translateX(-50%); z-index:90; background:#303238; padding:8px; border:1px solid #a78353; }
+.studio-app.layout-immersive .studio-modebar { position:absolute; top:44px; left:50%; transform:translateX(-50%); z-index:10; border:1px solid #555a65; border-radius:8px; width:max-content; max-width:calc(100% - 125px); background:#303238e8; }
+.studio-app.layout-immersive .studio-session-label,.studio-app.layout-immersive .studio-project-name { display:none; }
+.studio-app.layout-immersive .viewer-toolbar { top:46px; left:60px; right:12px; border-radius:6px; border:1px solid #555a65; background:#303238de; }
+.studio-app.layout-immersive .view-footer { top:85px; }
+.studio-app.layout-immersive .studio-toolrail { top:47px; border-radius:8px; }
+.studio-app.layout-immersive .viewport-title { top:128px; }
+.studio-app.layout-immersive .scene-heading { top:186px; }
+.studio-app.layout-immersive .inspector { top:90px; border-radius:8px; }
+.studio-app.layout-immersive .studio-bottom-dock { border-radius:8px; }
+.studio-app.layout-immersive .studio-toolrail:not(:hover):not(:focus-within) { opacity:.75; }
+.studio-app .automation-panel { position:absolute; z-index:24; right:14px; top:90px; bottom:45px; width:min(420px,calc(100% - 76px)); overflow:auto; background:var(--panel,#303238); border:1px solid var(--border); border-radius:6px; padding:14px; }
+.studio-app .automation-panel header { display:flex; align-items:center; justify-content:space-between; }
+.studio-app .command-list { display:grid; gap:8px; }
+.studio-app .command-list button { justify-content:flex-start; }
+.follow-status { position:absolute; top:116px; left:65px; z-index:20; background:#303238ed; border:1px solid #777; padding:6px; }
+@media(max-width:760px) {
+  .studio-app .topbar { gap:5px; padding:0 5px; flex-wrap:nowrap; }
+  .studio-app .layout-switch button { min-width:0; font-size:10px; padding:5px; }
+  .studio-app .brand strong { display:none; }
+  .studio-app.layout-immersive .studio-modebar { left:52px; right:5px; transform:none; max-width:none; width:auto; overflow-x:auto; }
+  .studio-app.layout-immersive .viewer-toolbar { left:52px; overflow-x:auto; }
+}
+@media(prefers-reduced-motion:reduce) { .layout-immersive * { scroll-behavior:auto!important; transition:none!important; } }

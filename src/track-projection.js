@@ -3,12 +3,24 @@ import {finiteSignal} from '../shared/evidence.js';
 export function isSignalTrack(track) {
   return /wig/i.test(track.type || "") || ["conservation", "acetylation"].includes(track.kind);
 }
-export function signalMaximum(features) {
+export function lockedSignalRange(track) {
+  const range = track?.scaleLock;
+  return Array.isArray(range) && range.length === 2 && range.every(Number.isFinite) && range[0] <= 0 && range[1] >= 0 && range[0] < range[1] ? range : null;
+}
+export function signalMaximum(features, track) {
+  const locked = lockedSignalRange(track);
+  if (locked) return Math.max(Math.abs(locked[0]), Math.abs(locked[1]));
   return features.reduce((maximum,feature)=>Math.max(maximum,Math.abs(finiteSignal(feature.value)||0)),1);
 }
-export function normalizedSignal(value, maximum) {
+export function normalizedSignal(value, maximum, track) {
   const number=finiteSignal(value);
-  return number===null?null:Math.max(-1,Math.min(1,number/(Number.isFinite(maximum)&&maximum>0?maximum:1)));
+  const locked = lockedSignalRange(track);
+  const clipped = locked && number !== null ? Math.max(locked[0], Math.min(locked[1], number)) : number;
+  return number===null?null:Math.max(-1,Math.min(1,clipped/(Number.isFinite(maximum)&&maximum>0?maximum:1)));
+}
+export function signalScaleLabel(track, maximum) {
+  const locked = lockedSignalRange(track);
+  return locked ? `${locked[0]} to ${locked[1]} (locked; out-of-range values clipped)` : `+/-${maximum} (automatic)`;
 }
 export function projectSignal(features, min, max, bins = 140) {
   if (features.length <= bins) return features;

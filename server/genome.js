@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { completeEvidence } from './evidence-completion.js';
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
 const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -86,6 +87,7 @@ export const organisms = [
 const dir = path.resolve(process.env.BIOLENS_DATA || "data", "cache"),
   memory = new Map(),
   pending = new Map();
+const retrievalTimes = new WeakMap();
 let queue = Promise.resolve(), last = 0, backoffUntil = 0;
 function pacedStart(){
   const started=queue.catch(()=>{}).then(async()=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,1050-(Date.now()-last),backoffUntil-Date.now())));last=Date.now();});
@@ -115,6 +117,7 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       await fs.readFile(path.join(dir, key + ".json"), "utf8"),
     );
     if (Date.now() - c.time < ttl) {
+      retrievalTimes.set(c.value, new Date(c.time).toISOString());
       memory.set(key, c);
       stats.hits++;
       return c.value;
@@ -132,8 +135,10 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       for(let attempt=0;attempt<3;attempt++){
       await pacedStart();
       stats.upstream++;
-      const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
-      if([429,503].includes(r.status)){
+      let r;
+      try { r = await fetch(url, { signal: AbortSignal.timeout(20000) }); }
+      catch (error) { if (attempt >= 2) throw error; backoffUntil = Date.now() + 2000 * 2 ** attempt; continue; }
+      if([429,500,502,503,504].includes(r.status)){
         const retry=r.headers?.get('retry-after');
         const delay=retry&&Number.isFinite(Number(retry))?Number(retry)*1000:retry?Math.max(0,Date.parse(retry)-Date.now()):2000*2**attempt;
         backoffUntil=Date.now()+Math.min(60000,Math.max(1050,Number.isFinite(delay)?delay:2000));
@@ -145,6 +150,7 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       break;
       }
       const c = { time: Date.now(), value: j };
+      retrievalTimes.set(j, new Date(c.time).toISOString());
       if (memory.size >= 128) memory.delete(memory.keys().next().value);
       memory.set(key, c);
       await fs.mkdir(dir, { recursive: true });
@@ -181,7 +187,10 @@ export async function catalog(genome) {
   return all;
 }
 export async function defaultTracks(genome) {
-  const ts = (await catalog(genome)).filter(t=>t.compatibility.state==='available');
+  return coreTrackPreset(await catalog(genome));
+}
+export function coreTrackPreset(tracks) {
+  const ts = tracks.filter(t=>t.compatibility.state==='available');
   const find = (kind, re, preferred) => ({
     kind,
     ...(ts.find((t) => t.id === preferred) ||
@@ -190,8 +199,7 @@ export async function defaultTracks(genome) {
   });
   return [
     find("genes", /refseq.*curated|ncbiRefSeq|ensGene/i, "ncbiRefSeqCurated"),
-    find("acetylation", /h3k27ac/i, "wgEncodeReg4MarkH3k27acAllHeart"),
-    find("methylation", /methyl|unmeth/i, "epicV2illuminaMethylation"),
+    // Core context never guesses a tissue/assay or treats array targets as measurements.
     find("conservation", /phastCons/i, "phastCons100way"),
   ].filter((t) => t.id);
 }
@@ -259,24 +267,30 @@ export async function trackData(
   const definition=(await catalog(genome)).find(item=>item.id===track);
   if(!definition)throw new Error('Track is not present in this assembly catalog.');
   if(definition.compatibility.state==='unsupported')return {...definition,kind,features:[],status:'unsupported',error:definition.compatibility.failureReason,source:'UCSC'};
-  const j = await ucsc("getData/track", {
+  const completed = await completeEvidence(start, end, async (queryStart, queryEnd) => {
+  const response = await ucsc("getData/track", {
     genome: genomeId(genome),
     track,
     chrom,
-    start,
-    end,
+    start: queryStart,
+    end: queryEnd,
     maxItemsOutput: 5000,
   });
-  const raw = rows(j, track, chrom);
-  const occurrences=new Map(),fetchedAt=new Date().toISOString(),sourceVersion=j.dataTime||definition.compatibility.sourceVersion;
+  const records = rows(response, track, chrom);
+  return { response, rows: records, truncated: Boolean(response.maxItemsLimit) || records.length >= 5000 };
+  });
+  const j = completed.response, raw = completed.rows;
+  const occurrences=new Map(),fetchedAt=retrievalTimes.get(j) || null,sourceVersion=j.dataTime||definition.compatibility.sourceVersion;
   const features = raw.map(r=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);return normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt,family:definition.compatibility.renderer,sourceVersion,sample:definition.sample},occurrence);}).filter(Boolean);
-  const truncated=Boolean(j.maxItemsLimit)||raw.length>=5000;
+  const truncated=completed.truncated;
   return {
     ...definition,
     id: track,
     kind,
     features,
     truncated,
+    completionRequests: completed.completionRequests || 1,
+    completionError: completed.completionError || null,
     status:truncated||raw.length!==features.length?'partial':features.length?'ready':'empty',
     compatibility:{...definition.compatibility,accessible:true,sourceVersion},
     sourceVersion,sourceDate:j.dataTime||null,

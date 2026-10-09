@@ -1,0 +1,65 @@
+V4 integration verification record
+Test host: Windows workstation, Chromium through Playwright, ANGLE SwiftShader software rendering.
+Production server: isolated localhost:3111 with a fresh BIOLENS_DATA temporary directory.
+No user workspace data or user server was replaced by these tests.
+
+First integrated browser run, frozen asset index-CvLYJg8h:
+  2026-10-09 05:30:29 UTC; duration 676.100 seconds.
+  81 tests: 66 passed, 15 failed, no skips or flaky classifications.
+  Most failures exposed obsolete fixtures/contracts: browse rather than replacement
+  load, private layout preferences, explicit accession and scientific dataset choice,
+  authoritative persisted job lists, local coordinate previews and menu semantics.
+  Two actionable runtime defects were also found: missing initial camera gesture
+  sample and stale local resume overriding a newer acknowledged navigation. Both
+  received fixes and retained behavioral regressions; assertions were not removed.
+
+Second browser run, frozen assets index-DRv8C-Ol / GenomeScene-BiRnlbNa:
+  2026-10-09 05:43:32 UTC; duration 250.992 seconds.
+  78 tests: 77 passed, 1 failed, no skips or flaky classifications.
+  Five analysis-job/proposal cases were assigned to a separate isolated runner.
+  The remaining failure expected a remote HTTP search for chr17 although a valid
+  local coordinate preview is now required. The fixture was updated to assert the
+  locally validated preview, unchanged pre-choice viewport, and browse acknowledgment.
+  All other revised contracts and both runtime regression fixes passed this run.
+
+Final focused run, frozen assets index-B_zKj0oj / GenomeScene-CS1mtuyQ:
+  2026-10-09 05:53:34 UTC; duration 60.627 seconds.
+  All v4 browser files plus workspace.spec.js: 19 passed, zero failed/skipped/flaky.
+  Includes corrected local coordinate preview, motif-availability lane removal,
+  known pre-dispatch AF3 rejection versus ambiguous retry identity, continuity,
+  workspace resume, multi-record FASTA, layout/editor identity and proposal flows.
+  Combined suite coverage is 84 distinct passing cases across the second full run,
+  separately verified job/proposal cases, and this final focused run. This is not
+  a claim that all 84 ran against the final asset: 19 ran against the final asset.
+  Desktop/mobile Studio and Immersive references were regenerated; layout tests
+  assert actual selected mode before capture. Mobile Immersive was visually checked.
+  Final root-run JavaScript suite: 238/238 passed. Python suite: 56 passed; unchanged
+  Python source since that run. These counts were reported by the coordinating agent.
+
+Measured interaction / scheduling sample from the second run:
+  Ctrl-click chromosome visible shell while save acknowledgment was blocked: 79 ms.
+  Test's guard is 1500 ms, not a certified p95 latency result.
+  Performance sample at 2026-10-09 05:44:53.645 UTC:
+    baseline animation callback interval p95 16.7 ms, maximum 116.6 ms;
+    zoom callback interval p95 49.9 ms, maximum 266.6 ms;
+    six zoom intervals exceeded 50 ms;
+    streamed sequence response 132 ms; optional overlays 1967 ms;
+    three warm 1024-base sequence requests: 33.0, 10.1 and 2.8 ms;
+    24 wheel events, zero browser page errors in the measurement case.
+  Reference fixture: live/cached hg38 chr11 context near 5,225,000 with bounded
+  sequence tiles. Viewport configuration: 1440 x 1000 for the desktop browser suite.
+  These animation callbacks measure main-thread scheduling, not presented GPU FPS.
+  Software rendering, warm cache and network responses do not certify the v4
+  minimum-hardware targets; the 33 ms frame-interval target is not established here.
+  A complete benchmark device/browser-version/source-hash manifest and sustained
+  resource study remain outstanding, as documented in acceptance-audit.txt.
+
+Reports generated during this session:
+  test-results/v4-full-report.json (first run)
+  test-results/v4-final-report.json (second run)
+  test-results/v4-final-stdout.log (streamed second-run output)
+  test-results/v4-focused-report.json (final focused run)
+  External temporary copies were retained to survive Playwright output cleanup.
+  Intended new visual references: artifacts/v4-studio-desktop.png,
+  artifacts/v4-immersive-desktop.png, artifacts/v4-studio-mobile.png,
+  artifacts/v4-immersive-mobile.png. They use synthetic DNA fixtures.

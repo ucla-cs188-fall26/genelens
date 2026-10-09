@@ -8,10 +8,10 @@ export async function inputHash(value){
   return [...new Uint8Array(hash)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
-export async function createAnalysisRun({module,input,state,scope='sequence',modelVersion='BioLens 1.0.0',outputType='report',valueKind='predicted'}){
+export async function createAnalysisRun({module,input,state,workspaceId=null,ownership={},scope='sequence',modelVersion='BioLens 1.0.0',outputType='report',valueKind='predicted'}){
   const inputs=structuredClone(input),source=scope==='sequence'?{assembly:state.genome,contig:state.chrom,start0:state.start,end0:state.start+state.sequence.length,revision:state.sequenceRevision?.id||null,coordinateDomain:state.sequenceRevision||state.genome==='custom'?'project':'reference',sequence:state.sequence,release:state.sourceVersion||'not supplied'}:null;
   const [contentHash,sequenceHash]=await Promise.all([inputHash(inputs),source?inputHash(source.sequence):null]);
-  return freeze({schemaVersion:1,id:globalThis.crypto.randomUUID(),module,status:'running',createdAt:new Date().toISOString(),scope,
+  return freeze({schemaVersion:2,id:globalThis.crypto.randomUUID(),module,workspaceId,fieldOwnership:structuredClone(ownership),trigger:'explicit-user-action',status:'running',createdAt:new Date().toISOString(),scope,
     inputs,inputHash:contentHash,source:source?{...source,sequenceHash}:null,modelVersion,
     samples:structuredClone(inputs.samples||inputs.individuals?.map(person=>person.id)||[]),
     randomSeed:inputs.seed??inputs.config?.seed??null,objective:inputs.objective||'Module-defined objective; see immutable configuration and result assumptions',
@@ -32,4 +32,10 @@ export function analysisCurrency(run,state,input){
 export function genomicRunTarget(run,start0,end0,strand='.'){
   if(run?.scope!=='sequence'||!Number.isSafeInteger(start0)||!Number.isSafeInteger(end0)||start0<run.source.start0||end0<start0||end0>run.source.end0)return null;
   return {assembly:run.source.assembly,contig:run.source.contig,revision:run.source.revision,coordinateDomain:run.source.coordinateDomain,kind:start0===end0?'boundary':'interval',start0,end0,strand,runId:run.id};
+}
+export async function restoreComputationManifest(record){
+  const module=record.input?.kind||record.action,input=record.input?.input||record.input;
+  const sequence=record.context&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(module);
+  const manifest=await createAnalysisRun({module,input,state:record.context,workspaceId:record.workspaceId,scope:sequence?'sequence':'scenario',valueKind:record.action==='research'?'simulated':'predicted'});
+  return finishAnalysisRun(manifest,record.status==='completed'?'completed':'failed',{id:record.id,createdAt:new Date(record.createdAt).toISOString(),finishedAt:new Date(record.updatedAt).toISOString(),output:record.output,trigger:record.trigger,error:record.error||null});
 }

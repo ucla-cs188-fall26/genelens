@@ -133,7 +133,7 @@ export function discoverGuides(
     for (let i = 0; i + 23 <= seq.length; i++) {
       const s = seq.slice(i, i + 20),
         pam = seq.slice(i + 20, i + 23);
-      if (!/^[ACGT]GG$/.test(pam) || s.includes("N")) continue;
+      if (!/^[ACGT]GG$/.test(pam) || /[^ACGT]/.test(s)) continue;
       const gc = (s.match(/[GC]/g) || []).length / 20;
       const rc = reverseComplement(s),
         count = (counts.get(s) || 0) + (rc === s ? 0 : counts.get(rc) || 0);
@@ -143,6 +143,11 @@ export function discoverGuides(
         pam,
         strand,
         position: offset + (strand === "+" ? i : sequence.length - i - 23),
+        nuclease: 'SpCas9',
+        pamRule: 'NGG',
+        positionMeaning: 'site-start',
+        guideInterval: strand === '+' ? {start:offset+i,end:offset+i+20} : {start:offset+sequence.length-i-20,end:offset+sequence.length-i},
+        pamInterval: strand === '+' ? {start:offset+i+20,end:offset+i+23} : {start:offset+sequence.length-i-23,end:offset+sequence.length-i-20},
         chrom,
         targets: [target],
         gc,

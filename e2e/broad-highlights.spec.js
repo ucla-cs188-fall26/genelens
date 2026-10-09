@@ -54,7 +54,11 @@ for(const level of ["chromosome","genome"])test(`${level} ordinary click inspect
   await page.keyboard.down("Control");await page.mouse.click(controlPoint.x,controlPoint.y);await page.keyboard.up("Control");
   await expect.poll(()=>work.state.view.sceneLevel).toBe(level==="genome"?"chromosome":"sequence");
   if(level==="chromosome")await expect.poll(()=>work.state.view.span).toBe(100000);
-  else await expect.poll(()=>work.events.some(event=>event.type==="load")).toBe(true);
+  else {
+    await expect.poll(()=>work.events.some(event=>event.type==="browse")).toBe(true);
+    expect(work.events.some(event=>event.type==="load")).toBe(false);
+    expect(work.state.sequence).toBe('A'.repeat(120));
+  }
 });
 
 for(const level of ["chromosome","genome"])test(`${level} drag saves reference highlight across levels and reload`,async({page})=>{

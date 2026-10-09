@@ -1,0 +1,27 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { changedInputFields, mergeLinkedFields, selectedPrimerTarget, proposalApplicability } from '../shared/analysis-binding.js';
+import { createAnalysisRun, finishAnalysisRun, analysisCurrency } from '../shared/analysis-run.js';
+
+test('linked fields refresh while deliberate and imported field overrides remain pinned',()=>{
+  const previous={sequence:'AAAA',pattern:'AA',threshold:0.5};
+  assert.deepEqual(changedInputFields(previous,{...previous,pattern:'CC'}),['pattern']);
+  const result=mergeLinkedFields({...previous,pattern:'CC'},{sequence:'TTTT',pattern:'TT'},{pattern:'user-supplied'});
+  assert.equal(result.values.sequence,'TTTT');assert.equal(result.values.pattern,'CC');
+  assert.equal(result.ownership.sequence,'linked');assert.equal(result.ownership.threshold,'defaulted');
+});
+test('primer preparation uses the exact selected interval, never document midpoint',()=>{
+  assert.deepEqual(selectedPrimerTarget('A'.repeat(10000),{start:9000,end:9020}),{id:'selected-target',start:9000,end:9020});
+  assert.equal(selectedPrimerTarget('ACGT',{start:2,end:2}),null);
+  assert.equal(selectedPrimerTarget('ACGT',{start:3,end:5}),null);
+});
+test('immutable run output, workspace ownership, presentation-independent freshness and proposal conflict',async()=>{
+  const state={genome:'custom',chrom:'construct',start:0,sequence:'ACGT'},input={sequence:'ACGT'};
+  const run=await createAnalysisRun({module:'codon',input,state,workspaceId:'A',ownership:{sequence:'linked'}});
+  const output={sequence:'ATGT'}; const completed=finishAnalysisRun(run,'completed',{output});
+  input.sequence='AAAA';output.sequence='CCCC';
+  assert.equal(completed.inputs.sequence,'ACGT');assert.equal(completed.output.sequence,'ATGT');assert.equal(completed.workspaceId,'A');
+  assert.equal(analysisCurrency(completed,{...state,view:{level:'gene'},annotations:[{}]}),'current');
+  assert.equal(proposalApplicability(completed,{...state,sequence:'TTTT'}).applicable,false);
+  assert.equal(proposalApplicability(completed,state).applicable,true);
+});

@@ -1,0 +1,71 @@
+import { useEffect, useRef } from 'react';
+import { api } from './api.js';
+import { mergeLinkedFields, changedInputFields, selectedPrimerTarget, codonContextBinding } from '../shared/analysis-binding.js';
+import { useWorkspaceField } from './use-workspace-field.js';
+
+export function useAnalysisBinding({ workspaceId, kind, state, selection, input, setInput, transcript, enabled = true }) {
+  const [ownership, setOwnership] = useWorkspaceField(workspaceId, 'optimization', 'ownership:' + kind, {});
+  const [status, setStatus] = useWorkspaceField(workspaceId, 'optimization', 'bindingStatus', 'defaulted');
+  const [relink, setRelink] = useWorkspaceField(workspaceId, 'optimization', 'relink', 0);
+  const ownerRef = useRef(ownership); ownerRef.current = ownership;
+  let parameters = {};
+  try { parameters = JSON.parse(input); } catch { /* retain unfinished JSON */ }
+  const parameterKey = JSON.stringify(['length','step','ampliconMin','ampliconMax','tmMin','tmMax','gcMin','gcMax'].map(key => parameters[key]));
+  const codonParameterKey=JSON.stringify([parameters.sequence,parameters.protein,ownership.sequence,ownership.protein]);
+  const primer = ['primer','multiplex-pcr'].includes(kind);
+  function edit(text, imported = false) {
+    try {
+      const next = JSON.parse(text), previous = JSON.parse(input);
+      const keys = imported ? Object.keys(next) : changedInputFields(previous, next);
+      const owned = { ...ownerRef.current, ...Object.fromEntries(keys.map(key => [key, 'user-supplied'])) };
+      ownerRef.current = owned; setOwnership(owned);
+    } catch { /* Keep incomplete JSON verbatim; no automatic replacement. */ }
+    setInput(text);
+  }
+  function link() { ownerRef.current = {}; setOwnership({}); setRelink(n => n + 1); }
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    const bind = derived => {
+      if (cancelled) return;
+      setInput(current => {
+        let parsed; try { parsed = JSON.parse(current); } catch { return current; }
+        const merged = mergeLinkedFields(parsed, derived, ownerRef.current);
+        ownerRef.current = merged.ownership;
+        // Avoid notifying a second external store during render/update calculation.
+        queueMicrotask(() => { if (!cancelled) setOwnership(merged.ownership); });
+        return JSON.stringify(merged.values, null, 2);
+      });
+    };
+    async function prepare() {
+      if (!state?.sequence) { setStatus('No working sequence available; manual inputs retained.'); return; }
+      if (kind === 'motif') { bind({ sequence: state.sequence }); setStatus('Working sequence linked; choose a compatible motif collection or pattern.'); return; }
+      if(kind==='codon'){const prepared=codonContextBinding(transcript,ownerRef.current);if(Object.keys(prepared.derived).length)bind(prepared.derived);setStatus(prepared.status);return;}
+      if (['primer','multiplex-pcr'].includes(kind)) {
+        if (ownerRef.current.candidates === 'user-supplied' || ownerRef.current.targets === 'user-supplied' || ownerRef.current.sequence === 'user-supplied') { setStatus('User-supplied primer dataset is pinned. Relink context fields to regenerate local candidates.'); return; }
+        const target = selectedPrimerTarget(state.sequence, selection);
+        if (!target) { bind({ sequence: state.sequence, targets: [], candidates: [] }); setStatus('Select an exact non-empty target in the working sequence to prepare primers.'); return; }
+        let parameters; try { parameters = JSON.parse(input); } catch { setStatus('Finish editing valid JSON before preparing candidates.'); return; }
+        setStatus('Preparing local primer candidates…');
+        bind({ sequence: state.sequence, targets: [target.id], candidates: [] });
+        const candidates = await api('/primers', { ...parameters, sequence: state.sequence, targets: [target] });
+        bind({ sequence: state.sequence, targets: [target.id], candidates });
+        if (!cancelled) setStatus(`Genomic working template; selected target [${target.start}, ${target.end}). ${candidates.length} local pairs; search limit 500; experimental specificity not validated.`);
+        return;
+      }
+      if (['crispr','minimal-guides','multiplex-crispr'].includes(kind)) {
+        if (ownerRef.current.candidates === 'user-supplied' || ownerRef.current.targets === 'user-supplied') { setStatus('User-supplied guide dataset is pinned. Relink context fields to regenerate local candidates.'); return; }
+        const target = `${state.chrom}:${state.start + 1}-${state.start + state.sequence.length}`;
+        setStatus('Preparing local guide candidates…'); bind({ candidates: [] });
+        const candidates = await api('/guides', { sequence: state.sequence, offset: state.start, target, chrom: state.chrom });
+        bind({ targets: [{ id: target, coverage: 2 }], candidates });
+        if (!cancelled) setStatus('Guide positions linked to working sequence; local heuristic scores, not genome-wide specificity. Coverage 2 is an editable default objective.');
+        return;
+      }
+      setStatus(kind === 'codon' ? 'Choose a coding interpretation before supplying a CDS; arbitrary genomic DNA is not automatically translated.' : 'Structured scientific dataset required. Example values are simulated defaults, not inferred from the selected gene.');
+    }
+    prepare().catch(error => { if (!cancelled) setStatus('Input preparation failed: ' + error.message); });
+    return () => { cancelled = true; };
+  }, [workspaceId, kind, state?.sequence, state?.start, state?.chrom, primer ? selection?.start : null, primer ? selection?.end : null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,relink, enabled]);
+  return { ownership, status, edit, link, preparing: status.startsWith('Preparing') };
+}

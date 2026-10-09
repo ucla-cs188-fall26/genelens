@@ -1,0 +1,123 @@
+import crypto from 'node:crypto';
+import { canonicalInput } from '../shared/analysis-run.js';
+
+export const COMPUTATION_PROVIDERS = Object.freeze({ alphafold3: 'configured-af3', 'protein-similarity': 'embl-ebi-blastp', training: 'local-training', optimization:'local-optimizer',research:'local-research',generation:'local-generation' });
+const outstanding = new Set(['reserved','running','submitted','unknown']);
+const liveJobs = new Set(['queued','running','submitting','loading','training','RUNNING','PENDING']);
+const requests = new Map();
+function executionStatus(result) {
+  if(liveJobs.has(result?.status))return 'submitted';
+  if(result?.status==='failed'&&/may have reached|check.*before retry/i.test(result.error||''))return 'unknown';
+  if(['failed','interrupted','ERROR','FAILURE'].includes(result?.status))return 'failed';
+  if(['cancelled','canceled','CANCELLED'].includes(result?.status))return 'cancelled';
+  return 'completed';
+}
+function reject(message, status = 409) { throw Object.assign(new Error(message), { status }); }
+export function computationInputHash(input) { return crypto.createHash('sha256').update(canonicalInput(input)).digest('hex'); }
+
+export function addComputationPolicy(workspace, userId, body, now = Date.now()) {
+  if (!body.name?.trim() || body.name.length > 120) reject('Name this computation policy.', 400);
+  if (COMPUTATION_PROVIDERS[body.action] !== body.provider) reject('Unsupported action or provider.', 400);
+  if (!/^[a-f0-9]{64}$/.test(body.inputHash || '')) reject('Policy must name the exact input SHA-256, not an unspecified dataset.', 400);
+  if (!Number.isSafeInteger(body.maxRuns) || body.maxRuns < 1 || body.maxRuns > 100 || !Number.isSafeInteger(body.maxConcurrent) || body.maxConcurrent < 1 || body.maxConcurrent > 5) reject('Choose a run budget of 1–100 and concurrency limit of 1–5.', 400);
+  const expiresAt = Number(body.expiresAt);
+  if (!Number.isFinite(expiresAt) || expiresAt <= now || expiresAt > now + 30 * 86400000) reject('Policy expiry must be within the next 30 days.', 400);
+  const policy = { id: crypto.randomUUID(), userId, name: body.name.trim(), action: body.action, provider: body.provider, inputHash: body.inputHash, maxRuns: body.maxRuns, maxConcurrent: body.maxConcurrent, expiresAt, enabled: true, createdAt: now };
+  workspace.computationPolicies ||= [];
+  if (workspace.computationPolicies.length >= 100) reject('Policy history limit reached; create a new workspace.');
+  workspace.computationPolicies.push(policy);
+  return policy;
+}
+
+// Synchronous reservation before any await provides atomic budgeting across
+// callers in the supported single-server/data-directory deployment.
+export function reserveComputation(workspace, userId, { action, provider, input, context = null, authorization = {} }, now = Date.now()) {
+  if (COMPUTATION_PROVIDERS[action] !== provider) reject('Unsupported computation provider.', 400);
+  const inputHash = computationInputHash(input);
+  const requestId = authorization.requestId || crypto.randomUUID();
+  if (!/^[A-Za-z0-9_-]{8,100}$/.test(requestId)) reject('Invalid computation request identity.', 400);
+  workspace.computationRuns ||= [];
+  const previous = workspace.computationRuns.find(run => run.id === requestId);
+  if (previous) {
+    if (previous.userId !== userId || previous.inputHash !== inputHash || previous.action !== action || previous.provider !== provider) reject('Request identity was already used for different input.');
+    return { run: previous, existing: true };
+  }
+  if(workspace.computationRuns.some(run=>run.userId===userId&&run.action===action&&run.provider===provider&&run.inputHash===inputHash&&run.status==='unknown'))reject('An earlier request for this exact input has an unknown outcome. Reconcile its original provider identity before another submission.');
+  let policy;
+  if (authorization.trigger === 'policy' || authorization.policyId) {
+    policy = workspace.computationPolicies?.find(item => item.id === authorization.policyId);
+    if (!policy || policy.userId !== userId || !policy.enabled || policy.expiresAt <= now) reject('Computation policy is missing, expired, or revoked.');
+    if (policy.action !== action || policy.provider !== provider || policy.inputHash !== inputHash) reject('Computation policy does not match this action, provider, and exact dataset.');
+    const prior = workspace.computationRuns.filter(run => run.policyId === policy.id);
+    if (prior.length >= policy.maxRuns) reject('Computation policy run budget is exhausted.');
+    if (prior.filter(run => outstanding.has(run.status)).length >= policy.maxConcurrent) reject('Computation policy concurrency budget is reserved.');
+  } else if (authorization.trigger && authorization.trigger !== 'user') reject('Automatic computation requires a matching named policy.');
+  if (workspace.computationRuns.length >= 1000) reject('Computation history limit reached; export and use a new workspace.');
+  const run = { id: requestId, workspaceId: workspace.id, userId, action, provider, input: structuredClone(input), context: structuredClone(context), inputHash, trigger: policy ? 'policy' : 'user', policyId: policy?.id || null, status: 'reserved', createdAt: now, updatedAt: now };
+  workspace.computationRuns.push(run);
+  return { run, existing: false };
+}
+
+export async function dispatchComputation({ workspace, userId, action, provider, input, context, authorization, persist, execute }) {
+  const { run, existing } = reserveComputation(workspace, userId, { action, provider, input, context, authorization });
+  const key = workspace.id + ':' + run.id;
+  if (requests.has(key)) return requests.get(key);
+  if (existing) {
+    if (run.output) return structuredClone(run.output);
+    reject('This request already has a reserved or unknown outcome. Reconcile its saved identity before submitting another job.');
+  }
+  const operation = (async () => {
+    try {
+      await persist(); // No scientific side effect before durable reservation.
+      run.status = 'running'; run.updatedAt = Date.now();
+      const result = await execute(run);
+      run.output = structuredClone(result);
+      run.jobId = result?.id || null;
+      run.status = executionStatus(result);
+      run.updatedAt = Date.now();
+      await persist();
+      return result;
+    } catch (error) {
+      // A timeout is not permission to dispatch again. Keep its budget reserved.
+      // Adapters return ambiguous remote failures as saved job records. Their
+      // explicit validation/capacity rejections happen before provider dispatch.
+      run.status = [400,404,409,429,503].includes(error.status) ? 'failed' : 'unknown'; run.error = error.message; run.updatedAt = Date.now();
+      try { await persist(); } catch { /* original error remains actionable */ }
+      throw error;
+    } finally { requests.delete(key); }
+  })();
+  requests.set(key, operation);
+  return operation;
+}
+
+export function reconcileComputationJob(workspace, job) {
+  let changed=false;
+  for (const run of workspace.computationRuns || []) {
+    if (run.jobId !== job.id) continue;
+    const status=executionStatus(job);
+    if (run.status===status && canonicalInput(run.output)===canonicalInput(job)) continue;
+    run.output = structuredClone(job); run.updatedAt = Date.now();
+    run.status=status; changed=true;
+  }
+  return changed;
+}
+
+export function installComputationPolicyRoutes(app, { authorize, workspace, persist }) {
+  app.get('/api/workspaces/:id/computation-policies', authorize, (req, res) => {
+    const w = workspace(req);
+    res.json({ policies: (w.computationPolicies || []).filter(p => p.userId === req.auth.userId), runs: (w.computationRuns || []).filter(r => r.userId === req.auth.userId).map(({input, output, context, ...summary}) => summary) });
+  });
+  app.get('/api/workspaces/:id/computation-runs/:runId', authorize, (req,res)=>{
+    const run=workspace(req).computationRuns?.find(item=>item.id===req.params.runId&&item.userId===req.auth.userId);
+    if(!run)reject('Computation run not found.',404);res.json(run);
+  });
+  app.post('/api/workspaces/:id/computation-policies', authorize, async (req, res) => {
+    const w = workspace(req), policy = addComputationPolicy(w, req.auth.userId, req.body);
+    await persist(w.id); res.status(201).json(policy);
+  });
+  app.post('/api/workspaces/:id/computation-policies/:policyId/revoke', authorize, async (req, res) => {
+    const w = workspace(req), policy = w.computationPolicies?.find(p => p.id === req.params.policyId && p.userId === req.auth.userId);
+    if (!policy) reject('Policy not found.', 404);
+    policy.enabled = false; policy.revokedAt = Date.now(); await persist(w.id); res.json(policy);
+  });
+}

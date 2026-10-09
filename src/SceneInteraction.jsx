@@ -221,7 +221,13 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       // Reproject the endpoint after zoom/pan, retaining the original anchor.
       move({...active.lastPointer,buttons:1,preventDefault(){},stopImmediatePropagation(){}});
     };
-    const wheel=event=>{if(gesture.current&&!['selection','handle'].includes(gesture.current.owner)){event.preventDefault();event.stopImmediatePropagation();}};
+    const wheel=event=>{
+      if(gesture.current&&!['selection','handle'].includes(gesture.current.owner)){event.preventDefault();event.stopImmediatePropagation();return;}
+      if(!latest.current.enabled)return;
+      const normal=sequenceDragPlaneNormal(camera.getWorldDirection(new THREE.Vector3()).toArray());
+      const point=normal&&ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(...normal),0),new THREE.Vector3());
+      if(point)event.biolensZoomCoordinate=coordinateAtLocalX(point.x*direction(),latest.current.view);
+    };
     const key=event=>{
       if(event.key==="Escape"){cancel();return;}
       if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current||event.target.closest?.("input,textarea,select,.exact-tools"))return;

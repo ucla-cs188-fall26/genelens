@@ -19,7 +19,8 @@ function endpoint() {
   return url.href.replace(/\/$/, "");
 }
 export function alphaFoldConfig() {
-  return { configured: Boolean(endpoint()), adapter: "alphafold3-job-adapter", consentRequired: true, database: "AlphaFold Protein Structure Database", pollIntervalMs: 5000 };
+  const base=endpoint();
+  return { configured: Boolean(base), providerIdentity: base ? crypto.createHash('sha256').update(base).digest('hex') : null, adapter: "alphafold3-job-adapter", consentRequired: true, database: "AlphaFold Protein Structure Database", pollIntervalMs: 5000 };
 }
 async function jsonRequest(url, options = {}, fetcher = fetch) {
   let response;
@@ -68,7 +69,9 @@ export async function submitAlphaFoldJob(workspace, body, userId, persist, fetch
   if (body?.consent !== true) fail("Explicit consent is required before sending sequences to the configured AlphaFold3 backend.");
   const base = endpoint();
   if (!base) fail("No AlphaFold3 backend is configured. Export an input JSON instead.", 503);
-  const input = buildAlphaFold3(body.input);
+  let input;
+  try { input=buildAlphaFold3(body.input); }
+  catch(error){fail(error.message,400);}
   workspace.alphafoldJobs ||= [];
   if (workspace.alphafoldJobs.filter(job => !terminal.has(job.status)).length >= 5)
     fail("Five AlphaFold3 jobs are already active in this workspace.", 429);

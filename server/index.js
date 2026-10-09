@@ -41,10 +41,18 @@ import { runResearch, cancelResearch, researchArtifacts, artifactPath } from "./
 import { stopAllPython } from "./python.js";
 import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob } from "./alphafold.js";
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
+import { dispatchComputation, reconcileComputationJob, installComputationPolicyRoutes } from './computation-policy.js';
 await init();
 const recoveredRemoteSubmission = new Set();
 // A restart must not blindly resubmit a request that the remote GPU may have accepted.
 for (const w of Object.values(db.workspaces)) {
+  for(const run of w.computationRuns || []) {
+    if(['reserved','running'].includes(run.status)) {
+      recoveredRemoteSubmission.add(w.id);
+      run.status='unknown';run.updatedAt=Date.now();
+      run.error='Server restarted before this computation acknowledged a result. Its original request identity is retained; reconcile recorded/provider outputs before starting another job.';
+    }
+  }
   for (const job of w.alphafoldJobs || []) {
     if (job.status === "submitting") {
       recoveredRemoteSubmission.add(w.id);
@@ -329,7 +337,7 @@ function presence(id) {
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
-  if (!["bookmark", "removeBookmark", "edit", "annotation", "updateAnnotation", "restoreAnnotation", "removeAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
+  if (!["browse", "bookmark", "removeBookmark", "edit", "annotation", "updateAnnotation", "restoreAnnotation", "removeAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "overlay", "view", "selection", "load", "rename", "analysis", "restore", "track", "removeTrack", "research"].includes(type))
     return res.status(400).json({ error: "This action is not client-writable." });
   if (!Number.isInteger(revision) || revision < 0 || revision > w.revision)
     return res.status(400).json({ error: "Invalid revision." });
@@ -360,15 +368,17 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
     };
   }
   if (type === "track") {
-    const definition = (await catalog(w.state.genome)).find(item => item.id === p.id);
+    const location = w.state.browseLocation || w.state;
+    const definition = (await catalog(location.genome)).find(item => item.id === p.id);
+    const settings = Object.fromEntries(['sample', 'aggregation', 'scalePolicy', 'scaleLock', 'pinned'].filter(key => p[key] !== undefined).map(key => [key, p[key]]));
     p = { ...definition, ...await trackData(
-      w.state.genome,
-      w.state.chrom,
-      w.state.start,
-      w.state.end,
+      location.genome,
+      location.chrom,
+      location.start,
+      Math.min(location.end, location.start + 1000000),
       p.id,
       p.kind || "custom",
-    ) };
+    ), ...settings };
   }
   if (revision < w.revision) {
     const later = w.events.slice(revision);
@@ -515,7 +525,8 @@ app.post("/api/workspaces/:id/research/:runId/cancel", authorize, async (req, re
   const w = workspace(req); res.json(await cancelResearch(w.id, req.params.runId));
 });
 app.post("/api/workspaces/:id/research/:kind", authorize, limited, async (req, res) => {
-  const w = workspace(req); res.json(await runResearch(req.params.kind, req.body.input, { workspaceId: w.id, runId: req.body.runId }));
+  const w = workspace(req);
+  res.json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'research',provider:'local-research',input:{kind:req.params.kind,input:req.body.input},authorization:{...req.body.computation,requestId:req.body.runId},persist:()=>save({workspaceIds:[w.id]}),execute:()=>runResearch(req.params.kind,req.body.input,{workspaceId:w.id,runId:req.body.runId})}));
 });
 app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (req, res) => {
   const w = workspace(req), conflict = w.conflicts?.find(c => c.id === req.params.conflictId);
@@ -537,6 +548,7 @@ app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (
   await save({ workspaceIds: [w.id] }); res.json({ workspace: data(w) });
 });
 app.get("/api/organisms", (req, res) => res.json(organisms));
+installComputationPolicyRoutes(app, { authorize, workspace, persist: id => save({workspaceIds:[id]}) });
 app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConfig()));
 app.get("/api/alphafold/database/:accession", authorize, limited, async (req, res) =>
   res.json(await lookupAlphaFold(req.params.accession)),
@@ -544,12 +556,15 @@ app.get("/api/alphafold/database/:accession", authorize, limited, async (req, re
 app.get("/api/workspaces/:id/alphafold/jobs", authorize, (req, res) =>
   res.json(workspace(req).alphafoldJobs || []),
 );
-app.post("/api/workspaces/:id/alphafold/jobs", authorize, limited, async (req, res) =>
-  res.status(202).json(await submitAlphaFoldJob(workspace(req), req.body, req.auth.userId, () => save({ workspaceIds: [req.params.id] }))),
-);
-app.get("/api/workspaces/:id/alphafold/jobs/:jobId", authorize, limited, async (req, res) =>
-  res.json(await pollAlphaFoldJob(workspace(req), req.params.jobId, () => save({ workspaceIds: [req.params.id] }))),
-);
+app.post("/api/workspaces/:id/alphafold/jobs", authorize, limited, async (req, res) => {
+  const w = workspace(req), persist = () => save({workspaceIds:[w.id]});
+  res.status(202).json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'alphafold3',provider:'configured-af3',input:{input:req.body.input,providerIdentity:alphaFoldConfig().providerIdentity},authorization:req.body.computation,persist,
+    execute:()=>submitAlphaFoldJob(w,req.body,req.auth.userId,persist)}));
+});
+app.get("/api/workspaces/:id/alphafold/jobs/:jobId", authorize, limited, async (req, res) => {
+  const w=workspace(req), job=await pollAlphaFoldJob(w,req.params.jobId,()=>save({workspaceIds:[w.id]}));
+  if(reconcileComputationJob(w,job)) await save({workspaceIds:[w.id]}); res.json(job);
+});
 app.get("/api/workspaces/:id/alphafold/similarity", authorize, (req, res) =>
   res.json(workspace(req).proteinSearchJobs || []),
 );
@@ -558,11 +573,14 @@ app.post("/api/workspaces/:id/alphafold/similarity", authorize, limited, async (
   const activeCount = Object.values(db.workspaces).reduce((count, item) =>
     count + (item.proteinSearchJobs || []).filter(job => !["completed", "failed"].includes(job.status)).length, 0);
   if (activeCount >= 30) return res.status(429).json({ error: "Thirty protein searches are already active on this server. Wait for existing jobs to finish." });
-  res.status(202).json(await submitProteinSearch(w, req.body, req.auth.userId, () => save({ workspaceIds: [w.id] })));
+  const persist=()=>save({workspaceIds:[w.id]});
+  res.status(202).json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'protein-similarity',provider:'embl-ebi-blastp',input:{sequence:req.body.sequence,email:req.body.email},authorization:req.body.computation,persist,
+    execute:()=>submitProteinSearch(w,req.body,req.auth.userId,persist)}));
 });
-app.get("/api/workspaces/:id/alphafold/similarity/:jobId", authorize, limited, async (req, res) =>
-  res.json(await pollProteinSearch(workspace(req), req.params.jobId, () => save({ workspaceIds: [req.params.id] }))),
-);
+app.get("/api/workspaces/:id/alphafold/similarity/:jobId", authorize, limited, async (req, res) => {
+  const w=workspace(req), job=await pollProteinSearch(w,req.params.jobId,()=>save({workspaceIds:[w.id]}));
+  if(reconcileComputationJob(w,job)) await save({workspaceIds:[w.id]}); res.json(job);
+});
 app.get("/api/research/artifacts", authorize, async (req, res) =>
   res.json(await researchArtifacts()),
 );
@@ -573,6 +591,7 @@ app.post("/api/research/:kind", authorize, limited, async (req, res) =>
   res.json(await runResearch(req.params.kind, req.body)),
 );
 async function recordModelEvent(w, user, type, payload) {
+  if (type === 'training') reconcileComputationJob(w, payload);
   const event = {
     id: crypto.randomUUID(),
     type,
@@ -590,16 +609,19 @@ async function recordModelEvent(w, user, type, payload) {
   await save({ workspaceIds: [w.id] });
   broadcast(w.id, { type: "event", event, revision: w.revision });
 }
-app.get("/api/workspaces/:id/models", authorize, (req, res) =>
-  res.json(progress(workspace(req).state.models || [])),
-);
+app.get("/api/workspaces/:id/models", authorize, async (req, res) => {
+  const w=workspace(req), models=progress(w.state.models || []);
+  let changed=false; for(const model of models) changed=reconcileComputationJob(w,model)||changed;
+  if(changed) await save({workspaceIds:[w.id]}); res.json(models);
+});
 app.post("/api/workspaces/:id/train", authorize, limited, async (req, res) => {
   const w = workspace(req),
     user = req.auth.user;
-  const job = await startTraining(w.id, req.body, (completed) =>
-    recordModelEvent(w, user, "training", completed),
-  );
-  await recordModelEvent(w, user, "training", { ...job, status: "loading" });
+  const {computation,...input}=req.body;
+  const job = await dispatchComputation({workspace:w,userId:req.auth.userId,action:'training',provider:'local-training',input,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:async()=>{
+    const created=await startTraining(w.id,input,completed=>recordModelEvent(w,user,'training',completed));
+    await recordModelEvent(w,user,'training',{...created,status:'loading'}); return {...created,status:'loading'};
+  }});
   res.status(202).json(job);
 });
 app.post("/api/workspaces/:id/pretrained-generate", authorize, limited, async (req, res) => {
@@ -616,11 +638,11 @@ app.post(
         (m) => m.id === req.body.modelId,
       );
     if (!model) throw new Error("Training run not found.");
-    const result = await generate(w.id, model, req.body);
-    await recordModelEvent(w, req.auth.user, "generation", {
-      ...result,
-      modelId: model.id,
-    });
+    const {computation,...input}=req.body;
+    const result = await dispatchComputation({workspace:w,userId:req.auth.userId,action:'generation',provider:'local-generation',input,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:async()=>{
+      const generated=await generate(w.id,model,input);
+      await recordModelEvent(w,req.auth.user,'generation',{...generated,modelId:model.id});return generated;
+    }});
     res.json(result);
   },
 );
@@ -691,11 +713,8 @@ app.post("/api/primers", authorize, (req, res) =>
   res.json(primerCandidates(req.body)),
 );
 let activeSolvers = 0;
-app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
-  if (activeSolvers >= 2)
-    return res
-      .status(429)
-      .json({ error: "Two solver jobs are running. Try again shortly." });
+async function executeSolver(kind,input) {
+  if (activeSolvers >= 2) throw Object.assign(new Error('Two solver jobs are running. Try again shortly.'),{status:429});
   activeSolvers++;
   const worker = new Worker(new URL("./solver-worker.js", import.meta.url));
   try {
@@ -715,13 +734,24 @@ app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
         clearTimeout(timer);
         reject(e);
       });
-      worker.postMessage({ kind: req.params.kind, input: req.body });
+      worker.postMessage({ kind, input });
     });
-    res.json(result);
+    return result;
   } finally {
     activeSolvers--;
     await worker.terminate();
   }
+}
+app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
+  const {computation,...input}=req.body;
+  if(!computation?.workspaceId){
+    if(computation?.trigger && computation.trigger!=='user') throw Object.assign(new Error('Policy computation requires an owning workspace.'),{status:400});
+    return res.json(await executeSolver(req.params.kind,input));
+  }
+  const contextReq=Object.create(req);contextReq.params={id:computation.workspaceId};
+  const w=workspace(contextReq);
+  const state=w.state, context={genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,sequenceRevision:state.sequenceRevision,sourceVersion:state.sourceVersion};
+  res.json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'optimization',provider:'local-optimizer',input:{kind:req.params.kind,input},context,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:()=>executeSolver(req.params.kind,input)}));
 });
 server.on("upgrade", (req, socket, head) => {
   const s = session(req);

@@ -7,7 +7,7 @@ import { mkdtemp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-test("AlphaFold routes enforce workspace membership and retain jobs after restart", async () => {
+test("AlphaFold routes enforce workspace membership and retain jobs after restart", {timeout:30000}, async () => {
   let submissions = 0;
   const adapter = http.createServer(async (req, res) => {
     assert.equal(req.headers.authorization, "Bearer adapter-test-secret");
@@ -37,13 +37,15 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
     let logs = "";
     child.stderr.on("data", chunk => logs += chunk);
     for (let n = 0; n < 100; n++) {
-      try { if ((await fetch(base + "/health")).ok) return; } catch {}
+      if(child.exitCode!==null||child.signalCode!==null)throw new Error('Test server exited during startup: '+logs);
+      try { if ((await fetch(base + "/health",{signal:AbortSignal.timeout(500)})).ok) return; } catch {}
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     throw new Error("Server startup failed: " + logs);
   };
   const stop = async () => {
     if (!child) return;
+    if(child.exitCode!==null||child.signalCode!==null){child=null;return;}
     const exited = once(child, "exit");
     child.kill();
     await exited;

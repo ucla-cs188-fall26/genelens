@@ -1,8 +1,9 @@
 import React, { useRef, useMemo,useEffect } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
-import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
+import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import { annotationFragments } from './scene-targets.js';
+import { evidenceCoverageLabel } from '../shared/evidence.js';
 export const TRACK_COLORS = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -48,7 +49,7 @@ function SequenceTracks({
     w = right - left,
     x = (p) => left + ((p - min) / view.span) * w;
   const maxima = useMemo(() => new Map((data?.tracks || []).map((track) =>
-    [track.id, signalMaximum(track.features)])),[data?.tracks]);
+    [track.id, signalMaximum(track.features, track)])),[data?.tracks]);
   // Hover/selection/presence changes do not change genomic projections. Keep
   // those calculations out of the pointer-driven rendering path.
   const projectedTracks = useMemo(() => new Map((data?.tracks || []).map(t => {
@@ -185,7 +186,7 @@ function SequenceTracks({
           const { signal, visible, displayed, overflow } = projectedTracks.get(t.id);
           return (
           <g key={t.id}>
-            {signal&&<text x={left} y={top+row*rowHeight+26} fill="#8dabb9" fontSize="10">±{maxima.get(t.id)} · {t.units||'units not supplied'} · baseline 0</text>}
+            {signal&&<text x={left} y={top+row*rowHeight+26} fill="#8dabb9" fontSize="10">{signalScaleLabel(t,maxima.get(t.id))} · {t.units||'units not supplied'} · baseline 0</text>}
             <text x="14" y={top + row * rowHeight + 12} className="svg-label">
               {t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Methylation array probes" : t.label || t.kind}
             </text>
@@ -200,7 +201,7 @@ function SequenceTracks({
               .map((f, i) => {
                 const fx = x(Math.max(min, f.start)),
                   fw = Math.max(2, x(Math.min(max, f.end)) - fx),
-                  value = signal ? normalizedSignal(f.value,maxima.get(t.id)) : 1,
+                  value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
                   y = top + row * rowHeight;
                 const exons=t.kind==="genes"?geneExons(f).filter(exon=>exon.end>min&&exon.start<max):[];
                 return (
@@ -257,7 +258,7 @@ function SequenceTracks({
                 fill="#60727f"
                 fontSize="10"
               >
-                {t.status==='failed'?`Failed: ${t.error}`:t.status==='unsupported'?'Unsupported adapter':t.status==='loading'?'Loading evidence…':'No features in this interval'}
+                {evidenceCoverageLabel(t)}
               </text>
             )}
           </g>

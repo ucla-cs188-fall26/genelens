@@ -12,6 +12,13 @@ export function trackCompatibility(track) {
 export function finiteSignal(value) {
   return value === null || value === undefined || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
 }
+export function evidenceCoverageLabel(track) {
+  if(['waiting','loading'].includes(track.status))return 'Loading evidence; coverage not yet evaluated';
+  if(track.status==='failed')return `Failed: ${track.error||'source unavailable'}; coverage unknown`;
+  if(['unavailable','unsupported'].includes(track.status))return `${track.status}: ${track.error||'source adapter unavailable'}`;
+  if(track.status==='partial'||track.truncated||track.completeness?.complete===false)return 'Partial coverage; missing observations are not evaluated absence';
+  return track.features?.length?'':'No returned observations in the displayed interval';
+}
 function canonical(value) {
   return JSON.stringify(value, (_, item) => item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))) : item);
 }

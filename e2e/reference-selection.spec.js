@@ -18,7 +18,7 @@ async function fixture(page, referenceOnly, oblique=false, beforeEvent=null) {
     else if(path==='/api/organisms')data=[{id:'hg38',name:'Human'}];
     else if(path==='/api/workspaces')data=[work];
     else if(path.endsWith('/chromosomes'))data=[{name:'chr11',size:135086622}];
-    else if(path.endsWith('/models'))data=[];
+    else if(path.endsWith('/models') || path.endsWith('/alphafold/jobs') || path.endsWith('/alphafold/similarity'))data=[];
     else if(path==='/api/region'){
       const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));
       data={genome:'hg38',chrom:'chr11',start,end,sequence:'C'.repeat(end-start),source:'UCSC',tracks:[],warnings:[]};

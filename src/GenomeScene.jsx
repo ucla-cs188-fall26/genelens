@@ -2,10 +2,12 @@ import React, { createContext, useContext, useMemo, useRef, useState, useLayoutE
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line, Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { BASE_COLORS, complement, reverseComplement } from "../shared/model.js";
+import { BASE_COLORS, complement } from "../shared/model.js";
 import { genomicPan, sequenceBase } from "../shared/sequence-navigation.js";
 import { sequenceRevision } from "../shared/coordinate-model.js";
-import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal } from "./track-projection.js";
+import { guideGeometry, guideReferenceMatch } from '../shared/guide-geometry.js';
+import { isSignalTrack, projectSignal, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
+import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import SceneInteraction from "./SceneInteraction.jsx";
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
@@ -50,8 +52,8 @@ function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,m
   const [pinned,setPinned]=useState([]);
   const scaled=useMemo(()=>{
     const groups=new Map();
-    for(const track of tracks)if(track.signal&&track.units){const key=`${track.kind}:${track.units}:${track.transform||"linear"}`;groups.set(key,Math.max(groups.get(key)||0,track.maximum||0));}
-    return tracks.map(track=>track.signal&&track.units?{...track,maximum:groups.get(`${track.kind}:${track.units}:${track.transform||"linear"}`),sharedScale:true}:track);
+    for(const track of tracks)if(track.signal&&track.units&&!track.scaleLock){const key=`${track.kind}:${track.units}:${track.transform||"linear"}`;groups.set(key,Math.max(groups.get(key)||0,track.maximum||0));}
+    return tracks.map(track=>track.signal&&track.units&&!track.scaleLock?{...track,maximum:groups.get(`${track.kind}:${track.units}:${track.transform||"linear"}`),sharedScale:true}:track);
   },[tracks]);
   const active=scaled.find(track=>track.id===selectedFeature?.track);
   const defaultTracks=(active?[active,...scaled.filter(track=>track!==active)]:scaled).slice(0,3);
@@ -59,7 +61,7 @@ function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,m
   return <group>
     {expanded.map((track,row)=><group key={track.id}>
       <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-      <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom}}>{trackContextLabel(track)} · {track.label||track.id}{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ±${track.maximum}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{track.truncated?" · partial":""}{!track.features.length?" · no returned observations":""}</Html>
+      <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom}}>{trackContextLabel(track)} · {track.label||track.id}{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</Html>
       {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · 160 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
     </group>)}
     {collapsed.length>0&&<Html position={[0,baseY-expanded.length*rowSpacing-.2,.7]} center><div className="scene-user">{collapsed.length} enabled layers summarized · {collapsed.map(track=>`${track.label||track.id}: ${track.visibleCount} records`).join("; ")}<select aria-label="Expand summarized evidence layer" value="" onChange={event=>setPinned(current=>[...current,event.target.value])}><option value="">Pin an additional expanded layer</option>{collapsed.map(track=><option key={track.id} value={track.id}>{track.label||track.id}</option>)}</select></div></Html>}
@@ -81,7 +83,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   const tracks=useMemo(()=>(data?.tracks||[]).filter(track=>track.kind!=="genes"&&state.overlays[track.kind]!==false&&state.overlays[track.id]!==false).map(track=>{
     const visible=(track.features||[]).flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max),signal=isSignalTrack(track);
     const projected=signal?projectSignal(visible,min,max,160):visible;
-    return {...track,signal,maximum:signalMaximum(track.features),features:prioritizeSelected(projected,selectedFeature,160),overflow:projected.length>160?projected:[],visibleCount:visible.length,truncated:track.truncated||projected.length>160};
+    return {...track,signal,maximum:signalMaximum(track.features,track),features:prioritizeSelected(projected,selectedFeature,160),overflow:projected.length>160?projected:[],visibleCount:visible.length,truncated:track.truncated||projected.length>160};
   }),[data?.tracks,state.overlays,min,max,selectedFeature]);
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
@@ -258,7 +260,7 @@ function TrackInstances({ track, row, min, max, center, span, onSelect, onHover,
     const transform=new THREE.Object3D();
     for(const [index,feature] of track.features.entries()){
       const start=Math.max(min,feature.start),end=Math.min(max,feature.end);
-      const normalized=track.signal?normalizedSignal(feature.value,track.maximum):1;
+      const normalized=track.signal?normalizedSignal(feature.value,track.maximum,track):1;
       const missing=normalized===null||!Number.isFinite(normalized);
       transform.position.set((((start+end)/2-center)/span)*22,baseY-row*rowSpacing+(track.signal&&!missing?normalized*.2:0),0);
       transform.scale.set(Math.max(.04,((end-start)/span)*22),missing?0:track.signal?Math.max(.018,Math.abs(normalized)):1,missing?0:1);
@@ -339,7 +341,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
     () => [points.map((p) => p.a), points.map((p) => p.b)],
     [points],
   );
-  const trackMaxima=useMemo(()=>new Map((data?.tracks||[]).map(track=>[track.id,signalMaximum(track.features)])),[data?.tracks]);
+  const trackMaxima=useMemo(()=>new Map((data?.tracks||[]).map(track=>[track.id,signalMaximum(track.features,track)])),[data?.tracks]);
   const projectedTracks=useMemo(()=>(data?.tracks||[])
     .filter(track=>state.overlays[track.kind]!==false&&state.overlays[track.id]!==false)
     .map(track=>{
@@ -384,24 +386,17 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         (
           state.analyses.findLast((a) =>
             a.result?.selected?.some(
-              (g) => g.sequence && Number.isFinite(g.position),
+              (g) => guideGeometry(g),
             ),
           )?.result.selected || []
         )
-          .filter(
-            (g) =>
-              (!g.chrom || g.chrom === state.chrom) &&
-              g.position + 23 > min &&
-              g.position < max,
-          )
+          .map(g=>({g,geometry:guideGeometry(g)}))
+          .filter(({g,geometry})=>geometry&&(!g.chrom||g.chrom===state.chrom)&&geometry.site.end>min&&geometry.site.start<max)
           .slice(0, 12)
-          .map((g) => {
-            const x = ((g.position + 10 - view.center) / span) * 22,
-              width = Math.min(22, (20 / span) * 22);
-            const segment = data?.sequence?.slice(g.position - data.start, g.position - data.start + 23) || "";
-            const oriented = g.strand === "-" ? reverseComplement(segment) : segment;
-            const matches = oriented.slice(0, 20) === g.sequence && /^[ACGT]GG$/.test(oriented.slice(20));
-            const binding = matches ? "Sequence/PAM matches displayed reference; function remains unverified." : "Schematic only: supplied guide/PAM does not match displayed reference.";
+          .map(({g,geometry}) => {
+            const x = (((geometry.guide.start+geometry.guide.end)/2 - view.center) / span) * 22,
+              width = Math.min(22, ((geometry.guide.end-geometry.guide.start) / span) * 22);
+            const referenceMatch = guideReferenceMatch(g,geometry,data), binding=referenceMatch.description;
             return (
               <group
                 key={g.id}
@@ -409,11 +404,11 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
                 onPointerOver={(e) => {
                   e.stopPropagation();
                   onHover({
-                    kind: "CRISPR–Cas9 complex",
+                    kind: g.nuclease ? `${g.nuclease} guide complex` : 'Guide candidate',
                     name: g.id,
-                    start: g.position,
-                    end: g.position + 23,
-                    description: `Guide ${g.sequence} · PAM ${g.pam || "NGG"} · strand ${g.strand || "+"}. ${binding}`,
+                    start: geometry.site.start,
+                    end: geometry.site.end,
+                    description: `Guide ${g.sequence} · PAM ${g.pam || "unknown"} · strand ${g.strand}. ${binding}`,
                   });
                 }}
                 onPointerOut={() => onHover(null)}
@@ -422,8 +417,8 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
                   onSelect({
                     kind: "CRISPR guide",
                     name: g.id,
-                    start: g.position,
-                    end: g.position + 23,
+                    start: geometry.site.start,
+                    end: geometry.site.end,
                     description: binding,
                     details: g,
                   });
@@ -452,11 +447,11 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
                   lineWidth={6}
                 />
                 <Html position={[0, 3.2, 0]} center style={{fontSize:12,color:"#d2a5fa",whiteSpace:"nowrap",pointerEvents:"none"}}>
-                  Cas9 · {g.id}{matches ? "" : " · schematic"}
+                  {g.nuclease || 'Guide'} · {g.id}{referenceMatch.status==='matched' ? "" : " · schematic"}
                 </Html>
-                <mesh
+                {geometry.pam && <mesh
                   position={[
-                    ((g.position + 21.5 - view.center) / span) * 22 - x,
+                    (((geometry.pam.start+geometry.pam.end)/2 - view.center) / span) * 22 - x,
                     0,
                     0,
                   ]}
@@ -467,7 +462,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
                     emissive="#f3b776"
                     emissiveIntensity={0.3}
                   />
-                </mesh>
+                </mesh>}
               </group>
             );
           })}
@@ -739,20 +734,26 @@ function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSe
 function CameraFraming({ level, savedCamera, controls, gesture,contentExtent=6,dockOpen=false,dockHeight=28 }) {
   const { camera, size } = useThree();
   const framedLevel=useRef(level);
+  const framedCamera=useRef(undefined);
   useLayoutEffect(() => {
     // Live controls own the pose until pointer release. React snapshots can lag
     // a frame and evidence arrival can change extent during the same drag.
-    if(framedLevel.current!==level){framedLevel.current=level;gesture.current=false;}
+    const levelChanged=framedLevel.current!==level;
+    if(levelChanged){framedLevel.current=level;gesture.current=false;}
     if(gesture.current)return;
     const aspect=Math.max(.2,size.width/Math.max(1,size.height));
     const distance=Math.max(level==="genome"?32:19,(contentExtent+.5)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),12.5/(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect));
     const valid=savedCamera?.position?.length===3&&savedCamera?.target?.length===3&&
       [...savedCamera.position,...savedCamera.target].every(Number.isFinite);
-    if(valid)camera.position.fromArray(savedCamera.position);
-    else camera.position.set(0, .5, distance);
-    const target=valid?new THREE.Vector3().fromArray(savedCamera.target):new THREE.Vector3();
-    camera.lookAt(target);
-    if(controls.current){controls.current.target.copy(target);controls.current.update();}
+    const cameraKey=JSON.stringify(savedCamera||null);
+    if(levelChanged||framedCamera.current!==cameraKey){
+      if(valid)camera.position.fromArray(savedCamera.position);
+      else camera.position.set(0, .5, distance);
+      const target=valid?new THREE.Vector3().fromArray(savedCamera.target):new THREE.Vector3();
+      camera.lookAt(target);
+      if(controls.current){controls.current.target.copy(target);controls.current.update();}
+      framedCamera.current=cameraKey;
+    }
     const reserved=dockOpen?size.height*Math.min(.5,Math.max(.2,dockHeight/100)):0;
     if(reserved)camera.setViewOffset(size.width,size.height,0,reserved/2,size.width,size.height);
     else camera.clearViewOffset();
@@ -825,7 +826,7 @@ export default function GenomeScene(props) {
     <div className="scene-fallback" role="alert">
       <p>3D context unavailable. Your sequence and annotations remain saved.</p>
       <button onClick={()=>props.onContextLost?.()}>Open conventional browser</button>
-      <button onClick={()=>setLost(false)}>Retry 3D</button>
+      <button onClick={()=>{setLost(false);props.onContextRestored?.();}}>Retry 3D</button>
     </div>
   ) : (
     <HtmlPortalContext.Provider value={htmlPortal}>

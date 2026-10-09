@@ -8,8 +8,12 @@ import {
   Loader2,
 } from "lucide-react";
 import { api, download } from "./api.js";
-import {createAnalysisRun,finishAnalysisRun,analysisCurrency} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest} from '../shared/analysis-run.js';
 import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
+import { useWorkspaceField } from './use-workspace-field.js';
+import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
+import { workspaceJobs } from './use-workspace-jobs.js';
+import ToolDraftStatus from './ToolDraftStatus.jsx';
 import {
   researchProjects,
   researchExamples,
@@ -60,16 +64,17 @@ function LinePlot({ rows, xKey, yKey, label }) {
     </div>
   );
 }
-export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus }) {
-  const [kind, setKind] = useState("rare"),
-    [input, setInput] = useState(
+export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, readOnly = false }) {
+  const field = (key, value) => useWorkspaceField(workspaceId, 'research'+(readOnly?':replay':''), key, value);
+  const [kind, setKind] = field('kind', "rare"),
+    [input, setInput] = field('input',
       JSON.stringify(researchExamples.rare, null, 2),
     ),
-    [result, setResult] = useState(null),
-    [runManifest,setRunManifest]=useState(null),
+    [result, setResult] = field('result', null),
+    [runManifest,setRunManifest]=field('runManifest', null),
     [readIndex,setReadIndex]=useState(0),
     [cancelPending,setCancelPending]=useState(false),
-    [busy, setBusy] = useState(false),
+    [busy, setBusy] = field('busy', false),
     [artifacts, setArtifacts] = useState([]),
     [showPlots, setShowPlots] = useState(false);
   useEffect(() => {
@@ -78,19 +83,22 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
       .catch((e) => onError(e.message));
   }, []);
   async function run() {
+    if (readOnly || busy) return;
     setBusy(true);
     setResult(null);
     setRunManifest(null);
     setReadIndex(0);
     try {
       const data = JSON.parse(input);
-      const manifest=await createAnalysisRun({module:kind,input:data,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
+      const manifest=await createAnalysisRun({module:kind,input:data,workspaceId,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
       setRunManifest(manifest);
-      const r = await api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data}:data);
-      const completed=finishAnalysisRun(r.manifest||manifest,r.status==='cancelled'?'cancelled':'completed',{solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
+      const operation=api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data}:data);
+      if(workspaceId)workspaceJobs.refresh(workspaceId);
+      const r = await operation;
+      const completed=finishAnalysisRun(r.manifest||manifest,r.status==='cancelled'?'cancelled':'completed',{workspaceId,output:r,solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
       setRunManifest(completed);
       setResult(r);
-      await onRecord("research", { kind, input: data, result: r,manifest:completed });
+      await onRecord("research", { kind, input: data, result: r,manifest:completed }, workspaceId);
       setArtifacts(await api("/research/artifacts"));
     } catch (e) {
       setRunManifest(current=>current?finishAnalysisRun(current,'failed',{error:e.message}):null);
@@ -98,6 +106,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
     } finally {
       setBusy(false);
       setCancelPending(false);
+      if(workspaceId)workspaceJobs.refresh(workspaceId);
     }
   }
   const prefix = kind === "tissue" ? "tissue" : kind,
@@ -109,6 +118,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
   async function cancel(){if(!workspaceId||!runManifest)return;setCancelPending(true);try{await api(`/workspaces/${workspaceId}/research/${runManifest.id}/cancel`,{});}catch(error){setCancelPending(false);onError(error.message);}}
   return (
     <section className="optimization">
+      <ToolDraftStatus workspaceId={workspaceId} />
       <div className="section-title">
         <div>
           <span className="eyebrow">REPRODUCIBLE GENETICS RESEARCH</span>
@@ -192,7 +202,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
-          <button className="primary run-solver" onClick={run} disabled={busy}>
+          <button className="primary run-solver" onClick={run} disabled={busy || readOnly}>
             {busy ? <Loader2 size={15} className="spin" /> : <Play size={15} />}{" "}
             {busy ? "Running research model…" : "Run research model"}
           </button>
@@ -373,6 +383,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
         )}
       </section>
       <div className="saved-analyses">
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="research" readOnly={readOnly} onError={onError} onRestore={async record=>{const manifest=await restoreComputationManifest(record);setKind(manifest.module);setInput(JSON.stringify(manifest.inputs,null,2));setResult(record.output);setRunManifest(manifest);}} />}
         <h3>Saved research runs</h3>
         {(state.researchRuns || [])
           .slice()
@@ -384,6 +395,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
                 setKind(r.kind);
                 setInput(JSON.stringify(r.input, null, 2));
                 setResult(r.result);
+                setRunManifest(r.manifest || null);
               }}
             >
               {researchProjects.find((p) => p[0] === r.kind)?.[1]}

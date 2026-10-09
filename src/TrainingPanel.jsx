@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
   BrainCircuit,
   Play,
@@ -10,80 +10,69 @@ import {
 import { api, download } from "./api.js";
 import { trainingExample } from "../shared/training-example.js";
 import {createAnalysisRun,finishAnalysisRun,analysisCurrency} from '../shared/analysis-run.js';
+import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
+import { useWorkspaceField } from './use-workspace-field.js';
+import ComputationPolicyControls from './ComputationPolicyControls.jsx';
+import { useSubmissionIdentity } from './use-submission-identity.js';
+import ToolDraftStatus from './ToolDraftStatus.jsx';
 export default function TrainingPanel({ work, onError, onCreate, readOnly = false }) {
-  const [config, setConfig] = useState(
+  const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay':''), key, value);
+  const [config, setConfig] = field('config',
       JSON.stringify(trainingExample, null, 2),
     ),
-    [models, setModels] = useState(work.state.models || []),
-    [modelId, setModelId] = useState(""),
-    [functionText, setFunctionText] = useState(
+    [modelId, setModelId] = field('modelId', ""),
+    [functionText, setFunctionText] = field('functionText',
       "DNA containing the EcoRI recognition site GAATTC",
     ),
-    [result, setResult] = useState(null),
-    [busy, setBusy] = useState(false),
-    [temperature, setTemperature] = useState(0);
-  const [pretrainedMode, setPretrainedMode] = useState("chat"), [pretrainedPrompt, setPretrainedPrompt] = useState("Explain what a gene is in two sentences."),
-    [pretrainedResult, setPretrainedResult] = useState(null), [pretrainedBusy, setPretrainedBusy] = useState(false), [pretrainedMessages, setPretrainedMessages] = useState([]);
-  const pretrainedEpoch = useRef(0);
-  useEffect(() => { pretrainedEpoch.current++; setPretrainedResult(null); setPretrainedBusy(false); setPretrainedMessages([]); return () => { pretrainedEpoch.current++; }; }, [work.id]);
+    [result, setResult] = field('result', null),
+    [busy, setBusy] = field('busy', false),
+    [temperature, setTemperature] = field('temperature', 0);
+  const monitored = useWorkspaceJobs(work.id);
+  const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
+  const trainingSubmission=useSubmissionIdentity(work.id,'training');
+  const models = readOnly ? work.state.models || [] : monitored.models;
+  const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
+    [pretrainedResult, setPretrainedResult] = field('pretrainedResult',null), [pretrainedBusy, setPretrainedBusy] = field('pretrainedBusy',false), [pretrainedMessages, setPretrainedMessages] = field('pretrainedMessages',[]);
   async function runPretrained() {
     if (readOnly || pretrainedBusy) return;
-    const epoch = pretrainedEpoch.current;
     setPretrainedBusy(true); setPretrainedResult(null);
     try {
       const response = await api(`/workspaces/${work.id}/pretrained-generate`, { mode: pretrainedMode, prompt: pretrainedPrompt,
         ...(pretrainedMode === "chat" ? { messages: pretrainedMessages } : {}), maxTokens: 128, temperature: 0 });
-      if (epoch === pretrainedEpoch.current) {
-        setPretrainedResult(response);
-        if (pretrainedMode === "chat" && response.text) setPretrainedMessages([...pretrainedMessages, { role: "user", content: pretrainedPrompt }, { role: "assistant", content: response.text }]);
-      }
-    } catch (error) { if (epoch === pretrainedEpoch.current) onError(error.message); }
-    finally { if (epoch === pretrainedEpoch.current) setPretrainedBusy(false); }
+      setPretrainedResult(response);
+      if (pretrainedMode === "chat" && response.text) setPretrainedMessages([...pretrainedMessages, { role: "user", content: pretrainedPrompt }, { role: "assistant", content: response.text }]);
+    } catch (error) { onError(error.message); }
+    finally { setPretrainedBusy(false); }
   }
   useEffect(() => {
     if (readOnly) {
-      setModels(work.state.models || []);
       setModelId(work.state.models?.findLast((model) => model.status === "complete")?.id || "");
       setResult(work.state.designs?.at(-1) || null);
       return;
     }
-    let stopped = false;
-    async function poll() {
-      try {
-        const ms = await api("/workspaces/" + work.id + "/models");
-        if (!stopped) {
-          setModels(ms);
-          const done = ms.findLast((m) => m.status === "complete");
-          if (done) setModelId((id) => id || done.id);
-        }
-      } catch (e) {
-        if (!stopped) onError(e.message);
-      }
-    }
-    poll();
-    const timer = setInterval(poll, 2000);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
+    workspaceJobs.ensure(work.id);
   }, [work.id, readOnly, readOnly ? work.state : null]);
+  useEffect(() => { const done = models.findLast(m => m.status === 'complete'); if (done) setModelId(id => id || done.id); }, [models]);
   async function train() {
-    if (readOnly || pretrainedBusy) return;
+    if (readOnly || pretrainedBusy || busy) return;
     setBusy(true);
     try {
-      const job = await api(
+      const parsed=JSON.parse(config);
+      await api(
         "/workspaces/" + work.id + "/train",
-        JSON.parse(config),
+        {...parsed,computation:trainingSubmission.begin(parsed,authorization)},
       );
-      setModels((ms) => [...ms, job]);
+      trainingSubmission.acknowledged();
+      await workspaceJobs.refresh(work.id);
     } catch (e) {
+      trainingSubmission.rejected(e);
       onError(e.message);
     } finally {
       setBusy(false);
     }
   }
   async function generate() {
-    if (readOnly || pretrainedBusy) return;
+    if (readOnly || pretrainedBusy || busy) return;
     setBusy(true);
     setResult(null);
     try {
@@ -93,10 +82,9 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
           maxTokens: 100,
           temperature,
         };
-      const epoch=pretrainedEpoch.current;
       const manifest=await createAnalysisRun({module:'function-to-DNA',input,state:work.state,modelVersion:modelId,outputType:'proposed-sequence'});
-      const generated=await api("/workspaces/" + work.id + "/generate",input);
-      if(epoch===pretrainedEpoch.current)setResult({...generated,manifest:finishAnalysisRun(manifest)});
+      const generated=await api("/workspaces/" + work.id + "/generate",{...input,computation:{requestId:manifest.id,trigger:'user'}});
+      setResult({...generated,manifest:finishAnalysisRun(manifest,'completed',{output:generated})});
     } catch (e) {
       onError(e.message);
     } finally {
@@ -104,9 +92,11 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     }
   }
   const active = models.some((m) => ["training", "loading"].includes(m.status));
+  let parsedTrainingConfig=null;try{parsedTrainingConfig=JSON.parse(config);}catch{/* Retain draft JSON. */}
   const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
   return (
     <section className="optimization">
+      <ToolDraftStatus workspaceId={work.id} />
       <div className="section-title">
         <div>
           <span className="eyebrow">FUNCTION → DNA</span>
@@ -183,6 +173,8 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
           <label className="field-label" htmlFor="training-config">
             Training configuration & function/DNA pairs
           </label>
+          <label><input type="checkbox" checked={trainingConsent} onChange={event=>setTrainingConsent(event.target.checked)} /> Authorize bounded local training compute for this exact dataset.</label>
+          <ComputationPolicyControls workspaceId={work.id} action="training" provider="local-training" input={parsedTrainingConfig} readOnly={readOnly} consentGranted={trainingConsent && Boolean(parsedTrainingConfig)} onAuthorization={setAuthorization} onError={onError} />
           <textarea
             id="training-config"
             className="json-editor"
@@ -368,12 +360,12 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
                 "The model generated an end-of-sequence token."}
             </pre>
             <p className="assumption">{result.limitations}</p>
-            <p className="assumption">Proposal {resultCurrency} · predicted sequence, not validated function. {resultCurrency!=='current'&&'Generate again against the current inputs before opening this proposal.'}</p>
+            <p className="assumption">Proposal {resultCurrency} · predicted sequence, not validated function. {resultCurrency!=='current'&&'This belongs to its original run; it can be opened separately, but cannot replace the current working DNA.'}</p>
             <button onClick={()=>download('dna-proposal.json',JSON.stringify(result,null,2))}>Export proposal and run inputs</button>
             <button
-              disabled={readOnly || !result.sequence || resultCurrency!=='current'}
+              disabled={readOnly || !result.sequence}
               onClick={() =>
-                resultCurrency==='current'&&onCreate(result.sequence, "Generated DNA candidate",result.manifest)
+                onCreate(result.sequence, "Generated DNA candidate",result.manifest)
               }
             >
               <Dna size={14} />

@@ -11,53 +11,76 @@ import {
 import { tools, examples } from "../shared/examples.js";
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
-import {createAnalysisRun,finishAnalysisRun,analysisCurrency,genomicRunTarget} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishAnalysisRun,analysisCurrency,genomicRunTarget,restoreComputationManifest} from '../shared/analysis-run.js';
+import { useWorkspaceField } from './use-workspace-field.js';
+import { useAnalysisBinding } from './use-analysis-binding.js';
+import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
+import { workspaceJobs } from './use-workspace-jobs.js';
+import ToolDraftStatus from './ToolDraftStatus.jsx';
+import SequenceProposal from './SequenceProposal.jsx';
 export default function OptimizationPanel({
   state,
+  workspaceId,
+  selection,
+  readOnly = false,
   onRecord,
   onAnnotate,
   onError,
   onShowGuides,
   onFocus,
+  onInspectRun,
+  transcript,
+  onApplyProposal,
+  onCreateProposal,
 }) {
-  const [kind, setKind] = useState("crispr"),
-    [input, setInput] = useState(JSON.stringify(examples.crispr, null, 2)),
-    [result, setResult] = useState(null),
-    [resultInput, setResultInput] = useState(null),
-    [resultSource, setResultSource] = useState(null),
-    [runManifest,setRunManifest]=useState(null),
-    [busy, setBusy] = useState(false),
+  const field = (key, value) => useWorkspaceField(workspaceId, 'optimization'+(readOnly?':replay':''), key, value);
+  const [kind, setKind] = field('kind', "crispr"),
+    [input, setInput] = field('input', JSON.stringify(examples.crispr, null, 2)),
+    [result, setResult] = field('result', null),
+    [resultInput, setResultInput] = field('resultInput', null),
+    [resultSource, setResultSource] = field('resultSource', null),
+    [runManifest,setRunManifest]=field('runManifest', null),
+    [inspecting, setInspecting] = field('inspecting', false),
+    [busy, setBusy] = field('busy', false),
     [showModel, setShowModel] = useState(false);
+  const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, enabled: !readOnly && !inspecting});
   const change = (k) => {
+    setInspecting(false);
     setKind(k);
     setInput(JSON.stringify(examples[k], null, 2));
     setResult(null);
     setRunManifest(null);
   };
   async function run() {
+    if (readOnly || busy || binding.preparing) return;
     setBusy(true);
     setResult(null);
     setRunManifest(null);
     try {
       const data = JSON.parse(input),
         source = { genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
-      const manifest=await createAnalysisRun({module:kind,input:data,state,scope:['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
+      const manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
       setRunManifest(manifest);
-      const r = await api("/optimize/" + kind, data);
-      const completed=finishAnalysisRun(manifest,'completed',{solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
+      const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{workspaceId,requestId:manifest.id,trigger:'user'}}:{})});
+      if(workspaceId)workspaceJobs.refresh(workspaceId);
+      const r = await operation;
+      const completed=finishAnalysisRun(manifest,'completed',{output:r,solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
       setRunManifest(completed);
       setResultInput(data);
       setResultSource(source);
       setResult(r);
-      await onRecord("analysis", { kind, input: data, result: r,manifest:completed });
+      onInspectRun?.(completed,r);
+      await onRecord("analysis", { kind, input: data, result: r,manifest:completed }, workspaceId);
     } catch (e) {
       setRunManifest(current=>current?finishAnalysisRun(current,'failed',{error:e.message}):null);
       onError(e.message);
     } finally {
       setBusy(false);
+      if(workspaceId)workspaceJobs.refresh(workspaceId);
     }
   }
   async function useRegion() {
+    if(readOnly)return;
     try {
       if (
         [
@@ -98,14 +121,14 @@ export default function OptimizationPanel({
           ),
         );
       } else if (["primer", "multiplex-pcr"].includes(kind)) {
-        const center = Math.floor(state.sequence.length / 2);
+        if (!Number.isSafeInteger(selection?.start) || !Number.isSafeInteger(selection?.end) || selection.end <= selection.start) throw new Error('Select the intended primer target first.');
         const p = {
           sequence: state.sequence,
           targets: [
             {
               id: "region",
-              start: Math.max(0, center - 10),
-              end: Math.min(state.sequence.length, center + 10),
+              start: Math.max(0, selection.start),
+              end: Math.min(state.sequence.length, selection.end),
             },
           ],
           length: 20,
@@ -131,22 +154,10 @@ export default function OptimizationPanel({
             2,
           ),
         );
-      else if (kind === "codon")
-        setInput(
-          JSON.stringify(
-            {
-              sequence: state.sequence.slice(
-                0,
-                Math.min(600, Math.floor(state.sequence.length / 3) * 3),
-              ),
-              avoidMotifs: ["GAATTC"],
-              gcMin: 0.3,
-              gcMax: 0.7,
-            },
-            null,
-            2,
-          ),
-        );
+      else if (kind === "codon") {
+        if(transcript?.status!=='ready'||!transcript.cds)throw new Error('Select a complete annotated coding transcript, or supply an explicit CDS/protein interpretation in JSON. Arbitrary genomic bases are not assumed to be a CDS.');
+        setInspecting(false);binding.link();
+      }
       else
         onError(
           "This tool needs structured biological inputs. Edit the example or import a JSON file.",
@@ -159,6 +170,7 @@ export default function OptimizationPanel({
   const currency=analysisCurrency(runManifest,state,currentInput);
   return (
     <section className="optimization">
+      <ToolDraftStatus workspaceId={workspaceId} />
       <div className="section-title">
         <div>
           <span className="eyebrow">COMPUTATIONAL DESIGN</span>
@@ -195,8 +207,11 @@ export default function OptimizationPanel({
             </button>
           </div>
           <p>{tools.find((t) => t[0] === kind)[2]}</p>
+          <p role="status">{binding.status}</p>
+          <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {state.genome} / {state.chrom}, working revision {state.sequenceRevision?.id || 'initial'}.</small>
           <div className="inline-actions">
-            <button onClick={useRegion}>
+            <button disabled={readOnly} onClick={() => { setInspecting(false); binding.link(); }}>Relink context fields</button>
+            <button onClick={useRegion} disabled={readOnly}>
               <Dna size={14} /> Use open sequence
             </button>
             <label className="button">
@@ -209,7 +224,7 @@ export default function OptimizationPanel({
                   try {
                     const text = await e.target.files[0].text();
                     JSON.parse(text);
-                    setInput(text);
+                    binding.edit(text, true);
                   } catch (err) {
                     onError(err.message);
                   }
@@ -225,9 +240,9 @@ export default function OptimizationPanel({
             className="json-editor"
             spellCheck="false"
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => binding.edit(e.target.value)}
           />
-          <button className="primary run-solver" disabled={busy} onClick={run}>
+          <button className="primary run-solver" disabled={busy || readOnly || binding.preparing} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}
           </button>
@@ -346,15 +361,16 @@ export default function OptimizationPanel({
                 <>
                   <label className="field-label">Optimized sequence</label>
                   <pre className="sequence-result">{result.sequence}</pre>
+                  <SequenceProposal manifest={runManifest} result={result} state={state} readOnly={readOnly} onApply={onApplyProposal} onCreate={onCreateProposal} onError={onError} />
                 </>
               )}
               {result.hits && (
                 <>
                   <p>{result.hits.length} motif matches on both strands.</p>
                   <button
-                    disabled={currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)}
+                    disabled={readOnly||currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)}
                     onClick={async () => {
-                      if (currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)) return;
+                      if (readOnly||currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)) return;
                       try {
                         for (const hit of result.hits.slice(0, 100))
                           await onAnnotate({ ...hit, label: `Motif ${result.pattern} (${hit.strand})`, color: "#d2a5fa",runId:runManifest.id });
@@ -413,19 +429,25 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const manifest=await restoreComputationManifest(record);setInspecting(true);setKind(manifest.module);setInput(JSON.stringify(manifest.inputs,null,2));setResult(record.output);setResultInput(manifest.inputs);setRunManifest(manifest);setResultSource(record.context?{...record.context,reference:record.context.sequence}:null);onInspectRun?.(manifest,record.output);}} />}
         <h3>
           Saved runs <span className="count">{state.analyses.length}</span>
         </h3>
         {state.analyses
-          .slice(-8)
+          .slice()
           .reverse()
           .map((a) => (
             <button
               key={a.id}
               onClick={() => {
+                setInspecting(true);
                 setKind(a.kind);
                 setInput(JSON.stringify(a.input, null, 2));
                 setResult(a.result);
+                setResultInput(a.manifest?.inputs || a.input);
+                setRunManifest(a.manifest || null);
+                onInspectRun?.(a.manifest || null,a.result);
+                setResultSource(a.manifest?.source ? {genome:a.manifest.source.assembly,chrom:a.manifest.source.contig,start:a.manifest.source.start0,sequence:a.manifest.source.sequence,reference:a.manifest.source.sequence} : null);
               }}
             >
               {tools.find((t) => t[0] === a.kind)?.[1]}{" "}
