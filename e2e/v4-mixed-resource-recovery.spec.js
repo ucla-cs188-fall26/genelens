@@ -1,11 +1,18 @@
 import {test,expect} from '@playwright/test';
+import {applyAction} from '../shared/model.js';
+import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
+import {validateProjectBundle} from '../shared/import-format.js';
 
 test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, and bounds live resources',async({page},testInfo)=>{
   test.setTimeout(360000);const cycles=Math.max(24,Number(process.env.BIOLENS_MIXED_CYCLES)||40),started=Date.now();
   const sequence='ACGT'.repeat(24),edited='T'+sequence.slice(1);
   const {user}=await (await page.request.post('/api/auth/guest',{data:{}})).json();let work=await (await page.request.post('/api/workspaces',{data:{name:'Mixed resource recovery'}})).json();
   const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json();
-  for(const [type,payload] of [['load',{genome:'hg38',chrom:'chrFixture',start:0,sequence,source:'SIMULATED reference fixture',tracks:[{id:'mixed-source',label:'Mixed source',source:'UCSC',kind:'signal',type:'bigWig',features:[]}]}],['view',{center:48,span:72,sceneLevel:'sequence',dockOpen:true,camera:null}]]){const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;}
+  // Import an inert, checksummed synthetic reference snapshot. A live UCSC load
+  // correctly re-fetches trusted DNA and must not accept supplied fake hg38 DNA.
+  for(const [type,payload] of [['load',{genome:'hg38',chrom:'chrFixture',start:0,sequence,source:'UCSC',tracks:[{id:'mixed-source',label:'Mixed source synthetic fixture',source:'UCSC',kind:'signal',type:'bigWig',features:[]}]}],['view',{center:48,span:72,sceneLevel:'sequence',dockOpen:true,camera:null}]]){const event={id:crypto.randomUUID(),revision:++work.revision,userId:user.id,time:Date.now(),type,payload};work.state=applyAction(work.state,event);work.events.push(event);}
+  const archive=await createProjectArchive(work);validateProjectBundle(archive);expect(await verifyProjectArchive(archive)).toBe(true);
+  const imported=await page.request.post('/api/workspaces/import',{data:archive});expect(imported.ok(),await imported.text()).toBeTruthy();work=await imported.json();work=await read();
   await page.addInitScript(({userId,id})=>{
     localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+userId,JSON.stringify({workspaceId:id}));
     const key='biolens:layout:'+userId;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({layout:'studio',arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));

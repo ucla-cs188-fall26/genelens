@@ -7,6 +7,14 @@ motif input, actual collaboration sockets and actual WebGL context loss fallback
 Only chromosome metadata and evidence responses are deterministic synthetic
 fixtures; one event rejection occurs before persistence. No scientific solver
 output or successful document save is mocked.
+The reference-shaped hg38/chrFixture workspace declares source UCSC to exercise
+that adapter contract. Its short DNA and chromosome are synthetic fixtures,
+not actual hg38 observations; no biological hg38 accuracy is claimed.
+Fixture setup uses canonical applyAction plus createProjectArchive/checksum
+verification and the real inert /workspaces/import endpoint. The first browser
+attempt correctly rejected simulated DNA under a reference identity. Declaring
+UCSC on a live load would instead re-fetch trusted DNA server-side, so import is
+required for this offline synthetic saved snapshot; runtime validation unchanged.
 
 Every tenth cycle repeats a failed save with exact local draft-content checks,
 explicit same-ID retry, and a fresh evidence outage/recovery. The initial draft
