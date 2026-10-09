@@ -1,0 +1,28 @@
+Stationary-pointer Html scene publication diagnostic
+
+Run against the frozen production build with the same Playwright environment as
+the original scene-publication probe:
+  npx playwright test --config problems/v4/scene-publication-html-probe.config.js
+
+Two cases: Studio and Immersive settings. Original four-case diagnostic remains
+unchanged. No default e2e inventory change and no scientific result fabrication.
+
+Preconditions require a known computed guide ray on unobstructed canvas, normal
+mouse movement producing a visible Local guide candidates tooltip, and a visible
+guide lane label. Checkbox focus does not move the pointer; trusted keyboard Space
+then disables guides. A bounded RAF sampler records both original DOM nodes and
+all matching current visible nodes, using computed visibility and dimensions,
+alongside actual scene ray hits and committed local analysis status. Original
+node disconnection is distinguished from display/hidden changes. Pointer move/out
+events are captured after preflight, with explicit overflow counts, to expose a
+pointer-out explanation rather than silently crediting gate invalidation.
+
+Completion requires two pending samples with no guide ray, original tooltip or
+label visibility, or visible replacement tooltip/guide labels. Missing success
+within 120 samples or 2500ms is explicitly incomplete, not a successful absence.
+Finally preserves partial observations and releases real-worker delivery holds.
+This is diagnostic observation, not compositor/photon timing or a performance
+certification. A sampled mismatch is evidence; absence cannot exclude an interval
+between samples. Inspect pointerEvents and pointerDropped before interpreting
+stationary-hover evidence. Browser execution is owned by continuity; author ran
+syntax checking only.
