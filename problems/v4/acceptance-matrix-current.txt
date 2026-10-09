@@ -1,23 +1,25 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Current checkpoint: runtime8a65404 (supersedes all older checkpoint claims below)
- - Latest integrated Node suite663/663 passes5474.799ms. Runtime build19.87s:
-   index-39lTfkwa / GenomeScene-XtvS-kPI / TrainingPanel-DC4mbCji.
+Current checkpoint: runtime8c3bd57 (supersedes all older checkpoint claims below)
+ - Latest integrated Node suite667/667 passes4608.9667ms. Runtime build19.39s:
+   index-Bw5oeZs7 / GenomeScene-vGBZEQR5 / TrainingPanel-xxJhystd.
  - Full frozenb277391 regression39786 terminal0:356unique passes across20fresh
    server partitions,965868.7649ms,0duplicates/reporterrors/skips/flaky. Root
    independently verified every case expectedStatus=passed and exactly one
-   actual passed attempt. This covers the preceding runtime, not the memo patch.
+   actual passed attempt. This covers the preceding runtime, not later cache fixes.
  - New8a focused93322 passes7/7 in51.1s: automatic controls and stronger AC43
    quick40-cycle recovery, including journal removal, manual draft after reload,
    interval lifetimes. AC43 uses explicit test-only0ef9cd4 overlay.
- - Quiet native66987: typing56/112ms (upper60/116) still misses<50ms; dock passes.
- - Quiet schema283787:100valid windows; DOM feedback60.3/82.4ms passes<100ms.
-   Edit RAF<=33ms fraction Studio94.6844% misses95%; Immersive95.3947% passes.
+ - Latest8c focused29822 passes24/24, including new exact JASPAR profile toggle
+   and restoration checks in both layouts (test-only02af2ed overlay).
+ - Quiet native15327: typing64/120ms (upper68/124) still misses<50ms; dock passes.
+ - Quiet schema255881:100valid windows; DOM feedback60.4/73.8ms passes<100ms.
+   Edit RAF<=33ms fraction Studio94.7368% misses95%; Immersive96.4286% passes.
    Root reran strict gates: Studio editRAF and both native typing groups remain
    the only metric failures. No minimum-device or physical-display certification.
- - Reports:test-results/v4-schema2-39lTfkwa-8a65404-report.json and
-   test-results/v4-eventtiming-39lTfkwa-8a65404-report.json. All runners terminal.
+ - Reports:test-results/v4-schema2-Bw5oeZs7-8c3bd57-report.json and
+   test-results/v4-eventtiming-Bw5oeZs7-8c3bd57-report.json. All runners terminal.
  - Human pilot, physical IME/touch/assistive technology, minimum-device profile
    and live full AF3 backend validation remain open. No full completion claim.
 
@@ -301,12 +303,12 @@ AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
 AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
   complete sample counts, requests, workers, RAF, memory proxies and native GPU.
   Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
-  Latest quiet8a65404 keyboard timing56/112ms misses p95<50ms
-  (upper quantization bounds60/116ms); dock groups pass this discrete gate.
-  Report:test-results/v4-eventtiming-39lTfkwa-8a65404-report.json.
-  Valid schema2 report:test-results/v4-schema2-39lTfkwa-8a65404-report.json:
-  100validated windows/40exact edits, DOM feedback60.3/82.4ms passes<100ms,
-  edit RAF<=33ms fractions0.946844/0.953947: onlyStudio misses>=0.95. Five JASPAR
+  Latest quiet8c3bd57 keyboard timing64/120ms misses p95<50ms
+  (upper quantization bounds68/124ms); dock groups pass this discrete gate.
+  Report:test-results/v4-eventtiming-Bw5oeZs7-8c3bd57-report.json.
+  Valid schema2 report:test-results/v4-schema2-Bw5oeZs7-8c3bd57-report.json:
+  100validated windows/40exact edits, DOM feedback60.4/73.8ms passes<100ms,
+  edit RAF<=33ms fractions0.947368/0.964286: onlyStudio misses>=0.95. Five JASPAR
   profiles,499900modelwindows,100kb,400genes,2000signals; not a full1019-profile
   scan. Earlier incomplete or invalid-prior attempts remain historical failures.
   No minimum-device certification. A test
