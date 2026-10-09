@@ -4,6 +4,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 import {hasPendingWorkingDraft,currentSceneAnalyses,sceneAnalyses} from '../shared/scene-analysis-state.js';
 import {displayedGuideComplexes} from '../shared/guide-presentation.js';
+import {resultLayers} from '../shared/result-layers.js';
 
 test('pending native DNA immediately suppresses saved complexes before ack while preserving runs and measured evidence',async()=>{
   const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'fixture',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[{id:'measured',kind:'genes',features:[{id:'gene',start:0,end:90}]}]}});
@@ -34,4 +35,27 @@ test('replay ignores a later live inspected run even when DNA and revision match
   const historical={manifest:{...manifest,id:'historical-run'},result:{selected:[{...result.selected[0],id:'past-guide'}]}};
   const records=sceneAnalyses({...state,analyses:[historical]},{activeAnalysis,workspaceId:'A',historyIndex:2,draftPending:true});
   assert.deepEqual(records,[historical]);assert.equal(records[0].result.selected[0].id,'past-guide');
+});
+
+test('specialized complexes share confirmed scientific-output eligibility with typed result layers',async()=>{
+  const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'fixture',start:0,sequence:'A'.repeat(96),source:'SIMULATED',tracks:[]}});
+  const selected=[{id:'g',position:20,guideInterval:{start:20,end:40},pamInterval:{start:40,end:43},pam:'AAA',sequence:'A'.repeat(20),strand:'+',chrom:'fixture'}];
+  const manifest=await createAnalysisRun({module:'crispr',input:{sequence:state.sequence},state,workspaceId:'A'});
+  for(const [status,result] of [
+    ...['failed','unknown','running','cancelled','queued'].map(status=>[status,{selected}]),
+    ['completed',{selected,feasible:false}],
+    ...['failed','cancelled','unknown','running','queued'].map(status=>['completed',{selected,status}]),
+  ]) {
+    const record={manifest:{...manifest,status},result},before=structuredClone(record);
+    assert.equal(currentSceneAnalyses([record],state).length,0,`${status}/${result.status}`);
+    assert.equal(resultLayers(record,state).length,0);
+    assert.equal(displayedGuideComplexes({...state,analyses:currentSceneAnalyses([record],state)},0,96).displayed.length,0);
+    assert.deepEqual(record,before);
+  }
+  for(const status of [undefined,'completed','optimal','feasible','ready','success','succeeded','complete']) {
+    const record={manifest:{...manifest,status:'completed'},result:{selected,...(status?{status}:{})}};
+    assert.equal(currentSceneAnalyses([record],state).length,1);
+    assert.equal(displayedGuideComplexes({...state,analyses:currentSceneAnalyses([record],state)},0,96).displayed.length,1);
+    assert.ok(resultLayers(record,state).length>0);
+  }
 });

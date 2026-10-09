@@ -1,4 +1,4 @@
-import {analysisCurrency} from './analysis-run.js';
+import {eligibleAnalysisRecord} from './analysis-run.js';
 
 export function hasPendingWorkingDraft(draft,work) {
   return Boolean(draft && work && draft.owner===work.id && draft.genome===work.state.genome && draft.chrom===work.state.chrom && draft.start===work.state.start && draft.sequence!==work.state.sequence);
@@ -7,7 +7,7 @@ export function hasPendingWorkingDraft(draft,work) {
 // Scene-only scientific projection. Preserve the document and measured evidence.
 export function currentSceneAnalyses(records,state,{draftPending=false,historyIndex=null}={}) {
   if(historyIndex===null && draftPending)return [];
-  return records.filter(record=>record.manifest && analysisCurrency(record.manifest,state)==='current');
+  return records.filter(record=>eligibleAnalysisRecord(record,state));
 }
 
 export function sceneAnalyses(state,{activeAnalysis,workspaceId,draftPending=false,historyIndex=null}={}) {

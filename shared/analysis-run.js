@@ -5,6 +5,11 @@ export const RUN_STATES = ['queued','running','completed','failed','cancelled','
 export function successfulAnalysisOutput(output){
   return !!output&&output.feasible!==false&&(output.status==null||['optimal','feasible','completed','complete','ready','success','succeeded'].includes(String(output.status).toLowerCase()));
 }
+/** Current scene geometry requires confirmed successful completion, not merely
+ * matching DNA. Preserve rejected/pending outputs in history, not active layers. */
+export function eligibleAnalysisRecord(record,state){
+  return !!record?.manifest && record.manifest.status==='completed' && successfulAnalysisOutput(record.result) && analysisCurrency(record.manifest,state)==='current';
+}
 export function canonicalInput(value){
   return JSON.stringify(value,(_,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
 }

@@ -22,6 +22,16 @@ authored in v4-pending-guide-freshness.spec.js but not run by this agent: real
 server documents, synthetic saved run, response held before edit dispatch, exact
 guide absence/measured-gene retention and immutable server history assertions.
 There is no claim that older frozen browser evidence covers this change.
+
+Follow-up confirmed-completion eligibility: a matching sequence alone formerly
+allowed failed, unknown or explicitly infeasible saved outputs to reach specialized
+guide meshes, although generic result layers already rejected them. Both paths
+now use the exact existing result-layer predicate: completed manifest, recognized
+successful (or statusless synchronous) output, feasible not false, and current
+input identity. Raw unsuccessful records remain inspectable/exportable. The
+focused matrix covers nonterminal/failed/cancelled states, contradictory output
+statuses, feasible false, and all existing success aliases. A separate both-layout
+guide-output-eligibility browser test is authored, not executed by this agent.
 Integrated verification118c7b5
 Root full742Node tests pass4843.5266ms, no failures/skips. Production build
 passes19.31s: index-Co3Txoaw / GenomeScene-Cz1f5GwM / TrainingPanel-CRPKCa9R;

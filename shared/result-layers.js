@@ -1,4 +1,4 @@
-import { analysisCurrency,successfulAnalysisOutput } from './analysis-run.js';
+import { eligibleAnalysisRecord } from './analysis-run.js';
 import { reverseComplement } from './automatic-analysis.js';
 // Legacy start0/end0 analysis targets use absolute display coordinates, even
 // for project space. Annotation {domain,start,end} local offsets are different.
@@ -32,7 +32,7 @@ function anchoredOutputs(run,output) {
 // example positions are never treated as validated genomic observations.
 export function resultLayers(record, state) {
   const run=record?.manifest, output=record?.result;
-  if(!run||run.status!=='completed'||!successfulAnalysisOutput(output)||analysisCurrency(run,state)!=='current')return [];
+  if(!eligibleAnalysisRecord(record,state))return [];
   const features=[];
   const interval=(start,end)=>Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>start&&end<=state.sequence.length;
   const add=(item,start,end,strand,kind,name)=>features.push({...item,id:`${run.id}:${features.length}`,runId:run.id,start:state.start+start,end:state.start+end,strand,kind,name,domain:'project',genome:state.genome,chrom:state.chrom,workingRange:{start,end},anchor:{domain:'project',kind:'interval',start,end},description:`Predicted ${kind}; immutable run ${run.id}. Not experimental evidence.`});
