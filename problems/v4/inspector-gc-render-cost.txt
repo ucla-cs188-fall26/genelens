@@ -62,3 +62,24 @@ the prior capture. Large codec and App duration variation remains. Missing phase
 records are not no work; nested dispatches overlap. Quiet gate remains failing.
 Next scoped audit checks the unchanged GC calculation's allocation on changed
 DNA: memo removes repeated scans but changed input still allocates a match array.
+
+Allocation-free follow-up
+sequenceGC now counts uppercase UTF-16 code units67/71 without materializing
+regex matches. Denominator, empty value and percentage rounding remain identical.
+Oracle coverage includes400 mixed strings (IUPAC/lowercase/control/surrogates),
+plus100kb mixed, allGC and zeroGC. Mounted memo test still verifies actual
+derivation reuse and refresh using a finally-restored charCodeAt counter.
+Root full Node864/864 passed5228.4069ms.
+
+Two idle isolated runs retained100 samples per scenario/implementation, rotating
+original/direct/memo order with exact result checks. Raw committed evidence:
+benchmark-sequence-gc-allocation-free-run1.json and run2.json in this directory.
+Unchanged median original1.1425/1.1063ms; direct.1170/.1170; memo.0004/.0004.
+Changed median original1.3846/1.3757; direct.3161/.3207; memo.2820/.3004.
+Changed p95 original2.3531/2.4700; direct.4124/.4143; memo.4148/.4224.
+First unchanged direct1.5334/1.3176ms and memo.1414/.2616ms are retained.
+The memo calls the same function after direct in the first iteration, so those
+first values are not independent cold-function comparisons. No browser latency
+or full-render causality is established by this derivation benchmark.
+Build exit0 in19.17s: index-zsuepJkY / GenomeScene-BsjiEFC0 /
+TrainingPanel-Djnt6pUg; workers unchanged. Browser guards/timing pending.
