@@ -1,0 +1,50 @@
+Compact CPU diagnostic f43a06d (2026-10-09)
+
+Report: test-results/v4-compactcpu-DEmV2xZE-f43a06d-report.json.
+Embedded main-thread-cpu-profile and event-timing-observations. Exact bundles:
+index-DEmV2xZE.js / GenomeScene-BVXz6no5.js in snapshot
+C:/Users/ryanm/AppData/Local/Temp/biolens-v4-snapshot-72854854b73049e393d411d081d55f13/dist/assets.
+Analysis entry: node problems/v4/attribute-event-cpu.mjs <report>.
+
+CDP start/stop bracket offset468463946.436..468463975.322ms. Both sampled
+named clock markers accepted; intersected offset468463971.090..468463974.041ms,
+uncertainty2.951ms. Assumes constant offset during capture. Event Timing duration
+has8ms quantization, additionally accounted as +/-4ms by existing analyzer.
+Sample weights use preceding deltas; these are NOT exact function durations,
+process CPU measurements, or rigorous statistical confidence intervals.
+
+Exact bundle symbol yj (line279,column93254) is App. process (270,113255)
+is SHA256 block computation. N0 (270,96031) serializes localDependencyKey.
+App possible-window self weights Studio38.1ms and Immersive23.5ms across10keys
+each. SHA self13.1ms/16.0ms across the same groups. These totals do not establish
+a single slow-operation bottleneck and cannot be applied to quiet measurements.
+
+Instrumented durations: Studio firstkey56ms, remaining mostly24–32ms; Immersive
+firstkey88ms, remaining24–32ms. First Immersive keydown processing4.3ms.
+Within that operation's possible observation window: idle sample weight51.3ms,
+program11.6ms, App self3.2ms/inclusive4.5ms, worker-send2.4ms. Inclusive includes
+descendants and must not be added to self totals. Native/program unattributed
+time is not automatically React, layout, GPU or useful application work.
+
+First Immersive temporal detail: last nonidle JS samples around+43..46ms;
+continuous idle samples from timestamp bounds+54.7..57.6 through+86.1..89.1ms.
+Thus this recorded long event contains a substantial late idle tail; another
+small synchronous App/hash optimization cannot directly explain the entire tail.
+This does not prove GPU stall, compositor scheduling, or missing frames. The
+profiler changes workload timing and this instrumented result is NOT acceptance.
+
+Next measurement recommendation (no runtime change): reuse optional timeline
+capture for the exact compact protocol, CPU profiler off, same operation marks.
+Current e2e/helpers/timeline-capture.js categories are devtools.timeline,
+blink.user_timing,input,latencyInfo,disabled-by-default-devtools.timeline,
+disabled-by-default-devtools.timeline.frame. They cover existing main-thread
+work/frame instrumentation but do not explicitly request compositor/Viz/GPU
+categories. Smallest extension: optional diagnostic compositor category list,
+first checked against CDP Tracing.getCategories on the running browser (candidate
+cc,viz,gpu), record enabled/absent categories in attachment metadata. Do not
+silently claim missing presentation events mean zero cost. Preserve existing
+20MiB cap/partial-data reporting; extra categories may truncate and then evidence
+is incomplete. Correlate named marks and frame/latency flow identifiers to see
+whether next rendering update follows idle and where browser work waits.
+No instrumentation boundary measures physical photons. No production edit or
+performance gate/workload change follows from this diagnostic alone.

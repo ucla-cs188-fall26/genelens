@@ -27,3 +27,10 @@ each reference note's own assembly/contig/strand, including other assemblies.
 VCF mapping/ambiguity/flank validation is unchanged. Added regressions cover
 project and independent reference notes, exact earlier history, initial no-variant
 VCF, saved SNP/complex alleles, and continued rejection of reversed mappings.
+
+Integrated verification of5c97ce4:707/707 Node tests pass5173.6886ms;
+build8454terminal0 in18.51s. Assets:index-fh9-PlQI /GenomeScene-DhcwroJp /
+TrainingPanel-B8J_Dhq7, workerC293VYb6 unchanged. Dedicated both-layout
+FASTA/BED/VCF browser regression sourceb37a532 is test-only. The sole runner
+will verify export and live-resource cases before the full current test census.
+The earlier54105 failure remains evidence of the original bug, not a pass.
