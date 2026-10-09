@@ -1753,4 +1753,6 @@ Explicit reverse-strand browser pair, runtimeb8eddd4 vs2bec
   from actualpubliceditorbounds; displayedT/A maps canonicalA/T, single-event+
   fullDNA verified. All compact protocols report zero fallback workspaceGETs.
   Single ordered pair, not forward evidence or statistical certification.
+  Root independently reran all4 strictgates and confirmed identical budget
+  failures with no protocol/orientation/attribution validation failures.
   All browsers terminal; held for root review, no fullregression launched.
