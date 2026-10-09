@@ -2,6 +2,17 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Current3cb5da7 / index-K9de_f3U / GenomeScene-7GojhLi9 builds successfully;
+444 Node tests pass. Frozen invitation/layout-entry2 plus streamed-reference
+ownership2 passed4/4,13.0seconds. Actual graphics context loss preserved layout
+preferences; invitation entry superseded the other saved workspace and populated
+the selector. ReferenceB analysis/preview never silently edited projectA; explicit
+opening created a separate construct. CPU instrumentation is now opt-in and its
+timings cannot certify targets. Profile collection is pending on this snapshot.
+Previous quiet nativea14ff3f:40/40 samples,0timeouts,Intel IrisXeD3D11,
+Studio/Immersive edit-ready p95112.5/116.6ms MISS100; RAFp9533.4ms MISS33proxy;
+workerp9529.4ms. Hidden-diff gating alone has not met performance acceptance.
+
 Latest verified runtime a14ff3f (implementation59a3a2b), index-B6UoQsYC /
 GenomeScene-Ct39hlKX:441 Node tests and production build pass. Initial45 browser
 run37pass/8fail: one DNA-export fixture never selected DNA, seven scenarios
