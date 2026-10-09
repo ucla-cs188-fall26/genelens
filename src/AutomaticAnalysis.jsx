@@ -105,9 +105,13 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
   // Presentation lives outside the conditional result subtree and scientific
   // settings: refreshing results must not collapse sections or invalidate scans.
   const [disclosures,setDisclosures]=useWorkspaceField(owner,'automatic-presentation:'+layout,'input',{});
-  const disclosure=(id,initial=false)=>({open:disclosures[id]??initial,onToggle:event=>{
-    const open=event.currentTarget.open;
-    setDisclosures(previous=>previous[id]===open?previous:{...previous,[id]:open});
+  const disclosure=(id,initial=false)=>({open:disclosures[id]??initial,onClick:event=>{
+    // Persist the user's summary activation synchronously. Native toggle events
+    // are queued/coalesced and can arrive after refreshed conditional results
+    // reuse a details node, incorrectly saving a programmatic closed state.
+    if(event.target.closest('summary')?.parentElement!==event.currentTarget)return;
+    event.preventDefault();
+    setDisclosures(previous=>({...previous,[id]:!(previous[id]??initial)}));
   }});
   const [importError,setImportError]=useState('');
   const source=automaticSource({state:workingState,reference,browsingReference,draft,owner,range:browsingReference?selected?.anchor:workingRange});

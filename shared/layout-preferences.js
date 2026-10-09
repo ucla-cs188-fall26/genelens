@@ -17,6 +17,7 @@ export function placedCard(position,bounds,width,height){
 export function normalizedCardPosition(left,top,bounds,width,height){return {x:Math.max(0,Math.min(1,(left-bounds.left)/Math.max(1,bounds.right-bounds.left-width))),y:Math.max(0,Math.min(1,(top-bounds.top)/Math.max(1,bounds.bottom-bounds.top-height)))};}
 export function mayRestoreLayoutFocus({composing=false,activeTag='',contentEditable=false,targetVisible=false}){return !composing&&!contentEditable&&!['INPUT','TEXTAREA','SELECT'].includes(activeTag)&&targetVisible;}
 export function releaseLayoutPointer(pointers,event,lastButtons=0) {
+  if(event.type==='pointermove'&&event.buttons!==0)return false;
   // Scene controls can recapture after a secondary-button release. Lost capture
   // with a held button is not the end of the owning gesture.
   if(event.type==='lostpointercapture'&&(event.buttons||lastButtons)||event.type==='pointerup'&&event.buttons)return false;

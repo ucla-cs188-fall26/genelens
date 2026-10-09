@@ -1,4 +1,4 @@
-import React, { useRef, useCallback, useLayoutEffect } from "react";
+import React, { useRef, useCallback, useLayoutEffect, useEffect } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
@@ -37,6 +37,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
   useLayoutEffect(()=>{invalidate();},[invalidate,record,position?.[0],position?.[1],position?.[2],cardIndex,anchorAvailable]);
   const positionRef=useRef(new THREE.Vector3());
   const drag=useRef(null),draftPlacement=useRef(null);
+  useEffect(()=>{const cancel=()=>{drag.current=null;draftPlacement.current=null;invalidate();};window.addEventListener('blur',cancel);window.addEventListener('biolens-renderer-failed',cancel);return()=>{window.removeEventListener('blur',cancel);window.removeEventListener('biolens-renderer-failed',cancel);};},[invalidate]);
   useLayoutEffect(()=>{draftPlacement.current=null;invalidate();},[placement?.x,placement?.y,invalidate]);
   function startDrag(event){if(event.button!==0||!onPlacementChange)return;event.stopPropagation();const rect=card.current.getBoundingClientRect(),bounds=scenePopupBounds(gl.domElement);drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left-bounds.rect.left,top:rect.top-bounds.rect.top};event.currentTarget.setPointerCapture(event.pointerId);}
   function moveDrag(event){if(drag.current?.id!==event.pointerId)return;event.stopPropagation();const bounds=scenePopupBounds(gl.domElement);draftPlacement.current=normalizedCardPosition(drag.current.left+event.clientX-drag.current.x,drag.current.top+event.clientY-drag.current.y,bounds,card.current.offsetWidth,card.current.offsetHeight);invalidate();}
@@ -75,7 +76,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>
     <article ref={attachCard} data-card-order={cardIndex} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
       <header><strong>{record.name||record.kind||"Genomic record"}</strong><button aria-label="Close feature card" onClick={onClose}>×</button></header>
-      {onPlacementChange&&<div><button aria-label="Move feature card" style={{touchAction:'none',cursor:'move'}} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={event=>endDrag(event)} onPointerCancel={event=>endDrag(event,true)}>Move card</button>{placement&&<button onClick={()=>onPlacementChange(null)}>Automatic placement</button>}</div>}
+      {onPlacementChange&&<div><button aria-label="Move feature card" style={{touchAction:'none',cursor:'move'}} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={event=>endDrag(event)} onPointerCancel={event=>endDrag(event,true)} onLostPointerCapture={event=>endDrag(event,true)}>Move card</button>{placement&&<button onClick={()=>onPlacementChange(null)}>Automatic placement</button>}</div>}
       <small ref={outside} hidden>{anchorAvailable?"Anchor outside the viewport. Focus to return to this record.":`Anchor belongs to ${anchorLabel}. Open that assembly and contig to focus.`}</small>
       <div>{record.kind}{record.track?` · ${record.track}`:""}</div>
       {candidates.length>1&&<details className="scene-overlap-choices" open><summary>{candidates.length} overlapping records · choose target</summary>{candidates.map((candidate,index)=><button key={candidate.id||`${candidate.start}:${candidate.end}:${index}`} onClick={()=>onChoose?.(candidate)}>{candidate.name||candidate.kind} · {candidate.start+1}–{candidate.end}{candidate.details?.name?` · ${candidate.details.name}`:""}</button>)}</details>}

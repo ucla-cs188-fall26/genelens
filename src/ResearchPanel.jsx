@@ -221,6 +221,8 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             <h3>Results</h3>
             {result && (
               <button
+                aria-label="Export research result"
+                title="Export research result"
                 onClick={() =>
                   download(
                     kind + "-result.json",

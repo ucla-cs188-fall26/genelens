@@ -1,0 +1,29 @@
+AC35 full registered tool parity browser matrix
+
+e2e/v4-tool-parity.spec.js discovers40 cases:17 optimization and3 research tools,
+each in Studio and Immersive. Registry imports make omitted registered tools visible
+in discovery rather than maintaining a selected sample list.
+
+Optimization: population-crispr, crispr, minimal-guides, multiplex-crispr, primer,
+multiplex-pcr, codon, assembly, haplotype, breeding, knockout, metabolic, sequencing,
+variant-panel, regulatory, motif, ancestry.
+Research: rare, tissue, nanopore.
+
+Every case exercises actual UI buttons via keyboard focus/Enter; explicit JSON file
+import; editor data/ownership; switch away/back without scientific submission;
+manual run; exact submitted payload and originating workspace/run ID; saved result
+event; full-output inspection; draft changed after run; keyboard result export;
+exported immutable original inputs/results; unchanged working DNA; no page errors.
+Research export and optimizer export require accessible named buttons.
+
+Mocking boundary: auth/workspace/events/preparation/job lists and scientific backend
+responses are deterministic UI fixtures. Datasets are explicit imported copies of
+declared simulated examples, with complete coding/motif fixtures where necessary.
+Outputs are labelled mocked UI output and carry representative renderer schemas.
+This suite DOES NOT claim solver correctness, feasibility, clinical validity,
+genomic coordinate adapter correctness, or actual Python/provider execution.
+Existing unit/scientific/scene integration suites remain responsible for those.
+Unknown API endpoints fail explicitly; no catch-all successful workspace response.
+
+At creation: browser execution intentionally deferred while the coordinated full
+suite is active. Discovery is permitted; pass claims require a later actual run.

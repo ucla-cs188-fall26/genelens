@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 
 /** Screen-space ink, deliberately distinct from base-coordinate annotations. */
 export default function AnnotationOverlay({ annotations = [], active = false, anchor, onCreate, onRemove, onError, color = "#f6bd60" }) {
-  const surface = useRef(null), gesture = useRef(null), mounted = useRef(true);
+  const surface = useRef(null), gesture = useRef(null), mounted = useRef(true), composing = useRef(false);
   const [stroke, setStroke] = useState(null), [note, setNote] = useState(null), [saving, setSaving] = useState(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  useEffect(() => { if (!active) { gesture.current = null; setStroke(null); setNote(null); } }, [active]);
+  useEffect(() => { if (!active) { gesture.current = null; composing.current=false;setStroke(null); setNote(null); } }, [active]);
+  useEffect(()=>{const cancel=()=>{gesture.current=null;setStroke(null);};window.addEventListener('blur',cancel);return()=>window.removeEventListener('blur',cancel);},[]);
   const visible = annotations.filter(annotation => sameAnchor(annotation.anchor, anchor));
   function point(event) {
     const bounds = surface.current.getBoundingClientRect();
@@ -49,7 +50,7 @@ export default function AnnotationOverlay({ annotations = [], active = false, an
     setNote({ position: point(event), label: "", anchor: { ...anchor }, color });
   }
   function submitNote() {
-    if (!note?.label.trim() || saving) return;
+    if (!note?.label.trim() || saving || composing.current) return;
     save({ anchor: note.anchor, color: note.color, label: note.label.trim(), points: [note.position, [...note.position]] });
   }
   const ink = [...visible, ...(stroke ? [stroke] : [])];
@@ -57,7 +58,7 @@ export default function AnnotationOverlay({ annotations = [], active = false, an
     <svg ref={surface} aria-label="Freeform viewport annotation canvas" data-testid="freeform-annotation-canvas"
       viewBox="0 0 1000 1000" preserveAspectRatio="none"
       style={{ width: "100%", height: "100%", display: "block", touchAction: "none", cursor: active ? "crosshair" : "default" }}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { gesture.current = null; setStroke(null); }} onDoubleClick={text}>
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { gesture.current = null; setStroke(null); }} onLostPointerCapture={()=>{gesture.current=null;setStroke(null);}} onDoubleClick={text}>
       {ink.map((annotation, index) => <g key={annotation.id || `draft-${index}`}>
         <polyline points={annotation.points.map(([x, y]) => `${x * 1000},${y * 1000}`).join(" ")} fill="none" stroke={annotation.color} strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
       </g>)}
@@ -68,7 +69,8 @@ export default function AnnotationOverlay({ annotations = [], active = false, an
     </div>)}
     {note && <div className="freeform-note-editor" style={{ position: "absolute", left: `${Math.min(note.position[0], 0.7) * 100}%`, top: `${Math.min(note.position[1], 0.85) * 100}%`, background: "#23262e", padding: 8, border: `1px solid ${note.color}`, width: "min(280px, 70%)" }} onPointerDown={event => event.stopPropagation()}>
       <textarea aria-label="Freeform annotation text" autoFocus maxLength={200} rows={3} value={note.label} disabled={saving} placeholder="Write a viewport note…" style={{ width: "100%", resize: "none" }} onChange={event => setNote({ ...note, label: event.target.value })}
-        onKeyDown={event => { if (event.key === "Escape") setNote(null); if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submitNote(); } }} />
+        onCompositionStart={()=>{composing.current=true;}} onCompositionEnd={()=>{composing.current=false;}} onBlur={()=>{composing.current=false;}}
+        onKeyDown={event => { if(composing.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229)return;if (event.key === "Escape") setNote(null); if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submitNote(); } }} />
       <button type="button" disabled={saving || !note.label.trim()} onClick={submitNote}>Save note</button> <button type="button" disabled={saving} onClick={() => setNote(null)}>Cancel</button>
     </div>}
   </div>;

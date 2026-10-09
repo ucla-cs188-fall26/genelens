@@ -1,0 +1,15 @@
+Read-only host inventory for v4 performance verification, 2026-10-09
+
+Win32_Processor: 12th Gen Intel(R) Core(TM) i7-12700H.
+Win32_VideoController includes Intel(R) Iris(R) Xe Graphics and NVIDIA GeForce
+RTX 3070 Ti Laptop GPU, plus several virtual display adapters.
+
+Inventory does not prove which renderer a browser uses. Existing automated
+regressions explicitly select SwiftShader unless BIOLENS_NATIVE_GPU is set.
+The configured native path requests ANGLE D3D11. The benchmark must capture its
+actual WebGL renderer and report fallback/failure without claiming hardware GPU
+measurements from the host inventory alone. CIM AdapterRAM is not used as reliable
+VRAM capacity evidence. This host is not automatically the declared minimum profile.
+
+Native-path benchmark requested after the isolated e283d9e full regression;
+results pending. Timing targets, workload and complete metadata remain required.

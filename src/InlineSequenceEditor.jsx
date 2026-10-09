@@ -17,6 +17,11 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const [saving, setSaving] = useState(0);
   const [failed, setFailed] = useState(null), [bulk, setBulk] = useState(null), [normalization, setNormalization] = useState("");
   const transaction = useRef(null);
+  const composition=useRef(null),compositionEcho=useRef(null);
+  const [compositionText,setCompositionText]=useState(null);
+  const [compositionConflict,setCompositionConflict]=useState(false);
+  const compositionConflictRef=useRef(false);
+  const compositionBlocked=()=>!!composition.current||compositionConflictRef.current;
   const input = useRef(null), shadow = useRef(sequence), authoritative = useRef(state.sequence || "");
   const analysisDraft=useRef(null);
   const recoveryJournal=useRef(null);
@@ -35,6 +40,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   useEffect(() => {
     if (failed && failed.sequence === shown(state.sequence || "")) {const proof=failed.journal?recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:state.sequence||'',currentSource:state}):null;if(!failed.journal||proof.status==='ready'&&!proof.remaining.length){setFailed(null);if(storageKey)localStorage.removeItem(storageKey);}}
     if (lastIdentity.current !== identity) {
+      composition.current=null;compositionEcho.current=null;compositionConflictRef.current=false;setCompositionText(null);setCompositionConflict(false);
       epoch.current++;
       pending.current = 0;
       setSaving(0);
@@ -63,6 +69,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }, [storageKey]);
 
   useLayoutEffect(() => {
+    if(composition.current)return;
     const rangeKey = `${range?.start}:${range?.end}`;
     const changedRange = previousRange.current !== rangeKey;
     previousRange.current = rangeKey;
@@ -92,13 +99,14 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }, [focusToken]);
 
   useLayoutEffect(() => {
-    if (!input.current || !caret.current) return;
+    if (composition.current||!input.current || !caret.current) return;
     const { start, end } = caret.current;
     input.current.setSelectionRange(Math.max(0, start - windowStart), Math.max(0, end - windowStart));
     caret.current = null;
   });
 
   function select() {
+    if(composition.current)return;
     if (!input.current || !focused.current) return;
     // A native user selection wins over any pending external caret update.
     caret.current = null;
@@ -106,6 +114,10 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
 
   function edit(event) {
+    if(compositionConflictRef.current)return;
+    if(composition.current||event.nativeEvent?.isComposing){setCompositionText(event.target.value);return;}
+    if(compositionEcho.current===event.target.value){compositionEcho.current=null;return;}
+    compositionEcho.current=null;
     const next = event.target.value.toUpperCase();
     if (/[^ACGTRYSWKMBDHVN]/.test(next)) {
       report(new Error("Use DNA IUPAC symbols A C G T R Y S W K M B D H V N. U and gaps require explicit conversion."));
@@ -144,7 +156,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
 
   function commit(payload, position, confirmed = false) {
-    if (readOnly || failed) return;
+    if (readOnly || failed || compositionBlocked()) return;
     if (!confirmed && Math.max(payload.end - payload.start, payload.sequence.length) > 1000) { setBulk({ payload, position }); return; }
     const expectedSequence = shadow.current;
     const nextFull = shadow.current.slice(0, payload.start) + payload.sequence + shadow.current.slice(payload.end);
@@ -209,7 +221,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
 
   async function annotate() {
-    if (!range || range.end <= range.start || saving || readOnly) return;
+    if (!range || range.end <= range.start || saving || readOnly || compositionBlocked()) return;
     try {
       await onAnnotate({ start: range.start, end: range.end, label: label.trim() || "Highlight", color: "#66dfb1", strand });
       setLabel("");
@@ -222,12 +234,17 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? "Read-only playback" : "Working DNA"}</small>
     </div>
     <div className="sequence-focus-status">{range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
-    <textarea id={id} ref={input} value={visible} readOnly={readOnly || !!failed}
+    <textarea id={id} ref={input} value={compositionText??visible} readOnly={readOnly || !!failed || compositionConflict}
       rows={2} spellCheck={false} autoCapitalize="characters" autoCorrect="off" aria-label="Edit DNA bases directly"
       placeholder="Type A, C, G, T or N to create DNA"
       onFocus={() => { focused.current = true; setIsFocused(true); }} onBlur={() => { focused.current = false; setIsFocused(false); transaction.current = null; }}
+      onCompositionStart={event=>{composition.current={sequence:shadow.current,identity,windowStart,start:event.target.selectionStart,end:event.target.selectionEnd};caret.current=null;before.current=null;setCompositionText(event.target.value);}}
+      onCompositionEnd={event=>{const active=composition.current;if(!active)return;composition.current=null;
+        if(active.sequence!==shadow.current||active.identity!==identity||active.windowStart!==windowStart){compositionConflictRef.current=true;setCompositionText(event.target.value);setCompositionConflict(true);report('DNA changed during composition. Composition text is retained for copying; no edit was submitted.');return;}
+        const text=event.target.value;setCompositionText(null);before.current={value:visible,start:active.start,end:active.end,type:'insertCompositionText'};edit(event);compositionEcho.current=text;
+      }}
       onPaste={event => {
-        event.preventDefault(); if (readOnly || failed) return;
+        event.preventDefault(); if (readOnly || failed || compositionBlocked()) return;
         const raw = event.clipboardData.getData("text"), text = raw.replace(/\s/g, "").toUpperCase();
         if (/[^ACGTRYSWKMBDHVN]/.test(text)) { report("Paste contains invalid DNA symbols. U and alignment gaps are not converted automatically."); return; }
         setNormalization(raw !== text ? `Paste normalized: ${raw.length - raw.replace(/\s/g, "").length} whitespace characters removed; uppercase DNA.` : "");
@@ -235,8 +252,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         const start = windowStart + event.target.selectionStart, end = windowStart + event.target.selectionEnd;
         commit({ start, end, sequence: text }, start + text.length);
       }}
-      onBeforeInput={event => { before.current = { value: visible, start: event.target.selectionStart, end: event.target.selectionEnd, type: event.nativeEvent.inputType || before.current?.type }; }}
+      onBeforeInput={event => { if(composition.current)return;before.current = { value: visible, start: event.target.selectionStart, end: event.target.selectionEnd, type: event.nativeEvent.inputType || before.current?.type }; }}
       onKeyDown={event => {
+        if(compositionBlocked()||event.nativeEvent.isComposing||event.keyCode===229)return;
         if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && onUndo) { event.preventDefault(); transaction.current = null; if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
         if (event.key.startsWith("Arrow")) transaction.current = null;
         // React's synthetic beforeInput does not expose inputType consistently
@@ -268,15 +286,16 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       }}
       onChange={edit} onSelect={select} onMouseDown={() => { transaction.current = null; }} onMouseUp={select} onKeyUp={select} />
     {reverse && <small>Canonical (+) preview: {reverseComplement(visible)}</small>}
+    {compositionConflict&&<p role="alert">DNA changed during composition. Copy the retained text before discarding it; it has not been submitted. <button onClick={()=>{compositionConflictRef.current=false;setCompositionText(null);setCompositionConflict(false);}}>Discard conflicting composition</button></p>}
     {normalization && <small role="status">{normalization}</small>}
     {failed && <div role="alert">{failed.message}<button onClick={retry} disabled={saving > 0}>Retry sync</button><button onClick={() => navigator.clipboard.writeText(shown(shadow.current)).catch(report)}>Copy recovered DNA</button></div>}
     {bulk && <div className="bulk-edit-preview" role="dialog" aria-label="Review bulk DNA edit"><p>Replace {bulk.payload.end - bulk.payload.start} bases with {bulk.payload.sequence.length} bases. Review annotations before applying.</p><button onClick={() => { commit(bulk.payload, bulk.position, true); setBulk(null); }}>Apply bulk edit</button><button onClick={() => setBulk(null)}>Cancel</button></div>}
     <div className="inline-annotation-controls">
       <input aria-label="Name highlighted DNA annotation" placeholder="Name highlighted sequence" value={label}
         maxLength={200} disabled={readOnly} onChange={event => setLabel(event.target.value)}
-        onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); annotate(); } }} />
-      <button type="button" disabled={readOnly || saving > 0 || !range || range.end <= range.start} onClick={annotate}>Annotate highlight</button>
-      {onUndo && <button disabled={readOnly || saving > 0 || !!failed} onClick={onUndo}>Undo</button>}{onRedo && <button disabled={readOnly || saving > 0 || !!failed} onClick={onRedo}>Redo</button>}
+        onKeyDown={event => { if (event.key === "Enter"&&!event.nativeEvent.isComposing&&event.keyCode!==229) { event.preventDefault(); annotate(); } }} />
+      <button type="button" disabled={readOnly || compositionText!==null || saving > 0 || !range || range.end <= range.start} onClick={annotate}>Annotate highlight</button>
+      {onUndo && <button disabled={readOnly || compositionText!==null || saving > 0 || !!failed} onClick={()=>{if(!compositionBlocked())onUndo();}}>Undo</button>}{onRedo && <button disabled={readOnly || compositionText!==null || saving > 0 || !!failed} onClick={()=>{if(!compositionBlocked())onRedo();}}>Redo</button>}
       <small>{range?.end > range?.start ? `${range.end - range.start} bases highlighted` : "Drag across bases to select"}</small>
     </div>
   </section>;

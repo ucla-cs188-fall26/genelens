@@ -171,6 +171,7 @@ export default function App() {
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState("Opening workspace"),
     [search, setSearch] = useState(""),
+    [searchComposing, setSearchComposing] = useState(false),
     [matches, setMatches] = useState([]),
     [searching, setSearching] = useState(false),
     [suggestionIndex, setSuggestionIndex] = useState(-1),
@@ -227,6 +228,7 @@ export default function App() {
   function pauseFollow(event){if(followingRef.current&&!event.target.closest('[data-follow-command]')){followingRef.current=null;setFollowing(null);}}
   const scenePointer = useRef(null);
   const searchEpoch = useRef(0), resumedWorkspace = useRef(null), workingTargets = useRef(new Map());
+  const searchComposition = useRef(false);
   const workRef = useRef(work),
     socket = useRef(null),
     queue = useRef(Promise.resolve()),
@@ -284,7 +286,7 @@ export default function App() {
   useEffect(()=>{
     const epoch=++searchEpoch.current;
     setMatches([]);setSuggestionIndex(-1);
-    if(search.trim().length<2){setSearching(false);return;}
+    if(searchComposing||search.trim().length<2){setSearching(false);return;}
     const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
     if(preview){setMatches(preview);setSearching(false);return;}
     const timer=setTimeout(()=>{
@@ -295,7 +297,7 @@ export default function App() {
         .finally(()=>{if(epoch===searchEpoch.current)setSearching(false);});
     },300);
     return()=>{clearTimeout(timer);if(searchEpoch.current===epoch)searchEpoch.current++;};
-  },[search,state.genome,chromosomes,chromosomeAssembly]);
+  },[search,searchComposing,state.genome,chromosomes,chromosomeAssembly]);
   useEffect(() => {
     if (!work?.id || !user?.id) return;
     const identity = { workspaceId: work.id, userId: user.id };
@@ -1140,6 +1142,7 @@ export default function App() {
   }
   async function searchGenome(e) {
     e?.preventDefault();
+    if(searchComposition.current||e?.nativeEvent?.isComposing)return;
     if(suggestionIndex>=0&&matches[suggestionIndex]){navigate(matches[suggestionIndex]);return;}
     const epoch=++searchEpoch.current;
     const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
@@ -1151,7 +1154,7 @@ export default function App() {
         );
       if(epoch===searchEpoch.current)setMatches(results);
     } catch (e) {
-      fail(e.message);
+      if(epoch===searchEpoch.current)fail(e.message);
     } finally {
       if(epoch===searchEpoch.current)setSearching(false);
     }
@@ -1421,11 +1424,15 @@ export default function App() {
             role="combobox" aria-expanded={matches.length>0} aria-controls="genome-suggestions" aria-autocomplete="list"
             aria-activedescendant={suggestionIndex>=0?`genome-suggestion-${suggestionIndex}`:undefined}
             onKeyDown={event=>{
+              if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229)return;
               if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSuggestionIndex(-1);}
               if(['ArrowDown','ArrowUp'].includes(event.key)&&matches.length){event.preventDefault();setSuggestionIndex(index=>(index+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length);}
             }}
             placeholder="Search a gene, chromosome or location…"
             value={search}
+            onCompositionStart={()=>{searchComposition.current=true;setSearchComposing(true);}}
+            onCompositionEnd={event=>{searchComposition.current=false;setSearchComposing(false);setSearch(event.currentTarget.value);}}
+            onBlur={()=>{searchComposition.current=false;setSearchComposing(false);}}
             onChange={(e) => setSearch(e.target.value)}
           />
           <button aria-label="Search" disabled={searching}>

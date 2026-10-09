@@ -31,7 +31,7 @@ export function useLayoutPreferences(user, legacyView) {
   const finishRef = useRef(finish); finishRef.current = finish;
   useEffect(() => {
     const down = e => {pointers.current.add(e.pointerId);pointerButtons.current.set(e.pointerId,e.buttons);};
-    const move = e => {if(pointers.current.has(e.pointerId))pointerButtons.current.set(e.pointerId,e.buttons);};
+    const move = e => {if(pointers.current.has(e.pointerId)){pointerButtons.current.set(e.pointerId,e.buttons);if(releaseLayoutPointer(pointers.current,e,e.buttons)){pointerButtons.current.delete(e.pointerId);queueMicrotask(()=>finishRef.current());}}};
     const up = e => { if(releaseLayoutPointer(pointers.current,e,pointerButtons.current.get(e.pointerId))){pointerButtons.current.delete(e.pointerId);queueMicrotask(() => finishRef.current());} };
     const start = () => { composing.current = true; };
     const end = () => { composing.current = false; queueMicrotask(() => finishRef.current()); };

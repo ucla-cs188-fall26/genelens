@@ -264,6 +264,7 @@ export default function OptimizationPanel({
             {result && (
               <button
                 title="Export solution"
+                aria-label="Export solution"
                 onClick={() =>
                   download(
                     "biolens-" + kind + ".json",
