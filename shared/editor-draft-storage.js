@@ -3,6 +3,7 @@ import {recordPhaseTrigger} from './phase-diagnostic.js';
 // Optional fixed labels only. Even a malformed diagnostic host cannot change
 // retention, errors, ownership checks or the synchronous persistence ordering.
 function retentionPhase(label){try{recordPhaseTrigger(globalThis.window,label);}catch{}}
+function codecObserver(){try{return globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true?retentionPhase:undefined;}catch{return undefined;}}
 export const editorLifetimeIdentity=(owner,locusIdentity)=>JSON.stringify([owner,locusIdentity]);
 export const editorOperationCurrent=(lifetime,generation,currentLifetime,currentGeneration)=>lifetime===currentLifetime&&generation===currentGeneration;
 export const editorRetentionAllowsSubmission=receipt=>receipt?.blocked===false;
@@ -17,7 +18,7 @@ export function createEditorDraftStorage({storage,key,strand='+',source}){
  return {status,
   retain(next){
    if(blocked)return status();draft=next;version++;
-   try{if(!key)throw new Error('No recovery owner is available.');retentionPhase('editor-storage-read-begin');const current=backend().getItem(key);if(current!==raw){raw=current;blocked=true;throw new Error('Another recovery snapshot replaced this owner’s stored value; it will not be overwritten');}retentionPhase('editor-storage-read-end');retentionPhase('editor-codec-begin');const encoded=encodeEditorDraftSync(next,{strand});retentionPhase('editor-codec-end');retentionPhase('editor-storage-write-begin');backend().setItem(key,encoded);retentionPhase('editor-storage-write-end');raw=encoded;ownedRaw=encoded;memoryOnly=false;message='';}
+   try{if(!key)throw new Error('No recovery owner is available.');retentionPhase('editor-storage-read-begin');const current=backend().getItem(key);if(current!==raw){raw=current;blocked=true;throw new Error('Another recovery snapshot replaced this owner’s stored value; it will not be overwritten');}retentionPhase('editor-storage-read-end');retentionPhase('editor-codec-begin');const encoded=encodeEditorDraftSync(next,{strand,observe:codecObserver()});retentionPhase('editor-codec-end');retentionPhase('editor-storage-write-begin');backend().setItem(key,encoded);retentionPhase('editor-storage-write-end');raw=encoded;ownedRaw=encoded;memoryOnly=false;message='';}
    catch(error){memoryOnly=true;message=`Local recovery is memory-only: ${error.message}. Export this draft before closing.`;}
    return status();
   },

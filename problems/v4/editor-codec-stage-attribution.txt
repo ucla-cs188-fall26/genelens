@@ -1,0 +1,22 @@
+Opt-in synchronous draft codec stage attribution
+
+Reason: latest1e0fafd diagnostic45030 brackets6.3ms in the first Immersive codec
+call, but does not distinguish validation, copying, serialization, encoding or
+hashing. Earlier candidate cost guesses and isolated SHA experiments are not
+sufficient attribution for a new runtime change.
+
+Fixed labels bracket five existing stages: prepareEditorDraftBody, canonicalInput,
+UTF8 encoding, SHA256+hex, and envelope serialization plus size/depth validation.
+The storage controller supplies an observer only under the existing phase flag.
+Observer failures cannot escape; failed stages have no fabricated end record.
+No payload, DNA, source identity or key is passed to diagnostics. Existing caps
+and drop accounting are unchanged. No extra hashing/validation or async delay
+is introduced; persistence still completes synchronously before submission.
+
+Root reviewed diff and full Node suite865/865 passed5195.6151ms. Tests preserve
+bytes/status/errors/writes with observer disabled/enabled/broken and assert zero
+disabled clock reads, exact stage order, unchanged1000-record bound and label-only
+records. Existing recovery tests remain intact. Attribution is not acceptance;
+no quiet rerun or timing budget change is justified by this instrumentation.
+Build exit0 in19.13s: index-CvnA4xm- / GenomeScene-BOany0qR /
+TrainingPanel-BzmoLguR / automatic-analysis.worker-DNpguqTv.

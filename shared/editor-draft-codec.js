@@ -91,11 +91,26 @@ export function encodeEditorDraftSync(draft,options={}){
   // Preparation returns a bounded plain object (no getters/toJSON), and the
   // canonical serializer returns that exact object as JSON text. Hash once,
   // then reuse its text instead of serializing the full DNA payload again.
-  const body=prepareEditorDraftBody(draft,options),canonical=canonicalInput(body);
+  const observer=typeof options.observe==='function'?options.observe:null;
+  const mark=label=>{if(observer)try{observer(label);}catch{}};
+  mark('editor-codec-prepare-begin');
+  const body=prepareEditorDraftBody(draft,options);
+  mark('editor-codec-prepare-end');
+  mark('editor-codec-canonical-begin');
+  const canonical=canonicalInput(body);
+  mark('editor-codec-canonical-end');
   if(canonical[0]!=='{'||canonical.at(-1)!=='}')throw new Error('Invalid canonical draft object.');
-  const digest=bytesToHex(sha256(new TextEncoder().encode(canonical)));
+  mark('editor-codec-utf8-begin');
+  const bytes=new TextEncoder().encode(canonical);
+  mark('editor-codec-utf8-end');
+  mark('editor-codec-hash-begin');
+  const digest=bytesToHex(sha256(bytes));
+  mark('editor-codec-hash-end');
+  mark('editor-codec-envelope-begin');
   const integrity=JSON.stringify({algorithm:'SHA-256',digest});
-  return boundedSerializedDraft(`${canonical.slice(0,-1)},"integrity":${integrity}}`);
+  const serialized=boundedSerializedDraft(`${canonical.slice(0,-1)},"integrity":${integrity}}`);
+  mark('editor-codec-envelope-end');
+  return serialized;
 }
 
 /** Failure preserves the raw persisted value for explicit copy/export/recovery.
