@@ -1,7 +1,16 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Newest runtime integration:526b800, index-DAK8Fjnu / Scene-C7gr_Xwc.
+Newest runtime integration:6dd8c23, index-D-jTTjeT / Scene-N-ALOjMg.
+ Root725Node tests pass4626.2936ms; production build18.74s. Ready automatic
+ result presentation is interruptible, while invalidation remains urgent. Shared
+ display/export projection has retained-old-implementation oracle coverage.
+ Mounted React tests caught and fixed eager-update replay across a source-release
+ change; stale owned snapshots retain provenance but are not active export tracks.
+ Browser result/ownership/transcript/recovery/archive checks and quiet performance
+ measurements are pending. This is a controlled experiment, not a speedup claim.
+ See ready-result-transition-experiment.txt for scope and limitations.
+Previous runtime integration:526b800, index-DAK8Fjnu / Scene-C7gr_Xwc.
  Root719Node tests pass4596.0652ms; build19.14s. Exact accepted edit-ID history
  clears already-saved presentation drafts even when a collaborator advanced the
  sequence. Final pending-save completion now rechecks authoritative editor text.
