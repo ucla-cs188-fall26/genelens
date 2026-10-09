@@ -1,5 +1,6 @@
 import React, { useState, useEffect,useRef } from "react";
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
+import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
   FlaskConical,
   Play,
@@ -68,21 +69,25 @@ function LinePlot({ rows, xKey, yKey, label }) {
     </div>
   );
 }
-export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, onInspectRun, readOnly = false }) {
+export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, onInspectRun, readOnly = false,replayRevision=null }) {
   const [authorization, setAuthorization] = useState({trigger:'user'});
-  const panelScope='research'+(readOnly?':replay':'');
-  const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind','rare');
+  const panelScope=historicalPanelScope('research',readOnly,replayRevision,state.researchRuns);
+  const latestHistorical=readOnly?state.researchRuns?.findLast(record=>researchProjects.some(project=>project[0]===record.kind)):null;
+  const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'rare');
   const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);
-  const [input, setInput] = field('input',
+  const [historicalId]=field('historicalId',null),historical=historicalToolSnapshot(state.researchRuns,kind,historicalId);
+  const [storedInput, setInput] = field('input',
       JSON.stringify(researchExamples[kind], null, 2),
     ),
-    [result, setResult] = field('result', null),
-    [runManifest,setRunManifest]=field('runManifest', null),
+    [storedResult, setResult] = field('result', null),
+    [storedManifest,setRunManifest]=field('runManifest', null),
     [readIndex,setReadIndex]=field('readIndex',0),
     [cancelPending,setCancelPending]=field('cancelPending',false),
     [busy, setBusy] = field('busy', false),
     [artifacts, setArtifacts] = useState([]),
     [showPlots, setShowPlots] = useState(false);
+  const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
+    runManifest=readOnly?historical.manifest:storedManifest;
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
@@ -217,12 +222,14 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             Input configuration & model assumptions
           </label>
           <textarea
+            readOnly={readOnly}
             id="research-input"
             className="json-editor"
             spellCheck="false"
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
+          {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} onAuthorization={setAuthorization} onError={onError}/>
           <button className="primary run-solver" onClick={run} disabled={busy || readOnly || unresolvedRunBlocksSubmission(runManifest,activeInput)}>
             {busy ? <Loader2 size={15} className="spin" /> : <Play size={15} />}{" "}
@@ -243,7 +250,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
                 onClick={() =>
                   download(
                     kind + "-result.json",
-                    JSON.stringify({manifest:runManifest,input:runManifest?.inputs,result}, null, 2),
+                    JSON.stringify({manifest:runManifest,input:readOnly?historical.input:runManifest?.inputs,result}, null, 2),
                   )
                 }
               >
@@ -418,6 +425,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             <button
               key={r.id}
               onClick={() => {
+                if(readOnly){setKind(r.kind);setWorkspaceToolFields(workspaceId,panelScope,r.kind,{historicalId:r.id});onInspectRun?.(r.manifest||null,r.result);return;}
                 setWorkspaceToolFields(workspaceId,panelScope,r.kind,{input:JSON.stringify(r.input,null,2),result:r.result,runManifest:r.manifest||null});setKind(r.kind);
                 onInspectRun?.(r.manifest||null,r.result);
               }}

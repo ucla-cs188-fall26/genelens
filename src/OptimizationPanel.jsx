@@ -1,5 +1,6 @@
 import React, { useState,useRef,useEffect } from "react";
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
+import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
   FlaskConical,
   Play,
@@ -26,6 +27,7 @@ export default function OptimizationPanel({
   workspaceId,
   selection,
   readOnly = false,
+  replayRevision = null,
   onRecord,
   onAnnotate,
   onError,
@@ -36,17 +38,23 @@ export default function OptimizationPanel({
   onApplyProposal,
   onCreateProposal,
 }) {
-  const panelScope='optimization'+(readOnly?':replay':'');
-  const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind','crispr');
+  const panelScope=historicalPanelScope('optimization',readOnly,replayRevision,state.analyses);
+  const latestHistorical=readOnly?state.analyses?.findLast(record=>tools.some(tool=>tool[0]===record.kind)):null;
+  const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'crispr');
   const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);
-  const [input, setInput] = field('input', JSON.stringify(examples[kind], null, 2)),
-    [result, setResult] = field('result', null),
-    [resultInput, setResultInput] = field('resultInput', null),
-    [resultSource, setResultSource] = field('resultSource', null),
-    [runManifest,setRunManifest]=field('runManifest', null),
+  const [historicalId]=field('historicalId',null);
+  const historical=historicalToolSnapshot(state.analyses,kind,historicalId);
+  const [storedInput, setInput] = field('input', JSON.stringify(examples[kind], null, 2)),
+    [storedResult, setResult] = field('result', null),
+    [storedResultInput, setResultInput] = field('resultInput', null),
+    [storedResultSource, setResultSource] = field('resultSource', null),
+    [storedManifest,setRunManifest]=field('runManifest', null),
     [inspecting, setInspecting] = field('inspecting', false),
     [busy, setBusy] = field('busy', false),
     [showModel, setShowModel] = useState(false);
+  const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
+    resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
+    runManifest=readOnly?historical.manifest:storedManifest;
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting});
@@ -254,12 +262,14 @@ export default function OptimizationPanel({
             Input model · editable JSON
           </label>
           <textarea
+            readOnly={readOnly}
             id="solver-input"
             className="json-editor"
             spellCheck="false"
             value={input}
             onChange={(e) => binding.edit(e.target.value)}
           />
+          {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} readOnly={readOnly || binding.preparing} onAuthorization={setAuthorization} onError={onError}
             sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
           <button className="primary run-solver" disabled={busy || readOnly || binding.preparing || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
@@ -461,6 +471,7 @@ export default function OptimizationPanel({
             <button
               key={a.id}
               onClick={() => {
+                if(readOnly){setKind(a.kind);setWorkspaceToolFields(workspaceId,panelScope,a.kind,{historicalId:a.id});onInspectRun?.(a.manifest||null,a.result);return;}
                 setWorkspaceToolFields(workspaceId,panelScope,a.kind,{inspecting:true,input:JSON.stringify(a.input,null,2),result:a.result,resultInput:a.manifest?.inputs||a.input,runManifest:a.manifest||null,resultSource:a.manifest?.source?{genome:a.manifest.source.assembly,chrom:a.manifest.source.contig,start:a.manifest.source.start0,sequence:a.manifest.source.sequence,reference:a.manifest.source.sequence}:null});
                 setKind(a.kind);
                 onInspectRun?.(a.manifest || null,a.result);
