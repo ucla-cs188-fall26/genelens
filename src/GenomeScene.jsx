@@ -31,7 +31,35 @@ function trackContextLabel(track){
   if(track.kind==="methylation"&&!isSignalTrack(track))return "Methylation sites/probes (not beta values)";
   return track.kind==="acetylation"?"Acetylation":track.kind==="genes"?"Gene annotations":track.kind;
 }
-function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peers=[],strand="+"}){
+function sameRecord(a,b){return Boolean(a&&b&&(a.id&&b.id?a.id===b.id:a.name===b.name&&(a.recordStart??a.start)===(b.recordStart??b.start)));}
+function prioritizeSelected(records,selected,limit){const index=records.findIndex(record=>sameRecord(record,selected));return index>=limit?[records[index],...records.slice(0,limit-1)]:records.slice(0,limit);}
+function OverflowChoice({records,label,onSelect,onNavigate}){
+  const [page,setPage]=useState(0),pageCount=Math.max(1,Math.ceil(records.length/100)),current=Math.min(page,pageCount-1);
+  return <label className="scene-user">{label}<select aria-label={`Focus ${label}`} value="" onChange={event=>{
+    const record=records[Number(event.target.value)];if(!record)return;
+    const feature={...record,start:record.recordStart??record.start,end:record.recordEnd??record.end};
+    onSelect(feature);onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2));
+  }}><option value="">Choose record to focus</option>{records.slice(current*100,(current+1)*100).map((record,index)=><option key={index+current*100} value={index+current*100}>{record.name||record.kind||"Record"} · {record.start+1}–{record.end}</option>)}</select>{pageCount>1&&<span><button disabled={current===0} aria-label="Previous overflow records" onClick={()=>setPage(current-1)}>Previous</button> {current+1}/{pageCount} <button disabled={current>=pageCount-1} aria-label="Next overflow records" onClick={()=>setPage(current+1)}>Next</button></span>}</label>;
+}
+function EvidenceLanes({tracks,onSelect,onHover,onNavigate,min,max,center,span,baseY=-3,rowSpacing=.8}){
+  const [pinned,setPinned]=useState([]);
+  const scaled=useMemo(()=>{
+    const groups=new Map();
+    for(const track of tracks)if(track.signal&&track.units){const key=`${track.kind}:${track.units}:${track.transform||"linear"}`;groups.set(key,Math.max(groups.get(key)||0,track.maximum||0));}
+    return tracks.map(track=>track.signal&&track.units?{...track,maximum:groups.get(`${track.kind}:${track.units}:${track.transform||"linear"}`),sharedScale:true}:track);
+  },[tracks]);
+  const expanded=scaled.filter((track,index)=>index<3||pinned.includes(track.id)),collapsed=scaled.filter(track=>!expanded.includes(track));
+  return <group>
+    {expanded.map((track,row)=><group key={track.id}>
+      <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
+      <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom}}>{trackContextLabel(track)} · {track.label||track.id}{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ±${track.maximum}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{track.truncated?" · partial":""}{!track.features.length?" · no returned observations":""}</Html>
+      {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · 160 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
+    </group>)}
+    {collapsed.length>0&&<Html position={[0,baseY-expanded.length*rowSpacing-.2,.7]} center><div className="scene-user">{collapsed.length} enabled layers summarized · {collapsed.map(track=>`${track.label||track.id}: ${track.visibleCount} records`).join("; ")}<select aria-label="Expand summarized evidence layer" value="" onChange={event=>setPinned(current=>[...current,event.target.value])}><option value="">Pin an additional expanded layer</option>{collapsed.map(track=><option key={track.id} value={track.id}>{track.label||track.id}</option>)}</select></div></Html>}
+    {pinned.length>0&&<Html position={[0,baseY-(expanded.length+1)*rowSpacing,.7]} center><button className="scene-user" onClick={()=>setPinned([])}>Reset to three expanded layers</button></Html>}
+  </group>;
+}
+function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,peers=[],strand="+"}){
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom;
   const genes=useMemo(()=>{
@@ -46,12 +74,13 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peer
   const tracks=useMemo(()=>(data?.tracks||[]).filter(track=>track.kind!=="genes"&&state.overlays[track.kind]!==false&&state.overlays[track.id]!==false).map(track=>{
     const visible=(track.features||[]).flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max),signal=isSignalTrack(track);
     const projected=signal?projectSignal(visible,min,max,160):visible;
-    return {...track,signal,maximum:signalMaximum(track.features),features:projected.slice(0,160),visibleCount:visible.length,truncated:track.truncated||projected.length>160};
-  }),[data?.tracks,state.overlays,min,max]);
+    return {...track,signal,maximum:signalMaximum(track.features),features:prioritizeSelected(projected,selectedFeature,160),overflow:projected.length>160?projected:[],visibleCount:visible.length,truncated:track.truncated||projected.length>160};
+  }),[data?.tracks,state.overlays,min,max,selectedFeature]);
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
     {!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
-    {genes.slice(0,2).map((gene,index)=>{
+    {genes.length>2&&<Html position={[0,3.1,0]} center><OverflowChoice records={genes} label={`${genes.length} genes · 2 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
+    {prioritizeSelected(genes,selectedFeature,2).map((gene,index)=>{
       const y=2-index*1.6,exons=geneExons(gene),visible=exons.filter(exon=>exon.end>min&&exon.start<max).slice(0,128),color=geneColor(gene.name);
       const candidateStart=Number(gene.details?.txStart??gene.details?.chromStart??gene.start),candidateEnd=Number(gene.details?.txEnd??gene.details?.chromEnd??gene.end);
       const transcriptStart=Number.isFinite(candidateStart)?candidateStart:gene.start,transcriptEnd=Number.isFinite(candidateEnd)?candidateEnd:gene.end;
@@ -73,8 +102,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,peer
         <Html position={[x(Math.min(max,gene.end)),-.45,.4]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#8999a6"}}>Gene span {(gene.start+1).toLocaleString()}–{gene.end.toLocaleString()} bp{visible.length>=128?" · exon detail capped at 128":""}</Html>
       </group>;
     })}
-    {tracks.map((track,row)=><TrackInstances key={track.id} track={track} row={row} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover}/>)}
-    {tracks.map((track,row)=><Html key={track.id+"-gene-label"} position={[-11,-1.65-row*.72+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom,fontSize:11}}>{trackContextLabel(track)} · {track.label||track.id}{track.truncated?" · partial":""}{!track.signal&&track.visibleCount>160?` · 160/${track.visibleCount} displayed`:""}{!track.features.length?" · no returned observations":""}</Html>)}
+    <EvidenceLanes tracks={tracks} baseY={-1.65} rowSpacing={.72} min={min} max={max} center={view.center} span={view.span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
     {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
       const start=Math.max(min,annotation.start+state.start),end=Math.min(max,annotation.end+state.start);
       return <group key={annotation.renderKey||annotation.id} position={[(x(start)+x(end))/2,3.45,0]}>
@@ -249,7 +277,7 @@ function GeneSpanMarker({gene,index,min,max,center,span,onSelect,onHover,strand=
     </button></Html>
   </group>;
 }
-function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+" }) {
+function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate }) {
   const group = useRef();
   const invalidate=useThree(state=>state.invalidate);
   const reducedMotion=view.reducedMotion||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -300,9 +328,9 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       const visible=track.features.flatMap(evidenceFragments).filter(feature=>feature.end>min&&feature.start<max);
       const signal=isSignalTrack(track);
       const projected=signal?projectSignal(visible,min,max,160):visible;
-      return {...track,signal,maximum:trackMaxima.get(track.id),features:projected.slice(0,160),
+      return {...track,signal,maximum:trackMaxima.get(track.id),features:prioritizeSelected(projected,selectedFeature,160),
         overflow:projected.length>160?projected.slice(160):[],truncated:track.truncated||projected.length>160,visibleCount:visible.length};
-    }),[data?.tracks,trackMaxima,state.overlays,min,max]);
+    }),[data?.tracks,trackMaxima,state.overlays,min,max,selectedFeature]);
   const geneMarkers=useMemo(()=>{
     const genes=new Map();
     for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of track.features){
@@ -435,18 +463,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":detail.labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
       </Html>
       {geneMarkers.map((gene,index)=><GeneSpanMarker key={gene.name} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
-      {projectedTracks.map((track,row)=><TrackInstances key={track.id} track={track} row={row}
-        min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover}/>)}
-      {projectedTracks.map((track,row)=><Html key={track.id+"-label"} position={[-11,-3-row*.8+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom,fontSize:11,textShadow:"0 1px 3px #111"}}>
-        {trackContextLabel(track)} · {track.label||track.id}{track.signal?` · scale ±${track.maximum} · baseline 0; gaps unknown`:""}{track.truncated?" · partial":""}{track.features.length===0?" · no returned observations":""}
-      </Html>)}
-      {projectedTracks.map((track,row)=>track.overflow.length>0&&
-        <Html key={track.id+"-overflow"} position={[0,-3-row*.8,.6]} center>
-          <button className="scene-user" onClick={()=>onSelect({kind:"Track overflow",name:`${track.overflow.length} additional ${track.label||track.kind} features`,
-            start:min,end:max,details:{visibleFeatureCount:track.visibleCount,displayedFeatureCount:160,additionalFeatures:track.overflow}})}>
-            3D detail: 160 / {track.visibleCount} features · inspect remaining
-          </button>
-        </Html>)}
+      <EvidenceLanes tracks={projectedTracks} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
       {state.annotations
         .flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`})))
         .filter((a) => !a.hidden&&a.status!=="resolved"&&(!a.kind||a.kind==="highlight")&&a.end + state.start > min && a.start + state.start < max)

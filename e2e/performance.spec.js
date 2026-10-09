@@ -65,5 +65,6 @@ test('measure live sequence-first zoom requests and actual animation callback ti
   await page.screenshot({path:process.env.BIOLENS_NATIVE_GPU ? 'artifacts/zoom-performance-native.png' : 'artifacts/zoom-performance.png',fullPage:true});
   const summary={measuredAt:new Date().toISOString(),renderer,baseline:summarize(baseline),zoom:summarize(zoom),wheelEvents:zoom.events,initialZoom:zoom.initial,finalZoom:zoom.final,warmSequenceResponses:warm,sequenceLatencyMs:sequence.finished-sequence.started,overlayLatencyMs:overlay.finished-overlay.started,requests:clientRequests.map(r=>({path:new URL(r.url).pathname+new URL(r.url).search,status:r.status,latencyMs:r.finished-r.started})),quietRequests,pageErrors:errors,limitations:`Animation callback timing measures main-thread scheduling, not GPU-presented FPS. ${process.env.BIOLENS_NATIVE_GPU?'Chromium uses its default GPU backend; see the measured renderer string.':'Chromium uses software SwiftShader.'} Uncached remote latency is not established by warm results. UCSC responses are live through the existing server cache.`};
   console.log('PERFORMANCE_SUMMARY '+JSON.stringify(summary));
+  await test.info().attach('performance-summary',{body:JSON.stringify(summary,null,2),contentType:'application/json'});
   expect(errors).toEqual([]);
 });

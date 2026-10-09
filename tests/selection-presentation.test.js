@@ -52,3 +52,12 @@ test('local selection mapping is independent of the document collaborator select
   assert.deepEqual([mapped.start,mapped.end],[3,5]);
   assert.deepEqual([state.selection.start,state.selection.end],[5,7]);
 });
+test('presentation actions preserve genomic data references without mutating prior state', () => {
+  const state=loaded();state.tracks=[{id:'genes',features:[{start:0,end:2}]}];
+  const view=applyAction(state,{type:'view',payload:{center:3,span:12,rotation:1}});
+  assert.equal(view.tracks,state.tracks);assert.equal(view.annotations,state.annotations);assert.notEqual(view.view,state.view);assert.equal(state.view.rotation,0);
+  const selected=applyAction(state,{type:'selection',payload:{kind:'interval',start:0,end:2}});
+  assert.equal(selected.tracks,state.tracks);assert.equal(selected.sequenceRevision,state.sequenceRevision);assert.equal(state.selection,null);
+  const overlay=applyAction(state,{type:'overlay',payload:{key:'genes',enabled:false}});
+  assert.equal(overlay.tracks,state.tracks);assert.notEqual(overlay.overlays,state.overlays);assert.equal(state.overlays.genes,true);assert.equal(overlay.overlays.genes,false);
+});

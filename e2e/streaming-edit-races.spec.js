@@ -82,7 +82,7 @@ test("queued typing stops instead of applying stale coordinates after a collabor
   await editor.pressSequentially("tg", { delay: 15 });
   await expect.poll(() => requests.length).toBe(1);
   release();
-  await expect(page.getByText("DNA changed while typing. Review current sequence and retry.", { exact: true })).toBeVisible();
+  await expect(page.getByText("DNA changed while typing. Your draft is retained for conflict review.", { exact: true })).toBeVisible();
   await expect(page.locator(".inline-editor-heading")).not.toContainText("Saving edits");
   await expect(editor).toHaveValue("CAT" + "A".repeat(119));
   expect(requests).toHaveLength(1);

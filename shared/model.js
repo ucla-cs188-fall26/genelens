@@ -92,7 +92,9 @@ export const initialState = () => ({
   researchRuns: [],
 });
 export function applyAction(state, action) {
-  const s = structuredClone(state),
+  const s = ['view', 'selection', 'overlay'].includes(action.type)
+    ? { ...state, ...(action.type === 'overlay' ? { overlays: { ...state.overlays } } : {}) }
+    : structuredClone(state),
     p = action.payload || {};
   switch (action.type) {
     case 'conflictResolution': {

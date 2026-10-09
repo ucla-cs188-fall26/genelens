@@ -1,0 +1,15 @@
+{
+  "phase": "spec2 pre-persistence-optimization native GPU regression suite",
+  "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "baseline": { "meanIntervalMs": 18.50, "p95IntervalMs": 16.8, "maxIntervalMs": 83.3, "longIntervalsOver50Ms": 2 },
+  "zoom": { "meanIntervalMs": 46.409, "p95IntervalMs": 116.6, "maxIntervalMs": 116.7, "longIntervalsOver50Ms": 19 },
+  "wheelEvents": 24,
+  "initialZoom": "1.8 kb",
+  "finalZoom": "2.7 kb",
+  "warmSequenceResponseMilliseconds": [45.10, 12.05, 11.25],
+  "sequenceLatencyMs": 592,
+  "overlayLatencyMs": 9652,
+  "quietRequests": 0,
+  "pageErrors": [],
+  "limitations": "Transcribed observed console summary; timings rounded to the precision retained in the run notes. Animation callbacks measure main-thread scheduling, not GPU-presented FPS. This run did not meet smooth 60 Hz interaction. Server used the existing workspace store, approximately 67 MB, and existing UCSC cache. Remote latency is not an independently measured cold-cache guarantee. Older artifacts/zoom-performance-native.json predates spec2 and is not this run."
+}

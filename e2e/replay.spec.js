@@ -34,6 +34,8 @@ async function mockWorkspace(page, work, handler) {
 
 test("queued edits retain their originating revision and rebase through our own insertion", async ({ page }) => {
   const work = fixture(), requests = [];
+  work.initial.view.dockOpen = true;
+  work.state.view.dockOpen = true;
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
   await mockWorkspace(page, work, async (route) => {
@@ -118,8 +120,7 @@ test("a zoom-out-and-back gesture records both samples before switching panels",
     document.querySelector('nav button[aria-label="Version history"]').click();
   });
   await expect.poll(()=>requests.length).toBe(2);
-  expect(requests[0].payload.samples).toHaveLength(2);
-  expect(requests[0].payload.samples.map(sample=>sample.span)).toEqual([144,72]);
+  expect(requests[0].payload.samples.map(sample=>sample.span)).toEqual([72,144,72]);
   expect(requests[1].payload.panel).toBe("history");
 });
 
@@ -142,7 +143,7 @@ test("dense signal tracks aggregate with source details and gene overflow remain
   await expect(page.locator(".inspection")).toContainText("100 additional Gene isoforms features");
   await page.getByRole("button", { name: "Close inspector" }).click();
   await page.locator('.track-feature[data-kind="acetylation"]').last().hover();
-  await expect(page.locator(".molecule-tooltip")).toContainText("Maximum signal");
+  await expect(page.locator(".molecule-tooltip")).toContainText("Signed absolute extremum");
 });
 
 test("2D graph wheel zoom preserves the genomic coordinate under the pointer", async ({ page }) => {

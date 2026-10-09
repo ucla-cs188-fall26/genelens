@@ -42,10 +42,12 @@ import { stopAllPython } from "./python.js";
 import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob } from "./alphafold.js";
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
 await init();
+let recoveredRemoteSubmission = false;
 // A restart must not blindly resubmit a request that the remote GPU may have accepted.
 for (const w of Object.values(db.workspaces)) {
   for (const job of w.alphafoldJobs || []) {
     if (job.status === "submitting") {
+      recoveredRemoteSubmission = true;
       job.status = "failed";
       job.error = "BioLens restarted during submission. The job may have reached the backend; check it before retrying.";
       job.updatedAt = Date.now();
@@ -53,13 +55,14 @@ for (const w of Object.values(db.workspaces)) {
   }
   for (const job of w.proteinSearchJobs || []) {
     if (job.status === "submitting") {
+      recoveredRemoteSubmission = true;
       job.status = "failed";
       job.error = "BioLens restarted during protein search submission. Check the remote service before retrying.";
       job.updatedAt = Date.now();
     }
   }
 }
-await save();
+if (recoveredRemoteSubmission) await save();
 const app = express(),
   server = http.createServer(app),
   wss = new WebSocketServer({ noServer: true, maxPayload: 20000 }),
@@ -333,7 +336,12 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   if (typeof id !== "string" || id.length > 80)
     return res.status(400).json({ error: "An action id is required." });
   const existing = w.events.find((e) => e.id === id);
-  if (existing) return res.json({ event: existing, workspace: data(w) });
+  if (existing) {
+    // The original request may have mutated memory but failed its disk write.
+    // An idempotent retry acknowledges the event only after durable persistence.
+    await save();
+    return res.json(req.body.compact === true ? { event: existing, revision: w.revision } : { event: existing, workspace: data(w) });
+  }
   let p = { ...(payload || {}) };
   delete p.restoreAnnotations;
   delete p.restoreSegments;
@@ -445,7 +453,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   w.updatedAt = event.time;
   await save();
   broadcast(w.id, { type: "event", event, revision: w.revision });
-  res.json({ event, workspace: data(w) });
+  res.json(req.body.compact === true ? { event, revision: w.revision } : { event, workspace: data(w) });
 });
 app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
   const w = workspace(req);

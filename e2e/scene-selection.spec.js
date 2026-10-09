@@ -11,17 +11,19 @@ test("drag actual 3D base meshes to highlight DNA and annotate the selected rang
   await page.getByRole("button",{name:"Select DNA in 3D",exact:true}).click();
   await expect(page.getByRole("button",{name:"Select DNA in 3D",exact:true})).toContainText("Selecting DNA");
   const canvas=page.locator(".scene canvas"), bounds=await canvas.boundingBox();
+  const dock=await page.locator('.studio-bottom-dock').boundingBox();
+  const safeCenterY=bounds.y+bounds.height/2-(dock?.height||0)/2;
   const highlighted=page.locator(".inline-annotation-controls small");
   let hit;
   // Find a real rendered bond near the helix center. No mocked scene events or
   // programmatic selection: hover confirms R3F raycasting actually hit a base.
   for(const dy of [0,-6,6,-12,12,-20,20]){
     for(let dx=-36;dx<=36;dx+=4){
-      const position={x:bounds.x+bounds.width/2+dx,y:bounds.y+bounds.height/2+dy};
+      const position={x:bounds.x+bounds.width/2+dx,y:safeCenterY+dy};
       await page.mouse.move(position.x,position.y);
       // React hover updates settle on a frame; do not mistake the previous
       // pointer's tooltip for a hit at these new coordinates.
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.waitForTimeout(350); // Intentional 300 ms hover stillness.
       const kind=await page.locator(".molecule-tooltip > span").textContent({timeout:150}).catch(()=>"");
       const description=await page.locator(".molecule-tooltip small").first().textContent({timeout:150}).catch(()=>"");
       const editableWindow=(await page.locator(".inline-editor-heading small").textContent()).replaceAll(",","").match(/(\d+)\D+(\d+)/);

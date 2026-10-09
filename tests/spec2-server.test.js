@@ -85,6 +85,15 @@ test('spec2 document API preserves authorship, exact annotations and safe import
     assert.equal(stale.status, 409);
     assert.equal(stale.body.workspace.state.annotations.length, 0);
   });
+  await t.test('optional compact acknowledgements preserve default responses and duplicate operation identity', async () => {
+    const workspace=await create(), id=`compact-${counter++}`;
+    const payload={id,revision:workspace.revision,type:'edit',payload:{start:0,end:1,sequence:'T'},compact:true};
+    const result=await request('alice',`/workspaces/${workspace.id}/events`,payload);
+    assert.equal(result.status,200);assert.equal(result.body.workspace,undefined);assert.equal(result.body.revision,workspace.revision+1);assert.equal(result.body.event.id,id);
+    const duplicate=await request('alice',`/workspaces/${workspace.id}/events`,payload);
+    assert.deepEqual(duplicate.body,result.body);
+    const current=await request('alice',`/workspaces/${workspace.id}`);assert.equal(current.body.state.sequence,'TACCGG');
+  });
   await t.test('project roundtrip retains pin and locus sketch while rebuilding forged inverse data', async () => {
     let workspace = await create();
     workspace = (await event(workspace, 'alice', 'annotation', { kind: 'pin', boundary: 2, label: 'Between bases 2 and 3' })).body.workspace;

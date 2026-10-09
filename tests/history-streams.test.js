@@ -9,3 +9,12 @@ test('history indexes separate presentation from document changes and snapshots 
   workspace.state.sequence='GT'; indexWorkspaceHistory(workspace);
   assert.equal(workspace.snapshots.length,1); assert.equal(workspace.snapshots[0].state.sequence,'AC');
 });
+test('unchanged history indexes retain identity and append or replace histories correctly', () => {
+  const workspace={revision:1,state:{sequence:'AC'},events:[{id:'edit',type:'edit'}]};
+  indexWorkspaceHistory(workspace); const documents=workspace.documentEvents,presentation=workspace.presentationEvents;
+  indexWorkspaceHistory(workspace); assert.equal(workspace.documentEvents,documents); assert.equal(workspace.presentationEvents,presentation);
+  workspace.events.push({id:'view',type:'view'},{id:'note',type:'annotation'}); workspace.revision=3;
+  indexWorkspaceHistory(workspace); assert.deepEqual(workspace.documentEvents,['edit','note']); assert.deepEqual(workspace.presentationEvents,['view']);
+  workspace.events=[{id:'replace',type:'selection'}];workspace.revision=1;
+  indexWorkspaceHistory(workspace);assert.deepEqual(workspace.documentEvents,[]);assert.deepEqual(workspace.presentationEvents,['replace']);
+});

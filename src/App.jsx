@@ -410,6 +410,7 @@ export default function App() {
             type,
             payload: JSON.parse(JSON.stringify(outgoingPayload)),
             id,
+            compact: true,
           };
           if (["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "rename"].includes(type) && user?.id) {
             recoveryRequest = { ...request, workspaceId, userId: user.id };
@@ -417,7 +418,17 @@ export default function App() {
           }
           const r = await api("/workspaces/" + workspaceId + "/events", request);
           if (recoveryRequest) { recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length); }
-          if (workRef.current?.id === workspaceId) accept(r.workspace);
+          if (workRef.current?.id === workspaceId) {
+            if (r.workspace) accept(r.workspace);
+            else {
+              const current = workRef.current;
+              if (r.revision > current.revision) {
+                if (r.event?.revision === current.revision + 1 && r.revision === r.event.revision) {
+                  accept({ ...current, state: applyAction(current.state, r.event), events: [...current.events, r.event], revision: r.revision, updatedAt: r.event.time });
+                } else accept(await api(`/workspaces/${workspaceId}`));
+              }
+            }
+          }
           return r.event;
         } catch (e) {
           if (recoveryRequest) {
@@ -1036,7 +1047,7 @@ export default function App() {
     window.addEventListener("pointerdown", closePopups);
     window.addEventListener("keydown", shortcuts);
     return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
-  }, [toolOpen, historyIndex, state.start, state.sequence.length, range.start, range.end]);
+  }, [toolOpen, historyIndex, work?.id, readOnlyProject, state.start, state.sequence.length, range.start, range.end]);
   const diff = useMemo(() => {
     if (!work) return [];
     const from = replay(
@@ -1661,6 +1672,7 @@ export default function App() {
                           previewBoundary={numericPinBoundary}
                           onPinnedCardsChange={cards => updateView({ pinnedCards: JSON.parse(JSON.stringify(cards)) })}
                           onAnnotationPresentation={(id, presentation) => action("updateAnnotation", { id, presentation }).catch(() => {})}
+                          onRemoveAnnotation={id => action("removeAnnotation", { id }).catch(() => {})}
                           onPinPlace={payload => placePin(payload).catch(error => fail(error.message))}
                           onSketchCreate={payload => action("annotation", { kind: "locus-sketch", start: payload.anchor.start, end: payload.anchor.end,
                             label: "Locus sketch", strand: activeStrand, color: payload.style.color, points: payload.points, plane: payload.plane,

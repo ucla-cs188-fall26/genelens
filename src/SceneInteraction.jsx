@@ -207,7 +207,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     </group>}
     {preview&&<group position={preview.point}>
       <Line points={[[0,-1.8,0],[0,2.2,0]]} color="#ffcf69" lineWidth={3}/>
-      <Html position={[0,2.4,0]} center><div className="scene-pin-preview" role="status">{state.genome} · {state.chrom} · {strand}<br/>{preview.offset===0?"Before first base":preview.offset===state.sequence.length?"After last base":`Between ${state.start+preview.offset} and ${state.start+preview.offset+1}`}</div></Html>
+      <Html position={[0,2.4,0]} center><div className="scene-pin-preview" role="status">{state.genome} · {state.chrom} · {strand}<br/>Project: {preview.offset===0?"Before first base":preview.offset===state.sequence.length?"After last base":`Between ${preview.offset} and ${preview.offset+1}`}</div></Html>
     </group>}
     {stroke&&<group position={stroke.plane.origin} quaternion={stroke.plane.quaternion}>
       {stroke.points.length>1&&<Line points={sketchPoints(stroke.points,stroke.shape).map(p=>[p[0],p[1],0])} color="#f6bd60" lineWidth={2}/>}

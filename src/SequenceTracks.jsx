@@ -315,7 +315,7 @@ function SequenceTracks({
               p.cursor + state.start <= max,
           )
           .map((p) => (
-            <g key={p.connectionId}>
+            <g key={p.connectionId} pointerEvents="none">
               <line
                 x1={x(p.cursor + state.start)}
                 x2={x(p.cursor + state.start)}

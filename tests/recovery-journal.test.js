@@ -30,6 +30,13 @@ test('replay retains network failures and conflicts, serializes requests and rem
   const seen=[];const options={workspaceId:'project',userId:'user',send:async value=>{seen.push(value);await Promise.resolve();return {saved:true};}};
   const first=journal.replay(options),second=journal.replay(options);assert.equal(first,second);await first;
   assert.deepEqual(seen.map(item=>item.revision),[5]);assert.equal(journal.list().length,0);
+  journal.enqueue(request('reviewed',6));
+  assert.throws(()=>journal.archive(request('reviewed',6)),/reviewed conflict/);
+  journal.update(request('reviewed',6),{status:'conflict',error:'Stale annotation'});
+  journal.archive(request('reviewed',6));
+  assert.equal(journal.list().length,0);
+  const archived=[...values.entries()].find(([key])=>key.startsWith('biolens.recovery-archive.v1:'));
+  assert.equal(JSON.parse(archived[1]).request.id,'reviewed');
  }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 });
 test('worker fallback validates imports and respects pre-cancelled input',async()=>{

@@ -11,7 +11,7 @@ test('research prototypes run real Python models and expose benchmark artifacts'
   if(kind==='rare'){input.policy='greedy';input.config.months=2;}
   if(kind==='nanopore')input.config.duration=30;
   await page.locator('#research-input').fill(JSON.stringify(input));
-  const response=page.waitForResponse(r=>r.url().endsWith('/api/research/'+kind)&&r.request().method()==='POST');
+  const response=page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/research/'+kind)&&r.request().method()==='POST');
   await page.getByRole('button',{name:'Run research model',exact:true}).click();
   const resolved=await response;
   expect(resolved.status(),await resolved.text()).toBe(200);
@@ -26,6 +26,7 @@ test('research prototypes run real Python models and expose benchmark artifacts'
  const files=await artifacts.json();expect(files.some(f=>f.name==='nanopore_benchmarks.csv')).toBeTruthy();
 });
 test('population CRISPR design renders selected guide Cas9 complexes',async({page})=>{
+ page.on('response',async response=>{if(new URL(response.url()).pathname.endsWith('/optimize/population-crispr')){const result=await response.json();console.log('POPULATION_RESPONSE',response.status(),JSON.stringify({status:result.status,objective:result.objective,error:result.error}));}});
  await page.goto('/');
  await expect(page.locator('.save-state')).toContainText('all changes saved');
  await page.getByRole('button',{name:'Optimization studio',exact:true}).click();
@@ -49,10 +50,10 @@ test('population CRISPR design renders selected guide Cas9 complexes',async({pag
  const bounds=await page.locator('.scene canvas').boundingBox();
  let actualComplex=false;
  const raycastEvidence = new Set();
- for(const dy of [-135,-130,-125,-120,-115,-110,-105,-100,-95,-90]){
+ for(const dy of [-70,-90,-50,-110,-30,0]){
   for(const dx of [-80,-60,-40,-20,0,20,40,60,80]){
    await page.mouse.move(bounds.x+bounds.width/2+dx,bounds.y+bounds.height/2+dy);
-   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await page.waitForTimeout(350); // Explicit hover stillness delay is 300 ms.
    const tooltip=await page.locator('.molecule-tooltip').textContent({timeout:150}).catch(()=>'');
    if(tooltip)raycastEvidence.add(tooltip);
    if(tooltip.includes('Sequence/PAM matches displayed reference')){actualComplex=true;break;}

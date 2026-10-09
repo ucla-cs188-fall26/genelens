@@ -170,7 +170,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page
     .getByRole("button", { name: "Create account & save", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("Account saved");
+  await expect(page.locator(".toast[role=status]")).toContainText("Account saved");
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Browser collaboration test" }),
