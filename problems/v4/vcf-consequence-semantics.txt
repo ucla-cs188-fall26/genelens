@@ -25,3 +25,19 @@ being reported as complete. Overlapping alternate intervals require an explicit
 joint normalized allele. CDS reading-frame phase and genotype haplotype phase
 are distinct fields. Local codon/splice results are annotation-based, not proven
 expression, phenotype, or functional effects.
+
+Integrated automatic transcript layer: explicit sample choice, enabled imported
+tracks only, original FILTER/QUAL provenance, per-layer pause/run/frozen status.
+The worker receives at most100 compact locus records and128KiB of variant input;
+large scopes are refused as a whole, not truncated to a partial haplotype.
+Aggregate limits are30000 predicted coding bases across interpretations/models,
+2000000 reference-base evaluations and512KiB serialized interpretation output.
+Withheld or capped output is explicitly unresolved, never zero consequences.
+Full source imports stay in the workspace/archive for reproducibility.
+
+Local engine biolens-local-3 distinguishes net CDS frame change from mapped
+phase-disruption intervals. Compensating insertion/deletion can restore net length
+while intervening retained source bases have different codon phase. Diagnostics
+use current CDS offsets in transcript order on both strands; inserted bases and
+incomplete terminal bases have no assigned reference phase. This is a mapping
+diagnostic, not a prediction of a functional protein or splicing outcome.

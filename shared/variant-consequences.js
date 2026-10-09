@@ -1,5 +1,39 @@
 import {reviseSequence} from './coordinate-model.js';
-import {localConsequences} from './automatic-analysis.js';
+import {localConsequences} from './transcript-consequences.js';
+
+/** Collect only explicitly enabled imported evidence; never infer a sample. */
+export function collectImportedVariants(tracks=[],overlays={}) {
+  const records=[];
+  for(const track of tracks) {
+    if(track.enabled===false||track.visible===false||overlays[track.id]===false||overlays[track.kind]===false)continue;
+    for(const feature of track.features||[])for(const record of feature.details?.variantRecords||[])records.push({...record,sourceTrack:track.id});
+  }
+  return {records,samples:[...new Set(records.map(record=>record.genotype?.sample).filter(sample=>typeof sample==='string'&&sample.length))].sort()};
+}
+
+export function prepareVariantRequest(state,records=[],sample='') {
+  const selected=records.filter(record=>record.genotype?.sample===sample),locus=selected.filter(record=>record.genome===state.genome&&record.chrom===state.chrom);
+  const inside=locus.filter(record=>Number.isInteger(record.start)&&typeof record.reference==='string'&&record.start>=state.start&&record.start+record.reference.length<=state.start+state.reference.length);
+  const scope={sample,totalEnabledRecords:records.length,sampleRecords:selected.length,otherLocus:selected.length-locus.length,insideBaseline:inside.length,outsideBaseline:locus.length-inside.length,variantLimit:100,transcriptLimit:50,baseline:{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.reference.length},policy:'All selected-sample records on this locus participate in phase validation, including unavailable baseline members. Other loci are excluded. No phase set is truncated to meet a cap.'};
+  const refuse=(reason,capped=false)=>({schema:'biolens-variant-request/1',scope,records:[],reason,capped,omittedForLimit:capped?locus.length:0});
+  if(!sample)return refuse('Choose an explicit imported sample; no sample or phasing is inferred.');
+  if(!selected.length)return refuse('The selected sample is absent from enabled imported evidence.');
+  if(locus.length>100)return refuse('Scope exceeds 100 locus records; no partial phase set was evaluated. Narrow enabled evidence.',true);
+  const compact=locus.map(({id,genome,chrom,start,reference,alternates,sourceVersion,sourceTrack,filter,quality,genotype})=>({id,genome,chrom,start,reference,alternates,sourceVersion,sourceTrack,filter,quality,genotype:genotype?{sample:genotype.sample,alleles:genotype.alleles,phased:genotype.phased,phaseSet:genotype.phaseSet,phaseSource:genotype.phaseSource,rawGT:genotype.rawGT,rawPS:genotype.rawPS}:undefined}));
+  if(new TextEncoder().encode(JSON.stringify(compact)).length>131072)return refuse('Selected literal alleles or metadata exceed the 128 KiB worker request limit; no partial phase set was evaluated.',true);
+  return {schema:'biolens-variant-request/1',scope,records:compact,capped:false};
+}
+
+export function scopedVariantConsequences(state,transcripts,records=[],sample='',prepared=null) {
+  const request=prepared||prepareVariantRequest(state,records,sample),{scope}=request,locus=request.records;
+  const unavailable=reason=>({status:'unresolved',reason,scope,interpretations:[],unresolved:[],totalInterpretations:0,capped:!!request.capped,omittedForLimit:request.omittedForLimit||0});
+  if(scope.baseline.genome!==state.genome||scope.baseline.chrom!==state.chrom||scope.baseline.start!==state.start||scope.baseline.end!==state.start+state.reference.length)return unavailable('Prepared variant scope no longer matches the reference locus.');
+  if(request.reason)return unavailable(request.reason);
+  if(transcripts.length>50)return {...unavailable('Scope exceeds 50 transcripts; no partial transcript set was evaluated.'),capped:true};
+  if(!transcripts.length)return unavailable('No loaded annotated transcript is available for consequence interpretation.');
+  const result=importedVariantConsequences(state,transcripts,locus);
+  return {...result,scope,records:locus.map(({id,sourceVersion,sourceTrack,filter,quality,genotype,start,reference,alternates})=>({id,sourceVersion,sourceTrack,filter,quality,genotype,start,reference,alternates}))};
+}
 
 /** Adapter for explicitly normalized imported variants, not a VCF parser.
  * start is zero-based reference coordinate. genotype.alleles are REF=0/ALT=1+
@@ -23,15 +57,27 @@ export function importedVariantConsequences(state,transcripts,variants,{maxInter
       group.alleles.push({variantId:id,start:offset,end:offset+variant.reference.length,sequence:allele===0?variant.reference.toUpperCase():variant.alternates[allele-1].toUpperCase(),alleleIndex:allele});groups.set(key,group);
     }
   }
-  const interpretations=[];
-  for(const group of [...groups.values()].slice(0,maxInterpretations)){
+  const planned=[...groups.values()].slice(0,maxInterpretations);
+  const codingBases=transcripts.reduce((sum,transcript)=>sum+(transcript.cdsSegments||transcript.exons||[]).reduce((n,segment)=>n+Math.max(0,Math.min(segment.end,transcript.cdsEnd)-Math.max(segment.start,transcript.cdsStart)),0),0);
+  const predictedCodingBases=planned.reduce((sum,group)=>sum+codingBases+transcripts.length*group.alleles.reduce((n,allele)=>n+Math.max(0,allele.sequence.length-(allele.end-allele.start)),0),0);
+  const workload={interpretations:planned.length,transcripts:transcripts.length,predictedCodingBases,referenceBases:planned.length*state.reference.length,maxCodingBases:30000,maxReferenceBases:2000000,maxResultBytes:524288};
+  const refused=reason=>({status:'unresolved',reason,interpretations:[],unresolved,totalInterpretations:groups.size,capped:true,omittedForLimit:groups.size,workload,baseline:'immutable loaded reference; no interpretations evaluated or retained for this over-budget request'});
+  if(!Number.isFinite(predictedCodingBases)||predictedCodingBases>workload.maxCodingBases||workload.referenceBases>workload.maxReferenceBases)return refused('Aggregate variant/transcript workload exceeds the bounded preview budget; no partial haplotype or partial transcript set was substituted. Narrow enabled evidence or annotations.');
+  const compactContext=context=>context?{status:context.status,reason:context.reason,proteinLength:context.protein?.length,...(context.protein?.length<=300?{protein:context.protein}:{}),revision:context.revision}:undefined;
+  const compactConsequences=consequences=>{const {current,baseline,annotatedStop,...summary}=consequences;return {...summary,current:compactContext(current),baseline:compactContext(baseline),...(annotatedStop?{annotatedStop:{status:annotatedStop.status,interpretation:annotatedStop.interpretation,current:compactContext(annotatedStop.current),baseline:compactContext(annotatedStop.baseline)}}:{}),mappingPolicy:'Summary only; full CDS/residue/base maps are omitted. Original variant and transcript inputs reproduce this interpretation.'};};
+  const interpretations=[];let resultBytes=0;
+  for(const group of planned){
     if(blockedPhaseGroups.has(group.id)){interpretations.push({...group,status:'unresolved',reason:'Another allele in this declared phase set is unresolved; a partial haplotype is not substituted.'});continue;}
     const edits=group.alleles.filter(allele=>allele.alleleIndex!==0).sort((a,b)=>a.start-b.start);
     if(state.reference.length+edits.reduce((sum,edit)=>sum+edit.sequence.length-(edit.end-edit.start),0)>100000){interpretations.push({...group,status:'unresolved',reason:'Constructed interpretation exceeds the 100 kb local sequence limit.'});continue;}
     if(edits.some((edit,i)=>i&&edit.start<edits[i-1].end)){interpretations.push({...group,status:'unresolved',reason:'Overlapping alleles cannot be composed without an explicit normalized joint allele.'});continue;}
     let draft={...state,sequence:state.reference,sequenceRevision:null,draftMappingUnknown:false};
     for(const [index,edit] of edits.slice().reverse().entries()){const revision=reviseSequence(draft,edit,`variant-interpretation:${group.id}:${index}`);draft={...draft,sequence:draft.sequence.slice(0,edit.start)+edit.sequence+draft.sequence.slice(edit.end),sequenceRevision:revision};}
-    interpretations.push({...group,status:'evaluated',source:{genome:state.genome,chrom:state.chrom,start:state.start,baseline:'immutable loaded reference',constructRevision:state.sequenceRevision?.id||'initial'},transcripts:transcripts.map(transcript=>({transcriptId:transcript.id,transcriptVersion:transcript.version,geneticCode:transcript.geneticCode,readingFramePhase:transcript.phasePolicy||transcript.cdsSegments?.map(segment=>segment.phase)||'declared transcript model',consequences:localConsequences(draft,transcript)}))});
+    const interpretation={...group,status:'evaluated',source:{genome:state.genome,chrom:state.chrom,start:state.start,baseline:'immutable loaded reference',interpretationRevision:draft.sequenceRevision?.id||'reference-initial'},transcripts:transcripts.map(transcript=>({transcriptId:transcript.id,transcriptVersion:transcript.version,geneticCode:transcript.geneticCode,readingFramePhase:transcript.phasePolicy||transcript.cdsSegments?.map(segment=>segment.phase)||'declared transcript model',consequences:compactConsequences(localConsequences(draft,transcript))}))};
+    resultBytes+=new TextEncoder().encode(JSON.stringify(interpretation)).length;
+    if(resultBytes>workload.maxResultBytes)return refused('Variant result exceeds the 512 KiB summary budget; all interpretations are withheld rather than presenting an incomplete haplotype/transcript set.');
+    interpretations.push(interpretation);
   }
-  return {status:'ready',interpretations,unresolved,totalInterpretations:groups.size,capped:groups.size>maxInterpretations,baseline:'immutable loaded reference; existing working edits are NOT combined with imported alternatives',interpretation:'Annotation-based possible consequences, not measured function. Haplotype phase is independent of CDS reading-frame phase.'};
+  if(new TextEncoder().encode(JSON.stringify({interpretations,unresolved})).length>workload.maxResultBytes)return refused('Variant result exceeds the 512 KiB summary budget; all interpretations are withheld rather than presenting incomplete results.');
+  return {status:'ready',workload,interpretations,unresolved,totalInterpretations:groups.size,capped:groups.size>maxInterpretations,baseline:'immutable loaded reference; existing working edits are NOT combined with imported alternatives',interpretation:'Annotation-based possible consequences, not measured function. Haplotype phase is independent of CDS reading-frame phase.'};
 }

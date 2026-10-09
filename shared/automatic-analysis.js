@@ -8,6 +8,8 @@ import {transcriptPrimerCandidates} from './transcript-primers.js';
 import {LOCAL_LAYERS,scientificSettings,layerPlan} from './local-layer-state.js';
 import {enumerateOrfs,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
 import {transcriptSelectionKey} from './transcript-selection.js';
+import {transcriptContext,localConsequences} from './transcript-consequences.js';
+import {scopedVariantConsequences} from './variant-consequences.js';
 export {guideCandidates} from './local-guides.js';
 
 export function prepareAnalysisDraft(state,previous,edit,id='local-draft') {
@@ -25,7 +27,7 @@ export function automaticSource({state,reference,browsingReference=false,draft,o
   return {state:matches?{...state,sequence:draft.sequence,sequenceRevision:draft.sequenceRevision,draftMappingUnknown:!draft.sequenceRevision}:state,range,domain:'project',status:matches?'draft':'ready'};
 }
 
-export const LOCAL_ENGINE_VERSION = 'biolens-local-2';
+export const LOCAL_ENGINE_VERSION = 'biolens-local-3';
 const bases = 'ACGT';
 const symbols = { A:'A', C:'C', G:'G', T:'T', R:'AG', Y:'CT', S:'CG', W:'AT', K:'GT', M:'AC', B:'CGT', D:'AGT', H:'ACT', V:'ACG', N:'ACGT' };
 export const reverseComplement = sequence => [...sequence].reverse().map(base => IUPAC_COMPLEMENT[base] || 'N').join('');
@@ -87,80 +89,7 @@ export function transcriptModel(feature) {
   if(!starts.length || starts.length!==ends.length || !Number.isFinite(Number(raw.cdsStart)) || !Number.isFinite(Number(raw.cdsEnd))) return null;
   return {id:raw.name||feature.name,version:raw.version||raw.name||'not supplied',chrom:raw.chrom,genome:raw.genome||raw.assembly,strand:raw.strand||feature.strand,cdsStart:Number(raw.cdsStart),cdsEnd:Number(raw.cdsEnd),exons:starts.map((start,i)=>({start,end:ends[i]})),partial:raw.cdsStartStat && raw.cdsStartStat!=='cmpl' || raw.cdsEndStat && raw.cdsEndStat!=='cmpl',geneticCode:Number(raw.transl_table||1),format:'genePred',phasePolicy:'Complete genePred CDS begins at first coding base; partial CDS is unresolved',...verifiedProteinIdentity(feature)};
 }
-export function transcriptContext(state,transcript) {
-  const result=deriveTranscriptContext(state,transcript);
-  const identityCompatible=transcript&&(!transcript.chrom||transcript.chrom===state.chrom)&&(!transcript.genome||transcript.genome===state.genome);
-  return {...result,...(identityCompatible&&transcript.verifiedAccession?{accession:transcript.accession,verifiedAccession:true,accessionProvenance:transcript.accessionProvenance}:{}),origin:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',transcriptId:transcript?.id||null}};
-}
-function deriveTranscriptContext(state,transcript) {
-  if(!transcript)return {status:'unresolved',reason:'Select an annotated transcript with CDS and exon coordinates.'};
-  if(transcript.status==='unresolved')return {status:'unresolved',reason:(transcript.diagnostics||[]).join(' ')||'Transcript model is unresolved.',transcript};
-  if(state.draftMappingUnknown)return {status:'unresolved',reason:'Recovered draft base mapping is unresolved; sequence summaries are available but definitive transcript consequences are withheld.',transcript};
-  if(transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return {status:'unresolved',reason:'Selected transcript belongs to a different assembly or chromosome than this working construct.',transcript};
-  if(transcript.cdsStart===transcript.cdsEnd)return {status:'noncoding',transcript};
-  if(transcript.partial||!resolveGeneticCode({},transcript.geneticCode).supported||!['+','-'].includes(transcript.strand))return {status:'unresolved',reason:'Partial CDS, missing strand, or unsupported genetic code.',transcript};
-  const intervals=(transcript.cdsSegments||transcript.exons.map(exon=>({start:Math.max(exon.start,transcript.cdsStart),end:Math.min(exon.end,transcript.cdsEnd)}))).filter(exon=>exon.end>exon.start).sort((a,b)=>a.start-b.start);
-  if(!intervals.length || intervals.some((exon,i)=>!Number.isInteger(exon.start)||!Number.isInteger(exon.end)||i>0&&intervals[i-1].end>exon.start))return {status:'unresolved',reason:'Invalid or overlapping CDS segments.',transcript};
-  const revision=sequenceRevision(state),mapping=[];let position=0;
-  for(const segment of revision.segments) for(let i=0;i<segment.length;i++) mapping.push({working:position++,source:segment.referenceStart==null?null:segment.referenceStart+i,identity:`${segment.id}:${segment.offset+i}`});
-  const coding=[];
-  const referenceSegments=state.analysisReferenceSegments||[];
-  const appendReference=(start,end)=>{
-    for(let source=start;source<end;source++){
-      const segment=referenceSegments.find(segment=>segment.genome===state.genome&&segment.chrom===state.chrom&&segment.start<=source&&segment.end>source);
-      if(!segment||!segment.sequence[source-segment.start])return false;
-      coding.push({working:null,source,identity:null,base:segment.sequence[source-segment.start],provenance:'reference-derived'});
-    }
-    return true;
-  };
-  let lastSource=null;for(const base of mapping){base.leftSource=lastSource;if(base.source!=null)lastSource=base.source;}
-  let nextSource=null;for(let i=mapping.length-1;i>=0;i--){mapping[i].rightSource=nextSource;if(mapping[i].source!=null)nextSource=mapping[i].source;}
-  for(const interval of intervals) {
-    if(!appendReference(interval.start,Math.min(interval.end,state.start)))return {status:'unresolved',reason:'CDS requires reference flanks not present in this pinned sequence snapshot; no missing sequence has been fabricated.',transcript};
-    for(let i=0;i<mapping.length;i++) {
-      const base=mapping[i];
-      // An insertion belongs to a CDS only when both surviving source neighbors are inside that same exon.
-      let inside=base.source!=null&&base.source>=interval.start&&base.source<interval.end;
-      if(base.source==null) {
-        inside=base.leftSource!=null&&base.rightSource!=null&&base.leftSource>=interval.start&&base.rightSource<interval.end;
-      }
-      if(inside)coding.push({...base,base:state.sequence[i]});
-    }
-    if(!appendReference(Math.max(interval.start,state.start+state.reference.length),interval.end))return {status:'unresolved',reason:'CDS requires reference flanks not present in this pinned sequence snapshot; no missing sequence has been fabricated.',transcript};
-  }
-  if(transcript.strand==='-') {coding.reverse();for(const base of coding)base.base=IUPAC_COMPLEMENT[base.base];}
-  const cds=coding.map(base=>base.base).join(''),residues=[];
-  const codeTable=GENETIC_CODES.find(table=>table.id===Number(transcript.geneticCode));
-  for(let i=0;i+3<=cds.length;i+=3){
-    const codon=cds.slice(i,i+3),codonIndex=[...codon].reduce((index,base)=>index*4+'TCAG'.indexOf(base),0);
-    const initiation=i===0&&transcript.translationRole!=='stop-codon'&&/^[ACGT]{3}$/.test(codon)&&codeTable?.starts[codonIndex]==='M';
-    residues.push({index:i/3+1,codon,aminoAcid:initiation?'M':translateCodon(codon,transcript.geneticCode),initiation,bases:coding.slice(i,i+3)});
-  }
-  return {status:/[^ACGT]/.test(cds)||residues.some(residue=>residue.aminoAcid==='X')?'partial':'ready',transcript,cds,protein:residues.map(residue=>residue.aminoAcid).join(''),residues,incompleteCodon:cds.length%3,input:referenceSegments.length?'Composite working sequence plus pinned reference-derived CDS flanks; not a measured sample transcript.':'working sequence; immutable source positions retained; insertions have no source coordinate',referenceSegments:referenceSegments.map(({sequence,...metadata})=>metadata),revision:revision.id};
-}
-export function localConsequences(state,transcript) {
-  const current=transcriptContext(state,transcript),baseline=transcriptContext({...state,sequence:state.reference,sequenceRevision:null},transcript);
-  if(current.status!=='ready'||baseline.status!=='ready')return {status:'unresolved',reason:current.reason||baseline.reason||'Ambiguous CDS prevents definitive consequences.',current,baseline};
-  const changes=[];const length=Math.max(current.residues.length,baseline.residues.length);
-  for(let i=0;i<length;i++) {
-    const before=baseline.residues[i],after=current.residues[i];
-    if(before?.codon!==after?.codon)changes.push({residue:i+1,before:before?.codon||null,after:after?.codon||null,beforeAminoAcid:before?.aminoAcid||null,afterAminoAcid:after?.aminoAcid||null,type:before?.aminoAcid===after?.aminoAcid?'synonymous':after?.aminoAcid==='*'?'stop-gained':before?.aminoAcid==='*'?'stop-lost':'amino-acid-changing'});
-  }
-  let annotatedStop=null;
-  if(transcript.format==='gtf'&&transcript.stopCodonSegments?.length) {
-    const stopModel={...transcript,translationRole:'stop-codon',cdsSegments:transcript.stopCodonSegments,cdsStart:Math.min(...transcript.stopCodonSegments.map(segment=>segment.start)),cdsEnd:Math.max(...transcript.stopCodonSegments.map(segment=>segment.end))};
-    const beforeStop=transcriptContext({...state,sequence:state.reference,sequenceRevision:null},stopModel),afterStop=transcriptContext(state,stopModel);
-    annotatedStop={status:beforeStop.status==='ready'&&afterStop.status==='ready'?'ready':'unresolved',baseline:beforeStop,current:afterStop,interpretation:'Separately annotated GTF stop codon; downstream translation after stop loss is not inferred.'};
-    if(annotatedStop.status==='ready'&&beforeStop.cds!==afterStop.cds)changes.push({residue:baseline.residues.length+1,before:beforeStop.cds,after:afterStop.cds,beforeAminoAcid:beforeStop.protein,afterAminoAcid:afterStop.protein,type:beforeStop.protein==='*'&&afterStop.protein!=='*'?'stop-lost':beforeStop.protein!=='*'&&afterStop.protein==='*'?'stop-gained':beforeStop.protein===afterStop.protein?'synonymous':'amino-acid-changing',source:'separately-annotated-GTF-stop'});
-  }
-  const spliceBoundaries=transcript.exonCompleteness==='coding-segments-only'?[]:transcript.exons.slice(0,-1).flatMap((exon,i)=>[exon.end,transcript.exons[i+1].start]);
-  const revision=sequenceRevision(state);let offset=0;const changedSources=new Set();
-  for(const segment of revision.segments){for(let i=0;i<segment.length;i++){const source=segment.referenceStart==null?null:segment.referenceStart+i;if(source!=null&&state.sequence[offset+i]!==state.reference[source-state.start])changedSources.add(source);}offset+=segment.length;}
-  const mapped=new Set(revision.segments.flatMap(segment=>segment.referenceStart==null?[]:Array.from({length:segment.length},(_,i)=>segment.referenceStart+i)));
-  const insertedNear=revision.segments.flatMap((segment,index)=>segment.referenceStart==null?[revision.segments[index-1]?.referenceStart==null?null:revision.segments[index-1].referenceStart+revision.segments[index-1].length,revision.segments[index+1]?.referenceStart].filter(source=>source!=null):[]);
-  const spliceOverlap=spliceBoundaries.filter(boundary=>insertedNear.some(source=>Math.abs(source-boundary)<=2)||[-2,-1,0,1].some(delta=>{const source=boundary+delta;return source>=state.start&&source<state.start+state.reference.length&&(changedSources.has(source)||!mapped.has(source));}));
-  return {status:'ready',changes,annotatedStop,frameChanged:(current.cds.length-baseline.cds.length)%3!==0,spliceOverlap,spliceAssessment:transcript.exonCompleteness==='coding-segments-only'?'unresolved: exon boundaries unavailable':'annotated-boundary-overlap-only',interpretation:'Annotation-based complete constructed draft, not phenotype or experimental validation. Splice overlap does not predict a spliced product.',current,baseline};
-}
+export {transcriptContext,localConsequences} from './transcript-consequences.js';
 export function primerCandidates(sequence,target,{length=20,flank=100,cap=100}={}) {
   sequence=validateSequence(sequence);
   if(!Number.isInteger(flank)||flank<1||flank>1000||!Number.isInteger(cap)||cap<1||cap>1000)throw new Error('Primer preview requires flanks of at most 1,000 bases and cap at most 1,000.');
@@ -174,25 +103,25 @@ export function primerCandidates(sequence,target,{length=20,flank=100,cap=100}={
 }
 export function localDependencyKey(input) {
   // Exact scientific dependency string intentionally excludes view, annotations, and layout.
-  return JSON.stringify({engine:LOCAL_ENGINE_VERSION,owner:input.owner,domain:input.domain,sequence:input.state.sequence,reference:input.state.reference,genome:input.state.genome,chrom:input.state.chrom,start:input.state.start,geneticCodeMetadata:{validated:input.state.sourceManifest?.validated===true,geneticCode:input.state.sourceManifest?.geneticCode,transl_table:input.state.sourceManifest?.transl_table},segments:input.state.sequenceRevision?.segments,draftMappingUnknown:!!input.state.draftMappingUnknown,halo:input.state.analysisHalo,referenceSegments:input.state.analysisReferenceSegments,range:input.range,transcript:input.transcript,transcripts:input.transcripts,settings:scientificSettings(input.settings)});
+  return JSON.stringify({engine:LOCAL_ENGINE_VERSION,owner:input.owner,domain:input.domain,sequence:input.state.sequence,reference:input.state.reference,genome:input.state.genome,chrom:input.state.chrom,start:input.state.start,geneticCodeMetadata:{validated:input.state.sourceManifest?.validated===true,geneticCode:input.state.sourceManifest?.geneticCode,transl_table:input.state.sourceManifest?.transl_table},segments:input.state.sequenceRevision?.segments,draftMappingUnknown:!!input.state.draftMappingUnknown,halo:input.state.analysisHalo,referenceSegments:input.state.analysisReferenceSegments,range:input.range,transcript:input.transcript,transcripts:input.transcripts,variants:input.variants,variantSample:input.variantSample,variantRequest:input.variantRequest,settings:scientificSettings(input.settings)});
 }
 export function localExecutionKey(input){return JSON.stringify([localDependencyKey(input),input.settings?.layers||{}]);}
 export function runAutomaticAnalysis(input,cache=new Map()){
   const historyKey=JSON.stringify(['layer-history',input.owner,input.domain,input.state.genome,input.state.chrom]),history=cache.get(historyKey)||{},plan=layerPlan(input,history),settings={...input.settings};
   for(const layer of LOCAL_LAYERS)if(layer!=='transcripts')settings[layer]=plan[layer].run;
   // An explicit run bypasses only this layer's numerical result cache.
-  for(const [key] of cache){let parsed;try{parsed=JSON.parse(key);}catch{continue;}const kind=parsed?.[0],layer=kind==='transcript-primers'?'primers':kind;if(plan[layer]?.explicit)cache.delete(key);}
+  for(const [key] of cache){let parsed;try{parsed=JSON.parse(key);}catch{continue;}const kind=parsed?.[0],layer=kind==='transcript-primers'?'primers':kind==='variant-consequences'?'transcripts':kind;if(plan[layer]?.explicit)cache.delete(key);}
   const disabledSettings={...settings,motifs:false,orfs:false,guides:false,primers:false,suppressTranscriptLayer:true};
   const result=computeAutomaticAnalysis({...input,settings:disabledSettings},cache),source=result.source,errors={};
   for(const layer of LOCAL_LAYERS)if(plan[layer].run){
     try{
       const partial=computeAutomaticAnalysis({...input,settings:{...disabledSettings,...(layer==='transcripts'?{suppressTranscriptLayer:false}:{[layer]:true})}},cache,false);
-      for(const field of layer==='transcripts'?['transcript','isoforms','consequences']:[layer])if(partial[field]!==undefined)result[field]=partial[field];
+      for(const field of layer==='transcripts'?['transcript','isoforms','consequences','variantConsequences']:[layer])if(partial[field]!==undefined)result[field]=partial[field];
     }catch(error){errors[layer]=error?.message||'Local layer computation failed.';}
   }
   result.layerStates={};result.frozenLayers={};
-  for(const layer of LOCAL_LAYERS){const item=plan[layer],field=layer==='transcripts'?'transcript':layer,value=layer==='transcripts'?{transcript:result.transcript,isoforms:result.isoforms,consequences:result.consequences}:result[field];
-    const hasResult=layer==='transcripts'?!!(result.transcript||result.isoforms?.length):value!==undefined;
+  for(const layer of LOCAL_LAYERS){const item=plan[layer],field=layer==='transcripts'?'transcript':layer,value=layer==='transcripts'?{transcript:result.transcript,isoforms:result.isoforms,consequences:result.consequences,variantConsequences:result.variantConsequences}:result[field];
+    const hasResult=layer==='transcripts'?!!(result.transcript||result.isoforms?.length||result.variantConsequences):value!==undefined;
     let retained=history[layer];if(item.run&&hasResult)retained={result:value,source,dependencyKey:item.key,runNonce:item.runNonce};else if(retained)retained={...retained,runNonce:item.runNonce};else retained={runNonce:item.runNonce};history[layer]=retained;
     const outcome=layer==='transcripts'?result.transcript:value;
     const current=retained.dependencyKey===item.key,status=!item.enabled?'disabled':errors[layer]?'failed':item.run?(hasResult?(outcome?.status||'ready'):'unavailable'):current?'paused-current':'paused-stale';
@@ -239,6 +168,7 @@ function computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true) {
   if(settings.primers)result.primers=settings.primerTemplate==='transcript'?reuse('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidates(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20})):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
   const isoforms=[...new Map([...(input.transcripts||[]),...(transcript?[transcript]:[])].map(model=>[transcriptSelectionKey(model),model])).values()];
+  if(!settings.suppressTranscriptLayer&&(input.variants?.length||input.variantRequest?.scope.totalEnabledRecords))result.variantConsequences=reuse('variant-consequences',[isoforms,state.reference,state.genome,state.chrom,state.start,state.analysisReferenceSegments,input.variants,input.variantSample,input.variantRequest],()=>scopedVariantConsequences(state,isoforms,input.variants,input.variantSample,input.variantRequest));
   if(isoforms.length&&!settings.suppressTranscriptLayer)result.isoforms=reuse('transcripts',[isoforms,state.reference,state.sequenceRevision,state.draftMappingUnknown,state.analysisReferenceSegments],()=>isoforms.map(model=>({transcript:model,context:transcriptContext(state,model),consequences:localConsequences(state,model)})));
   if(transcript&&!settings.suppressTranscriptLayer){const preferred=result.isoforms.find(item=>item.transcript===transcript)||{context:transcriptContext(state,transcript),consequences:localConsequences(state,transcript)};result.transcript=preferred.context;result.consequences=preferred.consequences;}
   return result;

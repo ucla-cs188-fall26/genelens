@@ -220,3 +220,19 @@ Extended automatic-policy UI acceptance
   All other non-event POSTs remain forbidden except the one explicit policy POST.
   Original failure evidence retained. Server cleanup complete; no full119-case
   pass claim is made for this build, and later variant consequence UI is not tested.
+
+Latest-request ownership and proposal regression
+  Frozen git snapshot0869743 built independently, not copied from main dist:
+  index-DkIPqXEV / GenomeScene-Bux0JUq3 / worker-DHZx1xhm /
+  import-worker-oKzjlOr8. Build passed19.80sec; snapshot npm test403/403 passed.
+  Structure-policy14 plus proposals2:16/16passed37.2sec. Report:
+    test-results/v4-ownership-DkIPqXEV-0869743-report.json
+  Both layouts hold an automatic accession lookup, select a newer explicit
+  retained BLAST HSP, then release the older lookup and await its completed
+  response. New record/accession/related alignment remain current; no scientific
+  job is submitted. All previous policy consent/input/reload and coordinate map
+  export/mismatch cases also pass. Proposal review applies one deliberate edit;
+  stale proposal opens separately without overwriting newer DNA or rerunning jobs.
+  No fixture correction or runtime patch was required in this run. Source changes
+  made concurrently in main, including unfinished variant/store changes, were
+  excluded. No full121-case pass claim is made. Owned server exited normally.

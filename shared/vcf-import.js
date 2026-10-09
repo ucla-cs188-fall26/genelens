@@ -9,7 +9,7 @@ export function parseVcfImport(text,options={}){
     if(!line.trim())continue;
     if(line.startsWith('##fileformat=')){if(version)fail('Duplicate VCF fileformat.',index+1);version=line.slice(13);if(!/^VCFv4\.[1-5]$/.test(version))fail('Supported VCF versions are4.1–4.5.',index+1);continue;}
     if(line.startsWith('##'))continue;
-    if(line.startsWith('#')){if(!line.startsWith('#CHROM\t')||header)fail('Invalid or duplicate VCF column header.',index+1);header=line.slice(1).split('\t');if(header.slice(0,8).join(',')!=='CHROM,POS,ID,REF,ALT,QUAL,FILTER,INFO'||header.length===9||header.length>9&&header[8]!=='FORMAT'||new Set(header.slice(9)).size!==header.slice(9).length)fail('Invalid VCF fixed fields or sample columns.',index+1);continue;}
+    if(line.startsWith('#')){if(!line.startsWith('#CHROM\t')||header)fail('Invalid or duplicate VCF column header.',index+1);header=line.slice(1).split('\t');if(header.slice(0,8).join(',')!=='CHROM,POS,ID,REF,ALT,QUAL,FILTER,INFO'||header.length===9||header.length>9&&header[8]!=='FORMAT'||header.slice(9).some(sample=>!sample.trim())||new Set(header.slice(9)).size!==header.slice(9).length)fail('Invalid VCF fixed fields or sample columns.',index+1);continue;}
     if(!version||!header)fail('VCF requires fileformat and column headers before records.',index+1);
     const f=line.split('\t');if(f.length!==header.length)fail('VCF row does not match header column count.',index+1);
     const [chrom,pos,id,ref,alt,qual,filter,info]=f,start=Number(pos)-1,end=start+ref.length;
