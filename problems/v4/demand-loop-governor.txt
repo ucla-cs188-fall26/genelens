@@ -37,3 +37,8 @@ uses actual installed Fiber.advance/addAfterEffect with inert root state and
 renderer (not a mounted governor component); it verifies subscriber/render/
 decrement/after-effect ordering, including an unrelated root. Browser camera,
 rendering and quiet latency validation remain pending.
+
+Root integration checkpoint db464f1:638/638Node tests pass4409.0802ms;
+productionbuild terminal0 in18.27s (session61606). Assets:index-CJiEwO_F /
+GenomeScene-dRibhgeF / TrainingPanel-DiQdz-dG. Frozen browser handoff requested;
+these unit/build results do not establish browser performance improvement.
