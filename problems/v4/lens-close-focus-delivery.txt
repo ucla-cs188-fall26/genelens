@@ -1,0 +1,23 @@
+Confirmed diagnostic88439 on frozen72b4ee1:
+Focusin targeted Close sequence lens. The same mounted lens moved from (500,565)
+to (64,262) before pointerup; pointerup targeted canvas and click viewport.
+No lens removal or workspace POST occurred. This was click delivery loss, not
+an editor select callback reopening a closed lens.
+
+Source chain: focus capture persists lastFocus in layout presentation, whose whole
+object identity was a lensAnchorScope dependency. That reset the anchor store to
+null and fallback placement before the button click completed.
+
+Correction extracts production useLensAnchor hook. Scope retains exact owner,
+locus, revision, sequence, history, strand, layout, camera/view, range and scalar
+geometry dependencies, but not lastFocus/pins/tool receipt object churn.
+Mounted production-hook regression tests same published anchor/scope/callback
+after focus changes, and null invalidation + rejection of old publishers on every
+listed geometry/source dimension. No scientific data or frame scheduling changed.
+Browser verification remains necessary; no latency claim.
+Integrated candidate verification: root full Node851/851 pass5200.5986ms;
+production build exit0 in20.19s, index-CWQRq_1o/GenomeScene-j2NuDZ41/
+TrainingPanel-BAqtLho3/import-worker-CbiRTSs6/automaticworker-CkMqzMwD.
+Includes layout focus-generation correction18db596. Browser confirmation of
+Close delivery and the original endpoint action remains pending.
+

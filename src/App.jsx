@@ -115,7 +115,7 @@ import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
-import {createLensAnchorStore} from '../shared/lens-anchor-store.js';
+import {useLensAnchor} from './use-lens-anchor.js';
 import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
 import { withJoinedWorkspace } from '../shared/workspace-entry.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
@@ -301,11 +301,8 @@ export default function App() {
   );
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const activeStrand = shownView.strand || "+";
-  const [lensAnchors]=useState(createLensAnchorStore);
+  const {store:lensAnchors,scope:lensAnchorScope,publish:publishLensAnchor}=useLensAnchor({owner:work?.id,state,historyIndex,strand:activeStrand,layout,view:shownView,range,dockOpen,propertiesOpen,menuOpen,presentation});
   useEffect(()=>{setRunSnapshotInspection(previous=>previous&&previous.workspaceId!==work?.id?null:previous);},[work?.id]);
-  const lensAnchorScope=useMemo(()=>({}),[work?.id,state.genome,state.chrom,state.start,state.sequenceRevision?.id,state.sequence,historyIndex,activeStrand,layout,presentation,shownView.center,shownView.span,shownView.rotation,shownView.camera,range.start,range.end]);
-  useLayoutEffect(()=>{lensAnchors.activate(lensAnchorScope);},[lensAnchors,lensAnchorScope]);
-  const publishLensAnchor=useMemo(()=>value=>lensAnchors.publish(lensAnchorScope,value),[lensAnchors,lensAnchorScope]);
   // A reviewed replacement belongs to its original workspace/source, not the
   // transient lens mount or viewing strand. It survives source changes for review.
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
