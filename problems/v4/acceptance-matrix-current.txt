@@ -586,18 +586,18 @@ AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
 AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
   complete sample counts, requests, workers, RAF, memory proxies and native GPU.
   Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
-  Latest production-compact mock on81f9cbb fails typing64/120ms (upper68/124),
-  and both editRAF fractions0.922034/0.918644; feedback67.7/74.1ms passes<100.
-  See protocol-aware checkpoint above for exact reports and actual-server caveat.
-  Following figures are the preceding, separately retained legacy fixture mode:
-  Latest quiete2c10dc keyboard timing56/120ms misses p95<50ms
-  (upper quantization bounds60/124ms); dock groups pass this discrete gate.
-  Report:test-results/v4-eventtiming-BaNgsXGD-e2c10dc-report.json.
-  Valid schema2 report:test-results/v4-schema2-BaNgsXGD-e2c10dc-report.json:
-  100validated windows/40exact edits, DOM feedback64.2/64.8ms passes<100ms,
-  edit RAF<=33ms fractions0.960526/0.943709: onlyImmersive misses>=0.95. Five JASPAR
-  profiles,499900modelwindows,100kb,400genes,2000signals; not a full1019-profile
-  scan. Earlier incomplete or invalid-prior attempts remain historical failures.
+  Latest quiet forward production-compact runtime60fe9cc:40 native observations,
+  typing64/48ms (upper quantization bounds68/52) fails strict<50ms; docks40/32
+  pass. Schema100 passes DOM/RAF proxy budgets:feedback55.2/67.5ms and edit
+  RAF<=33ms fractions .987301587/.993710692. Root reran both gates: native1,
+  schema0. Reports:v4-forward-{native|schema}-C8eAhSmT-60fe9cc-report.json.
+  Actual renderer RTX3070TiLaptop D3D11 differs from historical IrisXe; no
+  runtime-only improvement can be inferred. Diagnostics off, zero fallbackGETs.
+  Workload:five JASPAR profiles,499900modelwindows,100kb,400genes,2000signals;
+  not a full1019-profile scan. Latest reverse-strand certification remains open;
+  older b8eddd4 reverse sample still misses typing and frame-budget gates.
+  Later save-status runtimee8d44f4 is excluded from these timing results.
+  Earlier invalid/failed measurements remain in chronological evidence above.
   No minimum-device certification. A test
   passing sample completeness does NOT mean its recorded target verdict passed.
 AC43 AUT06/23/24/26 LAY05 I/P: 24-cycle resource smoke and real-server mixed40
