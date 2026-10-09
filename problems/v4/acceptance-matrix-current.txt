@@ -4,7 +4,21 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Current runtime7050a64 adds AUT18 source-bound selected primer-pair presentation
+Current runtime72b4ee1 adds source-safe result navigation and read-only original
+run inspection, including isolated popup geometry. Full Node826/826 pass
+5151.5422ms; build exit0 in19.27s, index-C4pS-BvV / Scene-B_DGYvAi /
+Training-JpcbybKl / worker-CkMqzMwD. New6 browser cases passed once each in
+22353.785ms; root independently checked exact outcomes. Both layouts cover
+cross-locus browsing without construct replacement, original 3D result geometry,
+zero inspection document writes, and retained failed-save drafts/selection.
+Original setup/locator failures and real missing-scene-container error are
+recorded in result-source-navigation.txt, not relabeled successful runs.
+Full402 census90020 is running across92 files/23 fresh-server partitions on
+frozen72b4ee1; no full pass is claimed before terminal/strict unique-case audit.
+Reports v4-full-C4pS-BvV-72b4ee1-partN-report.json. The current runtime has not
+received a new quiet latency capture; measured7050 results below remain failing.
+
+Earlier runtime7050a64 adds AUT18 source-bound selected primer-pair presentation
 and isolated lens anchor positioning. Full Node811/811 pass5039.8591ms after
 two extracted-component harnesses imported the new real color helper (initial
 run807/811 failed four missing-import cases). Build exit0 in19.16s, assets
