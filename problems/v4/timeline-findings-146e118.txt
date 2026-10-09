@@ -1,0 +1,73 @@
+Trusted typing timeline diagnostic: runtime146e118 / index-snLlOBMm
+Input: test-results/v4-timelinefixed-snLlOBMm-fd863bb-report.json.
+Offline analyzer: node problems/v4/analyze-interaction-timeline.mjs <report>.
+No new browser/production changes or scientific run for this analysis.
+
+Trace completeness: 19,047,914 bytes, 93,945 events, EOF true, no recorded data
+loss/truncation/capture error. All120 operation marks are present. Renderer main
+pid52836/tid29444; trace-minus-browser-clock offset from marks has median
+456930873.404ms, min456930873.306/max456930873.483 (0.177ms spread).
+Matched EventTiming by interactionId + keydown type, then next matching async-ID
+end on that process. Chrome REUSES async IDs; a global first matching end yields
+wrong/negative spans. Analyzer rejects pairs inconsistent with reported duration.
+
+Main finding: input dispatch, not only keydown, dominates most slow operations.
+The keydown Event Timing latency extends across subsequent keypress/textInput/
+input default-action and their microtasks before rendering. Nested durations
+must NOT be added together. Whole-profile idle fractions hide this critical path.
+
+Operation          exact trace ms  keydown ms  input ms  input CPU ms  postcommit ms
+Studio-key-3            94.462        9.900     61.544       55.274        6.041
+Studio-key-6            29.470        5.218     11.020       10.871        8.849
+Immersive-key-5         80.649       15.626     46.367       45.235        5.938
+Immersive-key-8         28.789        4.192     10.910       10.833        9.648
+Corresponding quantized Event Timing observations:96/32/80/32ms.
+Studio-key-3 main-thread RunTask interval union is92.695ms; key6 is22.576ms.
+This is browser task wall occupancy, not a sum of nested callbacks or proof all
+time is application CPU. Reported input thread-time nevertheless supports actual
+CPU work rather than predominantly thread descheduling for these examples.
+
+Concrete repeated synchronous work:
+index-snLlOBMm.js50:42630 fb is React DOM discrete-event dispatch.
+index-snLlOBMm.js49:138069 anonymous callback is React DOM's scheduled sync-root
+microtask flush (gv -> Tv -> Kp), not an application handler by itself.
+GenomeScene-C1jOSpoB.js3871:6747 is the R3F React reconciler's corresponding sync
+flush (we -> Rw -> Ue), not shader compilation or a base-mapping helper.
+Studio-key-3 has input React-dispatch28.188ms (thread23.740), followed by R3F
+flush5.879ms (thread5.636), DOM sync flush10.103ms (thread8.739), and another
+DOM flush9.107ms (thread9.037) within the input interval. Fast key6's React
+dispatch is5.217ms. Immersive-key5 similarly has19.661ms dispatch,4.900ms R3F
+flush and8.361/7.542ms DOM flushes. This identifies multiple root commits on
+the critical path; trace lacks component-level stacks to assign every millisecond
+to a specific App child. Do not label inclusive React dispatch as editor codec.
+
+Source-supported optimization lead (NOT implemented or proven faster):
+InlineSequenceEditor.commit synchronously updates sequence/caret, calls onRange,
+persists recovery, prepares/onDraft, and setSaving; it then starts Promise.then
+onEdit. App action adds setPendingActions and another promise chain, while the
+native onSelect path also reports selection. These root updates can cause the
+observed extra DOM/R3F sync flushes before the input rendering opportunity.
+Investigate coalescing the duplicate saving/pending presentation updates and
+preserving stable scene props for updates that do not change DNA/selection,
+using a component-level commit counter diagnostic correlated to these marks.
+An alternative carefully gated test is moving only already-durably-retained
+submission bookkeeping to a task boundary, retaining immediate selection/draft
+render and operation order/lifetime checks. This needs recovery/race tests and
+may trade acknowledgment latency; it is not approved implementation here.
+Do not defer actual selection identity, narrow analysis scope, or weaken target.
+
+First Immersive key is a separate cold-layout outlier:
+trace148.292ms (EventTiming152), input47.361ms, postcommit63.325ms, main task
+union133.604ms. It includes18 transitionend events and later React Scheduler
+callbacks at event+105.621ms (13.884ms) and+131.928ms (4.161ms). Its layout
+union5.813ms and paint2.662ms do not explain all148ms. Postcommit interval can
+contain other main-thread work; it is NOT automatically GPU idle or photon wait.
+Other listed slow steady-state keys have only about4–9ms after commit. Avoid
+generalizing the initial layout outlier to every slow edit.
+
+Acceptance distinction:
+This trace is instrumented. Quiet runtime146e118 keyboard p95 remained96/80ms;
+the trace's durations neither replace those measurements nor demonstrate a fix.
+No reliable causal attribution to a particular component is possible from these
+callbacks alone. Strong finding is synchronous main-thread default-action/root
+flush work, not generic compositor/presentation waiting, as the next target.
