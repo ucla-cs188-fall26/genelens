@@ -38,6 +38,9 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: evidence distinctions su
   await coverage(page);
   const pending=page.waitForEvent('download');await page.locator('.sidebar-bottom').getByRole('button',{name:'Export workspace',exact:true}).click();
   const bundle=JSON.parse(await fs.readFile(await (await pending).path(),'utf8'));expect(await verifyProjectArchive(bundle)).toBe(true);
+  expect(bundle.archive.sections.application.name).toBe('BioLens');
+  expect(bundle.archive.sections.application.sourceTreeSha256).toMatch(/^[a-f0-9]{64}$/);
+  expect(bundle.archive.sections.application.sourceFiles).toBeGreaterThan(0);
   expect(bundle.workspace.id).toBe(created.id);expect(bundle.archive.sections.evidence.storedTracks).toEqual(original.state.tracks);expect(bundle.archive.sections.sequences.working).toBe(sequence);
   const saved=bundle.archive.sections.evidence.storedTracks;expect(saved[0].features[0].value).toBe(0);expect(saved[1].missingIntervals).toEqual([{start:0,end:96}]);expect(saved[2]).toMatchObject({truncated:true,status:'partial',missingIntervals:[{start:48,end:96}]});expect(saved[3]).not.toHaveProperty('status');
   expect(bundle.archive.replay).toMatchObject({executeScientificRequests:false,restoreActivePolicies:false});
