@@ -5,6 +5,8 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
+import {initialState,applyAction} from '../shared/model.js';
+import {prepareAnalysisDraft,localExecutionKey as keyOracle} from '../shared/automatic-analysis.js';
 
 // Mount the exact production hook with React's real effects/reconciler. Only
 // Worker transport and the renderer are fake; dependencies and queue are real.
@@ -14,7 +16,7 @@ const start=source.indexOf('export function useAutomaticAnalysis(');
 const end=source.indexOf('export default function AutomaticAnalysis(',start);
 assert.ok(start>=0&&end>start);
 const imports=[
-  ['{bindLocalResult,localExecutionKey,transcriptModel}','automatic-analysis.js'],
+  ['{bindLocalResult,localExecutionKey as originalExecutionKey,transcriptModel}','automatic-analysis.js'],
   ['{createLatestOnlyController}','latest-only-controller.js'],
   ['{transcriptSelectionKey}','transcript-selection.js'],
   ['{transcriptReferenceIntervals,localReferenceRequestIdentities}','transcript-reference.js'],
@@ -27,9 +29,45 @@ assert.equal(hook.split(workerURL).length,2);
 const body=`import {useEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 ${imports}
 const EMPTY_MODELS=[],EMPTY_SEGMENTS=[];
+export const measurements={keyCalls:0};
+function localExecutionKey(input){measurements.keyCalls++;return originalExecutionKey(input);}
 ${hook.replace(workerURL,JSON.stringify(new URL('../src/automatic-analysis.worker.js',import.meta.url).href))}`;
-const {useAutomaticAnalysis}=await import('data:text/javascript;base64,'+Buffer.from(body).toString('base64'));
+const {useAutomaticAnalysis,measurements}=await import('data:text/javascript;base64,'+Buffer.from(body).toString('base64'));
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+
+test('mounted exact mapping memo skips equal draft acknowledgment keys but rebinds current revision',async()=>{
+ const previousWorker=globalThis.Worker,workers=[];
+ class Worker {sent=[];constructor(){workers.push(this);}postMessage(task){this.sent.push(task);}terminate(){}complete(task){this.onmessage({data:{id:task.id,key:task.key,result:{source:{revision:task.input.state.sequenceRevision.id},transcript:{revision:task.input.state.sequenceRevision.id,origin:{revision:task.input.state.sequenceRevision.id}}}}});}}
+ globalThis.Worker=Worker;
+ const canvas={width:100,height:100},root=createRoot(canvas);let props,visible;
+ function Harness(){visible=useAutomaticAnalysis(props);return null;}
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:100,height:100,top:0,left:0},frameloop:'never',dpr:1});
+  for(const kind of ['substitution','reverse','restored','insertion']){
+   await act(async()=>root.render(null));
+   let base=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'x',start:0,sequence:'ACGT'.repeat(20),tracks:[]}});
+   if(kind==='reverse')base={...base,sequenceRevision:{...base.sequenceRevision,segments:base.sequenceRevision.segments.map(s=>({...s,orientation:'-'}))}};
+   const edit=kind==='insertion'?{start:2,end:2,sequence:'GG'}:{start:2,end:3,sequence:'T',...(kind==='restored'?{restoreSegments:[{id:'restored',offset:1,length:1,referenceStart:null,orientation:'-'}]}:{})};
+   const draft={...base,...prepareAnalysisDraft(base,null,edit,'draft'),draftMappingUnknown:false};
+   const durable=applyAction(base,{id:'durable',type:'edit',payload:edit});
+   props={state:draft,owner:'one',settings:{motifs:true},range:null,enabled:true};await render({});
+   const worker=workers.at(-1),task=worker.sent[0];assert.equal(task.key,keyOracle(task.input));
+   await act(async()=>worker.complete(task));const calls=measurements.keyCalls;
+   for(let i=0;i<5;i++)await render({state:{...draft,view:{center:i}}});assert.equal(measurements.keyCalls,calls);
+   await render({state:durable});
+   const equal=JSON.stringify(draft.sequenceRevision.segments)===JSON.stringify(durable.sequenceRevision.segments);
+   if(equal){assert.equal(measurements.keyCalls,calls);assert.equal(worker.sent.length,1);assert.equal(visible.result.source.revision,'durable');assert.equal(visible.result.transcript.origin.revision,'durable');}
+   else {assert.equal(measurements.keyCalls,calls+1);assert.equal(worker.sent.length,2);assert.equal(visible.result,null);await act(async()=>worker.complete(worker.sent[1]));}
+   for(const change of [
+    state=>({...state,sequenceRevision:{...state.sequenceRevision,segments:[...state.sequenceRevision.segments].reverse()}}),
+    state=>({...state,sequenceRevision:{...state.sequenceRevision,segments:state.sequenceRevision.segments.map((s,i)=>i? s:{...s,extraProvenance:'new'})}}),
+    state=>({...state,sourceVersion:'new-release'})
+   ]){const before=measurements.keyCalls;await render({state:change(props.state)});assert.equal(measurements.keyCalls,before+1);const sent=worker.sent.at(-1);assert.equal(sent.key,keyOracle(sent.input));await act(async()=>worker.complete(sent));}
+   const before=measurements.keyCalls;await render({settings:{motifs:true,profileThreshold:4}});assert.equal(measurements.keyCalls,before+1);
+  }
+ }finally{await act(async()=>root.unmount());if(previousWorker===undefined)delete globalThis.Worker;else globalThis.Worker=previousWorker;}
+});
 
 test('mounted automatic hook dispatches after commit without timer; latest key, owner, pause, replay and disposal stay safe',async()=>{
   const previousWorker=globalThis.Worker,workers=[];

@@ -37,3 +37,12 @@ test('every exact key dependency invalidates synchronously against uncached orac
 test('immutable settings replacement may recompute but global pause does not alter exact key',()=>{
   const input=fixture(),memo=harness(),before=memo.read(input);assert.equal(memo.read({...input,settings:{...input.settings,paused:true}}),before);assert.equal(memo.calls,2);
 });
+
+test('serialized mapping token preserves undefined/null and all JSON field/order distinctions',()=>{
+ const input=fixture();
+ const variants=[undefined,null,[],[{id:'a',offset:0,length:4,referenceStart:null}],[{id:'a',offset:0,length:4}],[{id:'b',offset:0,length:4}],[{id:'a',length:4,offset:0}]];
+ const keys=[];
+ for(const segments of variants){const changed={...input,state:{...input.state,sequenceRevision:{id:'x',segments}}};const token=JSON.stringify(segments);const deps=localExecutionDependencies(changed,token);assert.equal(deps[14],token);keys.push(localExecutionKey(changed));}
+ assert.equal(new Set(keys).size,variants.length);
+ const absent=localExecutionDependencies(input),explicit=localExecutionDependencies({...input,state:{...input.state,draftMappingUnknown:false}});assert.deepEqual(absent,explicit);
+});

@@ -79,7 +79,10 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const sourceManifest=useMemo(()=>({validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table,sourceVersion:state.sourceManifest?.sourceVersion,version:state.sourceManifest?.version,release:state.sourceManifest?.release}),[state.sourceManifest?.validated,state.sourceManifest?.geneticCode,state.sourceManifest?.transl_table,state.sourceManifest?.sourceVersion,state.sourceManifest?.version,state.sourceManifest?.release]);
   const referenceSegments=completedReference?.segments||EMPTY_SEGMENTS;
   const input=useMemo(()=>({state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:state.sourceVersion,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:referenceSegments,analysisHalo:currentHalo},range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage?{...coverage,halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined}),[state.sequence,state.reference,state.genome,state.chrom,state.start,state.sourceVersion,sourceManifest,state.sequenceRevision,state.draftMappingUnknown,referenceSegments,currentHalo,range,owner,transcript,models,variantRequest,settings,domain,coverage]);
-  const key=useMemo(()=>localExecutionKey(input),localExecutionDependencies(input)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
+  // Compare the exact serialized mapping only when its immutable array changes.
+  // Acknowledgment may replace draft segment objects without changing this key.
+  const segmentsToken=useMemo(()=>JSON.stringify(state.sequenceRevision?.segments),[state.sequenceRevision?.segments]);
+  const key=useMemo(()=>localExecutionKey(input),localExecutionDependencies(input,segmentsToken)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
   const queueRef=useRef(null);
   useEffect(()=>{
     let worker;

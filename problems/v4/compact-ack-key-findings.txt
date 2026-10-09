@@ -1,0 +1,29 @@
+Compact acknowledgment dependency reuse (2026-10-09)
+
+Evidence: v4-compactphase-Bop_MjCi-328f7b8-report.json, all streams complete:
+966 render,651 commit,403 trigger,39 worker,160 native records. First Immersive
+key input capture/bubble22.3ms includes retain7.1ms, prepare0.1ms, journal0.4ms.
+Compact ack apply2.1ms; ensuing AutomaticAnalysis body6.0ms, then draft-clear
+AutomaticAnalysis0.3ms. App bodies3.3ms and4.3ms respectively. These measured
+bodies include multiple functions: the6ms is NOT solely scientific-key JSON.
+
+Source defect: equal-length draft and committed edits recreate equal-valued
+segment arrays, and draftMappingUnknown false becomes undefined. Previous memo
+dependencies differed though the exact scientific key normalizes the latter
+to!! and serializes identical segments. This caused redundant full sequence,
+reference and settings serialization on acknowledgment.
+
+Fix: component useMemo serializes complete segments only on immutable array
+replacement; exact token used for key dependencies, mappingUnknown normalized
+to!! matching existing key. Actual input object and committed revision still
+flow to bindLocalResult; its revision-only dependency remains unchanged. No
+new global cache, scientific key format change, worker scheduling or skipped
+mapping fields. JSON undefined/null and field/order behavior match originalkey.
+
+Mounted real-hook tests exercise prepareAnalysisDraft then durable applyAction,
+substitutions, reverse/restored segments and inserted draft/durable IDs. Equal
+mapping acknowledgment invokes no extra full key computation or worker request,
+but source and transcript-origin revision rebind to durable. Changed mappings,
+source and settings invalidate. Unrelated renders do not reserialize full key.
+Fake worker/renderer tests establish lifecycle behavior, not browser performance.
+No latency magnitude or acceptance improvement claimed until quiet verification.
