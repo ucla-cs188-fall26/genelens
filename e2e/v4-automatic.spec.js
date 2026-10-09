@@ -1,9 +1,10 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
+import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 
-async function fixture(page,{delayEdit=false}={}) {
+async function fixture(page,{delayEdit=false,sequence='GAATTC'+'C'.repeat(54)}={}) {
   const user={id:'automatic-user',name:'Automatic tester',color:'#66dfb1'};
-  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'local-context',start:0,sequence:'GAATTC'+'C'.repeat(54),source:'Custom',tracks:[]}});
+  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'local-context',start:0,sequence,source:'Custom',tracks:[]}});
   state.view={...state.view,span:60,center:30,sceneLevel:'sequence',dockOpen:true};
   const work={id:'automatic-document',owner:user.id,name:'Automatic document',state,initial:structuredClone(state),events:[],revision:0,members:[user]};
   const errors=[],scientificRequests=[];let release;
@@ -31,6 +32,37 @@ async function fixture(page,{delayEdit=false}={}) {
 }
 const panel=page=>page.getByRole('region',{name:'Automatic local analysis'});
 async function openAutomatic(page){await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(panel(page)).toBeVisible();}
+
+for(const layout of ['Studio','Immersive'])test(`${layout}: JASPAR profile removal and re-enable restore exact model scope and scientific output`,async({page})=>{
+  // Real worker and pinned profiles; only workspace transport is the shared fixture.
+  const sequence='CCACGTGC'+'C'.repeat(52),profileIds=JASPAR_PRESET.map(model=>model.id).sort();
+  await page.addInitScript(profileIds=>{
+    localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'jaspar-core-vertebrates-2026',profileIds,orfs:false,guides:false,primers:false}));
+    window.profileObservations=[];const Original=Worker;
+    window.Worker=class extends Original{constructor(...args){super(...args);this.addEventListener('message',({data})=>{const result=data.result;if(!result?.motifs)return;window.profileObservations.push({owner:result.owner,source:result.source,ids:result.motifs.collection.motifs.map(model=>model.id).sort(),coverage:result.motifs.coverage,hits:result.motifs.hits,comparison:result.motifs.comparison});if(window.profileObservations.length>40)window.profileObservations.shift();});}};
+  },profileIds);
+  const {work,errors,scientificRequests}=await fixture(page,{sequence});
+  const scientificPosts=[];page.on('request',request=>{if(request.method()==='POST'&&!new URL(request.url()).pathname.endsWith('/events'))scientificPosts.push(new URL(request.url()).pathname);});
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();await openAutomatic(page);
+  const context=panel(page),profiles=context.locator('details').filter({has:page.locator('summary').filter({hasText:/^Choose regulatory profiles/})});
+  await profiles.locator('summary').click();await profiles.getByRole('textbox',{name:'Find JASPAR profiles'}).fill('MA0147.4');
+  const myc=profiles.getByRole('checkbox',{name:/MA0147\.4/});await expect(myc).toBeChecked();
+  async function scope(ids){
+    const windows=JASPAR_PRESET.filter(model=>ids.includes(model.id)).reduce((sum,model)=>sum+sequence.length-model.width+1,0);
+    await expect.poll(()=>page.evaluate(({sequence,ids,windows})=>{const detail={expectedSequence:sequence,requestedAt:performance.now()};window.dispatchEvent(new CustomEvent('biolens:local-analysis-snapshot',{detail}));const s=detail.snapshot;return s?.status==='ready'&&s.sequenceMatchesExpected&&s.owner==='automatic-document'&&s.domain==='project'&&s.revision==='seed'&&s.motifs?.status==='ready'&&s.motifs.complete&&s.motifs.windows===windows&&s.motifs.evaluated===windows&&s.motifs.skipped===0&&JSON.stringify([...s.motifs.profileIds].sort())===JSON.stringify(ids);},{sequence,ids,windows})).toBe(true);
+    await expect(context).toContainText(`${ids.length} selected models evaluated`);
+    const result=await page.evaluate(ids=>window.profileObservations.findLast(result=>JSON.stringify(result.ids)===JSON.stringify(ids)),ids);
+    expect(result).toBeTruthy();expect(result.source.sequence).toBe(sequence);expect(result.coverage.windows).toBe(windows);return result;
+  }
+  const original=await scope(profileIds);expect(original.hits.some(hit=>hit.name==='MA0147.4'&&hit.start===0)).toBe(true);
+  await myc.uncheck();const reduced=await scope(profileIds.filter(id=>id!=='MA0147.4'));
+  expect(reduced.hits.some(hit=>hit.name==='MA0147.4')).toBe(false);
+  expect(reduced.hits).toEqual(original.hits.filter(hit=>hit.name!=='MA0147.4'));
+  await myc.check();const restored=await scope(profileIds);
+  expect(restored.hits).toEqual(original.hits);expect(restored.comparison).toEqual(original.comparison);
+  expect(work.state.sequence).toBe(sequence);expect(work.events.filter(event=>['edit','load','analysis'].includes(event.type))).toEqual([]);
+  expect(scientificPosts).toEqual([]);expect(scientificRequests).toEqual([]);expect(errors).toEqual([]);
+});
 
 for(const layout of ['Studio','Immersive'])test(`${layout}: one paused motif layer runs only on explicit request and never replays after reload`,async({page})=>{
   const {work,errors,scientificRequests}=await fixture(page);
