@@ -106,6 +106,9 @@ for(const mode of ['Studio','Immersive'])for(const malformedDraft of [false,true
   if(malformedDraft){await editor.fill('{"unfinished":');await expect(editor).toHaveValue('{"unfinished":');}
   const imported=JSON.stringify(input);
   await panel.locator('.inline-actions input[type=file]').setInputFiles({name:'explicit-primer-dataset.json',mimeType:'application/json',buffer:Buffer.from(imported)});
+  // File.text() is asynchronous; do not parse the intentionally malformed old
+  // draft before the exact imported text has reached the native editor.
+  await expect(editor).toHaveValue(imported);
   await expect.poll(async()=>JSON.parse(await editor.inputValue())).toEqual(input);
   const importedDraft=await editor.inputValue();
   const completed=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/primers');
