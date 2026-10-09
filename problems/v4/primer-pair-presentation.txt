@@ -33,5 +33,9 @@ unchanged7050 runtime in20925.949ms; root checked each single actual pass.
 Immersive transcript required two observations after dock resize; all others
 passed first observation, with no dropped attempt records. Original failures
 remain preserved. Report: test-results/v4-primerpair-rays-BM44Nbww-7050a64-report.json.
-Broader66 regressions and quiet latency are still pending. These
+Broader66 regressions subsequently passed on the same frozen build, with an
+interrupted runner explicitly resumed for missing partitions only. Combined
+coverage is70 distinct cases, not a full browser census. Quiet native latency
+still fails the strict target; schema feedback passes. See current acceptance
+matrix for the exact device, reports, values and provenance. These
 geometry-only predictions do not establish thermodynamics or specificity.

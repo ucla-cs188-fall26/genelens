@@ -17,10 +17,22 @@ visible in failure screenshot; a later bounded exact-ray assertion (test-only
 6d4d369) passed all4 in20925.949ms on unchanged7050. Captured attempts show
 Immersive transcript converged from two parts to allthree on its second check;
 other cases passed first check, no dropped observations. Original failures
-remain recorded. Guard66 now running39642; quiet timing pending guard completion.
+remain recorded. Guard66 passed: interrupted39642 produced33 exact passes in
+parts1-3, then its handle was missing and no runner/server process remained.
+Resumed40796 ran only missingparts4-6 for33 further exact passes on the same
+frozen source/dist. Root strict audit confirms66 unique passes/errors0, plus
+corrected primer4 gives70 distinct passes. This is not one uninterrupted run.
+Quiet93205 completed on actual RTX3070Ti Laptop D3D11, forward compact,
+diagnosticsOFF, first samples retained, zero fallback GETs. Native40 observed:
+Studio typing40/dock56ms; Immersive typing48/dock32ms. Strict gate1: Studio dock
+upper60 and Immersive typing upper52 do not establish <50ms. Schema100 gate0:
+feedback45/61.9ms, edit RAF<=33 fractions .987341772/.996865204; no timeouts.
+Root independently confirmed both gates. AC42 remains OPEN; no causal latency
+gain is claimed from single captures. Reports v4-primer-guards-BM44Nbww-7050a64-
+part1..6-report.json and v4-forward-{native|schema}-BM44Nbww-7050a64-report.json.
 None of this candidate is covered by the historical full392 accounting.
 
-Latest measured2517190/source3a85030 checkpoint: CamfvSGG/bS4-SQJf. Guard46450 strict50
+Earlier measured2517190/source3a85030 checkpoint: CamfvSGG/bS4-SQJf. Guard46450 strict50
  unique/singlepasses,5freshserver partitions, wall119890.777ms. Quiet85970 actual
  RTX3070TiD3D11 forwardcompact, diagnosticsOFF: native40 typing48/40,docks40/32,
  strictgate1 onlyStudio typing upper52 fails to establish <50. Schema100gate0
