@@ -37,3 +37,11 @@ expansion, emoji/lone-surrogate reversal, punctuation/empty/dense100kb and inval
 non-string arguments. Four codec fixtures retain byte-identical envelopes and
 checksums, compact and raw legacy decode outputs, corruption rejection and input
 immutability. No browser/build/full suite run by this agent.
+Integration checkpoint95df425 (runtimeb8eddd4, test-only orientation support):
+Root independently repeats exact production parity2/2 pass378.4262ms, then full
+Node750/750 pass4943.9871ms, no failures/skips. Production build18.76s:
+index-D4Q6KB9e / GenomeScene-_9k5LBzc / TrainingPanel-BP39s4w8; workerC293
+unchanged. Matching frozen browser correctness checks and separately labeled
+reverse-strand old/new native timing are authorized next, not yet verified.
+Existing forward typing failures remain open; Node gain does not close AC42.
+
