@@ -2,6 +2,32 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorkspaceJobService } from '../src/workspace-jobs.js';
 
+test('explicit monitoring pause survives replay, eviction and reload until deliberate resume', async () => {
+  const saved=new Map(),calls=[];
+  const options={request:async url=>{calls.push(url);return [];},readPaused:id=>saved.get(id),writePaused:(id,value)=>saved.set(id,value),retainedWorkspaces:1};
+  const service=createWorkspaceJobService(options);
+  service.stop('a');service.suspend();service.resume();
+  await service.refresh('a');await service.ensure('a');
+  assert.equal(calls.length,0);
+  await service.ensure('b');const before=calls.length;
+  await service.refresh('a');assert.equal(calls.length,before);
+  assert.equal(service.snapshot('a').monitoringPaused,true);
+  service.dispose();
+  const restored=createWorkspaceJobService(options);
+  await restored.ensure('a');assert.equal(calls.length,before);
+  await restored.resumeWorkspace('a');assert.equal(calls.length,before+4);
+  assert.equal(saved.get('a'),false);assert.equal(restored.snapshot('a').monitoringPaused,false);
+  restored.dispose();
+});
+
+test('replay suspension alone does not persist a user pause', async () => {
+  const writes=[];
+  const service=createWorkspaceJobService({request:async()=>[],writePaused:(...args)=>writes.push(args)});
+  await service.ensure('a');service.suspend();service.resume();await service.refresh('a');
+  assert.deepEqual(writes,[]);assert.equal(service.snapshot('a').status,'current');
+  service.dispose();
+});
+
 test('job subscribers share one monitor that continues after panels close and never submits', async () => {
   const calls = [], timers = [];
   let complete = false;

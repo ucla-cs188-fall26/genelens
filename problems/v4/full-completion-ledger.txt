@@ -40,14 +40,21 @@ AUT14 / AC14: statistics and explicit ORF/code/start/stop/strand/frame policies.
   and circular segments; 200 randomized linear/circular oracle cases pass. Validated
   source-code metadata now propagated and keyed; context-dependent stops unresolved.
 AUT15 / AC15: phased exon/CDS/UTR/transcript residue context + preferred isoforms.
-  Bounded genePred context exists; phase-aware formats and isoform choices outstanding.
+  GFF3/GTF hierarchy, split codon phase validation, declared genetic codes and
+  source-aware preferred isoforms implemented. Both-layout staged GFF3/GTF imports
+  and preference persistence pass focused browser checks on DD6YtB6j.
 AUT16 / AC16: full constructed draft consequences per relevant transcript.
-  Basic codon/frame/splice overlap exists; isoform and variant phase coverage outstanding.
+  All loaded overlapping isoforms retain consequences independently of preference.
+  Separate GTF terminal stops are compared without adding them to CDS. Ambiguous
+  or incomplete models stay explicit. Full phased-variant acceptance outstanding.
 AUT17 / AC17: configured guide/PAM previews, invalidation, orientation/completeness.
   Implemented configurable IUPAC PAM, 5'/3' geometry, target scope and count tests;
   new both-layout configuration tests are in integrated browser verification.
 AUT18 / AC18: exact primer target, flanks, explicit genomic/transcript template.
-  Genomic geometry exists; transcript template workflow outstanding.
+  Genomic and full spliced-transcript templates implemented, including UTRs and
+  separately selectable/projected exon segments. Missing or coding-only exon
+  annotation cannot masquerade as full transcript. Projection unit tests pass;
+  dedicated full browser acceptance still outstanding.
 AUT19 / AC19: validated linked/default/override ownership, pinned imported datasets.
   Existing bindings; tool-by-tool schema/units/context validation audit outstanding.
 AUT20 / AC20: own-run typed layers, safe proposals, old runs, no focus steal.
@@ -63,6 +70,8 @@ AUT23 / AC23: panel-independent durable job identity and separate cancel/stop.
   In progress: suspended discovery and stopped late completion fixed; dormant cache
   bounded without dropping active monitors. Observed durable status transitions now
   timestamped, input-hashed and explicitly bounded. Provider-wide cancel outstanding.
+  Explicit browser-local Stop/Resume monitoring now persists independently from
+  replay suspension; 12 service tests pass. Cancellation implementation in progress.
 AUT24 / AC24: durable journal, two failed edits, idempotent retries, conflicts/reload.
   Existing recovery; full compound-failure acceptance outstanding.
 AUT25 / AC25: deliberate collaborator follow, local-intent pause, safe reconnect.

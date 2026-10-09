@@ -2,7 +2,10 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { api } from './api.js';
 import { createWorkspaceJobService } from './workspace-jobs.js';
 
-export const workspaceJobs = createWorkspaceJobService({ request: api });
+export const workspaceJobs = createWorkspaceJobService({ request: api,
+  readPaused:id=>localStorage.getItem(`biolens:monitor-paused:${id}`)==='true',
+  writePaused:(id,paused)=>{const key=`biolens:monitor-paused:${id}`;if(paused)localStorage.setItem(key,'true');else localStorage.removeItem(key);},
+});
 // Mount once in App, outside layout and panel presentation. Explicit replay
 // pauses live reconciliation; exiting replay discovers saved jobs again.
 export function useWorkspaceJobLifecycle(workspaceId, replay = false) {

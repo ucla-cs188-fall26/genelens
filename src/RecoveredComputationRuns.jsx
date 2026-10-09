@@ -1,6 +1,7 @@
 import React from 'react';
 import { api, download } from './api.js';
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
+import JobMonitoringControls from './JobMonitoringControls.jsx';
 
 // Saved snapshots are available even if the original tab closed before receiving
 // its HTTP result. Inspect/export only reads the ledger; neither replays compute.
@@ -13,6 +14,7 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
     else await onRestore(snapshot);
   }catch(error){onError(error.message);}}
   return <details><summary>Durable computation history ({runs.length})</summary>
+    <JobMonitoringControls workspaceId={workspaceId} readOnly={readOnly}/>
     <p>Original inputs, outputs and job identities survive lost responses. Unknown outcomes must be reconciled, not automatically resubmitted.</p>
     <button disabled={readOnly} onClick={()=>workspaceJobs.refresh(workspaceId)}>Refresh recorded status</button>
     {runs.slice().reverse().map(run=><div key={run.id}>{new Date(run.createdAt).toLocaleString()} · {run.status} · {run.id}
