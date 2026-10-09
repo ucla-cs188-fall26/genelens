@@ -1295,3 +1295,27 @@ Opt-in phase diagnostic checkpoint 7136048
   certification, exclusive-CPU sum or main/worker-clock subtraction is claimed.
   Quiet window ended after both diagnostic runners terminated; no CPU profiler
   was launched. Preserved complete raw reports for subsequent offline analysis.
+
+Identity-stable evidence selection checkpoint e2c10dc
+  Exact immutable e2c10dc archive with index-BaNgsXGD / GenomeScene-BBr2reYY /
+  TrainingPanel-5qbIUylB; worker-C293VYb6 unchanged. Root full683Node tests
+  passed4537.9475ms and production build19.49seconds. Focus88988 terminal0:
+  21/21 passed53.7seconds, covering evidencecatalog/viewport3, exactscene4,
+  transcript/scales8, camera1, crossgeometry2, editorzoom2, sceneselection1.
+    test-results/v4-evidencefocus-BaNgsXGD-e2c10dc-report.json
+  Root-cleared sequential quiet native runs, all diagnostic flags unset
+  INCLUDING PHASE. Actual Intel Iris Xe Direct3D11. Native77597 completed
+  sampling1/1 in15.9seconds; strict gate EXIT1: typing Studio56ms upper60,
+  Immersive120ms upper124 fails <50ms; dock groups pass. No target waiver.
+    test-results/v4-eventtiming-BaNgsXGD-e2c10dc-report.json
+  Schema2 4039 completed sampling1/1 in56.4seconds, all100 windows valid with
+  exact scientific identity, fiveprofiles/499900 model windows and40 edits.
+  Feedback64.2/64.8ms passes100ms. Studioedit RAF0.960526 passes0.95;
+  Immersiveedit0.943709 fails. All remaining operation/layout groups exceed0.98.
+  Strict local gate EXIT1 only Immersiveedit RAF. Both actual budget gates
+  therefore still fail despite complete sampling and functional success.
+    test-results/v4-schema2-BaNgsXGD-e2c10dc-report.json
+  No retries, assertion changes or runtime edits. Quiet window ended after both
+  runners terminated. No claim of minimum-device certification, actual GPU
+  presentation or causal improvement from these individual samples. User PNGs
+  untouched; frozen source/assets and all reports preserved.
