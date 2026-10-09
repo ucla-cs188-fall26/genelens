@@ -39,6 +39,23 @@ test('partial inspection retains frozen original snapshots without putting them 
   assert.equal(result.frozenLayers,completed.result.frozenLayers);assert.equal(result.orfs,undefined);
   assert.equal(result.layerStates.orfs.status,'paused-stale');assert.equal(result.layerStates.guides.previousDependencyKey,'old-guides');
 });
+test('range-sensitive paused and failed states disclose new-range staleness without rewriting original snapshots',()=>{
+  const {completed,next}=fixture();
+  completed.result.layerStates.guides={status:'paused-current',paused:true,dependencyKey:'guide-old'};
+  completed.result.layerStates.primers={status:'failed',paused:false,dependencyKey:'primer-old'};
+  completed.result.frozenLayers={guides:{status:'paused-current',dependencyKey:'guide-old',source:{revision:'r1'},result:{candidates:[1]}},primers:{status:'stale',dependencyKey:'primer-old',result:{candidates:[2]}},orfs:{status:'paused-current',result:{candidates:[]}}};
+  const before=structuredClone(completed),result=bindSelectionOnlyResult(completed,next);
+  assert.equal(result.layerStates.guides.status,'paused-stale');assert.equal(result.layerStates.guides.previousStatus,'paused-current');
+  assert.equal(result.layerStates.primers.status,'pending');assert.equal(result.layerStates.primers.previousStatus,'failed');
+  for(const layer of ['guides','primers']){
+    assert.equal(result[layer],undefined);assert.equal(result.layerStates[layer].dependencyKey,null);
+    assert.equal(result.layerStates[layer].previousDependencyKey,completed.result.layerStates[layer].dependencyKey);
+    assert.deepEqual(result.layerStates[layer].requestedRange,next.range);
+    assert.equal(result.frozenLayers[layer].status,'stale');assert.equal(result.frozenLayers[layer].result,completed.result.frozenLayers[layer].result);
+    assert.equal(result.frozenLayers[layer].dependencyKey,completed.result.frozenLayers[layer].dependencyKey);
+  }
+  assert.equal(result.frozenLayers.orfs,completed.result.frozenLayers.orfs);assert.deepEqual(completed,before);
+});
 test('locally dispatched input follows accepted completion, not worker-echoed input or stale queued task',()=>{
   let dispatched,accepted;const queue=createLatestOnlyController({send:task=>{dispatched={id:task.id,input:task.input};},publish:message=>{accepted={...message,dispatchedInput:dispatched?.id===message.id?dispatched.input:null};}});
   const first={owner:'A'},second={owner:'B'};

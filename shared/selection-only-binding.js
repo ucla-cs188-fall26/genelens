@@ -23,8 +23,10 @@ export function bindSelectionOnlyResult(completed,input,refreshNonce=0){
   const result={engine:original.engine,owner:original.owner,source:original.source,summary:original.summary,
     presentation:{status:'partial-pending',reason:'Selection changed; unchanged layers retained while selection-dependent results refresh.',selection:{status:'pending',range:input.range?{...input.range}:null}},layerStates:{},...(original.frozenLayers?{frozenLayers:original.frozenLayers}:{})};
   for(const [layer,state] of Object.entries(original.layerStates||{})){
-    result.layerStates[layer]=retained.includes(layer)||state.status==='disabled'||state.paused||state.status==='failed'?state:{...state,status:'pending',dependencyKey:null,previousDependencyKey:state.dependencyKey,requestedRange:input.range?{...input.range}:null,reason:'Awaiting results for the current selection; requested dependency key not computed for partial presentation.'};
+    const rangeSensitive=layer==='guides'||layer==='primers';
+    result.layerStates[layer]=retained.includes(layer)||state.status==='disabled'||!rangeSensitive&&(state.paused||state.status==='failed')?state:{...state,status:state.paused?'paused-stale':'pending',dependencyKey:null,previousDependencyKey:state.dependencyKey,previousStatus:state.status,requestedRange:input.range?{...input.range}:null,reason:'Selection changed; requested dependency key not computed for partial presentation.'};
   }
+  if(original.frozenLayers&&(original.frozenLayers.guides||original.frozenLayers.primers))result.frozenLayers={...original.frozenLayers,...Object.fromEntries(['guides','primers'].filter(layer=>original.frozenLayers[layer]).map(layer=>[layer,{...original.frozenLayers[layer],status:'stale',previousStatus:original.frozenLayers[layer].status}]))};
   for(const layer of retained)for(const field of fields[layer])if(original[field]!==undefined)result[field]=original[field];
   return result;
 }
