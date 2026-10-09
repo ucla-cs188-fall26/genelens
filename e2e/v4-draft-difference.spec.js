@@ -25,6 +25,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: failed local draft d
  await page.getByRole('region',{name:'Historical playback'}).getByRole('button',{name:'Return to live',exact:true}).click();
  await expect(page.locator('.diff-view .diff-added')).toHaveText('T');
  await page.getByRole('button',{name:'Close history panel',exact:true}).click();
+ // Automatic transient retries are finite; exercise explicit retry after that
+ // episode is exhausted, with the same original operation and parent revision.
+ await expect(page.getByRole('button',{name:'Retry pending saves',exact:true})).toBeVisible();
  reject=false;await page.getByRole('button',{name:'Retry sync',exact:true}).click();
  await expect.poll(async()=>(await read()).state.sequence).toBe('T'+sequence.slice(1));
  await page.getByRole('button',{name:'Version history',exact:true}).click();

@@ -287,7 +287,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     if(failed.journal){
       const recovery=recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:canonicalAuthoritative,currentSource:state});
       if(recovery.status!=='ready'){report(recovery.reason);return;}
-      try{retrying.current=true;setSaving(1);for(const operation of recovery.remaining){if(!currentOperation()||!maySend())return;await onEdit(operation.payload,{expectedSequence:operation.expectedSequence,operationId:operation.id});}if(!currentOperation())return;setFailed(null);deferred.current=false;recoveryJournal.current=null;capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);}catch(error){if(currentOperation())report(error);}finally{if(currentOperation()){retrying.current=false;setSaving(0);}}return;
+      try{retrying.current=true;setSaving(1);for(const operation of recovery.remaining){if(!currentOperation()||!maySend())return;await onEdit(operation.payload,{expectedSequence:operation.expectedSequence,operationId:operation.id,retry:true});}if(!currentOperation())return;setFailed(null);deferred.current=false;recoveryJournal.current=null;capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);}catch(error){if(currentOperation())report(error);}finally{if(currentOperation()){retrying.current=false;setSaving(0);}}return;
     }
     if (authoritative.current !== failed.parentSequence) { report("The saved DNA changed. Copy the local draft and compare it before resolving this conflict."); return; }
     try {
@@ -296,7 +296,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       let start = 0; while (start < old.length && start < next.length && old[start] === next[start]) start++;
       let suffix = 0; while (suffix < old.length - start && suffix < next.length - start && old.at(-1 - suffix) === next.at(-1 - suffix)) suffix++;
       if(!maySend())return;
-      await onEdit({ ...toCanonical(start, old.length - suffix, old.length), sequence: shown(next.slice(start, next.length - suffix)), transactionId: crypto.randomUUID(), strand }, { expectedSequence: shown(old) });
+      await onEdit({ ...toCanonical(start, old.length - suffix, old.length), sequence: shown(next.slice(start, next.length - suffix)), transactionId: crypto.randomUUID(), strand }, { expectedSequence: shown(old), retry:true });
       if(currentOperation()){setFailed(null);deferred.current=false;capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);}
     } catch (error) { if(currentOperation())report(error); } finally { if(currentOperation()){retrying.current=false;setSaving(0);} }
   }

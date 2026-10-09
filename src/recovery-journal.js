@@ -1,5 +1,6 @@
 import {journalKey,enqueueRecovery,originalRecoveryRequest,updateRecovery,orderedRecovery,readRecoveryEntry,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
 import {isSyncPaused} from './sync-pause.js';
+import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 const PREFIX='biolens.recovery.v1:';
 const inFlight=new Map();
 function storage(){if(typeof localStorage==='undefined')throw new Error('Local recovery storage is unavailable.');return localStorage;}
@@ -38,11 +39,11 @@ export function update(identity,change){
   if(new TextEncoder().encode(JSON.stringify(updated)).length>JOURNAL_LIMITS.bytes)throw new Error('Local recovery storage is full; the pending operation is preserved.');
   storage().setItem(key,JSON.stringify(entry));return entry;
 }
-async function drain({workspaceId,userId,send}){
+async function drain({workspaceId,userId,send,shouldContinue=()=>true}){
   if(!workspaceId||!userId||typeof send!=='function')throw new Error('Recovery replay needs a user, workspace and send function.');
   let acknowledged=0;
   for(const entry of list({workspaceId,userId})){
-    if(isSyncPaused({workspaceId,userId}))return {status:'paused',acknowledged};
+    if(isSyncPaused({workspaceId,userId})||!shouldContinue())return {status:'paused',acknowledged};
     if(entry.status==='conflict')return {status:'conflict',acknowledged,entry};
     try{
       const response=await send(structuredClone(entry.request));
@@ -54,9 +55,15 @@ async function drain({workspaceId,userId,send}){
       remove(entry.request);acknowledged++;
     }catch(error){
       if(error.status===409||error.conflict){const conflict=update(entry.request,{status:'conflict',error:error.message,conflict:error.conflict||{reason:error.message}});return {status:'conflict',acknowledged,entry:conflict};}
-      update(entry.request,{status:'queued',error:error.message});return {status:'pending',acknowledged,error:error.message};
+      update(entry.request,{status:'queued',error:error.message});return {status:'pending',acknowledged,error:error.message,retryable:retryableRecoveryError(error)};
     }
   }
+  // A caller can join this drain after its entry snapshot was captured. Do not
+  // report full recovery when a newer operation is still awaiting delivery.
+  const remaining=list({workspaceId,userId});
+  if(remaining.length)return remaining[0].status==='conflict'
+    ?{status:'conflict',acknowledged,entry:remaining[0]}
+    :{status:'pending',acknowledged,retryable:true};
   return {status:'saved',acknowledged};
 }
 export function replay(options){

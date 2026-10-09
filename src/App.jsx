@@ -102,6 +102,7 @@ import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
 import * as recoveryJournal from "./recovery-journal.js";
 import {syncPauseState,setSyncPaused,subscribeSyncPause,isSyncPaused} from './sync-pause.js';
+import {createRecoveryRetryController,retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import { useLayoutPreferences } from './use-layout-preferences.js';
 import { readLocal, splitPresentation } from '../shared/layout-preferences.js';
 import './v4.css';
@@ -265,6 +266,8 @@ export default function App() {
   const readSyncPause=useMemo(()=>()=>syncPauseState(syncIdentity),[syncIdentity]);
   const syncPause=useSyncExternalStore(subscribeSyncPause,readSyncPause,readSyncPause);
   const canSyncDraft=useMemo(()=>()=>!!syncIdentity&&!isSyncPaused(syncIdentity),[syncIdentity]);
+  const recoveryRetry=useRef(null);
+  const [recoveryRetryStatus,setRecoveryRetryStatus]=useState(null);
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
@@ -370,16 +373,21 @@ export default function App() {
     if (!work?.id || !user?.id) {setRecoveryCount(0,statusIdentity.current);return;}
     const identity = { workspaceId: work.id, userId: user.id };
     let cancelled = false;
+    const canRun=()=>!cancelled&&historyIndex===null&&!readOnlyProject&&navigator.onLine&&!isSyncPaused(identity)&&workRef.current?.id===identity.workspaceId&&statusIdentity.current?.userId===identity.userId;
     const recover = async () => {
       try {
         setRecoveryCount(recoveryJournal.list(identity).length,identity);
-        if (!navigator.onLine || readOnlyProject || isSyncPaused(identity)) return;
-        const result = await recoveryJournal.replay({ ...identity, send: async request => {
+        if (!canRun()) return {status:'paused'};
+        const replayOptions={ ...identity, shouldContinue:canRun, send: async request => {
           const response = await api(`/workspaces/${request.workspaceId}/events`, { id: request.id, revision: request.revision, type: request.type, payload: request.payload });
           // Pausing cancels future dispatch, not an already-sent acknowledgment.
           if (workRef.current?.id === request.workspaceId && statusIdentity.current?.userId === identity.userId && response.workspace?.revision >= workRef.current.revision) accept(response.workspace);
           return response;
-        }});
+        }};
+        let result=await recoveryJournal.replay(replayOptions);
+        // A previous effect may have stopped the shared in-flight drain. Its
+        // successful acknowledgments stand; a new live owner can drain the rest.
+        if(result.status==='paused'&&canRun())result=await recoveryJournal.replay(replayOptions);
         if (!cancelled) {
           setRecoveryCount(recoveryJournal.list(identity).length,identity);
           if (result.status === "conflict") {
@@ -390,11 +398,17 @@ export default function App() {
             if(!cancelled&&workRef.current?.id===identity.workspaceId)setNotice("Recovered operations need conflict review. The original proposals remain saved locally.");
           }
         }
-      } catch(error) { if (!cancelled) fail(error.message); }
+        return result;
+      } catch(error) { if (!cancelled) fail(error.message);return {status:'pending',retryable:false,error:error.message}; }
     };
-    recover(); window.addEventListener("online", recover);
-    return () => { cancelled = true; window.removeEventListener("online", recover); };
-  }, [work?.id, user?.id, online, syncPause.paused]);
+    const controller=createRecoveryRetryController({run:recover,canRun,onState:state=>{if(!cancelled)setRecoveryRetryStatus({...identity,...state});}});
+    recoveryRetry.current={...identity,controller};
+    setRecoveryRetryStatus({...identity,...controller.state()});
+    const activate=()=>{controller.stop();const checkpoint=controller.state();recover().then(result=>{if(!cancelled&&controller.state()===checkpoint)controller.start(result);});};
+    const suspend=()=>controller.stop();
+    activate();window.addEventListener('online',activate);window.addEventListener('offline',suspend);
+    return()=>{cancelled=true;controller.dispose();if(recoveryRetry.current?.controller===controller)recoveryRetry.current=null;window.removeEventListener('online',activate);window.removeEventListener('offline',suspend);};
+  }, [work?.id, user?.id, online, syncPause.paused, historyIndex===null, readOnlyProject]);
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const draftPending = hasPendingWorkingDraft(localDraft,work);
@@ -564,7 +578,7 @@ export default function App() {
             presentationGeneration !== null && presentationGeneration !== loadGeneration.current) return;
         if (!workRef.current || workspaceId !== workRef.current.id)
           throw new Error("Workspace switched. Retry the action.");
-        let recoveryRequest;
+        let recoveryRequest,dispatched=false;
         try {
           const later = workRef.current.events.slice(originatingRevision);
           // Coordinate edits retain their original revision: the server transforms
@@ -611,6 +625,7 @@ export default function App() {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-end');
           }
           if(recoveryRequest&&isSyncPaused({workspaceId,userId:user.id}))throw Object.assign(new Error('Syncing paused. The operation is retained locally; resume syncing to send it.'),{syncPaused:true});
+          dispatched=true;
           const r = await api("/workspaces/" + workspaceId + "/events", request);
           if (recoveryRequest) {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');
@@ -638,10 +653,12 @@ export default function App() {
         } catch (e) {
           if (recoveryRequest) {
             if (e.status === 409) recoveryJournal.update(recoveryRequest, { status: "conflict", error: e.message, ...(e.conflict ? { conflict: e.conflict } : {}) });
-            else if (e.status && e.status < 500) recoveryJournal.remove(recoveryRequest);
+            else if (e.status && e.status < 500 && !retryableRecoveryError(e)) recoveryJournal.remove(recoveryRequest);
           }
           if (e.workspace && workRef.current?.id === workspaceId) accept(e.workspace);
           if (e.conflict) setModal("conflicts");
+          const retryOwner=recoveryRetry.current;
+          if(dispatched&&recoveryRequest&&retryOwner?.workspaceId===workspaceId&&retryOwner.userId===user?.id)retryOwner.controller.notifyFailure(e);
           fail(e.message);
           throw e;
         }
@@ -1136,10 +1153,11 @@ export default function App() {
       {(work.state.versionBookmarks || []).map(bookmark => <button key={bookmark.id} onClick={() => { setPlaying(false); setHistoryIndex(bookmark.revision); }}>{bookmark.label} · r{bookmark.revision}</button>)}
     </div>;
   }
-  function editDNA(payload, { expectedSequence, operationId }) {
+  function editDNA(payload, { expectedSequence, operationId, retry = false }) {
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
     if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
+    if(retry&&recoveryRetry.current?.workspaceId===work.id&&recoveryRetry.current.userId===user?.id)recoveryRetry.current.controller.start({status:'saved'});
     return action("edit", payload, false, null, operationId);
   }
   async function applySequenceProposal(proposal) {
@@ -2851,6 +2869,8 @@ export default function App() {
               <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} footer syncPaused={syncPause.paused}/>
               <button onClick={()=>setSyncPaused(syncIdentity,!syncPause.paused)} disabled={!syncIdentity} title="Pause queued document writes and draft retries; navigation remains available. Already sent requests may finish.">{syncPause.paused?'Resume syncing':'Pause syncing'}</button>
               {syncPause.error&&<span role="alert">{syncPause.error}</span>}
+              {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&recoveryRetryStatus.status==='exhausted'&&<button onClick={()=>recoveryRetry.current?.controller.start()}>Retry pending saves</button>}
+              {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&['waiting','retrying','exhausted','permanent'].includes(recoveryRetryStatus.status)&&<span role="status">{recoveryRetryStatus.status==='waiting'?`Automatic save retry ${recoveryRetryStatus.attempt+1}/3 in ${recoveryRetryStatus.nextDelay/1000}s`:recoveryRetryStatus.status==='retrying'?`Automatic save retry ${recoveryRetryStatus.attempt}/3`:recoveryRetryStatus.status==='exhausted'?'Automatic save retries exhausted; draft retained. Use Retry sync to try again.':'Automatic save retry stopped; review the retained operation.'}</span>}
             </span>
             <span>
               {state.source === "SIMULATED" ? (state.syntheticReference?.unknownSequence ? "SIMULATED · unknown sequence shown as N" : "SIMULATED · synthetic sequence") : state.genome === "custom" ? "Project sequence · custom coordinates" : "UCSC reference data · source evidence mapped to working copies"} · Schematic

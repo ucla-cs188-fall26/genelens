@@ -1,0 +1,48 @@
+AUT24 bounded transient document recovery — standalone controller
+
+shared/recovery-retry-controller.js does not send requests, read journals, or
+change operation identities. Integration supplies run(attempt), canRun(), and
+onState(snapshot). Default delays1000/2000/4000ms allow three automated retries
+AFTER the initiating failed request. Snapshot is frozen, stable between changes,
+and contains status, attempt (automated dispatch count), nextDelay milliseconds.
+
+notifyFailure(errorOrOutcome) / requestRetry(errorOrOutcome) continue the current
+episode without replenishing attempts. Repeated signals while waiting/running
+do not allocate duplicate timers. A new failure after a successful drain starts
+a fresh episode. start() explicitly resets for user retry, resume, or reconnection. An exhausted episode
+does not restart because of rerenders/repeated failure signals. stop() cancels
+pending delay, advances generation and reports paused. dispose() cleans up.
+Late async outcomes cannot reschedule or change the newer episode; acknowledgment
+handling is explicitly the caller's responsibility and must not be cancelled.
+
+run returns saved, pending with explicit retryable boolean, conflict, or paused.
+Thrown errors classify network/noHTTP,408,429,5xx as retryable; syncPaused,
+AbortError, conflicts,409 and other HTTP statuses do not retry. canRun is checked
+before scheduling and again before dispatch, fail-closed on exceptions. Callback
+errors cannot interrupt recovery. Policy timers must be asynchronous like native
+setTimeout; the injected test clock follows that contract.
+
+Integration must guard actor/workspace, live versus replay, pause, online status,
+and current permissions; preserve exact stored IDs/revision/payload; avoid racing
+the original direct request; disclose exhaustion while retaining drafts. No new
+scientific submissions are authorized by this document retry mechanism.
+
+Focused controller/editor/journal suite:20/20 pass243.6095ms (controller7). Covers classification,
+finite/exhausted policy, repeated notifications, success, cancellation, stale
+completion after reset, dispatch guards, conflict/permanent termination, and
+reentrant stop/display callback failure. No full suite, build or browser run;
+App/journal integration remains root-owned. No commit made.
+
+Integration now checks owner, replay/read-only mode, pause and online state.
+The journal retains exact requests and distinguishes retryable HTTP failures.
+Late activation results are accepted only while the controller state checkpoint
+is unchanged. New failure notifications during an active successful drain keep
+their pending retry without resetting its finite budget. This closes the race
+where a drain snapshot excludes a newly failed operation and returns saved.
+The journal also rechecks remaining entries before reporting saved: a retry may
+join an older in-flight drain whose snapshot predates its failure notification.
+A production-journal/controller test verifies that this joined drain returns
+pending and the next bounded attempt delivers the newer immutable request.
+Four browser cases (two layouts) cover automatic recovery and exhaustion followed
+by explicit retry, exact immutable requests, and one authoritative saved event.
+They are authored but not yet executed; no browser-verification claim is made.

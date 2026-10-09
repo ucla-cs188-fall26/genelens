@@ -3,8 +3,28 @@ import assert from 'node:assert/strict';
 import {createRecoveryEntry,enqueueRecovery,originalRecoveryRequest,orderedRecovery,updateRecovery,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
 import * as journal from '../src/recovery-journal.js';
 import {setSyncPaused} from '../src/sync-pause.js';
+import {createRecoveryRetryController} from '../shared/recovery-retry-controller.js';
 import {parseImportInWorker} from '../src/parse-import-worker.js';
 const request=(id='operation-a',revision=4)=>({workspaceId:'project',userId:'user',id,revision,type:'edit',payload:{start:0,end:1,sequence:'G'}});
+test('retry joining an older drain preserves newer queued operations and its finite budget',async()=>{
+ const previous=globalThis.localStorage,values=new Map(),identity={workspaceId:'joined-project',userId:'joined-user'};
+ globalThis.localStorage={get length(){return values.size;},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
+ let controller;
+ try{
+  let finish,dispatch;const started=new Promise(resolve=>dispatch=resolve),seen=[],timers=new Map();let timerId=0;
+  const options={...identity,send:async item=>{seen.push(item);if(item.id==='first'){dispatch();await new Promise(resolve=>finish=resolve);}return {saved:true};}};
+  journal.enqueue({...request('first'),...identity});const initial=journal.replay(options);await started;
+  journal.enqueue({...request('second',5),...identity});
+  controller=createRecoveryRetryController({run:()=>journal.replay(options),setTimer:(fn,delay)=>{timers.set(++timerId,{fn,delay});return timerId;},clearTimer:id=>timers.delete(id)});
+  controller.notifyFailure({status:503});const first=timers.get(1);timers.delete(1);const joined=first.fn();
+  finish();assert.equal((await initial).status,'pending');await joined;
+  assert.deepEqual(controller.state(),{status:'waiting',attempt:1,nextDelay:2000});assert.equal(timers.size,1);
+  assert.deepEqual(journal.list(identity).map(entry=>entry.request.id),['second']);
+  const next=timers.get(2);timers.delete(2);await next.fn();
+  assert.equal(controller.state().status,'idle');assert.equal(controller.state().attempt,2);
+  assert.deepEqual(seen.map(item=>[item.id,item.revision]),[['first',4],['second',5]]);assert.equal(journal.list(identity).length,0);
+ }finally{controller?.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
 test('paused recovery retains queued requests and reconciles an in-flight acknowledgment before stopping',async()=>{
  const previous=globalThis.localStorage,values=new Map(),identity={workspaceId:'pause-project',userId:'pause-user'};
  globalThis.localStorage={get length(){return values.size;},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
