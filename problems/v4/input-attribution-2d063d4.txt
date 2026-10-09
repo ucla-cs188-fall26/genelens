@@ -1,0 +1,41 @@
+Input attribution after exact-key integration, runtime2d063d4
+
+Quiet99506 still fails strict native budget: Studio-key-8 and Immersive-key-0/2
+are48ms (quantized upper52). Local feedback/frame proxy gate passes. This is not
+a minimum-device certification or proof of a causal gain over the prior runtime.
+
+Diagnostic55142 on the identical frozen source/dist/native device completes40
+operations in19618.706ms. Trace19898139bytes, complete/EOFtrue, no loss/truncation.
+Phase attribution globally incomplete:1060 render attempts,60 dropped at1000;
+649 commits,668 triggers,39 workers retained. No DOM drops or runtime errors.
+Missing phase records must not be treated as no work. This is not acceptance.
+Report: test-results/v4-phasetimelinecompact-D1GZPiYa-2d063d4-report.json.
+
+Root independently extracted three corresponding operations with
+analyze-interaction-timeline.mjs (all times relative to native event enqueue):
+
+Studio-key-8: exact trace span47.376ms. Input dispatch3.787..29.332ms.
+Codec4.3..10.0ms; storage10.0..10.5; draft publication10.7. App11.0..14.4;
+AutomaticAnalysis15.1..16.5; editor18.2..18.4; result publication21.6;
+scene callback21.791..26.476. Submit26.5; journal27.7..28.1.
+
+Immersive-key-0: exact span55.561ms. Preceding App render-1.2..1.9,
+AutomaticAnalysis2.7..3.4, editor5.2..5.5. Input dispatch12.068..35.445.
+Codec12.5..18.5; storage18.5..19.2; publication19.3. App19.7..22.7;
+AutomaticAnalysis23.3..24.5; editor26.1..26.3; result publication29.4;
+Molecule29.9..30.3. Submit32.9; journal34.0..34.5. Another App render52..55.6.
+
+Immersive-key-2: exact span40.295ms. Input dispatch3.688..26.926.
+Codec4.0..8.9; storage8.9..9.9; publication10.0. App10.3..13.6;
+AutomaticAnalysis14.3..15.6; editor17.3..17.4; result publication20.8;
+scene callback21.062..24.570. Submit24.6; journal25.4..25.8.
+
+Interpretation and next action
+Nested keypress/textInput/input tasks overlap; never add their durations.
+Render-phase duration is not exclusive profiling of React's full work. Quiet
+and instrumented samples differ. The trace still shows synchronous codec,
+main-app rendering and scene work before the first resulting presentation.
+Key encoding is not established as the dominant remaining cost. Next audit
+examines avoidable App render calculations while preserving required source,
+selection, durable recovery and result-validity behavior. No weakened budget,
+discarded first sample, added benchmark wait or acceptance rerun is justified.
