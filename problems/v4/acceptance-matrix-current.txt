@@ -1,6 +1,14 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Latest scene memo checkpoint0c93516: index-C-Y8W2KQ/Scene-D3g-Jo91, root738Node
+ pass4831.7474ms/build18.50s. Focus67601 exact21/21pass43355.950ms covers evidence
+ picking/zero-missing/transcriptsegments/strands/selection/camera/sharedscales.
+ Quiet compact55491 captures: nativegate1 typing64/120ms upper68/124 fails50ms,
+ dockpasses; schemagate0 proxy budgets pass100validwindows,feedback61.9/71.9ms,
+ editRAF .9605263158/.9644012945. All diagnostics off, IntelIrisXeD3D11. This
+ is NOT demonstrated typing improvement or overallAC42 completion. Full370
+ below retains earlier1bb runtime scope; newer21 focus is not a newfullrun.
 Newest full functional checkpoint: frozen runtime1bb9fdd, index-Dgo3tktc /
  GenomeScene-C6g3WPV6, session36999 terminal0. All370 unique browser cases pass
  across21 fresh-server partitions. Root independently repeated the strict union
