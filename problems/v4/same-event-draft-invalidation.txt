@@ -34,3 +34,18 @@ Root review and executed control, runtime60fe9cc/testddd72b9:
  same-owner/same-locus future async callers need additional lineage validation.
  Full Node/build/browser/timing verification remains pending. Concurrent full380
  browser session97348 tests frozenbe0836d, NOT this newer candidate.
+
+Browser coverage preparation b8889ed (not yet executed): four real-worker/server
+ cases in e2e/v4-draft-batch-publication.spec.js cover both layouts' actual lens
+ editor and valid quota-retained failed-draft discard. The latter proves server
+ DNA remains unchanged, exports the real retained journal, then tests draft-null
+ restoration of authoritative analysis. Root reviewed fixtures and repeated
+ syntax check. Planned focus23 includes these4, compact-recovery12,
+ graphics-draft-recovery2, selection-partial2, inline-editor1, editor-selection2.
+ Run only after frozen full380 completes and current source is built.
+
+Diagnostic-only5bb403e adds phaseWindow to analyze-interaction-timeline.mjs:
+ records correlate by the full native time interval, not only operationId.
+ Two focused tests pass68.1907ms. Applied to the existing be083 trace, first
+ Immersive128ms includes76 phase records,19 with null operationId, including
+ App commit107.1ms. This avoids omitting later work; it is not new timing data.
