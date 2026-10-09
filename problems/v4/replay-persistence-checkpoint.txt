@@ -11,7 +11,8 @@ Confirmed defects and corrections
    historical outputs.02d0bb3 reads the recorded model manifest and generation
    inputs; missing legacy fields remain blank with explicit unavailability. Live
    draft fields stay separate. Future generation events now retain the actual
-   submitted input in both manual and automatic paths. Browser checks pending.
+   submitted input in both manual and automatic paths. Both-layout historical
+   Training checks pass on frozenQ5gWOK9Y (runner1637).
  - AlphaFold previously allowed live database lookup in replay and displayed the
    current provider job list. b8904ed blocks live lookup/config/status/evidence
    fetches in replay and selects only captured historical observations/evidence.
@@ -28,7 +29,14 @@ Verification checkpoint25773ba (before source-only export9a72614)
 Full595Node tests pass4482.2956ms. Production build25.74s:
 index-Q5gWOK9Y / GenomeScene-BRPGl-mZ / TrainingPanel-CXz7hEjj.
 Provider replay backend/status/protein subset20passed separately; historical
-cutoff/training selectors4passed. Actual provider/training browser checks pending.
+cutoff/training selectors4passed. Training2/2passes in runner1637; AlphaFold2/2
+passes in the separate corrected phase-scoped run6.5seconds. The initial AF
+failure counted legitimate live startup monitor reads before history seek;
+the corrected fixture still forbids every monitored read initiated in replay
+and all provider lookup/scientific POST throughout. Reports and chronology:
+test-results/v4-trainingafhistory-Q5gWOK9Y-b807996-report.json
+test-results/v4-afhistoryfixed-Q5gWOK9Y-b807996-report.json
+Original provider-input/query export assertions require a newer9a72614 build.
 This is not complete A21 certification. Pretrained conversation/result persistence
 and durable computation recovery are still being implemented; no legacy history
 will be invented. Performance target remains unfulfilled.

@@ -5,6 +5,15 @@ V3's old baseline column is not evidence of current defects. V4's two-layout
 default supersedes immersive-only entry. Coverage is not universal certification.
 
 Current verified corrections
+Newest focused checkpoint f688551/runtimeb6baf7c supersedes pending assertions
+below where noted:18/18browser cases pass, including A11relocation2, A12exact
+CDS/UTR picking4, A17scene/lens/dock2, A25pending-draftgraphics2 and maximum
+dock reachability4. Runtime146e118 alternate-reference catalog2 also passed.
+Runtime25773ba full595Node/build pass; Training2 and AlphaFold2 historical
+replay checks pass. Pretrained replay/recovery implementation and original
+provider-input export browser verification remain open. This is not a full
+latest-source inherited acceptance run.
+
 Latest runtimeb9944ad verification:
 28editor/long/reverse/recovery cases plus9compact/mixed cases pass. InheritedA22
 now has4real two-user browser cases (both layouts, exact disjoint preservation
@@ -67,15 +76,12 @@ A10: SceneInteraction latches owner/target; v4-gesture-matrix asserts one operat
   and cancellation behavior, but nonempty interval is weaker than known exact
   identity across every geometry crossing. Existing broad/helix selection tests
   supplement it; do not call synthetic cancellation an OS-touch test.
-A11: spec2-immersive draws locus sketch, checks stored plane/anchor/points, orbits,
-  reloads; Face sketch preserves anchor. Full locus relocation attachment remains
-  a narrower source/unit guarantee than the complete browser journey.
-A12: direct renderer audit found a concrete implementation gap: GeneView draws
-  uniform whole-exon boxes and GeneSpanMarker supplies whole-exon instances,
-  without distinguishing CDS/UTR geometry. GeneView exon picks omit transcript
-  and segment identities. Existing transcript-model/translation tests do not
-  prove these visual semantics. Renderer/helper correction and exact 3D picking
-  tests are in progress; A12 is NOT complete.
+A11: Both-layout sketch orbit/locus relocation/reload checks pass in the18-case
+  f688551 checkpoint. Stored plane/anchor/points remain attached to the locus.
+A12: The uniform whole-exon renderer defect is corrected: exact CDS/UTR geometry,
+  oriented transcript parts, declared phase and immutable source identity are
+  retained. Four Gene/Helix picking cases pass in the18-case f688551 checkpoint.
+  This does not establish biological accuracy for arbitrary external annotations.
 A13: track-projection tests negative/zero/missing; spec2 scene picks negative;
   v4-transcripts-scales asserts explicit locks preserve measurements. New reference
   records test covers independent scaling. v4-exact-scene-targets now picks an
@@ -89,9 +95,8 @@ A15: replay dense summary test asserts original records retained; WorkspaceTools
 A16: useEvidenceTracks retains enabled identities; evidence route/continuity and
   wide-view browser tests inspect requested track/locus. No source-replacement
   baseline bug inferred from old spec.
-A17: shared onRange + v4-editor-selection-zoom and camera-layout exact native
-  selection tests cover portions. Full scene->lens->dock no-history-duplication
-  chain should not be inferred from canvas identity alone.
+A17: Both-layout scene->lens->dock exact native range and single-edit/history
+  assertions pass in the18-case f688551 checkpoint, not merely canvas identity.
 A18: spec2-recovery-import + v4-compound-recovery assert failed save/durable draft,
   same operation ID and exactly-once eventual persistence after lost ack/reload.
 A19: v4-compound-recovery two users explicitly follow; local selection exits;
@@ -112,15 +117,16 @@ A24: pointerType touch threshold, non-drag numeric pin and screen-space endpoint
   handles implemented. No touchscreen/tap/coarse-pointer placement browser test
   found; mobile-scroll explicitly disclaims touchscreen interaction. Real touch
   equivalence remains unverified rather than demonstrably absent.
-A25: visible fallback/dock behavior in spec2-immersive, actual WEBGL_lose_context
-  in mixed test; compound failures verify pending drafts separately. Exact pending
-  unsaved draft + collapsed dock + loss compound proof remains narrower.
+A25: Exact pending-draft/context-loss recovery cases pass both layouts, retaining
+  the original operation identity and one saved edit. Maximum50percent dock
+  desktop/mobile pointer reachability4 also pass after obstruction fixes098d5ca.
+  All six are included in the18-case f688551 checkpoint; no forced click used.
 A26: further direct source audit found chromosomes() removed every underscore-
   named reference sequence. Corrected with retained discovery and a filterable,
   paginated Reference sequences picker. Categories are explicitly name-inferred,
   unknown/scaffold names remain discoverable. Two helper tests and one server
   discovery/direct-alternate-address test pass; both-layout browser verification
-  is pending. See reference-sequence-discovery-fix.txt. Existing v4-evidence tests
+  passed on146e118. See reference-sequence-discovery-fix.txt. Existing v4-evidence tests
   separately cover unsupported tracks/pagination/hub-schema/source selection;
   these do not establish arbitrary-assembly discovery or live provider coverage.
 

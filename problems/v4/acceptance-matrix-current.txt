@@ -1,7 +1,27 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
-Current checkpoint (historical runs remain in verification-expanded-2026-10-09.txt)
+Current checkpoint (supersedes the historical checkpoint below)
+ - Runtime25773ba:595/595Node tests and production build pass; index-Q5gWOK9Y /
+   GenomeScene-BRPGl-mZ. Training historical replay2/2 and corrected phase-scoped
+   AlphaFold historical replay2/2 pass on this frozen runtime. Initial live monitor
+   discovery is distinguished from reads initiated after entering replay.
+ - Runtimeb6baf7c:18/18focused browser cases pass, covering pending-draft graphics
+   recovery, desktop/mobile maximum dock reachability, Optimization/Research replay,
+   sketch relocation, scene/lens/dock target continuity and exact CDS/UTR picking.
+ - Runtime146e118 catalog2 and research outcome checks passed. Alternate-reference
+   discovery is no longer awaiting its first browser verification.
+ - Source9a72614 stored provider-input/query exports still await a matching build
+   and browser run. Pretrained durable run/history work remains in progress.
+ - No complete browser regression has passed against all these integrated changes.
+   The earlier275/276run remains historical, not newest-runtime certification.
+ - Latest quiet native measurement146e118:Studio typing96ms, Immersive80ms;
+   Studio dock48ms has upper rounding bound52ms. Strict p95<50ms remains unmet.
+   Instrumented timeline/commit diagnostics are not replacement acceptance runs.
+ - Human pilot, physical IME/touch/assistive-technology validation and declared
+   minimum-device certification remain open. No deployed full AF3 inference proof.
+
+Historical checkpoint (historical runs remain in verification-expanded-2026-10-09.txt)
  - Full frozen b9944ad/f91f44f browser regression:275/276 unique cases passed,
    15 fresh-server partitions, zero duplicates/report errors/skips/flakes. Sole
    Studio compact recovery Retry-button race remains unresolved. Server evidence
@@ -210,7 +230,7 @@ AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
 AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
   complete sample counts, requests, workers, RAF, memory proxies and native GPU.
   Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
-  Latest quiet92f0e57 keyboard timing96/88ms misses p95<50ms. Studio dock48ms
+  Latest quiet146e118 keyboard timing96/80ms misses p95<50ms. Studio dock48ms
   overlaps50ms under rounding. No declared-minimum-device certification. A test
   passing sample completeness does NOT mean its recorded target verdict passed.
 AC43 AUT06/23/24/26 LAY05 I/P: 24-cycle resource smoke and real-server mixed40
@@ -242,5 +262,5 @@ Remaining scope / honest release limits
  - Inherited v2/v3 requirements are not automatically certified by this v4 matrix;
    their dedicated specs/regression suites require their own current traceability.
  - Subsequent source audit proved and corrected the inherited A26 underscore-name
-   discovery exclusion. New picker browser verification remains pending. Neither
+   discovery exclusion. Both-layout picker browser verification passed146e118. Neither
    source review nor broad passing coverage establishes that no bugs remain.
