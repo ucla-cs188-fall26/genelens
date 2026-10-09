@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState,useRef,useEffect } from "react";
+import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {
   FlaskConical,
   Play,
@@ -12,7 +13,7 @@ import { tools, examples } from "../shared/examples.js";
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
 import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,genomicRunTarget,restoreComputationManifest} from '../shared/analysis-run.js';
-import { useWorkspaceField } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import { workspaceJobs } from './use-workspace-jobs.js';
@@ -35,9 +36,10 @@ export default function OptimizationPanel({
   onApplyProposal,
   onCreateProposal,
 }) {
-  const field = (key, value) => useWorkspaceField(workspaceId, 'optimization'+(readOnly?':replay':''), key, value);
-  const [kind, setKind] = field('kind', "crispr"),
-    [input, setInput] = field('input', JSON.stringify(examples.crispr, null, 2)),
+  const panelScope='optimization'+(readOnly?':replay':'');
+  const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind','crispr');
+  const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);
+  const [input, setInput] = field('input', JSON.stringify(examples[kind], null, 2)),
     [result, setResult] = field('result', null),
     [resultInput, setResultInput] = field('resultInput', null),
     [resultSource, setResultSource] = field('resultSource', null),
@@ -45,15 +47,14 @@ export default function OptimizationPanel({
     [inspecting, setInspecting] = field('inspecting', false),
     [busy, setBusy] = field('busy', false),
     [showModel, setShowModel] = useState(false);
-  const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, enabled: !readOnly && !inspecting});
+  const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
+  useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
+  const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting});
   const [authorization, setAuthorization] = useState({trigger:'user'});
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   const change = (k) => {
-    setInspecting(false);
+    if(k===kind)return;
     setKind(k);
-    setInput(JSON.stringify(examples[k], null, 2));
-    setResult(null);
-    setRunManifest(null);
   };
   async function run() {
     if (readOnly || busy || binding.preparing) return;
@@ -73,7 +74,7 @@ export default function OptimizationPanel({
       setResultInput(data);
       setResultSource(source);
       setResult(r);
-      onInspectRun?.(completed,r);
+      if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
       await onRecord("analysis", { kind, input: data, result: r,manifest:completed }, workspaceId);
     } catch (e) {
       setRunManifest(current=>current?finishAnalysisRun(current,'failed',{error:e.message}):null);
@@ -436,7 +437,7 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const manifest=await restoreComputationManifest(record);setInspecting(true);setKind(manifest.module);setInput(JSON.stringify(manifest.inputs,null,2));setResult(record.output);setResultInput(manifest.inputs);setRunManifest(manifest);setResultSource(manifest.scope==='sequence'?{...record.context,reference:record.context.reference??record.context.sequence}:null);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:manifest.scope==='sequence'?{...record.context,reference:record.context.reference??record.context.sequence}:null});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
         <h3>
           Saved runs <span className="count">{state.analyses.length}</span>
         </h3>
@@ -447,14 +448,9 @@ export default function OptimizationPanel({
             <button
               key={a.id}
               onClick={() => {
-                setInspecting(true);
+                setWorkspaceToolFields(workspaceId,panelScope,a.kind,{inspecting:true,input:JSON.stringify(a.input,null,2),result:a.result,resultInput:a.manifest?.inputs||a.input,runManifest:a.manifest||null,resultSource:a.manifest?.source?{genome:a.manifest.source.assembly,chrom:a.manifest.source.contig,start:a.manifest.source.start0,sequence:a.manifest.source.sequence,reference:a.manifest.source.sequence}:null});
                 setKind(a.kind);
-                setInput(JSON.stringify(a.input, null, 2));
-                setResult(a.result);
-                setResultInput(a.manifest?.inputs || a.input);
-                setRunManifest(a.manifest || null);
                 onInspectRun?.(a.manifest || null,a.result);
-                setResultSource(a.manifest?.source ? {genome:a.manifest.source.assembly,chrom:a.manifest.source.contig,start:a.manifest.source.start0,sequence:a.manifest.source.sequence,reference:a.manifest.source.sequence} : null);
               }}
             >
               {tools.find((t) => t[0] === a.kind)?.[1]}{" "}

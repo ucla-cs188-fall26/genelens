@@ -4,10 +4,10 @@ import { mergeLinkedFields, editedInputOwnership, selectedPrimerTarget, codonCon
 import { useWorkspaceField } from './use-workspace-field.js';
 const importedStatus='Imported dataset is pinned, including omitted fields. Relink context fields explicitly to derive inputs from this workspace.';
 
-export function useAnalysisBinding({ workspaceId, kind, state, selection, input, setInput, transcript, enabled = true }) {
-  const [ownership, setOwnership] = useWorkspaceField(workspaceId, 'optimization', 'ownership:' + kind, {});
-  const [status, setStatus] = useWorkspaceField(workspaceId, 'optimization', 'bindingStatus', 'defaulted');
-  const [relink, setRelink] = useWorkspaceField(workspaceId, 'optimization', 'relink', 0);
+export function useAnalysisBinding({ workspaceId, kind, state, selection, input, setInput, transcript, enabled = true, scope='optimization' }) {
+  const [ownership, setOwnership] = useWorkspaceField(workspaceId, scope, 'ownership:' + kind, {});
+  const [status, setStatus] = useWorkspaceField(workspaceId, scope, 'bindingStatus:'+kind, 'defaulted');
+  const [relink, setRelink] = useWorkspaceField(workspaceId, scope, 'relink:'+kind, 0);
   const ownerRef = useRef(ownership); ownerRef.current = ownership;
   let parameters = {};
   try { parameters = JSON.parse(input); } catch { /* retain unfinished JSON */ }

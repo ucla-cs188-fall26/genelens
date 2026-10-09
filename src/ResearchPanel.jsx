@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect,useRef } from "react";
+import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {
   FlaskConical,
   Play,
@@ -10,7 +11,7 @@ import {
 import { api, download } from "./api.js";
 import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest} from '../shared/analysis-run.js';
 import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
-import { useWorkspaceField } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import { workspaceJobs } from './use-workspace-jobs.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
@@ -67,18 +68,21 @@ function LinePlot({ rows, xKey, yKey, label }) {
 }
 export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, onInspectRun, readOnly = false }) {
   const [authorization, setAuthorization] = useState({trigger:'user'});
-  const field = (key, value) => useWorkspaceField(workspaceId, 'research'+(readOnly?':replay':''), key, value);
-  const [kind, setKind] = field('kind', "rare"),
-    [input, setInput] = field('input',
-      JSON.stringify(researchExamples.rare, null, 2),
+  const panelScope='research'+(readOnly?':replay':'');
+  const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind','rare');
+  const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);
+  const [input, setInput] = field('input',
+      JSON.stringify(researchExamples[kind], null, 2),
     ),
     [result, setResult] = field('result', null),
     [runManifest,setRunManifest]=field('runManifest', null),
-    [readIndex,setReadIndex]=useState(0),
-    [cancelPending,setCancelPending]=useState(false),
+    [readIndex,setReadIndex]=field('readIndex',0),
+    [cancelPending,setCancelPending]=field('cancelPending',false),
     [busy, setBusy] = field('busy', false),
     [artifacts, setArtifacts] = useState([]),
     [showPlots, setShowPlots] = useState(false);
+  const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
+  useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   useEffect(() => {
     api("/research/artifacts")
@@ -101,7 +105,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
       const completed=finishAnalysisRun(r.manifest||manifest,r.status==='cancelled'?'cancelled':'completed',{workspaceId,output:r,solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
       setRunManifest(completed);
       setResult(r);
-      onInspectRun?.(completed,r);
+      if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
       await onRecord("research", { kind, input: data, result: r,manifest:completed }, workspaceId);
       setArtifacts(await api("/research/artifacts"));
     } catch (e) {
@@ -144,10 +148,8 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             disabled={busy}
             className={kind === id ? "active" : ""}
             onClick={() => {
+              if(id===kind)return;
               setKind(id);
-              setInput(JSON.stringify(researchExamples[id], null, 2));
-              setResult(null);
-              setRunManifest(null);
             }}
           >
             {name}
@@ -390,7 +392,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
         )}
       </section>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="research" readOnly={readOnly} onError={onError} onRestore={async record=>{const manifest=await restoreComputationManifest(record);setKind(manifest.module);setInput(JSON.stringify(manifest.inputs,null,2));setResult(record.output);setRunManifest(manifest);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="research" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{input:JSON.stringify(manifest.inputs,null,2),result:record.output,runManifest:manifest});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
         <h3>Saved research runs</h3>
         {(state.researchRuns || [])
           .slice()
@@ -399,10 +401,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             <button
               key={r.id}
               onClick={() => {
-                setKind(r.kind);
-                setInput(JSON.stringify(r.input, null, 2));
-                setResult(r.result);
-                setRunManifest(r.manifest || null);
+                setWorkspaceToolFields(workspaceId,panelScope,r.kind,{input:JSON.stringify(r.input,null,2),result:r.result,runManifest:r.manifest||null});setKind(r.kind);
                 onInspectRun?.(r.manifest||null,r.result);
               }}
             >
