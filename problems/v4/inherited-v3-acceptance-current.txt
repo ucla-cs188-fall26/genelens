@@ -81,10 +81,16 @@ A09: spec2-immersive reverse insertion independently expects AACG -> AAGTCG;
   oncada89a, checking literal DNA/reverse complements, exact canonical intervals,
   one authored edit, reference preservation and undo. Report:
   test-results/v4-statusA-FwTiWREK-cada89a-report.json (19/21overall; A10separate).
-A10: SceneInteraction latches owner/target; v4-gesture-matrix asserts one operation
-  and cancellation behavior, but nonempty interval is weaker than known exact
-  identity across every geometry crossing. Existing broad/helix selection tests
-  supplement it; do not call synthetic cancellation an OS-touch test.
+A10: SceneInteraction latches owner/target. New both-layout cross-geometry cases
+  pass ondb7117e:actual ray-identified DNA -> explicitly decorative background ->
+  exact identified evidence mesh yields fixture-derived[50,69), full anchor,
+  one selection event and unchanged camera. Original total-zero-ray assumption
+  failed because Three's line tolerance includes decorative backdrop intersections;
+  all raw hits remain reported and only explicitly tagged grid hits are allowed
+  at the background point. No unidentified mesh is treated as empty. Report:
+  test-results/v4-A10-pwQW4m8q-db7117e-report.json:2/2,8.483786seconds.
+  Gesture/cancellation and broad/helix tests supplement this fixture; these are
+  not physical touchscreen or every arbitrary geometry configuration claims.
 A11: Both-layout sketch orbit/locus relocation/reload checks pass in the18-case
   f688551 checkpoint. Stored plane/anchor/points remain attached to the locus.
 A12: The uniform whole-exon renderer defect is corrected: exact CDS/UTR geometry,
