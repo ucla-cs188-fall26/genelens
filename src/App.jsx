@@ -266,6 +266,14 @@ export default function App() {
   const readOnlyProject = !!navigationPreview || !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
   useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||work?.state.sequence===localDraft.sequence))setLocalDraft(null);},[work?.id,work?.state.sequence,localDraft]);
+  // Publish a newly opened workspace immediately. Caret/selection changes use
+  // the existing debounced position save below, not a synchronous duplicate
+  // write of this unchanged workspace identifier on every key event.
+  useEffect(()=>{
+    if(!user?.id||!work?.id||historyIndex!==null)return;
+    try{localStorage.setItem(`biolens:resume:${user.id}`,JSON.stringify({workspaceId:work.id}));}
+    catch{setNotice('Session position cannot be saved locally on this device.');}
+  },[user?.id,work?.id,historyIndex]);
   useEffect(() => {
     if (!user?.id || !work?.id || historyIndex !== null) return;
     const key=`biolens:resume:${user.id}`;
@@ -282,7 +290,6 @@ export default function App() {
         else if(recovered.status==='unresolved'&&(saved.selected||saved.range||saved.unresolvedTarget))setUnresolvedResume({workspaceId:work.id,...recovered});
       }
     }
-    try{localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));}catch{setNotice('Session position cannot be saved locally on this device.');}
     const timer=setTimeout(()=>{
       try{
         localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));

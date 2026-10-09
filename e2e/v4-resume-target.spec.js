@@ -61,6 +61,22 @@ for(const layout of ['Studio','Immersive'])for(const scenario of ['surviving-ind
       expect((await stored()).unresolvedTarget.priorContext).toEqual(prior);
     }
   }
+  if(scenario==='surviving-indel'){
+    const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+    await editor.focus();
+    await page.evaluate(userId=>{
+      const original=Storage.prototype.setItem;
+      window.resumeHeaderWrites=[];
+      Storage.prototype.setItem=function(key,value){if(this===localStorage&&key===`biolens:resume:${userId}`)window.resumeHeaderWrites.push(value);return original.call(this,key,value);};
+    },user.id);
+    await editor.press('ArrowRight');
+    const expected=await editor.evaluate(node=>({start:node.selectionStart,end:node.selectionEnd}));
+    // This fixture's 123-base document is entirely inside the native window.
+    await expect.poll(async()=>(await stored()).range).toEqual(expected);
+    // Position persistence still runs, but the same workspace header is not
+    // synchronously rewritten as well on the native selection event.
+    expect(await page.evaluate(()=>window.resumeHeaderWrites.length)).toBe(1);
+  }
   expect(work.state.sequence).toBe(applyAction(initial,edit).sequence);
   expect(commands.every(type=>type==='view')).toBe(true);
   expect(work.events.filter(event=>event.type==='edit')).toHaveLength(1);
