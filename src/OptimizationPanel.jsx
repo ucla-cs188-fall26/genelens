@@ -18,6 +18,8 @@ import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import { workspaceJobs } from './use-workspace-jobs.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import SequenceProposal from './SequenceProposal.jsx';
+import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
+import {sequenceRevision} from '../shared/coordinate-model.js';
 export default function OptimizationPanel({
   state,
   workspaceId,
@@ -44,6 +46,8 @@ export default function OptimizationPanel({
     [busy, setBusy] = field('busy', false),
     [showModel, setShowModel] = useState(false);
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, enabled: !readOnly && !inspecting});
+  const [authorization, setAuthorization] = useState({trigger:'user'});
+  let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   const change = (k) => {
     setInspecting(false);
     setKind(k);
@@ -61,7 +65,7 @@ export default function OptimizationPanel({
         source = { genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
       const manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
       setRunManifest(manifest);
-      const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{workspaceId,requestId:manifest.id,trigger:'user'}}:{})});
+      const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{...authorization,workspaceId,requestId:manifest.id}}:{})});
       if(workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
       const completed=finishAnalysisRun(manifest,'completed',{output:r,solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
@@ -242,6 +246,8 @@ export default function OptimizationPanel({
             value={input}
             onChange={(e) => binding.edit(e.target.value)}
           />
+          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} readOnly={readOnly || binding.preparing} onAuthorization={setAuthorization} onError={onError}
+            sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
           <button className="primary run-solver" disabled={busy || readOnly || binding.preparing} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}
@@ -429,7 +435,7 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const manifest=await restoreComputationManifest(record);setInspecting(true);setKind(manifest.module);setInput(JSON.stringify(manifest.inputs,null,2));setResult(record.output);setResultInput(manifest.inputs);setRunManifest(manifest);setResultSource(record.context?{...record.context,reference:record.context.sequence}:null);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const manifest=await restoreComputationManifest(record);setInspecting(true);setKind(manifest.module);setInput(JSON.stringify(manifest.inputs,null,2));setResult(record.output);setResultInput(manifest.inputs);setRunManifest(manifest);setResultSource(manifest.scope==='sequence'?{...record.context,reference:record.context.reference??record.context.sequence}:null);onInspectRun?.(manifest,record.output);}} />}
         <h3>
           Saved runs <span className="count">{state.analyses.length}</span>
         </h3>

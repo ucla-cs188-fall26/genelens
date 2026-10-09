@@ -14,6 +14,7 @@ import { useWorkspaceField } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import { workspaceJobs } from './use-workspace-jobs.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
+import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
 import {
   researchProjects,
   researchExamples,
@@ -65,6 +66,7 @@ function LinePlot({ rows, xKey, yKey, label }) {
   );
 }
 export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, onInspectRun, readOnly = false }) {
+  const [authorization, setAuthorization] = useState({trigger:'user'});
   const field = (key, value) => useWorkspaceField(workspaceId, 'research'+(readOnly?':replay':''), key, value);
   const [kind, setKind] = field('kind', "rare"),
     [input, setInput] = field('input',
@@ -77,6 +79,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
     [busy, setBusy] = field('busy', false),
     [artifacts, setArtifacts] = useState([]),
     [showPlots, setShowPlots] = useState(false);
+  let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   useEffect(() => {
     api("/research/artifacts")
       .then(setArtifacts)
@@ -92,7 +95,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
       const data = JSON.parse(input);
       const manifest=await createAnalysisRun({module:kind,input:data,workspaceId,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
       setRunManifest(manifest);
-      const operation=api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data}:data);
+      const operation=api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data,computation:authorization}:data);
       if(workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
       const completed=finishAnalysisRun(r.manifest||manifest,r.status==='cancelled'?'cancelled':'completed',{workspaceId,output:r,solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
@@ -203,6 +206,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
+          <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} onAuthorization={setAuthorization} onError={onError}/>
           <button className="primary run-solver" onClick={run} disabled={busy || readOnly}>
             {busy ? <Loader2 size={15} className="spin" /> : <Play size={15} />}{" "}
             {busy ? "Running research model…" : "Run research model"}

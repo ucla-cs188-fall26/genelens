@@ -110,12 +110,13 @@ export function ImportPreview({ state, chromosomes, onImport, onError }) {
     catch (error) { setPreview(null); if (error.name !== "AbortError") onError(error.message); }
     finally { setParsing(false); }
   }
-  return <section className="import-preview"><label>Format <select aria-label="Import format" value={format} onChange={e => { setFormat(e.target.value); setPreview(null); }}>{["fasta", "bed", "gff3", "gtf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
+  return <section className="import-preview"><label>Format <select aria-label="Import format" value={format} onChange={e => { setFormat(e.target.value); setPreview(null); }}>{["fasta", "bed", "gff3", "gtf", "vcf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
     <input aria-label="Import name" value={name} onChange={e => setName(e.target.value)}/>
-    <input aria-label="Choose import file" type="file" accept=".fa,.fasta,.bed,.gff,.gff3,.gtf,.json" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 10_000_000) { onError("Import limit is 10 MB."); return; } setText(await file.text()); setPreview(null); }}/>
+    <input aria-label="Choose import file" type="file" accept=".fa,.fasta,.bed,.gff,.gff3,.gtf,.vcf,.json" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 10_000_000) { onError("Import limit is 10 MB."); return; } setText(await file.text()); setPreview(null); }}/>
     <textarea aria-label="Import content" rows={8} value={text} onChange={e => { setText(e.target.value); setPreview(null); }} placeholder="Paste sequence, intervals, gene features or a BioLens project"/>
     <button disabled={parsing} onClick={inspect}>{parsing ? "Parsing import…" : "Preview import"}</button>{parsing && <button onClick={() => controller.current.abort()}>Cancel parsing</button>}
     {preview && <div role="status"><p>{preview.sequences ? `${preview.sequences.length} sequence(s), ${preview.sequences.reduce((n,s) => n + s.sequence.length, 0)} bases; each becomes a custom workspace.` : preview.records ? `${preview.records.length} intervals · ${preview.assembly} · ${preview.sourceConvention} converted to [start,end).` : "Project bundle: sequence, annotations, saved views and document history."}</p>{preview.warnings.map(w => <p key={w}>{w}</p>)}
+      {preview.format==='vcf'&&<p>Variant evidence only: importing does not change working DNA. Samples: {preview.samples?.join(', ')||'none declared'}. Genotypes and haplotype phase remain separate from transcript reading-frame phase; unresolved alleles require review.</p>}
       <button disabled={saving} onClick={async () => { setSaving(true); try { await onImport({ format, text, name, preview }); } catch(error) { onError(error.message); } finally { setSaving(false); } }}>Import previewed data</button></div>}
   </section>;
 }

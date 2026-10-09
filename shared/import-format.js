@@ -3,7 +3,8 @@ import { applyAction, initialState } from './model.js';
 import { createReferenceAnchor } from './coordinate-model.js';
 import { browseLocation } from './browsing.js';
 import { assembleImportedTranscripts, importedTranscriptFeatures } from './transcript-model.js';
-export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','project'];
+import {parseVcfImport} from './vcf-import.js';
+export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','vcf','project'];
 export const PROJECT_EVENT_TYPES = new Set(['browse','bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
 function safeJson(value,depth=0,budget={nodes:0}){
@@ -78,6 +79,7 @@ export function parseImport(text, options={}){
   const format=String(options.format||'').toLowerCase();
   if(!IMPORT_FORMATS.includes(format))fail('Unsupported import format.');
   if(format==='project')return {format,project:validateProjectBundle(JSON.parse(text)),warnings:[]};
+  if(format==='vcf')return parseVcfImport(text,options);
   const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);
   if(format==='fasta'){
     const sequences=[];let current;

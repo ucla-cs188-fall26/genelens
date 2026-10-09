@@ -2,9 +2,11 @@ import test from 'node:test';import assert from 'node:assert/strict';import expr
 import {createAutomaticPolicyService} from '../server/automatic-policy-service.js';
 import {installComputationPolicyRoutes,computationInputHash} from '../server/computation-policy.js';
 import {armAutomaticPolicy} from '../server/automatic-computation-policy.js';
+import {sequenceRevision} from '../shared/coordinate-model.js';
 function fixture(){
   const workspace={id:crypto.randomUUID(),owner:'u',members:['u'],state:{sequence:'ATG'}},calls=[];let backend='original',saved;
-  const service=createAutomaticPolicyService({getUser:id=>id==='u'?{id}:null,config:()=>({configured:true,providerIdentity:backend}),submitAlphaFold:async(w,body,userId)=>{calls.push({body,userId});return {id:'af-job',status:'queued'};},train:async(w,user,input)=>{calls.push({input,user});return {id:'training-job',status:'loading'};},validateTraining:input=>{if(!input.pairs?.length)throw new Error('pairs missing');},persist:async()=>{saved=structuredClone(workspace);}});
+  const service=createAutomaticPolicyService({getUser:id=>id==='u'?{id}:null,config:()=>({configured:true,providerIdentity:backend}),submitAlphaFold:async(w,body,userId)=>{calls.push({body,userId});return {id:'af-job',status:'queued'};},train:async(w,user,input)=>{calls.push({input,user});return {id:'training-job',status:'loading'};},validateTraining:input=>{if(!input.pairs?.length)throw new Error('pairs missing');},
+    submitProtein:async(w,body,userId)=>{calls.push({body,userId});return {id:'blast-job',status:'queued'};},solve:async(kind,input)=>{calls.push({kind,input});return {candidate:'ATG'};},research:async(kind,input,context)=>{calls.push({kind,input,context});return {status:'completed',report:'saved'};},generate:async(w,user,model,input)=>{calls.push({model,input});return {sequence:'AAA'};},validateGeneration:(model,input)=>{if(model.status!=='complete'||!input.function)throw new Error('Invalid generation input');},persist:async()=>{saved=structuredClone(workspace);}});
   const input={input:{name:'Prepared',type:'protein',sequence:'MKL',seed:1,partners:[]},providerIdentity:'original'};
   const body={mode:'automatic-exact-once',action:'alphafold3',provider:'configured-af3',name:'Pinned one shot',input,inputHash:computationInputHash(input),consent:true,confirmAutomatic:true,expiresAt:Date.now()+60000};
   return {workspace,service,calls,body,setBackend:value=>backend=value,get saved(){return saved;}};
@@ -35,4 +37,42 @@ test('armed training recovers immutable prepared examples independent of current
   const f=fixture(),input={pairs:[{function:'example',dna:'ATG'}]};
   await armAutomaticPolicy({workspace:f.workspace,userId:'u',body:{...f.body,action:'training',provider:'local-training',input,inputHash:computationInputHash(input)},persist:async()=>{}});
   f.workspace.state.sequence='CCC';await f.service.recover(f.workspace);assert.deepEqual(f.calls[0].input,input);assert.equal(f.workspace.state.sequence,'CCC');await f.service.recover(f.workspace);assert.equal(f.calls.length,1);
+});
+test('remaining registered workflows use exact prepared inputs once and never accept DNA proposals',async()=>{
+  for(const [action,provider,input] of [
+    ['protein-similarity','embl-ebi-blastp',{sequence:'MPEPTIDEMPEPTIDE',email:'explicit@example.org'}],
+    ['optimization','local-optimizer',{kind:'codon',input:{protein:'MK'}}],
+    ['research','local-research',{kind:'tissue',input:{scenario:'explicit'}}],
+    ['generation','local-generation',{modelId:'owned-model',function:'user research goal'}],
+  ]){
+    const f=fixture();f.workspace.state.models=[{id:'owned-model',status:'complete',inputHash:'original'}];
+    const body={...f.body,action,provider,input,inputHash:computationInputHash(input)};
+    const policy=await f.service.arm(f.workspace,'u',body);assert.equal(f.calls.length,0);input.changed='mutable user draft';await f.service.wait();assert.equal(f.calls.length,1);assert.equal(f.workspace.computationRuns[0].input.changed,undefined);assert.equal(f.workspace.state.sequence,'ATG');
+    if(action==='protein-similarity')assert.equal(f.calls[0].body.consent,true);
+    if(action==='research')assert.equal(f.calls[0].context.runId,policy.activation.requestId);
+    await f.service.recover(f.workspace);assert.equal(f.calls.length,1);assert.ok(f.saved.computationRuns[0].output);
+  }
+});
+test('unknown tool, missing dataset/email, foreign model and changed pinned checkpoint never execute',async()=>{
+  for(const [action,provider,input] of [['optimization','local-optimizer',{kind:'made-up',input:{}}],['research','local-research',{kind:'tissue'}],['protein-similarity','embl-ebi-blastp',{sequence:'MPEPTIDEMPEPTIDE'}],['generation','local-generation',{modelId:'foreign',function:'goal'}]]){
+    const f=fixture();await assert.rejects(f.service.arm(f.workspace,'u',{...f.body,action,provider,input,inputHash:computationInputHash(input)}));assert.equal(f.calls.length,0);assert.equal(f.workspace.computationPolicies,undefined);
+  }
+  const f=fixture();f.workspace.state.models=[{id:'owned',status:'complete',inputHash:'original'}];const input={modelId:'owned',function:'goal'};
+  await f.service.arm(f.workspace,'u',{...f.body,action:'generation',provider:'local-generation',input,inputHash:computationInputHash(input)});f.workspace.state.models[0].inputHash='changed';await f.service.wait();assert.equal(f.calls.length,0);assert.equal(f.workspace.computationPolicies[0].activation.status,'failed');
+});
+test('declared optimization source captures authoritative 100kb context and stays pinned through edits',async()=>{
+  const f=fixture();Object.assign(f.workspace.state,{genome:'hg38',chrom:'chr11',start:20,sequence:'A'.repeat(100000),reference:'C'.repeat(100000)});
+  const input={kind:'motif',input:{sequence:'AAAA',motif:'AAA'}},source={genome:'hg38',chrom:'chr11',start:20,sequenceRevision:sequenceRevision(f.workspace.state).id,ownership:{sequence:'linked'}};
+  const body={...f.body,action:'optimization',provider:'local-optimizer',input,inputHash:computationInputHash(input),context:{workspaceId:f.workspace.id,source}};
+  const policy=await f.service.arm(f.workspace,'u',body);assert.equal(f.calls.length,0);assert.equal(policy.activation.context.sequence.length,100000);assert.equal(policy.activation.context.reference,'C'.repeat(100000));assert.deepEqual(policy.activation.context.sequenceRevision,{id:source.sequenceRevision});
+  f.workspace.state.sequence='TTT';f.workspace.state.chrom='chr2';await f.service.wait();assert.equal(f.workspace.computationRuns[0].context.sequence,'A'.repeat(100000));assert.equal(f.workspace.computationRuns[0].context.chrom,'chr11');assert.deepEqual(f.workspace.computationRuns[0].context.ownership,{sequence:'linked'});
+});
+test('mismatched declared sources reject without scheduling; absent sources remain unanchored',async()=>{
+  for(const changed of [{genome:'wrong'},{chrom:'wrong'},{start:12},{sequenceRevision:'old'}]){
+    const f=fixture();Object.assign(f.workspace.state,{genome:'hg38',chrom:'chr1',start:10});const input={kind:'motif',input:{sequence:'ATG'}};
+    const source={genome:'hg38',chrom:'chr1',start:10,sequenceRevision:sequenceRevision(f.workspace.state).id,...changed};
+    await assert.rejects(f.service.arm(f.workspace,'u',{...f.body,action:'optimization',provider:'local-optimizer',input,inputHash:computationInputHash(input),context:{workspaceId:f.workspace.id,source}}),/no longer matches/);assert.equal(f.calls.length,0);assert.equal(f.workspace.computationPolicies,undefined);
+  }
+  const f=fixture(),input={kind:'motif',input:{sequence:'ATG'}};const policy=await f.service.arm(f.workspace,'u',{...f.body,action:'optimization',provider:'local-optimizer',input,inputHash:computationInputHash(input)});assert.equal(policy.activation.context,null);await f.service.wait();
+  const large=fixture();Object.assign(large.workspace.state,{genome:'hg38',chrom:'chr1',start:0,sequence:'A'.repeat(300000),reference:'A'.repeat(300000)});const source={genome:'hg38',chrom:'chr1',start:0,sequenceRevision:sequenceRevision(large.workspace.state).id};await assert.rejects(large.service.arm(large.workspace,'u',{...large.body,action:'optimization',provider:'local-optimizer',input,inputHash:computationInputHash(input),context:{workspaceId:large.workspace.id,source}}),/512 KB/);assert.equal(large.calls.length,0);
 });

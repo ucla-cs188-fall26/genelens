@@ -35,7 +35,7 @@ export function genomicRunTarget(run,start0,end0,strand='.'){
 }
 export async function restoreComputationManifest(record){
   const module=record.input?.kind||record.action,input=record.input?.input||record.input;
-  const sequence=record.context&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(module);
+  const sequence=typeof record.context?.sequence==='string'&&typeof record.context.genome==='string'&&typeof record.context.chrom==='string'&&Number.isSafeInteger(record.context.start)&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(module);
   const manifest=await createAnalysisRun({module,input,state:record.context,workspaceId:record.workspaceId,scope:sequence?'sequence':'scenario',valueKind:record.action==='research'?'simulated':'predicted'});
   return finishAnalysisRun(manifest,record.status==='completed'?'completed':'failed',{id:record.id,createdAt:new Date(record.createdAt).toISOString(),finishedAt:new Date(record.updatedAt).toISOString(),output:record.output,trigger:record.trigger,error:record.error||null});
 }

@@ -209,6 +209,13 @@ export function progress(models) {
 export async function generate(workspaceId, model, config) {
   if (active)
     throw new Error("A model job is already running. Wait for it to finish.");
+  validateGeneration(model,config);
+  active++;
+  try {
+    return await processJob("generate",checkpointDirectory(workspaceId, model.id),config);
+  } finally { active--; }
+}
+export function validateGeneration(model,config) {
   if (model.status !== "complete")
     throw new Error("Choose a completed training run.");
   if (
@@ -231,16 +238,6 @@ export async function generate(workspaceId, model, config) {
       config.temperature > 2)
   )
     throw new Error("Temperature is 0–2.");
-  active++;
-  try {
-    return await processJob(
-      "generate",
-      checkpointDirectory(workspaceId, model.id),
-      config,
-    );
-  } finally {
-    active--;
-  }
 }
 export function checkpointDirectory(workspaceId, modelId) {
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -155,3 +155,47 @@ Frozen snapshot complete regression and environment-corrected rerun
   desktop/mobile Studio/Immersive. No obvious new shell break; 3D remains primary.
   Other baseline PNG generation stayed inside the temporary snapshot; no main
   baseline replacements needed restoration. Both owned servers exited normally.
+
+Compound recovery acceptance exposed two defects (not waived)
+  Frozen snapshot8141b95, client index-DHwKe_bO / GenomeScene-LfuOwkCa /
+  worker-DHZx1xhm; node_modules and.venv junctions installed before testing.
+  Focused10:8passed/2failed. Report:
+    test-results/v4-focused-DHwKe_bO-8141b95-report.json
+  Passing: both per-layer pause/edit/explicit-run/reload cases; both transcript-
+  paused spliced-primer cases; existing AlphaFold2 cases; dense100kb benchmark;
+  real two-client explicit follow, local-intent pause, reconnect and exact anchor
+  rebase from[10,14)to[11,15) after a collaborator's insertion.
+  Real failure1: two native queued insertions retain the complete local draft;
+  first insertion receives durable acknowledgment only indirectly after HTTP
+  response loss. Journal retries exact ID once, but editor Retry sync compares
+  its original parent against its own acknowledged first edit and cannot apply
+  the remaining second insertion. Full draft is retained but not recoverably synced.
+  Real failure2: overlapping offline proposal creates server conflict correctly,
+  but recovery409 does not refresh workspace conflict metadata. Review dialog
+  shows a local proposal and 'No unresolved proposals', with no server resolution
+  buttons despite a server-side open conflict. Neither failure assertion weakened.
+  These new defects were reported to root for runtime fixes; passing earlier
+  snapshot102 does not imply these newly combined recovery scenarios were covered.
+
+Compound recovery fixes and structure/policy acceptance follow-up
+  Frozen snapshot56889a3, index-CK7NWD2d / GenomeScene-XBAiNVwT /
+  worker-DHZx1xhm; both dependency junctions installed before startup.
+  Corrected focused11/11 passed36.5sec. Exact report:
+    test-results/v4-focused-rerun-CK7NWD2d-56889a3-report.json
+  Both prior compound recovery failures now pass without weakening substantive
+  assertions: own acknowledged prefix reconciles remaining unsaved typing once;
+  overlapping recovered proposal exposes server conflict and deliberate resolution.
+  Follow/local-intent/reconnect exact anchors, per-layer pause/run/reload, and
+  transcript-paused spliced primers also pass.
+  Both layouts verify one immutable consented automatic-policy arming request,
+  no browser job submission, and no policy recreation on panel/layout/reload.
+  This browser fixture checks UI dispatch boundaries; backend execution exact-once
+  behavior is separately tested by the backend suite, not simulated as real compute.
+  Both layouts verify parsed mmCIF same-origin evidence retrieval, retained map
+  reload, export including internal missing residue2 and provenance, and edited
+  protein context becoming reference-only without fabricated genomic correspondence.
+  Initial focused invocation was interrupted after5completed passes while case6
+  waited on a hidden select inside closed details. Approved locator correction
+  uses a CSS aria-label selector to locate the closed policy details; no behavior
+  assertion changed. Main runtime source never used during this snapshot run.
+  No full111-case regression claim is made for this newer build. Servers exited.

@@ -2,6 +2,19 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Current implementation checkpoint: 56889a3, production index-CK7NWD2d /
+GenomeScene-XBAiNVwT / automatic-analysis.worker-DHZx1xhm. Build succeeds;
+379 Node tests pass (371 top-level tests plus nested cases). Browser acceptance
+for this checkpoint is pending; older passing runs do not certify these changes.
+New durable automatic exact-once dispatch supports AF3 and training, persists
+explicit consent/input/provider identity, and survives panel closure/server restart.
+Other eligible tool coverage remains under audit. Compound recovery testing on
+8141b95 exposed two real failures: retry after a lost acknowledgment of the first
+of two edits, and missing conflict controls after journal replay. Fixes are now
+implemented, including exact operation-ID/payload/revision/source lineage; five
+recovery helper tests pass, but unchanged browser reproductions must still pass.
+New structure persistence/export and automatic-policy browser cases are added,
+not yet passing evidence. Full scope and all gates below remain unproven.
 Latest verified integration checkpoint: commit 388d2d7, production
 index-CdeNXRUw / GenomeScene-74w1hM-X / automatic-analysis.worker-D1HslaBS.
 334 Node tests passed. Corrected focused browser run: 13/13 passed, including

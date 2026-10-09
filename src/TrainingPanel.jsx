@@ -16,6 +16,7 @@ import ComputationPolicyControls from './ComputationPolicyControls.jsx';
 import { useSubmissionIdentity } from './use-submission-identity.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import JobMonitoringControls from './JobMonitoringControls.jsx';
+import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
 export default function TrainingPanel({ work, onError, onCreate, readOnly = false }) {
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay':''), key, value);
   const [config, setConfig] = field('config',
@@ -30,6 +31,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     [temperature, setTemperature] = field('temperature', 0);
   const monitored = useWorkspaceJobs(work.id);
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
+  const [generationAuthorization,setGenerationAuthorization]=useState({trigger:'user'});
   const trainingSubmission=useSubmissionIdentity(work.id,'training');
   const models = readOnly ? work.state.models || [] : monitored.models;
   const [cancellingModel,setCancellingModel]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
@@ -86,7 +88,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
           temperature,
         };
       const manifest=await createAnalysisRun({module:'function-to-DNA',input,state:work.state,modelVersion:modelId,outputType:'proposed-sequence'});
-      const generated=await api("/workspaces/" + work.id + "/generate",{...input,computation:{requestId:manifest.id,trigger:'user'}});
+      const generated=await api("/workspaces/" + work.id + "/generate",{...input,computation:{...generationAuthorization,requestId:manifest.id}});
       setResult({...generated,manifest:finishAnalysisRun(manifest,'completed',{output:generated})});
     } catch (e) {
       onError(e.message);
@@ -351,6 +353,9 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
               onChange={(e) => setTemperature(Number(e.target.value))}
             />
           </label>
+          <LocalComputationPolicyControls workspaceId={work.id} action="generation" provider="local-generation"
+            input={modelId?{modelId,function:functionText,maxTokens:100,temperature}:null} readOnly={readOnly || active || pretrainedBusy}
+            onAuthorization={setGenerationAuthorization} onError={onError}/>
           <button
             className="primary"
             disabled={readOnly || !modelId || busy || active || pretrainedBusy}

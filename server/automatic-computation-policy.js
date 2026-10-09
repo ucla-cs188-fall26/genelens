@@ -2,20 +2,20 @@ import crypto from 'node:crypto';
 import {addComputationPolicy,computationInputHash,dispatchComputation} from './computation-policy.js';
 
 export const AUTOMATIC_POLICY_MODE='automatic-exact-once';
-const allowedActions=new Set(['alphafold3','training']);
+const allowedActions=new Set(['alphafold3','training','protein-similarity','optimization','research','generation']);
 function reject(message,status=409){throw Object.assign(new Error(message),{status});}
 
 /** Explicit arming is a durable command, never inferred from a manual policy.
  * No provider work occurs here. Persist this returned policy before scheduling
  * dispatchAutomaticActivation. Inputs remain pinned, even if the document edits. */
-export async function armAutomaticPolicy({workspace,userId,body,persist,now=Date.now()}){
+export async function armAutomaticPolicy({workspace,userId,body,persist,now=Date.now(),maxContextBytes=65536}){
   if(body.confirmAutomatic!==true||body.consent!==true)reject('Explicit immediate-execution confirmation and computation/transmission consent are required.',400);
   if(!allowedActions.has(body.action))reject('This action has no registered automatic exact-input workflow.',400);
   if(!body.input||typeof body.input!=='object'||Array.isArray(body.input))reject('A complete prepared input snapshot is required.',400);
   const input=structuredClone(body.input),inputHash=computationInputHash(input);
   if(body.inputHash!==inputHash)reject('Prepared input does not match the explicitly authorized hash.',400);
   if(JSON.stringify(input).length>2_000_000)reject('Automatic prepared input exceeds the 2 MB limit.',400);
-  if(JSON.stringify(body.context||null).length>65536)reject('Automatic source context exceeds the 64 KB provenance limit.',400);
+  if(Buffer.byteLength(JSON.stringify(body.context||null))>Math.min(maxContextBytes,524288))reject(`Automatic source context exceeds the ${Math.min(maxContextBytes,524288)/1024} KB provenance limit.`,400);
   const policy=addComputationPolicy(workspace,userId,{name:body.name,action:body.action,provider:body.provider,inputHash,maxRuns:1,maxConcurrent:1,expiresAt:body.expiresAt},now);
   policy.mode=AUTOMATIC_POLICY_MODE;
   policy.activation={id:crypto.randomUUID(),requestId:crypto.randomUUID(),status:'armed',armedAt:now,input,context:structuredClone(body.context||null),consent:{granted:true,at:now,userId},interpretation:'One immutable prepared input; no DNA proposal acceptance and no automatic reactivation.'};

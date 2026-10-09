@@ -36,6 +36,7 @@ import { discoverGuides, primerCandidates } from "./optimization.js";
 import {
   startTraining,
   validateTraining,
+  validateGeneration,
   cancelTraining,
   progress,
   generate,
@@ -571,7 +572,14 @@ app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (
   await save({ workspaceIds: [w.id] }); res.json({ workspace: data(w) });
 });
 app.get("/api/organisms", (req, res) => res.json(organisms));
-const automaticPolicyService=createAutomaticPolicyService({getUser:id=>db.users[id],config:alphaFoldConfig,submitAlphaFold:submitAlphaFoldJob,validateTraining,persist:id=>save({workspaceIds:[id]}),train:async(w,user,input)=>{
+const automaticPolicyService=createAutomaticPolicyService({getUser:id=>db.users[id],config:alphaFoldConfig,submitAlphaFold:submitAlphaFoldJob,validateTraining,validateGeneration,persist:id=>save({workspaceIds:[id]}),
+  submitProtein:(w,body,userId,persist)=>{
+    const activeCount=Object.values(db.workspaces).reduce((count,item)=>count+(item.proteinSearchJobs||[]).filter(job=>!['completed','failed'].includes(job.status)).length,0);
+    if(activeCount>=30)throw Object.assign(new Error('Thirty protein searches are already active on this server.'),{status:429});
+    return submitProteinSearch(w,body,userId,persist);
+  },solve:executeSolver,research:runResearch,generate:async(w,user,model,input)=>{
+    const result=await generate(w.id,model,input);await recordModelEvent(w,user,'generation',{...result,modelId:model.id});return result;
+  },train:async(w,user,input)=>{
   const created=await startTraining(w.id,input,completed=>recordModelEvent(w,user,'training',completed),update=>{if(reconcileComputationJob(w,update))save({workspaceIds:[w.id]}).catch(error=>console.error('Could not persist automatic training progress:',error.message));});
   await recordModelEvent(w,user,'training',{...created,status:'loading'});return {...created,status:'loading'};
 }});

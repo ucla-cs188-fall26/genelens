@@ -7,7 +7,7 @@ export default function ComputationPolicyControls({ workspaceId, action, provide
   const key=canonicalInput(input);
   const [automatic,setAutomatic]=useState(false);
   const identity=`${workspaceId}:${action}:${provider}`,identityRef=useRef(identity);identityRef.current=identity;
-  const automaticSupported=['alphafold3','training'].includes(action);
+  const automaticSupported=['alphafold3','protein-similarity','training','optimization','research','generation'].includes(action);
   async function refresh(){ const data=await api(`/workspaces/${workspaceId}/computation-policies`);if(identityRef.current===identity)setPolicies(data.policies); }
   useEffect(()=>{let alive=true;setHash(null);inputHash(input).then(value=>{if(alive)setHash(value);});return()=>{alive=false;};},[key]);
   useEffect(()=>{setPolicies([]);setSelected('');setAutomatic(false);setBusy(false);onAuthorization({trigger:'user'});refresh().catch(error=>{if(identityRef.current===identity)onError(error.message);});},[identity]);

@@ -1,9 +1,13 @@
 import {armAutomaticPolicy,dispatchAutomaticActivation,recoverAutomaticPolicies} from './automatic-computation-policy.js';
-import {buildAlphaFold3} from '../shared/alphafold.js';
+import {buildAlphaFold3,normalizeSequence} from '../shared/alphafold.js';
+import {tools} from '../shared/examples.js';
+import {computationInputHash} from './computation-policy.js';
+import {sequenceRevision} from '../shared/coordinate-model.js';
 const reject=(message,status=409)=>{throw Object.assign(new Error(message),{status});};
 /** Server-owned execution: no panel lifecycle or mutable draft participates. */
-export function createAutomaticPolicyService({getUser,config,submitAlphaFold,train,validateTraining,persist}) {
-  function validate(workspace,userId,action,provider,input){
+export function createAutomaticPolicyService({getUser,config,submitAlphaFold,train,validateTraining,submitProtein,solve,research,generate,validateGeneration,persist}) {
+  const modelIdentity=model=>computationInputHash({id:model.id,inputHash:model.inputHash??null,manifest:model.manifest??null,baseModel:model.baseModel??null,completedAt:model.completedAt??null});
+  function validate(workspace,userId,action,provider,input,context=null){
     if(!getUser(userId)||!workspace.members.includes(userId)||(workspace.owner!==userId&&workspace.roles?.[userId]==='viewer'))reject('Automatic policy owner is no longer authorized to compute in this workspace.');
     if(action==='alphafold3'){
       const current=config();
@@ -12,21 +16,48 @@ export function createAutomaticPolicyService({getUser,config,submitAlphaFold,tra
     }else if(action==='training'){
       if(provider!=='local-training')reject('Automatic training requires the local-training provider.',400);
       try{validateTraining(input);}catch(error){reject(error.message,400);}
+    }else if(action==='protein-similarity'){
+      if(provider!=='embl-ebi-blastp'||typeof submitProtein!=='function')reject('Protein search adapter is unavailable.',503);
+      const sequence=normalizeSequence(input?.sequence,'protein');
+      if(sequence.length<10||sequence.length>10000||typeof input.email!=='string'||input.email.trim().length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()))reject('Protein search needs 10–10,000 amino acids and an explicit valid contact email.',400);
+    }else if(action==='optimization'||action==='research'){
+      if(provider!==(action==='optimization'?'local-optimizer':'local-research')||typeof(action==='optimization'?solve:research)!=='function')reject('Requested automatic computation adapter is unavailable.',503);
+      const kinds=action==='optimization'?tools.map(tool=>tool[0]):['rare','tissue','nanopore'];
+      if(!kinds.includes(input?.kind)||!input.input||typeof input.input!=='object'||Array.isArray(input.input))reject('Provide a registered tool and its explicit prepared dataset object.',400);
+    }else if(action==='generation'){
+      if(provider!=='local-generation'||typeof generate!=='function'||typeof validateGeneration!=='function')reject('Generation adapter is unavailable.',503);
+      const model=workspace.state.models?.find(model=>model.id===input?.modelId);
+      if(!model)reject('The prepared generation model does not belong to this workspace.',404);
+      try{validateGeneration(model,input);}catch(error){reject(error.message,400);}
+      if(context?.automaticModelIdentity&&context.automaticModelIdentity!==modelIdentity(model))reject('The explicitly prepared generation model identity has changed.');
     }else reject('No automatic adapter is registered for this action.',400);
   }
-  async function execute({workspace,policy,input,userId,consent}){
-    validate(workspace,userId,policy.action,policy.provider,input);
+  async function execute({workspace,policy,input,userId,consent,context}){
+    if(policy.action==='generation'&&!context?.automaticModelIdentity)reject('Prepared generation model provenance is missing.');
+    validate(workspace,userId,policy.action,policy.provider,input,context);
     if(consent!==true)reject('Automatic execution consent is absent.',400);
     if(policy.action==='alphafold3')return submitAlphaFold(workspace,{input:input.input,consent:true},userId,()=>persist(workspace.id));
+    if(policy.action==='protein-similarity')return submitProtein(workspace,{...input,consent:true},userId,()=>persist(workspace.id));
+    if(policy.action==='optimization')return solve(input.kind,input.input);
+    if(policy.action==='research')return research(input.kind,input.input,{workspaceId:workspace.id,runId:policy.activation.requestId});
+    if(policy.action==='generation')return generate(workspace,getUser(userId),workspace.state.models.find(model=>model.id===input.modelId),input);
     return train(workspace,getUser(userId),input);
   }
   const pending=new Map();
+  function preparedBody(workspace,body){
+    if(body.action==='generation')return {body:{...body,context:{...body.context,automaticModelIdentity:modelIdentity(workspace.state.models.find(model=>model.id===body.input.modelId))}}};
+    const source=body.context?.source;
+    if(body.action!=='optimization'||!source)return {body};
+    const state=workspace.state,revision=sequenceRevision(state);
+    if(body.context.workspaceId!==workspace.id||source.genome!==state.genome||source.chrom!==state.chrom||source.start!==state.start||source.sequenceRevision!==revision.id)reject('Declared optimization source no longer matches the workspace identity and sequence revision. Relink the prepared input.',409);
+    return {maxContextBytes:524288,body:{...body,context:{workspaceId:workspace.id,genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,reference:state.reference??null,sequenceRevision:{id:revision.id},sourceVersion:state.sourceVersion??null,ownership:structuredClone(source.ownership??body.context.ownership??null)}}};
+  }
   function schedule(workspace,policy){
     const key=workspace.id+':'+policy.id;if(pending.has(key))return pending.get(key);
     const task=new Promise(resolve=>setImmediate(resolve)).then(()=>dispatchAutomaticActivation({workspace,policy,persist:()=>persist(workspace.id),execute})).catch(error=>({status:policy.activation.status,error:error.message})).finally(()=>pending.delete(key));pending.set(key,task);return task;
   }
   return {
-    async arm(workspace,userId,body){validate(workspace,userId,body.action,body.provider,body.input);const policy=await armAutomaticPolicy({workspace,userId,body,persist:()=>persist(workspace.id)});schedule(workspace,policy);return policy;},
+    async arm(workspace,userId,body){validate(workspace,userId,body.action,body.provider,body.input);const prepared=preparedBody(workspace,body);const policy=await armAutomaticPolicy({workspace,userId,...prepared,persist:()=>persist(workspace.id)});schedule(workspace,policy);return policy;},
     recover:workspace=>recoverAutomaticPolicies({workspace,persist:()=>persist(workspace.id),execute}),
     wait:()=>Promise.all([...pending.values()]),
   };

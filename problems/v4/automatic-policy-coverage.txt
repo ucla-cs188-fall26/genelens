@@ -1,0 +1,40 @@
+Automatic exact-input computation coverage (v4 AUT17/21/23, section9.3, AC44)
+
+All existing authoritative computation providers support explicit automatic arming:
+alphafold3 / configured-af3: {input: prepared AF3 fields, providerIdentity}
+training / local-training: existing training configuration with explicit pairs
+protein-similarity / embl-ebi-blastp: {sequence, email}
+optimization / local-optimizer: {kind, input: tool-specific prepared dataset}
+research / local-research: {kind, input: explicit scenario/dataset}
+generation / local-generation: {modelId, function, maxTokens?, temperature?, ...}
+
+POST the existing computation-policies endpoint with mode automatic-exact-once,
+named action/provider, exact input SHA-256, consent true, confirmAutomatic true,
+expiry and optional bounded context. Each activation owns one fixed request ID,
+one-run budget and one concurrency slot. Durable arm precedes server scheduling.
+No navigation, preparation, panel mount, layout change or edit creates activation.
+
+Authoritative checks at arm and dispatch: membership/role, matching provider,
+input hash/consent, expiry/revocation/budget, registered tool, prepared input object.
+Detailed optimization/research scientific schemas remain validated by their existing
+adapters during execution; preparation never runs a solver to claim validation.
+Protein transmission always includes explicit consent and email, using existing
+workspace/global throttles. AF3 backend identity is pinned. Generation pins the
+owned completed model's ID/input hash/manifest/base model/completion identity in
+server-derived activation context and rejects changes before execution.
+
+Optimization covers all17 registered optimizer kinds. Research covers rare/tissue/
+nanopore without fabricating missing scientific inputs. Research cancellation uses
+the fixed activation request ID scoped to its originating workspace. Results are
+immutable ledger outputs; generation adds only an existing result record, never
+accepts generated DNA. Manual submission and manual named policies remain available.
+
+Startup resumes only previously armed activations; unknown/reserved previous
+outcomes do not acquire new identities or cause another scientific request. Policy
+GET summaries omit prepared inputs/context; run records preserve original data.
+
+Tests: automatic-policy-routes checks explicit route consent, off-panel execution,
+all added adapters, no DNA mutation, durable results, no repeat recovery, invalid
+tools/inputs, membership/provider changes and changed generation checkpoint identity.
+Core tests cover concurrent subscribers, exact activation/request IDs, immutable
+inputs, expiry/revocation, reservation recovery, ambiguous outcomes and persistence.

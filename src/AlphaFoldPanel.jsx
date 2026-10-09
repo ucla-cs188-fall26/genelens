@@ -25,6 +25,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
   useEffect(()=>{if(!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId).map(item=>[item.record.entryId,item.record])).values()]);},[structureEvidence]);
   useEffect(()=>{let active=true;setStructureEvidence(work.structureEvidence||[]);if(!readOnly)api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active)onError(error.message);});return()=>{active=false;};},[work.id,readOnly]);
   const [authorization,setAuthorization]=useState({trigger:'user'});
+  const [searchAuthorization,setSearchAuthorization]=useState({trigger:'user'});
   const afSubmission=useSubmissionIdentity(work.id,'alphafold3'), searchSubmission=useSubmissionIdentity(work.id,'protein-similarity');
   const monitored = useWorkspaceJobs(work.id);
   const jobs = monitored.jobs, searchJobs = monitored.similarity;
@@ -90,9 +91,10 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
       <label className="field-label" htmlFor="af-email">Email required by EMBL-EBI</label>
       <input id="af-email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
       <label><input type="checkbox" checked={searchConsent} onChange={e => setSearchConsent(e.target.checked)} /> Send this protein sequence and email to EMBL-EBI for BLAST.</label>
-      <button disabled={busy || readOnly || !searchConsent} onClick={() => run(async () => {
-        const payload={sequence:protein,email,consent:searchConsent};
-        try { await api(base + "/similarity", {...payload,computation:searchSubmission.begin(payload)}); searchSubmission.acknowledged(); }
+      <ComputationPolicyControls workspaceId={work.id} action="protein-similarity" provider="embl-ebi-blastp" input={{sequence:protein,email}} readOnly={readOnly} consentGranted={searchConsent} onAuthorization={setSearchAuthorization} onError={onError}/>
+      <button disabled={busy || readOnly || (!searchConsent && !searchAuthorization.policyId)} onClick={() => run(async () => {
+        const payload={sequence:protein,email};
+        try { await api(base + "/similarity", {...payload,consent:searchConsent||Boolean(searchAuthorization.policyId),computation:searchSubmission.begin(payload,searchAuthorization)}); searchSubmission.acknowledged(); }
         catch(error){searchSubmission.rejected(error);throw error;}
         finally { await workspaceJobs.refresh(work.id); }
       })}>Find similar proteins</button>

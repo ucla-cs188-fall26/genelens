@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {parseImport} from '../shared/import-format.js';
 import {parseStructureCoordinates} from '../shared/structure-coordinates.js';
+import {inputHash} from '../shared/analysis-run.js';
 
 const cif=`data_fixture
 loop_
@@ -45,6 +46,8 @@ async function fixture(page){
     else if(path==='/api/organisms'||path.endsWith('/chromosomes'))data=[];
     else if(path==='/api/workspaces')data=[work];
     else if(path==='/api/alphafold/config')data={configured:true,providerIdentity:'fixture-af3'};
+    else if(path.endsWith('/models'))data=[{id:'completed-fixture-model',status:'complete',createdAt:'2026-10-09T00:00:00Z',metrics:{steps:1,trainableParameters:8,trainLoss:1,validationLoss:null,losses:[1]},files:[]}];
+    else if(path==='/api/research/artifacts'||path==='/api/guides')data=[];
     else if(path==='/api/alphafold/database/P12345')data=[record];
     else if(path.endsWith('/structure-evidence')){
       if(post){const evidence={id:'coordinates-1',record,coordinateMap,coordinateMapHash:'2'.repeat(64),content:'parsed-coordinate-map-bundled',origin:{revision:work.revision,genome:'custom',chrom:'synthetic',start0:0,sequenceHash:'3'.repeat(64)},omissionReason:null};work.structureEvidence=[evidence];data={coordinateMap,evidence};}
@@ -64,7 +67,7 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: automatic policy arming 
   await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}).click();
   await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
   await page.locator('#af-sequence').fill('GATTACA');
-  const policy=page.locator('.computation-policy').filter({has:page.getByRole('combobox',{name:'alphafold3 authorization'})});
+  const policy=page.locator('.computation-policy').filter({has:page.locator('[aria-label="alphafold3 authorization"]')});
   await policy.locator('summary').click();
   await policy.getByRole('textbox',{name:'Policy name',exact:true}).fill('One deliberate fixture run');
   await policy.getByRole('checkbox',{name:/Automatically execute this exact prepared input ONCE/}).check();
@@ -82,6 +85,51 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: automatic policy arming 
   expect(requests.filter(request=>request.path.endsWith('/computation-policies'))).toHaveLength(1);
   expect(requests.filter(request=>request.path.endsWith('/alphafold/jobs'))).toHaveLength(0);
   expect(errors).toEqual([]);
+});
+
+const additionalPolicies=[
+  {action:'optimization',provider:'local-optimizer',panel:'Optimization studio'},
+  {action:'research',provider:'local-research',panel:'Research prototypes'},
+  {action:'generation',provider:'local-generation',panel:'Inverse design lab'},
+  {action:'protein-similarity',provider:'embl-ebi-blastp',panel:'AlphaFold'},
+];
+for(const mode of ['Studio','Immersive'])for(const scenario of additionalPolicies)test(`${mode}: ${scenario.action} automatic policy captures exact prepared input only after consented arming`,async({page})=>{
+  const {requests,policies,work,errors}=await fixture(page),original=work.state.sequence;
+  const layouts=page.getByRole('group',{name:'Workspace layout'});
+  await layouts.getByRole('button',{name:mode,exact:true}).click();
+  await page.getByRole('button',{name:scenario.panel,exact:true}).click();
+  let expected;
+  if(scenario.action==='optimization'){
+    await page.getByRole('button',{name:'Motif detection',exact:true}).click();
+    expected={kind:'motif',input:{sequence:'GAATTC',pattern:'GAATTC'}};
+    await page.locator('#solver-input').fill(JSON.stringify(expected.input));
+  }else if(scenario.action==='research'){
+    expected={kind:'rare',input:JSON.parse(await page.locator('#research-input').inputValue())};
+  }else if(scenario.action==='generation'){
+    await page.getByRole('combobox',{name:'Trained model',exact:true}).selectOption('completed-fixture-model');
+    await page.getByRole('textbox',{name:'Desired function',exact:true}).fill('Synthetic acceptance candidate');
+    await page.getByRole('spinbutton',{name:'Generation temperature',exact:true}).fill('0.3');
+    expected={modelId:'completed-fixture-model',function:'Synthetic acceptance candidate',maxTokens:100,temperature:0.3};
+  }else{
+    await page.locator('#af-protein').fill('MGA');await page.locator('#af-email').fill('scientist@example.org');
+    expected={sequence:'MGA',email:'scientist@example.org'};
+  }
+  const policy=page.locator('.computation-policy').filter({has:page.locator(`[aria-label="${scenario.action} authorization"]`)});
+  await policy.locator('summary').click();
+  await policy.getByRole('textbox',{name:'Policy name',exact:true}).fill(`${scenario.action} exact input`);
+  await policy.getByRole('checkbox',{name:/Automatically execute this exact prepared input ONCE/}).check();
+  await expect(policy.getByRole('button',{name:'Arm one immediate automatic run'})).toBeDisabled();
+  expect(requests.filter(request=>!request.path.endsWith('/events'))).toEqual([]);
+  const consent=page.getByRole('checkbox',{name:scenario.action==='protein-similarity'?/Send this protein sequence and email/:new RegExp(`Authorize local ${scenario.action} computation`)});
+  await consent.check();await policy.getByRole('button',{name:'Arm one immediate automatic run'}).click();
+  await expect.poll(()=>policies.length).toBe(1);
+  expect(policies[0]).toMatchObject({action:scenario.action,provider:scenario.provider,mode:'automatic-exact-once',confirmAutomatic:true,consent:true,maxRuns:1,input:expected,inputHash:await inputHash(expected)});
+  await page.getByRole('button',{name:'Close tool panel'}).click();
+  await layouts.getByRole('button',{name:mode==='Studio'?'Immersive':'Studio',exact:true}).click();
+  await page.reload();await page.getByRole('button',{name:scenario.panel,exact:true}).click();
+  await policy.locator('summary').click();await expect(policy).toContainText('automatic activation dispatched');
+  expect(requests.filter(request=>!request.path.endsWith('/events'))).toHaveLength(1);
+  expect(work.state.sequence).toBe(original);expect(errors).toEqual([]);
 });
 
 for(const mode of ['Studio','Immersive'])test(`${mode}: same-origin structure evidence survives reload, exports missing coordinates, and rejects changed protein correspondence`,async({page})=>{

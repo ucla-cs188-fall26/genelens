@@ -1,0 +1,27 @@
+VCF variant-consequence adapter,2026-10-09
+Primary specification: https://samtools.github.io/hts-specs/VCFv4.5.pdf
+Version4.5,25Feb2026,e821e4f. Reviewed GT/PS definitions,sections1.6.2/2.
+
+Coordinates: literal REF allele length from1-based POS is converted once into
+zero-based half-open reference intervals. Assembly is an explicit user choice.
+Original VCF columns, sample GT/PS values, sample identity and source fingerprint
+are preserved. REF mismatches are review items; no replacement reference inferred.
+
+GT allele0 selectsREF;positive indexes select declaredALT. Missing alleles remain
+unresolved. Complete pipe phasing plus PS composes only matching source/sample/
+phase-set/ploidy/haplotype-slot records at the same validated contig. Following
+the VCF-defined convention, fullyphasedGT with noPS FORMATfield uses a shared
+same-source/sample/contig default phase set. PS present but missing does not.
+Unphased GT ignoresPS. Mixed phasing and PSL have explicit limited-support review;
+their alleles stay separate rather than fabricating full linked haplotypes.
+Symbolic/breakend/spanning-deletion/ambiguous alleles remain review records.
+
+Normalized consequence input is capped100 variants,50transcripts,200returned
+interpretations and100kb constructed template. No import or analysis mutates DNA.
+Existing deliberately constructed edits are not silently combined with imported
+alternatives; interpretations use the pinned immutable reference baseline.
+A malformed/reference-mismatching member blocks a partial phased group from
+being reported as complete. Overlapping alternate intervals require an explicit
+joint normalized allele. CDS reading-frame phase and genotype haplotype phase
+are distinct fields. Local codon/splice results are annotation-based, not proven
+expression, phenotype, or functional effects.
