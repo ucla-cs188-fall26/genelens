@@ -1,5 +1,17 @@
 Draft retention subphase diagnostic, 2026-10-09
 
+Pending new checkpoint: codec attribution now optionally emits fixed begin/end
+pairs for prepareEditorDraftBody, canonical serialization, UTF8 encoding,
+SHA256 plus hex, and final envelope serialization/size/depth validation. Storage
+passes an observer only when the existing PHASE flag is enabled. Failure-isolated
+labels contain no DNA, keys, source props or encoded bytes. No stage is repeated;
+failed stages have no invented end. Disabled storage reads no clock. Existing
+1000-per-type bound is unchanged: each successful edit adds10 trigger entries,
+so dropped counts must be checked before using a full-session attribution.
+Focused diagnostic/codec/storage/phase28 tests pass147.3339ms, including exact
+wire/status/error parity, no-clock disabled path and bounded callback failures.
+No new browser measurement or optimization claim at this handoff.
+
 Runtimec89fcc1 adds six fixed opt-in PHASE trigger labels around storage
 read/ownership comparison, compact codec encoding and storage write. The
 synchronous order, exact persisted bytes and recovery behavior are unchanged.
