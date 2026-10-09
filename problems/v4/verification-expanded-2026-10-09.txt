@@ -1357,3 +1357,29 @@ Bridge/full-ack phase marker checkpoint 3b00964 (functional)
   legacy-full-snapshot samples. Neither quiet mode establishes AUT42 completion.
   No CPU profiler launched; no retries/assertion changes; all runners terminated
   before quiet clearance ended. Source, protocol identities and raw reports kept.
+
+Edit-only copy-on-write checkpoint328f7b8
+  Exact328f7b8 archive + index-Bop_MjCi / GenomeScene-Dx_TNWAc /
+  TrainingPanel-BljLKrGM / worker-C293VYb6. Root693Node tests pass4469.9036ms,
+  build19.71seconds. FocusA27444 passes11/11 in29.1s (collaborativeundo4,
+  compound3, orientation4); fresh-serverFocusB43509 passes19/19 in35.3s
+  (compactrecovery8, longselection11). No failures/retries/fixture changes.
+    test-results/v4-cowfocusA-Bop_MjCi-328f7b8-report.json
+    test-results/v4-cowfocusB-Bop_MjCi-328f7b8-report.json
+  Quiet production-compact native80644 sampling1pass14.6s; strictgateEXIT1:
+  typing Studio64ms upper68 / Immersive128ms upper132 fails50ms, dockpass.
+  Quiet production-compact schema57565 sampling1pass57.3s;100validwindows.
+  Feedback69.2/64.9ms passes100ms, editRAF0.900000/0.918644 fails0.95 both.
+  Standalone localgateEXIT1 confirmed separately after metadata extraction.
+  Diagnostic flags all unset for both. Actual IrisXeD3D11. Protocol flags,
+  event/revision response shape and zero fallbackGETs recorded. Mocked compact
+  responses are not real-server latency. Legacy mode results not substituted.
+    test-results/v4-nativecompact-Bop_MjCi-328f7b8-report.json
+    test-results/v4-schemacompact-Bop_MjCi-328f7b8-report.json
+  Root requested separate compact native PHASE diagnostic12888: sampling1pass
+  14.7s, attributionComplete=true, incomplete=false. Native160calls and runtime
+  render966/commit651/trigger403/worker39; no drops/errors. Other diagnostic
+  flags unset. Instrumented data only, never quiet acceptance. Quiet window
+  ended after terminal; proven model-copy reduction does not establish typing
+  improvement. All reports/source/assets preserved, user PNGs untouched.
+    test-results/v4-compactphase-Bop_MjCi-328f7b8-report.json
