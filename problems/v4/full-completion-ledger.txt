@@ -2,6 +2,20 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Latest runtime7931c9c: index-yAQDmdjC / GenomeScene-6Q3WYujz /
+worker-C9rzXCfa; production build succeeds and428 Node tests pass.
+Adds exact imported draft text preservation and responsive mobile header height;
+new compound layout-history/arrangement and mobile bounds cases await browser
+execution along with the54 automatic/gesture/tool cases on this frozen runtime.
+Preceding ea941be focused52 completed50pass/2fail: delayed responses preserved
+imported values but reformatted raw text. Exact assertions retained;7931c9c fixes
+the formatter path. No latest clean full-browser claim is made.
+Quiet ea941be native benchmark using22f451e measurement script completed40/40
+finite feedback samples,0timeouts,40edits: Studio/Immersive p95130.8/126.8ms
+MISS100ms, RAFp9533.4ms MISS33ms proxy. Actual Intel IrisXe D3D11;
+workerp9535ms,0scientific submissions/errors/interaction rescans. No concurrent
+build/profile; visible acknowledgment/presented frames remain unmeasured.
+
 Current implementation checkpoint ea941be builds as index-CLk4RyDH /
 GenomeScene-0WE-Bfc0 / worker-C9rzXCfa;426 Node tests passed before the
 additional malformed-draft import guard. It includes source-version provenance,
