@@ -22,6 +22,17 @@ delivery is missing; unsupported APIs are explicit. Percentiles are observed-onl
 and the overall target remains inconclusive unless all ten samples are observed.
 Functional completeness fails independently of latency target verdict.
 
+Explicit budget gate (run after collecting quiet, uninstrumented observations):
+node problems/v4/check-event-timing-budget.mjs <Playwright-report.json>
+The command also accepts the extracted event-timing-observations attachment.
+It exits1 on missing observations, incomplete/censored/untrusted samples,
+instrumentation, workload errors or p95 whose upper rounding bound is not<50ms.
+Every observation in a report is checked; a faster retry cannot hide a failure.
+This is the discrete-acknowledgment gate only, not all of AC42. Keep the sampling
+test separate so a failed budget still preserves complete diagnostic evidence.
+On b193120's quiet report the gate exits1 for keyboard88/152ms as expected;
+its four independent unit tests pass. The acceptance target is still unmet.
+
 Visible assertions establish the requested state exists, but their Playwright
 round-trip timing is NOT the measured latency. Event Timing does not prove that
 specific state reached a physical display, nor completion of asynchronous motif

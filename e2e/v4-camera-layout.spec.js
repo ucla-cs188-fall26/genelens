@@ -19,8 +19,16 @@ test('rotated off-center base retains pose, locus and selection across layouts a
   for(const [name,width,height,dockHeight] of [['Studio',1440,1000,28],['Immersive',1280,900,40],['Studio',1100,800,28]]){
     await page.setViewportSize({width,height});await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name,exact:true}).click();
     await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',name.toLowerCase());
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const snapshot=await canvas.evaluate((node,point)=>{const detail={point};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return detail.snapshot;},point),bounds=await canvas.boundingBox();
+    // DOM layout, ResizeObserver and the renderer commit are asynchronous.
+    // Read both in one browser task, retaining the exact precision assertions.
+    // Former two-RAF sampling caught 1100/708 before final Studio 1100/670.
+    let measurement;
+    await expect.poll(async()=>{
+      measurement=await canvas.evaluate((node,point)=>{const detail={point};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const rect=node.getBoundingClientRect();return {snapshot:detail.snapshot,bounds:{width:rect.width,height:rect.height}};},point);
+      const {snapshot,bounds}=measurement,offset=snapshot?.viewOffset;
+      return !!snapshot&&bounds.width>0&&bounds.height>0&&Math.abs(snapshot.aspect-bounds.width/bounds.height)<.0000005&&offset?.fullWidth===bounds.width&&offset?.fullHeight===bounds.height&&Math.abs(offset.offsetY-bounds.height*dockHeight/200)<.0000005;
+    },{timeout:2000,message:'Camera projection and dock offset must settle to current canvas dimensions'}).toBe(true);
+    const {snapshot,bounds}=measurement;
     expect(snapshot).toBeTruthy();snapshot.position.forEach((value,index)=>expect(value).toBeCloseTo([8,5,24][index],8));snapshot.target.forEach(value=>expect(value).toBeCloseTo(0,8));
     const expectedQ=expectedCamera.quaternion.toArray(),dot=snapshot.quaternion.reduce((sum,value,index)=>sum+value*expectedQ[index],0);expect(Math.abs(dot)).toBeCloseTo(1,8);expect(snapshot.aspect).toBeCloseTo(bounds.width/bounds.height,6);
     expectedCamera.aspect=bounds.width/bounds.height;expectedCamera.setViewOffset(bounds.width,bounds.height,0,bounds.height*dockHeight/200,bounds.width,bounds.height);expectedCamera.updateProjectionMatrix();

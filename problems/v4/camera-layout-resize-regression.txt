@@ -1,0 +1,22 @@
+Camera/layout resize regression, 2026-10-09
+
+Original frozen b193120 partition4 failure:
+test-results/v4-full2-Dkkn1dye-b193120-part4-report.json
+e2e/v4-camera-layout.spec.js expected 1100/670 = 1.6417910447761195,
+received 1100/708 = 1.5536723163841808 after viewport resize and two RAFs.
+Pose/quaternion checks passed before the aspect assertion.
+
+Installed @react-three/fiber/dist/react-three-fiber.esm.js configures useMeasure
+with scroll debounce50, resize0. Installed react-use-measure/dist/index.js
+registers ResizeObserver with the scroll-debounced callback, not the separate
+window-resize callback. A subsequent layout-only height change therefore can
+retain the previous measured height for50ms. Two RAFs do not guarantee expiry.
+This is evidence of transient stale projection, not permanent camera corruption.
+
+Workspace runtime fix explicitly uses zero debounce for both Canvas measurement
+callbacks. Browser regression reads camera diagnostics and DOM rect atomically
+and polls at most2s for exact aspect and dock offset consistency. All original
+position/quaternion/target/projection/selection/canvas identity assertions remain.
+No blind sleep or tolerance increase. Browser execution remains required; node
+unit tests cannot establish ResizeObserver/React/renderer scheduling behavior.
+Frozen browser snapshots are unaffected by these workspace edits.
