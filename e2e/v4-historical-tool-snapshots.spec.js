@@ -14,7 +14,19 @@ for(const layout of ['Studio','Immersive'])for(const {id:kind,family} of registr
   const dataset=structuredClone(family==='optimization'?examples[kind]:researchExamples[kind]);
   const earlyInput={...dataset,historicalFixture:'Explicit early saved dataset'},lateInput={...structuredClone(dataset),historicalFixture:'Explicit later saved dataset'};
   if(kind==='motif'){Object.assign(earlyInput,{sequence:'AACCAA',pattern:'AA'});Object.assign(lateInput,{sequence:'CCGGCC',pattern:'CC'});}
-  const result=tag=>({status:tag,fixtureLabel:`Stored ${kind} UI output; not executed`,selected:[],matches:[],count:0,...(family==='research'?{metrics:{marker:tag,expected_benefit:tag==='recorded-early'?17:29},monthly:[],groups:[]}:{} )});
+  const result=tag=>{
+    const early=tag==='recorded-early',specialized={
+      codon:{sequence:early?'ATGGCTTAA':'ATGGCCTAA'},assembly:{sequence:early?'ACGTTGCAGGATTCCGA':'ACGTTGCAGGATTCCGT'},
+      motif:{pattern:early?'AA':'CC',hits:[{start:0,end:2,strand:'+',sequence:early?'AA':'CC'}]},
+      ancestry:{scores:[{population:'Explicit fixture population',relativeLikelihood:early?0.4:0.6}]},
+      haplotype:{haplotypes:['001100','110011']},breeding:{route:[{parents:['Parent-A','Parent-B'],offspring:tag}]},
+      metabolic:{fluxes:{fixtureReaction:early?0:1}},regulatory:{interventions:[],trajectory:[{fixture:early?0:1}]},
+      rare:{metrics:{expected_benefit:early?17:29},monthly:[],groups:[],allocations:[]},
+      tissue:{metrics:{expected_detection:early?0.2:0.3},per_gene:{GENE1:early?0.2:0.3}},
+      nanopore:{metrics:{information_gain:early?0.1:0.2},reads:[],breakpoint_coverage:[]},
+    };
+    return {status:'completed',feasible:true,marker:tag,fixtureLabel:`Stored ${kind} UI output; not executed`,assumptions:'Explicit stored UI fixture, not biological or solver validation.',...(specialized[kind]||{selected:[]}),...(family==='research'?{method:'Stored UI fixture',data_source:'explicit simulated dataset'}:{solver:'Stored UI fixture'})};
+  };
   const initial=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'historical',start:0,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks:[]}});initial.view={...initial.view,center:60,span:72};
   const event=(type,payload,revision)=>({id:`historical-event-${revision}`,type,payload,revision,time:revision*100,userId:user.id});
   const events=[event('view',{panel},1),event(eventType,{kind,input:earlyInput,result:result('recorded-early')},2),event(eventType,{kind,input:lateInput,result:result('recorded-late')},3),event('view',{panel:'history'},4)];
@@ -35,6 +47,7 @@ for(const layout of ['Studio','Immersive'])for(const {id:kind,family} of registr
     await slider.fill(String(revision));await expect(page.getByRole('region',{name:'Historical playback'})).toContainText(`Revision ${revision}`);
     await expect(input).toHaveValue(JSON.stringify(inputValue,null,2));await expect(input).toHaveAttribute('readonly','');
     await expect(page.locator('.run-solver')).toBeDisabled();
+    await expect(page.locator('.solver-status')).toContainText('completed');
     await expect(page.getByText('future-ledger',{exact:false})).toHaveCount(0);
     const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:exportName,exact:true}).click();const download=await downloadPromise,stream=await download.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);const saved=JSON.parse(Buffer.concat(chunks).toString());
     expect(saved.input).toEqual(inputValue);expect(saved.result).toEqual(resultValue);
