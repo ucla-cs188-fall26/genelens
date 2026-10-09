@@ -1,0 +1,31 @@
+Trusted discrete interaction measurement (separate from causal control benchmark)
+
+Source read: W3C Event Timing Working Draft, 19 March 2026:
+https://www.w3.org/TR/event-timing/ sections 1.4-1.6, 2.1, 3.4, 3.9.
+Duration estimates input to the following document rendering update. Reporting
+uses 8ms granularity and a minimum duration threshold of 16ms. Only trusted
+eligible events qualify; continuous wheel and pointermove are excluded.
+
+v4-event-timing.spec.js uses actual Playwright keyboard/click commands on the
+application, not dispatchEvent. It verifies the visible DNA value or dock state
+and exactly one captured trusted trigger per operation. Timestamp and event type
+correlate that trigger with observer entries; interactionId is retained. There
+are ten substitutions and ten dock toggles per layout, dense synthetic100kb,
+400 genes/2000 signals and warm real local five-profile motif analysis. External
+scientific submissions are prohibited; workspace acknowledgments are mocked.
+
+Slow calibration clicks before/after the workload check observer delivery; their
+busy-wait and timings are excluded. A delivered entry gets a conservative +/-4ms
+rounding interval. Unreported events with successful calibration are labelled
+censored-candidate, not zero or confirmed below-threshold. Failed correlation or
+delivery is missing; unsupported APIs are explicit. Percentiles are observed-only
+and the overall target remains inconclusive unless all ten samples are observed.
+Functional completeness fails independently of latency target verdict.
+
+Visible assertions establish the requested state exists, but their Playwright
+round-trip timing is NOT the measured latency. Event Timing does not prove that
+specific state reached a physical display, nor completion of asynchronous motif
+analysis. This is not GPU presentation measurement or minimum-device certification.
+Observer/listener/calibration overhead and sequential automation differ from human
+use. Fixture hashes, asset URLs, device/GPU/browser, raw operations and counts are
+attached for reproducibility. Existing causal-control benchmark is unchanged.

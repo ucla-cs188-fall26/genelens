@@ -1,0 +1,72 @@
+Current AUT01-27 audit, 2026-10-09. Read-only code/spec review; no browser
+execution and no universal biological-correctness certification.
+
+CONFIRMED MISSING BEHAVIOR / CONCRETE COUNTEREXAMPLES
+
+1. AUT08 automatic format detection and staging: medium workflow gap.
+src/WorkspaceTools.jsx ImportPreview initializes format=fasta. Paste changes
+text only; file selection reads text only. Parsing occurs only on Preview import
+and parseImport requires a manually supplied supported format. Paste valid BED
+or drop/select a GFF file while the default remains FASTA: no automatic format
+detection/preview occurs, and Preview produces a FASTA-header error. There is no
+drop handler in this import component. Existing typed parsing is substantial
+(FASTA separation, BED, GFF/GTF transcript hierarchy/phase, VCF, archives); this
+finding is the missing automatic detection/handoff, not absence of parsing.
+
+2. AUT01 revision-aware target recovery: medium continuity gap.
+src/App.jsx resume effect (around 267-276) restores range/selected only when
+saved document revision or sequenceRevision exactly matches. Otherwise it
+emits a generic notice if saved.selected exists. It neither projects a surviving
+target through intervening edit maps nor retains a visible unresolved target
+object with its prior context. Counterexample: close after selecting a feature,
+collaborator inserts bases before that surviving feature, reopen. The saved
+target is not remapped/restored; a generic review notice replaces the contract.
+shared/session-resume.js tests cover permission to restore browse/view after
+events, not source-to-current target mapping. Correctly refusing stale offsets
+prevents a worse error, but does not complete the required recovery behavior.
+
+3. AUT04/05 bounded catalog/tile retention: medium resource defect.
+server/genome.js ucsc() has a 128-entry eviction on network-success insertion
+(around154), but disk-cache hits insert memory.set(key,c) around121 without
+that eviction. With >128 valid cached query files, restart and request distinct
+previously cached tiles: all enter memory, so the declared network-side bound
+is bypassed. No browser run is needed to establish this branch asymmetry.
+Subsequent one-delete/one-insert network successes cannot shrink an already
+oversized map. There is also no payload-byte accounting on this server map;
+browser EvidenceCache's byte/count bounds do not cover it. This is not a claim
+that every normal session leaks; it is a concrete warm-cache counterexample.
+
+4. AUT27 application lineage: medium reproducibility omission.
+shared/analysis-run.js createAnalysisRun defaults modelVersion to literal
+'BioLens 1.0.0'; current OptimizationPanel calls do not supply a build/scanner
+implementation identity. shared/project-archive.js includes coherent content
+checksums and snapshots, but no application revision/build artifact identity.
+Two different v4 commits can create indistinguishable application lineage for
+the same inputs. Recorded output remains replayable and immutable; reproducing
+the implementation that produced it is not fully identified by that label.
+
+SUPPORTED PATHS AND BOUNDED GAPS (NOT ASSERTED DEFECTS)
+
+- Source discovery now preserves unsupported catalog entries/reasons, loads next
+  100 sources, supports hub identities, and offers schema inspection. No stale
+  claim that unsupported sources are filtered out applies to current code.
+- TrackCatalog schema inspection calls trackSchema, which returns raw schema;
+  compatibility remains selected by advertised type in trackCompatibility.
+  There is no schema-driven reclassification after inspection. Generic BED-like
+  families deliberately expose original records/unspecified units. A real
+  additional-column assay fixture is needed before claiming its generic view
+  invents measurements; specialized assay interpretation is not established by
+  source name and is not claimed as universally supported here.
+- Task presets require exact sample + explicit measurementFamily/measurementRole;
+  missing metadata returns unavailable instead of guessing tissue. Whether live
+  UCSC metadata routinely provides these fields is an external integration
+  verification gap, not permission to infer them from names.
+- server trackData subdivides capped requests and labels dropped invalid rows
+  partial; normalizeEvidence preserves raw details and immutable source anchor.
+  EvidenceCache is independently byte/count bounded. These protections are real.
+- VCF/transcript/protein paths retain ambiguity, unsupported outcomes and source
+  mappings through dedicated modules; this audit does not reassert previously
+  fixed codon, phase, coordinate-map or ambiguous-submission defects.
+- Actual source/backend/provider behavior, full biological correctness, and the
+  real-participant pilot still require their own validation; mocked UI tests are
+  not evidence of live assay semantics or participant success.
