@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
+import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import {historyPosition} from '../shared/history-position.js';
@@ -275,7 +276,7 @@ export default function App() {
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
   const readOnlyProject = !!navigationPreview || !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
-  useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||work?.state.sequence===localDraft.sequence))setLocalDraft(null);},[work?.id,work?.state.sequence,localDraft]);
+  useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||work?.state.sequence===localDraft.sequence)){recordDiagnosticTrigger(globalThis.window,'ack-draft-clear');setLocalDraft(null);}},[work?.id,work?.state.sequence,localDraft]);
   // Publish a newly opened workspace immediately. Caret/selection changes use
   // the existing debounced position save below, not a synchronous duplicate
   // write of this unchanged workspace identifier on every key event.
@@ -510,10 +511,12 @@ export default function App() {
       capturedPayload = structuredClone(payload);
     const presentationGeneration = type === "view" ? loadGeneration.current : null;
     submittedActions.current.add(id);
+    if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-increment');
     setPendingActions(count => count + 1);
     const promise = queue.current
       .catch(() => {})
       .then(async () => {
+        if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-dispatch');
         if (navigationGeneration !== null && navigationGeneration !== loadGeneration.current ||
             presentationGeneration !== null && presentationGeneration !== loadGeneration.current) return;
         if (!workRef.current || workspaceId !== workRef.current.id)
@@ -582,7 +585,7 @@ export default function App() {
           fail(e.message);
           throw e;
         }
-      }).finally(() => setPendingActions(count => Math.max(0, count - 1)));
+      }).finally(() => {if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-decrement');setPendingActions(count => Math.max(0, count - 1));});
     queue.current = promise;
     return promise;
   }

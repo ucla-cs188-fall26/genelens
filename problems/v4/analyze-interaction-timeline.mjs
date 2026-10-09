@@ -4,6 +4,8 @@ const attachments=[];function walk(v){if(!v||typeof v!=='object')return;if(v.att
 walk(JSON.parse(await readFile(file,'utf8')));
 const parse=name=>{const a=attachments.find(a=>a.name===name);if(!a?.body)throw Error(`Missing inline attachment ${name}`);return JSON.parse(Buffer.from(a.body,'base64'));};
 const trace=parse('browser-timeline-trace').traceEvents,report=parse('event-timing-observations'),meta=parse('browser-timeline-capture-metadata');
+const commitAttachment=attachments.find(a=>a.name==='component-commit-observations');
+const commits=commitAttachment?.body?JSON.parse(Buffer.from(commitAttachment.body,'base64')):null;
 const marks=trace.filter(e=>e.name.startsWith('biolens-operation:'));
 const offsets=marks.map(e=>e.ts/1000-e.args?.data?.startTime).filter(Number.isFinite).sort((a,b)=>a-b),offset=offsets[Math.floor(offsets.length/2)];
 const startMark=marks[0],main=trace.filter(e=>e.pid===startMark.pid&&e.tid===startMark.tid);
@@ -18,6 +20,8 @@ const operations=report.operations.filter(op=>op.kind==='keyboard-substitution')
   const intervals=main.filter(e=>e.ph==='X'&&e.ts/1000<finish&&(e.ts+e.dur)/1000>begin);
   const totals=new Map();for(const e of intervals){const name=e.name==='EventDispatch'?`${e.name}:${e.args?.data?.type}`:e.name;const list=totals.get(name)||[];list.push([Math.max(begin,e.ts/1000),Math.min(finish,(e.ts+e.dur)/1000)]);totals.set(name,list);}
   return {id:op.id,interactionId:entry.interactionId,eventTimingMs:entry.duration,
+    commits:commits?.records.filter(record=>record.operationId===op.id).map(record=>({component:record.component,instance:record.instance,afterNativeEventMs:record.time-entry.startTime,beforeRenderingUpdate:record.time+offset<=finish}))??null,
+    triggers:commits?.triggers?.filter(record=>record.operationId===op.id).map(record=>({label:record.label,afterNativeEventMs:record.time-entry.startTime,beforeRenderingUpdate:record.time+offset<=finish}))??null,
     traceEventTiming:et?.args?.data,traceSpanMs:end?(end.ts-et.ts)/1000:null,
     commitAfterProcessingMs:et?et.args.data.commitFinishTime-et.args.data.processingEnd:null,
     mainThreadIntervalUnionMs:union(intervals.map(e=>[Math.max(begin,e.ts/1000),Math.min(finish,(e.ts+e.dur)/1000)])),

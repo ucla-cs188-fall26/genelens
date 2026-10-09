@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useId } from "react";
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
+import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import { reverseComplement } from "../shared/model.js";
 import { editorWindowStart, editorWindowBounds } from "../shared/editor-window.js";
 import { prepareAnalysisDraft } from '../shared/automatic-analysis.js';
@@ -175,6 +176,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     shadow.current = nextFull;
     setSequence(nextFull);
     caret.current = { start: position, end: position };
+    recordDiagnosticTrigger(globalThis.window,'editor-range');
     onRange?.(toCanonical(position, position, nextFull.length));
     const now = Date.now();
     const grouping=editorTransaction(transaction.current,now,atomic,()=>crypto.randomUUID());transaction.current=grouping.next;
@@ -184,7 +186,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     const operationId=crypto.randomUUID();
     if(!pending.current&&(authoritative.current===expectedSequence||!recoveryJournal.current))recoveryJournal.current={baseSequence:canonical.expected,baseRevision:acknowledgedRevision,source:{genome:state.genome,chrom:state.chrom,start:state.start},operations:[]};
     recoveryJournal.current.operations.push({id:operationId,payload:canonicalPayload,expectedSequence:canonical.expected,nextSequence:canonical.next});
+    recordDiagnosticTrigger(globalThis.window,'editor-retain-begin');
     const retention=retain({sequence:nextFull,parentSequence:authoritative.current,journal:recoveryJournal.current,time:Date.now()});
+    recordDiagnosticTrigger(globalThis.window,'editor-retain-end');
     if(!editorRetentionAllowsSubmission(retention)){
       // A concurrent owner replaced storage after the initial read. Preserve
       // both snapshots, but do not submit this unpersisted conflicting operation.
@@ -195,14 +199,17 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     }
     const draft=prepareAnalysisDraft(state,analysisDraft.current,canonicalPayload,`draft:${crypto.randomUUID()}`);
     analysisDraft.current=draft;
+    recordDiagnosticTrigger(globalThis.window,'editor-draft-publication');
     onDraft?.({...draft,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending'});
     pending.current++;
+    recordDiagnosticTrigger(globalThis.window,'editor-saving');
     setSaving(pending.current);
     const generation = epoch.current;
     const currentOperation=()=>editorOperationCurrent(lifetimeIdentity,generation,currentLifetime.current,epoch.current);
     queue.current = queue.current.catch(() => {}).then(async () => {
       if (!currentOperation()) return;
       try {
+        recordDiagnosticTrigger(globalThis.window,'editor-submit-queue');
         await onEdit(canonicalPayload, { expectedSequence: canonical.expected,operationId });
         if (currentOperation()) {
           pending.current--;

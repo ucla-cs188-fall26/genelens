@@ -1,0 +1,59 @@
+Operation-local commit diagnostic: b807996 frozen runtime / index-Q5gWOK9Y
+Report: test-results/v4-commitfixed-Q5gWOK9Y-b807996-report.json.
+Corrected diagnostic script includes the optional collector; the earlier
+v4-committimeline report does not and is not used for commit evidence.
+
+576 records, zero dropped. Complete20,042,317-byte timeline; no capture loss.
+Each App/GenomeScene/dock-editor has54 active-window typing commits in Studio
+and53 in Immersive across10 substitutions each. These are committed layout-effect
+observations, not render attempts or CPU durations. Source includes no DNA in
+marks. Child effects precede parent effects in one root commit; do not sum their
+timestamps or call them independent render passes.
+
+Actual operation alignment (milliseconds after trusted keydown timestamp):
+Studio-key6: three-component commit groups at8.5–8.6,49.1–49.2,65.2–65.4,
+78.5–78.6,124.8–125.0. Event Timing104ms. First four precede the observed
+render update; final group occurs after it. Keydown processing ends18.6ms.
+Studio-key2: commit groups3.9,13.5–13.6,17.5–17.6,20.6,38.5,99.1.
+Event Timing32ms; same first-four pattern despite much shorter processing.
+Immersive-key2: groups7.8–7.9,36.0–36.2,51.2–51.3,62.4–62.5,112.0–112.2;
+Event Timing80ms. Immersive-key3:3.2,10.5,13.4,16.0,54.1–54.5,154.2–154.3;
+Event Timing24ms. Repeated synchronous commits are not just server-ack updates.
+
+Source chain and next controlled lead
+First group occurs during keydown and corresponds temporally to native selection
+reporting. Second occurs during input mutation/durable draft work. Additional
+prepaint groups align with subsequent React DOM/R3F microtask flushes identified
+in the previous timeline. Candidate triggers visible in source:
+  InlineSequenceEditor.commit: onRange, retained journal, prepare/onDraft,
+  setSaving, then Promise queue -> onEdit.
+  App.action: setPendingActions immediately when queued onEdit executes.
+  AutomaticAnalysis effect: publishes changed result/status to App.onResults.
+Commit timestamps alone do not identify which precise setter caused each group.
+Do not claim all repeated work is redundant or suppress changed scientific state.
+
+Minimal candidate for a separately measured experiment, NOT implemented:
+After synchronous durable draft retention and immediate selection/draft display,
+yield queued submission bookkeeping to a task boundary before onEdit. Preserve
+operationID, expectedSequence, captured payload, queue order and lifecycle checks.
+This may move one presentation-heavy pendingActions commit out of the first
+render opportunity; it can increase acknowledgment latency, and a task boundary
+does not itself guarantee a paint. Changed workspace/remote edits must continue
+to invalidate or rebase by existing rules, never silently retarget. Needs draft
+recovery/rapid-input/navigation race regression and a new quiet comparison.
+A safer evidence-first step is optional fixed-label trigger marks around these
+specific setters/queue boundaries to identify group3/4 without changing behavior.
+No scheduling or runtime optimization was made by this analysis.
+
+The optional commit hook and timeline change timing. These diagnostic durations
+are NOT the quiet acceptance results, and counts are not a demonstrated speedup.
+
+Next diagnostic instrumentation (no optimization): fixed-label trigger marks
+now identify editor range/retention/draft/saving/submission, action pending/
+dispatch/completion, automatic-result publication, and acknowledgment draft
+clearing. Collector caps commits and triggers separately at1000 and evicts their
+performance marks; arbitrary labels/operation text are rejected. Inactive calls
+access no scientific state, clock or records. Record associations remain temporal,
+not proof that a particular setter exclusively caused a commit. Use the same
+BIOLENS_COMMIT_TRACE=1 plus BIOLENS_TIMELINE_TRACE=1 flags in a new instrumented
+run; this file's numeric findings are still from the prior report above.

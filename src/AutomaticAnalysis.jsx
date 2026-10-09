@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import { automaticSource, bindLocalResult, importProfileCollection, localExecutionKey, MOTIF_COLLECTIONS, transcriptModel } from '../shared/automatic-analysis.js';
 import { createAnnotationProvenance } from '../shared/annotation-provenance.js';
 import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
@@ -140,7 +141,7 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
   const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(persistentAnalysisSettings(settings)));}catch{}},[settings]);
-  useEffect(()=>{onResults?.(analysis.result,analysis.status);},[analysis.result,analysis.status,onResults]);
+  useEffect(()=>{recordDiagnosticTrigger(globalThis.window,'automatic-result-publication');onResults?.(analysis.result,analysis.status);},[analysis.result,analysis.status,onResults]);
   const result=analysis.result;
   const latestResult=useRef(null);latestResult.current=result;
   async function annotateMotif(item){
