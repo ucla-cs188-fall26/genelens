@@ -1,8 +1,11 @@
 import React,{useLayoutEffect,useRef} from 'react';
 import {popupPosition,scenePopupBounds} from './scene-popup.js';
+import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 
 export default function SceneTooltip({feature,chrom,sceneRef,pointerRef}) {
   const tooltip=useRef(null);
+  const gateRef=useAutomaticDOMGate(feature[AUTOMATIC_PRESENTATION_GATE]);
   useLayoutEffect(()=>{
     const scene=sceneRef.current,node=tooltip.current;
     if(!scene||!node)return;
@@ -19,7 +22,7 @@ export default function SceneTooltip({feature,chrom,sceneRef,pointerRef}) {
     place();scene.addEventListener('pointermove',schedule);window.addEventListener('resize',schedule);
     return()=>{cancelAnimationFrame(frame);scene.removeEventListener('pointermove',schedule);window.removeEventListener('resize',schedule);};
   },[feature,sceneRef,pointerRef]);
-  return <div ref={tooltip} className="molecule-tooltip" role="tooltip" style={{top:0,left:0,right:'auto',overflow:'hidden'}}>
+  return <div ref={node=>{tooltip.current=node;return gateRef(node);}} className="molecule-tooltip" role="tooltip" style={{top:0,left:0,right:'auto',overflow:'hidden'}}>
     <span>{feature.kind}</span><strong>{feature.name||feature.label}</strong>
     <small>{feature.description||`${chrom}:${(feature.start+1).toLocaleString()}–${feature.end.toLocaleString()}`}</small>
     <small>Click to inspect</small>

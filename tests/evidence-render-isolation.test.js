@@ -7,16 +7,20 @@ import React,{act,Suspense,startTransition,useState} from 'react';
 import {createRoot,extend} from '@react-three/fiber';
 import {transform} from 'esbuild';
 import {useCommittedEvent} from '../src/use-committed-event.js';
+import {createAutomaticPublisher} from '../shared/automatic-presentation.js';
+import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const source=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
 const track=source.slice(source.indexOf('function TrackInstances('),source.indexOf('function TranscriptInstances(')).replace('const mesh=useRef();','counts.track++;const mesh=useRef();');
 const gene=source.slice(source.indexOf('function GeneSpanMarker('),source.indexOf('function Molecule(')).replace('const start=Math.max','counts.gene++;const start=Math.max');
 // Exact production component bodies with test-only render counters. GPU draws,
 // Drei labels/lines and nested transcript batches are not measured here.
-const component=`import React,{useRef,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+const component=`import React,{useRef,useLayoutEffect,useMemo} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {normalizedSignal} from ${JSON.stringify(new URL('../src/track-projection.js',import.meta.url).href)};
 import {useCommittedEvent} from ${JSON.stringify(new URL('../src/use-committed-event.js',import.meta.url).href)};
+import {useAutomaticSceneGate} from ${JSON.stringify(new URL('../src/use-automatic-scene-gate.js',import.meta.url).href)};
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from ${JSON.stringify(new URL('../shared/automatic-scene-gate.js',import.meta.url).href)};
 const colors={custom:'#64cbb7',signal:'#64cbb7'};
 const counts={track:0,gene:0};function Line(){return null;}function Html(){return null;}function TranscriptParts(){return null;}
 const transcriptDisplayIdentity=g=>g.id;const geneWindowContext=()=>'';
@@ -30,6 +34,23 @@ const baseTrack=()=>({id:'evidence',kind:'signal',source:'original',sourceVersio
 const baseProps=track=>({track,row:0,min:0,max:10,center:5,span:10});
 const meshOf=scene=>{let result;scene.traverse(node=>{if(node.isInstancedMesh)result=node;});return result;};
 const matrices=mesh=>Array.from(mesh.instanceMatrix.array.slice(0,mesh.count*16));
+
+test('mounted automatic mesh hides and rejects real raycast plus queued clicks/hover before a Fiber prop update',async()=>{
+  const f=await fixture(),calls=[],context={owner:'A',historyIndex:null,domain:'project',genome:'custom',chrom:'x',start:0,sequence:'ACGT',revision:'r1'};
+  const publisher=createAutomaticPublisher({readContext:()=>context,setPresentation(){},transition:fn=>fn()}),result={owner:'A',source:{...context},guides:{candidates:[{id:'g',start:1,end:3}]}};
+  publisher.publish(result,'ready');const state={...context,tracks:[]},read=createAutomaticProjectionReader(publisher);
+  const track=read({state,sourceData:state,workspaceId:'A',historyIndex:null,draftPending:false,analyses:[],evidenceTracks:[],hasEvidenceIntent:false},result).tracks[0];
+  try{
+    const props={track,row:0,min:0,max:4,center:2,span:4,onSelect:()=>calls.push('select'),onHover:()=>calls.push('hover')};
+    await f.render(components.TrackInstances,props);const mesh=meshOf(f.scene);mesh.updateMatrixWorld(true);
+    const ray=new THREE.Raycaster(new THREE.Vector3(0,-3,5),new THREE.Vector3(0,0,-1)),hits=[];mesh.raycast(ray,hits);assert.ok(hits.length);
+    const event={instanceId:0,object:mesh,intersections:[{object:mesh,instanceId:0}],point:new THREE.Vector3(0,-3,0),stopPropagation(){}};
+    mesh.__r3f.handlers.onClick(event);mesh.__r3f.handlers.onPointerOver(event);assert.deepEqual(calls,['select','hover']);
+    publisher.publish(null,'pending');assert.equal(mesh.visible,false);const stale=[];mesh.raycast(ray,stale);assert.deepEqual(stale,[]);
+    mesh.__r3f.handlers.onClick(event);mesh.__r3f.handlers.onPointerOver(event);mesh.__r3f.handlers.onPointerOut();assert.deepEqual(calls,['select','hover']);
+    await f.render(components.TrackInstances,{...props,track:{id:track.id,kind:'custom',features:track.features}});assert.equal(meshOf(f.scene),mesh);assert.equal(mesh.visible,true,'same-ID measured replacement restores ungated mesh');const measured=[];mesh.raycast(ray,measured);assert.ok(measured.length);
+  }finally{await f.close();}
+});
 
 test('mounted production evidence bodies: changing only parent selection/handler closures renders 21 times unisolated, once isolated',async()=>{
   for(const [name,props] of [['TrackInstances',baseProps(baseTrack())],['GeneSpanMarker',{gene:{id:'gene',name:'G',start:1,end:8,strand:'+'},index:0,min:0,max:10,center:5,span:10,strand:'+'}]]) {

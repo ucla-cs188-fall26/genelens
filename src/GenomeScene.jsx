@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
 import {useCommittedEvent} from './use-committed-event.js';
+import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
+import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from '../shared/automatic-scene-gate.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
@@ -77,6 +80,18 @@ function OverflowChoice({records,label,onSelect,onNavigate,recordLabel=record=>r
     onSelect(feature);if(event.ctrlKey)onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2));
   }}><option value="">Choose record to focus</option>{records.slice(current*100,(current+1)*100).map((record,index)=><option key={index+current*100} value={index+current*100}>{recordLabel(record)} · {record.start+1}–{record.end}</option>)}</select>{pageCount>1&&<span><button disabled={current===0} aria-label="Previous overflow records" onClick={()=>setPage(current-1)}>Previous</button> {current+1}/{pageCount} <button disabled={current>=pageCount-1} aria-label="Next overflow records" onClick={()=>setPage(current+1)}>Next</button></span>}</label>;
 }
+function EvidenceLane({track,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
+  const group=useRef(),gate=track[AUTOMATIC_PRESENTATION_GATE],label=useAutomaticDOMGate(gate),overflow=useAutomaticDOMGate(gate);
+  useAutomaticSceneGate(gate,group);
+  const select=(...args)=>{if(automaticGateCurrent(gate))onSelect?.(...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
+  return <group ref={group}>
+    <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
+    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom}}><span ref={label}>{trackContextLabel(track)} · {track.label||track.id} · {track.visibleCount} observed records / {track.features.length} displayed records or summaries{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</span></Html>
+    {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><span ref={overflow}><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={select} onNavigate={navigate}/></span></Html>}
+  </group>;
+}
+function CollapsedEvidenceLabel({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <span ref={element}>{track.label||track.id}: {track.visibleCount} records; </span>;}
+function CollapsedEvidenceOption({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <option ref={element} value={track.id}>{track.label||track.id}</option>;}
 function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const [pinned,setPinned]=useState([]);
   const scaled=useMemo(()=>{
@@ -88,12 +103,8 @@ function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,m
   const defaultTracks=(active?[active,...scaled.filter(track=>track!==active)]:scaled).slice(0,3);
   const expanded=scaled.filter(track=>defaultTracks.includes(track)||pinned.includes(track.id)),collapsed=scaled.filter(track=>!expanded.includes(track));
   return <group>
-    {expanded.map((track,row)=><group key={track.id}>
-      <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-      <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:colors[track.kind]||colors.custom}}>{trackContextLabel(track)} · {track.label||track.id} · {track.visibleCount} observed records / {track.features.length} displayed records or summaries{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</Html>
-      {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
-    </group>)}
-    {collapsed.length>0&&<Html position={[0,baseY-expanded.length*rowSpacing-.2,.7]} center><div className="scene-user">{collapsed.length} enabled layers summarized · {collapsed.map(track=>`${track.label||track.id}: ${track.visibleCount} records`).join("; ")}<select aria-label="Expand summarized evidence layer" value="" onChange={event=>setPinned(current=>[...current,event.target.value])}><option value="">Pin an additional expanded layer</option>{collapsed.map(track=><option key={track.id} value={track.id}>{track.label||track.id}</option>)}</select></div></Html>}
+    {expanded.map((track,row)=><EvidenceLane key={track.id} track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>)}
+    {collapsed.length>0&&<Html position={[0,baseY-expanded.length*rowSpacing-.2,.7]} center><div className="scene-user">Additional layer summaries · {collapsed.map(track=><CollapsedEvidenceLabel key={track.id} track={track}/>)}<select aria-label="Expand summarized evidence layer" value="" onChange={event=>{const track=collapsed.find(track=>track.id===event.target.value);if(track&&automaticGateCurrent(track[AUTOMATIC_PRESENTATION_GATE]))setPinned(current=>[...current,event.target.value]);}}><option value="">Pin an additional expanded layer</option>{collapsed.map(track=><CollapsedEvidenceOption key={track.id} track={track}/>)}</select></div></Html>}
     {pinned.length>0&&<Html position={[0,baseY-(expanded.length+1)*rowSpacing,.7]} center><button className="scene-user" onClick={()=>setPinned([])}>Reset to three expanded layers</button></Html>}
   </group>;
 }
@@ -302,6 +313,8 @@ function TrackInstances(props) {
 const MemoTrackInstances=React.memo(TrackInstancesContent);
 function TrackInstancesContent({ track, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
   const mesh=useRef();
+  const gate=track[AUTOMATIC_PRESENTATION_GATE],raycast=useMemo(()=>guardAutomaticRaycast(gate,THREE.InstancedMesh.prototype.raycast),[gate]);
+  useAutomaticSceneGate(gate,mesh);
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D();
     for(const [index,feature] of track.features.entries()){
@@ -318,15 +331,17 @@ function TrackInstancesContent({ track, row, min, max, center, span, onSelect, o
   },[track.features,track.signal,track.maximum,track.scaleLock,row,min,max,center,span,baseY,rowSpacing]);
   return <group>
     {track.signal&&<Line points={[[-11,baseY-row*rowSpacing,0],[11,baseY-row*rowSpacing,0]]} color="#72828c" lineWidth={1}/>}
-    <instancedMesh ref={mesh} args={[undefined,undefined,160]} userData={{genomicTarget:'evidence',trackId:track.id,recordIds:track.features.map(feature=>feature.id)}}
+    <instancedMesh ref={mesh} raycast={raycast} args={[undefined,undefined,160]} userData={{genomicTarget:'evidence',trackId:track.id,recordIds:track.features.map(feature=>feature.id)}}
     onPointerOver={event=>{
+      if(!automaticGateCurrent(gate))return;
       event.stopPropagation();const feature=track.features[event.instanceId];
-      if(feature)onHover({...feature,kind:feature.kind||track.kind,track:track.id});
-    }} onPointerOut={()=>onHover(null)}
+      if(feature&&automaticGateCurrent(gate))onHover({...feature,kind:feature.kind||track.kind,track:track.id,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})});
+    }} onPointerOut={()=>{if(automaticGateCurrent(gate))onHover(null);}}
     onClick={event=>{
+      if(!automaticGateCurrent(gate))return;
       event.stopPropagation();const feature=track.features[event.instanceId];
-      const eligible=[...new Set(event.intersections.filter(hit=>hit.object===event.object&&Number.isInteger(hit.instanceId)).map(hit=>hit.instanceId))].map(index=>track.features[index]).filter(Boolean).map(candidate=>({...candidate,kind:candidate.kind||track.kind,track:track.id,url:track.url,source:track.source,description:candidate.description||track.description}));
-      if(feature)onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description},{world:event.point.toArray(),candidates:eligible});
+      const eligible=[...new Set(event.intersections.filter(hit=>hit.object===event.object&&Number.isInteger(hit.instanceId)).map(hit=>hit.instanceId))].map(index=>track.features[index]).filter(Boolean).map(candidate=>({...candidate,kind:candidate.kind||track.kind,track:track.id,url:track.url,source:track.source,description:candidate.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})}));
+      if(feature&&automaticGateCurrent(gate))onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})},{world:event.point.toArray(),candidates:eligible});
     }}>
     <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
     <meshStandardMaterial color={colors[track.kind]||colors.custom} transparent opacity={.88}/>
@@ -857,7 +872,7 @@ export default function GenomeScene(props) {
   const cameraGesture=useRef(false), recentering=useRef(false);
   const htmlPortal=useRef();
   const hoverTimer=useRef();
-  const delayedHover=useCallback(feature=>{clearTimeout(hoverTimer.current);if(!feature)props.onHover?.(null);else hoverTimer.current=setTimeout(()=>props.onHover?.(feature),300);},[props.onHover]);
+  const delayedHover=useCallback(feature=>{clearTimeout(hoverTimer.current);if(!feature)props.onHover?.(null);else hoverTimer.current=setTimeout(()=>{if(automaticGateCurrent(feature[AUTOMATIC_PRESENTATION_GATE]))props.onHover?.(feature);},300);},[props.onHover]);
   useLayoutEffect(()=>()=>clearTimeout(hoverTimer.current),[]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
   const broadFeaturePosition=feature=>{

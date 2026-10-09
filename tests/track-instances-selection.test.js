@@ -10,10 +10,12 @@ import {createEvidenceSelectionReader} from '../src/evidence-projection-cache.js
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const source=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
 const start=source.indexOf('function TrackInstances('),end=source.indexOf('function TranscriptInstances(',start);assert.ok(start>=0&&end>start);
-const component=`import React,{useRef,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+const component=`import React,{useRef,useLayoutEffect,useMemo} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {normalizedSignal} from ${JSON.stringify(new URL('../src/track-projection.js',import.meta.url).href)};
 import {useCommittedEvent} from ${JSON.stringify(new URL('../src/use-committed-event.js',import.meta.url).href)};
+import {useAutomaticSceneGate} from ${JSON.stringify(new URL('../src/use-automatic-scene-gate.js',import.meta.url).href)};
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from ${JSON.stringify(new URL('../shared/automatic-scene-gate.js',import.meta.url).href)};
 const colors={custom:'#64cbb7'};function Line(){return null;}
 ${source.slice(start,end)}
 export default TrackInstances;`;

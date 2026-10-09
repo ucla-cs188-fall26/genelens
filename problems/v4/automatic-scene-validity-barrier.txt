@@ -1,0 +1,46 @@
+Automatic scene validity barrier, 2026-10-09
+
+Motivation: frozen c89fcc1 diagnostic report
+test-results/v4-scenepublication-Cv1bYjaf-c89fcc1-report.json
+completed4/4 without errors/drops/truncation. Both settings cases positively
+identified the original guide:+:0 mesh after disabling guides and committed
+pending local status. Studio publication788.5ms, old mesh795.4, absent814.1;
+Immersive publication810.5ms, old mesh819.3, absent838.6. Thus merely moving the
+DOM publication effect earlier cannot guarantee current scene picking: the
+separate Fiber tree can still hold old props after publication. Range cases
+had no sampled mismatch; this is not proof of absence between samples. No claim
+about photons or completed GPU/compositor frames is made.
+
+Implementation: mounted projection reader attaches an exported module Symbol
+capability ONLY to automatic layers it computes after normal eligibility. Exact
+owner, immutable source object and layer object must match the accepted publisher
+result. Symbol spreads through viewport/scaling/overview projection but disappears
+from JSON/structuredClone; imported string fields/ID collisions cannot forge it.
+Default uncached archive projection remains unchanged/function-free.
+
+Publisher has scene-only invalidation state independent of historical getLatest/
+getActive. invalidateDraft blocks scenes before context commits, even while old
+historical latest still matches that committed context. Only accepted publication
+can restore exact current identities. Snapshot subscriptions isolate listener
+errors, tolerate reentrancy and notify after state mutation. They are bounded by
+mounted automatic lanes/DOM nodes; measured tracks install no subscriptions.
+
+EvidenceLane subscribes committed Three group; TrackInstances subscribes mesh
+and guards raycasting plus queued click/hover/out handlers. Three visibility alone
+is insufficient to reject raw raycasts. Overview uses the same EvidenceLanes;
+spliced automatic primer segments are custom tracks through this path. Annotated
+gene TranscriptInstances remain unchanged. Html label/overflow, collapsed text/
+options and existing tooltip use DOM callback-ref bindings because Html portals
+can mount after parent layout effects. DOM hidden, aria-hidden and explicit display
+none are set synchronously. Cleanup restores original state for reused same-ID
+ungated nodes; no scientific objects are modified. Overflow select/navigation
+and delayed hover timers recheck gates. Historical record inspection is unchanged.
+
+Focused tests include actual extracted production TrackInstances with real THREE
+raycasting, before any React prop update; stale queued handlers; same mesh reused
+for imported same-ID track; gate replacement and React19 callback-ref cleanup;
+historical archive contract, exact identities, partial motifs, source/replay/
+draft invalidation, exception/reentrant listeners and delayed hover callback.
+DOM-shaped nodes test binding lifecycle, not actual browser Html layout. The
+unchanged browser diagnostic and additional real Html visibility checks remain
+required after root build. No latency/performance gain is claimed.

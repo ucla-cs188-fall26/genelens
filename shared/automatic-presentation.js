@@ -38,9 +38,13 @@ export function captureAutomaticEvidence(publisher,owner,context,overview){
 
 /** Immediate scientific snapshot; only its UI presentation may be interruptible. */
 export function createAutomaticPublisher({setPresentation,transition,readContext}){
-  let latest=null,generation=0,literalClearEnqueued=false;
+  let latest=null,generation=0,literalClearEnqueued=false,sceneInvalidated=false;
+  const sceneListeners=new Set();
+  const notifyScene=()=>{for(const listener of [...sceneListeners])try{listener();}catch{/* Presentation listeners cannot interrupt scientific edits. */}};
   const compatible=(result,context)=>!result||!!context&&context.historyIndex===null&&result.owner===context.owner&&result.source?.sequence===context.sequence&&result.source?.genome===context.genome&&result.source?.chrom===context.chrom&&result.source?.start===context.start&&result.source?.domain===context.domain&&result.source?.revision===context.revision&&(result.source?.sourceVersion??null)===(context.sourceVersion??null);
   return {
+    subscribeScene(listener){sceneListeners.add(listener);return()=>sceneListeners.delete(listener);},
+    isSceneLayerActive(owner,source,key,layer){return !!latest&&!!owner&&!!source&&!!layer&&['motifs','orfs','guides','primers'].includes(key)&&Object.hasOwn(latest,key)&&!sceneInvalidated&&latest.owner===owner&&latest.source===source&&latest[key]===layer&&compatible(latest,readContext());},
     invalidateDraft(next){
       const context=readContext();
       if(!context||context.historyIndex!==null||context.domain!=='project'||!next||
@@ -48,27 +52,30 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
         typeof next.sequence!=='string'||next.sequence===context.sequence&&next.revision===context.revision)return false;
       // Same-event presentation invalidation, without deleting historical output
       // or speculatively changing the last committed publication context.
-      ++generation;
+      ++generation;sceneInvalidated=true;
       if(!literalClearEnqueued){literalClearEnqueued=true;setPresentation(null);}
+      notifyScene();
       return true;
     },
     publish(result,status){
       const context=readContext();
       if(!compatible(result,context))return;
-      latest=result;const token=++generation;
+      latest=result;sceneInvalidated=false;const token=++generation;
       // Only a literal urgent clear proves the pending presentation is null.
       // A conditional reconciliation updater may preserve compatible state.
       if(result)literalClearEnqueued=false;
-      else if(literalClearEnqueued)return;
+      else if(literalClearEnqueued){notifyScene();return;}
       const apply=()=>setPresentation(previous=>token===generation&&compatible(result,readContext())?result:previous);
       if(result&&status==='ready')transition(apply);else apply();
+      notifyScene();
     },
     reconcileContext(){
       // React may reuse an eagerly evaluated updater during a rebase. An
       // explicit urgent clear must supersede that queued presentation too.
       if(latest&&!compatible(latest,readContext())){
-        ++generation;
+        ++generation;sceneInvalidated=true;
         if(!literalClearEnqueued)setPresentation(previous=>previous&&!compatible(previous,readContext())?null:previous);
+        notifyScene();
       }
     },
     getLatest(owner){return latest?.owner===owner?latest:null;},
