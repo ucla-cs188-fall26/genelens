@@ -37,3 +37,12 @@ application-generated caret updates, clipped logical targets/full replacement,
 IME/candidate selection, real pointer drag, physical assistive technologies,
 window/owner/revision changes and transaction grouping. The current diagnostic
 does not fabricate their expected behavior or modify benchmark preparation waits.
+
+Post-observation discriminator (separate documentTargetControl field): only AFTER
+the original no-typing observation has finished and cleaned up its listeners,
+dispatch synthetic document-target selectionchange without changing textarea
+offsets. Observe canonical UI for another bounded two seconds. Original events,
+timeout/outcome and timings remain untouched. If textarea-target events fail but
+this control updates the same4..7 selection, that supports the installed React
+document-listener/root-container routing explanation. This control is synthetic,
+not a user/assistive action, performance result, or proposed application behavior.

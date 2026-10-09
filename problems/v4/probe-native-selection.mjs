@@ -41,6 +41,16 @@ try{
     sample('before-setSelectionRange');node.setSelectionRange(4,7);sample('after-setSelectionRange');
     if(label.textContent===expected)finish('synchronized-without-typing');
    }),expected(4,7));
+   // Separate synthetic compatibility control AFTER the original observer has
+   // completed and removed its listeners. Never overwrite the original result.
+   record.documentTargetControl=await editor.evaluate((node,expected)=>new Promise(resolve=>{
+    const label=node.closest('.inline-sequence-editor').querySelector('.sequence-focus-status'),before={canonical:label.textContent,native:[node.selectionStart,node.selectionEnd]},start=performance.now();let done=false;
+    const finish=outcome=>{if(done)return;done=true;clearTimeout(timer);observer.disconnect();resolve({outcome,expected,before,after:{canonical:label.textContent,native:[node.selectionStart,node.selectionEnd]},elapsed:performance.now()-start,synthetic:true,target:'document',changesNativeOffsets:false});};
+    const observer=new MutationObserver(()=>{if(label.textContent===expected)finish('synchronized-after-synthetic-document-event');});observer.observe(label,{childList:true,characterData:true,subtree:true});
+    const timer=setTimeout(()=>finish(label.textContent===expected?'synchronized-after-synthetic-document-event':'timeout-after-synthetic-document-event'),2000);
+    document.dispatchEvent(new Event('selectionchange'));
+    if(label.textContent===expected)finish('synchronized-after-synthetic-document-event');
+   }),expected(4,7));
    const current=await(await context.request.get(`/api/workspaces/${work.id}`)).json();assert.equal(current.state.sequence,sequence);assert.ok(current.events.slice(work.events.length).every(event=>['view','selection','browse'].includes(event.type)));assert.deepEqual(record.scientific,[]);
    record.status='complete';
   }catch(error){record.status='incomplete';record.failure=String(error.stack||error);}
