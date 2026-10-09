@@ -1,5 +1,12 @@
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const overlap=(a,b)=>Math.max(0,Math.min(a.left+a.width,b.left+b.width)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.top+a.height,b.top+b.height)-Math.max(a.top,b.top));
+export function interactionEnvelope(points,bounds,padding=8){
+  const visible=points.filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.y)&&point.z>=-1&&point.z<=1);
+  if(!visible.length)return null;
+  const left=Math.max(bounds.left,Math.min(...visible.map(point=>point.x))-padding),right=Math.min(bounds.right,Math.max(...visible.map(point=>point.x))+padding);
+  const top=Math.max(bounds.top,Math.min(...visible.map(point=>point.y))-padding),bottom=Math.min(bounds.bottom,Math.max(...visible.map(point=>point.y))+padding);
+  return right>left&&bottom>top?{left,top,width:right-left,height:bottom-top}:null;
+}
 
 /** Presentation-only placement. Existing user placements win, never biological priority. */
 export function placeContextCards(cards,bounds,obstacles=[]) {

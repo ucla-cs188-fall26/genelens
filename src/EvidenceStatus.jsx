@@ -1,7 +1,9 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {isSignalTrack} from './track-projection.js';
+import {signalScaleGroups,validateSharedSignalScale} from '../shared/shared-signal-scale.js';
 function ScaleControl({track,onScale}){
   const [minimum,setMinimum]=useState(track.scaleLock?.[0]??-1),[maximum,setMaximum]=useState(track.scaleLock?.[1]??1);
+  useEffect(()=>{setMinimum(track.scaleLock?.[0]??-1);setMaximum(track.scaleLock?.[1]??1);},[track.id,track.scaleLock?.[0],track.scaleLock?.[1]]);
   const valid=Number.isFinite(Number(minimum))&&Number.isFinite(Number(maximum))&&Number(minimum)<=0&&Number(maximum)>=0&&Number(maximum)>Number(minimum);
   return <fieldset><legend>Signal scale · {track.scaleLock?'locked':'automatic'}</legend>
     <label>Minimum <input aria-label={`${track.id} scale minimum`} type="number" value={minimum} onChange={e=>setMinimum(e.target.value)}/></label>
@@ -11,9 +13,26 @@ function ScaleControl({track,onScale}){
     <small>Zero remains the baseline. Values beyond the locked range are clipped visually, not changed.</small>
   </fieldset>;
 }
-export default function EvidenceStatus({tracks,onRetry,onScale}){
+function SharedScaleControl({group,onSharedScale}){
+  const [selected,setSelected]=useState([]),[minimum,setMinimum]=useState('-1'),[maximum,setMaximum]=useState('1'),[error,setError]=useState('');
+  const chosen=group.tracks.filter(track=>selected.includes(track.id));
+  const locks=JSON.stringify(chosen.map(track=>track.scaleLock??null));
+  useEffect(()=>{if(chosen.length&&chosen.every(track=>JSON.stringify(track.scaleLock??null)===JSON.stringify(chosen[0].scaleLock??null))){setMinimum(chosen[0].scaleLock?.[0]??-1);setMaximum(chosen[0].scaleLock?.[1]??1);}},[locks]);
+  function apply(scale){try{validateSharedSignalScale(chosen,scale);setError('');Promise.resolve(onSharedScale(chosen,scale)).catch(error=>setError(error.message));}catch(error){setError(error.message);}}
+  return <fieldset><legend>Shared signal scale · {group.units}</legend>
+    <p>Select comparable tracks explicitly. Matching units enable a shared axis, not a claim that assays or normalization are equivalent.</p>
+    {group.tracks.map(track=><label key={track.id}><input type="checkbox" checked={selected.includes(track.id)} onChange={event=>setSelected(previous=>event.target.checked?[...previous,track.id]:previous.filter(id=>id!==track.id))}/>{track.label||track.id}</label>)}
+    <label>Shared minimum <input type="number" value={minimum} onChange={event=>setMinimum(event.target.value)}/></label>
+    <label>Shared maximum <input type="number" value={maximum} onChange={event=>setMaximum(event.target.value)}/></label>
+    <button disabled={chosen.length<2||minimum===''||maximum===''} onClick={()=>apply([Number(minimum),Number(maximum)])}>Lock selected tracks together</button>
+    <button disabled={chosen.length<2} onClick={()=>apply(null)}>Reset selected tracks to automatic</button>
+    {error&&<p role="alert">{error}</p>}
+  </fieldset>;
+}
+export default function EvidenceStatus({tracks,onRetry,onScale,onSharedScale}){
   return <details><summary>Evidence sources and coverage ({tracks.length})</summary>
     <button onClick={onRetry}>Retry enabled evidence</button>
+    {onSharedScale&&<details><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={group.units} group={group} onSharedScale={onSharedScale}/>)}</details>}
     {tracks.map(track=><details key={track.id}><summary>{track.label||track.id} · {track.status||'complete'}{track.truncated?' · partial':''}</summary>
       <p>{track.source||'Source unspecified'} · {track.type||'Schema unspecified'} · Units: {track.units||track.metadata?.units||'unspecified'}</p>
       {track.fetchedAt&&<small>Retrieved {track.fetchedAt}; displayed {track.displayedAt||track.fetchedAt}</small>}

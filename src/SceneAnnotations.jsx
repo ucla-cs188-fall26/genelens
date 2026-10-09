@@ -3,8 +3,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
 import * as THREE from "three";
 import { localXAtCoordinate } from "./scene-targets.js";
-import { popupPosition, scenePopupBounds } from "./scene-popup.js";
-import { placeContextCards } from '../shared/adaptive-presentation.js';
+import { scenePopupBounds } from "./scene-popup.js";
+import { placeContextCards, interactionEnvelope } from '../shared/adaptive-presentation.js';
 
 export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly}){
   const {camera}=useThree();
@@ -30,7 +30,7 @@ export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotati
 }
 
 /** Screen-facing record; the tether starts at the record's picked world point. */
-export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel=""}){
+export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel="",protectSequence=false}){
   const {camera,size,invalidate,gl}=useThree(),card=useRef(),leader=useRef(),outside=useRef();
   const attachCard=useCallback(node=>{card.current=node;if(node)invalidate();},[invalidate]);
   useLayoutEffect(()=>{invalidate();},[invalidate,record,position?.[0],position?.[1],position?.[2],cardIndex,anchorAvailable]);
@@ -48,6 +48,13 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     card.current.style.maxHeight=`${Math.max(1,bounds.bottom-bounds.top)}px`;
     card.current.dataset.anchorX=String(x);card.current.dataset.anchorY=String(y);
     const previousCards=[...gl.domElement.closest('.scene').querySelectorAll('.scene-record-card')].filter(node=>node!==card.current).map(node=>{const r=node.getBoundingClientRect(),prior=Number(node.dataset.cardOrder)<cardIndex;return {left:r.left-bounds.rect.left,top:r.top-bounds.rect.top,width:prior?r.width:0,height:prior?r.height:0,anchor:node.dataset.anchorX===undefined?null:{x:Number(node.dataset.anchorX),y:Number(node.dataset.anchorY)}};});
+    if(protectSequence){
+      // Molecule's editable hit surface spans x=-11..11; protect its actual
+      // camera projection, including oblique views, not a fixed screen stripe.
+      const points=[];
+      for(const px of [-11,11])for(const py of [-1.8,1.8])for(const pz of [-1.8,1.8]){const point=new THREE.Vector3(px,py,pz).project(camera);points.push({x:(point.x+1)*size.width/2,y:(1-point.y)*size.height/2,z:point.z});}
+      const envelope=interactionEnvelope(points,bounds);if(envelope)previousCards.push(envelope);
+    }
     const target=placeContextCards([{id:String(cardIndex),anchor:{x,y},width:card.current.offsetWidth,height:card.current.offsetHeight}],bounds,previousCards).cards[0];
     card.current.dataset.collision=String(target.occluded);
     card.current.style.transform=`translate(${target.left}px,${target.top}px)`;

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {placeContextCards,initialRenderLoad,observeRenderLoad,presentationBudgets} from '../shared/adaptive-presentation.js';
+import {placeContextCards,interactionEnvelope,initialRenderLoad,observeRenderLoad,presentationBudgets} from '../shared/adaptive-presentation.js';
 const bounds={left:0,top:0,right:1000,bottom:800};
 test('context cards avoid existing panels and each other while retaining pinned user placement',()=>{
  const result=placeContextCards([{id:'a',width:200,height:120,anchor:{x:400,y:300},saved:{left:50,top:50}},{id:'b',width:200,height:120,anchor:{x:400,y:300}},{id:'c',width:200,height:120,anchor:{x:400,y:300}}],bounds,[{left:800,top:0,width:200,height:800}]);
@@ -21,6 +21,13 @@ test('a new card also protects existing pinned anchor hit regions',()=>{
  const prior={left:0,top:0,width:200,height:100,anchor:{x:550,y:400}};
  const {cards:[card]}=placeContextCards([{id:'new',width:220,height:120,anchor:{x:400,y:400}}],bounds,[prior]);
  assert.ok(card.left>=574||card.left+card.width<=526||card.top>=424||card.top+card.height<=376);
+});
+test('projected primary DNA envelope remains selectable beside an evidence card',()=>{
+ const limits={left:60,top:40,right:1400,bottom:840};
+ const envelope=interactionEnvelope([{x:80,y:300,z:.9},{x:1350,y:510,z:.9}],limits);
+ const {cards:[card]}=placeContextCards([{id:'evidence',width:288,height:220,anchor:{x:720,y:605}}],limits,[envelope]);
+ assert.ok(card.left>=envelope.left+envelope.width||card.left+card.width<=envelope.left||card.top>=envelope.top+envelope.height||card.top+card.height<=envelope.top);
+ assert.equal(interactionEnvelope([{x:0,y:0,z:2}],limits),null);
 });
 test('measured load uses hysteresis and dwell, ignores idle gaps, never touches scientific state',()=>{
  let state=initialRenderLoad(),now=0;
