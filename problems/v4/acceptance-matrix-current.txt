@@ -1,12 +1,27 @@
 V4 current acceptance matrix — 2026-10-09
 Spec: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4-12.
 This is a requirements/evidence map, NOT a declaration that all acceptance gates pass.
+Newest full functional checkpoint: frozen runtime1bb9fdd, index-Dgo3tktc /
+ GenomeScene-C6g3WPV6, session36999 terminal0. All370 unique browser cases pass
+ across21 fresh-server partitions. Root independently repeated the strict union
+ checker: no duplicates, report errors, skips, flaky cases or retry masking.
+ Reports:test-results/v4-full-Dgo3tktc-1bb9fdd-part1-report.json through part21.
+ Wall span1017430.520ms; summed report durations987411.693ms. This is functional
+ software-renderer evidence, not native performance acceptance. Newer structure
+ correspondence export runtime1958368 and browser testb5482ab are excluded;
+ their focused unit checks pass but production build/browser verification is
+ still pending. Historical pending-full statements below are superseded only
+ for this exact frozen1bb census. AC42 and human/device/provider gates stay open.
 Retained restored runtime1bb9fdd: index-Dgo3tktc/Scene-C6g3WPV6; root725Node
  tests pass4719.2592ms/build19.57s. Only two comment lines differ from6dd source,
  not byte-identical assets. Focus64996 passes10/10 in25262.539ms. Separate
  PHASE46736 complete/no drops/errors (render915/commit583/trigger381/worker39),
- diagnostic only. Last full362 remains older5c97ce4; current full rerun pending
- authorization. Prior quiet/native failures and transition proxy passes below
+ diagnostic only. Full370/80files now passes21fresh-server quota partitions on
+ exact1bb, session36999 terminal0; strictunique/exact-single-pass auditclean,
+ no skips/flaky/errors/duplicates (wallspan1017430.520ms). Separate TIMELINE44246
+ complete18402155bytes/no loss or truncation, diagnostic only. Newer AF origin
+ source/test changes are not included. Prior full362 retains older5c97scope.
+ Prior quiet/native failures and transition proxy passes below
  retain their original source/sample scope; AC42 remains incomplete.
 Scheduling counterfactual5a91106 (immediate, NOT retained final scheduling):
  smoke14pass. Quiet B1/A2/B2 comparisons retain exact source/renderer/protocol:

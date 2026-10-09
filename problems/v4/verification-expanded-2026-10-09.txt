@@ -1613,3 +1613,22 @@ Restored transition1bb9fdd verification
   forwarded for comparison with526. Otherdiagnosticsunset, no acceptanceclaim.
     test-results/v4-compactphase-Dgo3tktc-1bb9fdd-report.json
   All browser runners terminal; furtherlaunch awaits root authorization.
+
+Full restored1bb9fdd functional regression and separate timeline
+  Authorized full370tests/80files on exact frozen1bb9fdd snapshot110cebbc...,
+  index-Dgo3tktc/Scene-C6g3WPV6. Session36999 terminal0,21fresh-server quota
+  partitions allclean. Strictsummarizer370unique/370passed,no duplicates/errors;
+  independent traversal confirms every expectedStatus=passed and exactlyone
+  actualpassed attempt, no skips/flaky/retry/expectedfailure masking. Wallspan
+  1017430.520ms, summedreportdurations987411.693ms. SwiftShader functionalscope,
+  not nativeperformance or uninterruptedsingle-server soak. New AF origin source
+  changes and testb5482ab are deliberately outside this frozen checkpoint.
+    test-results/v4-full-Dgo3tktc-1bb9fdd-partN-report.json (N1..21)
+  After strictunion terminal, authorized separate TIMELINE-only nativecompact
+  session44246 terminalsampling1/1pass18457.565ms, unchanged1bb source/assets.
+  Trace complete:true,18402155bytes,EOF:true,truncated:false,dataLoss:false,
+  incompleteWorkload:false,captureError:null. CPU/PHASE/COMMIT/COMPOSITOR/LoAF
+  disabled; no newer diagnostic overlay. Instrumented diagnostic only, noquiet
+  gate replacement. Fulltraceembedded and forwarded to local attribution via
+  followup task. All owned browser processes terminal.
+    test-results/v4-timelinecompact-Dgo3tktc-1bb9fdd-report.json
