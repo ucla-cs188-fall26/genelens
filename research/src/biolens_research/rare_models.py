@@ -2,6 +2,7 @@
 import numpy as np
 import pyomo.environ as pyo
 from .solver import solve
+from .rare_evidence import cumulative_forecast
 
 def static_milp(cases, probabilities, capacity, *, fairness_min_share=0, max_disparity=None, robust_radius=0, urgency=None,time_limit=15,warmstart=True):
     n=len(cases);m=pyo.ConcreteModel();m.I=pyo.RangeSet(0,n-1) if n else pyo.Set(initialize=[])
@@ -29,14 +30,16 @@ def static_milp(cases, probabilities, capacity, *, fairness_min_share=0, max_dis
 
 def multiperiod_milp(cases, probabilities, capacity, cooldown=3,max_reviews=3,*,fairness_min_share=0,max_disparity=None,robust_radius=0,time_limit=15,current_month=0,enforce_urgency=False,warmstart=True):
     n,h=probabilities.shape;m=pyo.ConcreteModel();m.I=pyo.RangeSet(0,n-1);m.T=pyo.RangeSet(0,h-1);m.x=pyo.Var(m.I,m.T,domain=pyo.Binary);m.rules=pyo.ConstraintList()
-    p=np.maximum(0,probabilities-robust_radius)
+    p=np.maximum(0,cumulative_forecast(probabilities)-robust_radius)
     m.u=pyo.Var(m.I,range(h+1),bounds=(0,1));m.z=pyo.Var(m.I,m.T,bounds=(0,1))
     for i in m.I:
         m.rules.add(m.u[i,0]==1)
         for t in m.T:
             m.rules.add(m.z[i,t]<=m.u[i,t]);m.rules.add(m.z[i,t]<=m.x[i,t]);m.rules.add(m.z[i,t]>=m.u[i,t]+m.x[i,t]-1)
-            m.rules.add(m.u[i,t+1]==m.u[i,t]-float(p[i,t])*m.z[i,t])
-    m.objective=pyo.Objective(expr=pyo.quicksum(float(p[i,t]*cases.clinical_value.iloc[i])*m.z[i,t] for i in m.I for t in m.T),sense=pyo.maximize)
+            # A review at t exhausts cumulative evidence p[t]. Repeating the
+            # same evidence does not supply another independent success chance.
+            m.rules.add(m.u[i,t+1]==m.u[i,t]+float(1-p[i,t])*m.x[i,t]-m.z[i,t])
+    m.objective=pyo.Objective(expr=pyo.quicksum(float(cases.clinical_value.iloc[i])*(m.u[i,t]-m.u[i,t+1]) for i in m.I for t in m.T),sense=pyo.maximize)
     for t in m.T:
         m.rules.add(pyo.quicksum(float(cases.review_hours.iloc[i])*m.x[i,t] for i in m.I)<=capacity)
         total=pyo.quicksum(m.x[i,t] for i in m.I)
@@ -74,7 +77,8 @@ def multiperiod_milp(cases, probabilities, capacity, cooldown=3,max_reviews=3,*,
         survival=1.;m.u[i,0].value=survival
         for t in m.T:
             m.x[i,t].value=int(selected[i,t]);m.z[i,t].value=survival*selected[i,t]
-            survival*=1-p[i,t]*selected[i,t];m.u[i,t+1].value=float(survival)
+            if selected[i,t]:survival=1-p[i,t]
+            m.u[i,t+1].value=float(survival)
     result=solve(m,time_limit,warmstart=warmstart and not enforce_urgency);result['schedule']=[(i,t) for i in m.I for t in m.T if result['feasible'] and pyo.value(m.x[i,t])>.5];result['selected']=[i for i,t in result['schedule'] if t==0];return result
 
 def ranked_policy(cases,p,capacity,method,rng,wait,future=None):

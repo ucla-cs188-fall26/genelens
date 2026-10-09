@@ -1,0 +1,25 @@
+Research dependency reference environment
+
+research-constraints-py313-win64.txt captures the installed scientific/test
+dependency closure for CPython3.13.14 Windows x64. The application can continue
+to declare supported lower bounds in research/pyproject.toml; reproducing this
+reference environment requires explicitly applying the constraints.
+
+From the repository root, in a NEW dedicated Python3.13.14 environment:
+python -m pip install -c problems/v4/research-constraints-py313-win64.txt setuptools
+python -m pip install -c problems/v4/research-constraints-py313-win64.txt -e "research[test]"
+python -m pytest research/tests
+
+Do not replace the user's existing environment or silently upgrade scientific
+libraries. The shared .venv also includes unrelated ML/notebook packages; those
+are deliberately not included in this research-only reference dependency set.
+Pip's isolated build environment is separate from these runtime constraints;
+its backend/wheel versions must also be recorded in a clean-install audit.
+The setuptools pin records the host environment, not a claimed isolated-build lock.
+
+Evidence status: versions read from installed distribution metadata and pip
+freeze. Clean installation and the revised full research suite remain pending;
+the file's existence alone does not establish reproducibility or successful
+tests. No wheel hashes, artifact availability, cross-platform resolution or
+bitwise solver equivalence is claimed. Record Python/OS, solver version, source
+commit, seed and experiment configuration alongside regenerated results.

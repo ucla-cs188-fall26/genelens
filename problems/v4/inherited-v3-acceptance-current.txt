@@ -1,0 +1,106 @@
+Inherited v3 A01-A26 current-source audit, 2026-10-09
+Read sections5-11 of specs/v3/biolens-example-audit-and-spec-v3.txt.
+Read-only inspection; no new execution/pass claim. V3's old baseline column is
+not evidence of current defects. V4's two-layout default supersedes immersive-only
+entry. References below identify assertions inspected, not universal coverage.
+
+Concrete current defects
+1. A06 high: InlineSequenceEditor visible=sequence.slice(windowStart,windowStart+200).
+   External range is passed to native setSelectionRange, which clamps to textarea
+   length. edit/onPaste then derive payload from windowStart+native selection.
+   Example [100,500), window[40,240): replacement becomes [100,240), not400 bases.
+   Native onSelect may also overwrite external range with the clipped selection.
+   Only replacements/inserts >1000 trigger bulk preview, so this400-base target
+   receives no explicit full-target confirmation. No400-base browser assertion
+   found; editor-window unit tests only establish bounded display navigation.
+2. Section7.6 atomic-paste gap: onPaste resets transaction before commit, but the
+   resulting transaction remains active. Subsequent typing within750ms joins it.
+   Existing coordinate-model tests prove transaction-group undo mechanics, not
+   correct assignment of transaction IDs at native input-source boundaries.
+3. Section7.5 invalid-input recovery: edit() resets invalid native input to visible
+   text and onPaste rejects invalid clipboard text without keeping an editable
+   invalid draft. This does prevent invalid DNA commits, but is not the specified
+   retained invalid draft/caret correction workflow. Existing inline-editor test
+   tests rejection, not retention. Treat as UX contract gap, not corruption.
+
+Acceptance map
+A01: App layout-preferences + scene shell/save-state/address implement entry;
+  spec2-immersive asserts collapsed dock/local lens. V4 fresh Studio default is
+  intentional; do not flag absence of immersive default as inherited regression.
+A02: browse/working separation and reference ownership in App; v4-reference-
+  ownership asserts B cannot reuse A editing context. Exact edit+note A/searchB/
+  returnA journey is stronger than that test, so retains compound verification gap.
+A03: scene-targets ownership and v4-reference-ownership explicitly block reference
+  editing until a working copy. Coordinate-model tests cover inserted source-null
+  segments; not a complete arbitrary pan-across-indel browser equivalence proof.
+A04: coordinate-model equal replacement test plus boundary-substitution tests
+  assert stable coordinates and changed sequence state. Implemented.
+A05: App remote target remapping; v4-compound-recovery follow/reconnect case asserts
+  exact local anchor rebase. Removed/partial targets use unresolved state.
+A06: demonstrable incorrect implementation above, not merely absent verification.
+A07: ExactGenomicTools numeric/keyboard + SceneInteraction snap/drag paths exist.
+  spec2-immersive asserts numeric0/96 and pointer stable neighbor identity, NOT
+  drag and keyboard both exactly boundary105. Equivalence verification missing.
+A08: coordinate-model deleted point/interval tests retain unresolved historical
+  identity; annotation manager restore tests exist. No silent disappearance claim.
+A09: spec2-immersive reverse insertion independently expects AACG -> AAGTCG;
+  coordinate-model tests full reverse complement and endpoints. Native replacement
+  matrix across both orientations remains narrower than complete A09 coverage.
+A10: SceneInteraction latches owner/target; v4-gesture-matrix asserts one operation
+  and cancellation behavior, but nonempty interval is weaker than known exact
+  identity across every geometry crossing. Existing broad/helix selection tests
+  supplement it; do not call synthetic cancellation an OS-touch test.
+A11: spec2-immersive draws locus sketch, checks stored plane/anchor/points, orbits,
+  reloads; Face sketch preserves anchor. Full locus relocation attachment remains
+  a narrower source/unit guarantee than the complete browser journey.
+A12: TrackInstances transcript exon/CDS/UTR rendering; transcript-model and
+  v4-transcripts-scales tests validate split codons/isoforms. Visual distinction
+  and exact picked exon/CDS identity require more than resulting protein text.
+A13: track-projection tests negative/zero/missing; spec2 scene picks negative;
+  v4-transcripts-scales asserts explicit locks preserve measurements. New reference
+  records test covers independent scaling. Zero archive proof is not exact zero
+  geometry picking; that remains a specific verification gap.
+A14: evidence-completion tests bounded subdivision, distinct colocated records,
+  terminal partial fallback; evidence-broker retains unsupported/partial results.
+A15: replay dense summary test asserts original records retained; WorkspaceTools
+  accessible feature list and nested inspection support individual selection.
+A16: useEvidenceTracks retains enabled identities; evidence route/continuity and
+  wide-view browser tests inspect requested track/locus. No source-replacement
+  baseline bug inferred from old spec.
+A17: shared onRange + v4-editor-selection-zoom and camera-layout exact native
+  selection tests cover portions. Full scene->lens->dock no-history-duplication
+  chain should not be inferred from canvas identity alone.
+A18: spec2-recovery-import + v4-compound-recovery assert failed save/durable draft,
+  same operation ID and exactly-once eventual persistence after lost ack/reload.
+A19: v4-compound-recovery two users explicitly follow; local selection exits;
+  reconnect preserves/rebases exact anchor. Actual websocket server used.
+A20: v4-compute-ownership delays A completion while B active, asserts original
+  workspace/revision and no B mutation; mock solver isolates routing, not science.
+A21: App replay command guards and replay tests recorded historical panel/state;
+  policy/job tests prevent replay activation. All-tool parity tests are manual live
+  flows, not an exhaustive every-panel historical result playback proof.
+A22: prepareUndo author-aware inversion; coordinate-model tests explicitly assert
+  AACCGA after own undo with remote edit retained and reject overlapping conflict.
+  Browser spec2 undo has no remote edit; compound layout undo is same user. Thus
+  implementation exists with deterministic unit proof; real two-user undo browser
+  assertion still missing from inspected cases.
+A23: native input, numeric exact tools, accessible feature list, search arrow keys,
+  frame/undo shortcuts provide equivalent controls. SceneInteraction arrow handler
+  applies only pin/text preview; general base movement is via native lens. No full
+  keyboard-only search/inspect/pin/highlight/edit/undo browser journey found.
+  This is not proof of a keyboard trap; verify focus traversal before runtime work.
+A24: pointerType touch threshold, non-drag numeric pin and screen-space endpoint
+  handles implemented. No touchscreen/tap/coarse-pointer placement browser test
+  found; mobile-scroll explicitly disclaims touchscreen interaction. Real touch
+  equivalence remains unverified rather than demonstrably absent.
+A25: visible fallback/dock behavior in spec2-immersive, actual WEBGL_lose_context
+  in mixed test; compound failures verify pending drafts separately. Exact pending
+  unsaved draft + collapsed dock + loss compound proof remains narrower.
+A26: capability catalog/discovery retains unsupported schemas; v4-evidence tests
+  pagination/hub-schema status/source selection. Assembly/alternate-contig exact
+  discovery fixture coverage should not be inferred from track pagination alone.
+
+Limits: no keyboard/assistive-technology audit, real touchscreen certification,
+eight-participant formative pilot or agreed-minimum-device benchmark was performed
+in this inspection. Existing performance reports have their declared scope; they
+do not certify the v3 100k-record/1000-annotation fixture universally.

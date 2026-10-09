@@ -2,6 +2,36 @@
 
 This is a research prototype using **SIMULATED** cases and genetic evidence. It does not make clinical recommendations and has no validated patient outcome model.
 
+## Current model change and historical artifacts
+
+The current engine is `cumulative-evidence-review-v2`. Existing checked-in rare
+benchmark CSVs/figures and the measured comparisons below were generated with the
+legacy independent-per-attempt opportunity model. They have NOT been regenerated
+for this correction and are not current-model performance or benefit evidence.
+New result metrics include `model_version`; artifacts without it are legacy.
+
+Probability trajectories now describe cumulative evidence-enabled diagnosability.
+Each case has one persistent latent threshold. A completed unsuccessful review at
+evidence probability F_last rules out that evidence; a later review at F has
+conditional opportunity max(F-F_last,0)/(1-F_last). Identical evidence gives zero,
+while declared monthly increases remain usable. True and estimated reviewed
+floors are tracked separately. Evidence accumulates (the running maximum retains
+earlier available evidence); this is not a model of retracting knowledge.
+There is no independent logistics/assay failure channel. Such a failure could
+justify repeating a task but must be modeled explicitly, not silently inferred
+from a negative diagnostic review. Pre-experiment analysis ages affect scheduling;
+no unavailable historical evidence probability is invented for those prior ages.
+
+The multi-period formulation uses conditional cumulative forecast q_it. Binary
+x_it chooses review; u_it is the not-yet-covered opportunity mass and z_it=u_it*x_it
+uses the same exact bounded binary-product linearization. The corrected update is
+u_i,t+1=u_it+(1-q_it)*x_it-z_it: without review it remains u_it, and with review it
+becomes 1-q_it. Maximize sum_i,t value_i*(u_it-u_i,t+1). Thus repeated .5 evidence
+has total .5 benefit, not .75. Capacity remains conservatively reserved for planned
+reviews; the simulator executes only the first step and replans unresolved cases.
+The legacy multiplicative update described below is retained only as historical
+artifact context and is superseded by this section.
+
 ## Run
 
 From the repository root after installing `research` and its dependencies:

@@ -1,0 +1,139 @@
+Inherited v2 optimization/research audit — 2026-10-09
+Read-only source/test/artifact inspection; no research runs, tests, build or browser.
+
+Authority and exact requirement references
+specs/v3/biolens-example-audit-and-spec-v3.txt:13 explicitly retains the detailed
+mathematical v2 specifications. specs/spec2.txt sections14.3-14.7 retain all
+optimizer families and U2/U3/U4 supplementary requirements. The actual supplied
+sources are problems/nanopore.txt, problems/rare.txt and problems/joint.txt, not
+specs/spec3.txt (that file is the navigation/interaction addendum).
+The supplementary requirements have phase/section labels, not AUT-style IDs;
+references below use their real labels rather than invented requirement numbers.
+
+Concrete remaining mathematical/experiment gaps
+
+1. Repeated unchanged reanalysis benefit violates v2 section14.5 paragraph3.
+   Requirement: conditional probability must account for prior unresolved review;
+   repeated reviews cannot collect the same unchanged expected benefit repeatedly.
+   rare.py:94-132 uses data.estimated_probability[ids,t] directly for every eligible
+   review. Prior review changes only eligibility/cooldown/review count. Simulation
+   draws a fresh independent case/month Bernoulli against true_probability each
+   time; no evidence-since-review or failed-review conditioning is applied.
+   rare_models.py:30-40 discounts multi-period rewards by unresolved probability,
+   preventing benefit after diagnosis, but not repeated benefit from unchanged
+   evidence for a still-unresolved case. Counterexample by source algebra: one
+   case, constant p=.5, capacity1, cost1, cooldown1, max_reviews2, horizon2 yields
+   expected benefit .5+.5*.5=.75 even though the first negative review brought no
+   new evidence before the second. The model starts each receding solve at u=1
+   for the surviving case. research/docs/rare.md explicitly admits conditional
+   per-attempt opportunities rather than a persistent latent diagnosis event;
+   that disclosure does not meet the stricter v2 correction.
+   Existing test_joint_schedule_cooldown_limit_urgency and budget tests enforce
+   review count/spacing, not the unchanged-evidence counterexample.
+   Needed: a declared evidence-state/failed-review-conditioned opportunity model
+   shared by simulator and forecast/optimization, plus unchanged-evidence=zero
+   incremental opportunity and new-evidence-reopens-opportunity tests. Regenerate
+   affected benchmark artifacts after a model change; do not relabel old results.
+
+2. Nanopore posterior calibration evaluation is absent (v2 section14.4 paragraph3).
+   Requirement explicitly includes calibration alongside precision/sensitivity,
+   posterior trajectories and seeded sweeps. nanopore.py simulate() returns
+   confidence success, confusion counts, entropy/information, timing, bases and
+   coverage. nanopore_experiments.py emits scenario/sweep metrics and plots but
+   contains no calibration score/bin/reliability procedure. The checked-in docs
+   explicitly defer calibrated posterior validation to later work.
+   Existing prior-quality/error sweeps test sensitivity, not whether posterior
+   confidence agrees with empirical outcome frequencies. A perfect matched
+   synthetic observation channel is also not itself a calibration measurement.
+   Needed: seeded replicated truth/prior evaluation with predeclared observation
+   times or stopping rule, proper categorical scoring/reliability outputs and
+   uncertainty/sample-count reporting; distinguish in-model from mismatched-channel
+   calibration. No claim that the current tiny negative-control set validates
+   real specificity. This is an experiment requirement gap, not missing hardware.
+
+3. Reproducible tested dependency pinning remains incomplete (v2 section14.7).
+   research/pyproject.toml specifies Python>=3.12 and lower-bound-only versions
+   numpy>=1.26, pandas>=2.2, scipy>=1.13, sklearn>=1.5, pyomo>=6.8, highspy>=1.8,
+   matplotlib>=3.9; no research lock/constraints file appeared in the repository
+   inventory. The requirement asks for scientific libraries pinned to tested
+   versions. Seed/config manifests do not freeze solver/library behavior.
+   This is deliverable reproducibility, not a claim the current solver is wrong.
+
+Implemented mathematical scope: do not report these as missing
+
+v2 section14.3 / specs/specs.txt optimizer catalog:
+ - CRISPR/minimal/multiplex/population: server/optimization.js + population.js
+   implement coverage/budget/conflicts, sequence/PAM/cohort compatibility. Tests
+   include 10,000 candidates/500 genes, spacing/off-target exclusions, per-person
+   semantics and infeasibility. No absence inferred from local-preview bounds.
+ - Primer/multiplexPCR: candidate costs/coverage, pools and conflicts; existing
+   optimization tests verify incompatible pair behavior and infeasibility.
+ - Codon: translation-preserving constrained sequence search with motif/GC and
+   explicit surrogate; proposal/applicability separate. Not actual measured protein
+   expression. Tests include cross-boundary motifs and impossible constraints.
+ - Assembly/haplotype: overlap/read explanation and minimum-disagreement model;
+   haplotype() explicitly supports ploidy2-4, not merely diploid. Tests verify read
+   explanation/phasing. Broader molecular certainty is not claimed.
+ - Breeding: seeded linked-meiosis search with recombination and bounded routes;
+   reports Feasible route/No route found and optimal:false, not exact global proof.
+ - Knockout/metabolic/regulatory: explicit pathway/stoichiometric/network models;
+   constraint-oriented tests cover phenotype, flux consistency and trajectories.
+ - Sequencing: one depth/sample, costs, existing quality, expected target coverage,
+   sample bounds and relatedness exclusion all present (optimization.js:525+).
+   Relatedness is an explicit threshold constraint, not missing just because the
+   information objective is an additive declared surrogate.
+ - Variant panel: pairwise sample discrimination plus declared constraints. Inputs
+   are required, not invented from the currently visible reference DNA.
+ - Motif/ancestry: motif exact/profile methods separated; ancestry describes
+   supplied-marker reference likelihoods, NOT personal ancestry percentages.
+   V2section14.2 requires a validated dataset/model for actual ancestry estimation;
+   current likelihood tool must not be presented as completing that later module.
+
+v2 section14.5 / rare.txt Phases1-7:
+ - Modular rare.py generator/simulator, rare_models.py static/multi-period MILPs,
+   seven baseline names plus disclosed greedy alias and dynamic priority heuristic.
+ - Capacity/cooldown/max reviews/urgency, group fairness and interval-robust objective
+   implemented. Independent true/estimated probabilities and calibration experiment
+   exist; these do not fix finding1's prior-review semantics.
+ - Seeded evidence dynamics, discovery/reclassification/phenotype events, unresolved
+   waiting metrics, solver gaps/failures, warm-start audit and scale generator exist.
+ - docs/rare.md and results/rare_* retain measured CSV/figures/manifests, including
+   limits on upper-size exact optimization and non-universal planning advantage.
+
+v2 section14.6 / joint.txt Phases1-9:
+ - tissue.py supplies dataclasses, prepared CSV + small GTEx-GCT routes, explicit
+   expression variability and Poisson/negative-binomial/sigmoid detection models.
+ - Exact small enumeration and MILP-compatible probability-grid formulation exist;
+   at most one depth/tissue, hard budget/invasiveness/turnaround and weighted penalties
+   are distinct; nonlinear probabilities recomputed for reported selected designs.
+ - All eight baselines, gene priors/types, shared collection/preparation cost,
+   tissue availability, parallel/sequential timing and four-objective Pareto logic.
+ - tissue_experiments.py, configs, patient inputs, tests and committed CSV/PNG/PDF
+   artifacts cover simulated cohorts/sensitivity/robustness. No concrete missing
+   required mathematical operation found in this source pass. This is not a new
+   independent numerical validation or a clinical-validity statement.
+
+v2 section14.4 / nanopore.txt Phases1-11:
+ - CPU synthetic genome/SV utilities include deletion/inversion/duplication plus
+   insertion and segment relocation; finite pores, prefix/recovery/mapping/decision
+   time, deadline accounting and seven named policies implemented.
+ - Conditional lognormal length survival/expected remaining time, categorical
+   Bayesian hypotheses and information/time heuristic exist. Policy reads prefix
+   estimates rather than true total length. Evaluator truth is separate.
+ - Scenarios include competing positions/types, reference controls, heterozygous/
+   low allele fraction; all requested parameter families have seeded sweeps.
+ - Physical all-junction coverage fixed/tested separately from the heuristic's
+   start-bin yield. Bounded first-event information approximation and single mutually
+   exclusive SV hypothesis are openly documented, not claims of joint open-world
+   discovery. The v2 specification explicitly allows fixed-hypothesis demonstration
+   and approximation; these limitations alone are not missing mandatory features.
+ - Calibration remains the concrete experiment gap above. Optional hardware,
+   minimap2/BAM/NanoSim are expressly optional and are not counted as blockers.
+
+Delivery and proof distinction
+The research package, separate solver/simulator layers, configs, formulations,
+tests, notebook, experiment runners and measured artifacts are real repository
+content. Their existence does not certify current rerun success; none were run
+during this audit. Both-layout tool parity verifies UI/contracts, not mathematical
+correctness of every algorithm or empirical superiority. The two mathematical/
+experiment gaps above need targeted fixes/experiments, not merely more UI tests.

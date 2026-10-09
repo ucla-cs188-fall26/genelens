@@ -4,6 +4,7 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 from sklearn.isotonic import IsotonicRegression
+from .rare_evidence import conditional_opportunity, cumulative_forecast, MODEL_VERSION
 
 @dataclass
 class RareConfig:
@@ -96,36 +97,47 @@ def simulate(data:RareData,policy:str,config:RareConfig|None=None):
     config=config or data.config
     if policy not in POLICIES:raise ValueError('Unknown rare-disease policy.')
     cases=data.cases.copy();n,h=data.true_probability.shape
-    rng=np.random.default_rng(config.seed+100);draws=rng.random((n,h))
+    rng=np.random.default_rng(config.seed+100);latent=rng.random(n)
+    # One latent evidence threshold per case. A completed negative review cannot
+    # become positive on identical evidence merely by drawing another random coin.
+    true_evidence=np.maximum.accumulate(data.true_probability,axis=1)
+    estimated_evidence=np.maximum.accumulate(data.estimated_probability,axis=1)
+    reviewed_true=np.zeros(n);reviewed_estimated=np.zeros(n)
     unresolved=np.ones(n,dtype=bool);last=-cases.initial_wait.to_numpy()-1;reviews=np.zeros(n,dtype=int);diagnosed_at=np.full(n,np.nan)
     months=[];allocations=[];expected_by_group={g:0.0 for g in cases.group.unique()};runtime=0;gaps=[]
     for t in range(h):
         eligible=unresolved&(t-last>=config.cooldown)&(reviews<config.max_reviews)
         if policy=='fixed_interval':eligible&=(t-last>=config.fixed_interval)
-        ids=np.flatnonzero(eligible);subset=cases.iloc[ids].reset_index(drop=True);p=data.estimated_probability[ids,t];wait=t-last[ids]
+        ids=np.flatnonzero(eligible);subset=cases.iloc[ids].reset_index(drop=True);p=conditional_opportunity(estimated_evidence[ids,t],reviewed_estimated[ids]);wait=t-last[ids]
         if len(ids)==0:selection=[];result={}
         elif policy=='multiperiod_milp':
             # Plan all unresolved cases, including cooldown-blocked future options.
             ids=np.flatnonzero(unresolved&(reviews<config.max_reviews));subset=cases.iloc[ids].reset_index(drop=True)
             subset['available_in']=np.maximum(0,config.cooldown-(t-last[ids]));subset['max_remaining']=config.max_reviews-reviews[ids]
             subset.loc[reviews[ids]>0,'urgency_month']=-1
-            result=multiperiod_milp(subset,forecast(data,ids,t,min(h-t,config.planning_horizon),config.forecast_mode),config.capacity,config.cooldown,config.max_reviews,time_limit=config.time_limit,current_month=t,enforce_urgency=config.enforce_urgency,warmstart=config.solver_warmstart)
+            future=forecast(data,ids,t,min(h-t,config.planning_horizon),config.forecast_mode)
+            future=np.maximum(future,estimated_evidence[ids,t,None])
+            result=multiperiod_milp(subset,cumulative_forecast(future,reviewed_estimated[ids]),config.capacity,config.cooldown,config.max_reviews,time_limit=config.time_limit,current_month=t,enforce_urgency=config.enforce_urgency,warmstart=config.solver_warmstart)
             selection=[int(ids[i]) for i in result['selected']]
         elif policy in ['static_milp','fair_milp','robust_milp']:
             urgent=np.flatnonzero((subset.urgency_month.to_numpy()<=t)&(subset.urgency_month.to_numpy()>=0)&(reviews[ids]==0)).tolist() if config.enforce_urgency else None
             result=static_milp(subset,p,config.capacity,fairness_min_share=config.fairness_min_share if policy=='fair_milp' else 0,max_disparity=config.max_allocation_disparity if policy=='fair_milp' else None,robust_radius=config.robust_radius if policy=='robust_milp' else 0,time_limit=config.time_limit,urgency=urgent,warmstart=config.solver_warmstart)
             selection=[int(ids[i]) for i in result['selected']]
         else:
-            result={};selection=[int(ids[i]) for i in ranked_policy(subset,p,config.capacity,policy,rng,wait,forecast(data,ids,t,2,config.forecast_mode)[:,-1])]
+            future=np.maximum(forecast(data,ids,t,2,config.forecast_mode),estimated_evidence[ids,t,None])
+            result={};selection=[int(ids[i]) for i in ranked_policy(subset,p,config.capacity,policy,rng,wait,cumulative_forecast(future,reviewed_estimated[ids])[:,-1])]
         fairness_loss=None
         if policy=='fair_milp' and len(ids) and result.get('feasible'):
             counterfactual=static_milp(subset,p,config.capacity,time_limit=max(5,config.time_limit))
             if counterfactual['feasible']:fairness_loss=counterfactual['objective']-result['objective']
         runtime+=result.get('runtime',0);gaps.append(result.get('gap'))
-        chosen=np.array(selection,dtype=int);success=chosen[draws[chosen,t]<data.true_probability[chosen,t]]
-        expected=float(data.true_probability[chosen,t].sum());benefit=float((data.true_probability[chosen,t]*cases.clinical_value.to_numpy()[chosen]).sum());hours=float(cases.review_hours.to_numpy()[chosen].sum())
-        for i in chosen:
-            group=cases.group.iloc[i];expected_by_group[group]+=float(data.true_probability[i,t]);allocations.append({'case_id':cases.case_id.iloc[i],'month':t,'group':group,'wait':int(t-last[i]),'diagnosed':bool(i in success),'p_hat':float(data.estimated_probability[i,t]),'p_true':float(data.true_probability[i,t]),'review_hours':float(cases.review_hours.iloc[i])})
+        chosen=np.array(selection,dtype=int);success=chosen[latent[chosen]<true_evidence[chosen,t]]
+        true_opportunity=conditional_opportunity(true_evidence[chosen,t],reviewed_true[chosen])
+        estimated_opportunity=conditional_opportunity(estimated_evidence[chosen,t],reviewed_estimated[chosen])
+        expected=float(true_opportunity.sum());benefit=float((true_opportunity*cases.clinical_value.to_numpy()[chosen]).sum());hours=float(cases.review_hours.to_numpy()[chosen].sum())
+        for index,i in enumerate(chosen):
+            group=cases.group.iloc[i];expected_by_group[group]+=float(true_opportunity[index]);allocations.append({'case_id':cases.case_id.iloc[i],'month':t,'group':group,'wait':int(t-last[i]),'diagnosed':bool(i in success),'p_hat':float(estimated_opportunity[index]),'p_true':float(true_opportunity[index]),'evidence_probability':float(true_evidence[i,t]),'estimated_evidence_probability':float(estimated_evidence[i,t]),'prior_reviewed_evidence':float(reviewed_true[i]),'review_hours':float(cases.review_hours.iloc[i])})
+        reviewed_true[chosen]=true_evidence[chosen,t];reviewed_estimated[chosen]=estimated_evidence[chosen,t]
         unresolved[success]=False;diagnosed_at[success]=t+1;last[chosen]=t;reviews[chosen]+=1
         months.append({'month':t,'policy':policy,'selected':len(chosen),'expected_diagnoses':expected,'expected_benefit':benefit,'realized_diagnoses':len(success),'hours':hours,'unresolved':int(unresolved.sum()),'runtime':result.get('runtime',0),'gap':result.get('gap'),'solver_status':result.get('status','not_applicable'),'feasible':result.get('feasible',True),'fairness_objective_loss':fairness_loss})
     monthly=pd.DataFrame(months);allocation=pd.DataFrame(allocations);total_hours=monthly.hours.sum();diagnoses=int((~unresolved).sum());waiting=h-last[unresolved];groups=[]
@@ -139,9 +151,12 @@ def simulate(data:RareData,policy:str,config:RareConfig|None=None):
     metrics.update(runtime=perf_counter()-start,solver_runtime=runtime,solver_failures=int((~monthly.feasible).sum()),forecast_mode=config.forecast_mode,worst_group_expected_diagnostic_opportunity=float(group_frame.expected_diagnostic_opportunity.min()))
     metrics['uncertainty_interval_coverage']=float(np.mean(np.abs(data.estimated_probability-data.true_probability)<=config.robust_radius))
     metrics['solver_warmstart']=config.solver_warmstart
+    metrics['model_version']=MODEL_VERSION
+    metrics['review_semantics']='Completed negative review exhausts current evidence; independent logistics failures are not modeled.'
     metrics['fairness_objective_loss']=float(monthly.fairness_objective_loss.sum()) if policy=='fair_milp' else None
     if len(allocation):allocation['time_since_last_analysis']=allocation['wait']
     final_cases=cases.copy();final_cases['unresolved']=unresolved;final_cases['last_analysis_month']=last;final_cases['time_since_last_analysis']=h-last;final_cases['review_count']=reviews;final_cases['diagnosis_month']=diagnosed_at
+    final_cases['reviewed_true_evidence']=reviewed_true;final_cases['reviewed_estimated_evidence']=reviewed_estimated
     return {'metrics':metrics,'monthly':monthly,'allocations':allocation,'groups':group_frame,'final_cases':final_cases}
 
 def web_run(payload):
