@@ -11,11 +11,14 @@ per-layer/DOM/Three classification or a browser heap measurement.
 Author focused14 pass337.8317ms; root resource-snapshot5/5 pass175.8216ms.
 Tests verify wrong-owner/disabled/unmounted requests do not read the counter,
 numeric copied/frozen output, no callback/data leakage and exact cleanup.
-Root reviewed source; full Node/build and real lifecycle browser execution
-remain pending. New e2e/v4-automatic-scene-lifecycle.spec.js covers two initial
+Root full Node verification:784/784 pass5023.6455ms; production build exit0
+19.83s on runtime0e98fb0/source53fab76. Assets index-BtR0k86V,
+Scene-BNOrov1F, Training-D7fWvKvu, worker-C0k. Real lifecycle browser execution
+remains pending continuity's frozen run. New e2e/v4-automatic-scene-lifecycle.spec.js covers two initial
 layouts and repeated matched layout/expansion/hover/disabled phases, with a
 positive subscription preflight and no zero claim until automatic consumers
 and tooltip are actually unmounted. Syntax-only evidence is not execution.
 
-Concurrent full384 browser census48303 tests frozen3f074c9/DXiaOSed, not this
-later observation extension or its new two browser cases. Preserve that scope.
+Full384 browser census48303 is terminal and independently audited384 unique
+exact passes across21 fresh-server partitions on frozen3f074c9/DXiaOSed, not
+this later observation extension or its new two browser cases. Preserve scope.

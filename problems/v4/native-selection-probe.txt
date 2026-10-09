@@ -4,7 +4,18 @@ Run only when the browser owner schedules an isolated server and no quiet timing
   node problems/v4/probe-native-selection.mjs http://127.0.0.1:3125
 The script creates four disposable guest workspaces via the actual API; it never
 changes application source or the EventTiming workload. Output is JSON stdout.
-No run has been performed by the author. node --check is syntax validation only.
+Execution by the sole browser owner is recorded below; the author did not run
+a competing browser. node --check itself remains syntax validation only.
+
+Verified observation: test-results/native-selection-DXiaOSed-3f074c9.json.
+All four layout/strand cases complete; all report stale canonical range after
+the programmatic change. Native select and selectionchange events are present,
+but no canonical update follows. Scientific requests=[] and errors=[].
+This isolates a programmatic selection synchronization path; it does not prove
+a trusted mouse-drag, physical assistive-technology or general accessibility
+defect, nor provide performance acceptance evidence. Listener changes still
+require the separate safeguards below. The report belongs to frozen3f, not
+newer resource-counter runtime0e98/source53fab76 (784Node/build verified only).
 
 Each layout/strand uses a full 96-base visible textarea. A trusted keyboard
 Control+Home/Shift+Right range is a positive control with exact reverse/canonical

@@ -23,9 +23,11 @@ Checkpoint boundary (do not combine different runtimes into one certification)
   Reports: test-results/v4-full-DXiaOSed-3f074c9-part1-report.json through
   part21-report.json. This functional run is not quiet performance certification.
   Prior be0836d full380 remains historical, not the current checkpoint.
-- HEAD 0e98 resource-counter addition has focused tests only at this checkpoint;
-  integrated build/new automatic-scene lifecycle 2 cases are pending. Neither
-  those cases nor new counter code are included in frozen 3f full verification.
+- Runtime 0e98fb0, source checkpoint 53fab76: root full Node suite 784/784 passes
+  in 5023.6455ms; build exit0 in19.83s. Assets index-BtR0k86V,
+  Scene-BNOrov1F, Training-D7fWvKvu, worker-C0k. New automatic-scene lifecycle
+  2 browser cases await continuity's frozen run. Neither these cases nor the
+  new counter code are included in the older frozen 3f full384 verification.
 - Latest quiet measurement is c5befee, NOT 3f: RTX3070Ti Laptop D3D11, forward
   production-compact mock acknowledgment, diagnostics off. Native typing p95
   Studio/Immersive 32/48ms; dock 48/32ms. Strict gate FAILS because the 48ms
@@ -54,6 +56,9 @@ AC08 AUT08 I/D — Detected/staged imports, ambiguity and explicit application:
   v4-import-staging, v4-continuity, tests/import-detection/evidence-import.
 AC09 AUT09 I/D — Native/scene selection ownership and first-character behavior:
   scene-selection, inline-editor, editor-boundaries, v4-gesture-matrix.
+  Native-selection diagnostic on3f has four complete programmatic range cases
+  with stale canonical selection despite select/selectionchange events; see
+  native-selection-probe.txt. This is not proof of a mouse/accessibility defect.
 AC10 AUT10 I/D — Caret/selection, camera and intentional zoom synchronization:
   v4-editor-selection-zoom, editor-viewport, v4-camera-layout.
 AC11 AUT11 I/D — Exact annotation placement and cancellation without ghosts:
