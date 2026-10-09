@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {attachLocalAnalysisSnapshot} from '../shared/local-analysis-snapshot.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import { automaticSource, bindLocalResult, importProfileCollection, localExecutionKey, MOTIF_COLLECTIONS, transcriptModel } from '../shared/automatic-analysis.js';
@@ -110,6 +110,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
 export default function AutomaticAnalysis({state:workingState,selected,tracks=[],range:workingRange,owner,onSelect,onAnnotate,onResults,reference,browsingReference=false,draft,enabled=true,layout='studio'}) {
   const storageKey='biolens:automatic-local:v1';
   const [settings,setSettings]=useState(()=>readSettings(storageKey));
+  const changeProfiles=useCallback(profileIds=>setSettings(previous=>({...previous,profileIds})),[]);
   // Manual commands are session-local and owner-scoped, never saved preferences.
   const [layerRequests,setLayerRequests]=useState({owner:null,nonces:{}});
   useEffect(()=>{setLayerRequests({owner,nonces:{}});},[owner]);
@@ -177,7 +178,7 @@ export default function AutomaticAnalysis({state:workingState,selected,tracks=[]
       {settings.backgroundMode==='custom'&&<fieldset><legend>Fixed motif background probabilities (sum = 1)</legend>{['A','C','G','T'].map(base=><label key={base}>{base}<input aria-label={`Motif background ${base}`} type="number" min="0.000001" max="0.999999" step="0.01" value={Number.isNaN(settings.background?.[base])?'':settings.background?.[base]??''} onChange={event=>update({background:{...settings.background,[base]:event.target.value===''?NaN:Number(event.target.value)}})}/></label>)}</fieldset>}
       <label>Global profile log2-odds threshold <input aria-label="Global profile log2-odds threshold" type="number" min="-1000" max="1000" step="0.1" placeholder="Use collection thresholds" value={settings.profileThreshold} onChange={event=>update({profileThreshold:event.target.value})}/></label>
       <small>Blank preserves each profile's declared threshold. Exact/IUPAC patterns do not use scores. Changing fixed background rescans both baseline and current sequence. Profile p-values are conservative discretized zero-order null estimates; no q-values are calculated.</small>
-      {effective.collection===JASPAR_LIBRARY.id&&<JasparCollection value={settings.profileIds} onChange={profileIds=>update({profileIds})} sequenceLength={state.sequence.length}/>}
+      {effective.collection===JASPAR_LIBRARY.id&&<JasparCollection value={settings.profileIds} onChange={changeProfiles} sequenceLength={state.sequence.length}/>}
       <details {...disclosure('profile-import')}><summary>Import versioned profile collection</summary><p>JSON: id, version, taxon, source, motifs: [&#123;id, version, pfm: &#123;A: [], C: [], G: [], T: []&#125;, threshold&#125;]. Supply compatible JASPAR profile counts and a declared log2-odds threshold. No significance estimates are fabricated.</p><label>Profile collection file <input type="file" accept=".json,application/json" onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>250000)throw new Error('Collection file limit: 250 KB.');const collection=importProfileCollection(JSON.parse(await file.text()));update({importedCollection:collection,collection:collection.id});setImportError('');}catch(error){setImportError(error.message);}event.target.value='';}}/></label>{importError&&<p role="alert">{importError}</p>}<small>Count pseudocount: 1 total with uniform prior. Scoring uses the fixed background selected above. Both strands; scope follows the named sequence.</small></details>
       <label><input type="checkbox" checked={settings.orfs} onChange={event=>update({orfs:event.target.checked})}/> ORF candidates</label>
       {settings.orfs&&<OrfConfiguration value={settings.orfConfig} onChange={orfConfig=>update({orfConfig})}/>}

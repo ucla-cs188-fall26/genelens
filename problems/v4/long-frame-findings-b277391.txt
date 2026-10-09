@@ -1,0 +1,64 @@
+Long-frame evidence and stable profile-control memoization
+=========================================================
+Diagnostic: test-results/v4-schema2loaf-CPl5udSz-b277391-report.json.
+Runtime b277391 /index-CPl5udSz /GenomeScene-rn1tPcV0, diagnostic test182dd27.
+Both observer types supported;8 LoAF entries,0 longtasks,0 reported drops,
+4.1ms total callback time. LoAF and operations share performance.now clock.
+Observers are diagnostic instrumentation, not the quiet acceptance run.
+
+Separate quiet baseline: schema2 feedback62.5/64.9ms now passes100ms target,
+edit RAF fractions94.0/94.7368% still fail. Native trusted typing p9556/120ms
+still fails. Do not claim all performance acceptance is complete.
+
+Exact LoAF operation attribution (milliseconds relative to trusted op start):
+ Studio edit5: frame[-9,42.4], input script[2.2,36.9], worker send19.1,
+ POST36.0, worker done60.3, matched feedback61.7, ACK70.8.
+ Studio edit8: frame[-11.3,41.2], input script[0.7,35.8], send18.3,
+ POST34.7, done58.2, feedback61.5, ACK80.7.
+ Studio edit16: frame[-11.6,39.0], input script[0.7,33.1], send16.9,
+ POST32.3, done52.7, feedback59.2, ACK68.5.
+ Immersive edit70: frame[-4.8,49.6], input script[1.3,43.9], send24.7,
+ POST43.0, done85.3, feedback87.8, ACK85.6.
+ Immersive selection78: frame[-0.2,60.1], keyup scripts[3.7,41.1] and
+ [42.8,55.8], worker send36.1/done72.5.
+ Remaining entries: Studio pan41 frame240ms with26.7ms attributed message
+ scripts; Immersive layout90 frame92.6ms/no attributed script; Immersive pan91
+ frame270ms with21.5ms message scripts. Do not sum these into typing costs.
+
+All captured scripts report forcedStyleAndLayoutDuration0, and all LoAFs
+blockingDuration0. This does NOT prove no paint/layout/GPU work, nor that all
+sub50ms frames are fast. It does show32.4–42.6ms synchronous input scripts
+in the edit misses, rather than an attributed forced-layout hotspot.
+React's delegated root.oninput includes default input/change, synchronous
+updates and commit work; keydown processingEnd is not the end of this work.
+Current worker dispatch already occurs inside this interval; sending earlier
+improved analysis feedback without automatically fixing input frame duration.
+LoAF attribution only names the delegated handler, not nested components.
+
+Concrete source redundancy found while inspecting this path:
+JasparCollection was rerendered on each AutomaticAnalysis parent update even
+when profileIds and sequenceLength were unchanged. Each render re-filtered the
+full pinned1019-profile library twice and built40 rows. Selection/draft/worker
+status updates do not alter those controls. An inline onChange prop prevented
+a normal React.memo boundary from helping.
+
+Scoped change: memoize JasparCollection and pass a stable functional settings
+callback from AutomaticAnalysis. No custom equality, owner/settings capture,
+scientific key, source, scope, threshold, scheduling or durable-write change.
+Library resolution, local query/page state, explicit profile list and sequence
+length still rerender normally. Hidden panels remain mounted and automatic
+analysis still runs; only unchanged catalog-control render work is skipped.
+
+Mounted regression executes exact production JSX/hooks/memo with real React
+and Fiber effects, inert intrinsic JSX-tree capture and fake async library.
+Synthetic1019-record library instrumented filter reads:20 equivalent parent
+updates (including changed owner prop) produce0 extra catalog renders/filters.
+Tests verify async library, query, next/previous page, sequenceLength, explicit
+profile changes, restore/clear and latest-settings functional callback merge.
+No browser DOM, GPU or latency certification is claimed by this Node fixture.
+Node command: node --test tests/jaspar-collection-component.test.js
+tests/automatic-analysis-hook.test.js. Both pass.
+
+No magnitude claim until separate quiet measurement. Earlier CPU catalog
+samples corroborate that this work executes, but neither that profile nor
+this LoAF report establishes it as the sole or dominant remaining bottleneck.

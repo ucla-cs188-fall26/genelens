@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 
-export default function JasparCollection({value,onChange,sequenceLength}){
+function JasparCollection({value,onChange,sequenceLength}){
   const [library,setLibrary]=useState(null),[error,setError]=useState(''),[query,setQuery]=useState(''),[page,setPage]=useState(0);
   useEffect(()=>{let cancelled=false;loadJasparVertebrates().then(result=>{if(!cancelled)setLibrary(result);}).catch(error=>{if(!cancelled)setError(error.message);});return()=>{cancelled=true;};},[]);
   const selected=value||JASPAR_PRESET.map(motif=>motif.id),filtered=(library?.motifs||[]).filter(motif=>`${motif.id} ${motif.name}`.toLowerCase().includes(query.toLowerCase()));
@@ -20,3 +20,7 @@ export default function JasparCollection({value,onChange,sequenceLength}){
     {library&&<small>Verified {library.motifs.length}/{JASPAR_LIBRARY.count} profiles · SHA-256 {library.sha256} · retrieved {library.retrievedAt}. PFM pseudocount: 1 total, uniform prior.</small>}
   </details>;
 }
+
+// Native caret/draft updates do not change the catalog controls. Retain normal
+// local query/page/library updates and explicit profile/length invalidation.
+export default React.memo(JasparCollection);
