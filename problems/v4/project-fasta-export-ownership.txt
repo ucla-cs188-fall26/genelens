@@ -1,0 +1,20 @@
+Project FASTA export ownership correction
+
+The resource browser run 54105 reached its final export assertion in both
+layouts, but File > Export DNA FASTA exported empty DNA after browsing away
+from the pinned 96-base construct. The File handler used browsingState's
+viewport projection, which intentionally clears sequence outside the construct.
+
+File export now selects acknowledged work.state in live mode, or replays the
+exact selected event count in history mode. It never takes a local editor draft
+or reference viewport as input. Historical headers identify the event count;
+empty actual constructs remain exportable. The button title states the scope.
+
+The advanced editor has a different displayed-sequence contract: its preview
+and FASTA locus header both use the displayed state. This behavior is retained,
+with an explicit accessible export label and empty-display export disabled.
+
+Unit/model tests exercise another-contig browsing, exact initial/backward
+history, latest-state exclusion, owner change, immutability, malformed history,
+and legitimate empty DNA. Continuity owns the separate both-layout browser
+regression; these unit tests do not claim browser acceptance or server durability.
