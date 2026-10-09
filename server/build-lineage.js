@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 const defaultRoot=fileURLToPath(new URL('../',import.meta.url));
 // Deliberately excludes data, credentials, generated artifacts and user files.
 const roots=['src','shared','server','ml','research/src'];
-const files=['package.json','package-lock.json','vite.config.js'];
+const files=['package.json','package-lock.json','vite.config.js','ml/requirements.txt','research/pyproject.toml'];
 export function buildLineage(root=defaultRoot) {
   const entries=[];
   function visit(relative){
