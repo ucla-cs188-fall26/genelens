@@ -1197,3 +1197,39 @@ Direct analysis dispatch checkpointb277391
   frame trace or targetcertification. Local assigned exactoperation attribution.
   Root quiet clearance sent only after terminal; noactivebrowser remains.
     test-results/v4-schema2loaf-CPl5udSz-b277391-report.json
+
+Complete functional regression b277391
+  Frozen b277391/CPl5udSz/rn1tPcV0 runtime, same snapshot as above.
+  Test-only182dd27 observer-capability overlay remained installed but all
+  instrumentation flags explicitly disabled; software rendering throughout.
+  Full39786 TERMINAL exit0:356/356 unique passed across20 quota-aware fresh
+  server partitions. Summarizer confirms0duplicates/reporterrors/notpassed and
+  zero skipped/flaky/unexpected. Start2026-10-09T12:58:50.475Z; elapsed965868.765ms.
+  No assertion changes, retries or runtime edits during fullrun. Original failed
+  checkpoints remain preserved. This is functional success, not a quiet native
+  performance certification, and excludes subsequent8a65404 runtime.
+    test-results/v4-full-CPl5udSz-b277391-part1-report.json through part20.
+  Root independently checked every case expectedStatus=passed with exactlyone
+  actualpassed result (356/356), excluding expected-failure or retry masking.
+
+Motif controls checkpoint8a65404
+  Exact8a65404 archive with index-39lTfkwa / GenomeScene-XtvS-kPI /
+  TrainingPanel-DC4mbCji; test-only0ef9cd4 mixedobserver overlay separately
+  recorded. Root659Node tests passed beforebuild19.87seconds; later integrated
+  663Node tests passed5474.799ms including fourtest-onlyAC43observertests.
+  Focus93322 passed7/7 in51.1seconds: automaticcontrols6 +strengthenedAC43quick1.
+  Mixed40 completed23193ms setup-excluded (27120ms total); acknowledgedjournal
+  cleanup, exactmanualdraft afterreload, timerlifetimes and sockets asserted.
+  Sampled resources constant11geometries/1texture/6programs, sampledheap35.1MB;
+  bothall-sample and postwarmup summaries retained. This short sample is not
+  sustained20minute evidence nor proof of absent leaks/unsampled peaks.
+    test-results/v4-controls-39lTfkwa-8a65404-report.json
+  Quiet native66987 sampling1pass15.6seconds; strictgateEXIT1 typingStudio56ms
+  upper60/Immersive112ms upper116; dockgroupspass, actualIrisXeD3D11.
+    test-results/v4-eventtiming-39lTfkwa-8a65404-report.json
+  Quiet validschema2 83787 sampling1pass56.5seconds,100completevalidatedwindows.
+  Feedback60.3/82.4ms passes100ms. StudioeditRAF0.946844 stillmisses0.95;
+  Immersive0.953947passes. StrictlocalgateEXIT1 onlyStudioRAF, no targetwaiver.
+  OverallAUT42 remains incomplete owing both discrete and frame requirements.
+  Rootquiet clearance sent at terminal; noactivebrowser remains.
+    test-results/v4-schema2-39lTfkwa-8a65404-report.json
