@@ -8,14 +8,17 @@ import {benchmarkEditorReplacement,benchmarkPreEditIdentity} from './helpers/ben
 import {startCpuCapture} from './helpers/cpu-capture.js';
 import {startLongFrameCapture} from './helpers/long-frame-capture.js';
 import {prepareInputPhaseCapture,assertIsolatedPhaseCapture} from './helpers/input-phase-capture.js';
+import {benchmarkAcknowledgmentMode,createBenchmarkAcknowledgments,benchmarkProtocolFailures} from './helpers/benchmark-acknowledgment.js';
 
 test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,browser},testInfo)=>{
  test.setTimeout(540000);
  assertIsolatedPhaseCapture(process.env);
+ const acknowledgmentMode=benchmarkAcknowledgmentMode(process.env);
  if(process.env.BIOLENS_LONG_FRAME_TRACE==='1'&&process.env.BIOLENS_CPU_PROFILE==='1')throw Error('Run observer and CPU diagnostics separately');
  const user={id:'perf',name:'Synthetic benchmark'},tracks=[{id:'synthetic-genes',kind:'genes',features:Array.from({length:400},(_,i)=>({start:i*240,end:i*240+200,name:'gene-'+i}))},{id:'synthetic-signal',kind:'acetylation',type:'wig',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'synthetic-benchmark',start:0,sequence:'ACGT'.repeat(25000),source:'SIMULATED',tracks}});state.view={...state.view,span:200,center:100,sceneLevel:'sequence',dockOpen:true};
  const work={id:'perf-work',owner:user.id,name:'Synthetic100kb benchmark',state,initial:structuredClone(state),events:[],revision:0,members:[user]},errors=[],unexpected=[];let scientific=0;
+ const acknowledgments=createBenchmarkAcknowledgments(acknowledgmentMode,work,user);
  const sha=value=>createHash('sha256').update(value).digest('hex'),fixtureIdentity={sequence:sha(state.sequence),tracks:sha(JSON.stringify(tracks)),initialState:sha(JSON.stringify(state)),serialization:'UTF-8 sequence / JSON.stringify declared fixture order'};
  const profileIds=JASPAR_PRESET.map(model=>model.id).sort();fixtureIdentity.requestedProfileIds=profileIds;fixtureIdentity.requestedProfileCount=profileIds.length;fixtureIdentity.profileIdsSha256=sha(JSON.stringify(profileIds));fixtureIdentity.expectedModelWindows=JASPAR_PRESET.reduce((sum,model)=>sum+100000-model.width+1,0);
  page.on('pageerror',error=>errors.push(error.message));
@@ -23,9 +26,9 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  try {
  await page.addInitScript(profileIds=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'jaspar-core-vertebrates-2026',profileIds,orfs:false,guides:false,primers:false}));},profileIds);await page.addInitScript(installLocalFeedbackProbe);
  await page.route('**/api/**',async route=>{const request=route.request(),path=new URL(request.url()).pathname,method=request.method();let data;
-  if(method==='GET'&&path==='/api/auth/me')data={user};else if(method==='GET'&&path==='/api/organisms')data=[];else if(method==='GET'&&path==='/api/workspaces')data=[work];else if(method==='GET'&&path===`/api/workspaces/${work.id}`)data=work;
+  if(method==='GET'&&path==='/api/auth/me')data={user};else if(method==='GET'&&path==='/api/organisms')data=[];else if(method==='GET'&&path==='/api/workspaces')data=[work];else if(method==='GET'&&path===`/api/workspaces/${work.id}`){acknowledgments.workspaceRead();data=work;}
   else if(method==='GET'&&path.endsWith('/computation-policies'))data={policies:[],runs:[]};else if(method==='GET'&&/\/(models|jobs|similarity|chromosomes)$/.test(path))data=[];
-  else if(method==='POST'&&path===`/api/workspaces/${work.id}/events`){const event={...request.postDataJSON(),revision:++work.revision,userId:user.id,time:Date.now()};work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};}
+  else if(method==='POST'&&path===`/api/workspaces/${work.id}/events`)return route.fulfill(acknowledgments.respond(request.postDataJSON()));
   else{unexpected.push(`${method} ${path}`);if(method==='POST')scientific++;return route.fulfill({status:400,json:{error:'Unexpected benchmark endpoint'}});}await route.fulfill({json:data});
  });
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(page.locator('.automatic-analysis [role=status]').first()).toContainText('ready');
@@ -65,8 +68,9 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  if(longFrameInstrumentation){report.longFrameInstrumentation=longFrameInstrumentation;report.instrumented=true;}
  if(phaseCapture){report.phaseInstrumentation=await phaseCapture.stop();report.instrumented=true;}
  report.effectiveProfiles={ids:effectiveProfileIds,count:effectiveProfileIds.length,sha256:sha(JSON.stringify([...effectiveProfileIds].sort())),scope:'Actual committed motif collection; each sample validates exact requested IDs and model-window coverage'};
+ report.acknowledgmentProtocol=acknowledgments.snapshot();report.scope.network=`Strict mocked HTTP; ${acknowledgmentMode}; no real server persistence/latency measurement`;report.protocolFailures=benchmarkProtocolFailures(report);
  report.budgetFailures=localFeedbackBudgetFailures(report);console.log('AUT42_RESULT '+JSON.stringify(report));await testInfo.attach('local-feedback-observation',{body:JSON.stringify(report),contentType:'application/json'});
- expect(errors).toEqual([]);expect(unexpected).toEqual([]);expect(scientific).toBe(0);expect(report.editEvents).toBe(40);expect(report.operations.filter(op=>op.status!=='complete')).toEqual([]);
+ expect(report.protocolFailures).toEqual([]);expect(errors).toEqual([]);expect(unexpected).toEqual([]);expect(scientific).toBe(0);expect(report.editEvents).toBe(40);expect(report.operations.filter(op=>op.status!=='complete')).toEqual([]);
  // Standard run preserves observations; standalone CLI/explicit mode gates targets.
  if(process.env.BIOLENS_ENFORCE_LOCAL_BUDGET==='1')expect(report.budgetFailures).toEqual([]);
  } finally {await longFrameCapture?.stop(true);await cpuCapture?.stop(true);}

@@ -1,11 +1,12 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {benchmarkProtocolFailures,benchmarkProtocolLabel} from '../../e2e/helpers/benchmark-acknowledgment.js';
 
 // This gate covers only discrete Event Timing acknowledgment. It does not
 // certify frame presentation, local-result completion or a minimum device.
 export function eventTimingBudgetFailures(report) {
-  const failures=[];
+  const failures=benchmarkProtocolFailures(report);
   if(report?.instrumented===true)failures.push('Instrumented timing is diagnostic, not acceptance evidence.');
   for(const [field,label] of [['cpuInstrumentation','CPU'],['timelineInstrumentation','Timeline'],['commitInstrumentation','Commit/trigger'],['phaseInstrumentation','Input/render/worker phase']]){
     if(report?.[field]?.enabled)failures.push(`${label}-instrumented timing is diagnostic, not acceptance evidence.`);
@@ -45,7 +46,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     let failed=false;
     reports.forEach((report,index)=>{
       const failures=eventTimingBudgetFailures(report);failed ||= failures.length>0;
-      console.log(`Observation ${index+1}: ${failures.length?'FAIL':'PASS'} discrete acknowledgment budget only`);
+      console.log(`Observation ${index+1} [${benchmarkProtocolLabel(report)}]: ${failures.length?'FAIL':'PASS'} discrete acknowledgment budget only`);
       failures.forEach(message=>console.error(`  ${message}`));
     });
     process.exitCode=failed?1:0;

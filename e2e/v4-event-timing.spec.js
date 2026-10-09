@@ -3,15 +3,18 @@ import {createHash} from 'node:crypto';
 import {initialState, applyAction} from '../shared/model.js';
 import {startTimelineCapture} from './helpers/timeline-capture.js';
 import {prepareInputPhaseCapture,assertIsolatedPhaseCapture} from './helpers/input-phase-capture.js';
+import {benchmarkAcknowledgmentMode,createBenchmarkAcknowledgments,benchmarkProtocolFailures} from './helpers/benchmark-acknowledgment.js';
 
 test('AUT42 trusted discrete interactions: Event Timing rendering-update observations', async ({page, browser}, testInfo) => {
   test.setTimeout(240000);
   assertIsolatedPhaseCapture(process.env);
+  const acknowledgmentMode=benchmarkAcknowledgmentMode(process.env);
   const user = {id:'event-timing', name:'Synthetic timing', color:'#66dfb1'};
   const tracks = [{id:'genes', kind:'genes', label:'Synthetic genes', features:Array.from({length:400}, (_,i)=>({start:i*240,end:i*240+200,name:`gene-${i}`}))}, {id:'signal',kind:'acetylation',type:'wig',label:'Synthetic signal',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
   const state = applyAction(initialState(), {id:'seed',type:'load',payload:{genome:'custom',chrom:'event-timing',start:0,sequence:'ACGT'.repeat(25000),source:'SIMULATED',tracks}});
   state.view = {...state.view, span:200, center:100, sceneLevel:'sequence', dockOpen:true};
   const work = {id:'timing-work',owner:user.id,name:'Event Timing fixture',state,initial:structuredClone(state),events:[],revision:0,members:[user]};
+  const acknowledgments=createBenchmarkAcknowledgments(acknowledgmentMode,work,user);
   const hash = value => createHash('sha256').update(value).digest('hex');
   const fixtureIdentity = {sequence:hash(state.sequence),tracks:hash(JSON.stringify(tracks)),initialState:hash(JSON.stringify(state))};
   const unexpected = [], errors = []; let scientific = 0;
@@ -37,10 +40,10 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
     if(method==='GET'&&path==='/api/auth/me') data={user};
     else if(method==='GET'&&path==='/api/organisms') data=[];
     else if(method==='GET'&&path==='/api/workspaces') data=[work];
-    else if(method==='GET'&&path===`/api/workspaces/${work.id}`) data=work;
+    else if(method==='GET'&&path===`/api/workspaces/${work.id}`){acknowledgments.workspaceRead();data=work;}
     else if(method==='GET'&&path.endsWith('/computation-policies')) data={policies:[],runs:[]};
     else if(method==='GET'&&(/\/models$|\/alphafold\/|\/search|\/chromosomes$/.test(path))) data=[];
-    else if(method==='POST'&&path===`/api/workspaces/${work.id}/events`){const event={...request.postDataJSON(),revision:++work.revision,userId:user.id,time:Date.now()};work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};}
+    else if(method==='POST'&&path===`/api/workspaces/${work.id}/events`)return route.fulfill(acknowledgments.respond(request.postDataJSON()));
     else { unexpected.push(`${method} ${path}`);if(method==='POST')scientific++;await route.fulfill({status:400,json:{error:'Unexpected benchmark request'}});return; }
     await route.fulfill({json:data});
   });
@@ -145,10 +148,11 @@ test('AUT42 trusted discrete interactions: Event Timing rendering-update observa
   if(cpuInstrumented)report.cpuInstrumentation={enabled:true,samplingIntervalUs:1000,clockAnchor,targetCertification:false,warning:'Profiling and two 20ms named clock markers change timing; diagnostic only. Markers occur outside measured operations. CDP brackets remain the fallback if named stack samples are absent or inconsistent; no exact shared-clock timestamp is claimed.'};
   if(timelineInstrumented)report.timelineInstrumentation=timelineMetadata;
   if(phaseCapture){report.phaseInstrumentation=await phaseCapture.stop();report.instrumented=true;}
+  report.acknowledgmentProtocol=acknowledgments.snapshot();report.scope.acknowledgments=`${acknowledgmentMode}; route-mocked, not real-server persistence/latency`;report.protocolFailures=benchmarkProtocolFailures(report);
   if(commitInstrumented){const commits=await page.evaluate(()=>{const collector=window.__BIOLENS_COMMIT_DIAGNOSTIC__;collector.enabled=false;return {records:collector.records,count:collector.count,dropped:collector.dropped,triggers:collector.triggers||[],triggerCount:collector.triggerCount||0,triggersDropped:collector.triggersDropped||0};});report.commitInstrumentation={enabled:true,targetCertification:false,...commits,limitations:'Top-level useLayoutEffect commits, not render-attempt counts or component CPU durations. Fixed-label trigger markers identify setter/queue entry, not proof of exclusive causation. Operation association is the active benchmark window; later asynchronous commits are outside. Includes normal child-before-parent ordering and development StrictMode behavior if enabled.'};await testInfo.attach('component-commit-observations',{body:Buffer.from(JSON.stringify(report.commitInstrumentation)),contentType:'application/json'});}
   await testInfo.attach('event-timing-observations',{body:Buffer.from(JSON.stringify(report)),contentType:'application/json'});
   console.log('AUT42_EVENT_TIMING '+JSON.stringify(report));
-  expect(operations).toHaveLength(40);expect(operations.every(op=>op.visibleVerified&&op.events.length===1&&op.events[0].trusted)).toBe(true);
+  expect(report.protocolFailures).toEqual([]);expect(operations).toHaveLength(40);expect(operations.every(op=>op.visibleVerified&&op.events.length===1&&op.events[0].trusted)).toBe(true);
   expect(work.events.filter(e=>e.type==='edit')).toHaveLength(20);expect(work.state.sequence.length).toBe(100000);
   expect(scientific).toBe(0);expect(unexpected).toEqual([]);expect(errors).toEqual([]);
   } finally {

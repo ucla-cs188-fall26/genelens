@@ -1,0 +1,37 @@
+Benchmark acknowledgment protocol variants
+=========================================
+Confirmed App.action submits compact:true. server/index.js returns exactly
+{event,revision} for compact fresh success and durable idempotent acknowledgment.
+App applies a contiguous event locally, retaining objects only where the model
+permits (actual edits still remap evidence; not every track identity survives);
+only gaps require a full workspace read. Earlier native40/schema2100 fixtures
+always returned {workspace,event}, despite the actual compact request. Parsing
+that full JSON replaces tracks/history/state identities and exercises a different
+client reconciliation path. Historical reports remain valid observations of
+that legacy full-snapshot fixture, NOT proof of normal compact production-path
+latency. They are not overwritten, relabeled as compact, or discarded.
+
+BIOLENS_ACK_MODE=legacy-full-snapshot is the unchanged default event/body mode.
+BIOLENS_ACK_MODE=production-compact is an additional separately named fixture.
+Both retain identical100kb DNA,400genes/2000signals, five-profile scientific
+scope,20native/40schemaedits,40/100operations, and unchanged budget thresholds.
+Compact mode requires actual compact:true, emits canonical user/event/inverse
+fields with exact {event,revision} top-level keys, and checks contiguous local
+application without post-event full workspace fetches. It does not simulate
+concurrent collaborator rebasing or lost acknowledgments; stale coordinate edit
+requests fail rather than being silently treated as valid transformed events.
+
+Reports include acknowledgmentProtocol mode, versioned protocol-description hash,
+every request's compact flag/revisions, response keys, exact serialized UTF-8
+response byte length, and post-event workspace reads. Legacy byte/event shape is
+preserved exactly; response serialization occurs once for either mode. Gates
+validate declared protocol metadata and print the mode; absent historical mode
+is labeled legacy/unrecorded, never silently considered compact. Compare results
+only with protocol mode visible. Both variants still mock HTTP acknowledgment,
+server computation and persistence/disk latency. A compact-shaped mock is NOT
+a real-server latency benchmark or production deployment certification.
+
+Example PowerShell: $env:BIOLENS_ACK_MODE='production-compact'
+Run either existing benchmark using the coordinated sole browser runner.
+Remove the variable afterward for historical-default comparability. Diagnostic
+flags remain independently marked/rejected as acceptance evidence in either mode.
