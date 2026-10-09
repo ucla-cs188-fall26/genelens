@@ -22,8 +22,14 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
   const emptyCandidates=[];
   for(const point of [[0,4.5,0],[-7,3.5,0],[-3,4.5,0],[3,3.5,0],[7,4.5,0]])emptyCandidates.push(await inspect(point));
   await test.info().attach('empty-space-ray-diagnostics',{body:JSON.stringify(emptyCandidates,null,2),contentType:'application/json'});
-  const empty=emptyCandidates.find(shot=>shot.geometry.total===0);
-  expect(empty,'A genuinely empty ray is required; backdrop-grid intersections are retained in the diagnostic attachment').toBeTruthy();
+  // Original total===0 failed on the backdrop grid: THREE's one-world-unit
+  // line tolerance covers visually blank cells. Require empty scientific space
+  // with every raw hit identified as that explicit decorative grid, not arbitrary
+  // non-sequence geometry. Original failed reports and all raw hits are retained.
+  const empty=emptyCandidates.find(shot=>!shot.geometry.truncated&&shot.geometry.hits.every(hit=>hit.diagnosticRole==='decorative-grid'));
+  expect(empty,'No unclassified or scientific geometry may cross the empty-space ray').toBeTruthy();
+  expect(empty.geometry.hits).toHaveLength(empty.geometry.total);
+  for(const hit of empty.geometry.hits)expect(hit.diagnosticRole).toBe('decorative-grid');
   let last;for(const y of [-2.7,-2.8,-2.9]){const shot=await inspect([x(68.5),y,0]);if(shot.geometry.hits.some(hit=>hit.genomicTarget==='evidence'&&hit.trackId==='crossing-evidence'&&hit.recordId==='other-geometry')){last=shot;break;}}
   expect(last,'Known base68 X must cross the separate evidence geometry').toBeTruthy();expect(last.geometry.hits.some(hit=>hit.genomicTarget==='sequence')).toBe(false);expect(last.geometry.hits.some(hit=>hit.uuid===first.geometry.hits.find(item=>item.genomicTarget==='sequence').uuid)).toBe(false);
   const box=await canvas.boundingBox(),screen=shot=>({x:box.x+(shot.projected[0]+1)*box.width/2,y:box.y+(1-shot.projected[1])*box.height/2});

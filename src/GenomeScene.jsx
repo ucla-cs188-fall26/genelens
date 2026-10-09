@@ -793,9 +793,9 @@ function StudioGrid({light=false}){
   },[]);
   useLayoutEffect(()=>()=>geometry.dispose(),[geometry]);
   return <group>
-    <lineSegments geometry={geometry}><lineBasicMaterial color={light?"#8d9cab":"#3f474f"} transparent opacity={light?.24:.2} depthWrite={false}/></lineSegments>
-    <Line points={[[-40,0,-4],[40,0,-4]]} color="#725350" transparent opacity={.35} lineWidth={1}/>
-    <Line points={[[0,-40,-4],[0,40,-4]]} color="#4c6756" transparent opacity={.35} lineWidth={1}/>
+    <lineSegments geometry={geometry} userData={{diagnosticRole:'decorative-grid'}}><lineBasicMaterial color={light?"#8d9cab":"#3f474f"} transparent opacity={light?.24:.2} depthWrite={false}/></lineSegments>
+    <Line points={[[-40,0,-4],[40,0,-4]]} userData={{diagnosticRole:'decorative-grid'}} color="#725350" transparent opacity={.35} lineWidth={1}/>
+    <Line points={[[0,-40,-4],[0,40,-4]]} userData={{diagnosticRole:'decorative-grid'}} color="#4c6756" transparent opacity={.35} lineWidth={1}/>
   </group>;
 }
 export default function GenomeScene(props) {

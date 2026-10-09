@@ -14,13 +14,14 @@ test('resource diagnostics are copied on demand and are not total memory estimat
 
 test('geometry inspection is opt-in, finite, bounded copied metadata from actual visible ray intersections',()=>{
   const camera=new PerspectiveCamera(40,1,.1,100);camera.position.z=10;camera.updateMatrixWorld();const scene=new Scene();
-  for(let index=0;index<40;index++){const mesh=new Mesh(new BoxGeometry(1,1,1),new MeshBasicMaterial());mesh.position.z=-index*.1;mesh.userData.genomicTarget='sequence';scene.add(mesh);}
+  for(let index=0;index<40;index++){const mesh=new Mesh(new BoxGeometry(1,1,1),new MeshBasicMaterial());mesh.position.z=-index*.1;mesh.userData.genomicTarget='sequence';mesh.userData.diagnosticRole='fixture-role'.repeat(30);scene.add(mesh);}
   const hidden=new Mesh(new BoxGeometry(2,2,2),new MeshBasicMaterial());hidden.visible=false;scene.add(hidden);scene.updateMatrixWorld();
   const beforeCamera=camera.toJSON(),beforeMetadata=scene.children.map(mesh=>JSON.stringify(mesh.userData));
   const canvas=new EventTarget(),off=attachCameraSnapshot(canvas,()=>({camera,scene}));
   const normal={point:[0,0,0]};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:normal}));assert.equal(normal.snapshot.geometry,undefined);
   const detail={point:[0,0,0],inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail}));
   assert.equal(detail.snapshot.geometry.hits.length,32);assert.equal(detail.snapshot.geometry.truncated,true);assert.ok(detail.snapshot.geometry.hits.every(hit=>hit.genomicTarget==='sequence'&&hit.uuid!==hidden.uuid&&!('object' in hit)));assert.ok(Object.isFrozen(detail.snapshot.geometry.hits[0].point));
+  assert.ok(detail.snapshot.geometry.hits.every(hit=>hit.diagnosticRole==='fixture-role'.repeat(30).slice(0,160)));
   const empty={point:[5,5,0],inspectGeometry:true};canvas.dispatchEvent(new CustomEvent(CAMERA_SNAPSHOT_EVENT,{detail:empty}));assert.equal(empty.snapshot.geometry.total,0);
   assert.deepEqual(camera.toJSON(),beforeCamera);assert.deepEqual(scene.children.map(mesh=>JSON.stringify(mesh.userData)),beforeMetadata);
   off();for(const mesh of scene.children){mesh.geometry.dispose();mesh.material.dispose();}
