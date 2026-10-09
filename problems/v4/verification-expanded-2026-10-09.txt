@@ -889,3 +889,36 @@ Recovery/mobile and inherited interaction checkpoint f688551/runtime b6baf7c
   Gene/Helix transcript CDS/orientedUTR picking4. Native click hit testing,
   no forced clicks. Original failed reports preserved, not overwritten.
     test-results/v4-recoveryinherited-SshKrp_a-f688551-report.json
+
+Training/provider historical checkpoint b807996/runtime25773ba
+  Snapshot8b46fd0ff4c6480aba29d0faec096b0b, matching index-Q5gWOK9Y /
+  GenomeScene-BRPGl-mZ, both dependency junctions. New source-only test blobs
+  Training91c917b69a659a02906276ade9d78ef150fad434 and
+  AF5b219509017191e980716522c33d7cd37474970f copied into snapshot.
+  Runner1637:2/4passed16.7seconds. Trainingbothpasses exact historical config,
+  direct-input and manifest-input generation exports, legacy unavailable blanks,
+  read-only actions and untouched raw current drafts. AFbothpasses historical
+  output/cutoff assertions but rejects initial live-workspace monitor reads before
+  firstseek:models/jobs/similarity/policies. Historypanel alone is not replay.
+  Approved correction permits only those exact4startup reads before firstseek,
+  waits all4 observed, then rejects every such read during replay. AF2/2passed
+  6.5seconds separately; no provider lookup or scientificPOST allowed atanytime.
+    test-results/v4-trainingafhistory-Q5gWOK9Y-b807996-report.json
+    test-results/v4-afhistoryfixed-Q5gWOK9Y-b807996-report.json
+  Full captured AFjob/query input-export assertions are added only for upcoming
+  source9a72614 build; NOT claimed validated on Q5gWOK9Y. Existing staged AF3
+  form export was never substituted for a historical job's original input.
+  Native diagnostic72580 sampling1/1passed20.1seconds, but only timeline was
+  captured:requested b807996 source predates25773ba test-side commit collection,
+  although compiledQ5gWOK9Y contains that opt-in hook. No commit-count evidence
+  claimed from this first report; complete19,341,512byte trace retained.
+    test-results/v4-committimeline-Q5gWOK9Y-b807996-report.json
+  Copied25773ba EventTiming script only into same frozen snapshot and reran64289:
+  terminal0 sampling1/1passed20.5seconds. Native Intel IrisXe, CPUprofileoff,
+  timeline+commit instrumentation diagnostic only. Actual component attachment
+  contains576records/0dropped; complete20,042,317byte trace without loss/truncation.
+  Over10typing operation windows, each App/GenomeScene/dockEditor committed54
+  timesStudio and53Immersive. App/Scene each21commits over10dock-toggle windows
+  perlayout. These are commit counts, NOT render attempts, CPU time or proof of
+  redundant semantic work. Asynchronous commits outside windows recorded too.
+    test-results/v4-commitfixed-Q5gWOK9Y-b807996-report.json
