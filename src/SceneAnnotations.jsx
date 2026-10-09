@@ -62,7 +62,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
       {referenceAnchor&&<p>Reference: {referenceAnchor.assembly} {referenceAnchor.contig}:{(referenceAnchor.start+1).toLocaleString()}–{referenceAnchor.end.toLocaleString()}</p>}
       {record.value!==undefined&&<p>Value: {record.value}</p>}
       {record.description&&<p>{record.description}</p>}
-      <div className="scene-card-actions"><button disabled={!anchorAvailable} onClick={()=>onFrame?.(record)}>Focus</button><button onClick={()=>onInspect?.(record)}>All source fields</button>{onPin&&!pinned&&<button onClick={()=>onPin(record)}>Pin comparison</button>}</div>
+      <div className="scene-card-actions"><button disabled={!anchorAvailable} onClick={()=>onFrame?.(record)}>{record.kind==='Chromosome'?'Open chromosome':'Focus'}</button><button onClick={()=>onInspect?.(record)}>All source fields</button>{onPin&&!pinned&&<button onClick={()=>onPin(record)}>Pin comparison</button>}</div>
     </article>
   </Html>;
 }

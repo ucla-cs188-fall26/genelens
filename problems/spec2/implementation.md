@@ -100,6 +100,60 @@ Provider data dates are **2025-08-13** for curated RefSeq and **2015-05-08** for
 - Latest screenshots verify opaque local editing cards, readable light-theme geometry/footer and visible dock-safe working DNA. Minor light-theme toolbar/context placement polish remains: the left context/detail labels can overlap a few edge glyphs with a tall dock, though the native editor and its caret remain unobscured.
 - The eight-participant usability study, controlled network loading measurements, ten-minute resource soak, and cross-device minimum-tier benchmarks require their named measurements. Unit tests and screenshots do not establish those targets.
 
+## Navigation and editor bug run (8 October 2026)
+
+The chromosome audit reproduced three interaction problems: anchored-card focus
+lost the selected chromosome identity, reference-highlight meshes consumed
+Ctrl-click navigation, and the tracks scroller covered the streamed-region editing
+button. Navigation now retains assembly/chromosome identity, chromosome labels
+are accessible buttons, and the editing action is placed inside the dock layout.
+An unloaded reference no longer opens an empty editable local lens.
+
+The dock follows the genomic viewport center, independent of camera orientation.
+Its editable excerpt remains bounded to 200 bases; active typing, pending saves,
+bulk previews and recovered drafts retain their window/caret. Reverse-strand
+headings use canonical genomic bounds. Reference-only browsing shows a separate
+read-only excerpt and requires explicit opening before editing.
+The boundary audit additionally reproduced and fixed empty custom DNA becoming
+uneditable, and the dock hiding opened DNA merely because the wider viewport
+included reference flanks. Editor availability now follows the viewport center
+within the half-open working-sequence interval; custom projects remain editable.
+
+Reset to head-on view is available in the viewport toolbar and View menu. It
+clears camera pose and rotation, preserving locus, zoom and strand. Home / Frame
+opened DNA remains the separate return-to-working-sequence command. Selecting
+the base-snapped annotation tool no longer implicitly frames or zooms the DNA.
+
+Complete browser runs use a fresh temporary `BIOLENS_DATA` directory and an
+explicit `BIOLENS_E2E_PORT` with production mode. The explicit-port configuration
+refuses to reuse an existing server. The user's running port-3001 process and
+saved database are not reset or used for write-heavy suite fixtures.
+
+Final evidence: production build passed; **161/161 JavaScript tests**, **56/56
+Python tests**, and the complete **53/53 browser tests** passed. The browser run
+took 242.17 seconds with zero skipped, flaky or unexpected cases. This was one
+clean full run after corrections, not an aggregate of selective retries. The
+preceding 50-case run had 48 passes and two test-fixture/locator failures: a dock
+startup toggle race and a text locator matching both hidden and visible stream
+notices. Both checks retain their actual visible interaction assertions. Separate
+pre-fix regressions reproduced both editor boundary bugs before their correction.
+
+The final performance case used Intel Iris Xe / ANGLE D3D11: mean animation
+callback interval 16.6663 ms, maximum 16.8 ms, zero intervals above 50 ms and zero
+page errors. Sequence loading took 124 ms and live evidence loading 4,676 ms;
+warm sequence requests took 4.49–6.42 ms. These are callback/load measurements,
+not GPU-presented FPS or a guarantee for other machines. The earlier identified
+large-database synchronous save cost remains a separate performance limitation;
+this run neither resets that database nor claims to remove its save hitch.
+
+Python validation command: `.\\.venv\\Scripts\\python.exe -m pytest research/tests -q`.
+Browser validation: `npm run build`, then `BIOLENS_E2E_PRODUCTION=1`,
+`BIOLENS_NATIVE_GPU=1`, `BIOLENS_E2E_PORT=3107` and a fresh temporary
+`BIOLENS_DATA` directory before `npx playwright test`. The test-owned server is
+stopped when the suite finishes. Live UCSC paths and local research models are
+covered; configured external AF3/LLM deployments and cross-device benchmarks
+remain separate integration/environment checks.
+
 ## Data documentation checked
 
 The evidence adapter work checked the official [UCSC API documentation](https://genome.ucsc.edu/goldenPath/help/api.html) and [format documentation](https://genome.ucsc.edu/FAQ/FAQformat.html). Compatibility is declared per family; discovery alone does not establish accessibility or complete support.

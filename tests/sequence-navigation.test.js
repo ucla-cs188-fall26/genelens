@@ -1,6 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { genomicPan, referenceTile, sequenceBase } from '../shared/sequence-navigation.js';
+import { genomicPan, referenceTile, sequenceBase, referenceExcerpt } from '../shared/sequence-navigation.js';
+
+test('reference preview follows the viewport with bounded canonical coordinates', () => {
+  const reference = { start: 1000, sequence: 'ACGT'.repeat(250) };
+  assert.deepEqual(referenceExcerpt(reference, { center: 1500, span: 36 }), {
+    start: 1482, end: 1518, sequence: reference.sequence.slice(482, 518), excerpt: false
+  });
+  const wide = referenceExcerpt(reference, { center: 1500, span: 5000 });
+  assert.equal(wide.sequence.length, 200);
+  assert.equal(wide.start, 1400);
+  assert.equal(wide.excerpt, true);
+});
+
+test('reference preview never fabricates bases or displays stale tiles', () => {
+  const reference = { start: 1000, sequence: 'ACGT' };
+  assert.equal(referenceExcerpt(reference, { center: 999, span: 36 }), null);
+  assert.equal(referenceExcerpt(reference, { center: 1004, span: 36 }), null);
+  assert.equal(referenceExcerpt(null, { center: 1002, span: 36 }), null);
+  assert.deepEqual(referenceExcerpt(reference, { center: 1002, span: 36 }), {
+    start: 1000, end: 1004, sequence: 'ACGT', excerpt: false
+  });
+});
 
 test('horizontal scene translation advances genomic coordinates on either strand', () => {
   assert.equal(genomicPan(11, 72), 36);

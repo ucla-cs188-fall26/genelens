@@ -53,7 +53,7 @@ test("approaching loaded bounds preloads a buffered reference tile", async ({ pa
   expect(Number(request.start)).toBe(768);
   expect(Number(request.end)).toBe(1280);
   await page.getByLabel("Pan right").click();
-  await expect(page.getByText("Browsing a streamed reference region.")).toBeVisible();
+  await expect(page.locator('.stream-note:visible').filter({hasText:"Browsing a streamed reference region."})).toBeVisible();
   expect(errors).toEqual([]);
 });
 

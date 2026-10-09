@@ -125,6 +125,7 @@ test("a zoom-out-and-back gesture records both samples before switching panels",
 
 test("dense signal tracks aggregate with source details and gene overflow remains inspectable",async({page})=>{
   const work=fixture();
+  work.initial.view.dockOpen=true;work.state.view.dockOpen=true;
   const tracks=[{id:"signal",kind:"acetylation",type:"wig",label:"Dense signal",features:Array.from({length:2000},(_,index)=>({start:24+index*.036,end:24.036+index*.036,value:index,name:"signal-"+index}))},
     {id:"isoforms",kind:"genes",label:"Gene isoforms",features:Array.from({length:400},(_,index)=>({start:0,end:120,name:"isoform-"+index}))}];
   work.initial.tracks=tracks;work.state.tracks=tracks;
@@ -134,8 +135,7 @@ test("dense signal tracks aggregate with source details and gene overflow remain
     await route.fulfill({json:{workspace:work,event}});
   });
   await page.goto("/");
-  if (!(await page.getByRole("button", { name: "Toggle sequence dock" }).getAttribute("aria-pressed") === "true"))
-    await page.getByRole("button", { name: "Toggle sequence dock" }).click();
+  await expect(page.locator('.sequence-svg')).toBeVisible();
   await expect.poll(()=>page.locator('.track-feature[data-kind="acetylation"]').count()).toBeLessThanOrEqual(140);
   await expect(page.locator('.track-feature[data-kind="genes"]')).toHaveCount(300);
   await page.getByRole("button",{name:"Inspect 100 additional genes features"}).click();

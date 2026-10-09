@@ -1,0 +1,119 @@
+import { test, expect } from '@playwright/test';
+import { PerspectiveCamera, Vector3, MathUtils } from 'three';
+import { initialState, applyAction, replay } from '../shared/model.js';
+
+const sizes = [248956422,242193529,198295559,190214555,181538259,170805979,159345973,145138636,138394717,133797422,135086622,133275309,114364328,107043718,101991189,90338345,83257441,80373285,58617616,64444167,46709983,50818468,156040895,57227415];
+const chromosomes = sizes.map((size,index)=>({name:`chr${index<22?index+1:index===22?'X':'Y'}`,size}));
+const chr11 = chromosomes[10];
+
+async function fixture(page, highlighted=false) {
+  page.setDefaultTimeout(20000);
+  const user={id:'atlas-tester',name:'Atlas tester',color:'#66dfb1'};
+  const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'A'.repeat(120),reference:'A'.repeat(120),source:'UCSC'};
+  initial.view={...initial.view,center:sizes[0]/2,span:sizes[0]*2,sceneLevel:'genome',dockOpen:false,camera:null};
+  if(highlighted)initial.annotations=[{id:'chr11-highlight',kind:'highlight',label:'Chromosome 11 highlight',color:'#f3b776',start:0,end:1,anchor:{domain:'reference',kind:'interval',assembly:'hg38',contig:'chr11',start:0,end:chr11.size}}];
+  const work={id:'atlas-fixture',name:'Atlas fixture',initial,state:replay(initial,[]),revision:0,events:[],members:[user]};
+  const errors=[],regionRequests=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/api/**',async route=>{
+    const url=new URL(route.request().url()),path=url.pathname;
+    let data;
+    if(path==='/api/auth/me')data={user};
+    else if(path==='/api/organisms')data=[{id:'hg38',name:'Human'}];
+    else if(path==='/api/workspaces')data=[work];
+    else if(path.endsWith('/chromosomes'))data=chromosomes;
+    else if(path.endsWith('/chromosome-overview'))data={genome:'hg38',chrom:url.searchParams.get('chrom')||work.state.chrom,size:chr11.size,genes:[],bins:[]};
+    else if(path==='/api/region'){
+      const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));
+      regionRequests.push({chrom:url.searchParams.get('chrom'),start,end});
+      data={genome:'hg38',chrom:url.searchParams.get('chrom'),start,end,sequence:'C'.repeat(Math.min(100000,Math.max(0,end-start))),source:'UCSC',tracks:[],warnings:[]};
+    }else if(path.endsWith('/events')){
+      const body=route.request().postDataJSON(),event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
+      work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};
+    }else if(path.endsWith('/models'))data=[];
+    else data=work;
+    await route.fulfill({json:data});
+  });
+  await page.goto('/');
+  await expect(page.getByText(/Reference chromosome atlas ·/)).toBeVisible();
+  await expect(page.locator('.save-state')).not.toContainText('Syncing');
+  return {work,errors,regionRequests};
+}
+
+async function screenPoint(page,level,point){
+  const box=await page.locator('.scene canvas').boundingBox(),aspect=box.width/box.height;
+  const distance=Math.max(level==='genome'?32:19,6.5/Math.tan(MathUtils.degToRad(18)),12.5/(Math.tan(MathUtils.degToRad(18))*aspect));
+  const camera=new PerspectiveCamera(36,aspect,.1,1000);camera.position.set(0,.5,distance);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+  const p=new Vector3(...point).project(camera);
+  return {x:box.x+(p.x+1)*box.width/2,y:box.y+(1-p.y)*box.height/2};
+}
+async function clickPoint(page,level,point,ctrl=false){
+  const p=await screenPoint(page,level,point);
+  if(ctrl)await page.keyboard.down('Control');
+  await page.mouse.click(p.x,p.y);
+  if(ctrl)await page.keyboard.up('Control');
+}
+const chr11Body=[-4.2,(3-3*chr11.size/sizes[0])/2,.9];
+
+test('atlas ordinary chromosome inspection preserves scale; explicit Focus switches to the inspected chromosome',async({page})=>{
+  const {work,errors}=await fixture(page),span=work.state.view.span;
+  await clickPoint(page,'genome',chr11Body);
+  const card=page.getByRole('article',{name:'Anchored feature details'});
+  await expect(card.locator('header strong')).toHaveText('chr11');
+  expect(work.state.chrom).toBe('chr1');expect(work.state.view.span).toBe(span);
+  expect(work.events.some(event=>event.type==='load')).toBe(false);
+  await card.getByRole('button',{name:/^(Focus|Open chromosome)$/}).click();
+  await expect.poll(()=>work.state.chrom).toBe('chr11');
+  await expect.poll(()=>work.state.view.sceneLevel).toBe('chromosome');
+  expect(work.state.view.camera).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test('Ctrl-click atlas body switches chr1 to chr11 then Ctrl-click chromosome loads chr11 DNA',async({page})=>{
+  const {work,errors,regionRequests}=await fixture(page);
+  await clickPoint(page,'genome',chr11Body,true);
+  await expect.poll(()=>work.state.chrom).toBe('chr11');
+  await expect.poll(()=>work.state.view.sceneLevel).toBe('chromosome');
+  expect(work.state.view.camera).toBeNull();
+  await expect(page.getByText(/Ctrl-click chromosome to explore/)).toBeVisible();
+  await clickPoint(page,'chromosome',[-5,0,.45],true);
+  await expect.poll(()=>work.state.view.sceneLevel).toBe('sequence');
+  await expect.poll(()=>regionRequests.length).toBeGreaterThan(0);
+  expect(regionRequests.every(request=>request.chrom==='chr11'&&request.end>request.start)).toBe(true);
+  const box=await page.locator('.scene canvas').boundingBox();
+  await page.keyboard.down('Control');await page.mouse.click(box.x+box.width/2,box.y+box.height/2);await page.keyboard.up('Control');
+  await expect.poll(()=>work.state.view.span).toBe(36);
+  await expect(page.getByText('Base-pair detail',{exact:true})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Local sequence lens'})).toBeHidden();
+  await page.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();
+  await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeHidden();
+  const referencePreview=page.getByRole('textbox',{name:'Visible reference DNA',exact:true});
+  await expect(referencePreview).toHaveValue(/^C+$/);
+  await expect(referencePreview).toHaveAttribute('readonly','');
+  await page.getByRole('button',{name:'Open this region for editing',exact:true}).click();
+  await expect.poll(()=>work.state.sequence.length).toBeGreaterThan(0);
+  expect(work.state.sequence).toMatch(/^C+$/);
+  await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toHaveValue(/^C+$/);
+  expect(work.state.chrom).toBe('chr11');
+  expect(work.events.filter(event=>event.type==='load').every(event=>event.payload.chrom==='chr11')).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('atlas chromosome number label inspects normally and Ctrl-click switches chromosomes',async({page})=>{
+  const {work}=await fixture(page),span=work.state.view.span;
+  const label=page.getByRole('button',{name:'Select chr11',exact:true});
+  await label.click();
+  await expect(page.getByRole('article',{name:'Anchored feature details'}).locator('header strong')).toHaveText('chr11');
+  expect(work.state.chrom).toBe('chr1');expect(work.state.view.span).toBe(span);
+  await page.getByRole('button',{name:'Close feature card',exact:true}).click();
+  await label.click({modifiers:['Control']});
+  await expect.poll(()=>work.state.chrom).toBe('chr11');
+  await expect.poll(()=>work.state.view.sceneLevel).toBe('chromosome');
+});
+
+test('Ctrl-click highlighted chromosome region still switches the atlas chromosome',async({page})=>{
+  const {work}=await fixture(page,true);
+  await clickPoint(page,'genome',chr11Body,true);
+  await expect.poll(()=>work.state.chrom).toBe('chr11');
+  await expect.poll(()=>work.state.view.sceneLevel).toBe('chromosome');
+  expect(work.state.annotations[0].anchor.contig).toBe('chr11');
+});

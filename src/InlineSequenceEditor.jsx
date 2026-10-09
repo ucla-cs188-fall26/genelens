@@ -1,13 +1,16 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useId } from "react";
 import { reverseComplement } from "../shared/model.js";
+import { editorWindowStart, editorWindowBounds } from "../shared/editor-window.js";
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null }) {
   const reverse = strand === "-", id = useId();
   const shown = value => reverse ? reverseComplement(value) : value;
   const toCanonical = (a, b, length) => reverse ? { start: length - b, end: length - a } : { start: a, end: b };
   const [sequence, setSequence] = useState(shown(state.sequence || ""));
-  const [windowStart, setWindowStart] = useState(Math.max(0, (range?.start || 0) - 60));
+  const [windowStart, setWindowStart] = useState(() => viewport ? editorWindowStart({ ...viewport, start: state.start, length: (state.sequence || '').length, strand }) : Math.max(0, (range?.start || 0) - 60));
+  const [isFocused, setIsFocused] = useState(false);
+  const previousRange = useRef(`${range?.start}:${range?.end}`);
   const [label, setLabel] = useState("");
   const [saving, setSaving] = useState(0);
   const [failed, setFailed] = useState(null), [bulk, setBulk] = useState(null), [normalization, setNormalization] = useState("");
@@ -21,6 +24,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const storageKey = recoveryKey ? `biolens:draft:${recoveryKey}:${identity}` : "";
   function retain(draft) { if (storageKey) try { localStorage.setItem(storageKey, JSON.stringify(draft)); } catch { report("Local recovery storage is unavailable. Copy your draft before closing."); } }
   const visible = sequence.slice(windowStart, windowStart + 200);
+  const visibleBounds = editorWindowBounds({ windowStart, visibleLength: visible.length, length: sequence.length, start: state.start, strand });
   const report = error => onError?.(error?.message || String(error));
   useEffect(() => () => { epoch.current++; }, []);
 
@@ -50,6 +54,10 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }, [storageKey]);
 
   useLayoutEffect(() => {
+    const rangeKey = `${range?.start}:${range?.end}`;
+    const changedRange = previousRange.current !== rangeKey;
+    previousRange.current = rangeKey;
+    if (viewport && !focused.current && !changedRange) return;
     const canonicalStart = Math.max(0, Math.min(sequence.length, range?.start || 0));
     const canonicalEnd = Math.max(canonicalStart, Math.min(sequence.length, range?.end ?? canonicalStart));
     const { start, end } = toCanonical(canonicalStart, canonicalEnd, sequence.length);
@@ -58,6 +66,14 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     }
     if (!focused.current) caret.current = { start, end };
   }, [range?.start, range?.end, sequence.length, windowStart, strand]);
+
+  useLayoutEffect(() => {
+    // Camera orientation is deliberately irrelevant. Do not move an active
+    // typing window, pending transaction, recovered draft, or bulk preview.
+    if (!viewport || isFocused || saving || failed || bulk) return;
+    caret.current = null;
+    setWindowStart(editorWindowStart({ center: viewport.center, start: state.start, length: sequence.length, strand }));
+  }, [viewport?.center, state.start, identity, sequence.length, isFocused, saving, failed, bulk]);
 
   useEffect(() => {
     if (!focusToken || readOnly) return;
@@ -183,13 +199,13 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   return <section className={`inline-sequence-editor${compact ? " is-lens" : ""}`} aria-label="Direct DNA editing">
     <div className="inline-editor-heading">
       <label htmlFor={id}>Edit working DNA · {strand} strand · 5′ → 3′</label>
-      <small>{(state.start + windowStart + 1).toLocaleString()}–{(state.start + windowStart + visible.length).toLocaleString()} · {saving ? "Saving edits…" : readOnly ? "Read-only playback" : "Working DNA"}</small>
+      <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? "Read-only playback" : "Working DNA"}</small>
     </div>
     <div className="sequence-focus-status">{range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
     <textarea id={id} ref={input} value={visible} readOnly={readOnly || !!failed}
       rows={2} spellCheck={false} autoCapitalize="characters" autoCorrect="off" aria-label="Edit DNA bases directly"
       placeholder="Type A, C, G, T or N to create DNA"
-      onFocus={() => { focused.current = true; }} onBlur={() => { focused.current = false; transaction.current = null; }}
+      onFocus={() => { focused.current = true; setIsFocused(true); }} onBlur={() => { focused.current = false; setIsFocused(false); transaction.current = null; }}
       onPaste={event => {
         event.preventDefault(); if (readOnly || failed) return;
         const raw = event.clipboardData.getData("text"), text = raw.replace(/\s/g, "").toUpperCase();

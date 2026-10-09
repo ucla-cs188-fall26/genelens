@@ -58,6 +58,7 @@ import {
   gestureView,
   BASE_COLORS,
   complement,
+  reverseComplement,
 } from "../shared/model.js";
 import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
@@ -67,7 +68,7 @@ import GenomeContext from "./GenomeContext.jsx";
 import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
 import { exportFasta } from "../shared/import-format.js";
 import { viewAcknowledged } from "../shared/presentation-sync.js";
-import { referenceTile } from "../shared/sequence-navigation.js";
+import { referenceTile, referenceExcerpt } from "../shared/sequence-navigation.js";
 import { geneExons } from "../shared/gene-annotation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
@@ -469,7 +470,7 @@ export default function App() {
       if (generation !== loadGeneration.current) return;
       await action("load", r);
       if (generation !== loadGeneration.current) return;
-      await action("view", { center: (start + end) / 2, span, sceneLevel: span >= 5e6 ? "chromosome" : "sequence" });
+      await action("view", { center: (start + end) / 2, span, sceneLevel: span >= 5e6 ? "chromosome" : "sequence", camera:null });
       if (generation !== loadGeneration.current) return;
       setStream(null);
       setSelected(null);
@@ -739,6 +740,11 @@ export default function App() {
     return () => element.removeEventListener("wheel", wheel);
   }, [work?.id]);
   const data = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
+  const browsingOutsideProject = historyIndex === null && state.genome !== 'custom' &&
+    (!state.sequence.length || shownView.center < state.start ||
+      shownView.center >= state.start + state.sequence.length);
+  const canOpenStream = historyIndex===null && !!stream && stream.genome===state.genome && stream.chrom===state.chrom && shownView.center>=stream.start && shownView.center<stream.end;
+  const visibleReference=canOpenStream?referenceExcerpt(stream,shownView):null;
   const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
   const trackData = useMemo(() => {
     if (!wideTrackView || !matchingOverview) return data;
@@ -798,7 +804,7 @@ export default function App() {
     if (historyIndex !== null) return;
     setSelected(f);
     setPropertiesOpen(true);
-    if (f.start >= state.start && f.end <= state.end) {
+    if ((!f.chrom||f.chrom===state.chrom) && (!f.anchor?.contig||f.anchor.contig===state.chrom) && f.start >= state.start && f.end <= state.end) {
       const r = {
         start: Math.max(0, f.start - state.start),
         end: Math.min(state.sequence.length, f.end - state.start),
@@ -819,6 +825,18 @@ export default function App() {
   function sceneSelectFeature(feature) {
     selectFeature(feature);
     setPropertiesOpen(false);
+  }
+  async function focusSceneRecord(feature) {
+    const genome=feature.anchor?.assembly||feature.genome||state.genome;
+    const chrom=feature.anchor?.contig||feature.chrom||state.chrom;
+    if(genome!==state.genome)return fail("Switch to the record's assembly before opening its region.");
+    const start=feature.anchor?.domain==='reference'?feature.anchor.start:feature.start;
+    const end=feature.anchor?.domain==='reference'?feature.anchor.end:feature.end;
+    if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return fail("This record has no navigable genomic interval.");
+    try{
+      if(chrom!==state.chrom||feature.kind==='Chromosome')await navigate({chrom,start,end:Math.max(start+1,end)});
+      else updateView({center:(start+end)/2,span:Math.max(24,(end-start)*1.2),sceneLevel:end-start>=5e6?'chromosome':'sequence',geneView:false,camera:null});
+    }catch(error){fail(error.message);}
   }
   function openLens() {
     setLensOpen(true); setFocusToken(value => value + 1);
@@ -932,7 +950,7 @@ export default function App() {
       const generation = ++loadGeneration.current;
       await action("load", { genome: state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), sequence: "", source: "UCSC", tracks: [], overview: true });
       if (generation !== loadGeneration.current) return;
-      await action("view", { center: (m.start + m.end) / 2, span: m.end - m.start, sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence" });
+      await action("view", { center: (m.start + m.end) / 2, span: m.end - m.start, sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera:null });
       if (generation !== loadGeneration.current) return;
       setBusy("");
       setStream(null);
@@ -1019,10 +1037,9 @@ export default function App() {
     }
   }
   async function openStream() {
-    if (stream) {
-      await action("load", stream);
-      setStream(null);
-    }
+    if (!canOpenStream || readOnlyProject) return;
+    try { await action("load", stream); setStream(null); }
+    catch(error) { fail(error.message); }
   }
   const nav = [
     ["explore", BookOpen, "Genome browser"],
@@ -1048,6 +1065,9 @@ export default function App() {
   function frameOpenedDNA() {
     updateView({ center: state.start + state.sequence.length / 2, span: 72,
       rotation: 0, sceneLevel: "sequence", geneView: false, camera: null });
+  }
+  function resetHeadOn() {
+    updateView({camera:null,rotation:0});
   }
   useEffect(() => {
     const closePopups = event => {
@@ -1134,6 +1154,7 @@ export default function App() {
           </StudioMenu>
           <StudioMenu label="View">
             <button onClick={frameOpenedDNA}><Maximize2 size={14} />Frame opened DNA</button>
+            <button onClick={resetHeadOn}><RotateCcw size={14} />Reset to head-on view</button>
             <button onClick={() => setPropertiesOpen(open => !open)}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
             <button onClick={() => setDockOpen(open => !open)}><Scissors size={14} />Sequence dock</button>
             <button onClick={() => setMenuOpen(open => !open)}><Layers size={14} />Scene collection</button>
@@ -1149,7 +1170,7 @@ export default function App() {
               <button key={id} onClick={() => activatePanel(id)}><Icon size={14} />{label}</button>)}
           </StudioMenu>
           <StudioMenu label="Annotate">
-            <button disabled={!!busy} onClick={() => { setInteractionMode("select"); frameOpenedDNA(); }}><MousePointer2 size={14} />Base-snapped range</button>
+            <button disabled={!!busy} onClick={() => setInteractionMode("select")}><MousePointer2 size={14} />Base-snapped range</button>
             <button disabled={!!busy} onClick={() => chooseTool("pin")}>Pin between bases</button>
             <button disabled={!!busy} onClick={() => chooseTool("highlight")}>Highlight interval</button>
             <button disabled={!!busy} onClick={() => chooseTool("text")}>Anchored text</button>
@@ -1607,16 +1628,9 @@ export default function App() {
                         <Plus size={15} />
                       </button>
                       <button
-                        title="Reset horizontal view"
-                        onClick={() =>
-                          updateView({
-                            center: state.start + state.sequence.length / 2,
-                            span: 72,
-                            rotation: 0,
-                            sceneLevel: "sequence",
-                            camera: null,
-                          })
-                        }
+                        title="Reset to head-on view (keep locus and zoom)"
+                        aria-label="Reset to head-on view"
+                        onClick={resetHeadOn}
                       >
                         <RotateCcw size={14} />
                       </button>
@@ -1702,7 +1716,7 @@ export default function App() {
                             style: payload.style, shape: payload.shape }).catch(() => {})}
                           sketchShape={sketchShape}
                           onContextLost={() => { setGraphicsLost(true); setDockOpen(true); }}
-                          onRequestExact={coordinate => { updateView({ center: coordinate, span: 36, sceneLevel: "sequence", geneView: false }); setLensOpen(true); }}
+                          onRequestExact={coordinate => { updateView({ center: coordinate, span: 36, sceneLevel: "sequence", geneView: false }); setLensOpen(coordinate>=state.start&&coordinate<state.start+state.sequence.length); }}
                           onReferenceHighlight={({genome,chrom,start,end}) => action("annotation", {
                             kind:"highlight", label:"Highlight", color, strand:activeStrand,
                             anchor:{domain:"reference",kind:"interval",assembly:genome,contig:chrom,start,end},
@@ -1719,10 +1733,11 @@ export default function App() {
                             updateView({ center, camera });
                           }}
                           onNavigate={(center, span) => updateView({ center, span, sceneLevel: "sequence", geneView: false })}
+                          onFocusRecord={focusSceneRecord}
                           onSelect={sceneSelectFeature}
                           onHover={setHover}
                           peers={shownPeers}
-                          onChromosome={async c => { await navigate({ chrom: c.name, start: 0, end: c.size }); }}
+                          onChromosome={async c => { try { await navigate({ chrom: c.name, start: 0, end: c.size }); } catch(error) { fail(error.message); } }}
                         />
                       </Suspense>
                     </SceneBoundary>
@@ -1836,14 +1851,21 @@ export default function App() {
                     </label>
                   </div>
                   <div className="studio-bottom-dock" hidden={!dockOpen} style={{ height: `${shownView.dockHeight || 28}%`, maxHeight: "50%" }}>
-                    <div className="dock-header"><span><Scissors size={13} /> SEQUENCE EDITOR</span>
+                    <div className="dock-header"><span><Scissors size={13} /> {browsingOutsideProject?"REFERENCE BROWSER":"SEQUENCE EDITOR"}</span>
                       <label>Height <input aria-label="Conventional browser height" type="range" min="20" max="50" value={shownView.dockHeight || 28} onChange={e => updateView({ dockHeight: Number(e.target.value) })}/></label>
                       <button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>{activeStrand} strand</button>
                       <button aria-pressed={advancedEditing} onClick={() => { setAdvancedEditing(open => !open); setPanel("edit"); }}>Advanced range editor</button>
                       <button aria-label="Close sequence dock" onClick={() => { setDockOpen(false); setAdvancedEditing(false); }}><X size={14} /></button>
                     </div>
-                  {sceneLevel === "sequence" && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
+                  {stream&&<div className="stream-note">Browsing a streamed reference region. <button disabled={!canOpenStream||readOnlyProject} onClick={openStream}>Open this region for editing</button></div>}
+                  {sceneLevel === "sequence" && browsingOutsideProject && <section className="dock-reference-preview" aria-label="Visible reference preview">
+                    <div role="status">Reference browsing only. Open this region before editing its DNA. {state.sequence.length>0&&<button onClick={frameOpenedDNA}>Return to opened DNA</button>}</div>
+                    {visibleReference?<><label htmlFor="visible-reference-dna">{state.genome} {state.chrom}:{(visibleReference.start+1).toLocaleString()}–{visibleReference.end.toLocaleString()} · {activeStrand} strand · Read-only{visibleReference.excerpt?' · 200 bp excerpt centered on view':''}</label>
+                      <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
+                  </section>}
+                  {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
                     state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
+                    viewport={shownView}
                     strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} onUndo={() => undo(false)} onRedo={() => undo(true)}
                     onRange={r => setRange(r)} onEdit={editDNA}
                     onAnnotate={payload => action("annotation", payload)} onError={fail} />}
@@ -1851,10 +1873,10 @@ export default function App() {
                     state={state} view={shownView} data={trackData} onSelect={selectFeature}
                     onHover={setHover} onRange={selectRange} onZoom={zoom} selectedRange={range} peers={shownPeers} />}
                   </div>
-                  {stream && (
+                  {stream && !dockOpen && (
                     <div className="stream-note">
                       Browsing a streamed reference region.{" "}
-                      <button onClick={openStream}>
+                      <button disabled={!canOpenStream||readOnlyProject} onClick={openStream}>
                         Open this region for editing
                       </button>
                     </div>

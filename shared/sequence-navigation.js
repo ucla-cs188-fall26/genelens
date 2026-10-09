@@ -17,3 +17,13 @@ export function sequenceBase(coordinate, project, reference) {
   if (local >= 0 && local < project.sequence.length) return project.sequence[local];
   return reference?.sequence?.[Math.floor(coordinate - reference.start)] || 'N';
 }
+
+/** Bounded reference excerpt for the genomic viewport, never an editable target. */
+export function referenceExcerpt(reference, view, limit = 200) {
+  if(!reference?.sequence || !Number.isFinite(view.center) || !Number.isFinite(view.span))return null;
+  const count=Math.max(1,Math.min(limit,Math.ceil(view.span)));
+  const start=Math.max(reference.start,Math.floor(view.center-count/2));
+  const end=Math.min(reference.start+reference.sequence.length,start+count);
+  if(end<=start || view.center<reference.start || view.center>=reference.start+reference.sequence.length)return null;
+  return {start,end,sequence:reference.sequence.slice(start-reference.start,end-reference.start),excerpt:view.span>limit};
+}

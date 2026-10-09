@@ -76,3 +76,7 @@
   .spec2-app .first-use-hints { left: 8px; bottom: 100px; }
   .spec2-app .studio-bottom-dock { left: 8px; right: 8px; bottom: 102px; }
 }
+.spec2-app .studio-bottom-dock .stream-note { position: static; flex-shrink: 0; max-width: none; margin: 4px 10px; z-index: auto; }
+.spec2-app .dock-reference-preview { padding: 8px 12px; font-size: 12px; flex-shrink: 0; }
+.spec2-app .dock-reference-preview label { display: block; margin: 6px 0; }
+.spec2-app .dock-reference-preview textarea { width: 100%; min-height: 48px; font-family: monospace; letter-spacing: .12em; resize: vertical; }

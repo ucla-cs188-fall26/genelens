@@ -66,6 +66,11 @@ CLICK04 Selecting Highlight, Select, Pin, or Text MUST preserve the current view
 If precise pin placement is unavailable at the current density, numeric entry or
 Ctrl-click provides an explicit route to exact coordinates.
 
+CLICK05 Genome chromosome labels are keyboard-focusable click targets. Ordinary
+selection exposes an explicit Open chromosome action; it MUST retain the selected
+assembly and chromosome, not reuse the currently opened chromosome. Highlight
+markers MUST NOT swallow Ctrl-click navigation to their reference region.
+
 ## 4. Highlighting at every level
 
 HILITE01 Base and helix drags map the pointer to genomic coordinates, round to
@@ -158,7 +163,22 @@ gene view, chromosome view, and genome view without false offsets or invented ma
 V3-A09 Zoom across a semantic-level boundary while dragging. Verify documented
 continuity or safe cancellation, never an unintended partial commit.
 
-## 8. Implementation and evidence status
+## 8. Sequence dock and camera reset
+
+DOCK01 The sequence dock follows the genomic viewport center independently of
+camera orbit or facing. Its bounded editable excerpt retains canonical coordinate
+labels on either strand. Active typing, pending saves and recovered drafts MUST
+not be displaced by viewport updates or have their caret stolen.
+
+DOCK02 Browsing outside the opened working DNA displays a labeled, read-only
+reference excerpt when available. Opening that reference for editing is explicit;
+streaming alone MUST NOT replace working DNA. Stale tiles are not editable targets.
+
+DOCK03 Reset to head-on view clears camera pose and rotation while preserving
+locus, zoom, semantic level and strand. Frame opened DNA (Home) is a separate
+navigation command that returns to the opened working sequence.
+
+## 9. Implementation and evidence status
 
 Continuous sequence panning and buffered streaming were delivered in commit
 2fca858. Ctrl-click-only implicit zoom, multiscale highlighting, reference anchors,
