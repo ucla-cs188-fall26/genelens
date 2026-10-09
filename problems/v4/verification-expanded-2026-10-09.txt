@@ -1570,3 +1570,32 @@ Deferred ready-result presentation6dd8c23
   presentation. Native gate stillfails; no overallAC42 completion claim.
     test-results/v4-schemacompact-D-jTTjeT-6dd8c23-report.json
   All browser sessions terminal; further launches held pending root decision.
+
+Ready-result transition counterfactual paired sequence
+  B=immediate callback5a91106, index-CfYwdKVb/Scene-CERQ1H8x/Training-BZ8JE0do;
+  exact snapshot1de55eec304f4d3f96617c3bc603dc53. Root725Node pass4713.8919ms,
+  build19.75s. Smoke45445 terminal14/14pass31.4s. A=unchanged frozen6dd8c23
+  transition runtime/D-jTTjeT in snapshot10da2fe707d7444bbd3a5d36177b18ed.
+  Existing A1 above retained. Sequential runner85389 terminal0, order B1native,
+  B1schema,A2native,A2schema,B2native,B2schema; every samplingtest passed once.
+  Each fresh data/server, native IntelIrisXeD3D11 identical across six reports,
+  explicit production-compact mocked protocol, all diagnostic flagsunset.
+  Pair  native typingp95 S/I  feedbackp95 S/I  editRAFfraction S/I       gates
+  B1    56/120ms             61.3/89ms        .933110368/.940000000     fail/fail
+  A2    64/120ms             60.3/59.8ms      .970967742/.980830671     fail/pass
+  B2    64/120ms             60.3/72.1ms      .939597315/.950819672     fail/fail
+  All native dock observations40/32ms S/I pass, typing upperquantization adds4ms.
+  All schema100windows valid/no timeouts. A1+ A2 proxygatepasses versus B1+B2
+  misses support a transition RAF benefit in these samples, not statistical
+  certification or a solution to persistent discrete50ms typing misses.
+  Native/report durations B1 14432.936/56589.636ms, A2 14232.712/54205.703ms,
+  B2 14562.813/55437.553ms. Strict gates evaluated separately; runner success
+  means captures completed, not that budget misses were ignored or passed.
+    test-results/v4-immediatefocus-CfYwdKVb-5a91106-report.json
+    test-results/v4-paired-B1-native-CfYwdKVb-5a91106-report.json
+    test-results/v4-paired-B1-schema-CfYwdKVb-5a91106-report.json
+    test-results/v4-paired-A2-native-D-jTTjeT-6dd8c23-report.json
+    test-results/v4-paired-A2-schema-D-jTTjeT-6dd8c23-report.json
+    test-results/v4-paired-B2-native-CfYwdKVb-5a91106-report.json
+    test-results/v4-paired-B2-schema-CfYwdKVb-5a91106-report.json
+  All owned browsers terminal. Root chooses retained runtime separately.
