@@ -1,24 +1,21 @@
 Inherited v3 A01-A26 current-source audit, 2026-10-09
 Read sections5-11 of specs/v3/biolens-example-audit-and-spec-v3.txt.
-Read-only inspection; no new execution/pass claim. V3's old baseline column is
-not evidence of current defects. V4's two-layout default supersedes immersive-only
-entry. References below identify assertions inspected, not universal coverage.
+Initial source inspection followed by the named executed checkpoints below.
+V3's old baseline column is not evidence of current defects. V4's two-layout
+default supersedes immersive-only entry. Coverage is not universal certification.
 
-Concrete current defects
-Latest runtimeb9944ad verification supersedes pending editor statements below:
+Current verified corrections
+Latest runtimeb9944ad verification:
 28editor/long/reverse/recovery cases plus9compact/mixed cases pass. InheritedA22
 now has4real two-user browser cases (both layouts, exact disjoint preservation
 and overlapping409 with unchanged history). A23 has2both-layout genuine keyboard
 search/inspect/pin/highlight/edit/undo journeys, no pointer or injected focus.
 This is automated keyboard evidence, not physical assistive-technology testing.
-Latest implementation checkpoint40671f7: the three findings below now have
-source corrections and direct helper tests: full-target preview preservation,
-atomic paste transactions, and retained invalid-input correction with caret.
-Full Node545/545 passes; the new eleven long-selection/correction browser cases
-and existing editor/recovery cases are running on an immutable40671f7 snapshot.
-Thus the following descriptions preserve the original defect evidence, not a
-claim those exact faulty paths remain unchanged. Browser acceptance is pending.
+Full557Node tests pass onb9944ad. The three findings below now have source
+corrections, helper tests and named browser evidence. Their original faulty
+behavior is retained as historical evidence, not a list of current defects.
 
+Historical defect descriptions (corrected and regression-tested)
 1. A06 high: InlineSequenceEditor visible=sequence.slice(windowStart,windowStart+200).
    External range is passed to native setSelectionRange, which clamps to textarea
    length. edit/onPaste then derive payload from windowStart+native selection.
@@ -51,7 +48,11 @@ A04: coordinate-model equal replacement test plus boundary-substitution tests
   assert stable coordinates and changed sequence state. Implemented.
 A05: App remote target remapping; v4-compound-recovery follow/reconnect case asserts
   exact local anchor rebase. Removed/partial targets use unresolved state.
-A06: demonstrable incorrect implementation above, not merely absent verification.
+A06: corrected full-target replacement. v4-long-selection asserts400-base
+  forward/reverse targets, native select-all ownership, stale context refusal,
+  retained preview across reload/replay and invalid-input correction. Those cases
+  pass in the28-case b9944ad editor batch; no visible-window clamping remains in
+  the exercised paths. Atomic paste gets separate transaction boundaries.
 A07: ExactGenomicTools numeric/keyboard + SceneInteraction snap/drag paths exist.
   spec2-immersive asserts numeric0/96 and pointer stable neighbor identity, NOT
   drag and keyboard both exactly boundary105. Equivalence verification missing.
@@ -93,16 +94,13 @@ A20: v4-compute-ownership delays A completion while B active, asserts original
 A21: App replay command guards and replay tests recorded historical panel/state;
   policy/job tests prevent replay activation. All-tool parity tests are manual live
   flows, not an exhaustive every-panel historical result playback proof.
-A22: prepareUndo author-aware inversion; coordinate-model tests explicitly assert
-  AACCGA after own undo with remote edit retained and reject overlapping conflict.
-  Browser spec2 undo has no remote edit; compound layout undo is same user. Thus
-  implementation exists with deterministic unit proof; real two-user undo browser
-  assertion still missing from inspected cases.
-A23: native input, numeric exact tools, accessible feature list, search arrow keys,
-  frame/undo shortcuts provide equivalent controls. SceneInteraction arrow handler
-  applies only pin/text preview; general base movement is via native lens. No full
-  keyboard-only search/inspect/pin/highlight/edit/undo browser journey found.
-  This is not proof of a keyboard trap; verify focus traversal before runtime work.
+A22: v4-collaborative-undo4/4 passes onb9944ad. Two authenticated users and real
+  sockets prove exact AACCGA after own undo with remote edit retained; overlapping
+  undo returns409 and leaves both DNA and complete history unchanged. Both layouts.
+A23: v4-keyboard-workflow2/2 passes onb9944ad. Actual keyboard events perform
+  search/inspect/pin/highlight/edit/undo in both layouts without locator focus,
+  pointer or injected selection. This demonstrates that workflow, not all browser,
+  assistive-technology, OS IME or physical touch combinations.
 A24: pointerType touch threshold, non-drag numeric pin and screen-space endpoint
   handles implemented. No touchscreen/tap/coarse-pointer placement browser test
   found; mobile-scroll explicitly disclaims touchscreen interaction. Real touch
@@ -114,7 +112,7 @@ A26: capability catalog/discovery retains unsupported schemas; v4-evidence tests
   pagination/hub-schema status/source selection. Assembly/alternate-contig exact
   discovery fixture coverage should not be inferred from track pagination alone.
 
-Limits: no keyboard/assistive-technology audit, real touchscreen certification,
+Limits: no physical assistive-technology audit, real touchscreen certification,
 eight-participant formative pilot or agreed-minimum-device benchmark was performed
 in this inspection. Existing performance reports have their declared scope; they
 do not certify the v3 100k-record/1000-annotation fixture universally.

@@ -31,3 +31,21 @@ units were invented. Conservation is predicted evolutionary evidence, not an
 acetylation measurement or patient assay. This establishes two public tracks
 at one locus, not exhaustive hub/assembly/tissue coverage or provider uptime.
 AF3 inference, BLAST and physical-device acceptance remain separate gates.
+
+Acetylation-track extension (same day, separate fresh-cache run)
+Command: node problems/v4/check-live-ucsc.mjs --acetylation
+Observed10:44:20.175Z to10:44:28.696Z, exit0, nine actual upstream requests.
+Same1800-base sequence checksum and24213-entry catalog; original two tracks pass.
+Additional ENCFF658XKZ is source-described as "HeLa-S3: (4) H3K27ac" and exposes
+available bigWig/signal geometry. The adapter returned148complete regional rows,
+no invalid coordinates, including explicit0 at[5225367,5225482) and0.35398 at
+[5225482,5225488). Original values remain in details, separate from rendering.
+Source version is "not supplied", structured sample=null, units="unspecified";
+the source description is retained, not converted into invented structured units
+or an assertion that this cell-line signal describes the current user/patient.
+Schema response SHA256:
+bf86b184a61b92a18a1755462dd007df57a8313d40a21cf2fe6eb474978a4337
+Normalized records SHA256 (includes this invocation's retrieval timestamp):
+890de76460b40e83379edd7552ca0a6bdab3df228b5cdc6efa04b1705894d819
+Fresh cache: C:\Users\ryanm\AppData\Local\Temp\biolens-live-ucsc-4ISmag
+This adds one live acetylation-labeled dataset, not all assay/tissue validation.

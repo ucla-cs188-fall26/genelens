@@ -14,7 +14,9 @@ const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).dige
 const startedAt=new Date().toISOString();
 const definitions=await catalog(genome);
 const checks=[];
-for(const [id,kind] of [['ncbiRefSeqCurated','genes'],['phastCons100way','conservation']]){
+const selected=[['ncbiRefSeqCurated','genes'],['phastCons100way','conservation']];
+if(process.argv.includes('--acetylation'))selected.push(['ENCFF658XKZ','signal']);
+for(const [id,kind] of selected){
   const definition=definitions.find(row=>row.id===id);
   assert.ok(definition,`${id} present in live assembly catalog`);
   assert.equal(definition.compatibility.state,'available');
@@ -24,15 +26,15 @@ for(const [id,kind] of [['ncbiRefSeqCurated','genes'],['phastCons100way','conser
   assert.ok(data.features.length>0);
   assert.ok(data.features.every(row=>Number.isSafeInteger(row.start)&&Number.isSafeInteger(row.end)&&row.end>row.start&&row.start<end&&row.end>start));
   if(kind==='genes')assert.ok(data.features.some(row=>row.name==='HBB'));
-  checks.push({id,renderer:definition.compatibility.renderer,schemaSha256:hash(schema.schema),
+  checks.push({id,description:definition.description,renderer:definition.compatibility.renderer,schemaSha256:hash(schema.schema),
     status:data.status,count:data.features.length,completeness:data.completeness,
     sourceVersion:data.sourceVersion,fetchedAt:data.fetchedAt,normalizedSha256:hash(data.features),
     units:data.units,sample:data.sample,records:data.features.slice(0,2)});
 }
 const sequence=await region({genome,chrom,start,end,tracks:false});
 assert.equal(sequence.sequence.length,end-start);assert.match(sequence.sequence,/^[ACGTN]+$/);
-assert.ok(stats.upstream>=6,'fresh provider requests, not bundled fallback');
+assert.ok(stats.upstream>=3+selected.length*2,'fresh provider requests, not bundled fallback');
 console.log(JSON.stringify({schema:'biolens-live-ucsc-smoke/1',startedAt,completedAt:new Date().toISOString(),
   request:{genome,chrom,start,end},catalogCount:definitions.length,checks,stats,
   sequence:{length:sequence.sequence.length,sha256:hash(sequence.sequence)},cacheRoot,
-  limitations:'Two public tracks at one reference locus only; not all hub schemas, tissues, live modification assays, provider uptime, or clinical validation.'},null,2));
+  limitations:'Selected public tracks at one reference locus only; not all hub schemas, tissues, modification assays, provider uptime, or clinical validation. Descriptions are source labels; missing structured sample/units stay unknown.'},null,2));
