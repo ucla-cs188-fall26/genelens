@@ -2,6 +2,18 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Completed regression checkpoint: deb85a5 / index-D45iM8Id /
+GenomeScene-b_mEBt-L passed one uninterrupted full174/174 browser run,
+451.529seconds,0skipped/flaky, start08:06:49.837Z. The separate same-build
+focused57/57 remains separate evidence. This does not certify newer main changes.
+Current runtime070a1ee / index-Bp98grFc / GenomeScene-RWBOJVIb builds successfully
+and441 Node tests pass.4091a96 adds2 evidence archive browser tests only, with
+unchanged runtime. New camera1, async ownership4, resource smoke1, evidence
+archive2 and strengthened tool status cases await this build's browser run.
+The resource smoke is a bounded24-cycle observation, not a long-session leak
+certification. Performance, remaining compound/manual parity and real-user pilot
+gates remain open despite the clean174-case regression checkpoint.
+
 Verified deb85a5 focused57:57/57 pass,102.363seconds,0skipped/flaky;
 both boundary-pin and card-occlusion reproductions passed unchanged. Separate
 full174-case run is still live; no terminal full-pass claim yet. Later main
