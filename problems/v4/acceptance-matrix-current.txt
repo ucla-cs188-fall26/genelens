@@ -263,8 +263,14 @@ AC41 AUT20/24 I/D: v4-proposals stale apply disabled, original DNA preserved and
 AC42 AUT22/26 LAY05 OPEN: automated dense100kb fixture measures both layouts,
   complete sample counts, requests, workers, RAF, memory proxies and native GPU.
   Trusted Event Timing is separate from synthetic edit-ready/input-dispatch timing.
-  Latest quiet146e118 keyboard timing96/80ms misses p95<50ms. Studio dock48ms
-  overlaps50ms under rounding. No declared-minimum-device certification. A test
+  Latest completed quiet b437c50 keyboard timing64/112ms misses p95<50ms
+  (upper quantization bounds68/116ms); dock32/40ms passes this discrete gate.
+  Report:test-results/v4-eventtiming-CTV_Zb6J-b437c50-report.json. All40samples
+  observed on nativeIrisXeD3D11 without profiling. Newer db464f1 governor timing
+  remains pending. Schema2 DOM/RAF benchmark attempts to date are incomplete:
+  first pan clamped at the source boundary; next fixture assumed base0 after
+  panning to base140. Tests now bind the actual displayed target and exact edit.
+  Neither incomplete attempt is a budget pass. No minimum-device certification. A test
   passing sample completeness does NOT mean its recorded target verdict passed.
 AC43 AUT06/23/24/26 LAY05 I/P: 24-cycle resource smoke and real-server mixed40
   (df006b6) demonstrate bounded geometry11/texture1/program6, one live socket/peer,
