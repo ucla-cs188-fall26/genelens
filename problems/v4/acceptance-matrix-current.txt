@@ -4,7 +4,20 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Newest built runtime9e833a1 includes focus ownership and lens anchor correction.
+Latest runtime2d063d4 trial-integrates bounded primitive DNA key encodings.
+Full Node861/861 pass5170.0732ms; build19.54s, index-D1GZPiYa/Scene-Bnh1YT-I.
+Focused browser13279:34 unique single-attempt passes, no errors/duplicates.
+Root independently audited both reports v4-keyguards-D1GZPiYa-2d063d4-part1/2.
+Quiet99506 remains FAIL overall: native40 complete, typing48/48ms in Studio/
+Immersive (both conservative upper52 cannot establish<50), docks40/32ms.
+Schema100 gate0; feedback53.7/66.9ms, all8 RAF groups within declared threshold.
+Actual RTX3070TiLaptopD3D11, Chrome156.0.8078.4, forwardproductioncompact,
+diagnosticsOFF, first samples retained,0fallbackGETs/timeouts. Root independently
+checked both gates. Reports v4-forward-{native|schema}-D1GZPiYa-2d063d4-report.json.
+No causal browser gain is inferred from one capture. The full404 pass below
+belongs to earlier frozen9e833a1, not this key-encoding runtime. AC42 stays OPEN.
+
+Prior built runtime9e833a1 includes focus ownership and lens anchor correction.
 Root Node851/851 pass5200.5986ms; build20.19s, index-CWQRq_1o/Scene-j2NuDZ41.
 Targeted endpoint and unchanged Immersive primer parity each passed once,
 11668.036ms and4647.392ms. Root checked exact outcomes/errors0. Close delivery

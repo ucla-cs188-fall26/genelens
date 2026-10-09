@@ -1,7 +1,8 @@
 Primitive execution-key encoding candidate
 
-Status: trial integrated into useAutomaticAnalysis after two isolated comparisons;
-browser verification remains pending. See primitive-key-measurement-4b2e80b.txt.
+Status: trial integrated into useAutomaticAnalysis in2d063d4;34 focused browser
+checks pass but strict native latency still fails. See measurements below and
+primitive-key-measurement-4b2e80b.txt.
 The existing localDependencyKey/localExecutionKey protocol remains authoritative.
 Its ordered dependency object is shared with the reader to prevent field drift.
 The hook uses one reader per mount, inside the unchanged useMemo dependency list.
@@ -70,3 +71,19 @@ results, and remount creates fresh slots. The earlier404 browser pass applies
 only to frozen9e833a1, not this new runtime. No latency pass is claimed.
 Build exit0 in19.54s: index-D1GZPiYa / GenomeScene-Bnh1YT-I /
 TrainingPanel-BS-kY1Xf; import and automatic workers unchanged.
+
+Browser verification, frozen2d063d4
+Guard13279:34 unique single passes across two fresh-server partitions. Root
+strict audit found no duplicate, retry or report error. Reports
+v4-keyguards-D1GZPiYa-2d063d4-part1/2-report.json. Quiet99506 native40 complete:
+typing48/48ms, docks40/32ms (Studio/Immersive). Gate1: both typing upper52ms
+do not establish<50. Schema100 gate0; feedback53.7/66.9ms, all8 RAF groups meet
+declared threshold,0timeouts. Actual RTX3070TiLaptopD3D11, diagnosticsOFF,
+forwardproductioncompact, first samples retained,0fallbackGETs. Root independently
+checked both gates. No causal gain or minimum-device certification is claimed.
+Reports v4-forward-{native|schema}-D1GZPiYa-2d063d4-report.json.
+Quiet48ms samples are Studio-key-8 and Immersive-key-0/key-2. Their keydown
+enqueue-to-processing delays are approximately3.1/1.1/.4ms respectively; event
+handler durations are.3/.3/.1ms. These entries do not identify subsequent input,
+render or presentation costs. A same-runtime combined trace is authorized for
+attribution only; no acceptance rerun or timing-budget change is authorized.
