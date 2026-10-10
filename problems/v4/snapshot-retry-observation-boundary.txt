@@ -35,3 +35,12 @@ boundary. Corrected browser execution is PENDING; the original full census
 continues unchanged and must retain its failure. This case tests snapshot
 inertness after bounded recovery settles, not cancellation of previously
 authorized background recovery when a snapshot opens.
+
+Verification63988: frozen7fbd52e / unchanged runtimee2a6980 and
+index-ujW1LYfO/GenomeScene-DdIqmMT6. Corrected snapshot4 plus automaticretry4
+pass once each in71,570.339ms. Root independently audited exact titles,
+expected/actual pass status and single attempts: errors/skips/flaky/retries0.
+Eight traces retained; report:
+test-results/v4-snapshotretry-ujW1LYfO-7fbd52e-report.json
+Owned browser/server cleanup confirmed. Original census remains438pass/1fail;
+this targeted verification does not rewrite it or establish AC42 performance.

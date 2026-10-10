@@ -20,8 +20,10 @@ Root independently audited all24 reports. Manifest/report prefix:
 test-results/v4-full-ujW1LYfO-e2a6980-. All owned browser/server processes stopped.
 Only failure: Studio failed-draft snapshot inspection observed a preexisting
 same-ID automatic retry. Test-only7fbd52e establishes retry exhaustion before
-the strict zero-write inspection boundary; corrected focused browser verification
-is pending. Original failure remains preserved, not relabeled as a passing run.
+the strict zero-write inspection boundary. Frozen7fbd52e focused63988 verifies
+snapshot4+automaticretry4:8/8single passes, root-audited errors/retries/skips0,
+71,570.339ms, cleanup confirmed. Original failure remains preserved, not
+relabeled as a passing run.
 See snapshot-retry-observation-boundary.txt. All30 gesture and44 parity cases pass.
 CPU51707 completed on Intel IrisXe, unlike prior quiet RTX3070Ti. Bounded
 source attribution is in typing-cpu-e2a6980-findings.txt; no cross-GPU latency
