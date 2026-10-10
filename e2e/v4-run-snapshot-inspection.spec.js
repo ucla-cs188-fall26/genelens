@@ -23,9 +23,20 @@ for(const layout of ['Studio','Immersive'])for(const draft of [false,true])test(
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  const editor=page.locator('.studio-bottom-dock').getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),draftKey=`biolens:draft:${work.id}:custom:old-snapshot:0:+`;let retainedDraft,retainedSelection;
  if(draft){
-  await page.route(`**/api/workspaces/${work.id}/events`,route=>route.request().postDataJSON().type==='edit'?route.fulfill({status:503,json:{error:'Snapshot inspection controlled write outage'}}):route.continue());
+  const failedAttempts=[];
+  await page.route(`**/api/workspaces/${work.id}/events`,route=>{
+   const request=route.request().postDataJSON();if(request.type!=='edit')return route.continue();
+   failedAttempts.push(request);return route.fulfill({status:503,json:{error:'Snapshot inspection controlled write outage'}});
+  });
   await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await editor.press('T');
   await expect(editor).toHaveValue('T'+work.state.sequence.slice(1));await expect(page.locator('.studio-bottom-dock').getByRole('button',{name:'Retry sync',exact:true})).toBeVisible();
+  // A panel acknowledgment does not drain the independent automatic-save timer.
+  // Keep the failed draft, but establish exhausted recovery before asserting
+  // that snapshot-only interactions produce absolutely no document requests.
+  await expect(page.locator('footer.studio-statusbar').getByRole('status')).toHaveText('Automatic save retries exhausted; draft retained. Use Retry sync to try again.',{timeout:15000});
+  expect(failedAttempts).toHaveLength(4);
+  const identity=({id,revision,type,payload})=>({id,revision,type,payload});
+  for(const attempt of failedAttempts)expect(identity(attempt)).toEqual(identity(failedAttempts[0]));
   retainedDraft=await page.evaluate(key=>localStorage.getItem(key),draftKey);expect(retainedDraft).toBeTruthy();retainedSelection=await editor.evaluate(node=>[node.selectionStart,node.selectionEnd]);
  }
  // This action is serialized behind earlier document actions. Its acknowledged

@@ -1,0 +1,37 @@
+Snapshot inspection versus automatic save retries
+
+Original full census92911, frozen7a0e4ab/runtimee2a6980, partition18:
+Studio failed-save draft snapshot test failed snapshotWrites===[] at line49.
+Its preceding authoritative DNA/revision/annotations/events equality checks
+passed. The Immersive counterpart passed; this does not erase Studio failure.
+Original trace retained under:
+test-results/v4-full-ujW1LYfO-e2a6980-part18/
+v4-run-snapshot-inspection-123ea-ry-with-a-failed-save-draft/trace.zip
+
+Trace 1-trace.network and request bodies show:
+  original edit monotonic37379.449ms, response503
+  panel view monotonic37510.635ms, response200
+  repeated edit monotonic38407.852ms, response503
+The repeated edit is1028.403ms after the original. Both carry identical
+id8fbe9ac1-e3cc-49e6-b2f5-52ed7193ba97, revision5 and canonical payload
+{start:0,end:1,sequence:'T',transactionId:06c8e09d-fa34-46a8-8498-c0333b49b8ca,
+strand:'+'}. Only compact:true is absent on the retry transport.
+
+Source confirms an independent1/2/4-second bounded retry controller. The
+test's acknowledged panel write serializes App actions but does not exhaust
+that timer. A preexisting authorized recovery attempt crossed the snapshot
+observation interval. No new edit identity or changed scientific input is shown.
+
+Test-only correction: collect intercepted edit attempts before typing; wait
+for actual footer exhaustion status (not a sleep or artificial pause); require
+exactly4attempts with identical operation identity/revision/type/payload. Then
+capture retained draft bytes and native selection and open the snapshot.
+All original zero-document-write, zero-scientific-request, zero-genome-request,
+unchanged-authoritative-state/events, exact-draft/selection checks remain.
+Outage remains active. No runtime recovery behavior or benchmark is changed.
+
+node --check passes. Independent source review agrees with the observation
+boundary. Corrected browser execution is PENDING; the original full census
+continues unchanged and must retain its failure. This case tests snapshot
+inertness after bounded recovery settles, not cancellation of previously
+authorized background recovery when a snapshot opens.
