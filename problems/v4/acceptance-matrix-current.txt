@@ -9,7 +9,9 @@ Latest runtime0135238 separates molecule geometry from sequence content, avoidin
 unchanged backbone geometry and four instance-transform/bounds rebuilds when DNA
 alone changes. Glyphs/colors and scientific picking data still update immediately.
 Node929/929 and build19.98s pass; assets index-ntaYVEIw/GenomeScene-PTRrJi5B.
-Current-runtime browser regression and quiet performance verification are pending.
+Targeted browser21796 passes20/20 unique single attempts across two fresh-server
+partitions, root-audited errors/retries/skips/duplicates0. This is not a full current
+runtime census. Quiet performance verification is pending.
 See molecule-geometry-separation.txt. No measured latency gain is claimed.
 Diagnostic-only d73ac8e safely inspects retained prefix of explicit compositor
 capture73758, which is incomplete at20MiB. Finer WebGL detail is present, but no

@@ -24,3 +24,16 @@ not the previously fixed material disposal problem.
 Focused tests pass. Full Node929/929 pass6081.7126ms. Build19.98s:
 index-ntaYVEIw / GenomeScene-PTRrJi5B. Browser regression and quiet native performance
 verification still pending; no performance gate pass or measured gain claimed.
+
+Functional follow-up21796 terminal0 on frozen0135238/matching assets:
+20/20 unique cases, each exactly one expected-passed/actual-passed attempt,
+zero errors, retries, skips, duplicates or flaky outcomes. Root independently
+ran strict partition verifier. Two fresh-server partitions57,750.887ms and
+25,114.546ms; not an uninterrupted session or full current-runtime census.
+Reports test-results/v4-moleculeguards-ntaYVEIw-0135238-part{1,2}-report.json.
+Coverage: editor-viewport3, genomic-context1, helix-highlights3, inline-editor1,
+scene-selection1, v4-camera-layout1, v4-cross-geometry-selection2,
+v4-exact-scene-targets4, v4-native-orientation-replacement4. Existing tests exercise
+actual base mesh picking, drag selection, complement editing and scene transitions;
+not an exhaustive pixel-color oracle. Traces preserved, owned processes cleaned.
+Quiet native40/schema100 requested next; AC42 remains unproven for this runtime.
