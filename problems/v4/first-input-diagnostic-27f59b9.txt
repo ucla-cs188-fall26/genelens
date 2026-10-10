@@ -31,3 +31,13 @@ Diagnostic timing is a different run and instrumented: not a causal decompositio
 of quiet70473's56ms sample, and not a performance pass. Current evidence motivates
 source attribution of acknowledgement/result-publication main-thread work rather
 than assuming earlier e40bcb0 GPU timing explains the remaining outlier.
+
+Independent source/phase review: App649-650 applies canonical acknowledgement;
+42.8commit still has automatic result null. Scheduler44.341..48.074 includes
+Molecule44.8..45.4 and BasePairs45.6 (Fiber reconciliation of acknowledged DNA).
+AutomaticAnalysis48.3..48.6 binds worker result4 into revision wrapper5 at49.2.
+bindLocalResult in shared/automatic-analysis.js145-156 retains reusable numerical
+results only with a matching full scientific key and supplies current revision
+provenance. Result4 was not separately published to the parent. Ready49.5 is a
+single null->5 publication, committed53.6. No duplicate ready publication is
+established; deleting that wrapper/publication would drop acknowledged provenance.
