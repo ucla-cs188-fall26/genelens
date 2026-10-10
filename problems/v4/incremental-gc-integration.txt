@@ -33,3 +33,12 @@ index-Bpf5vE1I/GenomeScene-BuUbuCsS. Browser/quiet verification pending.
 Cost caveat: proving reconstructed equality allocates a candidate string and
 still performs O(n) native string work. Node diagnostic omits React/GC/cold-frame
 costs. Keep AC42 open until unchanged quiet native workload establishes its gate.
+
+Runtimee40bcb0, testsource1bb9b74: frozen28482 targeted12/12 pass once each,
+56,943.407ms, root independently audited all titles/attempts/errors0. Covers
+both-layout actual GC inspector values after substitution/insertion/deletion,
+historical/live navigation and rejected local draft; native editor boundaries,
+reference ownership and corrected original-run snapshot inspection also pass.
+Independent browser GC oracle uses the original regex expression, not new hook.
+Report test-results/v4-gcguards-Bpf5vE1I-e40bcb0-report.json;12traces retained,
+owned browser/server cleanup confirmed. Quiet native/schema verification pending.
