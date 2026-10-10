@@ -1,0 +1,32 @@
+First-input phase/timeline diagnostic runtimee40bcb0
+
+Capture70900 on frozen1bb9b74/assetsBpf5vE1I/BuUbuCsS completes19,642.068ms.
+ActualIntelIrisXeD3D11/Chrome156.0.8078.4, unchangednative40allobserved.
+Trace19,604,984bytes completeEOF, no loss/truncation/error/incomplete workload.
+Phase globally incomplete:1072render attempts/72dropped,663commits,
+868triggers,466publications,39workers; DOMdrops0/errors0. Missing capped phase
+records are unknown, not zero work. Browser/server cleanup confirmed.
+Report test-results/v4-phasetimeline-Bpf5vE1I-e40bcb0-report.json.
+
+Root read-only analyzer extraction (times relative to native key start):
+Studio-key0 diagnostic quantized56ms/exact trace56.356ms; recorded main-thread
+X-interval union36.038ms (not a CPU-only measurement or full thread coverage).
+Input dispatch+1.987..16.357, ReactDOM A1 discrete dispatcher+2.042..12.031.
+Editor retention+2.6..7.0 (codec2.7..6.8; hash4.4..6.6).
+App render+7.5..8.0, AutomaticAnalysis+8.3..9.1.
+Fiber function at GenomeScene3871:6751 starts+12.058, duration2.498ms.
+Scheduler te/index26:1374 starts+37.130, duration3.676ms.
+Nested event/task/phase durations overlap and cannot be summed.
+
+Immersive-key0 diagnostic quantized48ms/exact45.434ms; union45.301ms.
+This DOES NOT reproduce quiet104ms, and does not explain that outlier.
+Input dispatch+6.397..27.735; ReactDOM A1+6.634..21.339.
+Retention+6.9..11.7 (hash9.7..11.0); App12.0..13.5,
+AutomaticAnalysis14.4..16.0; Fiber function+21.407, duration3.440ms.
+Layout+28.375,duration2.304; Paint+36.119,duration2.310.
+Worker22 arrival+41.7; automatic render42.1..42.5, bind44.0;
+ack application begins44.4. Preceding scheduler task starts-1.735,duration3.432.
+
+Next attribution must inspect task contents/publication lineage before treating
+any scene or worker activity as redundant. Quiet104ms cause remains unproven.
+No durable retention/freshness shortcut or performance success is established.
