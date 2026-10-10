@@ -11,7 +11,10 @@ alone changes. Glyphs/colors and scientific picking data still update immediatel
 Node929/929 and build19.98s pass; assets index-ntaYVEIw/GenomeScene-PTRrJi5B.
 Targeted browser21796 passes20/20 unique single attempts across two fresh-server
 partitions, root-audited errors/retries/skips/duplicates0. This is not a full current
-runtime census. Quiet performance verification is pending.
+runtime census. Quiet33302 native40 FAILS typing Studio56/Immersive80ms;
+both docks32ms pass. Schema100 DOM/RAF proxy passes, all operations complete.
+Both captures Intel IrisXe D3D11, diagnostics off; root independently reran gates.
+See quiet-performance-0135238.txt. AC42 remains open; no causal gain claimed.
 See molecule-geometry-separation.txt. No measured latency gain is claimed.
 Diagnostic-only d73ac8e safely inspects retained prefix of explicit compositor
 capture73758, which is incomplete at20MiB. Finer WebGL detail is present, but no

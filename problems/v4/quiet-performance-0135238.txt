@@ -1,0 +1,23 @@
+Quiet performance checkpoint runtime0135238 (molecule geometry separation)
+
+Pair33302 terminal0 on frozen0135238/snapshot0b0c9abf65ab42d9be03836395bf2dc4,
+assets index-ntaYVEIw / GenomeScene-PTRrJi5B. Both captures actual Intel IrisXe
+D3D11, Chrome156.0.8078.4. Forward production-compact, zero fallback GETs,
+all diagnostics/tracing off. Original counts/order/first samples retained.
+Owned processes cleaned up. No reruns. Root independently reran both gates.
+
+Native40 all observed/completed, no missing/censored/unsupported operations.
+15,359.496ms capture. Strict discrete input gate FAIL:
+Studio typing p9556ms (upper60), Immersive typing80ms (upper84);
+both dock toggles32ms PASS. The lower Immersive value versus earlier104ms does
+not establish a causal or repeatable improvement from this single run pair.
+
+Schema100 all complete, zero timeouts,51,602.615ms. DOM/RAF proxy gate PASS:
+edit feedback p9558.4/59.8ms Studio/Immersive; edit RAF<=33ms fractions
+.996865204/1; pan .992957746/.992907801; remaining four groups1.
+This is not presented-frame, minimum-hardware, or full AC42 acceptance.
+
+Reports test-results/v4-forward-{native,schema}-ntaYVEIw-0135238-report.json.
+Sequence-independent geometry remains source-proven and functionally verified;
+the native under50ms requirement remains unresolved. No causal assignment of
+the quiet outliers to the earlier instrumented WebGL interval is justified.
