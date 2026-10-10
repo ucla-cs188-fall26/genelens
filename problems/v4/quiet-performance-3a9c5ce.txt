@@ -1,0 +1,23 @@
+Quiet checkpoint runtime3a9c5ce (static grid geometry retention)
+
+Pair66559 terminal0, frozen3a9c5ce/snapshotd18dca27ac2c485b8026ef038702f40e,
+assets index-IbsQYwW_ / GenomeScene-DqJE8eGt. Both actual Intel IrisXe D3D11,
+Chrome156.0.8078.4, forward production-compact, zero fallback GETs. Diagnostics/
+tracing off, original counts/order/firstsamples/thresholds preserved. No reruns.
+Owned process cleanup confirmed. Root independently reran both strict gates.
+
+Native40 allcompleted/observed, no missing/censored/unsupported operations,
+15,539.889ms. Strict gate FAIL: typing p9548ms in BOTH layouts; quantization
+upper bound52ms does not prove below50ms. Both dock groups40ms PASS.
+Lower observations than preceding56/80 are not proof of repeatable causal gain.
+No boundary relaxation or removal of first samples is justified.
+
+Schema100 allcomplete/timeouts0,51,966.527ms. DOM/RAF proxy gate PASS:
+edit feedback p9555.1/55.8ms Studio/Immersive; edit RAF<=33ms fractions
+.99047619/.987261146; pan .992957746/.992907801; remaining four groups1.
+This does not certify presented frames, minimum hardware or full AC42.
+
+Reports test-results/v4-forward-{native,schema}-IbsQYwW_-3a9c5ce-report.json.
+Next source review identified unchanged selection-line endpoint arrays as a
+remaining geometry-allocation candidate in SceneInteraction. It requires its own
+correctness proof; these measurements do not establish it caused the outliers.

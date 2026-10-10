@@ -8,8 +8,10 @@ Current checkpoint (supersedes historical execution statuses below)
 Latest runtime3a9c5ce retains static grid axis geometry across scene updates.
 Node930/930 and build19.89s pass; assets index-IbsQYwW_/GenomeScene-DqJE8eGt.
 Targeted browser84724 passes15/15 unique single attempts, root-audited errors/
-retries/skips/duplicates0. See static-grid-geometry.txt. Quiet verification pending;
-no current-runtime performance acceptance or full census is claimed.
+retries/skips/duplicates0. See static-grid-geometry.txt. Quiet66559 native40 FAILS:
+both typing p9548ms with upper52ms; both docks40ms pass. Schema100 proxy PASS.
+All operations complete, Intel IrisXe D3D11, diagnostics off, root-audited gates.
+See quiet-performance-3a9c5ce.txt. No AC42 acceptance or full census is claimed.
 
 Preceding runtime0135238 separates molecule geometry from sequence content, avoiding
 unchanged backbone geometry and four instance-transform/bounds rebuilds when DNA
