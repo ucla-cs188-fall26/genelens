@@ -1,0 +1,33 @@
+Current-runtime first-input diagnostic (not acceptance)
+
+Capture45221 terminal0,19,716.614ms, frozen27f59b9/snapshotf598239d...,
+index-D7JX6rXc / GenomeScene-BTBNynvp, actualIntelIrisXeD3D11. Native40allobserved.
+Only PHASE_TRACE/PHASE_TIMELINE/TIMELINE_TRACE enabled. Report:
+test-results/v4-phasetimeline-D7JX6rXc-27f59b9-report.json.
+Raw timeline19,173,545bytes, EOFtrue, complete, no loss/truncation/captureerror.
+Phase attribution globally incomplete:1057render attempts/57dropped;647commit,
+871trigger,476publication,39worker. DOMdrops0/runtimeerrors0. Missing render records
+are unknown, not zero work. Owned processes cleaned, no acceptance rerun.
+
+Root ran analyze-interaction-timeline.mjs. Clock120markers, median offset
+507574727.998ms, range507574727.913..507574728.087. Renderer34460/main21060.
+Studio-key-0 quantized56/exact52.686ms. Main-thread recorded-X interval union
+48.384ms (wall coverage, NOT CPU sampling). Input dispatch +7.002..21.174ms;
+ReactDOM A1 +7.046..17.231, nested events not additive. Retention7.5..11.3,
+codec7.6..11.1/hash9.1..11.0, required draft durability not proven removable.
+App11.6..12.4, stale-result clear commit16.7; Fiber microtask17.260..19.479.
+Action dispatch20.2/journal20.2..20.7. Ack recovery35.4..35.6/apply35.6..37.2.
+ReactDOM scheduler microtask37.245..42.776 (bundle49:138206), App37.4..38.3,
+Appcommit42.8; this task is not GC. Worker completes43.6, result4; Schedulerte
+44.341..48.074; binding49.2 result5 from4, ready enqueue49.5/null->5 accepted.
+Schedulerte50.398..53.658, App50.4..51.1. Scientific revision rebinding must not
+be discarded merely because numerical outputs may be reusable.
+Pre-input selection dispatch begins-1.186 and overlaps to3.649; its work remains
+part of the observation, not an excluded warmup. Do not change sample protocol.
+
+Immersive-key-0 quantized48/exact45.677ms, mainXunion45.427; input3.683..26.320,
+A1 3.789..19.773, Fiber19.848..23.595, paint32.798..34.921.
+Diagnostic timing is a different run and instrumented: not a causal decomposition
+of quiet70473's56ms sample, and not a performance pass. Current evidence motivates
+source attribution of acknowledgement/result-publication main-thread work rather
+than assuming earlier e40bcb0 GPU timing explains the remaining outlier.
