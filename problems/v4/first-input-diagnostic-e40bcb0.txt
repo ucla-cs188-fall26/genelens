@@ -64,3 +64,18 @@ presentation. Consulted2026-10-09 (HEAD documentation, not exact browser commit)
 https://chromium.googlesource.com/chromium/src/+/HEAD/docs/life_of_a_frame.md
 Separate existing compositor-only diagnostic requested for available nested GPU
 task evidence. No scene-quality reduction or scientific update suppression yet.
+
+Compositor-only follow-up57288 completed19,246.961ms on same frozen1bb9/e40
+assets and IntelIrisXe. Report
+test-results/v4-compositor-Bpf5vE1I-e40bcb0-report.json. Trace19,969,500bytes
+completeEOF/no loss/truncation/error; all40operations observed, no censoring.
+Raw Tracing.getCategories evidence is empty[] (total/retained0,json2bytes,
+no discoveryError/truncation); exact requested cc/viz/gpu names all absent,
+enabled[]. Existing flag therefore added NO categories to the base6. This
+does not establish absence of compositor events or GPU work. No phase/CPU
+collector was enabled. Owned browser/server cleanup confirmed.
+Root analyzer: Studio-key0 quantized64/exact64.098ms, main X union55.853ms;
+Immersive-key0 quantized72/exact73.700ms, union73.557ms. These are separate
+instrumented interactions, not explanations of quiet104ms or acceptance results.
+Further task-detail capture must explicitly address unavailable discovery;
+repeating this same category-gated capture cannot add the missing GPU detail.
