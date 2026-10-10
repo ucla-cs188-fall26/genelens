@@ -13,10 +13,16 @@ rerenders; targeted layout/entry/compound/gesture browser41/41 pass. Latest
 quiet native40 still FAILS Studio typing48ms (upper52); Studio dock32,
 Immersive typing40/dock32 pass. No quiet e2a6980 acceptance run is claimed.
 Schema100 proxy pass belongs to earlier2226cf7, not this runtime.
-Full current-runtime census92911 is RUNNING on frozen7a0e4ab:439tests103files,
-24fresh-server partitions, retries0. Parts1-3 have43passes/no failures;
-the rest are not yet accepted. Manifest/report prefix:
-test-results/v4-full-ujW1LYfO-e2a6980-. Do not treat the launch as completion.
+Full current-runtime census92911 is TERMINAL exit1 on frozen7a0e4ab:
+439manifest-matched unique tests/103files/24fresh-server partitions;
+438single passes and1single failure, no retries/skips/duplicates/report errors.
+Root independently audited all24 reports. Manifest/report prefix:
+test-results/v4-full-ujW1LYfO-e2a6980-. All owned browser/server processes stopped.
+Only failure: Studio failed-draft snapshot inspection observed a preexisting
+same-ID automatic retry. Test-only7fbd52e establishes retry exhaustion before
+the strict zero-write inspection boundary; corrected focused browser verification
+is pending. Original failure remains preserved, not relabeled as a passing run.
+See snapshot-retry-observation-boundary.txt. All30 gesture and44 parity cases pass.
 CPU51707 completed on Intel IrisXe, unlike prior quiet RTX3070Ti. Bounded
 source attribution is in typing-cpu-e2a6980-findings.txt; no cross-GPU latency
 gain or safely removable durable-retention work is established.
