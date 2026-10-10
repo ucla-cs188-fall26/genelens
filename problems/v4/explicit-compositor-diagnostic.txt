@@ -23,4 +23,29 @@ such captures must remain explicitly incomplete, never certified as full traces.
 
 Focused timeline/input-phase20/20 pass94.7917ms. Full Node928/928 pass5757.8984ms.
 No production rebuild required because only capture helper/tests changed.
-Browser probe pending; AC42 remains open.
+Browser probe73758 completed40native interactions, but trace reached20MiB cap:
+20,971,520bytes, truncated=true, eof=false, complete=false. No acceptance claim.
+Report test-results/v4-compositorexplicit-Bpf5vE1I-94bd8aa-report.json.
+Frozen94bd8aa/runtimee40bcb0/Bpf5vE1I/BuUbuCsS, Intel IrisXe D3D11.
+
+Retained-prefix inspection (not a repaired/full trace):107,964 complete objects.
+New problems/v4/inspect-partial-trace.mjs scans balanced JSON objects with string
+escape handling, parses each complete object, discards unfinished trailing data,
+and always labels output incomplete. Two focused tests pass, including every
+truncation boundary through nested/escaped synthetic events and malformed input.
+
+Unlike the discovery-gated probe, actual retained GPU events now include WebGL,
+RendererRasterWorker, CommandBufferService:PutChanged and raster decoder stages.
+CrGpuMain pid45360/tid30408. Relative to Studio-key-0 trusted-event marker:
+WebGL +18.582..45.058ms (26.476ms wall,4.379ms thread CPU), nested under
+GPUTask +18.557..45.059. CommandBufferService:PutChanged covers26.465ms.
+RendererRasterWorker +45.098..49.992 (4.894wall/1.753CPU).
+Immersive-key-0 WebGL +29.062..36.191 (7.129wall/3.738CPU).
+These are marker-relative slices in a fixed100ms inspection window, NOT paired
+EventTiming/presentation intervals. Nested slices cannot be summed. Wall-minus-
+thread-CPU is not hardware GPU timing or proof of a driver stall. Missing events
+outside the prefix remain unknown. Instrumentation changes timing; this does not
+explain the separate quiet104ms outlier or establish a production improvement.
+
+Next investigation can target WebGL command submission/render invalidation with
+this finer attribution rather than repeating empty category discovery. AC42 open.
