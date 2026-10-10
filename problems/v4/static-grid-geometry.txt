@@ -14,3 +14,12 @@ GPU submission is inert in this test; it is not a browser or timing claim.
 Focused3/3 pass486.1334ms; full Node930/930 pass5840.0366ms. Build19.89s passes,
 assets index-IbsQYwW_ / GenomeScene-DqJE8eGt. Browser/performance checks pending.
 Previous0135238 quiet input target still fails; no gain claimed from this change.
+
+Browser84724 terminal0 frozen3a9c5ce/snapshotd18dca27ac2c485b8026ef038702f40e
+matchingIbsQYwW_/DqJE8eGt:15/15 unique single-attempt passes, no errors, retries,
+skips or flaky outcomes. Root independently enumerated all cases and statuses.
+Duration71,542.519ms,15traces, cleanup confirmed. Report:
+test-results/v4-gridguards-IbsQYwW_-3a9c5ce-report.json.
+Coverage editor-viewport3, inline-editor1, spec2-immersive8 (including theme,
+dock and WebGL context loss), v4-camera-layout1, cross-geometry-selection2.
+This is targeted behavior coverage, not full census or performance acceptance.
