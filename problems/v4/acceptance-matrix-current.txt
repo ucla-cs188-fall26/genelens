@@ -5,7 +5,18 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
-Latest runtimee40bcb0 implements exact committed-parent GC summary updates with
+Latest runtime0135238 separates molecule geometry from sequence content, avoiding
+unchanged backbone geometry and four instance-transform/bounds rebuilds when DNA
+alone changes. Glyphs/colors and scientific picking data still update immediately.
+Node929/929 and build19.98s pass; assets index-ntaYVEIw/GenomeScene-PTRrJi5B.
+Current-runtime browser regression and quiet performance verification are pending.
+See molecule-geometry-separation.txt. No measured latency gain is claimed.
+Diagnostic-only d73ac8e safely inspects retained prefix of explicit compositor
+capture73758, which is incomplete at20MiB. Finer WebGL detail is present, but no
+complete trace or causal explanation of the quiet outliers has been established.
+See explicit-compositor-diagnostic.txt. AC42 remains open.
+
+Preceding runtimee40bcb0 implements exact committed-parent GC summary updates with
 full reconstruction proof/fallback. Node927/927 and build23.03s pass; frozen
 1bb9b74 targeted28482 passes12/12 unique single attempts, root-audited errors0.
 Assets index-Bpf5vE1I/GenomeScene-BuUbuCsS. Quiet26536 on Intel IrisXe records
