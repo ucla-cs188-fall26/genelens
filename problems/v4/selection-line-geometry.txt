@@ -19,3 +19,13 @@ Focused4/4 pass499.2073ms. Full Node931/931 pass5622.0959ms. Build19.78s passes,
 assets index-D7JX6rXc / GenomeScene-BTBNynvp. Browser/performance checks pending.
 The preceding quiet3a9c5ce typing48ms/upper52 still fails the strict input gate;
 no causal gain or AC42 completion is claimed for this candidate.
+
+Functional42858 terminal0 on frozen27f59b9/snapshotf598239d441145dbad4ebddb4351397b
+matchingD7JX6rXc/BTBNynvp:19/19 unique expected-passed/exactly-one-passed attempts,
+errors/duplicates/skips/flaky/retries0. Root independently ran strict verifier.
+Two fresh-server partitions41,022.976ms and39,584.173ms, traces preserved.
+Reports test-results/v4-selectionguards-D7JX6rXc-27f59b9-part{1,2}-report.json.
+Coverage inline-editor1, scene-selection1, camera-layout1, cross-geometry-selection2,
+editor-selection-zoom2, native-orientation-replacement4, transcripts-scales8
+(including both-layout disjoint exon intervals). Owned process cleanup confirmed.
+This is targeted functional coverage, not a full census or performance acceptance.

@@ -5,7 +5,13 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
-Latest runtime3a9c5ce retains static grid axis geometry across scene updates.
+Latest runtime27f59b9 retains unchanged projected selection-line geometry.
+Node931/931 and build19.78s pass; assets index-D7JX6rXc/GenomeScene-BTBNynvp.
+Targeted browser42858 passes19/19 unique single attempts, root-audited errors/
+retries/skips/duplicates0. See selection-line-geometry.txt. Quiet verification
+pending; no full current-runtime census or AC42 acceptance is claimed.
+
+Preceding runtime3a9c5ce retains static grid axis geometry across scene updates.
 Node930/930 and build19.89s pass; assets index-IbsQYwW_/GenomeScene-DqJE8eGt.
 Targeted browser84724 passes15/15 unique single attempts, root-audited errors/
 retries/skips/duplicates0. See static-grid-geometry.txt. Quiet66559 native40 FAILS:
