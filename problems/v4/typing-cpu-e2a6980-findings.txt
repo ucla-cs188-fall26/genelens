@@ -1,0 +1,43 @@
+Typing CPU source attribution: runtime e2a6980
+
+Report: test-results/v4-typingcpu-ujW1LYfO-e2a6980-report.json
+Frozen source 0b69a1f, index-ujW1LYfO / GenomeScene-DdIqmMT6.
+CPU-only diagnostic 51707 completed with all 40 native operations observed.
+Actual renderer Intel Iris Xe D3D11, Chrome 156.0.8078.4. This is NOT the
+RTX 3070 Ti used for the preceding quiet acceptance run; do not compare latency
+across those runs or use instrumentation as acceptance evidence.
+
+Read-only attribute-event-cpu.mjs intersects start/stop clock brackets and both
+named clock markers. Both markers have 13 stack samples. Remaining offset
+uncertainty is 2.5710001587867737 ms. Profile has 1,781 nodes and 5,602 samples.
+Weights below are preceding sampling deltas, NOT exact function execution time.
+Certain/possible refer only to clock and Event Timing quantization membership.
+
+Studio keyboard-substitution, 10 operations:
+  total certain/possible sampled weight 176.426 / 310.279 ms
+  idle 30.776 / 79.031; program 40.681 / 62.408 ms
+  wasm-function[3] 10.158 / 10.158 ms
+  fC (App) 1.563 / 6.017 ms
+  h2 (sequenceGC) 0.938 / 4.664 ms
+  vh (readRecoveryEntry) 4.416 / 4.416 ms
+
+Compiled-source and sampled-ancestor checks:
+* wasm-function[3] -> wasm-function[2] -> wasm update -> hash g (line270,
+  column21599) -> draft codec Fw (270:26606) -> retain -> editor handler ->
+  React discrete event dispatcher. This is the SHA-256 checksum for durable
+  editor recovery, not motif analysis. Dropping it or deferring required
+  retention is not an acceptable performance shortcut.
+* h2 (279:37677) -> useMemo callback -> p2 -> fC. Matches production
+  src/use-sequence-gc.js sequenceGC/useSequenceGC and App's viewed-DNA summary.
+  Existing memo already avoids rescanning unchanged sequence. Any proposed
+  improvement must retain exact uppercase-only, UTF-16 length and formatting
+  semantics and correctly handle acknowledged edits, undo and source changes.
+* vh (279:2889) -> Ir (279:8710) -> async App action callback (279:120749).
+  Matches readRecoveryEntry -> recoveryJournal.list -> action processing.
+  It is not evidence of recovery parsing directly in the App render body.
+  Event-window overlap alone does not prove a current-input dependency.
+
+Next action: inspect whether exact GC-summary maintenance has avoidable work;
+do not introduce a speculative render cache or stale displayed summary merely
+to reduce samples. Full current-runtime browser regression is requested
+separately. AC42 remains open; no behavioral optimization is claimed here.
