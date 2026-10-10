@@ -32,4 +32,5 @@ test reading every record as a trigger; corrected to type==='trigger' while
 preserving all original trigger-count/order assertions. New tests cover numeric
 privacy with opaque objects, disabled clock/field inactivity, caps, diagnostic
 failure isolation, literal clear and repeated rejected updaters. Existing mounted
-Suspense/publication behavior tests pass unchanged. Build/capture pending.
+Suspense/publication behavior tests pass unchanged. Production build18.87s passed:
+index-ujW1LYfO/GenomeScene-DdIqmMT6. Diagnostic capture pending.
