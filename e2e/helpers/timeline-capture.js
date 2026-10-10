@@ -14,6 +14,7 @@ export function categoryDiscoveryEvidence(categories,{maxBytes=65536,maxEntries=
   return {entries,totalCount:categories.length,retainedCount:entries.length,truncated:entries.length!==categories.length,jsonBytes,maxBytes,maxEntries,retention:'Exact response strings in original order; bounded prefix, never partial strings.'};
 }
 export function validateCompositorCapture(environment,enabled=environment.BIOLENS_COMPOSITOR_TRACE==='1'){
+  if(environment.BIOLENS_COMPOSITOR_EXPLICIT==='1'&&(!enabled||environment.BIOLENS_COMMIT_TRACE==='1'||environment.BIOLENS_LONG_FRAME_TRACE==='1'))throw new Error('Explicit compositor categories require isolated COMPOSITOR_TRACE and TIMELINE_TRACE.');
   if(enabled&&(environment.BIOLENS_TIMELINE_TRACE!=='1'||environment.BIOLENS_CPU_PROFILE==='1'||environment.BIOLENS_PHASE_TRACE==='1'))throw new Error('Compositor diagnostic requires TIMELINE_TRACE=1 separately from CPU_PROFILE and PHASE_TRACE.');
 }
 export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,compositor=process.env.BIOLENS_COMPOSITOR_TRACE==='1',environment=process.env}={}){
@@ -33,9 +34,17 @@ export async function startTimelineCapture(page,testInfo,{maxBytes=20*1024*1024,
       metadata.compositor.discoveryEvidence=categoryDiscoveryEvidence(response.categories);
       metadata.compositor.enabled=metadata.compositor.requested.filter(value=>response.categories.includes(value));
       metadata.compositor.absent=metadata.compositor.requested.filter(value=>!response.categories.includes(value));
-      categories.push(...metadata.compositor.enabled);
     }catch(error){metadata.compositor.discoveryError=String(error);}
     metadata.compositor.interpretation='Enabled/absent record exact response-string matches only, not presence or absence of constituent category tags or captured compositor events. Discovery evidence retains a bounded raw prefix. Discovery failure leaves availability unknown. Category names do not prove hardware execution or screen presentation. Partial traces cannot establish missing work as zero.';
+    // Opt-in diagnostic probe: empty discovery has already coexisted with
+    // captured cc/GPUTask events. Request only the three named category filters,
+    // preserving discovery verbatim rather than inventing support confirmation.
+    const explicit=environment.BIOLENS_COMPOSITOR_EXPLICIT==='1';
+    metadata.compositor.selectionPolicy=explicit?'explicit-known-tags':'discovered-exact-names';
+    metadata.compositor.explicitCategories=explicit?[...metadata.compositor.requested]:[];
+    metadata.compositor.includedCategories=[...new Set([...metadata.compositor.enabled,...metadata.compositor.explicitCategories])];
+    categories.push(...metadata.compositor.includedCategories);
+    if(explicit)metadata.compositor.interpretation+=' Explicit categories are attempted filters, not discovered or confirmed support; inspect actual captured events. No wildcard or disabled-by-default category expansion is requested.';
   }
   try{
     await client.send('Tracing.start',{transferMode:'ReturnAsStream',streamFormat:'json',streamCompression:'none',

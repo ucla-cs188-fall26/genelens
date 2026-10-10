@@ -1,0 +1,26 @@
+Explicit compositor category probe (diagnostic only)
+
+Motivation: compositor57288 returned raw getCategories=[] yet its base trace
+contained compositor/GPUTask events. Repeating discovery-gated captures added no
+detail. Protocol TraceConfig.includedCategories accepts explicit string filters;
+neither requesting a name nor an empty discovery response proves its support.
+Primary protocol definition consulted2026-10-09:
+https://raw.githubusercontent.com/ChromeDevTools/devtools-protocol/master/pdl/domains/Tracing.pdl
+
+Opt-in BIOLENS_COMPOSITOR_EXPLICIT=1 requires COMPOSITOR_TRACE=1 and
+TIMELINE_TRACE=1, isolated from CPU/PHASE/COMMIT/LoAF diagnostics. It attempts
+only cc,viz,gpu in addition to the unchanged base6categories. No wildcard or
+disabled-by-default category expansion. Default compositor mode still selects
+only discovered exact names. No production code, assets, benchmark counts/order,
+first samples, thresholds, stream/ring limits or quiet acceptance policy changed.
+
+Raw discovery evidence/errors remain verbatim and bounded. Legacy enabled/absent
+remain exact discovery matches. New selectionPolicy, explicitCategories and
+includedCategories distinguish actual requested filters from discovered support.
+Actual captured events are required before claiming any extra detail exists.
+The20MiB trace limits remain. Added categories may produce truncation/data loss;
+such captures must remain explicitly incomplete, never certified as full traces.
+
+Focused timeline/input-phase20/20 pass94.7917ms. Full Node928/928 pass5757.8984ms.
+No production rebuild required because only capture helper/tests changed.
+Browser probe pending; AC42 remains open.

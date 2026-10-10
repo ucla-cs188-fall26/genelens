@@ -31,6 +31,28 @@ test('compositor discovery failure and truncated stream remain explicitly incomp
  const f=fixture([{data:'123456',eof:true}],{discoveryError:true});const capture=await startTimelineCapture(f.page,f.info,{compositor:true,environment:{BIOLENS_TIMELINE_TRACE:'1'},maxBytes:3});const result=await capture.stop();assert.match(result.compositor.discoveryError,/unavailable/);assert.deepEqual(result.compositor.enabled,[]);assert.deepEqual(result.compositor.absent,[]);assert.equal(result.complete,false);assert.equal(result.truncated,true);assert.equal(result.categories.length,6);assert.equal(f.calls.filter(c=>c.method==='IO.close').length,1);
 });
 
+test('explicit compositor probe preserves empty or failed discovery and requests only named tags',async()=>{
+ for(const discoveryError of [false,true]){
+  const f=fixture([{data:'{}',eof:true}],{discoveryError});
+  const capture=await startTimelineCapture(f.page,f.info,{compositor:true,environment:{BIOLENS_TIMELINE_TRACE:'1',BIOLENS_COMPOSITOR_EXPLICIT:'1'}});
+  const result=await capture.stop();
+  assert.deepEqual(result.compositor.enabled,[]);
+  assert.deepEqual(result.compositor.explicitCategories,['cc','viz','gpu']);
+  assert.deepEqual(result.compositor.includedCategories,['cc','viz','gpu']);
+  assert.equal(result.compositor.selectionPolicy,'explicit-known-tags');
+  assert.match(result.compositor.interpretation,/attempted filters, not discovered or confirmed support/);
+  if(discoveryError){assert.match(result.compositor.discoveryError,/unavailable/);assert.equal(result.compositor.discoveryEvidence,null);}
+  else{assert.deepEqual(result.compositor.discoveryEvidence.entries,[]);assert.equal(result.compositor.discoveryEvidence.totalCount,0);}
+  assert.deepEqual(f.calls.find(c=>c.method==='Tracing.start').args.traceConfig.includedCategories.slice(6),['cc','viz','gpu']);
+  assert.equal(result.maxBytes,20*1024*1024);assert.equal(result.targetCertification,false);assert.equal(result.complete,true);
+ }
+ const base={BIOLENS_TIMELINE_TRACE:'1',BIOLENS_COMPOSITOR_TRACE:'1',BIOLENS_COMPOSITOR_EXPLICIT:'1'};
+ assert.doesNotThrow(()=>validateCompositorCapture(base));
+ assert.throws(()=>validateCompositorCapture({...base,BIOLENS_COMPOSITOR_TRACE:'0'}),/require/);
+ for(const flag of ['BIOLENS_CPU_PROFILE','BIOLENS_PHASE_TRACE','BIOLENS_COMMIT_TRACE','BIOLENS_LONG_FRAME_TRACE'])assert.throws(()=>validateCompositorCapture({...base,[flag]:'1'}));
+ assert.throws(()=>validateCompositorCapture({...base,BIOLENS_TIMELINE_TRACE:'0'}),/requires/);
+});
+
 test('raw category groups survive discovery without implying exact-name absence means no compositor work',async()=>{
  const categories=['cc,benchmark,disabled-by-default-devtools.timeline.frame','gpu.service','cc,benchmark,input,input.scrolling','cc'];
  const f=fixture([{data:'{}',eof:true}],{categories});const capture=await startTimelineCapture(f.page,f.info,{compositor:true,environment:{BIOLENS_TIMELINE_TRACE:'1'}});const result=await capture.stop();
