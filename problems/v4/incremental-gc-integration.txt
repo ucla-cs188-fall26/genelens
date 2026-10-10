@@ -1,0 +1,35 @@
+Exact committed-baseline GC summary candidate
+
+Motivation: CPU51707 places h2/sequenceGC under App useMemo during typing
+windows. Unchanged-DNA memo already exists. Node-only reconstruction-guarded
+experiment favors direct-parent updates; see incremental-gc-node-findings.txt.
+Root repeated the48-vector/six-counterbalanced-trial diagnostic in0.5587s;
+all8direct-parent classes favored incremental in all6trials. Fallback mixed.
+This does not prove browser latency improvement.
+
+src/use-sequence-gc.js retains exactly one committed DNA/count/revision/scope
+baseline, installed only by layout effect. The current render never mutates it.
+Same primitive DNA reuses its exact count across metadata changes. A changed
+sequence uses incremental arithmetic only for a live project, matching owner,
+assembly/contig/start/reference/source version/domain/history scope and a direct
+revision parent. Integer bounds, exact removed substring, replacement type and
+FULL reconstructed-string equality are required. Every unproven transition
+falls back to the original allocation-free uppercase C/G scan.
+
+No rounded percentage is used for arithmetic. The integer count, UTF16 length,
+empty-string0 and toFixed(1) semantics remain exact. Saved/viewed DNA still owns
+this inspector summary; an unacknowledged editor draft does not replace it.
+Unmount clears the one baseline. This is not a global cache or a revision chain.
+No durable editor checksum, local retention or scientific freshness gate changed.
+
+App passes existing revision and source context into the hook. Existing three
+GC tests remain unchanged. Two additional mounted tests cover exact edits/indels,
+UTF16, unchanged-DNA metadata churn, malformed/skipped parents, forged metadata,
+owner/source/replay changes, and an actual suspended render whose abandoned
+revision must not replace the committed baseline. Focused5/5 pass; full Node
+927/927 pass5814.4307ms. Production build passes23.03s with
+index-Bpf5vE1I/GenomeScene-BuUbuCsS. Browser/quiet verification pending.
+
+Cost caveat: proving reconstructed equality allocates a candidate string and
+still performs O(n) native string work. Node diagnostic omits React/GC/cold-frame
+costs. Keep AC42 open until unchanged quiet native workload establishes its gate.

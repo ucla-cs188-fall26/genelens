@@ -1,0 +1,31 @@
+Guarded incremental GC diagnostic — Node22.11.0, no runtime change
+
+Command: node problems/v4/benchmark-incremental-gc.mjs
+Completed reduced run: exit0, command wall0.5404s.48 vectors, four operations
+per trial/class, six alternating-order trials; both orders warmed beforehand.
+Every vector checked for exact integer count and production sequenceGC format.
+Candidate validates edit bounds/removed text and FULL reconstructed DNA equality.
+No hash/revision-only shortcut. Dense/sparse GC, IUPAC and UTF16 covered, plus
+skipped-parent fallback, malformed transition and empty/lowercase edge cases.
+
+Median milliseconds per FOUR operations: fullscan -> incremental
+ dense substitution 3.5627 -> .10215; indel 3.6250 -> .14395
+ sparse substitution 3.32815 -> .12015; indel 3.44260 -> .16205
+ IUPAC substitution 3.40240 -> .15080; indel 3.40340 -> .13265
+ UTF16 substitution 3.39775 -> .31700; indel 3.39530 -> .20570
+All eight direct-parent classes favored incremental in all six trials.
+Skipped-parent fallback medians: dense3.66775->3.65720, sparse3.26000->3.21065,
+IUPAC3.41645->3.49485, UTF163.34480->3.35725. These show no clear fallback gain.
+Script emits every raw trial/order and consumption checksum, not selected trials.
+
+Initial oversized version (576 vectors, two rounds/trial) exceeded intended10s
+and was interrupted with Ctrl-C on owned session86475; terminal exit1, no result
+claimed. Verified no benchmark child remained. Reduced script above is retained.
+
+This supports a narrow correctness-tested runtime experiment, NOT browser speed
+or AC42 compliance. Node warmed strings/JIT/ropes differ from browser first-edit
+conditions. Candidate allocates reconstructed strings; no heap/GC bound measured.
+No React committed-baseline ownership/copy costs included. Production must use
+only last committed exact baseline, retain source/owner/replay guards and fullscan
+fallback; suspended/aborted render cannot install speculative baseline. Existing
+uppercase-only count, UTF16 denominator, empty0 and toFixed(1) stay exact.
