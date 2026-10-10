@@ -1,0 +1,16 @@
+Static grid axis geometry retention
+
+StudioGrid supplied newly allocated endpoint arrays to both local StableLine
+components on every scene render. StableLine keys geometry memoization on points,
+so these identical axes triggered needless LineGeometry allocation, distances,
+attachment and disposal. Axis endpoints now use one per-mount useMemo. No frame
+suppression, theme suppression, renderer quality changes or scientific changes.
+
+Mounted production StudioGrid + production StableLine + real Fiber reconciler
+test verifies geometry/material identity and buffer versions across20 rerenders,
+light/dark changes,800x600 resize, theme color/opacity, material resolution,
+line width/opacity, diagnostic tagging and exactly-once axis geometry disposal.
+GPU submission is inert in this test; it is not a browser or timing claim.
+Focused3/3 pass486.1334ms; full Node930/930 pass5840.0366ms. Build19.89s passes,
+assets index-IbsQYwW_ / GenomeScene-DqJE8eGt. Browser/performance checks pending.
+Previous0135238 quiet input target still fails; no gain claimed from this change.
