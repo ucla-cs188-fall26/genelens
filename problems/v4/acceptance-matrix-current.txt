@@ -8,8 +8,11 @@ Current checkpoint (supersedes historical execution statuses below)
 Latest runtime27f59b9 retains unchanged projected selection-line geometry.
 Node931/931 and build19.78s pass; assets index-D7JX6rXc/GenomeScene-BTBNynvp.
 Targeted browser42858 passes19/19 unique single attempts, root-audited errors/
-retries/skips/duplicates0. See selection-line-geometry.txt. Quiet verification
-pending; no full current-runtime census or AC42 acceptance is claimed.
+retries/skips/duplicates0. See selection-line-geometry.txt. Quiet70473 native40
+FAIL onlyStudio typing56ms upper60; Immersive40ms and both docks32ms pass.
+Schema100 proxy PASS, all operations complete, actualIntelIrisXe, diagnostics off.
+Root independently reran gates. See quiet-performance-27f59b9.txt. No full
+current-runtime census or AC42 acceptance is claimed.
 
 Preceding runtime3a9c5ce retains static grid axis geometry across scene updates.
 Node930/930 and build19.89s pass; assets index-IbsQYwW_/GenomeScene-DqJE8eGt.

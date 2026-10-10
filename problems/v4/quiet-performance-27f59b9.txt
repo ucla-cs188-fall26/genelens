@@ -1,0 +1,24 @@
+Quiet checkpoint runtime27f59b9 (selection-line geometry retention)
+
+Pair70473 terminal0, frozen27f59b9/snapshotf598239d441145dbad4ebddb4351397b,
+assets index-D7JX6rXc / GenomeScene-BTBNynvp. Both actual Intel IrisXe D3D11,
+Chrome156.0.8078.4, forward production-compact, zero fallback GETs. Diagnostics/
+tracing off, original counts/order/firstsamples/thresholds preserved. No reruns.
+Owned processes cleaned up. Root independently reran strict native/schema gates.
+
+Native40 allobserved/completed, no missing/censored/unsupported operations,
+15,129.791ms. Gate FAIL onlyStudio typing56ms upper60. Immersive typing40ms and
+both dock32ms pass. Original typing values:
+Studio56,24,24,24,32,24,32,24,16,32.
+Immersive40,40,40,24,24,16,24,16,24,40.
+Only the first Studio sample exceeds the conservative bound. It remains included.
+This does not establish cold-start cause or repeatable causal improvement.
+
+Schema100 allcomplete/timeouts0,52,143.002ms. DOM/RAF proxy gate PASS:
+edit feedback p9556.7/58.5ms Studio/Immersive; edit RAF<=33ms fractions
+.987220447/.996865204; pan .993006993/.992957746; remaining four groups1.
+Not presented-frame, minimum-hardware, all-session or full AC42 certification.
+
+Reports test-results/v4-forward-{native,schema}-D7JX6rXc-27f59b9-report.json.
+Next diagnostic should inspect first Studio input on this changed runtime rather
+than assume older e40bcb0 trace attribution still explains the remaining outlier.
