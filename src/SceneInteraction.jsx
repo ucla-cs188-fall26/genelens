@@ -1,10 +1,17 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import Line from './StableLine.jsx';
 import * as THREE from "three";
 import { coordinateAtLocalX, localXAtCoordinate, sequenceInteractionTarget, sequenceDragPlaneNormal, sequenceGestureRange, sketchPoints } from "./scene-targets.js";
 import {refreshLensProjectionRecipient} from '../shared/lens-anchor-store.js';
 import {pinchContacts,genomicPinchView,chromosomePinchCoordinate,withPinchControlCleanup} from '../shared/genomic-pinch.js';
+
+// Scalar projected endpoints keep unchanged selection geometry stable across
+// acknowledgments and scientific-result publications without delaying movement.
+function SelectionLine({start,end,bottom=-1.9,top=bottom,lineWidth=3}){
+  const points=useMemo(()=>[[start,bottom,.03],[end,top,.03]],[start,end,bottom,top]);
+  return <Line points={points} color="#ffe58c" lineWidth={lineWidth}/>;
+}
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
 export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome, sceneLevel='sequence', readOnly=false, workspaceId, layout, onReferenceHighlight, onReferenceRange, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
@@ -369,12 +376,12 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   return <group>
     {enabled&&state.selection?.kind==="interval-set"&&state.selection.intervals.map((range,index)=>{
       const left=localXAtCoordinate(state.start+range.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+range.end,view)*(strand==="-"?-1:1);
-      return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<Line key={index} points={[[Math.max(-11,Math.min(left,right)),-1.9,.03],[Math.min(11,Math.max(left,right)),-1.9,.03]]} color="#ffe58c" lineWidth={4}/>:null;
+      return Math.min(left,right)<=11&&Math.max(left,right)>=-11?<SelectionLine key={index} start={Math.max(-11,Math.min(left,right))} end={Math.min(11,Math.max(left,right))} lineWidth={4}/>:null;
     })}
     {enabled&&state.selection?.kind!=="interval-set"&&visibleRange&&Math.min(start,end)<=11&&Math.max(start,end)>=-11&&<group>
       {dragRange&&<Html position={[0,-2.5,0]} center><div className="scene-user" role="status">Region: {state.chrom}:{(state.start+dragRange.start+1).toLocaleString()}–{(state.start+dragRange.end).toLocaleString()} · Wheel zoom · Hold right button to pan</div></Html>}
-      <Line points={[[Math.max(-11,Math.min(start,end)),-1.9,.03],[Math.min(11,Math.max(start,end)),-1.9,.03]]} color="#ffe58c" lineWidth={3}/>
-      {[start,end].map((x,i)=><Line key={i} points={[[x,-2.1,.03],[x,2,.03]]} color="#ffe58c" lineWidth={2}/>)}
+      <SelectionLine start={Math.max(-11,Math.min(start,end))} end={Math.min(11,Math.max(start,end))}/>
+      {[start,end].map((x,i)=><SelectionLine key={i} start={x} end={x} bottom={-2.1} top={2} lineWidth={2}/>)}
       {!referenceRange&&!gesture.current?.target?.reference&&[start,end].map((x,i)=><mesh key={`handle-${i}`} position={[x,-1.9,0]}><sphereGeometry args={[.095,12,8]}/><meshBasicMaterial color="#fff2bd" depthTest={false}/></mesh>)}
     </group>}
     {preview&&<group position={preview.point}>

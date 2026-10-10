@@ -1,0 +1,21 @@
+Projected selection line geometry retention
+
+SceneInteraction previously created fresh endpoint arrays for interval bars,
+both endpoint markers and each disjoint interval on every render, including
+acknowledgments/scientific publication with unchanged selection/view. Local
+StableLine then recreated geometry solely because points identity changed.
+
+A local SelectionLine component now memoizes endpoints by start/end/bottom/top
+scalars. Existing clamping, visibility conditions, strand projection, gesture
+ownership, interval-set ordering, color and widths are unchanged. Real endpoint
+movement creates new geometry immediately; width changes update material without
+geometry replacement. No deferred updates, stale data or reduced display density.
+
+Mounted actual production SelectionLine and StableLine test covers20 unchanged
+renders, both horizontal endpoints, both vertical bounds, collapsed/reversed
+positions, material width/color, stable resources and disposal. This is a real
+Fiber reconciler with inert GPU submission, not a browser or timing claim.
+Focused4/4 pass499.2073ms. Full Node931/931 pass5622.0959ms. Build19.78s passes,
+assets index-D7JX6rXc / GenomeScene-BTBNynvp. Browser/performance checks pending.
+The preceding quiet3a9c5ce typing48ms/upper52 still fails the strict input gate;
+no causal gain or AC42 completion is claimed for this candidate.

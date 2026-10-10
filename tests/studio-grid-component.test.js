@@ -24,6 +24,44 @@ export default StudioGrid;`;
 const {code}=await transform(component,{loader:'jsx',format:'esm'});
 const {default:StudioGrid}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 
+const interactionSource=await readFile(new URL('../src/SceneInteraction.jsx',import.meta.url),'utf8');
+const selectionStart=interactionSource.indexOf('function SelectionLine('),selectionEnd=interactionSource.indexOf('/** A single DOM',selectionStart);
+assert.ok(selectionStart>=0&&selectionEnd>selectionStart);
+const selectionCode=await transform(`import React,{useMemo} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+import Line from ${JSON.stringify(lineUrl)};
+${interactionSource.slice(selectionStart,selectionEnd)}
+export default SelectionLine;`,{loader:'jsx',format:'esm'});
+const {default:SelectionLine}=await import('data:text/javascript;base64,'+Buffer.from(selectionCode.code).toString('base64'));
+
+test('actual selection lines retain unchanged geometry and immediately update every projected endpoint',async()=>{
+  const oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  const canvas={width:640,height:480},root=createRoot(canvas);let scene;
+  const render=async props=>act(async()=>root.render(React.createElement(SelectionLine,props)));
+  const point=(line,name)=>{const a=line.geometry.getAttribute(name);return [a.getX(0),a.getY(0),a.getZ(0)];};
+  const close=(actual,expected)=>actual.forEach((x,i)=>assert.ok(Math.abs(x-expected[i])<1e-6));
+  try{
+    await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:640,height:480,top:0,left:0},frameloop:'never',dpr:1,onCreated:state=>{scene=state.scene;}});
+    let props={start:-3,end:4};await render(props);
+    const line=scene.children[0],initial=line.geometry,material=line.material;let disposals=0;
+    initial.addEventListener('dispose',()=>disposals++);
+    for(let i=0;i<20;i++)await render({...props});
+    assert.equal(line.geometry,initial);assert.equal(disposals,0);
+    close(point(line,'instanceStart'),[-3,-1.9,.03]);close(point(line,'instanceEnd'),[4,-1.9,.03]);
+    await render({...props,lineWidth:4});assert.equal(line.geometry,initial);assert.equal(material.linewidth,4);
+    // Separate changes exercise both horizontal endpoints and both vertical bounds.
+    for(const patch of [{start:-2},{end:5},{bottom:-2.1},{top:2},{start:5,end:5},{start:-5,end:-5}]){
+      const previous=line.geometry;props={...props,...patch};await render(props);
+      assert.notEqual(line.geometry,previous);assert.equal(line.material,material);
+      close(point(line,'instanceStart'),[props.start,props.bottom??-1.9,.03]);
+      close(point(line,'instanceEnd'),[props.end,props.top??props.bottom??-1.9,.03]);
+      const updated=line.geometry;await render({...props});assert.equal(line.geometry,updated);
+    }
+    assert.equal(disposals,1);assert.equal(material.color.getHex(),0xffe58c);
+    let finalDisposals=0;line.geometry.addEventListener('dispose',()=>finalDisposals++);
+    await act(async()=>root.render(null));assert.equal(finalDisposals,1);
+  }finally{await act(async()=>root.unmount());if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
+});
+
 test('actual grid retains axis GPU resources across scene rerenders and theme/viewport changes',async()=>{
   const oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   const canvas={width:640,height:480},root=createRoot(canvas);let scene;
