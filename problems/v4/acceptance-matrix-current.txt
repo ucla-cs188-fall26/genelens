@@ -4,12 +4,30 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
-Latest checkpoint: runtime2226cf7 rejected-save retention passes full Node920/920,
-build19.51s, targeted browser12/12 on62705, root independently audited. Earlier
-c3a29ea recovery/layout targeted40/40 also audited. Quiet current native40 FAILS
-Studio typing/dock48ms (upper52), while schema100 proxy gates pass. See
-rejected-save-recovery.txt and quiet-performance-2226cf7.txt. AC42 remains open;
-neither targeted run constitutes a full current-runtime browser census.
+Current checkpoint (supersedes historical execution statuses below)
+Runtime e2a6980: Node925/925 and production build18.87s pass; assets
+index-ujW1LYfO / GenomeScene-DdIqmMT6. Adds opt-in publication diagnostics,
+not a new behavioral optimization. See publication-lineage-diagnostic.txt.
+Latest behavioral change47276d9 isolates persisted focus metadata from App
+rerenders; targeted layout/entry/compound/gesture browser41/41 pass. Latest
+quiet native40 still FAILS Studio typing48ms (upper52); Studio dock32,
+Immersive typing40/dock32 pass. No quiet e2a6980 acceptance run is claimed.
+Schema100 proxy pass belongs to earlier2226cf7, not this runtime.
+Full current-runtime census92911 is RUNNING on frozen7a0e4ab:439tests103files,
+24fresh-server partitions, retries0. Parts1-3 have43passes/no failures;
+the rest are not yet accepted. Manifest/report prefix:
+test-results/v4-full-ujW1LYfO-e2a6980-. Do not treat the launch as completion.
+CPU51707 completed on Intel IrisXe, unlike prior quiet RTX3070Ti. Bounded
+source attribution is in typing-cpu-e2a6980-findings.txt; no cross-GPU latency
+gain or safely removable durable-retention work is established.
+AC42 and the release/external validation limits at the end remain OPEN.
+
+Historical execution checkpoints (retain original evidence; statuses here
+describe their own checkpoint, NOT processes running or gaps open now)
+Runtime2226cf7 rejected-save retention passed Node920/920, build19.51s and
+targeted browser12/12. Earlier c3a29ea recovery/layout targeted40/40 passed.
+Its quiet native40 failed Studio typing/dock48ms (upper52), while schema100
+proxy gates passed. See rejected-save-recovery.txt and quiet-performance-2226cf7.txt.
 
 Current implementation update: runtime63b24db adds AUT24 bounded automatic save
 retry (1/2/4 seconds, three retries) after owner-scoped pause syncing in fe02f8a.
