@@ -1,0 +1,4 @@
+tooltip based hovering on overlay tracks.
+gene regions should also be shown in genome view.
+overlay tracks sometimes dissapear when zooming in too much.
+resizable windows.
