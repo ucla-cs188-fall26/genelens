@@ -23,7 +23,7 @@ import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-sourc
 import {download} from './api.js';
 import {persistentAnalysisSettings,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
-import {beginPhaseRender,endPhaseRender,phaseDiagnosticTask,recordWorkerPhase} from '../shared/phase-diagnostic.js';
+import {beginPhaseRender,endPhaseRender,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {bindSelectionOnlyResult} from '../shared/selection-only-binding.js';
 
@@ -102,7 +102,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     };
     // Recreate a failed worker only for a new request, never an unbounded
     // crash/restart loop when the script or execution environment is broken.
-    const queue=createLatestOnlyController({send:task=>{dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current};if(!worker)createWorker();worker.postMessage(phaseDiagnosticTask(globalThis.window,task));},publish:message=>setCompleted({...message,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null})});
+    const queue=createLatestOnlyController({send:task=>{dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current};if(!worker)createWorker();worker.postMessage(phaseDiagnosticTask(globalThis.window,task));},publish:message=>{if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'worker',publisher:queue,requestId:message.id,result:message.result});setCompleted({...message,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null});}});
     queueRef.current=queue;
     return()=>{queue.dispose();worker?.terminate();dispatched=null;queueRef.current=null;};
   },[]);
@@ -120,6 +120,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const fullResult=useMemo(()=>enabled&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending]);
   const fullBaseline=useRef(null);
   const boundResult=useMemo(()=>fullResult||(enabled&&!settings.catalogPending&&!completed?.error?bindSelectionOnlyResult(fullBaseline.current,input,nonce):null),[fullResult,completed,input,nonce,enabled,settings.catalogPending]);
+  useLayoutEffect(()=>{if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'bind',publisher:queueRef.current,requestId:completed?.id,previous:completed?.result,result:boundResult});},[completed,boundResult]);
   useLayoutEffect(()=>{
     // Only a committed full-key binding can establish an acknowledged baseline.
     // Never promote partial output, an explicit refresh, or an aborted render.

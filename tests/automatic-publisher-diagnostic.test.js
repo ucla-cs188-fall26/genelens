@@ -10,7 +10,7 @@ test('publisher enqueue markers are fixed, emitted outside updaters and only on 
   let context={owner:'A',historyIndex:null,domain:'project',sequence:'ACGT',genome:'g',chrom:'c',start:0,revision:'r'},scheduled;
   const result={owner:'A',source:{...context}},updates=[];
   const publisher=createAutomaticPublisher({readContext:()=>context,setPresentation:value=>updates.push(value),transition:fn=>{scheduled=fn;}});
-  const labels=()=>collector.records.map(x=>x.label);
+  const labels=()=>collector.records.filter(x=>x.type==='trigger').map(x=>x.label);
   publisher.publish({...result,owner:'foreign'},'ready');assert.deepEqual(labels(),[]);
   publisher.publish(result,'ready');assert.deepEqual(labels(),[],'not yet enqueued by delayed scheduler');
   scheduled();assert.deepEqual(labels(),['automatic-enqueue-ready']);

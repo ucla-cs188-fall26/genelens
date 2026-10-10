@@ -1,6 +1,25 @@
 // Opt-in measurements only. Never inspect props, DNA, keys, targets or results.
 const labels=new Set(['App','GenomeScene','Molecule','BasePairs','InlineSequenceEditor','AutomaticAnalysis']);
-const types=new Set(['render','commit','worker','trigger']);
+const types=new Set(['render','commit','worker','trigger','publication']);
+const publicationStages=new Set(['enqueue','updater','commit','worker','bind']);
+const publicationReasons=new Set(['ready','immediate','draft-clear','reconcile']);
+const publicationIdentities=new WeakMap();
+/** Identity only: never inspect or serialize any supplied object. */
+export function recordPhasePublication(host,fields){
+ const collector=active(host);if(!collector)return;
+ try{
+  if(!publicationStages.has(fields?.stage))return;
+  let identities=publicationIdentities.get(collector);
+  if(!identities){identities={ids:new WeakMap(),next:1};publicationIdentities.set(collector,identities);}
+  const token=value=>{if(value===null)return 0;if((typeof value!=='object'&&typeof value!=='function')||value===undefined)return undefined;let id=identities.ids.get(value);if(!id){id=identities.next++;identities.ids.set(value,id);}return id;};
+  const record={stage:fields.stage,operationId:operation(collector.operationId),time:host.performance.now()};
+  if(publicationReasons.has(fields.reason))record.reason=fields.reason;
+  for(const key of ['publisher','result','previous','returned']){const id=token(fields[key]);if(id!==undefined)record[key+'Id']=id;}
+  for(const key of ['generation','requestId'])if(Number.isSafeInteger(fields[key])&&fields[key]>=0)record[key]=fields[key];
+  if(typeof fields.accepted==='boolean')record.accepted=fields.accepted;
+  append(collector,'publication',record);
+ }catch{failure(collector);}
+}
 export const diagnosticTriggerLabels=new Set(['editor-range','editor-retain-begin','editor-retain-end','editor-prepare-begin','editor-prepare-end','editor-draft-publication','editor-saving','editor-submit-queue','action-pending-increment','action-dispatch','action-pending-decrement','action-journal-begin','action-journal-end','ack-recovery-begin','ack-recovery-end','ack-workspace-begin','ack-workspace-end','ack-apply-begin','ack-apply-end','automatic-result-publication','ack-draft-clear']);
 for(const label of ['editor-storage-read-begin','editor-storage-read-end','editor-codec-begin','editor-codec-end','editor-storage-write-begin','editor-storage-write-end'])diagnosticTriggerLabels.add(label);
 for(const stage of ['prepare','canonical','utf8','hash','envelope'])for(const edge of ['begin','end'])diagnosticTriggerLabels.add(`editor-codec-${stage}-${edge}`);

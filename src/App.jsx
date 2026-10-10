@@ -11,7 +11,7 @@ import React, {
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
-import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
+import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {createAutomaticPublisher,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
@@ -261,6 +261,7 @@ export default function App() {
   // Ready result rendering is interruptible; source invalidation stays urgent.
   // Matched priority comparisons improved frame budgets, not typing latency.
   const [automaticPublisher]=useState(()=>createAutomaticPublisher({setPresentation:setAutomaticResult,transition:startTransition,readContext:()=>automaticPublicationContext.current}));
+  useLayoutEffect(()=>{if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'commit',publisher:automaticPublisher,result:automaticResult});},[automaticPublisher,automaticResult]);
   statusIdentity.current={workspaceId:work?.id,userId:user?.id};
   const syncIdentity=useMemo(()=>work?.id&&user?.id?{workspaceId:work.id,userId:user.id}:null,[work?.id,user?.id]);
   const readSyncPause=useMemo(()=>()=>syncPauseState(syncIdentity),[syncIdentity]);

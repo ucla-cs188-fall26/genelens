@@ -1,6 +1,7 @@
 import {resultLayers} from './result-layers.js';
 import {projectTranscriptPrimer} from './transcript-primer-projection.js';
 import {recordDiagnosticTrigger} from './commit-diagnostic.js';
+import {recordPhasePublication} from './phase-diagnostic.js';
 import {projectImportedTracks} from './import-source-context.js';
 
 /** Exact display projection, shared with coherent archive capture. No mutation. */
@@ -44,7 +45,7 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
   const sceneListeners=new Set();
   const notifyScene=()=>{for(const listener of [...sceneListeners])try{listener();}catch{/* Presentation listeners cannot interrupt scientific edits. */}};
   const compatible=(result,context)=>!result||!!context&&context.historyIndex===null&&result.owner===context.owner&&result.source?.sequence===context.sequence&&result.source?.genome===context.genome&&result.source?.chrom===context.chrom&&result.source?.start===context.start&&result.source?.domain===context.domain&&result.source?.revision===context.revision&&(result.source?.sourceVersion??null)===(context.sourceVersion??null);
-  return {
+  const publisher={
     subscribeScene(listener){sceneListeners.add(listener);return()=>sceneListeners.delete(listener);},
     sceneDiagnostics(){return {subscribers:sceneListeners.size};},
     isSceneLayerActive(owner,source,key,layer){return !!latest&&!!owner&&!!source&&!!layer&&['motifs','orfs','guides','primers'].includes(key)&&Object.hasOwn(latest,key)&&!sceneInvalidated&&latest.owner===owner&&latest.source===source&&latest[key]===layer&&compatible(latest,readContext());},
@@ -56,7 +57,7 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       // Same-event presentation invalidation, without deleting historical output
       // or speculatively changing the last committed publication context.
       ++generation;sceneInvalidated=true;
-      if(!literalClearEnqueued){literalClearEnqueued=true;recordDiagnosticTrigger(globalThis.window,'automatic-enqueue-draft-clear');setPresentation(null);}
+      if(!literalClearEnqueued){literalClearEnqueued=true;recordDiagnosticTrigger(globalThis.window,'automatic-enqueue-draft-clear');if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'enqueue',reason:'draft-clear',publisher,generation,result:null});setPresentation(null);}
       notifyScene();
       return true;
     },
@@ -70,7 +71,8 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       else if(literalClearEnqueued){notifyScene();return;}
       const apply=()=>{
         recordDiagnosticTrigger(globalThis.window,result&&status==='ready'?'automatic-enqueue-ready':'automatic-enqueue-immediate');
-        return setPresentation(previous=>token===generation&&compatible(result,readContext())?result:previous);
+        if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'enqueue',reason:result&&status==='ready'?'ready':'immediate',publisher,generation:token,result});
+        return setPresentation(previous=>{const accepted=token===generation&&compatible(result,readContext()),returned=accepted?result:previous;if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'updater',reason:result&&status==='ready'?'ready':'immediate',publisher,generation:token,result,previous,returned,accepted});return returned;});
       };
       if(result&&status==='ready')transition(apply);else apply();
       notifyScene();
@@ -80,11 +82,12 @@ export function createAutomaticPublisher({setPresentation,transition,readContext
       // explicit urgent clear must supersede that queued presentation too.
       if(latest&&!compatible(latest,readContext())){
         ++generation;sceneInvalidated=true;
-        if(!literalClearEnqueued){recordDiagnosticTrigger(globalThis.window,'automatic-enqueue-reconcile');setPresentation(previous=>previous&&!compatible(previous,readContext())?null:previous);}
+        if(!literalClearEnqueued){const token=generation;recordDiagnosticTrigger(globalThis.window,'automatic-enqueue-reconcile');if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'enqueue',reason:'reconcile',publisher,generation:token,result:null});setPresentation(previous=>{const accepted=!!previous&&!compatible(previous,readContext()),returned=accepted?null:previous;if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'updater',reason:'reconcile',publisher,generation:token,result:null,previous,returned,accepted});return returned;});}
         notifyScene();
       }
     },
     getLatest(owner){return latest?.owner===owner?latest:null;},
     getActive(owner){return latest?.owner===owner&&compatible(latest,readContext())?latest:null;}
   };
+  return publisher;
 }

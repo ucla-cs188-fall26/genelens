@@ -1,0 +1,35 @@
+Opt-in publication lineage for unresolved typing latency
+
+Prior2226cf7 trace18260 Studio key5/key6 input spans23.006/23.624ms. Compiled
+x1 is ReactDOM discrete-event dispatch including reconciliation, not solely the
+editor handler. Fiber flush microtasks3.625/3.809ms follow. Durable retention
+4.5/4.6ms remains required. One post-draft App commit is retained in each window;
+no duplicate post-draft commit demonstrated. Predecessor scheduler overlaps
+keydown, but prior labels do not identify its initiating update. Global48render
+drops do not invalidate retained early indices238-288, nor prove global coverage.
+
+New publication records use existing phase opt-in flag and cap1000/type with
+explicit dropped/error accounting. Private percollector WeakMaps assign numeric
+publisher/result identities; null0. Fixed stage/reason enums, generation/request
+numbers and accepted boolean only. No DNA, keys, source IDs, results or raw object
+references enter records. Disabled callsites skip field allocation and helper
+returns before clock/identity work. No extra React state or scientific mutation.
+
+Publisher records actual enqueue and functional-updater attempts, including stale
+or repeated attempts; literal urgent clear remains a literal null update. App
+layout effect records its committed result value. Automatic analysis records
+accepted worker result IDs and committed raw-to-bound value links, with queue
+identity to disambiguate repeated numeric worker request IDs across owners.
+
+Matching values alone do NOT prove unique update ownership: repeated identical
+objects/null, eager evaluation, rebase and aborted renders remain distinguishable
+limitations. An updater record is never labelled a commit. Warmup boundary retains
+existing count-reset policy; identity counters need not restart and carry no input
+meaning. Existing gates reject instrumented captures as acceptance measurements.
+
+Full Node925/925 pass5724.6723ms. First run924pass1fail was an existing trigger
+test reading every record as a trigger; corrected to type==='trigger' while
+preserving all original trigger-count/order assertions. New tests cover numeric
+privacy with opaque objects, disabled clock/field inactivity, caps, diagnostic
+failure isolation, literal clear and repeated rejected updaters. Existing mounted
+Suspense/publication behavior tests pass unchanged. Build/capture pending.
