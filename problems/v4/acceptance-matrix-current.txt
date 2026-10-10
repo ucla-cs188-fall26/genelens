@@ -5,6 +5,15 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Latest runtimee40bcb0 implements exact committed-parent GC summary updates with
+full reconstruction proof/fallback. Node927/927 and build23.03s pass; frozen
+1bb9b74 targeted28482 passes12/12 unique single attempts, root-audited errors0.
+Assets index-Bpf5vE1I/GenomeScene-BuUbuCsS. Quiet26536 on Intel IrisXe records
+native40 FAIL (typing Studio56/Immersive104; both docks32 pass), schema100 proxy
+PASS. Root reran gates. No cross-GPU gain or full current-runtime census claim.
+See incremental-gc-integration.txt and quiet-performance-e40bcb0.txt.
+
+Preceding runtime verification:
 Runtime e2a6980: Node925/925 and production build18.87s pass; assets
 index-ujW1LYfO / GenomeScene-DdIqmMT6. Adds opt-in publication diagnostics,
 not a new behavioral optimization. See publication-lineage-diagnostic.txt.

@@ -1,0 +1,28 @@
+Quiet performance checkpoint runtime e40bcb0
+
+Frozen1bb9b74, index-Bpf5vE1I / GenomeScene-BuUbuCsS. Pair26536 terminal0;
+actual Intel IrisXe D3D11 / Chrome156.0.8078.4 in BOTH captures. Forward,
+production-compact, diagnostics off, original operation counts/order and first
+samples preserved. Zero fallback GETs. No acceptance rerun or sample omission.
+Root independently reran both strict verifiers; capture completion is not a pass.
+
+Native40: all40 observed/completed; no missing/censored/unsupported entries.
+Duration15,654.769ms. Strict native gate FAIL:
+  Studio typing p95 56ms (quantization upper60); dock32ms PASS.
+  Immersive typing p95 104ms (upper108); dock32ms PASS.
+Typing durations in original order:
+  Studio:56,24,16,16,24,32,40,40,24,40
+  Immersive:104,40,40,40,32,24,48,40,16,48
+Both first samples are slow and remain included. Immersive6/9 also exceed the
+conservative under50 bound. Quiet data alone does not identify the responsible
+CPU/render/presentation work. Earlier quiet47276d9 used RTX3070Ti, so no
+cross-GPU causal speedup/regression claim is warranted.
+
+Schema100: all100 complete, timeouts0, duration53,365.388ms. DOM/RAF proxy gate
+PASS only: edit feedback p95 Studio46.3/Immersive56.6ms; edit RAF<=33 fractions
+.987301587/.990506329; pan .992857143/.993055556; remaining4groups1.
+
+Reports test-results/v4-forward-{native,schema}-Bpf5vE1I-e40bcb0-report.json.
+Owned browser/server cleanup confirmed. AC42 remains OPEN. Separate diagnostic
+phase/timeline capture requested to inspect slow-input task contents; no durable
+retention/freshness change is justified by the quiet timing values alone.
