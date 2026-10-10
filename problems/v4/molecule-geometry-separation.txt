@@ -1,0 +1,26 @@
+Sequence-independent molecule geometry
+
+Source audit found acknowledged DNA changes recreated Molecule points, backbone
+arrays, StableLine LineGeometry, and BasePairs four instance matrices/bounds even
+when all geometry inputs remained equal. This is a source-proven redundancy, not
+proof of the cause of the earlier26.476ms instrumented WebGL interval.
+
+Geometry now has a separate memo depending on viewport, sampling/detail, radial
+scale and shape transition. Scientific points decorate that geometry with current
+sequenceBase and working-sequence offset using the original DNA/reference/start
+dependencies. Lines and instance transforms consume geometry; colors, glyphs,
+hover/picking and edit indices retain scientific points. Strand still rebuilds
+letter transforms. No delayed scientific updates or diagnostic-specific runtime.
+
+Mounted actual production Molecule derivation verifies geometry/backbone identity
+across substitutions and project/reference ownership changes while bases/index
+update, plus real viewport/transition geometry changes. Actual BasePairs mounted
+test proves same-geometry sequence changes update glyphs/colors without matrix or
+bounding sphere work; reverse strand and real geometry rebuild remain covered.
+StableLine is the local src/StableLine.jsx implementation, NOT installed Drei Line;
+its material lifetime was already isolated, so this change avoids geometry work,
+not the previously fixed material disposal problem.
+
+Focused tests pass. Full Node929/929 pass6081.7126ms. Build19.98s:
+index-ntaYVEIw / GenomeScene-PTRrJi5B. Browser regression and quiet native performance
+verification still pending; no performance gate pass or measured gain claimed.

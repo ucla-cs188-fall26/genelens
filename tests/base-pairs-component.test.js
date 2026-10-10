@@ -65,8 +65,18 @@ test('actual BasePairs selection updates colors only; geometry/source/theme/stra
     assert.equal(letters.geometry.attributes.glyph.getX(0),3);assert.equal(letters.geometry.attributes.glyph.getX(1),0);
     const letterTransform=new THREE.Matrix4();letters.getMatrixAt(0,letterTransform);assert.ok(letterTransform.elements[0]<0);
     const beforeBounds=calls.bounds,beforeMatrix=calls.matrix;
+    await render({geometryPoints:props.points});
+    const beforeGlyph=letters.geometry.attributes.glyph.version;
+    await render({points:props.points.map(point=>({...point,base:'T'}))});
+    assert.equal(calls.bounds,beforeBounds);assert.equal(calls.matrix,beforeMatrix);
+    assert.ok(letters.geometry.attributes.glyph.version>beforeGlyph,'sequence-only changes still upload glyphs');
+    assert.equal(letters.geometry.attributes.glyph.getX(0),0,'reverse strand T immediately displays A');
+    close(colorAt(bonds,0),expectedColor('#147e68'));
+    // A real geometry change must still rebuild every transform and pick bound.
+    await render({geometryPoints:undefined});
+    const geometryBounds=calls.bounds,geometryMatrix=calls.matrix;
     await render({points:props.points.map(point=>({...point,x:point.x+2,a:[point.a[0]+2,...point.a.slice(1)],b:[point.b[0]+2,...point.b.slice(1)],base:'C'})),radialScale:2});
-    assert.equal(calls.bounds,beforeBounds+4);assert.ok(calls.matrix>beforeMatrix);
+    assert.equal(calls.bounds,geometryBounds+4);assert.ok(calls.matrix>geometryMatrix);
     assert.equal(letters.geometry.attributes.glyph.getX(0),'ACGTRYSWKMBDHVN'.indexOf(complement('C')));
     const pickTransform=new THREE.Matrix4();picks.getMatrixAt(0,pickTransform);assert.equal(pickTransform.elements[12],1);
     await act(async()=>root.render(null));await render({});

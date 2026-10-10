@@ -154,7 +154,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
     <Html position={[0,Math.min(-5.3,-2.4-tracks.length*.72),0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:10,color:"#9aabb7"}}>Reference gene annotations · boxes: representative exons · color: gene identity{genes.length>2?` · 2/${genes.length} transcripts shown; choose alternatives above`:""}<br/>Thick: CDS · thin pale: UTR · outlined: coding unknown / noncoding · connectors: introns · arrows: strand<br/>Reference tracks are not recomputed by DNA edits · not physical folding</Html>
   </group>;
 }
-function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark" }) {
+function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark" }) {
   const phaseRender=beginPhaseRender(globalThis.window,'BasePairs');
   const bonds=useRef(),sugars=useRef(),letters=useRef(),pickTargets=useRef();
   const {camera,size}=useThree();
@@ -197,6 +197,8 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
   }),[atlas]);
   useLayoutEffect(()=>()=>{atlas.dispose();labelGeometry.dispose();labelMaterial.dispose();},[atlas,labelGeometry,labelMaterial]);
   useLayoutEffect(()=>{
+    // Base substitutions change glyphs/colors, not positions or pick bounds.
+    const points=geometryPoints;
     const transform=new THREE.Object3D(),a=new THREE.Vector3(),b=new THREE.Vector3(),delta=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),color=new THREE.Color();
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
       const instance=index*2+strand;
@@ -218,7 +220,7 @@ function BasePairs({ points, detailed, skeleton, labels, radialScale, chrom, onS
       ref.current.computeBoundingSphere();
     }
     sugars.current.instanceColor&&(sugars.current.instanceColor.needsUpdate=true);
-  },[points,detailed,labelGeometry,radialScale,displayedStrand]);
+  },[geometryPoints,detailed,labelGeometry,radialScale,displayedStrand]);
   // Native caret/interval changes only recolor bonds. They must not rebuild
   // matrices, precision-pick geometry, letter glyphs or four bounding spheres.
   useLayoutEffect(()=>{
@@ -404,7 +406,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       detailed ? Math.ceil(max)-Math.ceil(min) : Math.ceil(span),
     ),
     step = span / (count - 1);
-  const points = useMemo(
+  const geometryPoints = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
         const coord = detailed ? Math.ceil(min)+i+.5 : min + i * step,
@@ -418,15 +420,16 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
           x,
           a: [x,y,z],
           b: [x,-y,-z],
-          base: sequenceBase(coord, state, data),
-          index: Math.floor(coord - state.start),
         };
       }),
-    [count, step, min, span, view.center, detailed, skeleton,radialScale,data?.sequence, data?.start, state.start,state.sequence,transition],
+    [count, step, min, span, view.center, detailed, skeleton,radialScale,transition],
   );
+  const points=useMemo(()=>geometryPoints.map(point=>({...point,
+    base:sequenceBase(point.coord,state,data),index:Math.floor(point.coord-state.start),
+  })),[geometryPoints,data?.sequence,data?.start,state.start,state.sequence]);
   const lines = useMemo(
-    () => [points.map((p) => p.a), points.map((p) => p.b)],
-    [points],
+    () => [geometryPoints.map((p) => p.a), geometryPoints.map((p) => p.b)],
+    [geometryPoints],
   );
   const trackMaxima=useMemo(()=>new Map((data?.tracks||[]).map(track=>[track.id,signalMaximum(track.features,track)])),[data?.tracks]);
   const guideComplexes=useMemo(()=>displayedGuideComplexes(state,min,max),[state.analyses,state.overlays,state.chrom,min,max]);
@@ -539,7 +542,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
               </group>
             );
           })}
-      <BasePairs points={points} detailed={detailed} skeleton={skeleton} radialScale={radialScale}
+      <BasePairs points={points} geometryPoints={geometryPoints} detailed={detailed} skeleton={skeleton} radialScale={radialScale}
         displayedStrand={strand}
         theme={view.theme}
         selectedIntervals={state.selection?.kind==="interval-set"?state.selection.intervals:undefined}
