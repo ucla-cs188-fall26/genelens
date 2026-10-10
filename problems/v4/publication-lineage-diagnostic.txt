@@ -34,3 +34,21 @@ privacy with opaque objects, disabled clock/field inactivity, caps, diagnostic
 failure isolation, literal clear and repeated rejected updaters. Existing mounted
 Suspense/publication behavior tests pass unchanged. Production build18.87s passed:
 index-ujW1LYfO/GenomeScene-DdIqmMT6. Diagnostic capture pending.
+
+Capture44763 on frozen0b69a1f/runtimee2a6980 completed23,944.594ms. Timeline
+19,805,640bytes completeEOF/no loss/truncation; phase1050renderattempts50dropped,
+643commit871trigger474publication39worker, publicationdrops0/DOMdrops0/errors0.
+Actual renderer was Intel IrisXe D3D11, not prior RTX3070Ti: no cross-GPU latency
+comparison or gain claim. Browser/server cleanup confirmed.
+Reportv4-publicationlineage-ujW1LYfO-e2a6980-report.json retained all attachments.
+
+Root lineage extraction (milliseconds relative to native key timestamp):
+Studio-key-9 partial result38: immediate generation73 enqueue-28.4,
+updater accepted-23.8, commit-21.1. Workerrequest19/result39 arrives-11.2,
+bind/readygen74 enqueue+updater-10.5, commit-4.1. New draftclear gen75+9.3,
+bindnull+19.4, committednull+19.5. These link published objects, not exclusive
+CPU ownership; prior result commit alone does not identify later Fiber work.
+Studio-key-3 readygen26/result15 enqueue-23.6/updater-23.5/commit-12.5;
+scheduler task overlaps native event at-1.217..+2.595. It remains necessary to
+inspect task contents before attributing all of that time to result publication.
+No safely redundant required typing/durability update is established yet.
