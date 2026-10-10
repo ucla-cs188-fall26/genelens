@@ -30,3 +30,37 @@ ack application begins44.4. Preceding scheduler task starts-1.735,duration3.432.
 Next attribution must inspect task contents/publication lineage before treating
 any scene or worker activity as redundant. Quiet104ms cause remains unproven.
 No durable retention/freshness shortcut or performance success is established.
+
+Follow-up source/lineage attribution:
+Both te callbacks are React Scheduler MessageChannel host dispatch, not a GC
+function. Studio37.130..40.806 follows worker2/result4 arrival33.3, bind34.4,
+ready generation6 enqueue/updater34.7 (null->result4). App37.2..37.9,
+AutomaticAnalysis38.3..38.6, scene39.1..39.2, editor39.4..39.5 and result4
+commit40.7 occur inside it. Immersive-1.735..1.697 continues a render begun-7.7
+after worker21/result43(-19.1), bind-11.8 and readygen79(-10.5), result42->43;
+editor-1.3..-1.0, result43commit1.6. No identical-result redundancy is proved.
+
+Exact Studio first-input compositor association in the same trace:
+keydown interaction1459 begin505634041245us/end505634097601us,
+rendererpid44400 mainthread34820. PipelineReporter category
+cc,benchmark,disabled-by-default-devtools.timeline.frame/localid0x21 on
+compositorthread16576 has submit22.211, receive22.474, drawstart22.633,
+swap/presentation endpoint56.356ms relative to keydown. Submit->presentation
+34.145ms; draw->swap33.723ms. Aliases local0x1 and input category0x28 share
+the endpoints; do NOT add these duplicated flows. The diagnostic keydown's
+commitFinishTime is21.447ms after its trace timeStamp.
+
+Overlapping GPU-processpid13948 CrGpuMain thread41368:
+GPUTask21.153..48.954 (27.801ms wall,3.796ms threadCPU);
+GPUTask48.975..54.728 (5.753ms wall,2.506ms threadCPU).
+No nested GPU task-detail events are available in this base capture. Wall minus
+threadCPU does not identify driver/GPU/OS/preemption cause or hardware execution
+time. Worker compute overlaps11.969..32.761,19.023ms threadCPU; parent ready
+render overlaps37.130..40.806 as above, not the whole presentation interval.
+
+Chromium's frame documentation defines the named stages and distinguishes GPU
+main-thread command work from hardware execution and platform-estimated
+presentation. Consulted2026-10-09 (HEAD documentation, not exact browser commit):
+https://chromium.googlesource.com/chromium/src/+/HEAD/docs/life_of_a_frame.md
+Separate existing compositor-only diagnostic requested for available nested GPU
+task evidence. No scene-quality reduction or scientific update suppression yet.
