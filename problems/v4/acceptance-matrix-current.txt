@@ -5,7 +5,17 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
-Latest runtime c1887ff fixes read-only note recovery authority and manual
+Latest runtime29ee196 adds explicit sketch coordinates, viewer annotation/tool
+authority with private navigation and live inspection, and queue-idle identity
+cleanup. Root Node1020/1020 and build9.64s pass; index-Cn-80uKA /
+GenomeScene-D7nCP0DK. Focused20case current browser run authorized, not complete;
+expected490/116 discovery requires actual manifest. See integration-29ee196.
+Exact-manifest census verification now available; no full census or native
+performance acceptance inferred. Lastc14 strict typing80/56 still fails.
+Public AFDB metadata/coordinate check passes; full AF3 backend remains absent.
+Full-goal user/hardware/scientific/provider validation is not proven.
+
+Preceding runtime c1887ff fixes read-only note recovery authority and manual
 ancestry duplicate-marker/frequency validation. Root full997/997 passes and
 build15.13s passes with index-hpspJAKa / GenomeScene-CiGgOz5o. Expected
 484tests/114files and focused new browser cases await fresh verification.

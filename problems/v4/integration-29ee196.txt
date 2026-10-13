@@ -1,0 +1,42 @@
+Integration29ee196
+
+Includes priorc1887ff note read-only recovery and manual ancestry QC, plus
+explicit numeric sketch coordinate validation, viewer annotation/direct-action
+authority, viewer-private browsing/camera, independent live tool mutation
+permission, and queue-idle action identity cleanup. Existing scientific math,
+historical datasource selection, immutable owned jobs and protected pending
+edit identities remain intact. No permission flag is inferred from a layout
+change or ordinary browsing of another locus.
+
+Viewer tools preserve live inspection/local input setup/export/public structure
+GET lookup and separate owned-construct creation. Mutation callbacks stop before
+busy/result/manifest/submission-identity changes. Async preparation rechecks the
+committed originating owner's permission; abandoned React renders do not grant
+or revoke authority. Same-origin revocation blocks new submission, while opening
+another workspace does not cancel an original authorized job. Server post-dispatch
+revocation races still require truthful reconciliation, not blanket403=failed.
+
+Queue tracker retains all local IDs while any cohort action is pending; last
+finally clears only after synchronous acceptance updates workRef. Independent
+idempotent release closures support repeated stable IDs without releasing other
+actions. Ten-thousand idle-cycle and real queued own/foreign-history tests pass;
+this is not an all-day browser heap certification.
+
+Root focused tool7/7 and queue/App/manager11/11 pass. Integrated latest full
+Node1020/1020 passes, zero failures/skips/cancellations,8565.962ms.
+Build9.64s passes: index-Cn-80uKA / GenomeScene-D7nCP0DK /
+CSS-B8YDUFy5 / automatic-workerCGH8shVf / import-workerBC95zFp5.
+Runtime commits pushed; only user's existing PNG modifications remain dirty.
+
+Focused current-build20case/5file browser verification authorized, not yet
+terminal. Expected full discovery490tests/116files requires fresh exact manifest.
+Prior frozen c1887ff note6pass/ancestry2fixturefail retained separately;
+scoped ancestry alert correction has not yet proved its corrected-result branch.
+Optional exact-manifest census verifier7139889 preserves historical3arg mode,
+adds missing/unexpected IDset proof; root focused verifier3/3pass.
+
+Strict native latency remains failed on priorc14dfd6 (80/56ms typing), no quiet
+acceptance rerun for correctness/memory edits. Full current-runtime census,
+physical/user/minimum-hardware gates and full AF3 inference remain unproven.
+Fresh public AFDB metadata/mmCIF smoke passes; see live-afdb-20261013.txt.
+Goal remains active; no broad completion or ancestry admixture claim.

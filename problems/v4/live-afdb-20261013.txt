@@ -1,0 +1,17 @@
+Public AlphaFold database retrieval check, 2026-10-13
+
+Command node problems/v4/check-live-afdb.mjs, terminal0; checkedAt
+2026-10-13T18:30:12.457Z, elapsed669.2215ms. Fixed public accession P68871,
+entry AF-P68871-F1, metadataVersion6. Retrieved public mmCIF:
+https://alphafold.ebi.ac.uk/files/AF-P68871-F1-model_v6.cif
+143532bytes, SHA-256
+0c1603478734a034d38f807a57badc41c2e2086daaa98334d218a9c70ace1f4e.
+Parsed chainA sequence147residues exactly matches database sequence; complete,
+unambiguous sequence, missingResidues0, atomCount1131, unassignedAtoms0.
+The script asserts real coordinate presence and metadata-version identity.
+
+Only public metadata and coordinate retrieval/parser proof for one entry.
+No user sequence, scientific job or credentials submitted; no AF3 inference,
+BLAST, GPU, applicability/function validation, or all-provider coverage inferred.
+Current environment endpoint/token/cancellation flag presence checks allfalse;
+alphaFoldConfig().configured false. Full AF3 live execution remains unverified.
