@@ -1,0 +1,33 @@
+Frozen browser research environment provisioning
+
+Frozen archives omit the untracked root .venv. The server then falls back to
+py -3.13, which can be the same Python version but lack declared research
+dependencies. On the inspected host, root venv Python3.13.14 has scikit-learn1.9.1;
+fallback Python3.13.14 has no sklearn. No global pip installation is needed.
+
+For a FUTURE fresh snapshot run, explicitly select the existing environment:
+& .\problems\v4\run-partitioned-browser.ps1 -Label <unique-label> -OutputRoot <absolute-output> -PythonExecutable 'C:\Safe Room\Code\BioLens Example\.venv\Scripts\python.exe'
+
+The optional argument is validated as an absolute existing executable file before
+discovery/launch. The launcher sets process-scoped BIOLENS_PYTHON for spawned
+servers and restores the previous override in finally (including failure).
+It does not install packages, change a running server, or follow a venv launcher
+symlink to its base interpreter. Existing arguments remain compatible. File-path
+validation alone is not dependency validation: record the selected interpreter
+and installed dependency metadata separately. The current frozen census retains
+its original environment; any corrected run is separate evidence.
+
+This launcher is a functional production SwiftShader census, not quiet/native
+performance acceptance. It clears all eight benchmark instrumentation flags
+(CPU, timeline, commit, long-frame, compositor, explicit compositor, phase and
+combined phase/timeline) plus its existing native-GPU/mixed-workload overrides.
+Only these declared variables and the optional Python override are restored in
+finally; unrelated environment variables are not enumerated or removed.
+Instrumentation requires a separate explicitly configured diagnostic command.
+
+Focused verification: root independently ran browser-python-provisioning.test.js
+3/3 passing (1632 ms, zero skips), including an isolated PowerShell invocation
+with npx stubbed to fail discovery. It observed the selected Python override and
+all eight flags cleared before discovery, then exact prior values restored by
+finally; invalid executable paths made zero discovery calls. No real browser,
+server or Python interpreter was launched by these fixture tests.
