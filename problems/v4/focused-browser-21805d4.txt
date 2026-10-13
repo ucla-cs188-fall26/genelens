@@ -1,0 +1,34 @@
+Final frozen21805d4 D:-backed175-case verification
+
+Handle41412 terminal exit1, all175 expected cases/21files executed exactly once.
+Partitions17/17,22/22,14/22,24/24,6/6,40/40,44/44:167 actual passes/8 failures.
+Exact selected discovery verifier:175unique/175manifest, missing0/extra0/
+duplicates0/reportErrors0. Retries/skips/flaky0. Root independently reran the
+fourth-argument verifier and confirmed the same result. Separate fresh-server
+partition durations sum1069221.813ms, not an uninterrupted session.
+
+Root: D:\BioLens-Verification-Archive\captures\v4-import-DXni-jVw-21805d4
+All7 reports, full506/119 discovery, selected175/21 discovery, plan and summary
+remain there. Owner streamed every entry in175 trace ZIPs:12227entries, invalid0.
+Owned browser/server cleanup confirmed; scoped environment restored. No ENOSPC
+or other storage failures. Native quiet performance is not measured here.
+
+Four failures: collection selectOption via getByLabel did not find the embedded
+select; corrected future ea7c4e2 uses the established accessible combobox name.
+Two failures: history fixture toggled an already-open automatic panel closed,
+then looked for its input; future85d6f83 preserves visibility and checks disabled.
+Two failures: tool fixture explicitly activated Optimization after entering
+replay, which intentionally returns to live; future85d6f83 inspects the recorded
+panel without activating live mode and waits for the view acknowledgement before
+native history ArrowLeft. Original failed attempts remain unchanged; later
+unreached assertions are not promoted to passes.
+
+Both population-readiness cases pass their full review/relink branches. New
+AlphaFold2, ancestry-file2 and recovery-discard2 pass. All other selected cases
+pass, including the historical40 and parity44 wholefile exceptions. This does
+not establish a full506 current-runtime census or native/external acceptance.
+
+Root85d6f83 full Node1045/1045 pass8282.6463ms; matching production build11.93s
+terminal0 (CA9PTCFz/CM_6-p_-/TFALamC8). Fresh corrected14 whole cases in the two
+new files authorized separately on that build, not yet accepted. Future full
+scope remains intact; no failure was omitted and no threshold was relaxed.
