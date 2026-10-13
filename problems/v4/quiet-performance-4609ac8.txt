@@ -1,0 +1,27 @@
+Quiet runtime4609ac8 (readability/groupedmotifs/pagedlanes/placement integration)
+
+Pair20178 native/schema terminal0, exact frozen df174253aff84313a72c81ef4caac2e9,
+Cr4i-q3x/CFfM5BTG. Both actual Intel IrisXe D3D11/Chrome156, forward
+production-compact, diagnostics/tracingoff, zero fallbackGETs. Original counts,
+operation order and firstsamples retained, no acceptance reruns. Owned processes
+cleaned. Root independently reran both strict verifiers.
+
+Native40 allobserved/completed, no missing/censored/unsupported samples,
+16,808.357ms. Strict nativeFAIL typingStudio80ms upper84, Immersive88ms upper92.
+DocksStudio40/Immersive32PASS. Original typing arrays:
+Studio80,24,24,32,48,40,40,48,32,40.
+Immersive88,48,40,40,40,40,40,40,40,48.
+These are higher observations than previous27f59b9; a single run across broad
+changes does not identify a causal regression. Firstinputs remain included.
+
+Schema100 allcomplete/timeouts0,55,923.725ms, DOM/RAFproxyPASS only.
+Editfeedbackp95Studio39.1/Immersive34ms; editRAF<=33 fractions1/.996825397;
+pan1/.974025974; bothselection/layout1. Not presentedframe/minimumdevice
+certification or full AC42 acceptance.
+Reports test-results/v4-forward-{native,schema}-Cr4i-q3x-4609ac8-report.json.
+
+Source review finds ordinary worker setCompleted schedules AutomaticAnalysis
+display before Appready transition. Canonical accepted binding/publication must
+remain immediate; deferring completed/binding or presenting ungated old rows would
+break scientific freshness/annotation provenance. Current timing needs source
+attribution before choosing safe optional result-display work to defer or avoid.

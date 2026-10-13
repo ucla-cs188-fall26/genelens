@@ -10,7 +10,10 @@ collapsed context and metadata. Build14.35s passes Cr4i-q3x/CFfM5BTG; focused
 lane/render/owner/signal9/9pass. Browser73036 passes4/4 uniquesingleattempts,
 root-audited errors/retries/skips0. Both lifecycle attachments complete20samples
 and finalzero; all13source paging/pins/reset/document invariants verified.
-See lane-verified-4609ac8.txt. Fullcensus/strictAC42/external gates remain open.
+See lane-verified-4609ac8.txt. Quiet20178 native40 FAILS typingStudio80/Imm88ms;
+docks40/32PASS. Schema100proxyPASS, all operations complete, actualIntelIrisXe,
+diagnostics off, root independently reran gates. See quiet-performance-4609ac8.txt.
+Fullcensus/strictAC42/external gates remain open.
 
 Preceding runtime050f1cc implements source-derived readable atlas gene summaries,
 explicit motif collection provenance/connected overlap groups, observed-signal
