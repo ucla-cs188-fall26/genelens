@@ -1,0 +1,30 @@
+Frozen7a1e70d full browser census
+
+Runtime7a1e70d1521e1abe73172bfde3b0a1a117c0fc9e, not later documentation HEAD.
+Root Node1055/1055 passes7608.411ms; matching build8.38s terminal0:
+index-CsmOjgMQ / GenomeScene-SCRPK7PP / OptimizationPanel-Besmfys5.
+
+Evidence root D:\BioLens-Verification-Archive\captures\v4-full-CsmOjgMQ-7a1e70d
+Immutable snapshot and matching dist verified by capture owner. Actual Playwright
+full-discovery.json contains508 unique cases/120 files, discoveryErrors0. Root
+independently compared plan.json case IDs against that authoritative discovery:
+planned508unique, missing0/extra0. All16 new cases included (file-choice14 and
+foreign-motif-source2). Plan is not substituted for the actual discovery manifest.
+
+21 fresh-server whole-file partitions:
+22/21/20/22/22/24/21/22/24/14/40/20/24/24/24/23/24/21/22/30/44.
+Whole-file40 historical,30 gesture and44 parity exceptions remain in scope.
+One attempt each, retries0, traceson, eight optional diagnostics off, functional
+SwiftShader. This is not native performance acceptance. Explicit root venv
+Python3.13.14/sklearn1.9.1; process-scoped D:-only temporary/data/report/trace/
+download paths. No recursive archive moves through dependency/evidence junctions.
+Preflight D73.70GB free; no owned prior browser/server processes remained.
+
+Initial live checkpoint: owner handle85742 confirmed part1/21 case2/22,
+server30560/launcher40248. It is not terminal and no broad pass is claimed.
+Poll the same handle; an observation timeout is not permission to restart.
+Preserve every failure, exact manifest identities and trace validity at terminal.
+No focused successor or quiet performance run is authorized before final audit.
+
+Native typing under50ms, physical-input/pilot and live full AF3 deployment proof
+remain separate gates; successful functional cases cannot establish those claims.

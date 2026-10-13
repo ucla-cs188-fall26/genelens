@@ -11,8 +11,9 @@ Root full Node1055/1055 passes7608.411ms; matching production build8.38s:
 index-CsmOjgMQ / GenomeScene-SCRPK7PP / OptimizationPanel-Besmfys5.
 See optimization-source-linkage.txt. New foreign-template browser cases preserve
 both detached inputs and valid explicit-template linkage. Full browser census is
-authorized on exact7a1e70d; fresh final discovery/run evidence remains pending.
-Expected scope508/120 follows prior506/119 plus two new cases, not yet acceptance.
+authorized on exact7a1e70d. Fresh authoritative discovery508/120 and root plan
+identity audit match exactly, all16 new cases included. Handle85742 is live in
+part1/21, not terminal acceptance. See census-7a1e70d-progress.txt.
 
 Original21805d4 175-case run41412 is TERMINAL167passes/8failures, all175 single
 attempts and readable trace ZIPs, exact manifest matched. Frozen85d6f83 follow-up
