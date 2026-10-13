@@ -51,3 +51,26 @@ Owner verified source/dist/data/temp isolation; node_modules/rootvenv unchanged.
 Only bounded focused pure checks are allowed during this NONquiet functional run;
 root preference tests11/11passed203.3482ms. These new-source checks are not proof
 of browser correctness for the unbuilt window-size implementation.
+
+FINAL CHECKPOINT (supersedes partial chronology above)
+SAME31445 TERMINAL exit0: all510/510actual single passes in21fresh partitions.
+Authoritative full-discovery510/121; exact fourth-argument verifier matched all
+510 unique IDs, missing/extra/duplicates/reportErrors/retries/skips/flaky allzero.
+Root independently ran the exact manifest verifier terminal0 with identical
+510/510 result. Sum of separate partition elapsed1889351.2419433594ms; not one
+uninterrupted session. Every new18 case and corrected context2 reached full
+assertions and passed; original earlier508 failures remain preserved separately.
+
+Owner ZIP audit59166 TERMINAL0:510attempts/510traceattachments/510readableZIPs,
+44019entries fully streamed, invalid0. trace-audit.json retained at the D:root.
+All21reports, manifests, plan, summary and traces remain preserved. Process-scoped
+environment restored and no owned browser/server remains; only unrelated Adobe
+32440/Codex45636 Node processes remain. Final C2.841GB/D70.091GBfree; no ENOSPC.
+No quiet/performance or successor was included in this run.
+
+This establishes declared full functional browser scope for immutable43f9649,
+not native latency, physical input, pilot, full AF3 inference or model validation.
+Newest runtimebf31562 is different: full Node1086/1086passed8159.7911ms and
+matching build9.50s terminal0 (index-m3ya8PpQ/GenomeScene-m_AEQp47).
+Its independent discovery516/122 and selected23/4files were prepared; browser
+verification of its window persistence remains separate and not promoted from43.
