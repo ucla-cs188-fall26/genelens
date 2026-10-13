@@ -1,0 +1,35 @@
+Layout-specific window-size continuity
+
+Per-layout windowSizes preferences retain width AND height for automatic context,
+scene collection, tool panel, history, advanced editor, properties, sequence lens,
+genomic context and stable dialog identities. They are presentationKeys and do not
+enter shared DNA/history. Raw WindowResize accepts optional partial persistedSize;
+legacy persistedWidth remains a compatibility fallback. Root wiring owns the
+scoped layout callback and stable keys; the raw control is context-independent.
+
+normalizeWindowSizes validates finite numbers without coercion and bounds 32 keys
+and pixel dimensions. initialLayoutPreferences migrates legacy panelWidths only
+when windowSizes is absent, not when a deliberately reset empty map is present.
+mergeArrangement synchronizes explicit legacy width changes without losing other
+windows or heights. Numeric arrangement controls preserve height; explicit Reset
+clears remembered windowSizes only in that layout and restores legacy defaults.
+
+Restoration clamps effective geometry to current parent/viewport without changing
+desired preferences or invoking save callbacks. Narrow-to-wide returns to desired
+size. Parent/self observers and window resize handle responsive changes, including
+hidden-to-visible surfaces. Closed DETAILS windows clear extents and restore only
+on opening. Same-layout reset/partial field removal clears obsolete inline styles.
+
+Pointer completion uses the callback captured on pointerdown, not a callback from
+a later render/layout. A reset-key change cancels unfinished resize without writing
+another layout. Keyboard arrows publish current geometry through the same callback.
+Restoration has no scientific-action/save callback. Draft/caret continuity and
+absence of document mutations still require the authored browser regressions;
+the focused raw-control tests do not establish those broader UI guarantees.
+
+Evidence: root pure layout/window preference checks 11/11 pass (203.3482ms);
+tests/window-size-restoration-mounted.test.js 3/3 pass (343.1802ms).
+New e2e/v4-window-size-persistence.spec.js has six AUTHORED, UNEXECUTED cases:
+both layouts main six windows; lens/context/dialog; viewport and one-layout reset.
+Each continuity case verifies return/reload from stored preferences rather than
+resetting them in initialization scripts. Actual browser acceptance remains pending.
