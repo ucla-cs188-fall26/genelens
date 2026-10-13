@@ -52,6 +52,55 @@ test('window resize controls support keyboard and pointer while preserving docum
   expect(work.events.length).toBe(events);expect(JSON.stringify(work.state)).toBe(before);expect(errors).toEqual([]);
 });
 
+for(const layout of ['Studio','Immersive'])test(`${layout}: resize collection, history, advanced editor and context without changing native DNA or document`,async({page})=>{
+  const {work,errors}=await fixture(page);
+  if(layout==='Immersive'){
+    await switcher(page).getByRole('button',{name:layout,exact:true}).click();
+    await page.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();
+  }
+  const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+  await expect(editor).toBeVisible();const original=await editor.elementHandle();
+  async function resize(label,panel){
+    const control=page.getByRole('button',{name:`Resize ${label}`,exact:true});await expect(control).toBeVisible();
+    await editor.evaluate(input=>input.setSelectionRange(3,7));
+    const text=await editor.inputValue(),before=JSON.stringify(work.state),count=work.events.length,box=await panel.boundingBox();
+    await control.focus();await control.press('ArrowLeft');
+    await expect.poll(async()=>Math.round((await panel.boundingBox()).width)).toBe(Math.round(Math.min(1200,Math.max(240,box.width-10))));
+    const after=await panel.boundingBox();expect(after.x).toBeGreaterThanOrEqual(0);expect(after.y).toBeGreaterThanOrEqual(0);expect(after.x+after.width).toBeLessThanOrEqual(1440);expect(after.y+after.height).toBeLessThanOrEqual(1000);
+    expect(await original.evaluate(node=>node===document.querySelector('[aria-label="Edit DNA bases directly"]'))).toBe(true);
+    await expect(editor).toHaveValue(text);expect(await editor.evaluate(input=>[input.selectionStart,input.selectionEnd])).toEqual([3,7]);
+    expect(JSON.stringify(work.state)).toBe(before);expect(work.events.length).toBe(count);
+  }
+  await page.getByRole('button',{name:'Workspace controls',exact:true}).click();await resize('scene collection',page.locator('.sidebar.open'));
+  await page.getByRole('button',{name:'Close workspace controls',exact:true}).click();
+  await page.getByRole('button',{name:'Open history timeline',exact:true}).click();await expect.poll(()=>work.state.view.panel).toBe('history');await resize('version history',page.locator('.history-panel'));
+  await page.getByRole('button',{name:'Close history panel',exact:true}).click();await expect.poll(()=>work.state.view.panel).toBe('explore');
+  await page.locator('.dock-header').getByRole('button',{name:'Advanced range editor',exact:true}).click();await resize('sequence editor',page.locator('.editor-panel'));
+  await page.getByRole('button',{name:'Close advanced editor',exact:true}).click();
+  const context=page.locator('.genome-context');await context.locator('summary').click();
+  await page.route('**/api/workspaces/*/events',async route=>{if(route.request().postDataJSON()?.type==='edit')await route.fulfill({status:503,json:{error:'Retain resize-test draft'}});else await route.fallback();});
+  await editor.focus();await editor.press('Home');await editor.press('G');await expect(editor).toHaveValue('G'+work.state.sequence);
+  await resize('genomic context',context);
+  expect(errors).toEqual([]);
+});
+
+for(const layout of ['Studio','Immersive'])test(`${layout}: sequence lens resizing preserves its unsaved DNA draft and caret`,async({page})=>{
+  const {work,errors}=await fixture(page);
+  if(layout==='Immersive')await switcher(page).getByRole('button',{name:layout,exact:true}).click();
+  if(await page.locator('.studio-bottom-dock').isVisible())await page.getByRole('button',{name:'Close sequence dock',exact:true}).click();
+  await page.locator('.studio-menu > summary').filter({hasText:/^Edit$/}).click();await page.getByRole('button',{name:'Edit DNA directly',exact:true}).click();
+  const lens=page.getByRole('region',{name:'Local sequence lens',exact:true}),editor=lens.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+  await expect(editor).toBeVisible();const node=await editor.elementHandle();
+  await page.route('**/api/workspaces/*/events',async route=>{if(route.request().postDataJSON()?.type==='edit')await route.fulfill({status:503,json:{error:'Retain lens resize-test draft'}});else await route.fallback();});
+  await editor.focus();await editor.press('Home');await editor.press('G');await expect(editor).toHaveValue('G'+work.state.sequence);await editor.evaluate(input=>input.setSelectionRange(2,6));
+  const text=await editor.inputValue(),before=JSON.stringify(work.state),count=work.events.length,box=await lens.boundingBox();
+  const resize=lens.getByRole('button',{name:'Resize sequence lens',exact:true});await resize.focus();await resize.press('ArrowLeft');
+  await expect.poll(async()=>Math.round((await lens.boundingBox()).width)).toBe(Math.round(box.width-10));
+  expect(await node.evaluate(input=>input===input.closest('.scene-sequence-lens').querySelector('[aria-label="Edit DNA bases directly"]'))).toBe(true);
+  await expect(editor).toHaveValue(text);expect(await editor.evaluate(input=>[input.selectionStart,input.selectionEnd])).toEqual([2,6]);
+  expect(JSON.stringify(work.state)).toBe(before);expect(work.events.length).toBe(count);expect(errors).toEqual([]);
+});
+
 test('both layouts react to live OS reduced-motion changes without document commands',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   const {work,errors}=await fixture(page),before=work.events.length;

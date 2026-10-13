@@ -1,4 +1,4 @@
-const persisted=new Set(['kind','input','config','sequence','partners','accession','name','type','seed','protein','email','sequenceLinked','accessionLinked','functionText','temperature','pretrainedMode','pretrainedPrompt','pretrainedMessages']);
+const persisted=new Set(['kind','input','config','sequence','partners','accession','name','type','seed','protein','email','sequenceLinked','accessionLinked','functionText','temperature','pretrainedMode','pretrainedPrompt','pretrainedMessages','ancestrySample','ancestryPanel']);
 const emptyStatus=Object.freeze({state:'ready',message:'Tool drafts are retained on this device; scientific runs use the durable server ledger.'});
 const weight=value=>{try{return new TextEncoder().encode(JSON.stringify(value)??'').length;}catch{return 262145;}};
 /** Bounds dormant recoverable entries; active subscribers and unsaved drafts are

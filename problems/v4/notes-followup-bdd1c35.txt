@@ -1,0 +1,22 @@
+Follow-up browser37133 on frozenbdd1c35/snapshot531400dce1e94108bbff3962399008a4,
+index-Bx0Ilvhu/GenomeScene-7_DDltyy, terminalexit1. Eleven unique cases exactly
+one attempt each;9pass/2fail,68,579.206ms, reporterrors/skips/retries/flaky0,
+11traces. Root independently enumerated cases and preserved failures. Report
+test-results/v4-notes-bdd1c35-report.json. Owned browser/server cleanup confirmed.
+
+Verified original window resize1, dedicated atlasgene4, genomepinch2/chromosomepinch2.
+Both ancestry preparation cases pass normal import/sample/panel/preparation/QC/layout
+then fail reload (expected sampleOther, actualempty). Causal source gap: new
+ancestrySample and ancestryPanel fields absent from workspace-field persistence
+allowlist. Added them with actual store recreation/owner/tool/replay/storage-failure
+checks. Existing256KB field warning remains for oversized panels.
+
+Extended resizing now includes collection/history/advancededitor/lens/genomecontext.
+Lens clamps placement with measuredsize and retains mobile bottom anchoring. Context
+collapses compactly; history/editor keep bottom anchor. Resize bounds use viewport
+and actual offsetparent, mount does not clear React-owned lens placement. Native
+input identity is retained. Four new normal-UI browser cases authored, unexecuted.
+
+Current integrated Node940/940 pass5813.0332ms; build7.88s assets
+index-DA5Is4UB/GenomeScene-C2LWIeL2/OptimizationPanel-DubSbmNP. Browser validation
+of persistence and broader resizing pending. AC42/fullcensus/externalgates open.

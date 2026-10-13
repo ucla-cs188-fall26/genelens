@@ -1669,6 +1669,7 @@ export default function App() {
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
         </section>
         <aside className={"sidebar " + (menuOpen ? "open" : "")}>
+          <WindowResize label="scene collection" resetKey={layout}/>
           <div className="workspace-picker">
             <span className="eyebrow">WORKSPACE</span>
             <select
@@ -2325,6 +2326,7 @@ export default function App() {
                 </section>
                 {shownPanel === "history" && historyIndex === null ? (
                   <section className="history-panel">
+                    <WindowResize label="version history" minWidth={320} anchoredBottom resetKey={layout}/>
                     <div className="panel-header">
                       <div>
                         <span className="eyebrow">EVERY CHANGE, CAPTURED</span>
@@ -2484,6 +2486,7 @@ export default function App() {
                   </section>
                 ) : shownPanel === "edit" && advancedEditing ? (
                   <section className="editor-panel">
+                    <WindowResize label="sequence editor" minWidth={320} anchoredBottom resetKey={layout}/>
                     <div className="panel-header">
                       <div>
                         <span className="eyebrow">

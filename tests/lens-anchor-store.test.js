@@ -16,6 +16,15 @@ test('original placement clamps and fallback remain exact',()=>{
  assert.deepEqual(lensAnchorStyle({visible:true,x:500,y:220},1000,700),{left:280,top:268});
  assert.deepEqual(lensAnchorStyle({visible:true,x:-500,y:999},300,200),{left:60,top:150});
 });
+test('resized lens placement follows its actual dimensions and fits available scene bounds',()=>{
+ for(const [width,height,size] of [[1000,700,{width:700,height:400}],[600,300,{width:500,height:240}],[320,240,{width:304,height:224}]]){
+  for(const anchor of [null,{visible:true,x:-100,y:-100},{visible:true,x:9000,y:9000},{visible:true,x:width/2,y:height/2}]){
+   const position=lensAnchorStyle(anchor,width,height,size);assert.ok(position.left>=8);assert.ok(position.top>=8);assert.ok(position.left+size.width<=width-8);assert.ok(position.top+size.height<=height-8);
+  }
+ }
+ assert.deepEqual(lensAnchorStyle({visible:true,x:500,y:220},1000,700,{width:600,height:200}),{left:200,top:268});
+ assert.deepEqual(lensAnchorStyle({visible:true,x:500,y:220},1000,700,{width:800,height:500}),{left:100,top:192});
+});
 test('frame recipient changes force unchanged projected coordinates and hidden/null to republish once',()=>{
  for(const key of ['hidden','{"x":5,"y":6}']){
   let oldCalls=0,newCalls=0;const old=()=>oldCalls++,next=()=>newCalls++,projected={current:key},publisher={current:old};

@@ -11,7 +11,7 @@
 .spec2-app button:focus-visible,.spec2-app input:focus-visible,.spec2-app textarea:focus-visible,.spec2-app select:focus-visible { outline: 2px solid #f6bd60; outline-offset: 3px; }
 .spec2-app .studio-toolrail button { min-height: 36px; min-width: 36px; }
 .spec2-app .scene-sequence-lens,.spec2-app .exact-tools,.spec2-app .first-use-hints,.spec2-app .graphics-recovery { position: absolute; z-index: 24; border: 1px solid var(--panel-border); background: var(--panel-surface); color: var(--panel-text); padding: 12px; border-radius: 7px; box-shadow: 0 5px 22px #0005; font-size: 14px; }
-.spec2-app .scene-sequence-lens { width: min(440px,calc(100% - 85px)); max-height: 45%; overflow: auto; }
+.spec2-app .scene-sequence-lens { width: min(440px,calc(100% - 85px)); max-width:calc(100% - 16px); max-height:45%; box-sizing:border-box; overflow: auto; }
 .spec2-app .scene-sequence-lens::before { content: ''; position: absolute; height: 22px; top: -22px; left: 50%; border-left: 1px solid #f6bd60; }
 .spec2-app .scene-sequence-lens header,.spec2-app .exact-tools header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .spec2-app .scene-sequence-lens header button,.spec2-app .exact-tools button { min-height: 32px; }
@@ -62,7 +62,9 @@
 .spec2-app .toast { pointer-events: none; right: 20px; left: auto; max-width: min(420px,calc(100vw - 40px)); }
 .spec2-app .toast button { pointer-events: auto; }
 .spec2-app .toast.resume-notice details { pointer-events: auto; }
-.spec2-app .genome-context { max-width: 230px; font-size: 12px; }
+.spec2-app .genome-context { max-width:calc(100% - 16px); font-size: 12px; }
+.spec2-app .genome-context[open] { box-sizing:border-box; }
+.spec2-app .genome-context:not([open]) > .window-resize { display:none; }
 .spec2-app[data-theme="light"] { --panel-surface: #f8fafc; --panel-text: #182331; --panel-border: #7e8b98; --studio-text: #182331; --studio-muted: #455568; --studio-border: #94a3b8; color: #182331; background: #e2e7ed; }
 .spec2-app[data-theme="light"] :is(.topbar,.studio-workspace-bar,.viewer-toolbar,.studio-bottom-dock,.studio-popover,.inspector,.modal,.history-panel,.editor-panel,.annotation-help,.genome-context,.save-state) { background: #f0f4f8; color: #182331; border-color: #97a4b3; }
 .spec2-app[data-theme="light"] :is(button,input,textarea,select) { background: #fff; color: #182331; border-color: #7e8b98; }

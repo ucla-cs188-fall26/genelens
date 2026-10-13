@@ -1,0 +1,31 @@
+Sequence lens and genomic context resize coverage
+
+AnchoredSequenceLens retains its section and unchanged native-editor child
+while adding the shared keyboard/pointer resize control. A cleaned-up
+ResizeObserver measures actual lens dimensions and scene dimensions. Size-aware
+placement centers the current lens width on its sequence anchor and clamps its
+position to available scene space; viewport motion no longer assumes 440 px.
+The mobile breakpoint uses bottom anchoring to retain the existing phone layout.
+Default maximum lens height remains 45 percent (42 percent on mobile); deliberate
+resizing uses the shared helper's explicit available-height override.
+
+GenomeContext exposes a resize control only while its details are open.
+Collapsing clears explicit geometry so the existing compact badge stays compact;
+reopening restores the latest chosen open dimensions. Its old 230 px maximum
+width no longer prevents expanding the metadata panel. Open dimensions persist
+through collapse/reopen during the component's lifetime, not browser restart.
+
+The shared anchor function preserves existing callers that supply no measured
+size. New bounded-placement tests cover larger lenses, narrow scenes, anchors
+outside either edge and fallback placement. Existing mounted-store tests retain
+the proof that frame anchor updates do not rerender an unchanged editor child.
+Native DOM focus and browser placement still require browser regression evidence.
+
+Focused checks: 11/11 ancestry persistence/input and lens-anchor tests passed
+180.3063 ms. Lens/context JSX parsing passed. No browser/full build/full-suite
+evidence is claimed by these focused checks.
+
+Ancestry reload correction: new ancestrySample and ancestryPanel fields were
+missing from the existing persisted field allowlist. Both now use the established
+owner-keyed field persistence. Tests recreate the store and verify exact values,
+workspace/tool/replay isolation, and visible memory-only storage failure.

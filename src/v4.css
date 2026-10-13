@@ -1,7 +1,9 @@
 .layout-switch { display:inline-flex; flex-shrink:0; gap:2px; padding:2px; border:1px solid var(--border); border-radius:5px; }
 .studio-app .window-resize { position:sticky; top:0; display:block; margin-left:auto; width:44px; min-height:44px; padding:2px; z-index:2; cursor:nwse-resize; touch-action:none; background:var(--panel,#303238); border:1px solid var(--border); }
 .studio-app .window-resize-left { margin-left:0; margin-right:auto; cursor:nesw-resize; }
+.studio-app .window-resize-top { cursor:nesw-resize; }
 .studio-app .window-resize:focus-visible { outline:2px solid var(--studio-accent,#8bd6ff); outline-offset:2px; }
+.studio-app :is(.history-panel,.editor-panel,.sidebar) { box-sizing:border-box; max-width:calc(100vw - 16px); }
 .studio-app :is(.modal,.tool-drawer,.automation-panel,.inspector) { box-sizing:border-box; max-width:calc(100vw - 16px); }
 .layout-switch button { min-width:58px; }
 .layout-pending { position:fixed; top:42px; left:50%; transform:translateX(-50%); z-index:90; background:#303238; padding:8px; border:1px solid #a78353; }
