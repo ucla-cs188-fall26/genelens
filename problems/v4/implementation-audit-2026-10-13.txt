@@ -52,6 +52,18 @@ text could remove newer persistent text. That fix is in progress. Additional
 contact retention on interval handles was corrected and its mounted production
 test passes; browser/whole-suite checks on these newest changes are pending.
 
+Latest integration e47f67f: AUT24 note acknowledgements, scoped/baseline-aware
+recovery, explicit conflict review, unknown-draft preservation and manager
+reopening are implemented; see annotation-note-recovery.txt. Additional-contact
+handle protection is committed in df2ca78. Base-pair dirty attribute updates in
+55c4d52 preserve exact presentation and pending GPU ranges; actual Three upload
+lifecycle and mounted rendering tests pass. No measured performance gain yet.
+
+Full latest Node suite: 975 passed, zero failures/skips/cancellations,
+6957.6513ms. Latest build 16.44s, index-BnZZfUOn / GenomeScene-BdNGqC8x /
+automatic worker-iw6jlYwE. Frozen focused browser follow-up on this runtime is
+pending. The full goal remains active, not complete.
+
 Ancestry input recognition, QC, provenance and persistence are distinct from a
 validated personal admixture model. Existing exploratory population likelihood
 does not establish ancestry percentages. The later validated-model requirement
