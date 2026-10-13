@@ -1,0 +1,19 @@
+Browser partition exact census verification
+
+Existing commands retain legacy identity behavior:
+node problems/v4/summarize-browser-partitions.mjs <prefix> <part-count> <expected-count>
+
+Optional fourth argument enables exact Playwright JSON discovery census matching:
+node problems/v4/summarize-browser-partitions.mjs <prefix> <part-count> <expected-count> <discovery.json>
+
+Manifest mode identifies cases by spec.id plus projectName when an ID is supplied.
+Missing IDs use the full suite-title path, spec file, leaf title and projectName.
+Only file path separators are normalized. Stable IDs are authoritative; a mismatch
+does not fall back to a similar title. Both missing and unexpected case identities
+fail, even with the same total count. Malformed/empty/duplicate/error-bearing
+discovery manifests fail. Discovery outcomes are never treated as actual passes.
+Actual evidence still requires exactly one expected passing attempt, no retry,
+skip or expected failure. Duplicate observed cases and report errors fail.
+
+This validates census coverage, not a performance acceptance target and not an
+uninterrupted single-server run. Focused tests: browser-partition-identities.test.js.
