@@ -45,8 +45,9 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: imported motif prove
   await expect(groups.locator('summary').filter({hasText:'Overlap [0, 4) · 6 predictions · 2 profiles'})).toHaveCount(1);await expect(groups.locator('summary').filter({hasText:'Overlap [5, 8) · 4 predictions · 2 profiles'})).toHaveCount(1);
   await expect(groups.getByRole('button',{name:/^Pone: /})).toHaveCount(5);await expect(groups.getByRole('button',{name:/^Ptwo: /})).toHaveCount(5);
   await expect(groups.getByRole('button',{name:/^Pone: \[0, 2\)/})).toContainText('scored profile · profile version 3 · log2-odds 3.78');
-  const evidence=groups.locator('li').first().locator('details');await evidence.locator('summary').click();
+  const evidence=groups.locator('li').first().locator('details');await expect(groups.locator('pre')).toHaveCount(0);await evidence.locator('summary').click();
   const raw=JSON.parse(await evidence.locator('pre').textContent());expect(raw.name).toBe('Pone');expect(raw.profileVersion).toBe('3');expect(raw.type).toBe('profile-log-odds');expect(raw.strand).toBe('+');expect(raw.score).toBeCloseTo(2*Math.log2(.925/.25),10);expect(raw.pValue).toBeCloseTo(.0625,10);expect(raw.adjustedPValue).toBe(1);expect(raw.strandScores).toHaveLength(1);expect(raw.strandScores[0].score).toBe(raw.score);
+  await evidence.locator('summary').click();await expect(evidence.locator('pre')).toHaveCount(0);await evidence.locator('summary').click();await expect.poll(async()=>JSON.parse(await evidence.locator('pre').textContent())).toEqual(raw);
   expect(work.state.sequence).toBe(sequence);expect(work.events.filter(event=>['edit','analysis','research','annotation'].includes(event.type))).toEqual([]);expect(scientificRequests).toEqual([]);expect(errors).toEqual([]);
 });
 

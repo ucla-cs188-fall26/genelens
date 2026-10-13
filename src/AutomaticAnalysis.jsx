@@ -28,6 +28,7 @@ import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {bindSelectionOnlyResult} from '../shared/selection-only-binding.js';
 import {groupMotifOverlaps} from '../shared/motif-overlap-groups.js';
 import {MOTIF_ENGINE_VERSION} from '../shared/motif-scanner.js';
+import MotifPredictionEvidence from './MotifPredictionEvidence.jsx';
 
 const EMPTY_MODELS=[];
 const EMPTY_SEGMENTS=[];
@@ -258,7 +259,7 @@ function MotifGroupedResults({layer,onSelect,onAnnotate}) {
 }
 function MotifGroupHits({hits,onSelect,onAnnotate}) {
   const [limit,setLimit]=useState(20);
-  return <><ul>{hits.slice(0,limit).map(hit=><li key={hit.id}><button onClick={()=>onSelect(hit)}>{hit.name||hit.id}: [{hit.start}, {hit.end}) {hit.strand} · {hit.type==='profile-log-odds'?'scored profile':'exact/IUPAC'} · profile version {hit.profileVersion||'not declared'}{hit.score!=null?` · log2-odds ${hit.score.toFixed(2)}`:''}</button><details><summary>Original prediction scores and provenance</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(hit,null,2)}</pre></details>{onAnnotate&&<button onClick={()=>onAnnotate(hit)}>Save hit as annotation</button>}</li>)}</ul>{hits.length>limit&&<button onClick={()=>setLimit(value=>value+50)}>Show 50 more predictions ({hits.length-limit} remaining)</button>}</>;
+  return <><ul>{hits.slice(0,limit).map(hit=><li key={hit.id}><button onClick={()=>onSelect(hit)}>{hit.name||hit.id}: [{hit.start}, {hit.end}) {hit.strand} · {hit.type==='profile-log-odds'?'scored profile':'exact/IUPAC'} · profile version {hit.profileVersion||'not declared'}{hit.score!=null?` · log2-odds ${hit.score.toFixed(2)}`:''}</button><MotifPredictionEvidence hit={hit}/>{onAnnotate&&<button onClick={()=>onAnnotate(hit)}>Save hit as annotation</button>}</li>)}</ul>{hits.length>limit&&<button onClick={()=>setLimit(value=>value+50)}>Show 50 more predictions ({hits.length-limit} remaining)</button>}</>;
 }
 function ResultList({items=[],onSelect,onAnnotate}) {
   const [limit,setLimit]=useState(20);

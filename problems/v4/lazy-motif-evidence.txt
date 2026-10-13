@@ -1,0 +1,26 @@
+Lazy motif prediction evidence
+
+Source-proven avoidable work: MotifGroupHits rendered JSON.stringify(hit,null,2)
+and a preformatted JSON node for every listed prediction even when its native
+details disclosure was closed. This was optional evidence presentation work on
+ordinary ready-result renders; the trace does not prove it caused first-input
+latency by itself.
+
+MotifPredictionEvidence now creates that JSON/node only after native toggle
+opens the disclosure. The current immutable hit is the useMemo dependency.
+An already open disclosure updates for a replacement hit even when the profile
+and coordinate ID is reused; a closed disclosure retains no preformatted node.
+React memo avoids unrelated unchanged-hit presentation renders. Hit summaries,
+versions, visible score summaries, selection and annotation callbacks stay in
+the original current result path. Canonical completion/binding, owner/key gates,
+publication and immediate scientific invalidation are unchanged.
+
+Focused mounted production component and overlap-helper checks: 3/3 passed,
+189.0695 ms. The mounted test counts only direct JSON.stringify calls for the
+actual hit objects, asserts none while closed, exact current evidence on open,
+same-ID source replacement while open, close clearing, and fresh reopening.
+Intrinsic JSX is captured; native toggle delivery is covered by authored e2e
+assertions. Existing two-layout motif cases now also require no closed pre nodes,
+then exact opened JSON, removal on close and equality on reopening.
+Browser-file syntax check passed. No browser, full build, full-suite or measured
+latency gain is claimed here.
