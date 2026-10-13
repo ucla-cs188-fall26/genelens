@@ -1,0 +1,37 @@
+Completed CPU/timeline diagnostic, 2026-10-13
+
+Frozen runtime bf31562, production index-m3ya8PpQ. Capture handle59504
+terminated exit0; all40 native operations observed,10 per group, no missing
+or censored observations. Actual renderer Intel Iris Xe D3D11, Chrome156.
+Artifacts: D:/BioLens-Verification-Archive/captures/
+v4-cpu-timeline-native-m3ya8PpQ-bf31562/
+native-report.json, metadata-summary.json, cpu-per-operation.json,
+render-per-operation.json, first-key-findings.json,
+source-derived-codec-keysets.json.
+
+Diagnostic first Studio key quantized80ms, exact timeline80.391ms.
+This matches the quiet failure's quantized first-key value but does not prove
+exclusive causality for the separate quiet observation. Instrumentation setup
+and clock markers alter the pre-key conditions; quiet acceptance remains failed.
+
+CPU profile1771nodes/10961samples, raw12negative time deltas retained.
+Chronological audit25moved samples, no duplicate/out-of-bounds samples.
+Resolved clock-offset interval241815592.890..241815595.799ms,
+uncertainty2.909ms. Named-marker sampling uses explicit1ms padding;
+independent UserTiming offsets are corroborating evidence, not zero uncertainty.
+Timeline16768593bytes, EOF/complete true, no loss/truncation/error.
+
+Actionable source-backed lead: canonicalInput key sorting with localeCompare
+inside synchronous draft retention. Its first-key sample membership weight
+17.774ms is NOT exact CPU duration. Nested keypress/textInput/input spans
+overlap and MUST NOT be added. Paint begins70.333ms after first keydown.
+GPU task wall/thread durations are not physical-GPU timing or proof of waits.
+
+Structural reconstruction from source (not captured raw user journal) contains
+7 canonical objects and25 key comparisons. The runtime now lazily reuses one
+default-locale Intl.Collator comparator, retaining stable ties and legacy bytes.
+There is no artificial prewarm or readiness delay. Compatibility/draft tests
+passed. Native performance gain remains unverified until a new quiet capture.
+
+Original reports/raw deltas preserved. Browser/server cleanup and environment
+restoration completed. No successor capture is implied by this checkpoint.
