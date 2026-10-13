@@ -1,0 +1,28 @@
+Annotation command panel placement
+
+Observed failure: the locus-sketch command panel occupied top 47/right 18 under
+the open properties inspector, so normal numeric controls could not be clicked
+after selecting an annotation through the manager.
+
+The active annotation help panel now reserves space beside the actual persisted
+inspector width on desktops wider than 1000 px, using the same inspector width
+expression as the existing editor dock. On smaller desktops it starts beside
+the tool rail with a bounded width. Only this active annotation command panel
+stacks above properties when both cannot fit side by side. Other overlay z-order
+is unchanged; no panel is closed, no camera or scientific state is changed.
+
+The panel has bounded height and its own scroll, retains nonshrinking content,
+and constrains form controls to its width. Phone layout preserves tool-rail-safe
+left/right insets, bounded scroll height, and 44 px controls. This also keeps
+the bottom Done command reachable without page scrolling.
+
+Four browser cases were authored in e2e/v4-annotation-help-placement.spec.js:
+Studio and Immersive at desktop size, each growing properties to 600 px and
+checking ordinary numeric sketch creation; both layouts on a compact viewport,
+checking scroll/hit testing, numeric creation and Done. They select annotations
+through the normal manager UI. ElementFromPoint checks ensure controls are
+actually clickable rather than merely attached/visible under another panel.
+Browser execution is pending with the sole browser owner.
+
+Focused source verification: new browser-file syntax and v4 CSS transform
+parsing passed. No browser/build/full-suite pass is claimed.

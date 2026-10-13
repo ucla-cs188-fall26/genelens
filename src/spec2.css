@@ -44,6 +44,10 @@
 .spec2-app .anchored-note-editor { position: absolute; z-index: 28; top: 180px; left: 64px; width: 280px; max-width: calc(100% - 90px); background: var(--panel-surface); color: var(--panel-text); border: 1px solid #f6bd60; padding: 12px; border-radius: 6px; }
 .spec2-app .anchored-note-editor header { display: flex; justify-content: space-between; align-items: center; }
 .spec2-app .anchored-note-editor textarea { width: 100%; }
+.spec2-app .anchored-note-editor { box-sizing: border-box; max-height: calc(100% - 210px); overflow: auto; }
+.spec2-app .anchored-note-editor header { gap: 8px; }
+.spec2-app .anchored-note-editor header strong { min-width: 0; overflow-wrap: anywhere; }
+.spec2-app .anchored-note-editor button { min-width: 44px; min-height: 44px; flex-shrink: 0; }
 .spec2-app .scene-record-card { width: 270px; max-width: calc(100vw - 100px); max-height: 260px; overflow: auto; padding: 12px; background: var(--panel-surface); color: var(--panel-text); border: 1px solid var(--panel-border); border-radius: 7px; font-size: 14px; box-shadow: 0 5px 20px #0006; }
 .spec2-app .scene-record-card header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .spec2-app .scene-record-card small,.spec2-app .scene-record-card p { display: block; font-size: 12px; overflow-wrap: anywhere; }

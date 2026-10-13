@@ -1,0 +1,37 @@
+Frozen e47f67f functional browser follow-up 48639
+
+Matching assets index-BnZZfUOn / GenomeScene-BdNGqC8x / worker-iw6jlYwE,
+snapshot365064ddf9e247058284223b42c29cae. Report
+test-results/v4-annotations-e47f67f-report.json. Twenty-three single attempts:
+19 passes, four failures, 662246.422ms; zero report errors, skips, flaky results
+or retries. Twenty-three traces preserved; owned process cleanup confirmed.
+
+Passed: numeric project/reference endpoint edits in both layouts, exact reverse
+strand drags/cancellation in both layouts, explicit note-conflict review in both
+layouts, ten automatic cases, existing annotation lifecycle and two locus
+relocation cases. A/B note recovery cases verified journal survival, reload,
+reopening and one B save, but failed their final Close click. They are failures,
+not full workflow passes.
+
+Root inspected actual failure screenshots. Sketch controls were intercepted by
+the higher properties inspector. Note editor Close was intercepted by genomic
+context: the note editor was inside the isolated scene stacking context, while
+genomic context was its outer sibling. A higher child z-index could not escape
+that isolation.
+
+Source follow-up moves the existing note editor to the shared outer overlay
+context, retains its existing z-index, and adds bounded scrolling and 44px
+buttons. Annotation help is offset from resizable desktop properties; compact
+layouts layer only the active command panel above the inspector and retain
+bounded scrolling. New four-case placement suite covers both layouts, a 600px
+inspector, phone bounds and normal hit-tested clicks.
+
+The sketch fixture's original view [990,1090) extended left of its owned
+[1000,1240) sequence. It now uses center1050/span100 and the corresponding exact
+drag projection, retaining every coordinate, provenance and operation assertion.
+Numeric project sketch controls also decline wholly streamed reference context,
+matching the pre-existing action-layer scientific guard, with an explanation.
+
+Full source follow-up Node suite: 975/975 pass, zero failed/skipped/cancelled,
+6475.3954ms. Build and new frozen browser verification are pending at this record;
+no quiet performance run or measured gain is claimed.

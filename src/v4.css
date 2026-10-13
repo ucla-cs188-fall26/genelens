@@ -22,6 +22,24 @@
 .studio-app .command-list { display:grid; gap:8px; }
 .studio-app .command-list button { justify-content:flex-start; }
 .follow-status { position:absolute; top:116px; left:65px; z-index:20; background:#303238ed; border:1px solid #777; padding:6px; }
+/* Active annotation commands need their own accessible space beside properties.
+   Keep ordinary overlay ordering; only compact command panels stack above the
+   inspector when both cannot fit beside each other. */
+.studio-app .annotation-help { box-sizing:border-box; min-width:0; max-height:calc(100% - 110px); overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
+.studio-app .annotation-help > * { min-width:0; flex-shrink:0; }
+.studio-app .annotation-help :is(input,select,textarea,button) { min-width:0; max-width:100%; box-sizing:border-box; }
+.studio-app .annotation-help button { white-space:normal; }
+@media(min-width:1001px) {
+  .studio-app.has-properties .annotation-help { right:calc(min(var(--inspector-width,290px),calc(100% - 70px)) + 28px); }
+}
+@media(max-width:1000px) {
+  .studio-app .annotation-help { left:60px; right:auto; width:min(300px,calc(100% - 76px)); }
+  .studio-app.has-properties .annotation-help { z-index:21; }
+}
+@media(max-width:760px) {
+  .studio-app.spec2-app .annotation-help { left:50px; right:8px; width:auto; max-width:none; max-height:calc(100% - 160px); }
+  .studio-app .annotation-help :is(button,select,input[type="number"],input[type="color"]) { min-height:44px; }
+}
 .catalog-list > article { padding:12px; border:1px solid var(--border); border-radius:5px; min-width:0; }
 .catalog-list > article strong,.catalog-list > article small { display:block; overflow-wrap:anywhere; }
 .catalog-list > article button { margin:4px 6px 0 0; white-space:normal; }

@@ -10,7 +10,7 @@ async function fixture(page,layout,strand='+'){
   await seed('load',{genome:'hg38',chrom:'chr1',start:1000,sequence:'N'.repeat(240),source:'UCSC',tracks:[]});
   await seed('annotation',{kind:'highlight',label:'Project interval',start:20,end:30,color:'#66dfb1',strand});
   await seed('annotation',{kind:'highlight',label:'Reference interval',start:1010,end:1400,color:'#f6bd60',strand,anchor:{domain:'reference',kind:'interval',assembly:'hg38',contig:'chr1',start:1010,end:1400,strand}});
-  await seed('view',{center:1040,span:100,sceneLevel:'sequence',dockOpen:false,strand,camera:null,panel:'explore'});
+  await seed('view',{center:1050,span:100,sceneLevel:'sequence',dockOpen:false,strand,camera:null,panel:'explore'});
   const original=structuredClone(work),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/api/**/chromosomes',route=>route.fulfill({json:[{name:'chr1',size:100000}]}));
   await page.route('**/api/**/chromosome-overview**',route=>route.fulfill({json:{genome:'hg38',chrom:'chr1',size:100000,genes:[],bins:[]}}));
@@ -40,7 +40,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: reverse-strand endpo
   const {work,errors,read,manager,row}=await fixture(page,layout,'-'),annotation=work.state.annotations.find(a=>a.label==='Project interval');
   const panel=await manager();await row(panel,annotation.id).getByRole('button',{name:'Project interval',exact:true}).click();
   const handle=page.getByRole('button',{name:`Drag start boundary of annotation ${annotation.id}`,exact:true}),canvas=page.locator('.scene canvas');await expect(handle).toBeVisible();
-  async function target(offset){return canvas.evaluate((node,offset)=>{const detail={point:[-((1000+offset-1040)/100)*22,2.8,.3]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const rect=node.getBoundingClientRect();return {x:rect.x+(detail.snapshot.projected[0]+1)*rect.width/2,y:rect.y+(1-detail.snapshot.projected[1])*rect.height/2};},offset);}
+  async function target(offset){return canvas.evaluate((node,offset)=>{const detail={point:[-((1000+offset-1050)/100)*22,2.8,.3]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const rect=node.getBoundingClientRect();return {x:rect.x+(detail.snapshot.projected[0]+1)*rect.width/2,y:rect.y+(1-detail.snapshot.projected[1])*rect.height/2};},offset);}
   const before=await read(),box=await handle.boundingBox(),point=await target(10);await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(point.x,point.y,{steps:10});expect((await read()).events).toEqual(before.events);await page.mouse.up();
   await expect.poll(async()=>{const next=await read(),a=next.state.annotations.find(a=>a.id===annotation.id);return [a.start,a.end,next.events.length-before.events.length];}).toEqual([10,30,1]);
   const saved=await read(),nextBox=await handle.boundingBox(),cancelPoint=await target(5);await page.mouse.move(nextBox.x+nextBox.width/2,nextBox.y+nextBox.height/2);await page.mouse.down();await page.mouse.move(cancelPoint.x,cancelPoint.y,{steps:6});await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await page.mouse.up();expect((await read()).events).toEqual(saved.events);expect((await read()).state.annotations).toEqual(saved.state.annotations);expect((await read()).state.sequence).toBe(work.state.sequence);expect(errors).toEqual([]);

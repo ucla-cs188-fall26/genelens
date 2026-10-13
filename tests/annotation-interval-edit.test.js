@@ -49,4 +49,5 @@ test('numeric non-drag sketches preserve selected locus, camera plane, strand an
  const next=applyAction(state,{id:'sketch',type:'annotation',payload:{kind:'locus-sketch',start:payload.anchor.start,end:payload.anchor.end,points:payload.points,plane:payload.plane,style:payload.style,color:'#abcdef'}});
  assert.equal(next.annotations[0].kind,'locus-sketch');assert.equal(next.annotations[0].start,2);assert.equal(next.sequence,state.sequence);
  for(const patch of [{text:'NaN, 0; 1, 2'},{text:'1, 2'},{range:{start:0,end:0}},{camera:null}])assert.throws(()=>numericSketchPayload({...input,...patch}));
+ assert.throws(()=>numericSketchPayload({...input,state:{...state,browsingReference:true}}),/working construct before creating a locus sketch/);
 });
