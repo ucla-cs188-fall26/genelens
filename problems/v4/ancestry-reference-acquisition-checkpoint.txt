@@ -1,0 +1,35 @@
+Actual reference acquisition and identity: no model validation yet
+
+Pinned peddy1d340cd3 artifacts acquired unchanged under
+D:\BioLens-Verification-Archive\ancestry-reference-1d340cd3.
+All seven artifact hashes checked. Compressed matrixSHA256
+61cf27b489292bc8c5670199845f690667b64bfa58035aa3a67d4474c7c1e0ef;
+decompressed59,520,080bytes (23,770marker rows x2,504samples), uint8 codes0..3.
+Official sample panel55,156bytes SHA256
+b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858.
+
+Original both-build inspection TERMINAL1 correctly rejected GRCh38 duplicate
+10:50099998:A:G at rows11955/12016. Their GRCh37 keys differ:
+10:47915898:A:G and10:51859758:A:G. No row/reference bytes were dropped/remapped.
+Explicit GRCh37-only inspection TERMINAL0 preserves GRCh38 rejection metadata;
+default both-build acceptance remains rejected. GRCh37 keys all23,770unique.
+
+Attempt1 TERMINAL1: missing/conflicting official marker, report preserved.
+Attempt2 diagnostic TERMINAL1: 1:16893721:A:C absent,13 complete official records
+bracket position16892207..16894002. No boundary-discard/allele inversion inferred.
+Attempt3 TERMINAL0 but INCONCLUSIVE:2419exact ordered fingerprints and85collisions;
+all2,504 declared fingerprints agreed but32markers could not identify all uniquely.
+This original exit0 is not acceptance; newer CLI uses exit2 for inconclusive.
+
+Attempt4 TERMINAL0, independently inspected report:64 predeclared dispersed
+markers, all2,504 unique exact correctly ordered row fingerprints,122 source
+ranges, identityUnverified=false, validatedModel=false. Original attempts1-3
+remain preserved. Policy v2-64 selects32 quantile slots/chromosome1/22, nearest
+original-index candidates/lower tie/max5; only independent official availability,
+exact alleles and diploid-shape QC permit exclusions BEFORE reading expected
+matrix columns. Fingerprint mismatches never trigger replacements. Caps unchanged
+128requests/8MB. Every exclusion/selection/source validator/range hash retained.
+
+Accepted identity scope is64-marker row fingerprints, NOT whole-matrix call
+equivalence, GRCh38 acceptance, a validated model or personal admixture percentages.
+Fitting/held-out validation, numeric-runtime parity and app integration remain open.

@@ -1,0 +1,31 @@
+bf31562 quiet performance checkpoint: STRICT NATIVE FAIL
+
+Owner handle22344 TERMINAL0 means the test executions completed, not acceptance.
+Immutable bf31562/matching index-m3ya8PpQ/GenomeScene-m_AEQp47; production-
+compact acknowledgments, forward strand, all eight diagnostics off, retry0,
+Playwright traceoff. Actual Chrome156.0.8078.4 Intel Iris Xe/D3D11.
+
+Native40 retained every first/cold sample and all ten observations per condition;
+no censored/missing/unsupported observations. Studio typing p95=80ms, conservative
+upper bound84ms, first key0=80 retained. Immersive typing and both dock conditions
+p95=24ms. Strict native latency gate FAIL. Duration13254.065ms.
+Schema100/100 completed, timeout0, instrumentedfalse, DOM/RAF proxy budgets PASS,
+budgetFailures[]/protocolFailures[], duration44741.736ms. Both runs have zero
+compact-forward fallback GETs. Proxy success cannot override native failure.
+
+Raw native-report.json/schema-report.json retained under
+D:\BioLens-Verification-Archive\captures\v4-quiet-m3ya8PpQ-bf31562.
+One attempt each, no retries/skips/flaky/report errors. Owned browser/server
+cleaned up; process-scoped environment restored. Earlier c14 strict FAIL remains
+preserved; this checkpoint does not prove improvement, minimum hardware,
+physical presented frames, touch/IME or assistive-technology acceptance.
+
+Separate instrumented39428 diagnostic observed Studio48/Immersive32ms typing
+p95, NOT quiet acceptance. Timeline16,789,562bytes complete, EOFtrue, no loss,
+truncation or capture errors; phase incomplete:1010 renders/1000 retained/10drops.
+Its first Studio event exact48.976ms includes ~4.9ms retention and later ack
+rendering; no safely removable substantial source hotpath is proven. Existing
+production startup already prewarms WASM; actual100kb retention performs one
+ownership read and one atomic write. Do not remove canonical validation or
+durability, omit first samples, alter readiness waits or reuse instrumented
+observations as proof of the quiet80ms failure's cause.
