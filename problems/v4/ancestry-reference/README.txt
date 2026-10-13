@@ -1,5 +1,12 @@
 Bounded reference acquisition, not ancestry estimation
 
+CHECKOUT INTEGRITY: node problems/v4/ancestry-reference/verify-bundle-checkout.mjs
+checks actual bundled artifact/validation/parity/marker digests. Add --git-ref
+(defaults HEAD) or --git-ref EXACT_REF to verify committed raw Git blobs using
+binary execFile output and compare checkout bytes, catching unsafe JSON newline
+normalization. --directory and --repository are explicit optional paths; invalid
+refs/errors fail rather than skipping. No training, model loading or DNA input.
+
 CURRENT EXECUTED CHECKPOINT: independent root acquisition/64-marker identity,
 seed42 reference-heldout fitting and all-2,256-output numeric parity completed.
 Runtime bundle is pretrained and available without user training. Criteria

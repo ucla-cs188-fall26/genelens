@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction,replay} from '../shared/model.js';
 import {tools,examples} from '../shared/examples.js';
 import {researchProjects,researchExamples} from '../shared/research-examples.js';
+import {classifierParityFixture} from './helpers/ancestry-classifier-parity.js';
 
 // Every registered tool gets the same historical contract. These are explicit
 // stored-event fixtures, not fresh solver output or scientific correctness proof.
@@ -11,7 +12,7 @@ const registry=[...tools.map(([id])=>({id,family:'optimization'})),...researchPr
 for(const layout of ['Studio','Immersive'])for(const {id:kind,family} of registry)test(`${layout}: ${family}/${kind} replay seeks bind original input/output and exclude future ledger`,async({page})=>{
   const user={id:`historical-${family}-${kind}-${layout}`,name:'Historical fixture'};
   const panel=family==='optimization'?'analysis':'research',eventType=family==='optimization'?'analysis':'research';
-  const dataset=structuredClone(family==='optimization'?examples[kind]:researchExamples[kind]);
+  const dataset=structuredClone(kind==='ancestry-classifier'?(await classifierParityFixture()).input:family==='optimization'?examples[kind]:researchExamples[kind]);
   const earlyInput={...dataset,historicalFixture:'Explicit early saved dataset'},lateInput={...structuredClone(dataset),historicalFixture:'Explicit later saved dataset'};
   if(kind==='motif'){Object.assign(earlyInput,{sequence:'AACCAA',pattern:'AA'});Object.assign(lateInput,{sequence:'CCGGCC',pattern:'CC'});}
   const result=tag=>{
@@ -19,6 +20,7 @@ for(const layout of ['Studio','Immersive'])for(const {id:kind,family} of registr
       codon:{sequence:early?'ATGGCTTAA':'ATGGCCTAA'},assembly:{sequence:early?'ACGTTGCAGGATTCCGA':'ACGTTGCAGGATTCCGT'},
       motif:{pattern:early?'AA':'CC',hits:[{start:0,end:2,strand:'+',sequence:early?'AA':'CC'}]},
       ancestry:{scores:[{population:'Explicit fixture population',relativeLikelihood:early?0.4:0.6}]},
+      'ancestry-classifier':{classification:early?'EUR':'UNKNOWN',classifierConfidence:early?0.8:0.4,model:dataset.model,interpretation:'Explicit stored UI fixture, not a scientific ancestry inference.'},
       haplotype:{haplotypes:['001100','110011']},breeding:{route:[{parents:['Parent-A','Parent-B'],offspring:tag}]},
       metabolic:{fluxes:{fixtureReaction:early?0:1}},regulatory:{interventions:[],trajectory:[{fixture:early?0:1}]},
       rare:{metrics:{expected_benefit:early?17:29},monthly:[],groups:[],allocations:[]},

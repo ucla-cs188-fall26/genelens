@@ -3,13 +3,15 @@ import fs from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {tools,examples} from '../shared/examples.js';
 import {researchProjects,researchExamples} from '../shared/research-examples.js';
+import {classifierParityFixture} from './helpers/ancestry-classifier-parity.js';
 
 // This suite validates UI routing, ownership, immutable exports and layout parity.
 // Scientific execution is deliberately mocked; solver correctness and typed genomic
 // mapping remain covered by the existing solver/adapter/scene suites.
 const sequence='ATGGCTTAA';
 const registry=[...tools.map(([id,label])=>({id,label,family:'optimization'})),...researchProjects.map(([id,label])=>({id,label,family:'research'}))];
-function dataset(tool){
+async function dataset(tool){
+  if(tool.id==='ancestry-classifier')return structuredClone((await classifierParityFixture()).input);
   const input=structuredClone(tool.family==='research'?researchExamples[tool.id]:examples[tool.id]);
   if(tool.id==='codon')Object.assign(input,{sequence,protein:'MA*',geneticCode:1});
   if(tool.id==='motif')Object.assign(input,{sequence,pattern:'ATG'});
@@ -21,6 +23,7 @@ function output(tool){
     codon:{sequence:'ATGGCCTAA'},assembly:{sequence:'ACGTTGCAGGATTCCGA'},
     motif:{pattern:'ATG',hits:[{start:0,end:3,strand:'+',sequence:'ATG'}]},
     ancestry:{scores:[{population:'Explicit fixture population',relativeLikelihood:1}]},
+    'ancestry-classifier':{classification:'EUR',classifierConfidence:.8,interpretation:'Explicit mocked UI category/confidence; not a real ancestry estimate or percentages.'},
     haplotype:{haplotypes:['001100','110011']},breeding:{route:[{parents:['Parent-A','Parent-B'],offspring:'fixture'}]},
     metabolic:{fluxes:{fixtureReaction:0}},regulatory:{interventions:[],trajectory:[{fixture:0}]},
     rare:{metrics:{expected_benefit:0},allocations:[]},tissue:{metrics:{expected_detection:0},per_gene:{GENE1:0}},nanopore:{metrics:{information_gain:0},reads:[],breakpoint_coverage:[]},
@@ -29,6 +32,7 @@ function output(tool){
 }
 async function keyboard(locator){await locator.focus();await expect(locator).toBeFocused();await locator.press('Enter');}
 async function fixture(page,tool,{holdPrimers=false}={}){
+  const classifier=tool.id==='ancestry-classifier'?await classifierParityFixture():null;
   let releasePrimers;
   const primersReleased=new Promise(resolve=>{releasePrimers=resolve;});
   const user={id:'parity-user',name:'Parity tester'};
@@ -42,6 +46,7 @@ async function fixture(page,tool,{holdPrimers=false}={}){
     if(post)requests.push({path,body});let data;
     if(holdPrimers&&path==='/api/primers')await primersReleased;
     if(path==='/api/auth/me')data={user};
+    else if(path==='/api/ancestry/classifier'&&classifier)data=classifier.metadata;
     else if(path==='/api/organisms'||(!post&&path==='/api/genome/hg38/chromosomes'))data=[];
     else if(path==='/api/workspaces')data=[work];
     else if(path===`/api/workspaces/${work.id}`)data=work;
@@ -57,7 +62,7 @@ async function fixture(page,tool,{holdPrimers=false}={}){
 }
 
 for(const mode of ['Studio','Immersive'])for(const tool of registry)test(`${mode}: ${tool.family}/${tool.id} explicit input, keyboard run, immutable result/export`,async({page})=>{
-  const {work,requests,errors,unexpected,expectedOutput}=await fixture(page,tool),input=dataset(tool);
+  const {work,requests,errors,unexpected,expectedOutput}=await fixture(page,tool),input=await dataset(tool);
   const layouts=page.getByRole('group',{name:'Workspace layout'});
   await keyboard(layouts.getByRole('button',{name:mode,exact:true}));
   await keyboard(page.getByRole('button',{name:tool.family==='optimization'?'Optimization studio':'Research prototypes',exact:true}));
@@ -95,7 +100,7 @@ for(const mode of ['Studio','Immersive'])for(const tool of registry)test(`${mode
 });
 
 for(const mode of ['Studio','Immersive'])for(const malformedDraft of [false,true])test(`${mode}: delayed primer preparation cannot augment a newer explicit imported dataset${malformedDraft?' after malformed JSON draft':''}`,async({page})=>{
-  const tool=registry.find(item=>item.id==='multiplex-pcr'),input=dataset(tool);
+  const tool=registry.find(item=>item.id==='multiplex-pcr'),input=await dataset(tool);
   expect(input).not.toHaveProperty('sequence');
   const {work,requests,errors,unexpected,releasePrimers}=await fixture(page,tool,{holdPrimers:true});
   await keyboard(page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}));

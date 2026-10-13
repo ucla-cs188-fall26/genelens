@@ -8,6 +8,12 @@ function harness(pack){let input='original',errors=[];const env={readOnly:false,
 test('catalog exposes separate classifier without fabricating a genotype sample',()=>{
  assert.ok(tools.some(([kind])=>kind==='ancestry-classifier'));assert.ok(tools.some(([kind])=>kind==='ancestry'));assert.equal(examples['ancestry-classifier'].sample,'');assert.deepEqual(examples['ancestry-classifier'].genotypes,[]);
 });
+test('production metadata effect makes no live request during historical replay',async()=>{
+ const effect=source.split(/\r?\n/).find(line=>line.includes("api('/ancestry/classifier')"));let requests=0;
+ const invoke=readOnly=>Function('useEffect','readOnly','kind','api','setClassifierMetadata','setClassifierError',effect)(callback=>callback(),readOnly,'ancestry-classifier',async()=>{requests++;return {};},()=>{},()=>{});
+ invoke(true);await Promise.resolve();assert.equal(requests,0);
+ invoke(false);await Promise.resolve();assert.equal(requests,1);
+});
 test('actual preparation callback preserves latest manual choice, replay/owner switch and unmount',async()=>{
  for(const invalidate of [env=>env.classifierChoice.current++,env=>env.classifierScope.current='history-owner',env=>env.classifierScope.current=null]){
   let release;const pending=new Promise(resolve=>release=resolve),mounted=harness(()=>pending),operation=mounted.invoke();invalidate(mounted.env);release({dosages:[0,1,3]});await operation;assert.equal(mounted.input,'original');assert.deepEqual(mounted.errors,[]);

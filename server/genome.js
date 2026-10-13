@@ -54,6 +54,14 @@ export const organisms = [
     start: 7668400,
   },
   {
+    id: "hg19",
+    name: "Human (GRCh37)",
+    scientific: "Homo sapiens",
+    assembly: "GRCh37",
+    defaultChrom: "chr1",
+    start: 100000,
+  },
+  {
     id: "mm39",
     name: "Mouse",
     scientific: "Mus musculus",

@@ -75,7 +75,7 @@ export default function OptimizationPanel({
   const [classifierMetadata,setClassifierMetadata]=useState(null),[classifierError,setClassifierError]=useState('');
   const classifierChoice=useRef(0),classifierScope=useRef(null);
   useLayoutEffect(()=>{classifierScope.current=JSON.stringify([workspaceId,panelScope,kind,readOnly]);return()=>{classifierScope.current=null;classifierChoice.current++;};},[workspaceId,panelScope,kind,readOnly]);
-  useEffect(()=>{if(kind!=='ancestry-classifier')return;let cancelled=false;setClassifierMetadata(null);setClassifierError('');api('/ancestry/classifier').then(value=>{if(!cancelled)setClassifierMetadata(value);}).catch(error=>{if(!cancelled)setClassifierError(error.message);});return()=>{cancelled=true;};},[kind]);
+  useEffect(()=>{if(readOnly||kind!=='ancestry-classifier')return;let cancelled=false;setClassifierMetadata(null);setClassifierError('');api('/ancestry/classifier').then(value=>{if(!cancelled)setClassifierMetadata(value);}).catch(error=>{if(!cancelled)setClassifierError(error.message);});return()=>{cancelled=true;};},[kind,readOnly]);
   const ancestryData=useMemo(()=>collectImportedVariants(importedSourceTracks,state.overlays||{}),[importedSourceTracks,state.overlays]);
   const ancestryPreparation=useMemo(()=>{
     if(kind!=='ancestry'||!ancestryPanel)return null;
