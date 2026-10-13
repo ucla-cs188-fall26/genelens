@@ -1,0 +1,34 @@
+Latest-choice file import integration, runtime7d4b7fb
+
+Includes6bb1a81 shared import generation/parser/size guards and Research,
+Training, ancestry, AlphaFold sequence and global profile authoring safeguards.
+Explicit newer files, manual edits, reset/relink/recovery/collection choices
+invalidate older pending reads. AlphaFold imported text and unlinked status are
+applied only after an accepted file. Historical imports cannot read/apply files.
+Global profile preferences retain their existing global scope.
+
+First full suite1044pass/1fail,1045total,9596.7283ms: catalog isolation fixture
+extracted the changed production callback without its new profileImportRef.
+7d4b7fb mounts the exact production ref declaration and additionally verifies
+zero invalidations from unrelated renders, one per explicit profile choice.
+Focused catalog1/1 pass213.6033ms. Final full suite1045/1045 pass6961.4306ms,
+zero failures/skips/cancellations. These functional checks ran while the separate
+restoration hash audit was active; their durations are not benchmark acceptance.
+
+Root production build terminal0 in7.94s from committed7d4b7fb:
+index-CaADbtqR / GenomeScene-DGal6urg / OptimizationPanel-Ds9cc9-W;
+TrainingPanel--2ba9_Fs / ResearchPanel-CLXjZPyB / AlphaFoldPanel-CHDyR74p.
+CSS-B8YDUFy5 and both automatic/import workers remain unchanged.
+
+Originalba87e96 focused120 verification remains115passes/5failures. Exact120
+unique identities, missing0/extra0/reportErrors0; root independently verified
+the relocated reports. Two failed text-oracle assertions are corrected only in
+future fbf94ab fixture. Three cases suffered ENOSPC and some traces are truncated.
+No corrected browser branch or infrastructure-affected case is accepted yet.
+
+Dependency restoration SHA256 audit94447 remains active, not an integrity pass.
+No new browser capture is authorized while it is pending. D: evidence relocation
+and original-path junction are documented in storage-recovery-20261013.txt.
+Future captures will be D:-backed. Real-browser delayed-file regressions are
+being added; full final-runtime census and quiet/native/external gates remain
+open. No full-v4 completion claim is made.
