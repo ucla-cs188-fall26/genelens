@@ -5,7 +5,7 @@ and requires unique panel/population IDs. Editable manual optimization JSON
 could bypass that adapter: repeated marker IDs were counted twice as independent
 likelihood terms, artificially strengthening relative population evidence.
 
-The server likelihood boundary now rejects duplicate/nonblank/nonstring marker
+The server likelihood boundary now rejects duplicate, blank or non-string marker
 IDs and population names, invalid dosage, non-object frequency maps and nonfinite
 or out-of-range frequencies. Every submitted marker requires its own frequency
 property in every population; inherited prototype properties cannot supply a

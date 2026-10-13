@@ -116,3 +116,32 @@ test('occupied or unavailable backup retains unknown primary while newest text r
  assert.equal(f.values.get(key),'Unknown original');assert.equal(f.values.get(`${key}:unreviewed-source`),'Earlier unknown');assert.equal(f.input().props.value,'Newest');assert.match(f.status(),/recovery slot/);
  f.values.delete(`${key}:unreviewed-source`);f.denyBackup(true);await f.type('Still newest');assert.equal(f.values.get(key),'Unknown original');assert.equal(f.input().props.value,'Still newest');assert.match(f.status(),/Local persistence unavailable/);
 }));
+
+test('remount at a matching historical label never acknowledges a journal and return to live C requires review',()=>mounted(async f=>{
+ const key='biolens:annotation-draft:u:A:note',raw=JSON.stringify({schema:'biolens-note-draft/1',identity:{workspaceId:'A',userId:'u',annotationId:'note'},text:'Draft B',baselineLabel:'Original'});
+ f.values.set(key,raw);await f.render({readOnly:true,annotation:{id:'note',label:'Draft B',start:0,end:2}});await f.remount();
+ assert.equal(f.values.get(key),raw);assert.equal(f.input().props.value,'Draft B');assert.match(f.status(),/retained during read-only inspection/);await f.blur();assert.equal(f.calls.length,0);
+ await f.render({annotation:{id:'note',label:'Older historical text',start:0,end:2}});assert.equal(f.values.get(key),raw);assert.equal(f.input().props.value,'Draft B');
+ await f.render({readOnly:false,annotation:{id:'note',label:'Collaborator C',start:0,end:2}});assert.match(f.status(),/changed remotely/);await f.blur();assert.equal(f.calls.length,0);assert.equal(f.values.get(key),raw);
+}));
+
+test('same-mounted historical changes do not adopt draft B or legitimize its baseline before returning live C',()=>mounted(async f=>{
+ await f.type('Draft B');const key='biolens:annotation-draft:u:A:note',raw=f.values.get(key);
+ await f.render({readOnly:true,annotation:{id:'note',label:'Draft B',start:0,end:2}});await f.render({annotation:{id:'note',label:'Another historical label',start:0,end:2}});
+ assert.equal(f.values.get(key),raw);assert.equal(f.input().props.value,'Draft B');assert.equal(f.calls.length,0);
+ await f.render({readOnly:false,annotation:{id:'note',label:'Collaborator C',start:0,end:2}});assert.match(f.status(),/changed remotely/);assert.equal(f.values.get(key),raw);await f.blur();assert.equal(f.calls.length,0);
+}));
+
+test('genuine in-flight save acknowledgement uses the last live label while replay diverges, then live C stays a conflict',()=>mounted(async f=>{
+ await f.type('Draft A');await f.blur();await f.type('Draft B');await f.render({readOnly:true,annotation:{id:'note',label:'Historical C',start:0,end:2}});
+ await act(async()=>f.pending[0].resolve());const key='biolens:annotation-draft:u:A:note',record=JSON.parse(f.values.get(key));
+ assert.equal(record.text,'Draft B');assert.equal(record.baselineLabel,'Draft A','The real accepted operation, not historical C, advances the baseline');assert.equal(f.calls.length,1);
+ await f.render({readOnly:false,annotation:{id:'note',label:'Collaborator C',start:0,end:2}});assert.match(f.status(),/changed remotely/);await f.blur();assert.equal(f.calls.length,1);assert.equal(JSON.parse(f.values.get(key)).baselineLabel,'Draft A');
+}));
+
+test('return from historical matching B to genuinely live B reconciles once and subsequent C remains authoritative',()=>mounted(async f=>{
+ const key='biolens:annotation-draft:u:A:note',raw=JSON.stringify({schema:'biolens-note-draft/1',identity:{workspaceId:'A',userId:'u',annotationId:'note'},text:'Draft B',baselineLabel:'Original'});
+ f.values.set(key,raw);await f.render({readOnly:true,annotation:{id:'note',label:'Draft B',start:0,end:2}});await f.remount();assert.equal(f.values.get(key),raw);
+ await f.render({readOnly:false});assert.equal(f.values.has(key),false);assert.equal(f.status(),'Saved');
+ await f.render({annotation:{id:'note',label:'Collaborator C',start:0,end:2}});assert.equal(f.input().props.value,'Collaborator C');assert.equal(f.status(),'Saved');assert.equal(f.calls.length,0);
+}));

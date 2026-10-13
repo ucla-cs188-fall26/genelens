@@ -26,5 +26,23 @@ rejected saves, original-label reversion using real debounce timing, owner and
 legacy isolation, acknowledged-record reconciliation, and backup failure.
 Four two-layout real-UI browser cases are authored but not yet executed.
 
+Replay authority correction
+Historical label equality is not an acknowledgment. Loading a known scoped
+journal while read-only preserves its original bytes and draft baseline. Label
+changes during replay do not become live note state. Returning to a divergent
+live label produces conflict review; returning to an actually matching live
+label reconciles only the exact scoped record. An already submitted operation's
+successful acknowledgment still compares the last observed live label, rather
+than a historical label, before advancing a newer draft's baseline.
+
+15/15 mounted production note tests pass (1864.6586ms), including historical
+matching-label remount, same-mounted replay changes, real in-flight acknowledgment
+while historical labels diverge, and safe reconciliation on return to live.
+Two additional browser cases are authored, one per layout, using real-server
+history and native keyboard slider input. They assert editor unmount/remount,
+unchanged original journal bytes, disabled replay editing, live conflict review
+and zero annotation submissions. Browser execution is pending; no census or
+latency acceptance follows from this source correction.
+
 Integrated full Node run: 975/975 passed, zero failures/skips/cancellations,
 6957.6513ms. No final-runtime browser or latency acceptance is claimed here.
