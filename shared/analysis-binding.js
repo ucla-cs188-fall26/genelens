@@ -1,4 +1,5 @@
 import { canonicalInput,sourceReleaseMatches } from './analysis-run.js';
+import {declaredCodonSourceContext} from './optimization-source.js';
 
 export function changedInputFields(previous, next) {
   if (!previous || !next || Array.isArray(next) || typeof next !== 'object') return [];
@@ -41,7 +42,7 @@ export function analysisContextFields(kind) {
   if(kind==='motif')return ['sequence'];
   if(['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind))return ['targets','candidates'];
   if(['primer','multiplex-pcr'].includes(kind))return ['sequence','targets','candidates'];
-  if(kind==='codon')return ['sequence','protein'];
+  if(kind==='codon')return ['sequence','protein','codonSourceContext'];
   return [];
 }
 export function contextRelinkOwnership(ownership={},fields=[],{unpinDataset=false}={}) {
@@ -53,7 +54,7 @@ export function selectedPrimerTarget(sequence, selection) {
   if (!Number.isSafeInteger(selection?.start) || !Number.isSafeInteger(selection?.end) || selection.start < 0 || selection.end <= selection.start || selection.end > length) return null;
   return { id: 'selected-target', start: selection.start, end: selection.end };
 }
-export function codonContextBinding(transcript,ownership={},currentInput=null) {
+export function codonContextBinding(transcript,ownership={},currentInput=null,state=null) {
   // Clearing an inherited opposite input is necessary; inserting an absent
   // empty field is not. The optional draft preserves legacy preparation callers.
   const clearPresent=key=>currentInput&&!Object.hasOwn(currentInput,key)?{}:{[key]:''};
@@ -62,6 +63,11 @@ export function codonContextBinding(transcript,ownership={},currentInput=null) {
   if(transcript?.status==='ready'&&transcript.cds?.length&&transcript.protein?.length&&!transcript.incompleteCodon){
     const code=transcript.transcript?.geneticCode??transcript.geneticCode??null;
     const derived={sequence:transcript.cds,protein:transcript.protein};
+    if(ownership.codonSourceContext!=='user-supplied'){
+      const evidence=declaredCodonSourceContext(transcript,state);
+      if(evidence)derived.codonSourceContext=evidence;
+      else if(currentInput&&Object.hasOwn(currentInput,'codonSourceContext'))derived.codonSourceContext=undefined;
+    }
     if(ownership.geneticCode!=='user-supplied')derived.geneticCode=ownership.translationTable==='user-supplied'?undefined:code;
     return {derived,status:`CDS and translated protein linked to the selected annotated transcript; declared genetic code ${code??'unresolved'}. The current codon optimizer uses Standard code (1); nonstandard or unresolved interpretations cannot pass proposal validation. User-supplied interpretation overrides remain pinned.`};
   }

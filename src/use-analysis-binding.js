@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef,useMemo } from 'react';
 import { api } from './api.js';
 import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding, contextRelinkOwnership, analysisContextFields } from '../shared/analysis-binding.js';
 import { useWorkspaceField } from './use-workspace-field.js';
@@ -18,6 +18,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   try { const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))parameters=parsed; } catch { /* retain unfinished JSON */ }
   const parameterKey = JSON.stringify(['length','step','ampliconMin','ampliconMax','tmMin','tmMax','gcMin','gcMax'].map(key => parameters[key]));
   const codonParameterKey=JSON.stringify([parameters.sequence,parameters.protein,parameters.geneticCode,parameters.translationTable,ownership.sequence,ownership.protein,ownership.geneticCode,ownership.translationTable]);
+  const codonSourceKey=useMemo(()=>kind==='codon'?JSON.stringify([transcript?.origin,transcript?.transcript,transcript?.referenceSegments,transcript?.residues]):null,[kind,transcript?.origin,transcript?.transcript,transcript?.referenceSegments,transcript?.residues]);
   const primer = ['primer','multiplex-pcr'].includes(kind);
   function edit(text, imported = false) {
     try {
@@ -49,7 +50,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       if(ownerRef.current.$dataset==='user-supplied'){setStatus(importedStatus);return;}
       if (!state?.sequence) { setStatus('No working sequence available; manual inputs retained.'); return; }
       if (kind === 'motif') { bind({ sequence: state.sequence }); setStatus('Working sequence linked; choose a compatible motif collection or pattern.'); return; }
-      if(kind==='codon'){const prepared=codonContextBinding(transcript,ownerRef.current,parameters);if(Object.keys(prepared.derived).length)bind(prepared.derived);setStatus(prepared.status);return;}
+      if(kind==='codon'){const prepared=codonContextBinding(transcript,ownerRef.current,parameters,state);if(Object.keys(prepared.derived).length)bind(prepared.derived);setStatus(prepared.status);return;}
       if (['primer','multiplex-pcr'].includes(kind)) {
         if (ownerRef.current.candidates === 'user-supplied' || ownerRef.current.targets === 'user-supplied' || ownerRef.current.sequence === 'user-supplied') { setStatus('User-supplied primer dataset is pinned. Relink context fields to regenerate local candidates.'); return; }
         const target = selectedPrimerTarget(state.sequence, selection);
@@ -76,7 +77,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     }
     prepare().catch(error => finishPreparation('Input preparation failed: ' + error.message));
     return () => { cancelled = true; };
-  }, [workspaceId, kind, state?.sequence, state?.start, state?.chrom,state?.genome,declaredSourceVersion(state||{}),state?.sequenceRevision?.id, primer ? selection?.start : null, primer ? selection?.end : null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.protein:null,kind==='codon'?(transcript?.transcript?.geneticCode??transcript?.geneticCode):null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,relink, enabled]);
+  }, [workspaceId, kind, state?.sequence, state?.start, state?.chrom,state?.genome,declaredSourceVersion(state||{}),state?.sequenceRevision?.id, primer ? selection?.start : null, primer ? selection?.end : null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.protein:null,kind==='codon'?(transcript?.transcript?.geneticCode??transcript?.geneticCode):null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,codonSourceKey,relink, enabled]);
   function reviewPopulation(){setPopulationReview(populationCompatibilityReview(parameters,populationContext));}
   return { ownership, status, edit, link, linkFields, reviewPopulation, populationReadiness:kind==='population-crispr'?populationCompatibilityReadiness(parameters,populationReview,populationContext):null, preparing: status.startsWith('Preparing') };
 }

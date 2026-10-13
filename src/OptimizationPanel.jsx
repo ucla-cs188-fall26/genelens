@@ -15,6 +15,8 @@ import {
 import { tools, examples } from "../shared/examples.js";
 import {syntheticPopulationExample,isSyntheticPopulation} from '../shared/population-readiness.js';
 import {verifiedPopulationSource} from '../shared/population-source.js';
+import {verifiedOptimizationSource} from '../shared/optimization-source.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
 import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
@@ -80,7 +82,8 @@ export default function OptimizationPanel({
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
   const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
   const [authorization, setAuthorization] = useState({trigger:'user'});
-  let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
+  const policyInput=useMemo(()=>{try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))return {kind,input:parsed};}catch{/* Keep invalid draft editable. */}return null;},[input,kind]);
+  const verifiedSourceForDisplay=useMemo(()=>verifiedOptimizationSource(kind,policyInput?.input,state),[kind,policyInput,state.sequence,state.reference,state.genome,state.chrom,state.start,state.sequenceRevision,state.draftMappingUnknown,declaredSourceVersion(state)]);
   const change = (k) => {
     if(k===kind)return;
     importJson.invalidate();importAncestryPanel.invalidate();
@@ -97,13 +100,13 @@ export default function OptimizationPanel({
     setResult(null);
     setRunManifest(null);
     try {
-      const data = JSON.parse(input),synthetic=kind==='population-crispr'&&isSyntheticPopulation(data),populationLinked=kind!=='population-crispr'||verifiedPopulationSource(data,state),
-        source = !populationLinked?null:{ genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
+      const data = JSON.parse(input),synthetic=kind==='population-crispr'&&isSyntheticPopulation(data),sourceLinked=verifiedOptimizationSource(kind,data,state),
+        source = !sourceLinked?null:{ genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
       if(workspaceId){
         const existing=await findOutstandingAnalysis({workspaceId,action:'optimization',provider:'local-optimizer',module:kind,input:data,readSummaries:()=>api(`/workspaces/${workspaceId}/computation-policies`),readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
         if(existing){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(existing.source?{genome:existing.source.assembly,chrom:existing.source.contig,start:existing.source.start0,sequence:existing.source.sequence,reference:existing.source.sequence}:null);return;}
       }
-      manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:populationLinked&&!synthetic&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',valueKind:synthetic?'simulated':'predicted',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
+      manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:sourceLinked&&!synthetic?'sequence':'scenario',valueKind:synthetic?'simulated':'predicted',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
       if(!canSubmit())return;
       setRunManifest(manifest);
       dispatched=true;
@@ -144,7 +147,7 @@ export default function OptimizationPanel({
       }else if(kind==='motif')fields=['sequence'];
       else if(kind==='codon'){
         if(transcript?.status!=='ready'||!transcript.cds)throw new Error('Select a complete annotated coding transcript, or supply an explicit CDS/protein interpretation in JSON. Arbitrary genomic bases are not assumed to be a CDS.');
-        fields=['sequence','protein'];
+        fields=['sequence','protein','codonSourceContext'];
       }else throw new Error('This tool needs structured biological inputs. Edit the example or import a JSON file.');
       binding.linkFields(fields);setInspecting(false);
     } catch (e) {
@@ -206,7 +209,7 @@ export default function OptimizationPanel({
           </fieldset>}
           <p role="status">{binding.status}</p>
           {kind==='population-crispr'&&!readOnly&&<><p role="status" aria-label="Population compatibility readiness">{binding.populationReadiness?.reason}</p>{isSyntheticPopulation(policyInput?.input)&&<p role="status">Declared synthetic population example: simulated compatibility and scores, not genomic placement or measured efficacy. The full dataset is pinned.</p>}<button disabled={mutationBlocked||busy||binding.preparing} onClick={()=>{if(!mutationBlocked&&!busy&&!binding.preparing)binding.reviewPopulation();}}>Confirm compatibility maps for these exact guides</button></>}
-          <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {kind==='population-crispr'&&isSyntheticPopulation(policyInput?.input)?'declared synthetic dataset (not working DNA)':kind==='population-crispr'&&!verifiedPopulationSource(policyInput?.input,state)?'detached population dataset; no verified workspace source':`${state.genome} / ${state.chrom}, working revision ${state.sequenceRevision?.id || 'initial'}`}.</small>
+          <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {kind==='population-crispr'&&isSyntheticPopulation(policyInput?.input)?'declared synthetic dataset (not working DNA)':!verifiedSourceForDisplay?'detached scientific dataset; no verified workspace source':`${state.genome} / ${state.chrom}, working revision ${state.sequenceRevision?.id || 'initial'}`}.</small>
           <div className="inline-actions">
             <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
             {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}

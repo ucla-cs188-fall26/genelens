@@ -1,4 +1,5 @@
 import express from "express";
+import {optimizationExecutionContext} from '../shared/optimization-source.js';
 import './runtime-lineage.js';
 import {executeSolver} from './local-solver-execution.js';
 import http from "node:http";
@@ -797,7 +798,7 @@ app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
   }
   const contextReq=Object.create(req);contextReq.params={id:computation.workspaceId};
   const w=workspace(contextReq);
-  const state=w.state, context={genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,sequenceRevision:state.sequenceRevision,sourceVersion:state.sourceVersion};
+  const context=optimizationExecutionContext(w.state);
   res.json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'optimization',provider:'local-optimizer',input:{kind:req.params.kind,input},context,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:()=>executeSolver(req.params.kind,input)}));
 });
 server.on("upgrade", (req, socket, head) => {

@@ -27,6 +27,27 @@ annotated spliced-CDS linkage must retain sufficient durable mapping evidence,
 including strand, source identity, revision and pinned reference flanks when
 used; do not solve the bug by dropping supported transcript functionality.
 
-Implementation and regression verification are pending. Final browser discovery
+Integration checkpoint: shared verification now covers actual templates, supplied
+guide/primer sites and codon objectives. Annotated CDS input retains an explicit
+validated transcript mapping and literal pinned reference-derived bases; durable
+server contexts retain reference, full edit map and canonical release. Source UI
+uses the same verifier with scientific-only memo dependencies. Imported malformed
+mapping entries are rejected instead of crashing the render path.
+
+Independent root regression initially exposed a real schema mistake: revision
+reference uses start/length, not start/end. That implementation was corrected;
+the positive annotated-spliced-CDS test was not weakened. Focused16/16 passed
+319.4483ms (review3, actual policy routes9, source-release4).
+
+First full Node run on this uncommitted integration:1052/1053 passed,
+9925.4773ms. One older recovery fixture wrongly assumed a protein-only codon
+objective had a genomic source. Its source-release assertions now use a genuinely
+linked matching motif input; an additional assertion requires that standalone
+protein-only recovery remains scenario/source=null. Original failure is recorded,
+not promoted to a pass. After final mounted mapping/memo tests, root full suite
+passes1055/1055, zero failures/skips/cancellations,7608.411ms. Production build
+and final browser checks remain pending; unit evidence is not browser acceptance.
+
+Final browser discovery
 must be regenerated after integration; historical506/119 is not a current-source
 acceptance result. Native latency and external validation remain separate gates.

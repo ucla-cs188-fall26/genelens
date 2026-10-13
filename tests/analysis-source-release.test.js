@@ -25,6 +25,7 @@ test('legacy absent and explicit unknown releases retain compatibility without c
  assert.equal(sourceReleaseMatches({release:1},{sourceManifest:{release:'1'}}),false);assert.equal(sourceReleaseMatches({release:'1'},{sourceVersion:1}),false);
 });
 test('recovered durable sequence runs capture canonical release without rebinding to a later alias/version',async()=>{
- const context={...state,sourceManifest:{release:'v1'}},run=await restoreComputationManifest({id:'durable',workspaceId:'w',action:'optimization',input:{kind:'codon',input:{protein:'MA'}},context,status:'completed',output:{sequence:'ATGGCTTAA'},createdAt:0});
+ const context={...state,sourceManifest:{release:'v1'}},run=await restoreComputationManifest({id:'durable',workspaceId:'w',action:'optimization',input:{kind:'motif',input:{sequence:state.sequence,pattern:'ATG'}},context,status:'completed',output:{hits:[]},createdAt:0});
  assert.equal(run.source.release,'v1');assert.equal(analysisCurrency(run,{...state,sourceVersion:'v1'}),'current');assert.equal(analysisCurrency(run,{...state,sourceManifest:{release:'v2'}}),'stale');
+ const detached=await restoreComputationManifest({id:'standalone',workspaceId:'w',action:'optimization',input:{kind:'codon',input:{protein:'MA'}},context,status:'completed',output:{sequence:'ATGGCT'},createdAt:0});assert.equal(detached.scope,'scenario');assert.equal(detached.source,null,'protein-only objectives must not inherit a source release from unrelated workspace DNA');
 });

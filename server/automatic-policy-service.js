@@ -3,6 +3,7 @@ import {buildAlphaFold3,normalizeSequence} from '../shared/alphafold.js';
 import {tools} from '../shared/examples.js';
 import {computationInputHash} from './computation-policy.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
+import {optimizationExecutionContext} from '../shared/optimization-source.js';
 import {markPreDispatchRejection} from './execution-rejection.js';
 const reject=(message,status=409)=>{throw Object.assign(new Error(message),{status});};
 /** Server-owned execution: no panel lifecycle or mutable draft participates. */
@@ -55,7 +56,7 @@ export function createAutomaticPolicyService({getUser,config,submitAlphaFold,tra
     if(body.action!=='optimization'||!source)return {body};
     const state=workspace.state,revision=sequenceRevision(state);
     if(body.context.workspaceId!==workspace.id||source.genome!==state.genome||source.chrom!==state.chrom||source.start!==state.start||source.sequenceRevision!==revision.id)reject('Declared optimization source no longer matches the workspace identity and sequence revision. Relink the prepared input.',409);
-    return {maxContextBytes:524288,body:{...body,context:{workspaceId:workspace.id,genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,reference:state.reference??null,sequenceRevision:{id:revision.id},sourceVersion:state.sourceVersion??null,ownership:structuredClone(source.ownership??body.context.ownership??null)}}};
+    return {maxContextBytes:524288,body:{...body,context:{workspaceId:workspace.id,...optimizationExecutionContext(state),ownership:structuredClone(source.ownership??body.context.ownership??null)}}};
   }
   function schedule(workspace,policy){
     const key=workspace.id+':'+policy.id;if(pending.has(key))return pending.get(key);
