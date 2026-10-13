@@ -1,6 +1,19 @@
 Frozen runtime 46bda33 census checkpoint, 2026-10-13
 
-This is an interim observation, not full acceptance or a final census result.
+FINAL CHECKPOINT (supersedes the interim execution status below)
+Handle87115 terminal exit1: original490/116 scope completed in21 fresh-server
+partitions. Actual490 single attempts and490 trace attachments;488 passes and
+two failures. Exact discovery verifier:490 unique actual/490 expected identities,
+missing0, extra0, duplicates0, reportErrors0, retries0, skips0, flaky0.
+Root independently reran the fourth-argument verifier: exit1, same two failures.
+Summary: test-results/v4-full-DmNCjANV-46bda33-summary.json.
+Summed partition durations1770017.746ms; this is not an uninterrupted session.
+The original two partition3 failures remain unchanged and retained. No successor
+result is folded into this census. Owned browser/server cleanup confirmed.
+Future fixes are committed separately; their full-suite/build/browser validation
+is pending. Current native quiet performance failure remains separate and open.
+
+The following preserves the original interim observation, not full acceptance.
 Immutable snapshot edc07851277d4d0d9673857d0efed451; production assets
 index-DmNCjANV / GenomeScene-DtgOEHV1. Original scope: 490 cases, 116 files,
 21 fresh-server partitions. Sole browser owner: resizable_windows, handle87115.

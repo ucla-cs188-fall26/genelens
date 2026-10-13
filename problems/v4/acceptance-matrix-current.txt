@@ -5,6 +5,17 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Frozen46bda33 full census is now terminal:490/490 discovered case identities
+executed exactly once;488 actual passes, two failures. Missing/extra/duplicates/
+reportErrors/retries/skips/flaky all0; all490 traces retained. Root independently
+reran exact discovery verifier, exit1. See census-46bda33-progress.txt final
+checkpoint. Rare research failure is frozen Python environment mismatch;
+population-CRISPR failure exposed invalid linked cohort compatibility.
+Future fixes include scoped Python provisioning56b82f1, population35cea9a,
+canonical source releasesba02e82, unique fixturec453670 and pinned context4de3843.
+Targeted tests pass, but future integrated full suite/build/browser remains
+pending; no full-goal completion or native performance acceptance is inferred.
+
 Latest runtime46bda33 includes exact optimizer input exports and viewer legacy
 editor guards. Root Node1020/1020 and build8.19s pass; DmNCjANV/DtgOEHV1.
 Focused browser20/20 unique single passes, exact manifest equality, zero errors/
