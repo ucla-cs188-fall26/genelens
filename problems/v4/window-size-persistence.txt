@@ -58,3 +58,16 @@ anchor transitions, captured drag signs, center resize, external position retent
 and parent subscription rebinding. Parent-only rebind is reusable coverage, not
 proof of a previously observed normal-UI overflow. Browser cases now grow then
 shrink before storing sizes; all six still UNEXECUTED. Syntax checks5/5pass.
+
+Newest bf31562 functional checkpoint supersedes the unexecuted status above:
+Full Node1086/1086passed8159.7911ms; matching production build9.50s terminal0,
+index-m3ya8PpQ/GenomeScene-m_AEQp47. Separate focused browser handle35887
+TERMINAL0 all23/23actual single passes: new persistence6 + existing resize,
+caret/camera/help17. Exact selected manifest23/4files matched with no missing,
+extra, duplicate, retry, skip, flaky or report error; root independently reran
+the fourth-argument verifier terminal0. Duration78115.34912109375ms.
+All23traceZIPs readable1730entries invalid0; evidence preserved under
+D:\BioLens-Verification-Archive\captures\v4-window-m3ya8PpQ-bf31562.
+Owned browser/server cleaned up and process-scoped environment restored.
+Full new-runtime516/122-case census and native/physical performance acceptance
+remain separate pending work; focused23 does not prove them.
