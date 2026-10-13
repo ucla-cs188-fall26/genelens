@@ -28,6 +28,7 @@ import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import {mergeTranscriptDisplayRecords,transcriptSpanSegments} from '../shared/transcript-presentation.js';
 import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplaySegments,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 import SceneInteraction from "./SceneInteraction.jsx";
+import AnnotationIntervalHandles from './AnnotationIntervalHandles.jsx';
 import {PINCH_CONTROL_CLEANUP,ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
@@ -1006,6 +1007,7 @@ export default function GenomeScene(props) {
       )}
       </group>
       <SceneInteraction {...props} sceneLevel={level} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly}/>
+      {level==='sequence'&&<AnnotationIntervalHandles {...props} Html={Html}/>}
       {level==="sequence"&&<SceneAnnotations {...props} Html={Html} onSelect={selectFeature}/>}
       {record&&<SceneRecordCard {...cardPlacementProps(record)} protectSequence={level==='sequence'&&!props.geneView} record={record} position={recordLocation(record,recordPosition.current,recordAnchorCoordinate.current)} Html={Html} candidates={candidates} onChoose={feature=>{setRecord(feature);setCandidates([]);props.onSelect?.(feature);}} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={props.onFocusRecord} onInspect={props.onInspect||props.onSelect}/>}
       {comparisons.slice(0,2).map((item,index)=><SceneRecordCard {...cardPlacementProps(item.record,{genome:item.assembly,chrom:item.chrom})} protectSequence={level==='sequence'&&!props.geneView} key={item.key} record={item.record} position={recordLocation(item.record,item.position,item.anchorCoordinate)} Html={Html} pinned cardIndex={index+1} anchorAvailable={item.assembly===props.state.genome&&item.chrom===props.state.chrom} anchorLabel={`${item.assembly} ${item.chrom}`} onClose={()=>changeComparisons(comparisons.filter(other=>other.key!==item.key))} onFrame={feature=>props.onFocusRecord?.({...feature,genome:item.assembly,chrom:item.chrom})} onInspect={props.onInspect||props.onSelect}/>)}

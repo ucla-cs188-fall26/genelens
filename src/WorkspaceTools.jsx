@@ -3,6 +3,7 @@ import { detectImportFormat } from '../shared/import-detection.js';
 import { createImportContext,customImportBaseline,importReferenceBaseline } from '../shared/import-source-context.js';
 import { parseImportInWorker } from "./parse-import-worker.js";
 import { parseIntervalSelection } from "../shared/selection-input.js";
+import AnnotationIntervalFields from './AnnotationIntervalFields.jsx';
 const annotationCoordinates = annotation => annotation.anchor?.domain === 'reference'
   ? `${annotation.anchor.assembly} ${annotation.anchor.contig}:${annotation.start + 1}–${annotation.end} · Reference`
   : annotation.anchor?.kind === 'boundary' ? `Project boundary ${annotation.start}` : `Project ${annotation.start + 1}–${annotation.end}`;
@@ -80,7 +81,7 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
   </section>;
 }
 
-export function AnnotationManager({ state, range, onAction, onFocus, onError }) {
+export function AnnotationManager({ state, range, onAction, onFocus, onError,chromosomes=[],readOnly=false }) {
   const [query, setQuery] = useState(""), [includeDeleted, setIncludeDeleted] = useState(false);
   const items = [...state.annotations, ...(includeDeleted ? state.deletedAnnotations || [] : [])].filter(a => `${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${annotationCoordinates(a)} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase()));
   const call = (type, payload) => Promise.resolve(onAction(type, payload)).catch(onError);
@@ -90,6 +91,7 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError }) 
     {items.length === 0 && <p>No matching annotations.</p>}
     {items.map(a => <article key={a.id}><button title="Inspect annotation; Ctrl-click to frame" onClick={event => onFocus(a,{zoom:event.ctrlKey})}>{a.label || a.kind || "Annotation"}</button><small>{annotationCoordinates(a)} · {a.status || "open"} · {a.mappingStatus || "anchored"} · {a.author}</small>
       <input aria-label={`Rename annotation ${a.id}`} defaultValue={a.label} maxLength={200} onBlur={e => { if (e.target.value !== a.label) call("updateAnnotation", { id: a.id, label: e.target.value }); }}/>
+      {['highlight','text'].includes(a.kind)&&a.end>a.start&&a.anchor?.kind!=='boundary'&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<AnnotationIntervalFields annotation={a} state={state} chromosomes={chromosomes} readOnly={readOnly} onSave={payload=>onAction('updateAnnotation',payload)} onError={onError}/>}
       <div>{(state.deletedAnnotations || []).some(item => item.id === a.id) ? <button onClick={() => call("restoreAnnotation", { id: a.id, ...(a.mappingStatus === "deleted-target" ? { anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } } : {}) })}>{a.mappingStatus === "deleted-target" ? "Restore at current selection" : "Restore"}</button> : <>
         <button onClick={() => call("updateAnnotation", { id: a.id, status: a.status === "resolved" ? "open" : "resolved" })}>{a.status === "resolved" ? "Reopen" : "Resolve"}</button>
         <button onClick={() => call("updateAnnotation", { id: a.id, hidden: !a.hidden })}>{a.hidden ? "Show" : "Hide"}</button>

@@ -88,6 +88,7 @@ import {useWorkspaceField} from './use-workspace-field.js';
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
 import WindowResize from './WindowResize.jsx';
+import NumericSketchTools from './NumericSketchTools.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
@@ -2141,6 +2142,8 @@ export default function App() {
                           previewBoundary={numericPinBoundary}
                           onPinnedCardsChange={cards => updateView({ pinnedCards: JSON.parse(JSON.stringify(cards)) })}
                           onAnnotationPresentation={(id, presentation) => action("updateAnnotation", { id, presentation }).catch(() => {})}
+                          onUpdateAnnotation={payload=>action('updateAnnotation',payload)}
+                          onAnnotationError={fail}
                           onRemoveAnnotation={id => action("removeAnnotation", { id }).catch(() => {})}
                           onPinPlace={payload => placePin(payload).catch(error => fail(error.message))}
                           onSketchCreate={payload => action("annotation", { kind: "locus-sketch", start: payload.anchor.start, end: payload.anchor.end,
@@ -2233,6 +2236,7 @@ export default function App() {
                   {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
                     <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
                     <label>Color <input aria-label="Locus sketch color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
+                    <NumericSketchTools state={state} view={shownView} range={range} strand={activeStrand} shape={sketchShape} color={color} readOnly={historyIndex!==null||readOnlyProject||!!busy} onCreate={payload=>action('annotation',{kind:'locus-sketch',start:payload.anchor.start,end:payload.anchor.end,label:'Locus sketch',strand:activeStrand,color:payload.style.color,points:payload.points,plane:payload.plane,style:payload.style})} onError={fail}/>
                     <button onClick={() => setModal("annotations")}>Erase or manage strokes</button><button onClick={() => chooseTool("orbit")}>Done</button></div>}
                   {interactionMode === "view-sketch" && <div className="annotation-help">
                     <strong>FREE-FORM PEN</strong><span>Draw anywhere · double-click to type a note · no base snapping</span>
@@ -3082,7 +3086,7 @@ export default function App() {
       </Modal>}
       {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail}/></Modal>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
-      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} onAction={action} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
+      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
         setSelected({...a,start,end,kind:"Annotation"});setPropertiesOpen(true);
         if(!reference)setRange({start:a.start,end:a.end});
