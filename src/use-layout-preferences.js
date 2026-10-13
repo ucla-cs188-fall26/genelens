@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { initialLayoutPreferences, layoutNames, readLocal, splitPresentation, releaseLayoutPointer,mergeArrangement,mayRestoreLayoutFocus } from '../shared/layout-preferences.js';
 
 // The same scene and editors stay mounted; only their containing CSS changes.
@@ -6,7 +6,7 @@ export function useLayoutPreferences(user, legacyView) {
   const [value, setValue] = useState(() => initialLayoutPreferences(null));
   const [pending, setPending] = useState(null), [storageError, setStorageError] = useState('');
   const storageStatus=useRef('');
-  const reportStorage=message=>{if(storageStatus.current===message)return;storageStatus.current=message;setStorageError(message);};
+  const reportStorage=useCallback(message=>{if(storageStatus.current===message)return;storageStatus.current=message;setStorageError(message);},[]);
   const identity = useRef(null), pointers = useRef(new Set()), composing = useRef(false), requested = useRef(null);
   const pointerButtons=useRef(new Map());
   const focusGeneration=useRef(0),focusRequest=useRef(null);
@@ -25,11 +25,11 @@ export function useLayoutPreferences(user, legacyView) {
     try { localStorage.setItem(identity.current,JSON.stringify(next)); }
     catch { reportStorage('Layout preferences cannot be saved on this device.'); }
   }, [user?.id, legacyView]);
-  const save = (next,render=true) => {
+  const save = useCallback((next,render=true) => {
     latest.current = next; if(render)setValue(next);
     try { if(identity.current)localStorage.setItem(identity.current, JSON.stringify(next)); reportStorage(''); }
     catch { reportStorage('Layout preferences cannot be saved on this device.'); }
-  };
+  },[reportStorage]);
   const finish = () => {
     if (!requested.current || pointers.current.size || composing.current) return;
     const layout = requested.current; requested.current = null; setPending(null);
@@ -57,15 +57,13 @@ export function useLayoutPreferences(user, legacyView) {
     focusRequest.current={layout,generation:focusGeneration.current};
     requested.current = layout; setPending(layout); finishRef.current();
   }
-  function setPresentation(patch) {
-    setPresentationForLayout(latest.current.layout,patch);
-  }
-  function setPresentationForLayout(layout,patch) {
+  const setPresentationForLayout=useCallback((layout,patch) => {
     if(!layoutNames.includes(layout))return;
     const current = latest.current, old = current.arrangements[layout];
     const requestedPatch=(typeof patch==='function'?patch(old):patch)??{};
     save({ ...current, arrangements: { ...current.arrangements, [layout]: mergeArrangement(old,requestedPatch) } });
-  }
+  },[save]);
+  const setPresentation=useCallback(patch=>setPresentationForLayout(latest.current.layout,patch),[setPresentationForLayout]);
   const rememberFocus=descriptor=>{const current=latest.current;save({...current,arrangements:{...current.arrangements,[current.layout]:{...current.arrangements[current.layout],lastFocus:descriptor}}},false);};
   const focusPersistence=useRef(rememberFocus);focusPersistence.current=rememberFocus;
   useEffect(()=>{

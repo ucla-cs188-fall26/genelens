@@ -277,6 +277,7 @@ export default function App() {
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
   const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
+  const windowArrangement=useMemo(()=>({layout,presentation,setPresentationForLayout,modal}),[layout,presentation,setPresentationForLayout,modal]);
   const followingRef=useRef(null);followingRef.current=following;
   const dockOpen = !!presentation.dockOpen || graphicsLost || keepDraftDock;
   const propertiesOpen = !!presentation.propertiesOpen;
@@ -1521,7 +1522,7 @@ export default function App() {
       </div>
     ));
   return endPhaseRender(phaseRender,(
-    <WindowArrangementContext.Provider value={{layout,presentation,setPresentationForLayout,modal}}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+    <WindowArrangementContext.Provider value={windowArrangement}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
         <button
           className="mobile-menu"

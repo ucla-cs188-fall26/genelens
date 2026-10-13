@@ -33,3 +33,13 @@ New e2e/v4-window-size-persistence.spec.js has six AUTHORED, UNEXECUTED cases:
 both layouts main six windows; lens/context/dialog; viewport and one-layout reset.
 Each continuity case verifies return/reload from stored preferences rather than
 resetting them in initialization scripts. Actual browser acceptance remains pending.
+
+Follow-up refactor: storage reporting/save and both layout setters now have stable
+callback identity; App memoizes its window-arrangement context by actual layout,
+presentation, setter and modal changes. Unrelated DNA renders no longer create a
+new context value just because these callbacks were recreated. This is redundant
+propagation removal, not demonstrated native latency improvement.
+Actual-hook mounted test1/1passed426.6291ms: five unrelated renders retain both
+setters, sequential updates read latest preferences, an old Studio completion
+cannot overwrite active Immersive, and metadata-only focus writes survive.
+Two affected source syntax checks passed without writing build artifacts.
