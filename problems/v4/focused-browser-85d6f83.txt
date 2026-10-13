@@ -1,0 +1,27 @@
+Frozen85d6f83 corrected-file-choice browser verification
+
+Handle18818 terminal exit1:14 expected unique cases,12 passes/2 failures.
+Exact selected discovery matched:missing0/extra0/duplicates0/reportErrors0.
+Every case had one attempt; retries/skips/flaky0. Duration76405.81ms.
+All14 trace ZIPs streamed successfully:869 entries, invalid0.
+Browser/server cleaned up and process-scoped environment restored.
+
+Evidence root:
+D:\BioLens-Verification-Archive\captures\v4-filechoice-CA9PTCFz-85d6f83
+Actual full discovery506/119 and selected discovery14/2 are retained alongside
+reports, summary, plan and traces. Production assets match frozen85d6f83:
+index-CA9PTCFz, GenomeScene-CM_6-p_-, OptimizationPanel-TFALamC8.
+
+Motif8, AlphaFold2 and ancestry reference-panel2 passed. Both multi-tool cases
+failed after Return to live because the test expected #solver-input while the
+application correctly restored the live History panel. Earlier historical
+readonly/disabled/no-late-import assertions passed. Trace and failure context
+show normal Return-to-live handling and live Version history & replay UI.
+App shownPanel uses the live panel when historyIndex becomes null; opening
+Version history had selected that live panel. This is not proof of a lost draft.
+
+Future fixture explicitly verifies Historical playback is hidden, opens
+Optimization studio normally, then checks exact retained raw draft and unchanged
+scientific state. Original failed attempts remain preserved, not relabeled.
+No runtime change or weakened scientific assertion is justified by this failure.
+Full506 census and native performance acceptance remain unverified on this build.
