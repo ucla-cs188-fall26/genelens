@@ -22,8 +22,10 @@ let canonicalKeyComparator;
 export function canonicalInput(value){
   return JSON.stringify(value,(_,item)=>{
     if(!item||typeof item!=='object'||Array.isArray(item))return item;
-    canonicalKeyComparator ||= new Intl.Collator().compare;
-    return Object.fromEntries(Object.entries(item).sort(([a],[b])=>canonicalKeyComparator(a,b)));
+    return Object.fromEntries(Object.entries(item).sort(([a],[b])=>{
+      canonicalKeyComparator ||= new Intl.Collator().compare;
+      return canonicalKeyComparator(a,b);
+    }));
   });
 }
 export async function inputHash(value){
