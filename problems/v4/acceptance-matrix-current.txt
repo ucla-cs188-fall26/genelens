@@ -5,7 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
-Latest runtimef593c45 fixes imported ancestry sample/panel reload persistence and
+Latest runtime050f1cc implements source-derived readable atlas gene summaries,
+explicit motif collection provenance/connected overlap groups, observed-signal
+pixel minimums preserving zero/missing/value semantics, and3-lane pages with all
+sources reachable. Node947/947 and build7.87s pass; DHIdAh2v/yH1egxOB assets.
+Browser validation pending. See display-readability-integration.txt. Earlier
+readability/AUT13 gaps have implementations, not yet final browser acceptance.
+
+Preceding runtimef593c45 fixes imported ancestry sample/panel reload persistence and
 extends resizing to collection/history/advanced editor/lens/context windows. Lens
 position uses actual size; bottom anchoring and viewport/parent constraints retained.
 Node940/940 and build7.88s pass; index-DA5Is4UB/GenomeScene-C2LWIeL2.
