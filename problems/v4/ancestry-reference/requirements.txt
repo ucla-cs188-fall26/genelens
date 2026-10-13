@@ -1,0 +1,4 @@
+# Must match the bundled model validation's numerical dependency versions.
+# No training stack or external user-genotype service is required.
+numpy==2.4.3
+scikit-learn==1.9.1

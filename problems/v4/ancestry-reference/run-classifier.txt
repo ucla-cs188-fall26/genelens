@@ -1,0 +1,31 @@
+Run the bundled reference-group classifier (no user training)
+
+From the repository root, in PowerShell:
+  py -3.13 -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -r problems/v4/ancestry-reference/requirements.txt
+  npm ci
+  npm run dev
+
+If .venv already exists, omit its creation. The server automatically uses it.
+Alternatively BIOLENS_PYTHON may point to a compatible existing interpreter.
+Linux/macOS: python3 -m venv .venv, then use .venv/bin/python for pip.
+The model rejects differing NumPy/scikit-learn versions rather than silently
+changing its numerical behavior. Installing packages is a user setup action;
+these instructions do not automatically modify an existing environment.
+
+In the app choose Human (GRCh37), import explicitly declared GRCh37 genotypes,
+open Optimization studio, and choose Genetic ancestry classifier. Choose the
+sample, review QC, prepare the input, then run explicitly. The classifier needs
+at least90% of its23,770 marker calls, including reference-homozygous calls.
+A variant-only VCF commonly lacks this coverage; missing calls are NOT imputed
+as reference homozygotes. Wrong builds or mismatched alleles return UNKNOWN.
+Do not relabel GRCh38 data as GRCh37; this is not a liftover operation.
+
+Output is a reference-group label and assigned-class confidence, NOT ancestry
+percentages, ethnicity, genealogy or a clinical result. Internal validation
+does not establish accuracy for every population. User genotypes remain in the
+local server; no external DNA submission is required by this classifier.
+
+Implementation verification is ongoing. The initial browser run failed before
+inference and is preserved; the corrected successor has not yet passed browser
+acceptance at this setup-document checkpoint.
