@@ -53,7 +53,9 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: automatic scene subs
    else {await expect.poll(()=>count()).toBeGreaterThan(0);baselines.set(active,await count());}
    const baseline=await count(`${cycle}-${active}-collapsed`);
    await expand.selectOption('automatic-guides');
-   await expect(reset).toBeVisible();await expect.poll(()=>count()).toBeGreaterThan(baseline);
+   await expect(reset).toBeVisible();
+   await expect(page.getByRole('group',{name:'3D evidence layer browser',exact:true}).getByRole('status')).toContainText('3 of');
+   await expect.poll(()=>count()).toBe(baseline);
    const expanded=await count(`${cycle}-${active}-expanded`);
   preflight=await canvas.evaluate((node,length)=>{
    const candidates=window.scenePublicationWorker.latest?.guides||[],attempts=[];

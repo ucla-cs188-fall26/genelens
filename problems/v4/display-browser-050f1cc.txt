@@ -1,0 +1,23 @@
+Original display integration browser run18209 on frozen050f1cc/snapshot
+205ca122c9a14286af5e394888bd53cb, DHIdAh2v/yH1egxOB. Terminal report exists,
+no owned test runner/server remains. Agent capacity interruption did not justify
+restarting the workload. Root audited saved report and process state.
+22cases/18pass/4nonpass,217,695.25ms, each oneattempt, reporterrors/skips/flaky0.
+Report test-results/v4-lanes-050f1cc-report.json, traces preserved.
+Atlas6/motif6/transcriptpicking4/sharedscales2 pass. Lane paging/lifecycle not accepted.
+
+Failures: both automatic lifecycle cases expected additional subscribers after
+pinning a fourth expanded source; actual7->7 with new bounded3-lane replacement.
+Test now requires matching bounded count, visible3ofN, actual identified guide
+raycast+tooltip positive preflight, exact tooltip increments/returns and finalzero
+unchanged. This updates obsolete unbounded premise, not retention/leak assertions.
+Studio lane priority expected12,10,7 but HTML root insertion order yielded7,10,12;
+test now sorts actual projected label screenY and retains exact expected priority,
+complete13-source traversal, bounded3/page, reset and document invariants.
+Immersive timeout is a REAL UI defect: trace1-trace.trace repeatedly records
+viewer-toolbar intercepting Next button. Controls now position below actual toolbar
+relative to canvas, resize height to available canvas; no forced click/test bypass.
+
+Post-fix Node947/947 pass6162.7775ms, build8.29s assets
+index-QLx8IHWC/GenomeScene-Dylo77kM. Follow-up browser pending; no final fullcensus,
+AC42/longsession/device/usability/external acceptance claim.

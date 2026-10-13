@@ -101,10 +101,16 @@ function CollapsedEvidenceOption({track}){const element=useAutomaticDOMGate(trac
 function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const [pinned,setPinned]=useState([]);
   const [navigation,setNavigation]=useState({page:0,selectedTrack:null});
-  const {camera}=useThree(),controls=useRef(),direction=useMemo(()=>new THREE.Vector3(),[]);
+  const {camera,gl}=useThree(),controls=useRef(),screenPanel=useRef(),direction=useMemo(()=>new THREE.Vector3(),[]);
+  const placeControls=useCallback(node=>{
+    if(!node)return;
+    const bounds=gl.domElement.getBoundingClientRect(),toolbar=gl.domElement.closest('.scene')?.querySelector('.viewer-toolbar')?.getBoundingClientRect();
+    const top=Math.max(8,toolbar?toolbar.bottom-bounds.top+8:8);
+    node.style.top=`${top}px`;node.style.maxHeight=`${Math.max(44,Math.min(bounds.height*.35,bounds.height-top-24))}px`;
+  },[gl]);
   // Html still checks whether its world anchor is behind the camera. Keep only
   // this screen control's anchor in front; never move the user's camera/data.
-  useFrame(()=>{if(!controls.current)return;camera.getWorldPosition(controls.current.position);controls.current.position.add(camera.getWorldDirection(direction));controls.current.parent?.worldToLocal(controls.current.position);controls.current.updateMatrixWorld();});
+  useFrame(()=>{placeControls(screenPanel.current);if(!controls.current)return;camera.getWorldPosition(controls.current.position);controls.current.position.add(camera.getWorldDirection(direction));controls.current.parent?.worldToLocal(controls.current.position);controls.current.updateMatrixWorld();});
   const scaled=useMemo(()=>{
     // Automatic axes are independent. Explicit comparison commands persist
     // validated scaleLock values; matching names/units do not request sharing.
@@ -116,7 +122,7 @@ function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,m
   const go=index=>setNavigation({page:index,selectedTrack});
   return <group>
     {expanded.map((track,row)=><EvidenceLane key={track.id} track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>)}
-    {(collapsed.length>0||pinned.length>0)&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div className="scene-user" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
+    {(collapsed.length>0||pinned.length>0)&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div ref={node=>{screenPanel.current=node;placeControls(node);}} className="scene-user" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
       <div role="status">{expanded.length} of {scaled.length} evidence layers shown in 3D · page {page.page+1} of {page.pageCount}</div>
       <div><button aria-label="Previous 3D evidence layers" disabled={page.page===0} onClick={()=>go(page.page-1)}>Previous</button> <button aria-label="Next 3D evidence layers" disabled={page.page===page.pageCount-1} onClick={()=>go(page.page+1)}>Next</button></div>
       {collapsed.length>0&&<><select aria-label="Expand summarized evidence layer" value="" onChange={event=>{const track=collapsed.find(track=>track.id===event.target.value);if(track&&automaticGateCurrent(track[AUTOMATIC_PRESENTATION_GATE])){setPinned(current=>[...current.filter(id=>id!==track.id),track.id]);go(0);}}}><option value="">Pin a layer on the first page</option>{collapsed.map(track=><CollapsedEvidenceOption key={track.id} track={track}/>)}</select><details><summary>{collapsed.length} additional layer summaries</summary>{collapsed.map(track=><CollapsedEvidenceLabel key={track.id} track={track}/>)}</details></>}

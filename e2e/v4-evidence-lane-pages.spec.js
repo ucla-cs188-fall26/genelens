@@ -18,18 +18,19 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: every evidence sourc
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
   const controls=page.getByRole('group',{name:'3D evidence layer browser',exact:true}),labels=page.locator('.scene span').filter({hasText:/^custom · Source \d+ · 1 observed records/});
   await expect(controls).toBeVisible();const before=JSON.stringify(work.state),events=work.events.length,visited=[];
+  const visibleOrder=()=>labels.evaluateAll(nodes=>nodes.map(node=>({y:node.getBoundingClientRect().top,id:Number(node.textContent.match(/Source (\d+)/)[1])})).sort((a,b)=>a.y-b.y).map(item=>item.id));
   for(let index=0;index<5;index++){
     const count=Math.min(3,13-index*3);await expect(labels).toHaveCount(count);await expect(controls.getByRole('status')).toHaveText(`${count} of 13 evidence layers shown in 3D · page ${index+1} of 5`);
-    visited.push(...(await labels.allTextContents()).map(text=>Number(text.match(/Source (\d+)/)[1])));
+    visited.push(...await visibleOrder());
     if(index<4)await controls.getByRole('button',{name:'Next 3D evidence layers',exact:true}).click();
   }
   expect(visited).toEqual(Array.from({length:13},(_,index)=>index));
   await expect(controls.getByRole('button',{name:'Next 3D evidence layers',exact:true})).toBeDisabled();
   const expand=controls.getByRole('combobox',{name:'Expand summarized evidence layer',exact:true});
   for(const id of ['lane-4','lane-7','lane-10','lane-12']){await expand.selectOption(id);await expect(labels).toHaveCount(3);await expect(controls.getByRole('status')).toHaveText('3 of 13 evidence layers shown in 3D · page 1 of 5');}
-  expect((await labels.allTextContents()).map(text=>Number(text.match(/Source (\d+)/)[1]))).toEqual([12,10,7]);
+  expect(await visibleOrder()).toEqual([12,10,7]);
   await controls.getByRole('button',{name:'Reset to three expanded layers',exact:true}).click();
-  expect((await labels.allTextContents()).map(text=>Number(text.match(/Source (\d+)/)[1]))).toEqual([0,1,2]);
+  expect(await visibleOrder()).toEqual([0,1,2]);
   const box=await controls.boundingBox();expect(box.x).toBeGreaterThanOrEqual(0);expect(box.y).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(1440);expect(box.y+box.height).toBeLessThanOrEqual(1000);
   expect(JSON.stringify(work.state)).toBe(before);expect(work.events.length).toBe(events);expect(errors).toEqual([]);
 });
