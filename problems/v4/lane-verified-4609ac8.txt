@@ -1,0 +1,17 @@
+Frozen4609ac8 browser73036 terminal0 on snapshotdf174253aff84313a72c81ef4caac2e9,
+Cr4i-q3x/CFfM5BTG assets. Exact4cases across2files, each expectedpassed/exactly
+onepassed attempt; errors/retries/skips/flaky/unexpected0,46,755.151ms,4traces.
+Root independently enumerated cases and inspected lifecycle attachments. Report
+test-results/v4-lanes-4609ac8-report.json; owned browser/server cleanup confirmed.
+
+Both layouts traverse all13sources with at most3lanes, preserve spatial newestpin
+priority/reset/document state, normalpagingclicks unobstructed. Both initiallayout
+lifecycle cases complete four cycles each,20samples each, actual identifiedguide
+raycast+tooltip preflight, exactmatchingbaseline/tooltip increment/return and
+finalautomaticScene subscribers0. No heap/all-session/no-leak certification implied.
+
+Prior050f1cc18/22,148f2651/4,337cfc82/4 original failures/traces remain preserved.
+Current finite lane/resource requirement coverage accepted; final entire-runtime
+browser census, strictAC42 and externaldevice/usability/AF3 gates remain open.
+Next one quiet native40/schema100 pair, original protocol/order/firstsamples and
+thresholds unchanged, diagnostics off; no current runtime timing verdict yet.
