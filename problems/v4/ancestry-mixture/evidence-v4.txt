@@ -1,0 +1,70 @@
+Independent numerical polishing and CAL-only resource pilot, 2026-10-13
+
+Resource pilot authored/executed BEFORE subsequent native timing hold. No
+execution permitted during that hold; future200suite is author-only until GO.
+
+NEW pilot-calibration.py/test-pilot-calibration.py. Frozen2cases, seed20261014:
+1. TRAINfrequency modelgeneratedBinomial2 withAFR/EUR .5/.5 coefficients.
+2. CALdonor syntheticdiploid16retained-marker blocks alternatingAFR/EUR,
+   chromosomebounded; truth exactdonor-origin retained-marker fractions.
+Unphased dosageblocks are not an actual phased recombination/genealogy model.
+FinalTEST rows never selected as donors, frequencyfit or validation outcomes.
+TRAINobserved allelecounts use explicit Jeffreys(.5,.5) pseudocount smoothing;
+validstrictinterior frequencies are not obtained by hidden invalidinputclipping.
+Jointreference bootstrap samples TRAINindividuals withinall26populations;
+one/family selection frozen. Jointmarkerbootstrap samples contiguous128marker
+blocks within EACHchromosome, sample/frequency masks together.10replicates/case.
+These intervals are uncalibrated resource-pilot output, not accepted95%coverage.
+
+Actualinitialpilotv1, calibration-resource-pilot-v1.json, preserved unchanged:
+MODELpointoptimized with componentabsAFR/EURerrors .024183677.
+MOSAICpointUNKNOWN strictsimplexdual-gap6.5552282e-6 exceeded1e-7 despite
+SLSQPsuccess.3/10MODEL and5/10MOSAIC bootstrapfits rejected; respective gaps
+3.148e-7..4.956e-6 and3.778e-7..1.269e-5. No unsuccessfulfit used as coefficient.
+Firstpoint/replicateerrors were not 'fixed' by raising tolerance or discarding
+inputcases. A solver's objective-change convergence did not establish KKT.
+
+Approved numerical remedy:
+Independent feasible pairwise-coordinate exact convex1D line-search polishing.
+Choose activehighest-gradient donor andlowest-gradient receiver; retain simplex,
+solve directionalgradient monotonezero by50bisections or takeboundary transfer.
+Atmost300polishingsteps; originalfailed/cappedSLSQP never upgraded by polishing.
+Original1e-7simplexdual-gap/feasibility gates retained. This changes numerical
+optimization, not data, modelbasis, statisticalthresholds or claimedconfidence.
+Addedindependent3componentoracle: allhets expectedp=.5 at2markers, uniqueq from
+explicit3x3linear system; polishedq agrees<=1e-6 anddual-gap<=1e-7.
+Actual9/9solverfixturespass0.012s; priorgradient/K2/missing/degenerate/type/cap
+negativecases retained. Pilotchromosomeblockcoveragefixture1/1pass0.001s.
+
+ActualrerunNEW calibration-resource-pilot-v2.json (v1 unchanged):
+MODELpointAFR/EURabs .024183677;0/10replicatefailures,
+meanreplicate .017061980s, caseelapsed .174143600s.
+MOSAICpointAFRabs .033877377, AMRabs .063082357 (knowntruth0),
+EURabs .029204980, EAS/SAS0;0/10replicatefailures,
+meanreplicate .017960220s, caseelapsed .188348800s.
+Combinedsolverfixture+pilot shell3.982979s exit0, allscopedthreadvarsrestored.
+Naive200replicatepercase extrapolation3.4/3.6s is a conditionalresourceestimate,
+not a measurement, wallclockguarantee or fullvalidation-budgetestimate.
+
+Substantivecounterexample preserved:
+MOSAICsinglecase AMR error .06308 exceeds .05individualcomponenterror.
+Approved .05 criterion is aggregate percomponentMAE on predeclaredknownmosaics,
+not onecase; this does NOT prematurely declare entireunrunvalidationfailed.
+Neither does it permit smoothing/changingbasis/LDcutoff/validationcases after
+TESTresults. Compositecentroids and retainedmarker/popsampling differences can
+affect donor-origin recovery; this pilot is evidence to validate, not UIpercentages.
+
+ProspectiveCALsuite author-only under hold:
+Fivecorners +10pairs times(.25,.5,.75)+5declaredfull5componentvectors =40cases.
+Modelgenerated and CALdiploidblockmosaic modes, independentpercase seeds.
+Baseline andexact10%positiveQC, exact25%negativeQC; no droppingunknowns when
+scoring positiveknownmixtures. Rootapprovedtargets remain componentMAE<=.05,
+95%marginalintervalcoverage>=.90, unidentifiablefixtureUNKNOWN100%.
+Atleast200reference+chromosomeblock replicates perpositivecase/condition only
+after explicitresourceGO.80baselinecases alone16,000replicates plausiblyminutes;
+2casepilot cannot establishfullcost or statisticaladequacy. CALthresholds frozen
+beforeanyfinalTESTevaluation, finalTESTuntoucheduntil separateauthorization.
+
+All artifacts remain experiments, validatedModel=false. No runtime adapter,
+percentage UI, clinical/global ancestry certification, native-latency claim,
+full200execution or finalTESTevaluation completed by this checkpoint.

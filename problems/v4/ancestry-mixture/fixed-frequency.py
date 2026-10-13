@@ -24,6 +24,38 @@ def objective_gradient(q, f, d):
     return float(objective), gradient
 
 
+def polish(q, f, d, tolerance, maximum_steps=300):
+    """Feasible convex pairwise exact line search, retaining the original KKT gate."""
+    q = np.maximum(q, 0)
+    q = q/q.sum()
+    for step in range(maximum_steps):
+        _, gradient = objective_gradient(q, f, d)
+        if q@gradient-gradient.min() <= tolerance:
+            return q, step
+        donor = int(np.flatnonzero(q > 0)[np.argmax(gradient[q > 0])])
+        receiver = int(np.argmin(gradient))
+        direction = f[receiver]-f[donor]
+        p = q@f
+        def derivative(amount):
+            probability = p+amount*direction
+            return direction@((2-d)/(1-probability)-d/probability)
+        upper = q[donor]
+        if derivative(upper) <= 0:
+            amount = upper
+        else:
+            lower = 0.
+            for _ in range(50):
+                middle = (lower+upper)/2
+                if derivative(middle) < 0:
+                    lower = middle
+                else:
+                    upper = middle
+            amount = (lower+upper)/2
+        q[donor] -= amount
+        q[receiver] += amount
+    return q, maximum_steps
+
+
 def fit(frequencies, dosages, max_iterations=1000, tolerance=1e-7):
     """Return optimizer evidence; rank/convergence failures NEVER return percentages."""
     f, d, observed = inputs(frequencies, dosages)
@@ -40,6 +72,10 @@ def fit(frequencies, dosages, max_iterations=1000, tolerance=1e-7):
                                     'jac': lambda q: np.ones(len(f))}],
                       options={'maxiter': max_iterations, 'ftol': 1e-12})
     q = result.x
+    polishing_steps = 0
+    # Do not turn an explicitly failed/capped optimizer into a successful fit.
+    if result.success and np.min(q) >= -1e-10 and abs(q.sum()-1) <= 1e-9:
+        q, polishing_steps = polish(q, f, d, tolerance)
     value, gradient = objective_gradient(q, f, d)
     # Frank-Wolfe simplex dual gap bounds objective suboptimality for this convex model.
     gap = max(0., float(q @ gradient-gradient.min()))
@@ -50,6 +86,7 @@ def fit(frequencies, dosages, max_iterations=1000, tolerance=1e-7):
             'coefficients': q.tolist() if accepted else None, 'observedMarkers': int(observed.sum()),
             'objective': value, 'simplexDualGap': gap, 'iterations': int(result.nit),
             'solverMessage': str(result.message), 'contrastRank': rank,
+            'polishingSteps': polishing_steps,
             'validatedModel': False, 'interpretation': 'Fixed reference-component coefficients; not genealogical ancestry'}
 
 

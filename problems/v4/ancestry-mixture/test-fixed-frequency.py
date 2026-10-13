@@ -30,6 +30,14 @@ class SolverTests(unittest.TestCase):
         np.testing.assert_allclose(result['coefficients'], [1, 0], atol=1e-7)
         self.assertEqual(result['observedMarkers'], 2)
 
+    def test_pairwise_polish_exact_multicomponent_oracle_without_relaxing_kkt(self):
+        f = np.array([[.1, .2], [.8, .3], [.4, .9]])
+        expected = np.linalg.solve(np.vstack((f.T, np.ones(3))), [.5, .5, 1])
+        q, _ = fixed.polish(np.array([.98, .01, .01]), f, np.array([1., 1.]), 1e-7)
+        np.testing.assert_allclose(q, expected, atol=1e-6)
+        _, gradient = fixed.objective_gradient(q, f, np.array([1., 1.]))
+        self.assertLessEqual(q@gradient-gradient.min(), 1e-7)
+
     def test_degenerate_mask_returns_unknown(self):
         result = fixed.fit([[.2, .3], [.2, .8]], [1, 3])
         self.assertEqual(result['reason'], 'unidentifiable-frequency-basis')
