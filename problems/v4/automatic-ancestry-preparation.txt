@@ -1,0 +1,40 @@
+Automatic genotype recognition and ancestry preparation
+
+Specification scope: v4 AUT13 provides automatic versioned motif detection;
+AUT19 prepares tool inputs from justified structured data without inventing
+scientific measurements. v2 section 14.2 preserves ancestry as a later module
+requiring suitable genotypes, a declared reference panel, QC and a validated
+model. The current population likelihood method is exploratory and is not
+an admixture or personal ancestry percentage estimator.
+
+The ancestry tool now discovers enabled imported VCF sample records and offers
+an explicit sample selector and versioned reference-panel import. Preparation
+updates as those inputs change. A separate button binds the reviewed model;
+the user still launches computation through the existing execution policy.
+Population frequencies are not synthesized from a sequence or gene selection.
+
+Panel schema: biolens-ancestry-panel/1, id, version, assembly, source,
+markerPolicy; markers contain id, chrom, zero-based start, reference, alternate;
+populations contain name and frequencies keyed by marker id. Frequencies count
+the declared ALT allele. The user declares pruning/QC and data provenance.
+The UI includes a synthetic structural illustration, not a reference dataset.
+
+Matching requires assembly, contig, position and literal REF/ALT agreement,
+complete diploid 0/1 genotypes, VCF PASS, and immutable source version. Known
+baseline mismatch is excluded. No strand flip, liftover, sample inference or
+allele-frequency complement occurs. Identical duplicate genotypes count once;
+conflicting genotypes exclude that marker. Missing panel markers are counted,
+and matched markers plus source hashes and QC counts are retained in the
+prepared input and existing run manifest. Unevaluated baseline checks remain
+explicit in marker provenance; matching to a panel does not prove that the
+panel is representative or statistically validated.
+
+Focused evidence: node --test tests/ancestry-input.test.js
+tests/optimization.test.js: 39/39 passed, 986.072 ms. Actual VCF parsing feeds
+cross-chromosome dosage tests; exclusions, duplicate/conflict behavior and
+panel schema validation are covered. OptimizationPanel JSX transform passed.
+No browser, build, or full-suite evidence is claimed here.
+
+Still open: validated admixture estimation, an appropriate representative
+reference dataset and marker ascertainment/relatedness/model checks. Current
+relative likelihoods must never be relabeled ancestry percentages.

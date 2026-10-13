@@ -1,0 +1,33 @@
+Notes integration: genome genes, overlay continuity/tooltips, window resizing,
+automatic genotype recognition for ancestry input preparation.
+
+Actual reference gene intervals are loaded only with atlas mounted, two requests
+at a time, source/chromosome/size validated, invalid intervals rejected, stale
+requests aborted/ignored. Per-chromosome loading/unavailable/partial coverage shown.
+Bands use gene identity colors and preserve chromosome wheel/pinch ownership.
+
+Overlay close-zoom source audit found useEvidenceTracks rendered empty waiting rows
+and discarded exact active pages on any viewport-key change. Existing fetched pages
+now survive overlapping viewport changes via exact owner/source/chromosome tile keys;
+render can peek without changing dormant-cache recency. Unavailable pages retain
+loading/partial semantics. Mounted actual hook test includes close zoom before any
+timer, oversized uncached pages, no redundant refetch, cancellation and owner/source
+isolation. Source change never borrows unrelated rows. This fixes a demonstrated
+retrieval flicker; additional camera/projection disappearance needs browser checks.
+
+3D hover now includes track label, coordinates, strand, value/units, source and
+description. 2D track records provide native SVG hover titles with source/value.
+Window resize controls support pointer/touch/arrows; tool/property widths use existing
+per-layout persistence. Modal/automatic window sizes are local presentation.
+
+Automatic motifs already refresh active project/reference scopes with worker-backed
+collection-aware scans; custom sequence requires an explicit compatible collection.
+Ancestry UI now recognizes imported diploid genotype samples across contigs, matches
+explicit REF/ALT/assembly to a declared frequency panel, reports exclusions/provenance,
+and prepares reviewed inputs. It does not turn likelihoods into admixture percentages.
+No validated admixture model or reference panel has been supplied by this feature.
+
+Full Node936/936 pass8913.2731ms before final atlas snapshot identity tightening.
+Post-tightening mounted atlas/retrieval2/2 pass197.362ms. Final build8.23s passes:
+index-Bf_076fr / GenomeScene-uoWvgI55 / OptimizationPanel-jwMxDtMF.
+Browser validation pending; full goal/AC42/external-device/usability gates remain open.

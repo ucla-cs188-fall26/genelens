@@ -1,0 +1,17 @@
+Resizable windows (specs/notes.txt)
+
+Added a shared WindowResize control to dialogs, automatic context, tool drawers,
+and properties in both layouts. Drag supports pointer capture (including touch).
+Arrow keys resize by 10 pixels; Shift+arrow keys resize by 40 pixels. Width and
+height are bounded to the visible viewport. Right-anchored panels expand left.
+Properties and tools retain width using existing per-layout presentation storage;
+layout changes reset temporary heights. Dialog and automatic-context sizes last
+while their mounted window remains open. No scientific/document action is sent.
+
+Existing arrangement width inputs remain available, and sequence textareas already
+support vertical resizing. This change does not replace the sequence dock's
+existing presentation height settings.
+
+Authored e2e/v4-layout.spec.js case covers keyboard, pointer, reload persistence,
+layout isolation, dialog resizing, and exact unchanged document/events.
+JSX parsing verified with esbuild transform. Browser execution belongs to root.

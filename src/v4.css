@@ -1,4 +1,8 @@
 .layout-switch { display:inline-flex; flex-shrink:0; gap:2px; padding:2px; border:1px solid var(--border); border-radius:5px; }
+.studio-app .window-resize { position:sticky; top:0; display:block; margin-left:auto; width:44px; min-height:44px; padding:2px; z-index:2; cursor:nwse-resize; touch-action:none; background:var(--panel,#303238); border:1px solid var(--border); }
+.studio-app .window-resize-left { margin-left:0; margin-right:auto; cursor:nesw-resize; }
+.studio-app .window-resize:focus-visible { outline:2px solid var(--studio-accent,#8bd6ff); outline-offset:2px; }
+.studio-app :is(.modal,.tool-drawer,.automation-panel,.inspector) { box-sizing:border-box; max-width:calc(100vw - 16px); }
 .layout-switch button { min-width:58px; }
 .layout-pending { position:fixed; top:42px; left:50%; transform:translateX(-50%); z-index:90; background:#303238; padding:8px; border:1px solid #a78353; }
 .studio-app.layout-immersive .studio-modebar { position:absolute; top:44px; left:50%; transform:translateX(-50%); z-index:10; border:1px solid #555a65; border-radius:8px; width:max-content; max-width:calc(100% - 125px); background:#303238e8; }
@@ -22,6 +26,7 @@
 [aria-label="Evidence source catalog"] fieldset { margin:12px 0; }
 [aria-label="Evidence source catalog"] label { display:block; margin:6px 0; }
 @media(max-width:760px) {
+  .studio-app.spec2-app .tool-drawer { left:auto; width:min(var(--tools-width,650px),calc(100% - 55px)); }
   /* Layout choice adds a third row on narrow screens. A fixed-height,
      vertically centered header clips the first menu row above the viewport. */
   .studio-app.spec2-app .topbar { gap:5px; padding:4px 5px; flex-wrap:wrap; height:auto; min-height:80px; align-content:flex-start; flex-shrink:0; }

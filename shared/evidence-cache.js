@@ -17,6 +17,10 @@ export class EvidenceCache {
     return entry.value;
   }
 
+  // Presentation may inspect already fetched pages during a viewport render
+  // without mutating cache recency before React commits that viewport.
+  peek(key) { return this.entries.get(key)?.value; }
+
   set(key, value) {
     this.delete(key);
     let serialized;

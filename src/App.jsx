@@ -87,6 +87,7 @@ import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import {useWorkspaceField} from './use-workspace-field.js';
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
+import WindowResize from './WindowResize.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
@@ -158,6 +159,7 @@ function Modal({ title, onClose, children }) {
           </button>
         </div>
         {children}
+        <WindowResize label={title} minWidth={280}/>
       </section>
     </div>
   );
@@ -1660,6 +1662,7 @@ export default function App() {
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
+          <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>setAutomationOpen(false)}>×</button></header>
           <AutomaticAnalysis layout={layout} enabled={historyIndex===null} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
@@ -1882,6 +1885,7 @@ export default function App() {
             </div>
           )}
           <div className="tool-drawer" hidden={!toolOpen}>
+            <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight resetKey={layout} persistedWidth={presentation.panelWidths?.tools} onResize={({width})=>setPresentation(old=>({panelWidths:{...old.panelWidths,tools:width}}))}/>
             <button className="tool-drawer-close" aria-label="Close tool panel" onClick={() => { setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}><X size={18} /> Return to 3D</button>
           {shownPanel === "alphafold" ? (
             <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
@@ -1933,6 +1937,7 @@ export default function App() {
             >
               <OptimizationPanel replayRevision={historyIndex}
                 state={historyIndex===null?work.state:state} workspaceId={work.id} selection={range} readOnly={historyIndex!==null}
+                importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]}
                 transcript={compatibleTranscript}
                 onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal}
                 onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
@@ -2700,6 +2705,7 @@ export default function App() {
                 ) : null}
               </div>
               <aside className={"inspector" + (propertiesOpen ? " open" : "") + (selected ? " has-selection" : "")}>
+                <WindowResize label="properties" maxWidth={600} anchoredRight resetKey={layout} persistedWidth={presentation.panelWidths?.inspector} onResize={({width})=>setPresentation(old=>({panelWidths:{...old.panelWidths,inspector:width}}))}/>
                 <div className="panel-header">
                   <h3>
                     <MousePointer2 size={15} />

@@ -9,6 +9,8 @@ import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
 import { Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import Line from './StableLine.jsx';
+import AtlasGeneBands from './AtlasGeneBands.jsx';
+import {useAtlasGenes} from './use-atlas-genes.js';
 import {useReducedMotion} from './use-reduced-motion.js';
 import {settleMotionTransition} from '../shared/reduced-motion-store.js';
 import * as THREE from "three";
@@ -334,7 +336,7 @@ function TrackInstancesContent({ track, row, min, max, center, span, onSelect, o
     onPointerOver={event=>{
       if(!automaticGateCurrent(gate))return;
       event.stopPropagation();const feature=track.features[event.instanceId];
-      if(feature&&automaticGateCurrent(gate))onHover({...feature,kind:feature.kind||track.kind,track:track.id,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})});
+      if(feature&&automaticGateCurrent(gate))onHover({...feature,kind:feature.kind||track.kind,track:track.id,trackLabel:track.label||track.id,source:track.source,units:track.units,signal:track.signal,description:feature.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})});
     }} onPointerOut={()=>{if(automaticGateCurrent(gate))onHover(null);}}
     onClick={event=>{
       if(!automaticGateCurrent(gate))return;
@@ -676,6 +678,7 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocu
   const cs = [...available].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0, 32),
     maximum = Math.max(...cs.map((c) => c.size), 1);
   const columns=8, rows=Math.ceil(cs.length/columns);
+  const atlasGenes=useAtlasGenes(state.genome,cs);
   return (
     <group>
       {cs.map((c, i) => {
@@ -711,14 +714,15 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocu
               />
             </mesh>
             {/* Keep tiny contigs selectable without exaggerating their rendered length. */}
-            <mesh position={[0,0,.8]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2}}}>
+            {atlasGenes[c.name]?.overview?.genes?.length>0&&<group position={[0,(3-height)/2,0]}><AtlasGeneBands overview={atlasGenes[c.name].overview} chromosome={c} height={height} radius={radius} onHover={onHover} onSelect={onSelect} onChromosome={onChromosome}/></group>}
+            <mesh position={[0,0,-.8]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2}}}>
               <boxGeometry args={[1.2,4.3,.1]}/>
               <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
             </mesh>
             <ReferenceHighlightMarks state={state} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,.85]} onSelect={onSelect} onFocusRecord={onFocusRecord}/>
             {interactionMode==="highlight"&&!readOnly&&<ReferenceHighlightSurface genome={state.genome} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,1]} onReferenceHighlight={onReferenceHighlight}/>}
             <Html position={[0, -2.05, 0]} center style={{ color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center", whiteSpace:"nowrap" }}>
-              <button aria-label={`Select ${c.name}`} title="Click to inspect; Ctrl-click or scroll in to open chromosome" onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer",padding:"3px 7px"}}><strong>{c.name.replace("chr", "")}</strong><br/><span style={{fontSize:12,opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span></button>
+              <button aria-label={`Select ${c.name}`} title="Click to inspect; Ctrl-click or scroll in to open chromosome" onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer",padding:"3px 7px"}}><strong>{c.name.replace("chr", "")}</strong><br/><span style={{fontSize:12,opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><br/><span style={{fontSize:10,opacity:.8}}>{atlasGenes[c.name]?.status==='ready'?`${atlasGenes[c.name].overview.truncated?'Partial · ':''}${atlasGenes[c.name].overview.genes.length} gene regions`:atlasGenes[c.name]?.status==='unavailable'?'Genes unavailable':state.genome==='custom'?'No reference genes':'Loading genes'}</span></button>
             </Html>
           </group>
         );

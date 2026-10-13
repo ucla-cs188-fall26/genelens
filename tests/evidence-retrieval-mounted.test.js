@@ -26,12 +26,19 @@ test('actual mounted subscriber cancels publication, retains retry rows, resumes
   globalThis.clearTimeout=id=>timers.delete(id)||originals.clearTimeout(id);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await render({});await start();await drain();const a=current.tracks[0],b=current.tracks[1];assert.ok(a.features.length);assert.match(a.completeness.limitation,/Source versions differ/);
-  await act(async()=>current.retry('a'));assert.equal(current.tracks[0].features,a.features);assert.equal(current.tracks[1],b);
+  // Exact active pages must survive zoom even when too large for dormant cache.
+  const beforeZoom=requests.length;
+  await render({view:{center:600.5,span:2}});
+  assert.equal(current.tracks[0].features.length,1);assert.equal(current.tracks[0].features[0].id,'observed-a-0');
+  await start();assert.equal(requests.length,beforeZoom,'fully fetched close-zoom tiles need no refetch');
+  await render({view:{center:1500,span:2048}});await start();await drain();
+  const restoredA=current.tracks[0],restoredB=current.tracks[1];
+  await act(async()=>current.retry('a'));assert.equal(current.tracks[0].features,restoredA.features);assert.equal(current.tracks[1],restoredB);
   await start();const held=requests.find(request=>!request.done);assert.equal(held.id,'a');
-  assert.match(current.tracks[0].completeness.limitation,/Source versions differ/);assert.equal(current.tracks[0].features,a.features);
-  await act(async()=>current.cancel('a'));const cancelled=current.tracks[0];assert.equal(cancelled.status,'cancelled');assert.equal(cancelled.features,a.features);
+  assert.match(current.tracks[0].completeness.limitation,/Source versions differ/);assert.equal(current.tracks[0].features,restoredA.features);
+  await act(async()=>current.cancel('a'));const cancelled=current.tracks[0];assert.equal(cancelled.status,'cancelled');assert.equal(cancelled.features,restoredA.features);
   const count=requests.length;await finish(held,'late');assert.equal(requests.length,count);assert.equal(current.tracks[0],cancelled);
-  await render({state:{...props.state,trackIntents:[{...intents[0],scaleLock:[-3,3]},intents[1],{id:'c',source:'UCSC',kind:'signal'}]}});await start();assert.equal(current.tracks[0].status,'cancelled');assert.equal(current.tracks[0].features,a.features);assert.equal(requests.slice(count).some(request=>request.id==='a'),false);await drain();
+  await render({state:{...props.state,trackIntents:[{...intents[0],scaleLock:[-3,3]},intents[1],{id:'c',source:'UCSC',kind:'signal'}]}});await start();assert.equal(current.tracks[0].status,'cancelled');assert.equal(current.tracks[0].features,restoredA.features);assert.equal(requests.slice(count).some(request=>request.id==='a'),false);await drain();
   await render({view:{center:4500,span:72}});await start();assert.equal(current.tracks[0].status,'cancelled');assert.deepEqual(current.tracks[0].features,[]);assert.equal(requests.slice(count).some(request=>request.id==='a'),false);await drain();
   await act(async()=>current.retry('a'));await start();assert.ok(requests.some(request=>!request.done&&request.id==='a'));await drain();assert.notEqual(current.tracks[0].status,'cancelled');
   await act(async()=>current.retry('a'));await start();const old=requests.find(request=>!request.done);await render({owner:'two'});assert.deepEqual(current.tracks[0].features,[]);await finish(old,'old-owner');assert.deepEqual(current.tracks[0].features,[]);

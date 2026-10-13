@@ -25,6 +25,14 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const tiles = evidenceTiles(view.center, view.span, location.size).sort((a,b)=>Number(!(a.end>start&&a.start<end))-Number(!(b.end>start&&b.start<end))||Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   const sourceKeys=new Map(intents.map(intent=>[intent.id,evidenceRetrievalIdentity(intent,location.genome,owner)]));
   const key = JSON.stringify([owner,location.genome,location.chrom,start,end]);
+  const cachedViewportTrack=intent=>{
+    const identity=sourceKeys.get(intent.id);
+    if(stopped.current.has(identity))return cancelledEvidence({...intent,features:[]});
+    if(cacheOwner.current!==owner||intent.assembly&&intent.assembly!==location.genome)return {...intent,features:[],status:'waiting'};
+    const sourceIdentity=JSON.stringify([identity,location.chrom]);
+    const pages=tiles.map(tile=>{const pageKey=`${sourceIdentity}:${tile.start}:${tile.end}`;return activePages.current?.pages.get(pageKey)||cache.current.peek(pageKey);});
+    return pages.some(Boolean)?mergeEvidenceTiles(intent,tiles,pages,{start,end}):{...intent,features:[],status:'waiting'};
+  };
   useEffect(() => {
     if (!enabled || location.genome === 'custom') return;
     if(cacheOwner.current!==owner){cache.current=new EvidenceCache();cacheOwner.current=owner;}
@@ -38,8 +46,9 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     // retry even when too large for the dormant cache. Never synthesize a page
     // from viewport-clipped merged rows or its first source version.
     const pageKeys=new Set(intents.flatMap(intent=>tiles.map(tile=>`${JSON.stringify([sourceKeys.get(intent.id),location.chrom])}:${tile.start}:${tile.end}`)));
-    const pageSnapshot={key,pages:new Map(activePages.current?.key===key?[...activePages.current.pages].filter(([pageKey])=>pageKeys.has(pageKey)):[])};activePages.current=pageSnapshot;
-    const tracks = initialRetrievalTracks(intents,published.current,{key,retry:forceRetry,source:target,cancelled,identities:sourceKeys});
+    const pageSnapshot={key,pages:new Map(activePages.current?[...activePages.current.pages].filter(([pageKey])=>pageKeys.has(pageKey)):[])};activePages.current=pageSnapshot;
+    const tracks = initialRetrievalTracks(intents,published.current,{key,retry:forceRetry,source:target,cancelled,identities:sourceKeys}).map((track,index)=>
+      track.features.length||cancelled.has(track.id)?track:cachedViewportTrack(intents[index]));
     const publishAll=()=>{if(dead)return;const next={key,intentsKey,identities:sourceKeys,tracks:[...tracks]};published.current=next;setResult(next);};
     const session={key,cancel(id){for(let index=0;index<intents.length;index++)if(!id||intents[index].id===id){cancelled.add(intents[index].id);tracks[index]=cancelledEvidence(tracks[index]);}publishAll();}};
     active.current=session;publishAll();
@@ -89,7 +98,11 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     }, 100);
     return () => { dead = true; clearTimeout(timer);if(active.current===session)active.current=null; };
   }, [key,intentsKey, enabled, retry]);
-  return { tracks: !enabled || location.genome === 'custom' ? state.tracks : result.key === key&&result.intentsKey===intentsKey ? result.tracks : intents.map(intent => ({ ...intent, features: [], status: 'waiting' })),
+  // Zoom often stays within already fetched tiles. Project those exact pages
+  // immediately instead of blanking the overlays until the retrieval effect runs.
+  // Keys bind owner/source/chromosome; missing coverage retains loading semantics.
+  const waitingTracks=result.key===key&&result.intentsKey===intentsKey?null:intents.map(cachedViewportTrack);
+  return { tracks: !enabled || location.genome === 'custom' ? state.tracks : waitingTracks||result.tracks,
     cancel:enabled&&location.genome!=='custom'?id=>{if(active.current?.key!==key)return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
     retry: id => {const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && intents.length > 0 };
 }

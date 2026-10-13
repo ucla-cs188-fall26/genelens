@@ -27,6 +27,31 @@ async function fixture(page,{newUser=false}={}){
 const switcher=page=>page.getByRole('group',{name:'Workspace layout'});
 const painted=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 
+test('window resize controls support keyboard and pointer while preserving document state',async({page})=>{
+  const {work,errors}=await fixture(page),before=JSON.stringify(work.state),events=work.events.length;
+  await page.getByRole('button',{name:'Toggle properties',exact:true}).click();
+  const resize=page.getByRole('button',{name:'Resize properties',exact:true}),inspector=page.locator('.inspector.open');
+  await expect(resize).toBeVisible();
+  const initial=(await inspector.boundingBox()).width;
+  await resize.focus();await resize.press('Shift+ArrowRight');
+  await expect.poll(async()=>Math.round((await inspector.boundingBox()).width)).toBe(Math.round(initial+40));
+  const box=await resize.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();await page.mouse.move(box.x+box.width/2-30,box.y+box.height/2+20);await page.mouse.up();
+  await expect.poll(async()=>Math.round((await inspector.boundingBox()).width)).toBe(Math.round(initial+70));
+  await page.reload();await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+  await expect.poll(async()=>Math.round((await inspector.boundingBox()).width)).toBe(Math.round(initial+70));
+  await switcher(page).getByRole('button',{name:'Immersive',exact:true}).click();
+  await page.getByRole('button',{name:'Toggle properties',exact:true}).click();
+  await expect.poll(async()=>Math.round((await inspector.boundingBox()).width)).toBe(290);
+  await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
+  await page.getByRole('button',{name:'Arrange this layout',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'Arrange immersive layout'}),dialogResize=dialog.getByRole('button',{name:'Resize Arrange immersive layout',exact:true});
+  const dialogWidth=(await dialog.boundingBox()).width;
+  await dialogResize.focus();await dialogResize.press('ArrowRight');
+  await expect.poll(async()=>Math.round((await dialog.boundingBox()).width)).toBe(Math.round(dialogWidth+10));
+  expect(work.events.length).toBe(events);expect(JSON.stringify(work.state)).toBe(before);expect(errors).toEqual([]);
+});
+
 test('both layouts react to live OS reduced-motion changes without document commands',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   const {work,errors}=await fixture(page),before=work.events.length;

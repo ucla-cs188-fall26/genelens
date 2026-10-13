@@ -23,8 +23,11 @@ export default function SceneTooltip({feature,chrom,sceneRef,pointerRef}) {
     return()=>{cancelAnimationFrame(frame);scene.removeEventListener('pointermove',schedule);window.removeEventListener('resize',schedule);};
   },[feature,sceneRef,pointerRef]);
   return <div ref={node=>{tooltip.current=node;return gateRef(node);}} className="molecule-tooltip" role="tooltip" style={{top:0,left:0,right:'auto',overflow:'hidden'}}>
-    <span>{feature.kind}</span><strong>{feature.name||feature.label}</strong>
-    <small>{feature.description||`${chrom}:${(feature.start+1).toLocaleString()}–${feature.end.toLocaleString()}`}</small>
+    <span>{feature.trackLabel||feature.kind}</span><strong>{feature.name||feature.label||feature.id||'Evidence record'}</strong>
+    {Number.isFinite(feature.start)&&Number.isFinite(feature.end)&&<small>{feature.chrom||feature.anchor?.contig||chrom}:{(feature.start+1).toLocaleString()}–{feature.end.toLocaleString()}{['+','-'].includes(feature.strand)?` · ${feature.strand} strand`:''}</small>}
+    {(feature.signal||Object.hasOwn(feature,'value'))&&<small>Value: {feature.value==null?'Unavailable':String(feature.value)}{feature.units?` ${feature.units}`:''}</small>}
+    {feature.source&&<small>Source: {feature.source}</small>}
+    {feature.description&&<small>{feature.description}</small>}
     <small>Click to inspect</small>
   </div>;
 }

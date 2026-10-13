@@ -1,4 +1,6 @@
-import React, { useState,useRef,useEffect } from "react";
+import React, { useState,useRef,useEffect,useMemo } from "react";
+import {collectImportedVariants} from '../shared/variant-consequences.js';
+import {validateAncestryPanel,prepareAncestryInput} from '../shared/ancestry-input.js';
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
@@ -38,6 +40,7 @@ export default function OptimizationPanel({
   transcript,
   onApplyProposal,
   onCreateProposal,
+  importedSourceTracks = [],
 }) {
   const panelScope=historicalPanelScope('optimization',readOnly,replayRevision,state.analyses);
   const latestHistorical=readOnly?state.analyses?.findLast(record=>tools.some(tool=>tool[0]===record.kind)):null;
@@ -53,6 +56,13 @@ export default function OptimizationPanel({
     [inspecting, setInspecting] = field('inspecting', false),
     [busy, setBusy] = field('busy', false),
     [showModel, setShowModel] = useState(false);
+  const [ancestryPanel,setAncestryPanel]=field('ancestryPanel',null);
+  const [ancestrySample,setAncestrySample]=field('ancestrySample','');
+  const ancestryData=useMemo(()=>collectImportedVariants(importedSourceTracks,state.overlays||{}),[importedSourceTracks,state.overlays]);
+  const ancestryPreparation=useMemo(()=>{
+    if(kind!=='ancestry'||!ancestryPanel)return null;
+    try{return prepareAncestryInput(ancestryData.records,ancestryPanel,ancestrySample);}catch(error){return {status:'unresolved',reason:error.message,input:null};}
+  },[kind,ancestryPanel,ancestrySample,ancestryData]);
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
     runManifest=readOnly?historical.manifest:storedManifest;
@@ -234,6 +244,17 @@ export default function OptimizationPanel({
             </button>
           </div>
           <p>{tools.find((t) => t[0] === kind)[2]}</p>
+          {kind==='ancestry'&&!readOnly&&<fieldset><legend>Recognized genotype data</legend>
+            <p>{ancestryData.records.length} enabled imported genotype records; {ancestryData.samples.length} samples recognized. Import VCF through Data import to make your genotypes available here.</p>
+            <label>Genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>setAncestrySample(event.target.value)}><option value="">Choose a sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
+            <label className="button">Import reference frequency panel<input type="file" accept=".json,application/json" hidden onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>2_000_000)throw new Error('Reference panel exceeds 2 MB.');const panel=validateAncestryPanel(JSON.parse(await file.text()));setAncestryPanel(panel);}catch(error){onError(error.message);}finally{event.target.value='';}}}/></label>
+            <p>{ancestryPanel?`${ancestryPanel.id} v${ancestryPanel.version} · ${ancestryPanel.assembly} · ${ancestryPanel.source}`:'Choose a declared allele-frequency panel. Genome reference DNA alone does not supply personal ancestry.'}</p>
+            <details><summary>Reference panel format</summary><pre>{JSON.stringify({schema:'biolens-ancestry-panel/1',id:'your-panel',version:'1',assembly:'hg38',source:'Declared dataset and frequency method',markerPolicy:'Declared independent-marker pruning and QC method',markers:[{id:'marker-1',chrom:'chr1',start:100,reference:'A',alternate:'G'}],populations:[{name:'Population A',frequencies:{'marker-1':0.2}},{name:'Population B',frequencies:{'marker-1':0.8}}]},null,2)}</pre><p>Coordinates are zero-based; frequencies count the declared ALT allele. Use representative, independently pruned markers. The illustrated structure is not a validated reference panel.</p></details>
+            {ancestryPreparation&&<p role="status">{ancestryPreparation.input?`${ancestryPreparation.matched.length} matched markers; ${ancestryPreparation.excluded.length} excluded records. Prepared population likelihood, not admixture percentages.`:ancestryPreparation.reason}</p>}
+            {!!ancestryPreparation?.excluded?.length&&<details><summary>Genotype quality review</summary><ul>{ancestryPreparation.excluded.slice(0,100).map((item,index)=><li key={index}>{item.id}: {item.reason}</li>)}</ul>{ancestryPreparation.excluded.length>100&&<p>Additional exclusions are counted in preparation provenance.</p>}</details>}
+            <button disabled={busy||!ancestryPreparation?.input} onClick={()=>{setInspecting(false);binding.edit(JSON.stringify(ancestryPreparation.input,null,2),true);}}>Use recognized genotypes and panel</button>
+            <p>Review the prepared model before running. Automatic recognition does not infer a sample, flip alleles, estimate admixture, or submit a run.</p>
+          </fieldset>}
           <p role="status">{binding.status}</p>
           <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {state.genome} / {state.chrom}, working revision {state.sequenceRevision?.id || 'initial'}.</small>
           <div className="inline-actions">
