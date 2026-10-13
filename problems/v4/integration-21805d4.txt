@@ -1,0 +1,35 @@
+Real-file regression integration, runtime21805d4
+
+New actual-browser fixtures add14 cases across both layouts: tool file choices6,
+global motif/profile choices8. Filename-specific File.text gates release the
+original File.text contents, not fake scientific results. Tests exercise newer
+files/manual edits/linked DNA, stale errors, declared ancestry panels, collection
+and profile choices, saved recovery and historical transitions. Helper pending/
+settled observations and two RAFs drain normal local parser/state scheduling.
+Root corrected the new tool-history fixture to use the actual Version history
+button and a native slider ArrowLeft rather than unsupported range fill.
+
+All three new JS files pass syntax checks. Root final full Node1045/1045 passes
+7495.8145ms, failures/skips/cancellations0. Matching production build terminal0
+in11.22s, index-DXni-jVw / GenomeScene-Ce3nAGa8 / OptimizationPanel-6FBo6q2y;
+TrainingPanel-DnYiuc8f / ResearchPanel-CMGTbTH8 / AlphaFoldPanel-Nkzd1r5D.
+CSS-B8YDUFy5; automatic/import workers unchanged. Unit/build timings are not
+native latency acceptance. Four original user PNG modifications remain untouched.
+
+Dependency restoration audit now terminal0:16368 backup/restored files, all-file
+SHA256mismatches0. Generated evidence moved intact to D:, original test-results
+path remains a junction. See storage-recovery-20261013.txt; no data deletion.
+
+New D:-backed immutable functional browser run authorized, not yet accepted:
+original120 whole cases +41 existing motif/import/draft/recovery cases +14new
+cases =175 expected21files. Actual discovery/identities are mandatory preflight;
+full expected506/119 is a hypothesis until verified. Wholefile40 historical and
+44 parity exceptions retained; other partitions use24-case planning target.
+Explicit rootvenvPython; all8diagnostics off,retries0,traces on, SwiftShader.
+No acceptance rerun, omitted cases or inference from unexecuted branches.
+
+Previousba87e96 original120 census remains115passes/5failures, exact identities;
+two text-oracle failures and three ENOSPC-affected cases/truncated traces retained.
+Original46bda33 full490 remains488passes/2failures. No final full current-runtime
+census, quiet/native performance, real-user pilot, hardware/presentation, live
+fullAF3 inference or scientific validation is proven by this checkpoint.
