@@ -32,14 +32,20 @@ const bases = 'ACGT';
 const symbols = { A:'A', C:'C', G:'G', T:'T', R:'AG', Y:'CT', S:'CG', W:'AT', K:'GT', M:'AC', B:'CGT', D:'AGT', H:'ACT', V:'ACG', N:'ACGT' };
 export const reverseComplement = sequence => [...sequence].reverse().map(base => IUPAC_COMPLEMENT[base] || 'N').join('');
 export function importProfileCollection(input) {
-  if(!input || typeof input.id!=='string'||!input.version||!input.taxon||!Array.isArray(input.motifs)||!input.motifs.length||input.motifs.length>100)throw new Error('A profile collection requires id, version, taxon, and 1–100 motifs.');
+  const text=value=>typeof value==='string'&&value.trim().length>0;
+  const scalar=value=>text(value)||typeof value==='number'&&Number.isFinite(value);
+  const optionalText=(value,field)=>{if(value!==undefined&&!text(value))throw new Error(`${field} must be a nonempty string when supplied.`);};
+  if(!input||Array.isArray(input)||!text(input.id)||!scalar(input.version)||!scalar(input.taxon)||!Array.isArray(input.motifs)||!input.motifs.length||input.motifs.length>100)throw new Error('A profile collection requires a nonempty id, scalar version and taxon, and 1–100 motifs. Versions and taxon labels accept nonempty strings or finite numbers.');
+  optionalText(input.label,'Collection label');optionalText(input.source,'Collection source');
   const motifs=input.motifs.map(motif=>{
-    if(!/^[A-Za-z0-9_.:-]+$/.test(motif.id||'')||!motif.version)throw new Error('Each profile requires an identifier and version.');
+    if(!motif||Array.isArray(motif)||typeof motif.id!=='string'||!/^[A-Za-z0-9_.:-]+$/.test(motif.id)||!scalar(motif.version))throw new Error('Each profile requires a string identifier and scalar version (nonempty string or finite number).');
+    optionalText(motif.name,'Profile name');optionalText(motif.label,'Profile label');optionalText(motif.source,'Profile source');optionalText(motif.sourceUrl,'Profile source URL');
     let profile=motif.profile;
     if(motif.pfm){const lengths=bases.split('').map(base=>motif.pfm[base]?.length);if(!lengths.every(length=>length===lengths[0]&&length>0&&length<=100))throw new Error('PFM must supply equally sized A/C/G/T arrays.');profile=Array.from({length:lengths[0]},(_,i)=>{const counts=bases.split('').map(base=>Number(motif.pfm[base][i]));if(counts.some(count=>!Number.isFinite(count)||count<0))throw new Error('Invalid PFM counts.');const denominator=counts.reduce((a,b)=>a+b,0)+1;return Object.fromEntries(bases.split('').map((base,j)=>[base,(counts[j]+.25)/denominator]));});}
     scanMotifs('',{motifs:[{...motif,profile}]});
-    return {...motif,profile,type:'profile-log-odds',threshold:Number.isFinite(motif.threshold)?motif.threshold:0};
+    return {...motif,version:String(motif.version),profile,type:'profile-log-odds',threshold:Number.isFinite(motif.threshold)?motif.threshold:0};
   });
+  if(new Set(motifs.map(motif=>motif.id)).size!==motifs.length)throw new Error('Profile identifiers must be distinct within the imported collection.');
   return {id:input.id,version:String(input.version),taxon:String(input.taxon),label:input.label||input.id,source:input.source||'User supplied profile collection',meaning:'Predicted profile matches, not measured binding. Imported count matrices use total pseudocount 1, uniform prior.',motifs};
 }
 export const MOTIF_COLLECTIONS = [

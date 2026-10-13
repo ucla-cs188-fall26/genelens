@@ -1,0 +1,35 @@
+Implementation audit follow-up, 2026-10-13
+
+Candidate runtime 8bc4080 adds lazy per-hit raw motif evidence. Matching build
+completed in 16.62s: index-Bw0H4T-8 / GenomeScene-XkBmLj1i. Closed disclosures
+do not serialize or create hidden pre nodes; current canonical scientific result
+binding and publication are unchanged. Focused mounted test passed. Frozen
+8bc4080 automatic browser checks: 10/10 single passes, zero errors/retries/skips,
+67415.575ms, ten traces; root independently audited report
+test-results/v4-autodisplay-8bc4080-report.json. Both layouts verify disclosure
+open/close/reopen, import/grouping and profile toggles; edit/draft, paused request
+and guide/ORF cases also pass. No latency improvement is claimed.
+
+Full Node run initially passed 947/948 with archive fixture startup failure.
+Standalone archive test passed; exact original failure cause remains unproven.
+Source inspection found an unreserved random-port/readiness-probe race. Commit
+256f534 uses an OS-assigned port and waits for the child's announced address,
+retaining all archive assertions. Subsequent full run: 948 passed, zero failed,
+zero skipped/cancelled, 5942.9166ms. This test-only commit does not change runtime.
+
+Read-only agent audits identified additional implementation work, now assigned:
+- AUT13: reject malformed object/array-valued motif version/taxon metadata
+  before scanning/rendering, retaining supported scalar metadata compatibility.
+- AUT11: saved interval endpoint handles plus numeric editing alternatives;
+  preserve reference/project identity and commit only completed edits.
+- AUT11/AC35: keyboard/non-drag sketch placement alternative.
+
+Ancestry input recognition, QC, provenance and persistence are distinct from a
+validated personal admixture model. Existing exploratory population likelihood
+does not establish ancestry percentages. The later validated-model requirement
+in spec2 remains unmet; no percentage or clinical interpretation is claimed.
+
+Strict direct-input latency remains open (latest quiet runtime4609ac8 typing
+p95 Studio80ms/Immersive88ms). Final-runtime browser census, real-user pilot,
+physical assistive/input-device validation and live full AF3 deployment proof
+remain separate validation gates. Do not call the full v4 goal complete.
