@@ -1,0 +1,71 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import reference from './helpers/public-reference-HG00096.json' with {type:'json'};
+
+const sites=(await fs.readFile(new URL('../problems/v4/ancestry-reference/runtime-bundle/GRCH37.sites',import.meta.url),'utf8')).trim().split(/\r?\n/).map(line=>{const [chrom,pos,ref,alt]=line.split(':');return {chrom,pos:Number(pos),ref,alt};});
+if(sites.length!==reference.markerCount||reference.dosages.length!==sites.length)throw Error('Public reference fixture and marker panel differ.');
+function vcf({variantOnly=false,addExcluded=false}={}){
+ const rows=sites.flatMap((site,index)=>{const dosage=reference.dosages[index];if(variantOnly&&dosage===0)return [];return [[site.chrom,site.pos,`public-marker-${index}`,site.ref,site.alt,100,'PASS','.','GT',['0/0','0/1','1/1'][dosage]].join('\t')];});
+ // Explicit QC-test derivative: duplicate an actual public call but mark the
+ // duplicate non-PASS. This is not asserted to be an upstream quality failure.
+ if(addExcluded){const site=sites[0];rows.push([site.chrom,site.pos,'public-call-explicit-QC-duplicate',site.ref,site.alt,100,'LowQual','.','GT',['0/0','0/1','1/1'][reference.dosages[0]]].join('\t'));}
+ return '##fileformat=VCFv4.3\n##reference=GRCh37\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t'+reference.sample+'\n'+rows.join('\n');
+}
+async function setup(page,layout,assembly='hg19'){
+ const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBeTruthy();const {user}=await auth.json();
+ let work=await(await page.request.post('/api/workspaces',{data:{name:`${layout} public-reference classifier integration`}})).json();
+ // Working reference DNA is real provider-rehydrated DNA, not the public sample.
+ // The sample's public genotypes enter only through the VCF import below.
+ const loaded=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'load',payload:{genome:assembly,chrom:'chr1',start:1000,sequence:'N'.repeat(100),source:'UCSC',tracks:[]}}});expect(loaded.ok(),await loaded.text()).toBeTruthy();work=(await loaded.json()).workspace;
+ await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+user,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:'+user,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
+ const scientific=[],errors=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/optimize/'))scientific.push({path:new URL(request.url()).pathname,input:request.postDataJSON(),bytes:request.postDataBuffer().length});});
+ await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+ return {work,scientific,errors,read:async()=>(await(await page.request.get(`/api/workspaces/${work.id}`)).json())};
+}
+async function importVCF(page,variantOnly=false,addExcluded=false){
+ await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});await dialog.getByLabel('Import format').selectOption('vcf');await dialog.getByLabel('Choose import file').setInputFiles({name:'public-HG00096-GRCh37.vcf',mimeType:'text/plain',buffer:Buffer.from(vcf({variantOnly,addExcluded}))});
+ await expect(dialog.getByRole('button',{name:'Import previewed data',exact:true})).toBeEnabled();const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/import-tracks'));await dialog.getByRole('button',{name:'Import previewed data',exact:true}).click();const imported=await response;expect(imported.ok(),await imported.text()).toBeTruthy();await expect(dialog).toBeHidden();
+}
+async function tool(page){
+ await page.getByRole('button',{name:'Optimization studio',exact:true}).click();const panel=page.locator('section.optimization').filter({has:page.locator('#solver-input')});await panel.locator('.tool-strip').getByRole('button',{name:'Genetic ancestry classifier',exact:true}).click();
+ await expect(panel.getByRole('status').filter({hasText:/23770 declared GRCh37 markers/})).toBeVisible();return panel;
+}
+async function exportResult(page){const button=page.getByRole('button',{name:'Export solution',exact:true});await expect(button).toBeVisible();const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);return JSON.parse(await fs.readFile(await download.path(),'utf8'));}
+
+for(const layout of ['studio','immersive']){
+ test(`${layout}: actual public all-sites sample prepares compact input, runs local classifier and retains nonspatial ledger/replay`,async({page})=>{
+  const f=await setup(page,layout);await importVCF(page,false,true);let panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);
+  await expect(panel.getByRole('status',{name:'Classifier genotype preparation',exact:true})).toContainText('23770 allele-aligned markers; 100.0% complete genotype calls.');expect(f.scientific).toEqual([]);
+  await panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true}).click();await expect(panel.getByRole('status',{name:'Classifier run readiness',exact:true})).toContainText('Exact declared model input prepared');
+  const raw=await panel.locator('#solver-input').inputValue(),input=JSON.parse(raw);expect(Buffer.byteLength(raw)).toBeLessThan(65536);expect(input.encoding).toBe('ordered-dosages');expect(input.sample).toBe(reference.sample);expect(input.dosages).toEqual(reference.dosages);expect(input.provenance.recordCount).toBe(23770);expect(input.provenance.sourceRecordsSha256).toMatch(/^[a-f0-9]{64}$/);
+  const imported=await f.read(),records=imported.state.tracks.flatMap(track=>track.features.flatMap(feature=>feature.details?.variantRecords||[])),excludedRecords=records.filter(record=>record.filter==='LowQual');expect(records).toHaveLength(23771);expect(excludedRecords).toHaveLength(1);
+  const exclusions=[{id:excludedRecords[0].id,reason:'Requires PASS and no known reference mismatch.'}],exclusionsSha256=createHash('sha256').update(JSON.stringify(exclusions)).digest('hex');
+  expect(input.provenance).toMatchObject({sampleRecordCount:23771,excludedRecordCount:1,exclusionsSha256,exclusionSummary:[{reason:exclusions[0].reason,count:1}],exclusionSummaryTruncated:false,exclusionPreview:exclusions,exclusionPreviewTruncated:false});
+  const {preparation:_preparation,interpretation:_interpretation,...qualityReview}=input.provenance;
+  const pending=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/optimize/ancestry-classifier');await panel.getByRole('button',{name:'Run optimization',exact:true}).click();const response=await pending;expect(response.ok(),await response.text()).toBeTruthy();const actual=await response.json();expect(actual.classification).toBe(reference.superPopulation);expect(actual.classifierConfidence).toBeCloseTo(.9957118549752025,10);expect(actual.qc.matchedMarkers).toBe(23770);
+  expect(actual.qualityReview).toEqual(qualityReview);
+  const result=panel.getByRole('region',{name:'Genetic ancestry classifier result',exact:true});await expect(result).toContainText('Reference group: EUR');await expect(result).toContainText('not an ancestry percentage');
+  const exported=await exportResult(page);expect(exported.input).toEqual(input);expect(exported.manifest.inputs).toEqual(input);expect(exported.manifest.scope).toBe('scenario');expect(exported.manifest.source).toBeNull();expect(exported.manifest.outputType).toBe('table');expect(f.scientific).toHaveLength(1);expect(f.scientific[0].bytes).toBeLessThan(65536);
+  expect(exported.result.qualityReview).toEqual(qualityReview);
+  await expect.poll(async()=>(await f.read()).events.filter(e=>e.type==='analysis'&&e.payload.manifest?.id===exported.manifest.id).length).toBe(1);const ledger=await(await page.request.get(`/api/workspaces/${f.work.id}/computation-runs/${exported.manifest.id}`)).json();expect(ledger.input.input).toEqual(input);expect(ledger.output.classification).toBe('EUR');expect(ledger.output.qualityReview).toEqual(qualityReview);
+  await page.reload();panel=await tool(page);const history=panel.locator('details').filter({has:panel.locator('summary').filter({hasText:/^Durable computation history/})}).first();await history.locator('summary').first().click();await history.getByRole('button',{name:'Inspect recorded output',exact:true}).click();const recovered=await exportResult(page);expect(recovered.manifest.id).toBe(exported.manifest.id);expect(recovered.manifest.source).toBeNull();expect(recovered.input).toEqual(input);expect(recovered.result.qualityReview).toEqual(qualityReview);
+  await page.getByRole('button',{name:'Version history',exact:true}).click();await expect(page.locator('.save-state')).toContainText('all changes saved');const slider=page.getByRole('slider',{name:'History revision',exact:true}).first();await slider.focus();await slider.press('ArrowLeft');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Genetic ancestry classifier result',exact:true})).toContainText('Reference group: EUR');await expect(page.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();
+  const final=await f.read();expect(final.state.sequence).toBe(f.work.state.sequence);expect(final.state.annotations).toEqual(f.work.state.annotations);expect(final.events.filter(e=>['edit','annotation','research'].includes(e.type))).toEqual([]);expect(f.scientific).toHaveLength(1);expect(f.errors).toEqual([]);
+ });
+ test(`${layout}: wrong build and variant-only public calls remain UNKNOWN and submit no classifier job`,async({page})=>{
+  // Both failures use normal imports of the actual public calls, not fabricated
+  // ordered input or a made-up source-record checksum. Explicit zero calls are
+  // omitted only in the second declared variant-only derivative.
+  expect(reference.dosages.filter(v=>v!==0).length/23770).toBeLessThan(.9);
+  for(const {assembly,variantOnly,reason} of [{assembly:'hg38',variantOnly:false,reason:'incompatible assembly'},{assembly:'hg19',variantOnly:true,reason:'Insufficient compatible genotype marker coverage'}]){
+   const f=await setup(page,layout,assembly);await importVCF(page,variantOnly);const panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);await expect(panel.getByRole('status',{name:'Classifier genotype preparation',exact:true})).toContainText(reason);await expect(panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true})).toBeDisabled();await expect(panel.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();expect(f.scientific).toEqual([]);expect((await f.read()).state.analyses).toEqual([]);expect(f.errors).toEqual([]);
+  }
+ });
+ test(`${layout}: a newer manual classifier draft supersedes pending real genotype packing`,async({page})=>{
+  const f=await setup(page,layout);await importVCF(page);const panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);
+  await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);let release;const gate=new Promise(resolve=>{release=resolve;});window.classifierPackingGate={release,pending:false,settled:false};crypto.subtle.digest=async(algorithm,bytes)=>{const text=new TextDecoder().decode(bytes);if(text.startsWith('[{')&&text.includes('"dosage":')&&text.includes('"sourceVersion":')){window.classifierPackingGate.pending=true;await gate;const result=await original(algorithm,bytes);window.classifierPackingGate.settled=true;return result;}return original(algorithm,bytes);};});
+  try{await panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.classifierPackingGate.pending)).toBe(true);const raw='  {"note":"newer exact owner draft"}\n';await panel.locator('#solver-input').fill(raw);await page.evaluate(()=>window.classifierPackingGate.release());await expect.poll(()=>page.evaluate(()=>window.classifierPackingGate.settled)).toBe(true);await expect(panel.locator('#solver-input')).toHaveValue(raw);await expect(panel.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();expect(f.scientific).toEqual([]);expect((await f.read()).state.analyses).toEqual([]);expect(f.errors).toEqual([]);}finally{await page.evaluate(()=>window.classifierPackingGate.release());}
+ });
+}
