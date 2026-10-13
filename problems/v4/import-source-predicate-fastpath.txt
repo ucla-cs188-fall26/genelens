@@ -1,0 +1,33 @@
+Imported-source provenance predicate fast path
+
+Scope: shared/import-source-context.js isImportedTrack only. Primitive string
+labels recognize exactly "User import" and "User VCF import" with equality.
+The original callsite `source || ''` normalization remains in place. Truthy
+non-string/legacy values still use the original RegExp expression, including
+String wrappers, coercion hooks and thrown Symbol/coercion errors.
+
+All record provenance scanning, importDataset short-circuit order, scientific
+assembly/contig/coordinate resolution, partial-state handling and source mapping
+remain unchanged. No mutable identity cache or provider-label shortcut was added.
+
+Verification: 14/14 focused tests pass (114.4212ms): new predicate adversarial
+string/coercion/mixed-track tests plus existing import-source-context and
+annotation-provenance/model suites. Mutable row provenance is re-read, and a
+mismatched source contig remains excluded from scientific consumers.
+
+Bounded Node v22.11.0 microbenchmark:
+  node problems/v4/import-source-predicate-benchmark.mjs
+  2,400 rows, 1,000 calls/trial, six counterbalanced trials per case.
+  Original/candidate classification counts match in every trial.
+  Original vs candidate milliseconds per 1,000 calls in recorded execution:
+  - no imported rows: 31.76–39.91 vs 6.50–14.67
+  - missing provenance fields: 30.30–40.96 vs 5.13–12.74
+  - last imported row: 31.94–33.58 vs 6.43–7.11
+  - first imported row: 0.0457–0.1268 vs 0.0226–0.0256
+Timing varies with JIT and host scheduling; all six trials are retained by the
+script. Missing provenance is included because the dense browser fixture keeps
+its raw track records without provider provenance during the model load.
+
+These are Node predicate observations, not measured browser input improvement
+or AC42 acceptance. Root must run the normal frozen browser regression and the
+unchanged quiet timing workload before making any latency claim.

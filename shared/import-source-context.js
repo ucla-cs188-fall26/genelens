@@ -17,7 +17,10 @@ export async function createImportContext({workspaceId,revision,assembly,contigs
  return {schema:IMPORT_CONTEXT_SCHEMA,workspaceId,revision,assembly:assembly||null,coordinatePolicy:assembly?'declared-assembly':'unresolved',format,name,textHash:await importContentHash(text),contigCatalogHash:await importContentHash(assembly?contigs:null),...(assembly==='custom'?{baselineMinimumsHash:await importContentHash(minimums)}:{}),...(format==='vcf'?{referenceBaselineHash:await importContentHash(reference)}:{})};
 }
 const recordsOf=track=>Array.isArray(track?.features)?track.features:track?.features&&typeof track.features==='object'?[track.features]:[];
-export function isImportedTrack(track){return !!track?.importDataset||/^User (?:VCF )?import$/.test(track?.source||'')||recordsOf(track).some(f=>/^User (?:VCF )?import$/.test(f?.provenance?.source||''));}
+// Primitive provenance labels have exactly two recognized values. Retain the
+// historical RegExp coercion for legacy objects and other non-string inputs.
+export function isUserImportSource(source){return typeof source==='string'?source==='User import'||source==='User VCF import':/^User (?:VCF )?import$/.test(source||'');}
+export function isImportedTrack(track){return !!track?.importDataset||isUserImportSource(track?.source||'')||recordsOf(track).some(f=>isUserImportSource(f?.provenance?.source||''));}
 export function importedRecordIdentity(track,feature){
  const strings=values=>[...new Set(values.filter(v=>typeof v==='string'&&v.trim()))];
  const variants=Array.isArray(feature?.details?.variantRecords)?feature.details.variantRecords:[];
