@@ -1,0 +1,37 @@
+Original invocation versus dispatch context: verified recovery race
+
+Read-only audit during frozen7a1e70d full browser census. No runtime changes,
+browser restart or scientific request was made to reproduce this counterexample.
+Root executed actual createAnalysisRun, restoreComputationManifest and
+reconcileAnalysisFailure, with an exact identity-matching controlled ledger read.
+
+Original motif request input DNA ATGAAA, pattern ATG, workspace w, source
+custom/locusA/start100/revisionA. Before dispatch, workspace state becomes
+custom/locusB/start800/revisionB with the SAME literal DNA. Server optimize route
+captures the current dispatch state B; the solver still executes immutable inputA.
+Restored and reconciled manifests both name locusB/start800/revisionB, although
+requestId and immutable inputs are exactly the original request. Root output
+verified all of these fields; this is not merely a title/label guess.
+
+When DNA differs, the new source verifier correctly detaches from B rather than
+fabricating a sequence link, but reconciliation still loses the known original
+A source/coordinate map. Successful HTTP completion retains client manifest A
+in the analysis event, so success and lost-response paths disagree for one job.
+
+Relevant contracts: OptimizationPanel captures A before await outstanding/hash;
+request currently sends input and requestId, not a verified original source
+snapshot. server/index optimize route stores current dispatch context through
+optimizationExecutionContext. shared/analysis-run reconciliation spreads restored
+manifest, discarding original source/map. Reload from ledger lacks original A.
+
+Required follow-up: preserve validated original invocation source and full map
+separately from dispatch context, bound to exact workspace/request/module/input.
+For durable reload, accept source identity only after authoritative verification
+against the original workspace revision/history; never trust arbitrary client
+coordinate labels or silently infer the invocation target from later workspace B.
+Immediate known-run reconciliation and no-original-identity legacy fallback must
+remain distinct. Add actual callback/ledger/reload/race tests including same DNA
+at another locus, changed DNA, edits/maps and source-version changes.
+
+Implementation pending after the unchanged full508 census. This is an open
+AUT23/AUT27 source-reproducibility defect; a green census alone cannot close it.
