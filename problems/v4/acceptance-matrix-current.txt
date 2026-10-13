@@ -5,6 +5,30 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Runtime d21f72a stores full VCF datasets as immutable lossless source chunks,
+with bounded cancellable local materialization and full-sample preparation.
+Root full Node1111/1111 passes8631.9884ms; build8.00s terminal0,
+index-DiOZfRlk / GenomeScene-C7VQW9D2 / import-worker-Cda8W8gA.
+Real public HG00096 all23770 calls survive local inference and coherent archive
+roundtrip. Official hg19 chromosome aliases retained: state1042903bytes,
+archive7299624bytes, compact request48856bytes. Archive10MB limit unchanged.
+Full-suite first attempt1108/1111 exposed three track-precedence regressions;
+original evidence precedence restored, focused11pass and full1111pass follow-up.
+Focused browser10 is LIVE25322 on frozen d21; actual discovery526/123,
+selected10/3files. No browser pass or full successor acceptance is claimed yet.
+
+Latest matched quiet capture ea997cb/18268 completed original40observations,
+actual production-compact/forward and fallbackGET0. Studio typing p9548ms,
+conservative upper52ms: STRICT NATIVE GATE FAIL. Schema100proxyPASS does not
+override it. The separate79788 legacy-mode setup mistake remains preserved.
+See quiet-ea997cb-checkpoint.txt. No later native capture is authorized here.
+
+Separate ancestry-mixture CAL experiment completed all240cases/32000replicates,
+exact journal audit zero missing/duplicates/extras. Validation failed:6UNKNOWN
+positive points and2014 bootstrap numerical failures, plus statistical bias/
+coverage deficiencies. No TEST evaluation or percentage-model release occurred.
+The bundled categorical classifier is not a substitute for ancestry fractions.
+
 Runtime42648e9 adds the bundled GRCh37 reference-group classifier and guarded
 imported-genotype preparation. Root full Node1097/1097 passes7122.3005ms;
 production build17.12s terminal0 index-B0-mfEA_/GenomeScene-Dp1XgJZ9.
