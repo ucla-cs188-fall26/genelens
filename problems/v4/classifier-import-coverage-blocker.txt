@@ -1,0 +1,21 @@
+Actual full-panel import failure, 2026-10-13
+
+Root direct check used the real HG00096 public fixture, all23770 panel sites,
+official UCSC hg19 chromosome lengths, numeric VCF chromosome names and the
+new explicit human chr-prefix normalization. The parser rejected line10003:
+"VCF import exceeds10000 sample-variant records."
+
+The classifier requires21393 compatible calls (90% of23770). The existing
+10000-record cap therefore makes its normal single-file VCF workflow impossible,
+even though metadata, standalone inference and focused component tests passed.
+No classifier inference was reached by this direct pipeline attempt.
+
+The ea997cb ten-case browser successor was held BEFORE launch; discovery and
+snapshot preparation alone are not execution. Older b0/432 failed runs remain
+preserved. Four generated historical/parity cases passed on432, but six real
+import cases failed before inference. No real browser inference success claimed.
+
+Required fix is a bounded full-genotype import/storage/archive path, including
+server revalidation and honest display limits. Merely dropping panel calls,
+imputing missing dosages, weakening coverage or raising unrelated record limits
+would not satisfy the workflow. Implementation and verification are in progress.

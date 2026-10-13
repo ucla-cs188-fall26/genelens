@@ -1,0 +1,30 @@
+Corrected production-compact quiet checkpoint, 2026-10-13
+
+Frozen ea997cb, production index-D7EyCOF3 / GenomeScene-Bng0-yh_.
+Capture18268 terminal0; original native40 and schema100 workloads completed,
+single attempts, retries0, tracesOFF, all eight diagnosticsOFF. Actual renderer
+Chrome156.0.8078.4 / Intel Iris Xe D3D11,1440x1000,20cores/16GB.
+
+Native: all40 observed/completed,10 per group, censored/missing/unsupported0.
+Studio typing p95=48ms, conservative upper52ms: strict <50ms gate NOT MET.
+First Studio key retained at48ms. Studio dock/Immersive typing/Immersive dock
+each p95=24ms and met the threshold. Root independently decoded the actual
+Playwright attachment: production-compact/forward, fallbackGET0,
+protocolFailures[], unexpected[], errors[]. Duration12773.969ms.
+
+Schema:100/100complete, instrumentedfalse, proxy budgetFailures[] and
+protocolFailures[]; duration44440.08ms. Proxy PASS does not override native FAIL.
+Reports under D:/BioLens-Verification-Archive/captures/
+v4-quiet-compact-D7EyCOF3-ea997cb/native-report.json and schema-report.json.
+Cleanup and environment restoration completed. No selective rerun authorized.
+
+Earlier79788 used unsupported BIOLENS_E2E_ACK_MODE and therefore measured
+legacy-full-snapshot, not the requested compact configuration. Its strict native
+64ms/upper68ms FAIL and schema proxy PASS remain preserved separately under
+v4-quiet-D7EyCOF3-ea997cb. This setup failure is not erased or reclassified.
+Correct flag is BIOLENS_ACK_MODE=production-compact, checked before corrected
+launch and against the actual native attachment before proceeding to schema.
+
+Previous bf31562 quiet80ms/upper84ms FAIL remains historical evidence. These
+separate observations do not establish exclusive causal performance gain,
+physical GPU timing, minimum-hardware performance, or complete V4 acceptance.

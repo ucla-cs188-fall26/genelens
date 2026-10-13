@@ -1,0 +1,6 @@
+Classifier browser checkpoint: runtime43225988b4860994b1bfd5eb0a23cce0f5ddf655, approvedtest60e76943b7ae0b3e3278297f8904ebb0eac18046, assetsBITpq9IM/Bd87b9lb/DAaDJIVX.
+Evidence D:\BioLens-Verification-Archive\captures\v4-classifier-BITpq9IM-4322598-tests60e7694.
+Singleattempt ten-case run: four generated stored-history/mocked-parity passes; six real public VCF cases fail before import and scientific inference. Duration166601.581ms. Exact selectedmanifest IDs: ten unique, missing/extra/duplicate/reporterrors zero, retries/skips/flaky zero.
+Real hg19 setup now succeeds. Ordinary Preview import is clicked. Actual parser rejects standard numeric VCF CHROM1 against provider chr1 contigs, with alert Line4: VCF interval is outside the selected assembly contig. Frozen capture was not edited or restarted.
+Actual classifier inference, positive QC/compact input/export/ledger/reload, latest-choice packing and variant-only UNKNOWN branches remain unreached. Four generated passes do not establish scientific inference accuracy.
+All ten traceZIPs fully read616entries, invalid0. Server/launcher stopped; parent environment restored. Reports/snapshot/traces retained unchanged. Successor explicitly bounded human contig-alias fix requires independent verification.

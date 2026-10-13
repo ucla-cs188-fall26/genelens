@@ -4,7 +4,7 @@ const definitions={
  'legacy-full-snapshot':'Legacy benchmark: request-spread event, response {workspace,event}; successful mutation and network/disk latency mocked.',
  'production-compact':'Production-shaped contiguous success: canonical event with inverse, response {event,revision}; mutation and network/disk latency still mocked; no collaborator transformation.'
 };
-export function benchmarkAcknowledgmentMode(environment){const mode=environment.BIOLENS_ACK_MODE??'legacy-full-snapshot';if(!Object.hasOwn(definitions,mode))throw Error('BIOLENS_ACK_MODE must be legacy-full-snapshot or production-compact');return mode;}
+export function benchmarkAcknowledgmentMode(environment){if(environment.BIOLENS_E2E_ACK_MODE!==undefined)throw Error('BIOLENS_E2E_ACK_MODE is not supported; set BIOLENS_ACK_MODE explicitly.');const mode=environment.BIOLENS_ACK_MODE??'legacy-full-snapshot';if(!Object.hasOwn(definitions,mode))throw Error('BIOLENS_ACK_MODE must be legacy-full-snapshot or production-compact');return mode;}
 export const benchmarkProtocolIdentity=mode=>createHash('sha256').update(definitions[mode]||'invalid').digest('hex');
 export function createBenchmarkAcknowledgments(mode,work,user){
  if(!Object.hasOwn(definitions,mode))throw Error('Invalid acknowledgment mode');
