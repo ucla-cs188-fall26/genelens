@@ -1,0 +1,38 @@
+Integration46bda33
+
+Optimizer now exports exact input draft text, including invalid JSON and
+whitespace, with no state writes or API requests. Recorded historical input
+can be exported; absent input cannot become an invented '{}' configuration.
+Viewer legacy edit/annotation mutations are disabled, with exact field setup,
+inspection and private navigation preserved. All preceding permission/recovery/
+scientific-QC/queue-idle changes remain included.
+
+Root full latest Node1020/1020 passes, zero failures/skips/cancellations,
+6567.054ms. Production build8.19s passes. Assets index-DmNCjANV /
+GenomeScene-DtgOEHV1 / OptimizationPanel-Dq5IP0Uf / CSSB8YDUFy5 /
+automatic-workerCGH8shVf / import-workerBC95zFp5. Source committed/pushed;
+only user's existing PNG changes remain unstaged.
+
+Frozenedc07851277d4d0d9673857d0efed451 focused14764 terminalexit0:
+20/20 unique actual single passes,71911.24ms, errors/retries/skips/flaky/
+unexpected0. Report test-results/v4-permissions-46bda33-report.json and exact
+manifest v4-permissions-46bda33-manifest.json; all20traces retained.
+Root independently checked exact IDs, expectedStatuspassed and one actual
+passed attempt each, missing0/extra0. Owned browser/server cleaned up.
+
+Coverage: manual ancestry2, interval editing6, annotation notes6, viewer/replay
+annotation permissions4 and all-four live viewer tool permissions2. New branches
+actually complete: raw input download bytes, actor-private policy visibility,
+saved result inspection, live public-coordinate GET/no evidence POST, disabled
+workspace scientific mutations, unchanged original DNA/annotations/history,
+recovery storage and private reference navigation. Prior failed reports are
+preserved; these passes do not retroactively relabel those timeouts.
+
+Actual discovery490tests/116files. Full final-runtime census now authorized on
+this same frozen build, exact discovery/plan ID equality required, fresh-server
+partitions, original whole-file semantics and explicit large-file exceptions.
+Full census not yet terminal. Functional benchmark attachments are nonquiet
+and do not override failed quiet native latency. Last quietc14 typing80/56FAIL
+remains open; no performance claim from correctness changes or functional runs.
+External physical/user/minimum-hardware/scientific and full AF3 gates unproven.
+No full-goal completion claimed; public AFDB smoke scope remains one entry.

@@ -5,7 +5,16 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
-Latest runtime29ee196 adds explicit sketch coordinates, viewer annotation/tool
+Latest runtime46bda33 includes exact optimizer input exports and viewer legacy
+editor guards. Root Node1020/1020 and build8.19s pass; DmNCjANV/DtgOEHV1.
+Focused browser20/20 unique single passes, exact manifest equality, zero errors/
+retries/skips/flaky/unexpected; root independently audited, cleanup complete.
+Actual490/116 discovery; full current-runtime census authorized on same frozen
+build, not terminal. See integration-46bda33. Earlier original failed reports
+remain preserved. Quietnativec14 typing80/56FAIL and external gates still open;
+no full-goal completion or benchmark acceptance inferred from functional passes.
+
+Preceding runtime29ee196 adds explicit sketch coordinates, viewer annotation/tool
 authority with private navigation and live inspection, and queue-idle identity
 cleanup. Root Node1020/1020 and build9.64s pass; index-Cn-80uKA /
 GenomeScene-D7nCP0DK. Focused20case current browser run authorized, not complete;
