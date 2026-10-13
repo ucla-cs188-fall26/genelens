@@ -28,6 +28,7 @@ import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx
 import {sequenceRevision} from '../shared/coordinate-model.js';
 import {motifNavigationTargets} from '../shared/result-navigation.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
+import {useScopedFileImport} from './use-scoped-file-import.js';
 export default function OptimizationPanel({
   state,
   workspaceId,
@@ -76,6 +77,7 @@ export default function OptimizationPanel({
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting});
+  const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
   const [authorization, setAuthorization] = useState({trigger:'user'});
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   const change = (k) => {
@@ -215,15 +217,8 @@ export default function OptimizationPanel({
                 type="file"
                 accept=".json,application/json"
                 hidden
-                onChange={async (e) => {
-                  try {
-                    const text = await e.target.files[0].text();
-                    JSON.parse(text);
-                    binding.edit(text, true);
-                  } catch (err) {
-                    onError(err.message);
-                  }
-                }}
+                disabled={readOnly}
+                onChange={importJson}
               />
             </label>
           </div>

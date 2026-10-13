@@ -1,0 +1,19 @@
+Optimization JSON file import owner safety
+
+Import captures a committed scope including workspace, tool and historical panel
+scope, retaining the existing mounted activeTool owner check. File.text results
+and errors are discarded if the owner/scope has changed or unmounted. A newer
+same-scope file selection supersedes a slower earlier file. Late results cannot
+call binding.edit or mutate its shared ownership ref. Abandoned renders do not
+change import authority; committed scope changes invalidate pending reads.
+
+Historical file controls are disabled and callback-guarded. Live viewer imports
+remain local draft authoring, not workspace mutation or scientific submission.
+Current valid files pass exact bytes to full imported-dataset pinning. Invalid
+JSON reports an error without replacing the existing editable draft. Discarding
+an unacknowledged late read does not alter or delete the original source File;
+it remains available for the user to select again in the intended workspace.
+
+Focused tests mount the production import hook and cover delayed workspace/tool/
+live-to-replay changes, unmount, old-owner errors, overlapping file selections,
+valid exact content, invalid JSON draft retention, missing files and replay.
