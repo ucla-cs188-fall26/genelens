@@ -5,7 +5,8 @@ invalid selected banks are quarantined without silently running a builtin.
 Original saved bytes remain untouched until explicit replacement/discard;
 replacement preserves a verified bounded recovery archive. Direct compute uses
 a full-content validation cache, not mutable-object or ID/version trust.
-Four new two-layout browser restoration/recovery cases await execution.
+Four new two-layout browser restoration/recovery cases pass in the frozen
+verification below.
 
 Diagnostic timestamp normalization in e19fefd retains all raw samples and makes
 aggregate/per-operation analyzers use the same chronological convention. Old
@@ -23,6 +24,14 @@ Root full latest suite: 990/990 passed, zero failures/skips/cancellations,
 10684.2522ms. Build30.39s overlapped that run and is not a performance measure.
 Matching index-BacTiAie / GenomeScene-B3Z7uKEJ / CSS-B8YDUFy5 /
 automatic-workerCGH8shVf / import-workerBC95zFp5.
-Frozen focused browser verification is pending. Latest quiet native evidence
-remains failed on prior3a2384b; no new quiet run has been authorized yet.
+Frozen focused verification passes27/27 unique single attempts across7files
+and2fresh-server partitions. Reports v4-settings-c14dfd6-part1-report.json
+(20passes,135450.798ms) and part2-report.json (7passes,50403.616ms), under
+test-results; root audited zero errors/retries/skips/flaky/unexpected results.
+Includes saved-bank recovery4, malformed import2, automatic10, context
+ownership2, ancestry preparation2, import-source context2 and replay5.
+Fresh discovery480tests/113files; this focused verification is not that census.
+One quiet pair on this runtime still fails strict native typing latency;
+the DOM/RAF proxy passes. See quiet-performance-c14dfd6.txt for exact samples,
+matching build/workload/device and independent gate outcomes.
 Goal remains active; full final-runtime census and external validation remain.

@@ -1,0 +1,32 @@
+Quiet performance pair, frozen c14dfd6
+
+Snapshot 2a374d292174427ead9fe780dbe3b84b; index-BacTiAie /
+GenomeScene-B3Z7uKEJ / CSS-B8YDUFy5 / automatic worker-CGH8shVf.
+Actual Intel IrisXe D3D11, Chrome156.0.8078.4, native GPU, forward strand,
+production-compact acknowledgement dataset, zero fallback GETs. All eight
+diagnostics disabled, tracing off, zero retries; original counts, order, first
+samples and thresholds retained. One quiet pair only, no acceptance rerun.
+
+Native55015: 40/40 observed/completed, no missing/censored/unsupported
+observations; 16023.147ms, terminal0. Report:
+test-results/v4-forward-native-BacTiAie-c14dfd6-report.json.
+Strict latency gate FAIL:
+- Studio typing p95 80ms, upper quantization bound84ms.
+- Immersive typing p95 56ms, upper bound60ms.
+- Studio dock40ms and Immersive dock32ms pass.
+Original typing samples Studio80,24,24,32,40,56,40,40,48,48;
+Immersive56,48,32,40,32,32,40,48,40,40. No observations omitted.
+
+Schema91147: 100/100 complete, no timeouts, 55377.179ms, terminal0;
+zero report errors/retries/skips/flaky, instrumentedfalse. Report:
+test-results/v4-forward-schema-BacTiAie-c14dfd6-report.json.
+DOM/RAF proxy gate PASS ONLY. Edit feedback p95 Studio35.9ms/Immersive36.7ms.
+Under33ms RAF fractions edit1/1, selection.973333333/.957142857,
+layout.993464052/1, pan1/.974025974. This is not physical presented-frame or
+minimum-hardware certification and does not override the native latency failure.
+
+Root independently reran both budget analyzers: native exit1, proxy exit0.
+Both reports contain one actual passing test attempt, zero report errors;
+workload assertions pass but strict native acceptance does not. Owned capture
+and server processes cleaned up. No causal browser latency gain established
+for the provenance fast path from these separate candidate observations.

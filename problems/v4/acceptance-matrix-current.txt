@@ -5,6 +5,22 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Latest runtime c14dfd6 validates saved imported motif banks before presentation
+and execution, preserves quarantined original bytes and explicit recovery, and
+retains full scientific source scans with a primitive source-label fast path.
+Root full Node990/990 passes; matching production build index-BacTiAie /
+GenomeScene-B3Z7uKEJ. Frozen selected browser27/27 unique single attempts pass
+across7files/2fresh-server partitions, including4saved-bank recovery cases;
+root audited zero errors/retries/skips/flaky/unexpected. See integration-c14dfd6.
+Quiet native40 still FAILS Studio typing80ms/Immersive56ms (upper84/60);
+docks40/32 pass. Schema100 DOM/RAF proxy PASS, not physical presentation proof.
+Both captures diagnostic-off, actual Intel IrisXe, forward production-compact;
+root independently reran gates. See quiet-performance-c14dfd6.txt. Discovery
+480tests/113files is not yet a complete current-runtime census. Two newly found
+source gaps (historical note recovery authority and manual ancestry duplicate
+marker validation) are under implementation, not accepted as complete here.
+Fullcensus/strictAC42/external gates remain open.
+
 Latest runtime4609ac8 places bounded lane controls around toolbar/open panels/
 collapsed context and metadata. Build14.35s passes Cr4i-q3x/CFfM5BTG; focused
 lane/render/owner/signal9/9pass. Browser73036 passes4/4 uniquesingleattempts,
