@@ -45,8 +45,10 @@ objective had a genomic source. Its source-release assertions now use a genuinel
 linked matching motif input; an additional assertion requires that standalone
 protein-only recovery remains scenario/source=null. Original failure is recorded,
 not promoted to a pass. After final mounted mapping/memo tests, root full suite
-passes1055/1055, zero failures/skips/cancellations,7608.411ms. Production build
-and final browser checks remain pending; unit evidence is not browser acceptance.
+passes1055/1055, zero failures/skips/cancellations,7608.411ms. Committed runtime
+7a1e70d1521e1abe73172bfde3b0a1a117c0fc9e production build passes8.38s:
+index-CsmOjgMQ / GenomeScene-SCRPK7PP / OptimizationPanel-Besmfys5.
+Final browser checks remain pending; unit evidence is not browser acceptance.
 
 Final browser discovery
 must be regenerated after integration; historical506/119 is not a current-source
