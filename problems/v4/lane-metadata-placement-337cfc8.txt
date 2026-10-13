@@ -1,0 +1,18 @@
+Original browser58921 frozen337cfc8/snapshotbb8745cb857e4c0d9f55f5c6aeeb1504,
+nUgKpbs3/DgtDdMSh, terminalexit1. Fourcases2pass/2timeouts,268,382.854ms,
+singleattempts, reporterrors/retries/skips/flaky0,4traces. Root independently
+enumerated results. Report test-results/v4-lanes-337cfc8-report.json; cleanup
+confirmed no owned browser/server. Bothlayouts complete13source traversal,
+bounded3rows, newestpin visualorder, reset and document invariants PASS.
+
+Both lifecyclecases pass actual guide geometry/tooltip/return preconditions then
+Reset is obstructed by collapsed genomic-context badge. Root inspected actual
+failure screenshot: controls also overlay view-footer and workspace metadata.
+Source fix includes closedcontext, viewfooter, viewporttitle, sceneheading and
+dock rectangles; searches vertical candidates below visible obstacles as well
+as horizontal slots, with bounded scrollheight when available vertical space
+shrinks. Usercamera/scientificdata/testdeadlines/oracles unchanged.
+
+Postfix focused lane/render/owner/signal9/9 pass303.817ms. Build14.35s passes
+index-Cr4i-q3x/GenomeScene-CFfM5BTG. Lifecycle followup pending; no fullpostfix
+census/AC42/resource-leak/usability/external acceptance claimed.

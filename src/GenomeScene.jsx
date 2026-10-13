@@ -109,10 +109,17 @@ function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,m
     const height=Math.max(44,Math.min(bounds.height*.35,bounds.height-top-24));
     node.style.top=`${top}px`;node.style.maxHeight=`${height}px`;
     const width=node.offsetWidth,panelHeight=Math.min(node.offsetHeight,height),root=gl.domElement.closest('.studio-app');
-    const obstacles=[...(root?.querySelectorAll('.automation-panel,.inspector.open,.tool-drawer,.sidebar.open,.genome-context[open],.scene-sequence-lens,.history-panel,.editor-panel')||[])].filter(panel=>!panel.hidden&&getComputedStyle(panel).display!=='none'&&getComputedStyle(panel).visibility!=='hidden').map(panel=>panel.getBoundingClientRect()).filter(rect=>rect.width>0&&rect.height>0);
+    const obstacles=[...(root?.querySelectorAll('.automation-panel,.inspector.open,.tool-drawer,.sidebar.open,.genome-context,.scene-sequence-lens,.history-panel,.editor-panel,.view-footer,.viewport-title,.scene-heading,.studio-bottom-dock')||[])].filter(panel=>!panel.hidden&&getComputedStyle(panel).display!=='none'&&getComputedStyle(panel).visibility!=='hidden').map(panel=>panel.getBoundingClientRect()).filter(rect=>rect.width>0&&rect.height>0);
     const lefts=[Math.max(60,bounds.width-width-8),60,Math.max(60,(bounds.width-width)/2)];
-    const left=lefts.find(x=>!obstacles.some(rect=>bounds.left+x<rect.right+8&&bounds.left+x+width>rect.left-8&&bounds.top+top<rect.bottom+8&&bounds.top+top+panelHeight>rect.top-8))??lefts[0];
-    node.style.left=`${left}px`;node.style.right='auto';
+    const tops=[...new Set([top,...obstacles.map(rect=>Math.max(top,rect.bottom-bounds.top+8))])].sort((a,b)=>a-b);
+    let position;
+    for(const y of tops){
+      const candidateHeight=Math.min(panelHeight,bounds.height-y-24);if(candidateHeight<44)continue;
+      const x=lefts.find(x=>!obstacles.some(rect=>bounds.left+x<rect.right+8&&bounds.left+x+width>rect.left-8&&bounds.top+y<rect.bottom+8&&bounds.top+y+candidateHeight>rect.top-8));
+      if(x!==undefined){position={left:x,top:y,height:Math.min(height,bounds.height-y-24)};break;}
+    }
+    node.style.left=`${position?.left??lefts[0]}px`;node.style.right='auto';
+    if(position){node.style.top=`${position.top}px`;node.style.maxHeight=`${position.height}px`;}
   },[gl]);
   // Html still checks whether its world anchor is behind the camera. Keep only
   // this screen control's anchor in front; never move the user's camera/data.
