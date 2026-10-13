@@ -34,6 +34,19 @@ export function mergeLinkedDraft(text,derived,ownership={}) {
   const merged=mergeLinkedFields(input,derived,ownership);
   return {...merged,text:changedInputFields(input,merged.values).length?JSON.stringify(merged.values,null,2):text};
 }
+/** A context command releases only its declared derived fields. Imported
+ * datasets own omitted fields too and require their separate deliberate relink. */
+export function analysisContextFields(kind) {
+  if(kind==='motif')return ['sequence'];
+  if(['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind))return ['targets','candidates'];
+  if(['primer','multiplex-pcr'].includes(kind))return ['sequence','targets','candidates'];
+  if(kind==='codon')return ['sequence','protein'];
+  return [];
+}
+export function contextRelinkOwnership(ownership={},fields=[],{unpinDataset=false}={}) {
+  if(ownership.$dataset==='user-supplied'&&!unpinDataset)throw new Error('Imported dataset is pinned. Use Relink context fields explicitly before deriving inputs from the open sequence.');
+  const next={...ownership};if(unpinDataset)delete next.$dataset;for(const field of fields)delete next[field];return next;
+}
 export function selectedPrimerTarget(sequence, selection) {
   const length = sequence?.length || 0;
   if (!Number.isSafeInteger(selection?.start) || !Number.isSafeInteger(selection?.end) || selection.start < 0 || selection.end <= selection.start || selection.end > length) return null;

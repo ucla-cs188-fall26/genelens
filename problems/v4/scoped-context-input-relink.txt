@@ -1,0 +1,29 @@
+AUT19 scoped context commands
+
+The OptimizationPanel Use open sequence command formerly replaced entire
+models with example/default values. A manually chosen motif pattern, primer
+length/Tm/GC/pools, guide constraints, or declared cohort could be lost even
+while its ownership display still said user supplied.
+
+The command now releases only the tool's declared context fields and reuses
+normal automatic input preparation. Motif context is sequence; guides are
+targets/candidates; primers are sequence/targets/candidates; codon context is
+sequence/protein from a complete supported transcript. Independent constraints,
+pattern choices, genetic-code overrides and supplied population individuals
+remain owned. Population guide geometry can be prepared without constructing
+an invented reference individual. The legacy duplicate generation path and
+whole-example replacement were removed.
+
+An imported dataset still owns omissions. Use open sequence refuses such a
+dataset with a targeted explanation. The existing explicit Relink context
+fields command unpins the dataset and releases only context fields, preserving
+noncontext user-owned values and ownership labels. Unsupported scientific
+datasets remain explicit; the context command creates no research inputs.
+
+Focused checks: 14/14 ownership/binding tests passed, 191.7308 ms.
+OptimizationPanel JSX parsing passed. Two browser cases were authored in
+e2e/v4-context-input-ownership.spec.js (Studio/Immersive), with real candidate
+preparation and explicit imported-dataset relink. They assert kept motif/guide/
+primer constraints and cohort values, candidate request parameters, ownership,
+no DNA mutations, and no optimization/research/remote submissions.
+Browser-file syntax passed. No browser/build/full-suite result is claimed.

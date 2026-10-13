@@ -119,86 +119,18 @@ export default function OptimizationPanel({
   async function useRegion() {
     if(readOnly)return;
     try {
-      if (
-        [
-          "crispr",
-          "minimal-guides",
-          "multiplex-crispr",
-          "population-crispr",
-        ].includes(kind)
-      ) {
-        const cs = await api("/guides", {
-          sequence: state.sequence,
-          offset: state.start,
-          target: state.chrom + ":" + (state.start + 1) + "-" + state.end,
-          chrom: state.chrom,
-        });
-        const t = state.chrom + ":" + (state.start + 1) + "-" + state.end;
-        setInput(
-          JSON.stringify(
-            {
-              ...examples[kind],
-              targets: [{ id: t, coverage: 2 }],
-              candidates: cs,
-              ...(kind === "population-crispr"
-                ? {
-                    targets: [{ id: t, coverage: 1 }],
-                    individuals: [
-                      {
-                        id: "reference-individual",
-                        sequence: state.sequence,
-                        start: state.start,
-                      },
-                    ],
-                  }
-                : {}),
-            },
-            null,
-            2,
-          ),
-        );
-      } else if (["primer", "multiplex-pcr"].includes(kind)) {
-        if (!Number.isSafeInteger(selection?.start) || !Number.isSafeInteger(selection?.end) || selection.end <= selection.start) throw new Error('Select the intended primer target first.');
-        const p = {
-          sequence: state.sequence,
-          targets: [
-            {
-              id: "region",
-              start: Math.max(0, selection.start),
-              end: Math.min(state.sequence.length, selection.end),
-            },
-          ],
-          length: 20,
-          step: 5,
-          ampliconMin: 70,
-          ampliconMax: 180,
-          tmMin: 50,
-          tmMax: 70,
-          gcMin: 0.35,
-          gcMax: 0.65,
-          pools: 2,
-          requireAll: true,
-        };
-        const candidates = await api("/primers", p);
-        setInput(
-          JSON.stringify({ ...p, candidates, targets: ["region"] }, null, 2),
-        );
-      } else if (kind === "motif")
-        setInput(
-          JSON.stringify(
-            { sequence: state.sequence, pattern: "CANNTG" },
-            null,
-            2,
-          ),
-        );
-      else if (kind === "codon") {
+      const parsed=JSON.parse(input);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Finish a JSON input object before linking the open sequence.');
+      let fields;
+      if(['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind))fields=['targets','candidates'];
+      else if(['primer','multiplex-pcr'].includes(kind)){
+        if(!Number.isSafeInteger(selection?.start)||!Number.isSafeInteger(selection?.end)||selection.start<0||selection.end<=selection.start||selection.end>state.sequence.length)throw new Error('Select the intended exact primer target first.');
+        fields=['sequence','targets','candidates'];
+      }else if(kind==='motif')fields=['sequence'];
+      else if(kind==='codon'){
         if(transcript?.status!=='ready'||!transcript.cds)throw new Error('Select a complete annotated coding transcript, or supply an explicit CDS/protein interpretation in JSON. Arbitrary genomic bases are not assumed to be a CDS.');
-        setInspecting(false);binding.link();
-      }
-      else
-        onError(
-          "This tool needs structured biological inputs. Edit the example or import a JSON file.",
-        );
+        fields=['sequence','protein'];
+      }else throw new Error('This tool needs structured biological inputs. Edit the example or import a JSON file.');
+      binding.linkFields(fields);setInspecting(false);
     } catch (e) {
       onError(e.message);
     }

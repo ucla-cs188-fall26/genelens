@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { api } from './api.js';
-import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding } from '../shared/analysis-binding.js';
+import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding, contextRelinkOwnership, analysisContextFields } from '../shared/analysis-binding.js';
 import { useWorkspaceField } from './use-workspace-field.js';
 const importedStatus='Imported dataset is pinned, including omitted fields. Relink context fields explicitly to derive inputs from this workspace.';
 
@@ -22,7 +22,8 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     } catch { /* Keep incomplete JSON verbatim; no automatic replacement. */ }
     setInput(text);
   }
-  function link() { ownerRef.current = {}; setOwnership({}); setRelink(n => n + 1); }
+  function link() { const next=contextRelinkOwnership(ownerRef.current,analysisContextFields(kind),{unpinDataset:true});ownerRef.current=next;setOwnership(next);setRelink(n=>n+1); }
+  function linkFields(fields) { const next=contextRelinkOwnership(ownerRef.current,fields);ownerRef.current=next;setOwnership(next);setRelink(n=>n+1); }
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
@@ -55,13 +56,14 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
         finishPreparation(`Genomic working template; selected target [${target.start}, ${target.end}). ${candidates.length} local pairs; search limit 500; experimental specificity not validated.`);
         return;
       }
-      if (['crispr','minimal-guides','multiplex-crispr'].includes(kind)) {
+      if (['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind)) {
         if (ownerRef.current.candidates === 'user-supplied' || ownerRef.current.targets === 'user-supplied') { setStatus('User-supplied guide dataset is pinned. Relink context fields to regenerate local candidates.'); return; }
         const target = `${state.chrom}:${state.start + 1}-${state.start + state.sequence.length}`;
         setStatus('Preparing local guide candidates…'); bind({ candidates: [] });
         const candidates = await api('/guides', { sequence: state.sequence, offset: state.start, target, chrom: state.chrom });
-        bind({ targets: [{ id: target, coverage: 2 }], candidates });
-        finishPreparation('Guide positions linked to working sequence; local heuristic scores, not genome-wide specificity. Coverage 2 is an editable default objective.');
+        const coverage=kind==='population-crispr'?1:2;
+        bind({ targets: [{ id: target, coverage }], candidates });
+        finishPreparation(`Guide positions linked to working sequence; local heuristic scores, not genome-wide specificity. Coverage ${coverage} is an editable default objective. Population/cohort inputs remain supplied data.`);
         return;
       }
       setStatus(kind === 'codon' ? 'Choose a coding interpretation before supplying a CDS; arbitrary genomic DNA is not automatically translated.' : 'Structured scientific dataset required. Example values are simulated defaults, not inferred from the selected gene.');
@@ -69,5 +71,5 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     prepare().catch(error => finishPreparation('Input preparation failed: ' + error.message));
     return () => { cancelled = true; };
   }, [workspaceId, kind, state?.sequence, state?.start, state?.chrom,state?.genome,state?.sourceVersion,state?.sequenceRevision?.id, primer ? selection?.start : null, primer ? selection?.end : null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.protein:null,kind==='codon'?(transcript?.transcript?.geneticCode??transcript?.geneticCode):null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,relink, enabled]);
-  return { ownership, status, edit, link, preparing: status.startsWith('Preparing') };
+  return { ownership, status, edit, link, linkFields, preparing: status.startsWith('Preparing') };
 }
