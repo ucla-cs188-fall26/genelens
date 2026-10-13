@@ -1,0 +1,35 @@
+Browser evidence storage incident, 2026-10-13
+
+Fresh ba87e96 selected120 census completed115passes/5failures, exact identity
+missing0/extra0/duplicates0/reportErrors0. Root independently reran the verifier,
+exit1. Two failures are retained solver-status innerText/textContent assertions;
+fbf94ab corrects the future fixture, not this frozen run. Three final-parity
+cases were affected by ENOSPC/download cancellation/trace writes. Some trace
+ZIPs are truncated: do not describe all120 traces as valid or affected cases
+as accepted. Original readable four reports and artifacts remain on C:.
+
+No further browser or build was started after disk exhaustion. C: had roughly
+29MB free; D: had roughly78GB. To preserve data and recover headroom, root moved
+the completed original490-census snapshot from:
+C:\Users\ryanm\AppData\Local\Temp\biolens-v4-snapshot-edc07851277d4d0d9673857d0efed451
+to:
+D:\BioLens-Verification-Archive\biolens-v4-snapshot-edc07851277d4d0d9673857d0efed451
+
+The Windows cross-volume directory move unexpectedly followed the snapshot's
+node_modules junction and moved shared dependency contents too. Root stopped
+testing, restored the dependency tree by copying the preserved D: packages into
+the now-empty original C: node_modules, and kept the D: backup. Restore terminal0;
+react/package.json exists again. Source files, user PNG edits and reports were
+not moved or deleted. The snapshot and package backup are recoverable at D:.
+
+All-file SHA256 comparison of backup/restoration is still pending at this
+checkpoint (root handle94447); the inspected backup contains16368files,
+270261752bytes. No integrity pass is inferred from successful copy alone.
+Only after verification should full tests/build and new captures proceed.
+
+Future capture snapshots/temp/data/reports/traces/downloads must stay beneath
+D:\BioLens-Verification-Archive\captures with process-scoped TEMP/TMP and data
+overrides restored afterward. Do not recursively move snapshot directories
+containing dependency junctions. Backup reports/artifact directories explicitly,
+without traversing snapshot dependency junctions. No existing user data cleanup
+or broad TEMP deletion is authorized by this incident.
