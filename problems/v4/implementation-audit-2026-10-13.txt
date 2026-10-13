@@ -24,6 +24,20 @@ Read-only agent audits identified additional implementation work, now assigned:
   preserve reference/project identity and commit only completed edits.
 - AUT11/AC35: keyboard/non-drag sketch placement alternative.
 
+Integration update: d68ddf1 rejects malformed motif metadata and duplicate IDs;
+bf2cdb4 adds numeric/drag interval endpoint edits and numeric locus sketches;
+576a600 fixes AUT19 context relinking that previously reset custom analysis
+constraints. Both context commands now preserve noncontext field ownership;
+imported datasets remain pinned until deliberate context relinking. Population
+guide geometry no longer invents a reference-person cohort.
+
+Root independently ran ten annotation/reference/pinch checks: ten passed,
+288.1092ms. Full integrated Node run: 961 passed, zero failed/skipped/cancelled,
+5701.5609ms. Build completed 15.88s, index-TLH2X-mZ / GenomeScene-D95vKqEW,
+automatic worker-iw6jlYwE. New two-layout browser cases are authored; frozen
+integrated browser verification is pending. Source-level and unit evidence do
+not establish final browser or latency acceptance.
+
 Ancestry input recognition, QC, provenance and persistence are distinct from a
 validated personal admixture model. Existing exploratory population likelihood
 does not establish ancestry percentages. The later validated-model requirement
