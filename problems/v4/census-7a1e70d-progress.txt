@@ -32,5 +32,13 @@ read both reports:43unique case IDs, one actual passed attempt each, errors0.
 Owner polled the same handle and confirmed part3 live at case5/20. No restart.
 The remaining465 cases are not promoted to passes; full508 acceptance is pending.
 
+Later verified checkpoint: SAME85742 parts1-6 terminal22/21/20/22/22/24 passes,
+cumulative131/131. Root read all six reports and compared expected partition IDs:
+131unique, one actual passed attempt each, missing0/extra0/reportErrors0. Owner
+confirmed part7 live1/21. No restart, source modification or successor run.
+Separate read-only audit reproduced original-source recovery rebinding; see
+optimization-dispatch-lineage-race.txt. The unchanged census does not cover or
+resolve that newly proven AUT23/AUT27 defect; it remains a required follow-up.
+
 Native typing under50ms, physical-input/pilot and live full AF3 deployment proof
 remain separate gates; successful functional cases cannot establish those claims.

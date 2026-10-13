@@ -25,6 +25,11 @@ focused-browser-85d6f83.txt. Restored16368 dependency files match backupSHA256.
 All generated evidence remains D:-backed; no data deletion or PNG changes staged.
 Originalba87 focused120 remains115passes/5failures; some ENOSPC traces truncated.
 Native quiet performance, pilot/physical input and live full AF3 gates remain open.
+New source-proven AUT23/AUT27 defect is also open: lost-response optimization
+recovery can rebind identical input DNA from original locusA to later dispatch
+locusB. Root reproduced this with actual manifest/reconcile functions and exact
+request/input identity; see optimization-dispatch-lineage-race.txt. Fix and
+verification required after the unchanged frozen census, even if all cases pass.
 
 Integrated runtimeba87e96 includes population cohort readiness/provenance,
 canonical source release capture and committed-scope async file import guards.
