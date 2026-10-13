@@ -5,6 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Integrated runtimeba87e96 includes population cohort readiness/provenance,
+canonical source release capture and committed-scope async file import guards.
+Root full Node1041/1041 passes8998.3855ms; production build13.79s terminal0,
+index-CKzdqRf_ / GenomeScene-Rpppa3tS / OptimizationPanel-Bc6yPnd5.
+Fresh120-case browser verification authorized, not yet terminal or accepted.
+See integration-ba87e96.txt. Original census failures and native quiet/external
+validation gaps below remain retained; no full-goal completion is inferred.
+
 Frozen46bda33 full census is now terminal:490/490 discovered case identities
 executed exactly once;488 actual passes, two failures. Missing/extra/duplicates/
 reportErrors/retries/skips/flaky all0; all490 traces retained. Root independently
