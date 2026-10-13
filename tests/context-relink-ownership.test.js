@@ -22,5 +22,12 @@ test('scoped context command refuses pinned imported datasets without dropping o
 test('deliberate dataset relink releases context fields and omissions but retains noncontext overrides',()=>{
   const ownership={$dataset:'user-supplied',sequence:'user-supplied',pattern:'user-supplied',temperature:'user-supplied'},released=contextRelinkOwnership(ownership,analysisContextFields('motif'),{unpinDataset:true});
   assert.deepEqual(released,{pattern:'user-supplied',temperature:'user-supplied'});const merged=mergeLinkedDraft('{"pattern":"AAA","temperature":37}',{sequence:'ACGT',pattern:'CC'},released);assert.deepEqual(merged.values,{pattern:'AAA',temperature:37,sequence:'ACGT'});assert.equal(merged.ownership.pattern,'user-supplied');assert.equal(merged.ownership.sequence,'linked');
-  assert.deepEqual(analysisContextFields('population-crispr'),['targets','candidates']);assert.deepEqual(analysisContextFields('codon'),['sequence','protein']);assert.deepEqual(analysisContextFields('primer'),['sequence','targets','candidates']);assert.deepEqual(analysisContextFields('ancestry'),[]);
+  assert.deepEqual(analysisContextFields('population-crispr'),['targets','candidates','populationGuideContext']);assert.deepEqual(analysisContextFields('codon'),['sequence','protein']);assert.deepEqual(analysisContextFields('primer'),['sequence','targets','candidates']);assert.deepEqual(analysisContextFields('ancestry'),[]);
+  const populationOwnership={$dataset:'user-supplied',targets:'user-supplied',candidates:'user-supplied',populationGuideContext:'user-supplied',individuals:'user-supplied',minEfficiency:'user-supplied'};
+  const populationReleased=contextRelinkOwnership(populationOwnership,analysisContextFields('population-crispr'),{unpinDataset:true});
+  assert.deepEqual(populationReleased,{individuals:'user-supplied',minEfficiency:'user-supplied'});
+  const cohort=[{id:'declared',compatibility:{old:true}}],derived={targets:['new'],candidates:[{id:'new'}],populationGuideContext:{assembly:'hg38',contig:'chr1',start:100}};
+  const population=mergeLinkedDraft(JSON.stringify({targets:['old'],candidates:[{id:'old'}],populationGuideContext:{assembly:'hg19'},individuals:cohort,minEfficiency:.8}),derived,populationReleased);
+  assert.deepEqual(population.values,{...derived,individuals:cohort,minEfficiency:.8});
+  assert.equal(population.ownership.populationGuideContext,'linked');assert.deepEqual(populationOwnership.$dataset,'user-supplied');
 });
