@@ -40,5 +40,18 @@ Separate read-only audit reproduced original-source recovery rebinding; see
 optimization-dispatch-lineage-race.txt. The unchanged census does not cover or
 resolve that newly proven AUT23/AUT27 defect; it remains a required follow-up.
 
+First failures checkpoint: SAME85742 parts1-8 terminal,174 cases executed,
+172passes/2failures. Both v4-context-input-ownership cases (Studio/Immersive)
+failed at the broad .studio-input > p[role="status"] locator: it matches the
+guide-preparation paragraph AND Population compatibility readiness. Root read
+the exact report errors and source; the expected guide-preparation text exists.
+Initial relink/candidate request assertions passed, but later constraints/import
+branches were not reached and are not promoted to passes. Future fixture must
+identify the intended status by its exact preparation-text prefix, retaining all
+remaining constraints/pinning assertions; no runtime change is justified by this
+locator failure. Original single failed attempts/traces remain unchanged.
+Owner subsequently confirmed SAME85742 live part9 case13/24, no new failure.
+The full508 run continues without retries, restarts, omissions or source edits.
+
 Native typing under50ms, physical-input/pilot and live full AF3 deployment proof
 remain separate gates; successful functional cases cannot establish those claims.
