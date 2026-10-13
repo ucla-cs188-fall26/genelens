@@ -61,5 +61,15 @@ and legitimate exact-template linkage. Those passes do not resolve the separate
 original-invocation recovery race. Owner polled SAME85742 and confirmed part11
 historical playback live9/40; no new failure, restart or successor.
 
+Later checkpoint: SAME85742 parts1-13 terminal296cases/294passes/2failures.
+Root independently audited all13 completed reports:296unique IDs, missing0/
+extra0/reportErrors0; all16 new cases are present and actual single passes
+(latest-tool-file6, latest-motif-file8, foreign-motif-source2). Historical40 and
+both live resource-bound cases pass. Quiet waiting during the final resource case
+did not trigger a restart; original case completed normally within its deadline.
+Owner confirmed SAME85742 live part14 case10/24. All508 remain in the run.
+The two original locator failures and separate invocation-lineage defect remain
+open; this checkpoint does not establish full census or performance acceptance.
+
 Native typing under50ms, physical-input/pilot and live full AF3 deployment proof
 remain separate gates; successful functional cases cannot establish those claims.
