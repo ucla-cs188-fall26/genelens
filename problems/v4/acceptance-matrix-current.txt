@@ -1,17 +1,27 @@
-V4 current acceptance matrix — 2026-10-09
+V4 current acceptance matrix — 2026-10-13
 Authority: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4–12.
 This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Newest runtime4d6ac1c adds private per-layout width+height persistence for nine
+stable window identities, scoped resize callbacks, viewport restoration and
+stable arrangement publication. Focused preference11/11, raw mounted3/3 and
+actual-hook1/1 tests pass; source syntax checks pass. Six browser regressions are
+AUTHORED only. No matching full unit suite/build/browser run yet; AC36 remains
+unverified for these new interactions. See window-size-persistence.txt.
+
 Runtime43f9649 preserves verified original optimization invocation through
 dispatch/reconciliation/reload and derives recovered actions from original source.
 Root Node1073/1073 passes7982.0797ms; build8.34s terminal0 B3lKRECf/D1d1b_4F.
 Focused4 actual single passes, exact manifest and four readable traces; corrected
 context branches and real sourceA->dispatchB->durableA work in both layouts.
-Full current-runtime discovery510/121/plan exact; handle31445 is live, first22
-cases pass. Not terminal full acceptance. See census-43f9649-progress.txt.
+Frozen43-runtime discovery510/121/plan exact; SAME31445 is live, parts1-14
+terminal322/322passes; part15live4/24, remaining188 unverified. Root separately
+read ten completed reports214/214 actual single passes and zero report errors.
+New4d6 runtime/persistence cases are NOT in this old510 run. No terminal full
+acceptance. See census-43f9649-progress.txt.
 
 Runtime7a1e70d verifies actual optimization source linkage across run, displayed
 source and recovery, retaining durable annotated CDS mappings/reference flanks.
