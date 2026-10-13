@@ -1,0 +1,35 @@
+Full genotype import: measured blocker and approved representation, 2026-10-13
+
+Actual public HG00096 full-panel pipeline passed local inference, but its
+800361-byte VCF expanded to15823563-byte variants and34943417-byte track
+records. Workspace34994801bytes/2165325JSONnodes; event34973394bytes.
+The compact classifier request was50546bytes. Existing project10MB/1Mnode
+limits cannot accept the expanded state; copying it on edits is also wasteful.
+
+Approved correction: immutable lossless VCF source chunks, preserved assembly,
+parser version, original sample names/fields and cryptographically verified
+normalization context. State/events retain the source representation rather
+than all expanded records. Keep ordinary archive size/node limits unchanged.
+Legacy expanded tracks remain supported. No remote private genotype blob is
+required; no external user-DNA submission is authorized by this correction.
+
+Region display materializes only the requested region in a bounded cancellable
+worker. Explicit ancestry preparation reads the complete selected sample,
+independent of viewport/preview limits. Local phased/unphased variant consequence
+semantics and transcript-range evidence must remain available. Pending/error/
+display-cap states must not imply missing biological data or complete coverage.
+
+Caches bind source/context/parser/range identity, validate source before reuse,
+retain current presentation metadata and reject changed assemblies. Read-only
+history decodes original stored evidence, not current remote data. Source
+corruption, changed metadata counts and reference-baseline drift fail closed.
+
+Async full-sample preparation is keyed by exact owner/sample/model/source
+snapshot. A new render must not expose an old prepared result while waiting for
+a passive effect. Completion order must not overwrite newer choices. Unchanged
+workspace DNA edits must not repeatedly decode an unchanged genotype dataset.
+
+Required verification still pending: real23771-record QC import, all23770 model
+calls, exact local inference, metadata/provenance, reload/history, exported
+archive lossless roundtrip within unchanged limits, wrongbuild/variant-only QC,
+latest-choice races, source tampering and both-layout browser workflow.
