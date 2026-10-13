@@ -24,6 +24,7 @@ import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createActionStatus} from '../shared/action-status.js';
+import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
 import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
@@ -297,7 +298,7 @@ export default function App() {
     playTimer = useRef(null),
     gestureSamples = useRef([]),
     replayClock = useRef({ index: null, elapsed: 0 }),
-    submittedActions = useRef(new Set()),
+    submittedActions = useRef(createPendingActionIdentities()),
     sceneElement = useRef(null),
     zoomHandler = useRef(null),
     viewFrame = useRef(null),
@@ -589,7 +590,7 @@ export default function App() {
       originatingStart = workRef.current?.state.start,
       capturedPayload = structuredClone(payload);
     const presentationGeneration = type === "view" ? loadGeneration.current : null;
-    submittedActions.current.add(id);
+    const releaseSubmittedAction=submittedActions.current.register(id);
     if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-increment');
     setPendingActions(count => count + 1);
     const promise = queue.current
@@ -685,7 +686,7 @@ export default function App() {
           fail(e.message);
           throw e;
         }
-      }).finally(() => {if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-decrement');setPendingActions(count => Math.max(0, count - 1));});
+      }).finally(() => {releaseSubmittedAction();if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-decrement');setPendingActions(count => Math.max(0, count - 1));});
     queue.current = promise;
     return promise;
   }

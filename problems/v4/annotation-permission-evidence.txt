@@ -27,8 +27,7 @@ agent; discovery alone is not a pass. Viewer cases additionally inspect a differ
 reference locus locally and compare unchanged canonical working DNA, annotations,
 server revision, zero event POSTs, and unchanged recovery storage.
 
-Separate follow-up, not changed here: `submittedActions.current` currently retains
-all enqueue IDs. A safe bounded cleanup may clear IDs only after the last locally
-queued action settles and synchronous acceptance has updated `workRef`. Keep every
-ID while any earlier-origin action remains pending: its later-event rebasing proof
-needs those IDs. Prove queued view/metadata/edit rebasing before making that change.
+Follow-up implemented separately: `submittedActions.current` now retains queue
+cohort IDs only until its final action settles, after synchronous acceptance has
+updated `workRef`. Pending identities are never capped or evicted. See
+`problems/v4/pending-action-identities.txt` for the lifecycle and rebasing proof.

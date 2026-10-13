@@ -1,0 +1,20 @@
+AC43: local queued identity lifecycle
+
+The App action queue previously added IDs to a permanent Set. It now registers
+each queue entry with an idempotent completion closure. IDs remain available to
+the existing later.every local-history proof while ANY local action is pending,
+including IDs whose own actions already completed. The last promise.finally
+clears them, after synchronous workspace acceptance has updated workRef.
+
+Duplicate stable retry IDs register independent queue entries; repeated completion
+of one entry cannot release another entry or a future cohort. There is no fixed
+cap or eviction of protected pending IDs and no source-validation shortcut.
+Continuous non-idle queues retain their full cohort intentionally; idle queues
+do not accumulate historical IDs across sessions of edits.
+
+Focused tests cover 10,000 sequential idle actions, queued view/metadata/edit
+identity protection, duplicate IDs/idempotent releases, actual production action
+metadata revision advancement over its own view, collaborator identity rejection,
+original edit revision retention, cancellation, permission revocation, and failed
+journal operations. Actual acceptance observes its final identity still pending
+before release. This is lifecycle correctness, not latency acceptance evidence.
