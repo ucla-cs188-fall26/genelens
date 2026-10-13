@@ -20,9 +20,11 @@ GenomeScene-CiGgOz5o / CSS-B8YDUFy5 / automatic-workerCGH8shVf /
 import-workerBC95zFp5. Source changes committed and pushed.
 
 Two new manual-QC browser cases and two new note replay cases are authored;
-focused eight-case note/manual verification and final-runtime census await
-execution. Expected discovery484tests/114files still requires authoritative
-fresh listing. Earlier c14dfd6 focused27pass and quiet native40FAIL remain
+focused eight-case note/manual verification is terminal: note6pass,
+ancestry2fail on ambiguous toast+panel alert locator before corrected-input
+validation. Original evidence preserved; scoped test correction pending.
+See focused-browser-c1887ff.txt. Fresh authoritative discovery484tests/114files
+is retained; full census is not run. Earlier c14dfd6 focused27pass and quiet native40FAIL remain
 their own runtime evidence, not acceptance for this newer runtime. No quiet
 rerun is justified solely by note/QC changes; strict AC42 remains open.
 No full-goal completion or external scientific/user/hardware validation claimed.

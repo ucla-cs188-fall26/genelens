@@ -1,0 +1,12 @@
+Numeric sketch coordinate validation
+
+The numeric sketch authoring parser requires two explicit nonempty coordinates
+per point before numeric conversion. Leading/trailing or repeated commas no
+longer convert an omitted x/y coordinate into zero. Extra coordinates and
+nonfinite/out-of-range values are rejected. Explicit numeric zero, scientific
+notation, comma pairs with surrounding spaces and whitespace-separated pairs
+remain supported. Semicolon/newline point separators, geometry, locus anchor,
+camera plane, strand and scientific state are unchanged.
+
+Focused coverage: tests/numeric-sketch-validation.test.js and existing numeric
+sketch geometry coverage in tests/annotation-interval-edit.test.js.

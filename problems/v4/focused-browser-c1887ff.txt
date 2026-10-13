@@ -1,0 +1,30 @@
+Frozen c1887ff focused note/manual ancestry browser verification
+
+Snapshot9fe10c1fe3574e5a8a4888b7122c7065, matching index-hpspJAKa /
+GenomeScene-CiGgOz5o / CSSB8YDUFy5 / workerCGH8shVf. Authoritative full
+discovery484tests/114files and focused8/2file manifest retained under test-results.
+One fresh-server functional run24414, all8diagnostics off, retries0, traces on,
+normal SwiftShader functional renderer; not quiet native performance acceptance.
+
+Report test-results/v4-note-qc-c1887ff-report.json: terminalexit1,
+48587.323ms; exact8 unique single attempts, note6pass and ancestry2fail,
+zero report errors/retries/skips/flaky. All8traces plus2failure screenshots
+and error contexts retained. Owned browser/server cleaned up.
+
+Six note cases cover both layouts: newer B survives A acknowledgment/reload,
+newer saved baseline requires explicit review, and historical matching text
+cannot acknowledge/erase the retained recovery journal across editor remount.
+These pass on this exact frozen build, not a complete browser census.
+
+Both ancestry cases stopped at an ambiguous error locator. Root inspected
+actual screenshot and report: legitimate toast.error plus inline p.assumption
+both expose role=alert with the duplicate-marker error. The real server rejected
+the duplicate marker POST, but corrected-input branches were not reached.
+Do not infer their success. Test now scopes the exact error assertion to the
+optimization panel, retaining visible-error/input-preservation/no-publication
+and corrected-result assertions. This correction still needs browser execution;
+original failures are preserved, not relabeled as passes.
+
+Further sanity audit found viewer mutation controls and numeric sketch missing
+coordinate coercion gaps. Those are being corrected before a final-runtime
+full census; no new quiet acceptance rerun is authorized for these fixes.
