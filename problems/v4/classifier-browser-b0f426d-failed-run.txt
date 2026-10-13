@@ -1,0 +1,11 @@
+Classifier browser baseline: six failures, no inference coverage
+
+Runtime: `b0f426dfddc246cc54f3ff2264477937153353ac`; external approved tests: `735de0b1f0d0090e43977edb5e674f1f5e61ac16`. Matching production assets: `index-DDihSTRF`, `GenomeScene-DSl7AzOX`, `OptimizationPanel-ByEgdy-O`. Functional SwiftShader, retries zero, traces on, all eight diagnostics off.
+
+Evidence directory: `D:\BioLens-Verification-Archive\captures\v4-classifier-DDihSTRF-b0f426d-tests735de0b`.
+
+`part1-report.json` records six unique single attempts, zero passes, six failures, no skips/flaky results/report errors, duration 59,518.618 ms. The selected Playwright discovery manifest matches all six IDs exactly: no missing, extra, or duplicate cases. `trace-audit.json` records full reads of all six ZIP archives, 170 entries, zero invalid archives. Owned server and launcher processes stopped; no successor capture was started.
+
+In each layout, positive inference and latest-choice tests failed during real workspace setup: the frozen server rejected `hg19` with HTTP 400, `Unsupported organism.` The wrong-build test reached the hg38 import UI but its helper omitted the ordinary **Preview import** button click; **Import previewed data** does not exist until parsing produces a preview. Neither failure establishes a classifier inference defect.
+
+Actual local inference, positive compact-input/QC assertions, durable output/export/reload/historical assertions, variant-only UNKNOWN assertions, and latest-choice packing race assertions were not reached. Do not claim these branches passed. The original immutable snapshot, reports, screenshots, and traces remain unchanged. Successor tests add the normal preview action, while a separately integrated runtime adds supported hg19 reference browsing; both require new verification.

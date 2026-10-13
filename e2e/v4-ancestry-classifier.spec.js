@@ -26,6 +26,7 @@ async function setup(page,layout,assembly='hg19'){
 async function importVCF(page,variantOnly=false,addExcluded=false){
  await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});await dialog.getByLabel('Import format').selectOption('vcf');await dialog.getByLabel('Choose import file').setInputFiles({name:'public-HG00096-GRCh37.vcf',mimeType:'text/plain',buffer:Buffer.from(vcf({variantOnly,addExcluded}))});
+ await expect(dialog.getByRole('button',{name:'Preview import',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Preview import',exact:true}).click();
  await expect(dialog.getByRole('button',{name:'Import previewed data',exact:true})).toBeEnabled();const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/import-tracks'));await dialog.getByRole('button',{name:'Import previewed data',exact:true}).click();const imported=await response;expect(imported.ok(),await imported.text()).toBeTruthy();await expect(dialog).toBeHidden();
 }
 async function tool(page){
