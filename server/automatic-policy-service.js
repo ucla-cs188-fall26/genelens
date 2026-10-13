@@ -3,7 +3,8 @@ import {buildAlphaFold3,normalizeSequence} from '../shared/alphafold.js';
 import {tools} from '../shared/examples.js';
 import {computationInputHash} from './computation-policy.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
-import {optimizationExecutionContext} from '../shared/optimization-source.js';
+import {optimizationExecutionContext,verifiedOptimizationSource} from '../shared/optimization-source.js';
+import {captureOptimizationInvocation} from '../shared/optimization-invocation.js';
 import {markPreDispatchRejection} from './execution-rejection.js';
 const reject=(message,status=409)=>{throw Object.assign(new Error(message),{status});};
 /** Server-owned execution: no panel lifecycle or mutable draft participates. */
@@ -53,10 +54,12 @@ export function createAutomaticPolicyService({getUser,config,submitAlphaFold,tra
   function preparedBody(workspace,body){
     if(body.action==='generation')return {body:{...body,context:{...body.context,automaticModelIdentity:modelIdentity(workspace.state.models.find(model=>model.id===body.input.modelId))}}};
     const source=body.context?.source;
-    if(body.action!=='optimization'||!source)return {body};
+    if(body.action!=='optimization')return {body};
     const state=workspace.state,revision=sequenceRevision(state);
-    if(body.context.workspaceId!==workspace.id||source.genome!==state.genome||source.chrom!==state.chrom||source.start!==state.start||source.sequenceRevision!==revision.id)reject('Declared optimization source no longer matches the workspace identity and sequence revision. Relink the prepared input.',409);
-    return {maxContextBytes:524288,body:{...body,context:{workspaceId:workspace.id,...optimizationExecutionContext(state),ownership:structuredClone(source.ownership??body.context.ownership??null)}}};
+    if(source&&(body.context.workspaceId!==workspace.id||source.genome!==state.genome||source.chrom!==state.chrom||source.start!==state.start||source.sequenceRevision!==revision.id))reject('Declared optimization source no longer matches the workspace identity and sequence revision. Relink the prepared input.',409);
+    const context=source?{workspaceId:workspace.id,...optimizationExecutionContext(state),ownership:structuredClone(source.ownership??body.context.ownership??null)}:body.context;
+    const invocation=Array.isArray(workspace.events)&&workspace.initial&&Number.isSafeInteger(workspace.revision)?captureOptimizationInvocation({workspaceId:workspace.id,workspaceRevision:workspace.revision,state,historyToken:{eventCount:workspace.events.length,headEventId:workspace.events.at(-1)?.id??null},sourceLinked:!!source&&verifiedOptimizationSource(body.input.kind,body.input.input,state)}):body.invocation;
+    return {maxContextBytes:source?524288:65536,body:{...body,context,invocation}};
   }
   function schedule(workspace,policy){
     const key=workspace.id+':'+policy.id;if(pending.has(key))return pending.get(key);

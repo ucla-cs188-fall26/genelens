@@ -4,6 +4,8 @@ import { canonicalInput } from '../shared/analysis-run.js';
 import { observeJobStatus } from './job-history.js';
 import {localSolverOutcome} from './local-solver-execution.js';
 import {isPreDispatchRejection} from './execution-rejection.js';
+import {verifyOptimizationInvocation} from './optimization-invocation.js';
+import {sameOptimizationInvocation} from '../shared/optimization-invocation.js';
 
 export const COMPUTATION_PROVIDERS = Object.freeze({ alphafold3: 'configured-af3', 'protein-similarity': 'embl-ebi-blastp', training: 'local-training', optimization:'local-optimizer',research:'local-research',generation:'local-generation',pretrained:'local-pretrained' });
 const outstanding = new Set(['reserved','running','submitted','unknown']);
@@ -39,37 +41,44 @@ export function addComputationPolicy(workspace, userId, body, now = Date.now()) 
 
 // Synchronous reservation before any await provides atomic budgeting across
 // callers in the supported single-server/data-directory deployment.
-export function reserveComputation(workspace, userId, { action, provider, input, context = null, authorization = {} }, now = Date.now()) {
+export function reserveComputation(workspace, userId, { action, provider, input, context = null, invocation = null, dispatchContext = context, authorization = {} }, now = Date.now()) {
   if (COMPUTATION_PROVIDERS[action] !== provider) reject('Unsupported computation provider.', 400);
   const inputHash = computationInputHash(input);
   const requestId = authorization.requestId || crypto.randomUUID();
   if (!/^[A-Za-z0-9_-]{8,100}$/.test(requestId)) reject('Invalid computation request identity.', 400);
-  workspace.computationRuns ||= [];
-  const previous = workspace.computationRuns.find(run => run.id === requestId);
+  const existingRuns=workspace.computationRuns||[];
+  const previous = existingRuns.find(run => run.id === requestId);
+  const claimedInvocation=action==='optimization'?(invocation??authorization.invocation??null):null;
   if (previous) {
     if (previous.userId !== userId || previous.inputHash !== inputHash || previous.action !== action || previous.provider !== provider) reject('Request identity was already used for different input.');
+    if(claimedInvocation!==null){
+      if(!previous.invocation)reject('Request identity was already used without an original invocation; it cannot be retargeted.');
+      if(!sameOptimizationInvocation(claimedInvocation,previous.invocation))reject('Request identity was already used for a different original invocation.');
+    }
     return { run: previous, existing: true };
   }
-  if(workspace.computationRuns.some(run=>run.userId===userId&&run.action===action&&run.provider===provider&&run.inputHash===inputHash&&outstanding.has(run.status)))reject('An earlier request for this exact input is outstanding or has an unknown outcome. Reconcile its original provider identity before another submission.');
+  const originalInvocation=claimedInvocation===null?null:verifyOptimizationInvocation(workspace,claimedInvocation,input);
+  if(existingRuns.some(run=>run.userId===userId&&run.action===action&&run.provider===provider&&run.inputHash===inputHash&&outstanding.has(run.status)))reject('An earlier request for this exact input is outstanding or has an unknown outcome. Reconcile its original provider identity before another submission.');
   let policy;
   if (authorization.trigger === 'policy' || authorization.policyId) {
     policy = workspace.computationPolicies?.find(item => item.id === authorization.policyId);
     if (!policy || policy.userId !== userId || !policy.enabled || policy.expiresAt <= now) reject('Computation policy is missing, expired, or revoked.');
     if (policy.action !== action || policy.provider !== provider || policy.inputHash !== inputHash) reject('Computation policy does not match this action, provider, and exact dataset.');
     if(policy.mode==='automatic-exact-once'&&(!policy.activation||authorization.activationId!==policy.activation.id||requestId!==policy.activation.requestId||policy.activation.consent?.granted!==true||policy.activation.consent.userId!==userId))reject('Automatic policy requires its original explicitly consented activation and fixed request identity.');
-    const prior = workspace.computationRuns.filter(run => run.policyId === policy.id);
+    const prior = existingRuns.filter(run => run.policyId === policy.id);
     if (prior.length >= policy.maxRuns) reject('Computation policy run budget is exhausted.');
     if (prior.filter(run => outstanding.has(run.status)).length >= policy.maxConcurrent) reject('Computation policy concurrency budget is reserved.');
   } else if (authorization.trigger && authorization.trigger !== 'user') reject('Automatic computation requires a matching named policy.');
-  if (workspace.computationRuns.length >= 1000) reject('Computation history limit reached; export and use a new workspace.');
+  if (existingRuns.length >= 1000) reject('Computation history limit reached; export and use a new workspace.');
   const run = { id: requestId, workspaceId: workspace.id, userId, action, provider, input: structuredClone(input), context: structuredClone(context), inputHash, application:applicationLineage(), trigger: policy ? 'policy' : 'user', policyId: policy?.id || null, status: 'reserved', createdAt: now, updatedAt: now };
+  if(action==='optimization'){run.invocation=structuredClone(originalInvocation);run.dispatchContext=structuredClone(dispatchContext);}
   observeJobStatus(run,{source:'reservation',at:now});
-  workspace.computationRuns.push(run);
+  (workspace.computationRuns ||= []).push(run);
   return { run, existing: false };
 }
 
-export async function dispatchComputation({ workspace, userId, action, provider, input, context, authorization, persist, execute }) {
-  const { run, existing } = reserveComputation(workspace, userId, { action, provider, input, context, authorization });
+export async function dispatchComputation({ workspace, userId, action, provider, input, context, invocation, dispatchContext=context, authorization, persist, execute }) {
+  const { run, existing } = reserveComputation(workspace, userId, { action, provider, input, context, invocation, dispatchContext, authorization });
   const key = workspace.id + ':' + run.id;
   if (requests.has(key)) return requests.get(key);
   if (existing) {

@@ -33,5 +33,34 @@ Immediate known-run reconciliation and no-original-identity legacy fallback must
 remain distinct. Add actual callback/ledger/reload/race tests including same DNA
 at another locus, changed DNA, edits/maps and source-version changes.
 
-Implementation pending after the unchanged full508 census. This is an open
-AUT23/AUT27 source-reproducibility defect; a green census alone cannot close it.
+Implementation checkpoint after the unchanged full508 census:
+Client synchronously captures original workspace revision/event count/head,
+scientific context and coordinate map before awaits. Server verifies the exact
+original position/context against authoritative history before reservation,
+using a current/invariant-metadata fast path or rare historical replay. A bounded
+32-context cache does not limit which original positions may be verified.
+Server-verified invocation and actual dispatch context are distinct ledger fields.
+Exact request retries cannot retarget or retrofit original invocation identity.
+
+Detached scenarios retain no irrelevant DNA/context. Bounded manual snapshots
+support existing100kb/10000-segment maps with a4MB envelope; automatic policies
+retain their separate64/512KB provenance limits. Invalid invocation/authorization
+does not even initialize the ledger before rejection. Policy arming retains its
+original validated source while later dispatch context records the later state.
+
+Known exact-request reconciliation preserves original source/map/ownership;
+contradictory authoritative original identity remains unknown. Verified reload
+uses invocationA, and recovered annotation eligibility derives from manifestA,
+never dispatchB. Legacy runs without a captured original source retain explicit
+legacy-dispatch-context labeling instead of losing their recorded source.
+
+Focused root26/26 passes415.6006ms, then expanded ledger/budget5/5 passes383.58ms.
+First whole-suite1070/1073 passes7997.6385ms: one real legacy-context regression
+(absent original source overwrote restored source) corrected conditionally;
+two tests expected an empty ledger created on rejection and now require that
+ledger stays absent. Existing scientific/policy assertions are retained.
+Subsequent root whole-suite1073/1073 passes7982.0797ms, zero skipped/cancelled.
+Two real-browser race cases are authored; syntax passes, execution/build pending.
+The original two status-locator failures are corrected for a fresh future run.
+This AUT23/AUT27 fix is implemented but browser integration remains unverified;
+a green older census cannot close it or the full goal.

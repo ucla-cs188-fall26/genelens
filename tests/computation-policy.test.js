@@ -23,7 +23,7 @@ test('no automatic computation without a matching policy; incompatible/expired/r
   assert.throws(()=>reserveComputation(workspace,'other',request(policy)),/missing/);
   policy.expiresAt=Date.now()-1;assert.throws(()=>reserveComputation(workspace,'u',request(policy)),/expired/);
   policy.expiresAt=Date.now()+10000;policy.enabled=false;assert.throws(()=>reserveComputation(workspace,'u',request(policy)),/revoked/);
-  assert.equal(workspace.computationRuns.length,0);
+  assert.equal(workspace.computationRuns,undefined,'Rejected authorization does not initialize or mutate the ledger.');
 });
 test('reservation atomically enforces concurrency, budgets and stable idempotency identities',()=>{
   const {workspace,policy}=setup();

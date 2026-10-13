@@ -2,6 +2,7 @@ import {applicationLineage} from './application-lineage.js';
 import {captureRunCoordinateMap} from './run-coordinate-map.js';
 import {verifiedOptimizationSource} from './optimization-source.js';
 import {declaredSourceVersion} from './local-layer-state.js';
+import {isVerifiedOptimizationInvocation,sameOptimizationInvocation} from './optimization-invocation.js';
 export const RUN_STATES = ['queued','running','completed','failed','cancelled','unknown'];
 /** Existing synchronous solvers may omit status. A supplied status must name a
  * known successful terminal result, not an unknown/pending/provider failure. */
@@ -22,13 +23,17 @@ export async function inputHash(value){
   return [...new Uint8Array(hash)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
-export async function createAnalysisRun({module,input,state,workspaceId=null,ownership={},scope='sequence',modelVersion='BioLens 1.0.0',outputType='report',valueKind='predicted'}){
+export async function createAnalysisRun({module,input,state,workspaceId=null,ownership={},scope='sequence',modelVersion='BioLens 1.0.0',outputType='report',valueKind='predicted',invocation=null}){
+  // Capture coordinate evidence before the first digest await, not after it.
+  state=scope==='sequence'?structuredClone(state):null;
+  const capturedInvocation=structuredClone(invocation);
+  const coordinateMap=scope==='sequence'?captureRunCoordinateMap(state):null;
   const application=applicationLineage();
   const fieldOwnership=structuredClone(ownership);
   const inputs=structuredClone(input),source=scope==='sequence'?{assembly:state.genome,contig:state.chrom,start0:state.start,end0:state.start+state.sequence.length,revision:state.sequenceRevision?.id||null,coordinateDomain:state.sequenceRevision||state.genome==='custom'?'project':'reference',sequence:state.sequence,release:declaredSourceVersion(state)??'not supplied'}:null;
   const [contentHash,sequenceHash]=await Promise.all([inputHash(inputs),source?inputHash(source.sequence):null]);
   return freeze({schemaVersion:2,id:globalThis.crypto.randomUUID(),module,workspaceId,fieldOwnership,trigger:'explicit-user-action',status:'running',createdAt:new Date().toISOString(),scope,
-    inputs,inputHash:contentHash,source:source?{...source,sequenceHash,coordinateMap:captureRunCoordinateMap(state)}:null,modelVersion,application,
+    inputs,inputHash:contentHash,source:source?{...source,sequenceHash,coordinateMap}:null,invocation:capturedInvocation,modelVersion,application,
     samples:structuredClone(inputs.samples||inputs.individuals?.map(person=>person.id)||[]),
     randomSeed:inputs.seed??inputs.config?.seed??null,objective:inputs.objective||'Module-defined objective; see immutable configuration and result assumptions',
     units:inputs.units||'Module-specific; see result',constraints:structuredClone(inputs.constraints||inputs.config||{}),
@@ -67,9 +72,12 @@ export async function reconcileAnalysisFailure({run,error,dispatched,action,read
   if(!dispatched)return finishAnalysisRun(run,'failed',{error:error.message,submission:'not-dispatched'});
   if(run.workspaceId&&readRun)try{
     const record=await readRun(run.id);
-    if(record?.id===run.id&&record.workspaceId===run.workspaceId&&record.action===action&&record.input?.kind===run.module&&canonicalInput(record.input.input)===canonicalInput(run.inputs)){
+    if(record?.id===run.id&&record.workspaceId===run.workspaceId&&record.action===action&&record.input?.kind===run.module&&canonicalInput(record.input.input)===canonicalInput(run.inputs)&&(!run.invocation||!isVerifiedOptimizationInvocation(record.invocation,run.workspaceId)||sameOptimizationInvocation(run.invocation,record.invocation))){
       const restored=await restoreComputationManifest(record);
-      return freeze({...restored,reconciliation:'durable-ledger'});
+      // Exact original request/input identity is proven above. The ledger's
+      // dispatch context must never retarget an already captured invocation.
+      const knownContext=run.scope==='scenario'&&run.source===null||run.scope==='sequence'&&run.source&&typeof run.source==='object';
+      return freeze({...restored,...(knownContext?{scope:run.scope,source:structuredClone(run.source),invocation:structuredClone(run.invocation??null),fieldOwnership:structuredClone(run.fieldOwnership),sourceRecovery:'original-known-invocation'}:{}),reconciliation:'durable-ledger'});
     }
   }catch{/* No proof of execution failure from a missing/unavailable ledger. */}
   // A proxy's status (including 409/503) is not execution evidence. Without
@@ -96,14 +104,22 @@ export function genomicRunTarget(run,start0,end0,strand='.'){
   if(run?.scope!=='sequence'||!Number.isSafeInteger(start0)||!Number.isSafeInteger(end0)||start0<run.source.start0||end0<start0||end0>run.source.end0)return null;
   return {assembly:run.source.assembly,contig:run.source.contig,revision:run.source.revision,coordinateDomain:run.source.coordinateDomain,kind:start0===end0?'boundary':'interval',start0,end0,strand,runId:run.id};
 }
+/** Result actions use the scientific invocation source, never dispatch context. */
+export function analysisResultSource(manifest){
+  if(manifest?.scope!=='sequence'||!manifest.source)return null;
+  const source=manifest.source,context=manifest.invocation?.context;
+  return {genome:source.assembly,chrom:source.contig,start:source.start0,sequence:source.sequence,reference:context?.reference??source.sequence,sourceVersion:source.release,sequenceRevision:context?.sequenceRevision??null};
+}
 export async function restoreComputationManifest(record){
   const module=record.input?.kind||record.action,input=record.input?.input||record.input;
+  const original=record.action==='optimization'&&isVerifiedOptimizationInvocation(record.invocation,record.workspaceId);
+  const context=original?record.invocation.context:record.context;
   const synthetic=module==='population-crispr'&&input?.provenance?.kind==='synthetic-example';
-  const sequence=!synthetic&&verifiedOptimizationSource(module,input,record.context)&&typeof record.context.genome==='string'&&typeof record.context.chrom==='string'&&Number.isSafeInteger(record.context.start);
-  const manifest=await createAnalysisRun({module,input,state:record.context,workspaceId:record.workspaceId,scope:sequence?'sequence':'scenario',valueKind:synthetic||record.action==='research'?'simulated':'predicted'});
+  const sequence=!synthetic&&(!original||record.invocation.scope==='sequence')&&verifiedOptimizationSource(module,input,context)&&typeof context.genome==='string'&&typeof context.chrom==='string'&&Number.isSafeInteger(context.start);
+  const manifest=await createAnalysisRun({module,input,state:context,workspaceId:record.workspaceId,invocation:original?record.invocation:null,scope:sequence?'sequence':'scenario',valueKind:synthetic||record.action==='research'?'simulated':'predicted'});
   const status=record.status==null?'unknown':analysisExecutionStatus({status:record.status}),terminal=['completed','failed','cancelled'].includes(status);
   const iso=value=>value!=null&&Number.isFinite(new Date(value).getTime())?new Date(value).toISOString():null;
   // Restoring stored output is not a new completion. Unknown historical times
   // stay unknown instead of using this browser's current wall clock.
-  return freeze({...manifest,id:record.id,status,createdAt:iso(record.createdAt),finishedAt:terminal?iso(record.finishedAt??record.updatedAt):null,output:structuredClone(record.output),trigger:record.trigger,error:record.error||null,persistenceError:structuredClone(record.persistenceError??null),application:structuredClone(record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),executionApplication:structuredClone(record.output?.executionApplication??record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),requesterApplication:structuredClone(record.requesterApplication??null)});
+  return freeze({...manifest,id:record.id,status,createdAt:iso(record.createdAt),finishedAt:terminal?iso(record.finishedAt??record.updatedAt):null,output:structuredClone(record.output),trigger:record.trigger,sourceRecovery:original?'verified-original-invocation':'legacy-dispatch-context',dispatchContext:structuredClone(record.dispatchContext??record.context??null),error:record.error||null,persistenceError:structuredClone(record.persistenceError??null),application:structuredClone(record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),executionApplication:structuredClone(record.output?.executionApplication??record.application??{name:'BioLens',status:'unknown-legacy-run',revision:null,sourceTreeSha256:null}),requesterApplication:structuredClone(record.requesterApplication??null)});
 }

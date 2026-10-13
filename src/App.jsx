@@ -1969,6 +1969,7 @@ export default function App() {
               }
             >
               <OptimizationPanel mutationsAllowed={!viewerProject} replayRevision={historyIndex}
+                workspaceRevision={work.revision} historyToken={{eventCount:work.events.length,headEventId:work.events.at(-1)?.id??null}}
                 state={historyIndex===null?work.state:state} workspaceId={work.id} selection={range} readOnly={historyIndex!==null}
                 importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]}
                 transcript={compatibleTranscript}

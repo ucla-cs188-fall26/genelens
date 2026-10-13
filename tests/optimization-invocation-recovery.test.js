@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createAnalysisRun,reconcileAnalysisFailure,restoreComputationManifest,analysisCurrency,analysisResultSource} from '../shared/analysis-run.js';
+import {readFile} from 'node:fs/promises';
+import {captureOptimizationInvocation} from '../shared/optimization-invocation.js';
+
+const source=()=>({genome:'custom',chrom:'A',start:10,sequence:'ATGGCTTAA',reference:'ATGGCTTAA',sourceVersion:'release-A',sequenceRevision:{id:'map-A',reference:{assembly:'custom',contig:'A',domain:'project-source',start:10,length:9},segments:[{id:'segment-A',offset:0,length:9,referenceStart:10,orientation:'+'}]}});
+const data={sequence:'ATGGCTTAA',pattern:'ATG'};
+const dispatch=()=>({...source(),chrom:'B',start:100,sequenceRevision:{id:'map-B'},sourceVersion:'release-B'});
+const record=(run,context=dispatch())=>({id:run.id,workspaceId:'w',action:'optimization',input:{kind:'motif',input:data},context,status:'completed',createdAt:0,output:{hits:[{start:0,end:3}]}});
+
+test('hash await cannot change original coordinate map or captured scientific source',async()=>{
+ const state=source();
+ const pending=createAnalysisRun({module:'motif',input:data,state,workspaceId:'w'});
+ state.chrom='B';state.sequenceRevision.segments[0].referenceStart=999;state.sequenceRevision.id='map-B';
+ const run=await pending;
+ assert.equal(run.source.contig,'A');assert.equal(run.source.coordinateMap.id,'map-A');assert.equal(run.source.coordinateMap.segments[0].referenceStart,10);
+});
+
+test('exact known request reconciliation preserves invocation A despite dispatch at B',async()=>{
+ const state=source(),run=await createAnalysisRun({module:'motif',input:data,state,workspaceId:'w'});
+ const recovered=await reconcileAnalysisFailure({run,error:new Error('response lost'),dispatched:true,action:'optimization',readRun:async()=>record(run)});
+ assert.equal(recovered.status,'completed');assert.deepEqual(recovered.source,run.source);assert.equal(recovered.sourceRecovery,'original-known-invocation');
+ assert.equal(analysisCurrency(recovered,state),'current');assert.equal(analysisCurrency(recovered,dispatch()),'incompatible');
+ const mismatched=await reconcileAnalysisFailure({run,error:new Error('response lost'),dispatched:true,action:'optimization',readRun:async()=>({...record(run),input:{kind:'motif',input:{...data,pattern:'GCT'}}})});
+ assert.equal(mismatched.status,'unknown');assert.deepEqual(mismatched.source,run.source);
+});
+
+test('reload uses verified original invocation and labels legacy dispatch-only recovery',async()=>{
+ const state=source(),invocation=captureOptimizationInvocation({workspaceId:'w',workspaceRevision:7,state,historyToken:{eventCount:2,headEventId:'event-A'},sourceLinked:true});
+ const run=await createAnalysisRun({module:'motif',input:data,state,workspaceId:'w',invocation});
+ const restored=await restoreComputationManifest({...record(run),invocation:{...invocation,verification:'authoritative-workspace-history'}});
+ assert.equal(restored.source.contig,'A');assert.equal(restored.source.coordinateMap.id,'map-A');assert.equal(restored.sourceRecovery,'verified-original-invocation');assert.equal(restored.dispatchContext.chrom,'B');
+ const legacy=await restoreComputationManifest(record(run,state));assert.equal(legacy.sourceRecovery,'legacy-dispatch-context');
+ const scenario=await restoreComputationManifest({...record(run,state),invocation:{...invocation,scope:'scenario',context:null,verification:'authoritative-workspace-history'}});
+ assert.equal(scenario.scope,'scenario');assert.equal(scenario.source,null);
+});
+
+test('authoritative contradictory invocation cannot publish another original request output',async()=>{
+ const state=source(),invocation=captureOptimizationInvocation({workspaceId:'w',workspaceRevision:7,state,historyToken:{eventCount:2,headEventId:'event-A'},sourceLinked:true});
+ const run=await createAnalysisRun({module:'motif',input:data,state,workspaceId:'w',invocation});
+ const different={...invocation,workspaceRevision:8,headEventId:'event-B',verification:'authoritative-workspace-history'};
+ const recovered=await reconcileAnalysisFailure({run,error:new Error('lost'),dispatched:true,action:'optimization',readRun:async()=>({...record(run),invocation:different})});
+ assert.equal(recovered.status,'unknown');assert.deepEqual(recovered.source,run.source);assert.equal(recovered.output,undefined);
+});
+
+test('production restored-run callback derives result action source from invocation not dispatch',async()=>{
+ const state=source(),invocation=captureOptimizationInvocation({workspaceId:'w',workspaceRevision:7,state,historyToken:{eventCount:2,headEventId:'event-A'},sourceLinked:true});
+ const run=await createAnalysisRun({module:'motif',input:data,state,workspaceId:'w',invocation});
+ const saved={...record(run),dispatchContext:dispatch(),invocation:{...invocation,verification:'authoritative-workspace-history'}};
+ const sourceText=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8');
+ const callback=sourceText.match(/onRestore=\{(async record=>.*?)\}\s*\/>/s)[1];let fields;
+ const env={workspaceId:'w',kind:'motif',panelScope:'optimization',restoreComputationManifest,analysisResultSource,activeTool:{current:{matches:()=>true}},importJson:{invalidate(){}},importAncestryPanel:{invalidate(){}},setWorkspaceToolFields:(_id,_scope,_kind,value)=>{fields=value;},setKind(){},onInspectRun(){}};
+ await Function(...Object.keys(env),'return ('+callback+');')(...Object.values(env))(saved);
+ assert.equal(fields.resultSource.chrom,'A');assert.equal(fields.resultSource.start,10);assert.equal(fields.resultSource.sequenceRevision.id,'map-A');assert.equal(fields.runManifest.dispatchContext.chrom,'B');
+});

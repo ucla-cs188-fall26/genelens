@@ -16,10 +16,11 @@ import { tools, examples } from "../shared/examples.js";
 import {syntheticPopulationExample,isSyntheticPopulation} from '../shared/population-readiness.js';
 import {verifiedPopulationSource} from '../shared/population-source.js';
 import {verifiedOptimizationSource} from '../shared/optimization-source.js';
+import {captureOptimizationInvocation} from '../shared/optimization-invocation.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
-import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
+import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis,analysisResultSource} from '../shared/analysis-run.js';
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
@@ -34,6 +35,8 @@ import {useScopedFileImport} from './use-scoped-file-import.js';
 export default function OptimizationPanel({
   state,
   workspaceId,
+  workspaceRevision = null,
+  historyToken = null,
   selection,
   readOnly = false,
   mutationsAllowed = true,
@@ -102,15 +105,17 @@ export default function OptimizationPanel({
     try {
       const data = JSON.parse(input),synthetic=kind==='population-crispr'&&isSyntheticPopulation(data),sourceLinked=verifiedOptimizationSource(kind,data,state),
         source = !sourceLinked?null:{ genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
+      const capturedState=sourceLinked&&!synthetic?structuredClone(state):null;
+      const invocation=workspaceId?captureOptimizationInvocation({workspaceId,workspaceRevision,state:capturedState,historyToken,sourceLinked:sourceLinked&&!synthetic}):null;
       if(workspaceId){
         const existing=await findOutstandingAnalysis({workspaceId,action:'optimization',provider:'local-optimizer',module:kind,input:data,readSummaries:()=>api(`/workspaces/${workspaceId}/computation-policies`),readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
-        if(existing){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(existing.source?{genome:existing.source.assembly,chrom:existing.source.contig,start:existing.source.start0,sequence:existing.source.sequence,reference:existing.source.sequence}:null);return;}
+        if(existing){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(analysisResultSource(existing));return;}
       }
-      manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:sourceLinked&&!synthetic?'sequence':'scenario',valueKind:synthetic?'simulated':'predicted',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
+      manifest=await createAnalysisRun({module:kind,input:data,state:capturedState,workspaceId,invocation,ownership:binding.ownership,scope:sourceLinked&&!synthetic?'sequence':'scenario',valueKind:synthetic?'simulated':'predicted',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
       if(!canSubmit())return;
       setRunManifest(manifest);
       dispatched=true;
-      const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{...authorization,workspaceId,requestId:manifest.id}}:{})});
+      const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{...authorization,workspaceId,requestId:manifest.id,invocation}}:{})});
       if(workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
       completed=finishRemoteAnalysisRun(manifest,analysisExecutionStatus(r),r,{solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
@@ -125,7 +130,7 @@ export default function OptimizationPanel({
       setRunManifest(recovered);
       if(!completed&&recovered?.reconciliation==='durable-ledger'){
         setResult(recovered.output||null);setResultInput(recovered.inputs);
-        setResultSource(recovered.source?{genome:recovered.source.assembly,chrom:recovered.source.contig,start:recovered.source.start0,sequence:recovered.source.sequence,reference:recovered.source.sequence}:null);
+        setResultSource(analysisResultSource(recovered));
         if(recovered.status==='completed'&&recovered.output&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(recovered,recovered.output);
       }
       onError(e.message);
@@ -430,7 +435,7 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;importJson.invalidate();importAncestryPanel.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:manifest.scope==='sequence'?{...record.context,reference:record.context.reference??record.context.sequence}:null});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;importJson.invalidate();importAncestryPanel.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:analysisResultSource(manifest)});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
         <h3>
           Saved runs <span className="count">{state.analyses.length}</span>
         </h3>

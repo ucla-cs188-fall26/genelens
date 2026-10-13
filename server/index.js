@@ -799,7 +799,7 @@ app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
   const contextReq=Object.create(req);contextReq.params={id:computation.workspaceId};
   const w=workspace(contextReq);
   const context=optimizationExecutionContext(w.state);
-  res.json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'optimization',provider:'local-optimizer',input:{kind:req.params.kind,input},context,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:()=>executeSolver(req.params.kind,input)}));
+  res.json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'optimization',provider:'local-optimizer',input:{kind:req.params.kind,input},context,invocation:computation.invocation,dispatchContext:context,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:()=>executeSolver(req.params.kind,input)}));
 });
 server.on("upgrade", (req, socket, head) => {
   const s = session(req);
