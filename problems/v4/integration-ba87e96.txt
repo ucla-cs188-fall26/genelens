@@ -1,0 +1,32 @@
+Integrated population/provenance/import fixes, runtime ba87e96
+
+Runtime source includes scoped research Python provisioning56b82f1, population
+cohort readiness/source identity35cea9a, canonical declared releasesba02e82,
+unique browser DNA fixturec453670, pinned declared context4de3843 and committed
+scope/generation guards for async optimizer JSON imports19c4fd2.
+
+First integrated full Node run:1040 pass/1 failure,1041 total,7188.2867ms.
+Failure: context-relink-ownership expected the old two-field population context
+list. ba87e96 updates it for populationGuideContext and additionally verifies
+that explicit relink refreshes the source context without replacing supplied
+cohort assertions or independent constraints. Focused ownership4/4 passed.
+Root final full Node run:1041/1041 pass,8998.3855ms; failures/skips/cancellations0.
+
+Root production build terminal0 in13.79s, from committed ba87e96 source:
+index-CKzdqRf_ / GenomeScene-Rpppa3tS / OptimizationPanel-Bc6yPnd5;
+CSS-B8YDUFy5; automatic-analysis.worker-CGH8shVf/import-worker-BC95zFp5.
+Four pre-existing user PNG edits remain untouched and uncommitted.
+
+Fresh immutable browser verification authorized, not yet accepted:120 selected
+cases in11 whole files, four fresh-server partitions22/14/40/44. Scope includes
+research2/population readiness2/ancestryQC2/viewer tools2, historical40,
+run snapshots4/proposals4/result source navigation2/computation ownership4,
+tool parity44/structure policy14. Actual discovery and expected exact case IDs
+must be frozen and verified before launch. Use explicit process-scoped rootvenv
+BIOLENS_PYTHON,8 diagnostics off,retries0,traces on, functional SwiftShader.
+
+This is not the final full new-runtime census, native quiet acceptance or full
+goal completion. Original46bda33 full490 census remains488passes/2failures;
+all attempts/traces and exact missing0/extra0 identity verification are retained.
+Last c14 quietnative typing80/56ms still fails; real-user/hardware/AF3/scientific
+validation gates remain open. No passing proxy or targeted test supersedes them.
