@@ -53,5 +53,13 @@ locator failure. Original single failed attempts/traces remain unchanged.
 Owner subsequently confirmed SAME85742 live part9 case13/24, no new failure.
 The full508 run continues without retries, restarts, omissions or source edits.
 
+Later checkpoint: SAME85742 parts1-10 terminal212cases/210passes/2failures.
+Root independently read all ten reports and matched completed partition IDs:
+212unique, missing0/extra0/reportErrors0. Both new foreign-motif-source cases
+passed the real solver/export/ledger checks, retaining detached foreign inputs
+and legitimate exact-template linkage. Those passes do not resolve the separate
+original-invocation recovery race. Owner polled SAME85742 and confirmed part11
+historical playback live9/40; no new failure, restart or successor.
+
 Native typing under50ms, physical-input/pilot and live full AF3 deployment proof
 remain separate gates; successful functional cases cannot establish those claims.
