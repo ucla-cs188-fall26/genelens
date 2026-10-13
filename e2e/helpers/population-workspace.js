@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
-export const populationFixtureSequence=('ACGTACGTACGTACGTACGTAGG'+'TACGTACGTACGTACGTACGCGG').repeat(6);
+import {populationFixtureSequence} from './population-fixture-data.js';
+export {populationFixtureSequence} from './population-fixture-data.js';
 export async function seedPopulationWorkspace(page,layout='studio'){
  const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBeTruthy();const {user}=await auth.json();let work=await(await page.request.post('/api/workspaces',{data:{name:`${layout} declared population fixture`}})).json();
  for(const [type,payload] of [['load',{genome:'custom',chrom:'population-fixture',start:0,sequence:populationFixtureSequence,source:'SIMULATED',tracks:[]}],['view',{center:50,span:120,sceneLevel:'sequence',dockOpen:true}]]){
