@@ -1,0 +1,32 @@
+Optimization scientific source linkage audit
+
+Read-only executable audit on a74c81b exposed fabricated workspace linkage in
+OptimizationPanel.run and restoreComputationManifest. The audit executes the
+actual run callback with controlled dependencies, actual manifest creation,
+currency and result adapters, and the actual pure motif scanner; it is not a
+browser or live scientific-provider result.
+
+Counterexamples: pinned motif input CCCCCC while working DNA
+is AAAAAA produced sequence scope and source.sequence AAAAAA, despite scanning
+CCCCCC. A foreign primer template also inherited the current DNA source. A
+standalone codon objective protein MA / candidate ATGGCT inherited that source.
+All appeared current relative to the workspace because currency compared the
+fabricated source rather than the scientific input. Recovery repeated the same
+unconditional non-population sequence-scope inference.
+
+Existing overlay/navigation and proposal-application guards rejected the audited
+foreign outputs. No wrong-DNA application was demonstrated. The confirmed bug is
+false source linkage, exported provenance and source-dependent applicability.
+
+Required correction: one shared verification contract for actual run, source UI
+and durable recovery. Matching explicit templates and verified guide sites may
+remain linked, regardless of whether input was imported. Foreign/manual inputs
+must not inherit a source merely because their tool usually consumes DNA.
+Population source verification and synthetic labeling remain intact. Legitimate
+annotated spliced-CDS linkage must retain sufficient durable mapping evidence,
+including strand, source identity, revision and pinned reference flanks when
+used; do not solve the bug by dropping supported transcript functionality.
+
+Implementation and regression verification are pending. Final browser discovery
+must be regenerated after integration; historical506/119 is not a current-source
+acceptance result. Native latency and external validation remain separate gates.
