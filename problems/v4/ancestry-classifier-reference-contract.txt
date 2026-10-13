@@ -56,3 +56,18 @@ https://pmc.ncbi.nlm.nih.gov/articles/PMC5339084/
 
 No requirement is marked complete by this research artifact. Implementation,
 acquisition checks, calibration, UI/ledger integration and acceptance remain open.
+
+Independent extraction-code check (2026-10-13)
+Pinned extract-1kg.py line29 explicitly constructs VCF(..., gts012=True);
+line44 stores v.gt_types, and lines58-64 serialize marker rows as uint8.
+cyvcf2's documented gts012=True convention is HOM_REF0/HET1/HOM_ALT2/UNKNOWN3;
+its default convention swaps2 and3. Therefore reading this artifact using the
+default convention would silently exchange missing and alternate-homozygous
+calls. The adapter must explicitly test all four values, never infer the encoding
+from a generic cyvcf2 README example.
+https://github.com/brentp/cyvcf2/blob/main/cyvcf2/cyvcf2.pyx
+This checks extraction semantics, not the unacquired binary's actual contents.
+The pinned extraction uses a local ALL.phase3.autosome.vcf.gz without recording
+sample IDs in its output. scripts/pca.py line37 takes labels in panel row order.
+That is an upstream assumption, not independent proof that the current packaged
+binary's columns follow the panel. Row identity verification remains mandatory.
