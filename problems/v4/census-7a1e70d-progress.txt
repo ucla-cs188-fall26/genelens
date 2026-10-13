@@ -26,5 +26,11 @@ Poll the same handle; an observation timeout is not permission to restart.
 Preserve every failure, exact manifest identities and trace validity at terminal.
 No focused successor or quiet performance run is authorized before final audit.
 
+Verified live checkpoint: SAME85742 part1 terminal22/22 passes and part2 terminal
+21/21 passes, each exit0; cumulative43/43 completed passes. Root independently
+read both reports:43unique case IDs, one actual passed attempt each, errors0.
+Owner polled the same handle and confirmed part3 live at case5/20. No restart.
+The remaining465 cases are not promoted to passes; full508 acceptance is pending.
+
 Native typing under50ms, physical-input/pilot and live full AF3 deployment proof
 remain separate gates; successful functional cases cannot establish those claims.
