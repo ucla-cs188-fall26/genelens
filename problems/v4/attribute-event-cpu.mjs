@@ -1,4 +1,5 @@
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
+import {weightCpuSamples,operationCpuWindows,chronologicalCpuSamples} from './cpu-sample-windows.mjs';
 // Read-only bounded attribution; outputs JSON to stdout. No midpoint clock guess.
 const root=JSON.parse(await readFile(process.argv[2],'utf8')),attachments=[];
 function walk(x){if(!x||typeof x!=='object')return;if(Array.isArray(x.attachments))attachments.push(...x.attachments);for(const [key,value]of Object.entries(x))if(key!=='attachments'&&value&&typeof value==='object')Array.isArray(value)?value.forEach(walk):walk(value);}
@@ -12,8 +13,8 @@ let offsetHigh=Math.min(profile.startTime/1000-anchor.browserBeforeStartMs,profi
 if(offsetLow>offsetHigh)throw Error('Clock brackets do not overlap; cannot attribute.');
 const cdpOffsetMs=[offsetLow,offsetHigh],nodes=new Map(profile.nodes.map(n=>[n.id,n.callFrame])),parents=new Map();
 for(const node of profile.nodes)for(const child of node.children||[])parents.set(child,node.id);
-let timestamp=profile.startTime/1000;
-const rawSamples=profile.samples.map((id,i)=>{const delta=profile.timeDeltas[i]/1000;timestamp+=delta;return{id,delta,timestamp};});
+const normalized=chronologicalCpuSamples(profile),rawSamples=normalized.samples;
+if(normalized.quality.outsideProfileBounds.length)throw Error('CPU timestamps outside capture bounds: '+JSON.stringify(normalized.quality.outsideProfileBounds));
 const markerDiagnostics=[];
 for(const marker of anchor.markers||[]){
   const ids=new Set(profile.nodes.filter(node=>node.callFrame.functionName===marker.functionName).map(node=>node.id));
@@ -37,8 +38,11 @@ for(const layout of ['Studio','Immersive'])for(const kind of ['keyboard-substitu
   const operations=metric.operations.filter(o=>o.layout===layout&&o.kind===kind&&o.entries.length===1);
   // Lower/upper windows include Event Timing's documented 8ms quantization.
   const windows=operations.map(o=>({start:o.entries[0].startTime,endLow:o.entries[0].startTime+Math.max(0,o.duration-4),endHigh:o.entries[0].startTime+o.duration+4}));
-  const weights=new Map();let certain=0,possible=0;
-  for(const sample of samples){const definitely=windows.some(w=>sample.browserLow>=w.start&&sample.browserHigh<=w.endLow),possibly=windows.some(w=>sample.browserHigh>=w.start&&sample.browserLow<=w.endHigh);if(!possibly)continue;possible+=sample.delta;if(definitely)certain+=sample.delta;const f=nodes.get(sample.id)||{},key=JSON.stringify([f.functionName,f.url,f.lineNumber,f.columnNumber]);const record=weights.get(key)||{function:f.functionName||'(anonymous)',url:f.url||'',line:f.lineNumber>=0?f.lineNumber+1:null,column:f.columnNumber>=0?f.columnNumber+1:null,certainSampleWeightMs:0,possibleSampleWeightMs:0};record.possibleSampleWeightMs+=sample.delta;if(definitely)record.certainSampleWeightMs+=sample.delta;weights.set(key,record);}
-  groups.push({layout,kind,operations:operations.length,certainSampleWeightMs:certain,possibleSampleWeightMs:possible,frames:[...weights.values()].sort((a,b)=>b.possibleSampleWeightMs-a.possibleSampleWeightMs).slice(0,16)});
+  const weights=weightCpuSamples(samples,nodes,windows);
+  groups.push({layout,kind,operations:operations.length,...weights,frames:weights.frames.slice(0,16)});
 }
-console.log(JSON.stringify({cdpOffsetMs,markerDiagnostics,clockOffsetMs:[offsetLow,offsetHigh],clockUncertaintyMs:offsetHigh-offsetLow,groups,limitations:'Diagnostic sampling only, not exact execution time. Weights are preceding sample deltas, with membership based on sampled timestamp. Certain/possible refer to clock/quantization membership, not statistical confidence or rigorous function-time bounds. Constant clock offset assumed; start/stop brackets intersected, optional sampled named markers narrow only consistent bounds. Marker sampling can be absent; no exact alignment claim. Event windows exclude unrelated later work; asynchronous worker CPU omitted. Automation/browser/idle frames retained. Instrumented run cannot certify latency.'},null,2));
+const perOperation=process.argv.includes('--per-operation')?metric.operations.filter(operation=>operation.entries?.length===1).map(operation=>({id:operation.id,layout:operation.layout,kind:operation.kind,durationMs:operation.duration,entry:operation.entries[0],phases:operationCpuWindows(operation).map(window=>({...window,...weightCpuSamples(samples,nodes,[window])}))})):undefined;
+const result={cdpOffsetMs,markerDiagnostics,clockOffsetMs:[offsetLow,offsetHigh],clockUncertaintyMs:offsetHigh-offsetLow,sampleQuality:normalized.quality,groups,...(perOperation?{perOperation}:{}),limitations:'Diagnostic sampling only, not exact execution time. Weights are chronological preceding timestamp differences after stable sorting sample-ID/timestamp pairs. Raw signed deltas and all IDs are preserved in the source profile. Certain/possible refer to clock/quantization membership, not statistical confidence or rigorous function-time bounds. Constant clock offset assumed; start/stop brackets intersected, optional sampled named markers narrow only consistent bounds. Marker sampling can be absent; no exact alignment claim. Event windows exclude unrelated later work; asynchronous worker CPU omitted. Automation/browser/idle frames retained. Post-native-event processing may include default action, subsequent input handlers, rendering and other tasks; it is not exclusively React work. Instrumented run cannot certify latency.'};
+const outputIndex=process.argv.indexOf('--output');
+if(outputIndex>=0){if(!process.argv[outputIndex+1])throw Error('Missing output path');await writeFile(process.argv[outputIndex+1],JSON.stringify(result,null,2));console.log(JSON.stringify({output:process.argv[outputIndex+1],clockUncertaintyMs:result.clockUncertaintyMs,markers:markerDiagnostics.map(marker=>({phase:marker.phase,samples:marker.samples,used:marker.used})),operations:perOperation?.length}));}
+else console.log(JSON.stringify(result,null,2));

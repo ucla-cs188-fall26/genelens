@@ -1,3 +1,10 @@
+Weight validity update: the raw6,705sample profile has1negative CDPtimeDelta and
+2out-of-order samples. Original signed-delta weight numbers below are superseded;
+do not treat them as valid physical execution costs. Raw report/profile, capture
+completion and source-inspection evidence are preserved. The shared chronological
+normalizer now retains every sample ID, reports anomalies and rejects signed
+membership weights. See cpu-timeline-3a2384b-findings.txt for the correction.
+
 CPU diagnostic27484 frozen4609ac8/df174253aff84313a72c81ef4caac2e9,
 Cr4i-q3x/CFfM5BTG, Intel IrisXeD3D11/Chrome156, forwardcompact/fallbackGET0.
 CPUonly, original40allobserved/completed/no censoring;16,298.332ms, terminal0,

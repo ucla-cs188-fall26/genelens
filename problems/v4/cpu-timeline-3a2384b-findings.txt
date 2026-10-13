@@ -1,0 +1,97 @@
+Runtime3a2384b CPU/timeline diagnostic (single capture67996)
+
+Raw report test-results/v4-cputimeline-DEGMZIaz-3a2384b-report.json.
+Frozen5f215e6aa1d24001886214a2014d0254, index-DEGMZIaz/GenomeScene-BU9-Htk2.
+Only CPU_PROFILE1/TIMELINE_TRACE1 with nativeGPU/forward/productioncompact.
+PHASE/PHASE_TIMELINE/COMMIT/LONG_FRAME/COMPOSITOR/EXPLICIT off.
+Native40 allobserved/completed, no censored/missing/unsupported; terminal0,
+19,436.074ms. Actual IntelIrisXeD3D11, Chrome156.0.8078.4, fallbackGET0.
+No acceptance rerun or hardware/presented-frame certification. Owned cleanup done.
+
+Trace19,839,544bytes completeEOF, no truncation/loss/captureerror, unchanged20MiBcap.
+CPU587,314bytes:2,532nodes/14,154samples/14,154deltas. Before/aftermarkers13/11
+samples accepted; CDP/marker clock intersection222030541.38..222030544.321ms,
+uncertainty2.941ms. Trace120UserTimingmarks medianoffset222030542.607ms,
+range222030542.513..222030542.697ms. These clock derivations remain independent.
+
+Data-quality correction: raw CDP profile contains62negative timeDeltas,183samples
+out of chronological order,0duplicate timestamps,0outsideprofilebounds. The first
+signed-delta weight output is invalid as physical cost and must not be used.
+The raw profile/report is untouched. The shared diagnostic normalizer accumulates
+every signed delta, stable-sorts timestamp/sample-ID pairs, then assigns preceding
+chronological differences. All14,154 samples remain; negative weights are rejected.
+This follows DevTools timestamp/sample sorting, not a claim of exact execution.
+Primary source (different DevTools revision from measured Chrome):
+https://chromium.googlesource.com/devtools/devtools-frontend/+/9a696c4e723caa3c7e1f78886da353f1f06a79b0/front_end/core/sdk/CPUProfileDataModel.ts
+Prior CPU-only4609ac8 report6,705sample validity audit:1negative delta/2moved,
+0duplicates/0outsidebounds. Its original signed weights require normalization too.
+
+Generated derived artifacts:
+test-results/v4-cpu-per-operation-DEGMZIaz-3a2384b.json
+test-results/v4-render-per-operation-DEGMZIaz-3a2384b.json
+Both retain all40operations; CPU includes whole/native-processing/post-processing
+phases and all function frames. Renderer includes exact paired native endpoints,
+nested events, paint/layout/RAF/commit and overlapping CrGpuMain GPUTasks.
+
+FirstStudio key: quantized64/exacttrace66.418ms. Nativekeydownprocessing1.6ms;
+post-keydownprocessing recordedmainwallunion55.353ms (not CPU execution time).
+Subsequentkeypress20.937ms/textInput20.720ms/input18.686ms overlap and cannot
+be summed. React discrete dispatcherO1 at index50:42729 lasts12.135ms insideinput.
+Paint starts+25.956ms,1.021ms wall. GPU-processGPUTask+24.973ms lasts32.924ms
+wall but1.238ms threadCPU; this does not prove GPUhardware cost or wait cause.
+Postprocessing membershipweights55.270certain/68.206possible; program19.829/
+24.452, idle8.963/8.963. These are timestamp-membership diagnostic weights, not
+rigorous execution-time bounds or exclusive work on the input critical path.
+
+FirstImmersive key: quantized48/exacttrace51.308ms. Subsequentinput14.023ms;
+GPUTask+24.019ms lasts15.224ms wall/3.612ms threadCPU. This does not reproduce
+quiet72ms typing or establish cause for quiet failure. Postprocessing weights
+34.888/49.578; program20.112/25.555. Diagnostic timing is not acceptance evidence.
+
+Compiled source checks (1-based sample columns):
+index270:31848 _b = InlineSequenceEditor, not automatic-analysis render.
+index270:70552 Sj = GenomeContext.
+index279:113000 OC = App.
+index279:65242 ze.onmessage = current worker -> scheduler.complete; no assumption
+that this callback is optional display only.
+index50:120226 anonymous = imported-source-context isImportedTrack records.some
+provenance check; sample ancestors include si->hh->XS->p0->App useMemo, and also
+si->AutomaticAnalysis(rC at279:67528). FirstStudio this anonymous frame carries
+2.511ms certain/possible post-processing weight. It is a concrete source lead,
+not permission to bypass imported scientific identity validation.
+
+First/slowest selection uses the first maximum when durations tie; every operation
+remains available in the generated artifacts. In this diagnostic firstStudio-key0
+is also slowestStudio64, firstImm-key0 also slowestImm48. Other diagnostictyping
+operations do not supersede quiet64/72ms failures.
+
+Per-operation post-processing weights (certain/possible membership):
+Studio-key0 55.270/68.206: React child-reconciliation at index49:44069 .827/2.656;
+imported-source provenance predicate index50:120226 2.511/2.511;
+InlineSequenceEditor270:31848 1.700/1.700. The retained-checksum wasm frame3 has
+2.598/2.598ms. No evidence supports dropping durable editor retention.
+Imm-key0 34.888/49.578: transcript catalog flatMap callback279:49101 0/1.745;
+InlineSequenceEditor270:31848 1.703/1.703; React useMemo implementation49:59053
+1.648/1.648; GenomeContext270:70552 0/1.648. Callback279:49101 matches
+shared/transcript-catalog.js createTranscriptCatalogReader, not motif scanning.
+The nonzero "possible" but zero "certain" figures are clock/quantization-edge
+membership, not proof that those functions ran on this interaction's critical path.
+
+Dock firstStudio-click0 24ms/exact23.867; postweights7.422/20.879, mostlynative
+program6.762/11.280 andidle. FirstStudio/maxdock differ: click5 is40/exact37.057,
+postweights23.738/36.722, idle13.037/17.435 andprogram10.628/13.159. Largest
+possible compiledrendererframeBp at GenomeScene3871:98054 is0/1.092; it belongs
+to the bundled React reconciler, not an app scientific worker callback.
+FirstImm-click0 24/exact21.344, postweights8.045/21.207. Program4.772/9.312,
+GC3.221/6.440. MaxImm-click3 is32/exact28.874, postweights16.674/29.506,
+program9.601/11.664,idle6.577/10.202. Bundledrendererwu at3871:95305 is0/.980
+and Three renderBufferDirect3840:25410 .496/.496. These are different operations
+from quietStudio's48ms dock outlier; no quiet-delay cause is established.
+
+Nativekeydown processingEnd is not the end of the complete input pipeline:
+keypress/textInput/input follow it and contain React onChange, draft persistence
+and rendering. Their nested spans are overlapping intervals, not additive CPU.
+The CPU raw program/idle/native frames are retained, including automation query
+frames; no browser scheduling gap has been relabeled as GPUhardware execution.
+
+Focused diagnostic helper tests3/3 pass. No application/benchmark code changed.
