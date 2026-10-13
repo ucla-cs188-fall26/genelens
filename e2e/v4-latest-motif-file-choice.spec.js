@@ -38,7 +38,7 @@ for(const layout of ['studio','immersive']){
  });
  test(`${layout}: committed historical inspection disables and discards pending profile import`,async({page})=>{
   const f=await fixture(page,layout),expected=await f.preferences();await slowUpload(page,f.input,'slow-history.json','slow-history');
-  await page.getByRole('button',{name:'Version history',exact:true}).click();const slider=page.getByRole('slider',{name:'History revision',exact:true}).first();await slider.focus();await slider.press('ArrowLeft');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();
-  await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(f.input).toBeDisabled();await unchangedAfterRelease(page,'slow-history.json',f.preferences,expected);expect(f.errors).toEqual([]);expect(f.scientific).toEqual([]);
+  await page.getByRole('button',{name:'Version history',exact:true}).click();await expect(page.locator('.save-state')).toContainText('all changes saved');const slider=page.getByRole('slider',{name:'History revision',exact:true}).first();await slider.focus();await slider.press('ArrowLeft');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();
+  await expect(f.context).toBeVisible();await expect(f.input).toBeDisabled();await unchangedAfterRelease(page,'slow-history.json',f.preferences,expected);expect(f.errors).toEqual([]);expect(f.scientific).toEqual([]);
  });
 }
