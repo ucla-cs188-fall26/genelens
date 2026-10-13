@@ -1,0 +1,89 @@
+Actual bounded reference diagnostics, 2026-10-13
+
+Files: diagnose-reference.py, test-diagnose-reference.py,
+reference-diagnostic-seed20261013-v1.json. No production runtime changes.
+Scope: verified GRCh37 reference, TRAIN-only frequencies and diagnostic LD,
+centroid identifiability. NOT a fitted/validated ancestry-percentage adapter.
+
+Executed interpreter: .venv/Scripts/python.exe, -B (no pycache artifacts).
+Tests: python -B problems/v4/ancestry-mixture/test-diagnose-reference.py
+Actual: 5/5 pass, 0.107s unittest duration.
+
+Experiment command:
+python -B problems/v4/ancestry-mixture/diagnose-reference.py
+  D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3
+  D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/identity-grch37-attempt4-64markers.json
+  problems/v4/ancestry-mixture/reference-diagnostic-seed20261013-v1.json
+  --run-train-only-diagnostic
+
+All six process variables OMP_NUM_THREADS/OPENBLAS_NUM_THREADS/MKL_NUM_THREADS/
+NUMEXPR_NUM_THREADS/VECLIB_MAXIMUM_THREADS/BLIS_NUM_THREADS set to 1 only for
+the test/experiment process; previous values restored in PowerShell finally.
+Actual diagnostic elapsed2.842202s; combined shell4.043590s, exit0.
+Reproduction uses a NEW output filename: command refuses overwrite. Input
+reference/identity hashes and installed numeric versions are retained in JSON.
+JSON length138438bytes. No external acquisition or dependency installation.
+
+Methods actually executed:
+Existing authoritative inspector rechecked pinned artifact byte identities.
+Existing require_identity independently rechecked the exact ordered64marker
+proof, all2504 sample IDs and source-range/header evidence, not just a statusbit.
+Stratified26population split seed20261013: floor70% TRAIN, through floor85%
+CALIBRATION, remainder TEST; all rows accounted for/disjoint. No frequencies
+or LD correlations were computed from CALIBRATION/TEST rows.
+Partition1741/376/387, TRAIN AFR460/AMR240/EAS351/EUR349/SAS341.
+Observed alleles only, missing3 excluded. All23770 markers have observed calls
+in every5 TRAIN superpopulation. No smoothing applied in this diagnostic.
+
+Exact full-marker TRAIN contrast singular values:
+Five basis21.7031858065,15.8145286253,13.1220621827,6.0393323978;
+rank4, condition3.5936398888.
+Four basis (AMR omitted; ACB/ASW omitted from AFR training):
+21.7619180074,15.3845498345,11.1896081625;
+rank3, condition1.9448328924.
+Inference: this particular full marker set is not exactly rank deficient.
+This does NOT establish masked-marker, likelihood-weighted, or individual-level
+identifiability, correct ancestry interpretation, calibration, or uncertainty.
+
+AMR centroid hull experiment:
+Fit on original-marker-index%5 !=0 (19016markers), evaluate on4754othermarkers.
+Othercentroid weights AFR.08649346/EAS.23566845/EUR.59124551/SAS.08659258.
+FitRMSE.0491085293, heldoutmarkerRMSE.0485796649 in allele-frequency units.
+These numbers describe centroid approximation, NOT anyone's ancestry percentages.
+AMR is not exactly reproduced by this hull on these markers. No reference-sample
+resampling was done, so do not claim significance or indigenous-source isolation.
+Marker-fold holdout is not person holdout and is not mixture validation.
+
+LD diagnostic (NOT full pruning):
+44 predefined50marker windows: two per autosome at chromosome-index25%/75%,
+chosen from marker keys before genotypes, no favorable-window selection.
+Pooled50,829 nonconstant pairs: medianr2 .00113933, p99 .10336288,
+max1, fractionr2>.1 .01036810.
+Withinpopulation760,125 nonconstant pairs: medianr2 .00660211,
+p99 .28448248, max~1, fractionr2>.1 .03924618.
+Different withinpopulation sample sizes inflate noisy sample correlations;
+do NOT interpret their larger fraction as stronger biological LD than pooled.
+Observed-mean centered missing calls contribute0 only to this correlation
+diagnostic, not genotype/sample imputation. Constant columns exclude pairs.
+Evidence supports checking/pruning LD;44windows cannot certify all23770markers.
+
+No criterion loosened, classifier score converted to percentage, percentage
+model released, or ancestry feature marked complete. No UI/browser/server/build,
+fullfit/bootstrap, root artifact bundling, private sample upload, or PHI used.
+
+Next scientifically valid step (requires separate root authorization):
+1. Document/train-only kinship screen and freeze family-disjoint partitions;
+   current split is explicitly kinshipScreened=false, not an accepted model split.
+2. Full TRAIN-only withinpopulation LD-pruning/QC, retaining every exclusion and
+   ordered retained-marker hashes; recompute masked-basis/centroid uncertainty.
+3. Freeze basis labels/threshold protocol before mixture calibration. Modern
+   5group frequency vectors can support reference-mixture coefficients, not
+   pureAFR/AMR/EAS/EUR/SAS ancestral truth or indigenous American percentages.
+4. Implement simplex-MLE solver with independent K=2/degeneracy oracles, exact
+   genotype QC, known-q synthetic model data and linked TEST-donor dosage mosaics.
+5. Only after calibration/interval/OOD coverage validation and independent runtime
+   parity should a percentage adapter/UI/ledger integration be considered.
+
+Source reading and provisional criteria are in protocol.txt. The categorical
+classifier remains a separate result; neither this diagnostic nor its class
+confidence fulfills the original percentage request.

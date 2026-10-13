@@ -1,0 +1,167 @@
+Reference-component mixture percentages: proposed offline validation protocol
+2026-10-13. Research/design only; no reference fitting or percentage release.
+
+PRIMARY CONTRACTS READ
+
+Alexander and Lange 2011, Enhancements to the ADMIXTURE algorithm:
+https://escholarship.org/content/qt25k873h3/qt25k873h3_noSplash_a83b4cbb8cb62d20741946abc997c8bd.pdf
+The published model is d_j ~ Binomial(2, p_j), p_j=sum_k q_k F_kj.
+Its log-likelihood, excluding constants, is sum_j[d_j log p_j +
+(2-d_j) log(1-p_j)]. References for supervised ancestry inference must be
+homogeneous and confidently assignable to ancestral populations. Closely
+related components can be difficult to distinguish. This is a different
+estimation target from a classifier's probability of a decision class.
+The paper describes freely available binaries with proprietary source;
+this does not establish permission to redistribute current binaries/code.
+
+Author manual, sections 2.3, 2.10, 2.14:
+https://dalexander.github.io/admixture/admixture-manual.pdf
+Supervised reference labels imply 100%-ancestry assignments. Projection freezes
+learned frequencies and requires matching SNPs; novel populations are a caveat.
+LD thinning is recommended, not a claim to eliminate all admixture LD.
+Unrelated references can be fitted and relatives subsequently projected.
+
+Primary empirical warning about admixed Americas:
+https://pmc.ncbi.nlm.nih.gov/articles/5384097/
+Martin et al., Human Demographic History Impacts Genetic Risk Prediction across
+Diverse Populations, 2017: AMR populations have differing African, European,
+Native American mixtures; the study's Native American reference is not the AMR
+superpopulation centroid. ACB/ASW are also admixed. Consequently, interpreting
+five modern superpopulation centroids as five pure ancestral sources is not
+justified. No assertion of exact algebraic nonidentifiability is made before
+measuring this specific reference matrix.
+
+PROPOSED ENGINEERING DESIGN (our protocol, NOT published acceptance thresholds)
+
+Target: model-defined reference-component mixture percentages for an explicitly
+imported diploid autosomal sample. UI headline must be 'Reference-component
+mixture estimate', with the reference release, component definition and interval.
+Do not call q classifier confidence, genealogy, ethnicity, or Indigenous American
+ancestry. Do not infer percentages from an existing HWE relative-likelihood
+normalization, PCA distances, or SVC probability vector.
+
+Reference authority:
+Reuse ONLY the independently ordered GRCh37 peddy bundle at pinned commit
+1d340cd3e87623c8c58b4a82b18f33ba532101aa, 23,770 markers x 2,504 samples.
+Require acquired byte digests, accepted v2-64 identity proof, panel hash and
+ordered sample/marker identity from the existing reference tooling. Existing
+identity proof checks 64 markers, not all calls. Reject the known GRCh38 marker
+collision; do not silently remap/drop a duplicate or imply 38 support.
+Dosage is 0/1/2 alternate-allele count, 3 missing. Match assembly, chromosome,
+1-based site position, REF and ALT explicitly; convert BioLens coordinates.
+Never turn missing genotypes into reference homozygotes or imputed certainty.
+
+Basis alternatives and the decision experiment:
+A. Five TRAIN-only frequency centroids AFR/AMR/EAS/EUR/SAS. These are modern
+reference-group components, including the AMR composite, not pure ancestors.
+B. A four-component sensitivity basis excluding AMR and excluding ACB/ASW from
+AFR training. AMR remains an intentional outside-basis evaluation group.
+C. If A fails stability/identifiability, an additional latent-frequency fit can
+be considered separately, with K chosen on training-only predictive validation
+and empirically named clusters. This is not an automatic permission to rename
+an inferred cluster Native American; it requires new validation and root GO.
+No percentage model is approved by this document. A/B are predeclared experiments
+using the same reference, not post-hoc winner selection on the final test set.
+
+Partition and preprocessing:
+Prespecify deterministic sample IDs, seeds and disjoint train/calibration/test
+partitions before estimating frequencies. Stratify by all 26 population labels,
+not just five superpopulations. Screen reference kinship with an independently
+documented method; keep related families in one partition, do not assume unrelated
+because a panel says so. Preserve the classifier's existing experiment unchanged.
+Within TRAIN only, remove unusable markers (all missing, unsupported alleles,
+too few observed chromosomes) with recorded reasons. Compute within-population
+LD correlations to avoid mistaking global population structure for local LD;
+deterministic genomic window/threshold pruning is declared before fitting.
+Record per-population and pooled post-pruning correlation sensitivity. Start
+candidate window 50 markers, step 10, r^2 threshold .1; this is a declared
+candidate protocol, not guaranteed adequate for sparse selected markers.
+Every retained ordered marker and exclusion is hashed. Fit F from observed
+training allele counts only; any pseudocount is declared and sensitivity-tested.
+
+Estimator:
+With fixed F, minimize negative binomial log-likelihood on q>=0, sum(q)=1 using
+an independently implemented constrained convex optimizer. Candidate implementation
+is vectorized NumPy plus scipy.optimize SLSQP with analytic gradient, simplex
+bounds, and convergence/KKT residual checks; compare with an independent projected
+gradient or exhaustive K=2 oracle. No ridge or sparsity prior silently changes
+the estimand. Exclude missing terms rather than changing their genotype.
+Reference-frequency smoothing, if used, keeps F strictly inside (0,1) and is in
+the model manifest; do not merely clip arbitrary invalid input frequencies.
+Under fixed F this objective is convex, but the optimum need not uniquely identify
+components. A solver success flag alone cannot authorize percentages.
+
+Identifiability diagnostics:
+For each allowed marker mask, compute contrast matrix F_k-F_last. Report its
+singular values/rank/condition and the simplex-tangent likelihood curvature at q.
+For AMR, fit its centroid using the other four centroids on train-only markers;
+measure held-out-marker residual relative to reference sampling variation.
+Report correlations among frequency contrasts and coefficients under resampling.
+An AMR near-hull relation can make q_AMR trade off with other coefficients even
+if numerical rank is full. Record alternative near-optimal q profiles and their
+maximum coordinate spread; no hardcoded 'rank full therefore identified'.
+
+Validation with known truth:
+1. Algebra fixtures: K=2 exact boundary/interior solutions, identical columns,
+permuted alleles/order, missing code 3, malformed finite bounds, insufficient
+markers and nonconvergence; a flat likelihood must return unidentifiable UNKNOWN.
+2. Model-generated genotypes: known q corners, pairwise grids and all-component
+mixtures drawn from TRAIN-only F, disjoint seeds. This checks the model/solver,
+not biological validity. Report bias/RMSE, intervals and boundary behavior.
+3. Held-out-donor block mosaics: construct diploid dosage blocks from TEST donors
+without training on those donors. Preserve linked blocks; declare that unphased
+dosage concatenation is a synthetic diploid mosaic, not phased recombination.
+Truth is marker-weighted donor-component contribution. Report physical bp-weighted
+truth separately; sparse AIMs do not justify claiming genome-wide bp proportions.
+Vary chromosome/block scales, q, donor population, missingness and sample count.
+4. Real heldout samples: test predictive deviance and stability by population,
+not '100% AMR is correct ancestry'. Add leave-one-population-out evaluation;
+AMR and ACB/ASW sensitivity tests are mandatory. No real genealogical ground
+truth exists in the label file, so categorical accuracy cannot validate admixture.
+5. Stress: exact 10% missing boundary and 25% negative-QC stress, marker-rich
+chromosome dropout, allele mismatch, absent assembly, LD/missingness patterns,
+unrepresented group and contradictory sample metadata. Preserve every failure.
+
+Uncertainty and UNKNOWN:
+Use chromosome-stratified contiguous block resampling plus resampling TRAIN
+reference individuals within populations, recomputing frequencies. Prespecify
+block sizes and at least 200 replicates only after execution authorization;
+compare multiple block sizes and heldout coverage. Raw inverse-Hessian errors
+cannot stand in for calibrated LD/reference uncertainty. Marginal intervals
+need not sum to 100%; q does. Do not call simultaneous coverage marginal coverage.
+Calibration chooses rejection thresholds for observed marker coverage, predictive
+deviance, identifiability/near-optimal spread and interval width. Freeze thresholds
+before final TEST. Candidate desired criteria: per-component MAE<=.05 on known
+synthetic mixtures, 95% marginal interval empirical coverage>=.90, unidentifiable
+fixture rejection100%; root must explicitly approve these before any fit. These
+are provisional targets, not attained results or universally clinical thresholds.
+OOD rejection is an operational screen, never proof all missing populations are
+recognized. Return UNKNOWN with null percentages when gates fail; retain QC and
+diagnostics instead of fabricating an 'unknown ancestry percentage'.
+
+Implementation/provenance boundary:
+Offline experimental files stay in this directory. Production integration only
+after accepted frozen validation and independent numeric parity. Export numeric
+frequencies/markers/thresholds only, no executable pickle. Model/run manifests
+include exact inputs, reference/identity hashes, partitions, component membership,
+LD/pruning, smoothing, seeds, dependencies, optimizer/KKT, uncertainty method and
+coverage gates. Import does not authorize upload or annotation. Whole-sample
+global q does NOT establish chromosome-local ancestry tracks; local ancestry is
+a separate phased/haplotype model requirement, not colors copied onto every gene.
+
+Dependencies/licensing:
+The independently authored fixed-frequency solver can avoid ADMIXTURE binaries.
+NumPy BSD-3-Clause: https://numpy.org/doc/stable/license.html
+SciPy BSD-3-Clause: https://github.com/scipy/scipy/blob/main/LICENSE.txt
+Pin installed versions and record hashes/platform BLAS before actual execution.
+peddy MIT attribution stays with the reference bundle. Data use separately follows
+IGSR consent/reuse/representation policy:
+https://www.internationalgenome.org/sample_collection_principles/
+Verify these terms at distribution time; software licence is not participant
+consent. Do not package named donor genotypes as UI examples or diagnose anyone.
+
+NEXT AUTHORIZED STEP REQUEST
+Root can authorize a bounded offline frequency/LD/identifiability report first,
+with no UI release and no full bootstrap. Only after its basis decision authorize
+predeclared calibration/test fitting. Existing categorical validation remains
+independent and neither fulfills nor substitutes for this percentage feature.

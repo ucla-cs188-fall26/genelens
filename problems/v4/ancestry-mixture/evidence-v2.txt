@@ -1,0 +1,110 @@
+Second bounded implementation checkpoint, 2026-10-13
+
+NEW independent fixed-frequency.py solver, test-fixed-frequency.py,
+pedigree-authority.py, prepare-panel.py, test-prepare-panel.py,
+official-pedigree-v1/ and prepared-panel-seed20261013-v1.json.
+No production code, percentage UI, classifier confidence conversion or release.
+
+Independent solver:
+Fixed-F binomial negative log-likelihood, analytic gradient, SLSQP simplex.
+Exact scientific literal-integer dosage0/1/2/missing3; rejectbool/float/scalar,
+invalid frequencies/noobservedmarkers. Missing genotype terms ignored.
+Masked contrast rank deficiency -> UNKNOWN/no coefficients. Iteration/convergence
+failure -> UNKNOWN/no coefficients. Simplex Frank-Wolfe dualgap<=1e-7 and
+feasibility checked independently of the optimizer success flag. Successful
+output is OPTIMIZED_UNCALIBRATED, validatedModel=false, not released percentages.
+Separate kinship evidence gate does not infer genomic screening from pedigree.
+Actual focused8/8pass0.027s: analyticgradient finite-difference parity,
+independent exactK2interiororacle, boundary, missing, degeneratemask,
+badinput/scalar/bool/float, iterationcapUNKNOWN, crosspartitionrelatedcomponent.
+
+Official pedigree authority acquired, not assumed:
+Primary IGSR FAQ links the phase3 pedigree and explains its relationship scope:
+https://www.internationalgenome.org/faq/how-do-i-find-the-familial-relationships-between-the-individuals/
+Actual209431bytes, SHA256
+9e6cfba34e94eafb93100ac77e8dd97d9a51cc0164dbe64290d8d0bf437cbc47
+https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20200731.ALL.ped
+Actual322bytes correctionREADME, SHA256
+5c57cba9f38560182267e040ed20d5d1babff88a9d12b244819aeadb95fe00ad
+https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/README_integrated_call_samples_v3.20250704.ALL
+Transport exactHTTPS200/no redirects,1MB/file cap,30s timeout; ETAG and
+Last-Modified retained. Exact files persisted alongside authority.json.
+3691pedigree rows cover all2504 ordered reference identities, paneldigestbound.
+Current2025correction concerns HG02300 sex, not used by autosomal mixturefit.
+
+Acquisition parser development rejections retained here:
+Attempt1 exit1,7.449s: free-text relation '2nd' was incorrectly parsed as an ID.
+Attempt2 exit1,8.518s: explicitly named externalrelative NA19192 was rejected
+because it had no ownpedigree row. No artifactwritten/statusaccepted in either.
+Correct implementation extracts explicitly named HG/NA IDs, retains relation
+annotations and externalgraphnodes, rejects unresolvable relationfield, never
+drops the relationship. Attempt3 exit0,3.094s, official-pedigree-v1 created.
+No scientific data changed or genotype-directed data selection performed.
+
+Graph/QC meaning:
+611multi-reference FAMILY components,2externalrelative IDs,24samplecomments.
+Samefamily labels, parent/sibling/2nd/3rd/child links, indirect externalrelatives
+all contribute to conservative familygraph. Spouses may share a component;
+this is NOT a claim every pair is geneticallyrelated. Primary describes phase3
+as unrelated but annotations still include concerns; no blanket exemption.
+Every component with any reference free-text comment excluded conservatively
+(23components), not silently reviewed/approved. These include uncertainrelations,
+crypticrelatedness, excesshomozygosity and harmlessnotes; conservative removal
+is explicit, not a claim every comment invalidates scientific calls.
+One deterministically lexicographically chosen reference/family per partition
+used for frequency/LD. Wholefamily partitions assigned BEFORE genotypes by
+seededcomponent SHA and population-weighted70/15/15 target deficits.
+This is pedigree-based conservative screening, genomicKinshipScreened=false;
+there is no purported complete independent IBD/kinship measurement.
+
+TRAIN-only panel prep command (scoped six1-thread vars restored in finally):
+python -B problems/v4/ancestry-mixture/prepare-panel.py
+  D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3
+  D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/identity-grch37-attempt4-64markers.json
+  problems/v4/ancestry-mixture/official-pedigree-v1
+  problems/v4/ancestry-mixture/prepared-panel-seed20261013-v1.json
+  --prepare-train-only-panel
+Fresh inspector+full acceptedidentity-contract validation runs again. Pedigree
+bytes/sourceURLs/paneldigest and derivedgraph recomputed and verified, not blindly
+loaded from a JSONclaimedtrueflag. Refuses output overwrite. Historical
+individualsplit evidence-v1 report remains unchanged, not validationauthority.
+
+Actual3/3 panel tests0.018s, actual preparation6.608120s, combinedshell8.962942s.
+Additional pedigree parser3/3pass0.000s (shell.352794s): annotation/external
+bridge, duplicate/missingidentity rejection, unresolvedfield rejection and
+crypticcomment retention. Totalfocusedfixtures19/19 across fourtestfiles.
+TRAIN1247/CAL276/TEST276 independently representedfamilies; all26populations.
+TRAINpopulationcounts in JSON (minimum21MXL, maximum75TSI). No CAL/TEST
+genotypes seen in LD/frequencies. 23excludedconcerncomponents recorded.
+
+LD candidate protocol actual (not disjoint-window substitute):
+Autosomal consecutive50marker windows, step10, r2>.1 within ANY TRAINpopulation,
+minimum10pairwise-observed people, pairwise-complete correlation (no imputation).
+2,300overlapping windows,1,035,538unique pairs. Newestrightmarker ownership
+caches every localpair exactlyonce, bounding totalpairs<=1,200,000.
+Greedy genomicorder keeps earlier retainedpartner/removes later correlatedrow;
+all20kexclusion records preserve partner and maximumwithinpopulationr2.
+Cross-windowboundary fixture explicitly catches correlatedrows48/51; exact
+unionof50/10windowpairs agrees with uniquePairs count in fixture.
+Constant/too-few-observedpairs unassessable, not asserted independent.
+This is not exact PLINKgreedychoice parity, nor elimination of all admixtureLD.
+
+Actual retained3,829/23,770markers; output2,965,781bytes with exactretainedrowhash,
+partitions, source authorityhashes, freshreferenceprovenance and every exclusion.
+Fivecomponentcontrast singularvalues5.67061546/3.82498982/3.31467639/1.51737043,
+rank4, condition3.73713322. Fullmaskcentroids remain algebraicallydistinguishable,
+but this is NOT calibrated ancestry or maskedlikelihoodidentifiability evidence.
+The .1 withinpopulation rule is aggressive with21-75trainingpeople/population;
+samplingnoise can remove markers. No threshold/samplecoverage relaxed to make
+this result look better. No claim3,829suffices for ancestry percentages.
+
+Next scientific decisions before validation/release:
+Compare predeclared LD pruning sensitivity and retainedmarker count/coverage
+without selecting criteria on finalTEST; approve basis/QC from CAL only.
+Corroborate uncertain/crypticrelatedness if reintroducing excluded donors, or
+retain conservative exclusions. Obtain/validate genomic kinship evidence if
+claiming all-pair genomic screening; official pedigree does not supply that.
+Run exact known-q model-generated and heldoutfamily dosageblockmosaic tests,
+reference/block resampling uncertainty, OOD/identifiability gates and numeric
+parity. Retain all honest failures/UNKNOWN. No experimentalmodel presently
+supports actual-user percentages or chromosome-local ancestry overlays.

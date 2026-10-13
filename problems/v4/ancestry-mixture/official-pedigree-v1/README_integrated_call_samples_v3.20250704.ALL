@@ -1,0 +1,5 @@
+040725
+- A sample/gender swap was reported in the integrated_call_samples_v3.20200731.ALL.ped
+- Child labelled 1/male in the below row:
+	- PEL52    HG02300    HG02299    HG02298    1    0    PEL    child
+- This has now been patched and now the file reflects Illumina confirmed truth that child should be assigned 0/female
