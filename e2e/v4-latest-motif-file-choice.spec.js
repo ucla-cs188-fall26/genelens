@@ -25,10 +25,10 @@ for(const layout of ['studio','immersive']){
  test(`${layout}: newer validated profile file and collection choice supersede a slow older file`,async({page})=>{
   const f=await fixture(page,layout);await slowUpload(page,f.input,'slow-A.json','slow-A');await upload(f.input,'new-B.json','new-B');
   await expect.poll(async()=>(await f.preferences()).collection).toBe('new-B');await expect(f.context.getByRole('region',{name:'Active motif collection provenance'})).toContainText('new-B');const expected=await f.preferences();await unchangedAfterRelease(page,'slow-A.json',f.preferences,expected);
-  await slowUpload(page,f.input,'slow-C.json','slow-C');await f.context.getByLabel('Motif collection',{exact:true}).selectOption('restriction-v1');await expect.poll(async()=>(await f.preferences()).collection).toBe('restriction-v1');await unchangedAfterRelease(page,'slow-C.json',f.preferences,await f.preferences());expect(f.errors).toEqual([]);expect(f.scientific).toEqual([]);
+  await slowUpload(page,f.input,'slow-C.json','slow-C');await f.context.getByRole('combobox',{name:'Motif collection',exact:true}).selectOption('restriction-v1');await expect.poll(async()=>(await f.preferences()).collection).toBe('restriction-v1');await unchangedAfterRelease(page,'slow-C.json',f.preferences,await f.preferences());expect(f.errors).toEqual([]);expect(f.scientific).toEqual([]);
  });
  test(`${layout}: selecting real JASPAR profiles supersedes a pending synthetic profile import`,async({page})=>{
-  const f=await fixture(page,layout);await f.context.getByLabel('Motif collection',{exact:true}).selectOption(JASPAR_LIBRARY.id);await f.context.locator('summary').filter({hasText:'Choose regulatory profiles'}).click();
+  const f=await fixture(page,layout);await f.context.getByRole('combobox',{name:'Motif collection',exact:true}).selectOption(JASPAR_LIBRARY.id);await f.context.locator('summary').filter({hasText:'Choose regulatory profiles'}).click();
   await slowUpload(page,f.input,'slow-profile.json','slow-profile');await f.context.getByRole('button',{name:'Clear profile selection',exact:true}).click();await expect.poll(async()=>(await f.preferences()).profileIds).toEqual([]);const expected=await f.preferences();await unchangedAfterRelease(page,'slow-profile.json',f.preferences,expected);expect((await f.preferences()).collection).toBe(JASPAR_LIBRARY.id);expect(f.errors).toEqual([]);expect(f.scientific).toEqual([]);
  });
  test(`${layout}: discarding preserved recovery supersedes pending import without resurrecting recovery or collection`,async({page})=>{
