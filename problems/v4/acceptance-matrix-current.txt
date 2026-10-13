@@ -5,6 +5,25 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Runtime42648e9 adds the bundled GRCh37 reference-group classifier and guarded
+imported-genotype preparation. Root full Node1097/1097 passes7122.3005ms;
+production build17.12s terminal0 index-B0-mfEA_/GenomeScene-Dp1XgJZ9.
+The classifier's internal holdout validation and independent saved-numeric
+parity cover752samples at each of three missing-call conditions (2256 total).
+Actual local inference on public row0 returns EUR confidence0.9957118549752025,
+callRate1. This is not a clinical/external-cohort validation or ancestry fractions.
+Frontend browser verification is being authored; full successor census pending.
+Reference-component percentage estimation is a separate ongoing implementation.
+
+Runtime42648e9 also reuses a lazy default-locale canonical-key comparator.
+Legacy canonical bytes and draft recovery are tested; native latency gain is
+UNVERIFIED. Latest quietbf31562 fails Studio firstkey80ms; its completed CPU
+diagnostic reproduces80ms and identifies canonical-key comparison on the input
+path. Diagnostic instrumentation does not replace the quiet acceptance gate.
+
+bf31562 focused browser verification DID complete: all23 actual single passes,
+exact selected manifest,23 readable traces. Full516 successor remains pending.
+The following older bf checkpoint records its earlier preparation state.
 Newest runtimebf31562 adds private per-layout width+height persistence for nine
 stable window identities, scoped callbacks, stable arrangement publication and
 anchor-aware grown/restored dimensions. Full Node1086/1086passes8159.7911ms;
