@@ -6,10 +6,22 @@ import {mkdtemp,cp,appendFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {packClassifierInput,classifierQualityReview} from '../shared/ancestry-classifier-input.js';
 const model={id:'declared',version:'1',artifactSha256:'a'.repeat(64),validationSha256:'b'.repeat(64),paritySha256:'c'.repeat(64),markerOrderSha256:'d'.repeat(64)};
 const markers=Array.from({length:23770},(_,start)=>({chrom:'1',start,reference:'A',alternate:'G'}));
 const metadata={model,markers,labels:['AFR','AMR','EAS','EUR','SAS','UNKNOWN'],meaning:'Categorical classifier, not admixture percentages.'};
 const data=()=>({schema:'biolens-ancestry-classifier-input/1',model,sample:'explicit',assembly:'hg19',genotypes:markers.slice(0,21393).map(marker=>({...marker,dosage:1,sourceVersion:'observed-v1'}))});
+test('server result retains bounded quality review from the captured compact input',async()=>{
+ const raw=data();raw.provenance={excluded:[{id:'excluded-1',reason:'Not a complete diploid biallelic genotype.'}],sampleRecordCount:raw.genotypes.length+1};
+ const compact=await packClassifierInput(raw,{model,markers});
+ const expected=classifierQualityReview(compact.provenance);
+ const result=await runAncestryClassifier(compact,{loadMetadata:async()=>({model,markers,labels:['EUR','UNKNOWN'],meaning:'Reference-group classifier, not percentages.'}),execute:async()=>({classification:'EUR',classifierConfidence:.8})});
+ assert.deepEqual(result.qualityReview,expected);
+ assert.equal(result.qualityReview.excludedRecordCount,1);
+ assert.equal(result.qualityReview.exclusionPreview[0].id,'excluded-1');
+ assert.equal(result.qualityReview.sampleRecordCount,21394);
+ assert.match(result.qualityReview.exclusionsSha256,/^[a-f0-9]{64}$/);
+});
 test('actual bundled artifact or evidence corruption blocks metadata before inference',async()=>{
  const directory=await mkdtemp(path.join(tmpdir(),'biolens-classifier-integrity-'));
  const bundle=fileURLToPath(new URL('../problems/v4/ancestry-reference/runtime-bundle/',import.meta.url));

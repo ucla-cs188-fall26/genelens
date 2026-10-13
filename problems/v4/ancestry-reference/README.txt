@@ -1,5 +1,16 @@
 Bounded reference acquisition, not ancestry estimation
 
+CURRENT EXECUTED CHECKPOINT: independent root acquisition/64-marker identity,
+seed42 reference-heldout fitting and all-2,256-output numeric parity completed.
+Runtime bundle is pretrained and available without user training. Criteria
+remained balanced accuracy>=.9, Brier<=.2 and confident coverage>=.9 on baseline/
+10% stress, with 25% stress requiring 100% UNKNOWN. Internal validation is NOT
+clinical/worldwide certification and classifier confidence is NOT admixture.
+Lower sections recording "not executed" or "not yet runtime" describe historical
+authoring checkpoints, not current status. Runtime validation.json and
+numeric-parity.json retain exact metrics, hashes and scope; earlier failures and
+unverified acquisition attempts remain preserved rather than rewritten.
+
 RUNTIME BUNDLE: fixed problems/v4/ancestry-reference/runtime-bundle/ contains
 model-manifest.json, validation.json, numeric-parity.json, GRCH37.sites,
 classifier.npz and LICENSE. Public weights are pretrained by the recorded
@@ -110,7 +121,7 @@ never an inferred mapping. Revised public calls may differ from the old bundle.
 Some indexed chunks/header sizes may exceed hard caps; no whole-file fallback.
 No actual network execution has validated current server range support yet.
 
-OFFLINE CLASSIFIER CANDIDATE (not executed/trained/validated)
+HISTORICAL OFFLINE CLASSIFIER AUTHORING CHECKPOINT (then unexecuted)
 validate-classifier.py requires local pinned artifacts and a fingerprint report
 with exact all-sample ordered identity proof; it rechecks current artifact hashes.
 It never loads pickle. Explicit --fit-and-validate fits a seeded four-PC whitened

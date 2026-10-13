@@ -1,7 +1,7 @@
 import React, { useState,useRef,useEffect,useMemo,useLayoutEffect } from "react";
 import {collectImportedVariants} from '../shared/variant-consequences.js';
 import {validateAncestryPanel,prepareAncestryInput} from '../shared/ancestry-input.js';
-import {prepareClassifierInput,packClassifierInput,classifierGenotypeQC} from '../shared/ancestry-classifier-input.js';
+import {prepareClassifierInput,packClassifierInput,classifierGenotypeQC,classifierQualityReview} from '../shared/ancestry-classifier-input.js';
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
@@ -85,6 +85,7 @@ export default function OptimizationPanel({
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
     runManifest=readOnly?historical.manifest:storedManifest;
+  const recordedQualityReview=useMemo(()=>classifierQualityReview(result?.qualityReview),[result]);
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting});
@@ -226,6 +227,7 @@ export default function OptimizationPanel({
             <label>Classifier genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>{classifierChoice.current++;setAncestrySample(event.target.value);}}><option value="">Choose an imported sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
             <p>{ancestryData.records.length} enabled imported genotype records across the imported dataset, not just the viewport. Reference DNA alone cannot establish personal ancestry. Variant-only VCFs without explicit reference-homozygous panel calls may yield UNKNOWN: missing calls are never imputed as zero.</p>
             <p role="status" aria-label="Classifier genotype preparation">{classifierPreparation?.status==='prepared'?`${classifierPreparation.qc.matchedMarkers} allele-aligned markers; ${(classifierPreparation.qc.callRate*100).toFixed(1)}% complete genotype calls.`:classifierPreparation?.reason||'Import GRCh37 VCF and explicitly select a sample.'}</p>
+            {!!classifierPreparation?.excluded?.length&&<details><summary>Classifier genotype quality review ({classifierPreparation.excluded.length} excluded)</summary><ul>{classifierPreparation.excluded.slice(0,10).map((item,index)=><li key={index}>{String(item.id??'unidentified record')}: {item.reason}</li>)}</ul>{classifierPreparation.excluded.length>10&&<p>Preview limited to 10 records. Preparation retains full exclusion counts, reason summaries and an immutable exclusion digest in the compact input.</p>}</details>}
             <button disabled={busy||classifierPreparation?.status!=='prepared'} onClick={useClassifierGenotypes}>Use recognized classifier genotypes</button>
             {classifierReadiness&&<p role="status" aria-label="Classifier run readiness">{classifierReadiness.status==='prepared'?'Exact declared model input prepared. Running remains an explicit action.':classifierReadiness.reason}</p>}
           </fieldset>}
@@ -418,6 +420,7 @@ export default function OptimizationPanel({
                 </>
               )}
               {result.classification&&<section aria-label="Genetic ancestry classifier result"><h3>{result.classification==='UNKNOWN'?'Unknown / insufficient compatible evidence':`Reference group: ${result.classification}`}</h3>{Number.isFinite(result.classifierConfidence)&&<p>Assigned-class confidence: {result.classifierConfidence.toFixed(4)} (not an ancestry percentage).</p>}<p>{result.reason||result.interpretation}</p>{result.qc&&<p>{result.qc.matchedMarkers} / {result.qc.totalMarkers} complete marker calls. {result.qc.policy}</p>}<small>Model {result.model?.id} v{result.model?.version} · {result.model?.artifactSha256}</small></section>}
+              {recordedQualityReview&&<details><summary>Recorded classifier genotype quality review</summary><p>{recordedQualityReview.sampleRecordCount} original sample records; {recordedQualityReview.excludedRecordCount} excluded.</p><ul>{recordedQualityReview.exclusionSummary.map((item,index)=><li key={index}>{item.reason}: {item.count}</li>)}</ul>{recordedQualityReview.exclusionSummaryTruncated&&<p>Additional reason categories are represented by the full exclusion digest.</p>}<ul>{recordedQualityReview.exclusionPreview.map((item,index)=><li key={index}>{item.id??'unidentified record'}: {item.reason}</li>)}</ul><small>Full exclusions SHA256 {recordedQualityReview.exclusionsSha256} · Source records SHA256 {recordedQualityReview.sourceRecordsSha256}</small></details>}
               {result.scores?.map((s) => (
                 <div className="ancestry-row" key={s.population}>
                   <span>{s.population}</span>

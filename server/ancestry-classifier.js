@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
-import {classifierGenotypeQC} from '../shared/ancestry-classifier-input.js';
+import {classifierGenotypeQC,classifierQualityReview} from '../shared/ancestry-classifier-input.js';
 import {pythonRuntime,trackPython,stopPython} from './python.js';
 
 const defaultDirectory=fileURLToPath(new URL('../problems/v4/ancestry-reference/runtime-bundle/',import.meta.url));
@@ -32,8 +32,9 @@ export async function ancestryClassifierMetadata({directory=defaultDirectory}={}
 
 export async function runAncestryClassifier(input,{directory=defaultDirectory,python,execute,loadMetadata=ancestryClassifierMetadata}={}){
  const metadata=await loadMetadata({directory}),prepared=classifierGenotypeQC(input,metadata);
+ const qualityReview=classifierQualityReview(input?.provenance);
  const method={solver:'Validated four-PC PCA + calibrated SVC reference-group classifier',assumptions:metadata.meaning};
- if(prepared.status!=='prepared')return {status:'completed',classification:'UNKNOWN',reason:prepared.reason,qc:prepared.qc,model:metadata.model,interpretation:metadata.meaning,...method};
+ if(prepared.status!=='prepared')return {status:'completed',classification:'UNKNOWN',reason:prepared.reason,qc:prepared.qc,qualityReview,model:metadata.model,interpretation:metadata.meaning,...method};
  const payload={dosages:prepared.dosages,model:metadata.model,sample:input.sample};
  const operation=execute||(async body=>{
  const runtime=python?{exe:python,args:[]}:await pythonRuntime();
@@ -51,5 +52,5 @@ export async function runAncestryClassifier(input,{directory=defaultDirectory,py
  const result=await operation(payload);
  if(!metadata.labels.includes(result.classification))throw new Error('Invalid classifier category.');
  if(result.classifierConfidence!=null&&(!Number.isFinite(result.classifierConfidence)||result.classifierConfidence<0||result.classifierConfidence>1))throw new Error('Invalid classifier confidence.');
- return {...result,status:'completed',qc:prepared.qc,model:metadata.model,sample:input.sample,interpretation:metadata.meaning,...method};
+ return {...result,status:'completed',qc:prepared.qc,qualityReview,model:metadata.model,sample:input.sample,interpretation:metadata.meaning,...method};
 }
