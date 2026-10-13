@@ -5,14 +5,15 @@ async function fixture(page,layout,strand='+'){
   const {user}=await(await page.request.post('/api/auth/guest',{data:{}})).json();
   let work=await(await page.request.post('/api/workspaces',{data:{name:`Interval edit ${layout} ${strand}`}})).json();
   async function seed(type,payload){const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;}
-  await seed('load',{genome:'hg38',chrom:'chr1',start:1000,sequence:'ACGT'.repeat(60),source:'SIMULATED',tracks:[]});
+  // The real server rehydrates this declared window from its trusted provider;
+  // the placeholder determines length only. Assert against returned canonical DNA.
+  await seed('load',{genome:'hg38',chrom:'chr1',start:1000,sequence:'N'.repeat(240),source:'UCSC',tracks:[]});
   await seed('annotation',{kind:'highlight',label:'Project interval',start:20,end:30,color:'#66dfb1',strand});
   await seed('annotation',{kind:'highlight',label:'Reference interval',start:1010,end:1400,color:'#f6bd60',strand,anchor:{domain:'reference',kind:'interval',assembly:'hg38',contig:'chr1',start:1010,end:1400,strand}});
   await seed('view',{center:1040,span:100,sceneLevel:'sequence',dockOpen:false,strand,camera:null,panel:'explore'});
   const original=structuredClone(work),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/api/**/chromosomes',route=>route.fulfill({json:[{name:'chr1',size:100000}]}));
   await page.route('**/api/**/chromosome-overview**',route=>route.fulfill({json:{genome:'hg38',chrom:'chr1',size:100000,genes:[],bins:[]}}));
-  await page.route('**/api/region**',route=>{const url=new URL(route.request().url()),start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return route.fulfill({json:{genome:'hg38',chrom:'chr1',start,end,sequence:'A'.repeat(Math.min(100000,end-start)),tracks:[],source:'SIMULATED'}});});
   await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
   const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json();

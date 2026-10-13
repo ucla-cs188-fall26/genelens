@@ -38,6 +38,7 @@ test('mounted annotation handles commit once, cancel safely, preserve press offs
    await invoke('onPointerUp',event(104));assert.equal(updates.length,1,`${cancellation} never commits preview`);
   }
   await render({strand:'-'});await invoke('onPointerDown',event(102));await invoke('onPointerMove',event(104));await invoke('onPointerUp',event(104));assert.equal(updates.length,2);assert.equal(updates[1].anchor.start,4);
-  await invoke('onPointerDown',event(102));await invoke('onPointerMove',event(104));await render({workspaceId:'B'});await invoke('onPointerUp',event(104));assert.equal(updates.length,2,'A gesture cannot commit into another workspace');
+  await invoke('onPointerDown',event(102));await invoke('onPointerDown',event(110,{pointerId:2}));await invoke('onLostPointerCapture',event(110,{pointerId:2}));await invoke('onPointerCancel',event(110,{pointerId:2}));await invoke('onPointerMove',event(104));await invoke('onPointerUp',event(104));assert.equal(updates.length,3,'An additional contact cannot replace or cancel the retained gesture');assert.equal(updates[2].anchor.start,4);
+  await invoke('onPointerDown',event(102));await invoke('onPointerMove',event(104));await render({workspaceId:'B'});await invoke('onPointerUp',event(104));assert.equal(updates.length,3,'A gesture cannot commit into another workspace');
  }finally{await act(async()=>root.unmount());globalThis.window=originalWindow;if(originalAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=originalAct;}
 });

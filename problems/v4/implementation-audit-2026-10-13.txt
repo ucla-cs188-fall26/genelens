@@ -38,6 +38,20 @@ automatic worker-iw6jlYwE. New two-layout browser cases are authored; frozen
 integrated browser verification is pending. Source-level and unit evidence do
 not establish final browser or latency acceptance.
 
+Frozen576a600 browser95892: 23 single attempts, 17 passes and six setup failures,
+125278.740ms, zero report errors/skips/flaky/retries, 23 traces preserved in
+test-results/v4-aut11-576a600-report.json. Automatic10, motif-validation2,
+context-ownership2, locus-relocation2 and annotation-lifecycle1 passed. The six
+new endpoint/sketch cases failed before UI because their fixture mislabeled
+simulated DNA as hg38; production correctly rejected it. Test setup now requests
+trusted UCSC rehydration and asserts the server-returned canonical sequence.
+Original failures remain failures; the corrected six cases need a new capture.
+
+Further AUT24 source audit found a note-draft race: acknowledgement of older
+text could remove newer persistent text. That fix is in progress. Additional
+contact retention on interval handles was corrected and its mounted production
+test passes; browser/whole-suite checks on these newest changes are pending.
+
 Ancestry input recognition, QC, provenance and persistence are distinct from a
 validated personal admixture model. Existing exploratory population likelihood
 does not establish ancestry percentages. The later validated-model requirement

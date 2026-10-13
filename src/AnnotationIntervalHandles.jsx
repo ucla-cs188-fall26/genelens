@@ -9,7 +9,7 @@ export default function AnnotationIntervalHandles({state,view,chromosomes,select
  const camera=useThree(three=>three.camera),gl=useThree(three=>three.gl),drag=useRef(null),[preview,setPreview]=useState(null),[message,setMessage]=useState('');
  const annotation=state.annotations.find(item=>item.id===selectedFeature?.id&&['highlight','text'].includes(item.kind)&&item.end>item.start&&item.anchor?.kind!=='boundary'&&!item.hidden&&item.status!=='resolved');
  const ownerKey=JSON.stringify([workspaceId,state.genome,state.chrom,state.start,state.sequenceRevision?.id,readOnly,annotation?.id,annotation?.start,annotation?.end,annotation?.anchor?.domain,annotation?.anchor?.assembly,annotation?.anchor?.contig,annotation?.anchor?.strand]);
- const cancel=()=>{const active=drag.current;drag.current=null;setPreview(null);if(active?.target.hasPointerCapture(active.id))active.target.releasePointerCapture(active.id);};
+ const cancel=event=>{if(event?.pointerId!==undefined&&drag.current?.id!==event.pointerId)return;const active=drag.current;drag.current=null;setPreview(null);if(active?.target.hasPointerCapture(active.id))active.target.releasePointerCapture(active.id);};
  useEffect(()=>{const clear=()=>cancel(),escape=event=>{if(event.key==='Escape'&&drag.current){event.preventDefault();event.stopPropagation();cancel();}};window.addEventListener('blur',clear);window.addEventListener('biolens-renderer-failed',clear);window.addEventListener('keydown',escape);return()=>{window.removeEventListener('blur',clear);window.removeEventListener('biolens-renderer-failed',clear);window.removeEventListener('keydown',escape);const active=drag.current;drag.current=null;if(active?.target.hasPointerCapture(active.id))active.target.releasePointerCapture(active.id);};},[]);
  useEffect(()=>{cancel();setMessage('');},[workspaceId,state.genome,state.chrom,state.sequenceRevision?.id,annotation?.id,annotation?.start,annotation?.end,readOnly]);
  if(!annotation||readOnly||!onUpdateAnnotation||annotation.anchor?.domain==='reference'&&annotation.anchor.contig!==state.chrom)return null;
@@ -18,6 +18,7 @@ export default function AnnotationIntervalHandles({state,view,chromosomes,select
  const direction=strand==='-'?-1:1;
  const down=(event,endpoint)=>{
   if(event.button!==0)return;event.preventDefault();event.stopPropagation();
+  if(drag.current)return;
   const normal=sequenceDragPlaneNormal(camera.getWorldDirection(new THREE.Vector3()).toArray());if(!normal)return;
   const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...normal),new THREE.Vector3(0,2.8,.3));
   const rect=gl.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1),camera);
