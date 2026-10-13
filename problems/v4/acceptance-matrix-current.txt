@@ -12,10 +12,12 @@ index-CsmOjgMQ / GenomeScene-SCRPK7PP / OptimizationPanel-Besmfys5.
 See optimization-source-linkage.txt. New foreign-template browser cases preserve
 both detached inputs and valid explicit-template linkage. Full browser census is
 authorized on exact7a1e70d. Fresh authoritative discovery508/120 and root plan
-identity audit match exactly, all16 new cases included. Handle85742 is live in
-part11/21; ten completed partitions212cases/210passes/2failures. Both failures
+identity audit match exactly, all16 new cases included. Handle85742 is TERMINAL:
+508cases/506passes/2failures, one attempt each, exactmanifest equality and all508
+trace ZIPs readable. Root independently verified finalcensus exit1. Both failures
 are ambiguous preparation-status locators, with unreached assertions still
-unverified. New foreign-template cases2/2 pass. This is not terminal acceptance.
+unverified. New file-choice/foreign-template cases16/16 pass. Failed fixture is
+corrected for a future run, not retroactively passed. This is not full acceptance.
 See census-7a1e70d-progress.txt.
 
 Original21805d4 175-case run41412 is TERMINAL167passes/8failures, all175 single

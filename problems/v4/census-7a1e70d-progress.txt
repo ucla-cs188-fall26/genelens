@@ -1,5 +1,28 @@
 Frozen7a1e70d full browser census
 
+FINAL CHECKPOINT (supersedes every live checkpoint below)
+Handle85742 terminal exit1. All508 expected cases/120files executed once across
+21 fresh-server partitions:506 actualpasses/2failures. Exact full-discovery
+verifier:508unique/508manifest, missing0/extra0/duplicates0/reportErrors0.
+Root independently reran the fourth-argument verifier and confirmed exit1 and
+the same two failed identities. Retries/skips/flaky0. Separate partition
+durations sum1793510.4860839844ms, NOT an uninterrupted single-server workload.
+
+Failures only v4-context-input-ownership Studio/Immersive strict status-locator
+ambiguity, as described below; later branches not reached remain unverified.
+Future fixture identifies the actual preparation text prefix without weakening
+constraints/pinning assertions. The two original failures are not relabeled.
+All16 new file-choice/foreign-source cases, historical40, gesture30 and parity44
+passed in this full census. This does not resolve the newly discovered original
+invocation recovery race or establish native/physical/external acceptance.
+
+Owner read every entry of508 trace ZIPs:43305entries, invalid0,508attachments/
+508attempts. trace-audit.json, full-discovery.json, plan.json, summary.json and
+all21 reports remain in the evidence root. Browser/server cleaned up; scoped
+environment restored. No ENOSPC/storage failure. C3.896GB/D71.932GB free at
+cleanup. No successor or quiet performance run started. New candidate source
+changes were authored separately in root, never in the frozen Dsnapshot.
+
 Runtime7a1e70d1521e1abe73172bfde3b0a1a117c0fc9e, not later documentation HEAD.
 Root Node1055/1055 passes7608.411ms; matching build8.38s terminal0:
 index-CsmOjgMQ / GenomeScene-SCRPK7PP / OptimizationPanel-Besmfys5.
