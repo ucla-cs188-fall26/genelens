@@ -1,0 +1,30 @@
+Annotation note recovery follow-up
+
+AnchoredNoteEditor now persists a versioned scoped record containing workspace,
+user and annotation identity, current text and its saved-label baseline.
+Older acknowledgements do not remove newer text. Dispatches are serialized and
+duplicate blur/close requests are coalesced. Successful accepted self-operations
+advance a newer draft's baseline only if the observed saved label is compatible;
+collaborator divergence retains the draft and requires explicit review.
+
+Reloaded baseline conflicts never auto-submit. Already acknowledged records are
+reconciled only when a second storage read still matches the exact loaded raw
+record. Storage exceptions retain editor text and display recoverability limits.
+History/read-only views cannot dispatch edits. Existing notes can now reopen the
+full text editor via the manager's Edit annotation text action.
+
+ID-only and unknown scoped records are not automatically attached or uploaded.
+Unknown scoped text is preserved in one fixed unreviewed-source backup before
+normal typing replaces its primary slot. Different occupied backups or storage
+failure refuse that overwrite, retaining original records and warning visibly.
+Original ID-only legacy records are never deleted by migration. Explicit review
+is required to copy/save legacy text to a selected note.
+
+Eleven mounted production editor tests pass, including A/B acknowledgements,
+immediate remount recovery, C conflicts, optimistic A then C then late A,
+rejected saves, original-label reversion using real debounce timing, owner and
+legacy isolation, acknowledged-record reconciliation, and backup failure.
+Four two-layout real-UI browser cases are authored but not yet executed.
+
+Integrated full Node run: 975/975 passed, zero failures/skips/cancellations,
+6957.6513ms. No final-runtime browser or latency acceptance is claimed here.

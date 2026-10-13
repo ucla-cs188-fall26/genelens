@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+
+const require=createRequire(import.meta.url),source=await readFile(new URL('../src/WorkspaceTools.jsx',import.meta.url),'utf8');
+const body=source.slice(source.indexOf('export function AnchoredNoteEditor('),source.indexOf('export function ExactTools(')).replace('return <section className="anchored-note-editor">','capture(<section className="anchored-note-editor">').replace('</section>;\n}', '</section>);return null;\n}').replace('</section>;\r\n}', '</section>);return null;\r\n}');
+const moduleSource=`import React,{useEffect,useLayoutEffect,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};import {noteDraftRecord,readNoteDraft} from ${JSON.stringify(new URL('../shared/annotation-note-draft.js',import.meta.url).href)};const annotationCoordinates=()=>'';let capture;export function setup(fn){capture=fn;}\n${body}`;
+const {code}=await transform(moduleSource,{loader:'jsx',format:'esm'}),editor=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+
+async function mounted(run){
+ const priorStorage=globalThis.localStorage,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,values=new Map(),calls=[],pending=[];let tree,deny=false,denyBackup=false,mount=0;
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.localStorage={getItem:key=>{if(deny)throw Error('Storage blocked');return values.get(key)??null;},setItem:(key,value)=>{if(deny||denyBackup&&key.endsWith(':unreviewed-source'))throw Error('Storage blocked');values.set(key,String(value));},removeItem:key=>{if(deny)throw Error('Storage blocked');values.delete(key);}};
+ const canvas={width:20,height:20},root=createRoot(canvas);editor.setup(value=>tree=value);
+ let props={annotation:{id:'note',label:'Original',start:0,end:2},workspaceId:'A',userId:'u',onClose(){},onError(){},onSave:payload=>{calls.push(payload);return new Promise((resolve,reject)=>pending.push({resolve,reject}));}};
+ const find=predicate=>{function visit(node){if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of [node.props?.children].flat(Infinity)){const found=visit(child);if(found)return found;}return null;}return visit(tree);};
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(editor.AnchoredNoteEditor,{...props,key:mount})));};
+ const input=()=>find(node=>node.props?.['aria-label']==='Edit anchored annotation text');
+ const type=async value=>act(async()=>input().props.onChange({target:{value}}));
+ const blur=async()=>act(async()=>input().props.onBlur());
+ const status=()=>find(node=>node.props?.role==='status').props.children;
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
+  await run({values,calls,pending,render,input,type,blur,status,find,deny:value=>{deny=value;},denyBackup:value=>{denyBackup=value;},remount:async()=>{mount++;await render({});}});
+ }finally{await act(async()=>root.unmount());if(priorStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=priorStorage;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
+}
+
+test('actual annotation editor retains B when A acknowledges, deduplicates A blur, and restores B on immediate remount',()=>mounted(async f=>{
+ await f.type('Draft A');await f.blur();await f.blur();assert.equal(f.calls.length,1,'Repeated blur shares the in-flight save');
+ await f.type('Draft B');
+ await act(async()=>f.pending[0].resolve());
+ assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).text,'Draft B');assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).baselineLabel,'Draft A');assert.equal(f.status(),'Local only');
+ await f.render({annotation:{id:'note',label:'Draft A',start:0,end:2}});
+ await f.remount();assert.equal(f.input().props.value,'Draft B');assert.equal(f.calls.length,1,'Reload recovery does not force the pending debounce or invent a save');
+ await f.blur();assert.equal(f.calls.length,2);assert.equal(f.calls[1].label,'Draft B');await act(async()=>f.pending[1].resolve());
+ assert.equal(f.values.has('biolens:annotation-draft:u:A:note'),false);assert.equal(f.status(),'Saved');
+}));
+
+test('annotation draft storage failure stays visible and editable, while replay blocks save dispatch',()=>mounted(async f=>{
+ f.deny(true);await f.type('Still editable');assert.equal(f.input().props.value,'Still editable');assert.match(f.status(),/Local persistence unavailable.*copy its text before reload/);
+ await f.blur();assert.equal(f.calls.length,1);await act(async()=>f.pending[0].resolve());assert.match(f.status(),/Local persistence unavailable/);
+ await f.render({readOnly:true});assert.equal(f.input().props.disabled,true);await f.blur();assert.equal(f.calls.length,1);
+ await f.remount();assert.match(f.status(),/Local persistence unavailable/);
+}));
+
+test('serialized annotation saves retain newer text after failure and do not write another owner',()=>mounted(async f=>{
+ await f.type('Draft A');await f.blur();await f.type('Draft B');await f.blur();assert.equal(f.calls.length,1);
+ await act(async()=>f.pending[0].reject(Error('Save failed')));assert.equal(f.calls.length,1,'Failed A is not retried through queued blur');assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).text,'Draft B');
+ await f.render({workspaceId:'B',userId:'other'});assert.equal(f.input().props.value,'Original');assert.equal(f.calls.length,1);assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).text,'Draft B');
+}));
+
+test('ID-only legacy drafts require explicit review and cannot attach to copied or foreign notes',()=>mounted(async f=>{
+ f.values.set('biolens:annotation-draft:note','Unknown legacy draft');await f.remount();
+ assert.equal(f.input().props.value,'Original');assert.equal(f.calls.length,0);assert.equal(f.values.has('biolens:annotation-draft:u:A:note'),false);
+ assert.equal(f.find(node=>node.props?.['aria-label']==='Legacy annotation draft preview').props.value,'Unknown legacy draft');
+ await f.render({workspaceId:'Copy',userId:'other'});assert.equal(f.input().props.value,'Original');assert.equal(f.calls.length,0);
+ const recover=f.find(node=>node.type==='button'&&node.props.children==='Recover and save legacy draft to this note');await act(async()=>recover.props.onClick());
+ assert.equal(f.calls.length,1);assert.equal(f.calls[0].label,'Unknown legacy draft');assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:other:Copy:note')).text,'Unknown legacy draft');
+ await act(async()=>f.pending[0].resolve());assert.equal(f.values.get('biolens:annotation-draft:note'),'Unknown legacy draft','Original unowned record is never deleted through another scope');
+}));
+
+test('reverting text to its original label while A is pending still saves the intended final text after A acknowledges',()=>mounted(async f=>{
+ await f.type('Draft A');await f.blur();await f.type('Original');await act(async()=>f.pending[0].resolve());
+ assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).text,'Original');assert.equal(f.status(),'Local only');
+ await act(async()=>new Promise(resolve=>setTimeout(resolve,800)));
+ assert.equal(f.calls.length,2);assert.equal(f.calls[1].label,'Original');await act(async()=>f.pending[1].resolve());assert.equal(f.status(),'Saved');
+}));
+
+test('reload and runtime collaborator changes retain draft B and require one explicit reviewed application',()=>mounted(async f=>{
+ await f.type('Draft B');await f.render({annotation:{id:'note',label:'Collaborator C',start:0,end:2}});
+ assert.equal(f.input().props.value,'Draft B');assert.match(f.status(),/Annotation changed remotely/);await f.blur();assert.equal(f.calls.length,0);
+ await f.remount();assert.equal(f.input().props.value,'Draft B');assert.match(f.status(),/Annotation changed remotely/);
+ await act(async()=>new Promise(resolve=>setTimeout(resolve,800)));assert.equal(f.calls.length,0,'Normal debounce cannot overwrite collaborator C');
+ assert.equal(f.find(node=>node.props?.['aria-label']==='Current saved annotation text').props.value,'Collaborator C');
+ const apply=f.find(node=>node.type==='button'&&node.props.children==='Apply reviewed annotation draft');await act(async()=>apply.props.onClick());
+ assert.equal(f.calls.length,1);assert.equal(f.calls[0].label,'Draft B');assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).baselineLabel,'Collaborator C');
+ await act(async()=>f.pending[0].resolve());assert.equal(f.values.has('biolens:annotation-draft:u:A:note'),false);
+}));
+
+test('self optimistic A does not advance B baseline until ack, and unrelated C prevents late A from legitimating B',()=>mounted(async f=>{
+ await f.type('Draft A');await f.blur();await f.type('Draft B');
+ await f.render({annotation:{id:'note',label:'Draft A',start:0,end:2}});
+ assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).baselineLabel,'Original');assert.doesNotMatch(f.status(),/changed remotely/);
+ await f.render({annotation:{id:'note',label:'Collaborator C',start:0,end:2}});assert.match(f.status(),/changed remotely/);
+ await act(async()=>f.pending[0].resolve());
+ const record=JSON.parse(f.values.get('biolens:annotation-draft:u:A:note'));assert.equal(record.text,'Draft B');assert.equal(record.baselineLabel,'Original');assert.match(f.status(),/changed remotely/);
+ await f.blur();assert.equal(f.calls.length,1,'Late accepted A cannot autoapply B over C');
+}));
+
+test('scoped plaintext and mismatched structured identity are retained for review without attachment or upload',()=>mounted(async f=>{
+ const key='biolens:annotation-draft:u:A:note';f.values.set(key,'Older unversioned text');await f.remount();assert.equal(f.input().props.value,'Original');assert.equal(f.calls.length,0);assert.equal(f.values.get(key),'Older unversioned text');
+ const foreign=JSON.stringify({schema:'biolens-note-draft/1',identity:{workspaceId:'Other',userId:'foreign',annotationId:'note'},text:'Foreign',baselineLabel:'Original'});
+ f.values.set(key,foreign);await f.remount();assert.equal(f.input().props.value,'Original');await f.blur();assert.equal(f.calls.length,0);assert.equal(f.values.get(key),foreign);
+}));
+
+test('already acknowledged scoped draft is reconciled before a subsequent collaborator label arrives',()=>mounted(async f=>{
+ const key='biolens:annotation-draft:u:A:note';f.values.set(key,JSON.stringify({schema:'biolens-note-draft/1',identity:{workspaceId:'A',userId:'u',annotationId:'note'},text:'Original',baselineLabel:'Older'}));
+ await f.remount();assert.equal(f.input().props.value,'Original');assert.equal(f.values.has(key),false);assert.equal(f.status(),'Saved');
+ await f.render({annotation:{id:'note',label:'Collaborator C',start:0,end:2}});assert.equal(f.input().props.value,'Collaborator C');assert.equal(f.status(),'Saved');assert.equal(f.calls.length,0);
+}));
+
+test('typing a new draft preserves unknown original through acknowledgment and reload in one bounded recovery slot',()=>mounted(async f=>{
+ const key='biolens:annotation-draft:u:A:note';f.values.set(key,'Unknown original');await f.remount();await f.type('New text');
+ assert.equal(f.values.get(`${key}:unreviewed-source`),'Unknown original');assert.equal(JSON.parse(f.values.get(key)).text,'New text');
+ await f.blur();await act(async()=>f.pending[0].resolve());await f.render({annotation:{id:'note',label:'New text',start:0,end:2}});await f.remount();
+ assert.equal(f.input().props.value,'New text');assert.equal(f.find(node=>node.props?.['aria-label']==='Legacy annotation draft preview').props.value,'Unknown original');
+ assert.equal(f.values.size,1,'Only the fixed backup slot remains after acknowledged primary cleanup');
+}));
+
+test('occupied or unavailable backup retains unknown primary while newest text remains editable',()=>mounted(async f=>{
+ const key='biolens:annotation-draft:u:A:note';f.values.set(key,'Unknown original');f.values.set(`${key}:unreviewed-source`,'Earlier unknown');await f.remount();await f.type('Newest');
+ assert.equal(f.values.get(key),'Unknown original');assert.equal(f.values.get(`${key}:unreviewed-source`),'Earlier unknown');assert.equal(f.input().props.value,'Newest');assert.match(f.status(),/recovery slot/);
+ f.values.delete(`${key}:unreviewed-source`);f.denyBackup(true);await f.type('Still newest');assert.equal(f.values.get(key),'Unknown original');assert.equal(f.input().props.value,'Still newest');assert.match(f.status(),/Local persistence unavailable/);
+}));
