@@ -104,9 +104,15 @@ function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,m
   const {camera,gl}=useThree(),controls=useRef(),screenPanel=useRef(),direction=useMemo(()=>new THREE.Vector3(),[]);
   const placeControls=useCallback(node=>{
     if(!node)return;
-    const bounds=gl.domElement.getBoundingClientRect(),toolbar=gl.domElement.closest('.scene')?.querySelector('.viewer-toolbar')?.getBoundingClientRect();
+    const bounds=gl.domElement.getBoundingClientRect(),toolbar=gl.domElement.closest('.studio-app')?.querySelector('.viewer-toolbar')?.getBoundingClientRect();
     const top=Math.max(8,toolbar?toolbar.bottom-bounds.top+8:8);
-    node.style.top=`${top}px`;node.style.maxHeight=`${Math.max(44,Math.min(bounds.height*.35,bounds.height-top-24))}px`;
+    const height=Math.max(44,Math.min(bounds.height*.35,bounds.height-top-24));
+    node.style.top=`${top}px`;node.style.maxHeight=`${height}px`;
+    const width=node.offsetWidth,panelHeight=Math.min(node.offsetHeight,height),root=gl.domElement.closest('.studio-app');
+    const obstacles=[...(root?.querySelectorAll('.automation-panel,.inspector.open,.tool-drawer,.sidebar.open,.genome-context[open],.scene-sequence-lens,.history-panel,.editor-panel')||[])].filter(panel=>!panel.hidden&&getComputedStyle(panel).display!=='none'&&getComputedStyle(panel).visibility!=='hidden').map(panel=>panel.getBoundingClientRect()).filter(rect=>rect.width>0&&rect.height>0);
+    const lefts=[Math.max(60,bounds.width-width-8),60,Math.max(60,(bounds.width-width)/2)];
+    const left=lefts.find(x=>!obstacles.some(rect=>bounds.left+x<rect.right+8&&bounds.left+x+width>rect.left-8&&bounds.top+top<rect.bottom+8&&bounds.top+top+panelHeight>rect.top-8))??lefts[0];
+    node.style.left=`${left}px`;node.style.right='auto';
   },[gl]);
   // Html still checks whether its world anchor is behind the camera. Keep only
   // this screen control's anchor in front; never move the user's camera/data.

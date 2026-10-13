@@ -1,0 +1,18 @@
+Original follow-up24076 frozen148f265/snapshotef9c5b7fa2a1465ca82728b1f802f9e3,
+QLx8IHWC/Dylo77kM, terminalexit1,4cases1pass/3fail,396,773.531ms, exactsingle
+attempts, errors/retries/skips/flaky0,4traces. Root independently checked report.
+test-results/v4-lanes-148f265-report.json. Owned browser/server cleanup confirmed.
+
+Studio source traversal/pinning screen-order/reset/document invariants PASS.
+Both lifecyclecases verify boundedbaseline, actualidentifiedguide geometry and
+tooltip increment/return, then Resetclick is intercepted by open automationpanel.
+Immersive Nextclick is intercepted by viewer-toolbar. These are UI failures.
+Source cause: toolbar is App sibling of.scene; initial scene-contained lookup
+returned null. Corrected to common studio-app; controls also choose unobstructed
+left/right/center positions against visible automatic/property/tool/collection/
+context/lens/history/editor rectangles. No forcedclicks, deadline increases or
+scientific/camera changes. Position refreshes on demand/resize/panel state changes.
+
+Postfix Node947/947 pass5793.3605ms, production build15.22s passes assets
+index-nUgKpbs3/GenomeScene-DgtDdMSh. Followup original4cases pending; no accepted
+lifecycle/resource/performance/fullcensus claim from partial originalpreflight.
