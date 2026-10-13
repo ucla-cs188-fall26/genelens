@@ -4,12 +4,13 @@ import {localConsequences} from './transcript-consequences.js';
 /** Collect only explicitly enabled imported evidence; never infer a sample. */
 const EMPTY_IMPORTED_VARIANTS=Object.freeze({records:Object.freeze([]),samples:Object.freeze([])});
 export function collectImportedVariants(tracks=[],overlays={}) {
-  const records=[];
+  const records=[],declaredSamples=new Set();let compactRecordCount=0,materializedCompactCount=0;
   for(const track of tracks) {
     if(track.enabled===false||track.visible===false||overlays[track.id]===false||overlays[track.kind]===false)continue;
-    for(const feature of track.features||[])for(const record of feature.details?.variantRecords||[])records.push({...record,sourceTrack:track.id});
+    if(track.vcfDataset){for(const sample of track.vcfDataset.samples)declaredSamples.add(sample);compactRecordCount+=track.vcfDataset.variantCount;}
+    for(const feature of track.features||[])for(const record of feature.details?.variantRecords||[]){records.push({...record,sourceTrack:track.id});if(track.vcfDataset)materializedCompactCount++;}
   }
-  return records.length?{records,samples:[...new Set(records.map(record=>record.genotype?.sample).filter(sample=>typeof sample==='string'&&sample.length))].sort()}:EMPTY_IMPORTED_VARIANTS;
+  return records.length||declaredSamples.size?{records,recordCount:records.length-materializedCompactCount+compactRecordCount,samples:[...new Set([...declaredSamples,...records.map(record=>record.genotype?.sample).filter(sample=>typeof sample==='string'&&sample.length)])].sort()}:EMPTY_IMPORTED_VARIANTS;
 }
 
 export function prepareVariantRequest(state,records=[],sample='') {

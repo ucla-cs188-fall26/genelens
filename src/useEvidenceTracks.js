@@ -7,6 +7,8 @@ import { EvidenceCache } from '../shared/evidence-cache.js';
 import {evidenceProviderId} from '../shared/evidence-source-identity.js';
 import {useMountedResourceDiagnostics} from './use-resource-snapshot.js';
 import {cancelledEvidence,initialRetrievalTracks,evidenceRetrievalIdentity} from '../shared/evidence-retrieval-state.js';
+import {vcfSourceWork} from './vcf-source-worker.js';
+import {useCompactVcfTracks} from './use-compact-vcf-tracks.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
 export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null) {
@@ -22,6 +24,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const intentsKey = JSON.stringify(enabledTrackIntents(state, location.genome));
   const intents = useMemo(() => JSON.parse(intentsKey), [intentsKey]);
   const start=Math.max(0,Math.floor(view.center-view.span/2)),end=Math.min(location.size||5e9,Math.ceil(view.center+view.span/2));
+  const localCompact=useCompactVcfTracks(state.tracks||[],{genome:location.genome,chrom:location.chrom,start,end},owner);
   const tiles = evidenceTiles(view.center, view.span, location.size).sort((a,b)=>Number(!(a.end>start&&a.start<end))-Number(!(b.end>start&&b.start<end))||Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   const sourceKeys=new Map(intents.map(intent=>[intent.id,evidenceRetrievalIdentity(intent,location.genome,owner)]));
   const key = JSON.stringify([owner,location.genome,location.chrom,start,end]);
@@ -40,6 +43,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     const forceRetry = retry !== lastRetry.current;
     lastRetry.current = retry;
     let dead = false;
+    const compactController=new AbortController();
     const allowed=new Set(sourceKeys.values());stopped.current=new Set([...stopped.current].filter(identity=>allowed.has(identity)));
     const cancelled=new Set(intents.filter(intent=>stopped.current.has(sourceKeys.get(intent.id))).map(intent=>intent.id)),target=retrySource.current;
     // Exact raw pages, bounded to this owner/source/viewport session, survive
@@ -66,6 +70,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
           }
           if (intent.source && intent.source !== 'UCSC') {
             const saved = state.tracks.find(track => track.id === intent.id);
+            if(saved?.vcfDataset){tracks[index]={...intent,features:[],status:'loading'};publishAll();const materialized=await vcfSourceWork('vcf-region',{track:saved,range:{genome:location.genome,chrom:location.chrom,start,end}},{signal:compactController.signal});if(dead||cancelled.has(intent.id))return;tracks[index]=materialized;publishAll();return;}
             tracks[index] = isImportedTrack(saved)?sourceScopedImportedTracks([{...intent,...saved}],location)[0]:{ ...intent, ...saved, features: (saved?.features || []).filter(feature => (!feature.anchor?.contig || feature.anchor.contig === location.chrom) && feature.end > start && feature.start < end) };
             publishAll();
             return;
@@ -96,13 +101,14 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
         publishAll();
       }));
     }, 100);
-    return () => { dead = true; clearTimeout(timer);if(active.current===session)active.current=null; };
+    return () => { dead = true; compactController.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
   }, [key,intentsKey, enabled, retry]);
   // Zoom often stays within already fetched tiles. Project those exact pages
   // immediately instead of blanking the overlays until the retrieval effect runs.
   // Keys bind owner/source/chromosome; missing coverage retains loading semantics.
   const waitingTracks=result.key===key&&result.intentsKey===intentsKey?null:intents.map(cachedViewportTrack);
-  return { tracks: !enabled || location.genome === 'custom' ? state.tracks : waitingTracks||result.tracks,
+  const rendered=!enabled||location.genome==='custom'?state.tracks:waitingTracks||result.tracks;
+  return { tracks: rendered.map(track=>track.vcfDataset?localCompact.tracks.find(item=>item.id===track.id)||track:track),
     cancel:enabled&&location.genome!=='custom'?id=>{if(active.current?.key!==key)return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
     retry: id => {const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && intents.length > 0 };
 }

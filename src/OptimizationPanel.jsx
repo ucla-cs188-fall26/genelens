@@ -33,6 +33,7 @@ import {sequenceRevision} from '../shared/coordinate-model.js';
 import {motifNavigationTargets} from '../shared/result-navigation.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
+import {vcfSourceWork} from './vcf-source-worker.js';
 export default function OptimizationPanel({
   state,
   workspaceId,
@@ -77,11 +78,26 @@ export default function OptimizationPanel({
   useLayoutEffect(()=>{classifierScope.current=JSON.stringify([workspaceId,panelScope,kind,readOnly]);return()=>{classifierScope.current=null;classifierChoice.current++;};},[workspaceId,panelScope,kind,readOnly]);
   useEffect(()=>{if(readOnly||kind!=='ancestry-classifier')return;let cancelled=false;setClassifierMetadata(null);setClassifierError('');api('/ancestry/classifier').then(value=>{if(!cancelled)setClassifierMetadata(value);}).catch(error=>{if(!cancelled)setClassifierError(error.message);});return()=>{cancelled=true;};},[kind,readOnly]);
   const ancestryData=useMemo(()=>collectImportedVariants(importedSourceTracks,state.overlays||{}),[importedSourceTracks,state.overlays]);
+  const [compactGenotypeSnapshot,setCompactGenotypePreparation]=useState(null);
+  const hasCompactGenotypes=importedSourceTracks.some(track=>track.vcfDataset&&state.overlays?.[track.id]!==false&&state.overlays?.[track.kind]!==false&&track.enabled!==false&&track.visible!==false);
+  const declaredPanelKey=useMemo(()=>JSON.stringify(ancestryPanel),[ancestryPanel]);
+  const compactRequestKey=JSON.stringify([workspaceId,panelScope,readOnly,kind,ancestrySample,classifierMetadata?.model,declaredPanelKey,importedSourceTracks.map(track=>[track.id,track.sourceVersion,track.vcfDataset?.sourceSha256,track.vcfDataset?.context,track.vcfDataset?.parserVersion,track.enabled!==false,track.visible!==false,state.overlays?.[track.id]!==false,state.overlays?.[track.kind]!==false])]);
+  const classifierPreparationKeyRef=useRef(compactRequestKey);
+  useLayoutEffect(()=>{classifierPreparationKeyRef.current=compactRequestKey;},[compactRequestKey]);
+  const compactGenotypePreparation=compactGenotypeSnapshot?.key===compactRequestKey?compactGenotypeSnapshot.result:{status:'pending',reason:'Checking the current selected sample and immutable source…',input:null};
+  useEffect(()=>{
+    if(readOnly||!hasCompactGenotypes||!ancestrySample||kind!=='ancestry-classifier'&&kind!=='ancestry')return;
+    if(kind==='ancestry-classifier'&&!classifierMetadata||kind==='ancestry'&&!ancestryPanel)return;
+    const controller=new AbortController();let cancelled=false;
+    vcfSourceWork('genotypes',{input:{tracks:importedSourceTracks,overlays:state.overlays,metadata:kind==='ancestry-classifier'?classifierMetadata:null,panel:ancestryPanel,sample:ancestrySample}},{signal:controller.signal}).then(result=>{if(!cancelled)setCompactGenotypePreparation({key:compactRequestKey,result});}).catch(error=>{if(!cancelled)setCompactGenotypePreparation({key:compactRequestKey,result:{status:'UNKNOWN',reason:error.message,input:null}});});
+    return()=>{cancelled=true;controller.abort();};
+  },[compactRequestKey]);
   const ancestryPreparation=useMemo(()=>{
     if(kind!=='ancestry'||!ancestryPanel)return null;
+    if(hasCompactGenotypes)return compactGenotypePreparation;
     try{return prepareAncestryInput(ancestryData.records,ancestryPanel,ancestrySample);}catch(error){return {status:'unresolved',reason:error.message,input:null};}
-  },[kind,ancestryPanel,ancestrySample,ancestryData]);
-  const classifierPreparation=useMemo(()=>kind==='ancestry-classifier'&&classifierMetadata?prepareClassifierInput(ancestryData.records,classifierMetadata,ancestrySample):null,[kind,classifierMetadata,ancestryData,ancestrySample]);
+  },[kind,ancestryPanel,ancestrySample,ancestryData,hasCompactGenotypes,compactGenotypePreparation]);
+  const classifierPreparation=useMemo(()=>kind==='ancestry-classifier'&&classifierMetadata?(hasCompactGenotypes?compactGenotypePreparation:prepareClassifierInput(ancestryData.records,classifierMetadata,ancestrySample)):null,[kind,classifierMetadata,ancestryData,ancestrySample,hasCompactGenotypes,compactGenotypePreparation]);
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
     runManifest=readOnly?historical.manifest:storedManifest;
@@ -151,12 +167,12 @@ export default function OptimizationPanel({
   }
   async function useClassifierGenotypes(){
     if(readOnly||kind!=='ancestry-classifier'||classifierPreparation?.status!=='prepared')return;
-    const scope=classifierScope.current,choice=++classifierChoice.current;
+    const scope=classifierScope.current,choice=++classifierChoice.current,requestKey=compactRequestKey;
     try{
-      const compact=await packClassifierInput(classifierPreparation.input,classifierMetadata);
-      if(classifierScope.current!==scope||choice!==classifierChoice.current)return;
+      const compact=classifierPreparation.compactInput||await packClassifierInput(classifierPreparation.input,classifierMetadata);
+      if(classifierScope.current!==scope||choice!==classifierChoice.current||classifierPreparationKeyRef.current!==requestKey)return;
       importJson.invalidate();importAncestryPanel.invalidate();setInspecting(false);binding.edit(JSON.stringify(compact),true);
-    }catch(error){if(classifierScope.current===scope&&choice===classifierChoice.current)onError(error.message);}
+    }catch(error){if(classifierScope.current===scope&&choice===classifierChoice.current&&classifierPreparationKeyRef.current===requestKey)onError(error.message);}
   }
   async function useRegion() {
     if(readOnly)return;
@@ -225,14 +241,14 @@ export default function OptimizationPanel({
             <p role="status">{classifierError?`Classifier unavailable: ${classifierError}`:classifierMetadata?`${classifierMetadata.model.id} v${classifierMetadata.model.version} · ${classifierMetadata.markers.length} declared GRCh37 markers · minimum 90% complete calls`:'Loading declared classifier metadata…'}</p>
             {classifierMetadata&&<small>{classifierMetadata.validationScope} Model SHA256 {classifierMetadata.model.artifactSha256}</small>}
             <label>Classifier genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>{classifierChoice.current++;setAncestrySample(event.target.value);}}><option value="">Choose an imported sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
-            <p>{ancestryData.records.length} enabled imported genotype records across the imported dataset, not just the viewport. Reference DNA alone cannot establish personal ancestry. Variant-only VCFs without explicit reference-homozygous panel calls may yield UNKNOWN: missing calls are never imputed as zero.</p>
+            <p>{ancestryData.recordCount??ancestryData.records.length} enabled imported genotype records across the imported dataset, not just the viewport. Reference DNA alone cannot establish personal ancestry. Variant-only VCFs without explicit reference-homozygous panel calls may yield UNKNOWN: missing calls are never imputed as zero.</p>
             <p role="status" aria-label="Classifier genotype preparation">{classifierPreparation?.status==='prepared'?`${classifierPreparation.qc.matchedMarkers} allele-aligned markers; ${(classifierPreparation.qc.callRate*100).toFixed(1)}% complete genotype calls.`:classifierPreparation?.reason||'Import GRCh37 VCF and explicitly select a sample.'}</p>
-            {!!classifierPreparation?.excluded?.length&&<details><summary>Classifier genotype quality review ({classifierPreparation.excluded.length} excluded)</summary><ul>{classifierPreparation.excluded.slice(0,10).map((item,index)=><li key={index}>{String(item.id??'unidentified record')}: {item.reason}</li>)}</ul>{classifierPreparation.excluded.length>10&&<p>Preview limited to 10 records. Preparation retains full exclusion counts, reason summaries and an immutable exclusion digest in the compact input.</p>}</details>}
+            {!!classifierPreparation?.excluded?.length&&<details><summary>Classifier genotype quality review ({(classifierPreparation.excludedCount??classifierPreparation.excluded.length)} excluded)</summary><ul>{classifierPreparation.excluded.slice(0,10).map((item,index)=><li key={index}>{String(item.id??'unidentified record')}: {item.reason}</li>)}</ul>{classifierPreparation.excluded.length>10&&<p>Preview limited to 10 records. Preparation retains full exclusion counts, reason summaries and an immutable exclusion digest in the compact input.</p>}</details>}
             <button disabled={busy||classifierPreparation?.status!=='prepared'} onClick={useClassifierGenotypes}>Use recognized classifier genotypes</button>
             {classifierReadiness&&<p role="status" aria-label="Classifier run readiness">{classifierReadiness.status==='prepared'?'Exact declared model input prepared. Running remains an explicit action.':classifierReadiness.reason}</p>}
           </fieldset>}
           {kind==='ancestry'&&!readOnly&&<fieldset><legend>Recognized genotype data</legend>
-            <p>{ancestryData.records.length} enabled imported genotype records; {ancestryData.samples.length} samples recognized. Import VCF through Data import to make your genotypes available here.</p>
+            <p>{ancestryData.recordCount??ancestryData.records.length} enabled imported genotype records; {ancestryData.samples.length} samples recognized. Import VCF through Data import to make your genotypes available here.</p>
             <label>Genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>setAncestrySample(event.target.value)}><option value="">Choose a sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
             <label className="button">Import reference frequency panel<input type="file" accept=".json,application/json" hidden disabled={readOnly} onChange={event=>{const pending=importAncestryPanel(event);event.target.value='';return pending;}}/></label>
             <p>{ancestryPanel?`${ancestryPanel.id} v${ancestryPanel.version} · ${ancestryPanel.assembly} · ${ancestryPanel.source}`:'Choose a declared allele-frequency panel. Genome reference DNA alone does not supply personal ancestry.'}</p>

@@ -9,5 +9,5 @@ export function browsingState(state) {
   return { ...state, ...location, browsingReference: true, workingLocation: { genome: state.genome, chrom: state.chrom, start: state.start, end: state.end }, sequence: '', reference: '', sequenceRevision: null, source: 'UCSC', tracks: [], selection: null, annotations: state.annotations.filter(annotation => annotation.anchor?.domain === 'reference'), deletedAnnotations: [] };
 }
 export function enabledTrackIntents(state, assembly) {
-  return (state.trackIntents?.length ? state.trackIntents : state.tracks || []).filter(track => state.overlays?.[track.id] !== false && state.overlays?.[track.kind] !== false).map(({ features, ...track }) => track);
+  return (state.trackIntents?.length ? state.trackIntents : state.tracks || []).filter(track => state.overlays?.[track.id] !== false && state.overlays?.[track.kind] !== false).map(({ features,vcfDataset, ...track }) => track);
 }

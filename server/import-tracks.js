@@ -23,5 +23,5 @@ export async function prepareImportedTracks({request,workspace,readContigs,datas
  if(!parsed.records)fail('Choose an interval format for track import.',400);
  const tracks=partitionImportedRecords(parsed,context,datasetId);
  if(tracks.length>1000)fail('Import contains more than 1000 contigs; split the source file explicitly.',400);
- return {tracks,context,recordCount:parsed.records.length};
+ return {tracks,context,recordCount:parsed.recordCount??parsed.records.length};
 }

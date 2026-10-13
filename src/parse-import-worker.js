@@ -1,7 +1,8 @@
 import {parseImport} from '../shared/import-format.js';
+import {verifyProjectArchive} from '../shared/project-archive.js';
 export function parseImportInWorker(text,options, {signal,timeoutMs=30000}={}){
   if(signal?.aborted)return Promise.reject(new DOMException('Import cancelled.','AbortError'));
-  if(typeof Worker==='undefined')return Promise.resolve().then(()=>{if(signal?.aborted)throw new DOMException('Import cancelled.','AbortError');return parseImport(text,options);});
+  if(typeof Worker==='undefined')return Promise.resolve().then(async()=>{if(signal?.aborted)throw new DOMException('Import cancelled.','AbortError');const result=parseImport(text,options);if(result.format==='project')await verifyProjectArchive(result.project);return result;});
   return new Promise((resolve,reject)=>{
     const worker=new Worker(new URL('./import-worker.js',import.meta.url),{type:'module'}),id=globalThis.crypto.randomUUID();
     let timer;

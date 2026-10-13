@@ -4,6 +4,7 @@ import { createReferenceAnchor } from './coordinate-model.js';
 import { browseLocation } from './browsing.js';
 import { assembleImportedTranscripts, importedTranscriptFeatures } from './transcript-model.js';
 import {parseVcfImport} from './vcf-import.js';
+import {validateCompactVcfStructure} from './vcf-archive-validation.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','vcf','project'];
 export const PROJECT_EVENT_TYPES = new Set(['browse','bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
@@ -23,6 +24,7 @@ function bounds(contig,start,end,options,line){
 export function validateProjectBundle(bundle){
   if(!bundle||typeof bundle!=='object'||Array.isArray(bundle))fail('Expected a BioLens project object.');
   safeJson(bundle);
+  validateCompactVcfStructure(bundle);
   if(JSON.stringify(bundle).length>10_000_000)fail('Project exceeds the 10 MB import limit.');
   if(bundle.format&&bundle.format!=='biolens-project')fail('Unrecognized project format.');
   const state=bundle.state||bundle.workspace?.state;

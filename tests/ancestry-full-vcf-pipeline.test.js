@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ancestryClassifierMetadata} from '../server/ancestry-classifier.js';
+import {parseImport} from '../shared/import-format.js';
+import {createImportContext,partitionImportedRecords} from '../shared/import-source-context.js';
+import {collectImportedVariants} from '../shared/variant-consequences.js';
+import {prepareClassifierInput,packClassifierInput} from '../shared/ancestry-classifier-input.js';
+import {readFile} from 'node:fs/promises';
+import {initialState,applyAction} from '../shared/model.js';
+import {runAncestryClassifier} from '../server/ancestry-classifier.js';
+import {prepareImportedGenotypeAnalysis,materializeVcfRegion} from '../shared/vcf-materialization.js';
+import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
+import {validateProjectBundle} from '../shared/import-format.js';
+import {verifyVcfSourceDataset} from '../shared/vcf-source-dataset.js';
+import {hg19Autosomes} from './fixtures/hg19-official-autosomes.js';
+
+test('all 23,770 public markers survive normal VCF parse, contig partition, recognition and compact preparation',async()=>{
+ const metadata=await ancestryClassifierMetadata(),publicSample=JSON.parse(await readFile(new URL('../e2e/helpers/public-reference-HG00096.json',import.meta.url),'utf8')),sample=publicSample.sample;
+ const text='##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t'+sample+'\n'+metadata.markers.map((marker,row)=>[marker.chrom,marker.start+1,'.',marker.reference,marker.alternate,'.','PASS','.','GT',['0/0','0/1','1/1','./.'][publicSample.dosages[row]]].join('\t')).join('\n')+'\n';
+ const contigs=hg19Autosomes,name='Reconstructed public HG00096 calls (unphased matrix)';
+ const parsed=parseImport(text,{format:'vcf',assembly:'hg19',name,contigs});
+ assert.equal(parsed.variantCount,23770);assert.equal(parsed.recordCount,23770);assert.equal(parsed.variants.length,100);assert.equal(parsed.records.length,100);assert.ok(parsed.vcfDataset);
+ const context=await createImportContext({workspaceId:'full-import',revision:0,assembly:'hg19',contigs,format:'vcf',name,text});
+ const tracks=partitionImportedRecords(parsed,context,'full-public-panel'),recognized=collectImportedVariants(tracks,{});
+ assert.equal(tracks.length,1);assert.equal(tracks[0].features.length,0);assert.equal(recognized.recordCount,23770);assert.deepEqual(recognized.samples,[sample]);
+ const prepared=await prepareImportedGenotypeAnalysis({tracks,metadata,sample});assert.equal(prepared.status,'prepared');assert.equal(prepared.qc.callRate,1);
+ const compact=prepared.compactInput;assert.deepEqual(compact.dosages,publicSample.dosages);assert.ok(Buffer.byteLength(JSON.stringify(compact))<65536);
+ const state=initialState(),event={id:'whole-vcf-import',type:'batch',payload:{actions:tracks.map(track=>({type:'track',payload:track}))},revision:1,time:1},imported=applyAction(state,event);
+ const bytes=value=>Buffer.byteLength(JSON.stringify(value));let nodes=0;const count=value=>{nodes++;if(value&&typeof value==='object')for(const child of Object.values(value))count(child);};count(imported);
+ const archive=await createProjectArchive({id:'full-import',state:imported,initial:state,events:[event],revision:1},{viewedState:imported});
+ assert.ok(bytes(archive)<10000000);validateProjectBundle(archive);await verifyProjectArchive(archive);
+ const restored=JSON.parse(JSON.stringify(archive)).workspace.state.tracks[0];assert.equal(await verifyVcfSourceDataset(restored.vcfDataset),text);
+ const marker=metadata.markers.at(-1),region=await materializeVcfRegion(restored,{genome:'hg19',chrom:'chr'+marker.chrom,start:marker.start,end:marker.start+1});assert.equal(region.features.length,1);assert.equal(region.features[0].details.variantRecords[0].genotype.sample,sample);assert.equal(region.features[0].details.sourceFields[0],marker.chrom);assert.deepEqual(restored.vcfDataset.contigs,Object.keys(hg19Autosomes));
+ console.log(JSON.stringify({vcfBytes:Buffer.byteLength(text),previewVariantsBytes:bytes(parsed.variants),previewRecordsBytes:bytes(parsed.records),stateBytes:bytes(imported),stateNodes:nodes,eventBytes:bytes(event),archiveBytes:bytes(archive),compactBytes:bytes(compact)}));
+ const result=await runAncestryClassifier(compact);assert.equal(result.classification,'EUR');assert.ok(result.classifierConfidence>=.65);
+});

@@ -2,6 +2,7 @@ import { inputHash, analysisCurrency } from './analysis-run.js';
 import {applicationLineage} from './application-lineage.js';
 import { replacementDifference } from './sequence-proposal.js';
 import { archiveTrackSource } from './archive-track-source.js';
+import {verifyCompactVcfSources} from './vcf-archive-validation.js';
 
 // JSON normalization makes hashes identical before and after download/import.
 const snapshot = value => JSON.parse(JSON.stringify(value));
@@ -23,6 +24,7 @@ export async function createProjectArchive(workspace, { evidence = null, automat
   // Capture everything synchronously before hashing: edits during export belong to the next archive.
   const captured = snapshot({ workspace, evidence, automatic, viewedState, historyIndex, draft });
   const work = captured.workspace, state = work.state;
+  await verifyCompactVcfSources(captured);
   // Keep prior provenance once, not duplicated inside both document snapshots on every round-trip.
   const inheritedArchive = work.archivedSnapshots || null;
   delete work.archivedSnapshots;
@@ -52,6 +54,7 @@ export async function createProjectArchive(workspace, { evidence = null, automat
 }
 
 export async function verifyProjectArchive(bundle) {
+  await verifyCompactVcfSources(bundle);
   if (!bundle.archive) return true; // Legacy projects remain supported.
   if (bundle.archive.schema !== 'biolens-coherent-archive/1' || bundle.integrity?.algorithm !== 'SHA-256') throw new Error('Unsupported archive integrity format.');
   const { integrity, ...body } = bundle;

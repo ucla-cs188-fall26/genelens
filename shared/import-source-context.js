@@ -35,6 +35,7 @@ export function sourceScopedImportedTracks(tracks,scope){
  const blockedDatasets=new Set((tracks||[]).filter(isImportedTrack).filter(track=>recordsOf(track).some(f=>f.details?.variantRecords&&!importedRecordIdentity(track,f).resolved)).map(track=>track.importDataset?.id||track.id));
  return (tracks||[]).map(track=>{
   if(!isImportedTrack(track))return track;
+  if(track.vcfDataset&&!track.features?.length){const compatible=track.assembly===scope.genome&&track.vcfDataset.contigs.includes(scope.chrom);return {...track,features:[],status:compatible?'waiting':'unavailable',error:compatible?undefined:'Compact genotype source belongs to another assembly/contig; original source remains stored.',sourceRecordCount:track.vcfDataset.recordCount};}
   const all=recordsOf(track);
   const features=all.flatMap(feature=>{const id=importedRecordIdentity(track,feature);if(blockedDatasets.has(track.importDataset?.id||track.id)||!id.resolved||id.assembly!==scope.genome||id.contig!==scope.chrom)return [];
    const {mappedSegments,referenceStart,referenceEnd,mappingStatus,...original}=feature;
@@ -58,6 +59,7 @@ export function projectImportedTracks(tracks,state){
  });
 }
 export function partitionImportedRecords(parsed,context,datasetId){
+ if(parsed.vcfDataset)return [{id:`import-${datasetId}-vcf`,label:context.name||'Imported genotype dataset',kind:'custom',type:'vcf',assembly:context.assembly,source:'User import',sourceVersion:context.textHash,features:[],vcfDataset:{...parsed.vcfDataset,sourceSha256:context.textHash,context},vcfDatasetIdentity:context.textHash,status:context.assembly?'ready':'unavailable',warnings:parsed.warnings,sourceConvention:parsed.sourceConvention,importDataset:{id:datasetId,context,recordCount:parsed.recordCount,contigs:parsed.vcfDataset.contigs}}];
  const groups=new Map();for(const feature of parsed.records){const contig=feature.anchor?.contig||feature.chrom||feature.details?.chrom;if(!contig)throw new Error('Imported record has no retained contig identity.');if(!groups.has(contig))groups.set(contig,[]);groups.get(contig).push(feature);}
  return [...groups].map(([contig,features],index)=>({id:`import-${datasetId}-${index}`,label:`${context.name||'Imported intervals'} · ${contig}`,kind:'custom',type:context.format,assembly:context.assembly,contig,source:'User import',sourceVersion:context.textHash,features,status:context.assembly?'ready':'unavailable',error:context.assembly?undefined:'Assembly unresolved; records retained without genomic placement.',warnings:parsed.warnings,sourceConvention:parsed.sourceConvention,importDataset:{id:datasetId,context,recordCount:parsed.records.length,contigs:[...groups.keys()]}}));
 }

@@ -289,7 +289,7 @@ export function applyAction(state, action) {
         break;
       }
       s.tracks = [...s.tracks.filter((t) => t.id !== p.id), p];
-      s.trackIntents = [...(s.trackIntents || s.tracks).filter(t => t.id !== p.id).map(({features, ...intent}) => intent), Object.fromEntries(Object.entries(p).filter(([key]) => !['features','warnings','completeness','status','error'].includes(key)))];
+      s.trackIntents = [...(s.trackIntents || s.tracks).filter(t => t.id !== p.id).map(({features,vcfDataset, ...intent}) => intent), Object.fromEntries(Object.entries(p).filter(([key]) => !['features','vcfDataset','warnings','completeness','status','error'].includes(key)))];
       s.overlays[p.id] = true;
       break;
     }
@@ -383,7 +383,7 @@ export function applyAction(state, action) {
       s.warnings = Array.isArray(p.warnings) ? p.warnings.map(String).slice(0, 100) : [];
       s.sequenceRevision = sequenceRevision({ ...s, sequenceRevision: null }, action.id || `load:${s.genome}:${s.chrom}:${s.start}`);
       s.tracks = p.tracks || [];
-      s.trackIntents = (s.trackIntents || []).length ? s.trackIntents : s.tracks.map(({features, ...intent}) => intent);
+      s.trackIntents = (s.trackIntents || []).length ? s.trackIntents : s.tracks.map(({features,vcfDataset, ...intent}) => intent);
       s.annotations = [...referenceAnnotations, ...structuredClone(library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence)?.annotations || [])];
       const savedRegion = library.find(region => region.genome === s.genome && region.chrom === s.chrom && region.start === s.start && region.sequence === s.sequence);
       if (savedRegion?.sequenceRevision) { s.sequenceRevision = structuredClone(savedRegion.sequenceRevision); s.reference = savedRegion.reference; }
