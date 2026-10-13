@@ -1,0 +1,28 @@
+Integration c14dfd6
+
+Saved imported motif banks now validate before presentation and execution;
+invalid selected banks are quarantined without silently running a builtin.
+Original saved bytes remain untouched until explicit replacement/discard;
+replacement preserves a verified bounded recovery archive. Direct compute uses
+a full-content validation cache, not mutable-object or ID/version trust.
+Four new two-layout browser restoration/recovery cases await execution.
+
+Diagnostic timestamp normalization in e19fefd retains all raw samples and makes
+aggregate/per-operation analyzers use the same chronological convention. Old
+signed weights are explicitly superseded; they are not physical execution costs.
+The complete current diagnostic identifies imported-source classification as a
+source lead, not proof of the quiet latency failure's cause.
+
+The c14dfd6 predicate optimization retains the original falsy normalization,
+all record scans, legacy coercion/errors and scientific identity/resolution
+checks. Only primitive recognized strings and empty strings avoid regex work.
+Fourteen focused parity/scope tests pass; counterbalanced Node microbenchmarks
+are not browser latency acceptance.
+
+Root full latest suite: 990/990 passed, zero failures/skips/cancellations,
+10684.2522ms. Build30.39s overlapped that run and is not a performance measure.
+Matching index-BacTiAie / GenomeScene-B3Z7uKEJ / CSS-B8YDUFy5 /
+automatic-workerCGH8shVf / import-workerBC95zFp5.
+Frozen focused browser verification is pending. Latest quiet native evidence
+remains failed on prior3a2384b; no new quiet run has been authorized yet.
+Goal remains active; full final-runtime census and external validation remain.
