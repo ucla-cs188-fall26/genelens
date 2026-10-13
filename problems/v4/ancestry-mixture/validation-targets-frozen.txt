@@ -1,0 +1,25 @@
+Root-approved prospective validation targets, 2026-10-13
+
+Approved BEFORE mixture fitting or calibration/test experiments:
+1. Per-component mean absolute error <=0.05 on known synthetic mixtures,
+   including held-out linked-donor dosage mosaics (not genealogical truth).
+2. Nominal95% MARGINAL interval empirical coverage >=0.90.
+3. Unidentifiable algebraic fixtures return UNKNOWN with null coefficients100%.
+4. Baseline and exact10% total missing-call conditions are positive validation;
+   exact25% total missing calls must be rejected by the90% call-rate QC policy.
+
+Calibration rows may select operational rejection thresholds. Freeze those
+thresholds before final TEST; never tune them to TEST outcomes. Preserve failures
+and observed coverage, including rejected examples. No criterion is weakened
+because a candidate fails. These are engineering targets, not clinical standards.
+
+200 block/reference bootstrap replicates are planned, but execution is not yet
+authorized: first complete genomic-relatedness evidence and estimate resources.
+Official pedigree partitions alone do not prove genomic unrelatedness. KING or
+another label-blind pairwise QC estimate must retain marker-ascertainment and
+admixture limitations. Percentage release still requires the complete protocol,
+not merely these three numeric targets or full contrast rank.
+
+Five modern reference centroids define a model-specific mixture basis. AMR is
+not a pure Indigenous American source, and a coefficient is not ethnicity or
+genealogical ancestry. Classifier probabilities remain categorically separate.
