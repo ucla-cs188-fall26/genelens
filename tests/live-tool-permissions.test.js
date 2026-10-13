@@ -56,11 +56,12 @@ function nodes(tree,type){const found=[];function walk(node){if(!node||typeof no
 const label=node=>(node.children||[]).filter(value=>typeof value==='string').join('');
 
 for(const [name,actions] of [['OptimizationPanel',['Run optimization']],['ResearchPanel',['Run research model']],['TrainingPanel',['Run pretrained model','Start supervised fine-tuning','Generate DNA']],['AlphaFoldPanel',['Find similar proteins','Submit AlphaFold3 job']],['ComputationPolicyControls',['Authorize this bounded input','Revoke viewer policy']]])test(name+' viewer callbacks cannot submit or clear drafts even when directly invoked',async()=>{
- const writes=[],requests=[],errors=[],canvas={width:20,height:20},root=createRoot(canvas);
- const field=(...args)=>{const key=args.at(-2),[value,set]=useState(args.at(-1));return [value,next=>{writes.push(key);set(next);}];};
+ const writes=[],requests=[],downloads=[],errors=[],canvas={width:20,height:20},root=createRoot(canvas),raw=' \n{invalid JSON draft, do not normalize}\n ';
+ const field=(...args)=>{const key=args.at(-2),[value,set]=useState(name==='OptimizationPanel'&&key==='input'?raw:args.at(-1));return [value,next=>{writes.push(key);set(next);}];};
  globalThis.__liveToolHarness={React,useState:value=>{const [current,set]=useState(name==='ComputationPolicyControls'&&Array.isArray(value)?[{id:'policy',name:'viewer policy',action:'optimization',enabled:true,expiresAt:Date.now()+60000}]:value);return [current,next=>{writes.push('react state');set(next);}];},useRef,useMemo,useCallback,useEffect:()=>{},components:new Proxy({},{get:(_,key)=>function Component(){return null;}}),fields:{useWorkspaceField:field,useWorkspaceToolField:field,setWorkspaceToolFields:()=>writes.push('bulk')},api:{api:async(...args)=>{requests.push(args);return {};},download:()=>{}},jobs:{useWorkspaceJobs:()=>({models:[],jobs:[],similarity:[],computations:[]}),workspaceJobs:{ensure(){},refresh:async()=>{}}},binding:{useAnalysisBinding:()=>({ownership:{},preparing:false})},submission:{useSubmissionIdentity:()=>({begin(){writes.push('submission');return {};},acknowledged(){},rejected(){}})}};
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
+  globalThis.__liveToolHarness.api.download=(...args)=>downloads.push(args);
   const Mounted=await loadPanel(name);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const state=initialState(),work={id:'viewer-source',state};await act(async()=>root.render(React.createElement(Mounted,{work,state,workspaceId:work.id,selection:{start:0,end:1},readOnly:false,mutationsAllowed:false,action:'optimization',input:{sequence:'ACGT'},onAuthorization:()=>{},onError:value=>errors.push(value),onRecord:()=>writes.push('record')})));
   const buttons=nodes(globalThis.__liveToolHarness.tree,'button');
@@ -68,7 +69,14 @@ for(const [name,actions] of [['OptimizationPanel',['Run optimization']],['Resear
   assert.deepEqual(requests,[]);assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
   if(name!=='ComputationPolicyControls')assert.ok(nodes(globalThis.__liveToolHarness.tree,'p').some(node=>node.props['aria-label']==='Live project permissions'&&label(node).includes('Read-only shared project')));
   // Mutation permission must not change the live datasource or local inspection.
-  if(name==='OptimizationPanel')assert.equal(nodes(globalThis.__liveToolHarness.tree,'textarea').find(node=>node.props.id==='solver-input').props.readOnly,false);
+  if(name==='OptimizationPanel'){
+   assert.equal(nodes(globalThis.__liveToolHarness.tree,'textarea').find(node=>node.props.id==='solver-input').props.readOnly,false);
+   const button=buttons.find(node=>label(node).trim()==='Export input');assert.ok(button);assert.equal(Boolean(button.props.disabled),false);await act(async()=>button.props.onClick());assert.deepEqual(downloads,[['biolens-crispr-input.json',raw]]);assert.deepEqual(writes,[]);assert.deepEqual(requests,[]);
+   const props={work,state,workspaceId:work.id,selection:{start:0,end:1},readOnly:true,mutationsAllowed:false};
+   await act(async()=>root.render(React.createElement(Mounted,props)));const unavailable=nodes(globalThis.__liveToolHarness.tree,'button').find(node=>label(node).trim()==='Export input');assert.equal(unavailable.props.disabled,true);await act(async()=>unavailable.props.onClick());assert.equal(downloads.length,1);
+   const recorded={...state,analyses:[{id:'recorded-input',kind:'crispr',input:{declared:'saved original input'},result:{status:'recorded'}}]};await act(async()=>root.render(React.createElement(Mounted,{...props,state:recorded})));const historicalExport=nodes(globalThis.__liveToolHarness.tree,'button').find(node=>label(node).trim()==='Export input');assert.equal(historicalExport.props.disabled,false);await act(async()=>historicalExport.props.onClick());assert.deepEqual(downloads[1],['biolens-crispr-input.json',JSON.stringify(recorded.analyses[0].input,null,2)]);assert.deepEqual(writes,[]);assert.deepEqual(requests,[]);
+   await act(async()=>root.render(React.createElement(Mounted,{...props,state:{...recorded,analyses:[{...recorded.analyses[0],input:null}]}})));const omitted=nodes(globalThis.__liveToolHarness.tree,'button').find(node=>label(node).trim()==='Export input');assert.equal(omitted.props.disabled,true);await act(async()=>omitted.props.onClick());assert.equal(downloads.length,2);
+  }
   if(name==='ResearchPanel')assert.equal(nodes(globalThis.__liveToolHarness.tree,'textarea').find(node=>node.props.id==='research-input').props.readOnly,false);
   if(name==='AlphaFoldPanel'){
    assert.equal(buttons.find(node=>label(node).trim()==='Look up AlphaFold database').props.disabled,false);

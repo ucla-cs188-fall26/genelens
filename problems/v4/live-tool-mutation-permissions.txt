@@ -21,3 +21,13 @@ Focused mounted tests force disabled callbacks directly and assert no API/state
 writes. Browser source covers invited viewers in both layouts, saved results,
 exact draft export, public coordinates GET and zero mutation POSTs; execution
 belongs to the coordinated browser owner, not these focused unit checks.
+
+Follow-up AUT27 gap: optimization previously exported results but had no input
+export control, despite the new browser fixture expecting one. An explicit
+Export input button now downloads the exact displayed draft string as
+biolens-<module>-input.json without parsing, normalizing, state writes or POSTs.
+Invalid live JSON and whitespace are preserved. Viewers can export; historical
+inspection exports its recorded input, with unavailable-history export disabled
+and explained. Mounted callbacks verify byte-for-byte arguments and no writes.
+The earlier browser download click was not executed: its missing button was an
+actual missing feature, not successful download evidence.

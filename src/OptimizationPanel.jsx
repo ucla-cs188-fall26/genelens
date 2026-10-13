@@ -52,6 +52,7 @@ export default function OptimizationPanel({
   const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);
   const [historicalId]=field('historicalId',null);
   const historical=historicalToolSnapshot(state.analyses,kind,historicalId);
+  const historicalInputAvailable=!!historical.record&&(historical.record.input!=null||historical.record.manifest?.inputs!=null);
   const [storedInput, setInput] = field('input', JSON.stringify(examples[kind], null, 2)),
     [storedResult, setResult] = field('result', null),
     [storedResultInput, setResultInput] = field('resultInput', null),
@@ -198,6 +199,8 @@ export default function OptimizationPanel({
           <p role="status">{binding.status}</p>
           <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {state.genome} / {state.chrom}, working revision {state.sequenceRevision?.id || 'initial'}.</small>
           <div className="inline-actions">
+            <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
+            {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}
             <button disabled={readOnly} onClick={() => { setInspecting(false); binding.link(); }}>Relink context fields</button>
             <button onClick={useRegion} disabled={readOnly}>
               <Dna size={14} /> Use open sequence

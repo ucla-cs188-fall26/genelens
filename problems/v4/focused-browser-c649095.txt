@@ -1,0 +1,34 @@
+Frozen c649095 focused browser verification
+
+Snapshot62f71d91e6a547b5b485790b18a8aa29, index-COsiGG32 /
+GenomeScene-DGNBoFH1 / CSSB8YDUFy5 / automatic-workerCGH8shVf.
+Full actual discovery490/116; selected20/5file manifest retained.
+Functional3567 terminalexit1,537370.573ms;16pass/4timedOut, exact20unique
+single attempts, zero retries/report errors/skips/flaky. All20traces retained.
+Root independently audited outcomes and exact manifest identity equality.
+Owned browser/server cleaned up; no quiet or full-census successor.
+
+Passes: ancestry2, interval-edit6, note recovery6 and annotation replay2.
+Viewer annotation2 timed out before legacy-grid assertions because the test
+opened Sequence but not its optional Advanced range editor. The source guards
+are implemented, but those UI assertions/private navigation were not reached.
+Test now explicitly opens the advanced editor using its normal button; no
+forced click or invented document state, original deadlines retained.
+
+Viewer tool2 passed actor-private policy visibility, disabled authorization,
+disabledRun and live draft/permission assertions, then timed out before export.
+Trace confirms waiting for the Export input locator, not a successful click.
+Optimization lacked that control (Research had it); an armed download wait
+masked the actual missing button. This is an AUT27 configuration-export gap,
+not evidence that browser downloads were blocked. Source now implements exact
+raw draft export with no parse/normalization/state/API writes, including viewer
+inspection, and refuses fabricated unavailable historical input. Focused mounted
+tests pass7/7; actual download and remaining all-tool assertions remain unverified.
+The test now verifies button visibility before arming its paired click/download.
+
+Failure screenshots from explicitly closed secondary viewer contexts are blank;
+they do not prove a blank app. Root decoded the actual viewer screencast frame
+from trace.zip, which shows the expected optimization UI and disabled controls.
+Its trace has21frame snapshots/21screencast frames and a waiting Export locator.
+All original timeout evidence remains preserved, not relabeled as passing.
+Full current-runtime census and native under50ms acceptance remain open.

@@ -40,6 +40,7 @@ for(const layout of ['studio','immersive'])for(const mode of ['viewer','replay']
   await expect(client.locator('.inspector')).toHaveClass(/open/);
   if(mode==='viewer'){
    await client.getByRole('button',{name:'Sequence editor',exact:true}).click();
+   await client.getByRole('button',{name:'Advanced range editor',exact:true}).click();
    const editing=client.locator('.editor-grid');
    await editing.getByRole('textbox',{name:'Annotation label',exact:true}).fill('Local viewer annotation draft');
    for(const name of ['Replace','Insert','Delete','Add annotation'])await expect(editing.getByRole('button',{name,exact:true})).toBeDisabled();
