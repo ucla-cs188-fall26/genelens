@@ -1,5 +1,6 @@
 import React,{useLayoutEffect,useRef} from 'react';
 import * as THREE from 'three';
+import {ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
 
 function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,chromosome}){
   const mesh=useRef();
@@ -15,7 +16,7 @@ function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,ch
     mesh.current.instanceMatrix.needsUpdate=true;if(mesh.current.instanceColor)mesh.current.instanceColor.needsUpdate=true;
     mesh.current.computeBoundingSphere();
   },[overview,height,radius]);
-  return <instancedMesh ref={mesh} args={[undefined,undefined,overview.genes.length]} userData={{pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0}}}
+  return <instancedMesh ref={mesh} args={[undefined,undefined,overview.genes.length]} userData={{diagnosticRole:'atlas-gene-region',trackId:overview.track?.id,recordIds:overview.genes.map(gene=>gene.name),pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0,anchorDepth:ATLAS_PINCH_DEPTH}}}
     onPointerOver={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene)onHover({...gene,kind:'Gene region',chrom:overview.chrom,genome:overview.genome,description:`${overview.track?.label||'Gene annotation'} · gene identity colors, not expression. ${overview.truncated?'Partial annotation; unobserved regions are unknown.':''}`});}}
     onPointerOut={()=>onHover(null)}
     onClick={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];onHover(null);if(event.ctrlKey)onChromosome(chromosome);else if(gene)onSelect?.({...gene,kind:'genes',chrom:overview.chrom,genome:overview.genome},{world:event.point.toArray()});}}>

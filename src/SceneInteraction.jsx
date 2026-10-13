@@ -4,7 +4,7 @@ import Line from './StableLine.jsx';
 import * as THREE from "three";
 import { coordinateAtLocalX, localXAtCoordinate, sequenceInteractionTarget, sequenceDragPlaneNormal, sequenceGestureRange, sketchPoints } from "./scene-targets.js";
 import {refreshLensProjectionRecipient} from '../shared/lens-anchor-store.js';
-import {pinchContacts,genomicPinchView,chromosomePinchCoordinate,withPinchControlCleanup} from '../shared/genomic-pinch.js';
+import {pinchContacts,genomicPinchView,chromosomePinchRayCoordinate,withPinchControlCleanup} from '../shared/genomic-pinch.js';
 
 // Scalar projected endpoints keep unchanged selection geometry stable across
 // acknowledgments and scientific-result publications without delaying movement.
@@ -110,7 +110,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if(!point)return;
       if(data.sceneLevel==='genome'){
         ray(pair);const hit=raycaster.current.intersectObjects(scene.children,true).find(hit=>hit.object.userData.pinchChromosome&&hit.object.visible);
-        if(hit){const chromosome=hit.object.userData.pinchChromosome,local=hit.object.parent.worldToLocal(hit.point.clone()),anchor=chromosomePinchCoordinate(chromosome,local.y);if(anchor!==null)pinch={...pair,plane,chromosome,anchor,opened:false};}
+        if(hit){const chromosome=hit.object.userData.pinchChromosome,localRay=raycaster.current.ray.clone().applyMatrix4(new THREE.Matrix4().copy(hit.object.parent.matrixWorld).invert()),anchor=chromosomePinchRayCoordinate(chromosome,localRay.origin.toArray(),localRay.direction.toArray());if(anchor!==null)pinch={...pair,plane,chromosome,anchor,opened:false};}
       }else{
         const size=data.chromosomes.find(c=>c.name===data.state.chrom)?.size||Math.max(data.state.start+data.state.sequence.length,1);
         const capture=data.sceneLevel==='chromosome'?{center:size/2,span:size}:data.view;

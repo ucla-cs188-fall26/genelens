@@ -15,3 +15,9 @@ existing presentation height settings.
 Authored e2e/v4-layout.spec.js case covers keyboard, pointer, reload persistence,
 layout isolation, dialog resizing, and exact unchanged document/events.
 JSX parsing verified with esbuild transform. Browser execution belongs to root.
+
+Frozen71138fa first browser run found dialog keyboard resizing did not apply its
+dimensions: optional callback invocation short-circuited evaluation of apply()
+when the dialog had no persistence callback. The production correction executes
+apply unconditionally then optionally persists its result. The failing original
+test remains unchanged and must be rerun on the corrected build.

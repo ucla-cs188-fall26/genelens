@@ -27,7 +27,7 @@ import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import {mergeTranscriptDisplayRecords,transcriptSpanSegments} from '../shared/transcript-presentation.js';
 import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplaySegments,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 import SceneInteraction from "./SceneInteraction.jsx";
-import {PINCH_CONTROL_CLEANUP} from '../shared/genomic-pinch.js';
+import {PINCH_CONTROL_CLEANUP,ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
@@ -704,7 +704,7 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocu
             onPointerOut={() => onHover(null)}
             onClick={choose}
           >
-            <mesh position={[0,(3-height)/2,0]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2}}}>
+            <mesh position={[0,(3-height)/2,0]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2,anchorDepth:ATLAS_PINCH_DEPTH}}}>
               <capsuleGeometry args={[radius,Math.max(0,height-2*radius),6,12]} />
               <meshStandardMaterial
                 color={selected ? "#76e0c0" : "#8497a8"}
@@ -715,7 +715,7 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocu
             </mesh>
             {/* Keep tiny contigs selectable without exaggerating their rendered length. */}
             {atlasGenes[c.name]?.overview?.genes?.length>0&&<group position={[0,(3-height)/2,0]}><AtlasGeneBands overview={atlasGenes[c.name].overview} chromosome={c} height={height} radius={radius} onHover={onHover} onSelect={onSelect} onChromosome={onChromosome}/></group>}
-            <mesh position={[0,0,-.8]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2}}}>
+            <mesh position={[0,0,-.8]} userData={{pinchChromosome:{name:c.name,size:c.size,height,axisCenter:(3-height)/2,anchorDepth:ATLAS_PINCH_DEPTH}}}>
               <boxGeometry args={[1.2,4.3,.1]}/>
               <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
             </mesh>

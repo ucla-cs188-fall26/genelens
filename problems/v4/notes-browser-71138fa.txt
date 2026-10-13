@@ -1,0 +1,33 @@
+Combined notes regression original result (preserve failures)
+
+Frozen71138fa/snapshot0a067541b22d4434854a96c5cbc3d41f, matching assets
+index-Bf_076fr / GenomeScene-uoWvgI55. Browser94235 terminalexit1,
+23cases/20passed/3failed,108,447.948ms, all single attempts, zero reporterrors,
+skips/retries/flaky outcomes,23traces preserved. Root independently enumerated
+cases/failures. Report test-results/v4-notes-71138fa-report.json. Owned browser/
+server cleanup confirmed. No complete acceptance claim from the20passes.
+
+Passed18 existing cases plus2 chromosome pinch cases: navigation11,popup3,
+automatic2,evidence retrieval2,chromosome pinch2.
+Window-resize case passed property keyboard/pointer/width persistence and layout
+before failing modal keyboard: expected540px received530px. Source diagnosis:
+optional onResize?.(apply(...)) skips apply argument evaluation when callback is
+absent (dialogs/automatic panel). Fix calls apply unconditionally then callback.
+
+Studio+Immersive genome pinch exact center expected2,000,001 received1,927,930.
+Source diagnosis: atlas padding moved behind visible gene bands, changing actual
+hitpoint depth and ray parallax before chromosome-axis coordinate mapping. Fix in
+progress projects ray onto stable declared chromosome coordinate plane instead
+of using surface-dependent hitpoint. Original exact navigation assertions retained.
+
+New dedicated ancestry-preparation2 and atlas-gene-region4 browser cases authored,
+syntax checked but unexecuted. Their next frozen capture requires rebuilt current
+runtime (atlas mesh metadata and causal fixes). Prior failures remain original
+evidence, never relabeled passing.
+
+Causal fixes integrated: resize applies before optional callback; atlas targets
+declare ATLAS_PINCH_DEPTH=.8+Math.fround(.05), the original rendered picking plane.
+Hit chooses chromosome, local ray intersects this stable plane before bp mapping,
+including translated gene-band parent. Focused6/6 pinch cases pass; unchanged
+browser oracle pending. Full current Node937/937 pass6558.7846ms; build8.22s:
+index-Bx0Ilvhu / GenomeScene-7_DDltyy / OptimizationPanel-g6QY9Cc1.
