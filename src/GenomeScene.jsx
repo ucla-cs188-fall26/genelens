@@ -10,6 +10,7 @@ import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
 import { Html as DreiHtml, OrbitControls } from "@react-three/drei";
 import Line from './StableLine.jsx';
+import {writeDirtyFloatComponent} from '../shared/dirty-float-attribute.js';
 import AtlasGeneBands from './AtlasGeneBands.jsx';
 import {useAtlasGenes} from './use-atlas-genes.js';
 import {useReducedMotion} from './use-reduced-motion.js';
@@ -257,25 +258,36 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
   // Native caret/interval changes only recolor bonds. They must not rebuild
   // matrices, precision-pick geometry, letter glyphs or four bounding spheres.
   useLayoutEffect(()=>{
-    const color=new THREE.Color(),ranges=selectedIntervals||(selectedRange?[selectedRange]:[]);
+    const color=new THREE.Color(),ranges=selectedIntervals||(selectedRange?[selectedRange]:[]);let dirty=false;
+    // Three allocates instance colors on first setColorAt. Subsequent writes
+    // compare exact Float32 values and preserve pending upload ranges.
+    if(!bonds.current.instanceColor&&points.length)bonds.current.setColorAt(0,color.set(0));
+    const attribute=bonds.current.instanceColor;
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
       const base=(strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base;
       const offset=Math.floor(point.coord)-editableStart;
       const highlighted=ranges.some(range=>offset>=range.start&&offset<range.end);
       const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
-      bonds.current.setColorAt(index*2+strand,color.set(highlighted?theme==="light"?"#a35a00":"#fff19c":baseColor));
+      color.set(highlighted?theme==="light"?"#a35a00":"#fff19c":baseColor);
+      const colorOffset=(index*2+strand)*3;
+      dirty=writeDirtyFloatComponent(attribute,colorOffset,color.r)||dirty;
+      dirty=writeDirtyFloatComponent(attribute,colorOffset+1,color.g)||dirty;
+      dirty=writeDirtyFloatComponent(attribute,colorOffset+2,color.b)||dirty;
     }
-    if(bonds.current.instanceColor)bonds.current.instanceColor.needsUpdate=true;
+    if(dirty)attribute.needsUpdate=true;
   },[points,selectedRange,selectedIntervals,editableStart,displayedStrand,theme]);
   useLayoutEffect(()=>{
-    const color=new THREE.Color();
+    const color=new THREE.Color(),glyph=labelGeometry.attributes.glyph,letterColor=labelGeometry.attributes.letterColor;let glyphDirty=false,colorDirty=false;
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
       const instance=index*2+strand,base=(strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base;
       const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
-      labelGeometry.attributes.glyph.setX(instance,Math.max(0,BASE_GLYPHS.indexOf(base)));
-      color.set(baseColor);labelGeometry.attributes.letterColor.setXYZ(instance,color.r,color.g,color.b);
+      glyphDirty=writeDirtyFloatComponent(glyph,instance,Math.max(0,BASE_GLYPHS.indexOf(base)))||glyphDirty;
+      color.set(baseColor);const offset=instance*3;
+      colorDirty=writeDirtyFloatComponent(letterColor,offset,color.r)||colorDirty;
+      colorDirty=writeDirtyFloatComponent(letterColor,offset+1,color.g)||colorDirty;
+      colorDirty=writeDirtyFloatComponent(letterColor,offset+2,color.b)||colorDirty;
     }
-    labelGeometry.attributes.glyph.needsUpdate=true;labelGeometry.attributes.letterColor.needsUpdate=true;
+    if(glyphDirty)glyph.needsUpdate=true;if(colorDirty)letterColor.needsUpdate=true;
   },[points,labelGeometry,displayedStrand,theme]);
   const feature=(event)=>{
     const point=points[Math.floor(event.instanceId/2)];

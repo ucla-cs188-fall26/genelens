@@ -19,6 +19,7 @@ const component=`import React,{useRef,useMemo,useLayoutEffect} from ${JSON.strin
 import {useFrame,useThree} from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {BASE_COLORS,complement} from ${JSON.stringify(new URL('../shared/model.js',import.meta.url).href)};
+import {writeDirtyFloatComponent} from ${JSON.stringify(new URL('../shared/dirty-float-attribute.js',import.meta.url).href)};
 import {beginPhaseRender,endPhaseRender} from ${JSON.stringify(new URL('../shared/phase-diagnostic.js',import.meta.url).href)};
 ${constants}\n${source.slice(start,end)}\nexport default BasePairs;`;
 const {code}=await transform(component,{loader:'jsx',format:'esm'});
@@ -49,11 +50,12 @@ test('actual BasePairs selection updates colors only; geometry/source/theme/stra
     const calls={matrix:0,bounds:0,colors:0};
     for(const mesh of meshes())for(const [method,key]of [['setMatrixAt','matrix'],['computeBoundingSphere','bounds'],['setColorAt','colors']]){const original=mesh[method];mesh[method]=function(...args){calls[key]++;return original.apply(this,args);};}
     await render({selectedRange:{start:1,end:2}});
-    assert.deepEqual(calls,{matrix:0,bounds:0,colors:4});
+    assert.deepEqual(calls,{matrix:0,bounds:0,colors:0});
     assert.deepEqual(meshes().map(mesh=>mesh.instanceMatrix.version),versions);
     assert.deepEqual(meshes().map(mesh=>Array.from(mesh.instanceMatrix.array)),originalMatrices);
     assert.equal(letters.geometry.attributes.glyph.version,glyphVersion);assert.equal(letters.geometry.attributes.letterColor.version,letterVersion);
     close(colorAt(bonds,0),expectedColor(BASE_COLORS.A));close(colorAt(bonds,2),expectedColor('#fff19c'));
+    const selectionColorVersion=bonds.instanceColor.version;await render({selectedRange:{start:1,end:2}});assert.equal(bonds.instanceColor.version,selectionColorVersion,'same selection values do not upload unchanged colors');
     await render({selectedIntervals:[{start:0,end:1}],theme:'light'});
     assert.equal(calls.matrix,0);assert.equal(calls.bounds,0);
     close(colorAt(bonds,0),expectedColor('#a35a00'));close(colorAt(bonds,2),expectedColor('#6544a0'));
@@ -66,12 +68,20 @@ test('actual BasePairs selection updates colors only; geometry/source/theme/stra
     const letterTransform=new THREE.Matrix4();letters.getMatrixAt(0,letterTransform);assert.ok(letterTransform.elements[0]<0);
     const beforeBounds=calls.bounds,beforeMatrix=calls.matrix;
     await render({geometryPoints:props.points});
+    // Simulate Three consuming the previous frame's pending ranges; subsequent
+    // effects must limit updates to edited attributes, not the fixed capacity.
+    for(const attribute of [bonds.instanceColor,letters.geometry.attributes.glyph,letters.geometry.attributes.letterColor])attribute.clearUpdateRanges();
     const beforeGlyph=letters.geometry.attributes.glyph.version;
-    await render({points:props.points.map(point=>({...point,base:'T'}))});
+    await render({points:props.points.map((point,index)=>index===0?{...point,base:'T'}:point)});
     assert.equal(calls.bounds,beforeBounds);assert.equal(calls.matrix,beforeMatrix);
     assert.ok(letters.geometry.attributes.glyph.version>beforeGlyph,'sequence-only changes still upload glyphs');
     assert.equal(letters.geometry.attributes.glyph.getX(0),0,'reverse strand T immediately displays A');
     close(colorAt(bonds,0),expectedColor('#147e68'));
+    assert.deepEqual(letters.geometry.attributes.glyph.updateRanges,[{start:0,count:2}]);
+    assert.deepEqual(letters.geometry.attributes.letterColor.updateRanges,[{start:0,count:6}]);assert.deepEqual(bonds.instanceColor.updateRanges,[{start:0,count:6}]);
+    const dirtyAttributes=[bonds.instanceColor,letters.geometry.attributes.glyph,letters.geometry.attributes.letterColor],dirtyVersions=dirtyAttributes.map(attribute=>attribute.version),dirtyRanges=dirtyAttributes.map(attribute=>structuredClone(attribute.updateRanges));
+    await render({points:props.points.map(point=>({...point}))});assert.deepEqual(dirtyAttributes.map(attribute=>attribute.version),dirtyVersions);assert.deepEqual(dirtyAttributes.map(attribute=>attribute.updateRanges),dirtyRanges,'unchanged source object replacements retain pending dirty ranges');
+    await render({points:props.points.map(point=>({...point,base:'T'}))});assert.deepEqual(letters.geometry.attributes.glyph.updateRanges,[{start:0,count:4}]);assert.deepEqual(letters.geometry.attributes.letterColor.updateRanges,[{start:0,count:12}]);assert.deepEqual(bonds.instanceColor.updateRanges,[{start:0,count:12}]);
     // A real geometry change must still rebuild every transform and pick bound.
     await render({geometryPoints:undefined});
     const geometryBounds=calls.bounds,geometryMatrix=calls.matrix;

@@ -1,0 +1,30 @@
+Base pair dirty attribute uploads
+
+BasePairs previously rewrote all displayed bond colors and label glyph/colors,
+then marked entire fixed-capacity attributes for upload even if only one base
+or selection endpoint changed. Geometry/matrices were already independently
+stable and remain on their existing path.
+
+The attribute writer compares Math.fround values with existing Float32 data.
+Actual component changes accumulate one bounded range spanning both previous
+pending changes and the new change. Unchanged attributes receive no new version
+bump. Theme, strand, count and source changes still compute exact current
+values; every differing component is updated. No scan threshold, displayed
+base count, benchmark sample, initial interaction or readiness rule changes.
+
+Three's initial WebGLAttributes.createBuffer does not clear updateRanges.
+The helper therefore chains the existing upload callback and consumes pending
+ranges after actual initial/full/partial upload commands. This keeps the first
+subsequent edit partial rather than carrying the initial whole-data range.
+Existing callbacks are forwarded with their receiver intact. No pending
+changes are dropped before an upload. A callback's later dirtiness is retained.
+
+Evidence: mounted actual BasePairs checks retain matrix/pick-bound/color/glyph/
+theme/strand/remount correctness, assert no upload for equal selection or equal
+source values, single-base ranges, and accumulation across unconsumed edits.
+Actual Three WebGLAttributes with fake gl checks bufferData followed by a
+three-component bufferSubData, callback preservation and later pending changes.
+Fake gl tests prove command/range semantics, not hardware latency.
+Focused 4/4 passed 237.4479 ms on the final source, including the unchanged-value
+fast path before callback-management bookkeeping.
+No browser/build/full-suite or measured performance gain is claimed.
