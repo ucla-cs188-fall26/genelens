@@ -25,3 +25,16 @@ test('duplicate profile IDs are rejected during import instead of failing a late
   const input=valid();input.motifs.push({...input.motifs[0],version:'different-version'});assert.throws(()=>importProfileCollection(input),/identifiers must be distinct/);
   input.motifs[1].id='P2';assert.deepEqual(importProfileCollection(input).motifs.map(motif=>motif.id),['P1','P2']);
 });
+test('missing or nonnumeric PFM observations cannot be coerced into invented zero/one counts',()=>{
+  assert.equal(Number(null),0);assert.equal(Number(false),0);assert.equal(Number(''),0);assert.equal(Number(true),1); // The former unguarded coercion counterexamples.
+  for(const invalid of [null,false,true,'','  ',{},[],[1],undefined,NaN,Infinity,-Infinity,-1,'NaN','Infinity','not a count','-1']){
+    const input=valid();input.motifs[0].pfm.C[0]=invalid;assert.throws(()=>importProfileCollection(input),/Invalid PFM counts/);
+  }
+  const nonArrays=valid();nonArrays.motifs[0].pfm={A:'9',C:'0',G:'0',T:'0'};assert.throws(()=>importProfileCollection(nonArrays),/A\/C\/G\/T arrays/);
+  const overflow=valid();overflow.motifs[0].pfm={A:[Number.MAX_VALUE],C:[Number.MAX_VALUE],G:[0],T:[0]};assert.throws(()=>importProfileCollection(overflow),/column total/);
+});
+test('declared numeric zeros and numeric strings retain exact pseudocount profiles and scores',()=>{
+  const input=valid(),stringInput=valid();stringInput.motifs[0].pfm={A:[' 9 '],C:['0'],G:['0e0'],T:[0]};
+  const numeric=importProfileCollection(input),strings=importProfileCollection(stringInput);assert.deepEqual(strings.motifs[0].profile,numeric.motifs[0].profile);assert.deepEqual(numeric.motifs[0].profile,[{A:.925,C:.025,G:.025,T:.025}]);
+  const before=scanMotifs('A',{motifs:numeric.motifs}),after=scanMotifs('A',{motifs:strings.motifs});assert.deepEqual(after.hits,before.hits);assert.equal(after.hits[0].score,Math.log2(.925/.25));assert.equal(after.hits[0].pValue,before.hits[0].pValue);assert.deepEqual(after.statisticalScope,before.statisticalScope);
+});

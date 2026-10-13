@@ -41,7 +41,20 @@ export function importProfileCollection(input) {
     if(!motif||Array.isArray(motif)||typeof motif.id!=='string'||!/^[A-Za-z0-9_.:-]+$/.test(motif.id)||!scalar(motif.version))throw new Error('Each profile requires a string identifier and scalar version (nonempty string or finite number).');
     optionalText(motif.name,'Profile name');optionalText(motif.label,'Profile label');optionalText(motif.source,'Profile source');optionalText(motif.sourceUrl,'Profile source URL');
     let profile=motif.profile;
-    if(motif.pfm){const lengths=bases.split('').map(base=>motif.pfm[base]?.length);if(!lengths.every(length=>length===lengths[0]&&length>0&&length<=100))throw new Error('PFM must supply equally sized A/C/G/T arrays.');profile=Array.from({length:lengths[0]},(_,i)=>{const counts=bases.split('').map(base=>Number(motif.pfm[base][i]));if(counts.some(count=>!Number.isFinite(count)||count<0))throw new Error('Invalid PFM counts.');const denominator=counts.reduce((a,b)=>a+b,0)+1;return Object.fromEntries(bases.split('').map((base,j)=>[base,(counts[j]+.25)/denominator]));});}
+    if(motif.pfm){
+      const lengths=bases.split('').map(base=>Array.isArray(motif.pfm[base])?motif.pfm[base].length:null);
+      if(!lengths.every(length=>length===lengths[0]&&length>0&&length<=100))throw new Error('PFM must supply equally sized A/C/G/T arrays.');
+      profile=Array.from({length:lengths[0]},(_,i)=>{
+        const counts=bases.split('').map(base=>{
+          const value=motif.pfm[base][i];
+          if(typeof value!=='number'&&!(typeof value==='string'&&value.trim().length))throw new Error('Invalid PFM counts: supply explicit finite nonnegative numbers or numeric strings.');
+          const count=Number(value);if(!Number.isFinite(count)||count<0)throw new Error('Invalid PFM counts: supply explicit finite nonnegative numbers or numeric strings.');return count;
+        });
+        const denominator=counts.reduce((a,b)=>a+b,0)+1;
+        if(!Number.isFinite(denominator))throw new Error('Invalid PFM counts: column total exceeds finite numeric range.');
+        return Object.fromEntries(bases.split('').map((base,j)=>[base,(counts[j]+.25)/denominator]));
+      });
+    }
     scanMotifs('',{motifs:[{...motif,profile}]});
     return {...motif,version:String(motif.version),profile,type:'profile-log-odds',threshold:Number.isFinite(motif.threshold)?motif.threshold:0};
   });

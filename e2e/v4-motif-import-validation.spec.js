@@ -12,6 +12,10 @@ const invalidCases=[
   ['profile name',value=>{value.motifs[0].name={};},/Profile name must be a nonempty string/],
   ['profile source',value=>{value.motifs[0].sourceUrl=[];},/Profile source URL must be a nonempty string/],
   ['duplicate profile identifiers',value=>{value.motifs.push({...value.motifs[0],version:4});},/identifiers must be distinct/],
+  ['null PFM count',value=>{value.motifs[0].pfm.C[0]=null;},/Invalid PFM counts/],
+  ['boolean PFM count',value=>{value.motifs[0].pfm.C[0]=true;},/Invalid PFM counts/],
+  ['blank PFM count',value=>{value.motifs[0].pfm.C[0]=' ';},/Invalid PFM counts/],
+  ['structured PFM count',value=>{value.motifs[0].pfm.C[0]=[];},/Invalid PFM counts/],
 ];
 
 for(const layout of ['Studio','Immersive'])test(`${layout}: malformed motif metadata is rejected before scanning and a compatible numeric import restores usable results`,async({page})=>{

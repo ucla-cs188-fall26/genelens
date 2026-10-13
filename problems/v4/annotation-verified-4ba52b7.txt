@@ -1,0 +1,28 @@
+Frozen4ba52b7 focused annotation verification48621
+
+Root independently audited report
+test-results/v4-annotationplacement-4ba52b7-report.json: exactly17/17 single
+passes, zero report errors/skips/flaky/retries, 125752.913ms, seventeen traces.
+Owned browser/server process cleanup was confirmed.
+Matching index-Dp7PrtvT / GenomeScene-eaTA311x / CSS-B8YDUFy5 / worker-iw6jlYwE,
+snapshotc8a0860a65fc425d94ed2b24e2c8d3ca.
+
+Both layouts pass numeric project/reference endpoints with identity/provenance,
+exact reverse-strand drag with one operation and cancellation without operation,
+numeric locus sketch creation with one operation and undo, accepted A/newer B
+survival through reload/reopening/save/Close, remote C conflict with no automatic
+overwrite and one explicit reviewed operation. Existing annotation lifecycle and
+locus relocation pass. Four placement cases also pass ordinary hit-tested clicks
+with resized desktop inspector and phone bounds/scrolling.
+
+These passes establish the scoped workflows, not every arbitrary overlay
+combination, real physical touch/assistive technology or full final-runtime census.
+Original e47f67f19/4 failures remain preserved and are not relabeled.
+No quiet performance capture has started on this follow-up yet.
+
+Final additional PFM import fix rejects unknown/non-numeric observations that
+Number coercion previously turned into zero/one counts. Explicit numeric zero
+and numeric strings retain exact profiles, scores and p-values; normalization
+and background are unchanged. Focused27/27 and full977/977 tests pass, zero
+failed/skipped/cancelled, full5870.0023ms. Browser malformed-count rejection
+checks and final matching build are pending; no scientific/performance gain claim.
