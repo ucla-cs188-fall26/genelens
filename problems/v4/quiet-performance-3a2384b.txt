@@ -1,0 +1,39 @@
+Quiet performance pair, frozen3a2384b
+
+Snapshot5f215e6aa1d24001886214a2014d0254; index-DEGMZIaz /
+GenomeScene-BU9-Htk2 / CSS-B8YDUFy5 / worker-Cp7y_fon.
+Actual Intel IrisXe D3D11, Chrome156.0.8078.4, native GPU, forward strand,
+production-compact acknowledgement dataset, zero fallback GETs. All eight
+diagnostics disabled, tracing off, zero retries; original order, first samples,
+counts and thresholds retained. One pair only; no acceptance rerun.
+
+Native78926: 40/40 observed/completed, no censoring, missing or unsupported
+observations; 16227.523ms, terminal0. Report
+test-results/v4-forward-native-DEGMZIaz-3a2384b-report.json.
+Strict latency gate FAIL:
+- Studio typing p95 64ms, upper quantization bound68ms.
+- Immersive typing p95 72ms, upper bound76ms.
+- Studio dock p95 48ms, upper bound52ms, cannot establish under50ms.
+- Immersive dock32ms passes.
+Original typing samples Studio64,32,32,16,64,40,40,40,48,48;
+Immersive56,72,32,40,56,40,40,40,40,48. No observations dropped.
+
+Schema99872: 100/100 completed, no timeout, 55712.298ms, terminal0;
+zero report errors/retries/skips/flaky. Report
+test-results/v4-forward-schema-DEGMZIaz-3a2384b-report.json.
+DOM/RAF proxy gate PASS ONLY. Feedback p95 Studio36.1ms/Immersive36.2ms.
+Under33ms RAF fractions edit1/.996845426, selection.987096774/.959731544,
+layout.993548387/.993710692, pan1/.966887417. This is not visible physical
+presentation or minimum-device certification, and does not override nativeFAIL.
+Root independently ran both budget analyzers. Cleanup confirmed.
+
+Separate diagnostic67996 uses CPU_PROFILE1 plus TIMELINE_TRACE1, other six
+diagnostics off, original40, same frozen runtime/workload. Report
+test-results/v4-cputimeline-DEGMZIaz-3a2384b-report.json.
+40/40 observed/completed, no missing/censoring/unsupported; 19436.074ms,
+terminal0. Complete bounded trace19839544bytes, EOFtrue, truncatedfalse,
+dataLossfalse, no capture error/incomplete workload. CPU profile587314bytes,
+2532nodes/14154samples/14154deltas, start222032581821/end222047230110us,
+named before/after markers and clock brackets retained. Cleanup confirmed.
+This instrumented capture is diagnostic only; no additional quiet capture was
+run and no causal performance improvement is established by comparing runs.
