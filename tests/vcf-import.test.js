@@ -1,5 +1,17 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {parseImport} from '../shared/import-format.js';import {importedVariantConsequences} from '../shared/variant-consequences.js';
 const header='##fileformat=VCFv4.5\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE\n',row=(pos,format='GT:PS',sample='1|0:4',alt='G')=>`chr1\t${pos}\tv${pos}\tA\t${alt}\t50\tPASS\t.\t${format}\t${sample}\n`,options={format:'vcf',assembly:'test',contigs:{chr1:100}};
+test('standard human numeric contigs normalize visibly without guessing custom aliases or lifting positions',()=>{
+ const text=header+row(4).replace(/^chr1/,'1');
+ for(const assembly of ['hg19','hg38']){
+  const parsed=parseImport(text,{...options,assembly});const variant=parsed.variants[0];
+  assert.equal(variant.chrom,'chr1');assert.equal(variant.start,3);assert.equal(variant.sourceFields[0],'1');
+  assert.equal(variant.coordinateNormalization.sourceContig,'1');assert.match(parsed.warnings.join(' '),/no liftover/);
+ }
+ assert.throws(()=>parseImport(text,options),/outside/);
+ assert.throws(()=>parseImport(text.replace(/\n1\t/,'\n23\t'),{...options,assembly:'hg19'}),/outside/);
+ const exact=parseImport(text,{...options,assembly:'hg19',contigs:{'1':100,chr1:200}}).variants[0];
+ assert.equal(exact.chrom,'1');assert.equal(exact.coordinateNormalization,undefined);
+});
 test('blank and duplicate sample identifiers are rejected',()=>{assert.throws(()=>parseImport(header.replace('SAMPLE','')+row(4),options),/sample columns/);assert.throws(()=>parseImport(header.replace('SAMPLE','SAMPLE\tSAMPLE')+row(4),options),/sample columns/);});
 test('VCF converts POS exactly once and preserves GT/PS/sample with original fields',()=>{const result=parseImport(header+row(4),options);assert.equal(result.records[0].start,3);assert.equal(result.variants[0].start,3);assert.deepEqual(result.variants[0].genotype.alleles,[1,0]);assert.equal(result.variants[0].genotype.phaseSet,'4');assert.equal(result.records[0].details.variantRecords[0].genotype.sample,'SAMPLE');});
 test('fully phased no-PS convention is explicit and source-scoped; PS missing differs',()=>{const noPs=parseImport(header+row(4,'GT','1|0'),options).variants[0],missing=parseImport(header+row(4,'GT:PS','1|0:.'),options).variants[0];assert.equal(noPs.genotype.phaseSet,'vcf-default-phased-set');assert.ok(noPs.genotype.phaseSource);assert.equal(missing.genotype.phaseSet,null);});
