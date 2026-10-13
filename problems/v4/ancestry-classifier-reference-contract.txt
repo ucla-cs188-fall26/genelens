@@ -71,3 +71,17 @@ The pinned extraction uses a local ALL.phase3.autosome.vcf.gz without recording
 sample IDs in its output. scripts/pca.py line37 takes labels in panel row order.
 That is an upstream assumption, not independent proof that the current packaged
 binary's columns follow the panel. Row identity verification remains mandatory.
+
+Tooling implementation checkpoint (NOT acquired reference/model validation)
+problems/v4/ancestry-reference now contains explicit bounded pinned-bundle
+acquisition/inspection and an official indexed-VCF fingerprint checker. The latter
+checks declared sample IDs against VCF headers, 32 dispersed chromosome1/22
+markers and all2504 row fingerprints, retaining validators/range SHA256 and
+partial rejection evidence. Exact BGZF blocks/TBI linear offsets, bounded64KB
+compressed prefetch and overlap-free caching avoid whole-file acquisition.
+Current caps128range requests/8MB and no silently inferred matrix reordering.
+Focused stdlib fixtures11/11pass,1.069s test duration: real transport mocks,
+1024 BGZF blocks, header reordering, cross-block records, all sample fingerprints,
+resource validation and missing/budget rejection provenance. No actual network
+acquisition, reference identity acceptance, model fitting, held-out validation,
+calibration, runtime UI/ledger integration or ancestry percentages are completed.
