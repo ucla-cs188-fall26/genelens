@@ -5,6 +5,18 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Runtime21805d4 includes latest-choice async imports across scientific tools and
+global motif preferences, plus14 real-File.text browser regressions. Root full
+Node1045/1045 passes7495.8145ms; matching build11.22s terminal0,
+index-DXni-jVw / GenomeScene-Ce3nAGa8 / OptimizationPanel-6FBo6q2y.
+Restored16368 dependency files match backupSHA256 exactly. Evidence relocated
+intact to D: with original-path junction; no data deletion. See storage recovery.
+Actual discovery506/119; root selected175/21 manifest audit confirms175unique
+IDs, no extras/errors. Fresh D:-backed7-partition run41412 is live; first17/17
+passes, not final acceptance. See integration-21805d4.txt. Originalba87 focused
+120 remains115passes/5failures (two fixture assertions, three ENOSPC affected);
+some traces are truncated. Native quiet and external full-goal gates remain open.
+
 Integrated runtimeba87e96 includes population cohort readiness/provenance,
 canonical source release capture and committed-scope async file import guards.
 Root full Node1041/1041 passes8998.3855ms; production build13.79s terminal0,
