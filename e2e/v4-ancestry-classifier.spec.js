@@ -1,12 +1,14 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {verifyVcfSourceDataset} from '../shared/vcf-source-dataset.js';
+import {parseVcfImport} from '../shared/vcf-import.js';
 import reference from './helpers/public-reference-HG00096.json' with {type:'json'};
 
 const sites=(await fs.readFile(new URL('../problems/v4/ancestry-reference/runtime-bundle/GRCH37.sites',import.meta.url),'utf8')).trim().split(/\r?\n/).map(line=>{const [chrom,pos,ref,alt]=line.split(':');return {chrom,pos:Number(pos),ref,alt};});
 if(sites.length!==reference.markerCount||reference.dosages.length!==sites.length)throw Error('Public reference fixture and marker panel differ.');
-function vcf({variantOnly=false,addExcluded=false}={}){
- const rows=sites.flatMap((site,index)=>{const dosage=reference.dosages[index];if(variantOnly&&dosage===0)return [];return [[site.chrom,site.pos,`public-marker-${index}`,site.ref,site.alt,100,'PASS','.','GT',['0/0','0/1','1/1'][dosage]].join('\t')];});
+function vcf({variantOnly=false,addExcluded=false,wrongBuildSubset=false}={}){
+ const rows=sites.flatMap((site,index)=>{const dosage=reference.dosages[index];if(wrongBuildSubset&&index>=10||variantOnly&&dosage===0)return [];return [[site.chrom,site.pos,`public-marker-${index}`,site.ref,site.alt,100,'PASS','.','GT',['0/0','0/1','1/1'][dosage]].join('\t')];});
  // Explicit QC-test derivative: duplicate an actual public call but mark the
  // duplicate non-PASS. This is not asserted to be an upstream quality failure.
  if(addExcluded){const site=sites[0];rows.push([site.chrom,site.pos,'public-call-explicit-QC-duplicate',site.ref,site.alt,100,'LowQual','.','GT',['0/0','0/1','1/1'][reference.dosages[0]]].join('\t'));}
@@ -23,9 +25,9 @@ async function setup(page,layout,assembly='hg19'){
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  return {work,scientific,errors,read:async()=>(await(await page.request.get(`/api/workspaces/${work.id}`)).json())};
 }
-async function importVCF(page,variantOnly=false,addExcluded=false){
+async function importVCF(page,variantOnly=false,addExcluded=false,wrongBuildSubset=false){
  await page.locator('.studio-menu > summary').filter({hasText:/^File$/}).click();await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();
- const dialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});await dialog.getByLabel('Import format').selectOption('vcf');await dialog.getByLabel('Choose import file').setInputFiles({name:'public-HG00096-GRCh37.vcf',mimeType:'text/plain',buffer:Buffer.from(vcf({variantOnly,addExcluded}))});
+ const dialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});await dialog.getByLabel('Import format').selectOption('vcf');await dialog.getByLabel('Choose import file').setInputFiles({name:wrongBuildSubset?'public-HG00096-ten-GRCh37-calls-intentionally-misdeclared-hg38.vcf':'public-HG00096-GRCh37.vcf',mimeType:'text/plain',buffer:Buffer.from(vcf({variantOnly,addExcluded,wrongBuildSubset}))});
  await expect(dialog.getByRole('button',{name:'Preview import',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Preview import',exact:true}).click();
  await expect(dialog.getByRole('button',{name:'Import previewed data',exact:true})).toBeEnabled();const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname.endsWith('/import-tracks'));await dialog.getByRole('button',{name:'Import previewed data',exact:true}).click();const imported=await response;expect(imported.ok(),await imported.text()).toBeTruthy();await expect(dialog).toBeHidden();
 }
@@ -41,7 +43,12 @@ for(const layout of ['studio','immersive']){
   await expect(panel.getByRole('status',{name:'Classifier genotype preparation',exact:true})).toContainText('23770 allele-aligned markers; 100.0% complete genotype calls.');expect(f.scientific).toEqual([]);
   await panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true}).click();await expect(panel.getByRole('status',{name:'Classifier run readiness',exact:true})).toContainText('Exact declared model input prepared');
   const raw=await panel.locator('#solver-input').inputValue(),input=JSON.parse(raw);expect(Buffer.byteLength(raw)).toBeLessThan(65536);expect(input.encoding).toBe('ordered-dosages');expect(input.sample).toBe(reference.sample);expect(input.dosages).toEqual(reference.dosages);expect(input.provenance.recordCount).toBe(23770);expect(input.provenance.sourceRecordsSha256).toMatch(/^[a-f0-9]{64}$/);
-  const imported=await f.read(),records=imported.state.tracks.flatMap(track=>track.features.flatMap(feature=>feature.details?.variantRecords||[])),excludedRecords=records.filter(record=>record.filter==='LowQual');expect(records).toHaveLength(23771);expect(excludedRecords).toHaveLength(1);
+  const imported=await f.read(),records=[];
+  for(const track of imported.state.tracks){
+   if(track.vcfDataset){const text=await verifyVcfSourceDataset(track.vcfDataset);expect(text).toBe(vcf({addExcluded:true}));const decoded=parseVcfImport(text,{...track.vcfDataset.options,vcfStorage:'expanded',vcfVariantsOnly:true});records.push(...decoded.variants);}
+   else records.push(...track.features.flatMap(feature=>feature.details?.variantRecords||[]));
+  }
+  const excludedRecords=records.filter(record=>record.filter==='LowQual');expect(records).toHaveLength(23771);expect(excludedRecords).toHaveLength(1);
   const exclusions=[{id:excludedRecords[0].id,reason:'Requires PASS and no known reference mismatch.'}],exclusionsSha256=createHash('sha256').update(JSON.stringify(exclusions)).digest('hex');
   expect(input.provenance).toMatchObject({sampleRecordCount:23771,excludedRecordCount:1,exclusionsSha256,exclusionSummary:[{reason:exclusions[0].reason,count:1}],exclusionSummaryTruncated:false,exclusionPreview:exclusions,exclusionPreviewTruncated:false});
   const {preparation:_preparation,interpretation:_interpretation,...qualityReview}=input.provenance;
@@ -56,17 +63,30 @@ for(const layout of ['studio','immersive']){
   const final=await f.read();expect(final.state.sequence).toBe(f.work.state.sequence);expect(final.state.annotations).toEqual(f.work.state.annotations);expect(final.events.filter(e=>['edit','annotation','research'].includes(e.type))).toEqual([]);expect(f.scientific).toHaveLength(1);expect(f.errors).toEqual([]);
  });
  test(`${layout}: wrong build and variant-only public calls remain UNKNOWN and submit no classifier job`,async({page})=>{
-  // Both failures use normal imports of the actual public calls, not fabricated
-  // ordered input or a made-up source-record checksum. Explicit zero calls are
-  // omitted only in the second declared variant-only derivative.
+  // Wrong-build negative deliberately labels ten genuine GRCh37 public calls
+  // as hg38. Their coordinates fit both catalogs; this is NOT a real hg38 sample
+  // or liftover. Variant-only retains all actual nonzero public calls.
   expect(reference.dosages.filter(v=>v!==0).length/23770).toBeLessThan(.9);
   for(const {assembly,variantOnly,reason} of [{assembly:'hg38',variantOnly:false,reason:'incompatible assembly'},{assembly:'hg19',variantOnly:true,reason:'Insufficient compatible genotype marker coverage'}]){
-   const f=await setup(page,layout,assembly);await importVCF(page,variantOnly);const panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);await expect(panel.getByRole('status',{name:'Classifier genotype preparation',exact:true})).toContainText(reason);await expect(panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true})).toBeDisabled();await expect(panel.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();expect(f.scientific).toEqual([]);expect((await f.read()).state.analyses).toEqual([]);expect(f.errors).toEqual([]);
+   const f=await setup(page,layout,assembly);await importVCF(page,variantOnly,false,assembly==='hg38');const panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);await expect(panel.getByRole('status',{name:'Classifier genotype preparation',exact:true})).toContainText(reason);await expect(panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true})).toBeDisabled();await expect(panel.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();expect(f.scientific).toEqual([]);expect((await f.read()).state.analyses).toEqual([]);expect(f.errors).toEqual([]);
   }
  });
  test(`${layout}: a newer manual classifier draft supersedes pending real genotype packing`,async({page})=>{
-  const f=await setup(page,layout);await importVCF(page);const panel=await tool(page);await panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}).selectOption(reference.sample);
-  await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);let release;const gate=new Promise(resolve=>{release=resolve;});window.classifierPackingGate={release,pending:false,settled:false};crypto.subtle.digest=async(algorithm,bytes)=>{const text=new TextDecoder().decode(bytes);if(text.startsWith('[{')&&text.includes('"dosage":')&&text.includes('"sourceVersion":')){window.classifierPackingGate.pending=true;await gate;const result=await original(algorithm,bytes);window.classifierPackingGate.settled=true;return result;}return original(algorithm,bytes);};});
-  try{await panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.classifierPackingGate.pending)).toBe(true);const raw='  {"note":"newer exact owner draft"}\n';await panel.locator('#solver-input').fill(raw);await page.evaluate(()=>window.classifierPackingGate.release());await expect.poll(()=>page.evaluate(()=>window.classifierPackingGate.settled)).toBe(true);await expect(panel.locator('#solver-input')).toHaveValue(raw);await expect(panel.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();expect(f.scientific).toEqual([]);expect((await f.read()).state.analyses).toEqual([]);expect(f.errors).toEqual([]);}finally{await page.evaluate(()=>window.classifierPackingGate.release());}
+  const f=await setup(page,layout);await importVCF(page);const panel=await tool(page);
+  // Compact imports pack and hash inside the real worker before the explicit
+  // Use button. Hold only delivery of its actual response, never fabricate it.
+  await page.evaluate(()=>{
+   const Original=window.Worker,descriptor=Object.getOwnPropertyDescriptor(Original.prototype,'onmessage');
+   const gate=window.classifierPackingGate={pending:false,settled:false,armed:true,held:null,request:null,release(){this.armed=false;const held=this.held;this.held=null;if(held){held();this.settled=true;}}};
+   window.Worker=class extends Original{constructor(...args){super(...args);const worker=this;let request=null;const post=worker.postMessage.bind(worker);worker.postMessage=(data,...rest)=>{request=data;return post(data,...rest);};Object.defineProperty(worker,'onmessage',{configurable:true,get(){return descriptor.get.call(worker);},set(handler){descriptor.set.call(worker,event=>{if(gate.armed&&request?.operation==='genotypes'&&request.input?.metadata&&event.data.id===request.id){gate.pending=true;gate.request={id:request.id,sample:request.input.sample,sourceHashes:request.input.tracks.filter(t=>t.vcfDataset).map(t=>t.vcfDataset.sourceSha256)};gate.held=()=>handler.call(worker,event);}else handler.call(worker,event);});}});}};
+  });
+  const sample=panel.getByRole('combobox',{name:'Classifier genotype sample',exact:true}),raw='  {"note":"newer exact owner draft"}\n';
+  try{
+   await sample.selectOption(reference.sample);await expect.poll(()=>page.evaluate(()=>window.classifierPackingGate.pending)).toBe(true);
+   const request=await page.evaluate(()=>window.classifierPackingGate.request);expect(request.sample).toBe(reference.sample);expect(request.id).toBeTruthy();expect(request.sourceHashes).toHaveLength(1);expect(request.sourceHashes[0]).toMatch(/^[a-f0-9]{64}$/);
+   await panel.locator('#solver-input').fill(raw);await page.evaluate(()=>window.classifierPackingGate.release());await expect.poll(()=>page.evaluate(()=>window.classifierPackingGate.settled)).toBe(true);await expect(panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true})).toBeEnabled();await expect(panel.locator('#solver-input')).toHaveValue(raw);await expect(panel.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();
+   // A second real preparation is superseded by a newer sample choice as well.
+   await sample.selectOption('');await page.evaluate(()=>Object.assign(window.classifierPackingGate,{armed:true,pending:false,settled:false,held:null}));await sample.selectOption(reference.sample);await expect.poll(()=>page.evaluate(()=>window.classifierPackingGate.pending)).toBe(true);await sample.selectOption('');await page.evaluate(()=>window.classifierPackingGate.release());await expect.poll(()=>page.evaluate(()=>window.classifierPackingGate.settled)).toBe(true);await expect(sample).toHaveValue('');await expect(panel.getByRole('button',{name:'Use recognized classifier genotypes',exact:true})).toBeDisabled();await expect(panel.locator('#solver-input')).toHaveValue(raw);expect(f.scientific).toEqual([]);expect((await f.read()).state.analyses).toEqual([]);expect(f.errors).toEqual([]);
+  }finally{await page.evaluate(()=>window.classifierPackingGate.release());}
  });
 }

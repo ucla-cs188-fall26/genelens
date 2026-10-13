@@ -22,6 +22,7 @@ import VariantConsequenceResults from './VariantConsequenceResults.jsx';
 import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-consequences.js';
 import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';
 import {useCompactVcfTracks} from './use-compact-vcf-tracks.js';
+import {useCompactVariantRequest} from './use-compact-variant-request.js';
 import {download} from './api.js';
 import {persistentAnalysisSettings,restoreAutomaticSettings,preserveAutomaticRecovery,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
@@ -175,7 +176,8 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const selectedModel=useMemo(()=>transcriptModel(selected),[selected]);
   const transcripts=useMemo(()=>selectTranscriptCatalog(catalogModels,selectedModel,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
   const [catalog,setCatalog]=useState(null);
-  const variantRequest=useMemo(()=>compactSources.status==='pending'?{status:'unresolved',reason:'Immutable compact VCF locus is loading; absence is not established.',records:[]}:prepareVariantRequest(state,importedVariants.records,variantSample),[compactSources.status,importedVariants.records,variantSample,state.genome,state.chrom,state.start,state.reference.length]);
+  const compactVariantRequest=useCompactVariantRequest(rawImportedTracks,workingState.overlays||{},state,variantSample,owner);
+  const variantRequest=useMemo(()=>compactVariantRequest||prepareVariantRequest(state,importedVariants.records,variantSample),[compactVariantRequest,importedVariants.records,variantSample,state.genome,state.chrom,state.start,state.reference.length]);
   const collectionId=settings.motifBankQuarantined?settings.collection:settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'');
   useEffect(()=>{if(collectionId!==JASPAR_LIBRARY.id||!settings.profileIds)return;let cancelled=false;loadJasparVertebrates().then(value=>{if(!cancelled)setCatalog(value);}).catch(error=>{if(!cancelled)setImportError(error.message);});return()=>{cancelled=true;};},[collectionId,settings.profileIds]);
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
