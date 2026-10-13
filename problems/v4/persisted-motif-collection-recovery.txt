@@ -1,0 +1,41 @@
+Persisted motif collection validation and recovery
+
+Confirmed legacy bypass: readSettings previously parsed saved preferences and
+spread importedCollection directly into settings. Its metadata and raw PFM
+counts bypassed the file-import validator. A restored object-valued profile
+version passed the scanner and became a React object child; a previously coerced
+null count could retain an already-normalized but scientifically invented zero.
+
+Restoration now validates imported banks once before rendering or scientific
+execution. Invalid banks are removed from active settings, their requested
+identity remains visibly quarantined, and exact original preference bytes are
+retained. Preference writes are suppressed until deliberate recovery. A bank
+whose identifier collides with a bundled library cannot fall through into that
+library under the old request identity. Other layer summaries remain available.
+
+The user can export original bytes, explicitly choose a bundled library, import
+a validated replacement, or deliberately discard the recovery record. Replacing
+preferences first writes a protected separate archive with byte equality and
+read-back verification. A different existing archive is never overwritten;
+storage failures remain visible and prevent implicit replacement. Reload after
+replacement still exposes the preserved original archive for export/review.
+
+The worker/direct computation boundary also validates imported banks. A bounded
+cache uses complete serialized content rather than ID/version or object identity:
+worker structured cloning therefore does not force repeated normalization every
+edit. Same-object metadata or matrix mutation changes the key and is revalidated.
+Cached normalized values are cloned and frozen, preventing mutable caller arrays
+or consumers from poisoning previously validated matrix snapshots. Cache retains
+at most four entries and two million serialized key characters; oversized keys
+are validated without being retained. Serialization cost remains present and no
+performance gain is claimed.
+
+Focused evidence: 34/34 restoration/import/automatic-analysis tests passed,
+112.2204 ms. Tests cover exact numeric/profile compatibility, legacy metadata and
+coerced counts, bundled-ID collision, protected archive failures, content-cache
+reuse, changed matrices, immutable snapshots and same-object validation bypass.
+AutomaticAnalysis JSX parsing and new browser-file syntax passed.
+Four browser cases were authored in v4-motif-settings-restoration.spec.js, both
+layouts: legacy profile versions, exact byte export/reload, explicit bundled
+choice, archive/discard, and validated file replacement with exact current scores.
+Browser execution remains pending with the designated owner.

@@ -61,6 +61,16 @@ export function importProfileCollection(input) {
   if(new Set(motifs.map(motif=>motif.id)).size!==motifs.length)throw new Error('Profile identifiers must be distinct within the imported collection.');
   return {id:input.id,version:String(input.version),taxon:String(input.taxon),label:input.label||input.id,source:input.source||'User supplied profile collection',meaning:'Predicted profile matches, not measured binding. Imported count matrices use total pseudocount 1, uniform prior.',motifs};
 }
+const importedProfileValidation=new Map();let importedProfileValidationBytes=0;
+const freezeProfileValue=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))freezeProfileValue(child);Object.freeze(value);}return value;};
+/** Worker requests clone objects, so cache by complete content rather than ID,
+ * version or object identity. Bounded cache avoids renormalizing every edit. */
+export function validatedImportedProfileCollection(input){
+  const key=JSON.stringify(input);if(importedProfileValidation.has(key)){const value=importedProfileValidation.get(key);importedProfileValidation.delete(key);importedProfileValidation.set(key,value);return value;}
+  const value=freezeProfileValue(importProfileCollection(structuredClone(input)));
+  if(key.length<=1_000_000){importedProfileValidation.set(key,value);importedProfileValidationBytes+=key.length;while(importedProfileValidation.size>4||importedProfileValidationBytes>2_000_000){const oldest=importedProfileValidation.keys().next().value;importedProfileValidationBytes-=oldest.length;importedProfileValidation.delete(oldest);}}
+  return value;
+}
 export const MOTIF_COLLECTIONS = [
   { id:'restriction-v1', version:'1', label:'Restriction recognition sequences v1', meaning:'Exact sequence recognition patterns; not measured binding or regulatory profiles.', motifs:[{id:'EcoRI',pattern:'GAATTC'},{id:'BamHI',pattern:'GGATCC'},{id:'HindIII',pattern:'AAGCTT'}] },
   {...JASPAR_LIBRARY,motifs:importProfileCollection({...JASPAR_LIBRARY,motifs:JASPAR_PRESET}).motifs},
@@ -176,7 +186,8 @@ function computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true) {
   const validRange=range&&range.start>=0&&range.end<=sequence.length&&range.end>range.start;
   const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sourceVersion:declaredSourceVersion(state),sequence,domain:input.domain||'project',coverage:input.coverage},...(includeSummary?{summary:sequenceSummary(sequence),selection:validRange?{...sequenceSummary(sequence.slice(range.start,range.end)),range}:null}:{})};
   const reuse=(kind,parameters,compute)=>{const key=JSON.stringify([kind,sequence,parameters]);if(cache.has(key))return cache.get(key);const value=compute();cache.set(key,value);while(cache.size>12)cache.delete(cache.keys().next().value);return value;};
-  const collection=settings.resolvedCollection?.id===settings.collection?settings.resolvedCollection:settings.importedCollection?.id===settings.collection?settings.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===settings.collection);
+  if(settings.motifs&&settings.motifBankQuarantined)throw new Error('Saved motif collection is quarantined; choose a validated collection explicitly.');
+  const collection=!settings.motifs?null:settings.resolvedCollection&&settings.resolvedCollection.id===settings.collection?settings.resolvedCollection:settings.importedCollection&&settings.importedCollection.id===settings.collection?validatedImportedProfileCollection(settings.importedCollection):MOTIF_COLLECTIONS.find(collection=>collection.id===settings.collection);
   if(settings.motifs&&collection){
     const parameters=motifParameters(settings,collection);
     const scannerKey=JSON.stringify(['incremental-scanner',input.owner,input.domain,state.genome,state.chrom]);let scanner=cache.get(scannerKey);if(!scanner)scanner=createMotifScanner();cache.delete(scannerKey);cache.set(scannerKey,scanner);

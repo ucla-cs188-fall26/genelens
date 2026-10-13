@@ -21,7 +21,7 @@ import VariantConsequenceResults from './VariantConsequenceResults.jsx';
 import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-consequences.js';
 import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';
 import {download} from './api.js';
-import {persistentAnalysisSettings,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
+import {persistentAnalysisSettings,restoreAutomaticSettings,preserveAutomaticRecovery,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
 import {beginPhaseRender,endPhaseRender,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -34,7 +34,7 @@ const EMPTY_MODELS=[];
 const EMPTY_SEGMENTS=[];
 
 const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A:.25,C:.25,G:.25,T:.25},profileThreshold:'',orfs:false,orfMinLength:30,guides:false,primers:false,primerLength:20,paused:false};
-function readSettings(key) { try { return persistentAnalysisSettings({...defaults,...JSON.parse(localStorage.getItem(key)||'null')}); } catch { return {...defaults}; } }
+function readSettings(key) { try { return restoreAutomaticSettings(localStorage.getItem(key),defaults,localStorage.getItem(key+':quarantined-import')); } catch(error) { return {settings:{...defaults,collection:'quarantined-settings',motifBankQuarantined:true},recovery:{raw:null,status:'quarantined',requestedId:'quarantined-settings',error:'Saved settings storage is unavailable: '+error.message}}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
 export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',settings,domain='project',coverage,enabled=true}) {
@@ -140,7 +140,8 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
-  const [settings,setSettings]=useState(()=>readSettings(storageKey));
+  const [restoredSettings]=useState(()=>readSettings(storageKey));
+  const [settings,setSettings]=useState(restoredSettings.settings),[settingsRecovery,setSettingsRecovery]=useState(restoredSettings.recovery);
   const changeProfiles=useCallback(profileIds=>setSettings(previous=>({...previous,profileIds})),[]);
   // Manual commands are session-local and owner-scoped, never saved preferences.
   const [layerRequests,setLayerRequests]=useState({owner:null,nonces:{}});
@@ -170,14 +171,24 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const transcripts=useMemo(()=>selectTranscriptCatalog(catalogModels,selectedModel,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
   const [catalog,setCatalog]=useState(null);
   const variantRequest=useMemo(()=>prepareVariantRequest(state,importedVariants.records,variantSample),[importedVariants.records,variantSample,state.genome,state.chrom,state.start,state.reference.length]);
-  const collectionId=settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'');
+  const collectionId=settings.motifBankQuarantined?settings.collection:settings.collection||(MOTIF_COLLECTIONS.find(collection=>collection.assemblies?.includes(state.genome))?.id||'');
   useEffect(()=>{if(collectionId!==JASPAR_LIBRARY.id||!settings.profileIds)return;let cancelled=false;loadJasparVertebrates().then(value=>{if(!cancelled)setCatalog(value);}).catch(error=>{if(!cancelled)setImportError(error.message);});return()=>{cancelled=true;};},[collectionId,settings.profileIds]);
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
-  const activeCollection=effective.resolvedCollection||((effective.importedCollection?.id===effective.collection)?effective.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===effective.collection));
+  const activeCollection=effective.motifBankQuarantined?null:effective.resolvedCollection||((effective.importedCollection?.id===effective.collection)?effective.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===effective.collection));
   const executionSettings=useMemo(()=>({...effective,layers:executionLayerControls(effective,layerRequests,owner)}),[effective,layerRequests,owner]);
   const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
-  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(persistentAnalysisSettings(settings)));}catch{}},[settings]);
+  function replaceRecoveredCollection(patch){
+    try{
+      if(settingsRecovery?.status==='quarantined'){preserveAutomaticRecovery(localStorage,storageKey+':quarantined-import',settingsRecovery.raw);setSettingsRecovery(previous=>({...previous,status:'preserved',storageError:null}));}
+      update({...patch,motifBankQuarantined:false});return true;
+    }catch(error){setSettingsRecovery(previous=>({...previous,storageError:error.message}));return false;}
+  }
+  function discardRecoveredCollection(){
+    try{const key=storageKey+':quarantined-import';if(localStorage.getItem(key)===settingsRecovery.raw)localStorage.removeItem(key);if(settingsRecovery.status==='quarantined')update({collection:'',importedCollection:null,motifBankQuarantined:false});setSettingsRecovery(null);}
+    catch(error){setSettingsRecovery(previous=>({...previous,storageError:error.message}));}
+  }
+  useEffect(()=>{if(settingsRecovery?.status==='quarantined')return;try{localStorage.setItem(storageKey,JSON.stringify(persistentAnalysisSettings(settings)));}catch{}},[settings,settingsRecovery?.status]);
   useEffect(()=>{recordDiagnosticTrigger(globalThis.window,'automatic-result-publication');onResults?.(analysis.result,analysis.status);},[analysis.result,analysis.status,onResults]);
   const result=analysis.result;
   const committedAnalysis=useRef(null);
@@ -197,6 +208,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
     <h3>Automatic local context</h3>
     <p role="status">{analysis.status} · {domain==='reference'?'Reference tile':source.status==='draft'?'Intended local draft':'Working construct'} {state.genome}/{state.chrom} · {state.sequence.length.toLocaleString()} bases</p>
     <small>Uses the named {domain==='reference'?'reference':'working'} sequence. Predictions are not measurements.</small>
+    {settingsRecovery&&<section aria-label="Saved motif collection recovery"><p role={settingsRecovery.status==='quarantined'?'alert':'status'}>{settingsRecovery.status==='quarantined'?'Saved motif collection quarantined: ':'Original saved settings preserved for review: '}{settingsRecovery.error}</p>{settingsRecovery.storageError&&<p role="alert">{settingsRecovery.storageError}</p>}<p>The original saved bytes are retained. Choose a validated collection or import a replacement to continue; replacing preferences first preserves a separate recovery record.{settingsRecovery.status==='quarantined'?' Preference changes stay in memory until recovery is resolved.':''}</p><button disabled={typeof settingsRecovery.raw!=='string'} onClick={()=>download('biolens-original-automatic-settings.json',settingsRecovery.raw)}>Export original automatic settings</button>{settingsRecovery.status==='quarantined'&&MOTIF_COLLECTIONS.filter(collection=>collection.id===settingsRecovery.requestedId).map(collection=><button key={collection.id} onClick={()=>replaceRecoveredCollection({collection:collection.id,importedCollection:null})}>Use bundled {collection.label}</button>)}<button onClick={discardRecoveredCollection}>Discard saved collection recovery</button></section>}
     {coverage&&<p>Coverage [{coverage.start}, {coverage.end}): {coverage.scope}. {coverage.boundaryPolicy}</p>}
     <div><label><input type="checkbox" checked={settings.paused} onChange={event=>update({paused:event.target.checked})}/> Pause local refresh</label> <button disabled={settings.paused||!enabled} onClick={analysis.runNow}>Run now</button></div>
     {analysis.error&&<p role="alert">{analysis.error}</p>}
@@ -208,14 +220,14 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
     <fieldset><legend>Local layers</legend>
       {!!importedVariants.records.length&&<fieldset><legend>Imported variant interpretation (transcript layer)</legend><label>Imported variant sample <select value={importedVariants.samples.includes(variantSample)?variantSample:''} onChange={event=>setVariantSample(event.target.value)}><option value="">Choose a sample explicitly</option>{importedVariants.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label><p>{importedVariants.records.length} enabled imported sample-records. Interprets immutable reference alternatives separately from working edits; no DNA is applied. Only explicitly phased same-source records are combined. Maximum 100 locus records, 50 transcripts and 200 interpretations.</p></fieldset>}
       <label><input type="checkbox" checked={settings.motifs} onChange={event=>update({motifs:event.target.checked})}/> Automatic motifs</label>
-      <label>Motif collection <select value={effective.collection} onChange={event=>update({collection:event.target.value})}><option value="">Choose a compatible collection</option>{[...MOTIF_COLLECTIONS,...(settings.importedCollection?[settings.importedCollection]:[])].map(collection=><option key={collection.id} value={collection.id}>{collection.label}</option>)}</select></label>
+      <label>Motif collection <select value={effective.collection} onChange={event=>replaceRecoveredCollection({collection:event.target.value})}><option value="">Choose a compatible collection</option>{settings.motifBankQuarantined&&!MOTIF_COLLECTIONS.some(collection=>collection.id===effective.collection)&&<option value={effective.collection} disabled>Quarantined saved collection</option>}{[...MOTIF_COLLECTIONS,...(settings.importedCollection?[settings.importedCollection]:[])].map(collection=><option key={collection.id} value={collection.id}>{collection.label}</option>)}</select></label>
       {activeCollection&&<section aria-label="Active motif collection provenance"><p>Collection {activeCollection.id} · version {activeCollection.version} · taxon {activeCollection.taxon||'not declared (sequence recognition patterns)'}</p><p>Source: {activeCollection.source||'Bundled declared sequence recognition patterns'}. Scanner: {MOTIF_ENGINE_VERSION}. Scope: {domain==='reference'?'Loaded reference tile and available boundary halo':'Whole working sequence and immutable baseline'}.</p><p>Predicted model matches; overlapping profiles do not establish separate physical binding sites.</p></section>}
       <label>Motif background <select value={settings.backgroundMode} onChange={event=>update({backgroundMode:event.target.value})}><option value="uniform">Fixed uniform A/C/G/T = 0.25</option><option value="custom">Custom fixed probabilities</option></select></label>
       {settings.backgroundMode==='custom'&&<fieldset><legend>Fixed motif background probabilities (sum = 1)</legend>{['A','C','G','T'].map(base=><label key={base}>{base}<input aria-label={`Motif background ${base}`} type="number" min="0.000001" max="0.999999" step="0.01" value={Number.isNaN(settings.background?.[base])?'':settings.background?.[base]??''} onChange={event=>update({background:{...settings.background,[base]:event.target.value===''?NaN:Number(event.target.value)}})}/></label>)}</fieldset>}
       <label>Global profile log2-odds threshold <input aria-label="Global profile log2-odds threshold" type="number" min="-1000" max="1000" step="0.1" placeholder="Use collection thresholds" value={settings.profileThreshold} onChange={event=>update({profileThreshold:event.target.value})}/></label>
       <small>Blank preserves each profile's declared threshold. Exact/IUPAC patterns do not use scores. Changing fixed background rescans both baseline and current sequence. Profile p-values are conservative discretized zero-order null estimates; no q-values are calculated.</small>
       {effective.collection===JASPAR_LIBRARY.id&&<JasparCollection value={settings.profileIds} onChange={changeProfiles} sequenceLength={state.sequence.length}/>}
-      <details {...disclosure('profile-import')}><summary>Import versioned profile collection</summary><p>JSON: id, version, taxon, source, motifs: [&#123;id, version, pfm: &#123;A: [], C: [], G: [], T: []&#125;, threshold&#125;]. Supply compatible JASPAR profile counts and a declared log2-odds threshold. No significance estimates are fabricated.</p><label>Profile collection file <input type="file" accept=".json,application/json" onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>250000)throw new Error('Collection file limit: 250 KB.');const collection=importProfileCollection(JSON.parse(await file.text()));update({importedCollection:collection,collection:collection.id});setImportError('');}catch(error){setImportError(error.message);}event.target.value='';}}/></label>{importError&&<p role="alert">{importError}</p>}<small>Count pseudocount: 1 total with uniform prior. Scoring uses the fixed background selected above. Both strands; scope follows the named sequence.</small></details>
+      <details {...disclosure('profile-import')}><summary>Import versioned profile collection</summary><p>JSON: id, version, taxon, source, motifs: [&#123;id, version, pfm: &#123;A: [], C: [], G: [], T: []&#125;, threshold&#125;]. Supply compatible JASPAR profile counts and a declared log2-odds threshold. No significance estimates are fabricated.</p><label>Profile collection file <input type="file" accept=".json,application/json" onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>250000)throw new Error('Collection file limit: 250 KB.');const collection=importProfileCollection(JSON.parse(await file.text()));if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');}catch(error){setImportError(error.message);}event.target.value='';}}/></label>{importError&&<p role="alert">{importError}</p>}<small>Count pseudocount: 1 total with uniform prior. Scoring uses the fixed background selected above. Both strands; scope follows the named sequence.</small></details>
       <label><input type="checkbox" checked={settings.orfs} onChange={event=>update({orfs:event.target.checked})}/> ORF candidates</label>
       {settings.orfs&&<OrfConfiguration value={settings.orfConfig} onChange={orfConfig=>update({orfConfig})}/>}
       {settings.orfs&&<label>Minimum ORF bases <input type="number" min="3" max="100000" value={settings.orfMinLength} onChange={event=>update({orfMinLength:event.target.value})}/></label>}
