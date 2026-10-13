@@ -1,0 +1,27 @@
+Manual ancestry likelihood input QC
+
+The structured genotype adapter already deduplicates allele-aligned markers
+and requires unique panel/population IDs. Editable manual optimization JSON
+could bypass that adapter: repeated marker IDs were counted twice as independent
+likelihood terms, artificially strengthening relative population evidence.
+
+The server likelihood boundary now rejects duplicate/nonblank/nonstring marker
+IDs and population names, invalid dosage, non-object frequency maps and nonfinite
+or out-of-range frequencies. Every submitted marker requires its own frequency
+property in every population; inherited prototype properties cannot supply a
+measurement. Numeric strings, booleans and null are not converted to observed
+frequencies. Plain and null-prototype maps remain supported.
+
+The original HWE terms, endpoint clamp, likelihood normalization, marker/population
+bounds, status and assumptions remain unchanged. These outputs remain relative
+population likelihoods, not ancestry percentages or validated admixture estimates.
+
+Focused tests: 42/42 manual-QC, genotype-adapter and optimizer tests passed,
+779.5693 ms. The scientific oracle matches the original arithmetic grouping
+exactly; initial test failure was an oracle addition-order discrepancy, corrected
+without relaxing exact comparisons or changing production math.
+Established examples and allele-aligned prepared panels (including 0/1 frequencies)
+retain exact outputs. Two additional browser cases were authored in
+e2e/v4-ancestry-manual-qc.spec.js, both layouts, exercising actual server rejection
+and corrected successful manual JSON with unchanged relative-likelihood labels.
+Browser execution is pending; discovery count increases by two cases.

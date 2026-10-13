@@ -1264,6 +1264,26 @@ export function motifs(input) {
 export function ancestry(input) {
   const variants = list(input.variants, "variants", 2000),
     populations = list(input.populations, "reference populations", 20);
+  const markerIds = new Set(), populationNames = new Set();
+  for (const variant of variants) {
+    if (!variant || typeof variant.id !== "string" || !variant.id.trim() || markerIds.has(variant.id))
+      throw new Error("Variant marker IDs must be nonempty strings and distinct; repeated markers cannot count as independent evidence.");
+    markerIds.add(variant.id);
+    if (![0, 1, 2].includes(variant.dosage))
+      throw new Error("Dosage must be 0/1/2 and frequencies between 0 and 1.");
+  }
+  for (const population of populations) {
+    if (!population || typeof population.name !== "string" || !population.name.trim() || populationNames.has(population.name))
+      throw new Error("Reference population names must be nonempty strings and distinct.");
+    populationNames.add(population.name);
+    const frequencies = population.frequencies;
+    if (!frequencies || typeof frequencies !== "object" || Array.isArray(frequencies) || ![Object.prototype, null].includes(Object.getPrototypeOf(frequencies)))
+      throw new Error("Reference frequencies must be a plain marker-to-frequency object.");
+    if (Object.values(frequencies).some(frequency => !Number.isFinite(frequency) || frequency < 0 || frequency > 1))
+      throw new Error("Dosage must be 0/1/2 and frequencies between 0 and 1.");
+    if (variants.some(variant => !Object.hasOwn(frequencies, variant.id)))
+      throw new Error("All populations need frequencies for all submitted variants.");
+  }
   const scores = populations.map((pop) => {
     let logLikelihood = 0,
       used = 0;
