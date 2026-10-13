@@ -1,0 +1,35 @@
+Window-size persistence: implementation in progress, NOT verified
+
+Audit found that automatic context, scene collection, history, advanced editor,
+sequence lens, genomic context and dialogs retained only transient DOM sizes.
+Tools/properties retained local widths but lost heights. LAY04/AC36 requires
+independent layout arrangements; existing resizing tests did not prove reload or
+layout-return persistence for these windows.
+
+Implementation contract:
+- Bounded finite windowSizes preferences are private per-user/per-layout, never
+  scientific document events, shared collaboration data or evidence provenance.
+- All resizable windows use stable keys; dialogs use modal identity, not title.
+- Existing panelWidths migrate and remain synchronized with arrangement controls.
+- Pointer completion saves to its captured layout; keyboard saves current layout.
+- Restoring dimensions never submits drafts or fires scientific actions.
+- Effective viewport/parent clamps do not erase remembered wide dimensions.
+- Closed genomic context remains collapsed; opening restores clamped dimensions.
+- Reset this layout clears only its window sizes/arrangement, not the other layout.
+- Sequence-lens anchor recomputes using existing actual dimension observation.
+
+Required verification after current independent frozen43 browser capture:
+1. Normalizer: invalid/unknown/oversized values, bounded dialog keys, migration,
+   separate arrangements, private presentation splitting, width/height retention.
+2. Mounted resize: final pointer and keyboard publication, captured callback,
+   lost capture/cancel/reset, passive viewport clamps, closed details, restoration
+   without persistence writes and without replacing active editor nodes.
+3. Both-layout browser workflows: resize widths/heights, switch away/back, reload,
+   narrow then widen viewport, reopen dialogs/context/lens and reset arrangement.
+   Assert exact retained sizes and unchanged scientific state/event counts/drafts.
+4. Full unit suite, matching build, targeted browser regressions then full census.
+
+Workingtree source edits are isolated from ongoing full510 capture's extracted
+43f9649 sources and copied dist. Only node_modules/root venv are shared; no build,
+tests, installation or environment changes are run during that capture.
+Current capture cannot verify these new workingtree changes.

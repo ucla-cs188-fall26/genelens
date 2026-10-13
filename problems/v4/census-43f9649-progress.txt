@@ -36,3 +36,18 @@ No restart or successor. Exact all-case/trace/cleanup audit required at terminal
 
 This functional census cannot establish native latency, physical input, pilot,
 full AF3 inference or a validated personal ancestry model. Those gates stay open.
+
+Later authoritative checkpoint: SAME31445 parts1-10 terminal214/214passes;
+part11 live4/40, remaining296 unverified. No failures/restarts/successor.
+Root independently read all ten completed report JSONs:214single-attempt actual
+passes, expectedStatus passed, zero reportErrors. This partial audit does not
+substitute for final510-ID exact-manifest verification or complete ZIP checks.
+Both corrected context-input ownership cases reached later branches and passed;
+both invocation-race cases passed actual-solver originalA/dispatchB recovery in
+the full census. The original508 run's two failures remain preserved separately.
+
+Workingtree window-size implementation proceeds outside extracted43 snapshot.
+Owner verified source/dist/data/temp isolation; node_modules/rootvenv unchanged.
+Only bounded focused pure checks are allowed during this NONquiet functional run;
+root preference tests11/11passed203.3482ms. These new-source checks are not proof
+of browser correctness for the unbuilt window-size implementation.
