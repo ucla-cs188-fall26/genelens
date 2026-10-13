@@ -14,8 +14,17 @@ export function successfulAnalysisOutput(output){
 export function eligibleAnalysisRecord(record,state){
   return !!record?.manifest && record.manifest.status==='completed' && successfulAnalysisOutput(record.result) && analysisCurrency(record.manifest,state)==='current';
 }
+// Reuse the default-locale comparator instead of resolving locale machinery
+// for every key comparison. Initialize on actual use: no readiness delay or
+// hidden prewarm. Default options and stable sort retain legacy JSON ordering,
+// including locale-equivalent keys in their original insertion order.
+let canonicalKeyComparator;
 export function canonicalInput(value){
-  return JSON.stringify(value,(_,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
+  return JSON.stringify(value,(_,item)=>{
+    if(!item||typeof item!=='object'||Array.isArray(item))return item;
+    canonicalKeyComparator ||= new Intl.Collator().compare;
+    return Object.fromEntries(Object.entries(item).sort(([a],[b])=>canonicalKeyComparator(a,b)));
+  });
 }
 export async function inputHash(value){
   const bytes=new TextEncoder().encode(canonicalInput(value));
