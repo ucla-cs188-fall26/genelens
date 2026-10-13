@@ -1,5 +1,16 @@
 Browser evidence storage incident, 2026-10-13
 
+HEADROOM UPDATE: root separately inspected the generated test-results tree:
+3700files/3887098424bytes, no root or nested reparse points. After verifying the
+exact source/destination, moved it intact to:
+D:\BioLens-Verification-Archive\preserved-test-results-20261013
+Move terminal0; destination file count and byte total match. The original
+C:\Safe Room\Code\BioLens Example\test-results
+is now a junction to that preserved directory; original report paths remain
+accessible. C: free space3968237568bytes at completion. No evidence was deleted;
+the collection is recoverable at D:. Never recursively move this new junction.
+Dependency SHA256 comparison remains pending; captures remain on hold.
+
 Fresh ba87e96 selected120 census completed115passes/5failures, exact identity
 missing0/extra0/duplicates0/reportErrors0. Root independently reran the verifier,
 exit1. Two failures are retained solver-status innerText/textContent assertions;
@@ -19,8 +30,9 @@ The Windows cross-volume directory move unexpectedly followed the snapshot's
 node_modules junction and moved shared dependency contents too. Root stopped
 testing, restored the dependency tree by copying the preserved D: packages into
 the now-empty original C: node_modules, and kept the D: backup. Restore terminal0;
-react/package.json exists again. Source files, user PNG edits and reports were
-not moved or deleted. The snapshot and package backup are recoverable at D:.
+react/package.json exists again. During that snapshot move, source files, user
+PNG edits and reports were not moved or deleted. Reports were relocated
+separately as described above. Snapshot and package backup are recoverable at D:.
 
 All-file SHA256 comparison of backup/restoration is still pending at this
 checkpoint (root handle94447); the inspected backup contains16368files,
