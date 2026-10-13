@@ -1,5 +1,5 @@
-import React, {useRef} from "react";
-import WindowResize from './WindowResize.jsx';
+import React from "react";
+import WindowResize from './PersistedWindowResize.jsx';
 import { Layers, ChevronDown } from "lucide-react";
 import { TRACK_COLORS } from "./SequenceTracks.jsx";
 import { isSignalTrack } from "./track-projection.js";
@@ -7,15 +7,14 @@ import {evidenceDisplayStatus,emptyEvidenceMessage} from '../shared/evidence-dis
 
 /** Visible metadata context; absence is not interpreted as a negative assay. */
 export default function GenomeContext({ state, view, data, level, overview, loadingOverview, onTracks }) {
-  const openSize=useRef(null);
   const minimum = view.center - view.span / 2, maximum = view.center + view.span / 2;
   const tracks = (data?.tracks || []).filter(track => state.overlays[track.kind] !== false && state.overlays[track.id] !== false);
   const genes = tracks.filter(track => track.kind === "genes").flatMap(track => track.features || [])
     .filter(feature => feature.start < maximum && feature.end > minimum);
   const geneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))].slice(0, 5);
-  return <details className="genome-context" onToggle={event=>{const node=event.currentTarget;if(!node.open){for(const property of ['width','height','bottom','left','top','max-height'])node.style.removeProperty(property);}else if(openSize.current){node.style.width=`${openSize.current.width}px`;node.style.height=`${openSize.current.height}px`;}}}>
+  return <details className="genome-context">
     <summary><Layers size={12} /> <span className="genome-context-label">GENOMIC CONTEXT</span><ChevronDown size={12} /></summary>
-    <WindowResize label="genomic context" minWidth={200} minHeight={120} onResize={size=>{openSize.current=size;}}/>
+    <WindowResize label="genomic context" minWidth={200} minHeight={120}/>
     <div className="genome-context-body">
       {state.sourceManifest&&<div className="context-source" aria-label="Reference source provenance">
         <strong>{state.sourceManifest.representation||'Schematic'} · {state.sourceManifest.organism||state.genome} · {state.sourceManifest.assemblyName||state.genome}</strong>

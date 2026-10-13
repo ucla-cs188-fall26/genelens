@@ -33,3 +33,18 @@ Workingtree source edits are isolated from ongoing full510 capture's extracted
 43f9649 sources and copied dist. Only node_modules/root venv are shared; no build,
 tests, installation or environment changes are run during that capture.
 Current capture cannot verify these new workingtree changes.
+
+Focused verification checkpoint (workingtree, not a matching browser build):
+Existing layout-preference8 + new normalizer/production-merge3 tests passed11/11,
+203.3482ms. Raw WindowResize mounted tests passed3/3,343.1802ms: desired sizes
+survive passive clamps, partial/reset removal clears obsolete styles, closed
+details remain compact, pointer completion uses its original callback and layout
+reset cancels without publishing another layout. No full suite/build/browser for
+new implementation yet. Browser persistence fixture must not reset preferences
+on every reload; that staging error was found by source review before execution.
+It now uses a dedicated real-auth fixture that initializes preferences only when
+absent. Six authored browser cases cover nine stable window IDs in both layouts,
+including layout-return/reload, narrow/expand and reset-only-this-layout checks.
+Read-only syntax transforms passed9/9 affected production/browser source files,
+writing no artifacts. Build/full suite/new browser execution remain deferred
+until current frozen capture completes; focused14 tests do not replace them.

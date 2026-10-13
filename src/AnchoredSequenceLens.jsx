@@ -1,6 +1,6 @@
 import {useCallback,useSyncExternalStore,useLayoutEffect,useRef,useState} from 'react';
 import {lensAnchorStyle} from '../shared/lens-anchor-store.js';
-import WindowResize from './WindowResize.jsx';
+import WindowResize from './PersistedWindowResize.jsx';
 
 export default function AnchoredSequenceLens({store,scope,sceneRef,children}){
  const snapshot=useCallback(()=>store.snapshot(scope),[store,scope]);

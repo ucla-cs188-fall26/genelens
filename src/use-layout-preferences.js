@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { initialLayoutPreferences, layoutNames, readLocal, splitPresentation, releaseLayoutPointer,normalizeArrangement,mayRestoreLayoutFocus } from '../shared/layout-preferences.js';
+import { initialLayoutPreferences, layoutNames, readLocal, splitPresentation, releaseLayoutPointer,mergeArrangement,mayRestoreLayoutFocus } from '../shared/layout-preferences.js';
 
 // The same scene and editors stay mounted; only their containing CSS changes.
 export function useLayoutPreferences(user, legacyView) {
@@ -18,8 +18,8 @@ export function useLayoutPreferences(user, legacyView) {
     if (!user?.id || !legacyView || identity.current === `biolens:layout:${user.id}`) return;
     identity.current = `biolens:layout:${user.id}`;
     const saved = readLocal(identity.current);
-    const next = initialLayoutPreferences(saved, !user.newSession);
-    if (!saved) Object.assign(next.arrangements.studio, splitPresentation(legacyView)[0]);
+    const migratedSaved=saved??{arrangements:{studio:splitPresentation(legacyView)[0]}};
+    const next = initialLayoutPreferences(migratedSaved, !user.newSession);
     focusRequest.current={layout:next.layout,generation:focusGeneration.current};
     latest.current = next; setValue(next);
     try { localStorage.setItem(identity.current,JSON.stringify(next)); }
@@ -58,8 +58,13 @@ export function useLayoutPreferences(user, legacyView) {
     requested.current = layout; setPending(layout); finishRef.current();
   }
   function setPresentation(patch) {
-    const current = latest.current, old = current.arrangements[current.layout];
-    save({ ...current, arrangements: { ...current.arrangements, [current.layout]: { ...old, ...normalizeArrangement(typeof patch === 'function' ? patch(old) : patch) } } });
+    setPresentationForLayout(latest.current.layout,patch);
+  }
+  function setPresentationForLayout(layout,patch) {
+    if(!layoutNames.includes(layout))return;
+    const current = latest.current, old = current.arrangements[layout];
+    const requestedPatch=(typeof patch==='function'?patch(old):patch)??{};
+    save({ ...current, arrangements: { ...current.arrangements, [layout]: mergeArrangement(old,requestedPatch) } });
   }
   const rememberFocus=descriptor=>{const current=latest.current;save({...current,arrangements:{...current.arrangements,[current.layout]:{...current.arrangements[current.layout],lastFocus:descriptor}}},false);};
   const focusPersistence=useRef(rememberFocus);focusPersistence.current=rememberFocus;
@@ -78,5 +83,5 @@ export function useLayoutPreferences(user, legacyView) {
       if(node&&mayRestoreLayoutFocus({composing:composing.current,activeTag:active?.tagName,contentEditable:active?.isContentEditable,targetVisible:!!node.getClientRects().length&&!node.closest('[hidden],[inert]')&&!node.disabled}))node.focus({preventScroll:true});
     });return()=>cancelAnimationFrame(frame);
   },[value.layout]);
-  return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, pending, storageError };
+  return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, setPresentationForLayout, pending, storageError };
 }

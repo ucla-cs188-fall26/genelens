@@ -88,7 +88,7 @@ import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import {useWorkspaceField} from './use-workspace-field.js';
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
-import WindowResize from './WindowResize.jsx';
+import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
@@ -276,7 +276,7 @@ export default function App() {
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
-  const {layout,presentation,requestLayout:changeLayout,setPresentation,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
+  const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
   const followingRef=useRef(null);followingRef.current=following;
   const dockOpen = !!presentation.dockOpen || graphicsLost || keepDraftDock;
   const propertiesOpen = !!presentation.propertiesOpen;
@@ -1521,7 +1521,7 @@ export default function App() {
       </div>
     ));
   return endPhaseRender(phaseRender,(
-    <div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+    <WindowArrangementContext.Provider value={{layout,presentation,setPresentationForLayout,modal}}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
         <button
           className="mobile-menu"
@@ -1917,7 +1917,7 @@ export default function App() {
             </div>
           )}
           <div className="tool-drawer" hidden={!toolOpen}>
-            <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight resetKey={layout} persistedWidth={presentation.panelWidths?.tools} onResize={({width})=>setPresentation(old=>({panelWidths:{...old.panelWidths,tools:width}}))}/>
+            <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight persistedWidth={presentation.panelWidths?.tools}/>
             <button className="tool-drawer-close" aria-label="Close tool panel" onClick={() => { setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}><X size={18} /> Return to 3D</button>
           {shownPanel === "alphafold" ? (
             <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
@@ -2745,7 +2745,7 @@ export default function App() {
                 ) : null}
               </div>
               <aside className={"inspector" + (propertiesOpen ? " open" : "") + (selected ? " has-selection" : "")}>
-                <WindowResize label="properties" maxWidth={600} anchoredRight resetKey={layout} persistedWidth={presentation.panelWidths?.inspector} onResize={({width})=>setPresentation(old=>({panelWidths:{...old.panelWidths,inspector:width}}))}/>
+                <WindowResize label="properties" maxWidth={600} anchoredRight persistedWidth={presentation.panelWidths?.inspector}/>
                 <div className="panel-header">
                   <h3>
                     <MousePointer2 size={15} />
@@ -3149,6 +3149,6 @@ export default function App() {
           {["keep-current", "apply-reviewed"].map(resolution => <button key={resolution} disabled={readOnlyProject||historyIndex!==null} onClick={async () => { try { if(historyIndex!==null||navigationPreviewRef.current||user&&workRef.current.owner!==user.id&&workRef.current.roles?.[user.id]==='viewer')throw new Error('Return to an editable live project to resolve conflicts.');const result = await api(`/workspaces/${workRef.current.id}/conflicts/${c.id}/resolve`, { revision: workRef.current.revision, resolution, payload: { start: range.start, end: range.end, sequence: c.payload.sequence } }); accept(result.workspace); } catch(error) { fail(error.message); } }}>{resolution === "keep-current" ? "Keep current DNA" : "Apply proposal to selected interval"}</button>)}
         </article>)}
       </Modal>}
-    </div>
+    </div></WindowArrangementContext.Provider>
   ));
 }
