@@ -36,9 +36,15 @@ for(const layout of ['studio','immersive'])for(const mode of ['viewer','replay']
   }
   const before=await read(),storageBefore=await client.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([key])=>/recovery|journal/.test(key))));events.length=0;
   const region=await manager(client);await readonlyAssertions(region,id);
-  await expect(region.getByRole('textbox',{name:'Search annotations',exact:true})).toBeEnabled();
+  await expect(region).toBeHidden();
+  await expect(client.locator('.inspector')).toHaveClass(/open/);
   if(mode==='viewer'){
-   await client.getByRole('button',{name:'Close dialog',exact:true}).click();
+   await client.getByRole('button',{name:'Sequence editor',exact:true}).click();
+   const editing=client.locator('.editor-grid');
+   await editing.getByRole('textbox',{name:'Annotation label',exact:true}).fill('Local viewer annotation draft');
+   for(const name of ['Replace','Insert','Delete','Add annotation'])await expect(editing.getByRole('button',{name,exact:true})).toBeDisabled();
+   await expect(editing.getByRole('button',{name:'Remove annotation',exact:true})).toBeDisabled();
+   await client.getByRole('button',{name:'Genome browser',exact:true}).click();
    const search=client.getByRole('combobox',{name:'Search genome',exact:true});await search.fill('chr1:2001-2050');await search.press('Enter');
    await client.getByRole('option').first().click();
    await expect(client.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');

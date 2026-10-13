@@ -28,8 +28,9 @@ Build9.64s passes: index-Cn-80uKA / GenomeScene-D7nCP0DK /
 CSS-B8YDUFy5 / automatic-workerCGH8shVf / import-workerBC95zFp5.
 Runtime commits pushed; only user's existing PNG modifications remain dirty.
 
-Focused current-build20case/5file browser verification authorized, not yet
-terminal. Expected full discovery490tests/116files requires fresh exact manifest.
+Focused current-build20case/5file browser verification terminal14pass/6fail;
+see focused-browser-29ee196.txt for exact preserved outcomes and fixture causes.
+Fresh actual full discovery490tests/116files retained; full census not run.
 Prior frozen c1887ff note6pass/ancestry2fixturefail retained separately;
 scoped ancestry alert correction has not yet proved its corrected-result branch.
 Optional exact-manifest census verifier7139889 preserves historical3arg mode,

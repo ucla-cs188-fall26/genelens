@@ -2645,21 +2645,21 @@ export default function App() {
                           <button
                             className="primary"
                             onClick={() => applyEdit("replace")}
-                            disabled={historyIndex !== null}
+                            disabled={historyIndex !== null || readOnlyProject}
                           >
                             <Save size={14} />
                             Replace
                           </button>
                           <button
                             onClick={() => applyEdit("insert")}
-                            disabled={historyIndex !== null}
+                            disabled={historyIndex !== null || readOnlyProject}
                           >
                             <Plus size={14} />
                             Insert
                           </button>
                           <button
                             onClick={() => applyEdit("delete")}
-                            disabled={historyIndex !== null}
+                            disabled={historyIndex !== null || readOnlyProject}
                           >
                             <Scissors size={14} />
                             Delete
@@ -2689,7 +2689,7 @@ export default function App() {
                           />
                           <button
                             onClick={() => annotate()}
-                            disabled={!annotation || historyIndex !== null}
+                            disabled={!annotation || historyIndex !== null || readOnlyProject}
                           >
                             <Tag size={14} />
                             Add annotation
@@ -2714,6 +2714,7 @@ export default function App() {
                               </button>
                               <button
                                 title="Remove annotation"
+                                disabled={historyIndex !== null || readOnlyProject}
                                 onClick={() =>
                                   action("removeAnnotation", {
                                     id: a.id,

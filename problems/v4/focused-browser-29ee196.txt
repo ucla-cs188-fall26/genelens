@@ -1,0 +1,37 @@
+Frozen29ee196 focused browser verification
+
+Snapshot3a82c1e21df94b47987db4181fe9b7aa; matching index-Cn-80uKA /
+GenomeScene-D7nCP0DK / CSSB8YDUFy5 / automatic-workerCGH8shVf.
+Fresh full discovery490tests/116files; selected exact20/5file manifest retained.
+One functional run98803, fresh server, all8diagnostics off, retries0/traces on.
+This is not quiet native performance acceptance.
+
+Report test-results/v4-permissions-29ee196-report.json: terminalexit1,
+194874.687ms;20unique single attempts,14pass/6fail, zero report errors/skips/
+flaky/retries. All20traces and6failure screenshots/error contexts retained.
+Owned browser/server cleaned up. Root independently matched exact manifest
+IDs with missing0/extra0 and checked actual one-attempt outcomes.
+
+Passing: corrected manual ancestry2 (now reaches valid result and exact stored
+input/likelihood assertions), interval-edit6, note recovery6 across both layouts.
+These are exact-build passes, not full census or latency acceptance.
+
+Annotation permission4: read-only-control/search/inspection assertions passed,
+then test expected manager search to remain after inspection. App onFocus
+intentionally closes its manager and opens the inspector; original20s deadline
+expired at the obsolete search locator. Private-navigation/final journal assertions
+were not reached. Test now asserts manager hidden/inspector open before continuing,
+and checks legacy sequence-panel mutation controls disabled for the viewer.
+
+Viewer tool2: initial live permission notice, disabledRun and unchanged raw
+draft assertions passed. Test wrongly expected a Revoke button for the owner's
+private policy. server/computation-policy.js filters policy/runs to authenticated
+userId; that policy must not be shown to the viewer. Test now verifies actor-private
+empty list, absent ownerRevoke, disabled policy creation, and continues original
+export/saved-result/other-tool/zeroPOST assertions. Mounted forced-callback tests
+already cover revocation guarded for an actor's own formerly editable policy.
+Do not weaken server privacy or forge shared policy visibility to satisfy a fixture.
+
+All original failures preserved. Corrected tests need actual browser execution;
+unreached assertions are not inferred as passes. Full census remains unexecuted.
+Last quiet native c14 typing80/56FAIL remains open.

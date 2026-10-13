@@ -26,7 +26,13 @@ for(const layout of ['studio','immersive'])test(`${layout}: live viewer tool ins
   const posts=[],errors=[];client.on('request',request=>{if(request.method()==='POST')posts.push(new URL(request.url()).pathname);});client.on('pageerror',error=>errors.push(error.message));
   const before=await json(await page.request.get(`/api/workspaces/${work.id}`));await client.goto('/');await expect(client.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
   await client.getByRole('button',{name:'Optimization studio',exact:true}).click();const editor=client.locator('#solver-input'),optimization=client.locator('section.optimization').filter({has:editor});await expect(client.getByRole('status',{name:'Live project permissions',exact:true})).toContainText('Read-only shared project');await expect(editor).toHaveValue(raw);await expect(optimization.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();
-  await optimization.locator('.computation-policy > summary').click();await expect(optimization.getByRole('button',{name:'Revoke Owner ancestry policy',exact:true})).toBeDisabled();
+  await optimization.locator('.computation-policy > summary').click();
+  // Policies are actor-private, not a shared-document result. A viewer must
+  // not see or revoke the owner's policy; forced-callback unit cases separately
+  // exercise disabled revocation of a viewer's own formerly editable policy.
+  const viewerPolicies=await json(await client.request.get(`/api/workspaces/${work.id}/computation-policies`));expect(viewerPolicies.policies).toEqual([]);
+  await expect(optimization.getByRole('button',{name:'Revoke Owner ancestry policy',exact:true})).toHaveCount(0);
+  await expect(optimization.getByRole('button',{name:'Authorize this bounded input',exact:true})).toBeDisabled();
   const downloaded=client.waitForEvent('download');await optimization.getByRole('button',{name:'Export input',exact:true}).click();expect(await fs.readFile(await(await downloaded).path(),'utf8')).toBe(raw);
   await optimization.locator('.saved-analyses > button').filter({hasText:'Ancestry estimation'}).click();await expect(optimization.locator('.ancestry-row')).toHaveCount(2);await expect(optimization).toContainText('relative likelihood');await expect(optimization).not.toContainText(/Run unknown|outcome-unconfirmed/);
   await client.getByRole('button',{name:'Research prototypes',exact:true}).click();await expect(client.getByRole('status',{name:'Live project permissions',exact:true})).toContainText('Inspection and exports remain available');await expect(client.getByRole('button',{name:'Run research model',exact:true})).toBeDisabled();
