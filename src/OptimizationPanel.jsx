@@ -1,6 +1,7 @@
-import React, { useState,useRef,useEffect,useMemo } from "react";
+import React, { useState,useRef,useEffect,useMemo,useLayoutEffect } from "react";
 import {collectImportedVariants} from '../shared/variant-consequences.js';
 import {validateAncestryPanel,prepareAncestryInput} from '../shared/ancestry-input.js';
+import {prepareClassifierInput,packClassifierInput,classifierGenotypeQC} from '../shared/ancestry-classifier-input.js';
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
@@ -71,11 +72,16 @@ export default function OptimizationPanel({
     [showModel, setShowModel] = useState(false);
   const [ancestryPanel,setAncestryPanel]=field('ancestryPanel',null);
   const [ancestrySample,setAncestrySample]=field('ancestrySample','');
+  const [classifierMetadata,setClassifierMetadata]=useState(null),[classifierError,setClassifierError]=useState('');
+  const classifierChoice=useRef(0),classifierScope=useRef(null);
+  useLayoutEffect(()=>{classifierScope.current=JSON.stringify([workspaceId,panelScope,kind,readOnly]);return()=>{classifierScope.current=null;classifierChoice.current++;};},[workspaceId,panelScope,kind,readOnly]);
+  useEffect(()=>{if(kind!=='ancestry-classifier')return;let cancelled=false;setClassifierMetadata(null);setClassifierError('');api('/ancestry/classifier').then(value=>{if(!cancelled)setClassifierMetadata(value);}).catch(error=>{if(!cancelled)setClassifierError(error.message);});return()=>{cancelled=true;};},[kind]);
   const ancestryData=useMemo(()=>collectImportedVariants(importedSourceTracks,state.overlays||{}),[importedSourceTracks,state.overlays]);
   const ancestryPreparation=useMemo(()=>{
     if(kind!=='ancestry'||!ancestryPanel)return null;
     try{return prepareAncestryInput(ancestryData.records,ancestryPanel,ancestrySample);}catch(error){return {status:'unresolved',reason:error.message,input:null};}
   },[kind,ancestryPanel,ancestrySample,ancestryData]);
+  const classifierPreparation=useMemo(()=>kind==='ancestry-classifier'&&classifierMetadata?prepareClassifierInput(ancestryData.records,classifierMetadata,ancestrySample):null,[kind,classifierMetadata,ancestryData,ancestrySample]);
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
     runManifest=readOnly?historical.manifest:storedManifest;
@@ -86,15 +92,18 @@ export default function OptimizationPanel({
   const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
   const [authorization, setAuthorization] = useState({trigger:'user'});
   const policyInput=useMemo(()=>{try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))return {kind,input:parsed};}catch{/* Keep invalid draft editable. */}return null;},[input,kind]);
+  const classifierReadiness=useMemo(()=>kind==='ancestry-classifier'&&classifierMetadata?classifierGenotypeQC(policyInput?.input,classifierMetadata):null,[kind,classifierMetadata,policyInput]);
   const verifiedSourceForDisplay=useMemo(()=>verifiedOptimizationSource(kind,policyInput?.input,state),[kind,policyInput,state.sequence,state.reference,state.genome,state.chrom,state.start,state.sequenceRevision,state.draftMappingUnknown,declaredSourceVersion(state)]);
   const change = (k) => {
     if(k===kind)return;
     importJson.invalidate();importAncestryPanel.invalidate();
+    classifierChoice.current++;
     setKind(k);
   };
   async function run() {
     if (mutationBlocked || busy || binding.preparing) return;
     if(kind==='population-crispr'&&!binding.populationReadiness?.ready){onError(binding.populationReadiness?.reason||'Review cohort compatibility before running population CRISPR.');return;}
+    if(kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'){onError(classifierReadiness?.reason||classifierError||'Wait for the declared classifier and prepare compatible genotypes.');return;}
     const canSubmit=capturePermission();
     if(!canSubmit())return;
     let manifest=null,completed=null,dispatched=false;
@@ -138,6 +147,15 @@ export default function OptimizationPanel({
       setBusy(false);
       if(workspaceId)workspaceJobs.refresh(workspaceId);
     }
+  }
+  async function useClassifierGenotypes(){
+    if(readOnly||kind!=='ancestry-classifier'||classifierPreparation?.status!=='prepared')return;
+    const scope=classifierScope.current,choice=++classifierChoice.current;
+    try{
+      const compact=await packClassifierInput(classifierPreparation.input,classifierMetadata);
+      if(classifierScope.current!==scope||choice!==classifierChoice.current)return;
+      importJson.invalidate();importAncestryPanel.invalidate();setInspecting(false);binding.edit(JSON.stringify(compact),true);
+    }catch(error){if(classifierScope.current===scope&&choice===classifierChoice.current)onError(error.message);}
   }
   async function useRegion() {
     if(readOnly)return;
@@ -195,12 +213,22 @@ export default function OptimizationPanel({
             <h3>{tools.find((t) => t[0] === kind)[1]}</h3>
             <button
               className="text-button"
-              disabled={mutationBlocked||busy} onClick={() => {if(mutationBlocked||busy)return;importJson.invalidate();if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}else setInput(JSON.stringify(examples[kind], null, 2));}}
+              disabled={mutationBlocked||busy} onClick={() => {if(mutationBlocked||busy)return;classifierChoice.current++;importJson.invalidate();if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}else setInput(JSON.stringify(examples[kind], null, 2));}}
             >
               {kind==='population-crispr'?'Load synthetic population example':'Reset example'}
             </button>
           </div>
           <p>{tools.find((t) => t[0] === kind)[2]}</p>
+          {kind==='ancestry-classifier'&&!readOnly&&<fieldset><legend>Validated genetic ancestry classifier</legend>
+            <p>Local categorical reference-group prediction from imported GRCh37 genotypes. Classifier confidence is not ancestry percentages, admixture, ethnicity or genealogy. No external DNA upload; no user training required.</p>
+            <p role="status">{classifierError?`Classifier unavailable: ${classifierError}`:classifierMetadata?`${classifierMetadata.model.id} v${classifierMetadata.model.version} · ${classifierMetadata.markers.length} declared GRCh37 markers · minimum 90% complete calls`:'Loading declared classifier metadata…'}</p>
+            {classifierMetadata&&<small>{classifierMetadata.validationScope} Model SHA256 {classifierMetadata.model.artifactSha256}</small>}
+            <label>Classifier genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>{classifierChoice.current++;setAncestrySample(event.target.value);}}><option value="">Choose an imported sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
+            <p>{ancestryData.records.length} enabled imported genotype records across the imported dataset, not just the viewport. Reference DNA alone cannot establish personal ancestry. Variant-only VCFs without explicit reference-homozygous panel calls may yield UNKNOWN: missing calls are never imputed as zero.</p>
+            <p role="status" aria-label="Classifier genotype preparation">{classifierPreparation?.status==='prepared'?`${classifierPreparation.qc.matchedMarkers} allele-aligned markers; ${(classifierPreparation.qc.callRate*100).toFixed(1)}% complete genotype calls.`:classifierPreparation?.reason||'Import GRCh37 VCF and explicitly select a sample.'}</p>
+            <button disabled={busy||classifierPreparation?.status!=='prepared'} onClick={useClassifierGenotypes}>Use recognized classifier genotypes</button>
+            {classifierReadiness&&<p role="status" aria-label="Classifier run readiness">{classifierReadiness.status==='prepared'?'Exact declared model input prepared. Running remains an explicit action.':classifierReadiness.reason}</p>}
+          </fieldset>}
           {kind==='ancestry'&&!readOnly&&<fieldset><legend>Recognized genotype data</legend>
             <p>{ancestryData.records.length} enabled imported genotype records; {ancestryData.samples.length} samples recognized. Import VCF through Data import to make your genotypes available here.</p>
             <label>Genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>setAncestrySample(event.target.value)}><option value="">Choose a sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
@@ -209,7 +237,7 @@ export default function OptimizationPanel({
             <details><summary>Reference panel format</summary><pre>{JSON.stringify({schema:'biolens-ancestry-panel/1',id:'your-panel',version:'1',assembly:'hg38',source:'Declared dataset and frequency method',markerPolicy:'Declared independent-marker pruning and QC method',markers:[{id:'marker-1',chrom:'chr1',start:100,reference:'A',alternate:'G'}],populations:[{name:'Population A',frequencies:{'marker-1':0.2}},{name:'Population B',frequencies:{'marker-1':0.8}}]},null,2)}</pre><p>Coordinates are zero-based; frequencies count the declared ALT allele. Use representative, independently pruned markers. The illustrated structure is not a validated reference panel.</p></details>
             {ancestryPreparation&&<p role="status">{ancestryPreparation.input?`${ancestryPreparation.matched.length} matched markers; ${ancestryPreparation.excluded.length} excluded records. Prepared population likelihood, not admixture percentages.`:ancestryPreparation.reason}</p>}
             {!!ancestryPreparation?.excluded?.length&&<details><summary>Genotype quality review</summary><ul>{ancestryPreparation.excluded.slice(0,100).map((item,index)=><li key={index}>{item.id}: {item.reason}</li>)}</ul>{ancestryPreparation.excluded.length>100&&<p>Additional exclusions are counted in preparation provenance.</p>}</details>}
-            <button disabled={busy||!ancestryPreparation?.input} onClick={()=>{importJson.invalidate();importAncestryPanel.invalidate();setInspecting(false);binding.edit(JSON.stringify(ancestryPreparation.input,null,2),true);}}>Use recognized genotypes and panel</button>
+            <button disabled={busy||!ancestryPreparation?.input} onClick={()=>{classifierChoice.current++;importJson.invalidate();importAncestryPanel.invalidate();setInspecting(false);binding.edit(JSON.stringify(ancestryPreparation.input,null,2),true);}}>Use recognized genotypes and panel</button>
             <p>Review the prepared model before running. Automatic recognition does not infer a sample, flip alleles, estimate admixture, or submit a run.</p>
           </fieldset>}
           <p role="status">{binding.status}</p>
@@ -218,7 +246,7 @@ export default function OptimizationPanel({
           <div className="inline-actions">
             <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
             {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}
-            <button disabled={readOnly} onClick={() => {if(readOnly)return;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
+            <button disabled={readOnly} onClick={() => {if(readOnly)return;classifierChoice.current++;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
             <button onClick={useRegion} disabled={readOnly}>
               <Dna size={14} /> Use open sequence
             </button>
@@ -229,7 +257,7 @@ export default function OptimizationPanel({
                 accept=".json,application/json"
                 hidden
                 disabled={readOnly}
-                onChange={importJson}
+                onChange={event=>{classifierChoice.current++;return importJson(event);}}
               />
             </label>
           </div>
@@ -242,12 +270,12 @@ export default function OptimizationPanel({
             className="json-editor"
             spellCheck="false"
             value={input}
-            onChange={(e) => {importJson.invalidate();binding.edit(e.target.value);}}
+            onChange={(e) => {classifierChoice.current++;importJson.invalidate();binding.edit(e.target.value);}}
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
-          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing} onAuthorization={setAuthorization} onError={onError}
+          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'} onAuthorization={setAuthorization} onError={onError}
             sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
-          <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || kind==='population-crispr'&&!binding.populationReadiness?.ready || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
+          <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || kind==='population-crispr'&&!binding.populationReadiness?.ready || kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared' || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}
           </button>
@@ -389,6 +417,7 @@ export default function OptimizationPanel({
                   {!motifMatchesWorkspace(resultInput, resultSource, state) && <p className="assumption">Annotation disabled: these matches are from another sequence or locus. Use open sequence and rerun the analysis.</p>}
                 </>
               )}
+              {result.classification&&<section aria-label="Genetic ancestry classifier result"><h3>{result.classification==='UNKNOWN'?'Unknown / insufficient compatible evidence':`Reference group: ${result.classification}`}</h3>{Number.isFinite(result.classifierConfidence)&&<p>Assigned-class confidence: {result.classifierConfidence.toFixed(4)} (not an ancestry percentage).</p>}<p>{result.reason||result.interpretation}</p>{result.qc&&<p>{result.qc.matchedMarkers} / {result.qc.totalMarkers} complete marker calls. {result.qc.policy}</p>}<small>Model {result.model?.id} v{result.model?.version} · {result.model?.artifactSha256}</small></section>}
               {result.scores?.map((s) => (
                 <div className="ancestry-row" key={s.population}>
                   <span>{s.population}</span>
@@ -435,7 +464,7 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;importJson.invalidate();importAncestryPanel.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:analysisResultSource(manifest)});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;classifierChoice.current++;importJson.invalidate();importAncestryPanel.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,manifest.module==='ancestry-classifier'?0:2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:analysisResultSource(manifest)});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
         <h3>
           Saved runs <span className="count">{state.analyses.length}</span>
         </h3>

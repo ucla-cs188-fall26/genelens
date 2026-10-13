@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {classifierGenotypeQC} from '../shared/ancestry-classifier-input.js';
+import {pythonRuntime,trackPython,stopPython} from './python.js';
 
 const defaultDirectory=fileURLToPath(new URL('../problems/v4/ancestry-reference/runtime-bundle/',import.meta.url));
 const script=fileURLToPath(new URL('../problems/v4/ancestry-reference/predict-classifier.py',import.meta.url));
@@ -29,21 +30,26 @@ export async function ancestryClassifierMetadata({directory=defaultDirectory}={}
  return {status:'ready',model:manifest.model,assembly:'hg19',labels:['AFR','AMR','EAS','EUR','SAS','UNKNOWN'],minimumCallRate:.9,markers,validationScope:validation.validationScope,meaning:'Categorical genetic-ancestry reference-group prediction, not ethnicity, genealogical ancestry or admixture percentages.'};
 }
 
-export async function runAncestryClassifier(input,{directory=defaultDirectory,python=process.env.BIOLENS_PYTHON||'python',execute,loadMetadata=ancestryClassifierMetadata}={}){
+export async function runAncestryClassifier(input,{directory=defaultDirectory,python,execute,loadMetadata=ancestryClassifierMetadata}={}){
  const metadata=await loadMetadata({directory}),prepared=classifierGenotypeQC(input,metadata);
- if(prepared.status!=='prepared')return {status:'completed',classification:'UNKNOWN',reason:prepared.reason,qc:prepared.qc,model:metadata.model,interpretation:metadata.meaning};
+ const method={solver:'Validated four-PC PCA + calibrated SVC reference-group classifier',assumptions:metadata.meaning};
+ if(prepared.status!=='prepared')return {status:'completed',classification:'UNKNOWN',reason:prepared.reason,qc:prepared.qc,model:metadata.model,interpretation:metadata.meaning,...method};
  const payload={dosages:prepared.dosages,model:metadata.model,sample:input.sample};
- const operation=execute||((body)=>new Promise((resolve,reject)=>{
-  const child=spawn(python,['-B',script,directory],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1',NUMEXPR_NUM_THREADS:'1'}});
-  let stdout='',stderr='';const timer=setTimeout(()=>{child.kill();reject(new Error('Classifier inference timeout.'));},30000);
+ const operation=execute||(async body=>{
+ const runtime=python?{exe:python,args:[]}:await pythonRuntime();
+ return new Promise((resolve,reject)=>{
+  const child=trackPython(spawn(runtime.exe,[...runtime.args,'-B',script,directory],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1',NUMEXPR_NUM_THREADS:'1'}}));
+  let stdout='',stderr='',stopping=false;
+  const stop=async message=>{if(stopping)return;stopping=true;clearTimeout(timer);try{await stopPython(child);reject(new Error(message));}catch(error){reject(new Error(message+' Process cleanup failed: '+error.message));}};
+  const timer=setTimeout(()=>{void stop('Classifier inference timeout.');},30000);
   child.on('error',error=>{clearTimeout(timer);reject(error);});
-  child.stdout.on('data',chunk=>{stdout+=chunk;if(stdout.length>100000){child.kill();reject(new Error('Classifier output exceeds bound.'));}});
+  child.stdout.on('data',chunk=>{stdout+=chunk;if(stdout.length>100000)void stop('Classifier output exceeds bound.');});
   child.stderr.on('data',chunk=>{stderr=(stderr+chunk).slice(-2000);});
-  child.on('close',code=>{clearTimeout(timer);if(code!==0)reject(new Error('Classifier inference failed: '+stderr));else try{resolve(JSON.parse(stdout));}catch{reject(new Error('Invalid classifier inference output.'));}});
+  child.on('close',code=>{clearTimeout(timer);if(stopping)return;if(code!==0)reject(new Error('Classifier inference failed: '+stderr));else try{resolve(JSON.parse(stdout));}catch{reject(new Error('Invalid classifier inference output.'));}});
   child.stdin.on('error',()=>{});child.stdin.end(JSON.stringify(body));
- }));
+ });});
  const result=await operation(payload);
  if(!metadata.labels.includes(result.classification))throw new Error('Invalid classifier category.');
  if(result.classifierConfidence!=null&&(!Number.isFinite(result.classifierConfidence)||result.classifierConfidence<0||result.classifierConfidence>1))throw new Error('Invalid classifier confidence.');
- return {...result,status:'completed',qc:prepared.qc,model:metadata.model,sample:input.sample,interpretation:metadata.meaning};
+ return {...result,status:'completed',qc:prepared.qc,model:metadata.model,sample:input.sample,interpretation:metadata.meaning,...method};
 }

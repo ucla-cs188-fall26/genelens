@@ -75,6 +75,7 @@ export const tools = [
     "Control a regulatory network toward target expression.",
   ],
   ["motif", "Motif detection", "Scan both DNA strands using IUPAC patterns."],
+  ['ancestry-classifier','Genetic ancestry classifier','Classify a selected GRCh37 genotype sample against a validated reference-group model; not admixture percentages.'],
   [
     "ancestry",
     "Ancestry estimation",
@@ -283,4 +284,5 @@ export const examples = {
       { name: "Reference B", frequencies: { rs1: 0.2, rs2: 0.7, rs3: 0.3 } },
     ],
   },
+  'ancestry-classifier':{schema:'biolens-ancestry-classifier-input/1',sample:'',assembly:'hg19',genotypes:[],provenance:{interpretation:'Select a real imported genotype sample and prepare the declared model. This empty configuration is not a synthetic person or ancestry estimate.'}},
 };

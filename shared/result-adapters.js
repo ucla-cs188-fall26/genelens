@@ -6,6 +6,7 @@ export const RESULT_ADAPTERS = Object.freeze({
   codon:'sequence-proposal', assembly:'sequence-proposal',
   knockout:'declared-source-anchors', 'variant-panel':'declared-source-anchors', regulatory:'declared-source-anchors',
   metabolic:'nonspatial-fluxes',sequencing:'nonspatial-allocation',haplotype:'nonspatial-binary-haplotypes',breeding:'nonspatial-cross-plan',ancestry:'nonspatial-population-likelihoods',
+  'ancestry-classifier':'nonspatial-reference-group-classification',
   rare:'declared-source-anchors',tissue:'declared-source-anchors',nanopore:'separate-synthetic-coordinate-space',
 });
 

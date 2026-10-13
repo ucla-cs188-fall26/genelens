@@ -1,8 +1,17 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {optimize,translate,discoverGuides,motifs,ancestry} from '../server/optimization.js';
+import {Worker} from 'node:worker_threads';
 import {examples} from '../shared/examples.js';
-for(const [kind,input]of Object.entries(examples))test(kind+' produces a solution with visible method and assumptions',async()=>{const r=await optimize(kind,input);assert.ok(r.status);assert.ok(r.assumptions||kind==='motif');assert.notEqual(r.feasible,false);if(r.model)assert.equal(r.optimal,true);});
+for(const [kind,input]of Object.entries(examples))test(kind==='ancestry-classifier'?'ancestry-classifier actual worker rejects unprepared placeholder as UNKNOWN with visible method':kind+' produces a solution with visible method and assumptions',async()=>{
+ if(kind==='ancestry-classifier'){
+  const worker=new Worker(new URL('../server/solver-worker.js',import.meta.url));
+  try{const result=await new Promise((resolve,reject)=>{worker.once('error',reject);worker.once('message',message=>message.error?reject(Error(message.error)):resolve(message.result));worker.postMessage({kind,input});});assert.equal(result.status,'completed');assert.equal(result.classification,'UNKNOWN');assert.match(result.solver,/PCA.*SVC/);assert.match(result.assumptions,/not ethnicity.*admixture percentages/);assert.match(result.reason,/Model identity/);assert.ok(result.model.artifactSha256);}
+  finally{await worker.terminate();}
+  return;
+ }
+ const r=await optimize(kind,input);assert.ok(r.status);assert.ok(r.assumptions||kind==='motif');assert.notEqual(r.feasible,false);if(r.model)assert.equal(r.optimal,true);
+});
 test('minimal guide set enforces coverage, guide budget and spacing',async()=>{const r=await optimize('minimal-guides',examples['minimal-guides']);assert.equal(r.selected.length,6);assert.ok(Object.values(r.coverage).every(c=>c.actual>=c.required));const infeasible=await optimize('minimal-guides',{...examples['minimal-guides'],maxGuides:5});assert.equal(infeasible.status,'Infeasible');assert.equal(infeasible.feasible,false);assert.equal(infeasible.selected.length,0);});
 test('CRISPR rejects high risk and adds pair incompatibility and shared off-target constraints',async()=>{const cs=[{id:'a',targets:['g'],position:0,chrom:'c',gc:.5,efficiency:1,offTarget:0,offTargets:['site']},{id:'b',targets:['g'],position:200,chrom:'c',gc:.5,efficiency:1,offTarget:0,offTargets:['site']},{id:'risk',targets:['g'],gc:.5,efficiency:1,offTarget:1}];const r=await optimize('multiplex-crispr',{targets:['g'],candidates:cs,maxGuides:10,spacing:100});assert.equal(r.selected.length,1);assert.equal(r.excluded,1);const infeasible=await optimize('minimal-guides',{targets:[{id:'g',coverage:2}],candidates:cs,spacing:300});assert.equal(infeasible.feasible,false);});
 test('10,000 guide / 500 gene set-cover model uses HiGHS and meets every target',async()=>{const candidates=Array.from({length:10000},(_,i)=>({id:'g'+i,targets:['target-'+Math.floor(i/20)],gc:.5,offTarget:0,efficiency:.8,chrom:'c',position:i*120}));const r=await optimize('minimal-guides',{targets:Array.from({length:500},(_,i)=>({id:'target-'+i,coverage:2})),candidates,maxGuides:1000});assert.equal(r.status,'Optimal');assert.equal(r.selected.length,1000);assert.ok(Object.values(r.coverage).every(c=>c.actual===2));});
