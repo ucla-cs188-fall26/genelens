@@ -5,7 +5,15 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
-Latest runtime71138fa integrates specs/notes.txt atlas gene regions, overlay hover
+Latest runtimef593c45 fixes imported ancestry sample/panel reload persistence and
+extends resizing to collection/history/advanced editor/lens/context windows. Lens
+position uses actual size; bottom anchoring and viewport/parent constraints retained.
+Node940/940 and build7.88s pass; index-DA5Is4UB/GenomeScene-C2LWIeL2.
+Browser validation pending. Priorbdd1c35 run9/11 passes atlas4/pinch4/resize1,
+but both ancestry cases failedreload; these failures motivated the persistencefix.
+See notes-followup-bdd1c35.txt. No final census or AC42 acceptance claimed.
+
+Preceding runtime71138fa integrates specs/notes.txt atlas gene regions, overlay hover
 details and fetched-page continuity during close zoom, and resizable tool/property/
 automatic/dialog windows. Imported genotype samples and explicit reference panels
 can prepare ancestry likelihood inputs with allele-aware QC/provenance; validated
