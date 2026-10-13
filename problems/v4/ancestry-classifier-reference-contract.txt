@@ -1,0 +1,58 @@
+Validated ancestry-classifier adapter: researched contract, NOT implementation
+
+spec2 line517 requires suitable genotypes, a declared reference panel, QC,
+population labels and a validated model. Existing exploratory HWE population
+likelihoods are not a classifier and are not ancestry/admixture percentages.
+Public reference data makes a separate classifier adapter feasible; actual
+adapter validation remains engineering work, not an unavoidable user-data gate.
+
+Pinned candidate peddy upstream:
+1d340cd3e87623c8c58b4a82b18f33ba532101aa (2026-02-17), package0.4.8.
+https://github.com/brentp/peddy/tree/1d340cd3e87623c8c58b4a82b18f33ba532101aa
+Its matrix kernel can consume explicit BioLens dosage matrices without native
+cyvcf2/VCF dependencies. NumPy/scikit-learn plus stdlib gzip suffice for the
+extracted fitting path; preserve MIT attribution. No package installation,
+compressed genotype download or model training has occurred during the census.
+
+Reference tree metadata (Git blob SHA-1, NOT acquired-file SHA256):
+GRCH37.sites372425bytes,90046aed976bdd950f8df9bb03101630d1160bcf.
+GRCH38.sites372354bytes,1bf0e88ce74eb4af212d24d6859c24d11b4adbfe.
+Both build bin.gz files5935085bytes,7acf72ee09f2fc2ca69acd5397891066828d8cba.
+Each current site list23770markers; do not substitute the historical paper count.
+Genotype blob is uint8 marker-major; reshape(markers,2504).T. Validate acquired
+decompressed length59520080bytes. Dosage0/1/2;3 means missing, never reference0.
+Marker keys chrom:position:REF:ALT use 1-based VCF positions. Convert explicitly
+from BioLens0-based variants and match build and alleles; shared genotype blob
+does not make the two coordinate lists interchangeable.
+
+Primary extraction/kernel:
+https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/scripts/extract-1kg.py
+https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/peddy/pca.py
+https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/LICENSE
+
+Labels originate from integrated_call_samples_v3.20130502.ALL.panel super_pop:
+AFR661/AMR347/EAS504/EUR503/SAS489. Matrix sample IDs are not packaged beside
+embedded labels. Acquisition must verify the actual matrix sample order against
+authoritative panel and original extraction/VCF sample order; category counts
+alone cannot prove individual row identity.
+https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/scripts/pca.py
+Separate public-data representation/reuse policy must accompany software license:
+https://www.internationalgenome.org/sample_collection_principles/
+
+Future execution: explicit imported sample -> assembly/allele/marker QC -> bounded
+server PCA4/SVM classifier -> category/confidence/UNKNOWN, with durable input,
+reference, realized marker-set, model, seeds, dependencies and QC provenance.
+Never run from generic reference DNA or a selected gene; never label classifier
+confidence as population fractions. Published UNKNOWN confidence threshold0.65
+does not prove coverage of unrepresented or admixed populations.
+https://github.com/brentp/peddy/blob/1d340cd3e87623c8c58b4a82b18f33ba532101aa/docs/output.rst
+
+Seed randomized PCA and SVC probability fitting; cache by exact reference/artifact
+hashes and retained marker set. Reproduce stratified held-out validation and
+marker-dropout calibration with saved reports before declaring our adapter
+validated. Existing published reference evaluation does not validate modified
+BioLens code, arbitrary subsets or personal admixture estimates.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5339084/
+
+No requirement is marked complete by this research artifact. Implementation,
+acquisition checks, calibration, UI/ledger integration and acceptance remain open.
