@@ -1,0 +1,28 @@
+Integration c1887ff
+
+Manual ancestry JSON now validates exact unique marker IDs and population names,
+dosage and finite observed frequency maps before scoring. Own-property coverage
+prevents inherited keys from masquerading as measurements. Established HWE
+math, endpoint clamp, normalization and relative-likelihood limitations remain
+unchanged; this is not validated admixture estimation. See manual-ancestry-qc.
+
+Read-only note inspection cannot erase or acknowledge a live recovery journal
+through historical label equality. Replay changes do not become live baselines;
+returning to live conflicting text requires review. Genuine in-flight save
+acknowledgments still reconcile through last observed live context. The UI uses
+neutral read-only wording because viewer permissions also disable editing.
+See annotation-note-recovery for exact authority and ownership coverage.
+
+Root independently reran focused ancestry42/42 and note15/15 tests. Integrated
+full suite997/997 passes, zero failures/skips/cancellations,6523.8072ms.
+Production build15.13s passes. Matching index-hpspJAKa /
+GenomeScene-CiGgOz5o / CSS-B8YDUFy5 / automatic-workerCGH8shVf /
+import-workerBC95zFp5. Source changes committed and pushed.
+
+Two new manual-QC browser cases and two new note replay cases are authored;
+focused eight-case note/manual verification and final-runtime census await
+execution. Expected discovery484tests/114files still requires authoritative
+fresh listing. Earlier c14dfd6 focused27pass and quiet native40FAIL remain
+their own runtime evidence, not acceptance for this newer runtime. No quiet
+rerun is justified solely by note/QC changes; strict AC42 remains open.
+No full-goal completion or external scientific/user/hardware validation claimed.
