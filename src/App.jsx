@@ -323,7 +323,8 @@ export default function App() {
   // A reviewed replacement belongs to its original workspace/source, not the
   // transient lens mount or viewing strand. It survives source changes for review.
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
-  const readOnlyProject = !!navigationPreview || !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
+  const viewerProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
+  const readOnlyProject = !!navigationPreview || viewerProject;
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
   useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||acknowledgedLocalDraft(localDraft,work)===null)){recordDiagnosticTrigger(globalThis.window,'ack-draft-clear');setLocalDraft(previous=>previous?.owner!==work?.id?null:acknowledgedLocalDraft(previous,work));}},[work?.id,work?.state.sequence,work?.state.sequenceRevision?.id,localDraft]);
   // Publish a newly opened workspace immediately. Caret/selection changes use
@@ -548,17 +549,31 @@ export default function App() {
     if(historyIndex!==null)throw new Error('Replay cannot submit or record scientific computation.');
     if(originId===workRef.current?.id)return action(type,payload);
     const original=await api(`/workspaces/${originId}`);
+    if(user&&original.owner!==user.id&&original.roles?.[user.id]==='viewer')throw new Error('This project is read-only. The completed result remains available for inspection.');
     return api(`/workspaces/${originId}/events`,{id:crypto.randomUUID(),revision:original.revision,type,payload});
   }
   function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null) {
-    if(state.browsingReference&&(['edit','batch'].includes(type)||type==='annotation'&&payload.anchor?.domain!=='reference'))return Promise.reject(new Error('Open this reference region as a working construct before editing or annotating project bases.'));
-    if (navigationPreviewRef.current && ["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "selection", "batch", "track", "removeTrack", "restore"].includes(type)) {
-      return Promise.reject(new Error("Wait for chromosome navigation to finish before changing its DNA or annotations."));
-    }
     if (historyIndex !== null && type !== "restore" && !allowHistorical) {
       const message = "Return to live before changing this workspace.";
       fail(message);
       return Promise.reject(new Error(message));
+    }
+    const currentWorkspace=workRef.current,viewer=!!user&&currentWorkspace?.owner!==user.id&&currentWorkspace?.roles?.[user.id]==='viewer';
+    if(viewer){
+      if(type==='view'){
+        const [local,shared]=splitPresentation(payload);if(Object.keys(local).length)setPresentation(local);
+        viewDirty.current=false;viewRef.current={...viewRef.current,...shared};setView(viewRef.current);return Promise.resolve({type,payload});
+      }
+      if(type==='browse'){
+        if(historyIndex!==null)return Promise.reject(new Error('Return to live before browsing another locus.'));
+        if(navigationGeneration!==null&&navigationGeneration!==loadGeneration.current)return Promise.resolve();
+        const localState=applyAction(currentWorkspace.state,{type,payload});setLocalBrowse({workspaceId:currentWorkspace.id,location:localState.browseLocation});viewRef.current=localState.view;setView(localState.view);return Promise.resolve({type,payload});
+      }
+      return Promise.reject(new Error('This project is read-only. Create your own copy to edit.'));
+    }
+    if(state.browsingReference&&(['edit','batch'].includes(type)||type==='annotation'&&payload.anchor?.domain!=='reference'))return Promise.reject(new Error('Open this reference region as a working construct before editing or annotating project bases.'));
+    if (navigationPreviewRef.current && ["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "selection", "batch", "track", "removeTrack", "restore"].includes(type)) {
+      return Promise.reject(new Error("Wait for chromosome navigation to finish before changing its DNA or annotations."));
     }
     // Preserve a gesture before a later edit or panel/navigation action enters
     // the queue, so its recorded path cannot appear after that later action.
@@ -585,6 +600,7 @@ export default function App() {
             presentationGeneration !== null && presentationGeneration !== loadGeneration.current) return;
         if (!workRef.current || workspaceId !== workRef.current.id)
           throw new Error("Workspace switched. Retry the action.");
+        if(user&&workRef.current.owner!==user.id&&workRef.current.roles?.[user.id]==='viewer')return action(type,capturedPayload,allowHistorical,navigationGeneration,id);
         let recoveryRequest,dispatched=false;
         try {
           const later = workRef.current.events.slice(originatingRevision);
@@ -687,17 +703,18 @@ export default function App() {
     setLensOpen(false);
     if(type!=='browse')setRange({ start: 0, end: 0 });
   }
-  function finishNavigation(generation, failed = false) {
+  function finishNavigation(generation, failed = false, localState=null) {
     if (generation !== loadGeneration.current) return;
     navigationPreviewRef.current = null;
     setNavigationPreview(null);
     if (failed) viewDirty.current = false;
-    if(!failed)setLocalBrowse({workspaceId:workRef.current.id,location:workRef.current.state.browseLocation||null});
+    const destination=localState||workRef.current.state;
+    if(!failed)setLocalBrowse({workspaceId:workRef.current.id,location:destination.browseLocation||null});
     const priorTarget=workingTargets.current.get(workRef.current.id);
-    if(priorTarget&&!browsingState(workRef.current.state).browsingReference){setRange(priorTarget.range);setSelected(priorTarget.selected);}
+    if(priorTarget&&!browsingState(destination).browsingReference){setRange(priorTarget.range);setSelected(priorTarget.selected);}
     if (failed || !viewDirty.current) {
-      viewRef.current = workRef.current.state.view;
-      setView(workRef.current.state.view);
+      viewRef.current = destination.view;
+      setView(destination.view);
     } else action("view", viewRef.current).catch(() => {});
     setBusy("");
   }
@@ -1212,6 +1229,7 @@ export default function App() {
         await action("load", { genome: "custom", chrom: item.id, start: 0, sequence: item.sequence, source: "FASTA import", tracks: [] });
       }
     } else {
+      if(user&&workRef.current?.owner!==user.id&&workRef.current?.roles?.[user.id]==='viewer')throw new Error('This project is read-only. Import intervals into your own copy.');
       if(!context||context.workspaceId!==workRef.current?.id||context.revision!==workRef.current.revision)throw new Error('Workspace changed. Preview this import again.');
       const result = await api(`/workspaces/${context.workspaceId}/import-tracks`, { format, text, name, revision:context.revision, context });
       if(workRef.current?.id===context.workspaceId)accept(result.workspace);
@@ -1310,6 +1328,7 @@ export default function App() {
     if(historyIndex===null)activatePanel('explore');
   }
   async function navigate(m) {
+    let destinationState=null;
     setMatches([]);
     setSearch("");
     // A deliberate destination supersedes pending camera saves and older loads.
@@ -1325,13 +1344,16 @@ export default function App() {
       try {
         await action("browse", payload, false, generation);
         if (generation !== loadGeneration.current) return;
-        finishNavigation(generation);
+        const current=workRef.current,viewer=!!user&&current.owner!==user.id&&current.roles?.[user.id]==='viewer';
+        destinationState=viewer?applyAction(current.state,{type:'browse',payload}):current.state;
+        finishNavigation(generation,false,viewer?destinationState:null);
       } catch (error) {
         finishNavigation(generation, true);
         throw error;
       }
     }
-    if(browsingState(workRef.current.state).browsingReference||!workingTargets.current.has(workRef.current.id))setSelected({ ...m, kind: "Search result" });
+    const current=workRef.current;
+    if(browsingState(destinationState||current.state).browsingReference||!workingTargets.current.has(current.id))setSelected({ ...m, kind: "Search result" });
   }
   async function organismChange(id) {
     const o = organisms.find((o) => o.id === id);
@@ -1391,6 +1413,7 @@ export default function App() {
   }
   async function share() {
     try {
+      if(workRef.current?.owner!==user?.id)throw new Error('Only the project owner can change invitations.');
       const r = await api("/workspaces/" + work.id + "/invite", { role: inviteRole });
       setInvite(location.origin + "/?invite=" + r.invite);
       setModal("share");
@@ -1892,7 +1915,7 @@ export default function App() {
           {shownPanel === "alphafold" ? (
             <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
               <AlphaFoldPanel key={historyIndex === null ? 'live-'+work.id : historyPosition(work,historyIndex).key}
-                replaySnapshot={historyPosition(work,historyIndex)}
+                replaySnapshot={historyPosition(work,historyIndex)} mutationsAllowed={!viewerProject}
                 proteinContext={compatibleTranscript} structureEnabled
                 work={{ ...work, state:historyIndex===null?work.state:state }} readOnly={historyIndex !== null} onError={fail}
                 onCreate={(sequence, name) => { setNewSequence(sequence); setNewName(name); setModal("new"); }} />
@@ -1905,7 +1928,7 @@ export default function App() {
                 </div>
               }
             >
-              <ResearchPanel replayRevision={historyIndex} workspaceId={work.id} state={historyIndex===null?work.state:state} onRecord={recordAnalysis} onError={fail} readOnly={historyIndex!==null}
+              <ResearchPanel mutationsAllowed={!viewerProject} replayRevision={historyIndex} workspaceId={work.id} state={historyIndex===null?work.state:state} onRecord={recordAnalysis} onError={fail} readOnly={historyIndex!==null}
                 onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
                 onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
                 onFocus={focusAnalysisResult}/>
@@ -1917,6 +1940,7 @@ export default function App() {
               }
             >
               <TrainingPanel
+                mutationsAllowed={!viewerProject}
                 key={historyIndex === null ? "live-" + work.id : historyPosition(work,historyIndex).key}
                 replaySnapshot={historyPosition(work,historyIndex)}
                 work={{ ...work, state:historyIndex===null?work.state:state }}
@@ -1937,7 +1961,7 @@ export default function App() {
                 </div>
               }
             >
-              <OptimizationPanel replayRevision={historyIndex}
+              <OptimizationPanel mutationsAllowed={!viewerProject} replayRevision={historyIndex}
                 state={historyIndex===null?work.state:state} workspaceId={work.id} selection={range} readOnly={historyIndex!==null}
                 importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]}
                 transcript={compatibleTranscript}
@@ -2967,7 +2991,7 @@ export default function App() {
           <label className="field-label">Workspace invitation</label>
           <input readOnly aria-label="Invitation link" value={invite} />
           <label>Invitation role <select aria-label="Invitation role" value={inviteRole} onChange={e => setInviteRole(e.target.value)}><option value="editor">Editor</option><option value="viewer">Viewer (read-only)</option></select></label>
-          <button onClick={async () => { try { const result = await api(`/workspaces/${work.id}/invite`, { role: inviteRole }); setInvite(location.origin + "/?invite=" + result.invite); } catch(error) { fail(error.message); } }}>Replace invitation with selected role</button>
+          <button disabled={work.owner!==user?.id} onClick={async () => { try { if(workRef.current?.owner!==user?.id)throw new Error('Only the project owner can change invitations.');const result = await api(`/workspaces/${workRef.current.id}/invite`, { role: inviteRole }); setInvite(location.origin + "/?invite=" + result.invite); } catch(error) { fail(error.message); } }}>Replace invitation with selected role</button>
           <button
             className="primary"
             onClick={async () => {
@@ -3113,7 +3137,7 @@ export default function App() {
         </>}</RecoveryInventory>
         {(work.conflicts || []).filter(c => c.status === "open").length === 0 && <p>No unresolved server proposals.</p>}
         {(work.conflicts || []).filter(c => c.status === "open").map(c => <article key={c.id}><h3>{c.actorName} · revision {c.parentRevision}</h3><p>{c.reason}</p><pre>{JSON.stringify(c.payload, null, 2)}</pre><p>Current selected project interval: [{range.start}, {range.end}). Applying uses this reviewed interval.</p>
-          {["keep-current", "apply-reviewed"].map(resolution => <button key={resolution} onClick={async () => { try { const result = await api(`/workspaces/${work.id}/conflicts/${c.id}/resolve`, { revision: work.revision, resolution, payload: { start: range.start, end: range.end, sequence: c.payload.sequence } }); accept(result.workspace); } catch(error) { fail(error.message); } }}>{resolution === "keep-current" ? "Keep current DNA" : "Apply proposal to selected interval"}</button>)}
+          {["keep-current", "apply-reviewed"].map(resolution => <button key={resolution} disabled={readOnlyProject||historyIndex!==null} onClick={async () => { try { if(historyIndex!==null||navigationPreviewRef.current||user&&workRef.current.owner!==user.id&&workRef.current.roles?.[user.id]==='viewer')throw new Error('Return to an editable live project to resolve conflicts.');const result = await api(`/workspaces/${workRef.current.id}/conflicts/${c.id}/resolve`, { revision: workRef.current.revision, resolution, payload: { start: range.start, end: range.end, sequence: c.payload.sequence } }); accept(result.workspace); } catch(error) { fail(error.message); } }}>{resolution === "keep-current" ? "Keep current DNA" : "Apply proposal to selected interval"}</button>)}
         </article>)}
       </Modal>}
     </div>

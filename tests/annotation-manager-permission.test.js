@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+const require=createRequire(import.meta.url),source=await readFile(new URL('../src/WorkspaceTools.jsx',import.meta.url),'utf8');
+const body=source.slice(source.indexOf('export function AnnotationManager('),source.indexOf('export function ImportPreview(')).replace('return <section className="annotation-manager"','capture(<section className="annotation-manager"').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
+const {code}=await transform(`import React,{useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields=()=>null;${body}`,{loader:'jsx',format:'esm'});
+const production=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+test('mounted read-only manager blocks all mutation callbacks while retaining inspection and deleted-target search',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ let tree;production.setup(value=>tree=value);const calls=[],focus=[],notes=[],canvas={width:20,height:20},root=createRoot(canvas);
+ const all=()=>{const nodes=[];function visit(node){if(!node||typeof node!=='object')return;nodes.push(node);for(const child of [node.props?.children].flat(Infinity))visit(child);}visit(tree);return nodes;};
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  await act(async()=>root.render(React.createElement(production.AnnotationManager,{state:{annotations:[{id:'a',label:'Note',kind:'pin',start:0,end:0}],deletedAnnotations:[{id:'b',label:'Deleted',mappingStatus:'deleted-target'}],view:{}},range:{start:2,end:5},readOnly:true,onAction:(...args)=>calls.push(args),onFocus:(...args)=>focus.push(args),onEditNote:id=>notes.push(id),onError:error=>{throw error;}})));
+  await act(async()=>all().find(node=>node.props?.type==='checkbox').props.onChange({target:{checked:true}}));
+  assert.equal(all().filter(node=>node.type==='article').length,2);
+  for(const node of all()){
+   if(node.type==='button'&&node.props.title){await act(async()=>node.props.onClick({ctrlKey:false}));continue;}
+   if(node.type==='button'){assert.equal(node.props.disabled,true);await act(async()=>node.props.onClick());}
+   if(node.props?.['aria-label']?.startsWith('Rename annotation')){assert.equal(node.props.disabled,true);await act(async()=>node.props.onBlur({target:{value:'Changed'}}));}
+   if(node.props?.type==='color'){assert.equal(node.props.disabled,true);await act(async()=>node.props.onChange({target:{value:'#ffffff'}}));}
+  }
+  assert.deepEqual(calls,[]);assert.deepEqual(notes,[]);assert.equal(focus.length,2);
+ }finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});

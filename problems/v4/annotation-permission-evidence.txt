@@ -1,0 +1,34 @@
+Annotation mutation authority
+
+Manager controls and callbacks reject read-only mutation while keeping search,
+deleted-target inspection, and normal annotation inspection available. The central
+action preflight checks actual workspace ownership and viewer roles before an
+operation ID, queue entry, recovery journal, or request. Queue dispatch rechecks
+the current role before journaling or HTTP. Owners retain the server's ownership
+exception; legacy absent roles do not gain a new restriction.
+
+Live viewers browse and change camera locally without durable view/browse events
+or replacing shared working DNA/annotations. Historical callbacks still encounter
+the return-to-live barrier. Local navigation completion uses the private destination
+instead of resetting to the shared camera, and restores the prior working target
+when returning to it.
+
+Direct interval import, off-origin analysis recording, invitation replacement,
+and conflict resolution also check their applicable authority before POST. All
+four scientific panels receive an independent viewer mutation permission;
+historical evidence selection remains separate. Pending browsing does not revoke
+an editor's deliberate computation on its immutable working-construct input.
+
+Focused production tests: `tests/annotation-manager-permission.test.js` and
+`tests/app-action-permission.test.js` (5 cases). Authored browser evidence:
+`e2e/v4-annotation-permissions.spec.js` (4 cases, both layouts, real authenticated
+viewer and owner historical replay). Browser cases have not been executed by this
+agent; discovery alone is not a pass. Viewer cases additionally inspect a different
+reference locus locally and compare unchanged canonical working DNA, annotations,
+server revision, zero event POSTs, and unchanged recovery storage.
+
+Separate follow-up, not changed here: `submittedActions.current` currently retains
+all enqueue IDs. A safe bounded cleanup may clear IDs only after the last locally
+queued action settles and synchronous acceptance has updated `workRef`. Keep every
+ID while any earlier-origin action remains pending: its later-event rebasing proof
+needs those IDs. Prove queued view/metadata/edit rebasing before making that change.
