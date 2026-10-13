@@ -1,0 +1,86 @@
+Genomic all-pair QC and rebuilt TRAIN panel, 2026-10-13
+
+Primary estimator read/verified before implementation:
+Manichaikul et al.2010, Robust relationship inference in genome-wide association
+studies, doi10.1093/bioinformatics/btq559, equations9/11 and Table1.
+https://www.cog-genomics.org/static/pdf/Manichaikuletal2010.pdf
+Eq9 withinfamily: (bothheterozygous-2oppositehomozygous)/(het_i+het_j).
+Eq11 betweenfamily: .5-distanceSquared/(4*min(het_i,het_j)).
+Every count excludes sites missing in either sample. Paper warns recent admixture
+and individual HWE departures can bias kinship; limited-density panels have
+uncertainty, especially separating unrelated/thirddegree pairs. Selected peddy
+AIMs are not the paper's validated dense panel. Negative estimates are retained,
+not floored. Named pedigree components select Eq9 vs Eq11, no populationlabel
+is used to choose frequencies or estimator. This is genomic candidate QC,
+not a proof that every subthreshold pair is unrelated.
+
+Predeclared candidate threshold2^-4.5=.04419417382415922 (thirddegree lower
+boundary), secondary report2^-3.5=.08838834764831845. Labels/thresholds not
+changed after outcomes. Full23770verified37 markers used, no LD/model-training
+frequency fitting in kinship. Genotype access to the entire cohort is labelblind
+prepartition QC, not leakage of TEST genotypes into fitted frequencies/validation.
+Independent bitpacked allelecounts implement published algebra, noKINGbinary
+redistribution/codecopy. Scientificinput bool/float/scalar rejected.
+
+Executed scoped single-thread command (all six previousprocessvars restored):
+python -B problems/v4/ancestry-mixture/kinship-screen.py
+  D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3
+  D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/identity-grch37-attempt4-64markers.json
+  problems/v4/ancestry-mixture/official-pedigree-v1
+  problems/v4/ancestry-mixture/kinship-full23770-v1
+  --run-all-pair-screen
+Actual3/3fixturespass0.005s (literalcounts independentdistanceoracle/missing,
+identical/alleleflip, unassessable/scientifictyperejections).
+Actual23.420148s all3,133,756/3,133,756 unorderedpairs traversed and assessed;
+minimumcommon23770,0lowcoveragepairs,0zeroheterozygosityunassessablepairs.
+52thirddegreecandidateedges,15seconddegree. Combining everycandidateedge with
+officialconservativefamilygraph yields618multi-referencecomponents (was611).
+Coefficientquantiles[min,.01,.5,.9,.99,.999,max]:
+[-.4174436674,-.2781248779,-.1490645045,-.0141204491,.0065965128,.0180013573,.2956521739].
+Do not interpret negativequantiles as negative ancestry or trait data.
+
+screen.json45472bytes includes52exactcandidate identities/counts, component
+union and exactreference/pedigree/identity/marker/sampledigests. Complete
+float64allpairarray25,070,176bytes, SHA256
+c5117011ab660ef3df753e15c622d565dbe20cb8c3d8bc68ff58f4bf49909f7b.
+Ordered i=0..N-2,j=i+1..N-1, no exclusions/downsampling, no pickle.
+Local generatedarray explicitlyignored at only its exactrelativepath, not
+staged as a25MBgitartifact. Byteidentical copy separatelyverified at
+D:/BioLens-Verification-Archive/ancestry-mixture-kinship-full23770-v1/all-pair-coefficients.npy
+Reproduction fromcode regenerates localarray; prep can verify it there. No
+claim the reportcontains allvalues; it binds full external/reproducible array.
+
+Final partition/preparation rebuild (not reusing historicalindividualsplit):
+prepare-panel verifies freshreference/fullidentity, exactmetadata+derivedgraph,
+completearraydigest/dtype/shape/finitecounts and exactcandidatecompleteness.
+It recomputes pedigree+genomiccandidateunion rather than trusting JSONgraph.
+The first actualv2 prep attempt rejected BEFORE fit, exit1 Python(outerPS0),
+4.526s: crosspopulationcomponent encountered originalexplicitreview barrier.
+No v2 outputwritten. Rejection retained here; no candidateedge dropped/split.
+Rootapproved BEFOREfit: combinedper-populationcomponentweighted occupancy /
+targetfraction allocation, wholecomponent alwaysonepartition, ties firstminimum
+TRAIN/CALIBRATION/TEST. Populationmembership/assignedpartition/representative
+stored for everycrosspopulationcomponent. Lexicographiconepercomponent donor
+choice remained frozen.23wholefree-textconcerncomponents excluded unchanged.
+
+Finalcommand: same evidence-v2 preparation command, NEWoutput
+problems/v4/ancestry-mixture/prepared-panel-kinship-seed20261013-v2.json
+and --kinship-screen problems/v4/ancestry-mixture/kinship-full23770-v1.
+Actualpanel4/4fixturespass0.071s, prep6.674255s, combinedshell7.592873s.
+Finalreference donors TRAIN1228/CAL268/TEST271. Exactcomponentdisjoint
+partitions and all26populationrepresentationcounts are retained in JSON.
+Onepopulation selection loss is never repaired based on TESTperformance.
+All2,300overlapping50/step10 windows,1,035,538unique pairs evaluated afresh
+using ONLY finalTRAIN; threshold .1 andminimum10 unchanged.
+Retained3,796markers (previouspedigreeonly3,829 remains historical).
+Fivecontrast singularvalues5.34864193/3.98995580/3.22251361/1.52988346,
+rank4, condition3.49611070. No criterion relaxed to increase markercoverage.
+This sparseaggressivepanel must now pass actualmixturevalidation or fail honestly.
+
+No mixturefit/200bootstrap executed as part of this checkpoint. Rootapproved
+future targets beforefit: knownsyntheticmosaic percomponentMAE<=.05,
+95%marginalintervalcoverage>=.90, unidentifiableUNKNOWN100%; baseline/10%
+positive and25%negativeQC explicit. Upcoming2case x10replicate CAL-only
+resourcepilot is separate and cannot declare coverage or modelvalidation.
+FinalTEST must remain unused for calibration/thresholdselection. Percentage
+UI/runtime/modelrelease and chromosome-local ancestry are not completed.

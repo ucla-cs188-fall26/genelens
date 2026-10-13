@@ -30,18 +30,25 @@ def family_partitions(panel, authority):
     targets = np.array([.7, .15, .15])
     populations = sorted({row[1] for row in panel})
     counts = {pop: np.zeros(3) for pop in populations}
+    totals = {pop: sum(panel[i][1] == pop for rows in eligible for i in rows) for pop in populations}
+    cross_population = []
     for rows in sorted(eligible, key=lambda rows: hashlib.sha256(('20261013:'+','.join(sorted(panel[i][0] for i in rows))).encode()).digest()):
-        pop = panel[rows[0]][1]
-        if any(panel[i][1] != pop for i in rows):
-            raise ValueError('Cross-population pedigree requires explicit partition review')
-        choice = int(np.argmin(counts[pop]/targets))
+        membership = {pop: sum(panel[i][1] == pop for i in rows) for pop in populations}
+        cost = sum(membership[pop]*counts[pop]/(targets*max(totals[pop], 1)) for pop in populations)
+        choice = int(np.argmin(cost))
         key = list(splits)[choice]
         splits[key].extend(rows)
         representatives[key].append(min(rows, key=lambda i: panel[i][0]))
-        counts[pop][choice] += len(rows)
+        for pop in populations:
+            counts[pop][choice] += membership[pop]
+        if sum(value > 0 for value in membership.values()) > 1:
+            cross_population.append({'rows': rows, 'populations': {pop: value for pop, value in membership.items() if value},
+                                     'assignedPartition': key, 'representativeRow': representatives[key][-1]})
     return {'familyPartitions': {key: sorted(rows) for key, rows in splits.items()},
             'representatives': {key: sorted(rows) for key, rows in representatives.items()},
             'excludedConcernComponents': excluded, 'oneReferencePerFamily': True,
+            'crossPopulationComponents': cross_population,
+            'allocation': 'Combined per-population component-weighted occupancy/target fraction; train/calibration/test first-min tie',
             'scope': 'Conservative official-pedigree selection, not independent genomic all-pair kinship'}
 
 
@@ -99,7 +106,39 @@ def thin(matrix, sites, population_rows, threshold=.1):
                             'Low-count/constant population pairs not assessable, not proof of independence']}
 
 
-def run(reference, identity_path, pedigree, output):
+def verify_screen(directory, fresh, identity_path, pedigree, sites, panel):
+    raw = (directory/'screen.json').read_bytes()
+    screen = json.loads(raw)
+    n = len(panel)
+    if screen.get('schema') != 'biolens-reference-kinship-screen/1' or screen.get('allReferencePairsScreened') is not True:
+        raise ValueError('Complete assessable all-pair QC evidence required')
+    if screen['reference'] != fresh or screen['identityReportSha256'] != hashlib.sha256(identity_path.read_bytes()).hexdigest() or screen['authoritySha256'] != hashlib.sha256((pedigree/'authority.json').read_bytes()).hexdigest():
+        raise ValueError('Kinship screen source/reference changed')
+    if screen['markerSha256'] != hashlib.sha256('\n'.join(sites).encode()).hexdigest() or screen['sampleIdsSha256'] != hashlib.sha256('\n'.join(row[0] for row in panel).encode()).hexdigest():
+        raise ValueError('Kinship screen ordered marker/sample mismatch')
+    if screen['computedPairs'] != n*(n-1)//2 or screen['threshold'] != 2**-4.5:
+        raise ValueError('Incomplete traversal or changed predeclared threshold')
+    array_path = directory/'all-pair-coefficients.npy'
+    if hashlib.sha256(array_path.read_bytes()).hexdigest() != screen['array']['sha256']:
+        raise ValueError('Kinship coefficient digest mismatch')
+    values = np.load(array_path, allow_pickle=False)
+    if values.shape != (n*(n-1)//2,) or values.dtype != np.float64 or not np.all(np.isfinite(values)):
+        raise ValueError('Unsafe/incomplete coefficient array')
+    candidate_positions = []
+    for edge in screen['candidates']:
+        i, j = edge['rows']
+        if type(i) is not int or type(j) is not int or not 0 <= i < j < n:
+            raise ValueError('Invalid candidate identity')
+        position = i*(2*n-i-1)//2+j-i-1
+        if edge['coefficient'] != values[position] or edge['samples'] != [panel[i][0], panel[j][0]]:
+            raise ValueError('Candidate coefficient/identity mismatch')
+        candidate_positions.append(position)
+    if candidate_positions != np.flatnonzero(values > screen['threshold']).tolist():
+        raise ValueError('Omitted/duplicated/unordered candidate edges')
+    return screen, hashlib.sha256(raw).hexdigest()
+
+
+def run(reference, identity_path, pedigree, output, kinship=None):
     if output.exists():
         raise ValueError('Refusing overwrite')
     started = time.perf_counter()
@@ -123,6 +162,26 @@ def run(reference, identity_path, pedigree, output):
     parsed = authority_parser.parse((pedigree/authority_parser.FILES[0]).read_bytes(), [row[0] for row in panel])
     if any(authority[key] != value for key, value in parsed.items()):
         raise ValueError('Pedigree graph/annotation mismatch')
+    kinship_digest = None
+    if kinship is not None:
+        screen, kinship_digest = verify_screen(kinship, fresh, identity_path, pedigree, sites, panel)
+        # Recompute the union, never trust a claimed merged graph in the screen JSON.
+        parent = list(range(len(panel)))
+        def find(row):
+            while parent[row] != row:
+                parent[row] = parent[parent[row]]
+                row = parent[row]
+            return row
+        for component in parsed['relatedComponents'] + [edge['rows'] for edge in screen['candidates']]:
+            for row in component[1:]:
+                parent[find(row)] = find(component[0])
+        components = {}
+        for row in range(len(panel)):
+            components.setdefault(find(row), []).append(row)
+        merged = sorted([rows for rows in components.values() if len(rows) > 1])
+        if merged != screen['mergedFamilyCandidateComponents']:
+            raise ValueError('Claimed pedigree/candidate union differs from recomputed graph')
+        parsed = {**parsed, 'relatedComponents': merged}
     partitions = family_partitions(panel, parsed)
     train = partitions['representatives']['train']
     with contract.inspector.gzip.open(reference/'GRCH37.sites.bin.gz', 'rb') as stream:
@@ -135,7 +194,9 @@ def run(reference, identity_path, pedigree, output):
               'reference': fresh, 'identitySha256': hashlib.sha256(identity_path.read_bytes()).hexdigest(),
               'pedigreeAuthoritySha256': hashlib.sha256((pedigree/'authority.json').read_bytes()).hexdigest(),
               'partitions': partitions, 'thinning': thinning, 'trainingOnly': True,
-              'genomicKinshipScreened': False, 'fiveComponentContrast': diag.contrast(f[:, valid], np),
+              'genomicKinshipScreened': kinship is not None, 'kinshipScreenSha256': kinship_digest,
+              'kinshipScope': 'Full-marker KING candidate QC, not proof of absent admixed/distant relatives',
+              'fiveComponentContrast': diag.contrast(f[:, valid], np),
               'trainPopulationCounts': {key: len(rows) for key, rows in pop_rows.items()},
               'elapsedSeconds': time.perf_counter()-started}
     with output.open('x') as stream:
@@ -152,5 +213,6 @@ if __name__ == '__main__':
     for name in ('reference', 'identity', 'pedigree', 'output'):
         parser.add_argument(name, type=pathlib.Path)
     parser.add_argument('--prepare-train-only-panel', action='store_true', required=True)
+    parser.add_argument('--kinship-screen', type=pathlib.Path)
     args = parser.parse_args()
-    run(args.reference, args.identity, args.pedigree, args.output)
+    run(args.reference, args.identity, args.pedigree, args.output, args.kinship_screen)

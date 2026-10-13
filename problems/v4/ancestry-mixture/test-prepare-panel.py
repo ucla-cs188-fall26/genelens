@@ -26,6 +26,14 @@ class PreparationTests(unittest.TestCase):
         self.assertTrue(valid[0, 0])
         self.assertAlmostEqual(r2[0, 0], 1.)
 
+    def test_cross_population_component_not_split_or_dropped(self):
+        panel = [(f'HG{i:05}', 'p' if i % 2 else 'q', 'EUR') for i in range(20)]
+        result = preparation.family_partitions(panel, {'relatedComponents': [[0, 1]], 'comments': []})
+        self.assertEqual(len(result['crossPopulationComponents']), 1)
+        for rows in result['familyPartitions'].values():
+            self.assertEqual(0 in rows, 1 in rows)
+        self.assertEqual(sorted(sum(result['familyPartitions'].values(), [])), list(range(20)))
+
     def test_overlapping_windows_catch_correlation_across_disjoint_boundary(self):
         rng = np.random.default_rng(6)
         matrix = rng.integers(0, 3, (200, 75)).astype(np.uint8)
