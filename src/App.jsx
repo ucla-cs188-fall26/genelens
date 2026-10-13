@@ -161,7 +161,7 @@ function Modal({ title, onClose, children }) {
           </button>
         </div>
         {children}
-        <WindowResize label={title} minWidth={280}/>
+        <WindowResize label={title} minWidth={280} horizontalAnchor="center" verticalAnchor="center"/>
       </section>
     </div>
   );

@@ -21,7 +21,7 @@ const descriptors=[
  {key:'dialog:annotations',label:'Project annotations',open:page=>menu(page,'Annotate','Search and manage annotations'),close:page=>page.getByRole('dialog',{name:'Project annotations',exact:true}).getByRole('button',{name:'Close dialog',exact:true}).click()},
 ];
 const control=(page,d)=>page.getByRole('button',{name:`Resize ${d.label}`,exact:true}),panel=(page,d)=>control(page,d).locator('..');
-async function resize(page,d){await control(page,d).focus();await control(page,d).press('ArrowLeft');await control(page,d).press('ArrowUp');}
+async function resize(page,d){await control(page,d).focus();await control(page,d).press('Shift+ArrowRight');await control(page,d).press('Shift+ArrowDown');await control(page,d).press('ArrowLeft');await control(page,d).press('ArrowUp');}
 async function assertSize(page,d,saved){await expect(control(page,d)).toBeVisible();await expect.poll(async()=>{const box=await panel(page,d).boundingBox();return Math.abs(box.width-saved.width)<2&&Math.abs(box.height-saved.height)<2;}).toBe(true);}
 for(const layout of ['studio','immersive'])for(const group of ['main','ancillary'])test(`${layout}: ${group} window width and height survive layout return and reload`,async({page})=>{
  test.setTimeout(120000);const f=await fixture(page,layout),windows=group==='main'?descriptors.slice(0,6):descriptors.slice(6),saved={};

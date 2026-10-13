@@ -43,3 +43,18 @@ Actual-hook mounted test1/1passed426.6291ms: five unrelated renders retain both
 setters, sequential updates read latest preferences, an old Studio completion
 cannot overwrite active Immersive, and metadata-only focus writes survive.
 Two affected source syntax checks passed without writing build artifacts.
+
+Growth/anchor follow-up (not browser-certified): initial source review found
+current-left-edge bounds can prevent restoring larger right-anchored context,
+centered dialogs and adaptively positioned lenses. Raw controls now accept
+explicit responsive horizontal/vertical anchors; context matches desktop dock
+CSS, dialogs remain centered, and lens positioning stays externally controlled
+(mobile bottom anchor preserved). Managed anchor overrides are released only
+when still owned by the raw control, before geometry is measured. The responsive
+flip regression uses bounds that actually depend on those inline styles, proving
+correct first-callback clamps rather than relying on a second observer.
+Raw mounted suite9/9passed360.5759ms, covering grown dimensions, narrow/expand,
+anchor transitions, captured drag signs, center resize, external position retention
+and parent subscription rebinding. Parent-only rebind is reusable coverage, not
+proof of a previously observed normal-UI overflow. Browser cases now grow then
+shrink before storing sizes; all six still UNEXECUTED. Syntax checks5/5pass.

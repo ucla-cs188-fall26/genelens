@@ -12,5 +12,5 @@ export default function AnchoredSequenceLens({store,scope,sceneRef,children}){
   measure();if(typeof ResizeObserver==='undefined')return;
   const observer=new ResizeObserver(measure);observer.observe(node);observer.observe(scene);return()=>observer.disconnect();
  },[sceneRef]);
- return <section ref={panel} className="scene-sequence-lens" aria-label="Local sequence lens" style={lensAnchorStyle(anchor,dimensions?.sceneWidth??sceneRef.current?.clientWidth,dimensions?.sceneHeight??sceneRef.current?.clientHeight,dimensions)}><WindowResize label="sequence lens" minWidth={280} minHeight={120} anchoredBottom={dimensions?.mobile??globalThis.window?.innerWidth<=760}/>{children}</section>;
+ return <section ref={panel} className="scene-sequence-lens" aria-label="Local sequence lens" style={lensAnchorStyle(anchor,dimensions?.sceneWidth??sceneRef.current?.clientWidth,dimensions?.sceneHeight??sceneRef.current?.clientHeight,dimensions)}><WindowResize label="sequence lens" minWidth={280} minHeight={120} horizontalAnchor="adaptive" verticalAnchor={(dimensions?.mobile??globalThis.window?.innerWidth<=760)?'bottom':'adaptive'} anchoredBottom={dimensions?.mobile??globalThis.window?.innerWidth<=760}/>{children}</section>;
 }

@@ -5,6 +5,9 @@ import { TRACK_COLORS } from "./SequenceTracks.jsx";
 import { isSignalTrack } from "./track-projection.js";
 import {evidenceDisplayStatus,emptyEvidenceMessage} from '../shared/evidence-display-status.js';
 
+// Match the responsive CSS anchor, evaluated again during restoration/resize.
+const contextHorizontalAnchor=panel=>window.innerWidth>=900&&panel?.closest?.('.scene-with-dock')?'right':'left';
+
 /** Visible metadata context; absence is not interpreted as a negative assay. */
 export default function GenomeContext({ state, view, data, level, overview, loadingOverview, onTracks }) {
   const minimum = view.center - view.span / 2, maximum = view.center + view.span / 2;
@@ -14,7 +17,7 @@ export default function GenomeContext({ state, view, data, level, overview, load
   const geneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))].slice(0, 5);
   return <details className="genome-context">
     <summary><Layers size={12} /> <span className="genome-context-label">GENOMIC CONTEXT</span><ChevronDown size={12} /></summary>
-    <WindowResize label="genomic context" minWidth={200} minHeight={120}/>
+    <WindowResize label="genomic context" minWidth={200} minHeight={120} horizontalAnchor={contextHorizontalAnchor}/>
     <div className="genome-context-body">
       {state.sourceManifest&&<div className="context-source" aria-label="Reference source provenance">
         <strong>{state.sourceManifest.representation||'Schematic'} · {state.sourceManifest.organism||state.genome} · {state.sourceManifest.assemblyName||state.genome}</strong>
