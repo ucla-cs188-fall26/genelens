@@ -1,0 +1,27 @@
+AUT13 motif provenance and overlapping profile presentation
+
+The active collection now displays its identifier, version, taxon, declared
+source, scanner version and sequence scope independently of scan completion.
+Imported collection versions are no longer concealed by an arbitrary label.
+
+Listed motif predictions are grouped into connected half-open interval overlap
+loci. Transitive overlaps belong to one group; touching intervals remain
+separate. Every original hit object is retained, with profile/version, strand,
+raw scores, p-value and adjusted p-value available for inspection and individual
+selection or annotation. Grouping is presentation only and changes neither the
+scanner output nor statistical family. Opposite strands already grouped by
+the scanner remain one original model/position prediction.
+
+The original count in the Motifs summary is explicitly labeled model/position
+predictions. Connected overlap groups are not physical binding-site counts.
+Capped output explicitly limits grouping to listed hits: omitted predictions
+may overlap or connect visible groups. Group and within-group pagination bounds
+initial rendering without discarding predictions.
+
+Focused helper/scanner/automatic-analysis checks: 30/30 passed, 214.9316 ms.
+AutomaticAnalysis JSX parsing and browser-file syntax parsing passed.
+Two normal UI browser cases were authored in v4-automatic.spec.js using actual
+profile import and real local worker scans in both layouts. They assert version,
+taxon/source/scope, expected 10 predictions in two groups, retained profile
+identifiers/versions, raw log2 score and conservative significance family.
+Execution remains with the sole browser owner; no browser pass is claimed here.

@@ -1,9 +1,33 @@
-import React,{useLayoutEffect,useRef} from 'react';
+import React,{useLayoutEffect,useRef,useMemo,useCallback} from 'react';
+import {useFrame,useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
+import {atlasGeneDensity} from '../shared/atlas-gene-density.js';
 
 function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,chromosome}){
   const mesh=useRef();
+  const density=useRef(),densitySignature=useRef(null),{camera,size}=useThree();
+  const summaries=useMemo(()=>atlasGeneDensity(overview),[overview]);
+  const updateDensity=useCallback(()=>{
+    if(!density.current)return;
+    const signature=[size.height,...camera.matrixWorldInverse.elements,height,radius].join(',');
+    if(densitySignature.current===signature)return;densitySignature.current=signature;
+    const transform=new THREE.Object3D(),color=new THREE.Color(),world=new THREE.Vector3();
+    summaries.forEach((summary,index)=>{
+      const y=height/2-(summary.start+summary.end)/2/overview.size*height;
+      world.set(radius+.13,y,radius+.015).applyMatrix4(density.current.parent.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+      const pixelWorld=2*Math.abs(world.z)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,size.height);
+      transform.position.set(radius+.13,y,radius+.015);
+      // A summary marker has a readable screen footprint; its declared bounds
+      // remain the original bin, and exact individual gene bands stay unchanged.
+      transform.scale.set(Math.max(.1,pixelWorld*4),Math.max((summary.end-summary.start)/overview.size*height,pixelWorld*2),.025);transform.updateMatrix();
+      density.current.setMatrixAt(index,transform.matrix);
+      density.current.setColorAt(index,color.setHSL(.43,.65,.36+.25*summary.coverage));
+    });
+    density.current.instanceMatrix.needsUpdate=true;if(density.current.instanceColor)density.current.instanceColor.needsUpdate=true;density.current.computeBoundingSphere();
+  },[summaries,overview.size,height,radius,camera,size.height]);
+  useLayoutEffect(()=>{densitySignature.current=null;updateDensity();},[updateDensity]);
+  useFrame(updateDensity);
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D(),color=new THREE.Color();
     overview.genes.forEach((gene,index)=>{
@@ -16,11 +40,17 @@ function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,ch
     mesh.current.instanceMatrix.needsUpdate=true;if(mesh.current.instanceColor)mesh.current.instanceColor.needsUpdate=true;
     mesh.current.computeBoundingSphere();
   },[overview,height,radius]);
-  return <instancedMesh ref={mesh} args={[undefined,undefined,overview.genes.length]} userData={{diagnosticRole:'atlas-gene-region',trackId:overview.track?.id,recordIds:overview.genes.map(gene=>gene.name),pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0,anchorDepth:ATLAS_PINCH_DEPTH}}}
+  return <group><instancedMesh ref={mesh} args={[undefined,undefined,overview.genes.length]} userData={{diagnosticRole:'atlas-gene-region',trackId:overview.track?.id,recordIds:overview.genes.map(gene=>gene.name),pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0,anchorDepth:ATLAS_PINCH_DEPTH}}}
     onPointerOver={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];if(gene)onHover({...gene,kind:'Gene region',chrom:overview.chrom,genome:overview.genome,description:`${overview.track?.label||'Gene annotation'} · gene identity colors, not expression. ${overview.truncated?'Partial annotation; unobserved regions are unknown.':''}`});}}
     onPointerOut={()=>onHover(null)}
     onClick={event=>{event.stopPropagation();const gene=overview.genes[event.instanceId];onHover(null);if(event.ctrlKey)onChromosome(chromosome);else if(gene)onSelect?.({...gene,kind:'genes',chrom:overview.chrom,genome:overview.genome},{world:event.point.toArray()});}}>
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial roughness={.45}/>
-  </instancedMesh>;
+  </instancedMesh>
+  {summaries.length>0&&<instancedMesh ref={density} args={[undefined,undefined,summaries.length]} userData={{diagnosticRole:'atlas-gene-density-summary',trackId:overview.track?.id,recordIds:summaries.map(summary=>summary.id),pinchChromosome:{name:chromosome.name,size:chromosome.size,height,axisCenter:0,anchorDepth:ATLAS_PINCH_DEPTH}}}
+    onPointerOver={event=>{event.stopPropagation();const summary=summaries[event.instanceId];if(summary)onHover(summary);}}
+    onPointerOut={()=>onHover(null)}
+    onClick={event=>{event.stopPropagation();onHover(null);const summary=summaries[event.instanceId];if(event.ctrlKey)onChromosome(chromosome);else if(summary)onSelect?.(summary,{world:event.point.toArray(),candidates:[...new Set(event.intersections.filter(hit=>hit.object===event.object).map(hit=>hit.instanceId))].map(index=>summaries[index]).filter(Boolean)});}}>
+    <boxGeometry args={[1,1,1]}/><meshBasicMaterial/>
+  </instancedMesh>}</group>;
 }
 export default React.memo(AtlasGeneBands);

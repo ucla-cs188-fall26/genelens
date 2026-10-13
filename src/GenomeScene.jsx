@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
 import {useCommittedEvent} from './use-committed-event.js';
+import {evidenceLanePage} from '../shared/evidence-lane-pages.js';
 import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from '../shared/automatic-scene-gate.js';
@@ -99,18 +100,28 @@ function CollapsedEvidenceLabel({track}){const element=useAutomaticDOMGate(track
 function CollapsedEvidenceOption({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <option ref={element} value={track.id}>{track.label||track.id}</option>;}
 function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const [pinned,setPinned]=useState([]);
+  const [navigation,setNavigation]=useState({page:0,selectedTrack:null});
+  const {camera}=useThree(),controls=useRef(),direction=useMemo(()=>new THREE.Vector3(),[]);
+  // Html still checks whether its world anchor is behind the camera. Keep only
+  // this screen control's anchor in front; never move the user's camera/data.
+  useFrame(()=>{if(!controls.current)return;camera.getWorldPosition(controls.current.position);controls.current.position.add(camera.getWorldDirection(direction));controls.current.parent?.worldToLocal(controls.current.position);controls.current.updateMatrixWorld();});
   const scaled=useMemo(()=>{
     // Automatic axes are independent. Explicit comparison commands persist
     // validated scaleLock values; matching names/units do not request sharing.
     return independentSignalScales(tracks);
   },[tracks]);
-  const active=scaled.find(track=>track.id===selectedFeature?.track);
-  const defaultTracks=(active?[active,...scaled.filter(track=>track!==active)]:scaled).slice(0,3);
-  const expanded=scaled.filter(track=>defaultTracks.includes(track)||pinned.includes(track.id)),collapsed=scaled.filter(track=>!expanded.includes(track));
+  const selectedTrack=selectedFeature?.track??null;
+  const page=evidenceLanePage(scaled,pinned,selectedTrack,navigation.selectedTrack===selectedTrack?navigation.page:0);
+  const expanded=page.visible,collapsed=scaled.filter(track=>!expanded.includes(track));
+  const go=index=>setNavigation({page:index,selectedTrack});
   return <group>
     {expanded.map((track,row)=><EvidenceLane key={track.id} track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>)}
-    {collapsed.length>0&&<Html position={[0,baseY-expanded.length*rowSpacing-.2,.7]} center><div className="scene-user">Additional layer summaries · {collapsed.map(track=><CollapsedEvidenceLabel key={track.id} track={track}/>)}<select aria-label="Expand summarized evidence layer" value="" onChange={event=>{const track=collapsed.find(track=>track.id===event.target.value);if(track&&automaticGateCurrent(track[AUTOMATIC_PRESENTATION_GATE]))setPinned(current=>[...current,event.target.value]);}}><option value="">Pin an additional expanded layer</option>{collapsed.map(track=><CollapsedEvidenceOption key={track.id} track={track}/>)}</select></div></Html>}
-    {pinned.length>0&&<Html position={[0,baseY-(expanded.length+1)*rowSpacing,.7]} center><button className="scene-user" onClick={()=>setPinned([])}>Reset to three expanded layers</button></Html>}
+    {(collapsed.length>0||pinned.length>0)&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div className="scene-user" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
+      <div role="status">{expanded.length} of {scaled.length} evidence layers shown in 3D · page {page.page+1} of {page.pageCount}</div>
+      <div><button aria-label="Previous 3D evidence layers" disabled={page.page===0} onClick={()=>go(page.page-1)}>Previous</button> <button aria-label="Next 3D evidence layers" disabled={page.page===page.pageCount-1} onClick={()=>go(page.page+1)}>Next</button></div>
+      {collapsed.length>0&&<><select aria-label="Expand summarized evidence layer" value="" onChange={event=>{const track=collapsed.find(track=>track.id===event.target.value);if(track&&automaticGateCurrent(track[AUTOMATIC_PRESENTATION_GATE])){setPinned(current=>[...current.filter(id=>id!==track.id),track.id]);go(0);}}}><option value="">Pin a layer on the first page</option>{collapsed.map(track=><CollapsedEvidenceOption key={track.id} track={track}/>)}</select><details><summary>{collapsed.length} additional layer summaries</summary>{collapsed.map(track=><CollapsedEvidenceLabel key={track.id} track={track}/>)}</details></>}
+      {pinned.length>0&&<button onClick={()=>{setPinned([]);go(0);}}>Reset to three expanded layers</button>}
+    </div></Html></group>}
   </group>;
 }
 function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,peers=[],strand="+"}){
@@ -313,30 +324,44 @@ function TrackInstances(props) {
 }
 const MemoTrackInstances=React.memo(TrackInstancesContent);
 function TrackInstancesContent({ track, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
-  const mesh=useRef();
+  const mesh=useRef(),minimumScale=useRef(null);
+  const camera=useThree(state=>state.camera),size=useThree(state=>state.size);
+  const pixelScale=useCallback(()=>{
+    if(!track.signal||!mesh.current?.parent)return .018;
+    const a=new THREE.Vector3(0,baseY-row*rowSpacing,0),b=a.clone().add(new THREE.Vector3(0,1,0));
+    mesh.current.parent.updateWorldMatrix(true,false);
+    camera.updateMatrixWorld();
+    a.applyMatrix4(mesh.current.parent.matrixWorld).project(camera);b.applyMatrix4(mesh.current.parent.matrixWorld).project(camera);
+    const pixels=Math.hypot((b.x-a.x)*size.width/2,(b.y-a.y)*size.height/2);
+    return Number.isFinite(pixels)&&pixels>0?Math.max(.018,2/(pixels*.4)):.018;
+  },[track.signal,camera,size.width,size.height,baseY,row,rowSpacing]);
   const gate=track[AUTOMATIC_PRESENTATION_GATE],raycast=useMemo(()=>guardAutomaticRaycast(gate,THREE.InstancedMesh.prototype.raycast),[gate]);
   useAutomaticSceneGate(gate,mesh);
-  useLayoutEffect(()=>{
+  const updateInstances=useCallback(()=>{
+    const minimum=pixelScale();minimumScale.current=minimum;
     const transform=new THREE.Object3D();
     for(const [index,feature] of track.features.entries()){
       const start=Math.max(min,feature.start),end=Math.min(max,feature.end);
       const normalized=track.signal?normalizedSignal(feature.value,track.maximum,track):1;
       const missing=normalized===null||!Number.isFinite(normalized);
-      transform.position.set((((start+end)/2-center)/span)*22,baseY-row*rowSpacing+(track.signal&&!missing?normalized*.2:0),0);
-      transform.scale.set(Math.max(.04,((end-start)/span)*22),missing?0:track.signal?Math.max(.018,Math.abs(normalized)):1,missing?0:1);
+      const height=track.signal?Math.max(minimum,Math.abs(normalized)):0;
+      transform.position.set((((start+end)/2-center)/span)*22,baseY-row*rowSpacing+(track.signal&&!missing?Math.sign(normalized)*height*.2:0),0);
+      transform.scale.set(Math.max(.04,((end-start)/span)*22),missing?0:track.signal?height:1,missing?0:1);
       transform.updateMatrix();mesh.current.setMatrixAt(index,transform.matrix);
     }
     mesh.current.count=track.features.length;
     mesh.current.instanceMatrix.needsUpdate=true;
     mesh.current.computeBoundingSphere();
-  },[track.features,track.signal,track.maximum,track.scaleLock,row,min,max,center,span,baseY,rowSpacing]);
+  },[track.features,track.signal,track.maximum,track.scaleLock,row,min,max,center,span,baseY,rowSpacing,pixelScale]);
+  useLayoutEffect(updateInstances,[updateInstances]);
+  useFrame(()=>{if(track.signal&&Math.abs(pixelScale()-(minimumScale.current??0))>1e-6)updateInstances();});
   return <group>
     {track.signal&&<Line points={[[-11,baseY-row*rowSpacing,0],[11,baseY-row*rowSpacing,0]]} color="#72828c" lineWidth={1}/>}
     <instancedMesh ref={mesh} raycast={raycast} args={[undefined,undefined,160]} userData={{genomicTarget:'evidence',trackId:track.id,recordIds:track.features.map(feature=>feature.id)}}
     onPointerOver={event=>{
       if(!automaticGateCurrent(gate))return;
       event.stopPropagation();const feature=track.features[event.instanceId];
-      if(feature&&automaticGateCurrent(gate))onHover({...feature,kind:feature.kind||track.kind,track:track.id,trackLabel:track.label||track.id,source:track.source,units:track.units,signal:track.signal,description:feature.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})});
+      if(feature&&automaticGateCurrent(gate))onHover({...feature,kind:feature.kind||track.kind,track:track.id,trackLabel:track.label||track.id,source:track.source,units:track.units,signal:track.signal,minimumSignalMarker:track.signal?2:undefined,description:feature.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})});
     }} onPointerOut={()=>{if(automaticGateCurrent(gate))onHover(null);}}
     onClick={event=>{
       if(!automaticGateCurrent(gate))return;
@@ -730,6 +755,7 @@ function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocu
       <Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} style={{pointerEvents:"none"}}>
         <div style={{position:"absolute",bottom:58,left:0,width:"100%",padding:"0 10px",boxSizing:"border-box",textAlign:"center",color:"#a5b0bb",fontSize:12}}>
         Reference chromosome atlas · lengths scaled to bp · not physical folding
+        <br/>Side markers: observed gene coverage summaries · exact bands: gene spans
         <br/><span style={{display:"block",textAlign:"center",marginTop:5,fontSize:12,opacity:.85}}>
           {cs.length} of {chromosomes.length} reference sequences shown{primary.length&&primary.length<chromosomes.length?" · underscore-named sequences omitted":""} · Click to inspect · Ctrl-click to open
         </span>

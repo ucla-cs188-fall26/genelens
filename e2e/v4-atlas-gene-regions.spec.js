@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction,replay} from '../shared/model.js';
 
 const chromosomes=[1,2,3,4].map(number=>({name:`chr${number}`,size:10000000}));
-async function fixture(page,layout){
+async function fixture(page,layout,shortGenes=false){
  const user={id:'atlas-gene-user',name:'Atlas gene tester',color:'#66dfb1'};
  const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,sequence:'ACGT'.repeat(30),reference:'ACGT'.repeat(30),source:'UCSC'};
  initial.view={...initial.view,center:5000000,span:20000000,sceneLevel:'genome',dockOpen:false,camera:null};
@@ -19,7 +19,7 @@ async function fixture(page,layout){
   else if(path.endsWith('/chromosome-overview')){
    const chrom=url.searchParams.get('chrom');requests.push(chrom);await gate;
    if(chrom==='chr3')return route.fulfill({status:503,json:{error:'Fixture annotation provider unavailable'}});
-   data={genome:'hg38',chrom,size:10000000,track:{id:'fixtureGenes',label:'Synthetic annotation fixture'},genes:chrom==='chr4'?[]:[{name:`FIXTURE_${chrom}`,start:3000000,end:7000000,strand:'+'}],bins:[],truncated:chrom==='chr1',warnings:chrom==='chr1'?['Partial fixture annotation']:[]};
+   data={genome:'hg38',chrom,size:10000000,track:{id:'fixtureGenes',label:'Synthetic annotation fixture'},genes:chrom==='chr4'?[]:[{name:`FIXTURE_${chrom}`,start:shortGenes?4000000:3000000,end:shortGenes?4010000:7000000,strand:'+'}],bins:[],truncated:chrom==='chr1',warnings:chrom==='chr1'?['Partial fixture annotation']:[]};
   }else if(path.endsWith('/events')){
    const body=route.request().postDataJSON(),event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
    work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};
@@ -63,4 +63,32 @@ for(const layout of ['studio','immersive'])for(const navigation of ['ctrl-click'
  await expect.poll(()=>work.state.view.sceneLevel).toBe('chromosome');
  expect(work.events.filter(event=>event.type==='browse')).toHaveLength(1);
  expect(requests.slice(0,4).sort()).toEqual(['chr1','chr2','chr3','chr4']);expect(errors).toEqual([]);
+});
+
+for(const layout of ['studio','immersive'])test(`${layout} realistic 10kb atlas genes have visible inspectable density summaries`,async({page})=>{
+ const {work,errors}=await fixture(page,layout,true),canvas=page.locator('.scene canvas');
+ const summaryCenter=(3984375+4062500)/2,y=1.5-summaryCenter/10000000*3;
+ let snapshot;await expect.poll(async()=>{
+  snapshot=await canvas.evaluate((node,point)=>{const detail={point,inspectGeometry:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return detail.snapshot;},[-6.63,y,.255]);
+  return snapshot.geometry.hits[0]?.diagnosticRole;
+ }).toBe('atlas-gene-density-summary');
+ expect(snapshot.geometry.hits[0]).toMatchObject({instanceId:0,trackId:'fixtureGenes',recordId:'atlas-density:chr2:3984375:4062500'});
+ const bounds=await canvas.boundingBox(),point={x:bounds.x+(snapshot.projected[0]+1)*bounds.width/2,y:bounds.y+(1-snapshot.projected[1])*bounds.height/2};
+ // Native rendered screenshot proves an observed summary remains visible;
+ // raycast metadata alone would also pass for a subpixel invisible interval.
+ const screenshot=await page.screenshot({scale:'css'});
+ const pixels=await page.evaluate(async({base64,point})=>{
+  const image=await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+  const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+  const context=canvas.getContext('2d');context.drawImage(image,0,0);image.close();
+  return [-1,0,1].map(offset=>Array.from(context.getImageData(Math.round(point.x),Math.round(point.y)+offset,1,1).data));
+ },{base64:screenshot.toString('base64'),point});
+ expect(pixels.filter(([red,green,blue])=>green>red*1.2&&green>blue*1.05&&green>80).length).toBeGreaterThanOrEqual(2);
+ await page.mouse.move(point.x,point.y);const tooltip=page.getByRole('tooltip');
+ await expect(tooltip).toContainText('1 observed gene · 12.8% covered');
+ await expect(tooltip).toContainText('Coordinate-bin summary, not an individual gene interval');
+ await expect(tooltip).toContainText('FIXTURE_chr2');
+ await page.mouse.click(point.x,point.y);
+ const card=page.getByRole('article',{name:'Anchored feature details'});await expect(card).toContainText('1 observed gene · 12.8% covered');
+ expect(work.events.some(event=>event.type==='browse'||event.type==='load')).toBe(false);expect(work.state.view.sceneLevel).toBe('genome');expect(errors).toEqual([]);
 });

@@ -11,11 +11,13 @@ import {createAutomaticPublisher} from '../shared/automatic-presentation.js';
 import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const source=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
-const track=source.slice(source.indexOf('function TrackInstances('),source.indexOf('function TranscriptInstances(')).replace('const mesh=useRef();','counts.track++;const mesh=useRef();');
+const track=source.slice(source.indexOf('function TrackInstances('),source.indexOf('function TranscriptInstances(')).replace('const mesh=useRef(),minimumScale=useRef(null);','counts.track++;const mesh=useRef(),minimumScale=useRef(null);');
+assert.ok(track.includes('counts.track++;'),'production render counter was inserted');
 const gene=source.slice(source.indexOf('function GeneSpanMarker('),source.indexOf('function Molecule(')).replace('const start=Math.max','counts.gene++;const start=Math.max');
 // Exact production component bodies with test-only render counters. GPU draws,
 // Drei labels/lines and nested transcript batches are not measured here.
-const component=`import React,{useRef,useLayoutEffect,useMemo} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+const component=`import React,{useRef,useLayoutEffect,useMemo,useCallback} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+import {useThree,useFrame} from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {normalizedSignal} from ${JSON.stringify(new URL('../src/track-projection.js',import.meta.url).href)};
 import {primerPresentationColor} from ${JSON.stringify(new URL('../shared/primer-pair-selection.js',import.meta.url).href)};

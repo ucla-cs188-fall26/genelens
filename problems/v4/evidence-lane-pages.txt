@@ -1,0 +1,20 @@
+Evidence lane visibility
+
+At most three source lanes now mount at once. Screen-space controls expose every
+remaining source through Previous/Next and the existing pin-layer dropdown.
+The status states exact shown/available source counts and page count. Selecting a
+source prioritizes it; newest pinned sources follow. Pin and reset return to the
+first page, with all source and record objects retained. Summaries contain every
+nonvisible source's observed count. Camera position is never changed.
+
+The HTML control's anchor stays in front of the camera because Drei otherwise
+hides DOM behind the camera even with custom screen positioning. Its calculated
+screen position is constant; data geometry and the user's camera stay untouched.
+
+Two focused Node tests passed. Added two browser cases visiting all 13 sources,
+repeatedly pinning more than three, resetting, checking screen bounds and exact
+unchanged document state. Browser execution belongs to root integration.
+
+The prior automatic-scene lifecycle test assumes a fourth simultaneous lane adds
+subscriptions. Its subscriber-return/real-guide preflight checks need adapting
+to bounded lane replacement; the existing pin/reset accessible labels are kept.

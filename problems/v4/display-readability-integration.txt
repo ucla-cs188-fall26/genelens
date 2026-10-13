@@ -1,0 +1,31 @@
+Display readiness integration after verifiedf593c45
+
+Atlas: source-derived coordinate-bin gene summaries alongside exact named spans,
+readable density markers with counts/coverage/member intervals and partial labels.
+Short10kb gene browser fixtures authored to test actual screenshot pixels and
+summary raycast/hover; summary kind distinct from individual gene interval.
+
+Motifs: active collection id/version/taxon/source/scanner/scope explicit while
+pending and ready; connected half-open overlap groups retain original hits/profile
+versions/scores/significance and per-hit annotation. Counts remain model predictions,
+not measured binding. Output cap/group completeness remains visible.
+
+Signals: camera/viewport-relative minimum2pixel observed marks, signed nonzero
+markers start at baseline; truezero centered on baseline; missing remains absent.
+Original measurements untouched. Markers refresh on camera/size changes without
+continuous rendering. Existing memo/owner/freshness guards preserved. Tooltip names
+minimum marker policy. Mounted production tests verify zero/low/missing pixels,
+baseline/value integrity and unchanged selection geometry/render isolation.
+
+Evidence lanes: at most3expanded lanes, complete source paging/selection/pin/reset,
+explicit3ofN counts, reachable screen-space controls; all sources stay inspectable,
+camera unaffected. Existing fourth-expanded-lane subscriber-count assumption needs
+review against new boundedpresentation, retaining realguidehover and zero-return
+lifecycle requirements; no lifecycle pass claimed from previous runtime.
+
+Initial fullunit run944/947 failed because extracted TrackInstances test harness
+lacked new rendererhooks; imports/counter insertion updated without weakening
+assertions. Test then revealed one extra render from whole-root subscription;
+production camera/size selectors fix it. Final fullNode947/947 pass5525.1975ms,
+build7.87s passes assets index-DHIdAh2v / GenomeScene-yH1egxOB.
+Browser validation pending; no AC42/finalcensus/usability/external acceptance claim.

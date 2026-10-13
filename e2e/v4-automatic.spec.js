@@ -33,6 +33,23 @@ async function fixture(page,{delayEdit=false,sequence='GAATTC'+'C'.repeat(54)}={
 const panel=page=>page.getByRole('region',{name:'Automatic local analysis'});
 async function openAutomatic(page){await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();await expect(panel(page)).toBeVisible();}
 
+for(const layout of ['Studio','Immersive'])test(`${layout}: imported motif provenance and connected overlap groups preserve individual prediction scores`,async({page})=>{
+  const sequence='AAAANAAA',collection={id:'synthetic-overlaps',version:'release-7',taxon:'Synthetic test only',source:'Declared browser fixture, not measured binding',motifs:['Pone','Ptwo'].map((id,index)=>({id,version:String(index+3),pfm:{A:[9,9],C:[0,0],G:[0,0],T:[0,0]},threshold:2}))};
+  const {work,errors,scientificRequests}=await fixture(page,{sequence});
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();await openAutomatic(page);
+  const context=panel(page);await context.locator('summary').filter({hasText:'Import versioned profile collection'}).click();
+  await context.getByLabel('Profile collection file').setInputFiles({name:'synthetic-overlaps.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(collection))});
+  const provenance=context.getByRole('region',{name:'Active motif collection provenance',exact:true});await expect(provenance).toContainText('Collection synthetic-overlaps · version release-7 · taxon Synthetic test only');await expect(provenance).toContainText(collection.source);await expect(provenance).toContainText('biolens-profile-dp-2');await expect(provenance).toContainText('Whole working sequence and immutable baseline');
+  await expect(context.getByText(/Motifs · 10 sites/)).toBeVisible();
+  const groups=context.getByRole('region',{name:'Grouped motif predictions',exact:true});await expect(groups).toContainText('10 listed model/position predictions in 2 connected overlap groups.');await expect(groups).toContainText('20 evaluated profile/position/strand tests.');
+  await expect(groups.locator('summary').filter({hasText:'Overlap [0, 4) · 6 predictions · 2 profiles'})).toHaveCount(1);await expect(groups.locator('summary').filter({hasText:'Overlap [5, 8) · 4 predictions · 2 profiles'})).toHaveCount(1);
+  await expect(groups.getByRole('button',{name:/^Pone: /})).toHaveCount(5);await expect(groups.getByRole('button',{name:/^Ptwo: /})).toHaveCount(5);
+  await expect(groups.getByRole('button',{name:/^Pone: \[0, 2\)/})).toContainText('scored profile · profile version 3 · log2-odds 3.78');
+  const evidence=groups.locator('li').first().locator('details');await evidence.locator('summary').click();
+  const raw=JSON.parse(await evidence.locator('pre').textContent());expect(raw.name).toBe('Pone');expect(raw.profileVersion).toBe('3');expect(raw.type).toBe('profile-log-odds');expect(raw.strand).toBe('+');expect(raw.score).toBeCloseTo(2*Math.log2(.925/.25),10);expect(raw.pValue).toBeCloseTo(.0625,10);expect(raw.adjustedPValue).toBe(1);expect(raw.strandScores).toHaveLength(1);expect(raw.strandScores[0].score).toBe(raw.score);
+  expect(work.state.sequence).toBe(sequence);expect(work.events.filter(event=>['edit','analysis','research','annotation'].includes(event.type))).toEqual([]);expect(scientificRequests).toEqual([]);expect(errors).toEqual([]);
+});
+
 for(const layout of ['Studio','Immersive'])test(`${layout}: JASPAR profile removal and re-enable restore exact model scope and scientific output`,async({page})=>{
   // Real worker and pinned profiles; only workspace transport is the shared fixture.
   const sequence='CCACGTGC'+'C'.repeat(52),profileIds=JASPAR_PRESET.map(model=>model.id).sort();

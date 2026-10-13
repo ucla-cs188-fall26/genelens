@@ -26,6 +26,7 @@ export default function SceneTooltip({feature,chrom,sceneRef,pointerRef}) {
     <span>{feature.trackLabel||feature.kind}</span><strong>{feature.name||feature.label||feature.id||'Evidence record'}</strong>
     {Number.isFinite(feature.start)&&Number.isFinite(feature.end)&&<small>{feature.chrom||feature.anchor?.contig||chrom}:{(feature.start+1).toLocaleString()}–{feature.end.toLocaleString()}{['+','-'].includes(feature.strand)?` · ${feature.strand} strand`:''}</small>}
     {(feature.signal||Object.hasOwn(feature,'value'))&&<small>Value: {feature.value==null?'Unavailable':String(feature.value)}{feature.units?` ${feature.units}`:''}</small>}
+    {feature.minimumSignalMarker&&<small>Small observed values use a minimum {feature.minimumSignalMarker}px marker; zero stays on the baseline.</small>}
     {feature.source&&<small>Source: {feature.source}</small>}
     {feature.description&&<small>{feature.description}</small>}
     <small>Click to inspect</small>
