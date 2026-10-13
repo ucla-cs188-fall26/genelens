@@ -1,0 +1,27 @@
+Frozenf593c45 browser6480 terminal0, snapshot6ab3007d27744237aad1d7c3ec63ff98,
+matchingDA5Is4UB/C2LWIeL2/DubSbmNP. Exact15cases across4files: ancestry2,
+atlasgenes4, originalresize1+extendedresize4, genome/chromosomepinch4. Everycase
+expectedpassed/exactlyonepassed attempt; errors/retries/skips/flaky/duplicates0.
+Root independently enumerated all statuses/identities. Duration35,430.257ms,
+15traces. Report test-results/v4-notes-f593c45-report.json. Owned process cleanup
+confirmed. Original71138fa20/23 and bdd1c359/11 failures remain preserved.
+
+Verified actual UI genotype/panel import+QC/preparation+layout/reload persistence,
+atlasgene hover/click/ctrl/wheel, exactpinchmapping, keyboard/pointer sizing,
+retainednativeeditor node/caret/draft and unchanged scientific document on resize.
+This is targeted coverage, not a full current-runtime census or AC42 acceptance.
+
+Fresh source audit found additional gaps requiring work despite these passes:
+1 Realistic10kb gene atlas spans on250Mb chr occupy~.005pixel; broadsynthetic
+  atlas fixture proves picking but not normal biological visibility. Add explicitly
+  labeled source-derived density/occupancy summaries alongside exact spans.
+2 AUT13 imported motif collection version/taxon/source not explicitly shown; separate
+  overlapping profile hits not grouped undercap. Add source metadata and immutable
+  overlap-locus groups retaining per-profile/raw-hit evidence/counts.
+3 Signal minimumheight .018*.4worldunits is roughlyhalfapixel at ordinarycamera;
+  zero/low observed values need readable pixelminimum marks with honest baseline,
+  while missing values remain unavailable and exact value/provenance unchanged.
+4 Unbounded pinned evidence rows extend below fixed sequencecontentExtent6; rows
+  index5+ can leave frustum, including controls. Need accessible viewport-safe
+  expanded-lane presentation without overriding manualcamera or losing tracks.
+Items1/2 delegated implementation;3/4 still implementation gaps. Full goal open.

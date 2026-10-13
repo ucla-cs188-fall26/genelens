@@ -9,7 +9,11 @@ Latest runtimef593c45 fixes imported ancestry sample/panel reload persistence an
 extends resizing to collection/history/advanced editor/lens/context windows. Lens
 position uses actual size; bottom anchoring and viewport/parent constraints retained.
 Node940/940 and build7.88s pass; index-DA5Is4UB/GenomeScene-C2LWIeL2.
-Browser validation pending. Priorbdd1c35 run9/11 passes atlas4/pinch4/resize1,
+Targeted browser6480 passes15/15 unique single attempts, root-audited errors/
+retries/skips/duplicates0. See notes-verified-f593c45.txt. Fresh source audit finds
+additional AUT13 motif overlap grouping/provenance and atlas/signal/expanded-lane
+readability gaps; these qualify earlier implementation/display claims until fixed.
+Priorbdd1c35 run9/11 passes atlas4/pinch4/resize1,
 but both ancestry cases failedreload; these failures motivated the persistencefix.
 See notes-followup-bdd1c35.txt. No final census or AC42 acceptance claimed.
 
