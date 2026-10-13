@@ -1,0 +1,32 @@
+CPU diagnostic27484 frozen4609ac8/df174253aff84313a72c81ef4caac2e9,
+Cr4i-q3x/CFfM5BTG, Intel IrisXeD3D11/Chrome156, forwardcompact/fallbackGET0.
+CPUonly, original40allobserved/completed/no censoring;16,298.332ms, terminal0,
+ownedprocesscleanup confirmed. Completeprofile2335nodes/6705samples/6705deltas,
+start217773913604/end217785396346us. Named markers14/12samples, consistent
+clockbounds narrow to3.135000467ms uncertainty. Report
+test-results/v4-typingcpu-Cr4i-q3x-4609ac8-report.json.
+
+Root independently ran attribute-event-cpu.mjs and mapped compiledcurrentcode.
+Aggregate10Studio typingwindows self sampleweights (certain/possible clock+8ms
+quantization membership, not function-time bounds): wasmhash14.83/14.83ms;
+ke.onmessage9.542/9.542; AppSC1.695/6.808; AutomaticAnalysis$2 5.204/5.204.
+Immersive onmessage8.836/8.836; App7.781/9.168; AutomaticAnalysis3.396/5.131.
+Program/idle/browsernative samples retained. These are aggregates across10inputs,
+not attribution of quietfirst80/88ms. Diagnostic typing56/48 is separate timing.
+
+Compiledindex279:64896 onmessage checks worker identity, calls recordWorkerPhase
+(disabled fastpath here) and queue.complete. LatestOnlyController.complete can
+publish accepted result AND drain latest queued task/postMessage. Selfcallback
+weights cannot all be assigned to React display. Compiled279:67182 is
+AutomaticAnalysis;279:112859 is App. No duplicate scientific publication proven.
+
+Sourcepriorityreview: worker publish's ordinary setCompleted schedules accepted
+binding and AutomaticAnalysis display before Appready transition. Committedfull
+baseline/currentrevision/canonicalpublication depend on that committed binding.
+Blindly deferring setCompleted or using olddeferred rows risks scientific freshness
+and stale annotation provenance. No such change authorized by measured evidence.
+
+Narrow source-proven avoidable work: per-hit closed rawscore details eagerly
+JSON.stringify and construct pre DOM. Lazy rawdisclosure can preserve exactcurrent
+hits/versions/scores/annotations while eliminating unrequested closed displaywork.
+Implementation delegated; no performance gain or AC42 acceptance claimed yet.
