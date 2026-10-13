@@ -1,0 +1,38 @@
+Frozen43f9649 full current-runtime browser census
+
+Runtime43f96492942098b8627a6ae7e3e6aec16b51bd36, not later documentation HEAD.
+Root Node1073/1073 passes7982.0797ms; matching build8.34s terminal0:
+index-B3lKRECf / GenomeScene-D1d1b_4F / OptimizationPanel-DcnY19ps.
+
+Preceding focused4 run51241 terminal0: original corrected context2 plus new
+invocation-race2 actual single passes, duration21976.64208984375ms. Root reran
+exact selected-discovery verifier:4unique/4manifest, missing0/extra0/duplicates0/
+reportErrors0. All4 trace ZIPs readable,412entries/invalid0. Real solver dispatch
+at B preserves verified original A through export and durable-ledger inspection;
+no duplicate execution, automatic annotation or retargeting. Original older
+census failures remain failures. Focused evidence does not imply full510 passes.
+Focused evidence root:
+D:\BioLens-Verification-Archive\captures\v4-invocation-B3lKRECf-43f9649
+
+Full evidence root:
+D:\BioLens-Verification-Archive\captures\v4-full-B3lKRECf-43f9649
+Reuses preceding independent immutable Dsnapshot/source+dist, not root sources.
+Actual full-discovery.json510unique/121files, errors0. Root independently compared
+all plan.json identities:510unique planned, missing0/extra0; all18 new cases
+included (file-choice14, foreign-source2, invocation-race2). Actual Playwright
+discovery remains authority; custom plan is not substituted as a manifest.
+
+21 fresh-server whole-file partitions:
+22/21/20/22/22/24/21/22/24/16/40/20/24/24/24/23/24/21/22/30/44.
+One attempt each, retries0/traceson, eight diagnostics off, functionalSwiftShader.
+Explicit rootvenv Python3.13.14/sklearn1.9.1, D:-only process-scoped temporary,
+data/report/trace/download roots and finally environment restoration. Shared root
+dependencies/venv stay unchanged; no recursive junction moves. D71.85GBpreflight.
+
+Initial authoritative live handle31445 part1server13028/launcher28716. Later
+same-handle poll confirms part1terminal22/22passes and part2fresh live1/21.
+No failures reported yet, but remaining488 cases are not promoted to passes.
+No restart or successor. Exact all-case/trace/cleanup audit required at terminal.
+
+This functional census cannot establish native latency, physical input, pilot,
+full AF3 inference or a validated personal ancestry model. Those gates stay open.
