@@ -1,0 +1,80 @@
+Full frozen CAL200 result: COMPLETE, NOT ACCEPTED, 2026-10-13
+
+ConditionalresourceGO prerequisites passed before launch: strengthened5/5
+protocol/gate/journalfixtures0.023s, including EXACTFOUR metrics for BOTH
+modelgenerated+CALdonormosaic × baseline/10%; no narrowmosaic-only acceptance.
+This supersedes evidence-v5's earlier two-metric gate description. No result
+edited to pass; corrected four-mode gate was in source BEFORE the full run.
+
+Executed immutablecandidate SAMEsession90846, no sourcechanges duringLIVE:
+python -B problems/v4/ancestry-mixture/prospective-calibration.py
+  D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3
+  D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/identity-grch37-attempt4-64markers.json
+  problems/v4/ancestry-mixture/prepared-panel-kinship-seed20261013-v2.json
+  problems/v4/ancestry-mixture/kinship-full23770-v1
+  problems/v4/ancestry-mixture/official-pedigree-v1
+  problems/v4/ancestry-mixture/prospective-calibration200-summary-v1.json
+  --execute-calibration200
+  --raw-evidence D:/BioLens-Verification-Archive/ancestry-mixture-calibration-20261013/prospective-calibration200-v1.jsonl
+
+Allsixprocess1-threadvars set only forrun/restored finally.20minbound checked
+between everycase/replicate. Rawjournal openedexclusive and flushed every
+replicate/completedcase; interrupted run cannot getprotocol-complete footer.
+Original40vectors/twomodes/0,.1,.25 frozen:240points,160positive×200=32,000
+bootstrapreplicates;80negativeQC. No omitted/replaced/cherrypickedcases.
+Actualscientific531.559777s(~8.86min), terminalexit0; no20minabort.
+Completion success is NOT calibration success or validationcertification.
+
+Independent audit (audit-calibration.py) actualexit0,.567111s:
+Exact240/240caseidentities+32,000/32,000replicateidentities,0duplicates/missing/
+extras. Records header1,positivecase-start160,replicate32,000,case-complete240,
+protocol-complete1. Footer binds actualsummaryhash, no missing final evidence.
+Rawjournal21,900,104bytes SHA256
+28d7d89b7f6cefc500d65d87ce228bf59b61c1ead76de056e4f94b4435e17849.
+SummarySHA256
+6e076808d0352f7534120b4fcdfc0dfad05f4eef8a660fcea2de6a62f9837170.
+Fullsolvercandidate sourcehashes/partition/frequencyhashes are in rawheader.
+Rawperreplicate retains status/reason/objective/dual-gap/iterations/message/
+rank/polishingsteps+seconds; not merely aggregatefailurecounts.
+
+Actualnumerical failures:
+6UNKNOWNpositivepoints.2,014failedbootstrapfits, ALL solvermessage
+'Positive directional derivative for linesearch'. Failed dual-gap range
+0..0.00018519508010683694. OriginalSLSQPsuccess requirement can reject a
+numericallysmall-gap point; don't 'repair' evidence by overwriting its status.
+Futureindependentconvexoptimizer may certify convergence with the SAME strict
+1e-7dual-gap/feasibility/maxbudget gates, not requireSLSQPsuccess or weakenmath.
+
+Calibrationtarget result FALSE, validatedModel FALSE, finalTestEvaluated FALSE.
+Eachfourmode has40cases andallPositiveCasesAssessable=false.
+Operational95%marginalcoverage (failedinterval counts false, not dropped):
+MODELbaseline [.2,.225,.225,.125,.15]
+MODEL10% [.3,.3,.275,.2,.25]
+MOSAICbaseline [.3,.125,.275,.175,.325]
+MOSAIC10% [.375,.2,.35,.2,.3].
+FullpopulationMAEs are null whenpositivecases unassessable, not falselyaveraged
+over a favorable subset.80negativeQC cases areUNKNOWN; degeneracyfixtureUNKNOWN.
+
+Separate conditional diagnostic (NOT acceptance, all missingness retained):
+Optimizedpoints MODELbaseline38/40,MODEL10%39/40,MOSAICbaseline38/40,
+MOSAIC10%39/40. Validintervals9/40,12/40,14/40,16/40 respectively.
+Conditionaloptimizedpoint MAEs AFR/AMR/EAS/EUR/SAS:
+MODELbaseline [.01489,.03372,.02160,.04244,.03307]
+MODEL10% [.01615,.03332,.02434,.04289,.03689]
+MOSAICbaseline [.02529,.06343,.03211,.04855,.04582]
+MOSAIC10% [.02350,.06551,.03452,.05582,.04663].
+Even this explicitlyconditional subset shows AMR errors aboveapproved.05,
+and10%EUR .05582. Numericalrepairalone does not establish statisticaladequacy.
+Conditionalvalidinterval AMRcoverage MOSAICbaseline5/14=.35714,10%8/16=.5;
+EURcoverage7/14=.5 and8/16=.5. Do NOT dropfailedintervals toclaimtheseconditional
+results are acceptable: .90 target remains unchanged and fullresultfailed.
+
+Next authorized implementation boundary:
+Separate independentlynamed convexactive-setNewton/simplex candidate, analytic
+Hessian, feasiblelinebounds/monotoneobjective, exactK2/3oracles/strict1e-7KKT.
+Boundedworstfailedcase comparison before ANYnew32k rerun; originalcandidate
+and allits counterexamples retained. Statisticalbias/undercoverage, modernAMR
+composite interpretation, sparseLDselectedmarker ascertainment and OOD protocol
+remain separate problems. No automaticK4change/thresholdrelaxation/TESTtuning.
+No unvalidatedpercent UI, rootartifactbundle, nativeperformanceclaim or goal
+completion. FinalTEST remains unused until calibration/protocol accepted.

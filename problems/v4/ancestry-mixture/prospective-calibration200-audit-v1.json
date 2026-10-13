@@ -1,0 +1,121 @@
+{
+  "schema": "biolens-mixture-calibration-audit/1",
+  "rawSha256": "28d7d89b7f6cefc500d65d87ce228bf59b61c1ead76de056e4f94b4435e17849",
+  "rawBytes": 21900104,
+  "summarySha256": "6e076808d0352f7534120b4fcdfc0dfad05f4eef8a660fcea2de6a62f9837170",
+  "recordCounts": {
+    "protocol-start": 1,
+    "case-start": 160,
+    "replicate": 32000,
+    "case-complete": 240,
+    "protocol-complete": 1
+  },
+  "exactCaseIdentities": 240,
+  "exactReplicateIdentities": 32000,
+  "duplicateMissingExtraIdentities": 0,
+  "unknownPositivePoints": 6,
+  "bootstrapFailureReasons": {
+    "solver-convergence-or-kkt-failure": 2014
+  },
+  "bootstrapFailureMessages": {
+    "Positive directional derivative for linesearch": 2014
+  },
+  "failedGapMinimumMaximum": [
+    0.0,
+    0.00018519508010683694
+  ],
+  "diagnostics": [
+    {
+      "mode": "model-generated",
+      "dropout": 0,
+      "allCases": 40,
+      "optimizedPoints": 38,
+      "validIntervals": 9,
+      "conditionalOptimizedPointMae": [
+        0.014886800541064522,
+        0.03372304686389157,
+        0.021601086824377776,
+        0.04244242732734587,
+        0.033071979722032636
+      ],
+      "conditionalValidIntervalCoverage": [
+        0.8888888888888888,
+        1.0,
+        1.0,
+        0.5555555555555556,
+        0.6666666666666666
+      ],
+      "interpretation": "Diagnostic conditioning only; excluded UNKNOWN/failed intervals prevent acceptance, not ignored"
+    },
+    {
+      "mode": "model-generated",
+      "dropout": 0.1,
+      "allCases": 40,
+      "optimizedPoints": 39,
+      "validIntervals": 12,
+      "conditionalOptimizedPointMae": [
+        0.01614587794014887,
+        0.033322209666455764,
+        0.02434471575840803,
+        0.04288754333681927,
+        0.03689062368620209
+      ],
+      "conditionalValidIntervalCoverage": [
+        1.0,
+        1.0,
+        0.9166666666666666,
+        0.6666666666666666,
+        0.8333333333333334
+      ],
+      "interpretation": "Diagnostic conditioning only; excluded UNKNOWN/failed intervals prevent acceptance, not ignored"
+    },
+    {
+      "mode": "calibration-donor-mosaic",
+      "dropout": 0,
+      "allCases": 40,
+      "optimizedPoints": 38,
+      "validIntervals": 14,
+      "conditionalOptimizedPointMae": [
+        0.02529036538690137,
+        0.06342921689791763,
+        0.03210638135580097,
+        0.04854596612816153,
+        0.04582047645227795
+      ],
+      "conditionalValidIntervalCoverage": [
+        0.8571428571428571,
+        0.35714285714285715,
+        0.7857142857142857,
+        0.5,
+        0.9285714285714286
+      ],
+      "interpretation": "Diagnostic conditioning only; excluded UNKNOWN/failed intervals prevent acceptance, not ignored"
+    },
+    {
+      "mode": "calibration-donor-mosaic",
+      "dropout": 0.1,
+      "allCases": 40,
+      "optimizedPoints": 39,
+      "validIntervals": 16,
+      "conditionalOptimizedPointMae": [
+        0.023504872044954828,
+        0.0655128708782333,
+        0.03451754249717809,
+        0.055824603073126915,
+        0.04662939863045838
+      ],
+      "conditionalValidIntervalCoverage": [
+        0.9375,
+        0.5,
+        0.875,
+        0.5,
+        0.75
+      ],
+      "interpretation": "Diagnostic conditioning only; excluded UNKNOWN/failed intervals prevent acceptance, not ignored"
+    }
+  ],
+  "calibrationTargetsMet": false,
+  "validatedModel": false,
+  "finalTestEvaluated": false,
+  "elapsedSeconds": 531.5597771999892
+}

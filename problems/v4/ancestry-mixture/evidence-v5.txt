@@ -1,0 +1,55 @@
+Full-component resource pilot and prospective gate, 2026-10-13
+
+Rootauthorized100replicatepilot only AFTER timinghold lifted; no execution
+during quietcapture, no200suite or finalTEST evaluation yet.
+Executedprospective-calibration.py with finalkinship-bound preparedpanelv2,
+verifiedreferenceidentity and completekinshiparray/sourcechain; newoutput
+resource-full-components10-v1.json, --resource-pilot-full-components10.
+Singlethread6processvars restored in finally, no evidence overwritten.
+Fivefrozenfullcomponentvectors, both modelgenerated and CALdiploidblockmosaic:
+10baselinecases×10reference/chromosomeblockreplicates=100replicates.
+All10points+100bootstrapfits converged under original1e-7dual-gap/feasibility;
+0UNKNOWNpoints,0replicatefailures. No TESTfrequency/donor/evaluation accesses.
+Actualscientificloop1.825337s, shell4.946423s exit0.
+100replicatetime mean.017268912s, min.012570200s, max.021574500s.
+Naive32,000replicateprojection552.605s(~9.2min) is not measuredfullbudget or
+walltimeguarantee; othercases/missingmasks may change cost.
+
+ActualfiveCALmosaiccase componentMAEs:
+AFR .04145009, AMR .07952801, EAS .04492993, EUR .06800242, SAS .04939881.
+Pilot10replicate95%marginalcoverage .8/.8/.8/.6/1.0.
+AMR/EUR pilotMAE exceedapproved.05; intervals not calibrated with10replicates,
+and5casecoverage cannot validate95%intervalcoverage. Report correctly retains
+calibrationTargetsMet=false/resourcePilotOnly=true/validatedModel=false.
+These counterexamples must survive fullvalidation, not be relabeledconfidence,
+discarded, or used to tune finalTEST. No basis/threshold changed for a pass.
+
+Prospective CAL-only code ready, NOTexecuted200:
+Exact40casegrid:5corners,30pairwise(.25/.5/.75),5fullcomponentvectors.
+Two datasetmodes, baseline/exacttotal10%positive and25%negative ->240pointcases.
+160positivecases×200jointreference/chrblockreplicates=32,000replicates.
+TRAINfrequencies/Jeffreys(.5,.5)/finalfamilyselection, CALdonors only,
+16retained-marker mosaicblocks/128retained-marker bootstrapblocks bounded by
+chromosome. FinalTEST is held aside and not used for threshold selection.
+PositivepointUNKNOWN/anyfailedbootstrap invalidates acceptance; unsuccessful
+replicates are not dropped to improve intervals.25%negative must beUNKNOWN.
+Numericalintervalcomparison tolerance1e-8 is declared, not statisticalwidening.
+NoCALsuccess would itself setvalidatedModel=true: finalheldoutcoverage and
+independentparity still required. No universalOOD/clinicalclaim follows.
+
+Rootreview strengthened acceptancegate BEFORE fullrun:
+Exactunique240caseidentities required, exact two metricmode+dropoutidentities;
+eachmetricvector exactly5 finite literalnumericvalues within[0,1], boolrejected.
+allPositiveCasesAssessable literaltrue only;200replicates literalint only;
+proper listofreplicatefailures must beempty; degenerateUNKNOWN explicitnull
+coefficients. Thresholdsunchanged MAE<=.05/95%marginalcoverage>=.90.
+Negativefixtures catchcaseomission/duplicateconditions, modelpointUNKNOWN,
+failedreplicate, floatreplicatecount, NaN/Inf/outofbounds/boolat EVERY vector
+position, omitted/wrong-lengthvectors, nonboolassessable, missing/fabricated
+degeneratecoefficients. Actual3/3prospectivepurefixturespass0.003s,
+shell.322004s. They testgate logic, not generate acceptedscientificresults.
+
+Nativecapture residualfailure is separate; no ancestryCPUtest is latency
+acceptance. Await explicit resourceGO for fullCAL200. Sourcefiles stable for
+review: prospective-calibration.py,test-prospective-calibration.py,
+resource-full-components10-v1.json,evidence-v5.txt.
