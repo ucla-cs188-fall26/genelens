@@ -10,8 +10,11 @@ import ToolDraftStatus from './ToolDraftStatus.jsx';
 import { prepareAnnotatedProtein, structureResidueMapping } from '../shared/protein-context.js';
 import {historicalProviderJobs,historicalStructureEvidence,validReplayCutoff} from '../shared/provider-replay.js';
 import {structureCorrespondenceExport} from '../shared/structure-correspondence-export.js';
+import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 
-export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
+export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
+  const mutationBlocked=readOnly||!mutationsAllowed;
+  const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
   if(readOnly)proteinContext=null; // Never reinterpret old evidence with a live transcript result.
   const preparedProtein=prepareAnnotatedProtein(proteinContext);
   const replayKey=readOnly?replaySnapshot?.key||'unavailable':'live';
@@ -42,7 +45,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
   const jobs = readOnly?historicalProviderJobs([...(work.alphafoldJobs||[]),...(archived?.providerJobs?.alphafoldJobs||[]),...monitored.jobs],replaySnapshot):monitored.jobs;
   const searchJobs = readOnly?historicalProviderJobs([...(work.proteinSearchJobs||[]),...(archived?.providerJobs?.proteinSearchJobs||[]),...monitored.similarity],replaySnapshot):monitored.similarity;
   const [cancellingJob,setCancellingJob]=field('cancellingJob',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
-  async function cancelJob(job){if(readOnly||cancellingJob)return;setCancellingJob(job.id);try{const result=await api(`/workspaces/${work.id}/alphafold/jobs/${job.id}/cancel`,{});setCancelMessage(`Cancellation ${result.cancellation?.status||result.status}. Provider state: ${result.status}. Stopping refresh is a separate action.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingJob(null);}}
+  async function cancelJob(job){if(mutationBlocked||!capturePermission()()||cancellingJob)return;setCancellingJob(job.id);try{const result=await api(`/workspaces/${work.id}/alphafold/jobs/${job.id}/cancel`,{});setCancelMessage(`Cancellation ${result.cancellation?.status||result.status}. Provider state: ${result.status}. Stopping refresh is a separate action.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingJob(null);}}
   useEffect(() => {
     if (!sequenceLinked) return;
     if (sequenceLinked === 'dna' || !proteinContext) { setType('dna'); setSequence(work.state.sequence); }
@@ -58,8 +61,8 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
     if (!readOnly) workspaceJobs.ensure(work.id);
     return () => { alive = false; };
   }, [work.id, readOnly]);
-  async function run(task,{allowReplay=false}={}) {
-    if (busy || readOnly&&!allowReplay) return;
+  async function run(task,{allowReplay=false,mutation=false}={}) {
+    if (busy || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
     const owner=lookupRequests.current;
     setBusy(true);
     try { await task(); } catch (e) { if(lookupRequests.current===owner)onError(e.message); } finally { setBusy(false); }
@@ -80,6 +83,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
     return()=>{cancelled=true;};
   }, [work.id,proteinContext?.accession, proteinContext?.verifiedAccession, accessionLinked, structureEnabled, readOnly]);
   return <section className="optimization alphafold-panel">
+    {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
     {!readOnly&&<JobMonitoringControls workspaceId={work.id} />}
     <ToolDraftStatus workspaceId={work.id} />
     <div className="section-title"><div><span className="eyebrow">STRUCTURE LOOKUP & PREDICTION</span><h2>AlphaFold</h2>
@@ -99,7 +103,7 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
         <h4>{record.uniprotDescription || record.entryId || record.modelEntityId || accession}</h4>
         <p>{record.organismScientificName} · residues {record.uniprotStart ?? "?"}–{record.uniprotEnd ?? "?"} · version {record.latestVersion ?? "?"}</p>
         <p>{record.toolUsed || "Prediction method not supplied"} · {record.entryId || record.modelEntityId} · reported global confidence {record.globalMetricValue ?? "not supplied"}</p>
-        {readOnly?<HistoricalStructure evidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)}/>:<StructureMapping record={record} context={proteinContext} alignment={selectedAlignment} readOnly={readOnly} onError={onError} workspaceId={work.id} savedEvidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)} onEvidence={item=>setStructureEvidence(previous=>[...previous.filter(record=>record.id!==item.id),item])}/>}
+        {readOnly?<HistoricalStructure evidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)}/>:<StructureMapping record={record} context={proteinContext} alignment={selectedAlignment} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onError={onError} workspaceId={work.id} savedEvidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)} onEvidence={item=>setStructureEvidence(previous=>[...previous.filter(record=>record.id!==item.id),item])}/>}
         {[['mmCIF', record.cifUrl], ['PDB', record.pdbUrl], ['Confidence JSON', record.paeDocUrl]].map(([label, url]) => safeStructureUrl(url) && <a key={label} href={safeStructureUrl(url)} target="_blank" rel="noreferrer">{label} ↗ </a>)}
         {record.uniprotSequence && <button onClick={() => { setProtein(record.uniprotSequence); }}>Use protein for similarity search</button>}
       </article>) : <p>{readOnly?'No eligible historical structure observation.':'No database prediction found for this accession.'}</p>)}
@@ -110,13 +114,13 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
       <label className="field-label" htmlFor="af-email">Email required by EMBL-EBI</label>
       <input id="af-email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
       <label><input type="checkbox" checked={searchConsent} onChange={e => setSearchConsent(e.target.checked)} /> Send this protein sequence and email to EMBL-EBI for BLAST.</label>
-      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="protein-similarity" provider="embl-ebi-blastp" input={{sequence:protein,email}} consentGranted={searchConsent} onAuthorization={setSearchAuthorization} onError={onError}/>}
-      <button disabled={busy || readOnly || (!searchConsent && !searchAuthorization.policyId)} onClick={() => run(async () => {
+      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="protein-similarity" provider="embl-ebi-blastp" input={{sequence:protein,email}} mutationsAllowed={mutationsAllowed} consentGranted={searchConsent} onAuthorization={setSearchAuthorization} onError={onError}/>}
+      <button disabled={busy || mutationBlocked || (!searchConsent && !searchAuthorization.policyId)} onClick={() => run(async () => {
         const payload={sequence:protein,email};
         try { await api(base + "/similarity", {...payload,consent:searchConsent||Boolean(searchAuthorization.policyId),computation:searchSubmission.begin(payload,searchAuthorization)}); searchSubmission.acknowledged(); }
         catch(error){searchSubmission.rejected(error);throw error;}
         finally { await workspaceJobs.refresh(work.id); }
-      })}>Find similar proteins</button>
+      },{mutation:true})}>Find similar proteins</button>
       {searchJobs.map(job => <article key={job.id}><strong>BLAST: {job.status}</strong>
         {typeof job.sequence==='string'&&<button onClick={()=>download('blast-'+job.id+'-query.json',JSON.stringify({jobId:job.id,sequence:job.sequence,database:job.database,provider:job.provider,inputHash:job.inputHash,historicalObservation:job.historicalObservation,limitations:'Stored query only. Contact email and unspecified request fields are not reconstructed.'},null,2))}>Export stored search query</button>}
         {readOnly&&<HistoricalJobNotice job={job}/>}
@@ -154,20 +158,20 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
       <h3>Connected AF3 backend</h3>
       <p>{readOnly?'Backend configuration is not retrieved in historical replay.':config?.configured ? "Configured server-side job adapter. Submission sends this input to that backend." : "Not connected. Configure BIOLENS_AF3_URL and optional BIOLENS_AF3_TOKEN on the BioLens server; export works without a backend."}</p>
       <label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> I agree to send these sequences to the configured AF3 backend and accept its compute costs.</label>
-      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="alphafold3" provider="configured-af3" input={{input:{name,type,sequence,seed:Number(seed),partners:(()=>{try{return JSON.parse(partners);}catch{return null;}})()},providerIdentity:config?.providerIdentity??null}} consentGranted={consent} onAuthorization={setAuthorization} onError={onError} />}
-      <button disabled={busy || readOnly || !config?.configured || (!consent && !authorization.policyId)} onClick={() => run(async () => {
+      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="alphafold3" provider="configured-af3" input={{input:{name,type,sequence,seed:Number(seed),partners:(()=>{try{return JSON.parse(partners);}catch{return null;}})()},providerIdentity:config?.providerIdentity??null}} mutationsAllowed={mutationsAllowed} consentGranted={consent} onAuthorization={setAuthorization} onError={onError} />}
+      <button disabled={busy || mutationBlocked || !config?.configured || (!consent && !authorization.policyId)} onClick={() => run(async () => {
         const data = input(); buildAlphaFold3(data);
         try { await api(base + "/jobs", { input: data, consent:consent||Boolean(authorization.policyId), computation:afSubmission.begin(data,authorization) }); afSubmission.acknowledged(); setConsent(false); }
         catch(error){afSubmission.rejected(error);throw error;}
         finally { await workspaceJobs.refresh(work.id); }
-      })}>Submit AlphaFold3 job</button>
+      },{mutation:true})}>Submit AlphaFold3 job</button>
       <p>Protein-search cancellation is not supported by this BLAST adapter. Stop refreshing only pauses local status checks; it does not stop EMBL-EBI computation.</p>
       {!readOnly&&!config?.cancellationSupported&&<p>The configured AlphaFold3 adapter has not declared cancellation support. Manage running jobs at the original provider.</p>}
       {cancelMessage&&<p role="status">{cancelMessage}</p>}
       {jobs.map(job => <article key={job.id}><strong>{job.input?.name || "AF3 job"}: {job.status}</strong>
         {job.input&&<button onClick={()=>download('af3-'+job.id+'-input.json',JSON.stringify({jobId:job.id,input:job.input,inputHash:job.inputHash,historicalObservation:job.historicalObservation},null,2))}>Export stored job input</button>}
         {readOnly&&<HistoricalJobNotice job={job}/>}
-        {!['completed','failed','cancelled'].includes(job.status)&&<button disabled={readOnly||!!cancellingJob||!config?.cancellationSupported||['requested','unknown'].includes(job.cancellation?.status)} onClick={()=>cancelJob(job)}>Request cancellation of {job.input?.name||job.id}</button>}
+        {!['completed','failed','cancelled'].includes(job.status)&&<button disabled={mutationBlocked||!!cancellingJob||!config?.cancellationSupported||['requested','unknown'].includes(job.cancellation?.status)} onClick={()=>cancelJob(job)}>Request cancellation of {job.input?.name||job.id}</button>}
         {job.cancellation&&<p>Cancellation {job.cancellation.status}; confirmed cancellation is separate from a request. {job.cancellation.error}</p>}
         {job.error && <p>{job.error}</p>}
         {job.results != null && <><pre className="sequence-result">{JSON.stringify(job.results, null, 2)}</pre><button onClick={() => download("af3-results-" + job.id + ".json", JSON.stringify(job.results, null, 2))}>Download job results</button></>}
@@ -178,17 +182,20 @@ export default function AlphaFoldPanel({ work, readOnly, onError, onCreate, prot
 function HistoricalJobNotice({job}){return <p role="status">Stored observation at {new Date(job.historicalObservation.observedAt).toISOString()}, workspace revision {job.historicalObservation.workspaceRevision}. This is the last recorded observation before the cutoff, not an inferred provider transition. {job.historicalObservation.omittedSnapshots>0&&`${job.historicalObservation.omittedSnapshots} intermediate snapshots omitted by retention bounds.`} {job.inputUnavailable} {job.outputUnavailable?.reason} {job.observationUnavailable?.reason} {job.pollError}</p>;}
 function HistoricalStructure({evidence}){return <div><p>Stored structure evidence recorded {evidence.recordedAt}, original revision {evidence.origin?.revision}. {evidence.content}. Historical residue correspondence is unavailable unless separately archived; it is not recomputed in replay. {evidence.omissionReason}</p><button onClick={()=>download(`${evidence.record.entryId}-historical-evidence.json`,JSON.stringify(evidence,null,2),'application/json')}>Export stored structure evidence</button></div>;}
 
-function StructureMapping({record,context,alignment,readOnly,onError,workspaceId,savedEvidence,onEvidence}) {
+function StructureMapping({record,context,alignment,readOnly,mutationsAllowed=true,onError,workspaceId,savedEvidence,onEvidence}) {
   const [coordinateMap,setCoordinateMap]=useState(null),[loading,setLoading]=useState(false),epoch=useRef(0);
   useEffect(()=>{epoch.current++;setCoordinateMap(null);setLoading(false);return()=>{epoch.current++;};},[workspaceId,record,readOnly]);
   async function retrieve(){
     if(readOnly||loading)return;const request=++epoch.current;setLoading(true);
-    try{const result=await api(`/workspaces/${workspaceId}/structure-evidence`,{accession:record.uniprotAccession||record.accession,entryId:record.entryId});if(epoch.current===request){setCoordinateMap(result.coordinateMap);onEvidence(result.evidence);}}
+    try{const accession=record.uniprotAccession||record.accession;
+      const result=mutationsAllowed?await api(`/workspaces/${workspaceId}/structure-evidence`,{accession,entryId:record.entryId}):await api('/alphafold/database/'+encodeURIComponent(accession)+'/structure?'+new URLSearchParams({entryId:record.entryId}));
+      if(epoch.current===request){setCoordinateMap(result.coordinateMap);if(mutationsAllowed&&result.evidence)onEvidence(result.evidence);}}
     catch(error){if(epoch.current===request)onError(error.message);}finally{if(epoch.current===request)setLoading(false);}
   }
   const availableMap=coordinateMap||savedEvidence?.coordinateMap||record.coordinateMap;
   const mapping=structureResidueMapping({...record,coordinateMap:availableMap},context,{alignment});
   return <div className="structure-residue-mapping"><p>Applicability: {mapping.status}. {mapping.reason}</p>
+    {!mutationsAllowed&&<small>Live read-only inspection: coordinates can be retrieved and exported, but no evidence is saved to this project.</small>}
     <button disabled={readOnly||loading||!record.entryId||!(record.uniprotAccession||record.accession)} onClick={retrieve}>{loading?'Retrieving coordinates…':'Check actual structure coordinates'}</button>
     <p>Coordinate availability: {mapping.coordinates.status}. {mapping.coordinates.reason}</p>
     {mapping.coordinates.chains.length>0&&<p>{mapping.coordinates.chains.map(chain=>`Chain ${chain.labelAsymId} (author ${(chain.authAsymIds||[]).join(', ')||'unknown'}): ${chain.status} · ${chain.basis}`).join('; ')}</p>}

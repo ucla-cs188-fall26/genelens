@@ -69,7 +69,10 @@ function LinePlot({ rows, xKey, yKey, label }) {
     </div>
   );
 }
-export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, onInspectRun, readOnly = false,replayRevision=null }) {
+import {useToolMutationPermission} from './use-tool-mutation-permission.js';
+export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, onInspectRun, readOnly = false,mutationsAllowed=true,replayRevision=null }) {
+  const mutationBlocked=readOnly||!mutationsAllowed;
+  const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const [authorization, setAuthorization] = useState({trigger:'user'});
   const panelScope=historicalPanelScope('research',readOnly,replayRevision,state.researchRuns);
   const latestHistorical=readOnly?state.researchRuns?.findLast(record=>researchProjects.some(project=>project[0]===record.kind)):null;
@@ -97,7 +100,9 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
       .catch((e) => onError(e.message));
   }, []);
   async function run() {
-    if (readOnly || busy) return;
+    if (mutationBlocked || busy) return;
+    const canSubmit=capturePermission();
+    if(!canSubmit())return;
     let manifest=null,completed=null,dispatched=false;
     try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
     setBusy(true);
@@ -111,6 +116,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
         if(existing){setRunManifest(existing);setResult(existing.output||null);return;}
       }
       manifest=await createAnalysisRun({module:kind,input:data,workspaceId,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
+      if(!canSubmit())return;
       setRunManifest(manifest);
       dispatched=true;
       const operation=api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data,computation:authorization}:data);
@@ -143,9 +149,10 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
   let activeInput;try{activeInput=JSON.parse(input);}catch{activeInput=null;}
   const currency=analysisCurrency(runManifest,state,activeInput);
   async function publishSimulation(options={}){try{await onPublishSimulation?.(nanoporeSceneWindow(result,runManifest,options));}catch(error){onError(error.message);}}
-  async function cancel(){if(!workspaceId||!runManifest)return;setCancelPending(true);try{await api(`/workspaces/${workspaceId}/research/${runManifest.id}/cancel`,{});}catch(error){setCancelPending(false);onError(error.message);}}
+  async function cancel(){if(mutationBlocked||!capturePermission()()||!workspaceId||!runManifest)return;setCancelPending(true);try{await api(`/workspaces/${workspaceId}/research/${runManifest.id}/cancel`,{});}catch(error){setCancelPending(false);onError(error.message);}}
   return (
     <section className="optimization">
+      {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
       <ToolDraftStatus workspaceId={workspaceId} />
       <div className="section-title">
         <div>
@@ -230,8 +237,8 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             onChange={(e) => setInput(e.target.value)}
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
-          <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} onAuthorization={setAuthorization} onError={onError}/>
-          <button className="primary run-solver" onClick={run} disabled={busy || readOnly || unresolvedRunBlocksSubmission(runManifest,activeInput)}>
+          <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onAuthorization={setAuthorization} onError={onError}/>
+          <button className="primary run-solver" onClick={run} disabled={busy || mutationBlocked || unresolvedRunBlocksSubmission(runManifest,activeInput)}>
             {busy ? <Loader2 size={15} className="spin" /> : <Play size={15} />}{" "}
             {busy ? "Running research model…" : "Run research model"}
           </button>
@@ -259,7 +266,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             )}
           </div>
           {runManifest&&<p className="assumption" role="status">Run {runManifest.status} · {currency} · simulated scenario · seed {runManifest.randomSeed??'not declared'}. Input SHA-256 {runManifest.inputHash.slice(0,16)}…. This scenario has no verified assembly mapping.</p>}
-          {busy&&workspaceId&&runManifest&&<button disabled={cancelPending} onClick={cancel}>{cancelPending?'Cancelling experiment…':'Cancel experiment'}</button>}
+          {busy&&workspaceId&&runManifest&&<button disabled={mutationBlocked||cancelPending} onClick={cancel}>{cancelPending?'Cancelling experiment…':'Cancel experiment'}</button>}
           {!result ? (
             <div className="empty-solution">
               <LineChart size={38} />

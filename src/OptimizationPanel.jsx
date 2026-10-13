@@ -25,11 +25,13 @@ import SequenceProposal from './SequenceProposal.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
 import {sequenceRevision} from '../shared/coordinate-model.js';
 import {motifNavigationTargets} from '../shared/result-navigation.js';
+import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 export default function OptimizationPanel({
   state,
   workspaceId,
   selection,
   readOnly = false,
+  mutationsAllowed = true,
   replayRevision = null,
   onRecord,
   onAnnotate,
@@ -42,6 +44,8 @@ export default function OptimizationPanel({
   onCreateProposal,
   importedSourceTracks = [],
 }) {
+  const mutationBlocked=readOnly||!mutationsAllowed;
+  const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const panelScope=historicalPanelScope('optimization',readOnly,replayRevision,state.analyses);
   const latestHistorical=readOnly?state.analyses?.findLast(record=>tools.some(tool=>tool[0]===record.kind)):null;
   const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'crispr');
@@ -76,7 +80,9 @@ export default function OptimizationPanel({
     setKind(k);
   };
   async function run() {
-    if (readOnly || busy || binding.preparing) return;
+    if (mutationBlocked || busy || binding.preparing) return;
+    const canSubmit=capturePermission();
+    if(!canSubmit())return;
     let manifest=null,completed=null,dispatched=false;
     try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
     setBusy(true);
@@ -90,6 +96,7 @@ export default function OptimizationPanel({
         if(existing){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(existing.source?{genome:existing.source.assembly,chrom:existing.source.contig,start:existing.source.start0,sequence:existing.source.sequence,reference:existing.source.sequence}:null);return;}
       }
       manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
+      if(!canSubmit())return;
       setRunManifest(manifest);
       dispatched=true;
       const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{...authorization,workspaceId,requestId:manifest.id}}:{})});
@@ -139,6 +146,7 @@ export default function OptimizationPanel({
   const currency=analysisCurrency(runManifest,state,currentInput);
   return (
     <section className="optimization">
+      {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
       <ToolDraftStatus workspaceId={workspaceId} />
       <div className="section-title">
         <div>
@@ -224,9 +232,9 @@ export default function OptimizationPanel({
             onChange={(e) => binding.edit(e.target.value)}
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
-          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} readOnly={readOnly || binding.preparing} onAuthorization={setAuthorization} onError={onError}
+          <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing} onAuthorization={setAuthorization} onError={onError}
             sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
-          <button className="primary run-solver" disabled={busy || readOnly || binding.preparing || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
+          <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}
           </button>
@@ -346,16 +354,16 @@ export default function OptimizationPanel({
                 <>
                   <label className="field-label">Optimized sequence</label>
                   <pre className="sequence-result">{result.sequence}</pre>
-                  <SequenceProposal manifest={runManifest} result={result} state={state} readOnly={readOnly} onApply={onApplyProposal} onCreate={onCreateProposal} onError={onError} />
+                  <SequenceProposal manifest={runManifest} result={result} state={state} readOnly={readOnly} onApply={mutationsAllowed?onApplyProposal:undefined} onCreate={onCreateProposal} onError={onError} />
                 </>
               )}
               {result.hits && (
                 <>
                   <p>{result.hits.length} motif matches on both strands.</p>
                   <button
-                    disabled={readOnly||currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)}
+                    disabled={mutationBlocked||currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)}
                     onClick={async () => {
-                      if (readOnly||currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)) return;
+                      if (mutationBlocked||currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)) return;
                       try {
                         for (const hit of result.hits.slice(0, 100))
                           await onAnnotate({ ...hit, label: `Motif ${result.pattern} (${hit.strand})`, color: "#d2a5fa",runId:runManifest.id });

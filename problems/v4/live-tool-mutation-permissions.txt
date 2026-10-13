@@ -1,0 +1,23 @@
+Live tool mutation permission is separate from historical replay
+
+Training, AlphaFold, optimization and research panels accept mutationsAllowed
+(default true for compatibility). Historical readOnly still selects historical
+inputs/results and prevents live lookup/polling. Live viewers retain current
+GET lookup, saved-result inspection, exports, local drafts and monitoring;
+creating a separate construct remains an own-workspace operation.
+
+Workspace submissions, provider cancellation, policy create/revoke, application
+of a proposal and annotation saves are disabled and handler-guarded before busy,
+result, run-manifest or submission-identity changes. Viewer structure-coordinate
+inspection uses the public GET lookup; editors retain POST evidence recording.
+After asynchronous manifest preparation, same-owner permission is checked again
+before dispatch. Switching to another workspace does not revoke legitimate work
+already captured for its original owner. Already-dispatched jobs retain their
+normal acknowledgment/reconciliation. The server remains authoritative; a role
+revocation after the final client check can still produce a server rejection.
+HTTP 403 is not globally reclassified as proven undispatched.
+
+Focused mounted tests force disabled callbacks directly and assert no API/state
+writes. Browser source covers invited viewers in both layouts, saved results,
+exact draft export, public coordinates GET and zero mutation POSTs; execution
+belongs to the coordinated browser owner, not these focused unit checks.

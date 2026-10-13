@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api.js';
 import { inputHash, canonicalInput } from '../shared/analysis-run.js';
+import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 
-export default function ComputationPolicyControls({ workspaceId, action, provider, input, readOnly, consentGranted, onAuthorization, onError,sourceContext=null }) {
+export default function ComputationPolicyControls({ workspaceId, action, provider, input, readOnly, mutationsAllowed=true, consentGranted, onAuthorization, onError,sourceContext=null }) {
+  const mutationBlocked=readOnly||!mutationsAllowed;
+  const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const [policies,setPolicies]=useState([]),[hash,setHash]=useState(null),[selected,setSelected]=useState(''),[name,setName]=useState(''),[maxRuns,setMaxRuns]=useState(1),[hours,setHours]=useState(1),[busy,setBusy]=useState(false);
   const key=canonicalInput(input);
   const [automatic,setAutomatic]=useState(false);
@@ -14,6 +17,7 @@ export default function ComputationPolicyControls({ workspaceId, action, provide
   const matches=policies.filter(p=>p.mode!=='automatic-exact-once'&&p.action===action&&p.provider===provider&&p.inputHash===hash&&p.enabled&&p.expiresAt>Date.now());
   useEffect(()=>{if(selected&&!matches.some(p=>p.id===selected)){setSelected('');onAuthorization({trigger:'user'});}},[selected,hash,policies]);
   async function createPolicy(){
+    if(mutationBlocked||!capturePermission()()||busy)return;
     const origin=identity;setBusy(true);
     try{
       const policy=await api(`/workspaces/${workspaceId}/computation-policies`,{name,action,provider,inputHash:hash,maxRuns:automatic?1:maxRuns,maxConcurrent:1,expiresAt:Date.now()+hours*3600000,...(automatic?{mode:'automatic-exact-once',confirmAutomatic:true,consent:true,input,context:{workspaceId,source:sourceContext,ownership:sourceContext?'declared prepared source':'explicit tool input'}}:{})});
@@ -34,9 +38,9 @@ export default function ComputationPolicyControls({ workspaceId, action, provide
     <label>Maximum jobs <input type="number" min="1" max="100" value={maxRuns} onChange={event=>setMaxRuns(Number(event.target.value))} /></label>
     <label>Expires in hours <input type="number" min="1" max="720" value={hours} onChange={event=>setHours(Number(event.target.value))} /></label>
     {automaticSupported&&<label><input type="checkbox" checked={automatic} onChange={event=>setAutomatic(event.target.checked)}/> Automatically execute this exact prepared input ONCE; may submit immediately and continues when this panel closes. Changed input or provider is not authorized.</label>}
-    <button disabled={readOnly||busy||!hash||!name.trim()||!consentGranted} onClick={createPolicy}>{automatic?'Arm one immediate automatic run':'Authorize this bounded input'}</button>
+    <button disabled={mutationBlocked||busy||!hash||!name.trim()||!consentGranted} onClick={createPolicy}>{automatic?'Arm one immediate automatic run':'Authorize this bounded input'}</button>
     {!consentGranted&&<small>Confirm sequence transmission / compute consent above before creating a policy.</small>}
     <button disabled={busy} onClick={()=>refresh().catch(error=>onError(error.message))}>Refresh policy status</button>
-    {policies.filter(p=>p.action===action).map(p=><p key={p.id}>{p.name}: {p.enabled?(p.expiresAt>Date.now()?'enabled':'expired'):'revoked'}{p.activation&&<> · automatic activation {p.activation.status} · request {p.activation.requestId}{p.activation.jobId?` · job ${p.activation.jobId}`:''}{p.activation.error?` · ${p.activation.error}`:''}. Revocation blocks work not yet dispatched; cancel a running job separately.</>}{p.enabled&&<button disabled={readOnly||busy} onClick={async()=>{try{await api(`/workspaces/${workspaceId}/computation-policies/${p.id}/revoke`,{});await refresh();}catch(error){onError(error.message);}}}>Revoke {p.name}</button>}</p>)}
+    {policies.filter(p=>p.action===action).map(p=><p key={p.id}>{p.name}: {p.enabled?(p.expiresAt>Date.now()?'enabled':'expired'):'revoked'}{p.activation&&<> · automatic activation {p.activation.status} · request {p.activation.requestId}{p.activation.jobId?` · job ${p.activation.jobId}`:''}{p.activation.error?` · ${p.activation.error}`:''}. Revocation blocks work not yet dispatched; cancel a running job separately.</>}{p.enabled&&<button disabled={mutationBlocked||busy} onClick={async()=>{if(mutationBlocked||busy)return;try{await api(`/workspaces/${workspaceId}/computation-policies/${p.id}/revoke`,{});await refresh();}catch(error){onError(error.message);}}}>Revoke {p.name}</button>}</p>)}
   </details>;
 }

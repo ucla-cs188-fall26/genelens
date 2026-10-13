@@ -21,7 +21,10 @@ import {trainingHistory} from '../shared/training-history.js';
 import {validatePretrained,pretrainedHistory} from '../shared/pretrained-input.js';
 import {applicationLineage} from '../shared/application-lineage.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
-export default function TrainingPanel({ work, onError, onCreate, readOnly = false, replaySnapshot = null }) {
+import {useToolMutationPermission} from './use-tool-mutation-permission.js';
+export default function TrainingPanel({ work, onError, onCreate, readOnly = false, mutationsAllowed = true, replaySnapshot = null }) {
+  const mutationBlocked=readOnly||!mutationsAllowed;
+  const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay:'+replaySnapshot?.key:''), key, value);
   const [draftConfig, setConfig] = field('config',
       JSON.stringify(trainingExample, null, 2),
@@ -45,7 +48,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   const trainingSubmission=useSubmissionIdentity(work.id,'training');
   const models = readOnly ? work.state.models || [] : monitored.models;
   const [cancellingModel,setCancellingModel]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
-  async function cancelModel(model){if(readOnly||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingModel(null);}}
+  async function cancelModel(model){if(mutationBlocked||!capturePermission()()||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingModel(null);}}
   const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
     [pretrainedResult, setPretrainedResult] = field('pretrainedResult',null), [pretrainedBusy, setPretrainedBusy] = field('pretrainedBusy',false), [pretrainedMessages, setPretrainedMessages] = field('pretrainedMessages',[]);
   const pretrainedSubmission=useSubmissionIdentity(work.id,'pretrained');
@@ -54,7 +57,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   useEffect(()=>{const owner=pretrainedOwner.current;owner.mounted=true;return()=>{owner.mounted=false;setPretrainedBusy(false);};},[pretrainedOwnerKey]);
   const storedPretrained=pretrainedHistory(work.state);
   async function runPretrained() {
-    if (readOnly || pretrainedBusy) return;
+    if (mutationBlocked || !capturePermission()() || pretrainedBusy) return;
     const owner=pretrainedOwner.current,generation=++owner.generation,isCurrent=()=>owner.mounted&&pretrainedOwner.current===owner&&owner.generation===generation;
     setPretrainedBusy(true); setPretrainedResult(null);
     try {
@@ -76,7 +79,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   }, [work.id, readOnly, readOnly ? work.state : null]);
   useEffect(() => { const done = models.findLast(m => m.status === 'complete'); if (done) setModelId(id => id || done.id); }, [models]);
   async function train() {
-    if (readOnly || pretrainedBusy || busy) return;
+    if (mutationBlocked || !capturePermission()() || pretrainedBusy || busy) return;
     setBusy(true);
     try {
       const parsed=JSON.parse(config);
@@ -94,7 +97,9 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     }
   }
   async function generate() {
-    if (readOnly || pretrainedBusy || busy) return;
+    if (mutationBlocked || pretrainedBusy || busy) return;
+    const canSubmit=capturePermission();
+    if(!canSubmit())return;
     setBusy(true);
     setResult(null);
     try {
@@ -105,6 +110,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
           temperature,
         };
       const manifest=await createAnalysisRun({module:'function-to-DNA',input,state:work.state,modelVersion:modelId,outputType:'proposed-sequence'});
+      if(!canSubmit())return;
       const generated=await api("/workspaces/" + work.id + "/generate",{...input,computation:{...generationAuthorization,requestId:manifest.id}});
       setResult({...generated,manifest:finishRemoteAnalysisRun(manifest,'completed',generated)});
     } catch (e) {
@@ -118,6 +124,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
   return (
     <section className="optimization">
+      {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
       <JobMonitoringControls workspaceId={work.id} readOnly={readOnly}/>
       <ToolDraftStatus workspaceId={work.id} />
       <div className="section-title">
@@ -150,7 +157,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         </select>
         <label className="field-label" htmlFor="pretrained-prompt">Pretrained model prompt</label>
         <textarea id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => setPretrainedPrompt(event.target.value)} />
-        <button type="button" disabled={readOnly || busy || active || pretrainedBusy || !pretrainedPrompt.trim() || (pretrainedMode === "chat" && pretrainedMessages.length > 16)} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
+        <button type="button" disabled={mutationBlocked || busy || active || pretrainedBusy || !pretrainedPrompt.trim() || (pretrainedMode === "chat" && pretrainedMessages.length > 16)} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
         {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
           <small>{pretrainedMessages.length / 2} turns in the local conversation draft. Successful runs are recorded separately with their exact input history; clearing this draft does not delete recorded runs.</small></>}
         <p>First use downloads and caches public Hugging Face weights; later runs reuse them. CUDA is used if available, otherwise CPU. One model job runs at a time, with a five-minute limit. Prompts exceeding model context are rejected, never silently truncated.</p>
@@ -202,7 +209,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
             Training configuration & function/DNA pairs
           </label>
           <label><input type="checkbox" checked={trainingConsent} onChange={event=>setTrainingConsent(event.target.checked)} /> Authorize bounded local training compute for this exact dataset.</label>
-          <ComputationPolicyControls workspaceId={work.id} action="training" provider="local-training" input={parsedTrainingConfig} readOnly={readOnly} consentGranted={trainingConsent && Boolean(parsedTrainingConfig)} onAuthorization={setAuthorization} onError={onError} />
+          <ComputationPolicyControls workspaceId={work.id} action="training" provider="local-training" input={parsedTrainingConfig} readOnly={readOnly} mutationsAllowed={mutationsAllowed} consentGranted={trainingConsent && Boolean(parsedTrainingConfig)} onAuthorization={setAuthorization} onError={onError} />
           <textarea
             id="training-config"
             className="json-editor"
@@ -213,7 +220,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
           />
           <button
             className="primary run-solver"
-            disabled={readOnly || busy || active || pretrainedBusy}
+            disabled={mutationBlocked || busy || active || pretrainedBusy}
             onClick={train}
           >
             <Play size={15} />
@@ -245,7 +252,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
             .reverse()
             .map((m) => (
               <div className="training-run" key={m.id}>
-                {['loading','training','cancelling'].includes(m.status)&&<button disabled={readOnly||!!cancellingModel||m.status==='cancelling'} onClick={()=>cancelModel(m)}>Request training cancellation</button>}
+                {['loading','training','cancelling'].includes(m.status)&&<button disabled={mutationBlocked||!!cancellingModel||m.status==='cancelling'} onClick={()=>cancelModel(m)}>Request training cancellation</button>}
                 {m.cancellation&&<p>Cancellation {m.cancellation.status}. {m.cancellation.error}</p>}
                 <div className="solver-status">
                   <CheckCircle2 size={18} />
@@ -380,11 +387,11 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
             />
           </label>
           <LocalComputationPolicyControls workspaceId={work.id} action="generation" provider="local-generation"
-            input={modelId?{modelId,function:functionText,maxTokens:100,temperature}:null} readOnly={readOnly || active || pretrainedBusy}
+            input={modelId?{modelId,function:functionText,maxTokens:100,temperature}:null} readOnly={readOnly || active || pretrainedBusy} mutationsAllowed={mutationsAllowed}
             onAuthorization={setGenerationAuthorization} onError={onError}/>
           <button
             className="primary"
-            disabled={readOnly || !modelId || busy || active || pretrainedBusy}
+            disabled={mutationBlocked || !modelId || busy || active || pretrainedBusy}
             onClick={generate}
           >
             {busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />}

@@ -10,7 +10,7 @@ export default function LocalComputationPolicyControls({workspaceId, action, pro
   useEffect(() => setConsent(false), [identity]);
   if (!workspaceId) return null;
   return <div>
-    <label><input type="checkbox" checked={consent} disabled={props.readOnly || !input}
+    <label><input type="checkbox" checked={consent} disabled={props.readOnly || props.mutationsAllowed===false || !input}
       onChange={event => setConsent(event.target.checked)}/>
       Authorize local {action} computation for this prepared input when creating a policy. Outputs never apply DNA changes automatically.
     </label>
