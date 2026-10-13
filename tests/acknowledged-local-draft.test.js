@@ -32,6 +32,17 @@ test('cleanup requires exact owner/locus/content and does not erase newer equal-
  assert.equal(acknowledgedLocalDraft(legacyDraft,work),null);
  const unresolved={...recovered,sequence:'AAAA'};assert.equal(acknowledgedLocalDraft(unresolved,work),unresolved);
 });
+test('actual App passive cleanup reuses only the exact captured draft acknowledgment',()=>{
+ const source=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8').replaceAll('\r','');
+ const begin=source.indexOf('  useEffect(()=>{\n    if(!localDraft)return;'),ending='  },[work?.id,work?.state.sequence,work?.state.sequenceRevision?.id,localDraft]);',end=source.indexOf(ending,begin);assert.ok(begin>=0&&end>begin);
+ const install=new Function('useEffect','scope',`with(scope){${source.slice(begin,end+ending.length)}}`);
+ function cleanup(captured,previous,workspace=work){let calls=0,result=previous,updates=0;install(effect=>effect(),{localDraft:captured,work:workspace,globalThis,recordDiagnosticTrigger(){},acknowledgedLocalDraft(value,owner){calls++;return acknowledgedLocalDraft(value,owner);},setLocalDraft(update){updates++;result=update(previous);}});return {calls,result,updates};}
+ assert.deepEqual(cleanup(draft,draft),{calls:1,result:null,updates:1});
+ const newer={...draft,operationId:'newer'};assert.deepEqual(cleanup(draft,newer),{calls:2,result:newer,updates:1});
+ assert.deepEqual(cleanup(draft,{...newer,owner:'other'}),{calls:1,result:null,updates:1});
+ assert.deepEqual(cleanup({...draft,owner:'other'},newer),{calls:1,result:newer,updates:1});
+ assert.deepEqual(cleanup(newer,newer),{calls:1,result:newer,updates:0});
+});
 test('actual App publication lines batch acknowledged cleanup without a second passive render',async()=>{
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const source=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');

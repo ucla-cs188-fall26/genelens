@@ -327,7 +327,13 @@ export default function App() {
   const viewerProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   const readOnlyProject = !!navigationPreview || viewerProject;
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
-  useEffect(()=>{if(localDraft&&(localDraft.owner!==work?.id||acknowledgedLocalDraft(localDraft,work)===null)){recordDiagnosticTrigger(globalThis.window,'ack-draft-clear');setLocalDraft(previous=>previous?.owner!==work?.id?null:acknowledgedLocalDraft(previous,work));}},[work?.id,work?.state.sequence,work?.state.sequenceRevision?.id,localDraft]);
+  useEffect(()=>{
+    if(!localDraft)return;
+    const acknowledged=localDraft.owner!==work?.id?null:acknowledgedLocalDraft(localDraft,work);
+    if(acknowledged!==null)return;
+    recordDiagnosticTrigger(globalThis.window,'ack-draft-clear');
+    setLocalDraft(previous=>previous===localDraft?acknowledged:previous?.owner!==work?.id?null:acknowledgedLocalDraft(previous,work));
+  },[work?.id,work?.state.sequence,work?.state.sequenceRevision?.id,localDraft]);
   // Publish a newly opened workspace immediately. Caret/selection changes use
   // the existing debounced position save below, not a synchronous duplicate
   // write of this unchanged workspace identifier on every key event.
