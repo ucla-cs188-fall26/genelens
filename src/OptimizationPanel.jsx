@@ -78,10 +78,12 @@ export default function OptimizationPanel({
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting});
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
+  const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
   const [authorization, setAuthorization] = useState({trigger:'user'});
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   const change = (k) => {
     if(k===kind)return;
+    importJson.invalidate();importAncestryPanel.invalidate();
     setKind(k);
   };
   async function run() {
@@ -131,6 +133,7 @@ export default function OptimizationPanel({
   }
   async function useRegion() {
     if(readOnly)return;
+    importJson.invalidate();
     try {
       const parsed=JSON.parse(input);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Finish a JSON input object before linking the open sequence.');
       let fields;
@@ -184,7 +187,7 @@ export default function OptimizationPanel({
             <h3>{tools.find((t) => t[0] === kind)[1]}</h3>
             <button
               className="text-button"
-              disabled={mutationBlocked||busy} onClick={() => {if(mutationBlocked||busy)return;if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}else setInput(JSON.stringify(examples[kind], null, 2));}}
+              disabled={mutationBlocked||busy} onClick={() => {if(mutationBlocked||busy)return;importJson.invalidate();if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}else setInput(JSON.stringify(examples[kind], null, 2));}}
             >
               {kind==='population-crispr'?'Load synthetic population example':'Reset example'}
             </button>
@@ -193,12 +196,12 @@ export default function OptimizationPanel({
           {kind==='ancestry'&&!readOnly&&<fieldset><legend>Recognized genotype data</legend>
             <p>{ancestryData.records.length} enabled imported genotype records; {ancestryData.samples.length} samples recognized. Import VCF through Data import to make your genotypes available here.</p>
             <label>Genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>setAncestrySample(event.target.value)}><option value="">Choose a sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
-            <label className="button">Import reference frequency panel<input type="file" accept=".json,application/json" hidden onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>2_000_000)throw new Error('Reference panel exceeds 2 MB.');const panel=validateAncestryPanel(JSON.parse(await file.text()));setAncestryPanel(panel);}catch(error){onError(error.message);}finally{event.target.value='';}}}/></label>
+            <label className="button">Import reference frequency panel<input type="file" accept=".json,application/json" hidden disabled={readOnly} onChange={event=>{const pending=importAncestryPanel(event);event.target.value='';return pending;}}/></label>
             <p>{ancestryPanel?`${ancestryPanel.id} v${ancestryPanel.version} · ${ancestryPanel.assembly} · ${ancestryPanel.source}`:'Choose a declared allele-frequency panel. Genome reference DNA alone does not supply personal ancestry.'}</p>
             <details><summary>Reference panel format</summary><pre>{JSON.stringify({schema:'biolens-ancestry-panel/1',id:'your-panel',version:'1',assembly:'hg38',source:'Declared dataset and frequency method',markerPolicy:'Declared independent-marker pruning and QC method',markers:[{id:'marker-1',chrom:'chr1',start:100,reference:'A',alternate:'G'}],populations:[{name:'Population A',frequencies:{'marker-1':0.2}},{name:'Population B',frequencies:{'marker-1':0.8}}]},null,2)}</pre><p>Coordinates are zero-based; frequencies count the declared ALT allele. Use representative, independently pruned markers. The illustrated structure is not a validated reference panel.</p></details>
             {ancestryPreparation&&<p role="status">{ancestryPreparation.input?`${ancestryPreparation.matched.length} matched markers; ${ancestryPreparation.excluded.length} excluded records. Prepared population likelihood, not admixture percentages.`:ancestryPreparation.reason}</p>}
             {!!ancestryPreparation?.excluded?.length&&<details><summary>Genotype quality review</summary><ul>{ancestryPreparation.excluded.slice(0,100).map((item,index)=><li key={index}>{item.id}: {item.reason}</li>)}</ul>{ancestryPreparation.excluded.length>100&&<p>Additional exclusions are counted in preparation provenance.</p>}</details>}
-            <button disabled={busy||!ancestryPreparation?.input} onClick={()=>{setInspecting(false);binding.edit(JSON.stringify(ancestryPreparation.input,null,2),true);}}>Use recognized genotypes and panel</button>
+            <button disabled={busy||!ancestryPreparation?.input} onClick={()=>{importJson.invalidate();importAncestryPanel.invalidate();setInspecting(false);binding.edit(JSON.stringify(ancestryPreparation.input,null,2),true);}}>Use recognized genotypes and panel</button>
             <p>Review the prepared model before running. Automatic recognition does not infer a sample, flip alleles, estimate admixture, or submit a run.</p>
           </fieldset>}
           <p role="status">{binding.status}</p>
@@ -207,7 +210,7 @@ export default function OptimizationPanel({
           <div className="inline-actions">
             <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
             {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}
-            <button disabled={readOnly} onClick={() => { setInspecting(false); binding.link(); }}>Relink context fields</button>
+            <button disabled={readOnly} onClick={() => {if(readOnly)return;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
             <button onClick={useRegion} disabled={readOnly}>
               <Dna size={14} /> Use open sequence
             </button>
@@ -231,7 +234,7 @@ export default function OptimizationPanel({
             className="json-editor"
             spellCheck="false"
             value={input}
-            onChange={(e) => binding.edit(e.target.value)}
+            onChange={(e) => {importJson.invalidate();binding.edit(e.target.value);}}
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing} onAuthorization={setAuthorization} onError={onError}
@@ -424,7 +427,7 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:manifest.scope==='sequence'?{...record.context,reference:record.context.reference??record.context.sequence}:null});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;importJson.invalidate();importAncestryPanel.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:manifest.scope==='sequence'?{...record.context,reference:record.context.reference??record.context.sequence}:null});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
         <h3>
           Saved runs <span className="count">{state.analyses.length}</span>
         </h3>
@@ -435,6 +438,7 @@ export default function OptimizationPanel({
             <button
               key={a.id}
               onClick={() => {
+                importJson.invalidate();importAncestryPanel.invalidate();
                 if(readOnly){setKind(a.kind);setWorkspaceToolFields(workspaceId,panelScope,a.kind,{historicalId:a.id});onInspectRun?.(a.manifest||null,a.result);return;}
                 setWorkspaceToolFields(workspaceId,panelScope,a.kind,{inspecting:true,input:JSON.stringify(a.input,null,2),result:a.result,resultInput:a.manifest?.inputs||a.input,runManifest:a.manifest||null,resultSource:a.manifest?.source?{genome:a.manifest.source.assembly,chrom:a.manifest.source.contig,start:a.manifest.source.start0,sequence:a.manifest.source.sequence,reference:a.manifest.source.sequence}:null});
                 setKind(a.kind);

@@ -22,6 +22,7 @@ import {validatePretrained,pretrainedHistory} from '../shared/pretrained-input.j
 import {applicationLineage} from '../shared/application-lineage.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
+import {useScopedFileImport} from './use-scoped-file-import.js';
 export default function TrainingPanel({ work, onError, onCreate, readOnly = false, mutationsAllowed = true, replaySnapshot = null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
@@ -42,6 +43,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   const functionText = historical ? historical.functionText : draftFunctionText;
   const result = historical ? historical.result : draftResult;
   const temperature = historical ? historical.temperature : draftTemperature;
+  const importDataset=useScopedFileImport({scope:JSON.stringify([work.id,'training-dataset',readOnly?replaySnapshot?.key:null]),readOnly,onImport:text=>setConfig(text),onError});
   const monitored = useWorkspaceJobs(work.id);
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
   const [generationAuthorization,setGenerationAuthorization]=useState({trigger:'user'});
@@ -185,22 +187,12 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
                 disabled={readOnly}
                 accept=".json"
                 hidden
-                onChange={async (e) => {
-                  try {
-                    const text = await e.target.files[0].text();
-                    JSON.parse(text);
-                    setConfig(text);
-                  } catch (e) {
-                    onError(e.message);
-                  }
-                }}
+                onChange={importDataset}
               />
             </label>
             <button
               disabled={readOnly}
-              onClick={() =>
-                setConfig(JSON.stringify(trainingExample, null, 2))
-              }
+              onClick={() => {if(readOnly)return;importDataset.invalidate();setConfig(JSON.stringify(trainingExample, null, 2));}}
             >
               Reset example
             </button>
@@ -216,7 +208,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
             spellCheck="false"
             value={config}
             readOnly={readOnly}
-            onChange={(e) => setConfig(e.target.value)}
+            onChange={(e) => {importDataset.invalidate();setConfig(e.target.value);}}
           />
           <button
             className="primary run-solver"

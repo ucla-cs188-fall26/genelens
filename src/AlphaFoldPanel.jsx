@@ -11,6 +11,7 @@ import { prepareAnnotatedProtein, structureResidueMapping } from '../shared/prot
 import {historicalProviderJobs,historicalStructureEvidence,validReplayCutoff} from '../shared/provider-replay.js';
 import {structureCorrespondenceExport} from '../shared/structure-correspondence-export.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
+import {useScopedFileImport} from './use-scoped-file-import.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
@@ -26,6 +27,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     [seed, setSeed] = field('seed', 1), [consent, setConsent] = useState(false), [busy, setBusy] = field('busy', false),
     [protein, setProtein] = field('protein', ""), [email, setEmail] = field('email', ""), [searchConsent, setSearchConsent] = useState(false);
   const [sequenceLinked, setSequenceLinked] = field('sequenceLinked', true);
+  const importSequence=useScopedFileImport({scope:JSON.stringify([work.id,replayKey]),readOnly,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>raw,onImport:raw=>{setSequenceLinked(false);setSequence(raw);},onError});
   const [accessionLinked,setAccessionLinked]=field('accessionLinked',true);
   const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
   const [structureEvidence,setStructureEvidence]=field('structureEvidence',[]);
@@ -140,15 +142,12 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       <h3>New AlphaFold3 input</h3>
       <label className="field-label" htmlFor="af-name">Job name</label><input id="af-name" value={name} onChange={e => setName(e.target.value)} />
       <label className="field-label" htmlFor="af-type">Main chain type</label>
-      <select id="af-type" value={type} onChange={e => {setSequenceLinked(false);setType(e.target.value);}}><option value="dna">DNA</option><option value="protein">Protein</option><option value="rna">RNA</option></select>
+      <select id="af-type" value={type} onChange={e => {importSequence.invalidate();setSequenceLinked(false);setType(e.target.value);}}><option value="dna">DNA</option><option value="protein">Protein</option><option value="rna">RNA</option></select>
       <label className="field-label" htmlFor="af-sequence">Sequence / single-record FASTA</label>
-      <textarea id="af-sequence" className="json-editor" value={sequence} onChange={e => { setSequenceLinked(false); setSequence(e.target.value); }} />
+      <textarea id="af-sequence" className="json-editor" value={sequence} onChange={e => { importSequence.invalidate();setSequenceLinked(false); setSequence(e.target.value); }} />
       <p role="status">Sequence: {sequenceLinked ? (type === 'dna' ? 'linked to current working DNA' : sequence ? 'linked to annotated translated protein; not an inferred reference structure identity' : 'annotated protein unavailable or incomplete; choose a valid interpretation') : 'user-supplied; retained when browsing or editing'}.</p>
-      <div className="button-row"><button onClick={() => { setType("dna"); setSequenceLinked('dna'); setSequence(work.state.sequence); }}>Use current edited DNA</button>
-        <label>Upload FASTA / text <input type="file" disabled={readOnly} accept=".fa,.fasta,.fna,.faa,.txt" onChange={e => run(async () => {
-          const file = e.target.files?.[0]; if (!file) return;
-          if (file.size > 250000) throw new Error("Upload a file smaller than 250 KB."); setSequenceLinked(false); setSequence(await file.text());
-        })} /></label></div>
+      <div className="button-row"><button onClick={() => { importSequence.invalidate();setType("dna"); setSequenceLinked('dna'); setSequence(work.state.sequence); }}>Use current edited DNA</button>
+        <label>Upload FASTA / text <input type="file" disabled={readOnly} accept=".fa,.fasta,.fna,.faa,.txt" onChange={importSequence} /></label></div>
       <label className="field-label" htmlFor="af-partners">Partner chains (JSON array: type, sequence, optional id)</label>
       <textarea id="af-partners" value={partners} onChange={e => setPartners(e.target.value)} placeholder={'[{"type":"protein","id":"B","sequence":"MPEPTIDE"}]'} />
       <label className="field-label" htmlFor="af-seed">Random seed</label><input id="af-seed" type="number" min="0" max="2147483647" value={seed} onChange={e => setSeed(e.target.value)} />

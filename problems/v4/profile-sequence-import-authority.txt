@@ -1,0 +1,24 @@
+Async profile and sequence import authority
+
+AlphaFold raw FASTA/text import uses the production committed-scope file hook,
+not the scientific job busy wrapper. An accepted newest file applies sequence
+text and unlinked status together only AFTER decoding. Manual sequence/type
+changes and Use current edited DNA invalidate pending imports; source workspace,
+historical replay and component lifetime commits suppress old text and errors.
+Viewer local draft import remains allowed; no scientific POST authority changes.
+The separate similarity-search protein field is not the AlphaFold chain sequence
+field and therefore does not cancel unrelated chain imports.
+
+Automatic motif collections remain GLOBAL preferences at their existing key,
+not new workspace-owned datasets. Committed disabled/replay/lifetime transitions
+suppress imports. A newer collection choice, imported file, recovery replacement,
+recovery discard or profile selection invalidates an older pending file. Stale
+errors cannot replace newer feedback. Profile-selection callbacks remain stable;
+their invalidation callback is updated after commit, not during abandoned renders.
+
+tests/profile-sequence-file-import-mounted.test.js mounts actual AlphaFold source
+callbacks and the actual AutomaticAnalysis import/recovery function wiring using
+the production hook. Deferred file results test manual/DNA/type overrides,
+latest-file wins, stale errors, recovery discard, profile selection and replay.
+It is focused component evidence, not an actual browser/provider validation.
+With tests/scoped-file-import.test.js: 4/4 passed. No build/full-suite/browser run.

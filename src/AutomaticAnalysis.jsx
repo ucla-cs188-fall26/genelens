@@ -9,6 +9,7 @@ import JasparCollection from './JasparCollection.jsx';
 import GuideConfiguration from './GuideConfiguration.jsx';
 import OrfConfiguration from './OrfConfiguration.jsx';
 import {useWorkspaceField} from './use-workspace-field.js';
+import {useScopedFileImport} from './use-scoped-file-import.js';
 import {createLatestOnlyController} from '../shared/latest-only-controller.js';
 import {transcriptSelectionKey} from '../shared/transcript-selection.js';
 import {createTranscriptCatalogReader,selectTranscriptCatalog} from '../shared/transcript-catalog.js';
@@ -142,7 +143,8 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const storageKey='biolens:automatic-local:v1';
   const [restoredSettings]=useState(()=>readSettings(storageKey));
   const [settings,setSettings]=useState(restoredSettings.settings),[settingsRecovery,setSettingsRecovery]=useState(restoredSettings.recovery);
-  const changeProfiles=useCallback(profileIds=>setSettings(previous=>({...previous,profileIds})),[]);
+  const profileImportRef=useRef(null);
+  const changeProfiles=useCallback(profileIds=>{profileImportRef.current?.invalidate();setSettings(previous=>({...previous,profileIds}));},[]);
   // Manual commands are session-local and owner-scoped, never saved preferences.
   const [layerRequests,setLayerRequests]=useState({owner:null,nonces:{}});
   useEffect(()=>{setLayerRequests({owner,nonces:{}});},[owner]);
@@ -178,13 +180,17 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const executionSettings=useMemo(()=>({...effective,layers:executionLayerControls(effective,layerRequests,owner)}),[effective,layerRequests,owner]);
   const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
+  const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});
+  useLayoutEffect(()=>{profileImportRef.current=importProfiles;},[importProfiles]);
   function replaceRecoveredCollection(patch){
+    importProfiles.invalidate();
     try{
       if(settingsRecovery?.status==='quarantined'){preserveAutomaticRecovery(localStorage,storageKey+':quarantined-import',settingsRecovery.raw);setSettingsRecovery(previous=>({...previous,status:'preserved',storageError:null}));}
       update({...patch,motifBankQuarantined:false});return true;
     }catch(error){setSettingsRecovery(previous=>({...previous,storageError:error.message}));return false;}
   }
   function discardRecoveredCollection(){
+    importProfiles.invalidate();
     try{const key=storageKey+':quarantined-import';if(localStorage.getItem(key)===settingsRecovery.raw)localStorage.removeItem(key);if(settingsRecovery.status==='quarantined')update({collection:'',importedCollection:null,motifBankQuarantined:false});setSettingsRecovery(null);}
     catch(error){setSettingsRecovery(previous=>({...previous,storageError:error.message}));}
   }
@@ -227,7 +233,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
       <label>Global profile log2-odds threshold <input aria-label="Global profile log2-odds threshold" type="number" min="-1000" max="1000" step="0.1" placeholder="Use collection thresholds" value={settings.profileThreshold} onChange={event=>update({profileThreshold:event.target.value})}/></label>
       <small>Blank preserves each profile's declared threshold. Exact/IUPAC patterns do not use scores. Changing fixed background rescans both baseline and current sequence. Profile p-values are conservative discretized zero-order null estimates; no q-values are calculated.</small>
       {effective.collection===JASPAR_LIBRARY.id&&<JasparCollection value={settings.profileIds} onChange={changeProfiles} sequenceLength={state.sequence.length}/>}
-      <details {...disclosure('profile-import')}><summary>Import versioned profile collection</summary><p>JSON: id, version, taxon, source, motifs: [&#123;id, version, pfm: &#123;A: [], C: [], G: [], T: []&#125;, threshold&#125;]. Supply compatible JASPAR profile counts and a declared log2-odds threshold. No significance estimates are fabricated.</p><label>Profile collection file <input type="file" accept=".json,application/json" onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{if(file.size>250000)throw new Error('Collection file limit: 250 KB.');const collection=importProfileCollection(JSON.parse(await file.text()));if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');}catch(error){setImportError(error.message);}event.target.value='';}}/></label>{importError&&<p role="alert">{importError}</p>}<small>Count pseudocount: 1 total with uniform prior. Scoring uses the fixed background selected above. Both strands; scope follows the named sequence.</small></details>
+      <details {...disclosure('profile-import')}><summary>Import versioned profile collection</summary><p>JSON: id, version, taxon, source, motifs: [&#123;id, version, pfm: &#123;A: [], C: [], G: [], T: []&#125;, threshold&#125;]. Supply compatible JASPAR profile counts and a declared log2-odds threshold. No significance estimates are fabricated.</p><label>Profile collection file <input type="file" disabled={!enabled} accept=".json,application/json" onChange={importProfiles}/></label>{importError&&<p role="alert">{importError}</p>}<small>Count pseudocount: 1 total with uniform prior. Scoring uses the fixed background selected above. Both strands; scope follows the named sequence.</small></details>
       <label><input type="checkbox" checked={settings.orfs} onChange={event=>update({orfs:event.target.checked})}/> ORF candidates</label>
       {settings.orfs&&<OrfConfiguration value={settings.orfConfig} onChange={orfConfig=>update({orfConfig})}/>}
       {settings.orfs&&<label>Minimum ORF bases <input type="number" min="3" max="100000" value={settings.orfMinLength} onChange={event=>update({orfMinLength:event.target.value})}/></label>}

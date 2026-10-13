@@ -17,3 +17,13 @@ it remains available for the user to select again in the intended workspace.
 Focused tests mount the production import hook and cover delayed workspace/tool/
 live-to-replay changes, unmount, old-owner errors, overlapping file selections,
 valid exact content, invalid JSON draft retention, missing files and replay.
+
+Latest-choice extension: the shared hook accepts an optional parser and passes
+both raw text and parsed data to its accepted callback. Optional maxBytes checks
+run before reading; parser completion is checked again before acceptance. An
+explicit invalidate() method cancels pending files/parsers only in its committed
+scope. Training and research JSON imports and optimization ancestry-panel imports
+now use this guard. Explicit manual draft edits, resets, relinks and saved/recovered
+input choices invalidate pending uploads for the same target. Render/input
+effects do not invalidate a valid completion. Reference-panel validation and its
+2 MB limit are preserved; stale panel errors cannot replace a newer valid panel.
