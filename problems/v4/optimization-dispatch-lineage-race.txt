@@ -60,7 +60,11 @@ First whole-suite1070/1073 passes7997.6385ms: one real legacy-context regression
 two tests expected an empty ledger created on rejection and now require that
 ledger stays absent. Existing scientific/policy assertions are retained.
 Subsequent root whole-suite1073/1073 passes7982.0797ms, zero skipped/cancelled.
-Two real-browser race cases are authored; syntax passes, execution/build pending.
+Committed runtime43f96492942098b8627a6ae7e3e6aec16b51bd36, matching build8.34s
+passes: index-B3lKRECf / GenomeScene-D1d1b_4F / OptimizationPanel-DcnY19ps.
+Two real-browser race cases are authored; syntax passes, execution pending.
+Fresh focused4 (original failed context2 plus new invocation-race2) authorized on
+that exact frozen candidate. Final full current-runtime census remains required.
 The original two status-locator failures are corrected for a fresh future run.
 This AUT23/AUT27 fix is implemented but browser integration remains unverified;
 a green older census cannot close it or the full goal.
