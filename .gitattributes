@@ -4,3 +4,4 @@ problems/v4/ancestry-reference/runtime-bundle/* -text
 e2e/helpers/public-reference-HG00096.json -text
 problems/v4/ancestry-mixture/*.json -text
 problems/v4/ancestry-mixture/official-pedigree-v1/* -text
+problems/v4/ancestry-mixture/sgdp-public-probe-v*/* -text
