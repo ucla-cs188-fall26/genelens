@@ -8,6 +8,13 @@ the synthetic working DNA. Actual sequence/PAM matching is required before its
 3D raycast assertions. These fixture records are not real people or measured
 efficacy; no automatic cohort inference is asserted.
 
+The corrected DNA fixture has four distinct 23-base sites separated by 110-base
+spacers. A lightweight actual discoverGuides/eligibility/compatibility unit test
+passes 1/1 (92.3175 ms): the intended guides each have localMatches=1,
+localUnique=true, offTarget=0, eligible GC/PAM/efficiency, sufficient spacing,
+and exact compatibility with the explicitly supplied simulated sequence. No
+WASM solve or relaxed uniqueness/off-target threshold is used by this check.
+
 New v4-population-input-readiness.spec.js adds two layout cases. They check:
 explicit synthetic provenance/pinning; Use open sequence cannot override the
 pinned dataset; textarea g1 map edits require explicit confirmation; confirmation

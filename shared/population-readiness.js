@@ -6,7 +6,7 @@ export function populationGuideIdentity(guide){
  return {id:guide.id,sequence:guide.sequence??null,pam:guide.pam??null,strand:guide.strand??null,position:guide.position??null,chrom:guide.chrom??null};
 }
 export function populationCompatibilityReview(input,context=null){
- return canonicalInput({context,guides:(Array.isArray(input?.candidates)?input.candidates:[]).map(guide=>({...populationGuideIdentity(guide),compatibleIndividuals:guide?.compatibleIndividuals??null})),individuals:(Array.isArray(input?.individuals)?input.individuals:[]).map(person=>({id:person?.id,compatibility:person?.compatibility??null,sequence:person?.sequence??null,chrom:person?.chrom??null,start:person?.start??null}))});
+ return canonicalInput({context,declaredGuideContext:input?.populationGuideContext??null,guides:(Array.isArray(input?.candidates)?input.candidates:[]).map(guide=>({...populationGuideIdentity(guide),compatibleIndividuals:guide?.compatibleIndividuals??null})),individuals:(Array.isArray(input?.individuals)?input.individuals:[]).map(person=>({id:person?.id,compatibility:person?.compatibility??null,sequence:person?.sequence??null,chrom:person?.chrom??null,start:person?.start??null}))});
 }
 export function populationCompatibilityReadiness(input,review=null,context=null){
  if(!Array.isArray(input?.candidates)||!input.candidates.length)return {ready:false,reason:'Prepare or supply guide candidates before running population CRISPR.'};

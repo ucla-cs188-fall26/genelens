@@ -43,6 +43,19 @@ test('unrelated cohort metadata changes cannot bless maps against a new guide or
  assert.equal(editedPopulationReview(input,next,review,{context}),review);assert.equal(populationCompatibilityReadiness(next,review,context).ready,false);
  assert.equal(populationCompatibilityReadiness(input,review,{...context,assembly:'hg19'}).ready,false);assert.equal(populationCompatibilityReadiness(input,review,{...context,sourceVersion:'v2'}).ready,false);
 });
+
+test('pinned map reviews bind declared guide context, preventing detached-to-linked assembly edits without review',()=>{
+ const input=model(),state={genome:'hg38',chrom:'chr1',start:100,sequence:guide.sequence+'AGG',sourceVersion:'v1',sequenceRevision:{id:'revision-1'}};
+ input.populationGuideContext={...populationGuideContext(state),assembly:'hg19'};
+ const review=populationCompatibilityReview(input,null);assert.equal(populationCompatibilityReadiness(input,review,null).ready,true);assert.equal(verifiedPopulationSource(input,state),false);
+ const linked=structuredClone(input);linked.populationGuideContext=populationGuideContext(state);assert.equal(verifiedPopulationSource(linked,state),true);
+ assert.notEqual(populationCompatibilityReview(linked,null),review);assert.equal(editedPopulationReview(input,linked,review),review);assert.equal(populationCompatibilityReadiness(linked,review,null).ready,false);
+ assert.equal(populationCompatibilityReadiness(linked,populationCompatibilityReview(linked,null),null).ready,true,'Explicit confirmation rebinds the supplied assertions, not an automatic source edit');
+ for(const [field,value] of [['assembly','hg19'],['contig','chr2'],['start',101],['sequence',state.sequence+'A'],['sourceVersion','v2'],['sequenceRevision','revision-2']]){
+  const changed=structuredClone(linked);changed.populationGuideContext[field]=value;assert.equal(populationCompatibilityReadiness(changed,populationCompatibilityReview(linked,null),null).ready,false,field);
+ }
+ const missing=structuredClone(linked);delete missing.populationGuideContext;assert.equal(populationCompatibilityReadiness(missing,populationCompatibilityReview(linked,null),null).ready,false);
+});
 test('readiness uses exact solver eligibility and does not demand maps for excluded guides',()=>{
  for(const rejected of [{gc:.9},{offTarget:.9},{unique:false},{localUnique:false},{localMatches:2},{pam:'AGA'},{efficiency:.1},{motifs:['avoid']},{genomeWideUnique:false}]){
   const input=model();input.avoidMotifs=['avoid'];if('genomeWideUnique' in rejected){input.requireGenomeWideUnique=true;input.candidates[0].genomeWideUnique=true;}input.candidates.push({...guide,id:'missing-map',...rejected});

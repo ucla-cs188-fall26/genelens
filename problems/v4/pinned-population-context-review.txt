@@ -1,0 +1,17 @@
+Pinned population guide-context review
+
+Confirmed counterexample in prior code: with a pinned imported map dataset, the
+working review context is intentionally null. Changing only its declared
+populationGuideContext assembly hg19 to the current hg38 left the review key
+unchanged and readiness true, while verifiedPopulationSource changed from false
+to true. This could silently promote a detached dataset into a linked source.
+
+Review identity now includes the exact declared populationGuideContext as well
+as the separate working context, guide identities and cohort assertions.
+Assembly, contig, start, DNA, release, revision, removal or introduction of the
+declared context invalidates existing map review. Only explicit review/full
+import can acknowledge the changed association. Source verification and solver
+math are unchanged; no context or scientific evidence is fabricated.
+
+Focused population readiness/mounted binding/fixture checks: 12/12 passing,
+287.5852 ms. Browser execution remains pending; no browser acceptance claimed.
