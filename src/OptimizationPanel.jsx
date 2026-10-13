@@ -13,6 +13,8 @@ import {
   Dna,
 } from "lucide-react";
 import { tools, examples } from "../shared/examples.js";
+import {syntheticPopulationExample,isSyntheticPopulation} from '../shared/population-readiness.js';
+import {verifiedPopulationSource} from '../shared/population-source.js';
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
 import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
@@ -82,6 +84,7 @@ export default function OptimizationPanel({
   };
   async function run() {
     if (mutationBlocked || busy || binding.preparing) return;
+    if(kind==='population-crispr'&&!binding.populationReadiness?.ready){onError(binding.populationReadiness?.reason||'Review cohort compatibility before running population CRISPR.');return;}
     const canSubmit=capturePermission();
     if(!canSubmit())return;
     let manifest=null,completed=null,dispatched=false;
@@ -90,13 +93,13 @@ export default function OptimizationPanel({
     setResult(null);
     setRunManifest(null);
     try {
-      const data = JSON.parse(input),
-        source = { genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
+      const data = JSON.parse(input),synthetic=kind==='population-crispr'&&isSyntheticPopulation(data),populationLinked=kind!=='population-crispr'||verifiedPopulationSource(data,state),
+        source = !populationLinked?null:{ genome: state.genome, chrom: state.chrom, start: state.start, sequence: state.sequence, reference: state.reference, source: state.source };
       if(workspaceId){
         const existing=await findOutstandingAnalysis({workspaceId,action:'optimization',provider:'local-optimizer',module:kind,input:data,readSummaries:()=>api(`/workspaces/${workspaceId}/computation-policies`),readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
         if(existing){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(existing.source?{genome:existing.source.assembly,chrom:existing.source.contig,start:existing.source.start0,sequence:existing.source.sequence,reference:existing.source.sequence}:null);return;}
       }
-      manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
+      manifest=await createAnalysisRun({module:kind,input:data,state,workspaceId,ownership:binding.ownership,scope:populationLinked&&!synthetic&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(kind)?'sequence':'scenario',valueKind:synthetic?'simulated':'predicted',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
       if(!canSubmit())return;
       setRunManifest(manifest);
       dispatched=true;
@@ -129,7 +132,7 @@ export default function OptimizationPanel({
     try {
       const parsed=JSON.parse(input);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Finish a JSON input object before linking the open sequence.');
       let fields;
-      if(['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind))fields=['targets','candidates'];
+      if(['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind))fields=kind==='population-crispr'?['targets','candidates','populationGuideContext']:['targets','candidates'];
       else if(['primer','multiplex-pcr'].includes(kind)){
         if(!Number.isSafeInteger(selection?.start)||!Number.isSafeInteger(selection?.end)||selection.start<0||selection.end<=selection.start||selection.end>state.sequence.length)throw new Error('Select the intended exact primer target first.');
         fields=['sequence','targets','candidates'];
@@ -179,9 +182,9 @@ export default function OptimizationPanel({
             <h3>{tools.find((t) => t[0] === kind)[1]}</h3>
             <button
               className="text-button"
-              onClick={() => setInput(JSON.stringify(examples[kind], null, 2))}
+              disabled={mutationBlocked||busy} onClick={() => {if(mutationBlocked||busy)return;if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}else setInput(JSON.stringify(examples[kind], null, 2));}}
             >
-              Reset example
+              {kind==='population-crispr'?'Load synthetic population example':'Reset example'}
             </button>
           </div>
           <p>{tools.find((t) => t[0] === kind)[2]}</p>
@@ -197,7 +200,8 @@ export default function OptimizationPanel({
             <p>Review the prepared model before running. Automatic recognition does not infer a sample, flip alleles, estimate admixture, or submit a run.</p>
           </fieldset>}
           <p role="status">{binding.status}</p>
-          <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {state.genome} / {state.chrom}, working revision {state.sequenceRevision?.id || 'initial'}.</small>
+          {kind==='population-crispr'&&!readOnly&&<><p role="status" aria-label="Population compatibility readiness">{binding.populationReadiness?.reason}</p>{isSyntheticPopulation(policyInput?.input)&&<p role="status">Declared synthetic population example: simulated compatibility and scores, not genomic placement or measured efficacy. The full dataset is pinned.</p>}<button disabled={mutationBlocked||busy||binding.preparing} onClick={()=>{if(!mutationBlocked&&!busy&&!binding.preparing)binding.reviewPopulation();}}>Confirm compatibility maps for these exact guides</button></>}
+          <small>Field ownership: {Object.entries(binding.ownership).map(([key, owner]) => `${key}: ${owner}`).join('; ') || 'example defaults'}. Source: {kind==='population-crispr'&&isSyntheticPopulation(policyInput?.input)?'declared synthetic dataset (not working DNA)':kind==='population-crispr'&&!verifiedPopulationSource(policyInput?.input,state)?'detached population dataset; no verified workspace source':`${state.genome} / ${state.chrom}, working revision ${state.sequenceRevision?.id || 'initial'}`}.</small>
           <div className="inline-actions">
             <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
             {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}
@@ -237,7 +241,7 @@ export default function OptimizationPanel({
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           <LocalComputationPolicyControls workspaceId={workspaceId} action="optimization" provider="local-optimizer" input={policyInput} mutationsAllowed={mutationsAllowed} readOnly={readOnly || binding.preparing} onAuthorization={setAuthorization} onError={onError}
             sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:sequenceRevision(state).id,ownership:binding.ownership}}/>
-          <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
+          <button className="primary run-solver" disabled={busy || mutationBlocked || binding.preparing || kind==='population-crispr'&&!binding.populationReadiness?.ready || unresolvedRunBlocksSubmission(runManifest,currentInput)} onClick={run}>
             <Play size={15} />
             {busy ? "Solving…" : "Run optimization"}
           </button>

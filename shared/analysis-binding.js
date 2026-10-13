@@ -37,6 +37,7 @@ export function mergeLinkedDraft(text,derived,ownership={}) {
 /** A context command releases only its declared derived fields. Imported
  * datasets own omitted fields too and require their separate deliberate relink. */
 export function analysisContextFields(kind) {
+  if(kind==='population-crispr')return ['targets','candidates','populationGuideContext'];
   if(kind==='motif')return ['sequence'];
   if(['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind))return ['targets','candidates'];
   if(['primer','multiplex-pcr'].includes(kind))return ['sequence','targets','candidates'];

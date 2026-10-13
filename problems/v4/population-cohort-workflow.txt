@@ -1,0 +1,41 @@
+Population CRISPR preparation and provenance
+
+The old example maps refer to guide-1..guide-4. Automatic working-sequence
+discovery produces g1..gN, restarting IDs for each locus. Reusing those maps for
+other guides either rejected incomplete input or falsely reused an unrelated g1.
+
+Load synthetic population example now explicitly imports/pins the complete
+declared simulated dataset. Its manifest is scenario/simulated with null source,
+including durable-ledger recovery. It cannot be placed on genomic DNA by example
+coordinates alone. Use open sequence refuses a pinned imported dataset; explicit
+Relink context fields releases guide fields, removes the synthetic marker, and
+preserves supplied cohort data without remapping it or fabricating person DNA.
+
+Population compatibility readiness is visible and checked before busy/result/
+manifest mutation, policy lookup, or optimizer POST. Effective guide eligibility
+uses the SAME shared predicate as the server solver (GC/off-target/uniqueness/
+efficiency/motif/PAM filtering with original finite-number semantics). Strict
+per-person sequence/PAM compatibility and scientific server validation remain.
+
+Map-only associations require full explicit dataset import or the command
+Confirm compatibility maps for these exact guides. Textarea edits, including
+partial compatibility-map edits, cannot bless other stale assertions. Review
+captures guide ID, sequence, PAM, strand, genomic position, chromosome, relevant
+cohort assertions and, for linked inputs, assembly/source release/edited lineage.
+Unchanged g1 IDs cannot carry assertions across a new guide or assembly. Metadata
+changes do not confer scientific review. Per-person sequences are evaluated by
+the server against the current exact guide; readiness does not promise coverage.
+
+Auto-linked populationGuideContext captures assembly/contig/start/DNA, canonical
+declared source version, and sequence revision. Sequence-scope provenance is
+granted only when that declared context and every guide/PAM match the actual
+captured workspace. Detached manual and synthetic datasets retain their input
+provenance without inventing a current workspace source. Recovery uses the same
+verification. Release-only changes are hook dependencies, not just direct
+state.sourceVersion changes. Late canceled preparation cannot overwrite newer
+guide identities or imported pinned inputs.
+
+Targeted lightweight tests:
+node --test tests/population-readiness.test.js tests/population-binding-mounted.test.js tests/population.test.js tests/analysis-binding.test.js
+17/17 passed during future-candidate development. No browser/build/full suite run
+by this agent; the immutable earlier census remains separate evidence.

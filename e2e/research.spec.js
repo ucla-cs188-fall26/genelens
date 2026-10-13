@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {researchExamples,researchProjects} from '../shared/research-examples.js';
+import {seedPopulationWorkspace,populationFixtureSequence} from './helpers/population-workspace.js';
 test('research prototypes run real Python models and expose benchmark artifacts',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');
@@ -26,22 +27,34 @@ test('research prototypes run real Python models and expose benchmark artifacts'
  const files=await artifacts.json();expect(files.some(f=>f.name==='nanopore_benchmarks.csv')).toBeTruthy();
 });
 test('population CRISPR design renders selected guide Cas9 complexes',async({page})=>{
- page.on('response',async response=>{if(new URL(response.url()).pathname.endsWith('/optimize/population-crispr')){const result=await response.json();console.log('POPULATION_RESPONSE',response.status(),JSON.stringify({status:result.status,objective:result.objective,error:result.error}));}});
+ const work=await seedPopulationWorkspace(page);
  await page.goto('/');
  await expect(page.locator('.save-state')).toContainText('all changes saved');
  await page.getByRole('button',{name:'Optimization studio',exact:true}).click();
  await page.getByRole('button',{name:'Population-aware CRISPR',exact:true}).click();
+ await page.getByRole('button',{name:'Load synthetic population example',exact:true}).click();
+ await expect(page.getByText(/Declared synthetic population example/)).toBeVisible();
+ const syntheticResponse=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/optimize/population-crispr')&&response.request().method()==='POST');
  await page.getByRole('button',{name:'Run optimization',exact:true}).click();
+ expect((await syntheticResponse).ok()).toBeTruthy();
  await expect(page.locator('.solver-status')).toBeVisible();
  const showGuides=page.getByRole('button',{name:'View selected CRISPR guides in 3D',exact:true});
  await expect(showGuides).toBeDisabled();
  await expect(page.getByText(/example guide coordinates are synthetic/)).toBeVisible();
- await page.getByRole('button',{name:'Use open sequence',exact:true}).click();
+ await page.getByRole('button',{name:'Relink context fields',exact:true}).click();
  await expect.poll(async()=>JSON.parse(await page.locator('#solver-input').inputValue()).candidates?.every(guide=>guide.id?.startsWith('g')&&guide.sequence&&Number.isFinite(guide.position)&&guide.pam&&guide.strand)).toBeTruthy();
  const input=JSON.parse(await page.locator('#solver-input').inputValue());
  expect(input.candidates.length).toBeGreaterThan(0);
  expect(input.candidates.every(guide=>guide.sequence&&Number.isFinite(guide.position)&&guide.pam&&guide.strand)).toBeTruthy();
+ await expect(page.getByRole('button',{name:'Run optimization',exact:true})).toBeDisabled();
+ // Explicitly supplied simulated sequence cohort, not inferred personal data.
+ input.individuals=[{id:'declared-simulated-sequence',sequence:populationFixtureSequence,start:0,chrom:work.state.chrom}];
+ input.provenance={kind:'declared-sequence-cohort',source:'Browser synthetic DNA fixture and explicitly supplied simulated sequence; no real-person inference'};
+ await page.locator('#solver-input').fill(JSON.stringify(input));
+ await expect(page.getByRole('button',{name:'Run optimization',exact:true})).toBeEnabled();
+ const linkedResponse=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/optimize/population-crispr')&&response.request().method()==='POST');
  await page.getByRole('button',{name:'Run optimization',exact:true}).click();
+ expect((await linkedResponse).ok()).toBeTruthy();
  await expect(showGuides).toBeEnabled();
  await showGuides.click();
  await expect(page.locator('.scene canvas')).toBeVisible();

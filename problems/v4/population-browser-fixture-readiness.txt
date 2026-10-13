@@ -1,0 +1,25 @@
+Population CRISPR browser fixture updates (source-only handoff)
+
+research.spec.js retains its existing two cases. The Cas9 case now deliberately
+loads the named synthetic population preset rather than running automatically
+rebound example maps. It explicitly relinks context, observes blocked cohort
+compatibility, then supplies a labeled simulated individual sequence matching
+the synthetic working DNA. Actual sequence/PAM matching is required before its
+3D raycast assertions. These fixture records are not real people or measured
+efficacy; no automatic cohort inference is asserted.
+
+New v4-population-input-readiness.spec.js adds two layout cases. They check:
+explicit synthetic provenance/pinning; Use open sequence cannot override the
+pinned dataset; textarea g1 map edits require explicit confirmation; confirmation
+itself never submits; saved synthetic manifest is scenario/simulated/source=null;
+same g1 ID with changed sequence blocks; unrelated cohort notes do not approve
+stale compatibility; prior results/manifests are retained while blocked; explicit
+context relink/regenerated guide identities require compatible cohort data.
+
+Reusable helper population-workspace.js seeds a normal owned custom workspace
+with declared SIMULATED DNA and real server load/view events. No provider calls,
+fake real-person evidence, or fabricated inference results are used.
+
+All three browser source files pass node --check. Browser execution has not been
+performed by this agent; actual 3D/readiness behavior remains a coordinated
+browser verification gate. Discovery delta is +2 cases, not a pass-count claim.

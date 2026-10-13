@@ -1,6 +1,7 @@
 import loadHighs from "highs";
 import { dna, reverseComplement } from "../shared/model.js";
 import { compatibility } from "./population.js";
+import {eligibleCoverGuide} from '../shared/guide-eligibility.js';
 let highs;
 const number = (x, fallback = 0) => {
   const n = x ?? fallback;
@@ -170,23 +171,7 @@ async function cover(input, kind) {
   ids(guides);
   const targets = targetRequirements(input),
     m = new Model(kind === "crispr" || kind === "multiplex-crispr");
-  const candidates = guides.filter((g) => {
-    const gc = number(g.gc, 0.5),
-      off = number(g.offTarget, 0);
-    return (
-      gc >= number(input.gcMin, 0.4) &&
-      gc <= number(input.gcMax, 0.6) &&
-      off <= number(input.maxOffTarget, 0.3) &&
-      g.unique !== false &&
-      g.localUnique !== false &&
-      (g.localMatches === undefined || number(g.localMatches) === 1) &&
-      (input.requireGenomeWideUnique !== true || g.genomeWideUnique === true) &&
-      (kind !== "population-crispr" ||
-        number(g.efficiency, 0) >= number(input.minEfficiency, 0.5)) &&
-      !(g.motifs || []).some((m) => (input.avoidMotifs || []).includes(m)) &&
-      (!g.pam || /^[ACGT]GG$/.test(g.pam))
-    );
-  });
+  const candidates = guides.filter(g=>eligibleCoverGuide(g,input,kind));
   const vars = candidates.map((g) =>
     m.variable(
       m.max

@@ -1,5 +1,6 @@
 import {applicationLineage} from './application-lineage.js';
 import {captureRunCoordinateMap} from './run-coordinate-map.js';
+import {verifiedPopulationSource} from './population-source.js';
 export const RUN_STATES = ['queued','running','completed','failed','cancelled','unknown'];
 /** Existing synchronous solvers may omit status. A supplied status must name a
  * known successful terminal result, not an unknown/pending/provider failure. */
@@ -96,8 +97,9 @@ export function genomicRunTarget(run,start0,end0,strand='.'){
 }
 export async function restoreComputationManifest(record){
   const module=record.input?.kind||record.action,input=record.input?.input||record.input;
-  const sequence=typeof record.context?.sequence==='string'&&typeof record.context.genome==='string'&&typeof record.context.chrom==='string'&&Number.isSafeInteger(record.context.start)&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(module);
-  const manifest=await createAnalysisRun({module,input,state:record.context,workspaceId:record.workspaceId,scope:sequence?'sequence':'scenario',valueKind:record.action==='research'?'simulated':'predicted'});
+  const synthetic=module==='population-crispr'&&input?.provenance?.kind==='synthetic-example';
+  const sequence=!synthetic&&(module!=='population-crispr'||verifiedPopulationSource(input,record.context))&&typeof record.context?.sequence==='string'&&typeof record.context.genome==='string'&&typeof record.context.chrom==='string'&&Number.isSafeInteger(record.context.start)&&['motif','codon','crispr','minimal-guides','multiplex-crispr','population-crispr','primer','multiplex-pcr'].includes(module);
+  const manifest=await createAnalysisRun({module,input,state:record.context,workspaceId:record.workspaceId,scope:sequence?'sequence':'scenario',valueKind:synthetic||record.action==='research'?'simulated':'predicted'});
   const status=record.status==null?'unknown':analysisExecutionStatus({status:record.status}),terminal=['completed','failed','cancelled'].includes(status);
   const iso=value=>value!=null&&Number.isFinite(new Date(value).getTime())?new Date(value).toISOString():null;
   // Restoring stored output is not a new completion. Unknown historical times
