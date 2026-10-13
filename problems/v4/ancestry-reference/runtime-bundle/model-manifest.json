@@ -1,0 +1,10 @@
+{
+  "model": {
+    "id": "peddy-derived-grch37-seed42-v1",
+    "version": "1",
+    "artifactSha256": "1d5c1af580511edf60755d80ab71271ce7837583ac5599fda175951cde2d3b1e",
+    "validationSha256": "23c3ec22ae9fcfd6156dc7407629430f89924b643a2408764da965ef7d5fea5a",
+    "paritySha256": "bd30f3e5a7d025cf3e15f69e8f0a0e6b72c84160e2e0bb31787cd6c2887f304b",
+    "markerOrderSha256": "df5166a8625fde9ee69129885979fa3a2bc3c8444ba261dd4c560a35c81ae896"
+  }
+}

@@ -2,6 +2,7 @@ import express from "express";
 import {optimizationExecutionContext} from '../shared/optimization-source.js';
 import './runtime-lineage.js';
 import {executeSolver} from './local-solver-execution.js';
+import {ancestryClassifierMetadata} from './ancestry-classifier.js';
 import http from "node:http";
 import crypto from "node:crypto";
 import path from "node:path";
@@ -800,6 +801,10 @@ app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
   const w=workspace(contextReq);
   const context=optimizationExecutionContext(w.state);
   res.json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'optimization',provider:'local-optimizer',input:{kind:req.params.kind,input},context,invocation:computation.invocation,dispatchContext:context,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:()=>executeSolver(req.params.kind,input)}));
+});
+app.get('/api/ancestry/classifier', authorize, async (req,res) => {
+  try { res.json(await ancestryClassifierMetadata()); }
+  catch { res.status(503).json({status:'unavailable',message:'The validated local ancestry classifier bundle is unavailable. No ancestry estimate was made.'}); }
 });
 server.on("upgrade", (req, socket, head) => {
   const s = session(req);

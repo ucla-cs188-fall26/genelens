@@ -1,11 +1,72 @@
 Bounded reference acquisition, not ancestry estimation
 
+RUNTIME BUNDLE: fixed problems/v4/ancestry-reference/runtime-bundle/ contains
+model-manifest.json, validation.json, numeric-parity.json, GRCH37.sites,
+classifier.npz and LICENSE. Public weights are pretrained by the recorded
+validated protocol; users do not train to classify their own genotypes. Separate
+accepted identity and gold files are retained as reproducibility evidence.
+Runtime compact ordered-dosages input fits below 64KB using minified JSON and
+requires exact model/marker hash, assembly, explicit sample, integer0..3 calls
+and source-record hash. Client packing first performs literal raw allele QC;
+server compact QC honestly validates declared panel order, NOT independent raw
+coordinate/allele proof. Raw-genotype mode preserves independent allele checks.
+
+GOLD/PARITY CANDIDATE: fitting now records parity-gold.npz from the SAME fitted
+sklearn pipeline at baseline, exact-total-10% and exact-total-25% missingness:
+752 rows per condition, raw labels/probabilities/PCs and input hashes. It never
+sets numericRuntimeParityVerified. check-numeric-parity.py independently loads
+safe numeric arrays, rechecks reference/identity/dependency/artifact digests,
+regenerates seeded masks, and compares all 2,256 outputs with predetermined
+atol=1e-10/rtol=1e-8, exact labels and QC rejection requirements. Separate
+new-file parity JSON hashes candidate validation, model, gold and identity;
+candidate evidence is never rewritten. This is not a digital signature or
+clinical certification; subsequent adapters must verify the complete digest
+chain before accepting parity. No fitting/parity execution has occurred yet.
+
+CURRENT PROOF POLICY v2-64: 32 quantile slots per chromosome, 64 total, each
+with the same predeclared max-five availability-only candidate policy. v1's
+32-marker actual attempt 3 had 85 ambiguous rows and is NOT accepted; preserved
+reports are unchanged. All 2,504 fingerprints must be exact unique ordered.
+Inconclusive completed comparisons now exit 2, acquisition failures exit 1.
+The 8MB/128-request caps remain unchanged. No genotype-driven marker choice.
+
+CURRENT CLASSIFIER QC protocol keeps minimum call rate .9. Exact 10% synthetic
+missingness is supported boundary stress; exact 25% missingness is NEGATIVE
+stress requiring 100% UNKNOWN rejection, not .9 classification coverage.
+All raw performance metrics remain reported even for negative stress. Acceptance
+criteria apply to baseline/10% and negative-QC rejection must pass separately.
+Confidence means probability of the assigned decision class throughout.
+
+Availability policy biolens-official-marker-availability/1 retains 16 quantile
+slots per chromosome. Each slot tries at most five unused rows ordered by
+absolute distance from planned original index, lower-index tie first. Only
+official absent position, incompatible alleles or unsupported diploid shape
+allow replacement. Every candidate/exclusion/selected row is reported. Selection
+reads official availability before looking at expected matrix dosages; a
+fingerprint mismatch NEVER triggers replacement. Exhausted slots reject the
+check, preserving 32 markers and all 2,504 identities. Attempts 1/2 remain intact.
+
+Pinned actual GRCh38 sites have a collision: zero-based rows 11955 and 12016
+both map to 10:50099998:A:G, while GRCh37 has distinct 10:47915898:A:G and
+10:51859758:A:G. Default inspection still rejects both-build acceptance.
+Explicit --build 37 validates GRCh37 independently while retaining hashes and
+quality reports for ALL artifacts, including the rejected GRCh38 collision.
+Checker/classifier candidates select GRCh37 explicitly. No rows are dropped,
+remapped or altered in the acquired reference files.
+
+Both inspection and identity commands accept --report-output EXACT_NEW_FILE.
+The parent must already exist; existing targets are never overwritten. Full
+success/rejection JSON is persisted, while stdout prints a short summary.
+Identity reports have a 4MB serialization bound. No default evidence file is
+created without this explicit argument.
+
 This standard-library-only tool inspects local artifacts or explicitly acquires
 the pinned peddy reference bundle and small official Phase 3 sample panel.
 It never reads user DNA, trains models, or uploads data.
 
 ```
 python problems/v4/ancestry-reference/inspect-reference.py inspect PATH_TO_ARTIFACTS
+python problems/v4/ancestry-reference/inspect-reference.py inspect PATH_TO_ARTIFACTS --build 37
 python problems/v4/ancestry-reference/inspect-reference.py acquire PATH_TO_ARTIFACTS
 ```
 
@@ -48,5 +109,40 @@ records, collisions, changed resources or budgets produce an unverified error,
 never an inferred mapping. Revised public calls may differ from the old bundle.
 Some indexed chunks/header sizes may exceed hard caps; no whole-file fallback.
 No actual network execution has validated current server range support yet.
+
+OFFLINE CLASSIFIER CANDIDATE (not executed/trained/validated)
+validate-classifier.py requires local pinned artifacts and a fingerprint report
+with exact all-sample ordered identity proof; it rechecks current artifact hashes.
+It never loads pickle. Explicit --fit-and-validate fits a seeded four-PC whitened
+randomized-PCA/SVC(C=2) pipeline on stratified 70% reference training rows, then
+evaluates held-out 30% rows and 10%/25% synthetic missing-call dropout. SVC's
+probability calibration remains inside training rows. No PCA fit sees holdout.
+Intentional differences from peddy: fixed seeds, heldout evaluation rather than
+all-reference fit, dropout stress and explicit acceptance criteria. Missing code
+3 is retained rather than inventing a zero dosage. All criteria must be explicitly
+declared and pass; omitted criteria never publish validated=true. Any validated
+status is INTERNAL REFERENCE validation, not clinical/worldwide certification.
+The reference's 32-marker identity evidence is not full-matrix call equivalence.
+NPZ exports numeric PCA/SVC arrays plus train/holdout rows; JSON records model,
+dependency, reference, ordered-marker/sample, identity-report and artifact hashes.
+It is not yet a runtime predictor: libsvm probability/prediction parity and strict
+sample build/allele/missingness UNKNOWN gates remain prerequisites. This
+classifier does not satisfy the separate requested admixture-percentage feature.
+Do not run during browser captures or before explicit acquisition permission.
+
+numeric-predictor.py now authors an OFFLINE candidate predictor with digest,
+dependency, bounded safe-NPZ shape/dtype checks and exact ordered marker/build/
+callrate UNKNOWN gates. It remains blocked unless both internal validation and
+independently produced numericRuntimeParityVerified are true. Current fit output
+does NOT set parity verification, so cannot be used for prediction yet. This
+private-libsvm adapter needs independent parity tests with the fitted pipeline
+before any runtime integration. Only pre-load UNKNOWN metadata fixtures ran.
+
+Numeric confidence is the probability of the class assigned by libsvm predict,
+not the largest probability belonging to a potentially different class. This
+differs from peddy's maximum-probability output when decision/probability labels
+disagree; parity testing must explicitly cover that case. Artifact bytes are
+read and hashed once, then passed through BytesIO to ZIP/NPZ inspection/loading
+so a filesystem replacement cannot change bytes after digest validation.
 Do not train from this partial tooling or treat matching fingerprints without
 independent acquisition/complete row checks as reference identity proof.

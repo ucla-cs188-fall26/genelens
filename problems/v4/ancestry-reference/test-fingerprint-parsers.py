@@ -15,6 +15,31 @@ orchestration_spec.loader.exec_module(orchestration)
 
 
 class Parsers(unittest.TestCase):
+    def test_availability_only_replacement_does_not_read_expected_genotypes(self):
+        sites=[f'1:{100+row}:A:G' for row in range(12)]
+        seen=[]
+        def lookup(key):
+            seen.append(key)
+            if key==sites[5]:return None,{'samePositionAlleles':[],'firstPosition':104,'lastPosition':106}
+            return bytes([1]*2504),{'samePositionAlleles':[{'reference':'A','alternate':'G'}]}
+        row,values,decision=orchestration.choose_slot(sites,5,set(),lookup)
+        self.assertEqual(row,4)
+        self.assertEqual(seen,[sites[5],sites[4]])
+        self.assertEqual(decision['candidates'][0]['exclusion'],'absent-exact-position')
+        self.assertEqual(orchestration.slot_candidates(sites,5,{5}),[4,6,3,7,2])
+        with self.assertRaisesRegex(ValueError,'Five availability'):
+            orchestration.choose_slot(sites,5,set(),lambda key:(None,{'samePositionAlleles':[]}))
+    def test_build_specific_marker_acceptance_keeps_original_row_identity(self):
+        original=[f'1:{index+1}:A:G' for index in range(23770)]
+        original[11955]='10:47915898:A:G';original[12016]='10:51859758:A:G'
+        lifted=list(original)
+        lifted[11955]=lifted[12016]='10:50099998:A:G'
+        self.assertTrue(orchestration.inspector.marker_quality(original)['accepted'])
+        quality=orchestration.inspector.marker_quality(lifted)
+        self.assertFalse(quality['accepted'])
+        self.assertEqual(quality['duplicates'],[{'marker':'10:50099998:A:G','rows':[11955,12016]}])
+        self.assertEqual(orchestration.inspector.inspect.__defaults__,(('37','38'),))
+        self.assertEqual(len(original),len(lifted))
     def test_rejected_report_retains_partial_provenance_and_budget(self):
         acquisition=orchestration.Acquisition()
         acquisition.reference={'upstreamCommit':'pinned', 'artifacts':{'source':{'sha256':'observed'}}}
@@ -36,8 +61,8 @@ class Parsers(unittest.TestCase):
 
     def test_production_checker_all_samples_permuted_header_and_huge_parent_chunks(self):
         ids = [f'sample-{row}' for row in range(2504)]
-        lines = [f'{chrom}:{1 + marker * 16384}:A:G' for chrom in ('1', '22') for marker in range(16)]
-        columns = [bytes((row >> (marker % 12)) & 1 for row in range(2504)) for marker in range(32)]
+        lines = [f'{chrom}:{1 + marker * 16384}:A:G' for chrom in ('1', '22') for marker in range(32)]
+        columns = [bytes((row >> (marker % 12)) & 1 for row in range(2504)) for marker in range(64)]
         matrix = b''.join(columns)
         header = '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t' + '\t'.join(reversed(ids)) + '\n'
         blocks = {}
@@ -46,20 +71,23 @@ class Parsers(unittest.TestCase):
             url = orchestration.resource(chrom)
             blocks[url, 0] = (header.encode(), 100)
             indices[chrom] = {'bins': {0: [(100 << 16, 999999 << 16)]}, 'linear': []}
-            for marker in range(16):
+            for marker in range(32):
                 offset = 100 + marker * 100
-                row_index = marker + (16 if chrom == '22' else 0)
+                row_index = marker + (32 if chrom == '22' else 0)
                 dosage = columns[row_index]
                 record = f'{chrom}\t{1+marker*16384}\t.\tA\tG\t.\tPASS\t.\tGT\t' + '\t'.join('0/1' if value else '0/0' for value in reversed(dosage)) + '\n'
                 blocks[url, offset] = (record.encode(), offset+100)
                 indices[chrom]['linear'].append(offset << 16)
-            blocks[url, 1700] = (f'{chrom}\t99999999\t.\tA\tG\t.\tPASS\t.\tGT\n'.encode(), 1800)
+            blocks[url, 3300] = (f'{chrom}\t99999999\t.\tA\tG\t.\tPASS\t.\tGT\n'.encode(), 3400)
         class Local:
             def __init__(self, name=''): self.name=name
             def __truediv__(self, name): return Local(name)
             def read_text(self): return '\n'.join(lines) if self.name.endswith('.sites') else 'sample pop super_pop gender\n' + '\n'.join(f'{sample} POP EUR male' for sample in ids)
         class MockAcquisition:
             evidence=[]
+            completed_markers=[]
+            marker_diagnostics={}
+            slot_selections=[]
             reader=type('Reader', (), {'validators': {}})()
             def length(self, url): return 1
             def read(self, url, start, end): return url.encode()
@@ -72,7 +100,7 @@ class Parsers(unittest.TestCase):
             self.assertFalse(report['validatedModel'])
             self.assertEqual(len(report['comparison']['fingerprintRows']), 2504)
             with patch.object(orchestration, 'marker_values', return_value=[]):
-                with self.assertRaisesRegex(ValueError, 'Missing/conflicting'):
+                with self.assertRaisesRegex(ValueError, 'Five availability candidates exhausted'):
                     orchestration.check(Local(), MockAcquisition())
 
     def test_marker_record_carries_across_blocks_without_dropping_boundary(self):
@@ -86,9 +114,9 @@ class Parsers(unittest.TestCase):
     def test_orchestrator_dispersion_and_range_merging(self):
         lines = [f'{chrom}:{100 + index * 10000}:A:G' for chrom in ('1', '22') for index in range(64)]
         selected = orchestration.selected_markers(lines)
-        self.assertEqual(len(selected), 32)
+        self.assertEqual(len(selected), 64)
         self.assertEqual(selected[0][1], lines[0])
-        self.assertEqual(selected[15][1], lines[63])
+        self.assertEqual(selected[31][1], lines[63])
         self.assertEqual(selected[-1][1], lines[-1])
         index = {'bins': {4681: [(10 << 16, 20 << 16), (15 << 16, 25 << 16)]}, 'linear':[12<<16]}
         self.assertEqual(orchestration.virtual_chunks(index, 1), [(12<<16, 25<<16)])
@@ -172,14 +200,14 @@ class Parsers(unittest.TestCase):
             module.decode_bgzf(b"\x1f\x8b")
 
     def test_collision_cannot_be_identity_verification(self):
-        columns = [bytes(2504) for _ in range(32)]
+        columns = [bytes(2504) for _ in range(64)]
         report = module.compare_fingerprints(columns, columns, [f"sample-{index}" for index in range(2504)])
         self.assertTrue(report["identityUnverified"])
         self.assertFalse(report["allRowsExactUniqueOrdered"])
         self.assertEqual(report["fingerprintRows"][0]["status"], "collision")
 
     def test_all_rows_ordered_permuted_and_mismatched(self):
-        columns = [bytes((row >> bit) & 1 for row in range(2504)) for bit in range(12)] + [bytes(2504) for _ in range(20)]
+        columns = [bytes((row >> bit) & 1 for row in range(2504)) for bit in range(12)] + [bytes(2504) for _ in range(52)]
         ids = [f'sample-{index}' for index in range(2504)]
         report = module.compare_fingerprints(columns, columns, ids)
         self.assertTrue(report['allRowsExactUniqueOrdered'])

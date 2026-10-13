@@ -176,8 +176,8 @@ def parse_vcf_record(line, marker, sample_count=2504):
 
 def compare_fingerprints(matrix_columns, official_columns, sample_ids):
     """No silent remapping; callers must supply dispersed exact marker records."""
-    if not 32 <= len(matrix_columns) <= 256 or len(matrix_columns) != len(official_columns) or len(sample_ids) != 2504 or len(set(sample_ids)) != 2504:
-        raise ValueError("Need >=32 exact markers and all 2504 unique sample identities")
+    if not 64 <= len(matrix_columns) <= 256 or len(matrix_columns) != len(official_columns) or len(sample_ids) != 2504 or len(set(sample_ids)) != 2504:
+        raise ValueError("Need >=64 exact markers and all 2504 unique sample identities")
     if any(len(column) != 2504 for column in matrix_columns + official_columns):
         raise ValueError("Every marker must check every reference row")
     if any(value not in (0, 1, 2, 3) for column in matrix_columns + official_columns for value in column):

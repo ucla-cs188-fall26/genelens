@@ -1,0 +1,135 @@
+{
+  "schema": "biolens-numeric-classifier-parity/1",
+  "numericRuntimeParityVerified": true,
+  "candidateValidationSha256": "23c3ec22ae9fcfd6156dc7407629430f89924b643a2408764da965ef7d5fea5a",
+  "candidateArtifactSha256": "1d5c1af580511edf60755d80ab71271ce7837583ac5599fda175951cde2d3b1e",
+  "goldArtifactSha256": "908401514ff74ce0c0b91a5da0cb63a49fdff7062e315ae8e1ac68cd3f04ed12",
+  "identityReportSha256": "28a9fb872549fee43f5e7030aa9db20bcb1fbc2028636660b1f76c830b6ddee8",
+  "reference": {
+    "schema": "biolens-ancestry-reference-inspection/1",
+    "upstreamCommit": "1d340cd3e87623c8c58b4a82b18f33ba532101aa",
+    "artifacts": {
+      "pca.py": {
+        "bytes": 10468,
+        "sha256": "a74e84ca783ca680bbe10a85d76d7ad36ec88e8d46e5ba01ff0dfc11226e283f",
+        "gitBlobSha1": "8a6c211afa8cbb27caf6a118720cb60d56276804",
+        "url": "https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/peddy/pca.py",
+        "pinnedGitBlobVerified": true
+      },
+      "LICENSE": {
+        "bytes": 1099,
+        "sha256": "b60a9efdae9f210701e357c747fdc3c492fa637c49ed462a73e26c40ac68e34d",
+        "gitBlobSha1": "4215738cf8da3cbb9fb6796a16b3dea8aa995464",
+        "url": "https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/LICENSE",
+        "pinnedGitBlobVerified": true
+      },
+      "GRCH37.sites": {
+        "bytes": 372425,
+        "sha256": "d2abfc35d67d4955159d0c4ed067b54861651ababb0f4efa43977594f9ba297d",
+        "gitBlobSha1": "90046aed976bdd950f8df9bb03101630d1160bcf",
+        "url": "https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/peddy/GRCH37.sites",
+        "pinnedGitBlobVerified": true
+      },
+      "GRCH38.sites": {
+        "bytes": 372354,
+        "sha256": "f6647779e9195ed3686fe34f705dcb6af2f658cafd1839fd93e1fd71c5e86e74",
+        "gitBlobSha1": "1bf0e88ce74eb4af212d24d6859c24d11b4adbfe",
+        "url": "https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/peddy/GRCH38.sites",
+        "pinnedGitBlobVerified": true
+      },
+      "GRCH37.sites.bin.gz": {
+        "bytes": 5935085,
+        "sha256": "61cf27b489292bc8c5670199845f690667b64bfa58035aa3a67d4474c7c1e0ef",
+        "gitBlobSha1": "7acf72ee09f2fc2ca69acd5397891066828d8cba",
+        "url": "https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/peddy/GRCH37.sites.bin.gz",
+        "pinnedGitBlobVerified": true
+      },
+      "GRCH38.sites.bin.gz": {
+        "bytes": 5935085,
+        "sha256": "61cf27b489292bc8c5670199845f690667b64bfa58035aa3a67d4474c7c1e0ef",
+        "gitBlobSha1": "7acf72ee09f2fc2ca69acd5397891066828d8cba",
+        "url": "https://raw.githubusercontent.com/brentp/peddy/1d340cd3e87623c8c58b4a82b18f33ba532101aa/peddy/GRCH38.sites.bin.gz",
+        "pinnedGitBlobVerified": true
+      },
+      "samples.panel": {
+        "bytes": 55156,
+        "sha256": "b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858",
+        "gitBlobSha1": "bc447774e6bacc2f4ca3619d14bf96a1846aa4e4",
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20130502.ALL.panel",
+        "pinnedGitBlobVerified": false
+      }
+    },
+    "builds": {
+      "37": {
+        "markers": 23770,
+        "samples": 2504,
+        "uncompressedBytes": 59520080,
+        "matrixSha256": "e03bc0bd4e914f9feb40f9be41be81772e141537e41c686365467d32c093dc73",
+        "encoding": "uint8 marker-major; 0=homREF,1=het,2=homALT,3=missing; VCF positions 1-based"
+      }
+    },
+    "selectedBuilds": [
+      "37"
+    ],
+    "buildMarkerQuality": {
+      "37": {
+        "markers": 23770,
+        "unique": true,
+        "duplicates": [],
+        "invalidRows": [],
+        "accepted": true
+      },
+      "38": {
+        "markers": 23770,
+        "unique": false,
+        "duplicates": [
+          {
+            "marker": "10:50099998:A:G",
+            "rows": [
+              11955,
+              12016
+            ]
+          }
+        ],
+        "invalidRows": [],
+        "accepted": false
+      }
+    },
+    "orderedPanelPopulationLabelsMatch": true,
+    "identityUnverified": true,
+    "identityReason": "Matching ordered population labels does not establish genotype row sample identities. Independent original-header evidence or genotype fingerprints required.",
+    "validatedModel": false,
+    "interpretation": "Reference preparation only; no classifier training, ancestry estimates or admixture percentages."
+  },
+  "outcomes": [
+    {
+      "fraction": 0,
+      "samples": 752,
+      "passed": true,
+      "maximumProbabilityError": 1.6542323066914832e-14,
+      "maximumPCError": 7.105427357601002e-15,
+      "qcUnknownFraction": 0.0
+    },
+    {
+      "fraction": 0.1,
+      "samples": 752,
+      "passed": true,
+      "maximumProbabilityError": 1.3378187446733136e-14,
+      "maximumPCError": 7.105427357601002e-15,
+      "qcUnknownFraction": 0.0
+    },
+    {
+      "fraction": 0.25,
+      "samples": 752,
+      "passed": true,
+      "maximumProbabilityError": 1.6708856520608606e-14,
+      "maximumPCError": 6.661338147750939e-15,
+      "qcUnknownFraction": 1.0
+    }
+  ],
+  "tolerances": {
+    "atol": 1e-10,
+    "rtol": 1e-08
+  },
+  "interpretation": "Internal numeric prediction parity only; classifier confidence is not admixture percentages."
+}

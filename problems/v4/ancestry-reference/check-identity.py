@@ -18,6 +18,7 @@ def load(name, filename):
 parsers = load("fingerprints", "fingerprint-parsers.py")
 inspector = load("reference", "inspect-reference.py")
 BASE = "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/"
+AVAILABILITY_POLICY='biolens-official-marker-availability/2-64'
 
 
 def resource(chrom):
@@ -30,13 +31,37 @@ def selected_markers(lines):
     chosen = []
     for chrom in ("1", "22"):
         subset = [(index, line) for index, line in enumerate(lines) if line.startswith(chrom + ':')]
-        if len(subset) < 16:
+        if len(subset) < 32:
             raise ValueError("Insufficient dispersed markers")
-        for index in range(16):
-            chosen.append(subset[index * (len(subset) - 1) // 15])
-    if len(set(line for _, line in chosen)) != 32:
+        for index in range(32):
+            chosen.append(subset[index * (len(subset) - 1) // 31])
+    if len(set(line for _, line in chosen)) != 64:
         raise ValueError("Dispersed marker selection is not distinct")
     return chosen
+
+
+def slot_candidates(lines, planned_row, used):
+    chrom=lines[planned_row].split(':')[0]
+    eligible=[row for row,key in enumerate(lines) if key.startswith(chrom+':') and row not in used]
+    return sorted(eligible,key=lambda row:(abs(row-planned_row),row))[:5]
+
+
+def choose_slot(lines, planned_row, used, lookup):
+    attempts=[]
+    for row in slot_candidates(lines,planned_row,used):
+        key=lines[row]
+        try:values,diagnostics=lookup(key)
+        except ValueError as error:
+            if str(error) not in ('Unsupported partial-missing/non-diploid genotype','Missing GT','Missing genotype field','Exact marker/sample shape mismatch'):raise
+            attempts.append({'row':row,'marker':key,'exclusion':'unsupported-official-diploid','detail':str(error),'diagnostics':getattr(error,'diagnostics',{})})
+            continue
+        if values is None:
+            reason='incompatible-alleles' if diagnostics.get('samePositionAlleles') else 'absent-exact-position'
+            attempts.append({'row':row,'marker':key,'exclusion':reason,'diagnostics':diagnostics})
+            continue
+        attempts.append({'row':row,'marker':key,'selected':True,'officialColumnSha256':hashlib.sha256(values).hexdigest(),'diagnostics':diagnostics})
+        return row,values,{'plannedRow':planned_row,'plannedMarker':lines[planned_row],'candidates':attempts,'selectedRow':row,'selectedMarker':key}
+    raise ValueError('Five availability candidates exhausted for planned marker '+lines[planned_row]+'; attempts='+json.dumps(attempts))
 
 
 class Acquisition:
@@ -46,6 +71,9 @@ class Acquisition:
         self.resources = {}
         self.evidence = []
         self.reference = None
+        self.completed_markers = []
+        self.marker_diagnostics = {}
+        self.slot_selections = []
 
     def length(self, url):
         if url not in self.resources:
@@ -140,6 +168,8 @@ def virtual_chunks(index, position):
 def marker_values(acquisition, url, index, marker):
     position = int(marker.split(':')[1])
     matches = []
+    diagnostics={'requestedMarker':marker,'recordsExamined':0,'samePositionAlleles':[],'firstPosition':None,'lastPosition':None,'virtualChunks':virtual_chunks(index,position)}
+    if acquisition is not None:acquisition.marker_diagnostics[marker]=diagnostics
     for begin, end in virtual_chunks(index, position):
         offset, carry, first = begin >> 16, b'', True
         for _ in range(128):
@@ -159,6 +189,10 @@ def marker_values(acquisition, url, index, marker):
                 fields = line.decode('ascii').rstrip('\r').split('\t')
                 if len(fields) < 5:
                     raise ValueError('Incomplete indexed VCF record')
+                diagnostics['recordsExamined']+=1
+                diagnostics['lastPosition']=int(fields[1])
+                if diagnostics['firstPosition'] is None:diagnostics['firstPosition']=int(fields[1])
+                if int(fields[1])==position:diagnostics['samePositionAlleles'].append({'reference':fields[3],'alternate':fields[4]})
                 if int(fields[1]) > position:
                     return matches
                 if ':'.join((fields[0],fields[1],fields[3],fields[4])) == marker:
@@ -172,7 +206,7 @@ def marker_values(acquisition, url, index, marker):
 
 
 def check(directory, acquisition):
-    reference = inspector.inspect(directory)  # all pinned blobs verified first
+    reference = inspector.inspect(directory,builds=('37',))  # all pinned blobs verified first
     acquisition.reference = reference
     lines = (directory / 'GRCH37.sites').read_text().splitlines()
     panel = [line.split() for line in (directory / 'samples.panel').read_text().splitlines()[1:] if line.strip()]
@@ -180,7 +214,7 @@ def check(directory, acquisition):
     selected = selected_markers(lines)
     with inspector.gzip.open(directory / 'GRCH37.sites.bin.gz', 'rb') as stream:
         matrix = inspector.bounded_read(stream, len(lines) * 2504)
-    columns, official, headers = [], [], {}
+    columns, official, headers, used = [], [], {}, set()
     for chrom in ('1', '22'):
         url = resource(chrom)
         header = header_samples(acquisition, url)
@@ -196,35 +230,56 @@ def check(directory, acquisition):
         index = parsers.parse_tbi(acquisition.read(tbi_url, 0, size - 1))
         if chrom not in index:
             raise ValueError("Missing official TBI chromosome")
-        for row, marker in selected:
+        for planned_row, marker in selected:
             if not marker.startswith(chrom + ':'):
                 continue
-            matches = [bytes(values[index] for index in order) for values in marker_values(acquisition, url, index[chrom], marker)]
-            if not matches or any(values != matches[0] for values in matches):
-                raise ValueError("Missing/conflicting official marker records")
+            def lookup(candidate):
+                try:matches=[bytes(values[position] for position in order) for values in marker_values(acquisition,url,index[chrom],candidate)]
+                except ValueError as error:
+                    error.diagnostics=acquisition.marker_diagnostics.get(candidate,{})
+                    raise
+                if matches and any(values!=matches[0] for values in matches):raise ValueError('Conflicting official marker records')
+                return (matches[0] if matches else None),acquisition.marker_diagnostics[candidate]
+            row,values,selection=choose_slot(lines,planned_row,used,lookup)
+            used.add(row);acquisition.slot_selections.append(selection)
+            marker=lines[row]
             columns.append(matrix[row * 2504:(row + 1) * 2504])
-            official.append(matches[0])
+            official.append(values)
+            acquisition.completed_markers.append(marker)
     comparison = parsers.compare_fingerprints(columns, official, ids)
-    verified = comparison['allRowsExactUniqueOrdered'] and len(columns) == 32
+    verified = comparison['allRowsExactUniqueOrdered'] and len(columns) == 64
     comparison['identityUnverified'] = not verified
-    comparison['reason'] = 'Independent official header/sample-ID and 32 dispersed exact-marker acquisition checked; identity proof is fingerprint-scoped, not whole-matrix equivalence.' if verified else 'Independent fingerprints do not establish exact unique ordered identities for all rows.'
-    return {'schema': 'biolens-reference-fingerprint-check/1', 'identityUnverified': not verified, 'identityScope': 'Exact unique ordered row fingerprints at 32 dispersed GRCh37 chromosome 1/22 markers; not whole-matrix call equivalence', 'validatedModel': False, 'reference': reference, 'markers': [marker for _, marker in selected], 'headers': headers, 'ranges': acquisition.evidence, 'validators': acquisition.reader.validators, 'comparison': comparison, 'interpretation': 'Reference identity evidence only; no ancestry classification or percentages.'}
+    comparison['reason'] = 'Independent official header/sample-ID and 64 dispersed exact-marker acquisition checked; identity proof is fingerprint-scoped, not whole-matrix equivalence.' if verified else 'Independent fingerprints do not establish exact unique ordered identities for all rows.'
+    return {'schema': 'biolens-reference-fingerprint-check/1', 'identityUnverified': not verified, 'identityScope': 'Exact unique ordered row fingerprints at 64 dispersed GRCh37 chromosome 1/22 markers; not whole-matrix call equivalence', 'validatedModel': False, 'reference': reference, 'availabilityPolicy':AVAILABILITY_POLICY,'slotSelections':acquisition.slot_selections,'markers':[item['selectedMarker'] for item in acquisition.slot_selections], 'headers': headers, 'ranges': acquisition.evidence, 'validators': acquisition.reader.validators, 'comparison': comparison, 'interpretation': 'Reference identity evidence only; no ancestry classification or percentages.'}
 
 
 def rejected_report(error, acquisition):
-    return {'schema': 'biolens-reference-fingerprint-check/1', 'identityUnverified': True, 'validatedModel': False, 'error': str(error), 'reference': acquisition.reference, 'ranges': acquisition.evidence, 'validators': acquisition.reader.validators, 'resources': acquisition.resources, 'budget': {'requests': acquisition.reader.requests, 'downloadedBytes': acquisition.reader.bytes, 'maximumRequests': parsers.MAX_REQUESTS, 'maximumBytes': parsers.MAX_TOTAL_BYTES}, 'interpretation': 'Rejected incomplete identity check; partial acquisition evidence is retained, not acceptance.'}
+    return {'schema': 'biolens-reference-fingerprint-check/1', 'identityUnverified': True, 'validatedModel': False, 'error': str(error), 'reference': acquisition.reference, 'ranges': acquisition.evidence, 'validators': acquisition.reader.validators, 'resources': acquisition.resources,'availabilityPolicy':AVAILABILITY_POLICY,'slotSelections':acquisition.slot_selections,'completedMarkers':acquisition.completed_markers,'markerDiagnostics':acquisition.marker_diagnostics, 'budget': {'requests': acquisition.reader.requests, 'downloadedBytes': acquisition.reader.bytes, 'maximumRequests': parsers.MAX_REQUESTS, 'maximumBytes': parsers.MAX_TOTAL_BYTES}, 'interpretation': 'Rejected incomplete identity check; partial acquisition evidence is retained, not acceptance.'}
+
+
+def emit_report(report, output=None):
+    encoded=json.dumps(report,indent=2)
+    if len(encoded.encode('utf-8'))>4194304:raise ValueError('Report exceeds 4MB bound')
+    if output:
+        with output.resolve().open('x') as stream:stream.write(encoded)
+        print(json.dumps({'reportOutput':str(output.resolve()),'identityUnverified':report['identityUnverified'],'validatedModel':False,'error':report.get('error')}))
+    else:print(encoded)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=pathlib.Path)
     parser.add_argument('--acquire-official-fingerprints', action='store_true', required=True)
+    parser.add_argument('--report-output',type=pathlib.Path)
     args = parser.parse_args()
+    if args.report_output and (args.report_output.exists() or not args.report_output.resolve().parent.is_dir()):
+        parser.error('Report requires an existing parent and a new exact file path')
     acquisition = Acquisition()
     try:
         report = check(args.directory.resolve(), acquisition)
     except Exception as error:
         report = rejected_report(error, acquisition)
-        print(json.dumps(report, indent=2))
+        emit_report(report,args.report_output)
         raise SystemExit(1)
-    print(json.dumps(report, indent=2))
+    emit_report(report,args.report_output)
+    if report['identityUnverified']:raise SystemExit(2)
