@@ -1,0 +1,33 @@
+Frozen runtime 46bda33 census checkpoint, 2026-10-13
+
+This is an interim observation, not full acceptance or a final census result.
+Immutable snapshot edc07851277d4d0d9673857d0efed451; production assets
+index-DmNCjANV / GenomeScene-DtgOEHV1. Original scope: 490 cases, 116 files,
+21 fresh-server partitions. Sole browser owner: resizable_windows, handle87115.
+
+Root independently inspected terminal reports1-12 and actual discovery JSON:
+266 completed unique spec-id/project identities, all present in the490 discovery;
+264 actual passes, two actual failures, exactly one attempt per case, no extra
+identities, no report errors, skips or flaky cases. Partition13 was independently
+polled by its owner and still live at14/16; no terminal result inferred for it.
+Discovery: test-results/v4-census-46bda33-discovery.json.
+Reports: test-results/v4-full-DmNCjANV-46bda33-partN-report.json.
+
+Both failures are retained in partition3. The rare-variant research server
+selected fallback py -3.13 because the frozen snapshot has no .venv. That Python
+environment lacks sklearn; the project .venv has Python3.13.14/scikit-learn1.9.1.
+The next server must receive an explicit process-scoped BIOLENS_PYTHON pointing
+to the existing project interpreter. No mid-census environment repair or global
+installation is authorized or needed.
+
+Population-CRISPR failed with the shipped synthetic cohort compatibility maps
+keyed guide-1..guide-4 while automatic preparation replaced candidates with g IDs.
+The strict server rejection is correct. Investigation also found that repeated
+g1 IDs can silently attach old map-only compatibility to different guide DNA.
+Future-candidate implementation is underway for explicit pinned synthetic input,
+truthful provenance, pre-dispatch readiness and reviewed guide identity binding.
+These fixes are not part of this frozen census and are not yet accepted.
+
+Functional SwiftShader/traced benchmark cases in this census do not supersede
+the failed c14 native quiet latency gate. Real-user pilot, hardware/presentation,
+live full AF3 backend and scientific-model validation remain separate open gates.
