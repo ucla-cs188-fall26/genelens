@@ -1,5 +1,15 @@
 Browser evidence storage incident, 2026-10-13
 
+FINAL DEPENDENCY INTEGRITY CHECK: handle94447 terminal0. Backup16368files and
+restored16368files; all-file SHA256mismatches0. Shared packages are verified
+restored, not merely copied. Full1045/1045 tests and production build7.94s also
+pass; those functional checks ran while the read-only hash comparison remained
+active and are not performance acceptance. Root independently verified relocated
+selected120 reports still115passes/5failures with exact IDs/no omissions.
+The dependency/storage capture hold is cleared; the next capture still requires
+a committed, matching build and exact discovery. Pending statements below are
+preserved historical checkpoints, not the current integrity status.
+
 HEADROOM UPDATE: root separately inspected the generated test-results tree:
 3700files/3887098424bytes, no root or nested reparse points. After verifying the
 exact source/destination, moved it intact to:
