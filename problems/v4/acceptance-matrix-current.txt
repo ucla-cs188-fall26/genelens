@@ -5,6 +5,15 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Frozen40f4600 full functional browser census is COMPLETE:526/526 actual single
+passes across23 fresh-server partitions and123 files. Root independently ran
+the fourth-argument actual-discovery manifest verifier:526 exact unique IDs,
+missing/extra/duplicates/reportErrors/notPassed zero. Root independently read
+and CRC-checked all526 ZIPs/44,773 entries, invalid zero. Cleanup restored the
+environment and removed only owned processes. See full-functional-census-40f4600.txt.
+This does NOT cover newer provenance/structure/archive changes or prove native
+performance. The matched quiet Studio48ms/conservative52ms strict failure stands.
+
 Runtimebb8529b adds immutable original-query structure correspondence records,
 server history/artifact/alignment verification, exact historical artifact pairing,
 and inert stored mapping rendering/export. Declared transcript annotations and

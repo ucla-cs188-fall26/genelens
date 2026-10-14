@@ -1,0 +1,19 @@
+Full functional browser census:526/526 clean singleattempt passes
+
+Exact runtime40f46001ca609fe455f168fa63e6350dc4225dd4. Independent committed source archive plus copied matching productionassets index-CJn-D6Nc/GenomeScene-CXr8ExpG/OptimizationPanel-GggF23xQ. Full actual Playwright discovery526unique tests/123files, error0. Same526 exact IDs partitioned across23 fresh-server/data wholefile partitions; explicit historical42/gesture30/parity46 wholefile exceptions.
+
+Orchestration97460 terminal0; retries0,traceson,all8diagnosticsOFF, functionalSwiftShader, BIOLENS_ACK_MODE production-compact, forward strand, explicitrootvenvPython/sklearn1.9.1. D-only temp/data/reports/traces; process environment restoredfinally. Total separatepartition durations1814975.020ms, not uninterrupted session or performance acceptance.
+
+Evidence root D:\BioLens-Verification-Archive\captures\v4-full-CJn-D6Nc-40f4600.
+full-discovery.json = authoritative Playwright manifest; plan.json = custom partition plan, NOT Playwright discovery. part1-report.json throughpart23-report.json preserve every attempt. summary.json exactmanifestverifier terminal0:526unique/526passed, missing0/extra0/duplicate0/reporterrors0/notpassed0. No skips/flaky/retries.
+trace-audit.json:all526 ZIParchives fullystreamread44773entries invalid0, audit77331 terminal0. Ownedserver/browser stopped; only unrelatedAdobe/CodexNode processes remained.
+
+Independent verification command:
+Root independently reran this command terminal0 and separately used Python
+ZipFile.testzip on every526 exact unique trace target:44,773 fully read entries,
+CRC/entry-count mismatches zero. This additional audit does not widen runtime scope.
+node "C:\Safe Room\Code\BioLens Example\problems\v4\summarize-browser-partitions.mjs" "D:\BioLens-Verification-Archive\captures\v4-full-CJn-D6Nc-40f4600\part" 23 526 "D:\BioLens-Verification-Archive\captures\v4-full-CJn-D6Nc-40f4600\full-discovery.json"
+
+Real publicHG00096 classifier cases bothlayouts passed actualnormalVCFimport, exact23770dosages+23771/QC1 fullprovenancehash, localPythonEURinference, nonspatialexports/ledger/reload/historical and no unintendedDNA/annotation mutations. Generated mocked/stored historical/parity cases validate UI contracts, not scientificaccuracy. Fullscope confirms only this frozenruntime, not successor structure/probe changes.
+
+TracedSwiftShader benchmarkspecs are NONquiet functional observations, NOT native acceptance. Earlier matchedquietnativeStudio48ms conservativeupper52ms strictFAIL remains open; no timingwaiver, hardwarecertification or physicalpresentation claim. Earlierfailed snapshots/reports/traces remainpreserved. No successor capture started afterterminal cleanup.
