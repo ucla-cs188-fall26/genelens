@@ -5,6 +5,34 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Full frozen be90b73 browser census on runtime b5cac0e/assets Dx7nzu0w:
+532 actual single attempts across125 files,530passed/2failed, exact discovery
+coverage and no retries/skips/duplicates/missing cases. Root independently
+fully CRC-read532ZIPs/45,588entries with zero invalid archives. Both failures
+were the structure-origin fixture's missing internal correspondence POST route.
+Corrected test-only64ef21a retained original assertions and added real persistence
+checks; focused two cases passed separately, root exactmanifest/2ZIP168CRC0.
+This composite evidence is NOT a single-source full532-green census.
+See full-functional-census-be90b73.txt and structure-query-origin-fixture-contract.txt.
+
+Current quiet e6969db originalnative40: all40observed, production-compact/forward,
+actual Intel Iris Xe; Studio typingp9548ms has conservativeupper52ms and still
+FAILS strict<50ms. Originalschema100 passes DOM/RAF proxy budgets only. Root
+independently invoked both gates on retained reports (exit1/exit0). No physical
+presentation/minimumhardware certification is inferred. See quiet-native-e6969db-checkpoint.txt.
+The isolated projection candidate regresses first cold edits in all four owner
+end-to-end comparisons and is NOT shipped; production remains unchanged.
+
+Actual originalSGDP20-target semanticpilot22354 terminal0:19present/all278samples,
+5282 exactGT comparisons and allGP/PL/ADcells equal; one explicit dependent-cursor
+absence remains missing. Root independently verified reportSHA and counts.
+Full23770 independent semantic comparison remains pending; source selector/absence
+census is not independently validated. Neither this pilot nor source-only Native
+panel scaffolding establishes ancestry percentages or finalTEST acceptance.
+See ancestry-mixture/semantic-pilot20-root-checkpoint.txt. External provider,
+physical input/accessibility, participant and sustained-session gates remain open.
+
+Earlier checkpoints below are chronological evidence, superseded where stated.
 Runtimea61e123 fixes strict case-equivalent DNA handoffs and NGG PAM filtering
 without rewriting raw scientific inputs/results. Full1145/1145 Node and build
 passed. Two actual-solver normal-UI layout cases passed9281.326ms, exact manifest
