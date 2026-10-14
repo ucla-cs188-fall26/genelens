@@ -1,0 +1,36 @@
+QC plan generator: metadata-only SOURCE CANDIDATE, no actual run yet
+
+generate-q1-qc-plan.py has no caller source/output paths. Explicit future mode
+--author-metadata-only starts ONE copied-environment child under hard300s; all6
+thread variables1, parent restored/unchanged, no network/NumPy/QC/model execution.
+Declared authority+metadata+whole matrix hash reads share100MiB; matrix source is
+66,128,268 bytes, streamed hash only, not interpreted dosage/QC. Metadata reads
+are individually <=2MB. Output exclusive/fsynced <=2MB; failure receipt preserves
+rejection/partial files. No overwrites or automatic retry.
+Each verified snapshot size+one EOF probe is reserved BEFORE opening/reading;
+growth, truncation, changed physical size or extra byte reject before publication.
+Terminal verificationReadBudgetChargedBytes explicitly reports conservative
+requested verification bytes, not a lower after-the-fact payload count.
+
+Fixed NEW output D:/BioLens-Verification-Archive/ancestry-mixture-q1-qc-root-plan-v1.json
+Fixed rejected receipt ancestry-mixture-q1-qc-plan-rejected-v1.json sameparent.
+Neither may exist before actual metadata GO. No actualQC authorization is implied
+by authored plan's approvedFor field: separate q1-qc-root-authority.py remainsNone
+and rejects source use until a separately reviewed/committed root anchor change.
+
+Pinned physical source identities: originalmatrix3ad212...a27e7a,
+matrixreceipt2251e0...01214b, independentproof468bd1...96e33d,
+sourceintake2f4577...926ba0, officialpedigreeauthority6a9a84...b5ed5e6.
+Full exact hashes in generator.PINS; all9 stable producer source SHA in
+PRODUCER_SHA256. Separate QC root-anchor module is excluded from producer pins
+to prevent circular runner/plan selfhashing; root freezes it independently.
+
+Future metadata authorship verifies original full dimensions/identity/counts,
+matrix-only FALSE flags, unchanged approved prospective protocol/canonicaldigest,
+originalsourcefilehash contract, panel/pedigree publicURLs+hashes/fullgraph and
+SGDP literal publicmetadata aliases. This is metadata validation, NOT empirical
+relatedness/coefficients. No actualarrays, componentrepresentatives, frequencies,
+CAL/TEST/fit/percentages are produced. Approval must not lower any protocol gate.
+
+Root review/freeze source+offlinefixtures precedes actualmetadata GO. ActualQC
+still needs separate rootplan approval/anchor and an explicit scientificrun GO.

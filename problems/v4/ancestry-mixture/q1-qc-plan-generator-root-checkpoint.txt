@@ -1,0 +1,20 @@
+Metadata-plan source review, not actual metadata/QC execution
+
+Root read the complete generator, five fixtures and proposal; independently
+passed five offline tests .057s. Root separately rehashed the nine small producer
+source files and confirmed every embedded source pin matches current physical
+bytes. No real matrix, pedigree, genotype arrays or empirical pairs were read
+by these root checks. Separate QC authority remains None.
+
+Read reservations precede opening snapshots, include one bounded EOF/growth
+probe and reject truncation/changed sizes. The future matrix hash has an exact
+66,128,268-byte size precondition; total declared verification requests share
+100MiB. The fixed exclusive output is <=2MB and fsynced. Whole-source pins and
+prospective protocol identity cannot be replaced with caller-supplied values.
+
+No actual generator launch is authorized during browser census29968. After that
+run is terminal/cleaned up, metadata authorship can receive a separate ONE-run
+authorization on frozen source and absent output/rejection paths. Actual QC
+still needs explicit root plan verification, separate committed anchor, and
+ONE scientific-run authorization. None of those authorizes fit/CAL/TEST or
+validated percentages; all original prospective scientific gates remain.
