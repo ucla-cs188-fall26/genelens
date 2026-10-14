@@ -5,6 +5,15 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Runtimec694cca additionally preserves saved motif profile/version/source, exact
+strand scores, probabilities and declared statistical scope, plus original
+canonical sourceVersion. Optional bounded fields retain legacy compatibility.
+Actual scanner -> saved annotation -> coherent verified archive roundtrip and
+production callback stale-result guard pass; malformed metadata rejects.
+Root full Node1119/1119 passes13925.9075ms; build11.82s terminal0:
+index-CFzuxGL2 / GenomeScene-Ck8efrQv / import-worker-p-BoCjHU.
+These provenance changes are NOT covered by the ongoing frozen40f4600 census.
+
 Runtime40f4600 adds bounded exact-source region work deduplication, independent
 consumer cancellation, fixed deadlines and current presentation metadata.
 Root full Node1116/1116 passes8760.2377ms; production build7.97s terminal0:
