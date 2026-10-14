@@ -3,6 +3,11 @@ import fs from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {parseImport} from '../shared/import-format.js';
 import {parseStructureCoordinates} from '../shared/structure-coordinates.js';
+import {createHash} from 'node:crypto';
+import {recordStructureCorrespondence} from '../server/structure-correspondence.js';
+import {decodeStructureObservation,verifyStructureObservation} from '../shared/structure-observation-codec.js';
+
+const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 // Fixed provider transport; transcript assembly, translation, selection and
 // structure correspondence use the production UI/worker/mapper, not injected output.
@@ -50,11 +55,16 @@ async function setup(page){
   else if(path==='/api/alphafold/database/P12345')data=[record];
   else if(path.endsWith('/computation-policies'))data={policies:[],runs:[]};
   else if(path.endsWith('/structure-evidence')){
-   if(post){const evidence={id:'original-evidence',record,coordinateMap,coordinateMapHash:'2'.repeat(64),content:'parsed-coordinate-map-bundled',origin:{revision:work.revision,genome:state.genome,chrom:state.chrom,start0:0,sequenceHash:'3'.repeat(64)},omissionReason:null};work.structureEvidence=[evidence];data={coordinateMap,evidence};}
+   if(post){const evidence={schema:'biolens-structure-evidence/1',id:'original-evidence',recordedAt:new Date().toISOString(),record,coordinateMap,coordinateMapHash:hash(coordinateMap),content:'parsed-coordinate-map-bundled',origin:{workspaceId:work.id,revision:work.revision,genome:state.genome,chrom:state.chrom,start0:0,sequenceHash:hash(state.sequence)},omissionReason:null};work.structureEvidence=[evidence];data={coordinateMap,evidence};}
    else data=work.structureEvidence;
+  }else if(path===`/api/workspaces/${work.id}/structure-correspondences`){
+   // Exercise the real persistence/verification helper, not an invented result.
+   // This records an existing query; it does not submit provider computation.
+   if(post)data=await recordStructureCorrespondence(work,route.request().postDataJSON(),async()=>{});
+   else data=work.structureCorrespondences||[];
   }else if(path.endsWith('/events')&&post){const event={...route.request().postDataJSON(),revision:++work.revision,userId:user.id,time:Date.now()};work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};}
   else {unexpected.push(`${method} ${path}`);await route.fulfill({status:501,json:{error:'Unexpected fixture endpoint'}});return;}
-  if(post&&!path.endsWith('/events')&&!path.endsWith('/structure-evidence'))unexpected.push(`${method} ${path}`);
+  if(post&&!path.endsWith('/events')&&!path.endsWith('/structure-evidence')&&!path.endsWith('/structure-correspondences'))unexpected.push(`${method} ${path}`);
   await route.fulfill({json:data});
  });
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
@@ -87,4 +97,10 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: structure export sep
  expect(b.queryContext.residues.slice(0,3).map(r=>r.bases.map(x=>x.source))).toEqual([[12,13,14],[15,16,17],[18,19,20]]);
  expect(b.coordinateMap).toEqual(a.coordinateMap);expect(b.evidence).toEqual(a.evidence);expect(b.coordinateMap.chains[0].missingLabelSeqIds).toEqual([2]);expect(b.mapping.mapped).toHaveLength(3);
  expect(posts.filter(p=>p.path.endsWith('/structure-evidence'))).toHaveLength(1);expect(work.events.filter(e=>e.type==='edit')).toHaveLength(0);expect(work.state.sequence).toBe(sequence);expect(unexpected).toEqual([]);expect(errors).toEqual([]);
+ const observations=posts.filter(p=>p.path.endsWith('/structure-correspondences'));expect(observations).toHaveLength(1);
+ await expect.poll(()=>work.structureCorrespondences?.length).toBe(1);await verifyStructureObservation(work.structureCorrespondences[0]);
+ const original=decodeStructureObservation(work.structureCorrespondences[0]);
+ expect(original.queryContext.origin.transcriptId).toBe('txA');expect(original.queryContext.residues[0].bases.map(base=>base.working)).toEqual([0,1,2]);
+ expect(original.evidenceId).toBe(a.evidence.id);expect(original.coordinateMapHash).toBe(a.evidence.coordinateMapHash);
+ expect(original.query.invocation.workspaceId).toBe(work.id);expect(original.queryContext.protein).toBe(a.queryContext.protein);
 });

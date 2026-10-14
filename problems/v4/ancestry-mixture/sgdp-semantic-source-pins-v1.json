@@ -1,0 +1,20 @@
+{
+  "schema": "biolens-sgdp-semantic-source-pins/1",
+  "publicAuthoritySha256": "03eabce775cf26a8e93c83a5a03c27d8c6c4958768e7ed346b01797ba288bbb1",
+  "markerOrderSha256": "d2abfc35d67d4955159d0c4ed067b54861651ababb0f4efa43977594f9ba297d",
+  "pilotPlanSha256": "99962e94a919131c02846f97acabd2d386ec2c97afef432a786b32874af38a85",
+  "sourceJournalSha256": "dfe2c83f1110a0c0cf8697929d1b8a4befe7b257705184e959f473aac888b01c",
+  "extractionReportFile": "report-attempt-0.json",
+  "extractionReportSha256": "b55bf1647fc199437b3c12953932f312afa4dfd7cebab6bb5a90c7b2f3226afa",
+  "chr21CsiSha256": "596fa400ac8d1d57b9e38295a032a80f07e5b9aba3379efcf324c3686d1a2198",
+  "chr21HeaderRangeSha256": "afe94dbf4996a2f6cbd7662fa5d181108ce4a73a9d517be4ef45baf604a460b0",
+  "derivedArraySha256": {
+    "dosage": "f148508ece9eba5846be5a28abcca4675caeef016375ca208a4b634d784fabcd",
+    "GP": "0b35c462e0de416cb6983339e883d8246c2ada68fc10ad843d3d7a56967051d0",
+    "PL": "b02475afbd2c8dd869051fbf5c94cbc051d169b53a298a21bd0a6bc4556625c0",
+    "AD": "e659b278aeddf0425358deaeb68c14fcbd97cad6d6b30d5a28a363380737a3a4",
+    "GP-mask": "11425bb7fd86fb718327957868b018589abfc4728a7c07c31642b0653d7cdbf4",
+    "PL-mask": "5c7bd85f0e4c75496bfd7292628543924f27dcf0acfbe81eae17d781cc869fa4",
+    "AD-mask": "c7a196c31511d5a97dc0b5c4dfb3c19c33e6815e8a3c79169733554f998ddb5e"
+  }
+}

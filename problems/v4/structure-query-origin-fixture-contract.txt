@@ -1,0 +1,19 @@
+Frozenbe90b73 full census first found two original query-origin fixture failures
+in partition20: unexpected POST /api/workspaces/origin-document/structure-correspondences.
+The fixture predates internal recorded-correspondence persistence and permits
+only events and evidence POSTs. Production intentionally records the original
+query after coordinate retrieval. This is internal observation storage, NOT an
+external provider submission or DNA edit. No full-census pass is claimed.
+
+Corrective TEST-ONLY handoff extends the mock transport using the actual server
+recordStructureCorrespondence validation/persistence helper. Coordinate evidence
+uses its actual SHA256 instead of the previous invented repeated-digit hash.
+All original transcriptA/B query-context, source positions, immutable artifact,
+missing-residue, zero DNA edits, sequence preservation and unexpected/error
+assertions remain. Added exact one correspondence request/stored record and
+checksum verification, original transcriptA bases0/1/2/artifact hash/workspace/
+protein assertions, while transcriptB export retains its deliberately new query.
+No external provider route is newly allowed. No production runtime was changed.
+
+Root syntax check passed. Focused browser verification is PENDING; full frozen
+run continues without modification, retries or deletion of failure evidence.
