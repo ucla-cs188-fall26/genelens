@@ -5,6 +5,25 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Runtime40f4600 adds bounded exact-source region work deduplication, independent
+consumer cancellation, fixed deadlines and current presentation metadata.
+Root full Node1116/1116 passes8760.2377ms; production build7.97s terminal0:
+index-CJn-D6Nc / GenomeScene-CXr8ExpG / OptimizationPanel-GggF23xQ.
+Reduced duplicate worker count is tested; native latency gain is NOT established.
+Frozen cd20b97 plus test-only dd68011 browser run73442 completed10/10 actual
+single passes90555.086ms. Owner exact-ID audit reports missing/extra/duplicates/
+reportErrors/retries/skips/flaky zero; all10 trace ZIPs readable1100entries.
+Both layouts passed real public HG00096 inference, exact QC provenance, exports,
+reload/history recovery, unchanged DNA/annotations, and no extra inference POST.
+Negative UNKNOWN and real-worker input-choice race cases also passed.
+Earlier failed runs remain preserved. These10 cases do not constitute the full
+current-runtime census. A full functional successor on frozen40f4600 is assigned;
+no successor result or new native performance acceptance is claimed yet.
+The strict native gate, percentage-model validation, physical-input/user-pilot
+evidence and live full AlphaFold3 backend acceptance remain open.
+
+Earlier checkpoints follow; the newest checkpoint above supersedes their live
+execution status, not their preserved failures or evidence scope.
 Runtime d21f72a stores full VCF datasets as immutable lossless source chunks,
 with bounded cancellable local materialization and full-sample preparation.
 Root full Node1111/1111 passes8631.9884ms; build8.00s terminal0,
