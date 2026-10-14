@@ -1,0 +1,57 @@
+Archive roundtrip size audit (2026-10-13)
+
+Actual reproduction: node problems/v4/archive-size-reproduction.mjs
+Terminal exit0, 5.427 seconds. Declared simulated mmCIF backbone records;
+no public protein truth, real-person data, network, training or fake padding.
+Real structure parser, evidence persistence bounds, archive/checksum creation,
+and normal project validator are invoked.
+3000 residues, 12000 atoms/map, 2 stored maps of 2798103 bytes each.
+Supplemental coordinate evidence: 5605607 bytes, within existing 8MB bound.
+Workspace: 5643576 bytes. Archive: 16922109 bytes, 1351037 JSON nodes.
+Archive checksum validation succeeds. Normal import rejects object budget.
+
+Current limits are inconsistent in units as well as sizes:
+WorkspaceTools file chooser: 10000000 file bytes.
+parseImport text and validateProjectBundle JSON: 10000000 JS characters.
+safeJson: 1000000 nodes, depth48, individual strings<=1000000 characters.
+server express.json global: 12mb (12582912 bytes).
+Each coordinate map: 3000000 serialized bytes; total maps<=8000000.
+Correspondence observation: 2000000 bytes; total<=4000000, count<=32.
+Archive repeats supplements in workspace, archive.document and archive.results.
+The current refusal does not satisfy a coherent export/import roundtrip.
+
+Proposed implementation, NOT implemented here:
+1. Add an explicit new coherent archive schema/version. Store supplemental
+   immutable structures/correspondences/provider snapshots once in the results
+   section, referenced through a small enumerated supplement manifest. Do not
+   use general JSON pointers, arbitrary resolver URLs, cycles, silent omissions
+   or lossy reconstruction. Workspace and document use the same stripped
+   document representation; checksums bind that representation, supplement
+   manifest and exact results. Preserve verification/import of old archives.
+2. Resolve only supported supplement names at the boundary and in historical
+   selectors. Do not expand giant redundant copies into the wire request or
+   nested inherited archives. Keep original recorded identity/time/hash intact.
+   A copied/imported workspace must not substitute its new identity for original
+   query or retrieval provenance. Store inherited evidence as inert provenance.
+3. Add an archive-specific UTF8/object budget consistently across file chooser,
+   parser worker, validator, server project route and checksum verifier. Proposed
+   starting budget:32MB UTF8/4M nodes, depth48, existing per-field restrictions.
+   This admits the established 8MB coordinate+4MB correspondence supplements
+   plus the measured full-VCF document with headroom after deduplication. Validate
+   the final declared budget against actual combined fixtures before adoption.
+   Generic sequence/VCF/ordinary JSON limits remain10MB; do not raise them.
+4. The project route needs its scoped JSON body parser before the existing global
+   12mb parser, otherwise a nominal client archive limit cannot be reached.
+   Only the supported archive schema qualifies for larger project limits.
+5. Test real parsed coordinate maps+recorded correspondence+full compact VCF:
+   download->worker preview->checksum verification->normal server import->reload
+   ->historical inspection and re-export. Check exact supplemental byte hashes,
+   counts, omitted-map reason, original query/retrieval identity and no replay
+   network/compute. Test legacy schema, corrupted refs/checksums, oversize bytes,
+   depth/node bounds and non-ASCII UTF8 limits. Reject unsupported schemas before
+   expensive expansion. No cap should silently remove a scientific snapshot.
+
+This proposal is bounded, not an assertion that an unlimited lifetime workspace
+history fits one file. A supported archive budget must be advertised; beyond it,
+full future work requires an explicit multi-part/content-addressed local bundle,
+not pretending a refusal completes the normal coherent export journey.
