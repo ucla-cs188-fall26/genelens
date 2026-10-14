@@ -1,0 +1,55 @@
+Named alternative reference-component model design (PROPOSED, not fit/validated)
+
+The failed K5 AF/AMR/EAS/EUR/SAS model and all targets remain immutable. A new
+component basis would replace compositeAMR with SGDP-public America-metadata
+reference samples, named exactly as a model-defined reference component, not
+"pureNative", genealogical ancestry or certainty of Indigenous identity.
+Public278 authority contains22 America-metadata samples across10 populations.
+Small sample sizes make component frequency uncertainty/relatedness especially
+important; neither continent labels nor imputed likelihood confidence establish
+biological purity or user ethnicity.
+
+Prospective route before fitting:
+1. Acquire only separatelyapproved indexed original23770-site allele payloads.
+   ExactGRCh37POS/REF/ALT mandatory; absent/multiallelic/mismatch/unassessable
+   remains explicitmissing, never REF or liftoverguess. hs37d5 source page/header
+   does not provide chromosome sequencehash equivalence, so publish locus-level
+   compatibility, not wholeassemblyverified claim.
+2. Preserve publicsampleauthority, fullURL/ETag/SHA/BCFfieldprovenance. Compare
+   callerPL/AD and imputedGT/GP; do not fit imputedNativecalls asgoldtruth merely
+   because GPmax islarge. Predeclare quality rules on source contracts/TRAIN
+   before outcome evaluation; report independentmissingness and discordance.
+3. Current19-site pilot:5282imputedGT all GPmax>=.9;5268 PLgap>=20 AND
+   ADtotal>=10 calls agreeGT,3PLmissing+11uninformative. America22metadata:
+   416/418 informativeagree,1PLmissing+1uninformative. This exploratory rule is
+   NOT approved finalQC, and19exactchr21sites cannot establish genome-wide
+   imputationbias or representative coverage. Preserve all20includingabsence.
+4. Joint labelblindrelatednessQC on accepted overlapping marker calls, merge
+   officialpedigree/knownfamilymetadata and empiricalcandidateedges. Apply
+   wholecomponentdisjoint TRAIN/CAL/TEST allocation; no borrowed1KG split
+   assignments for newlyaddedSGDPsamples. KINGsparseAIM limits remain stated.
+   Exact availableperpopulation counts determine whether independently heldout
+   Nativecomponent validation is feasible; cannot silently allocate singleton
+   populations across partitions or manufacture additional independentpeople.
+5. Exclude ACB/ASW only as predeclared namedbasis sensitivity, preserve original
+   fullAFRmodel results. TRAIN-onlyfrequency estimation with explicitJeffreys
+   smoothing; proposed alternateLD uses withinpopulationstandardized residuals
+   pooled equally, physical500kbwindow and fixedr2.1, no TEST/outcome tuning.
+   Originalmax-smallpopr2.1 aggressivepanel remains immutable failureevidence.
+6. Assess TRAINcontrast rank/condition and CALreference-component OOD before
+   percentages. Nearcollinear/unidentifiable/badcoverage/OOD remains UNKNOWN;
+   do not normalize classifier confidence into mixturecoefficients.
+7. Freeze unchanged prospectivecriteria BEFOREnewfit:componentMAE<=.05,
+   marginal95%intervalcoverage>=.90 on bothmodel-generatedandCALdonormosaics,
+   baseline/10%dropoutpositive and25%dropoutnegative, unidentifiableUNKNOWN100%.
+   Bootstrap references within declaredpopulation/family-respecting partition
+   plus physical/markerblocks; boundaries/modelmisspecification need honest
+   interval diagnostics. NumericDecimalv3 does not resolve priorAMR/EURbias.
+8. Only afterCALcriteria and predeclaredQC/OODgate freeze evaluate finalTEST
+   once. Until then no validatedpercentagesUI/artifact. Successfulcoefficients
+   describe contributions under this referencebasis, not genealogicalfractions.
+
+Resource decision pending wholeautosome index/header cost plan. Fullchunkcarry
+is conservative; marker-directed early-stop may reducebytes but must preserve
+fixedtargets and failclosedpartialstatus. No acquisition budget assumed from
+the tiny successfulpilot. ExplicitrootGO required for wholepanel extraction.

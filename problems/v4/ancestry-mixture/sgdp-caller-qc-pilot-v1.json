@@ -1,0 +1,25 @@
+{
+  "schema": "biolens-sgdp-caller-QC-pilot/1",
+  "sourceSha256": "6bf531eb28981d3f95140f72e910aab52d874df2f405516790b20a1b94c8cf94",
+  "diagnosticRule": "PL smallest dosage index, runner-up minus minimum>=20 AND AD total>=10; GPmax>=.9 separately. NOT final scientific gate or pureNative authority.",
+  "groups": {
+    "all-public": {
+      "observedImputedGT": 5282,
+      "GPmaxAtLeastPoint9": 5282,
+      "PL20AD10Informative": 5268,
+      "PL20AD10AgreesImputedGT": 5268,
+      "callerPLMissing": 3,
+      "PL20AD10Uninformative": 11
+    },
+    "America-metadata22": {
+      "observedImputedGT": 418,
+      "GPmaxAtLeastPoint9": 418,
+      "PL20AD10Informative": 416,
+      "PL20AD10AgreesImputedGT": 416,
+      "PL20AD10Uninformative": 1,
+      "callerPLMissing": 1
+    }
+  },
+  "validatedReference": false,
+  "validatedModel": false
+}

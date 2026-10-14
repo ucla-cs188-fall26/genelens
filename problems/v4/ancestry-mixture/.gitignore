@@ -1,3 +1,5 @@
 kinship-full23770-v1/all-pair-coefficients.npy
 sgdp-public-coverage-probe-v5/range-*.bin
 sgdp-public-coverage-probe-v5/probe.json
+sgdp-autosomal-index-header-v1/*.bin
+sgdp-autosomal-index-header-v1/*.csi

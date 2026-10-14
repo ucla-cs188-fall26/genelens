@@ -1,0 +1,50 @@
+Whole-autosome SGDP INDEX/HEADER-only plan, 2026-10-13
+
+Source: plan-sgdp-autosomes.py. New immutable report:
+sgdp-autosomal-index-header-v1/plan.json,794125B SHA256
+9287468a260a31406798e4e4969d40f04095b989ffa90d3cfa1d976f2a4a705d.
+Prior one-marker/full20pilot evidence, decoder and scientifictargets untouched.
+
+Authorized enlarged global180HTTP/32MiB/20min planningbudget, indices<=1MiB,
+BCFheaderrequests<=256KiB exact206. Actualheaders used22x64KiB once each,
+CSI22files;44newrequests/3,399,692B. Global109HTTP/16,053,116B.
+Actualsession46591 terminalexit0, scientific224.2759639s.
+
+Command:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/plan-sgdp-autosomes.py D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3 problems/v4/ancestry-mixture/sgdp-autosomal-index-header-v1 --index-header-only
+
+All22headers BCF2.2 magic, length/termination, exactpublic278orderedmetadatajoin
+and correctcontig<ID=chromosome,IDX=0> checked. All22have identicalFORMAT
+definitions; none declares##referencehash. Header+CSI rawSHA/URLs/ETags saved.
+No genotypes decoded/extracted: only compressedheader-blockcarry received.
+All23770originalpeddy loci have querydata-bin chunks,0unindexed; indexcoverage
+does NOT prove variantpresence, allelecompatibility or usablegenotypecalls.
+
+Fullcoalescedindexedchunk+oneBGZFcarryblock conservativecost:
+7,618,709,352B across33,960 max256KiB ranges (~7.10GiB).
+All22completeBCFobjects total71,684,452,594B (~66.76GiB), NOT downloaded.
+Rawindexedtargetpayload storage ceiling~7.62GB; decompressedtypedgenotypes
+shouldstreamdiscardnontargets ratherthan retain wholevariantrecords. Compact
+278x23770 uint8 dosagematrix alone6,608,060 values (6,608,060 bytes),
+plus explicitmissing/QC/allele/sample provenance and uncertainty fields.
+DenseGP+PL+AD arrays wouldadd~211.46MB at8float32/int32values/call, excluding
+metadata; this estimate is storagearithmetic, not dataactuallyacquired.
+Range-directedearlystopping mayreducecost but mustpreserveallfixedtargets,
+sameETag/CRC and absence/unresolveddistinction; no cheapbound asserted.
+
+No fulltargetacquisition approved by this header/indexauthorization. Proposed
+reference design in native-reference-design-v1.txt retains publishedsample
+labels, kinshipcomponentdisjoint partitions, TRAIN-only alternateLD/frequency,
+strict prospectiveCALcriteria and finalTESTfreeze. SmallNative-reference22
+sampleuncertainty and1KG-imputationbias are unresolved, not validatedbyheaders.
+
+Offline callerpilot source/summary:
+diagnose-sgdp-caller-qc.py,sgdp-caller-qc-pilot-v1.json. No extraHTTP.
+Exploratory PLgap20+ADdepth10 all5268informativecalls agreeGT; America416/418
+informative/allagree,1PLmissing+1uninformative. Rule is a diagnostic, not a
+posthoc finalQCthreshold, ancestryidentity assertion or genome-wideproof.
+
+All45wholeplan/raw files copied byte-identically and SHA256verified0mismatches:
+D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-autosomal-index-header-v1
+Rawheader/index binaries exactlyignoredinGit; compact794KBplan can be committed.
+No finalTEST, bulkvariantextract, mixturefit, percentageUI or validationclaim.
