@@ -1,14 +1,26 @@
 import React,{useEffect,useState} from 'react';
 import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
+import {useResultPresentation,useAutomaticDetail} from './automatic-result-presentation-context.js';
 
-function JasparCollection({value,onChange,sequenceLength}){
-  const [library,setLibrary]=useState(null),[error,setError]=useState(''),[query,setQuery]=useState(''),[page,setPage]=useState(0);
-  useEffect(()=>{let cancelled=false;loadJasparVertebrates().then(result=>{if(!cancelled)setLibrary(result);}).catch(error=>{if(!cancelled)setError(error.message);});return()=>{cancelled=true;};},[]);
+export function useJasparCollectionController({enabled=true,scope=''}){
+  const [snapshot,setSnapshot]=useState(null);
+  useEffect(()=>{if(!enabled)return;let cancelled=false;loadJasparVertebrates().then(library=>{if(!cancelled)setSnapshot({scope,library,error:''});}).catch(error=>{if(!cancelled)setSnapshot({scope,library:null,error:error.message});});return()=>{cancelled=true;};},[enabled,scope]);
+  return enabled&&snapshot?.scope===scope?snapshot:{library:null,error:''};
+}
+function JasparCollection({value,onChange,sequenceLength,controller,presentation}){
+  const owned=useResultPresentation(),providedController=controller||owned?.jasparController;
+  const localController=useJasparCollectionController({enabled:!providedController});
+  const [localQuery,setLocalQuery]=useState(''),[localPage,setLocalPage]=useState(0),localDetail=useAutomaticDetail('jaspar:collection');
+  controller=providedController||localController;presentation=presentation||owned;
+  const {library,error}=controller;
+  const query=presentation?presentation.value('jaspar:query',''):localQuery,page=presentation?presentation.value('jaspar:page',0):localPage;
+  const setQuery=value=>presentation?presentation.set('jaspar:query',value.slice(0,512),''):setLocalQuery(value.slice(0,512));
+  const setPage=value=>presentation?presentation.set('jaspar:page',value,0):setLocalPage(value);
   const selected=value||JASPAR_PRESET.map(motif=>motif.id),filtered=(library?.motifs||[]).filter(motif=>`${motif.id} ${motif.name}`.toLowerCase().includes(query.toLowerCase()));
   const windows=(library?.motifs||[]).filter(motif=>selected.includes(motif.id)).reduce((sum,motif)=>sum+Math.max(0,sequenceLength-motif.width+1),0);
   function toggle(id){onChange(selected.includes(id)?selected.filter(value=>value!==id):[...selected,id]);}
-  return <details><summary>Choose regulatory profiles · {selected.length}/{JASPAR_LIBRARY.count} selected</summary>
+  return <details {...(presentation?presentation.detail('jaspar:collection',false):localDetail)}><summary>Choose regulatory profiles · {selected.length}/{JASPAR_LIBRARY.count} selected</summary>
     <p>Complete pinned JASPAR 2026 CORE vertebrate library. Defaults select five TP53/CTCF/MYC profiles; other models are not evaluated until selected. Up to 100 models / 1,000,000 model windows per local batch. Declared reporting threshold: conservative p ≤ 0.0001 and log2-odds ≥ 0 (unless overridden). This is not an adjusted-p or FDR significance cutoff.</p>
     <a href={JASPAR_LIBRARY.source} target="_blank" rel="noreferrer">Original collection · CC BY 4.0</a>
     {error&&<p role="alert">{error}</p>}{!library&&!error&&<p role="status">Loading and verifying collection checksum…</p>}

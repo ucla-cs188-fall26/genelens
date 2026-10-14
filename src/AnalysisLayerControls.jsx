@@ -1,4 +1,5 @@
 import React from 'react';
+import {AutomaticDetails} from './automatic-result-presentation-context.js';
 
 const descriptions={
   motifs:'Actual sequence, selected motif collection/version, score threshold, fixed background and boundary coverage determine this prediction.',
@@ -10,7 +11,7 @@ const descriptions={
 const sourceSummary=source=>source?{...source,sequence:undefined,sequenceLength:source.sequence?.length}:null;
 
 export default function AnalysisLayerControls({settings,states={},onChange,onRun,disabled=false}) {
-  return <details><summary>Individual analysis refresh controls</summary>
+  return <AutomaticDetails presentationKey="layer-controls"><summary>Individual analysis refresh controls</summary>
     <p>Pausing a layer stops its automatic refresh. Run now requests one local computation; it never submits an external job. Results from changed inputs must be refreshed before they apply.</p>
     {Object.entries(descriptions).map(([id,description])=>{
       const control=settings.layers?.[id]||{},state=states[id];
@@ -20,8 +21,8 @@ export default function AnalysisLayerControls({settings,states={},onChange,onRun
         <span role="status">{!enabled?'disabled':state?.status||(control.paused?'paused':'waiting')}</span>
         <button disabled={disabled||!enabled} onClick={()=>update({paused:!control.paused})}>{control.paused?'Resume':'Pause'} {id}</button>
         <button disabled={disabled||!enabled} onClick={()=>onRun(id)}>Run {id} now</button>
-        <details><summary>Why this result?</summary><p>{description}</p>{state?.reason&&<p>{state.reason}</p>}{state?.computedFor&&<pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify({computedFor:sourceSummary(state.computedFor),currentFor:sourceSummary(state.currentFor)},null,2)}</pre>}</details>
+        <AutomaticDetails presentationKey={'layer-why:'+id}><summary>Why this result?</summary><p>{description}</p>{state?.reason&&<p>{state.reason}</p>}{state?.computedFor&&<pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify({computedFor:sourceSummary(state.computedFor),currentFor:sourceSummary(state.currentFor)},null,2)}</pre>}</AutomaticDetails>
       </fieldset>;
     })}
-  </details>;
+  </AutomaticDetails>;
 }
