@@ -6,6 +6,8 @@ import { assembleImportedTranscripts, importedTranscriptFeatures } from './trans
 import {parseVcfImport} from './vcf-import.js';
 import {validateCompactVcfStructure} from './vcf-archive-validation.js';
 import {isLargeProjectArchive,assertArchiveBounds,validateArchiveSupplements,ARCHIVE_LIMITS} from './archive-format.js';
+import {archiveWorkspaceProjection,archiveCurrentSectionsProjection,CATALOG_ARCHIVE_SCHEMA} from './archive-catalog.js';
+import {preflightArchiveAncestor} from './archive-ancestors.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','vcf','project'];
 export const PROJECT_EVENT_TYPES = new Set(['browse','bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
@@ -25,10 +27,12 @@ function bounds(contig,start,end,options,line){
 export function validateProjectBundle(bundle){
   if(!bundle||typeof bundle!=='object'||Array.isArray(bundle))fail('Expected a BioLens project object.');
   if(isLargeProjectArchive(bundle)){assertArchiveBounds(bundle);validateArchiveSupplements(bundle);}else safeJson(bundle);
+  const projected=bundle?.archive?.schema===CATALOG_ARCHIVE_SCHEMA?archiveWorkspaceProjection(bundle):bundle.workspace||bundle;
+  if(bundle?.archive?.schema===CATALOG_ARCHIVE_SCHEMA){archiveCurrentSectionsProjection(bundle.archive);for(const entry of bundle.archive.ancestorPool||[])preflightArchiveAncestor(bundle.archive,entry.id);}
   validateCompactVcfStructure(bundle,{nodeLimit:isLargeProjectArchive(bundle)?ARCHIVE_LIMITS.nodes:1_000_000});
   if(!isLargeProjectArchive(bundle)&&JSON.stringify(bundle).length>10_000_000)fail('Project exceeds the 10 MB import limit.');
   if(bundle.format&&bundle.format!=='biolens-project')fail('Unrecognized project format.');
-  const state=bundle.state||bundle.workspace?.state;
+  const state=projected.state;
   if(!state||typeof state.sequence!=='string'||state.sequence.length>100000||!/^[ACGTRYSWKMBDHVN]*$/i.test(state.sequence))fail('Project sequence is missing, invalid, or exceeds 100,000 bases.');
   if(state.reference!==undefined&&(typeof state.reference!=='string'||state.reference.length>100000||!/^[ACGTRYSWKMBDHVN]*$/i.test(state.reference)))fail('Project reference sequence is invalid.');
   if(!Number.isSafeInteger(state.start)||state.start<0||typeof state.chrom!=='string'||typeof state.genome!=='string')fail('Project reference identity is invalid.');
@@ -68,13 +72,13 @@ export function validateProjectBundle(bundle){
     if(annotation.kind==='locus-sketch'&&(!Array.isArray(annotation.points)||annotation.points.length<2||annotation.points.length>4096||!annotation.points.every(point=>Array.isArray(point)&&point.length>=2&&point.length<=3&&point.every(Number.isFinite))||!annotation.plane||!Array.isArray(annotation.plane.origin)||annotation.plane.origin.length!==3||!Array.isArray(annotation.plane.quaternion)||annotation.plane.quaternion.length!==4))fail('Invalid project locus sketch.');
   }
   for(const track of state.tracks||[]){if(!track||typeof track.id!=='string'||!Array.isArray(track.features)||track.features.length>100000)fail('Invalid project track.');for(const record of track.features){if(!record||!Number.isSafeInteger(record.start)||!Number.isSafeInteger(record.end)||record.start<0||record.end<record.start)fail('Invalid project evidence interval.');}}
-  const events=bundle.events||bundle.workspace?.events||[];
+  const events=projected.events||[];
   if(!Array.isArray(events)||events.length>10000)fail('Project history exceeds 10,000 operations.');
   if((state.versionBookmarks||[]).some(bookmark=>bookmark.revision>events.length))fail('Version bookmark targets unavailable project history.');
   const ids=new Set();
   const validateOperation=(event,depth=0)=>{if(!event||!PROJECT_EVENT_TYPES.has(event.type)||!event.payload||typeof event.payload!=='object'||Array.isArray(event.payload)||depth>2)fail('Invalid or unsupported project history operation.');if(event.type==='batch'){if(!Array.isArray(event.payload.actions)||!event.payload.actions.length||event.payload.actions.length>1000)fail('Invalid project transaction.');for(const action of event.payload.actions)validateOperation(action,depth+1);}};
   for(const event of events){validateOperation(event);if(typeof event.id!=='string'||!event.id||ids.has(event.id))fail('Invalid or duplicate history operation identity.');ids.add(event.id);}
-  const initial=bundle.initial||bundle.workspace?.initial;
+  const initial=projected.initial;
   if(initial)validateProjectBundle({state:initial});
   return structuredClone(bundle);
 }

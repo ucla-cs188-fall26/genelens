@@ -36,6 +36,7 @@ import {
   prepareUndo,
 } from "../shared/model.js";
 import { validateProjectBundle } from "../shared/import-format.js";
+import { archiveWorkspaceProjection } from "../shared/archive-catalog.js";
 import { prepareImportedTracks } from './import-tracks.js';
 import { verifyProjectArchive } from "../shared/project-archive.js";
 import {archiveSupplement} from '../shared/archive-format.js';
@@ -539,7 +540,7 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   await save({ workspaceIds: [w.id] }); broadcast(w.id, { type: "event", event, revision: w.revision }); res.json({ workspace: data(w) });
 });
 app.post("/api/workspaces/import", authorize, async (req, res) => {
-  const bundle = validateProjectBundle(req.body), source = bundle.workspace || bundle;
+  const bundle = validateProjectBundle(req.body), source = archiveWorkspaceProjection(bundle);
   await verifyProjectArchive(bundle);
   const imported = { ...initialState(), ...structuredClone(source.state) };
   const importedInitial = { ...initialState(), ...structuredClone(source.initial || imported) };

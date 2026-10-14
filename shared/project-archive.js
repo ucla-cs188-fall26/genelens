@@ -3,8 +3,9 @@ import {applicationLineage} from './application-lineage.js';
 import { replacementDifference } from './sequence-proposal.js';
 import { archiveTrackSource } from './archive-track-source.js';
 import {verifyCompactVcfSources} from './vcf-archive-validation.js';
-import {ARCHIVE_SCHEMA,ARCHIVE_SUPPLEMENTS,assertArchiveBounds,validateArchiveSupplements} from './archive-format.js';
-import {createArchivePools,verifyArchivePools} from './archive-ancestors.js';
+import {ARCHIVE_SCHEMA,LEGACY_POOLED_ARCHIVE_SCHEMA,ARCHIVE_SUPPLEMENTS,assertArchiveBounds,validateArchiveSupplements} from './archive-format.js';
+import {encodeArchiveValueCatalog,verifyArchiveValueCatalog,archiveWorkspaceProjection,archiveCurrentSectionsProjection} from './archive-catalog.js';
+import {createArchivePools,verifyArchivePools,preflightArchiveAncestor} from './archive-ancestors.js';
 import {verifyStructureObservation} from './structure-observation-codec.js';
 
 // JSON normalization makes hashes identical before and after download/import.
@@ -65,17 +66,20 @@ export async function createProjectArchive(workspace, { evidence = null, automat
   assertArchiveBounds({workspace:work,sections:normalizedSections,supplements});
   const checksums = Object.fromEntries(await Promise.all(Object.entries(normalizedSections).map(async ([key,value]) => [key, await inputHash(value)])));
   const archive = { schema: ARCHIVE_SCHEMA, supplements,snapshotPool:pools.snapshotPool,ancestorPool:pools.ancestorPool,ancestorIds:pools.ancestorIds, replay: { mode: 'stored-snapshots-and-ordered-events', executeScientificRequests: false, restoreActivePolicies: false }, sections:normalizedSections, checksums };
-  const bundle = { format: 'biolens-project', version: 4, exportedAt: sections.applicability.capturedAt, snapshotsIncluded: true, workspace: work, archive };
+  let bundle = { format: 'biolens-project', version: 5, exportedAt: sections.applicability.capturedAt, snapshotsIncluded: true, workspace: work, archive };
+  bundle=await encodeArchiveValueCatalog(bundle,inheritedArchive);
+  bundle.archive.checksums=Object.fromEntries(await Promise.all(Object.entries(bundle.archive.sections).map(async([key,value])=>[key,await inputHash(value)])));
   bundle.integrity = { algorithm: 'SHA-256', digest: await inputHash(bundle), note: 'Integrity only; not an authenticated signature.' };
   assertArchiveBounds(bundle);
   return freeze(bundle);
 }
 
 export async function verifyProjectArchive(bundle) {
-  await verifyCompactVcfSources(bundle,{nodeLimit:bundle?.archive?.schema===ARCHIVE_SCHEMA?4_000_000:1_000_000});
+  if(bundle?.archive?.schema===ARCHIVE_SCHEMA){assertArchiveBounds(bundle);archiveWorkspaceProjection(bundle);archiveCurrentSectionsProjection(bundle.archive);for(const entry of bundle.archive.ancestorPool||[])preflightArchiveAncestor(bundle.archive,entry.id);}
+  await verifyCompactVcfSources(bundle,{nodeLimit:[ARCHIVE_SCHEMA,LEGACY_POOLED_ARCHIVE_SCHEMA].includes(bundle?.archive?.schema)?4_000_000:1_000_000});
   if (!bundle.archive) return true; // Legacy projects remain supported.
-  if (![ARCHIVE_SCHEMA,'biolens-coherent-archive/1'].includes(bundle.archive.schema) || bundle.integrity?.algorithm !== 'SHA-256') throw new Error('Unsupported archive integrity format.');
-  if(bundle.archive.schema===ARCHIVE_SCHEMA){assertArchiveBounds(bundle);validateArchiveSupplements(bundle);await verifyArchivePools(bundle.archive);for(const snapshot of bundle.archive.snapshotPool)if(snapshot.field==='structureCorrespondences')for(const observation of snapshot.value)if(observation?.schema==='biolens-structure-correspondence/2')await verifyStructureObservation(observation);}
+  if (![ARCHIVE_SCHEMA,LEGACY_POOLED_ARCHIVE_SCHEMA,'biolens-coherent-archive/1'].includes(bundle.archive.schema) || bundle.integrity?.algorithm !== 'SHA-256') throw new Error('Unsupported archive integrity format.');
+  if([ARCHIVE_SCHEMA,LEGACY_POOLED_ARCHIVE_SCHEMA].includes(bundle.archive.schema)){assertArchiveBounds(bundle);validateArchiveSupplements(bundle);if(bundle.archive.schema===ARCHIVE_SCHEMA)await verifyArchiveValueCatalog(bundle.archive);await verifyArchivePools(bundle.archive);for(const snapshot of bundle.archive.snapshotPool)if(snapshot.field==='structureCorrespondences')for(const observation of snapshot.value)if(observation?.schema==='biolens-structure-correspondence/2')await verifyStructureObservation(observation);}
   const { integrity, ...body } = bundle;
   if (await inputHash(body) !== integrity.digest) throw new Error('Archive checksum mismatch: the file was changed or is incomplete.');
   for (const [key,value] of Object.entries(bundle.archive.sections)) if (await inputHash(value) !== bundle.archive.checksums[key]) throw new Error(`Archive section checksum mismatch: ${key}.`);

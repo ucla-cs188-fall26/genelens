@@ -7,6 +7,7 @@ import {recordFingerprint} from '../shared/evidence.js';
 import {validateProjectBundle} from '../shared/import-format.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
 import {verifyCompactVcfSources} from '../shared/vcf-archive-validation.js';
+import {archiveWorkspaceProjection} from '../shared/archive-catalog.js';
 
 async function fixture(){
  const text='##fileformat=VCFv4.3\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tfixture\n1\t4\tv1\tA\tG\t50\tPASS\t.\tGT\t0/1\n1\t8\tv2\tC\tT\t50\tPASS\t.\tGT\t1/1\n';
@@ -22,7 +23,7 @@ test('compact VCF remains lossless through coherent archive and ordinary project
  const archive=await createProjectArchive(workspace);
  assert.equal(await verifyProjectArchive(archive),true);
  const imported=validateProjectBundle(JSON.parse(JSON.stringify(archive)));
- assert.equal(imported.workspace.state.tracks[0].vcfDataset.sourceChunks.join(''),text);
+ assert.equal(archiveWorkspaceProjection(imported).state.tracks[0].vcfDataset.sourceChunks.join(''),text);
  assert.ok(Buffer.byteLength(JSON.stringify(imported))<10_000_000);
 });
 

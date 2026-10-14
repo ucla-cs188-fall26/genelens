@@ -1,0 +1,30 @@
+Minimal typed whole-VCF catalog implementation, 2026-10-13
+
+New exports use version5/schema3. One fixed vcf-source-dataset kind restores only known document/state/initial/evidence/displayed-context track slots. Automatic transcripts, isoforms, consequences, coordinates, observations, owners, status and raw source remain literal and unchanged. No generic JSON-pointer interpretation. Legacy1/2 ancestors reconstruct original checksums and pool ordering; schema3 ancestors retain original encoded sections and restore their original catalog literals.
+
+The original preserved first compact import (31,476,996B, SHA ecbaf283cf37707dec934ef6dee7dbb16be62a0b5f9b1cd9514767ff32f415f4) and persisted second workspace (34,055,192B, SHA db087f064a223aebb00d96d304941ea4ff466479ea135c9a0c21c0f6d39b1877) were used unchanged. Final Node reproduction created and verified both modes:
+  no options: 17,963,509 physical JSON UTF8 bytes
+  inferred App options: 25,823,882 physical JSON UTF8 bytes
+The latter uses observed first-export options with actual second persisted state, explicitly inferred, not captured second JavaScript locals. Full automatic snapshot7,806,083B remains unchanged. Therefore no additional transcript catalog kind was introduced.
+
+Raw report: D:/BioLens-Verification-Archive/captures/v4-structure-oGK--XtP-85cf0da-tests57b4bfb/catalog3-node-proof-restored-pools.json
+Intermediate resolver/checksum failures remain in catalog3-node-proof.json and catalog3-node-proof-fixed-resolver.json; no failures overwritten.
+
+Focused16 tests passed (archive-catalog, archive-format-v4, compact-vcf-archive, project-archive), including unchanged legacy hashes, repeated schema3 identities, wrong kinds/missing/duplicate/cyclic references and logical repeated-value fanout. Budgets remain physical32MB/depth48/4M, generic10MB, each original ancestor logical32MB. Logical costs count every expanded occurrence even when unique values are memoized. Import current projections and ancestors preflight before scientific clone/parsing. No browser/build/native timing capture performed; actual physical browser roundtrip under original deadlines remains pending.
+
+Root safety review required additional fixes: references in annotation/model
+metadata remain inert, and structural/hash checks precede scientific VCF parsing.
+Actual import and verification fanout tests (current and historical schema3)
+reject before parsing/cloning; structuredClone spy count0. Catalog suite7 passes.
+Root initial full run1152/1154 exposed two authored helper integration omissions:
+reading an encoded catalog reference as a raw source and not injecting the new
+projection into an extracted production server callback. Corrected both using
+the actual projection helper, retaining every scientific assertion; e2e full
+genotype inspection also uses the decoded projection of verified download bytes.
+Root final full1154/1154 pass28417.6371ms, no skipped/cancelled/failing tests.
+
+Root independently reproduced both modes from the unchanged original files:
+root-catalog3-node-proof-v1.json (same preserved capture directory).
+Noopts17,963,509B create4850.718ms/verify7420.026ms; inferred App25,823,882B
+create5538.273ms/verify8294.463ms. Both created-and-verified; these Node durations
+are not native interaction claims. Full automatic snapshot7,806,083B retained.

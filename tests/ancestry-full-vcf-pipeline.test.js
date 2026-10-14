@@ -12,6 +12,7 @@ import {prepareImportedGenotypeAnalysis,materializeVcfRegion} from '../shared/vc
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
 import {validateProjectBundle} from '../shared/import-format.js';
 import {verifyVcfSourceDataset} from '../shared/vcf-source-dataset.js';
+import {archiveWorkspaceProjection} from '../shared/archive-catalog.js';
 import {hg19Autosomes} from './fixtures/hg19-official-autosomes.js';
 
 test('all 23,770 public markers survive normal VCF parse, contig partition, recognition and compact preparation',async()=>{
@@ -29,7 +30,7 @@ test('all 23,770 public markers survive normal VCF parse, contig partition, reco
  const bytes=value=>Buffer.byteLength(JSON.stringify(value));let nodes=0;const count=value=>{nodes++;if(value&&typeof value==='object')for(const child of Object.values(value))count(child);};count(imported);
  const archive=await createProjectArchive({id:'full-import',state:imported,initial:state,events:[event],revision:1},{viewedState:imported});
  assert.ok(bytes(archive)<10000000);validateProjectBundle(archive);await verifyProjectArchive(archive);
- const restored=JSON.parse(JSON.stringify(archive)).workspace.state.tracks[0];assert.equal(await verifyVcfSourceDataset(restored.vcfDataset),text);
+ const restored=archiveWorkspaceProjection(JSON.parse(JSON.stringify(archive))).state.tracks[0];assert.equal(await verifyVcfSourceDataset(restored.vcfDataset),text);
  const marker=metadata.markers.at(-1),region=await materializeVcfRegion(restored,{genome:'hg19',chrom:'chr'+marker.chrom,start:marker.start,end:marker.start+1});assert.equal(region.features.length,1);assert.equal(region.features[0].details.variantRecords[0].genotype.sample,sample);assert.equal(region.features[0].details.sourceFields[0],marker.chrom);assert.deepEqual(restored.vcfDataset.contigs,Object.keys(hg19Autosomes));
  console.log(JSON.stringify({vcfBytes:Buffer.byteLength(text),previewVariantsBytes:bytes(parsed.variants),previewRecordsBytes:bytes(parsed.records),stateBytes:bytes(imported),stateNodes:nodes,eventBytes:bytes(event),archiveBytes:bytes(archive),compactBytes:bytes(compact)}));
  const result=await runAncestryClassifier(compact);assert.equal(result.classification,'EUR');assert.ok(result.classifierConfidence>=.65);

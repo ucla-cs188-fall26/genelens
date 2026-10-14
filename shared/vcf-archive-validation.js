@@ -1,13 +1,25 @@
 import {vcfSourceText,verifyVcfSourceDataset} from './vcf-source-dataset.js';
 import {parseVcfImport} from './vcf-import.js';
+import {CATALOG_ARCHIVE_SCHEMA,createArchiveCatalogResolver,isArchiveVcfReference} from './archive-catalog.js';
 
 function sourceTracks(value,nodeLimit){
  const tracks=[];let nodes=0;
- function visit(item,depth){
+ // Catalog references are meaningful only in these literal archive containers.
+ const list=(items,resolve)=>{for(const track of items||[])if(track?.vcfDataset!=null&&isArchiveVcfReference(track.vcfDataset))tracks.push({...track,vcfDataset:resolve(track.vcfDataset)});};
+ const state=(item,resolve)=>list(item?.tracks,resolve);
+ const work=(item,resolve)=>{state(item?.state,resolve);state(item?.initial,resolve);};
+ const sections=(item,resolve)=>{work(item?.document,resolve);list(item?.evidence?.storedTracks,resolve);state(item?.evidence?.displayedSnapshot,resolve);state(item?.applicability?.displayedContext?.state,resolve);};
+ function catalog(archive,root){
+  const resolve=createArchiveCatalogResolver(archive);work(root?.workspace,resolve);sections(archive.sections,resolve);
+  for(const entry of archive.ancestorPool||[])sections(entry.body?.sections,resolve);
+ }
+ function visit(item,depth,inCatalog=false){
   if(!item||typeof item!=='object')return;
   if(++nodes>nodeLimit||depth>48)throw Error('Compact-source archive exceeds its object budget.');
-  if(Object.hasOwn(item,'vcfDataset')&&item.vcfDataset!=null)tracks.push(item);
-  for(const child of Array.isArray(item)?item:Object.values(item))visit(child,depth+1);
+  if(!inCatalog&&item.archive?.schema===CATALOG_ARCHIVE_SCHEMA){catalog(item.archive,item);inCatalog=true;}
+  else if(!inCatalog&&item.schema===CATALOG_ARCHIVE_SCHEMA){catalog(item,null);inCatalog=true;}
+  if(Object.hasOwn(item,'vcfDataset')&&item.vcfDataset!=null&&!isArchiveVcfReference(item.vcfDataset))tracks.push(item);
+  for(const child of Array.isArray(item)?item:Object.values(item))visit(child,depth+1,inCatalog);
  }
  visit(value,0);
  return tracks;

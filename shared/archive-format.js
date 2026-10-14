@@ -1,7 +1,8 @@
 export const ARCHIVE_LIMITS=Object.freeze({bytes:32_000_000,nodes:4_000_000,depth:48,string:1_000_000});
-export const ARCHIVE_SCHEMA='biolens-coherent-archive/2';
+export const ARCHIVE_SCHEMA='biolens-coherent-archive/3';
+export const LEGACY_POOLED_ARCHIVE_SCHEMA='biolens-coherent-archive/2';
 export const ARCHIVE_SUPPLEMENTS=Object.freeze({structureEvidence:'structures',structureCorrespondences:'structureCorrespondences',structureEvidenceFetch:'structureEvidenceFetch',computationRuns:'computations',alphafoldJobs:'alphafoldJobs',proteinSearchJobs:'proteinSearchJobs'});
-export function isLargeProjectArchive(bundle){return bundle?.format==='biolens-project'&&bundle.version===4&&bundle.archive?.schema===ARCHIVE_SCHEMA;}
+export function isLargeProjectArchive(bundle){return bundle?.format==='biolens-project'&&(bundle.version===5&&bundle.archive?.schema===ARCHIVE_SCHEMA||bundle.version===4&&bundle.archive?.schema===LEGACY_POOLED_ARCHIVE_SCHEMA);}
 export function assertArchiveBounds(value){
  let nodes=0;const ancestors=new Set();
  function visit(item,depth){
@@ -27,7 +28,7 @@ export function archiveSupplement(bundle,field){
  if(!Object.hasOwn(ARCHIVE_SUPPLEMENTS,field))throw Error('Unsupported archive supplement name.');
  if(isLargeProjectArchive(bundle)){validateArchiveSupplements(bundle);if(!bundle.archive.supplements.some(item=>item.field===field))return undefined;const ref=bundle.archive.sections.results[ARCHIVE_SUPPLEMENTS[field]];return bundle.archive.snapshotPool.find(item=>item.id===ref.snapshotId).value;}
  const archive=bundle?.archive||bundle;
- if(archive?.schema===ARCHIVE_SCHEMA)return archiveSupplement({format:'biolens-project',version:4,workspace:archive.sections.document,archive},field);
+ if([ARCHIVE_SCHEMA,LEGACY_POOLED_ARCHIVE_SCHEMA].includes(archive?.schema))return archiveSupplement({format:'biolens-project',version:archive.schema===ARCHIVE_SCHEMA?5:4,workspace:archive.sections.document,archive},field);
  if(bundle?.workspace&&Object.hasOwn(bundle.workspace,field))return bundle.workspace[field];
  if(bundle&&Object.hasOwn(bundle,field))return bundle[field];
  const results=archive?.sections?.results;if(['alphafoldJobs','proteinSearchJobs'].includes(field))return results?.providerJobs?.[field];
