@@ -1,0 +1,26 @@
+Metadata cohort source review; no real cohort/QC/model execution
+
+Root read the pure cohort helper, fixed-authority runner, nine fixtures and
+native-panel refactor. Independently passed cohort9/9 .225s and panel6/6 .012s
+with six scoped numerical environment variables restored afterwards. Panel
+fixtures use small synthetic NumPy inputs, never the real source matrix.
+
+The panel now reuses one metadata-only basis/partition implementation. Exact
+representatives, full components and counts match the frozen8116920 algorithm
+on the source-qualified fixture, including an excluded background bridge. All
+six previous candidate assertions remain. The seed, weighted population
+allocation and five-basis minimum10TRAIN/3CAL/3TEST are unchanged. Insufficient
+components reject; no quota pruning, repartition or TEST borrowing is allowed.
+
+Runtime sealing requires an independently accepted complete QC report, actual
+binary/source provenance and full component closure proof. Its approval anchor
+is separate and None; no caller boolean substitutes for those pinned artifacts.
+Whole components retain excluded bridges; unlisted relationships remain unknown.
+The future independent QC proof must recompute closure from the actual ledger
+and official edges, not merely copy the report's component digest.
+
+One copied-environment worker has a hard300s budget, exclusive bounded8MiB
+outputs and fsynced success/failure records. Stage ownership binds root plan,
+parent nonce and child PID. A raced foreign output is not marked or overwritten.
+No actual stage/plan/anchor is authorized by these source checks. No real
+genotypes, TRAIN frequencies/LD, fit, CAL, TEST or percentages were evaluated.

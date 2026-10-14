@@ -6,7 +6,9 @@ import numpy as np
 
 spec=importlib.util.spec_from_file_location('candidate_protocol',pathlib.Path(__file__).with_name('protocol-qc.py'))
 protocol=importlib.util.module_from_spec(spec); spec.loader.exec_module(protocol)
-GROUPS=('AFR','EAS','EUR','SAS','SGDP-America-metadata')
+spec=importlib.util.spec_from_file_location('candidate_cohort',pathlib.Path(__file__).with_name('cohort-seal-only.py'))
+cohort=importlib.util.module_from_spec(spec); spec.loader.exec_module(cohort)
+GROUPS=cohort.GROUPS
 
 
 def train_indices(matrix,ids,train_ids):
@@ -34,38 +36,11 @@ def site_key(site):
 
 
 def basis(row):
-    if row['source']=='1KG' and row['group'] in GROUPS[:4] and row['population'] not in ('ACB','ASW'):
-        return row['group']
-    if row['source']=='SGDP' and row['region']=='America': return GROUPS[-1]
-    return None
+    return cohort.basis(row)
 
 
 def partitions(samples,components,retained,config):
-    protocol.validate(config)
-    if len(set(retained))!=len(retained) or not set(retained)<=set(samples): raise ValueError('Foreign retained IDs')
-    flat=[name for component in components for name in component]
-    if len(set(flat))!=len(flat) or set(flat)!=set(samples): raise ValueError('Components must cover full universe once')
-    eligible=set(retained)&{name for name,row in samples.items() if basis(row)}
-    usable=[sorted(component) for component in components if set(component)&eligible]
-    populations=sorted({samples[name]['population'] for name in eligible})
-    totals={pop:sum(samples[name]['population']==pop for name in eligible) for pop in populations}
-    occupancy={pop:[0,0,0] for pop in populations}
-    keys=('train','cal','test'); fractions=(.7,.15,.15)
-    result={key:[] for key in keys}; whole={key:[] for key in keys}
-    ordered=sorted(usable,key=lambda component:hashlib.sha256((str(config['seed'])+':'+','.join(component)).encode()).digest())
-    for component in ordered:
-        members=[name for name in component if name in eligible]
-        weights={pop:sum(samples[name]['population']==pop for name in members) for pop in populations}
-        costs=[sum(weights[pop]*occupancy[pop][i]/(fractions[i]*totals[pop]) for pop in populations) for i in range(3)]
-        i=min(range(3),key=lambda index:(costs[index],index))
-        result[keys[i]].append(min(members))
-        whole[keys[i]].append(component)
-        for pop in populations: occupancy[pop][i]+=weights[pop]
-    counts={key:{group:sum(basis(samples[name])==group for name in result[key]) for group in GROUPS} for key in keys}
-    if any(counts[key][group]<config['minimumGroups'][key] for key in keys for group in GROUPS):
-        raise ValueError('Insufficient independent basis components; no repartition or quota edge pruning')
-    return {'representatives':{key:sorted(value) for key,value in result.items()},
-            'fullComponents':whole,'counts':counts,'fitApproved':False}
+    return cohort.seal(samples,components,retained,config)
 
 
 def train_panel(matrix,sites,train_ids,ids,samples,config):

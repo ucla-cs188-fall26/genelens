@@ -11,7 +11,8 @@ class PanelTests(unittest.TestCase):
         samples={}
         for group in panel.GROUPS:
             for i in range(n):
-                name=f'{group}:{i:03}'
+                source='SGDP' if group==panel.GROUPS[-1] else '1KG'
+                name=f'{source}:{group}:{i:03}'
                 samples[name]={'source':'SGDP' if group==panel.GROUPS[-1] else '1KG',
                                'group':group,'population':group,'region':'America' if group==panel.GROUPS[-1] else 'Other'}
         return samples
@@ -23,11 +24,11 @@ class PanelTests(unittest.TestCase):
         with self.assertRaises(ValueError): panel.partitions(samples,[list(samples)],list(samples),panel.protocol.PROPOSED)
     def test_bridge_background_and_eligible_selection(self):
         samples=self.fixture(); names=sorted(samples)
-        samples['background']={'source':'SGDP','group':'Other','population':'Other','region':'Other'}
-        components=[[names[0],'background',names[1]]]+[[name] for name in names[2:]]
+        samples['SGDP:background']={'source':'SGDP','group':'Other','population':'Other','region':'Other'}
+        components=[[names[0],'SGDP:background',names[1]]]+[[name] for name in names[2:]]
         result=panel.partitions(samples,components,names,panel.protocol.PROPOSED)
         chosen=sum(result['representatives'].values(),[])
-        self.assertIn(names[0],chosen); self.assertNotIn(names[1],chosen); self.assertNotIn('background',chosen)
+        self.assertIn(names[0],chosen); self.assertNotIn(names[1],chosen); self.assertNotIn('SGDP:background',chosen)
     def test_train_only_ld_windows_and_priors(self):
         samples=self.fixture(10); ids=sorted(samples)
         matrix=np.zeros((len(ids),3),dtype=np.uint8)

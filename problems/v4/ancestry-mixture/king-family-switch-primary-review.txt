@@ -1,0 +1,17 @@
+Primary-source check; no estimator or scientific protocol changes
+
+Root reread q1-screen-source.py pair_rows and kinship-screen.py pair. Eq9 is
+chosen for pairs connected by declared official family/alias edges; Eq11 is
+used otherwise. This is a family-based switch, not a switch on population labels.
+Earlier shorthand describing it as within-population would be inaccurate.
+
+The original KING-robust paper explicitly uses Eq9 for within-family checking
+and Eq11 between families:
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3025716/
+Manichaikul et al., Bioinformatics2010, doi10.1093/bioinformatics/btq559.
+
+This source check does not establish equivalence to the complete official KING
+software, clinical reliability, universal unrelatedness, or robustness of this
+sparse ancestry-informative panel/imputed-reference/caller-only combination.
+Missingness, admixture and source limitations remain declared. All canonical
+pairs, known graph bridges and conservative unknown handling remain required.
