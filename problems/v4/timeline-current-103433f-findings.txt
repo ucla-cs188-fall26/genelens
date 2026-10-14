@@ -1,0 +1,19 @@
+Matched current-runtime diagnostic, not strict acceptance
+Frozen103433f54951aeeae765cf5535e1a9260ac6bba3 / runtime380793a / index-CXZD8gBM / GenomeScene-BDfZqSnJ.
+Evidence D:/BioLens-Verification-Archive/captures/v4-timeline-CXZD8gBM-103433f. Browser88271 terminal0,1functionalpass17625.225ms; original40 allobserved/completed10each with0missing/censored/errors/protocolFailures/fallbackGET, compactACKforward. ActualChrome156 IrisXeD3D11 viewport1440x1000dpr1. TIMELINE1only other7OFF, PlaywrighttraceOFF/retry0. Owned3114/snapshotprocesses absent, envfinallyrestored. No successorquiet/profiler.
+
+Rawtimeline16844357B below20MiBcap, completeEOFtrue, truncatedfalse, dataLossfalse, incompleteWorkloadfalse, captureErrornull; SHA2565850232dd3a7d20a27292b146b7f2cb2573c3d5244e1cacd20a3e089317af1a4. Rawmetadata/observations/originalreport preserved. timeline-operation-attribution-v1.json derived by existing inspector;120namedclockmarks medianoffset264181383.602ms min.506/max.686 (0.180ms spread), renderer46008:45492.
+
+FirstStudio56ms quantized bounds52..60, exacttrace53.871ms. This matches previousquiet56 quantization but instrumentation changed keydown processing6.7ms versus quiet0.6ms; do not substitute diagnostic for acceptance.
+Intervals relative to nativeevent(approximateclockmapping):
+  keydown +1.764..8.496,6.732wall/5.098threadCPU
+  keypress +8.507..42.393,33.886wall/19.912threadCPU
+    textInput +8.906..42.391 contains
+      input +12.315..41.474,29.159wall/18.008threadCPU contains
+        React ax event dispatcher +12.377..34.129,21.752wall/13.1threadCPU
+      scene event handler +34.159..37.033,2.874wall/2.687threadCPU
+  layout +41.715..42.333; paint +44.446..44.861; commit +46.2..46.487
+  React scheduling microtask +53.139..57.182 straddles endpoint and mostly follows it.
+Nested intervals MUST NOT be added. Main-thread recorded interval union48.737ms is wall coverage, not CPU sampling/exclusive execution. GPU-process task+47.755 duration5.097ms is not GPU hardware execution or proof of driver waits. No >1msGC event captured does not establish absence of uninstrumented GC.
+
+Exact compiled dispatcher index50:42774 ax→Jh; microtask index49:138588 cS→wS callback→Vy. Timeline does not expose inner JS stacks needed to distinguish retaincodec/canonical hashing/draftpublication/reconciler/external-store update costs inside ax. Source normal T keydown only validates/captures before.current; onChange handles canonicalcommit/retain→prepareAnalysisDraft→immediate acceptDraft invalidation/publication→queued local save. Do not infer sourcefix from shortkeydown alone or defer retention/freshness. Input/defaultaction React window is actionable attribution target, but no exclusive codec/component cause proven. Production unchanged following this diagnostic; strictnativeFAIL remains open.
