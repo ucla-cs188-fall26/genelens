@@ -110,17 +110,41 @@ def pair_rows(ids,matrix,official_edges=()):
             yield {'a':a,'b':ids[j],'common':common,'hetA':ha,'hetB':hb,'coefficient':coefficient}
 
 
-def construct_matrix(*args,**kwargs):
-    raise ValueError('Real matrix construction blocked pending approved full semantic artifact')
+def construct_matrix(destination,token):
+    gate=ROOT_GATE
+    gate.reverify(token)  # Default unanchored path rejects before source access.
+    import gzip
+    with gzip.open(gate.FILES['referenceDosage'],'rb') as source:
+        raw=source.read(23770*2504+1)
+    if len(raw)!=23770*2504: raise ValueError('Exact full reference dosage bytes required')
+    reference=np.frombuffer(raw,dtype=np.uint8).reshape(23770,2504)
+    rows=[line.split() for line in gate.FILES['referenceSamples'].read_text().splitlines()[1:] if line.strip()]
+    ids=[row[0] for row in rows]
+    if len(ids)!=2504 or len(set(ids))!=2504: raise ValueError('Exact reference source identities required')
+    arrays={name:np.load(gate.FILES[name],mmap_mode='r',allow_pickle=False) for name in ('PL','AD','PL-mask','AD-mask')}
+    if len(token.sample_order)!=278: raise ValueError('Exact full public sample dimension required')
+    return _construct(destination,reference,arrays['PL'],arrays['AD'],arrays['PL-mask'],arrays['AD-mask'],ids,list(token.sample_order),False,token)
+
+
+ROOT_GATE=module('authoritative_q1_gate','q1-acceptance-gate.py')
 
 
 def construct_simulated_matrix(destination,reference,pl,ad,pm,am,reference_ids,sgdp_ids):
     """EXPLICIT SYNTHETIC FIXTURE ONLY, at most four samples; never real intake."""
+    return _construct(destination,reference,pl,ad,pm,am,reference_ids,sgdp_ids,True)
+
+
+def _construct(destination,reference,pl,ad,pm,am,reference_ids,sgdp_ids,simulated,token=None):
+    # Low-level entry is not an authority bypass: verify BEFORE path resolution,
+    # array validation, creation or any filesystem writes.
+    if type(simulated) is not bool: raise ValueError('Explicit fixture mode required')
+    if not simulated: ROOT_GATE.reverify(token)
     if type(reference_ids) is not list or type(sgdp_ids) is not list:
         raise ValueError('Literal source identity vectors required')
     if any(type(v) is not str or not v for v in reference_ids+sgdp_ids):
         raise ValueError('Literal nonempty source IDs required')
-    if len(reference_ids)+len(sgdp_ids)>4: raise ValueError('Simulated fixture sample cap exceeded')
+    if simulated and len(reference_ids)+len(sgdp_ids)>4: raise ValueError('Simulated fixture sample cap exceeded')
+    if not simulated and (len(reference_ids)!=2504 or len(sgdp_ids)!=278): raise ValueError('Full source dimensions required')
     if any(not isinstance(array,np.ndarray) for array in (reference,pl,ad,pm,am)):
         raise ValueError('Read-only typed arrays required')
     if any(array.flags.writeable for array in (reference,pl,ad,pm,am)):
@@ -145,6 +169,7 @@ def construct_simulated_matrix(destination,reference,pl,ad,pm,am,reference_ids,s
     # Actual NPY overhead budgeted conservatively before exclusive creation.
     reservation=len(ids)*23770+4096
     if reservation>512*1024*1024: raise ValueError('Combined derived matrix budget exceeded')
+    if not simulated: ROOT_GATE.reverify(token)
     resolved.mkdir()
     ordered=sorted(ids); indices={name:i for i,name in enumerate(ordered)}
     path=resolved/'q1-dosage.npy'
@@ -162,13 +187,13 @@ def construct_simulated_matrix(destination,reference,pl,ad,pm,am,reference_ids,s
     except Exception as error:
         output.flush()
         with (resolved/'failure.json').open('x') as failure:
-            json.dump({'complete':False,'simulatedOnly':True,'reason':str(error)},failure)
+            json.dump({'complete':False,'simulatedOnly':simulated,'reason':str(error)},failure)
             failure.flush(); os.fsync(failure.fileno())
         raise
     finally:
         del output
     return {'path':str(path),'sha256':sha(path),'ids':ordered,
-            'reservedDerivedBytes':path.stat().st_size,'fitApproved':False,'simulatedOnly':True}
+            'reservedDerivedBytes':path.stat().st_size,'fitApproved':False,'simulatedOnly':simulated}
 
 
 def bounded_child(command, seconds=300):

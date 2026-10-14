@@ -3,6 +3,7 @@ import pathlib
 import unittest
 import tempfile
 import sys
+from unittest.mock import patch
 import numpy as np
 
 spec=importlib.util.spec_from_file_location('q1',pathlib.Path(__file__).with_name('q1-screen-source.py'))
@@ -47,11 +48,16 @@ class SourceTests(unittest.TestCase):
         with self.assertRaises(ValueError): q1.bounded_child([sys.executable,'-c','raise SystemExit(2)'])
         with self.assertRaises(ValueError): q1.bounded_child([sys.executable],seconds=301)
     def test_real_path_and_overflow_mask_inputs_blocked(self):
-        with self.assertRaises(ValueError): q1.construct_matrix(authority_verified=True)
+        with self.assertRaises(ValueError): q1.construct_matrix(None,True)
         pl=np.zeros((1,1,3),dtype=np.uint64); ad=np.zeros((1,1,2),dtype=np.int32)
         pm=np.zeros((1,1,3),dtype=np.uint8); am=np.zeros((1,1,2),dtype=np.uint8)
         with self.assertRaises(ValueError): q1.caller_dosages(pl,ad,pm,am)
         pl=pl.astype(np.int32); pm[0,0,0]=5
         with self.assertRaises(ValueError): q1.caller_dosages(pl,ad,pm,am)
+    def test_lowlevel_real_false_cannot_bypass_authority(self):
+        with patch.object(pathlib.Path,'mkdir',side_effect=AssertionError('filesystem write')):
+            for token in (None,True,False):
+                with self.assertRaises(ValueError):
+                    q1._construct(None,None,None,None,None,None,None,None,False,token)
 
 if __name__=='__main__': unittest.main()

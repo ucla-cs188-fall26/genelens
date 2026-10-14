@@ -1,0 +1,69 @@
+Candidate protocol: PROPOSED, not root approval or execution permission
+
+The approved-native-source-protocol-v1.json filename is the gate's fixed future
+location, NOT evidence of approval. Its approval value is literally PROPOSED;
+the Q1 acceptance gate must reject it. Config is an exact copy of protocol-qc.py
+PROPOSED. Review source SHA and canonical JSON identity before any separate
+approval artifact/anchor. Do not mutate historical proposed configuration or
+old failed/reference/calibration outputs. Root approval of this document is
+distinct from a later explicit actual source-Q1 process GO.
+
+Source acceptance already observed, not a model acceptance:
+Original full23770/all278 semantic report SHA
+644d4ea39ce7efa953f61ec0b15098ccf3110ab75e11e7dbf6fef6288578b94e.
+Independent artifact verification receipt (OUTSIDE immutable FULL directory) SHA
+9e186b3ce2d3a9a23e62f8358e095b4a72989c335e66ac09f84c3f34327c0b1e.
+Exact22,684 present and1,086 absent-dependent outcomes; absent calls remain missing.
+All7 original array hashes, ordered23770 marker identities and278 sample IDs must
+remain bound to the separately approved Q1 intake receipt. Source selection and
+absence census are dependent on original framing/cursor. Agreement certifies
+native selected-record semantics only, not caller assay truth or ancestry accuracy.
+
+Prospective approval/execution stages (each needs a separate root decision):
+
+1. PRIMARY Q1 caller-only dosage: literal original PL NumberG00/01/11, all valid
+PL/AD masks, nonnegative fields, UNIQUE PL minimum, next-minus-minimum >=20,
+AD REF+ALT sum >=10. No imputed GT/GP read determines Q1 acceptance. Named Q2 is
+Q1 conditioned on imputed GT concordance, a dependent sensitivity ONLY. Missing,
+absent, invalid or unsupported calls stay3; no reference-homozygote imputation.
+
+2. Descriptive full-universe source QC then deterministic retained resolution:
+original denominator23770; exact sample/pair coverage >=90%, pair heterozygosity
+assessability, label-blind KING/official pedigree/duplicate edge ledger. Preserve
+all excluded-vertex bridges and unknown pairs; unknown never means unrelated.
+No frequency fitting or partition output is implicitly authorized by this stage.
+
+3. Seal whole connected components before TRAIN frequencies. Seed20261013;
+population-weighted occupancy/allocation, TRAIN/CAL/TEST tie order and lexsmallest
+eligible representatives. EACH declared basis needs >=10TRAIN/3CAL/3TEST independent
+components. Basis: AFR excluding ACB/ASW,EAS,EUR,SAS,modern-SGDP-America metadata.
+Background people enter QC only, never frequencies/pooled prior. No AMR relabel,
+pure-Native/genealogical claim, quota-driven pruning, repartition or TEST borrowing.
+
+4. TRAIN-only frequencies and strict LD: per-group >=90% called, >=10 observed;
+500kb window/100kb step; common >=10, MAC>=5. Both maximum basis-group r-squared
+and equal-five-basis standardized aggregate r-squared <=.1. Missing/monomorphic
+unassessable pairs reject the later genomic-order marker. Report exclusions,
+retained identities/rank. Coverage/rank insufficiency rejects, never relaxes gates.
+
+5. Freeze primary Q1 Jeffreys-frequency model before coefficient outcomes.
+TRAIN-pooled-prior-lambda1 is a separately named sensitivity; pooled prior is
+eligible TRAIN individual-count weighted, not equal-population/Native weighted.
+No CAL-driven winner selection. Changed primary requires a new prospective
+protocol and untouched evaluation cohort.
+
+6. CAL remains prospective: exact grids/seeds/uncertainty blocks and resource
+limits frozen before execution. Existing component MAE <=.05 and95% marginal
+coverage >=.90 for model-generated and CAL-donor mosaics at0/.1 dropout stay
+unchanged; .25 negative and unidentifiable fixtures require100%UNKNOWN. Exactly
+200 uncertainty replicates; failed intervals UNKNOWN, strict1e-7 numerical
+certificates. Numerical success does not prove biological calibration.
+
+7. TEST remains SEALED until all CAL gates pass and model/protocol are frozen.
+No test donor/genotype scan, inference, tuning or fallback selection is authorized
+here. No UI/runtime percentages or clinical/ethnicity/genealogy claims. Any later
+accepted display must say model-defined modern reference contributions with
+uncertainty and UNKNOWN; classifier/HWE confidence is never mixture percentage.
+
+Current permissions: source authoring/review only. No source arrays/QC/KING,
+frequency fit, CAL/TEST inference, bootstrap or network acquisition authorized.
