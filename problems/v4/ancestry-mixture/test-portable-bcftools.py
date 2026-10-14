@@ -1,4 +1,4 @@
-import hashlib,importlib.util,io,json,os,pathlib,shutil,sys,tarfile,tempfile,time,unittest
+import hashlib,http.client,http.server,importlib.util,io,json,os,pathlib,shutil,sys,tarfile,tempfile,threading,time,unittest,urllib.request
 spec=importlib.util.spec_from_file_location('portable',pathlib.Path(__file__).with_name('acquire-portable-bcftools.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 
 class PortableSafety(unittest.TestCase):
@@ -58,17 +58,48 @@ class PortableSafety(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'budget'):m.bounded_smoke([sys.executable,'-B','-c','print("x"*200000)'],env,time.monotonic()+2,100000)
   with self.assertRaises(TimeoutError):m.bounded_smoke([sys.executable,'-B','-c','import time; time.sleep(2)'],env,time.monotonic()+.05)
  def test_prior_receipts_carry_budget_and_reject_tampering_or_reset(self):
-  values=[{'schema':'biolens-portable-bcftools-acquisition/1','status':'rejected','requests':1,'compressedBytes':0,'extractedBytes':0,'error':'Package redirects forbidden; no automatic fallback','elapsedSeconds':.76},{'cumulativeRequestsIncludingFailedAcquire':2,'compressedBytes':0,'extractedBytes':0,'status':302,'elapsedSeconds':.59}]
+  values=[{'schema':'biolens-portable-bcftools-acquisition/1','status':'rejected','requests':1,'compressedBytes':0,'extractedBytes':0,'error':'Package redirects forbidden; no automatic fallback','elapsedSeconds':.76},{'cumulativeRequestsIncludingFailedAcquire':2,'compressedBytes':0,'extractedBytes':0,'status':302,'elapsedSeconds':.59},{'schema':'biolens-portable-bcftools-acquisition/2','status':'rejected','requests':3,'currentAttemptRequests':1,'compressedBytes':1698751,'extractedBytes':0,'error':"'NoneType' object has no attribute 'raw'",'elapsedSeconds':1.85,'packages':[{'name':'bcftools','version':'1.24-1','bytes':1698751,'sha256Expected':m.CACHED_PACKAGE['sha256'],'headers':{'Content-Length':'1698751'}}]}]
   def fixtures(values):
    raw={str(index):json.dumps(value).encode() for index,value in enumerate(values)}
-   receipts=[{'kind':kind,'path':str(index),'sha256':hashlib.sha256(raw[str(index)]).hexdigest()} for index,kind in enumerate(('acquisition','metadata-only'))]
+   receipts=[{'kind':kind,'path':str(index),'sha256':hashlib.sha256(raw[str(index)]).hexdigest()} for index,kind in enumerate(('acquisition','metadata-only','acquisition-v2'))]
    return receipts,raw
-  receipts,raw=fixtures(values);result=m.verify_prior_receipts(receipts,lambda path:raw[path]);self.assertEqual(result['requests'],2);self.assertEqual(result['compressedBytes'],0);self.assertEqual(result['extractedBytes'],0);self.assertEqual([item['elapsedSeconds'] for item in result['receiptEvidence']],[.76,.59])
+  receipts,raw=fixtures(values);result=m.verify_prior_receipts(receipts,lambda path:raw[path]);self.assertEqual(result['requests'],3);self.assertEqual(result['compressedBytes'],1698751);self.assertEqual(result['extractedBytes'],0);self.assertEqual([item['elapsedSeconds'] for item in result['receiptEvidence']],[.76,.59,1.85])
   with self.assertRaisesRegex(ValueError,'SHA256'):m.verify_prior_receipts(receipts,lambda path:raw[path]+b' ')
   with self.assertRaises(FileNotFoundError):m.verify_prior_receipts(receipts,lambda path:(_ for _ in ()).throw(FileNotFoundError(path)))
-  with self.assertRaisesRegex(ValueError,'Both prior'):m.verify_prior_receipts(receipts[:1],lambda path:raw[path])
+  with self.assertRaisesRegex(ValueError,'All three prior'):m.verify_prior_receipts(receipts[:1],lambda path:raw[path])
   for index,field,value in [(0,'requests',0),(0,'compressedBytes',1),(1,'cumulativeRequestsIncludingFailedAcquire',1),(1,'status',200),(0,'elapsedSeconds',float('nan'))]:
    bad=json.loads(json.dumps(values));bad[index][field]=value;proof,data=fixtures(bad)
    with self.subTest(field=field),self.assertRaises(ValueError):m.verify_prior_receipts(proof,lambda path:data[path])
+ def test_real_local_http_eof_chunked_incomplete_badlength_deadline_and_hash(self):
+  class Handler(http.server.BaseHTTPRequestHandler):
+   def log_message(self,*_args):pass
+   def do_GET(self):
+    self.send_response(200);self.close_connection=True
+    if self.path.startswith('/chunked'):self.send_header('Transfer-Encoding','chunked')
+    elif self.path=='/badlength':self.send_header('Content-Length','-1')
+    elif self.path=='/truncated':self.send_header('Content-Length','4')
+    elif self.path=='/extra':self.send_header('Content-Length','2')
+    else:self.send_header('Content-Length','3')
+    self.end_headers()
+    if self.path=='/slow':time.sleep(.2)
+    try:self.wfile.write(b'3\r\nabc\r\n0\r\n\r\n' if self.path=='/chunked' else b'3\r\nabc\r\n' if self.path=='/chunked-truncated' else b'abc')
+    except (BrokenPipeError,ConnectionResetError):pass
+  server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler);server.daemon_threads=True;thread=threading.Thread(target=lambda:server.serve_forever(poll_interval=.01),daemon=True);thread.start()
+  try:
+   for route in ('complete','chunked','truncated','chunked-truncated','badlength','extra','slow'):
+    output=io.BytesIO();report={'compressedBytes':0};entry={'bytes':0}
+    with self.subTest(route=route),urllib.request.urlopen(f'http://127.0.0.1:{server.server_port}/{route}',timeout=1) as response:
+     deadline=time.monotonic()+(.03 if route=='slow' else 1)
+     if route in ('truncated','chunked-truncated','badlength','slow'):
+      with self.assertRaises((ValueError,TimeoutError,http.client.IncompleteRead)):m.copy_http_body(response,output,report,entry,deadline)
+      if route=='chunked-truncated':self.assertEqual(entry['bytes'],3);self.assertEqual(report['compressedBytes'],3)
+     else:
+      m.copy_http_body(response,output,report,entry,deadline)
+      with tempfile.TemporaryDirectory() as temp:
+       path=pathlib.Path(temp)/'declared-http-fixture';path.write_bytes(output.getvalue());expected=hashlib.sha256(b'abc').hexdigest()
+       if route=='extra':
+        with self.assertRaisesRegex(ValueError,'SHA256'):m.require_package_hash(path,expected)
+       else:self.assertEqual(output.getvalue(),b'abc');self.assertEqual(entry['bytes'],3);self.assertEqual(m.require_package_hash(path,expected),expected)
+  finally:server.shutdown();server.server_close();thread.join(timeout=1)
 
 if __name__=='__main__':unittest.main()
