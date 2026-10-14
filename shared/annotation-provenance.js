@@ -36,7 +36,7 @@ export function normalizeAnnotationProvenance(value) {
   if(value.source!=null){
     if(typeof value.source!=='object'||Array.isArray(value.source))throw new Error('Invalid annotation source provenance.');
     const source={};
-    for(const key of ['genome','chrom','revision','domain'])if(value.source[key]!=null){
+    for(const key of ['genome','chrom','revision','domain','sourceVersion'])if(value.source[key]!=null){
       if(typeof value.source[key]!=='string'||value.source[key].length>200)throw new Error('Invalid annotation source identity.');
       source[key]=value.source[key];
     }
