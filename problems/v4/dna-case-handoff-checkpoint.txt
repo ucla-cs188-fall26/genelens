@@ -1,0 +1,26 @@
+Case-equivalent DNA handoff correction
+
+Runtimea61e123: result adapters compare motif templates/hits, primer templates/
+binding sites and oriented guide sequence/PAM using strict existing dna() values.
+Raw immutable inputs, selected records, results and exports are not rewritten.
+Invalid symbols, whitespace, nonstrings, wrong sequence/source/strand/interval,
+stale records and unsuccessful runs remain rejected.
+
+The first actual-solver fixture exposed another real inconsistency: lowercase
+PAM passes source/manual checks but eligibleCoverGuide rejected it. The exact
+NGG filter now accepts case-equivalent strings without object coercion; all
+GC/off-target/uniqueness/motif/population-efficiency constraints remain intact.
+Absent/null/empty PAM legacy behavior remains supported; invalid types reject.
+Original focused failure8/9 is preserved here; it was not solved by mocked
+outputs, omitted modules or relaxed scientific constraints.
+
+Root independent focused20/20 pass206.3052ms includes population-readiness and
+actual population fixture tests. Actual motif, three guide tasks, primer and
+multiplex-primer solvers prove lowercase/raw-data coherence on both strands.
+Root full Node1145/1145 pass27261.2964ms, no skips/cancellations/failures.
+Production build terminal0,8.81s: index-iIPyUeA6 / GenomeScene-DezmOLAc /
+import-worker-DNANFUhH / AlphaFoldPanel-2czhdxYq / OptimizationPanel-BtHq9k9K.
+
+Test-only6a35cad adds two normal-UI actual motif solver/persistence/export cases
+in both layouts. Syntax and actual targeted discovery2/1 pass; browser execution
+is pending. These are not full-browser, native-performance or ancestry proofs.
