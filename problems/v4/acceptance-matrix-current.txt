@@ -5,6 +5,27 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Runtime85cf0da fixes the demonstrated archive roundtrip mismatch with explicit
+archive2/version4 single-copy typed snapshots, fixed-schema ancestor pools,
+32MB UTF8/4M-node bounds and authorized archive-only import transport.
+Generic imports retain their previous limits. Full two3000-residue maps/two
+3000-residue correspondence observations plus all23770 HG00096 calls roundtrip:
+export17,675,723B/reexport21,911,952B. Observation2 preserves exact expanded
+context/mapping hashes under3MB stored-record/8MB total bounds; legacy supported.
+Root full1140/1140 Node passes26395.1244ms; matching build8.13s:
+index-oGK--XtP / GenomeScene-vNy7REH0 / import-worker-DNANFUhH.
+New browser530/124 discovery is not a pass. Targeted four-case runs80306 and
+92010 remain0/4 due authored revision/endpoint/resume/CDP-body fixtures; actual
+backend persistence/import was reached but later assertions were unreached.
+The test-only corrections and failed evidence are preserved in named checkpoints.
+No new-runtime full browser or native acceptance is claimed here.
+
+Runtime93872a9 additionally returns explicit JSON404 for unknown API routes,
+instead of SPA HTML200; actual HTTP tests retain existing API/SPA behavior.
+Root full1141/1141 Node passes29575.1439ms; build7.92s:
+index-D00_DUu- / GenomeScene-Bx8AkU27 / import-worker-DNANFUhH.
+This newer server is not part of the frozen85 targeted browser captures.
+
 Frozen40f4600 full functional browser census is COMPLETE:526/526 actual single
 passes across23 fresh-server partitions and123 files. Root independently ran
 the fourth-argument actual-discovery manifest verifier:526 exact unique IDs,
