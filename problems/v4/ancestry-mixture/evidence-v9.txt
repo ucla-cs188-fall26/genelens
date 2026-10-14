@@ -1,0 +1,47 @@
+Frozen20-site SGDP public coverage/QC evidence, 2026-10-13
+
+Root authorized enlarged aggregate80HTTP/20MiB cap, max256KiB/range,20min,
+same predeclared20 originalchr21 quantiles/alleles/no replacement. No full panel
+extraction or ancestry fit. Original cap-exceeding plan and failures preserved.
+
+New source: probe-sgdp-coverage20.py, test-sgdp-coverage20.py,
+summarize-sgdp-coverage20.py. New compact report:
+sgdp-public-coverage-summary-v5.json. Original stable decoder unchanged.
+Focused2/2 QC/site-identity tests pass0.000s: missing genotype never becomesREF,
+GP probability-sum failure and literalPL/AD QC checked separately.
+
+Command:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/probe-sgdp-coverage20.py D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3 problems/v4/ancestry-mixture/sgdp-public-coverage-probe-v5 --probe-frozen20-public-sites
+
+Actual session94298 terminalexit0. Complete-bounded-probe30.0526577s.
+13,111 site record headers scanned; genotype payloads decoded ONLY for19 exact
+targets.19present,1absent(original21:10910340:C:G),0mismatch/unresolved.
+57 newHTTP ranges11,923,143B; global65HTTP/12,653,424B including earlier attempts.
+Every range exact206, unchangedETag/total/URL, max256KiB, CRCcheckedframes and
+boundedcarry. Header BCF2.2 magic/length/sampleorder verified againstpublic278
+and recomputedFullyPublic/X authority; records nondecreasingposition checked.
+
+All19x278=5282GT calls observed, no missing dosage. GP all5282 complete,
+finite [0,1], probability sum within explicit.001 float32 tolerance,0invalid.
+PL andAD each3missing at21:36259324:A:G; allothers complete,nonnegative,
+literal integer,0invalid. Caller evidence missingness remains separate from
+imputed GT/GP availability; this is NOT proof imputed calls are unbiased truth.
+America22 metadata included without pureancestry or Indigenousidentity claims.
+
+Full raw typed fields, per-sample dosages and57 ranges preserved in localv5
+and byte-identical external archive:
+D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-coverage20-v5
+Fullreport2,933,939B SHA256:
+6bf531eb28981d3f95140f72e910aab52d874df2f405516790b20a1b94c8cf94
+All58 copied files SHA256 verified,0mismatch. Exact v5 heavy artifacts ignored
+in Git; compact summary retains all rawrange hashes and fullreport hash.
+
+19/20 exact overlap demonstrates bounded extraction feasibility, not whole-
+assembly equivalence or23770-marker completeness. Missing20th staysmissing.
+No finalTEST access, percentages, referencevalidated or modelvalidated claim.
+2021 1KG-imputation bias and basis identifiability remain independent gates.
+
+Windows precision diagnostic: np.finfo(float64).nmant52,
+np.finfo(longdouble).nmant52. Extendedprecision Newton candidate would offer
+no extra mantissa here and was not authored/launched. Separate highprecision
+fallback needs bounded proof; no32k calibration rerun authorized.

@@ -1,0 +1,1342 @@
+{
+  "schema": "biolens-sgdp-frozen20-coverage/1",
+  "planSha256": "99962e94a919131c02846f97acabd2d386ec2c97afef432a786b32874af38a85",
+  "state": "complete-bounded-probe",
+  "error": null,
+  "aggregateRequests": 65,
+  "aggregateDownloadedBytes": 12653424,
+  "ranges": [
+    {
+      "file": "range-000.bin",
+      "start": 23598860,
+      "end": 23861003,
+      "bytes": 262144,
+      "sha256": "7cc1beba333fd10c7ecc1a211f60da2982e374bdf54960286c511aa7a0dfd9ba",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-001.bin",
+      "start": 23861004,
+      "end": 24123147,
+      "bytes": 262144,
+      "sha256": "fb23208be8d748ed16c7365218318756d9395622ce62accf8e0b26081dda5eea",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-002.bin",
+      "start": 24123148,
+      "end": 24201524,
+      "bytes": 78377,
+      "sha256": "97bb7ccc519f65228287c824e65917677508d18c0236ac3906a95efda1bad994",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-003.bin",
+      "start": 179103577,
+      "end": 179365720,
+      "bytes": 262144,
+      "sha256": "dee4208f0e14645d3763672e6df7af66d74d84984ae3f13c0970650a1d02133a",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-004.bin",
+      "start": 179365721,
+      "end": 179627864,
+      "bytes": 262144,
+      "sha256": "ff7276983eff18d0daf25d000d46318e226641a6666fcb14be742219618e24d9",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-005.bin",
+      "start": 179627865,
+      "end": 179649528,
+      "bytes": 21664,
+      "sha256": "2dbfc4515d556432efe5a3d3f4ac0eac214fee0627cbe0d05a90ee304caa7b44",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-006.bin",
+      "start": 484910917,
+      "end": 485173060,
+      "bytes": 262144,
+      "sha256": "1286b77af48a27ce3cf042d89d11e07c092e1f545fd3839d699648f3dceb864e",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-007.bin",
+      "start": 485173061,
+      "end": 485328361,
+      "bytes": 155301,
+      "sha256": "db8a36fa1bfc27298ca1a3a0906294c18ad19dc3ebee6672f9c059dadb427ce4",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-008.bin",
+      "start": 523930042,
+      "end": 524192185,
+      "bytes": 262144,
+      "sha256": "0f55f98a3666567871ffb17771d51fddeeb9146b6b3e49102a9cf244795ab5ca",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-009.bin",
+      "start": 524192186,
+      "end": 524454329,
+      "bytes": 262144,
+      "sha256": "30ba4d0a0b83ecdce0c82fdb0c5a8d78694fe89bbbd40c5cea8f6d72a16cea88",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-010.bin",
+      "start": 524454330,
+      "end": 524458275,
+      "bytes": 3946,
+      "sha256": "441159cfefeebc607d17b5bd88994230da469d934e50f0cded68574c7bfba868",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-011.bin",
+      "start": 557580739,
+      "end": 557842882,
+      "bytes": 262144,
+      "sha256": "fac4a328cdb3f381125424181f2b04eabd9217dbd4894d23529d4233858f4420",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-012.bin",
+      "start": 557842883,
+      "end": 558020951,
+      "bytes": 178069,
+      "sha256": "847ad84a8d0182e68d3d554808c55233e46b7d08640af838d47985aeed41434d",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-013.bin",
+      "start": 604515984,
+      "end": 604778127,
+      "bytes": 262144,
+      "sha256": "759039951bfa4d8ff19469685b2a8b1ed0d2b3b1168e397a71f6f16d3b70eb11",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-014.bin",
+      "start": 604778128,
+      "end": 604980090,
+      "bytes": 201963,
+      "sha256": "d677bdc42d769944f565de0be214bf11a3b53fe070ccf94c8609682f6e9a0d4c",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-015.bin",
+      "start": 639671034,
+      "end": 639933177,
+      "bytes": 262144,
+      "sha256": "a5a6ffa877e77b084194556a4189fc300638e0e7ffc6a1433fa23e533647e8ee",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-016.bin",
+      "start": 639933178,
+      "end": 640115947,
+      "bytes": 182770,
+      "sha256": "3b3999083f845fdc59fb00757e7a3f3e25562e5cafe9d9aca33d4987ad75c8dd",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-017.bin",
+      "start": 682153173,
+      "end": 682415316,
+      "bytes": 262144,
+      "sha256": "26a6dfe94150dd33007798586c4481420ddbc4e1e67442329eee3b240a944567",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-018.bin",
+      "start": 682415317,
+      "end": 682677460,
+      "bytes": 262144,
+      "sha256": "f46ede58a264e28b0985e1113b6e0a6afbc2ad53b40a6cbe4d58c3f12a72e096",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-019.bin",
+      "start": 682677461,
+      "end": 682692053,
+      "bytes": 14593,
+      "sha256": "2186b04a06c4a49389a97389eceab1e15c8025e96d1ee345fe8da0334b3f534b",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-020.bin",
+      "start": 733258518,
+      "end": 733520661,
+      "bytes": 262144,
+      "sha256": "e45f34fca7d234dbdc859a22381d7c6ab839f6accd13bdebacdda68ff8c44a36",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-021.bin",
+      "start": 733520662,
+      "end": 733717766,
+      "bytes": 197105,
+      "sha256": "c1d4c29680c6c894637c894c735bfc9d190c0ec711f46f39829cdeec208dc713",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-022.bin",
+      "start": 788667496,
+      "end": 788929639,
+      "bytes": 262144,
+      "sha256": "45f9e0be71ad2e11a67c7ea88a2720434ff18279d627b981bbb0b1dafa9e1085",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-023.bin",
+      "start": 788929640,
+      "end": 789191783,
+      "bytes": 262144,
+      "sha256": "36ae1a60aee4f03d0dfd6906a530f94de4ea59535a17e3ac1ab623512ed07a4b",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-024.bin",
+      "start": 789191784,
+      "end": 789192126,
+      "bytes": 343,
+      "sha256": "b5470a86b1c04e5e7cdd7bb33a1a03d551dfbf050b9d4ea3a0c0b65f7c0c7e63",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-025.bin",
+      "start": 832810069,
+      "end": 833072212,
+      "bytes": 262144,
+      "sha256": "71cfd4109b77b0e08785256c5aaa100332ae6484e115f7e412b7c4df6ee5e468",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-026.bin",
+      "start": 833072213,
+      "end": 833334356,
+      "bytes": 262144,
+      "sha256": "601f8c27c14aec547682f4212137a93cf06aa62fae2b9d0c9e97560dd656aa73",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-027.bin",
+      "start": 833334357,
+      "end": 833470514,
+      "bytes": 136158,
+      "sha256": "43999c4c32f573e07a7ed6c1b3db2ba1ff07b81b4332561127b36ab44a678f02",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-028.bin",
+      "start": 842285147,
+      "end": 842547290,
+      "bytes": 262144,
+      "sha256": "09ecfd0e52ffca156cc4f11186cf885af8d93d039722b2bc4879eff00eb1ca7c",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-029.bin",
+      "start": 842547291,
+      "end": 842809434,
+      "bytes": 262144,
+      "sha256": "98b12a317e75dce2387e8931338eb0c04976f85745db684df732cb43446ea99f",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-030.bin",
+      "start": 842809435,
+      "end": 842944644,
+      "bytes": 135210,
+      "sha256": "aaf0dac50b3206bad1dd6c0061a9672a1b2f5ec70985c772fdb3033ed4a9d224",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-031.bin",
+      "start": 851491036,
+      "end": 851753179,
+      "bytes": 262144,
+      "sha256": "5957f18e16d43142162bf22899f91bb74dbd95d4e4b8559a497ab55c5a0b73b4",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-032.bin",
+      "start": 851753180,
+      "end": 852015323,
+      "bytes": 262144,
+      "sha256": "4743efa2f871f21320c93cbc32c312aa89397a09b6f456f5b0c8f1d0d78eabd2",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-033.bin",
+      "start": 852015324,
+      "end": 852099183,
+      "bytes": 83860,
+      "sha256": "7de5ad57205bc32c28e7b88942843f2dd54a1d562ebb287385b17d10b74d19d4",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-034.bin",
+      "start": 881956442,
+      "end": 882218585,
+      "bytes": 262144,
+      "sha256": "ec727e345d5feaaa01bdb2f587902d046fca5e82dfca320121d7adf647ede1a3",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-035.bin",
+      "start": 882218586,
+      "end": 882480729,
+      "bytes": 262144,
+      "sha256": "aca63528adbfcb71eb73f5997e2a6b9ac14a8b524a88f4d5a02ab79028c5b762",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-036.bin",
+      "start": 882480730,
+      "end": 882641418,
+      "bytes": 160689,
+      "sha256": "1269b5cc489b04e3dc16034aae8de187b825a66d50651c8e66a6fd7a21a55ccc",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-037.bin",
+      "start": 912656880,
+      "end": 912919023,
+      "bytes": 262144,
+      "sha256": "6c58f356dd3b7379d463334031c3a8909d9612021bf3ffe1e029f2942bd4b735",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-038.bin",
+      "start": 912919024,
+      "end": 913181167,
+      "bytes": 262144,
+      "sha256": "fdd53b864030cd86bb233112bd3b3fae62c7aa404d52abfa9cda03829b87bb74",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-039.bin",
+      "start": 913181168,
+      "end": 913406314,
+      "bytes": 225147,
+      "sha256": "6fa704ae51ef561de879ebb2445a550d38c38e43e3e258e337d341b7337423fc",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-040.bin",
+      "start": 927980004,
+      "end": 928242147,
+      "bytes": 262144,
+      "sha256": "d677b9a5460c182f728fb4a84cb0bd992c0d68ac7bd7cde3d4abfcc3268a95b8",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-041.bin",
+      "start": 928242148,
+      "end": 928504291,
+      "bytes": 262144,
+      "sha256": "0b3b3f9f53547c290bf5c20b351bfe2c014e355be267f1db558603e532c87637",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-042.bin",
+      "start": 928504292,
+      "end": 928679645,
+      "bytes": 175354,
+      "sha256": "147d5e397d122674dcad4a15f4acd24f4b2b601430c91a987f4d4865334f7a02",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-043.bin",
+      "start": 948909701,
+      "end": 949171844,
+      "bytes": 262144,
+      "sha256": "5936690026688685ae1487082e7a0f9b4fc32db6b4a99e72d0278030558c10d2",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-044.bin",
+      "start": 949171845,
+      "end": 949433988,
+      "bytes": 262144,
+      "sha256": "7ac90bd74ce64a4eba43dbbdf7bc72a7844c1ad95851c0bce194597a7e756985",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-045.bin",
+      "start": 949433989,
+      "end": 949696132,
+      "bytes": 262144,
+      "sha256": "111f77d0acc8e1e9c5dcff2673d24c3e8f08a3674954d6f357a3eb9c09b83d0e",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-046.bin",
+      "start": 949696133,
+      "end": 949835346,
+      "bytes": 139214,
+      "sha256": "fb8e59a597e35f6ff07bd776c8a5f8cc42065e47171ce2083194679e8b7d5f0a",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-047.bin",
+      "start": 969076304,
+      "end": 969338447,
+      "bytes": 262144,
+      "sha256": "aa6ed89201c7f77d94aaa49b8aad1931c63053176217e16dc5441ff9ac6dd576",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-048.bin",
+      "start": 969338448,
+      "end": 969600591,
+      "bytes": 262144,
+      "sha256": "fb690ea57ac6d7a0a5d824ee137a8f1cf097d6fd209c730883f6837c5a54dba9",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-049.bin",
+      "start": 969600592,
+      "end": 969862735,
+      "bytes": 262144,
+      "sha256": "468c6e0189f74d6f5278778cc1e891d143a41affce017ad58ddf6a71d863dacf",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-050.bin",
+      "start": 969862736,
+      "end": 969964756,
+      "bytes": 102021,
+      "sha256": "463f5513c0cbee12f5737749e26ac132dd08b0d32d2b55a20216402aea975581",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-051.bin",
+      "start": 974577222,
+      "end": 974839365,
+      "bytes": 262144,
+      "sha256": "bb0141f196a83f2b7e6cbf56f18bdad8e2f1a6c5373277860f13060618afb2ab",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-052.bin",
+      "start": 974839366,
+      "end": 975101509,
+      "bytes": 262144,
+      "sha256": "5887638d324cfda88ff0f2349293dccff0d2f0ad3329efa84c9eaf83c74fc61c",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-053.bin",
+      "start": 975101510,
+      "end": 975101743,
+      "bytes": 234,
+      "sha256": "5203cca3adec1c413f0152960d0ded47fafdd050d62443c9bab468aa261e1398",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-054.bin",
+      "start": 986048799,
+      "end": 986310942,
+      "bytes": 262144,
+      "sha256": "948dd7e23f472a5f594da2ddabf3bb9537b4a8085dc822d03e841bdb5505f963",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-055.bin",
+      "start": 986310943,
+      "end": 986573086,
+      "bytes": 262144,
+      "sha256": "4675a96dc32654066febc447781f9791091c77653ce544757ff4b2774d33d4fd",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    },
+    {
+      "file": "range-056.bin",
+      "start": 986573087,
+      "end": 986604883,
+      "bytes": 31797,
+      "sha256": "05269cea4fa76fa9e1a0468977f1e1d279c0efba38bfa0d1b04153cbe40c7aaf",
+      "etag": "\"3adbbba2-5c18e08e44109\""
+    }
+  ],
+  "recordHeadersScanned": 13111,
+  "elapsedSeconds": 30.052657699998235,
+  "statusCounts": {
+    "absent": 1,
+    "present": 19
+  },
+  "publicSampleCount": 278,
+  "restrictedSamplesUsed": false,
+  "validatedReference": false,
+  "validatedModel": false,
+  "limitations": "Exact20-site coverage/QC only; imputed genotype agreement not gold truth, America metadata not pure ancestry; no absence-as-REF or replacement",
+  "fullReportSha256": "6bf531eb28981d3f95140f72e910aab52d874df2f405516790b20a1b94c8cf94",
+  "fullReportBytes": 2933939,
+  "fullEvidenceArchive": "D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-coverage20-v5",
+  "targets": [
+    {
+      "marker": "21:10910340:C:G",
+      "originalRow": 22844,
+      "status": "absent",
+      "observedAlleles": [],
+      "lastScannedPosition": 10913962
+    },
+    {
+      "marker": "21:19670118:G:A",
+      "originalRow": 22860,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "G",
+          "A"
+        ]
+      ],
+      "lastScannedPosition": 19678902,
+      "quality": {
+        "dosageCounts": {
+          "2": 144,
+          "1": 115,
+          "0": 19
+        },
+        "americaMetadataDosageCounts": {
+          "2": 8,
+          "1": 13,
+          "0": 1
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:30318134:A:G",
+      "originalRow": 22877,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "A",
+          "G"
+        ]
+      ],
+      "lastScannedPosition": 30329252,
+      "quality": {
+        "dosageCounts": {
+          "0": 267,
+          "1": 10,
+          "2": 1
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:31803054:G:A",
+      "originalRow": 22893,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "G",
+          "A"
+        ]
+      ],
+      "lastScannedPosition": 31819842,
+      "quality": {
+        "dosageCounts": {
+          "0": 266,
+          "1": 12
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:33068962:T:C",
+      "originalRow": 22910,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "T",
+          "C"
+        ]
+      ],
+      "lastScannedPosition": 33081288,
+      "quality": {
+        "dosageCounts": {
+          "0": 212,
+          "1": 57,
+          "2": 9
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:34897113:C:T",
+      "originalRow": 22926,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "C",
+          "T"
+        ]
+      ],
+      "lastScannedPosition": 34900229,
+      "quality": {
+        "dosageCounts": {
+          "2": 209,
+          "0": 9,
+          "1": 60
+        },
+        "americaMetadataDosageCounts": {
+          "2": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:36259324:A:G",
+      "originalRow": 22943,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "A",
+          "G"
+        ]
+      ],
+      "lastScannedPosition": 36276648,
+      "quality": {
+        "dosageCounts": {
+          "0": 270,
+          "1": 7,
+          "2": 1
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 275,
+            "missingSamples": 3,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 275,
+            "missingSamples": 3,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:37833931:C:T",
+      "originalRow": 22959,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "C",
+          "T"
+        ]
+      ],
+      "lastScannedPosition": 37848603,
+      "quality": {
+        "dosageCounts": {
+          "0": 270,
+          "1": 8
+        },
+        "americaMetadataDosageCounts": {
+          "0": 20,
+          "1": 2
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:39775468:G:A",
+      "originalRow": 22976,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "G",
+          "A"
+        ]
+      ],
+      "lastScannedPosition": 39782173,
+      "quality": {
+        "dosageCounts": {
+          "0": 267,
+          "1": 11
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:41725625:C:T",
+      "originalRow": 22992,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "C",
+          "T"
+        ]
+      ],
+      "lastScannedPosition": 41731805,
+      "quality": {
+        "dosageCounts": {
+          "0": 269,
+          "1": 9
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:43239972:A:G",
+      "originalRow": 23009,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "A",
+          "G"
+        ]
+      ],
+      "lastScannedPosition": 43255036,
+      "quality": {
+        "dosageCounts": {
+          "2": 194,
+          "1": 68,
+          "0": 16
+        },
+        "americaMetadataDosageCounts": {
+          "2": 18,
+          "1": 4
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:43547165:G:A",
+      "originalRow": 23025,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "G",
+          "A"
+        ]
+      ],
+      "lastScannedPosition": 43550147,
+      "quality": {
+        "dosageCounts": {
+          "0": 231,
+          "2": 6,
+          "1": 41
+        },
+        "americaMetadataDosageCounts": {
+          "0": 19,
+          "1": 3
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:43824136:C:T",
+      "originalRow": 23042,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "C",
+          "T"
+        ]
+      ],
+      "lastScannedPosition": 43829149,
+      "quality": {
+        "dosageCounts": {
+          "0": 240,
+          "1": 35,
+          "2": 3
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:44840138:G:A",
+      "originalRow": 23058,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "G",
+          "A"
+        ]
+      ],
+      "lastScannedPosition": 44845652,
+      "quality": {
+        "dosageCounts": {
+          "0": 251,
+          "1": 25,
+          "2": 2
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:45826486:G:A",
+      "originalRow": 23075,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "G",
+          "A"
+        ]
+      ],
+      "lastScannedPosition": 45843985,
+      "quality": {
+        "dosageCounts": {
+          "0": 274,
+          "1": 4
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:46271460:T:C",
+      "originalRow": 23091,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "T",
+          "C"
+        ]
+      ],
+      "lastScannedPosition": 46285974,
+      "quality": {
+        "dosageCounts": {
+          "0": 234,
+          "1": 39,
+          "2": 5
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:46898243:C:G",
+      "originalRow": 23108,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "C",
+          "G"
+        ]
+      ],
+      "lastScannedPosition": 46908589,
+      "quality": {
+        "dosageCounts": {
+          "0": 250,
+          "1": 27,
+          "2": 1
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:47532456:G:A",
+      "originalRow": 23124,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "G",
+          "A"
+        ]
+      ],
+      "lastScannedPosition": 47547332,
+      "quality": {
+        "dosageCounts": {
+          "0": 269,
+          "1": 9
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:47692531:T:C",
+      "originalRow": 23141,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "T",
+          "C"
+        ]
+      ],
+      "lastScannedPosition": 47695508,
+      "quality": {
+        "dosageCounts": {
+          "0": 269,
+          "1": 8,
+          "2": 1
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 1,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    },
+    {
+      "marker": "21:48069682:C:T",
+      "originalRow": 23157,
+      "status": "present",
+      "observedAlleles": [
+        [
+          "C",
+          "T"
+        ]
+      ],
+      "lastScannedPosition": 48072610,
+      "quality": {
+        "dosageCounts": {
+          "0": 264,
+          "1": 14
+        },
+        "americaMetadataDosageCounts": {
+          "0": 22
+        },
+        "formatQC": {
+          "GP": {
+            "present": true,
+            "kind": 5,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "PL": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          },
+          "AD": {
+            "present": true,
+            "kind": 2,
+            "completeSamples": 278,
+            "missingSamples": 0,
+            "invalidSamples": 0
+          }
+        }
+      }
+    }
+  ]
+}
