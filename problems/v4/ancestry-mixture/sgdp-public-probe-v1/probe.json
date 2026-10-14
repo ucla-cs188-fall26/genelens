@@ -1,0 +1,30 @@
+{
+  "schema": "biolens-sgdp-public-header-probe/1",
+  "genotypesExtracted": false,
+  "validatedReference": false,
+  "restrictedSamplesUsed": false,
+  "acquisitionState": "rejected-partial-probe",
+  "error": "'utf-8' codec can't decode byte 0x9f in position 8200: invalid start byte",
+  "requests": 2,
+  "downloadedBytes": 57399,
+  "sources": {
+    "metadata.txt": {
+      "url": "https://sharehost.hms.harvard.edu/genetics/reich_lab/sgdp/SGDP_metadata.279public.21signedLetter.44Fan.samples.txt",
+      "bytes": 54485,
+      "sha256": "1e4f0076ddadc57ce9feb252c1f9a782ea9d5ba4e6606627fcd60e9c5bf2ef33",
+      "status": 200,
+      "contentRange": null,
+      "etag": "\"d4d5-599f450cb8492\"",
+      "lastModified": "Wed, 18 Dec 2019 06:11:30 GMT"
+    },
+    "Readme.txt": {
+      "url": "https://sharehost.hms.harvard.edu/genetics/reich_lab/sgdp/phased_data2021/Readme",
+      "bytes": 2914,
+      "sha256": "4ca2047dd15dd4859a16b2ab866719b4b66deebb4b60a7ad56fedd8f8edb3cb1",
+      "status": 200,
+      "contentRange": null,
+      "etag": "\"b62-5d3bf50d56e41\"",
+      "lastModified": "Wed, 22 Dec 2021 17:18:51 GMT"
+    }
+  }
+}

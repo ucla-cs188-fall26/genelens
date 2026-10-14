@@ -1,0 +1,39 @@
+Separate Newton stable-delta numerical candidate, 2026-10-13
+
+Candidate: newton-stable-delta.py, SHA256
+c2e4d4dba6c3a43f9eba7d7924cf6081abed06ea11c03c92cb7aa88417866350.
+Original Newton v1 source/comparison and failed CAL200 evidence are unchanged.
+
+The candidate evaluates objective differences directly with log1p and compensated
+summation; it retains independent final NLL, absolute simplex KKT gap <=1e-7,
+feasibility and iteration caps. No statistical threshold or model basis changed.
+
+Focused command:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-newton-stable-delta.py
+Initial inherited Hessian fixture failed because the candidate did not export
+objective_gradient_hessian. Exporting the identical existing implementation fixed
+the interface. Final 5/5 pass, 0.004 seconds, including Decimal objective-delta
+checks and all four original independent Newton fixtures.
+
+Bounded comparison command:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/compare-newton-stable-worst-case.py D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3 D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/identity-grch37-attempt4-64markers.json problems/v4/ancestry-mixture/prepared-panel-kinship-seed20261013-v2.json problems/v4/ancestry-mixture/prospective-calibration200-summary-v1.json problems/v4/ancestry-mixture/newton-stable-worst-case-comparison-v2.json --compare-one-frozen-case
+
+Both commands use six process-local numerical thread limits set to one and
+restored in finally: OMP, OPENBLAS, MKL, NUMEXPR, VECLIB, BLIS.
+Comparison verifies original reference/panel, exact point input and all 131
+original failed replicate IDs, retaining all 200 inputs and outcomes.
+Actual scientific runtime 4.5160952 seconds, shell 7.4365 seconds.
+
+Old candidate: 131/200 failed. Stable-delta candidate: 1/200 failed.
+Failure is replicate 93, monotone-line-search-stagnation, gap
+3.2994509524542082e-7, 13 iterations, three pairwise fallbacks.
+Its exact input SHA256:
+9b54e784129f5c18c33291334e572ae16ab6dbe918b92740741eeb99ad6b230e
+and frequency SHA256:
+a7d51ed39645defe30059ac6d44de51f5946a42ad9b8dcc32a13499c0c60e689.
+Newton v1 failed a different replicate (197). Stable differences therefore do
+NOT establish complete convergence and do not justify a full 32k rerun yet.
+
+No final TEST access; no ancestry percentages published. The independent
+AMR/EUR model bias and interval undercoverage remain unresolved even if all
+numerical failures were fixed. validatedModel remains false.

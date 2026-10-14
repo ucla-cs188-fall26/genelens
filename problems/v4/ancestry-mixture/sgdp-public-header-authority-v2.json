@@ -1,0 +1,1985 @@
+{
+  "schema": "biolens-sgdp-public-header-authority/1",
+  "probeSha256": "cb5d03b2af4c897b5ebb94dd07fa50fa8d8e8575567aa72f0a47469c4375e893",
+  "metadataSha256": "1e4f0076ddadc57ce9feb252c1f9a782ea9d5ba4e6606627fcd60e9c5bf2ef33",
+  "metadataRows": 344,
+  "fullyPublicMetadataSamples": 279,
+  "authorizedHeaderSamples": 278,
+  "restrictedHeaderSamples": 0,
+  "missingPublicMetadataSamples": [
+    "S_Daur-1"
+  ],
+  "namingRule": "Exact SGDP_ID + .DG, reversible/unambiguous, not independently fingerprint verified",
+  "regionCounts": {
+    "Oceania": 25,
+    "WestEurasia": 75,
+    "EastAsia": 46,
+    "Africa": 44,
+    "America": 22,
+    "CentralAsiaSiberia": 27,
+    "SouthAsia": 39
+  },
+  "americaPopulationCounts": {
+    "Karitiana": 3,
+    "Mixe": 3,
+    "Chane": 1,
+    "Mayan": 2,
+    "Mixtec": 2,
+    "Piapoco": 2,
+    "Pima": 2,
+    "Quechua": 3,
+    "Surui": 2,
+    "Zapotec": 2
+  },
+  "samples": [
+    {
+      "headerSample": "B_Australian-3.DG",
+      "metadataSample": "B_Australian-3",
+      "population": "Australian",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Australian-4.DG",
+      "metadataSample": "B_Australian-4",
+      "population": "Australian",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Crete-1.DG",
+      "metadataSample": "B_Crete-1",
+      "population": "Crete",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Crete-2.DG",
+      "metadataSample": "B_Crete-2",
+      "population": "Crete",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Dai-4.DG",
+      "metadataSample": "B_Dai-4",
+      "population": "Dai",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Dinka-3.DG",
+      "metadataSample": "B_Dinka-3",
+      "population": "Dinka",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_French-3.DG",
+      "metadataSample": "B_French-3",
+      "population": "French",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Han-3.DG",
+      "metadataSample": "B_Han-3",
+      "population": "Han",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Ju_hoan_North-4.DG",
+      "metadataSample": "B_Ju_hoan_North-4",
+      "population": "Ju_hoan_North",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Karitiana-3.DG",
+      "metadataSample": "B_Karitiana-3",
+      "population": "Karitiana",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Mandenka-3.DG",
+      "metadataSample": "B_Mandenka-3",
+      "population": "Mandenka",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Mbuti-4.DG",
+      "metadataSample": "B_Mbuti-4",
+      "population": "Mbuti",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Mixe-1.DG",
+      "metadataSample": "B_Mixe-1",
+      "population": "Mixe",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Papuan-15.DG",
+      "metadataSample": "B_Papuan-15",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Sardinian-3.DG",
+      "metadataSample": "B_Sardinian-3",
+      "population": "Sardinian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "B_Yoruba-3.DG",
+      "metadataSample": "B_Yoruba-3",
+      "population": "Yoruba",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Abkhasian-1.DG",
+      "metadataSample": "S_Abkhasian-1",
+      "population": "Abkhasian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Abkhasian-2.DG",
+      "metadataSample": "S_Abkhasian-2",
+      "population": "Abkhasian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Adygei-1.DG",
+      "metadataSample": "S_Adygei-1",
+      "population": "Adygei",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Adygei-2.DG",
+      "metadataSample": "S_Adygei-2",
+      "population": "Adygei",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Albanian-1.DG",
+      "metadataSample": "S_Albanian-1",
+      "population": "Albanian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Aleut-1.DG",
+      "metadataSample": "S_Aleut-1",
+      "population": "Aleut",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Aleut-2.DG",
+      "metadataSample": "S_Aleut-2",
+      "population": "Aleut",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Altaian-1.DG",
+      "metadataSample": "S_Altaian-1",
+      "population": "Altaian",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Ami-1.DG",
+      "metadataSample": "S_Ami-1",
+      "population": "Ami",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Ami-2.DG",
+      "metadataSample": "S_Ami-2",
+      "population": "Ami",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Armenian-1.DG",
+      "metadataSample": "S_Armenian-1",
+      "population": "Armenian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Armenian-2.DG",
+      "metadataSample": "S_Armenian-2",
+      "population": "Armenian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Atayal-1.DG",
+      "metadataSample": "S_Atayal-1",
+      "population": "Atayal",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Balochi-1.DG",
+      "metadataSample": "S_Balochi-1",
+      "population": "Balochi",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Balochi-2.DG",
+      "metadataSample": "S_Balochi-2",
+      "population": "Balochi",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_BantuHerero-1.DG",
+      "metadataSample": "S_BantuHerero-1",
+      "population": "BantuHerero",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_BantuHerero-2.DG",
+      "metadataSample": "S_BantuHerero-2",
+      "population": "BantuHerero",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_BantuKenya-1.DG",
+      "metadataSample": "S_BantuKenya-1",
+      "population": "BantuKenya",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_BantuKenya-2.DG",
+      "metadataSample": "S_BantuKenya-2",
+      "population": "BantuKenya",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_BantuTswana-1.DG",
+      "metadataSample": "S_BantuTswana-1",
+      "population": "BantuTswana",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_BantuTswana-2.DG",
+      "metadataSample": "S_BantuTswana-2",
+      "population": "BantuTswana",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Basque-1.DG",
+      "metadataSample": "S_Basque-1",
+      "population": "Basque",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Basque-2.DG",
+      "metadataSample": "S_Basque-2",
+      "population": "Basque",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_BedouinB-1.DG",
+      "metadataSample": "S_BedouinB-1",
+      "population": "BedouinB",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_BedouinB-2.DG",
+      "metadataSample": "S_BedouinB-2",
+      "population": "BedouinB",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Bengali-1.DG",
+      "metadataSample": "S_Bengali-1",
+      "population": "Bengali",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Bengali-2.DG",
+      "metadataSample": "S_Bengali-2",
+      "population": "Bengali",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Bergamo-1.DG",
+      "metadataSample": "S_Bergamo-1",
+      "population": "Bergamo",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Bergamo-2.DG",
+      "metadataSample": "S_Bergamo-2",
+      "population": "Bergamo",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Biaka-1.DG",
+      "metadataSample": "S_Biaka-1",
+      "population": "Biaka",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Biaka-2.DG",
+      "metadataSample": "S_Biaka-2",
+      "population": "Biaka",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Bougainville-1.DG",
+      "metadataSample": "S_Bougainville-1",
+      "population": "Bougainville",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Bougainville-2.DG",
+      "metadataSample": "S_Bougainville-2",
+      "population": "Bougainville",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Brahmin-1.DG",
+      "metadataSample": "S_Brahmin-1",
+      "population": "Brahmin",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Brahmin-2.DG",
+      "metadataSample": "S_Brahmin-2",
+      "population": "Brahmin",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Brahui-1.DG",
+      "metadataSample": "S_Brahui-1",
+      "population": "Brahui",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Brahui-2.DG",
+      "metadataSample": "S_Brahui-2",
+      "population": "Brahui",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Bulgarian-1.DG",
+      "metadataSample": "S_Bulgarian-1",
+      "population": "Bulgarian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Bulgarian-2.DG",
+      "metadataSample": "S_Bulgarian-2",
+      "population": "Bulgarian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Burmese-1.DG",
+      "metadataSample": "S_Burmese-1",
+      "population": "Burmese",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Burmese-2.DG",
+      "metadataSample": "S_Burmese-2",
+      "population": "Burmese",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Burusho-1.DG",
+      "metadataSample": "S_Burusho-1",
+      "population": "Burusho",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Burusho-2.DG",
+      "metadataSample": "S_Burusho-2",
+      "population": "Burusho",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Cambodian-1.DG",
+      "metadataSample": "S_Cambodian-1",
+      "population": "Cambodian",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Cambodian-2.DG",
+      "metadataSample": "S_Cambodian-2",
+      "population": "Cambodian",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Chane-1.DG",
+      "metadataSample": "S_Chane-1",
+      "population": "Chane",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Chechen-1.DG",
+      "metadataSample": "S_Chechen-1",
+      "population": "Chechen",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Chukchi-1.DG",
+      "metadataSample": "S_Chukchi-1",
+      "population": "Chukchi",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Czech-2.DG",
+      "metadataSample": "S_Czech-2",
+      "population": "Czech",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Dai-1.DG",
+      "metadataSample": "S_Dai-1",
+      "population": "Dai",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Dai-2.DG",
+      "metadataSample": "S_Dai-2",
+      "population": "Dai",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Dai-3.DG",
+      "metadataSample": "S_Dai-3",
+      "population": "Dai",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Daur-2.DG",
+      "metadataSample": "S_Daur-2",
+      "population": "Daur",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Dinka-1.DG",
+      "metadataSample": "S_Dinka-1",
+      "population": "Dinka",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Dinka-2.DG",
+      "metadataSample": "S_Dinka-2",
+      "population": "Dinka",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Druze-1.DG",
+      "metadataSample": "S_Druze-1",
+      "population": "Druze",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Druze-2.DG",
+      "metadataSample": "S_Druze-2",
+      "population": "Druze",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Dusun-1.DG",
+      "metadataSample": "S_Dusun-1",
+      "population": "Dusun",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Dusun-2.DG",
+      "metadataSample": "S_Dusun-2",
+      "population": "Dusun",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_English-1.DG",
+      "metadataSample": "S_English-1",
+      "population": "English",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_English-2.DG",
+      "metadataSample": "S_English-2",
+      "population": "English",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Esan-1.DG",
+      "metadataSample": "S_Esan-1",
+      "population": "Esan",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Esan-2.DG",
+      "metadataSample": "S_Esan-2",
+      "population": "Esan",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Eskimo_Chaplin-1.DG",
+      "metadataSample": "S_Eskimo_Chaplin-1",
+      "population": "Eskimo_Chaplin",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Eskimo_Naukan-1.DG",
+      "metadataSample": "S_Eskimo_Naukan-1",
+      "population": "Eskimo_Naukan",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Eskimo_Naukan-2.DG",
+      "metadataSample": "S_Eskimo_Naukan-2",
+      "population": "Eskimo_Naukan",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Eskimo_Sireniki-1.DG",
+      "metadataSample": "S_Eskimo_Sireniki-1",
+      "population": "Eskimo_Sireniki",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Eskimo_Sireniki-2.DG",
+      "metadataSample": "S_Eskimo_Sireniki-2",
+      "population": "Eskimo_Sireniki",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Estonian-1.DG",
+      "metadataSample": "S_Estonian-1",
+      "population": "Estonian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Estonian-2.DG",
+      "metadataSample": "S_Estonian-2",
+      "population": "Estonian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Even-1.DG",
+      "metadataSample": "S_Even-1",
+      "population": "Even",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Even-2.DG",
+      "metadataSample": "S_Even-2",
+      "population": "Even",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Even-3.DG",
+      "metadataSample": "S_Even-3",
+      "population": "Even",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Finnish-1.DG",
+      "metadataSample": "S_Finnish-1",
+      "population": "Finnish",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Finnish-2.DG",
+      "metadataSample": "S_Finnish-2",
+      "population": "Finnish",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Finnish-3.DG",
+      "metadataSample": "S_Finnish-3",
+      "population": "Finnish",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_French-1.DG",
+      "metadataSample": "S_French-1",
+      "population": "French",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_French-2.DG",
+      "metadataSample": "S_French-2",
+      "population": "French",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Gambian-1.DG",
+      "metadataSample": "S_Gambian-1",
+      "population": "Gambian",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Gambian-2.DG",
+      "metadataSample": "S_Gambian-2",
+      "population": "Gambian",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Georgian-1.DG",
+      "metadataSample": "S_Georgian-1",
+      "population": "Georgian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Georgian-2.DG",
+      "metadataSample": "S_Georgian-2",
+      "population": "Georgian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Greek-1.DG",
+      "metadataSample": "S_Greek-1",
+      "population": "Greek",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Greek-2.DG",
+      "metadataSample": "S_Greek-2",
+      "population": "Greek",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Han-1.DG",
+      "metadataSample": "S_Han-1",
+      "population": "Han",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Han-2.DG",
+      "metadataSample": "S_Han-2",
+      "population": "Han",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Hawaiian-1.DG",
+      "metadataSample": "S_Hawaiian-1",
+      "population": "Hawaiian",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Hazara-1.DG",
+      "metadataSample": "S_Hazara-1",
+      "population": "Hazara",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Hazara-2.DG",
+      "metadataSample": "S_Hazara-2",
+      "population": "Hazara",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Hezhen-1.DG",
+      "metadataSample": "S_Hezhen-1",
+      "population": "Hezhen",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Hezhen-2.DG",
+      "metadataSample": "S_Hezhen-2",
+      "population": "Hezhen",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Hungarian-1.DG",
+      "metadataSample": "S_Hungarian-1",
+      "population": "Hungarian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Hungarian-2.DG",
+      "metadataSample": "S_Hungarian-2",
+      "population": "Hungarian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Icelandic-1.DG",
+      "metadataSample": "S_Icelandic-1",
+      "population": "Icelandic",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Icelandic-2.DG",
+      "metadataSample": "S_Icelandic-2",
+      "population": "Icelandic",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Igorot-1.DG",
+      "metadataSample": "S_Igorot-1",
+      "population": "Igorot",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Igorot-2.DG",
+      "metadataSample": "S_Igorot-2",
+      "population": "Igorot",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Iranian-1.DG",
+      "metadataSample": "S_Iranian-1",
+      "population": "Iranian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Iranian-2.DG",
+      "metadataSample": "S_Iranian-2",
+      "population": "Iranian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Iraqi_Jew-1.DG",
+      "metadataSample": "S_Iraqi_Jew-1",
+      "population": "Iraqi_Jew",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Iraqi_Jew-2.DG",
+      "metadataSample": "S_Iraqi_Jew-2",
+      "population": "Iraqi_Jew",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Irula-1.DG",
+      "metadataSample": "S_Irula-1",
+      "population": "Irula",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Irula-2.DG",
+      "metadataSample": "S_Irula-2",
+      "population": "Irula",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Itelman-1.DG",
+      "metadataSample": "S_Itelman-1",
+      "population": "Itelman",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Japanese-1.DG",
+      "metadataSample": "S_Japanese-1",
+      "population": "Japanese",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Japanese-2.DG",
+      "metadataSample": "S_Japanese-2",
+      "population": "Japanese",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Japanese-3.DG",
+      "metadataSample": "S_Japanese-3",
+      "population": "Japanese",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Jordanian-1.DG",
+      "metadataSample": "S_Jordanian-1",
+      "population": "Jordanian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Jordanian-2.DG",
+      "metadataSample": "S_Jordanian-2",
+      "population": "Jordanian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Jordanian-3.DG",
+      "metadataSample": "S_Jordanian-3",
+      "population": "Jordanian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Ju_hoan_North-1.DG",
+      "metadataSample": "S_Ju_hoan_North-1",
+      "population": "Ju_hoan_North",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Ju_hoan_North-2.DG",
+      "metadataSample": "S_Ju_hoan_North-2",
+      "population": "Ju_hoan_North",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Ju_hoan_North-3.DG",
+      "metadataSample": "S_Ju_hoan_North-3",
+      "population": "Ju_hoan_North",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kalash-1.DG",
+      "metadataSample": "S_Kalash-1",
+      "population": "Kalash",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kalash-2.DG",
+      "metadataSample": "S_Kalash-2",
+      "population": "Kalash",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kapu-1.DG",
+      "metadataSample": "S_Kapu-1",
+      "population": "Kapu",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kapu-2.DG",
+      "metadataSample": "S_Kapu-2",
+      "population": "Kapu",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Karitiana-1.DG",
+      "metadataSample": "S_Karitiana-1",
+      "population": "Karitiana",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Karitiana-2.DG",
+      "metadataSample": "S_Karitiana-2",
+      "population": "Karitiana",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Khomani_San-1.DG",
+      "metadataSample": "S_Khomani_San-1",
+      "population": "Khomani_San",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Khomani_San-2.DG",
+      "metadataSample": "S_Khomani_San-2",
+      "population": "Khomani_San",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Khonda_Dora-1.DG",
+      "metadataSample": "S_Khonda_Dora-1",
+      "population": "Khonda_Dora",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kinh-1.DG",
+      "metadataSample": "S_Kinh-1",
+      "population": "Kinh",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kinh-2.DG",
+      "metadataSample": "S_Kinh-2",
+      "population": "Kinh",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Korean-1.DG",
+      "metadataSample": "S_Korean-1",
+      "population": "Korean",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Korean-2.DG",
+      "metadataSample": "S_Korean-2",
+      "population": "Korean",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kusunda-1.DG",
+      "metadataSample": "S_Kusunda-1",
+      "population": "Kusunda",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kusunda-2.DG",
+      "metadataSample": "S_Kusunda-2",
+      "population": "Kusunda",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kyrgyz-1.DG",
+      "metadataSample": "S_Kyrgyz-1",
+      "population": "Kyrgyz",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Kyrgyz-2.DG",
+      "metadataSample": "S_Kyrgyz-2",
+      "population": "Kyrgyz",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Lahu-1.DG",
+      "metadataSample": "S_Lahu-1",
+      "population": "Lahu",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Lahu-2.DG",
+      "metadataSample": "S_Lahu-2",
+      "population": "Lahu",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Lezgin-1.DG",
+      "metadataSample": "S_Lezgin-1",
+      "population": "Lezgin",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Lezgin-2.DG",
+      "metadataSample": "S_Lezgin-2",
+      "population": "Lezgin",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Luhya-1.DG",
+      "metadataSample": "S_Luhya-1",
+      "population": "Luhya",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Luhya-2.DG",
+      "metadataSample": "S_Luhya-2",
+      "population": "Luhya",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Luo-1.DG",
+      "metadataSample": "S_Luo-1",
+      "population": "Luo",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Luo-2.DG",
+      "metadataSample": "S_Luo-2",
+      "population": "Luo",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Madiga-1.DG",
+      "metadataSample": "S_Madiga-1",
+      "population": "Madiga",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Madiga-2.DG",
+      "metadataSample": "S_Madiga-2",
+      "population": "Madiga",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Makrani-1.DG",
+      "metadataSample": "S_Makrani-1",
+      "population": "Makrani",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Makrani-2.DG",
+      "metadataSample": "S_Makrani-2",
+      "population": "Makrani",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mala-2.DG",
+      "metadataSample": "S_Mala-2",
+      "population": "Mala",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mala-3.DG",
+      "metadataSample": "S_Mala-3",
+      "population": "Mala",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mandenka-1.DG",
+      "metadataSample": "S_Mandenka-1",
+      "population": "Mandenka",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mandenka-2.DG",
+      "metadataSample": "S_Mandenka-2",
+      "population": "Mandenka",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mansi-1.DG",
+      "metadataSample": "S_Mansi-1",
+      "population": "Mansi",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mansi-2.DG",
+      "metadataSample": "S_Mansi-2",
+      "population": "Mansi",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Maori-1.DG",
+      "metadataSample": "S_Maori-1",
+      "population": "Maori",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Masai-1.DG",
+      "metadataSample": "S_Masai-1",
+      "population": "Masai",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Masai-2.DG",
+      "metadataSample": "S_Masai-2",
+      "population": "Masai",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mayan-1.DG",
+      "metadataSample": "S_Mayan-1",
+      "population": "Mayan",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mayan-2.DG",
+      "metadataSample": "S_Mayan-2",
+      "population": "Mayan",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mbuti-1.DG",
+      "metadataSample": "S_Mbuti-1",
+      "population": "Mbuti",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mbuti-2.DG",
+      "metadataSample": "S_Mbuti-2",
+      "population": "Mbuti",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mbuti-3.DG",
+      "metadataSample": "S_Mbuti-3",
+      "population": "Mbuti",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mende-1.DG",
+      "metadataSample": "S_Mende-1",
+      "population": "Mende",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mende-2.DG",
+      "metadataSample": "S_Mende-2",
+      "population": "Mende",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Miao-1.DG",
+      "metadataSample": "S_Miao-1",
+      "population": "Miao",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Miao-2.DG",
+      "metadataSample": "S_Miao-2",
+      "population": "Miao",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mixe-2.DG",
+      "metadataSample": "S_Mixe-2",
+      "population": "Mixe",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mixe-3.DG",
+      "metadataSample": "S_Mixe-3",
+      "population": "Mixe",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mixtec-1.DG",
+      "metadataSample": "S_Mixtec-1",
+      "population": "Mixtec",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mixtec-2.DG",
+      "metadataSample": "S_Mixtec-2",
+      "population": "Mixtec",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mongola-1.DG",
+      "metadataSample": "S_Mongola-1",
+      "population": "Mongola",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mongola-2.DG",
+      "metadataSample": "S_Mongola-2",
+      "population": "Mongola",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mozabite-1.DG",
+      "metadataSample": "S_Mozabite-1",
+      "population": "Mozabite",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Mozabite-2.DG",
+      "metadataSample": "S_Mozabite-2",
+      "population": "Mozabite",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Naxi-1.DG",
+      "metadataSample": "S_Naxi-1",
+      "population": "Naxi",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Naxi-3.DG",
+      "metadataSample": "S_Naxi-3",
+      "population": "Naxi",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_North_Ossetian-1.DG",
+      "metadataSample": "S_North_Ossetian-1",
+      "population": "North_Ossetian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_North_Ossetian-2.DG",
+      "metadataSample": "S_North_Ossetian-2",
+      "population": "North_Ossetian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Norwegian-1.DG",
+      "metadataSample": "S_Norwegian-1",
+      "population": "Norwegian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Orcadian-1.DG",
+      "metadataSample": "S_Orcadian-1",
+      "population": "Orcadian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Orcadian-2.DG",
+      "metadataSample": "S_Orcadian-2",
+      "population": "Orcadian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Oroqen-1.DG",
+      "metadataSample": "S_Oroqen-1",
+      "population": "Oroqen",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Oroqen-2.DG",
+      "metadataSample": "S_Oroqen-2",
+      "population": "Oroqen",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Palestinian-1.DG",
+      "metadataSample": "S_Palestinian-1",
+      "population": "Palestinian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Palestinian-2.DG",
+      "metadataSample": "S_Palestinian-2",
+      "population": "Palestinian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Palestinian-3.DG",
+      "metadataSample": "S_Palestinian-3",
+      "population": "Palestinian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-10.DG",
+      "metadataSample": "S_Papuan-10",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-11.DG",
+      "metadataSample": "S_Papuan-11",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-12.DG",
+      "metadataSample": "S_Papuan-12",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-13.DG",
+      "metadataSample": "S_Papuan-13",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-14.DG",
+      "metadataSample": "S_Papuan-14",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-1.DG",
+      "metadataSample": "S_Papuan-1",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-2.DG",
+      "metadataSample": "S_Papuan-2",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-3.DG",
+      "metadataSample": "S_Papuan-3",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-4.DG",
+      "metadataSample": "S_Papuan-4",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-5.DG",
+      "metadataSample": "S_Papuan-5",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-6.DG",
+      "metadataSample": "S_Papuan-6",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-7.DG",
+      "metadataSample": "S_Papuan-7",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-8.DG",
+      "metadataSample": "S_Papuan-8",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Papuan-9.DG",
+      "metadataSample": "S_Papuan-9",
+      "population": "Papuan",
+      "region": "Oceania",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Pathan-1.DG",
+      "metadataSample": "S_Pathan-1",
+      "population": "Pathan",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Pathan-2.DG",
+      "metadataSample": "S_Pathan-2",
+      "population": "Pathan",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Piapoco-1.DG",
+      "metadataSample": "S_Piapoco-1",
+      "population": "Piapoco",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Piapoco-2.DG",
+      "metadataSample": "S_Piapoco-2",
+      "population": "Piapoco",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Pima-1.DG",
+      "metadataSample": "S_Pima-1",
+      "population": "Pima",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Pima-2.DG",
+      "metadataSample": "S_Pima-2",
+      "population": "Pima",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Polish-1.DG",
+      "metadataSample": "S_Polish-1",
+      "population": "Polish",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Punjabi-1.DG",
+      "metadataSample": "S_Punjabi-1",
+      "population": "Punjabi",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Punjabi-2.DG",
+      "metadataSample": "S_Punjabi-2",
+      "population": "Punjabi",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Punjabi-3.DG",
+      "metadataSample": "S_Punjabi-3",
+      "population": "Punjabi",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Punjabi-4.DG",
+      "metadataSample": "S_Punjabi-4",
+      "population": "Punjabi",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Quechua-1.DG",
+      "metadataSample": "S_Quechua-1",
+      "population": "Quechua",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Quechua-2.DG",
+      "metadataSample": "S_Quechua-2",
+      "population": "Quechua",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Quechua-3.DG",
+      "metadataSample": "S_Quechua-3",
+      "population": "Quechua",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Relli-1.DG",
+      "metadataSample": "S_Relli-1",
+      "population": "Relli",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Relli-2.DG",
+      "metadataSample": "S_Relli-2",
+      "population": "Relli",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Russian-1.DG",
+      "metadataSample": "S_Russian-1",
+      "population": "Russian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Russian-2.DG",
+      "metadataSample": "S_Russian-2",
+      "population": "Russian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Saami-1.DG",
+      "metadataSample": "S_Saami-1",
+      "population": "Saami",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Saami-2.DG",
+      "metadataSample": "S_Saami-2",
+      "population": "Saami",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Saharawi-1.DG",
+      "metadataSample": "S_Saharawi-1",
+      "population": "Saharawi",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Saharawi-2.DG",
+      "metadataSample": "S_Saharawi-2",
+      "population": "Saharawi",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Samaritan-1.DG",
+      "metadataSample": "S_Samaritan-1",
+      "population": "Samaritan",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Sardinian-1.DG",
+      "metadataSample": "S_Sardinian-1",
+      "population": "Sardinian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Sardinian-2.DG",
+      "metadataSample": "S_Sardinian-2",
+      "population": "Sardinian",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_She-1.DG",
+      "metadataSample": "S_She-1",
+      "population": "She",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_She-2.DG",
+      "metadataSample": "S_She-2",
+      "population": "She",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Sindhi-1.DG",
+      "metadataSample": "S_Sindhi-1",
+      "population": "Sindhi",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Sindhi-2.DG",
+      "metadataSample": "S_Sindhi-2",
+      "population": "Sindhi",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Somali-1.DG",
+      "metadataSample": "S_Somali-1",
+      "population": "Somali",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Spanish-1.DG",
+      "metadataSample": "S_Spanish-1",
+      "population": "Spanish",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Spanish-2.DG",
+      "metadataSample": "S_Spanish-2",
+      "population": "Spanish",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Surui-1.DG",
+      "metadataSample": "S_Surui-1",
+      "population": "Surui",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Surui-2.DG",
+      "metadataSample": "S_Surui-2",
+      "population": "Surui",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tajik-1.DG",
+      "metadataSample": "S_Tajik-1",
+      "population": "Tajik",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tajik-2.DG",
+      "metadataSample": "S_Tajik-2",
+      "population": "Tajik",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Thai-1.DG",
+      "metadataSample": "S_Thai-1",
+      "population": "Thai",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Thai-2.DG",
+      "metadataSample": "S_Thai-2",
+      "population": "Thai",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tlingit-1.DG",
+      "metadataSample": "S_Tlingit-1",
+      "population": "Tlingit",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tlingit-2.DG",
+      "metadataSample": "S_Tlingit-2",
+      "population": "Tlingit",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tu-1.DG",
+      "metadataSample": "S_Tu-1",
+      "population": "Tu",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tu-2.DG",
+      "metadataSample": "S_Tu-2",
+      "population": "Tu",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tubalar-1.DG",
+      "metadataSample": "S_Tubalar-1",
+      "population": "Tubalar",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tubalar-2.DG",
+      "metadataSample": "S_Tubalar-2",
+      "population": "Tubalar",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tujia-1.DG",
+      "metadataSample": "S_Tujia-1",
+      "population": "Tujia",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tujia-2.DG",
+      "metadataSample": "S_Tujia-2",
+      "population": "Tujia",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Turkish-1.DG",
+      "metadataSample": "S_Turkish-1",
+      "population": "Turkish",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Turkish-2.DG",
+      "metadataSample": "S_Turkish-2",
+      "population": "Turkish",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tuscan-1.DG",
+      "metadataSample": "S_Tuscan-1",
+      "population": "Tuscan",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Tuscan-2.DG",
+      "metadataSample": "S_Tuscan-2",
+      "population": "Tuscan",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Ulchi-1.DG",
+      "metadataSample": "S_Ulchi-1",
+      "population": "Ulchi",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Ulchi-2.DG",
+      "metadataSample": "S_Ulchi-2",
+      "population": "Ulchi",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Uygur-1.DG",
+      "metadataSample": "S_Uygur-1",
+      "population": "Uygur",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Uygur-2.DG",
+      "metadataSample": "S_Uygur-2",
+      "population": "Uygur",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Xibo-1.DG",
+      "metadataSample": "S_Xibo-1",
+      "population": "Xibo",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Xibo-2.DG",
+      "metadataSample": "S_Xibo-2",
+      "population": "Xibo",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yadava-1.DG",
+      "metadataSample": "S_Yadava-1",
+      "population": "Yadava",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yadava-2.DG",
+      "metadataSample": "S_Yadava-2",
+      "population": "Yadava",
+      "region": "SouthAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yakut-1.DG",
+      "metadataSample": "S_Yakut-1",
+      "population": "Yakut",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yakut-2.DG",
+      "metadataSample": "S_Yakut-2",
+      "population": "Yakut",
+      "region": "CentralAsiaSiberia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yemenite_Jew-1.DG",
+      "metadataSample": "S_Yemenite_Jew-1",
+      "population": "Yemenite_Jew",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yemenite_Jew-2.DG",
+      "metadataSample": "S_Yemenite_Jew-2",
+      "population": "Yemenite_Jew",
+      "region": "WestEurasia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yi-1.DG",
+      "metadataSample": "S_Yi-1",
+      "population": "Yi",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yi-2.DG",
+      "metadataSample": "S_Yi-2",
+      "population": "Yi",
+      "region": "EastAsia",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yoruba-1.DG",
+      "metadataSample": "S_Yoruba-1",
+      "population": "Yoruba",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Yoruba-2.DG",
+      "metadataSample": "S_Yoruba-2",
+      "population": "Yoruba",
+      "region": "Africa",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Zapotec-1.DG",
+      "metadataSample": "S_Zapotec-1",
+      "population": "Zapotec",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    },
+    {
+      "headerSample": "S_Zapotec-2.DG",
+      "metadataSample": "S_Zapotec-2",
+      "population": "Zapotec",
+      "region": "America",
+      "permission": "FullyPublic/X"
+    }
+  ],
+  "independentFingerprintVerified": false,
+  "assemblyAllelesVerified": false,
+  "interpretation": "Geographical metadata groups, not pure ancestry assignments"
+}

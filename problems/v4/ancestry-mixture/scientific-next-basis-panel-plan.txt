@@ -1,0 +1,125 @@
+Next named scientific candidates after failed frozenK5-v1, 2026-10-13
+Research/design only; no bulk reference extraction or alternative32k execution.
+
+Original K5-v1 .1maxwithin26pop LD panel, cohorts, thresholds, seeds, all240/
+32k outcomes remain immutable. Alternative basis/panel below are DIFFERENT
+models, not relabeling failedresults or retuning finalTEST. No model presently
+supports released ancestry percentages; categoricalconfidence is still separate.
+
+DATA PRIMARY CONTRACTS
+
+HGDP2020: Bergstrom etal primary methods align929genomes toGRCh38, not37.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7115999/
+PLINK's official HGDPresource likewise declaresGRCh38 and929samples; PGEN
+exports omit pergenotype AD/DP/GQ/PL. Do not merge it at same-number37positions.
+https://www.cog-genomics.org/plink/2.0/resources
+IGSR publicsharing refers to FortLauderdale, CEPHaccess and Sanger policy:
+https://raw.githubusercontent.com/igsr/1000Genomes_data_indexes/master/data_collections/HGDP/README_HGDP_datareuse_statement.md
+Publicationpriority being resolved does not imply an arbitrary software/data
+redistribution licence. Preserve exact applicabledatause terms at acquisition.
+
+Direct37-compatiblecandidate SGDP official landingpage:
+https://reichdata.hms.harvard.edu/pub/datasets/sgdp/
+Declares hs37d5 alignment,279fullypublic samples versus21signed-letter and
+44additionalrestricted genomes. Per-sample variant-only VCFs omit nonvariant
+sites: absence cannot become reference0. Recommended2021 phased/imputed public
+release has indexedBCFs; old2016 phasing has a known reference-homozygote bug.
+The2021 release imputes against1KG; do not present itsNativecalls as independent
+gold or assume GP/PL are equally unbiased. Headeralias .DG is independently
+documented here as a namingjoin assertion, not a genotypefingerprint proof.
+https://sharehost.hms.harvard.edu/genetics/reich_lab/sgdp/phased_data2021/Readme
+Restricted signed-letter samples may not be redistributed/used commercially;
+this task uses ONLY explicit FullyPublic/X matches, never those21/44 cohorts.
+Native-group metadata is not a pure-ancestry claim or permission to identify
+individuals. Eligibility is explicitly matched permissions, not reachable URLs.
+
+ACTUAL BOUNDED TRANSPORT/AUTHORITY FINDINGS
+
+Root-approved cap32HTTPrequests/8MB aggregate, metadata/index/header only until
+subsequentONEmarkerGO. Probev1 rejectedUTF8 at byte8200 in Contributorname,
+2HTTP/57399bytes, preserved rawdata/report. Probev2 reversibleLatin1 transport
+decode records UNKNOWNpublisherencoding; no ignore/substitution, scientificID/
+permissions remainASCIIstrict.4HTTP/148594bytes,1.689s, newartifactdirectory.
+Aggregate6HTTP/205993bytes; no bulkgenotypeextraction, model or genotypefit.
+RawmetadataSHA2561e4f0076ddadc57ce9feb252c1f9a782ea9d5ba4e6606627fcd60e9c5bf2ef33.
+Publicchr21CSI SHA256596fa400ac8d1d57b9e38295a032a80f07e5b9aba3379efcf324c3686d1a2198.
+Exact65536byteHTTP206 publicchr21BCFprefix, stableETag/total987478946bytes.
+CSI minshift14/depth6/nref1; actualBCF2.2 header has278samples, not279.
+Headerdeclarescontig21 but neitherreferencehash norcontiglength. Primaryhs37d5
+description is not all-marker assembly/allele compatibility evidence.
+
+Offlinepermissionjoin2/2fixturespass. Actual344metadata rows,279FullyPublic/X;
+all278headernames uniquely map exact SGDP_ID+'.DG' toFullyPublic/X,0restricted.
+Missingpublic S_Daur-1 reported, notinvented. America-region22publicheader
+samples:Karitiana3,Mixe3,Chane1,Mayan2,Mixtec2,Piapoco2,Pima2,Quechua3,Surui2,
+Zapotec2. Otherregions/counts and everyexplicitheader/metadata association
+retained in sgdp-public-header-authority-v2.json. Do not generalize these22
+into allNativeAmericans or use geographicalmembership as100%ancestry groundtruth.
+
+ONE MARKER THEN EXTRACTION DECISION (not implicit bulkGO)
+
+Published CSI/BCF contracts:
+https://samtools.github.io/hts-specs/CSIv1.pdf
+https://samtools.github.io/hts-specs/BCFv2_qref.pdf
+Use originalGRCh37site-order FIRSTchr21marker, no favorablegenotype replacement.
+Parse allCSI databin chunks, excluding metadata-pseudobins; intervalcoordinates
+explicit0-based. Dedup/clampcoalesced ranges<=256KB/request, SAMEETag/length,
+strictHTTP206/no wholefilefallback; remaining aggregatebudget applies.
+CRC-checkedBGZF recordcarry; BCF2.2magic/headerlength, explicitdictionaryIDs,
+literalposition/REF/ALT andbiallelicdiploid GT integerdecoding. Missing/vectorend
+andGPfloatingmissing values stayunknown; encodedGT2meansREFallele, notALT2.
+Probe shows actualGT/DS/GP/PL/AD fields; DSfloat is not silentlycast toGT.
+Absence/rejectedalleles producesrejection, not inferredref0 orreplacementmarker.
+Samecoordinate/alleles atONEsite is NOT wholeassemblyvalidation. Then askfor
+an explicit full23k matchedmarker extractionbudget and nativegenocallquality
+protocol. Estimatedtransfer cannot be inferred from thisone64KB headerprobe.
+BCF/CSI nativeparsingdependency, callability/missingness/imputationbias and
+sampleoverlap/familyQC need independent validation before newreferencefit.
+
+PREDECLARED K4 SENSITIVITY BASIS
+
+Modern AFR/EAS/EUR/SAS; excludeAMR entirely andACB/ASW fromAFR training/donors.
+Use SAME frozen family+genomiccomponent partitions, clear membership exclusions;
+do not move relatives/samples between partitions toincrease scores. Supported
+positivevalidationgrid is explicitly differentdimension:4corners,6pairs×3
+ratios,4component mixtures. Original40K5cases notdeleted; AMR anddiasporasamples
+become declared outside-basis negative/sensitivity evaluation, not fakepureAFR.
+Keep .05MAE/.90coverage/.9callrate/25%negative and200replicates for each new
+supportedcase/condition. Do not declareK4 adequate for original5-sourcegoal or
+classifyNatancestry asEastAsian simply because Native references are absent.
+
+PRINCIPLED TRAIN-ONLY ALTERNATIVE PANEL (candidate, not pass-driven tuning)
+
+Problemwithv1: maximumr2 across26small populations overselects noisy sample
+correlation outliers;50selectedAIMs may span megabases rather than localLD.
+Keep v1retained3796 andfailedcriteria as evidence; newpanel must be namedv2.
+Proposedfixed protocol BEFOREoutcome fit:
+1. Within TRAINpopulation, observedallelemean center eachmarker. Standardize
+   by its observed genotypevariance; pool residualcrossproducts with equal
+   populationcontribution (and explicitminobserved20/minminorallelecount5).
+   Frequencyestimates themselves remain observedTRAINcounts, not residuals.
+2. Limit correlationpairs to SAMEchromosome physical500kb windows; use
+   deterministiccachedlocalpairs andcomplete-case moments/missingmasks.
+   Adopt pooledresidualr2>.1 cutoff unchanged, removing lateroriginalsite-order
+   marker. Do not selectwindow/r2 on TESTscores. Record allunassessable pairs,
+   exclusions, markeridentities, residualweights and retainedcoverage.
+3. Report population-specific r2s as sensitivity/QC, NOT maximum-driven hard
+   deletion. Smallpopulation noise diagnosed viaTRAIN-only shuffled-null
+   calibration with fixedseed, not outcome performance tuning.
+4. Recompute maskedbasiscondition/near-optimalspread, donorpopulationleaveout,
+   referencefrequencyuncertainty. Physicalpruning cannot remove admixtureLD;
+   matched geneticmap/block sensitivity must be validated separately.
+This statisticalpooling plan requires rootreview; no evidence it improves
+outcomes until executed. It is not equivalent toPLINK's v1choice and not
+permission to hide missedLD. Unassessable correlation is not independence.
+
+UNCERTAINTY/MODEL BIAS MUST BE FIXED SEPARATELY FROM NUMERICS
+
+K5-v1's conditionalAMRdonorMAE>.05 andlowAMR/EURcoverage persist evenwhere
+optimizerconverges. Referencecentroidheterogeneity, omittedsourcegroups, marker
+ascertainment andboundarypercentilebootstrap can cause model/intervalbias.
+Any alternativecalibration must retain .05/.90 targets, disclosebasischanges,
+and freeze all thresholds before finalTEST. Profile-likelihood/boundary-aware
+or calibrated jointbootstrap intervals are candidates, not alreadyaccepted
+substitutes for missing validation. Preserve unidentifiable/OOD UNKNOWN instead
+of a forced100%stack. No percentages from SVCsoftmax/relativeHWE likelihood.
