@@ -1,0 +1,31 @@
+Frozen full534 failure diagnosis; test-only correction, no new browser run
+
+Both paused-motif reload cases failed original Resume motifs assertion at
+e2e/v4-automatic.spec.js110 after unconditional summary click109.
+Evidence root D:/BioLens-Verification-Archive/captures/v4-full-K3LppCt-ebed5ed/part6
+Studio trace: v4-automatic-Studio-one-pa-ffd4e--never-replays-after-reload/trace.zip
+Immersive: v4-automatic-Immersive-one-f8a7b--never-replays-after-reload/trace.zip
+
+Read-only original trace snapshots show restored refresh DETAILS OPEN and motifs
+paused-stale/Resume button BEFORE the fixture's second click:
+Studio snapshot callgvbz@3254 timestamp56142.664, attributes{open:''}; unconditional
+summary clickgvbz@3258 starts56154.241; Resume assertiongvbz@3260 starts56202.777
+then fails original20000ms assertion deadline at76268.845.
+Immersive snapshot callbmuk@144 timestamp82021.011, attributes{open:''}; summary
+clickbmuk@148 starts82078.719; Resume assertionbmuk@150 starts82154.675 then fails
+original20000ms deadline at102182.522.
+Initial pre-pause snapshots are CLOSED; initial normal click remains necessary.
+
+Production AutomaticAnalysis keeps owner/layout-scoped disclosure preferences
+and synchronously toggles saved open state on summary activation. The old test
+unconditionally closed the restored panel; role queries cannot find buttons
+inside a closed native details element. Trace already contains paused-stale
+state with Resume before click; this is not evidence of scientific replay.
+
+Correction ONLY e2e/v4-automatic.spec.js: at initial open and after reload, inspect
+native details.open and click summary only if closed; explicitly assert open.
+All original first-result, paused-stale, run-once, subsequent edit, no active
+overlay, no replayed motif result, no scientific request and no page error
+assertions remain. No retries, waits, deadline changes, production state changes
+or added browser cases. Discovery delta0. Original two failures remain evidence;
+the corrected test has not been executed in a browser by this agent.

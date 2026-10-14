@@ -90,7 +90,10 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: one paused motif lay
   await openAutomatic(page);
   const context=panel(page);
   await expect(context.getByText(/Motifs · 1 sites/)).toBeVisible();
-  await context.locator('summary').filter({hasText:'Individual analysis refresh controls'}).click();
+  const refreshSummary=context.locator('summary').filter({hasText:'Individual analysis refresh controls'});
+  const refreshDetails=refreshSummary.locator('..');
+  if(!await refreshDetails.evaluate(node=>node.open))await refreshSummary.click();
+  await expect(refreshDetails).toHaveJSProperty('open',true);
   const motifs=context.getByRole('group',{name:'motifs',exact:true});
   await motifs.getByRole('button',{name:'Pause motifs',exact:true}).click();
   await editor.fill('GACTTC'+'C'.repeat(54));
@@ -106,7 +109,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: one paused motif lay
   await expect(motifs.getByRole('status')).toHaveText('paused-stale');
   await expect(page.locator('.scene')).not.toContainText('Automatic motifs · predictions');
   await page.reload();await openAutomatic(page);
-  await context.locator('summary').filter({hasText:'Individual analysis refresh controls'}).click();
+  if(!await refreshDetails.evaluate(node=>node.open))await refreshSummary.click();
+  await expect(refreshDetails).toHaveJSProperty('open',true);
   await expect(motifs.getByRole('button',{name:'Resume motifs',exact:true})).toBeVisible();
   await expect(motifs.getByRole('status')).toHaveText('paused-stale');
   await expect(context.getByText(/Motifs · 1 sites/)).toHaveCount(0);
