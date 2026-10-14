@@ -1,4 +1,4 @@
-"""Root-pinned real-intake authority. Default None blocks BEFORE file access."""
+"""Root-pinned source-QC authority; an unconfigured None blocks before file access."""
 import dataclasses
 import hashlib
 import json
@@ -10,7 +10,7 @@ import importlib.util
 ARCHIVE=pathlib.Path('D:/BioLens-Verification-Archive')
 ACCEPTANCE=ARCHIVE/'ancestry-mixture-q1-root-acceptance-v1.json'
 PROTOCOL=pathlib.Path(__file__).with_name('approved-native-source-protocol-v1.json')
-ROOT_ACCEPTANCE_SHA256=None  # Only an explicit reviewed source change can anchor.
+ROOT_ACCEPTANCE_SHA256='2f45772e77b11f4690a3afa58194f16cf0c63892ec55adc08258a0c887926ba0'
 FULL=ARCHIVE/'ancestry-mixture-independent-semantic-full23770-v1'
 SGDP=ARCHIVE/'ancestry-mixture-sgdp-full23770-v1'
 REFERENCE=ARCHIVE/'ancestry-reference-1d340cd3'

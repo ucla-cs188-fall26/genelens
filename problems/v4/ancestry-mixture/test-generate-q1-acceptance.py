@@ -27,6 +27,7 @@ class AuthorTests(unittest.TestCase):
   metadata={files['approvedProtocol']:protocol,files['semanticReport']:semantic,files['independentArtifactReceipt']:artifact,
    files['extractionReport']:{'sampleOrder':samples,'arraySha256':arrays}}
   stack=contextlib.ExitStack()
+  stack.enter_context(patch.object(author.gate,'ROOT_ACCEPTANCE_SHA256',None))
   stack.enter_context(patch.object(author.gate,'ARCHIVE',root))
   stack.enter_context(patch.object(author.gate,'ACCEPTANCE',root/'acceptance.json'))
   stack.enter_context(patch.object(author.gate,'FILES',files))

@@ -28,7 +28,7 @@ class GateTests(unittest.TestCase):
         self.assertTrue(gate.validate_document(*self.fixture()))
         with self.assertRaises(ValueError): gate.reverify(True)
     def test_missing_anchor_precedes_all_file_access(self):
-        with patch.object(pathlib.Path,'open',side_effect=AssertionError('file accessed')):
+        with patch.object(gate,'ROOT_ACCEPTANCE_SHA256',None),patch.object(pathlib.Path,'open',side_effect=AssertionError('file accessed')):
             with self.assertRaises(ValueError): gate.verify_root_acceptance()
     def test_tampered_pilot_rejected_and_boolean_counts(self):
         for target,key,value in ((2,'stage','pilot20'),(2,'status','rejected'),(3,'targets',True),

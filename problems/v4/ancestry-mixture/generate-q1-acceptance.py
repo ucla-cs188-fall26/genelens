@@ -2,7 +2,7 @@
 
 No arguments, arbitrary paths, approval flags, NumPy, DLLs, network or genotype
 parsing. Running requires a separate root GO; generated receipt does not anchor
-the gate or authorize Q1 construction. Source SHA remains None in the gate.
+the gate or authorize Q1 construction. It refuses to replace an anchored gate.
 """
 import hashlib
 import importlib.util
