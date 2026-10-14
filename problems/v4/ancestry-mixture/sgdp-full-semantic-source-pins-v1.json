@@ -1,0 +1,130 @@
+{
+  "schema": "biolens-sgdp-full-semantic-source-pins/1",
+  "publicAuthoritySha256": "03eabce775cf26a8e93c83a5a03c27d8c6c4958768e7ed346b01797ba288bbb1",
+  "markerOrderSha256": "d2abfc35d67d4955159d0c4ed067b54861651ababb0f4efa43977594f9ba297d",
+  "originalSelectionPlanSha256": "9287468a260a31406798e4e4969d40f04095b989ffa90d3cfa1d976f2a4a705d",
+  "sourceJournalSha256": "dfe2c83f1110a0c0cf8697929d1b8a4befe7b257705184e959f473aac888b01c",
+  "extractionReportFile": "report-attempt-0.json",
+  "extractionReportSha256": "b55bf1647fc199437b3c12953932f312afa4dfd7cebab6bb5a90c7b2f3226afa",
+  "derivedArraySha256": {
+    "dosage": "f148508ece9eba5846be5a28abcca4675caeef016375ca208a4b634d784fabcd",
+    "GP": "0b35c462e0de416cb6983339e883d8246c2ada68fc10ad843d3d7a56967051d0",
+    "PL": "b02475afbd2c8dd869051fbf5c94cbc051d169b53a298a21bd0a6bc4556625c0",
+    "AD": "e659b278aeddf0425358deaeb68c14fcbd97cad6d6b30d5a28a363380737a3a4",
+    "GP-mask": "11425bb7fd86fb718327957868b018589abfc4728a7c07c31642b0653d7cdbf4",
+    "PL-mask": "5c7bd85f0e4c75496bfd7292628543924f27dcf0acfbe81eae17d781cc869fa4",
+    "AD-mask": "c7a196c31511d5a97dc0b5c4dfb3c19c33e6815e8a3c79169733554f998ddb5e"
+  },
+  "chromosomes": [
+    {
+      "chromosome": "1",
+      "csiSha256": "14dac6e7192aa4a95e4b532469f149d1bcc6507a4643c535668328fa279f46e0",
+      "headerRangeSha256": "035189f1a26a1f5d0133e1e86d95bcab7c3de4c8d41b75ee9e5d317d8936a7e3"
+    },
+    {
+      "chromosome": "2",
+      "csiSha256": "50c62d2ba45362953124c3899529203184feeb29bd2366255d92c1b909432d4f",
+      "headerRangeSha256": "6a75e5a5dd98d6d962846ff21dc3854baea20d4d190aff9fb9fbfed7ffcaa0dc"
+    },
+    {
+      "chromosome": "3",
+      "csiSha256": "dbc0a381ccc04700340111e2185528de422ce57dea79ababddbeefa6d9696446",
+      "headerRangeSha256": "2d952a9ef937fab3f6ea334a28e34abc59c308be570aa6ddf7892fc6006bf156"
+    },
+    {
+      "chromosome": "4",
+      "csiSha256": "dfe41013c5098162fe2052f7c27cbd3fa5ef940f75ddd383026a07bebbe4602f",
+      "headerRangeSha256": "89780d2b91d5c233ec2a8292306ad32ee0f1cafdafaace43d72577eca769e704"
+    },
+    {
+      "chromosome": "5",
+      "csiSha256": "507011c1b4bd126c06febe2d0641e88ab5e867cf58109918dc4243b013c07a5c",
+      "headerRangeSha256": "490c21a8309fbb5ee90aeff55e078e26d62778785a7f7c0bc0bd9ec3995c2a39"
+    },
+    {
+      "chromosome": "6",
+      "csiSha256": "d8521fa1749db14b64bb797259de39dde7b8aacdbd2d4089f269737775f4c49f",
+      "headerRangeSha256": "6cc6552a132f9588ba92dbf9e151d8a97747e558a8b02ae03c9ba7835e433267"
+    },
+    {
+      "chromosome": "7",
+      "csiSha256": "f323e7105da97874cc19406d31d59d7f51b18ba34694fe3d007fe4e425785358",
+      "headerRangeSha256": "9b7edc8ff99a4c181235c7872b01d7dad78ea865013119a401975895eef992c4"
+    },
+    {
+      "chromosome": "8",
+      "csiSha256": "85c7b2b22aaa1adc7301d2e57874592d275a7eb778fbff39ca0c0ad2954ee361",
+      "headerRangeSha256": "8b435acdc8af7c120f567da1fc944575b19dc560b6445b82812013d6d3d2de53"
+    },
+    {
+      "chromosome": "9",
+      "csiSha256": "b33945bfd89a54b85d35085df9060d653c5a171ea4def3e23b6a18901e5aac9e",
+      "headerRangeSha256": "bd3bd3a50b730a43e1cc0e60e58dfcea4ce74dc93ec4ebeaf5150fd0d2c783be"
+    },
+    {
+      "chromosome": "10",
+      "csiSha256": "0b98c15d67c8d2186f49dd0531c38fa8c6a8686b65af0ad99505eac718a027b3",
+      "headerRangeSha256": "c57ba49bac7fe727fd6f8c63e2117687c314edda35a77271c443f5c5e407b3f5"
+    },
+    {
+      "chromosome": "11",
+      "csiSha256": "7e63f6f6d2afc45825e588e2a265c5eff4aefd8fae558c328a90910ebce4fd4d",
+      "headerRangeSha256": "ba2ef857864527147ef8a43203ef85d17978a3833ef4025f54eec442518bb2b0"
+    },
+    {
+      "chromosome": "12",
+      "csiSha256": "a3a8254778f645ac37521200826fd09e2e2724faa57dc4e6532027785db3b3ff",
+      "headerRangeSha256": "c8606ff2993b3c4fd2a02c5acf9739cabf895506f7a91f266fbf6732a8a3c842"
+    },
+    {
+      "chromosome": "13",
+      "csiSha256": "7f0df902f79aaa798821e21a121f053ee83d47727113cc20855aa4c8483505f1",
+      "headerRangeSha256": "834bf9fda6708d0381a90244cd8c0f0ca3bf1913090f4199253cca6399e7250f"
+    },
+    {
+      "chromosome": "14",
+      "csiSha256": "2b15609051f135dddcc44681ab85babb8ef9bbc5e19e9722879fa3aae593b1c2",
+      "headerRangeSha256": "5c0f328557998ad0d8b6bc4cc92c035af58cfd93696adaaf66cb00e7ef064ff2"
+    },
+    {
+      "chromosome": "15",
+      "csiSha256": "1088b3d755e3a90ea256325f6e3feaa81512181994a1311febadffc2c18dbbc6",
+      "headerRangeSha256": "f444c1dd4b17214f5d22400a5deb707ff6c6f7f2dcf25620ba9ebacdea07373b"
+    },
+    {
+      "chromosome": "16",
+      "csiSha256": "56a8ee326e4a9ee64a80530448813f0ec639c44787049a110521a8642fb17265",
+      "headerRangeSha256": "c3db4b6021c58f6660bbfd6737297fd4730c58c1218c89669bf327bdf3a6239c"
+    },
+    {
+      "chromosome": "17",
+      "csiSha256": "975953abcecef0e03eedcf8e40f140ff8e050f8c226a3ed331f82ccbd18b0779",
+      "headerRangeSha256": "8fad9d2117cfd1eb6df7218684b5e4e4cc8089a4b739b55b27eaf6d3ade8ef4f"
+    },
+    {
+      "chromosome": "18",
+      "csiSha256": "f73d6c091963bef6373046c16ce75021075ad87dea21817b154f91bcfec41f65",
+      "headerRangeSha256": "3c758d11f06ee86dba523a59f86b7e1a51da5b9a0de1d97a0c2966d2849323f5"
+    },
+    {
+      "chromosome": "19",
+      "csiSha256": "526958a62ca81e6a9c8d49b09a92e9ee43537116fe88a0300beb237cbeb6f617",
+      "headerRangeSha256": "65a590c794f1cb550adf3f2cc6f06a56054e73b6b4301858f07d6c0da48a2589"
+    },
+    {
+      "chromosome": "20",
+      "csiSha256": "228c05def043569002011a2467e4e9cefdfe8dd9f2f6bdf977b46cac6412d39a",
+      "headerRangeSha256": "0bc4597e3924bbe51500fb903d5d79038f0c0e0f9e76135af9ac2ea8485bfb27"
+    },
+    {
+      "chromosome": "21",
+      "csiSha256": "596fa400ac8d1d57b9e38295a032a80f07e5b9aba3379efcf324c3686d1a2198",
+      "headerRangeSha256": "afe94dbf4996a2f6cbd7662fa5d181108ce4a73a9d517be4ef45baf604a460b0"
+    },
+    {
+      "chromosome": "22",
+      "csiSha256": "9f084eb4af769babfc2bc45cf3a8e7b18a47c609203020032e13e226ecc12922",
+      "headerRangeSha256": "0b5cb08f69f8a88d52bb1f35d853a0d2c3ed1babddff1281070bbd1e36684049"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+Full semantic stage SOURCE CANDIDATE, not LIVE authorization
+
+sgdp-independent-full.py imports no DLL/NumPy/data until explicit child execution.
+Exact destination: D:/BioLens-Verification-Archive/ancestry-mixture-independent-semantic-full23770-v1
+Separate required manifest: sgdp-full-semantic-source-pins-v1.json, schema
+biolens-sgdp-full-semantic-source-pins/1. It must retain original journal/report,
+public authority, all seven arrays and original marker-order hashes, plus exactly
+22 natural-ordered chromosome entries {chromosome,csiSha256,headerRangeSha256}.
+No manifest with guessed hashes is provided. Root must acquire hashes read-only,
+review/freeze source and grant full LIVE GO separately after actual20 review.
+
+One child, hard3600s, six numerical thread variables1 in copied child environment;
+no HTTP, fit or data rewriting. Physical selected-range reads <=10GiB, new files
+<=1GiB. Original arrays are mmap read-only and whole-file checked before decoding.
+Up to16 opaque original records per shard. Original headers/record bytes remain
+unchanged; current native HTSlib may normalize only documented first GT phase bit.
+All raw/source/native digests and normalization counts remain in evidence.
+
+Source receipt catalog sourceReceipts.jsonl stores each physical receipt key ONCE.
+intervals.jsonl contains exact original virtual/physical boundaries and receipt
+keys; shards.jsonl contains recordSHA/rows/markers and interval IDs/used keys, never
+duplicates all source receipts. Comparisons and outcomes are streamed JSONL.
+All23770 original row-marker outcomes are emitted even on rejected partial runs.
+Uncompleted rows are unresolved, NEVER silently absent. Every native compared row
+retains per-field counts, masks/examples, original/native GT and raw-field hashes.
+Only20 mismatch examples are embedded in the root summary. Per-chromosome raw
+selection is discarded after its comparisons; no whole-run raw record collection.
+
+Root semantic-report schema biolens-sgdp-independent-semantics/1, stage full23770.
+Only exact23770 outcomes/all278 original sample IDs, no unresolved/allele mismatch,
+and zero GT/dosage/field differences can set completeIndependentSemanticComparison.
+Consumers MUST verify every artifact {file,sha256,bytes,records}, exact outcome row
+coverage/marker join, selected comparison rows, receipt/interval/shard references,
+ordered sample and original seven array identities. A top-level true flag alone
+is insufficient. Relative artifact filenames are fixed; no arbitrary path input.
+Partial files/rejected summaries remain evidence and must not be used for Q1.
+
+Independent scope: HTSlib genotype/FORMAT semantic decoding of selected opaque
+original bytes. Record framing/selection and absence remain original cursor
+dependent. This is NOT independent full-record census, ancestry model validation,
+percentage accuracy or final-test evidence. Missing sites remain missing.
