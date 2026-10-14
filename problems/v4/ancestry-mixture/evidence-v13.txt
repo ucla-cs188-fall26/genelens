@@ -1,0 +1,37 @@
+Fixed23770/public278 acquisition and structural audit, 2026-10-13
+
+Frozen extractor commit2d04a146412037a011673de909fbd311dc5dc84a.
+Actual extraction SAME59271 terminalexit0;36.53min worker time, within1h.
+ExactD archive ancestry-mixture-sgdp-full23770-v1, no C/Git heavycopy.
+22,684 exactpresent,1,086 absent; all23,770 statuses/checkpoints resolved.
+12,949 globalHTTP/7,642,201,217chargedB inclpriorpilots, under45k/8GiB.
+Derived7arraypayload270,930,460B, under512MiB; source/dependencies frozen.
+
+Command:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/extract-sgdp-sites.py D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3 D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-full23770-v1 --extract-fixed-public-sites --pilot-cache D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-transport16-v2
+
+Auditor committed20742c7; actual audit SAME36988 terminalexit0 in98.486s.
+Command:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/audit-sgdp-extraction.py D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-full23770-v1 D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3 D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-full23770-v1/audit-structural-v1.json
+
+Bothcommands six process-local numericalthreadvars1 finallyrestored.
+No process remains. All12,808 plannedrawreceipts/7,618,709,352B SHAverified,
+0range missing/extra, all7arraySHA/dtype/masks verified,23,770sitecheckpoint
+matches, maxoutstanding2. Small immutablecheckpoint JSON in samefolder retains
+full report/journal/audit/arrayhashes; heavyraw/arrays remainD-only.
+
+Data are not perfect:671GPvectors invalidmasked,5,930callerPL/AD missing.
+UniquePL disagreesimputedGT3,884times; priorPL20AD10 informative6,270,568,
+660disagreements. America-metadata22:494,301informative,54disagreements.
+These are descriptivecounts, not fittedQCthresholds or truthvalidation.
+1,086absent sites staydosage3, neverRef0.
+
+Structural audit is independent ledger/SHA/checkpoint/typedarray consistency,
+NOT independentrawBCFsemantic decoding or verifiedbiologicalcalltruth.
+Journal stores pinnedURL/ETag/bodySHA;206/ContentRange checked by frozen
+producer, not verbatimHTTPresponse headers invented by auditor.
+
+PrimarySGDP release distinguishes imputedGT/DS/GP (GLIMPSE1.0 with1KGphase3)
+from callerPL/AD (mpileup/bcftools1.10.2). Pooled1KG validation must account
+for this dependence; no Nativegold/wholeassemblysequencehash/purity claim.
+No modelfit/kinship/32kCAL/finalTEST or percentageUI authorized by acquisition.
