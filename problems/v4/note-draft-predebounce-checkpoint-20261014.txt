@@ -1,0 +1,32 @@
+TEST-ONLY phase correction; no production/debounce/deadline changes
+
+Original full29968 frozen ebed5ed/K3LppCt part5 failed Immersive note draft at
+v4-annotation-note-drafts.spec.js original line53. Original failure preserved:
+D:/BioLens-Verification-Archive/captures/v4-full-K3LppCt-ebed5ed/part5/
+v4-annotation-note-drafts--a350f--reload-before-its-debounce/trace.zip
+
+Actual trace chronology (monotonic trace clock, milliseconds):
+59111.307 reload begins,59378.272 reloaded GET returns revision4 Saved A;
+60014.904 reopened note textarea Newer B with Local only status;
+60997.108 Newer B POST receives200 and revision5 event;
+61008.178 editor Syncing,61080.117 editor Saved and scene label Newer B;
+61105.666 original Saved A assertion starts and receives Newer B.
+Journal recovery baselineA and newerB text assertions passed. Tab and later
+save-clear assertions were unreached. No draft loss or stale A overwrite is
+established: normal mounted recovery750ms autosave completed before that check.
+
+Source authority: App noteEditor initializes null and only mounts editor under
+noteEditor conditional; explicit manager Edit annotation text opens it.
+WorkspaceTools AnchoredNoteEditor schedules750ms autosave while mounted.
+Reload does not restore an already mounted note editor.
+
+Correction moves the SAME exact durable Saved A assertion immediately after
+reload and verifies editor count0 BEFORE explicit reopen. It retains the exact
+Newer B/baseline Saved A journal, reopened Newer B, Tab, actual server Newer B,
+cleared journal, reload, exact two update labels, unchanged DNA and errors checks.
+No arbitrary sleeps, retries, larger deadlines, timer override, routes or weaker
+assertions introduced. After reopening, either debounce or Tab may save B; the
+exact-one-event assertions still forbid duplicates.
+
+The running original full census is unchanged. This future test correction has
+not been browser-executed or accepted at authoring time.

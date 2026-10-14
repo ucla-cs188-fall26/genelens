@@ -48,9 +48,12 @@ async function newerDraftBehindAcknowledgment(page,context){
 for(const layout of ['studio','immersive'])test(`${layout}: newer note draft survives an older acknowledgment and reload before its debounce`,async({page})=>{
  const context=await fixture(page,layout),{submitted}=await newerDraftBehindAcknowledgment(page,context);
  await page.reload();
+ // The recovered editor is not mounted until reopen(). Check the durable A
+ // baseline here; its normal750ms autosave may legitimately save B afterwards.
+ await expect(page.locator('.anchored-note-editor')).toHaveCount(0);
+ const beforeB=await context.read();expect(beforeB.state.annotations.find(a=>a.id===context.annotationId).label).toBe('Saved A');
  expect(await context.journal()).toEqual({schema:'biolens-note-draft/1',identity:context.identity,text:'Newer B',baselineLabel:'Saved A'});
  await context.reopen();await expect(context.editor).toHaveValue('Newer B');
- const beforeB=await context.read();expect(beforeB.state.annotations.find(a=>a.id===context.annotationId).label).toBe('Saved A');
  await context.editor.press('Tab');
  await expect.poll(async()=>(await context.read()).state.annotations.find(a=>a.id===context.annotationId).label).toBe('Newer B');
  await expect.poll(context.journal).toBeNull();
