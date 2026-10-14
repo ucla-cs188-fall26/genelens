@@ -20,6 +20,19 @@ backend persistence/import was reached but later assertions were unreached.
 The test-only corrections and failed evidence are preserved in named checkpoints.
 No new-runtime full browser or native acceptance is claimed here.
 
+Third targeted run57201/runtime85/tests2907e31 terminal1:0/4,188945.068ms.
+Both layouts passed exact original-query observation export and A/B/C history
+eligibility before stopping at a global evidence-export selector with two valid
+artifacts. Immersive large also verified two3000-residue observations and the
+first schema2 archive, then stopped at a broad localStorage namespace assertion.
+Test-only57b4bfb scopes exact artifact article and exact authenticated user key;
+same four-case rerun is pending, without changing assertions or deadlines.
+Root independently fully CRC-read prior four traces/463 entries, invalid0.
+See structure-browser-85cf0da-tests290-checkpoint.txt; later checks are not yet
+accepted. SGDP full extraction is in progress, not an accepted reference corpus.
+Independent structural auditor20742c7 has four passing fixtures; its actual
+full-data audit and ancestry scientific validation remain outstanding.
+
 Runtime93872a9 additionally returns explicit JSON404 for unknown API routes,
 instead of SPA HTML200; actual HTTP tests retain existing API/SPA behavior.
 Root full1141/1141 Node passes29575.1439ms; build7.92s:
