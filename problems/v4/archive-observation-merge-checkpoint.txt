@@ -1,0 +1,24 @@
+Runtime checkpoint: b5cac0e38bcf88011648f98490427a1bc98ccb4d.
+
+Export-only merge preserves inherited recorded structure observations without
+restoring them as active mappings or rebinding them to current DNA. Stable IDs
+accept canonical whole-record equality and reject conflicting observations.
+Legacy archive schemas 1/2 and current schema 3 are covered; caller objects and
+ancestor provenance remain unchanged. No network retrieval is introduced.
+
+Root Node suite: 1,156/1,156 passed, zero failures/skips/cancellations,
+28,616.6618 ms. Production build succeeded in 8.00 s. Matching main assets:
+index-Dx7nzu0w, GenomeScene-Mcy9RE3U, import-worker-Bavnvj-n.
+
+Independent root audit of the previous e8c9920 browser capture:
+D:/BioLens-Verification-Archive/captures/v4-structure-d5yv2602-e8c9920
+Actual discovery-manifest comparison: exactly four unique cases, no missing,
+unexpected or duplicate identities, no report errors, exactly one attempt each.
+Two passed, two failed at the missing current correspondence supplement on
+reexport. The verifier correctly exits 1, not a browser acceptance pass.
+Root independently read all four trace ZIPs and checked all 679 entries' CRCs:
+zero invalid entries. Historical failures remain preserved.
+
+New frozen b5cac0e targeted browser verification is pending at this checkpoint.
+Neither Node results nor the prior partial browser results establish a current
+full browser census or native latency acceptance.

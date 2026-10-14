@@ -1,0 +1,13 @@
+Runtime/source/tests e8c99202b2fdaa5f53e8ff75417c9bbd4f3a5cf5, production assets index-d5yv2602 / GenomeScene-B1NcnCUX / import-worker-Bavnvj-n.
+Capture D:/BioLens-Verification-Archive/captures/v4-structure-d5yv2602-e8c9920.
+Actual full discovery532/125; selected4/1. Actual browser handle4042 terminal,4unique exactmanifest cases,2singlepasses/2singlefailures, duration203616.738ms, errors/skips/flaky/retries/duplicates/missing/extra0. All4 trace ZIPs fully read679entries invalid0. Port3114 listener and owned snapshot processes absent; scoped environment restored finally.
+
+Both small observation/history/viewer cases passed completely under original120s deadlines.
+Both large cases completed first physical export, exact untouched physical buffer reimport, reload, second physical export within original180s, second physical size<=32MB, verifyProjectArchive(second), and exact structureEvidence equality. Then both failed original line99:452: archiveSupplement(second,'structureCorrespondences') returned undefined instead of two exact original observations. Later final DNA/raw23770 genotype assertions were not reached and are not claimed passed. First archive full3000-residue query and mapping checks were reached/passed. No timeout, waived assertion, forced click, test mutation or browser retry.
+
+Concrete source gap: import route restores structureEvidence but does not restore active structureCorrespondences. First archive moved original observations to pooled supplement, not workspace. Reexport only registers a current correspondence supplement if current workspace property exists, so originals remain inherited provenance but current archiveSupplement is absent. This is separate from physical32MB overflow, which both large browser cases now passed.
+
+Prelaunch launcher-only failures occurred before any browser/test/server: PowerShell stripped node-e quotes, then interpreted unquoted reporter comma as arguments. Both corrected in preparation harness; no executed case discarded. The actual4 started once using quoted line,json reporter, retries0, traceon, compact ACK, all8 diagnostics off, functional SwiftShader, root .venv sklearn1.9.1. Not native/performance acceptance.
+
+Verifier: node problems/v4/summarize-browser-partitions.mjs <capture>/part 1 4 <capture>/selected-discovery.json
+Reports: part1-report.json, full-discovery.json, selected-discovery.json, preflight.json, trace-audit.json; failure traces/screenshots/error-context preserved in part1.
