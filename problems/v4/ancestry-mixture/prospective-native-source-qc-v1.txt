@@ -1,0 +1,183 @@
+Prospective modern-reference source QC and cohort protocol, version 1
+Status: PROPOSAL FOR APPROVAL. No new kinship screen, partition, frequency fit,
+ancestry coefficients, calibration fit or final TEST evaluation is authorized by
+this document. Freeze the approved decisions and hashes before those operations.
+
+Authority and immutable observations
+------------------------------------
+The completed extraction contains all 23,770 original GRCh37 peddy target rows
+and exactly 278 explicitly public SGDP samples. There are 22 samples with the
+published America geographic label, not 22 individuals of known pure ancestry.
+22,684 target rows are exact present matches; 1,086 are absent and remain missing,
+never homozygous reference. No target replacement or allele/build inference is
+permitted. Source-QC report SHA256:
+6cb95321a1f7eb78d9b92eedf1718309961101f8b112a19ccd7b1020dca65005.
+The structural audit verifies bytes, identities, arrays and masks; independent
+original-BCF semantic decoding remains a separate prerequisite, not a passed
+call-truth gate.
+
+Primary publisher authority:
+https://reichdata.hms.harvard.edu/pub/datasets/sgdp/
+Section E1 identifies GLIMPSE 1.0 GT/DS/GP imputation against 1000 Genomes phase 3
+and mpileup/bcftools 1.10.2 PL/AD. Thus SGDP imputed GT cannot be treated as
+independent of 1000 Genomes or as Native ancestry ground truth. hs37d5 labeling
+does not establish full reference-sequence hash equivalence.
+Diploid biallelic Number=G order 00,01,11 is specified by the primary format:
+https://samtools.github.io/hts-specs/VCFv4.5.pdf
+
+Source-QC candidates to freeze before ancestry outcomes
+------------------------------------------------------
+Q1 caller-only candidate: require three present, valid, nonnegative PL entries,
+a unique minimum in Number=G order, two present valid nonnegative AD entries,
+PL runner-up minus minimum >=20, and AD total >=10. Use the PL minimum index as
+ALT dosage 0/1/2. Otherwise dosage is missing. Do not condition this candidate
+on GT, GP, geographic labels, coefficients or calibration performance. The
+20/10 values are proposed pre-fit operating rules, not already validated assay
+quality thresholds. PL need not have literal zero minimum; ties stay missing.
+
+Q2 concordant sensitivity: Q1 plus agreement with valid imputed GT. This is a
+named imputation-dependent sensitivity, not independent primary evidence.
+Discordance stays missing in Q2 and remains counted explicitly. Q0 imputed-GT
+sensitivity is reported separately and cannot replace caller-only validation.
+GP, PL and AD masks retain original missing/padding/absent/invalid distinctions.
+No absent field or absent site may become a zero dosage.
+
+Descriptive PL20/AD10 counts are 6,270,568 informative calls over all 278 samples
+and 494,301 over America-labeled 22; GT discordances are respectively 660 and 54.
+These counts do not validate ancestry estimates. Both fixed-target and exact-
+present denominators must be reported, with absent rows visible in coverage.
+Root's descriptive inspection of this same hashed report finds 21/22 America-
+labeled samples meet the proposed fixed-panel sample rule; B_Mixe-1.DG does not.
+Passing published counts: Chane1, Karitiana3, Mayan2, Mixe2, Mixtec2, Piapoco2,
+Pima2, Quechua3, Surui2, Zapotec2. This is not a selected cohort or validation;
+relatedness/family/pairwise gates can further reduce counts. Compare the 90%
+rule by exact integer arithmetic called*10>=23770*9, including pair common calls.
+
+Proposed coverage gates, subject to explicit approval before screening:
+retain samples with Q1 calls at >=90% of the original fixed 23,770 rows; retain
+markers callable in >=90% of retained samples separately in each proposed basis
+group. Report exact-present 22,684-row coverage separately as descriptive
+sensitivity, not a substitute acceptance denominator. No alternative denominator
+chosen after results, replacement marker or relaxed gate is allowed. Too few
+samples/markers produces an explicit insufficient-reference result.
+
+Relatedness and leakage QC
+-------------------------
+The descriptive audit universe is all 2,504 verified 1000 Genomes and 278 public
+SGDP samples, label blind:
+3,868,371 pairs = 3,133,756 within 1000G +696,112 cross-source +38,503 within SGDP.
+Keep a status for every pair; a descriptive audit is not acceptance of every
+vertex. FIRST apply the proposed fixed-panel >=90% per-sample call gate, before
+pair-graph acceptance, population allocation or ancestry outcomes. Excluded
+low-coverage samples remain recorded background, never implicitly unrelated.
+Use the published KING robust estimator and existing strict >2^-4.5 candidate
+edge threshold. For every retained pair require >=90% common calls on the frozen
+23,770-marker hashed QC panel and nonzero observable heterozygosity. This retains
+the existing fixed-panel denominator: absent SGDP rows count against coverage.
+A later accepted-overlap sensitivity would need explicit approval and frozen
+marker identity before outcomes; it is not silently substituted here.
+Unassessable pairs are not unrelated. Pairs involving an initially excluded
+sample remain explicitly unassessable/background and do not by themselves veto
+acceptance of all other samples. No universal relatedness claim is permitted.
+
+Proposed deterministic retained-pair resolution, frozen before screening:
+start with per-sample-QC passing vertices. For each unassessable pair in ascending
+lexicographic unordered sample-ID order whose endpoints both remain retained,
+exclude the endpoint with fewer called original-panel markers; if tied, exclude
+the endpoint with fewer heterozygous called markers; if still tied, exclude the
+lexicographically larger stable source-qualified sample ID. The ranking uses
+only source calls, not population, basis eligibility, quotas or model outcomes.
+Record each pair, exclusion, ranking values and reason. Recompute the retained
+pair-status census, and require every remaining pair to pass the original 90%
+common-call and nonzero-heterozygosity gates. Never assign zero coefficients to
+unknown pairs. This algorithm is proposed, not executed or accepted here.
+Report all IBS0, heterozygosity, common-call and coefficient counts. Sparse AIM
+ascertainment, LD, admixture and differing source pipelines limit interpretation;
+an all-pair screen is not universal proof of biological unrelatedness.
+Primary estimator: https://www.cog-genomics.org/static/pdf/Manichaikuletal2010.pdf
+
+Preserve all assessable empirical candidate edges and official pedigree/family
+edges across the full source universe, including excluded vertices. Unknown
+pairs stay unknown records, not invented graph edges. Merge known edges before
+representative selection, retaining excluded-vertex membership: two retained
+vertices connected through an excluded relative must still share a component.
+Never split a connected component to meet
+population quotas. Cross-source duplicates/close relatives stay connected.
+Unknown excluded-background relationships limit the accepted cohort claim;
+they are not evidence of unrelatedness and may require future pedigree/source
+resolution. Lack of SGDP pedigree authority is not an affirmative unrelatedness
+assertion. The accepted empirical pair graph covers retained vertices only;
+the complete descriptive ledger separately covers every source pair.
+Keep geographic labels out of edge detection. Retain complete component/source
+membership so source-dependent leakage can be assessed explicitly.
+
+The named NEW basis is AFR (excluding ACB/ASW), EAS, EUR, SAS, and modern
+SGDP-America-metadata reference, not the failed AMR basis relabeled. Eligible
+1000G count is 2,000 before QC, plus at most 22 SGDP America-labeled samples.
+All other SGDP/1000G samples can inform label-blind QC but cannot silently become
+model representatives. Select the lexicographically smallest eligible member
+per component; never choose an ineligible background member as its substitute.
+
+Split whole components 70/15/15 TRAIN/CAL/TEST with the already declared weighted
+population-deficit allocation and deterministic ties. Freeze seed, IDs, graph,
+selection and source identity before frequencies. Proposed frozen seed is
+20261013; resolve split ties in TRAIN, CAL, TEST order and sample ties by stable
+source-qualified lexicographic ID. Proposed minimums per basis
+group are TRAIN>=10, CAL>=3, TEST>=3 independent selected components. Failure
+requires more reference data or UNKNOWN, not post-outcome redistribution. Report
+actual population/source representation before any fit. Keep final TEST sealed.
+
+TRAIN-only panel and frequency candidates
+-----------------------------------------
+The old maximum-within-26-small-populations r-squared .1 panel and failed model
+remain immutable. A separately named alternate panel may use overlapping 500kb
+physical windows advanced by 100kb and fixed r-squared .1 on TRAIN-only,
+within-BASIS-GROUP standardized residuals with equal weight for the five basis
+groups, not max-LD over tiny individual published populations. This is a named
+alternate estimator, not a claim of equivalent old-panel selection. Proposed
+pair eligibility requires >=10 common TRAIN individuals and minor allele count
+>=5 at both markers in every basis group. Estimate means and variances on those
+common individuals; zero/nonfinite variance or insufficient counts makes the
+pair unassessable, never zero LD. For each eligible pair, calculate residual
+correlation r_g in each group using covariance and both population variances
+(each divides by common n_g). The equal-group aggregate is (sum_g r_g/5)^2.
+Reject the later genomic-order marker if either this aggregate or ANY basis-
+group r_g^2>.1. The maximum-group guard prevents opposite signed LD cancellation.
+This is five-basis-group LD, not the original max26-population estimator.
+For an unassessable pair, conservatively reject the later marker and retain its
+reason, rather than silently accepting independence. Traverse chromosome,
+position, REF, ALT order, cache each pair once, and never compare across contigs.
+This can be aggressive and must report loss of panel rank/coverage as failure,
+not relax rules afterwards. No CAL/TEST genotype enters panel selection or
+frequency estimation. Freeze resulting panel and count diagnostics before fit.
+
+Retain named Jeffreys baseline F=(ALT+.5)/(2*n+1). Small Native TRAIN n gives
+larger smoothing for absent alleles than large groups. Predeclare a distinct
+pooled-prior sensitivity of fixed mass lambda=1, centered on eligible TRAIN-only
+pooled frequency p=(pooled_ALT+.5)/(2*pooled_n+1):
+F_group=(ALT_group+lambda*p)/(2*n_group+lambda).
+Do not use CAL/TEST or hidden clipping, select a prior on TEST performance, or
+claim either prior removes source ascertainment bias. Report both named models.
+
+Validation and uncertainty, unchanged
+-------------------------------------
+Keep component MAE<=.05 and 95% marginal interval coverage>=.90 for BOTH model-
+generated and CAL-donor mosaics at 0% and 10% dropout. Retain 25% dropout negative
+QC and 100% UNKNOWN for unidentifiable fixtures. Keep exact 200 bootstrap
+replicates, failures as UNKNOWN, strict numerical 1e-7 gap/feasibility certificate,
+and full case denominators. Final TEST remains untouched until all CAL gates and
+the selected protocol/model are frozen. Model-generated fit is not evidence of
+real-world ancestry validity; caller-source and imputation dependence must be
+reported separately. Percentages are model-defined reference contributions,
+not genealogical fractions, identity claims, clinical results or pure ancestry.
+
+Next resource envelope proposal
+-------------------------------
+First authorize only independent semantic verification and frozen Q1 matrix/QC
+construction, then all-pair screening. Compact 2,782x23,770 dosage is about 66MB;
+all-pair float64 output about 31MB. Use single-thread process-scoped environment,
+stream original D artifacts, no C/raw/Git copies. Proposed screen hard wall cap
+5 minutes, total derived budget 512MiB, append progress/partial journal, no
+automatic restart or missing-pair acceptance. Existing 2,504-pairwise screen
+23.42s is a resource estimate, not evidence new mixed-source QC will pass.
+No 32k bootstrap or final TEST launch is authorized by this proposal.

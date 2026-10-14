@@ -19,6 +19,16 @@ reexport. The verifier correctly exits 1, not a browser acceptance pass.
 Root independently read all four trace ZIPs and checked all 679 entries' CRCs:
 zero invalid entries. Historical failures remain preserved.
 
-New frozen b5cac0e targeted browser verification is pending at this checkpoint.
-Neither Node results nor the prior partial browser results establish a current
-full browser census or native latency acceptance.
+Frozen b5cac0e targeted browser run59857 completed: exit0, 4/4 single passes,
+208,428.03 ms, original 120s small/180s large deadlines, retries0. Both layouts
+passed untouched physical download-buffer import, reload, second physical export
+and verification within32MB, both full3000-residue maps/observations and all23770
+HG00096 raw calls/dosages/source final assertions. Historical A/B/C cutoff and
+viewer no-mutation cases passed. Capture:
+D:/BioLens-Verification-Archive/captures/v4-structure-Dx7nzu0w-b5cac0e
+Root independently compared actual discovery identities:4 exact unique cases,
+missing/extra/duplicates/reportErrors/notPassed zero, verifier exit0. Root fully
+CRC-read all4 traceZIPs/709 entries:zero invalid. Owned cleanup and scoped
+environment restoration were reported by the capture owner.
+This targeted functional success does not establish the full532-case current
+browser census or native latency acceptance. Prior failures remain preserved.

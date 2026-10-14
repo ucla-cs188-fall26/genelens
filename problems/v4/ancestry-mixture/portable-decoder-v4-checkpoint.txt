@@ -1,0 +1,21 @@
+Frozen acquirer149ea4d93b84dc6628aa81bba7d86edade2dde9c.
+Actual handle55011 terminal0; outer133.079s, acquisition132.745s.
+D:/BioLens-Verification-Archive/portable-bcftools-1.24-v4/acquisition-report.json
+SHA256 6cdda53963ac5ed88b51cc51239b3b5db0bdb14da7cc2324ad291ce2d61f6b52
+Root independently verified this report SHA and installed runtime binary SHAs.
+bcftools.exe c5161e0d76db17a57ddbc6e06a2ddaa57eaf69c24c62e4fde6d1b6b0da228c95
+hts-3.dll 172e49a96b76642b398a4b0e012f086adba32c761b7ff9dec9272a88efcd08de
+Version smoke exit0: bcftools1.24, HTSlib1.24, stderr empty.
+
+All34 pinned packages reused from verified cache; newHTTP0. Cumulative budgets
+preserve prior failures:36/50 requests,24,423,936/100,000,000 compressed bytes,
+385,370,260/400,000,000 extracted bytes. Actual extraction equaled conservative
+preflight bound.12,740 namespace regular files include761 direct same-package
+hardlink aliases materialized as verified regular byte copies, not links.
+Six numerical thread variables restored; parent PATH unchanged. No installer,
+global package mutation, source substitutions or automatic retry occurred.
+
+This establishes tool acquisition/version smoke only. Independent original BCF
+semantic comparison remains pending. No genotype dataset was opened by the
+native smoke, no source call truth established, no ancestry fit/calibration or
+final TEST performed, and no validated percentages released.

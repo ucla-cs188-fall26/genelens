@@ -16,8 +16,16 @@ contract instead of oversized pretty JSON. Full1147/1147 Node pass26107.3827ms,
 build7.97s index-DMZRJE9W / GenomeScene-C9LMdMtl. Original85/test57 four-case run
 81693 ended2/4: both small history/viewer cases passed, both large cases hit an
 explicit32MB bound rejection after second export, not a pre-click timeout.
-That separate full-App-context reexport defect remains unresolved. Pure-helper
-two3000-residue roundtrip success does not certify the larger actual App capture.
+That size defect was subsequently corrected in the Node-tested typed catalog;
+the e8c9920 physical download/import/reexport reached the later observation
+preservation assertions without the former size rejection. Its four-case census
+still failed two cases for missing recorded correspondence supplements, not size.
+Runtime b5cac0e implements the export-only observation merge; Node1156/1156 and
+matching build pass. Focused browser59857 now passes4/4 exact single attempts
+with original deadlines and all physical roundtrip/full-map/23770-call final
+assertions. Root independently verified exact discovery IDs and4ZIP709CRC0.
+Full current532-case census and native latency acceptance remain outstanding.
+See archive-catalog3-node-checkpoint.txt and archive-observation-merge-checkpoint.txt.
 See archive-physical-download-checkpoint.txt. Root CRC audit4ZIPs/670 entries.
 
 SGDP fixed23,770-site extraction59271 completed within1h/global resource caps;
