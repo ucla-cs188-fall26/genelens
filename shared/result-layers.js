@@ -1,10 +1,13 @@
 import { eligibleAnalysisRecord } from './analysis-run.js';
 import { reverseComplement } from './automatic-analysis.js';
 import {RESULT_ADAPTERS} from './result-adapters.js';
+import {dna} from './model.js';
 export {RESULT_ADAPTERS} from './result-adapters.js';
 // Legacy start0/end0 analysis targets use absolute display coordinates, even
 // for project space. Annotation {domain,start,end} local offsets are different.
 export const ANALYSIS_ANCHOR_SCHEMA = 'biolens-analysis-display-interval-v1';
+// Compare using the solver's strict IUPAC normalization; keep raw records intact.
+const matchingDNA=(value,expected)=>{try{return dna(value)===expected;}catch{return false;}};
 
 export function resultPresentation(module) {
   const adapter=RESULT_ADAPTERS[module]||'unsupported';
@@ -47,21 +50,21 @@ export function resultLayers(record, state) {
       const gs=g.start-state.start,ge=g.end-state.start,ps=p.start-state.start,pe=p.end-state.start;
       if(!interval(gs,ge)||!interval(ps,pe)||!(ge===ps||pe===gs))continue;
       const orient=sequence=>guide.strand==='-'?reverseComplement(sequence):sequence;
-      if(orient(state.sequence.slice(gs,ge))!==guide.sequence||orient(state.sequence.slice(ps,pe))!==guide.pam)continue;
+      if(!matchingDNA(guide.sequence,orient(state.sequence.slice(gs,ge)))||!matchingDNA(guide.pam,orient(state.sequence.slice(ps,pe))))continue;
       add({...guide,sourceRecordId:guide.id},gs,ge,guide.strand,'Guide target',guide.id);
       add({...guide,sourceRecordId:guide.id},ps,pe,guide.strand,'Guide PAM',`${guide.id} PAM`);
     }
-  } else if(run.module==='motif'&&run.inputs.sequence===state.sequence) {
+  } else if(run.module==='motif'&&matchingDNA(run.inputs.sequence,state.sequence)) {
     for(const hit of output?.hits||[])if(interval(hit.start,hit.end)&&['+','-'].includes(hit.strand)) {
       const sequence=state.sequence.slice(hit.start,hit.end);
-      if(hit.sequence!==(hit.strand==='-'?reverseComplement(sequence):sequence))continue;
+      if(!matchingDNA(hit.sequence,hit.strand==='-'?reverseComplement(sequence):sequence))continue;
       add(hit,hit.start,hit.end,hit.strand,'Motif match',output.pattern||run.inputs.pattern);
     }
-  } else if(['primer','multiplex-pcr'].includes(run.module)&&run.inputs.sequence===state.sequence) {
+  } else if(['primer','multiplex-pcr'].includes(run.module)&&matchingDNA(run.inputs.sequence,state.sequence)) {
     for(const pair of output?.selected||[]) {
       if(!interval(pair.start,pair.end)||!pair.forward||!pair.reverse)continue;
       const forwardEnd=pair.start+pair.forward.length,reverseStart=pair.end-pair.reverse.length;
-      if(forwardEnd>reverseStart||state.sequence.slice(pair.start,forwardEnd)!==pair.forward||reverseComplement(state.sequence.slice(reverseStart,pair.end))!==pair.reverse)continue;
+      if(forwardEnd>reverseStart||!matchingDNA(pair.forward,state.sequence.slice(pair.start,forwardEnd))||!matchingDNA(pair.reverse,reverseComplement(state.sequence.slice(reverseStart,pair.end))))continue;
       add(pair,pair.start,pair.end,'.','Amplicon',`${pair.id} amplicon`);
       add(pair,pair.start,forwardEnd,'+','Primer binding site',`${pair.id} forward`);
       add(pair,reverseStart,pair.end,'-','Primer binding site',`${pair.id} reverse`);
