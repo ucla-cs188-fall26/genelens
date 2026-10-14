@@ -1,0 +1,25 @@
+Root read-only diagnosis of the FOUR SIMULATED records preserved in fixture-v2.
+No native DLL reexecution or real genotype dataset access occurred.
+native-generated.bcf SHA256:
+e4c6dcd8b28f2ef336c1c6c177175e5ca70e1d0eda31be576a6a2b4b7c66d823
+Root bounded gzip read<=1,000,001 bytes, then existing bcf-marker.Reader decoded
+typed fields from the literal985-byte BCF2.2 output. Header IDX1 identifiesGT.
+First original encodedGT int8 words are [3,5,0,0], two ordered samples: phased
+REF/ALT first sample, two missing alleles second sample. The fixture expectation
+[2,5] for first sample was incorrect for this actual native-generated file.
+OriginalGP .1/.8/.1 float32, PL20/0/30 and AD9/11 agree with declared fixture.
+This identifies a concrete assertion defect, not proof that every native test
+passed: nativeRows/traceback were not retained by the earlier failed runner.
+
+Primary pinned HTSlib1.24 source confirms parser sets first allele phase based
+on other alleles when no explicit prefix exists (vcf.c3277-3286), so 0|1 encodes
+3,5. Source also normalizes first phase bits when READING preVCF4.4 BCF headers:
+bcf_record_check1939-1945 and updatephasing1871-1907. This can affect original
+older SGDP raw first-phase words without changing dosage or literal source file.
+https://raw.githubusercontent.com/samtools/htslib/1.24/vcf.c
+
+Future independent comparisons must retain original opaque source bytes and
+explicitly report native first-phase normalization; never silently call native
+rawGT words identical or rewrite source headers/genotypes. Alleles, dosages,
+missing/ploidy and meaningful phase differences still require exact checks.
+Actual original-SGDP comparison and scientific calibration remain pending.
