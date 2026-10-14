@@ -1,0 +1,89 @@
+{
+  "schema": "biolens-sgdp-one-marker-probe/1",
+  "validatedReference": false,
+  "validatedModel": false,
+  "restrictedSamplesUsed": false,
+  "priorRequests": 7,
+  "priorDownloadedBytes": 468137,
+  "ranges": [
+    {
+      "file": "range-00.bin",
+      "start": 23598860,
+      "end": 23861003,
+      "bytes": 262144,
+      "sha256": "7cc1beba333fd10c7ecc1a211f60da2982e374bdf54960286c511aa7a0dfd9ba",
+      "etag": "\"3adbbba2-5c18e08e44109\"",
+      "totalBytes": 987478946,
+      "url": "https://sharehost.hms.harvard.edu/genetics/reich_lab/sgdp/phased_data2021/chr.sgdp.pub.21.bcf",
+      "cachedFrom": "C:\\Safe Room\\Code\\BioLens Example\\problems\\v4\\ancestry-mixture\\sgdp-public-marker-probe-v3",
+      "newRequest": false
+    },
+    {
+      "file": "range-01.bin",
+      "start": 23861004,
+      "end": 24123147,
+      "bytes": 262144,
+      "sha256": "fb23208be8d748ed16c7365218318756d9395622ce62accf8e0b26081dda5eea",
+      "etag": "\"3adbbba2-5c18e08e44109\"",
+      "totalBytes": 987478946,
+      "url": "https://sharehost.hms.harvard.edu/genetics/reich_lab/sgdp/phased_data2021/chr.sgdp.pub.21.bcf"
+    }
+  ],
+  "target": {
+    "originalMarker": "21:10910340:C:G",
+    "selection": "FIRST original peddy GRCh37 chr21 row; no genotype-based choice",
+    "sitesSha256": "d2abfc35d67d4955159d0c4ed067b54861651ababb0f4efa43977594f9ba297d"
+  },
+  "queryBins": [
+    {
+      "bin": 38114,
+      "loffset": 1546574940854,
+      "chunks": [
+        [
+          1546574940854,
+          1581776183949
+        ]
+      ]
+    }
+  ],
+  "virtualChunks": [
+    [
+      1546574940854,
+      1581776183949
+    ]
+  ],
+  "neighbors": [
+    {
+      "position": 10910307,
+      "alleles": [
+        "C",
+        "T"
+      ]
+    },
+    {
+      "position": 10910310,
+      "alleles": [
+        "A",
+        "G"
+      ]
+    },
+    {
+      "position": 10910311,
+      "alleles": [
+        "T",
+        "G"
+      ]
+    },
+    {
+      "position": 10910347,
+      "alleles": [
+        "A",
+        "G"
+      ]
+    }
+  ],
+  "state": "rejected-partial-probe",
+  "error": "Exact marker absent/ambiguous; NEVER infer REF from absence",
+  "aggregateRequests": 8,
+  "aggregateDownloadedBytes": 730281
+}

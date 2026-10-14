@@ -1,0 +1,40 @@
+ONE original chr21 SGDP public-marker probe, 2026-10-13
+
+Primary binary contracts: https://samtools.github.io/hts-specs/VCFv4.5.pdf
+version e821e4f, sections6.2-6.3 (BCF2.2 header, typed site/sample fields,
+integer/float missing and vector-end sentinels); CSIv1 data-bin query contract.
+The decoder preserves typed missingness and rejects malformed/reserved values.
+Literal GT2 is reference allele0, not dosage2; no record absence is a genotype.
+
+Owned new source: bcf-marker.py, test-bcf-marker.py, probe-sgdp-marker.py.
+Initial decoder fixture caught bool-as-integer GT; fixed strict literal integer
+validation before decoding missing allele values. Initial4 fixtures passed.
+Added BGZF CRC/carry and inflate-bound fixture after transport run.
+
+Target selected BEFORE inspecting genotypes: FIRST original GRCh37 chr21 row,
+21:10910340:C:G. Original GRCH37.sites SHA256:
+d2abfc35d67d4955159d0c4ed067b54861651ababb0f4efa43977594f9ba297d.
+Public278 ordered header IDs match recomputed FullyPublic/X metadata authority.
+No restricted cohort use. Header is BCF2.2, complete NUL-terminated text with
+278 samples. CSI query uses data bin38114, not a statistics pseudobin.
+
+Command:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/probe-sgdp-marker.py D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3 problems/v4/ancestry-mixture/sgdp-public-marker-probe-v4 --probe-one-public-chr21-marker
+
+Attemptv3 downloaded one262144-byte range then REJECTED at reused HEADER-only
+1MB inflate bound. Raw/report preserved. Separate variant decoder uses explicit
+8MB inflate bound, per-frame65536 bound and CRC; v4 reused v3 raw bytes SHA-
+verified, then fetched ONE next262144-byte range to carry records through target.
+Exact206, unchanged ETag "3adbbba2-5c18e08e44109", same total987478946 bytes.
+Global acquisition budget including v1-v4:8 requests/730281 bytes (limits32/8MB).
+
+Actual v4 outcome REJECTED: exact target absent. Nearby records in encountered
+order:10910307:C:T,10910310:A:G,10910311:T:G,10910347:A:G. No matching10910340.
+No dose inferred from absence, no more favorable alternate marker substituted.
+No target GP/PL/AD quality or dosage claims can be made. No ancestry fitting,
+percentages, whole-build equivalence or pure-Native-reference validation.
+
+Both failed attempt reports/raw remain reproducible evidence. Single-marker
+absence is not evidence that every peddy marker is absent or SGDP is unusable;
+any broader predeclared overlap/acquisition proposal needs new authorization.
+The known 1KG-imputation ascertainment/bias issue remains independent.

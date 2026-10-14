@@ -1,0 +1,582 @@
+{
+  "schema": "biolens-sgdp-predeclared-overlap-plan/1",
+  "httpRequestsPerformed": 0,
+  "selection": "20 evenly spaced original chr21 ranks; nearest integer via floor((i*(N-1)+9)/19), endpoints included; NO replacement",
+  "originalChr21Rows": 314,
+  "sitesSha256": "d2abfc35d67d4955159d0c4ed067b54861651ababb0f4efa43977594f9ba297d",
+  "csiSha256": "596fa400ac8d1d57b9e38295a032a80f07e5b9aba3379efcf324c3686d1a2198",
+  "targets": [
+    {
+      "rankQuantileNumerator": 0,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22844,
+      "marker": "21:10910340:C:G",
+      "dataBins": [
+        {
+          "bin": 38114,
+          "loffset": 1546574940854,
+          "chunks": [
+            [
+              1546574940854,
+              1581776183949
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          23598860,
+          24201524
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 1,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22860,
+      "marker": "21:19670118:G:A",
+      "dataBins": [
+        {
+          "bin": 38649,
+          "loffset": 11737732063853,
+          "chunks": [
+            [
+              11737732063853,
+              11769216597608
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          179103577,
+          179649528
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 2,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22877,
+      "marker": "21:30318134:A:G",
+      "dataBins": [
+        {
+          "bin": 39299,
+          "loffset": 31779121903773,
+          "chunks": [
+            [
+              31779121903773,
+              31802184603815
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          484910917,
+          485328361
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 3,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22893,
+      "marker": "21:31803054:G:A",
+      "dataBins": [
+        {
+          "bin": 39390,
+          "loffset": 34336279256606,
+          "chunks": [
+            [
+              34336279256606,
+              34366602635470
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          523930042,
+          524458275
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 4,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22910,
+      "marker": "21:33068962:T:C",
+      "dataBins": [
+        {
+          "bin": 39467,
+          "loffset": 36541611371120,
+          "chunks": [
+            [
+              36541611371120,
+              36566166184470
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          557580739,
+          558020951
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 5,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22926,
+      "marker": "21:34897113:C:T",
+      "dataBins": [
+        {
+          "bin": 39578,
+          "loffset": 39617559571394,
+          "chunks": [
+            [
+              39617559571394,
+              39643680323260
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          604515984,
+          604980090
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 6,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22943,
+      "marker": "21:36259324:A:G",
+      "dataBins": [
+        {
+          "bin": 39662,
+          "loffset": 41921480948315,
+          "chunks": [
+            [
+              41921480948315,
+              41946343825415
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          639671034,
+          640115947
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 7,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22959,
+      "marker": "21:37833931:C:T",
+      "dataBins": [
+        {
+          "bin": 39758,
+          "loffset": 44705590359017,
+          "chunks": [
+            [
+              44705590359017,
+              44736611523878
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          682153173,
+          682692053
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 8,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22976,
+      "marker": "21:39775468:G:A",
+      "dataBins": [
+        {
+          "bin": 39876,
+          "loffset": 48054830236733,
+          "chunks": [
+            [
+              48054830236733,
+              48080632647717
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          733258518,
+          733717766
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 9,
+      "rankQuantileDenominator": 19,
+      "originalRow": 22992,
+      "marker": "21:41725625:C:T",
+      "dataBins": [
+        {
+          "bin": 39995,
+          "loffset": 51686113063403,
+          "chunks": [
+            [
+              51686113063403,
+              51716200283404
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          788667496,
+          789192126
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 10,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23009,
+      "marker": "21:43239972:A:G",
+      "dataBins": [
+        {
+          "bin": 40088,
+          "loffset": 54579040702196,
+          "chunks": [
+            [
+              54579040702196,
+              54618028761293
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          832810069,
+          833470514
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 11,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23025,
+      "marker": "21:43547165:G:A",
+      "dataBins": [
+        {
+          "bin": 40106,
+          "loffset": 55199999397199,
+          "chunks": [
+            [
+              55199999397199,
+              55238925339405
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          842285147,
+          842944644
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 12,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23042,
+      "marker": "21:43824136:C:T",
+      "dataBins": [
+        {
+          "bin": 40123,
+          "loffset": 55803316582725,
+          "chunks": [
+            [
+              55803316582725,
+              55838877216369
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          851491036,
+          852099183
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 13,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23058,
+      "marker": "21:44840138:G:A",
+      "dataBins": [
+        {
+          "bin": 40185,
+          "loffset": 57799897407902,
+          "chunks": [
+            [
+              57799897407902,
+              57840493090599
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          881956442,
+          882641418
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 14,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23075,
+      "marker": "21:45826486:G:A",
+      "dataBins": [
+        {
+          "bin": 40246,
+          "loffset": 59811881328124,
+          "chunks": [
+            [
+              59811881328124,
+              59856701335213
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          912656880,
+          913406314
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 15,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23091,
+      "marker": "21:46271460:T:C",
+      "dataBins": [
+        {
+          "bin": 40273,
+          "loffset": 60816097594135,
+          "chunks": [
+            [
+              60816097594135,
+              60857654369037
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          927980004,
+          928679645
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 16,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23108,
+      "marker": "21:46898243:C:G",
+      "dataBins": [
+        {
+          "bin": 40311,
+          "loffset": 62187746188999,
+          "chunks": [
+            [
+              62187746188999,
+              62244114359709
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          948909701,
+          949835346
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 17,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23124,
+      "marker": "21:47532456:G:A",
+      "dataBins": [
+        {
+          "bin": 40350,
+          "loffset": 63509384672836,
+          "chunks": [
+            [
+              63509384672836,
+              63563315366661
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          969076304,
+          969964756
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 18,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23141,
+      "marker": "21:47692531:T:C",
+      "dataBins": [
+        {
+          "bin": 40359,
+          "loffset": 63869892856548,
+          "chunks": [
+            [
+              63869892856548,
+              63899972991538
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          974577222,
+          975101743
+        ]
+      ]
+    },
+    {
+      "rankQuantileNumerator": 19,
+      "rankQuantileDenominator": 19,
+      "originalRow": 23157,
+      "marker": "21:48069682:C:T",
+      "dataBins": [
+        {
+          "bin": 40382,
+          "loffset": 64621694102919,
+          "chunks": [
+            [
+              64621694102919,
+              64653842730400
+            ]
+          ]
+        }
+      ],
+      "compressedIntervalsInclusive": [
+        [
+          986048799,
+          986604883
+        ]
+      ]
+    }
+  ],
+  "coalescedIntervalsInclusive": [
+    [
+      23598860,
+      24201524
+    ],
+    [
+      179103577,
+      179649528
+    ],
+    [
+      484910917,
+      485328361
+    ],
+    [
+      523930042,
+      524458275
+    ],
+    [
+      557580739,
+      558020951
+    ],
+    [
+      604515984,
+      604980090
+    ],
+    [
+      639671034,
+      640115947
+    ],
+    [
+      682153173,
+      682692053
+    ],
+    [
+      733258518,
+      733717766
+    ],
+    [
+      788667496,
+      789192126
+    ],
+    [
+      832810069,
+      833470514
+    ],
+    [
+      842285147,
+      842944644
+    ],
+    [
+      851491036,
+      852099183
+    ],
+    [
+      881956442,
+      882641418
+    ],
+    [
+      912656880,
+      913406314
+    ],
+    [
+      927980004,
+      928679645
+    ],
+    [
+      948909701,
+      949835346
+    ],
+    [
+      969076304,
+      969964756
+    ],
+    [
+      974577222,
+      975101743
+    ],
+    [
+      986048799,
+      986604883
+    ]
+  ],
+  "fullChunkCarryConservativeBytes": 11923143,
+  "fullChunkCarryRequestsAt256KiB": 57,
+  "aggregatePriorRequests": 8,
+  "aggregatePriorDownloadedBytes": 730281,
+  "remainingRequests": 24,
+  "remainingBytes": 7658327,
+  "fullChunkCarryPlanFitsRemainingBudget": false,
+  "criterion": "Exact position/REF/ALT only; absent/mismatch/malformed/missing reported, never replacement or REF inference",
+  "validatedReference": false,
+  "validatedModel": false
+}

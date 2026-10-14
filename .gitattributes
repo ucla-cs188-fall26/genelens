@@ -5,4 +5,5 @@ e2e/helpers/public-reference-HG00096.json -text
 problems/v4/ancestry-mixture/*.json -text
 problems/v4/ancestry-mixture/official-pedigree-v1/* -text
 problems/v4/ancestry-mixture/sgdp-public-probe-v*/* -text
+problems/v4/ancestry-mixture/sgdp-public-marker-probe-v*/* -text
 problems/v4/ancestry-mixture/newton*.py -text
