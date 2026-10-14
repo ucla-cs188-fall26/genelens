@@ -1,0 +1,21 @@
+Explicit prospective QC-only approval; no real QC outcome observed yet
+
+After full browser29968 terminal/cleanup, root authorized ONE metadata-only
+author on unchanged frozen generator/source closure and absent plan/rejection.
+Terminal0,1.0017483s wall; worker .25733629998285323s. Charged66,663,353
+conservative verification request bytes, under100MiB. All source/hash/protocol/
+identity checks passed. No QC, fitting or anchor change occurred in the writer.
+
+Root independently read the entire actual plan and rehashed it:
+D:/BioLens-Verification-Archive/ancestry-mixture-q1-qc-root-plan-v1.json
+SHA2562339529dc5962a60ce405187b4e718416adad04db641057dbf9bdf91a160aa51.
+It binds actual matrix, matrix receipt, independent matrix verification, root
+intake, original official pedigree authority and all nine stable producer files.
+
+Root now explicitly anchors that exact plan in the separate authority module.
+This approval is ONLY the unchanged combined-source QC stage: all2782 samples,
+23770 markers and3,868,371 pairs, including unknowns and excluded graph bridges.
+No subset, reattempt, threshold change, ancestry percentage or fit/evaluation
+approval follows. Root must separately authorize ONE actual run, verify frozen
+source/output absence and retain any partial/rejected result. Its original
+remaining300s child budget and combined512MiB cap remain unchanged.
