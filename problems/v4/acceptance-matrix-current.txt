@@ -4,6 +4,30 @@ This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
+Latest verified deltas (supersede earlier execution checkpoints below)
+Runtimea61e123 fixes strict case-equivalent DNA handoffs and NGG PAM filtering
+without rewriting raw scientific inputs/results. Full1145/1145 Node and build
+passed. Two actual-solver normal-UI layout cases passed9281.326ms, exact manifest
+and root-independent full trace CRC audit2ZIPs/187 entries. See
+lowercase-result-handoff-a61e123.txt. Full current532-case census remains pending.
+
+Runtime2e84993 corrects physical archive download serialization: compact32MB
+contract instead of oversized pretty JSON. Full1147/1147 Node pass26107.3827ms,
+build7.97s index-DMZRJE9W / GenomeScene-C9LMdMtl. Original85/test57 four-case run
+81693 ended2/4: both small history/viewer cases passed, both large cases hit an
+explicit32MB bound rejection after second export, not a pre-click timeout.
+That separate full-App-context reexport defect remains unresolved. Pure-helper
+two3000-residue roundtrip success does not certify the larger actual App capture.
+See archive-physical-download-checkpoint.txt. Root CRC audit4ZIPs/670 entries.
+
+SGDP fixed23,770-site extraction59271 completed within1h/global resource caps;
+22,684 sites present/1,086 absent,278 public samples,0 unresolved/mismatch.
+Independent structural auditor36988 passed all12,808 raw range SHAs,7 arrays,
+exact checkpoint census and mask consistency. Caller/imputed discrepancies and
+missing/invalid fields remain recorded. Structural completion is NOT reference
+or ancestry model validation; no validated percentages or final TEST yet.
+Native strict conservative52ms failure and external acceptance gates still stand.
+
 Current checkpoint (supersedes historical execution statuses below)
 Runtime85cf0da fixes the demonstrated archive roundtrip mismatch with explicit
 archive2/version4 single-copy typed snapshots, fixed-schema ancestor pools,
