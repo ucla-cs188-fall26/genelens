@@ -1,0 +1,15 @@
+{
+  "schema": "biolens-sgdp-stream-actual-CPU-pilot/1",
+  "actualRawSha256": "6bf531eb28981d3f95140f72e910aab52d874df2f405516790b20a1b94c8cf94",
+  "recordHeaders": 13111,
+  "exactTargetFieldsDecoded": 19,
+  "bytesRead": 11923143,
+  "elapsedSeconds": 0.37493029999313876,
+  "projectedSecondsByFullTargetCount": 469.05753846510044,
+  "projectedSecondsByFullRawBytes": 239.57483214835986,
+  "includes": "Dread/SHA, perframeCRC, sites, exacttargetBCFtypedfields, dosage and GP/PL/AD explicitmask conversion",
+  "excludes": "network, fullarraydiskflush, wholepaneljournal, finalhashing; pilotprojection not fullthroughputproof",
+  "httpRequests": 0,
+  "validatedReference": false,
+  "validatedModel": false
+}

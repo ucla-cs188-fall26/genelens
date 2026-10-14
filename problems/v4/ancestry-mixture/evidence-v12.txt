@@ -1,0 +1,56 @@
+Physicaltransport/streaming authoring proof (NO FULL EXTRACTION LAUNCH)
+
+Ownedfuturecandidate: extract-sgdp-sites.py, transport-sgdp-v2.py,
+transport-sgdp-full.py, sgdp-stream.py, correspondingfocusedtests,
+pilot-sgdp-keepalive.py, pilot-sgdp-transport-v2.py,
+pilot-sgdp-stream-cpu.py, sgdp-stream-cpu-pilot-v1.json,
+extraction-protocol-v1.txt. EarlierstableNewton/SGDPproof untouched.
+
+Sequentialkeepalive pilot:32firstoriginalplanned256KiBchr1ranges,
+7,438,749B,4.2932875s. Coldfirst.5587924s, mean.1257769s.
+33960rangeprojection4271.38s>1hbeforeCPU; preservedfailedresourceprojection.
+Raw/evidence D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-keepalive32-v1.
+
+Newphysicalpilot:16 FIRSToriginalcoalesced<=1MiBchr1spans, selection.json
+written/fsynced BEFOREGET; max2persistentTLSconnections/atomicreservedbudget.
+Actual12,012,739B/16HTTP in2.0406472s. Wholeplan1MiB12808ranges/same7.619GB.
+Actualconcurrentwall projections1294.22s bybytes,1633.54s byrequests.
+This is not half-average request latency or a physicalUI-performanceclaim.
+Rootauthorized16requests/16MiB/2min pilot; terminalexit0, no fullstart.
+Raw/selectedspans/alllatencies/completeframeCRC and trailingcarry evidence:
+D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-transport16-v2
+pilot.json SHA256 d755b0f8fc3f5cde010cb1c71a3171596963208be6699e4a7db6a5082cb29e62.
+Globalafterbothpilots157HTTP/35,504,604B. Futureextractor explicitlyincludes
+thisbaseline and everyfailedreservation; unknownfailedresponse charged at
+reservedlength, never silentlyexcluded. No retry or restart inferred.
+
+Offline actualv5CPU:13,111recordheaders,19exacttargetpayloads,11,923,143B
+from verifiedDarchive replayed through productionstream/typeddecoder/arrayQC.
+Actual.3749303s, zeroHTTP. Projectedbyrawbytes239.57s/bytargetcount469.06s.
+Excludesnetwork,fullarraydiskflush,journal/fsync/finalhash; not fullthroughput
+proof. Network+CPU+previousCSIquery224s suggests1hplausible, not guaranteed.
+Hard1hprocessbound and incompletejournal/array artifacts retained on abort.
+
+Finalfocusedcommands (total10cases):
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-extract-sgdp-sites.py
+5/5pass .011s; path/206/header/range/length/masks/journal/permissionfixtures.
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-sgdp-stream.py
+2/2pass .001s; CRC/frame+recordcarry/offset/partialendpoint/count/sizebounds.
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-transport-sgdp-v2.py
+2/2pass .044s; atomictwo-workerbudget, failedHTTP charged, outsideboundsblocked.
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-transport-sgdp-full.py
+1/1pass .002s; persistentworker reuse across20batches, atmost2payloads/conns.
+ActualDfree67,019,563,008B>12GiBpreflight requirement. No fullarrays allocated.
+
+FutureexactDdestination:
+D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-full23770-v1
+Raw8GiB/global45kHTTP/derived512MiB; computedarraypayload270,930,460B.
+Explicit--pilot-cache mayreuse verifiedDphysicalv2raw, no C/Gitpayloadcopies.
+Allsource/dependency/plan/site/sampleorder hashes bound injournalheader.
+Onlyexacttargetgenotypes interpreted; all23770statuses includingabsence,
+mismatch,unresolved,corrupt stayexplicit. No absence-as-REF. Failed2ndworker
+joined BEFOREfinalcounters/journalclose. Perinterval targetstatuscheckpoint
+afterarrayflush; finalSHA/statuscensus independentlyreviewable beforeanyfit.
+
+NO fullbulk job launched, no livehandle, no newpercentage/kinship/model fit.
+RootGO stillrequired; validatedModel=false and finalTEST untouched.

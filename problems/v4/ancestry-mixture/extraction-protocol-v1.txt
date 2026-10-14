@@ -1,0 +1,84 @@
+Full matched-site extraction protocol (AUTHORED, NOT LAUNCHED)
+
+Scope is the exact23770 originalGRCh37peddy loci, publicSGDP278 sampleorder
+verified in all22headers and metadata, no restrictedcohort use/replacement.
+Named futurebasis modernSGDP-America-metadata + AFREASEURSAS is a NEWmodel,
+not the old failedAMRbasis, pureNative component or genealogicalfraction claim.
+No fit/kinship/newQCthreshold calibration is authorized before acquisition
+completeness/allele/missingness/callerobservations and rootprotocol review.
+
+Exact archive: D:/BioLens-Verification-Archive/ancestry-mixture-sgdp-full23770-v1
+Current author-only extractor validates resolvedDdrive/exactparent/name and
+12GiBfree before any creation. No C rawcopies/Gitpayload. Initialfilesystem
+ownership is exclusive; existingdirectory needs explicit--resume. Newarrays
+are reproduciblederivatives, old attemptreports/raw/journalevidence preserved.
+Orphan/truncated/corruptcache does NOT silentlyrestart or replacepayloads.
+
+Resourceglobalcap45000HTTP/8GiB acquisition and1hprocessbound, max2inflight.
+Current256KiB physicalrange/persistentTLS sequentialcandidate has NOT passed
+resourceprojection: actual32fixedfirstchr1ranges7,438,749B in4.29329s;
+meanrequest.1257769s, coldfirst.5587924s. Conservative33960rangeprojection
+4271.38s (~71.2min), before offlineparse/storage overhead. No fullGO requested
+on a claim thisfits1h. Rawpilotalllatencies/SHA/CRC evidence preserved D-only.
+Globalafterpilot141HTTP/23,491,865B; futureextractor must use this baseline,
+not old109/16,053,116B. No moreHTTP without nextapproval.
+
+Proposed physicaltransport-only improvement: coalesce plannedcoverage ranges
+up to1MiB, at most2 persistentHTTPS connections, same totalbytes/fixedloci;
+CRC/recordcarry and pinned206/ETag/ContentRange/URL remain. Changed range-size
+needs bounded fixed-rangepilot + transportfixtureproof before fullGO. Two
+connections mayshare server/networkbandwidth; half-time is NOT assumed fact.
+
+Sourcevalidation: allcachedindex/header/rawSHA verified; eachresponse exact206
+with originalETag/totalbytes/fixedhost/path. No redirect/fullfile fallback.
+All attemptedrequests reserved durably BEFOREnetwork. Unknownfailedresponse
+bytes charged conservatively atrequestedlength; retry/resume requests count.
+Completebodyraw saved/fsynced then SHA+journalcheckpoint; explicitresume
+verifiesallraw/scope and replayscachedrecords without scientificchoices.
+
+BGZF: CRCcheckedcompleteframes, incompletecompressedcarry held; max64KiBframe,
+8MiBdecodedcarry, perrecord shared<=1MiB/individual<=1MiB, monotonepositions,
+bounded2millionintervalrecordheaders. Only exacttargetindividualfields decoded;
+all otherrecords siteidentity only. CSI permarkerquery cached once perchr,
+not reparsed for everyintervalxallloci. Partialendpoint proves absence ONLY
+after a completeobservedrecord crosses target. Ambiguity/mismatch/unresolved/
+corruption stayexplicit; no absence-as-REF.
+
+Derivedarrays budget512MiB: GTuint8(0/1/2;3missing), fullGPfloat32Nx278x3,
+PLint32Nx278x3, ADint32Nx278x2, separate masks perfieldcell. Mask0valid,
+1missing,2vectorpadding,3fieldabsent,4invalidshape/value/probability. GP .001
+float32 sumtolerance is transportQC, not scientificancestryacceptance.
+Originaltypedpayload preserved in rawDarchive; no collapsed confidence as
+dosage, no coercion ofPL/ADmissing into0. Totalpayload270,930,460 bytes computed
+and checked by source before arrays allocated; authoritativedtype/shape files
+and finalSHA recorded. Finalaccepteddata requires completeall23770 status
+census/fullrawSHA/arraySHA, not merely process exit0.
+
+Sourcecandidate extract-sgdp-sites.py unit5/5passed0.034s: persistentfixedpath,
+bad200/redirect/ETag/range/body rejected, GPsum/missing/padding/masks, journal
+sourceownership/truncation, wrongCdrive rejected. Stableprior5BCFtests cover
+literalGT, typedmissing/vectorend/reserved, CSI pseudobins, CRC/framecarry.
+BeforefullGO extend true streaming/targetcensus/cachefixture proof and exact
+postpilotbudget/cachewiring, then rootreview independenttests/resourceplan.
+
+Transportv2 supplemental evidence: separate first16 predeclaredcoalesced1MiB
+spans/max2persistentTLS actual12,012,739B in2.0406472s,16HTTP. Firstpilot
+256KiB/sequential evidence preserved. Newglobal157HTTP/35,504,604B included
+in fulljournalbaseline. Resourceprojection byactualconcurrentwall bytes1294.22s
+and requests1633.54s (21.6/27.2min), not invented half-latency. Whole1MiBplan
+12808ranges same7,618,709,352B. Additional actualofflinev5 CRC/site/target/
+GPPLADmaskCPU0.37493s for13,111headers/19targets/11,923,143B; conservative
+targetscaled469.06s (~7.8min), byte-scaled239.57s. Excludes fullarraydiskflush,
+wholejournal/hash overhead and network. Full1h is plausible but NOT proven;
+hardcap/partials retained, no fullstartwithoutrootGO.
+
+Current productionstreamer perframeCRC<=64KiB, boundedrecordcarry<=2MiB+64KiB,
+compressedcarry<64KiB; onlytwo1MiB payloads prefetched perbatch with persistent
+workers, not all12808tasks/rawdata retained. Updatedproofs: transport2fixtures,
+stream2fixtures, actualextractor5fixtures, persistentbatches1fixture allpass.
+Dactualfree67,019,563,008B atread-onlypreflight>12GiB. Explicitpilotcache
+adoption checks exactDdirectory/planSHA/ETag/bodySHA before reuse; no Ccopy.
+
+Scientificfreeze remains .05componentMAE/.90marginalintervalcoverage on BOTH
+model-generated/CALmosaics, 0/.1 positive/.25 negative,200replicates/finalTEST
+untouched untilCAL/OOD/QCfreeze. Data acquisition alone never validatesmodel.
