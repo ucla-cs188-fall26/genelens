@@ -1,0 +1,11 @@
+Frozen runtime/source/tests b5cac0e38bcf88011648f98490427a1bc98ccb4d, matching production assets index-Dx7nzu0w / GenomeScene-Mcy9RE3U.
+Capture D:/BioLens-Verification-Archive/captures/v4-structure-Dx7nzu0w-b5cac0e.
+Actual full discovery532/125; selected4/1. Browser handle59857 terminal0:4unique single passes, missing/extra/duplicate/reporterrors/skips/flaky/retries0, duration208428.03ms. Exact fourth-argument actual manifest verification passed. All4 traceZIPs fully read709entries invalid0. Port3114 has no listener; no owned snapshot processes remain. Scoped D temp/data and process environment restored finally.
+
+Both Studio and Immersive original small120s cases fully passed real original A query captured before editB, real correspondence POST afterB, strict historicalA/B exclusion/C inclusion, original query/artifact joins, viewer/historical zero mutation/provider requests.
+Both original large180s cases fully passed two full3000-residue coordinate maps and real persisted observations, first physical export<=32MB, untouched downloadedBuffer normalUIimport, reload, second physical export<=32MB and verification, exact evidence/observations, unchanged DNA/source, all23770 publicHG00096 GRCh37 rawcalls and dosages/sourcecontext. No narrowed fixture, forced click, deadline extension, mocked local scientific result or automatic retry.
+
+This verifies the previously failed correspondence supplement roundtrip. Prior e8 capture2pass/2fail and earlier32MB failures remain intact. This targeted4 is not a full532 census and not native/performance acceptance. All8diagnosticsOFF, compact ACK/forward, functional SwiftShader, root venv sklearn1.9.1. No successor launched.
+
+Evidence: part1-report.json; selected-discovery.json; full-discovery.json; preflight.json; trace-audit.json; part1/*/trace.zip.
+Verifier: node problems/v4/summarize-browser-partitions.mjs <capture>/part 1 4 <capture>/selected-discovery.json

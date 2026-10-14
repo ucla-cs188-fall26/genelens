@@ -1,0 +1,32 @@
+Frozenbe90b73 (runtimeb5cac0e), index-Dx7nzu0w/GenomeScene-Mcy9RE3U.
+Capture D:/BioLens-Verification-Archive/captures/v4-cpu-Dx7nzu0w-be90b73
+Handle41251 terminal0, one actual single case, original40 observed interactions,
+10 per layout/type, no missing/censored/unsupported or protocol failures.
+Actual Chrome156 / Intel Iris Xe ANGLE D3D11; production-compact ACK/forward.
+CPU_PROFILE1 only, other7 diagnosticsOFF, Playwright tracesOFF/retries0.
+Diagnostic timings: Studio typing64ms/dock16, Immersive typing24/dock16.
+This instrumented capture is not quiet/native threshold certification.
+
+Root read-only attribution completed exit0:
+node problems/v4/attribute-event-cpu.mjs <capture>/part1-report.json
+  --per-operation --output <capture>/root-attribution-v1.json
+All40 operations retained. Raw profile1792nodes/5004samples/5004deltas;
+negative deltas0. Both named markers have13 sampled stacks and consistent
+intersection; clock uncertainty3.3600000143ms, not exact clock alignment.
+
+First Studio key entry starts2451.60ms; processing2453.60..2461.30ms.
+Observed64ms has conservative finish2511.60..2519.60ms (8msquantization).
+Whole-window program sampleweight10.759/13.152ms and idle3.191/6.265ms;
+after-processing contains numerous application/rendering/automation frames.
+Source inspection of specific compiled positions identifies canonicalInput's
+JSON.stringify/object-key comparator at index50:118225 (self sampleweight
+3.217ms), mapped reference segments Gm at50:66382 (2.097ms), import-source
+predicate at50:73260 (2.795/4.393ms), WASM hash3.171ms, plus scene rendering,
+worker reply, setItem and injected ARIA checks. These are sampling leads only.
+Certain/possible sampleweight is interval membership, NOT rigorous execution
+time or statistical confidence. Do not sum overlapping phase weights, assign
+program/idle wholly to application work, or claim one frame causes the64ms.
+
+Capture owner verified no listener/owned processes and restored environment.
+Separately isolated matched timeline diagnostic is next; no runtime patch or
+quiet acceptance claim is justified by this CPU capture alone.

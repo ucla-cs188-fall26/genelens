@@ -1,0 +1,24 @@
+Frozenbe90b73/runtimeb5cac0e; index-Dx7nzu0w/GenomeScene-Mcy9RE3U.
+D:/BioLens-Verification-Archive/captures/v4-timeline-Dx7nzu0w-be90b73
+Handle98250 terminal0; original40 observed/completed,10 per layout/type,
+one actual single case, no protocol failures/missing/censored observations.
+Actual Chrome156 / Intel Iris Xe ANGLE D3D11; production-compact ACK/forward.
+TIMELINE_TRACE1 only, other7 diagnosticsOFF; Playwright tracesOFF/retries0.
+Rawtrace17,001,829 bytes under20MiB, completeEOF, no truncation/data loss,
+no capture error/incomplete workload. Owned cleanup/env restoration reported.
+
+Root independently ran the existing keyboard-operation timeline analyzer,
+terminal0.120 namedmarks give median clockoffset256284975.397ms, min.320/max.486
+(0.166ms spread). Mainthread32812:49964. FirstStudio quantized40ms, exact async
+EventTiming trace43.953ms. Nativekeydown5.604ms; nested keypress15.439ms contains
+textInput15.232ms, containing input13.638ms and React dispatcher9.387ms.
+These are nested inclusive spans: NEVER sum them as independent costs.
+First paint/commit follows; later React microtask5.982ms, layout/paint/commit
+near the endpoint. Main recorded interval union43.375ms is NOT exclusive CPU.
+Worker reply overlaps the end and is partly after it. Trace browser end/commit
+are not physical presentation or hardware/driver measurements.
+
+The matched separate CPU capture's firstStudio64ms was NOT reproduced here.
+No exclusive causal claim, runtime optimization or quiet latency acceptance is
+established by this conditional trace. Original quiet strict52ms failure remains
+open. Full current functional census is a separate verification scope.
