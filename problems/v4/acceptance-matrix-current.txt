@@ -5,6 +5,24 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Production380793a avoids hidden optional analysis DOM while retaining controllers,
+immediate invalidation and bounded workspace/layout-owned display preferences.
+Full1162/1162 Node passes29,684.4802ms; matchingbuild8.38s assetsCXZD8gBM/BDfZqSnJ.
+Corrected two new browser cases onfrozenb88b42b pass fully12,839.035ms, original
+deadlines/assertions retained; root exactmanifest2/2 and2ZIP123CRC0. Discovery
+now534/126; a whole current-runtime534-case census remains pending.
+Quietfrozena38be0b original40 native allobserved stillFAILS: Studio56ms/upper60ms.
+Original100 schema passes DOM/RAFproxy only. Root independently runs both gates;
+no gain/physicalpresentation/minimumdevice/IME/AT claim. See quiet-native-a38be0b-checkpoint.txt.
+
+FulloriginalSGDP semantic20565 terminal0:23770 outcomes/all278 samples,22684selected
+and1086dependent-cursorabsences,6,306,152exactGT and allGP/PL/ADcells equal. Root
+independent full-artifact checker also passed actual1429shards/identity/receipt
+joins. This is not independent selection/calltruth, caller-pipeline equivalence,
+referencepurity or ancestry accuracy. Source-QC-only protocol is prospectively
+approved with unchangedparameters; actualintake anchor remainsunset and no real
+Q1/QC/frequencyfit/CAL/TEST/percentages run yet. See ancestry-mixture/full-semantic-root-checkpoint.txt.
+
 Full frozen be90b73 browser census on runtime b5cac0e/assets Dx7nzu0w:
 532 actual single attempts across125 files,530passed/2failed, exact discovery
 coverage and no retries/skips/duplicates/missing cases. Root independently
