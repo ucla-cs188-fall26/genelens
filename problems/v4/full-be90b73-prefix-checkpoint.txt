@@ -1,0 +1,18 @@
+INCOMPLETE current functional census, frozenbe90b73/runtimeb5cac0e:
+D:/BioLens-Verification-Archive/captures/v4-full-Dx7nzu0w-be90b73
+Original532 actual discovery cases/125files,23 fresh-server wholefile partitions,
+no retries, tracesON, diagnosticsOFF, functionalSwiftShader, original test ACK
+defaults. Owned handle96924 remains live; no successor authorized.
+
+Root independently read actual discovery, partition plan and completed reports
+1-14:310 exact unique IDs, every planned partition set/count exact, no duplicate,
+missing or extra cases in those completed partitions; all310 exactly one passed
+attempt with expectedStatus passed and no report errors. Full manifest still has
+222 cases outside this audited prefix. This is NOT532-case acceptance.
+
+Capture owner subsequently reports part15 complete24 single passes, cumulative
+334, with part16 still live. This later report is owner progress, not a root
+independent full-census audit. Full terminal report identity verification, allZIP
+CRC reads and owned-process/environment cleanup remain required.
+No quiet native performance, physical-input or scientific-model validation is
+established by this functional prefix. Earlier failed snapshots remain preserved.
