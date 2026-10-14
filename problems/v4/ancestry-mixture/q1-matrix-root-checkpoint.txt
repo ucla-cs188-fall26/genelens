@@ -25,6 +25,15 @@ artifact tree and all66,128,140 cells. Dosage counts:
 0=51,388,973; 1=8,980,423; 2=5,421,252; unknown3=337,492.
 Missingness stays unknown; caller-only SGDP source policy is unchanged.
 
+Additional independent raw-NPY verifier verify-q1-matrix.py uses no NumPy/model,
+checks exact bounded version1 header, all literal dosage bytes and whole-file
+SHA256, unique source IDs/census/tree and source-only flags. ONE actual execution
+terminal0 .7245314s wrote the exclusive outside-matrix receipt:
+D:/BioLens-Verification-Archive/ancestry-mixture-q1-matrix-verification-v1.json
+SHA256468bd14c1b0ea2b08d3ed7f9cb1296734a7f7e6f9fe9a0d436ef71c54896e33d.
+Root independently rehashed this receipt. Schema biolens-q1-matrix-verification/1;
+artifact integrity only, not independent genotype truth or model approval.
+
 QC, relatedness/cohort selection, frequencies, fit, CAL and final TEST have NOT
 run. This construction/census does not certify scientific accuracy or approve
 ancestry percentages. The prospective unchanged source-QC-only protocol and
