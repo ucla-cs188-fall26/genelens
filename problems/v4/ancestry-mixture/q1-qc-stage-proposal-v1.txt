@@ -1,0 +1,58 @@
+Combined Q1 post-matrix QC stage: SOURCE CANDIDATE, no actual execution approval
+
+run-q1-qc-only.py is inert on import. Separate q1-qc-root-authority.py stores
+QC_PLAN_SHA256=None and deliberately rejects
+BEFORE file access. Root must independently review/freeze source and author the
+separate fixed D ancestry-mixture-q1-qc-root-plan-v1.json before any actual GO.
+Protocol/source-QC acceptance does NOT implicitly authorize this matrix-derived
+pair screen. No source matrices, pedigree files or fits were read by authorship.
+
+Actual matrix-only parent evidence, not QC approval:
+q1-dosage.npy SHA3ad21251793628ad86298d9a7b7ca46b57603dabca68609eb95472b498a27e7a
+66,128,268bytes; exact2782x23770 readonlyuint8; missing3 retained.
+matrix-receipt.json SHA2251e09808ab2c8c8daccf7add403baa7fdaf89e690a11328cded7ccb701214b
+Source intake SHA2f45772e77b11f4690a3afa58194f16cf0c63892ec55adc08258a0c887926ba0.
+Independent matrix-verification receipt now separately observed by root:
+SHA468bd14c1b0ea2b08d3ed7f9cb1296734a7f7e6f9fe9a0d436ef71c54896e33d,
+OUTSIDE matrix directory fixed filename
+ancestry-mixture-q1-matrix-verification-v1.json schema
+biolens-q1-matrix-verification/1 and matrixVerificationPassed:true. Do not invent
+this artifact from the matrix receipt or accept a success flag without its hash.
+
+Root plan exact keys: schema,approvedFor,matrixReceiptSha256,
+matrixVerificationReceiptSha256,matrixSha256,sourceAcceptanceSha256,pedigree.
+Schema biolens-q1-qc-root-plan/1; approvedFor combined-source-qc-only-not-fit.
+Root plan additionally requires producerSourceSha256 for all9 explicit source
+dependencies including actual q1-acceptance-gate.py authority dependency.
+The separate QC root-anchor module is explicitly root-reviewed/frozen, but NOT
+part of the plan's producerSourceSha256 list: changing its future approved plan
+anchor must not create a runner-selfhash/planhash fixed-point cycle. Full runner
+source SHA stays strictly pinned. QC report records anchor-module source SHA.
+Pedigree exact {directory,authoritySha256}: original pinned repository directory
+problems/v4/ancestry-mixture/official-pedigree-v1 and authority.json,
+its panelSHA, original public URLs/resource byte SHA and parsed full graph MUST
+be reverified. Graph edges come only from authoritative original components;
+no manual/invented cross-source edges. Excluded vertices retain their bridges.
+Pinned SGDP public metadata+header authority now project exact declared HG/NA/HGDP
+repository aliases through ALL3691 pedigree nodes, retaining outside-node bridges
+and comments. See q1-pedigree-provenance-review-v1.txt. No generic label/geography
+edge inference. Uncovered aliases remain unknown, not unrelated.
+
+One direct child, hard300s/six child numericalthreads1, zero network. This time
+bound is not a claim that full3,868,371 pairs finish in300s. Incomplete/watchdog
+results are rejected partial evidence, never a retained-only/subsample success.
+All2782 original people contribute exact23770 denominator, sample counts and
+all3,868,371 canonical pairs. Missing/unassessable pair coefficient staysNone.
+Binary24B records stream once with4096-record fsync. Independent byte verifier
+checks complete ordered census/footer/digest before QC report acceptance, then
+again in finish_acceptance INSIDE the same watchdog child. qc-acceptance.json
+records full validation elapsed separately from worker elapsed; post-publication
+failures retain original report plus overriding acceptance-rejected.json.
+All matrix+binary+metadata reservations share512MiB; no threshold/budget reset.
+
+No partitions, TRAIN frequencies/LD, Q2 sensitivity, CAL, TEST, bootstrap or
+percentage inference run here. A later stage must seal component membership,
+eligible basis and representatives; each basis10TRAIN/3CAL/3TEST or reject.
+Then separately approve TRAIN-only LD/frequency work. Existing numerical/accuracy
+gates remain unchanged and TEST stays sealed. Legacy1KG-only kinship runner is
+not a substitute for the full combined-Q1 QC journey.

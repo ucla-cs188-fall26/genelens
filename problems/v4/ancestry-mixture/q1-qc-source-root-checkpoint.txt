@@ -1,0 +1,29 @@
+Prospective source review only; real QC not executed or approved
+
+Root reviewed the full combined-source QC runner, both fixture files, streaming
+consumer changes, separate missing-by-default authority, proposal and pedigree
+provenance review. Fixed matrix/independent receipt pins refer to actual earlier
+root-verified artifacts, not fabricated approval flags.
+
+Root scoped six numerical environment variables to1, restored every prior value,
+and independently ran pure fixtures: runner5/5 .057s; streaming8/8 .001s;
+independent review5/5 .062s. No NumPy/real arrays/pairs/model workload ran.
+
+Controls preserve the full2782-sample,23770-marker,3,868,371-pair denominator;
+unknown coefficients remain unknown. All declared official pedigree nodes and
+documented namespace aliases participate before projection, including outside
+bridges/concerns. Concerns propagate through FINAL empirical components; excluded
+vertices are retained. Missing pedigree coverage never proves unrelatedness.
+These aliases establish declared repository provenance, not molecular identity.
+
+Full binary verification and post-publication acceptance occur inside the watched
+child. Failure keeps the original report with durable overriding rejection;
+timeout keeps partial evidence. Reserved/actual output shares512MiB across stages.
+Whole-stage completion deadline includes preflight and final validation; child
+gets only remaining300s. This is not evidence it will finish within that budget.
+
+Root approval is a separate defaultNone module, avoiding a self-referential
+runner-source-hash/plan-hash cycle. No fixed root QC plan or anchor is authored
+by this source checkpoint. No actual QC launch is authorized while the current
+full functional browser census29968 is live. Source/QC approval will remain
+separate from cohort selection, TRAIN frequencies/LD, fit, CAL and sealed TEST.

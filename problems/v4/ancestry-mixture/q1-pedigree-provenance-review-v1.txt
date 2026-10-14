@@ -1,0 +1,53 @@
+Public metadata review only, NOT actual KING/QC/model execution or QC approval
+
+Original IGSR phase3 official metadata:
+https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20200731.ALL.ped
+SHA9e6cfba34e94eafb93100ac77e8dd97d9a51cc0164dbe64290d8d0bf437cbc47
+https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/README_integrated_call_samples_v3.20250704.ALL
+SHA5c57cba9f38560182267e040ed20d5d1babff88a9d12b244819aeadb95fe00ad
+README documents a corrected HG02300 gender annotation, not donor reassignment.
+Original local authority SHA6a9a845e5d1c6b2adda3f14082b6d39c0c0b2e707a02b4c93bde14216b5ed5e6.
+Parser graphs all3691 official rows plus explicitly named outside relatives;
+parent IDs, family IDs and declared relationship columns retain connectivity.
+Projection onto selected2504 cannot discard outside bridge nodes or their concern
+comments. All comments/unresolved relation annotations remain provenance; concern
+exclusions extend through FINAL connected components including candidate KING
+edges. Excluded vertices are never removed from the graph.
+
+Primary public SGDP identity metadata (already preserved/pinned, no acquisition):
+https://sharehost.hms.harvard.edu/genetics/reich_lab/sgdp/SGDP_metadata.279public.21signedLetter.44Fan.samples.txt
+SHA1e4f0076ddadc57ce9feb252c1f9a782ea9d5ba4e6606627fcd60e9c5bf2ef33.
+Exact columns SGDP_ID, Sample_ID, Sample_ID(Aliases), Embargo and public category
+are read using original Latin1 encoding. Metadata has344 rows, NOT a pedigree or
+SGDP all-pair relatedness table. Exact278 public header identities are joined to
+SGDP_ID+'.DG' under accepted header authority
+SHA03eabce775cf26a8e93c83a5a03c27d8c6c4958768e7ed346b01797ba288bbb1.
+Only complete ASCII HGdigits/NAdigits/HGDPdigits tokens are namespace aliases;
+HG1 and HGDP1 remain different. Non-repository generic donor labels, populations,
+regions and coordinates never create edges. Ambiguous partial repository tokens
+reject, not fuzzy match. Duplicate SGDP_ID rejects. Same declared repository ID
+maps to all source-qualified observations and retains explicit alias provenance;
+this is documented repository identity, NOT independent molecular fingerprinting.
+Exact shared aliases/official family paths preserve known cross-source bridges.
+
+Read-only original metadata parse actual terminal0 .607s (no matrix/NumPy/KING):
+2504 reference IDs,278 SGDP header IDs;711 declared graph edges including29
+cross-source edges;77 documented concern exclusions before final empirical graph
+closure.24 selected reference comments/2 relation annotations retained, ALL
+official-node comments considered for projection;148 repository aliases have no
+official pedigree coverage. These remain UNKNOWN coverage, not unrelated.
+First review failed UTF8 decoding of original byte0x9f; corrected to original
+audit-sgdp-header.py Latin1 contract, preserving exact raw SHA and identifiers.
+
+Primary scope context:
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5161557/
+https://reichdata.hms.harvard.edu/pub/datasets/sgdp/
+Original study/metadata describe donor coverage and per-sample sequencing, not a
+certificate that selected278 are mutually unrelated. Supplemental sample table
+is indexed at the publication; no unacquired relational claims are invented here.
+Full label-blind empirical KING and unassessable-pair handling remain required.
+Known documented connections and concerns are preserved even if excluded from
+representative eligibility; metadata absence never creates an unrelated label.
+
+Root QC plan/anchor remains missing. No QC run, coefficients, representatives,
+TRAIN frequencies, CAL, TEST or percentages are approved by this review.

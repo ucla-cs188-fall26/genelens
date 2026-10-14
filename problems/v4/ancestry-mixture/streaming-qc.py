@@ -27,7 +27,7 @@ def canonical_pairs(ids):
 
 
 def consume(samples, rows, config, append, finalize, known_edges=(), wall_seconds=300,
-            clock=time.monotonic, max_samples=2782, edge_limit=100000):
+            clock=time.monotonic, max_samples=2782, edge_limit=100000, concern_excluded=()):
     start = clock()
     def deadline():
         if clock()-start > wall_seconds:
@@ -73,6 +73,13 @@ def consume(samples, rows, config, append, finalize, known_edges=(), wall_second
         deadline()
     retained = {name for name in ids if samples[name]['called']*10 >= n*9}
     exclusions = [{'sample': name, 'reason':'fixed-panel-sample-coverage'} for name in ids if name not in retained]
+    if type(concern_excluded) not in (list,tuple) or len(set(concern_excluded))!=len(concern_excluded) or any(type(name)is not str or name not in samples for name in concern_excluded):
+        raise ValueError('Exact documented concern exclusions required')
+    concerned_roots={find(name) for name in concern_excluded}
+    for name in ids:
+        if find(name) in concerned_roots:
+            retained.discard(name)
+            exclusions.append({'sample':name,'reason':'documented-pedigree-concern-component'})
     iterator = iter(rows)
     deadline()
     processed = unknown = 0
@@ -116,6 +123,16 @@ def consume(samples, rows, config, append, finalize, known_edges=(), wall_second
     sentinel = object()
     if next(iterator,sentinel) is not sentinel:
         raise ValueError('Extra pair ledger row')
+    # Genetic candidate edges can join formerly separate official components.
+    # Concern exclusions apply to their FINAL component, including excluded
+    # bridge vertices, not only the initial pedigree graph.
+    concerned_roots={find(name) for name in concern_excluded}
+    already_concerned={row['sample'] for row in exclusions if row['reason']=='documented-pedigree-concern-component'}
+    for name in ids:
+        if find(name) in concerned_roots:
+            retained.discard(name)
+            if name not in already_concerned:
+                exclusions.append({'sample':name,'reason':'documented-pedigree-concern-component'})
     deadline()
     receipt=finalize(processed)
     deadline()
