@@ -1,0 +1,19 @@
+Source-only isolated benchmark-import-classification.mjs candidate, no runtime
+patch. Actual sourceScopedImportedTracks classifies each track in filter and map;
+candidate records the predicate once per call. Four literal fixtures deep-equal:
+dense400gene/2000signal evidence, mixed imported feature, feature-only provenance,
+and compact23770-call VCF metadata. Five alternating order runs retained.
+
+Root Node run terminal0. Dense1000-call original11.22..26.08ms versuscandidate
+5.57..6.68ms; mixed original11.98..13.25 versuscandidate6.26..7.61ms.
+Feature-only/compact microfixtures show mixed/slower candidate results. First
+single-call readings are noisy, original dense0.0115..0.1046ms/candidate
+0.0064..0.0183ms. These absolute costs are tiny and do not establish that the
+predicate explains the native48ms/52ms-upper quiet failure or CPU64ms outlier.
+The CPU sample's preceding timestamp weight is not exact predicate execution
+time. No assumption that this Node result transfers to cold browser rendering.
+
+No production change is justified as a native-performance fix from this result
+alone. Broader metadata/mutation differential tests and matched browser evidence
+would be needed before shipping a classification refactor. Current full census
+remains frozen on the unmodified runtime.
