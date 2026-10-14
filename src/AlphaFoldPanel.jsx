@@ -12,6 +12,7 @@ import {historicalProviderJobs,historicalStructureEvidence,validReplayCutoff} fr
 import {structureCorrespondenceExport} from '../shared/structure-correspondence-export.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
+import {captureStructureQuery,historicalStructureCorrespondences,selectHistoricalStructure} from '../shared/structure-observation.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
@@ -31,6 +32,8 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const [accessionLinked,setAccessionLinked]=field('accessionLinked',true);
   const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
   const [structureEvidence,setStructureEvidence]=field('structureEvidence',[]);
+  const [structureCorrespondences,setStructureCorrespondences]=field('structureCorrespondences',work.structureCorrespondences||[]);
+  useEffect(()=>{if(!readOnly)setStructureCorrespondences(work.structureCorrespondences||[]);},[work.id,readOnly]);
   const lookupOwner=`${work.id}:${replayKey}`,lookupRequests=useRef({owner:lookupOwner,generation:0});
   if(lookupRequests.current.owner!==lookupOwner)lookupRequests.current={owner:lookupOwner,generation:0};
   useEffect(()=>()=>{lookupRequests.current.generation++;},[]);
@@ -43,7 +46,8 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const monitored = useWorkspaceJobs(work.id);
   const archived=work.archivedSnapshots?.sections?.results;
   const evidence=readOnly?historicalStructureEvidence([...(work.structureEvidence||[]),...(archived?.structures||[])],replaySnapshot):structureEvidence;
-  const displayedRecords=readOnly?[...new Map(evidence.filter(item=>item.record?.entryId).map(item=>[item.record.entryId,item.record])).values()]:records;
+  const correspondences=readOnly?historicalStructureCorrespondences([...(work.structureCorrespondences||[]),...(archived?.structureCorrespondences||[])],replaySnapshot):structureCorrespondences;
+  const displayedRecords=readOnly?[...new Map([...correspondences.map(item=>[item.entryId,{entryId:item.entryId}]),...evidence.filter(item=>item.record?.entryId).map(item=>[item.record.entryId,item.record])]).values()]:records;
   const jobs = readOnly?historicalProviderJobs([...(work.alphafoldJobs||[]),...(archived?.providerJobs?.alphafoldJobs||[]),...monitored.jobs],replaySnapshot):monitored.jobs;
   const searchJobs = readOnly?historicalProviderJobs([...(work.proteinSearchJobs||[]),...(archived?.providerJobs?.proteinSearchJobs||[]),...monitored.similarity],replaySnapshot):monitored.similarity;
   const [cancellingJob,setCancellingJob]=field('cancellingJob',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
@@ -105,7 +109,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         <h4>{record.uniprotDescription || record.entryId || record.modelEntityId || accession}</h4>
         <p>{record.organismScientificName} · residues {record.uniprotStart ?? "?"}–{record.uniprotEnd ?? "?"} · version {record.latestVersion ?? "?"}</p>
         <p>{record.toolUsed || "Prediction method not supplied"} · {record.entryId || record.modelEntityId} · reported global confidence {record.globalMetricValue ?? "not supplied"}</p>
-        {readOnly?<HistoricalStructure evidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)}/>:<StructureMapping record={record} context={proteinContext} alignment={selectedAlignment} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onError={onError} workspaceId={work.id} savedEvidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)} onEvidence={item=>setStructureEvidence(previous=>[...previous.filter(record=>record.id!==item.id),item])}/>}
+{readOnly?<HistoricalStructure {...selectHistoricalStructure(record.entryId,evidence,correspondences)}/>:<StructureMapping record={record} context={proteinContext} alignment={selectedAlignment} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onError={onError} work={work} workspaceId={work.id} savedEvidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)} onCorrespondence={item=>setStructureCorrespondences(previous=>[...previous.filter(record=>record.id!==item.id),item])} onEvidence={item=>setStructureEvidence(previous=>[...previous.filter(record=>record.id!==item.id),item])}/>}
         {[['mmCIF', record.cifUrl], ['PDB', record.pdbUrl], ['Confidence JSON', record.paeDocUrl]].map(([label, url]) => safeStructureUrl(url) && <a key={label} href={safeStructureUrl(url)} target="_blank" rel="noreferrer">{label} ↗ </a>)}
         {record.uniprotSequence && <button onClick={() => { setProtein(record.uniprotSequence); }}>Use protein for similarity search</button>}
       </article>) : <p>{readOnly?'No eligible historical structure observation.':'No database prediction found for this accession.'}</p>)}
@@ -179,21 +183,30 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   </section>;
 }
 function HistoricalJobNotice({job}){return <p role="status">Stored observation at {new Date(job.historicalObservation.observedAt).toISOString()}, workspace revision {job.historicalObservation.workspaceRevision}. This is the last recorded observation before the cutoff, not an inferred provider transition. {job.historicalObservation.omittedSnapshots>0&&`${job.historicalObservation.omittedSnapshots} intermediate snapshots omitted by retention bounds.`} {job.inputUnavailable} {job.outputUnavailable?.reason} {job.observationUnavailable?.reason} {job.pollError}</p>;}
-function HistoricalStructure({evidence}){return <div><p>Stored structure evidence recorded {evidence.recordedAt}, original revision {evidence.origin?.revision}. {evidence.content}. Historical residue correspondence is unavailable unless separately archived; it is not recomputed in replay. {evidence.omissionReason}</p><button onClick={()=>download(`${evidence.record.entryId}-historical-evidence.json`,JSON.stringify(evidence,null,2),'application/json')}>Export stored structure evidence</button></div>;}
+function HistoricalStructure({evidence,correspondence}){return <div><p>Stored structure evidence recorded {evidence.recordedAt}, original revision {evidence.origin?.revision}. {evidence.content}. {correspondence?'Stored residue correspondence is shown verbatim, not recomputed against current DNA.':'Historical residue correspondence is unavailable; it is not recomputed in replay.'} {evidence.omissionReason}</p>{correspondence&&<section aria-label="Stored structure correspondence"><p>Original query revision {correspondence.queryOrigin.revision}; applicability {correspondence.mapping.status}. {correspondence.mapping.reason}</p><p>{correspondence.validationScope?.transcript} {correspondence.validationScope?.referenceFlanks}</p><p>{correspondence.mapping.mapped.length} mapped residues; unavailable ranges: {correspondence.mapping.unavailable.map(range=>`${range.start}–${range.end}: ${range.reason}`).join('; ')||'none reported'}.</p><button onClick={()=>download(`${evidence.record.entryId}-historical-correspondence.json`,JSON.stringify(correspondence,null,2),'application/json')}>Export stored structure correspondence</button></section>}<button onClick={()=>download(`${evidence.record.entryId}-historical-evidence.json`,JSON.stringify(evidence,null,2),'application/json')}>Export stored structure evidence</button></div>;}
 
-function StructureMapping({record,context,alignment,readOnly,mutationsAllowed=true,onError,workspaceId,savedEvidence,onEvidence}) {
+function StructureMapping({record,context,alignment,readOnly,mutationsAllowed=true,onError,work,workspaceId,savedEvidence,onEvidence,onCorrespondence}) {
   const [coordinateMap,setCoordinateMap]=useState(null),[loading,setLoading]=useState(false),epoch=useRef(0);
+  const [observationStatus,setObservationStatus]=useState('');
+  const capturePermission=useToolMutationPermission(workspaceId,!readOnly&&mutationsAllowed);
   useEffect(()=>{epoch.current++;setCoordinateMap(null);setLoading(false);return()=>{epoch.current++;};},[workspaceId,record,readOnly]);
   async function retrieve(){
-    if(readOnly||loading)return;const request=++epoch.current;setLoading(true);
+    if(readOnly||loading)return;const permission=capturePermission(),request=++epoch.current;let query=null;
+    if(mutationsAllowed&&permission()){try{query=captureStructureQuery(work,context,alignment);}catch(error){setObservationStatus('Correspondence not recorded: '+error.message);}}
+    setLoading(true);
     try{const accession=record.uniprotAccession||record.accession;
-      const result=mutationsAllowed?await api(`/workspaces/${workspaceId}/structure-evidence`,{accession,entryId:record.entryId}):await api('/alphafold/database/'+encodeURIComponent(accession)+'/structure?'+new URLSearchParams({entryId:record.entryId}));
-      if(epoch.current===request){setCoordinateMap(result.coordinateMap);if(mutationsAllowed&&result.evidence)onEvidence(result.evidence);}}
+      const saveAllowed=mutationsAllowed&&permission(),result=saveAllowed?await api(`/workspaces/${workspaceId}/structure-evidence`,{accession,entryId:record.entryId}):await api('/alphafold/database/'+encodeURIComponent(accession)+'/structure?'+new URLSearchParams({entryId:record.entryId}));
+      if(epoch.current===request){setCoordinateMap(result.coordinateMap);if(mutationsAllowed&&result.evidence)onEvidence(result.evidence);}
+      if(query&&result.evidence&&permission()){
+        const observation=await api(`/workspaces/${workspaceId}/structure-correspondences`,{query,evidenceId:result.evidence.id,coordinateMapHash:result.evidence.coordinateMapHash});
+        if(epoch.current===request){onCorrespondence?.(observation);setObservationStatus('Original query correspondence recorded for replay. Transcript annotations and external reference flanks remain declared context, not independently verified biological evidence.');}
+      }}
     catch(error){if(epoch.current===request)onError(error.message);}finally{if(epoch.current===request)setLoading(false);}
   }
   const availableMap=coordinateMap||savedEvidence?.coordinateMap||record.coordinateMap;
   const mapping=structureResidueMapping({...record,coordinateMap:availableMap},context,{alignment});
   return <div className="structure-residue-mapping"><p>Applicability: {mapping.status}. {mapping.reason}</p>
+    {observationStatus&&<p role="status">{observationStatus}</p>}
     {!mutationsAllowed&&<small>Live read-only inspection: coordinates can be retrieved and exported, but no evidence is saved to this project.</small>}
     <button disabled={readOnly||loading||!record.entryId||!(record.uniprotAccession||record.accession)} onClick={retrieve}>{loading?'Retrieving coordinates…':'Check actual structure coordinates'}</button>
     <p>Coordinate availability: {mapping.coordinates.status}. {mapping.coordinates.reason}</p>

@@ -57,6 +57,7 @@ import { observeJobStatus } from './job-history.js';
 import { observeProviderReplay } from './provider-replay.js';
 import { lookupAlphaFoldCoordinates } from './structure-files.js';
 import { retrieveStructureEvidence } from './structure-evidence.js';
+import {recordStructureCorrespondence} from './structure-correspondence.js';
 import { createAutomaticPolicyService } from './automatic-policy-service.js';
 await init();
 const recoveredRemoteSubmission = new Set();
@@ -609,6 +610,8 @@ app.get("/api/alphafold/database/:accession", authorize, limited, async (req, re
 );
 app.get('/api/alphafold/database/:accession/structure',authorize,limited,async(req,res)=>res.json(await lookupAlphaFoldCoordinates(req.params.accession,req.query.entryId)));
 app.get('/api/workspaces/:id/structure-evidence',authorize,(req,res)=>res.json(workspace(req).structureEvidence||[]));
+app.get('/api/workspaces/:id/structure-correspondences',authorize,(req,res)=>res.json(workspace(req).structureCorrespondences||[]));
+app.post('/api/workspaces/:id/structure-correspondences',authorize,limited,async(req,res)=>{const w=workspace(req);res.json(await recordStructureCorrespondence(w,req.body,()=>save({workspaceIds:[w.id]})));});
 app.post('/api/workspaces/:id/structure-evidence',authorize,limited,async(req,res)=>{
   const w=workspace(req);res.json(await retrieveStructureEvidence(w,req.body,()=>save({workspaceIds:[w.id]})));
 });
