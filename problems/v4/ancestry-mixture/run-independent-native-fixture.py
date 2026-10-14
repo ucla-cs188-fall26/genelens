@@ -4,6 +4,7 @@ HERE=pathlib.Path(__file__).parent
 spec=importlib.util.spec_from_file_location('independent',HERE/'independent-bcf-semantics.py');decoder=importlib.util.module_from_spec(spec);spec.loader.exec_module(decoder)
 spec=importlib.util.spec_from_file_location('portable',HERE/'acquire-portable-bcftools.py');portable=importlib.util.module_from_spec(spec);spec.loader.exec_module(portable)
 DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v2')
+PRIOR_FIXTURE={'path':'D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v1/native-fixture-report.json','sha256':'e38e79a2e569a60d69d43da5282e4adf360781c24e24f8768086b7566c7a2807','nativeOutputPath':'D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v1/native-generated.bcf','nativeOutputSha256':'e4c6dcd8b28f2ef336c1c6c177175e5ca70e1d0eda31be576a6a2b4b7c66d823'}
 VCF='''##fileformat=VCFv4.2
 ##source=EXPLICIT_SIMULATED_INDEPENDENT_DECODER_FIXTURE_NOT_PERSON_DNA
 ##contig=<ID=1,length=1000>
@@ -40,8 +41,12 @@ def split_uncompressed_bcf(raw):
 
 def run():
  if DESTINATION.exists() or not DESTINATION.parent.is_dir():raise ValueError('Exact NEW fixture destination required; no overwrite/retry')
+ with open(PRIOR_FIXTURE['path'],'rb') as stream:previous=stream.read(1_000_001)
+ if len(previous)>1_000_000 or decoder.digest(previous)!=PRIOR_FIXTURE['sha256'] or portable.sha(pathlib.Path(PRIOR_FIXTURE['nativeOutputPath']))!=PRIOR_FIXTURE['nativeOutputSha256']:raise ValueError('Prior fixture failure evidence changed')
+ previous=json.loads(previous)
+ if previous.get('status')!='rejected' or previous.get('error')!="ValueError('Native fixture must remain BCF2.2')" or previous.get('conversion',{}).get('exitCode')!=0:raise ValueError('Unexpected prior fixture failure receipt')
  DESTINATION.mkdir();start=time.monotonic();deadline=start+60
- report={'schema':'biolens-independent-native-fixture/1','status':'rejected','scope':'Four explicitly simulated two-sample records; ABI/allocator/sentinel proof only, not SGDP/clinical/scientific calibration.','newHttpRequests':0,'deadlineSeconds':60,'outputByteCap':decoder.MAX_COMPRESSED,'sourceSha256':portable.sha(pathlib.Path(__file__)),'decoderSourceSha256':portable.sha(HERE/'independent-bcf-semantics.py')}
+ report={'schema':'biolens-independent-native-fixture/2','status':'rejected','priorFailureReceipt':PRIOR_FIXTURE,'scope':'Four explicitly simulated two-sample records; ABI/allocator/sentinel proof only, not SGDP/clinical/scientific calibration.','newHttpRequests':0,'deadlineSeconds':60,'outputByteCap':decoder.MAX_COMPRESSED,'sourceSha256':portable.sha(pathlib.Path(__file__)),'decoderSourceSha256':portable.sha(HERE/'independent-bcf-semantics.py')}
  try:
   input_path=DESTINATION/'declared-simulated.vcf'
   with open(input_path,'x',encoding='utf8',newline='\n') as stream:stream.write(VCF)
