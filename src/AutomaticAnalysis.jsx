@@ -167,7 +167,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const [preferredTranscript,setPreferredTranscript]=useWorkspaceField(owner,'preferred-transcript','input','');
   const [variantSample,setVariantSample]=useWorkspaceField(owner,'variant-sample','input','');
   const rawImportedTracks=useMemo(()=>(workingState.tracks||[]).filter(isImportedTrack),[workingState.tracks]);
-  const compactSources=useCompactVcfTracks(rawImportedTracks,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.reference.length},owner);
+  const compactSources=useCompactVcfTracks(rawImportedTracks,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.reference.length},owner,workingState.overlays||{});
   const importedSourceTracks=useMemo(()=>sourceScopedImportedTracks(compactSources.tracks,state),[compactSources.tracks,state.genome,state.chrom]);
   const importedVariants=useMemo(()=>collectImportedVariants(importedSourceTracks,workingState.overlays||{}),[importedSourceTracks,workingState.overlays]);
   const readCatalog=useMemo(()=>createTranscriptCatalogReader(transcriptModel),[]);

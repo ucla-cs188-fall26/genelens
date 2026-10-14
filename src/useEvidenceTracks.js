@@ -24,7 +24,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const intentsKey = JSON.stringify(enabledTrackIntents(state, location.genome));
   const intents = useMemo(() => JSON.parse(intentsKey), [intentsKey]);
   const start=Math.max(0,Math.floor(view.center-view.span/2)),end=Math.min(location.size||5e9,Math.ceil(view.center+view.span/2));
-  const localCompact=useCompactVcfTracks(state.tracks||[],{genome:location.genome,chrom:location.chrom,start,end},owner);
+  const localCompact=useCompactVcfTracks(state.tracks||[],{genome:location.genome,chrom:location.chrom,start,end},owner,state.overlays||{});
   const tiles = evidenceTiles(view.center, view.span, location.size).sort((a,b)=>Number(!(a.end>start&&a.start<end))-Number(!(b.end>start&&b.start<end))||Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   const sourceKeys=new Map(intents.map(intent=>[intent.id,evidenceRetrievalIdentity(intent,location.genome,owner)]));
   const key = JSON.stringify([owner,location.genome,location.chrom,start,end]);
