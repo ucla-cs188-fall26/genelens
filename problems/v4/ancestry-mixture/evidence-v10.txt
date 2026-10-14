@@ -1,0 +1,52 @@
+Separate Decimal64 Newtonv3 bounded numerical proof, 2026-10-13
+
+New source: newton-decimal.py, test-newton-decimal.py,
+compare-newton-decimal-worst-case.py, audit-newton-decimal-proof.py.
+Old SLSQP/CAL200/Newtonv1/v2 source/results unchanged.
+Platform np.longdouble.nmant52 equals float64.nmant52; no fictitious extra
+Windows floating precision used. Decimal64 supplies genuine extra precision.
+
+Candidate retains strict originalfloat objective/gradient recomputation for
+publishedcoefficients, gap<=1e-7, nonnegative simplex sum tolerance1e-9,
+max1000totalsteps and30Decimalsteps. Nearoptimum gap<=1e-4 or monotone
+floatstagnation invokes Decimal analytic gradient/Hessian, partialpivot KKT,
+dependentcoordinate sum1, strictnegative Decimal objective delta. Failure
+or failedfloat conversion certificate remains UNKNOWN. No statisticalgate or
+referencebasis change. Floatcoarse objective trace and Decimalincrements are
+explicitly separate; no summing nestedtimings or claiming physical latency.
+
+Focusedcommand:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-newton-decimal.py
+Final9/9pass0.015s, includes all4originalNewtonfixtures plus Decimal80
+objective-delta oracle, gradient/Hessian independent finite difference,
+independentK2/K3interior algebraicoptimum, strictfloatcertificate and caps.
+An initial newK3boundary coefficient assertion1e-8 failed despite valid
+gapcertificate; FWgap at thatboundary is quadratic incoordinateerror. It was
+replaced with exactINTERIOR algebraicoracle; originalboundaryfixture retained.
+No convergence tolerance or originaltest weakened.
+
+Boundedcommand:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/compare-newton-decimal-worst-case.py D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3 D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/identity-grch37-attempt4-64markers.json problems/v4/ancestry-mixture/prepared-panel-kinship-seed20261013-v2.json problems/v4/ancestry-mixture/prospective-calibration200-summary-v1.json problems/v4/ancestry-mixture/newton-decimal-worst-case-comparison-v3.json --compare-one-frozen-case
+
+Six process-local numericalthreadvars set1 and restoredfinally:OMP,OPENBLAS,
+MKL,NUMEXPR,VECLIB,BLIS. Parentprocess enforces600sec hardbound; flushed
+perreplicatejournal remains after timeout/failure. First5 measuredmean.335499s,
+projected67.10s for200<600cap; fullcomparison scientifically45.3575509s.
+Actualsession82195 terminalexit0. Exactoriginalpair-EUR-SAS-0.25 MODELbaseline
+input reproduced and original131failedreplicateIDs reproduced. Old131/200
+failed; Decimalv3zero/200failed. MaxoriginalfloatKKT9.402995715390716e-8,
+maxDecimalrefinement1step. No32k rerun or finalTEST access.
+
+Fidelitycommand:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/audit-newton-decimal-proof.py problems/v4/ancestry-mixture/newton-decimal-worst-case-comparison-v3.json problems/v4/ancestry-mixture/newton-decimal-worst-case-comparison-v3.jsonl problems/v4/ancestry-mixture/newton-decimal.py problems/v4/ancestry-mixture/newton-decimal200-fidelity-v3.json
+200exactIDs,0duplicate/missing/extra,200input/frequencySHA+resultjournalmatches.
+Journal202lines header+200+footer bindingfullreporthash; sourceSHA bound.
+CandidateSHA cf01d54b2b83e25e69d425dff987ca2dc3c1c2e0920a2575d678cb155ece8284
+ReportSHA d3920a49a3a7a3939064b7ffd3eca0a485735995f534d360e621c9f3a81aa5c4
+JournalSHA526453f4899914333590735e67d81307e28c648b16730881a59c4304a541f467
+
+This resolves the ONE frozen numericalcounterexample set, not scientific
+AMR/EURbias, intervalcoverage, modelidentifiability or wholemodelvalidation.
+validatedModel=false, finalTestEvaluated=false throughout. Existingfailed
+CAL200evidence staysfailed; only a newlyauthorized prospective experiment
+could supply newmodelvalidation evidence.

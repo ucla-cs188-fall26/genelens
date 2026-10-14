@@ -1,0 +1,15 @@
+{
+  "schema": "biolens-decimal200-fidelity-audit/1",
+  "replicateIdentities": 200,
+  "duplicatesMissingExtras": 0,
+  "journalResultMatches": 200,
+  "sourceSha256": "cf01d54b2b83e25e69d425dff987ca2dc3c1c2e0920a2575d678cb155ece8284",
+  "reportSha256": "d3920a49a3a7a3939064b7ffd3eca0a485735995f534d360e621c9f3a81aa5c4",
+  "journalSha256": "526453f4899914333590735e67d81307e28c648b16730881a59c4304a541f467",
+  "successfulReplicates": 200,
+  "oldFailureIdentitiesReproduced": true,
+  "maximumReportedIndependentFloatGap": 9.402995715390716e-08,
+  "validatedModel": false,
+  "finalTestEvaluated": false,
+  "scope": "Fidelity/strict reported certificates; original candidate recomputes float objective/gradient from each actual input, not a new independent numerical implementation"
+}
