@@ -1,0 +1,30 @@
+Archive physical download contract correction
+
+Runtime2e84993 uses serializeProjectArchive in the actual App export callback:
+unchanged archive bounds, compact JSON physical bytes, no data removal or
+checksum changes. Before this correction App pretty-printed the validated
+compact object, so a valid32MB archive could become a physically oversized file.
+
+Root independently measured the preserved real Studio first reimport body:
+D:/BioLens-Verification-Archive/captures/v4-structure-oGK--XtP-85cf0da-tests57b4bfb/studio-first-export-import-body.json
+SHA256 ecbaf283cf37707dec934ef6dee7dbb16be62a0b5f9b1cd9514767ff32f415f4
+Compact31,476,996B; reconstructed exact prior pretty serialization61,445,486B.
+Original downloaded physical file was cleaned up; reconstructed bytes are NOT
+claimed as a surviving raw-download artifact. The test helper had reserialized
+parsed JSON compactly before normal-UI import, concealing this physical defect.
+Future browser roundtrip must import the exact downloaded buffer unchanged.
+
+Root focused2/2 pass166.8341ms; callback test executes actual production callback
+with captured owner, real archive creation/verification and serializer bytes.
+Root full1147/1147 Node pass26107.3827ms, no skips/cancellations/failures.
+Production build terminal0,7.97s: index-DMZRJE9W / GenomeScene-C9LMdMtl /
+import-worker-DNANFUhH / AlphaFoldPanel-BzOPWYA_ / OptimizationPanel-DyD7OIHy.
+
+Separate unresolved failure: both original180s large browser cases on85/test57
+hit explicit 'Archive exceeds the 32 MB UTF8 limit.' after the second export
+click, with ample test time remaining. Both small history/viewer cases passed.
+This serializer correction does NOT fix the captured second-archive compact
+size overflow. Preserve all current and ancestor scientific snapshots while
+investigating typed lossless deduplication. No deadline or size cap increase.
+Root independently fully CRC-read four test57 ZIPs/all670 entries, invalid0.
+No current-runtime complete browser or native-performance acceptance claimed.
