@@ -3,7 +3,8 @@ import {applicationLineage} from './application-lineage.js';
 import { replacementDifference } from './sequence-proposal.js';
 import { archiveTrackSource } from './archive-track-source.js';
 import {verifyCompactVcfSources} from './vcf-archive-validation.js';
-import {ARCHIVE_SCHEMA,LEGACY_POOLED_ARCHIVE_SCHEMA,ARCHIVE_SUPPLEMENTS,assertArchiveBounds,validateArchiveSupplements} from './archive-format.js';
+import {ARCHIVE_SCHEMA,LEGACY_POOLED_ARCHIVE_SCHEMA,ARCHIVE_SUPPLEMENTS,assertArchiveBounds,validateArchiveSupplements,archiveSupplement} from './archive-format.js';
+import {mergeArchiveRecordedObservations} from './archive-recorded-observations.js';
 import {encodeArchiveValueCatalog,verifyArchiveValueCatalog,archiveWorkspaceProjection,archiveCurrentSectionsProjection} from './archive-catalog.js';
 import {createArchivePools,verifyArchivePools,preflightArchiveAncestor} from './archive-ancestors.js';
 import {verifyStructureObservation} from './structure-observation-codec.js';
@@ -33,6 +34,8 @@ export async function createProjectArchive(workspace, { evidence = null, automat
   // Keep prior provenance once, not duplicated inside both document snapshots on every round-trip.
   const inheritedArchive = work.archivedSnapshots || null;
   delete work.archivedSnapshots;
+  const inheritedObservations=inheritedArchive?archiveSupplement(inheritedArchive,'structureCorrespondences'):undefined;
+  if(inheritedObservations!==undefined||Object.hasOwn(work,'structureCorrespondences'))work.structureCorrespondences=mergeArchiveRecordedObservations(inheritedObservations,work.structureCorrespondences);
   const runs = [...(state.analyses || []), ...(state.researchRuns || []), ...(state.designs || [])];
   const sources = [
     ...(state.tracks || []).map(track => archiveTrackSource(track,state,'stored-document')),
