@@ -5,6 +5,22 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Current checkpoint (supersedes historical execution statuses below)
+Runtimebb8529b adds immutable original-query structure correspondence records,
+server history/artifact/alignment verification, exact historical artifact pairing,
+and inert stored mapping rendering/export. Declared transcript annotations and
+external reference flanks remain explicitly unverified biological context.
+Root full Node1128/1128 passes13078.6277ms; build10.45s terminal0:
+index-6vErSUXH / GenomeScene-BBZac_xY / AlphaFoldPanel-C6Irz_tk.
+Focused tests include actual original A -> edit B -> saved A/archive/replay,
+mounted historical rendering, callback ownership, permissions and failure bounds.
+Full browser coverage for these new changes is outstanding; frozen40 census
+continues independently and cannot certify this newer runtime.
+Archive audit discovered a reproducible preexisting coherent export/import bound
+mismatch: two allowed parsed coordinate maps yield a16,922,109-byte archive
+with1,351,037nodes, rejected by the import object budget. This is not fixed yet.
+See problems/v4/archive-size-reproduction.mjs (declared simulated coordinates,
+actual parser/persistence/checksum/import validation; no real-protein claim).
+
 Runtimec694cca additionally preserves saved motif profile/version/source, exact
 strand scores, probabilities and declared statistical scope, plus original
 canonical sourceVersion. Optional bounded fields retain legacy compatibility.
