@@ -45,4 +45,12 @@ class IndependentPureFixtures(unittest.TestCase):
     m.SHARD_ROOTS=()
     with self.assertRaisesRegex(ValueError,'allowed path'):m.validate_native_shard(path,receipt)
    finally:m.SHARD_ROOTS=original
+ def test_native_level0_bgzf_and_plain_fixture_inflate_without_rewriting(self):
+  spec=importlib.util.spec_from_file_location('fixture_runner',pathlib.Path(__file__).with_name('run-independent-native-fixture.py'));runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
+  raw=header()+opaque();bgzf=m.bgzf_block(raw,level=0)+m.bgzf_block(b'',level=0)
+  self.assertEqual(runner.inflate_native_output(bgzf),raw);self.assertEqual(runner.inflate_native_output(raw),raw);self.assertEqual(runner.split_uncompressed_bcf(raw),(header(),[opaque()]))
+  for bad in (bgzf[:-9],b'BCF\x02\x01'+raw[5:],gzip.compress(b'not BCF')):
+   with self.assertRaises((ValueError,EOFError)):runner.inflate_native_output(bad)
+  oversized=m.bgzf_block(b'x'*60000,level=0)*(m.MAX_RAW//60000+1)
+  with self.assertRaisesRegex(ValueError,'bound'):runner.inflate_native_output(oversized)
 if __name__=='__main__':unittest.main()

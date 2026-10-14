@@ -1,9 +1,9 @@
 """Source-only until separate LIVE GO: tiny declared two-sample BCF ABI fixture."""
-import hashlib,importlib.util,json,os,pathlib,struct,subprocess,sys,time
+import gzip,hashlib,importlib.util,io,json,os,pathlib,struct,subprocess,sys,time
 HERE=pathlib.Path(__file__).parent
 spec=importlib.util.spec_from_file_location('independent',HERE/'independent-bcf-semantics.py');decoder=importlib.util.module_from_spec(spec);spec.loader.exec_module(decoder)
 spec=importlib.util.spec_from_file_location('portable',HERE/'acquire-portable-bcftools.py');portable=importlib.util.module_from_spec(spec);spec.loader.exec_module(portable)
-DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v1')
+DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v2')
 VCF='''##fileformat=VCFv4.2
 ##source=EXPLICIT_SIMULATED_INDEPENDENT_DECODER_FIXTURE_NOT_PERSON_DNA
 ##contig=<ID=1,length=1000>
@@ -17,6 +17,15 @@ VCF='''##fileformat=VCFv4.2
 1\t103\tdeclared-3\tC\tG\t.\t.\t.\tGT:PL:AD\t0/.:0,.,30:10,.\t1:0,5,10:10,20
 1\t104\tdeclared-4\tT\tA\t.\t.\t.\tGT:GP:PL:AD\t0/1:0.2,0.2,0.2:-1,0,10:5,-1\t0/0:.,0.5,0.5:0,10,20:5,5
 '''
+
+def inflate_native_output(raw):
+ if not isinstance(raw,bytes) or len(raw)>decoder.MAX_COMPRESSED:raise ValueError('Native fixture compressed byte cap')
+ if raw[:2]==b'\x1f\x8b':
+  if raw[:4]!=b'\x1f\x8b\x08\x04':raise ValueError('Expected BGZF native BCF output')
+  with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:decoded=stream.read(decoder.MAX_RAW+1)
+ else:decoded=raw # Support literal BCF2.2 framing fixtures; never alter magic/version.
+ if len(decoded)>decoder.MAX_RAW or decoded[:5]!=b'BCF\x02\x02':raise ValueError('Native fixture unchanged BCF2.2 raw bound')
+ return decoded
 
 def split_uncompressed_bcf(raw):
  if len(raw)>decoder.MAX_RAW or len(raw)<9 or raw[:5]!=b'BCF\x02\x02':raise ValueError('Native fixture must remain BCF2.2')
@@ -41,11 +50,11 @@ def run():
   exe=binary/'bcftools.exe';env=dict(os.environ);env['PATH']=str(exe.parent)+os.pathsep+env.get('PATH','')
   if portable.sha(exe)!='c5161e0d76db17a57ddbc6e06a2ddaa57eaf69c24c62e4fde6d1b6b0da228c95':raise ValueError('Native executable changed')
   output_path=DESTINATION/'native-generated.bcf'
-  # -Ou is an uncompressed BCF2.2 stream; preserve every emitted header/record byte.
+  # -Ou uses BGZF with level0, not a bare file. Bound inflation, then retain exact bytes.
   code,output=portable.bounded_smoke([str(exe),'view','--no-version','-Ou','-o',str(output_path),str(input_path)],env,deadline)
   report['conversion']={'exitCode':code,**output}
-  if code or not output_path.is_file() or output_path.stat().st_size>decoder.MAX_RAW:raise ValueError('Bounded native fixture conversion failed')
-  raw=output_path.read_bytes();header,records=split_uncompressed_bcf(raw)
+  if code or not output_path.is_file() or output_path.stat().st_size>decoder.MAX_COMPRESSED:raise ValueError('Bounded native fixture conversion failed')
+  native_bytes=output_path.read_bytes();raw=inflate_native_output(native_bytes);report['nativeOutput']={'bytes':len(native_bytes),'sha256':decoder.digest(native_bytes),'inflatedBytes':len(raw),'inflatedSha256':decoder.digest(raw),'headerRewritten':False};header,records=split_uncompressed_bcf(raw)
   if len(records)!=4:raise ValueError('Expected exactly four declared fixture records')
   compressed,receipt=decoder.reblock_opaque(header,records);path=DESTINATION/'unchanged-opaque.bcf'
   with open(path,'xb') as stream:stream.write(compressed)

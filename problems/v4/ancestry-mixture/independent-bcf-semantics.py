@@ -7,7 +7,7 @@ import ctypes,gzip,hashlib,io,json,math,os,pathlib,struct,zlib
 
 MAX_RECORDS=512;MAX_RAW=16*1024*1024;MAX_COMPRESSED=20*1024*1024
 NATIVE_ROOT=pathlib.Path('D:/BioLens-Verification-Archive/portable-bcftools-1.24-v4')
-SHARD_ROOTS=(pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v1'),pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-semantic-v1'))
+SHARD_ROOTS=(pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v2'),pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-semantic-v1'))
 REPORT_SHA='6cdda53963ac5ed88b51cc51239b3b5db0bdb14da7cc2324ad291ce2d61f6b52'
 DLL_SHA='172e49a96b76642b398a4b0e012f086adba32c761b7ff9dec9272a88efcd08de'
 INT_MISSING=-2147483648;INT_END=-2147483647
@@ -41,9 +41,9 @@ def validate_opaque_records(header,records):
  if not result:raise ValueError('At least one original opaque record required')
  return samples,result
 
-def bgzf_block(data):
- if not isinstance(data,bytes) or len(data)>60000:raise ValueError('BGZF block input cap')
- compressor=zlib.compressobj(level=6,wbits=-15);payload=compressor.compress(data)+compressor.flush()
+def bgzf_block(data,level=6):
+ if not isinstance(data,bytes) or len(data)>60000 or type(level)is not int or not 0<=level<=9:raise ValueError('BGZF block input cap')
+ compressor=zlib.compressobj(level=level,wbits=-15);payload=compressor.compress(data)+compressor.flush()
  size=18+len(payload)+8
  if size>65536:raise ValueError('BGZF compressed block cap')
  header=b'\x1f\x8b\x08\x04'+b'\0'*4+b'\0\xff'+struct.pack('<H',6)+b'BC'+struct.pack('<HH',2,size-1)
