@@ -1,0 +1,32 @@
+Frozen e80dc7430319d5c3e528b8edc2e7f11c5b5fabc0. One actual simulated native
+fixture attempt terminal0, elapsed0.141554200s. Exact working/Git dependency
+equality and new destination absence checked before execution, no fallback.
+D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v3
+native-fixture-report.json SHA256:
+0bd7e4400300b0ebcb91c626e395f23e9a6ae057d56fc25832620869799737d2
+native-rows.json SHA256:
+b94a1d0085678e5af00b4f8928c50ad364b943af54528dba1d7304274341d1f3
+
+All four explicitly simulated records/two declared samples passed actual native
+HTSlib1.24 bindings, allocator frees/context reset, exact source-backed GT words
+3,5 and phasebits1,1, valid GP float32 bits, PL00/01/11 and ADREF/ALT ordering,
+missing/partial/vector-end/haploid/negative-field/invalid-GP-mask assertions.
+Full rows were stored BEFORE assertions. No new HTTP, user DNA or real SGDP
+decode/fit/calibration/TEST. Original compressed1075/inflated985-byte output
+SHAs match earlier attempts; no source header/genotype rewriting.
+
+Root independently verified both report/row SHA256 digests, exact row equality,
+four-record/two-sample census/status and source-backed GT/GP/PL/AD/absence and
+haploid fields. This is native ABI/fixture acceptance ONLY. It does not certify
+original SGDP source selection, real field comparisons, absent-site census,
+ancestry call truth or any validated ancestry percentages.
+
+Fixture1 failed bare-versus-BGZF assumption, preserved. Fixture2 failed a GT
+phase expectation and violated conditional working/Git preflight, preserved in
+native-fixture2-deviation.txt. Root original-byte and primary-source diagnosis
+in native-fixture-root-byte-diagnosis.txt explains the expectation correction.
+Neither earlier failure is erased, relabeled, or counted as a pass.
+
+Next scope is source-only exact20-target native-versus-original-array pilot,
+then separately approved full23770/278 semantic comparison. Documented native
+first-phase normalization for preVCF4.4 must be reported, not byte-identity.
