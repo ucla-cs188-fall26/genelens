@@ -1,8 +1,13 @@
 {
- "schema":"biolens-portable-bcftools-acquisition-plan/1",
+ "schema":"biolens-portable-bcftools-acquisition-plan/2",
  "metadataDate":"2026-10-13",
  "scope":"Acquisition plus --version smoke only; no dataset decoding or fit authorized.",
- "urlPrefix":"https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-",
+ "urlPrefix":"https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-",
+ "originAuthority":"https://www.msys2.org/docs/mirrors/",
+ "priorReceipts":[
+ {"kind":"acquisition","path":"D:/BioLens-Verification-Archive/portable-bcftools-1.24-v1/acquisition-report.json","sha256":"44d3b1d5905d6e293b155da7b5eb32c7996e7e4e1ba9a666cb4d814947635acf"},
+ {"kind":"metadata-only","path":"D:/BioLens-Verification-Archive/portable-bcftools-1.24-v1/redirect-metadata-only.json","sha256":"8d437aae17dc99a591408325299cf9d04740c51acbbc3d1ea6be1875a8418065"}
+ ],
  "urlSuffix":"-any.pkg.tar.zst",
  "metadataPrefix":"https://packages.msys2.org/packages/mingw-w64-x86_64-",
  "rowFields":["name","version","sha256","compressedMBRounded","extractedMBRounded","dependencyNames"],

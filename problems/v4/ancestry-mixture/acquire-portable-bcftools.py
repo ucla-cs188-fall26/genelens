@@ -1,9 +1,10 @@
 """Pinned portable acquisition. Never install packages or open genotype data."""
 import argparse,hashlib,io,json,os,pathlib,queue,re,shutil,subprocess,tarfile,threading,time,urllib.parse,urllib.request
 
-DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/portable-bcftools-1.24-v1')
-PREFIX='https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-'
+DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/portable-bcftools-1.24-v2')
+PREFIX='https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-'
 LIMITS={'compressedBytes':100_000_000,'extractedBytes':400_000_000,'httpRequests':50,'seconds':900}
+PRIOR_RECEIPTS=[{'kind':'acquisition','path':'D:/BioLens-Verification-Archive/portable-bcftools-1.24-v1/acquisition-report.json','sha256':'44d3b1d5905d6e293b155da7b5eb32c7996e7e4e1ba9a666cb4d814947635acf'},{'kind':'metadata-only','path':'D:/BioLens-Verification-Archive/portable-bcftools-1.24-v1/redirect-metadata-only.json','sha256':'8d437aae17dc99a591408325299cf9d04740c51acbbc3d1ea6be1875a8418065'}]
 
 def sha(path):
  digest=hashlib.sha256()
@@ -25,7 +26,7 @@ def validate_member(member,root):
  return target
 
 def validate_plan(plan):
- if plan.get('schema')!='biolens-portable-bcftools-acquisition-plan/1' or plan.get('limits')!=LIMITS or plan.get('urlPrefix')!=PREFIX or plan.get('urlSuffix')!='-any.pkg.tar.zst':raise ValueError('Unsupported acquisition plan')
+ if plan.get('schema')!='biolens-portable-bcftools-acquisition-plan/2' or plan.get('limits')!=LIMITS or plan.get('urlPrefix')!=PREFIX or plan.get('urlSuffix')!='-any.pkg.tar.zst' or plan.get('priorReceipts')!=PRIOR_RECEIPTS or plan.get('originAuthority')!='https://www.msys2.org/docs/mirrors/':raise ValueError('Unsupported acquisition plan')
  rows=plan.get('packages');names=set()
  if not isinstance(rows,list) or len(rows)!=34:raise ValueError('Expected pinned complete 34-package closure')
  for row in rows:
@@ -38,6 +39,23 @@ def validate_plan(plan):
  for name in ('bcftools','htslib'):
   if next(row for row in rows if row[0]==name)[1]!='1.24-1':raise ValueError('Unexpected decoder version')
  return rows
+
+def verify_prior_receipts(receipts,read=None):
+ result={'requests':0,'compressedBytes':0,'extractedBytes':0,'receiptEvidence':[]}
+ if len(receipts)!=2 or [item['kind'] for item in receipts]!=['acquisition','metadata-only']:raise ValueError('Both prior receipts required')
+ for item in receipts:
+  if read is None:
+   with open(item['path'],'rb') as stream:raw=stream.read(1_000_001)
+  else:raw=read(item['path'])
+  if len(raw)>1_000_000 or hashlib.sha256(raw).hexdigest()!=item['sha256']:raise ValueError('Prior receipt SHA256 mismatch')
+  value=json.loads(raw)
+  if item['kind']=='acquisition':
+   if value.get('schema')!='biolens-portable-bcftools-acquisition/1' or value.get('status')!='rejected' or value.get('requests')!=1 or value.get('compressedBytes')!=0 or value.get('extractedBytes')!=0 or value.get('error')!='Package redirects forbidden; no automatic fallback':raise ValueError('Unexpected prior acquisition receipt')
+  elif value.get('cumulativeRequestsIncludingFailedAcquire')!=2 or value.get('compressedBytes')!=0 or value.get('extractedBytes')!=0 or value.get('status')!=302:raise ValueError('Unexpected prior metadata receipt')
+  elapsed=value.get('elapsedSeconds')
+  if not isinstance(elapsed,(int,float)) or not 0<=elapsed<900:raise ValueError('Invalid prior elapsed evidence')
+  result['requests']+=1;result['receiptEvidence'].append({**item,'elapsedSeconds':elapsed})
+ return result
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,req,fp,code,msg,headers,newurl):raise ValueError('Package redirects forbidden; no automatic fallback')
@@ -153,9 +171,10 @@ def bounded_smoke(command,env,deadline,cap=1_000_000):
 def acquire(plan_path,destination=DESTINATION):
  rows=validate_plan(json.loads(plan_path.read_text('utf8')))
  if destination!=DESTINATION or not destination.parent.is_dir() or destination.exists():raise ValueError('Exact new isolated destination required; never overwrite')
+ prior=verify_prior_receipts(PRIOR_RECEIPTS)
  destination.mkdir();packages=destination/'packages';namespaces=destination/'namespaces';runtime=destination/'runtime'
  for path in (packages,namespaces,runtime):path.mkdir()
- start=time.monotonic();deadline=start+LIMITS['seconds'];report={'schema':'biolens-portable-bcftools-acquisition/1','status':'rejected','planSha256':sha(plan_path),'limits':LIMITS,'requests':0,'compressedBytes':0,'extractedBytes':0,'packages':[],'scope':'Acquisition and decoder --version only; no genotype dataset or calibration.'}
+ start=time.monotonic();deadline=start+LIMITS['seconds'];report={'schema':'biolens-portable-bcftools-acquisition/2','status':'rejected','planSha256':sha(plan_path),'limits':LIMITS,**prior,'currentAttemptRequests':0,'packages':[],'scope':'Acquisition and decoder --version only; no genotype dataset or calibration. Prior receipts preserve measured request/elapsed evidence; this attempt has a separate 900s deadline, not a claim of total network wall time.'}
  opener=urllib.request.build_opener(NoRedirect());tar=shutil.which('tar')
  try:
   if not tar:raise ValueError('No existing bsdtar available; no automatic install')
@@ -164,7 +183,7 @@ def acquire(plan_path,destination=DESTINATION):
   for name,version,digest,*_rest in rows:
    if time.monotonic()>deadline or report['requests']>=LIMITS['httpRequests']:raise ValueError('Acquisition time/request budget exceeded')
    url=PREFIX+urllib.parse.quote(name,safe='-')+'-'+version+'-any.pkg.tar.zst';path=packages/(name+'-'+version+'.pkg.tar.zst')
-   entry={'name':name,'version':version,'url':url,'sha256Expected':digest,'bytes':0};report['packages'].append(entry);report['requests']+=1
+   entry={'name':name,'version':version,'url':url,'sha256Expected':digest,'bytes':0};report['packages'].append(entry);report['requests']+=1;report['currentAttemptRequests']+=1
    with opener.open(url,timeout=min(30,max(.01,deadline-time.monotonic()))) as response,open(path,'xb') as output:
     if response.geturl()!=url or response.status!=200:raise ValueError('Unexpected package response identity/status')
     entry['headers']={key:response.headers.get(key) for key in ('Content-Length','ETag','Last-Modified')}

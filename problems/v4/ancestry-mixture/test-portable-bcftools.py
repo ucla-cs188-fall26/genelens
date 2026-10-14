@@ -1,4 +1,4 @@
-import importlib.util,io,json,os,pathlib,shutil,sys,tarfile,tempfile,time,unittest
+import hashlib,importlib.util,io,json,os,pathlib,shutil,sys,tarfile,tempfile,time,unittest
 spec=importlib.util.spec_from_file_location('portable',pathlib.Path(__file__).with_name('acquire-portable-bcftools.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 
 class PortableSafety(unittest.TestCase):
@@ -57,5 +57,18 @@ class PortableSafety(unittest.TestCase):
   self.assertEqual(code,0);self.assertEqual(result['stdout'].splitlines(),['declared child fixture']);self.assertEqual(dict(os.environ),before)
   with self.assertRaisesRegex(ValueError,'budget'):m.bounded_smoke([sys.executable,'-B','-c','print("x"*200000)'],env,time.monotonic()+2,100000)
   with self.assertRaises(TimeoutError):m.bounded_smoke([sys.executable,'-B','-c','import time; time.sleep(2)'],env,time.monotonic()+.05)
+ def test_prior_receipts_carry_budget_and_reject_tampering_or_reset(self):
+  values=[{'schema':'biolens-portable-bcftools-acquisition/1','status':'rejected','requests':1,'compressedBytes':0,'extractedBytes':0,'error':'Package redirects forbidden; no automatic fallback','elapsedSeconds':.76},{'cumulativeRequestsIncludingFailedAcquire':2,'compressedBytes':0,'extractedBytes':0,'status':302,'elapsedSeconds':.59}]
+  def fixtures(values):
+   raw={str(index):json.dumps(value).encode() for index,value in enumerate(values)}
+   receipts=[{'kind':kind,'path':str(index),'sha256':hashlib.sha256(raw[str(index)]).hexdigest()} for index,kind in enumerate(('acquisition','metadata-only'))]
+   return receipts,raw
+  receipts,raw=fixtures(values);result=m.verify_prior_receipts(receipts,lambda path:raw[path]);self.assertEqual(result['requests'],2);self.assertEqual(result['compressedBytes'],0);self.assertEqual(result['extractedBytes'],0);self.assertEqual([item['elapsedSeconds'] for item in result['receiptEvidence']],[.76,.59])
+  with self.assertRaisesRegex(ValueError,'SHA256'):m.verify_prior_receipts(receipts,lambda path:raw[path]+b' ')
+  with self.assertRaises(FileNotFoundError):m.verify_prior_receipts(receipts,lambda path:(_ for _ in ()).throw(FileNotFoundError(path)))
+  with self.assertRaisesRegex(ValueError,'Both prior'):m.verify_prior_receipts(receipts[:1],lambda path:raw[path])
+  for index,field,value in [(0,'requests',0),(0,'compressedBytes',1),(1,'cumulativeRequestsIncludingFailedAcquire',1),(1,'status',200),(0,'elapsedSeconds',float('nan'))]:
+   bad=json.loads(json.dumps(values));bad[index][field]=value;proof,data=fixtures(bad)
+   with self.subTest(field=field),self.assertRaises(ValueError):m.verify_prior_receipts(proof,lambda path:data[path])
 
 if __name__=='__main__':unittest.main()
