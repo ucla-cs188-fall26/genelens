@@ -3,11 +3,11 @@
 Opaque record selection is NOT independently verified by this helper. No network,
 header rewriting, allele rewriting, calibration, model fit or user-DNA upload.
 """
-import ctypes,gzip,hashlib,io,json,math,os,pathlib,struct,zlib
+import ctypes,gzip,hashlib,io,json,math,os,pathlib,re,struct,zlib
 
 MAX_RECORDS=512;MAX_RAW=16*1024*1024;MAX_COMPRESSED=20*1024*1024
 NATIVE_ROOT=pathlib.Path('D:/BioLens-Verification-Archive/portable-bcftools-1.24-v4')
-SHARD_ROOTS=(pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v2'),pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-semantic-v1'))
+SHARD_ROOTS=(pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v3'),pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-semantic-v1'))
 REPORT_SHA='6cdda53963ac5ed88b51cc51239b3b5db0bdb14da7cc2324ad291ce2d61f6b52'
 DLL_SHA='172e49a96b76642b398a4b0e012f086adba32c761b7ff9dec9272a88efcd08de'
 INT_MISSING=-2147483648;INT_END=-2147483647
@@ -120,6 +120,25 @@ def gt_words(raw,samples,width):
   supported=len(alleles)==2 and 'unsupported' not in alleles
   output.append({'nativeWords':words,'alleles':alleles,'phasedBits':[value&1 for value in values],'dosage':sum(alleles) if supported and None not in alleles else None,'supportedDiploidBiallelic':supported})
  return output
+
+def compare_original_native_gt(original,native,source_vcf_version):
+ """Classify documented HTSlib <VCF4.4 first-phase changes, never rewrite data."""
+ result={'originalWords':original,'nativeWords':native,'sourceVcfVersion':source_vcf_version,'status':'mismatch','byteIdentity':False,'normalization':None}
+ if not isinstance(original,list) or not isinstance(native,list) or not original or len(original)!=len(native) or len(original)>100 or any(type(word)is not int or not -2147483648<=word<=2147483647 for word in original+native):return result
+ if original==native:result.update({'status':'exact','byteIdentity':True});return result
+ if not isinstance(source_vcf_version,str) or not re.fullmatch(r'VCFv4\.[0-3]',source_vcf_version):return result
+ # Known GT allele words only; sentinel/unsupported leading alleles cannot be
+ # waved through because normalization could change missing/padding semantics.
+ if original[0] not in (0,1,2,3,4,5):return result
+ expected=list(original)
+ if len(original)==1:
+  if original[0]!=0:expected[0]|=1
+ else:
+  if any(word not in (0,1,2,3,4,5,INT_END) for word in original[1:]):return result
+  expected[0]|=int(all(word&1 for word in original[1:]))
+ if expected==native:
+  result.update({'status':'documented-first-phase-normalization','normalization':'HTSlib1.24 updatephasing for source VCF<4.4; original bytes preserved'})
+ return result
 
 class KString(ctypes.Structure):
  # Official htslib/kstring.h1.24: size_t l,m; char *s. Never model bcf1_t layout.

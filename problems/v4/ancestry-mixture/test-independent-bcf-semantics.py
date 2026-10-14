@@ -25,6 +25,7 @@ class IndependentPureFixtures(unittest.TestCase):
  def test_pl_ad_order_and_gt_phase_missing_shape(self):
   self.assertEqual(m.field_words(struct.pack('<iii',10,0,20),'PL',1,3)[0]['values'],[10,0,20]);self.assertEqual(m.field_words(struct.pack('<ii',7,11),'AD',1,2)[0]['values'],[7,11])
   row=m.gt_words(struct.pack('<ii',2,5),1,2)[0];self.assertEqual(row['dosage'],1);self.assertEqual(row['phasedBits'],[0,1]);self.assertEqual(row['nativeWords'],[2,5])
+  row=m.gt_words(struct.pack('<ii',3,5),1,2)[0];self.assertEqual(row['dosage'],1);self.assertEqual(row['phasedBits'],[1,1]);self.assertEqual(row['nativeWords'],[3,5])
   self.assertIsNone(m.gt_words(struct.pack('<ii',0,4),1,2)[0]['dosage']);self.assertFalse(m.gt_words(struct.pack('<ii',2,m.INT_END),1,2)[0]['supportedDiploidBiallelic']);self.assertFalse(m.gt_words(struct.pack('<ii',2,6),1,2)[0]['supportedDiploidBiallelic'])
  def test_import_never_loads_native_library(self):self.assertIsNone(m.NativeDecoder().library)
  def test_native_failure_codes_never_become_absence(self):
@@ -53,4 +54,10 @@ class IndependentPureFixtures(unittest.TestCase):
    with self.assertRaises((ValueError,EOFError)):runner.inflate_native_output(bad)
   oversized=m.bgzf_block(b'x'*60000,level=0)*(m.MAX_RAW//60000+1)
   with self.assertRaisesRegex(ValueError,'bound'):runner.inflate_native_output(oversized)
+ def test_original_words_preserved_and_known_native_phase_normalization_is_not_byte_identity(self):
+  for original,native in [([2,5],[3,5]),([0,5],[1,5]),([4],[5]),([4,m.INT_END],[5,m.INT_END])]:
+   before=list(original);after=list(native);result=m.compare_original_native_gt(original,native,'VCFv4.2');self.assertEqual(result['status'],'documented-first-phase-normalization');self.assertFalse(result['byteIdentity']);self.assertEqual(original,before);self.assertEqual(native,after)
+  self.assertEqual(m.compare_original_native_gt([2,5],[2,5],'VCFv4.2')['status'],'exact')
+  for original,native,version in [([2,5],[3,4],'VCFv4.2'),([2,5],[5,5],'VCFv4.2'),([0,5],[3,5],'VCFv4.2'),([2,5],[3,5],'VCFv4.4'),([2,5],[3,5],None),([m.INT_MISSING,5],[m.INT_END,5],'VCFv4.2')]:
+   self.assertEqual(m.compare_original_native_gt(original,native,version)['status'],'mismatch')
 if __name__=='__main__':unittest.main()

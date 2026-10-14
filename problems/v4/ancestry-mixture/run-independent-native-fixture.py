@@ -1,10 +1,11 @@
 """Source-only until separate LIVE GO: tiny declared two-sample BCF ABI fixture."""
-import gzip,hashlib,importlib.util,io,json,os,pathlib,struct,subprocess,sys,time
+import gzip,hashlib,importlib.util,io,json,os,pathlib,struct,subprocess,sys,time,traceback
 HERE=pathlib.Path(__file__).parent
 spec=importlib.util.spec_from_file_location('independent',HERE/'independent-bcf-semantics.py');decoder=importlib.util.module_from_spec(spec);spec.loader.exec_module(decoder)
 spec=importlib.util.spec_from_file_location('portable',HERE/'acquire-portable-bcftools.py');portable=importlib.util.module_from_spec(spec);spec.loader.exec_module(portable)
-DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v2')
+DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v3')
 PRIOR_FIXTURE={'path':'D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v1/native-fixture-report.json','sha256':'e38e79a2e569a60d69d43da5282e4adf360781c24e24f8768086b7566c7a2807','nativeOutputPath':'D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v1/native-generated.bcf','nativeOutputSha256':'e4c6dcd8b28f2ef336c1c6c177175e5ca70e1d0eda31be576a6a2b4b7c66d823'}
+PRIOR_SECOND={'path':'D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v2/native-fixture-report.json','sha256':'503828f2cde3ffe8568eb040b636cfe503e3f15383fb7ded1ae4bcb5b0317b82','nativeOutputPath':'D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v2/native-generated.bcf','nativeOutputSha256':'e4c6dcd8b28f2ef336c1c6c177175e5ca70e1d0eda31be576a6a2b4b7c66d823','frozenCommit':'bf3d28e83cd0babd5d48e17d9a7435b3a73ea6bd','sourceSha256':'67a45651908e170bbf064e31f2fad375d0ea6dd1f9986e5b2a5b8d0805760b04','decoderSourceSha256':'32878ec75988c9623338ee875b76b58e9a736238b5af7fe1cd0f392d2e77592a'}
 VCF='''##fileformat=VCFv4.2
 ##source=EXPLICIT_SIMULATED_INDEPENDENT_DECODER_FIXTURE_NOT_PERSON_DNA
 ##contig=<ID=1,length=1000>
@@ -45,8 +46,12 @@ def run():
  if len(previous)>1_000_000 or decoder.digest(previous)!=PRIOR_FIXTURE['sha256'] or portable.sha(pathlib.Path(PRIOR_FIXTURE['nativeOutputPath']))!=PRIOR_FIXTURE['nativeOutputSha256']:raise ValueError('Prior fixture failure evidence changed')
  previous=json.loads(previous)
  if previous.get('status')!='rejected' or previous.get('error')!="ValueError('Native fixture must remain BCF2.2')" or previous.get('conversion',{}).get('exitCode')!=0:raise ValueError('Unexpected prior fixture failure receipt')
+ with open(PRIOR_SECOND['path'],'rb') as stream:second=stream.read(1_000_001)
+ if len(second)>1_000_000 or decoder.digest(second)!=PRIOR_SECOND['sha256'] or portable.sha(pathlib.Path(PRIOR_SECOND['nativeOutputPath']))!=PRIOR_SECOND['nativeOutputSha256']:raise ValueError('Prior second fixture failure evidence changed')
+ second=json.loads(second)
+ if second.get('status')!='rejected' or second.get('error')!='AssertionError()' or second.get('requiredSymbolsBound') is not True or second.get('sourceSha256')!=PRIOR_SECOND['sourceSha256'] or second.get('decoderSourceSha256')!=PRIOR_SECOND['decoderSourceSha256']:raise ValueError('Unexpected prior native assertion receipt')
  DESTINATION.mkdir();start=time.monotonic();deadline=start+60
- report={'schema':'biolens-independent-native-fixture/2','status':'rejected','priorFailureReceipt':PRIOR_FIXTURE,'scope':'Four explicitly simulated two-sample records; ABI/allocator/sentinel proof only, not SGDP/clinical/scientific calibration.','newHttpRequests':0,'deadlineSeconds':60,'outputByteCap':decoder.MAX_COMPRESSED,'sourceSha256':portable.sha(pathlib.Path(__file__)),'decoderSourceSha256':portable.sha(HERE/'independent-bcf-semantics.py')}
+ report={'schema':'biolens-independent-native-fixture/3','status':'rejected','priorFailureReceipt':PRIOR_FIXTURE,'priorSecondFailureReceipt':PRIOR_SECOND,'scope':'Four explicitly simulated two-sample records; ABI/allocator/sentinel proof only, not SGDP/clinical/scientific calibration.','newHttpRequests':0,'deadlineSeconds':60,'outputByteCap':decoder.MAX_COMPRESSED,'sourceSha256':portable.sha(pathlib.Path(__file__)),'decoderSourceSha256':portable.sha(HERE/'independent-bcf-semantics.py')}
  try:
   input_path=DESTINATION/'declared-simulated.vcf'
   with open(input_path,'x',encoding='utf8',newline='\n') as stream:stream.write(VCF)
@@ -67,16 +72,19 @@ def run():
   with open(DESTINATION/'opaque-receipt.json','x') as stream:json.dump(receipt,stream,indent=2)
   with decoder.NativeDecoder() as native:
    report['requiredSymbolsBound']=True;rows=native.read_shard(path,receipt)
+   report['nativeRows']=rows
+   with open(DESTINATION/'native-rows.json','x') as stream:json.dump(rows,stream,indent=2,allow_nan=False)
+   report['nativeRowsSha256']=portable.sha(DESTINATION/'native-rows.json')
   if native.library is not None:raise AssertionError('Native context authority not reset')
-  assert [row['identityColumns'][1:5] for row in rows]==[['101','declared-1','A','C'],['102','declared-2','G','T'],['103','declared-3','C','G'],['104','declared-4','T','A']]
-  first=rows[0]['fields'];assert first['GT']['samples'][0]['nativeWords']==[2,5];assert first['GT']['samples'][0]['dosage']==1;assert first['GT']['samples'][1]['dosage'] is None
-  assert first['GP']['samples'][0]['bits']==list(struct.unpack('<III',struct.pack('<fff',.1,.8,.1)));assert first['GP']['samples'][1]['mask']==[1,1,1]
-  assert first['PL']['samples'][0]['values']==[20,0,30];assert first['AD']['samples'][0]['values']==[9,11]
-  assert rows[1]['fields']['GT']['samples'][0]['dosage']==2;assert rows[1]['fields']['GT']['samples'][1]['dosage']==0
-  third=rows[2]['fields'];assert third['GP']['status']=='record-absent';assert third['PL']['samples'][0]['mask']==[0,1,0];assert third['AD']['samples'][0]['mask']==[0,1];assert not third['GT']['samples'][1]['supportedDiploidBiallelic'];assert decoder.INT_END in third['GT']['samples'][1]['nativeWords']
-  fourth=rows[3]['fields'];assert fourth['GP']['samples'][0]['mask']==[4,4,4];assert fourth['PL']['samples'][0]['mask'][0]==4;assert fourth['AD']['samples'][0]['mask'][1]==4;assert fourth['GP']['samples'][1]['mask']==[1,0,0]
+  assert [row['identityColumns'][1:5] for row in rows]==[['101','declared-1','A','C'],['102','declared-2','G','T'],['103','declared-3','C','G'],['104','declared-4','T','A']],'identity:exact-four-records'
+  first=rows[0]['fields'];assert first['GT']['samples'][0]['nativeWords']==[3,5],'row1:exact-phased-GT-words';assert first['GT']['samples'][0]['phasedBits']==[1,1],'row1:both-phased-GT-bits';assert first['GT']['samples'][0]['dosage']==1,'row1:heterozygous-dosage';assert first['GT']['samples'][1]['dosage'] is None,'row1:missing-GT'
+  assert first['GP']['samples'][0]['bits']==list(struct.unpack('<III',struct.pack('<fff',.1,.8,.1))),'row1:exact-float32-GP';assert first['GP']['samples'][1]['mask']==[1,1,1],'row1:allmissing-GP-mask'
+  assert first['PL']['samples'][0]['values']==[20,0,30],'row1:PL00-01-11-order';assert first['AD']['samples'][0]['values']==[9,11],'row1:AD-ref-alt-order'
+  assert rows[1]['fields']['GT']['samples'][0]['dosage']==2,'row2:alternate-homozygous';assert rows[1]['fields']['GT']['samples'][1]['dosage']==0,'row2:reference-homozygous'
+  third=rows[2]['fields'];assert third['GP']['status']=='record-absent','row3:GP-record-absent';assert third['PL']['samples'][0]['mask']==[0,1,0],'row3:PL-partialmissing';assert third['AD']['samples'][0]['mask']==[0,1],'row3:AD-partialmissing';assert not third['GT']['samples'][1]['supportedDiploidBiallelic'],'row3:haploid-unsupported';assert decoder.INT_END in third['GT']['samples'][1]['nativeWords'],'row3:GT-vector-end'
+  fourth=rows[3]['fields'];assert fourth['GP']['samples'][0]['mask']==[4,4,4],'row4:invalid-GP-sum';assert fourth['PL']['samples'][0]['mask'][0]==4,'row4:invalid-negative-PL';assert fourth['AD']['samples'][0]['mask'][1]==4,'row4:invalid-negative-AD';assert fourth['GP']['samples'][1]['mask']==[1,0,0],'row4:GP-partialmissing'
   report.update({'status':'passed','samples':receipt['samples'],'records':4,'receipt':receipt,'nativeRows':rows,'parentEnvironmentChanged':False})
- except Exception as error:report['error']=repr(error)
+ except Exception as error:report['error']=repr(error);report['traceback']=traceback.format_exc()[-20000:]
  finally:
   report['elapsedSeconds']=time.monotonic()-start
   with open(DESTINATION/'native-fixture-report.json','x') as stream:json.dump(report,stream,indent=2,allow_nan=False)
