@@ -1,0 +1,24 @@
+Targeted structure/archive browser checkpoint: runtime85cf0da / tests2907e31
+
+Capture: D:/BioLens-Verification-Archive/captures/v4-structure-oGK--XtP-85cf0da-tests2907e31
+Owner handle57201 terminal1; four exact cases, four single failures,
+188945.068ms. Missing/extra/duplicate IDs, report errors, skips, retries and
+flaky cases zero. Owner full-read ZIP audit: four traces,463 entries, invalid0.
+Owned server36840/launcher37472 cleaned up; environment restored.
+
+Both layouts passed real original-query A persistence after edit B, negative
+historical A/B cutoffs, eligible C playback and exact decoded observation export.
+Both then stopped at an authored globally scoped evidence-export selector:
+two legitimate artifacts produce two buttons. Scope to the exact entryId article,
+assert uniqueness, retain both artifacts. Evidence export/viewer checks unreached.
+
+Studio large case stopped after real normal-UI import201/API persisted workspace
+verification, at an authored broad resume-key namespace assertion. Immersive
+also reached both real backend3000-residue observations and first schema2 archive
+verification before the same assertion stopped its second normal-UI import.
+Use the exact current user's resume key and authoritative imported workspace ID;
+do not filter namespace collisions away. Later reload/reexport/full23770-call
+checks remain unverified. These are test scoping corrections, not runtime fixes.
+
+Original captures retained. No four-case pass or newer-runtime full browser
+acceptance is claimed. Functional SwiftShader evidence is not native performance.
