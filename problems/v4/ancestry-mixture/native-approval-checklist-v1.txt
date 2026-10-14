@@ -1,0 +1,63 @@
+Prospective scientific approval checklist: NO fit or dataset approval implied
+
+Approve in this order, recording immutable hashes and decisions before outcomes.
+
+1. Source acceptance: actual full opaque-record semantic report and independent
+artifact verifier both accepted by root, exact23770/all278 identity joined,
+PL/AD/mask source hashes frozen, absent1086 stay missing. Explicitly retain the
+independent selection/absence-census limitation. Published geography does not
+prove pure ancestry; SGDP imputation versus1KG is not independent validation.
+
+2. Freeze proposed protocol/config as a NEW approved version, not by changing
+historical proposed evidence. Primary Q1 uses unique original PL minimum with
+gap20/ADsum10 and literal masks; Q2 conditions Q1 on imputed GT concordance and
+is a named dependent sensitivity only. Neither is an experimentally validated
+caller assay. Differential1KG/SGDP caller pipelines and peddy ancestry-informative
+marker ascertainment are explicit limitations. Site selection is fixed external
+ascertainment, not genome-wide unbiased sampling. Never accept GT/GP confidence
+as admixture coefficients or transform classifier likelihood into percentages.
+
+3. Freeze original23770 denominator and exact90% sample/pair gates. Run descriptive
+full-universe QC then deterministic retained resolution, preserve all pedigree/
+candidate-edge bridges through excluded vertices. Unassessable excluded pairs
+remain unknown, not unrelated. Freeze eligible basis AFRexcludingACB/ASW,EAS,EUR,
+SAS,modern-SGDP-America-metadata; no AMR relabel or pure-Native claim. Background
+individuals participate in QC only and cannot enter representative frequencies
+or pooled prior. Keep known cross-source/duplicate components intact.
+
+4. Before frequencies publish sealed whole-component membership and eligible
+representatives, seed20261013, weighted population occupancy/target allocation,
+TRAIN/CAL/TEST tie order, lexsmallest eligible member, minimum10/3/3 EACHbasis.
+If fewer than16 independent Native components survive, this candidate fails
+reference sufficiency; no quota-driven pruning/repartition or TEST borrowing.
+Exact group frequencies/LD must use TRAIN only. No CAL/TEST genotype validation
+scan, background pooling or fitted-model-based representative choice is allowed.
+
+5. Freeze TRAIN marker qualification >=90% pergroup and >=10 observed frequencies,
+500kb/100kb windows, paircommon>=10/MAC5, maxbasis r² plus equalbasis aggregate
+both<=.1; missing/monomorphic pairs reject later marker with reason. Report final
+retained count and rank. Treat rank loss or coverage insufficiency as rejection,
+not relaxed LD. Original failed3796-marker/AMR model remains immutable.
+
+6. Declare primary model BEFORE any coefficient outcomes: proposed caller-only
+Q1 + named Jeffreys frequency baseline. TRAIN-pooled-prior-lambda1 is separately
+named prespecified sensitivity; its pooled frequency is individual-count-weighted
+eligible TRAIN, not equal-population or Native-specific weighting. Large1KG
+groups can dominate its center. Do not silently choose this sensitivity as new
+primary after seeing CAL or TEST. Such a later model decision requires a new
+prospective protocol and untouched evaluation cohort, not retrospective success.
+
+7. Author complete validation grids/seeds/uncertainty blocks and resource limits
+before launching CAL. Preserve componentMAE<=.05 and95%marginalcoverage>=.90 for
+both model-generated and CALdonor mosaics at0/.1dropout; .25negative and100%UNKNOWN
+unidentifiable fixtures; exact200replicates with failed intervals UNKNOWN and
+strict1e-7 numerical certificates. Source-matched donor mosaics alone cannot
+prove clinical/external validity. Do not choose intervals to fit known truths.
+
+8. Final TEST is sealed until every CAL gate passes and model/protocol are frozen.
+Passing numerical fixtures or semantic agreement is not biological model
+validation. Any UI percentages require accepted scientific gates and labels
+"model-defined modern reference contributions", uncertainty and UNKNOWN; never
+genealogical fractions, ethnicity identity or clinical interpretation.
+
+This checklist is a concrete approval proposal, not approval or execution.

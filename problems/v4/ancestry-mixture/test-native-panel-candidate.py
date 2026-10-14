@@ -61,5 +61,13 @@ class PanelTests(unittest.TestCase):
         result=panel.train_panel(matrix,sites,ids,ids,samples,panel.protocol.PROPOSED)
         self.assertEqual(result['retained'],[1])
         self.assertEqual(result['rejected'][0]['called'],9)
+    def test_background_cannot_influence_pooled_prior(self):
+        samples=self.fixture(10); ids=sorted(samples)
+        samples['BACKGROUND']={'source':'SGDP','group':'Other','population':'Other','region':'Other'}
+        ids=sorted(ids+['BACKGROUND']); matrix=np.zeros((len(ids),1),dtype=np.uint8)
+        with self.assertRaises(ValueError):
+            panel.frequencies(matrix,ids,ids,samples,[0],panel.protocol.PROPOSED)
+        with self.assertRaises(ValueError):
+            panel.train_panel(matrix,[('1',0,'A','G')],ids,ids,samples,panel.protocol.PROPOSED)
 
 if __name__=='__main__': unittest.main()

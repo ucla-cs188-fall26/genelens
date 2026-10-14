@@ -75,6 +75,8 @@ def train_panel(matrix,sites,train_ids,ids,samples,config):
     keys=[site_key(site) for site in sites]
     if keys!=sorted(keys) or len(set(keys))!=len(keys): raise ValueError('Natural autosome/position/REF/ALT order required')
     indices={name:i for i,name in enumerate(ids)}
+    if any(name not in samples or basis(samples[name]) is None for name in train_ids):
+        raise ValueError('Every TRAIN representative must belong to the declared eligible basis')
     groups={group:[indices[name] for name in train_ids if basis(samples[name])==group] for group in GROUPS}
     if any(len(rows)<10 for rows in groups.values()): raise ValueError('Insufficient TRAIN group')
     retained=[]; rejected=[]
@@ -109,6 +111,8 @@ def frequencies(matrix,ids,train_ids,samples,markers,config):
     if type(markers) is not list or any(type(v) is not int or not 0<=v<matrix.shape[1] for v in markers) or markers!=sorted(set(markers)):
         raise ValueError('Literal sorted unique marker indices required')
     indices={name:i for i,name in enumerate(ids)}
+    if any(name not in samples or basis(samples[name]) is None for name in train_ids):
+        raise ValueError('Ineligible background cannot enter TRAIN pooled prior')
     values=matrix[[indices[name] for name in train_ids]][:,markers]
     called=values!=3
     pooled=(np.sum(np.where(called,values,0),axis=0)+.5)/(2*np.sum(called,axis=0)+1)
