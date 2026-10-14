@@ -1,0 +1,8 @@
+Frozen0f84977e663018fe637f2c2a9eb01d164af7a032, runtime380793a/assetsCXZD8gBM/BDfZqSnJ unchanged.
+Evidence D:/BioLens-Verification-Archive/captures/v4-presentation-CXZD8gBM-0f84977. Browser21470 terminal:Studio1fullPASS / Immersive1FAIL,30163.892ms. Exact2actual singleattempts missing/extra/dup/reporterrors/retries/skips/flaky0. All2traceZIPs fullread114entries invalid0; ownedport3114/no snapshot processes/envfinallyrestored.
+
+Bothlayouts passed closedcontrolleractualworker freshness,40expandedgroups/nesteddetail and JASPARquery/pageclose/reopen assertions. Studio additionally passed nativeeditpendinginvalidation/save/newresult/errors/nojob assertions. Immersive later assertions were unreached after nativepressT left DNAunchanged.
+
+Concretecause: fixture work.state.view.dockOpen:true does NOTset layout-owned Immersivedock presentation. App283 derivesdockOpen from presentation; App2329 retains textarea inside hidden dock. Actualtrace DIVclassstudio-bottom-dock had hidden:'' at8507.738 afterImmersivelayoutswitch,9933.641 afterfocus,9938.722 selection,9963.473 press,9970.183 expect,29986.906 failure. Beforelayout8414.83 dockwasnot hidden. Viewportpresentation text1–200 confirmscanonicalwindow0..200, notoffseterror. NoactualeditPOST recorded; rawactiveElement was not instrumented, so nofocus-restoration race is claimed.
+
+ApprovedTESTONLY correction opens normalToggle sequence dock ONLYif actualeditor !isVisible(), then assertsvisible/editable, focuses/assertsfocused and sets exactnative0..1 selection beforeoriginalpressT. EveryoriginalDNA/pendinginvalidation/save/nojob/errors assertion and120sdeadline preserved; noarbitrarywait/prewarm/layoutdefault/sourcechange. No productionfocuspatch or automaticrerun. Successorrequiresrootcommit/GO.

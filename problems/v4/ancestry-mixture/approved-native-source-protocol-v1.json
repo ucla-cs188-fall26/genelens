@@ -1,6 +1,6 @@
 {
   "schema": "biolens-approved-native-source-protocol/1",
-  "approval": "PROPOSED",
+  "approval": "source-qc-only-not-fit",
   "config": {
     "status": "proposed-not-fit-approved",
     "seed": 20261013,
