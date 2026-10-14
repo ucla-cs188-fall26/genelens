@@ -13,6 +13,7 @@ import {structureCorrespondenceExport} from '../shared/structure-correspondence-
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
 import {captureStructureQuery,historicalStructureCorrespondences,selectHistoricalStructure} from '../shared/structure-observation.js';
+import {archiveSupplement} from '../shared/archive-format.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
@@ -45,11 +46,11 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const afSubmission=useSubmissionIdentity(work.id,'alphafold3'), searchSubmission=useSubmissionIdentity(work.id,'protein-similarity');
   const monitored = useWorkspaceJobs(work.id);
   const archived=work.archivedSnapshots?.sections?.results;
-  const evidence=readOnly?historicalStructureEvidence([...(work.structureEvidence||[]),...(archived?.structures||[])],replaySnapshot):structureEvidence;
-  const correspondences=readOnly?historicalStructureCorrespondences([...(work.structureCorrespondences||[]),...(archived?.structureCorrespondences||[])],replaySnapshot):structureCorrespondences;
+  const evidence=React.useMemo(()=>readOnly?historicalStructureEvidence([...(work.structureEvidence||[]),...(archiveSupplement(work.archivedSnapshots,'structureEvidence')||[])],replaySnapshot):structureEvidence,[readOnly,work.structureEvidence,work.archivedSnapshots,structureEvidence,replaySnapshot?.revision,replaySnapshot?.at]);
+  const correspondences=React.useMemo(()=>readOnly?historicalStructureCorrespondences([...(work.structureCorrespondences||[]),...(archiveSupplement(work.archivedSnapshots,'structureCorrespondences')||[])],replaySnapshot):structureCorrespondences,[readOnly,work.structureCorrespondences,work.archivedSnapshots,structureCorrespondences,replaySnapshot?.revision,replaySnapshot?.at]);
   const displayedRecords=readOnly?[...new Map([...correspondences.map(item=>[item.entryId,{entryId:item.entryId}]),...evidence.filter(item=>item.record?.entryId).map(item=>[item.record.entryId,item.record])]).values()]:records;
-  const jobs = readOnly?historicalProviderJobs([...(work.alphafoldJobs||[]),...(archived?.providerJobs?.alphafoldJobs||[]),...monitored.jobs],replaySnapshot):monitored.jobs;
-  const searchJobs = readOnly?historicalProviderJobs([...(work.proteinSearchJobs||[]),...(archived?.providerJobs?.proteinSearchJobs||[]),...monitored.similarity],replaySnapshot):monitored.similarity;
+  const jobs = readOnly?historicalProviderJobs([...(work.alphafoldJobs||[]),...(archiveSupplement(work.archivedSnapshots,'alphafoldJobs')||[]),...monitored.jobs],replaySnapshot):monitored.jobs;
+  const searchJobs = readOnly?historicalProviderJobs([...(work.proteinSearchJobs||[]),...(archiveSupplement(work.archivedSnapshots,'proteinSearchJobs')||[]),...monitored.similarity],replaySnapshot):monitored.similarity;
   const [cancellingJob,setCancellingJob]=field('cancellingJob',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
   async function cancelJob(job){if(mutationBlocked||!capturePermission()()||cancellingJob)return;setCancellingJob(job.id);try{const result=await api(`/workspaces/${work.id}/alphafold/jobs/${job.id}/cancel`,{});setCancelMessage(`Cancellation ${result.cancellation?.status||result.status}. Provider state: ${result.status}. Stopping refresh is a separate action.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingJob(null);}}
   useEffect(() => {

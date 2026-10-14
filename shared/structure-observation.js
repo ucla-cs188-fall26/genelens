@@ -1,6 +1,7 @@
 import {declaredCodonSourceContext} from './optimization-source.js';
 import {captureOptimizationInvocation,boundedOptimizationInvocation} from './optimization-invocation.js';
 import {validReplayCutoff} from './provider-replay.js';
+import {decodeStructureObservation} from './structure-observation-codec.js';
 export function captureStructureQuery(work,context,alignment=null){
  const evidence=declaredCodonSourceContext(context,work.state);
  if(!evidence)throw Error('Structure correspondence cannot be recorded without verified original CDS source mapping.');
@@ -11,7 +12,7 @@ export function captureStructureQuery(work,context,alignment=null){
 export function historicalStructureCorrespondences(records,cutoff){
  if(!validReplayCutoff(cutoff))return [];
  const at=typeof cutoff.at==='number'?cutoff.at:Date.parse(cutoff.at);
- return (records||[]).filter(record=>record?.schema==='biolens-structure-correspondence/1'&&record.verification==='authoritative-query-and-coordinate-evidence'&&Number.isSafeInteger(record.observedRevision)&&record.observedRevision<=cutoff.revision&&Number.isFinite(Date.parse(record.recordedAt))&&Date.parse(record.recordedAt)<at);
+ return (records||[]).filter(record=>['biolens-structure-correspondence/1','biolens-structure-correspondence/2'].includes(record?.schema)&&record.verification==='authoritative-query-and-coordinate-evidence'&&Number.isSafeInteger(record.observedRevision)&&record.observedRevision<=cutoff.revision&&Number.isFinite(Date.parse(record.recordedAt))&&Date.parse(record.recordedAt)<at).map(decodeStructureObservation);
 }
 export function selectHistoricalStructure(entryId,evidence,correspondences){
  const correspondence=correspondences.filter(item=>item.entryId===entryId).at(-1);

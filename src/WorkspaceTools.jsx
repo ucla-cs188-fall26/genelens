@@ -5,6 +5,7 @@ import { parseImportInWorker } from "./parse-import-worker.js";
 import { parseIntervalSelection } from "../shared/selection-input.js";
 import AnnotationIntervalFields from './AnnotationIntervalFields.jsx';
 import {noteDraftRecord,readNoteDraft} from '../shared/annotation-note-draft.js';
+import {ARCHIVE_LIMITS} from '../shared/archive-format.js';
 const annotationCoordinates = annotation => annotation.anchor?.domain === 'reference'
   ? `${annotation.anchor.assembly} ${annotation.anchor.contig}:${annotation.start + 1}–${annotation.end} · Reference`
   : annotation.anchor?.kind === 'boundary' ? `Project boundary ${annotation.start}` : `Project ${annotation.start + 1}–${annotation.end}`;
@@ -197,7 +198,7 @@ export function ImportPreview({ state, referenceState, chromosomes, workspaceId,
     catch (error) { if(generation===epoch.current&&error.name!=="AbortError")setParseError(error.message); }
     finally { if(generation===epoch.current)setParsing(false); }
   }
-  async function readFile(file){if(!file)return;const generation=++fileEpoch.current;clearTimeout(scheduled.current);epoch.current++;controller.current?.abort();setPrepared(null);setParsing(false);if(file.size>10_000_000){onError('Import limit is 10 MB.');return;}try{const content=await file.text();if(generation===fileEpoch.current){if(content===text)inspect();else setText(content);}}catch(error){if(generation===fileEpoch.current)onError(error.message);}}
+async function readFile(file){if(!file)return;const generation=++fileEpoch.current;clearTimeout(scheduled.current);epoch.current++;controller.current?.abort();setPrepared(null);setParsing(false);try{if(file.size>ARCHIVE_LIMITS.bytes){onError('Project archive limit is 32 MB; other imports are limited to 10 MB.');return;}if(file.size>10_000_000&&format!=='project'){const prefix=await file.slice(0,4096).text();if(generation!==fileEpoch.current)return;if(format!=='auto'||!/^\s*\{/.test(prefix)||!prefix.includes('biolens-project')){onError('Import limit is 10 MB; choose Project for a supported coherent archive.');return;}}const content=await file.text();if(generation===fileEpoch.current){if(content===text)inspect();else setText(content);}}catch(error){if(generation===fileEpoch.current)onError(error.message);}}
   function replaceText(value){fileEpoch.current++;setText(value);}
   return <section className="import-preview" aria-label="Import staging area" onDragOver={event=>{event.preventDefault();}} onDrop={event=>{event.preventDefault();if(saving)return;const files=event.dataTransfer.files;if(files.length>1){onError('Drop one file at a time; records within a file remain separate.');return;}if(files.length)readFile(files[0]);else replaceText(event.dataTransfer.getData('text/plain'));}}><label>Format <select aria-label="Import format" disabled={saving} value={format} onChange={e => setFormat(e.target.value)}><option value="auto">Detect from content</option>{["fasta", "bed", "gff3", "gtf", "vcf", "project"].map(f => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select></label>
     <p role="status">{format==='auto'?`${detection.status}${resolvedFormat?` · ${resolvedFormat.toUpperCase()}`:''}: ${detection.reason}`:`Explicit ${format.toUpperCase()} parser; automatic detection will not replace your choice.`} Drop or paste to stage; only Import previewed data creates records.</p>

@@ -6,6 +6,7 @@ import { mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createProjectArchive } from '../shared/project-archive.js';
+import {archiveSupplement} from '../shared/archive-format.js';
 
 test('archive import verifies integrity and retains snapshots without restoring provider execution', {timeout:30000}, async()=>{
   // The OS reserves this child's port atomically; a random high port can still
@@ -33,12 +34,12 @@ test('archive import verifies integrity and retains snapshots without restoring 
     const bundle=await createProjectArchive(work,{evidence:{tracks:[{id:'partial',status:'partial',features:[{value:0}]}]}});
     const imported=await request('/workspaces/import',bundle);
     assert.equal(imported.status,201,JSON.stringify(imported.body));
-    assert.equal(imported.body.archivedSnapshots.sections.results.computations[0].id,'historical');
+    assert.equal(archiveSupplement(imported.body.archivedSnapshots,'computationRuns')[0].id,'historical');
     assert.equal(imported.body.archivedSnapshots.sections.evidence.displayedSnapshot.tracks[0].features[0].value,0);
     assert.equal(imported.body.alphafoldJobs?.length||0,0);
     assert.equal(imported.body.computationPolicies?.length||0,0);
     assert.equal(imported.body.computationRuns?.length||0,0);
-    const tampered=structuredClone(bundle);tampered.archive.sections.results.computations[0].status='completed';
+    const tampered=structuredClone(bundle);archiveSupplement(tampered,'computationRuns')[0].status='completed';
     const rejected=await request('/workspaces/import',tampered);
     assert.equal(rejected.status,400);assert.match(rejected.body.error,/checksum mismatch/);
   }finally{if(child.exitCode===null&&child.signalCode===null){const stopped=once(child,'exit');child.kill();await stopped;}}

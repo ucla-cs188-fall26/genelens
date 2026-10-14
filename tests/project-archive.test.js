@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProjectArchive, verifyProjectArchive } from '../shared/project-archive.js';
+import {archiveSupplement} from '../shared/archive-format.js';
 import { initialState, applyAction, replay } from '../shared/model.js';
 import { validateProjectBundle } from '../shared/import-format.js';
 
@@ -38,5 +39,5 @@ test('applicability distinguishes stale results and keeps unresolved provenance'
   const work=example();work.state.sequence='AAAA';work.state.analyses.push({id:'legacy',result:{value:0}});
   const bundle=await createProjectArchive(work);
   assert.deepEqual(bundle.archive.sections.applicability.runs.map(run=>run.status),['stale','unknown']);
-  assert.equal(bundle.archive.sections.results.computations[0].status,'unknown');
+  assert.equal(archiveSupplement(bundle,'computationRuns')[0].status,'unknown');
 });

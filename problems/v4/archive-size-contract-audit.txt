@@ -55,3 +55,35 @@ This proposal is bounded, not an assertion that an unlimited lifetime workspace
 history fits one file. A supported archive budget must be advertised; beyond it,
 full future work requires an explicit multi-part/content-addressed local bundle,
 not pretending a refusal completes the normal coherent export journey.
+
+Implementation checkpoint (2026-10-13; original reproduction evidence above retained)
+Version4/archive2 implemented with fixed ENUM supplemental snapshots and flat
+ancestor pools; exact previous logical archive SHA and section checksums remain
+verifiable. Snapshot values are stored once; unknown zero/missing/source data
+remain literal. Logical expanded ancestor and structure observations have a
+32MB UTF8/4M-node/depth48 preflight before reconstructed scientific cloning.
+Generic imports remain10MB. Only exact authorized POST /api/workspaces/import
+gets32MB parsing; larger bodies must declare version4/archive2. Other endpoints
+retain12mb parsing. File chooser and worker use the matching declared limits.
+
+Original full3000-residue correspondence measured4265174 bytes and exceeded
+the previous schema1 2MB observation budget. Coordinates themselves were not
+duplicated; query residues and coordinate-presence position summaries were.
+Approved schema2 stores typed residue and position snapshots once, with exact
+canonical mapping/queryContext hashes. Complete logical mappings reconstruct
+without new science or current-DNA substitution. Bounds are explicitly3MB per
+stored observation/8MB total; existing schema1 records remain compatible.
+Configured production observation now accepts the original3000-residue fixture:
+map2798103 bytes, stored typed observation2761292 bytes (actual diagnostic).
+
+Actual combined normal-pipeline unit fixture passed: all23770 reconstructed
+public HG00096 unphased calls, two parsed simulated3000-residue/12000-atom maps,
+two full3000-residue correspondence observations, worker project preview,
+production server-import callback/inertness, reload, historical filtering and
+re-export. First export17675723 bytes; re-export21911952 bytes; below32MB.
+Terminal1/1 PASS21.436 seconds. This is not a browser or native-latency claim.
+HTTP parser tests verify authorization/exactpath and unchanged generic limits.
+Boundary tests cover exact32MB UTF8, non-ASCII oversize, exact4M nodes, depth,
+cycles, malformed fixed refs, logical expansion refusal before cloning, legacy
+archives, repeated ancestor roundtrips and actual reference inventory targets.
+Full integration suite/browser acceptance remains the parent agent's next step.

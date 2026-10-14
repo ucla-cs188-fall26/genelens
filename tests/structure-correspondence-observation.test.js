@@ -7,6 +7,8 @@ import {parseGappedProteinHsps} from '../shared/protein-alignment.js';
 import {recordStructureCorrespondence} from '../server/structure-correspondence.js';
 import {retrieveStructureEvidence} from '../server/structure-evidence.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
+import {archiveSupplement} from '../shared/archive-format.js';
+import {decodeStructureObservation} from '../shared/structure-observation-codec.js';
 const entryId='AF-Q8N158-F1',accession='Q8N158',cif='data_x\nloop_\n_pdbx_poly_seq_scheme.asym_id\n_pdbx_poly_seq_scheme.seq_id\n_pdbx_poly_seq_scheme.mon_id\nA 1 MET\nA 2 LYS\n';
 const fetcher=async url=>url.includes('/api/')?Response.json([{entryId,uniprotAccession:accession,uniprotSequence:'MK',uniprotStart:1,uniprotEnd:2,cifUrl:`https://alphafold.ebi.ac.uk/files/${entryId}-model_v6.cif`}]):new Response(cif);
 async function fixture(){
@@ -19,10 +21,10 @@ test('original A correspondence records after edit B, survives reload/archive an
  const {work,request,evidence}=await fixture(),event={id:'edit-B',revision:1,type:'edit',payload:{start:3,end:6,sequence:'CCC'}};work.state=applyAction(work.state,event);work.events.push(event);work.revision=1;
  const prior=globalThis.fetch;globalThis.fetch=()=>{throw Error('No network in local observation or replay');};
  try{
-  const observation=await recordStructureCorrespondence(work,request,async()=>{});assert.equal(observation.queryOrigin.revision,0);assert.equal(observation.observedRevision,1);assert.equal(observation.queryContext.protein,'MK');assert.equal(observation.mapping.status,'exact-sequence');assert.equal(observation.mapping.mapped[1].codon,'AAA');assert.equal(work.state.sequence,'ATGCCC');assert.deepEqual(observation.retrievalOrigin,evidence.origin);
+  const observation=await recordStructureCorrespondence(work,request,async()=>{});assert.equal(observation.queryOrigin.revision,0);assert.equal(observation.observedRevision,1);assert.equal(observation.queryContext.protein,'MK');assert.equal(observation.mapping.status,'exact-sequence');assert.equal(decodeStructureObservation(observation).mapping.mapped[1].codon,'AAA');assert.equal(work.state.sequence,'ATGCCC');assert.deepEqual(observation.retrievalOrigin,evidence.origin);
   assert.equal((await recordStructureCorrespondence(work,request,async()=>{})).id,observation.id);assert.equal(work.structureCorrespondences.length,1);
-  const reloaded=JSON.parse(JSON.stringify(work)),archive=await createProjectArchive(reloaded);await verifyProjectArchive(archive);assert.deepEqual(archive.archive.sections.results.structureCorrespondences[0],observation);
-  const cutoff={revision:1,at:Date.parse(observation.recordedAt)+1};assert.deepEqual(historicalStructureCorrespondences(reloaded.structureCorrespondences,cutoff),[observation]);assert.deepEqual(historicalStructureCorrespondences(reloaded.structureCorrespondences,{revision:1,at:observation.recordedAt}),[]);assert.deepEqual(historicalStructureCorrespondences(reloaded.structureCorrespondences,{revision:0,at:cutoff.at}),[]);
+const reloaded=JSON.parse(JSON.stringify(work)),archive=await createProjectArchive(reloaded);await verifyProjectArchive(archive);assert.deepEqual(archiveSupplement(archive,'structureCorrespondences')[0],observation);
+  const cutoff={revision:1,at:Date.parse(observation.recordedAt)+1};assert.deepEqual(historicalStructureCorrespondences(reloaded.structureCorrespondences,cutoff),[decodeStructureObservation(observation)]);assert.deepEqual(historicalStructureCorrespondences(reloaded.structureCorrespondences,{revision:1,at:observation.recordedAt}),[]);assert.deepEqual(historicalStructureCorrespondences(reloaded.structureCorrespondences,{revision:0,at:cutoff.at}),[]);
  }finally{globalThis.fetch=prior;}
 });
 test('source/artifact/alignment tampering and budgets reject without replacing saved evidence',async()=>{
@@ -41,6 +43,9 @@ test('failed concurrent observation persistence removes only its own entry',asyn
  const {work,request}=await fixture();let fail;const held=new Promise((_resolve,reject)=>fail=reject),first=recordStructureCorrespondence(work,request,()=>held);
  const other=structuredClone(request);other.query.input.codonSourceContext.transcript.id='second-declared-model';const successful=await recordStructureCorrespondence(work,other,async()=>{});fail(Error('first disk failure'));await assert.rejects(first,/first disk/);
  assert.deepEqual(work.structureCorrespondences.map(item=>item.id),[successful.id]);
+});
+test('simultaneous codec preparations append both distinct observations without stale-array overwrite',async()=>{
+ const {work,request}=await fixture(),second=structuredClone(request);second.query.input.codonSourceContext.transcript.id='second-simultaneous-model';const observations=await Promise.all([recordStructureCorrespondence(work,request,async()=>{}),recordStructureCorrespondence(work,second,async()=>{})]);assert.equal(work.structureCorrespondences.length,2);assert.deepEqual(new Set(work.structureCorrespondences.map(item=>item.id)),new Set(observations.map(item=>item.id)));
 });
 test('historical correspondence resolves exact original artifact rather than newest same accession',()=>{
  const evidence=[{id:'old-map',coordinateMapHash:'old-hash',record:{entryId},origin:{revision:0},recordedAt:'2026-01-01T00:00:00Z'},{id:'new-map',coordinateMapHash:'new-hash',record:{entryId},origin:{revision:1},recordedAt:'2026-01-01T00:00:02Z'}];

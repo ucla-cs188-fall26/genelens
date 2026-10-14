@@ -5,6 +5,7 @@ import { browseLocation } from './browsing.js';
 import { assembleImportedTranscripts, importedTranscriptFeatures } from './transcript-model.js';
 import {parseVcfImport} from './vcf-import.js';
 import {validateCompactVcfStructure} from './vcf-archive-validation.js';
+import {isLargeProjectArchive,assertArchiveBounds,validateArchiveSupplements,ARCHIVE_LIMITS} from './archive-format.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','vcf','project'];
 export const PROJECT_EVENT_TYPES = new Set(['browse','bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
@@ -23,9 +24,9 @@ function bounds(contig,start,end,options,line){
 }
 export function validateProjectBundle(bundle){
   if(!bundle||typeof bundle!=='object'||Array.isArray(bundle))fail('Expected a BioLens project object.');
-  safeJson(bundle);
-  validateCompactVcfStructure(bundle);
-  if(JSON.stringify(bundle).length>10_000_000)fail('Project exceeds the 10 MB import limit.');
+  if(isLargeProjectArchive(bundle)){assertArchiveBounds(bundle);validateArchiveSupplements(bundle);}else safeJson(bundle);
+  validateCompactVcfStructure(bundle,{nodeLimit:isLargeProjectArchive(bundle)?ARCHIVE_LIMITS.nodes:1_000_000});
+  if(!isLargeProjectArchive(bundle)&&JSON.stringify(bundle).length>10_000_000)fail('Project exceeds the 10 MB import limit.');
   if(bundle.format&&bundle.format!=='biolens-project')fail('Unrecognized project format.');
   const state=bundle.state||bundle.workspace?.state;
   if(!state||typeof state.sequence!=='string'||state.sequence.length>100000||!/^[ACGTRYSWKMBDHVN]*$/i.test(state.sequence))fail('Project sequence is missing, invalid, or exceeds 100,000 bases.');
@@ -78,10 +79,12 @@ export function validateProjectBundle(bundle){
   return structuredClone(bundle);
 }
 export function parseImport(text, options={}){
-  if(typeof text!=='string'||text.length>10_000_000)fail('Import must be text smaller than 10 MB.');
+  if(typeof text!=='string')fail('Import must be text.');
   const format=String(options.format||'').toLowerCase();
   if(!IMPORT_FORMATS.includes(format))fail('Unsupported import format.');
-  if(format==='project')return {format,project:validateProjectBundle(JSON.parse(text)),warnings:[]};
+  const bytes=new TextEncoder().encode(text).length;
+  if(bytes>(format==='project'?ARCHIVE_LIMITS.bytes:10_000_000))fail(format==='project'?'Project exceeds the 32 MB UTF8 limit.':'Import must be text smaller than 10 MB.');
+  if(format==='project'){const project=JSON.parse(text);if(bytes>10_000_000&&!isLargeProjectArchive(project))fail('Legacy project exceeds the 10 MB UTF8 limit.');return {format,project:validateProjectBundle(project),warnings:[]};}
   if(format==='vcf')return parseVcfImport(text,options);
   const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);
   if(format==='fasta'){

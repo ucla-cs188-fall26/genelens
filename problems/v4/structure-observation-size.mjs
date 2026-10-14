@@ -1,0 +1,16 @@
+// Diagnostic-only declared simulation. This script never modifies production budgets.
+import {initialState,applyAction} from '../../shared/model.js';
+import {transcriptContext} from '../../shared/transcript-consequences.js';
+import {captureStructureQuery} from '../../shared/structure-observation.js';
+import {retrieveStructureEvidence} from '../../server/structure-evidence.js';
+import {recordStructureCorrespondence} from '../../server/structure-correspondence.js';
+import {verifyStructureObservation} from '../../shared/structure-observation-codec.js';
+const n=3000,accession='Q8N158',entryId=`AF-${accession}-F1`;
+let cif='data_declared_size_simulation\nloop_\n_pdbx_poly_seq_scheme.asym_id\n_pdbx_poly_seq_scheme.seq_id\n_pdbx_poly_seq_scheme.mon_id\n';for(let i=1;i<=n;i++)cif+=`A ${i} MET\n`;
+cif+='loop_\n'+['id','label_atom_id','type_symbol','label_alt_id','label_comp_id','label_asym_id','label_entity_id','label_seq_id','auth_asym_id','auth_seq_id','pdbx_PDB_ins_code','Cartn_x','Cartn_y','Cartn_z','occupancy','pdbx_PDB_model_num'].map(key=>'_atom_site.'+key).join('\n')+'\n';let atom=1;for(let i=1;i<=n;i++)for(const name of ['N','CA','C','O'])cif+=`${atom++} ${name} ${name==='N'?'N':name==='O'?'O':'C'} . MET A 1 ${i} A ${i} . ${i} 0 0 1 1\n`;
+const state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'declared',start:0,sequence:'ATG'.repeat(n),source:'SIMULATED',tracks:[]}}),work={id:'diagnostic-only',initial:state,state,events:[],revision:0},context=transcriptContext(state,{id:'declared-model',genome:'custom',chrom:'declared',strand:'+',exons:[{start:0,end:n*3}],cdsStart:0,cdsEnd:n*3}),query=captureStructureQuery(work,context);
+const fetcher=async url=>url.includes('/api/')?Response.json([{entryId,uniprotAccession:accession,uniprotSequence:'M'.repeat(n),uniprotStart:1,uniprotEnd:n,cifUrl:`https://alphafold.ebi.ac.uk/files/${entryId}-model_v6.cif`}]):new Response(cif),{evidence}=await retrieveStructureEvidence(work,{accession,entryId},async()=>{},fetcher);
+let defaultRefusal;try{await recordStructureCorrespondence(work,{query,evidenceId:evidence.id,coordinateMapHash:evidence.coordinateMapHash},async()=>{});}catch(error){defaultRefusal=error.message;}
+const observation=await recordStructureCorrespondence(work,{query,evidenceId:evidence.id,coordinateMapHash:evidence.coordinateMapHash},async()=>{},{maxBytes:32_000_000,maxTotalBytes:32_000_000}),bytes=value=>Buffer.byteLength(JSON.stringify(value));
+const decoded=await verifyStructureObservation(observation);
+console.log(JSON.stringify({scope:'Diagnostic-only simulated3000residue/12000atom fixture; local exact mapping, no network or policy mutation.',productionAccepted:!defaultRefusal,defaultRefusal,schema:observation.schema,mapBytes:bytes(evidence.coordinateMap),observationBytes:bytes(observation),decodedObservationBytes:bytes(decoded),queryBytes:bytes(observation.query),queryContextBytes:bytes(observation.queryContext),queryResiduesBytes:bytes(observation.queryContext.residues),mappedBytes:bytes(observation.mapping.mapped),coordinateAvailabilityBytes:bytes(observation.mapping.coordinates),availabilityPositionsBytes:bytes(observation.mapping.coordinates.positions),perMappedCoordinatesBytes:bytes(observation.mapping.mapped.map(item=>item.coordinates))},null,2));

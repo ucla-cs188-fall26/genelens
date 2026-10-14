@@ -1,20 +1,20 @@
 import {vcfSourceText,verifyVcfSourceDataset} from './vcf-source-dataset.js';
 import {parseVcfImport} from './vcf-import.js';
 
-function sourceTracks(value){
- const tracks=[],pending=[[value,0]];let nodes=0;
- while(pending.length){
-  const [item,depth]=pending.pop();
-  if(++nodes>1_000_000||depth>48)throw Error('Compact-source archive exceeds its object budget.');
-  if(!item||typeof item!=='object')continue;
+function sourceTracks(value,nodeLimit){
+ const tracks=[];let nodes=0;
+ function visit(item,depth){
+  if(!item||typeof item!=='object')return;
+  if(++nodes>nodeLimit||depth>48)throw Error('Compact-source archive exceeds its object budget.');
   if(Object.hasOwn(item,'vcfDataset')&&item.vcfDataset!=null)tracks.push(item);
-  for(const child of Object.values(item))if(child&&typeof child==='object')pending.push([child,depth+1]);
+  for(const child of Array.isArray(item)?item:Object.values(item))visit(child,depth+1);
  }
+ visit(value,0);
  return tracks;
 }
 
-export function validateCompactVcfStructure(value){
- const tracks=sourceTracks(value);
+export function validateCompactVcfStructure(value,{nodeLimit=1_000_000}={}){
+ const tracks=sourceTracks(value,nodeLimit);
  for(const track of tracks){
   vcfSourceText(track.vcfDataset);
   if(track.assembly!==track.vcfDataset.options.assembly||track.sourceVersion!==track.vcfDataset.sourceSha256)throw Error('Compact VCF track/source identity disagrees.');
@@ -23,8 +23,8 @@ export function validateCompactVcfStructure(value){
 }
 
 /** Local parsing only; never fetch reference data or execute scientific jobs. */
-export async function verifyCompactVcfSources(value){
- const tracks=validateCompactVcfStructure(value),checked=new Set();
+export async function verifyCompactVcfSources(value,options){
+ const tracks=validateCompactVcfStructure(value,options),checked=new Set();
  for(const track of tracks){
   const dataset=track.vcfDataset,identity=JSON.stringify(dataset);
   if(checked.has(identity))continue;

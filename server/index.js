@@ -37,6 +37,8 @@ import {
 import { validateProjectBundle } from "../shared/import-format.js";
 import { prepareImportedTracks } from './import-tracks.js';
 import { verifyProjectArchive } from "../shared/project-archive.js";
+import {archiveSupplement} from '../shared/archive-format.js';
+import {projectImportBody} from './project-import-body.js';
 import { discoverGuides, primerCandidates } from "./optimization.js";
 import {
   startTraining,
@@ -99,6 +101,8 @@ const app = express(),
 const port = Number(process.env.PORT || 3001),
   host = process.env.HOST || "127.0.0.1";
 app.disable("x-powered-by");
+// Larger bodies are authorized and parsed only on the project-import endpoint.
+app.use(projectImportBody(authorize));
 app.use(express.json({ limit: "12mb" }));
 const allowedOrigin = (origin) =>
   !origin ||
@@ -556,7 +560,8 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   w.state = imported; w.revision = w.events.length; w.importedFrom = { project: source.id, revision: source.revision, importedAt: Date.now() };
   // Inert provenance only: do not restore executable policies, jobs, or reservations.
   if (bundle.archive) w.archivedSnapshots = structuredClone(bundle.archive);
-  if(Array.isArray(source.structureEvidence)&&source.structureEvidence.length<=32&&Buffer.byteLength(JSON.stringify(source.structureEvidence))<=8_000_000)w.structureEvidence=structuredClone(source.structureEvidence);
+  const structures=archiveSupplement(bundle,'structureEvidence');
+  if(Array.isArray(structures)&&structures.length<=32&&Buffer.byteLength(JSON.stringify(structures))<=8_000_000)w.structureEvidence=structuredClone(structures);
   await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {

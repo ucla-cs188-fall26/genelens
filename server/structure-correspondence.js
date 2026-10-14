@@ -3,10 +3,11 @@ import {boundedOptimizationInvocation} from '../shared/optimization-invocation.j
 import {verifyOptimizationInvocation} from './optimization-invocation.js';
 import {transcriptContext} from '../shared/transcript-consequences.js';
 import {structureResidueMapping} from '../shared/protein-context.js';
+import {encodeStructureObservation} from '../shared/structure-observation-codec.js';
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const reject=message=>{throw Object.assign(Error(message),{status:400});};
 /** No network, provider submission or current-source rebinding. */
-export async function recordStructureCorrespondence(workspace,request,persist,{maxBytes=2_000_000,maxTotalBytes=4_000_000,maxRecords=32}={}){
+export async function recordStructureCorrespondence(workspace,request,persist,{maxBytes=3_000_000,maxTotalBytes=8_000_000,maxRecords=32}={}){
  let query;try{query=boundedOptimizationInvocation(request?.query);}catch(error){reject(error.message);}
  if(!query||typeof query!=='object'||Array.isArray(query)||query.schema!=='biolens-structure-query/1'||!query.input||typeof query.input!=='object'||Array.isArray(query.input)||!query.input.codonSourceContext)reject('Missing original structure query.');
  const invocation=verifyOptimizationInvocation(workspace,query.invocation,{kind:'codon',input:query.input});
@@ -25,8 +26,9 @@ export async function recordStructureCorrespondence(workspace,request,persist,{m
  const mapping=structureResidueMapping({...evidence.record,coordinateMap:evidence.coordinateMap},context,{alignment});
  const validationScope={workingConstruct:'Original DNA, stable mapping and identity verified against authoritative workspace history.',transcript:'Declared transcript annotation model; source biological annotation truth is not independently verified.',referenceFlanks:source.referenceSegments.length?'Declared literal reference context and source version, not independently verified beyond the stored construct baseline.':'No external reference flanks used.',referenceFlanksHash:hash(source.referenceSegments),sourceVersion:source.source.sourceVersion};
  const snapshot={schema:'biolens-structure-correspondence/1',verification:'authoritative-query-and-coordinate-evidence',validationScope,query:{...query,invocation,alignment},queryContext:context,entryId:evidence.record.entryId,evidenceId:evidence.id,coordinateMapHash:evidence.coordinateMapHash,mapping,retrievalOrigin:evidence.origin,queryOrigin:{workspaceId:workspace.id,revision:invocation.workspaceRevision,eventCount:invocation.eventCount,headEventId:invocation.headEventId}};
- const id=hash(snapshot),existing=workspace.structureCorrespondences||[];const previous=existing.find(item=>item.id===id);if(previous)return previous;
- const observation={...snapshot,id,recordedAt:new Date().toISOString(),observedRevision:workspace.revision};
+ const id=hash(snapshot);
+ const observation=await encodeStructureObservation({...snapshot,id,recordedAt:new Date().toISOString(),observedRevision:workspace.revision});
+ const existing=workspace.structureCorrespondences||[];const previous=existing.find(item=>item.id===id);if(previous)return previous;
  const size=value=>Buffer.byteLength(JSON.stringify(value));
  if(size(observation)>maxBytes||size(existing)+size(observation)>maxTotalBytes||existing.length>=maxRecords)throw Object.assign(Error('Structure correspondence storage budget exceeded; existing evidence and explicit export remain available.'),{status:413});
  workspace.structureCorrespondences=[...existing,observation];try{await persist();}catch(error){workspace.structureCorrespondences=(workspace.structureCorrespondences||[]).filter(record=>record.id!==observation.id);throw error;}return observation;

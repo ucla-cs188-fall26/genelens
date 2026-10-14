@@ -4,6 +4,7 @@ import {observeProviderReplay} from '../server/provider-replay.js';
 import {historicalProviderJobs,historicalStructureEvidence} from '../shared/provider-replay.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
 import {validateProjectBundle} from '../shared/import-format.js';
+import {archiveSupplement} from '../shared/archive-format.js';
 import {initialState} from '../shared/model.js';
 const fixture=()=>({workspace:{id:'w',revision:2},job:{id:'job',input:{name:'original',sequences:[{protein:{sequence:'MPEPTIDE'}}]},inputHash:'immutable-hash',createdAt:10,status:'submitting'}});
 test('historical provider state requires both revision and observation time; never spreads later output',()=>{
@@ -53,7 +54,7 @@ test('coherent archive roundtrip retains provider snapshots as inert imported pr
   const bundle=JSON.parse(JSON.stringify(await createProjectArchive(workspace)));assert.equal(await verifyProjectArchive(bundle),true);validateProjectBundle(bundle);
   // Matches import's inert archivedSnapshots path, not executable job lists.
   const imported={archivedSnapshots:bundle.archive};assert.equal(imported.alphafoldJobs,undefined);
-  const stored=imported.archivedSnapshots.sections.results.providerJobs.alphafoldJobs;
+  const stored=archiveSupplement(imported.archivedSnapshots,'alphafoldJobs');
   assert.equal(historicalProviderJobs(stored,{revision:0,at:15})[0].status,'submitting');assert.deepEqual(historicalProviderJobs(stored,{revision:0,at:21})[0].results,{answer:42});assert.equal(bundle.archive.replay.executeScientificRequests,false);
 });
 test('equal-millisecond observations and negative cutoffs cannot establish historical ordering',()=>{
