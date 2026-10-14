@@ -209,7 +209,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   async function annotateMotif(item){
     const captured=result;
     try {
-      const provenance=await createAnnotationProvenance({engine:captured.motifs.engine,collection:captured.motifs.collection.id,version:captured.motifs.collection.version,motifId:item.name||item.id,type:item.type,strand:item.strand,score:item.score,background:captured.motifs.background,thresholdPolicy:captured.motifs.thresholdPolicy,source:captured.source});
+      const provenance=await createAnnotationProvenance({engine:captured.motifs.engine,collection:captured.motifs.collection.id,version:captured.motifs.collection.version,motifId:item.name||item.id,profileVersion:item.profileVersion,profileSource:item.source,type:item.type,strand:item.strand,score:item.score,pValue:item.pValue,adjustedPValue:item.adjustedPValue,strandScores:item.strandScores,statisticalScope:captured.motifs.statisticalScope,scope:captured.motifs.scope,significance:captured.motifs.significance,background:captured.motifs.background,thresholdPolicy:captured.motifs.thresholdPolicy,source:captured.source});
       if(latestResult.current!==captured)return;
       await onAnnotate?.({...item,...(domain==='reference'?{domain,assembly:state.genome,contig:state.chrom,start:state.start+item.start,end:state.start+item.end}:{}),provenance});
     }catch(error){setImportError(error.message);}
