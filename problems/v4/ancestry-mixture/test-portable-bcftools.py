@@ -59,17 +59,47 @@ class PortableSafety(unittest.TestCase):
   with self.assertRaises(TimeoutError):m.bounded_smoke([sys.executable,'-B','-c','import time; time.sleep(2)'],env,time.monotonic()+.05)
  def test_prior_receipts_carry_budget_and_reject_tampering_or_reset(self):
   values=[{'schema':'biolens-portable-bcftools-acquisition/1','status':'rejected','requests':1,'compressedBytes':0,'extractedBytes':0,'error':'Package redirects forbidden; no automatic fallback','elapsedSeconds':.76},{'cumulativeRequestsIncludingFailedAcquire':2,'compressedBytes':0,'extractedBytes':0,'status':302,'elapsedSeconds':.59},{'schema':'biolens-portable-bcftools-acquisition/2','status':'rejected','requests':3,'currentAttemptRequests':1,'compressedBytes':1698751,'extractedBytes':0,'error':"'NoneType' object has no attribute 'raw'",'elapsedSeconds':1.85,'packages':[{'name':'bcftools','version':'1.24-1','bytes':1698751,'sha256Expected':m.CACHED_PACKAGE['sha256'],'headers':{'Content-Length':'1698751'}}]}]
+  rows=json.loads(pathlib.Path(__file__).with_name('portable-bcftools-plan.json').read_text())['packages'];packages=[{'name':row[0],'version':row[1],'sha256Expected':row[2],'sha256Actual':row[2],'bytes':1} for row in rows];packages[0]['bytes']=24423936-33
+  values.append({'schema':'biolens-portable-bcftools-acquisition/3','status':'rejected','requests':36,'currentAttemptRequests':33,'compressedBytes':24423936,'extractedBytes':69479121,'error':'Archive links/devices/unknown types are forbidden','elapsedSeconds':56.97,'packages':packages})
   def fixtures(values):
    raw={str(index):json.dumps(value).encode() for index,value in enumerate(values)}
-   receipts=[{'kind':kind,'path':str(index),'sha256':hashlib.sha256(raw[str(index)]).hexdigest()} for index,kind in enumerate(('acquisition','metadata-only','acquisition-v2'))]
+   receipts=[{'kind':kind,'path':str(index),'sha256':hashlib.sha256(raw[str(index)]).hexdigest()} for index,kind in enumerate(('acquisition','metadata-only','acquisition-v2','acquisition-v3'))]
    return receipts,raw
-  receipts,raw=fixtures(values);result=m.verify_prior_receipts(receipts,lambda path:raw[path]);self.assertEqual(result['requests'],3);self.assertEqual(result['compressedBytes'],1698751);self.assertEqual(result['extractedBytes'],0);self.assertEqual([item['elapsedSeconds'] for item in result['receiptEvidence']],[.76,.59,1.85])
+  receipts,raw=fixtures(values);result=m.verify_prior_receipts(receipts,lambda path:raw[path]);self.assertEqual(result['requests'],36);self.assertEqual(result['compressedBytes'],24423936);self.assertEqual(result['extractedBytes'],69479121);self.assertEqual([item['elapsedSeconds'] for item in result['receiptEvidence']],[.76,.59,1.85,56.97])
   with self.assertRaisesRegex(ValueError,'SHA256'):m.verify_prior_receipts(receipts,lambda path:raw[path]+b' ')
   with self.assertRaises(FileNotFoundError):m.verify_prior_receipts(receipts,lambda path:(_ for _ in ()).throw(FileNotFoundError(path)))
-  with self.assertRaisesRegex(ValueError,'All three prior'):m.verify_prior_receipts(receipts[:1],lambda path:raw[path])
+  with self.assertRaisesRegex(ValueError,'All four prior'):m.verify_prior_receipts(receipts[:1],lambda path:raw[path])
   for index,field,value in [(0,'requests',0),(0,'compressedBytes',1),(1,'cumulativeRequestsIncludingFailedAcquire',1),(1,'status',200),(0,'elapsedSeconds',float('nan'))]:
    bad=json.loads(json.dumps(values));bad[index][field]=value;proof,data=fixtures(bad)
    with self.subTest(field=field),self.assertRaises(ValueError):m.verify_prior_receipts(proof,lambda path:data[path])
+ def test_direct_hardlink_becomes_distinct_regular_copy_with_exact_hash_and_budget(self):
+  with tempfile.TemporaryDirectory() as temp:
+   root=pathlib.Path(temp);path=root/'valid.tar';namespace=root/'namespace';data=b'declared alias fixture'
+   with tarfile.open(path,'w') as archive:
+    alias=tarfile.TarInfo('mingw64/bin/alias.exe');alias.type=tarfile.LNKTYPE;alias.linkname='mingw64/bin/original.exe';archive.addfile(alias)
+    item=tarfile.TarInfo('mingw64/bin/original.exe');item.size=len(data);archive.addfile(item,io.BytesIO(data))
+   members,total=m.inspect_package(path,shutil.which('tar'),namespace,time.monotonic()+5);self.assertEqual(total,len(data)*2);self.assertEqual(m.package_copy_cost(members),len(data)*4);self.assertFalse(namespace.exists())
+   report={'extractedBytes':69};files=m.extract_package(path,shutil.which('tar'),namespace,time.monotonic()+5,members,report);self.assertEqual(report['extractedBytes'],69+len(data)*2)
+   alias=next(item for item in files if item['originalType']=='hardlink');self.assertEqual(alias['originalTarget'],'mingw64/bin/original.exe');self.assertEqual(alias['sha256'],hashlib.sha256(data).hexdigest());self.assertEqual(alias['bytes'],len(data));self.assertEqual(alias['materialization'],'regular-byte-copy')
+   original=namespace/'mingw64/bin/original.exe';copy=namespace/'mingw64/bin/alias.exe';self.assertEqual(copy.read_bytes(),data);self.assertFalse(copy.is_symlink());self.assertNotEqual(original.stat().st_ino,copy.stat().st_ino)
+   runtime=root/'runtime';runtime.mkdir();m.merge_runtime(namespace,runtime,files,report);self.assertEqual(report['extractedBytes'],69+len(data)*4)
+ def test_bad_hardlink_targets_and_casefold_duplicates_preflight_write_nothing(self):
+  for problem in ('missing','chain','cycle','escape','absolute','symlink','directory','case-target','case-duplicate'):
+   with self.subTest(problem=problem),tempfile.TemporaryDirectory() as temp:
+    root=pathlib.Path(temp);path=root/'bad.tar';namespace=root/'namespace'
+    with tarfile.open(path,'w') as archive:
+     regular=tarfile.TarInfo('mingw64/original');regular.size=1;archive.addfile(regular,io.BytesIO(b'x'))
+     alias=tarfile.TarInfo('mingw64/alias');alias.type=tarfile.LNKTYPE;alias.linkname={'missing':'mingw64/missing','escape':'../outside','absolute':'/outside','case-target':'mingw64/ORIGINAL'}.get(problem,'mingw64/target');archive.addfile(alias)
+     if problem in ('chain','cycle','symlink','directory'):
+      target=tarfile.TarInfo('mingw64/target');target.type=tarfile.DIRTYPE if problem=='directory' else tarfile.SYMTYPE if problem=='symlink' else tarfile.LNKTYPE;target.linkname='mingw64/alias' if problem=='cycle' else 'mingw64/original';archive.addfile(target)
+     if problem=='case-duplicate':
+      second=tarfile.TarInfo('mingw64/ORIGINAL');second.size=1;archive.addfile(second,io.BytesIO(b'y'))
+    with self.assertRaises(ValueError):m.inspect_package(path,shutil.which('tar'),namespace,time.monotonic()+5)
+    self.assertFalse(namespace.exists())
+ def test_actual_copy_budget_refuses_before_bytes_are_written(self):
+  output=io.BytesIO();report={'extractedBytes':m.LIMITS['extractedBytes']-1}
+  with self.assertRaisesRegex(ValueError,'budget'):m.charge_write(output,b'xx',report)
+  self.assertEqual(output.getvalue(),b'');self.assertEqual(report['extractedBytes'],m.LIMITS['extractedBytes']-1)
  def test_real_local_http_eof_chunked_incomplete_badlength_deadline_and_hash(self):
   class Handler(http.server.BaseHTTPRequestHandler):
    def log_message(self,*_args):pass

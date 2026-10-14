@@ -1,11 +1,14 @@
 """Pinned portable acquisition. Never install packages or open genotype data."""
 import argparse,hashlib,http.client,io,json,os,pathlib,queue,re,shutil,subprocess,tarfile,threading,time,urllib.parse,urllib.request
 
-DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/portable-bcftools-1.24-v3')
+DESTINATION=pathlib.Path('D:/BioLens-Verification-Archive/portable-bcftools-1.24-v4')
 PREFIX='https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-'
 LIMITS={'compressedBytes':100_000_000,'extractedBytes':400_000_000,'httpRequests':50,'seconds':900}
 PRIOR_RECEIPTS=[{'kind':'acquisition','path':'D:/BioLens-Verification-Archive/portable-bcftools-1.24-v1/acquisition-report.json','sha256':'44d3b1d5905d6e293b155da7b5eb32c7996e7e4e1ba9a666cb4d814947635acf'},{'kind':'metadata-only','path':'D:/BioLens-Verification-Archive/portable-bcftools-1.24-v1/redirect-metadata-only.json','sha256':'8d437aae17dc99a591408325299cf9d04740c51acbbc3d1ea6be1875a8418065'}]
 PRIOR_RECEIPTS.append({'kind':'acquisition-v2','path':'D:/BioLens-Verification-Archive/portable-bcftools-1.24-v2/acquisition-report.json','sha256':'0317cf95c3a1b47de3cc46805c9060a6f7c118cb3464bdeba867731612a445d3'})
+PRIOR_RECEIPTS.append({'kind':'acquisition-v3','path':'D:/BioLens-Verification-Archive/portable-bcftools-1.24-v3/acquisition-report.json','sha256':'ce0c0dec9508e5efabfff364d6c9b17abaa70954c6ddcfd6cea392f1b9746480'})
+CACHE_DIRECTORY='D:/BioLens-Verification-Archive/portable-bcftools-1.24-v3/packages'
+MEMBER_CENSUS={'path':'D:/BioLens-Verification-Archive/portable-bcftools-1.24-v3/member-census.json','sha256':'fa732363c0be68c8b6652b6da28a5d964dc01495ff27a867b4301ededa391049'}
 CACHED_PACKAGE={'name':'bcftools','version':'1.24-1','path':'D:/BioLens-Verification-Archive/portable-bcftools-1.24-v2/packages/bcftools-1.24-1.pkg.tar.zst','bytes':1698751,'sha256':'030eada2a6e7fd519d224649331ce9090ee6ea596c52c8111747122f719b4166'}
 
 def sha(path):
@@ -24,11 +27,12 @@ def safe_target(root,name):
 
 def validate_member(member,root):
  target=safe_target(root,member.name)
- if not(member.isfile() or member.isdir()) or member.size<0:raise ValueError('Archive links/devices/unknown types are forbidden')
+ if not(member.isfile() or member.isdir() or member.islnk()) or member.size<0:raise ValueError('Archive symlinks/devices/unknown types are forbidden')
+ if member.islnk():safe_target(root,member.linkname)
  return target
 
 def validate_plan(plan):
- if plan.get('schema')!='biolens-portable-bcftools-acquisition-plan/3' or plan.get('limits')!=LIMITS or plan.get('urlPrefix')!=PREFIX or plan.get('urlSuffix')!='-any.pkg.tar.zst' or plan.get('priorReceipts')!=PRIOR_RECEIPTS or plan.get('cachedPackage')!=CACHED_PACKAGE or plan.get('originAuthority')!='https://www.msys2.org/docs/mirrors/':raise ValueError('Unsupported acquisition plan')
+ if plan.get('schema')!='biolens-portable-bcftools-acquisition-plan/4' or plan.get('limits')!=LIMITS or plan.get('urlPrefix')!=PREFIX or plan.get('urlSuffix')!='-any.pkg.tar.zst' or plan.get('priorReceipts')!=PRIOR_RECEIPTS or plan.get('cachedPackage')!=CACHED_PACKAGE or plan.get('cachedPackagesDirectory')!=CACHE_DIRECTORY or plan.get('memberCensus')!=MEMBER_CENSUS or plan.get('hardlinkPolicy')!='direct-same-package-regular-byte-copy/1' or plan.get('originAuthority')!='https://www.msys2.org/docs/mirrors/':raise ValueError('Unsupported acquisition plan')
  rows=plan.get('packages');names=set()
  if not isinstance(rows,list) or len(rows)!=34:raise ValueError('Expected pinned complete 34-package closure')
  for row in rows:
@@ -44,7 +48,7 @@ def validate_plan(plan):
 
 def verify_prior_receipts(receipts,read=None):
  result={'requests':0,'compressedBytes':0,'extractedBytes':0,'receiptEvidence':[]}
- if len(receipts)!=3 or [item['kind'] for item in receipts]!=['acquisition','metadata-only','acquisition-v2']:raise ValueError('All three prior receipts required')
+ if len(receipts)!=4 or [item['kind'] for item in receipts]!=['acquisition','metadata-only','acquisition-v2','acquisition-v3']:raise ValueError('All four prior receipts required')
  for item in receipts:
   if read is None:
    with open(item['path'],'rb') as stream:raw=stream.read(1_000_001)
@@ -55,15 +59,27 @@ def verify_prior_receipts(receipts,read=None):
    if value.get('schema')!='biolens-portable-bcftools-acquisition/1' or value.get('status')!='rejected' or value.get('requests')!=1 or value.get('compressedBytes')!=0 or value.get('extractedBytes')!=0 or value.get('error')!='Package redirects forbidden; no automatic fallback':raise ValueError('Unexpected prior acquisition receipt')
   elif item['kind']=='metadata-only':
    if value.get('cumulativeRequestsIncludingFailedAcquire')!=2 or value.get('compressedBytes')!=0 or value.get('extractedBytes')!=0 or value.get('status')!=302:raise ValueError('Unexpected prior metadata receipt')
-  else:
+  elif item['kind']=='acquisition-v2':
    if value.get('schema')!='biolens-portable-bcftools-acquisition/2' or value.get('status')!='rejected' or value.get('requests')!=3 or value.get('currentAttemptRequests')!=1 or value.get('compressedBytes')!=CACHED_PACKAGE['bytes'] or value.get('extractedBytes')!=0 or value.get('error')!="'NoneType' object has no attribute 'raw'":raise ValueError('Unexpected prior v2 receipt')
    packages=value.get('packages',[])
    if len(packages)!=1 or packages[0].get('name')!='bcftools' or packages[0].get('version')!='1.24-1' or packages[0].get('bytes')!=CACHED_PACKAGE['bytes'] or packages[0].get('sha256Expected')!=CACHED_PACKAGE['sha256'] or packages[0].get('headers',{}).get('Content-Length')!=str(CACHED_PACKAGE['bytes']):raise ValueError('Prior cached package receipt disagrees')
    result['compressedBytes']=CACHED_PACKAGE['bytes'];result['cachedPackageHeaders']=packages[0]['headers']
+  else:
+   if value.get('schema')!='biolens-portable-bcftools-acquisition/3' or value.get('status')!='rejected' or value.get('requests')!=36 or value.get('currentAttemptRequests')!=33 or value.get('compressedBytes')!=24423936 or value.get('extractedBytes')!=69479121 or value.get('error')!='Archive links/devices/unknown types are forbidden':raise ValueError('Unexpected prior v3 receipt')
+   packages=value.get('packages',[])
+   if len(packages)!=34 or len({package.get('name') for package in packages})!=34 or any(package.get('sha256Actual')!=package.get('sha256Expected') for package in packages) or sum(package.get('bytes',-1) for package in packages)!=24423936:raise ValueError('Incomplete verified package cache receipt')
+   result.update({'requests':35,'compressedBytes':24423936,'extractedBytes':69479121,'cachedPackageRecords':[{key:package.get(key) for key in ('name','version','url','bytes','sha256Expected','sha256Actual','headers')} for package in packages]})
   elapsed=value.get('elapsedSeconds')
   if not isinstance(elapsed,(int,float)) or not 0<=elapsed<900:raise ValueError('Invalid prior elapsed evidence')
   result['requests']+=1;result['receiptEvidence'].append({**item,'elapsedSeconds':elapsed})
  return result
+
+def verify_census():
+ with open(MEMBER_CENSUS['path'],'rb') as stream:raw=stream.read(1_000_001)
+ if len(raw)>1_000_000 or hashlib.sha256(raw).hexdigest()!=MEMBER_CENSUS['sha256']:raise ValueError('Member census checksum mismatch')
+ value=json.loads(raw)
+ if value.get('allPackageHashesVerified') is not True or value.get('networkRequests')!=0 or value.get('globalRequestsUnchanged')!=36 or len(value.get('packages',[]))!=34:raise ValueError('Invalid member census evidence')
+ return MEMBER_CENSUS
 
 def copy_http_body(response,output,report,entry,deadline):
  length=response.headers.get('Content-Length');encoding=response.headers.get('Transfer-Encoding')
@@ -145,16 +161,39 @@ def inspect_package(package,tar_executable,namespace,deadline):
    if identity in seen or len(seen)>=100_000:raise ValueError('Duplicate or excessive tar members')
    seen.add(identity);total+=member.size
    if total>LIMITS['extractedBytes']:raise ValueError('Extracted package budget exceeded')
-   records.append((member.name,member.size,member.type))
+   records.append((member.name,member.size,member.type,member.linkname))
+ by_name={record[0]:record for record in records}
+ for name,size,kind,target in records:
+  if kind==tarfile.LNKTYPE:
+   regular=by_name.get(target)
+   if size!=0 or not regular or regular[2] not in (tarfile.REGTYPE,tarfile.AREGTYPE):raise ValueError('Hardlink must directly identify one same-package regular member')
+   total+=regular[1]
+   if total>LIMITS['extractedBytes']:raise ValueError('Hardlink byte-copy budget exceeded')
  return records,total
 
-def extract_package(package,tar_executable,namespace,deadline,expected):
+def charge_write(output,chunk,report):
+ if report is not None and report['extractedBytes']+len(chunk)>LIMITS['extractedBytes']:raise ValueError('Actual extracted byte budget exceeded')
+ output.write(chunk)
+ if report is not None:report['extractedBytes']+=len(chunk)
+
+def package_copy_cost(records):
+ sizes={name:size for name,size,kind,_target in records if kind in (tarfile.REGTYPE,tarfile.AREGTYPE)}
+ namespace=0;runtime=0
+ for name,size,kind,target in records:
+  if kind==tarfile.DIRTYPE:continue
+  count=sizes[target] if kind==tarfile.LNKTYPE else size
+  namespace+=count
+  if name.startswith('mingw64/'):runtime+=count
+ return namespace+runtime
+
+def extract_package(package,tar_executable,namespace,deadline,expected,report=None):
  namespace.mkdir();records=[];files=[]
  for archive in package_members(package,tar_executable,deadline):
   for member in archive:
-   target=validate_member(member,namespace);records.append((member.name,member.size,member.type))
+   target=validate_member(member,namespace);records.append((member.name,member.size,member.type,member.linkname))
    if records[-1]!=expected[len(records)-1]:raise ValueError('Archive changed after path preflight')
    if member.isdir():target.mkdir(parents=True,exist_ok=True);continue
+   if member.islnk():continue
    target.parent.mkdir(parents=True,exist_ok=True)
    with archive.extractfile(member) as source,open(target,'xb') as output:
     remaining=member.size
@@ -162,9 +201,24 @@ def extract_package(package,tar_executable,namespace,deadline,expected):
      if time.monotonic()>deadline:raise TimeoutError('Acquisition elapsed budget exceeded')
      chunk=source.read(min(65536,remaining))
      if not chunk:raise ValueError('Truncated archive member')
-     output.write(chunk);remaining-=len(chunk)
-   files.append({'path':member.name,'bytes':member.size,'sha256':sha(target)})
+     charge_write(output,chunk,report);remaining-=len(chunk)
+   files.append({'path':member.name,'bytes':member.size,'sha256':sha(target),'originalType':'regular'})
  if records!=expected:raise ValueError('Archive member list changed after preflight')
+ regular_files={item['path']:item for item in files}
+ for name,_size,kind,linkname in expected:
+  if kind!=tarfile.LNKTYPE:continue
+  original=regular_files.get(linkname)
+  if original is None:raise ValueError('Hardlink does not identify extracted regular file')
+  source=safe_target(namespace,linkname);target=safe_target(namespace,name)
+  if time.monotonic()>deadline:raise TimeoutError('Hardlink copy deadline exceeded')
+  if sha(source)!=original['sha256']:raise ValueError('Regular hardlink source changed')
+  target.parent.mkdir(parents=True,exist_ok=True)
+  with open(source,'rb') as incoming,open(target,'xb') as outgoing:
+   for chunk in iter(lambda:incoming.read(65536),b''):
+    if time.monotonic()>deadline:raise TimeoutError('Hardlink copy deadline exceeded')
+    charge_write(outgoing,chunk,report)
+  if sha(target)!=original['sha256']:raise ValueError('Hardlink byte-copy checksum mismatch')
+  files.append({'path':name,'bytes':original['bytes'],'sha256':original['sha256'],'originalType':'hardlink','originalTarget':linkname,'materialization':'regular-byte-copy'})
  return files
 
 def merge_runtime(namespace,runtime,files,report=None):
@@ -174,11 +228,10 @@ def merge_runtime(namespace,runtime,files,report=None):
   if target.exists():
    if not target.is_file() or sha(target)!=record['sha256']:raise ValueError('Conflicting runtime package file')
    continue
-  if report is not None:
-   if report['extractedBytes']+record['bytes']>LIMITS['extractedBytes']:raise ValueError('Namespace plus runtime extracted byte budget exceeded')
-   report['extractedBytes']+=record['bytes']
+  if report is not None and report['extractedBytes']+record['bytes']>LIMITS['extractedBytes']:raise ValueError('Namespace plus runtime extracted byte budget exceeded')
   target.parent.mkdir(parents=True,exist_ok=True)
-  with open(source,'rb') as incoming,open(target,'xb') as outgoing:shutil.copyfileobj(incoming,outgoing,65536)
+  with open(source,'rb') as incoming,open(target,'xb') as outgoing:
+   for chunk in iter(lambda:incoming.read(65536),b''):charge_write(outgoing,chunk,report)
 
 def bounded_smoke(command,env,deadline,cap=1_000_000):
  process=subprocess.Popen(command,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE);items=queue.Queue(maxsize=4);output={'stdout':bytearray(),'stderr':bytearray()};finished=set();total=0
@@ -209,38 +262,38 @@ def acquire(plan_path,destination=DESTINATION):
  rows=validate_plan(json.loads(plan_path.read_text('utf8')))
  if destination!=DESTINATION or not destination.parent.is_dir() or destination.exists():raise ValueError('Exact new isolated destination required; never overwrite')
  prior=verify_prior_receipts(PRIOR_RECEIPTS)
- cached=pathlib.Path(CACHED_PACKAGE['path'])
- if not cached.is_file() or cached.stat().st_size!=CACHED_PACKAGE['bytes']:raise ValueError('Verified cached package is unavailable')
- require_package_hash(cached,CACHED_PACKAGE['sha256'])
+ verify_census();cached_by_name={entry['name']:entry for entry in prior['cachedPackageRecords']}
+ for name,version,digest,*_rest in rows:
+  entry=cached_by_name.get(name);cached=pathlib.Path(CACHE_DIRECTORY)/(name+'-'+version+'.pkg.tar.zst')
+  if not entry or entry['version']!=version or entry['sha256Actual']!=digest or not cached.is_file() or cached.stat().st_size!=entry['bytes']:raise ValueError('Verified cached package is unavailable')
+  require_package_hash(cached,digest)
  destination.mkdir();packages=destination/'packages';namespaces=destination/'namespaces';runtime=destination/'runtime'
  for path in (packages,namespaces,runtime):path.mkdir()
- start=time.monotonic();deadline=start+LIMITS['seconds'];report={'schema':'biolens-portable-bcftools-acquisition/3','status':'rejected','planSha256':sha(plan_path),'limits':LIMITS,**prior,'currentAttemptRequests':0,'packages':[],'scope':'Acquisition and decoder --version only; no genotype dataset or calibration. Prior receipts preserve measured request/elapsed evidence; this attempt has a separate 900s deadline, not a claim of total network wall time.'}
- opener=urllib.request.build_opener(NoRedirect());tar=shutil.which('tar')
+ start=time.monotonic();deadline=start+LIMITS['seconds'];report={'schema':'biolens-portable-bcftools-acquisition/4','status':'rejected','planSha256':sha(plan_path),'limits':LIMITS,**prior,'memberCensus':MEMBER_CENSUS,'currentAttemptRequests':0,'packages':[],'scope':'Cached extraction and decoder --version only; ZERO new HTTP requests. Prior requests/download/extraction budgets retained. No genotype dataset or calibration.'}
+ tar=shutil.which('tar')
  try:
   if not tar:raise ValueError('No existing bsdtar available; no automatic install')
   tool=subprocess.run([tar,'--version'],capture_output=True,timeout=10,check=True).stdout.decode('utf8','strict');report['extractor']=tool.strip()
   if 'bsdtar' not in tool or 'libzstd' not in tool:raise ValueError('Existing extractor lacks declared bsdtar/zstd support')
   for name,version,digest,*_rest in rows:
-   if time.monotonic()>deadline or report['requests']>=LIMITS['httpRequests']:raise ValueError('Acquisition time/request budget exceeded')
+   if time.monotonic()>deadline:raise ValueError('Acquisition time budget exceeded')
    url=PREFIX+urllib.parse.quote(name,safe='-')+'-'+version+'-any.pkg.tar.zst';path=packages/(name+'-'+version+'.pkg.tar.zst')
    entry={'name':name,'version':version,'url':url,'sha256Expected':digest,'bytes':0};report['packages'].append(entry)
-   if name==CACHED_PACKAGE['name']:
-    with open(cached,'rb') as source,open(path,'xb') as output:shutil.copyfileobj(source,output,65536)
-    entry.update({'bytes':CACHED_PACKAGE['bytes'],'reusedVerifiedCache':CACHED_PACKAGE,'headers':report['cachedPackageHeaders'],'sha256Actual':require_package_hash(path,digest)});continue
-   report['requests']+=1;report['currentAttemptRequests']+=1
-   with opener.open(url,timeout=min(30,max(.01,deadline-time.monotonic()))) as response,open(path,'xb') as output:
-    if response.geturl()!=url or response.status!=200:raise ValueError('Unexpected package response identity/status')
-    entry['headers']={key:response.headers.get(key) for key in ('Content-Length','ETag','Last-Modified')}
-    copy_http_body(response,output,report,entry,deadline)
-   entry['sha256Actual']=require_package_hash(path,digest)
+   cached=pathlib.Path(CACHE_DIRECTORY)/path.name;previous=cached_by_name[name]
+   with open(cached,'rb') as source,open(path,'xb') as output:shutil.copyfileobj(source,output,65536)
+   entry.update({'bytes':previous['bytes'],'reusedVerifiedCache':str(cached),'headers':previous['headers'],'sha256Actual':require_package_hash(path,digest)})
   # ALL package bytes verified before any decompression or extraction.
+  prepared=[];projected=report['extractedBytes']
   for entry in report['packages']:
    path=packages/(entry['name']+'-'+entry['version']+'.pkg.tar.zst');namespace=namespaces/entry['name']
    if sha(path)!=entry['sha256Expected']:raise ValueError('Package changed before inspection')
-   members,total=inspect_package(path,tar,namespace,deadline);report['extractedBytes']+=total
-   if report['extractedBytes']>LIMITS['extractedBytes']:raise ValueError('Total extracted byte budget exceeded')
+   members,total=inspect_package(path,tar,namespace,deadline);projected+=package_copy_cost(members)
+   if projected>LIMITS['extractedBytes']:raise ValueError('Fresh namespace/runtime alias copies exceed remaining total budget before writes')
+   prepared.append((entry,path,namespace,members))
+  report['preflightMaximumCumulativeExtractedBytes']=projected
+  for entry,path,namespace,members in prepared:
    if sha(path)!=entry['sha256Expected']:raise ValueError('Package changed before extraction')
-   entry['files']=extract_package(path,tar,namespace,deadline,members);merge_runtime(namespace,runtime,entry['files'],report)
+   entry['files']=extract_package(path,tar,namespace,deadline,members,report);merge_runtime(namespace,runtime,entry['files'],report)
   exe=runtime/'mingw64'/'bin'/'bcftools.exe';env=dict(os.environ);env['PATH']=str(exe.parent)+os.pathsep+env.get('PATH','')
   exit_code,output=bounded_smoke([str(exe),'--version'],env,min(deadline,time.monotonic()+60))
   report['smoke']={'exitCode':exit_code,**output,'executableSha256':sha(exe),'parentEnvironmentChanged':False}
