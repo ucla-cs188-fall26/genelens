@@ -1,0 +1,14 @@
+Single-attempt functional browser verification, 2026-10-13 America/Los_Angeles.
+Frozen runtime a61e123; ONLY new e2e/v4-lowercase-result-handoff.spec.js overlay from 6a35cad6c21cc746edee20c6306a33f4fd79559c. Matching existing production assets copied without rebuilding. Capture preserved at D:\BioLens-Verification-Archive\captures\v4-lowercase-a61e123-tests6a35cad.
+
+Handle74016 terminal exit0: Studio and Immersive both passed, 2/2, duration9281.326ms. Original120s timeout, retries0, traceon, functional SwiftShader, production-compact ACK, forward strand; eight diagnostic flags and native GPU flag explicitly cleared. Isolated port3113, D data/temp/output, process-scoped environment restored by finally. Initial archive setup argument failed before launching any server/browser; correction did not retry a scientific/browser case.
+
+Actual discovery JSON compared to actual result JSON using stable spec.id+project identity: expected2/observed2, missing0/extra0/duplicate0, report errors0, skipped0/flaky0; each case exactly one passed result retry0 with no errors. Two trace ZIPs fully CRC-checked and every member read:91+96=187 entries, bad0, uncompressed bytes3359711+3730671=7090382. Isolated server/node PIDs39320/50224 absent after terminal; no port3113 listener or owned snapshot browser/server process remained. Existing other-agent processes were not terminated.
+
+Both cases used explicit SIMULATED custom DNA ACGTTACG and actual normal optimization POST, solver, durable analysis event and download. Lowercase raw input acgttacg remained exact in request, manifest, persisted event and export; original source uppercase sequence/assembly/contig/start stayed canonical. Real completed hits included both strands. Ordinary SVG evidence groups/ranges and the main 3D scene's observed-record label appeared automatically without Annotate, Focus or separate Display clicks. Raw scientific output exported unchanged, annotation state untouched, page errors0.
+
+This is targeted functional evidence, not native performance acceptance, full532-case census, scientific motif significance validation or proof of every optimizer/browser journey.
+
+Root independently compared actual discovery/result IDs and single passed
+attempts:2 exact cases, missing/extra/duplicates/reportErrors zero. Root also
+fully CRC-read both saved ZIPs/all187 entries, invalid zero.
