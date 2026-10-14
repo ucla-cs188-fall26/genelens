@@ -1,0 +1,4 @@
+Presentation-only UI candidate remains uncommitted and unaccepted.
+Root full npm test67087 terminal1:1160/1162PASS,2FAIL,33,377.1795ms. Build53218 terminal0 in20.19s, index-D2sp-YJ0 / GenomeScene-B5TCh6a_, during concurrent functional Node tests (NOT quiet/native timing).
+Root reproduced both failures with original jaspar-collection-component and motif-prediction-evidence cases: standalone JASPAR null presentation context; motif harness cannot resolve newly introduced relative context import. These failures remain recorded and must be corrected while preserving all original behavior assertions. New focused child-state tests do not supersede this full-suite failure.
+Native strict Studio first/key48ms/upper52 failure remains open. No native capture, source claim of performance improvement or first-sample omission is justified by this build. User PNG changes remain unstaged.
