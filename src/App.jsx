@@ -98,6 +98,7 @@ import { parseImport } from "../shared/import-format.js";
 import { projectExportState, projectFastaExport } from '../shared/project-fasta.js';
 import {hasPendingWorkingDraft,sceneAnalyses} from '../shared/scene-analysis-state.js';
 import { createProjectArchive, verifyProjectArchive } from "../shared/project-archive.js";
+import {serializeProjectArchive} from "../shared/archive-download.js";
 import { viewAcknowledged } from "../shared/presentation-sync.js";
 import { referenceTile, referenceExcerpt } from "../shared/sequence-navigation.js";
 import { geneExons } from "../shared/gene-annotation.js";
@@ -1253,7 +1254,7 @@ export default function App() {
       try{const structures=await api(`/workspaces/${capturedWork.id}/structure-evidence`);if(!Array.isArray(structures))throw new Error('Invalid structure evidence response.');capturedWork.structureEvidence=structures;capturedWork.structureEvidenceFetch={status:'retrieved',documentCapturedAt,observedAt:new Date().toISOString(),documentRevision:capturedWork.revision,note:'Evidence fetched after document capture; each snapshot retains its own original identity, not an atomic document/evidence snapshot.'};}
       catch(error){capturedWork.structureEvidenceFetch={status:'unavailable',documentCapturedAt,observedAt:new Date().toISOString(),documentRevision:capturedWork.revision,error:error.message,lastKnownSnapshot:Array.isArray(capturedWork.structureEvidence),note:'Export retains last-known evidence when available. Missing evidence is unknown, not an assertion that no structures exist.'};}
       const bundle = await createProjectArchive(capturedWork, capturedOptions);
-      download("biolens-workspace.json", JSON.stringify(bundle, null, 2));
+      download("biolens-workspace.json", serializeProjectArchive(bundle));
       setNotice("Archive exported with recorded inputs/results, coverage snapshots and checksums. External files are listed, not downloaded; unsaved drafts remain unapplied.");
     } catch (error) { fail(error.message); }
   }
