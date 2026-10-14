@@ -4,6 +4,7 @@ import math
 PROPOSED = {
     'status': 'proposed-not-fit-approved', 'seed': 20261013,
     'markerCount': 23770, 'sampleCoverage': .9, 'pairCoverage': .9,
+    'markerGroupCoverage': .9, 'minimumObservedFrequency': 10,
     'minimumGroups': {'train': 10, 'cal': 3, 'test': 3},
     'ld': {'windowBp': 500000, 'stepBp': 100000, 'minimumCommon': 10,
            'minimumMAC': 5, 'maximumR2': .1,

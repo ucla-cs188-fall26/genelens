@@ -7,7 +7,7 @@ import ctypes,gzip,hashlib,io,json,math,os,pathlib,re,struct,zlib
 
 MAX_RECORDS=512;MAX_RAW=16*1024*1024;MAX_COMPRESSED=20*1024*1024
 NATIVE_ROOT=pathlib.Path('D:/BioLens-Verification-Archive/portable-bcftools-1.24-v4')
-SHARD_ROOTS=(pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v3'),pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-semantic-v1'))
+SHARD_ROOTS=(pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-fixture-v3'),pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-semantic-pilot20-v1'),pathlib.Path('D:/BioLens-Verification-Archive/ancestry-mixture-independent-semantic-full23770-v1'))
 REPORT_SHA='6cdda53963ac5ed88b51cc51239b3b5db0bdb14da7cc2324ad291ce2d61f6b52'
 DLL_SHA='172e49a96b76642b398a4b0e012f086adba32c761b7ff9dec9272a88efcd08de'
 INT_MISSING=-2147483648;INT_END=-2147483647

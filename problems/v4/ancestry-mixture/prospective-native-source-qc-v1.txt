@@ -150,6 +150,14 @@ position, REF, ALT order, cache each pair once, and never compare across contigs
 This can be aggressive and must report loss of panel rank/coverage as failure,
 not relax rules afterwards. No CAL/TEST genotype enters panel selection or
 frequency estimation. Freeze resulting panel and count diagnostics before fit.
+Before pairwise LD, each marker must have >=90% called TRAIN individuals in
+EVERY basis group by integer called*10>=group_size*9 and >=10 observed TRAIN
+individuals per group for frequency estimation. Reject unqualified markers with
+group/count/reason recorded; do not silently estimate fewer observations.
+Frequency helpers accept only qualified markers, otherwise fail. These additional
+observed-count decisions are proposed, not retroactively approved or executed.
+Canonical variant order is natural autosome1..22, zero-based position, REF, ALT;
+only literal biallelic A/C/G/T SNPs are admitted by this source panel.
 
 Retain named Jeffreys baseline F=(ALT+.5)/(2*n+1). Small Native TRAIN n gives
 larger smoothing for absent alleles than large groups. Predeclare a distinct
