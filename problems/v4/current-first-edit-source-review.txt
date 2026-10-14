@@ -1,0 +1,22 @@
+Current first-edit source review; no production optimization shipped
+
+Genome reviewer read the current InlineSequenceEditor -> retention -> draft
+preparation -> publication path against matched103433f timeline. Canonical edited
+sequence is captured before prepareAnalysisDraft constructs the same splice again.
+An immutable verified canonical snapshot might avoid one full-sequence allocation.
+
+This is NOT an established native-latency fix: previous draft-preparation spans
+were about0.1ms, while matched timeline has21.752ms inclusive React dispatcher
+wall time with no exclusive source-function stacks. Do not attribute that entire
+dispatcher span to canonical preparation, retention, hashing or reconciliation.
+No threshold, workload, first/cold observation, freshness or retention relaxation
+is authorized by this finding. All original40 interactions remain required.
+
+Retain persisted-journal reconstruction and ownership checks. Immediate analysis
+invalidation and draft publication are scientifically required. Replacing them
+with deferred storage/invalidation to obtain a faster timing is not equivalent.
+
+Next performance evidence should identify exclusive first-input handler work on
+the current runtime. No CPU/phase/native/quiet capture may overlap the active
+full functional census29968. Existing isolated/combined diagnostic guards and
+bounded capture limits still apply; diagnostic timings are never acceptance.
