@@ -1,4 +1,5 @@
 import express from "express";
+import {apiNotFound} from './api-not-found.js';
 import {optimizationExecutionContext} from '../shared/optimization-source.js';
 import './runtime-lineage.js';
 import {executeSolver} from './local-solver-execution.js';
@@ -889,6 +890,7 @@ const heartbeat = setInterval(() => {
   for (const [k, v] of rates) if (Date.now() - v.time > 120000) rates.delete(k);
 }, 20000);
 heartbeat.unref();
+app.use(apiNotFound);
 const dist = path.resolve("dist");
 try {
   await fs.access(path.join(dist, "index.html"));
