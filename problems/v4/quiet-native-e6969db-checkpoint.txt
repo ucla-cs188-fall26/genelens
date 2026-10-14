@@ -1,0 +1,10 @@
+Single authorized quiet pair on frozen e6969dbea09b9ffe04db9d1a599b429732c1982b, unchanged b5 runtime/assets index-Dx7nzu0w / GenomeScene-Mcy9RE3U.
+Evidence D:/BioLens-Verification-Archive/captures/v4-quiet-Dx7nzu0w-e6969db. Handle66572 terminal; ownedport3114 listener and snapshot processes absent; processenvironment restored finally. No retry/firstsample omission/prewarm/readiness/workload/threshold change.
+
+Original native40: all40completed/observed10each, missing/censored/unsupported/errors/protocolFailures/fallbackGET0. ActualChrome156.0.8078.4, IntelIrisXe ANGLE D3D11, production-compact ACK/forward, all8diagnosticsOFF/PlaywrighttraceOFF/retry0. Nativefunctionaltest13493.694ms passed; STRICTnativebudgetgate exited1 FAIL. Studiofirst/keyp9548ms has roundingbounds44..52; conservativeupper52 does not establish <50ms. Other p95s StudioDock24 / ImmersiveKey32 / ImmersiveDock24. Existing strictFAIL remains open, not waived or superseded by proxy result.
+
+Original schema100: all100operations retained, instrumentedfalse, errors/protocolFailures/budgetFailures[], fallbackGET0, production-compact/forward. Functional44128.732ms passed; localfeedback DOM/RAFproxy budgetgate exited0. This does NOTprove physicalframepresentation, minimumdevicecertification, nativeinputtarget or allAC42.
+
+Raw report/attachments preserved: part1-report.json; selected-discovery.json(native1); schema-report.json; schema-discovery.json; full-discovery.json532/125; event-timing-observations.json SHA2561bd8a7452f9acdfbbe262edfd47fc98e9377d7c7ac80aba5c30a2fb45922f9f7; schema-local-feedback-observation.json SHA2565a947b6d6fe91acd114c301e340d4a156dfd58014ee32871f1fca8eb85317607. No further capture launched.
+
+Independent root CLI audit of preserved reports: check-event-timing-budget.mjs exited1 with Studio keyboard48ms /upper52ms; check-local-feedback-budget.mjs exited0 explicitly for DOM/RAFproxy only. Neither command launches or repeats the workload. Production remains unchanged while a source-only coordinate-projection experiment is investigated.

@@ -1,0 +1,16 @@
+Frozen full functional census runtime/source/tests be90b73c239ee8e82a235f48742de38c6a233bed, production assets index-Dx7nzu0w / GenomeScene-Mcy9RE3U.
+Evidence D:/BioLens-Verification-Archive/captures/v4-full-Dx7nzu0w-be90b73.
+Authoritative actual full-discovery.json532 unique cases/125files; custom plan.json23fresh-server partitions covers exactsame IDs. Part counts22,21,20,24,24,24,23,22,24,6,30,8,42,20,24,22,22,24,21,22,46,17,24. Whole-file30gesture/42historical/46parity exceptions retained rather than title filtering.
+
+Browser orchestration96924 terminal after all532 actual single attempts:530 passed,2failed. No retries/skips/flaky/reporterrors/missing/extra/duplicate cases. Fourtharg realmanifest verifier passed exactcoverage. Aggregate separate-partition duration1,940,370.610ms is not performance acceptance. All532traceZIPs fully read45,588entries invalid0 (audit62550 terminal0); failed traces preserved too. Ownedport3114 has no listener, no snapshot processes remain; all scoped environment restored finally.
+
+Both failures are v4-structure-query-origin.spec.js:89:207 Studio/Immersive: expected unexpected-request list[] but actual POST /api/workspaces/origin-document/structure-correspondences. Existing mock route lacked newly required recorded-correspondence contract. Frozen reports unchanged; no silent fixture edits or reruns. Corrected successor test-only64ef21a is not included here and has not been executed as part of this census.
+
+Allfour actual structure-observation/archive cases passed fulloriginal120/180scope: two3000residue maps and observations, untouched physical download reimport/reload/reexport,32MB bound, all23770 publicHGgenotypecalls/dosages/source. Realclassifier6 passed truepublicrow preparation/localinference/ledger/reload/historical/nonspatial output; generatedhistory/parity cases verify interface ownership, not scientific accuracy.
+
+FunctionalSwiftShader only, all8diagnosticsOFF, nativeGPUOFF, original per-test ACK/strand defaults (globaloverride unset), rootvenv sklearn1.9.1, retries0,tracesON, freshDdata/server perpartition. Existing strictnative performance FAIL remains open; functional EventTiming/schema observations are not quietnative acceptance. No successor/native run launched.
+
+Verifier: node problems/v4/summarize-browser-partitions.mjs <evidence>/part 23 532 <evidence>/full-discovery.json
+Evidence files: part1..23-report.json; actual full-discovery.json; custom plan.json; summary.json; trace-audit.json; part1..23 traceZIP directories. Never use custom plan as fourtharg actual Playwright discovery.
+
+Independent root audit: exact discovery verifier exited1 solely for the two retained failures; coverage532 unique with no missing/extra/duplicate/report errors. Root separately fully CRC-read all532 ZIPs /45,588 entries, invalid0 (31951 terminal0). Corrected test-only64ef21a successor ran separately: two original cases passed single attempts in10,036.278ms, exactselected manifest2/1; root independently verified discovery and fully CRC-read two ZIPs/168entries. This is composite evidence, not a single-source full532-pass census.
