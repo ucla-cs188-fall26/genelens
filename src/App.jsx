@@ -1806,7 +1806,7 @@ export default function App() {
             </small>
           </div>
           <div className="sidebar-bottom">
-            <EvidenceStatus tracks={trackData.tracks||[]} onRetry={evidence.retry} onCancel={evidence.cancel} onScale={historyIndex===null?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}).catch(()=>{}):undefined} onSharedScale={historyIndex===null?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}/>
+            <EvidenceStatus readOnly={viewerProject||historyIndex!==null} tracks={trackData.tracks||[]} onRetry={evidence.retry} onCancel={evidence.cancel} onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}).catch(()=>{}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}/>
             <button onClick={() => setModal("new")}>
               <FilePlus size={17} />
               Create DNA from scratch

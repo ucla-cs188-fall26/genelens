@@ -1,0 +1,31 @@
+Source-only matrix stage, not ancestry model acceptance
+
+Frozen runner commit 675eaa6. Root reviewed complete runner/fixtures and independently
+passed all four offline runner tests. Initial plain python command failed because
+the Windows Store alias has no interpreter; the successful execution uses the
+existing .venv/Scripts/python.exe. No package/environment changes were made.
+
+Root authorized ONE actual --run-matrix-only launch after verifying frozen HEAD,
+unchanged producer sources and absent fixed output. Terminal exit0, 2.8278848s
+wall; child receipt elapsed2.283608899975661s. One direct child, hard300s,
+six copied single-thread environment settings, combined512MiB output cap,
+exclusive destination and no retry/resume. No browser capture overlapped.
+
+Output: D:/BioLens-Verification-Archive/ancestry-mixture-q1-matrix-v1
+Matrix 66,128,268B; SHA256
+3ad21251793628ad86298d9a7b7ca46b57603dabca68609eb95472b498a27e7a
+Receipt SHA256
+2251e09808ab2c8c8daccf7add403baa7fdaf89e690a11328cded7ccb701214b
+Root acceptance SHA256
+2f45772e77b11f4690a3afa58194f16cf0c63892ec55adc08258a0c887926ba0
+
+Root independently rehashed both artifacts, reopened readonly uint8 NPY,
+verified exact2782x23770 shape, sorted2782 unique source IDs, exact two-file
+artifact tree and all66,128,140 cells. Dosage counts:
+0=51,388,973; 1=8,980,423; 2=5,421,252; unknown3=337,492.
+Missingness stays unknown; caller-only SGDP source policy is unchanged.
+
+QC, relatedness/cohort selection, frequencies, fit, CAL and final TEST have NOT
+run. This construction/census does not certify scientific accuracy or approve
+ancestry percentages. The prospective unchanged source-QC-only protocol and
+explicit root intake remain separate from any future fit/evaluation approval.

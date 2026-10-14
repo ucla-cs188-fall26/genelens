@@ -30,8 +30,10 @@ function SharedScaleControl({group,onSharedScale}){
     {error&&<p role="alert">{error}</p>}
   </fieldset>;
 }
-export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onSharedScale}){
+export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onSharedScale,readOnly=false}){
+  if(readOnly){onScale=undefined;onSharedScale=undefined;}
   return <details><summary>Evidence sources and coverage ({tracks.length})</summary>
+    {readOnly&&tracks.some(isSignalTrack)&&<p role="status">Signal scales are read-only in this workspace. Create an editable copy to change individual or shared scale locks; evidence inspection and retrieval remain available.</p>}
     <button onClick={onRetry}>Retry enabled evidence</button>
     {onCancel&&<><button onClick={()=>onCancel()}>Stop evidence retrieval</button><small>Stops this view's pending retrieval and further publication, not shared server work already issued. Enabled sources and loaded evidence remain. Retry resumes retrieval.</small></>}
     {onSharedScale&&<details><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={group.units} group={group} onSharedScale={onSharedScale}/>)}</details>}

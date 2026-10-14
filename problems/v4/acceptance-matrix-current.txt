@@ -22,7 +22,9 @@ joins. This is not independent selection/calltruth, caller-pipeline equivalence,
 referencepurity or ancestry accuracy. Source-QC-only protocol is prospectively
 approved with unchangedparameters. Root authored, verified and explicitly anchored
 the 14-file source-only acceptance receipt (SHA256 2f45772e77b11f4690a3afa58194f16cf0c63892ec55adc08258a0c887926ba0).
-No actual matrix/QC/frequencyfit/CAL/TEST/percentages run yet. See
+Actual source-only matrix construction now passed onfrozen675eaa6; root independently
+verified all66,128,140cells/2782samples/23770markers and artifact hashes.
+No actualQC/frequencyfit/CAL/TEST/percentages run yet. See q1-matrix-root-checkpoint.txt,
 ancestry-mixture/q1-source-intake-anchor-checkpoint.txt and full-semantic-root-checkpoint.txt.
 
 Matched frozen103433f timeline diagnostic completed original40 observations;
@@ -30,6 +32,12 @@ first Studio remains56ms [52,60]. Trace is complete, no loss/truncation, and
 places substantial work inside nested input/React dispatch without uniquely
 identifying a source bottleneck. Diagnostic instrumentation is not acceptance.
 See timeline-current-103433f-findings.txt; the strict quiet failure remains open.
+
+Latest production viewer/replay scale controls now omit rejected mutation actions
+with an explicit read-only explanation. Full1165/1165 Node passes31,031.0569ms;
+build9.19s assets index--K3LppCt / GenomeScene-DVcy3aBY. Source/component checks,
+not actual browser coverage. Current-runtime full534 census remains pending.
+See viewer-scale-root-checkpoint.txt.
 
 Full frozen be90b73 browser census on runtime b5cac0e/assets Dx7nzu0w:
 532 actual single attempts across125 files,530passed/2failed, exact discovery

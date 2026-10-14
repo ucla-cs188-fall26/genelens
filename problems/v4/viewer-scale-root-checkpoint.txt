@@ -1,0 +1,16 @@
+Viewer signal-scale UI correction
+
+App now omits scale mutation callbacks in viewer projects and historical replay.
+EvidenceStatus independently suppresses mutation controls when readOnly, explains
+the restriction, and retains evidence inspection/retrieval. Editor controls remain.
+This is not private local scaling; persisted scale locks still require editor access.
+
+Agent focused five tests pass309.8008ms. Root read complete production diff and
+new tests. Both layout labels in component tests are wrappers, not actual browser
+layout execution. Shared App source-wiring assertion covers viewer/replay gating.
+
+Root complete npm test terminal82005 exit0:1165/1165 pass, no failures/cancel/
+skip/todo,31031.0569ms. npm did not forward requested reporter arguments, so the
+terminal TAP summary is the evidence; do not claim the requested destination log
+exists. Root build24580 terminal0,9.19s: index--K3LppCt / GenomeScene-DVcy3aBY.
+No new browser/native acceptance is inferred from these checks.
