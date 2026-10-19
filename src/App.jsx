@@ -309,7 +309,7 @@ export default function App() {
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
   const viewerProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   const readOnlyProject = authPhase!=='verified'||!!navigationPreview||viewerProject;
-  const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
+  const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
   useAcknowledgedEditorDraft({localDraft,work,setLocalDraft});
   useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
@@ -886,7 +886,8 @@ export default function App() {
                               if(historyIndex!==null)setReplayView(previous=>({...working.view,...previous,...patch}));else frameWorkingDNA(patch);
                               return;
                             }
-                            try { await navigate({ chrom: c.name, start: 0, end: c.size }); } catch(error) { fail(error.message); }
+                            const workspaceId=work.id,actor=user?.id;let generation=loadGeneration.current;
+                            try {const pending=navigate({chrom:c.name,start:0,end:c.size});generation=loadGeneration.current;await pending;}catch(error){if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
                           }}
                         />
                       </Suspense>

@@ -1,0 +1,9 @@
+Pinch/atlas navigation error ownership — 2026-10-19
+
+SOURCE ONLY / UNRUN. Production files workspace-view-commands.js reference pinch catch + existing canonical owner args, App factory wiring/lazy committed-context reader +reference onChromosome catch. Custom/history branches/payloads unchanged. Tests workspace-view-commands.test.js and custom-chromosome-layout.test.js two new Node cases, zero native. Existing factory fixtures receive canonical owner refs, not weaker guards. No runtime/commit/build/browser/network.
+
+Confirmed source defect: navigate internally suppresses obsolete action failure UI but rethrows. Reference pinch and atlas outer catch unconditionally called fail, resurrecting stale error after workspace/account/newer navigation or replay. Capture workspace/actor before request, capture actual loadGeneration immediately AFTER synchronous navigate invocation (navigate advances before its first await; no guessed +1), and show error only same canonical owner/generation/exact committed history. Current failure remains useful. Lazy reader in early factory avoids temporal-dead-zone access to later useEditorDraftAcceptance hook ref; no second owner store.
+
+Two authored actual factory/App-callback cases hold rejected promise for current versus workspace/actor/newer-nav/replay; navigate advances arbitrary7/9 to prove actual generation capture, not assumption. Existing custom/nonzero-origin/historical behavior assertions retained. Node case bound30000ms is fixture deadlock protection, not product ACK performance threshold. All UNRUN.
+
+Sweep safe finding: queued view RAF reads current viewRef at firing, not a captured old camera. Workspace/auth transitions clear timer/sample queue; queued transport checks actor/workspace before dispatch. Therefore no confirmed stale-frame data bug from surviving RAF alone. Retained old callback-before-commit owner window would need actual producer evidence before broader change.

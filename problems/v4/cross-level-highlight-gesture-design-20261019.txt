@@ -1,0 +1,28 @@
+Cross-level continuous highlight gesture design — 2026-10-19
+
+PLAN ONLY, no broad production changes/runtime. Explicit user requirement remains OPEN: while dragging highlight, permit right-button camera/pan and wheel zoom, across all 3D levels without losing initial base anchor.
+
+Source-confirmed current split:
+- GenomeScene SceneInteraction is always mounted but enabled only sequence and not readOnly. It owns primary drag, secondary-button pan, wheel endpoint reproject and source cancellation.
+- Broad ReferenceHighlightSurface in chromosome/atlas instead owns its own pointer capture/ref/preview, no right-button pan/reproject route. OrbitControls disabled outside orbit/inspect. Thus right-button camera controls do not work in broad Highlight.
+- Surface unmounts when LOD changes. SceneInteraction cancellation effect also includes sceneLevel/enabled, so even a centralized drag currently cancels crossing LOD. Need semantic controller change, not toggling OrbitControls on (would race DNA drag and camera ownership).
+
+Proposed canonical owner, no duplicate gesture store:
+Reuse existing mounted SceneInteraction.gesture.current as the single primary highlight lifetime. Broad meshes expose pure pick descriptors in userData (domain/assembly/contig/origin/extent/rod orientation/sourceVersion or revision), not handlers with second capture. Native controller selects descriptor by actual raycast on pointerdown, records immutable biological anchor +current absolute/project endpoint and captured workspace/actor/source identity. Surface becomes passive mesh/preview geometry. Ordinary inspect/Ctrl behavior stays separate.
+
+Coordinate domains:
+- Custom/project anchor stays project-local stable model anchor with source revision; display endpoint absolute=origin+local. No conversion to reference when LOD changes.
+- Reference anchor uses immutable declared assembly/contig absolute coordinates, independent of loaded tile revision. Starting on offselected atlas chromosomeB must keep B ownership while explicit wheel navigation selects B; selected projectA is not the identity of the drag.
+- Each current LOD picker returns absolute/domain endpoint through shared pure mapper: atlas vertical fraction, chromosome horizontal localfraction+origin, sequence ray/helix pick. Clamp to actual domain bounds, not stale metadata. Initial anchor never re-picked after camera moves.
+
+Camera and wheel:
+Keep primary pointer capture. Existing secondary buttons branch routes pan; extend broad view to actual camera-plane movement (horizontal genomic pan where meaningful, vertical camera pan appropriate to schematic atlas) without OrbitControls consuming same primary pointer. Wheel goes through canonical hovered/dragged chromosome rather than unrelated selected one. Reproject endpoint from retained lastPointer after camera/view/LOD commit; controls must not dispatch final annotation until primary release.
+
+LOD/source transitions:
+Do not cancel solely because level/enabled rendering changes. Migrate projection strategy under existing gesture owner; keep gesture mounted. Cancel only true incompatible owner/domain/source replacement, actor/workspace switch, explicit tool change/Escape/blur/cancel. Reference viewport navigation into capturedB is compatible even if old displayedA changes; unrelated navigation is not. Transient navigation-preview readOnly must freeze mutation/reprojection as needed, not silently discard a compatible user drag; completion still passes existing canonical source/domain validation. Source edit invalidating project revision cancels with explicit retained/unsaved message, never guess transforms.
+
+Touch: preserve existing pinch two-contact drain/cancel semantics unless explicitly redesigned; do not accidentally create an annotation from cancelled touch contacts. Mouse secondary-button simultaneous pan is separate from two-touch pinch. Release/lost capture cleanup remains idempotent; LOD mesh unmount must not release controller-owned capture.
+
+Required approval decisions before implementation: compatible reference atlasB→loadedB transition contract; secondary vertical movement semantics; whether pending navigation at primary release queues final commit until compatible ready or retains preview for explicit confirmation (must not silently drop). Need source-only helper/controller decomposition and exact consumer integration review first.
+
+Authored coverage plan: actual mounted controller pointer capture/primary+secondary+wheel with broad pick matrices, LOD change while held then final release produces ONE exact original-anchor interval; real model/custom nonzero origin and referenceoffchrB, source/actor invalidation no mutation, Escape/lost capture, reversed strand, touch drain unchanged. Both-layout native realAPI drag beyond current viewport, hold right+wheel through LOD and verify source/domain/interval/DNA/camera, screenshot artifacts outputPath only. No new execution or timing assertions while census owns lane; original user workflow remains not yet fulfilled by this plan.

@@ -3,7 +3,7 @@ import {localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
 
 // Fresh snapshots, existing refs and scheduling owners; no hooks or resources.
-export function createWorkspaceViewCommands({historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail}){
+export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail}){
   const customBounds=view=>{
     const span=Math.max(12,Math.min(4e9,view.span)),padding=Math.min(span,state.sequence.length)/2;
     return {span,center:Math.max(state.start+padding,Math.min(state.start+state.sequence.length-padding,view.center))};
@@ -81,7 +81,8 @@ export function createWorkspaceViewCommands({historyIndex,readOnlyProject,chromo
                             }
                             const span=Math.min(c.size,100000),start=Math.max(0,Math.min(c.size-span,Math.floor(center-span/2)));
                             if(historyIndex!==null){if(c.name===state.chrom)setReplayView({...shownView,center:start+span/2,span,sceneLevel:'sequence'});return;}
-                            try{await navigate({chrom:c.name,start,end:start+span});}catch(error){fail(error.message);}
+                            const workspaceId=work?.id,actor=user?.id;let generation=loadGeneration.current;
+                            try{const pending=navigate({chrom:c.name,start,end:start+span});generation=loadGeneration.current;await pending;}catch(error){if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&readCommittedDraftAcceptance()?.historyIndex===historyIndex)fail(error.message);}
                           }
   return {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome};
 }
