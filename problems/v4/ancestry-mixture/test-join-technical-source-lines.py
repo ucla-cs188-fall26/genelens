@@ -140,6 +140,74 @@ class JoinTests(unittest.TestCase):
         reverse = dict(reversed(list(base.items())))
         self.assertEqual(hashlib.sha256(m.encode(base)).digest(), hashlib.sha256(m.encode(reverse)).digest())
 
+    def typed_projection(self):
+        projection_spec = importlib.util.spec_from_file_location('pure_projection', Path(__file__).with_name('project-technical-targets.py'))
+        projection = importlib.util.module_from_spec(projection_spec);projection_spec.loader.exec_module(projection)
+        graph = {'schema': 'biolens-identifier-evidence-graph/2', 'technicalFieldAuthority': {}, 'canonicalDonorsChosen': False, 'relatednessClosureProved': False, 'sealApproved': False, 'fitApproved': False, 'sourceInventories': {
+            'inventory': [{'vcfColumn': 9, 'sourceSampleId': 'SIMULATED', 'metadata': {'sourceSampleId': 'SIMULATED', 'metadataLine': 4}}],
+            'metadataOnlyRows': [], 'basePanelRows': [{'sourceSampleId': 'SIMULATED', 'originalFields': ['SIMULATED']}],
+            'opaqueSgdpMetadataRows': [{'SGDP_ID': 'SIMULATED', 'Sample_ID': 'SIMULATED', 'Sample_ID(Aliases)': 'SIMULATED;OPAQUE'}],
+            'sgdpRepresentationEdges': [{'anchorId': 'SIMULATED.DG', 'metadataId': 'SIMULATED', 'sgdpLine': 2, 'kind': 'explicit-anchor-representation-only'}]}}
+        raw = projection.encode(graph)
+        return projection.project_technical_targets(raw, {'evidenceMode': 'SIMULATED', 'graph': {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}, 'counts': dict.fromkeys(projection.NAMESPACES, 1)})
+
+    def test_pure_projection_to_sidecar_preserves_all_typed_lineage(self):
+        targets = self.typed_projection();original = copy.deepcopy(targets)
+        inspection, _ = self.fixture(('SIMULATED',))
+        pairs = [{'inspectionField': 'SAMPLE_ID', 'targetNamespace': namespace, 'targetField': field} for namespace, field in [('vcf-source', 'sourceSampleId'), ('sample-metadata', 'sourceSampleId'), ('base-panel', '0'), ('sgdp-original', 'Sample_ID'), ('public-anchor-representation', 'metadataId')]]
+        result = self.call(inspection, targets, pairs)
+        self.assertEqual(result['candidateLinks'], 5);self.assertEqual(result['targetRecordCount'], 5)
+        self.assertEqual(result['targetProjectionLineage']['graphPin'], targets['graphPin'])
+        self.assertEqual(result['targetProjectionLineage']['counts'], targets['counts'])
+        matches = {row['targets'][0]['namespace']: row['targets'][0] for row in result['rows']}
+        self.assertIsNone(matches['vcf-source']['sourceLine']);self.assertEqual(matches['vcf-source']['sourceColumn'], 9)
+        self.assertIsNone(matches['base-panel']['sourceLine']);self.assertEqual(matches['base-panel']['rowOrdinal'], 1)
+        self.assertIsNone(matches['public-anchor-representation']['sourceLine']);self.assertEqual(matches['public-anchor-representation']['referencedSgdpLine'], 2)
+        self.assertEqual(matches['sample-metadata']['sourceLine'], 4);self.assertEqual(matches['sgdp-original']['sourceLine'], 2)
+        self.assertEqual(targets, original)
+        matches['vcf-source']['sourceColumn'] = 999
+        result['targetProjectionLineage']['counts']['vcf-source'] = 99
+        self.assertEqual(targets, original)
+
+    def test_typed_schema_forgery_and_legacy_null_line_rejected(self):
+        inspection, _ = self.fixture(('SIMULATED',))
+        for change in ['schema', 'count', 'claim', 'pin', 'authority', 'namespace', 'tag', 'boolean', 'physical', 'pointer', 'duplicate']:
+            targets = self.typed_projection()
+            if change == 'schema': targets['schema'] = 'unknown'
+            if change == 'count': targets['counts']['vcf-source'] = 2
+            if change == 'claim': targets['claims']['permission'] = True
+            if change == 'pin': targets['graphPin']['bytes'] = True
+            if change == 'authority': targets['authoritySha256'] = 'bad'
+            if change == 'namespace': targets['records'][0]['namespace'] = 'foreign'
+            if change == 'tag': targets['records'][0]['rowOrdinal'] = 1
+            if change == 'boolean': targets['records'][0]['sourceColumn'] = True
+            if change == 'physical': targets['records'][0]['sourceLine'] = 1
+            if change == 'pointer': targets['records'][0]['sourcePointer'] = '/sourceInventories/inventory/1'
+            if change == 'duplicate':
+                targets['records'].append(copy.deepcopy(targets['records'][0]));targets['counts']['vcf-source'] += 1
+            with self.subTest(change=change), self.assertRaises(ValueError): self.call(inspection, targets)
+        _, legacy = self.fixture()
+        legacy['records'][0]['sourceLine'] = None
+        with self.assertRaises(ValueError): self.call(inspection, legacy)
+
+    def test_legacy_identity_contract_and_output_authority_detachment(self):
+        inspection, targets = self.fixture(('sample',))
+        second = copy.deepcopy(targets['records'][0]);second['namespace'] = 'other-namespace'
+        targets['records'].append(second)
+        result = self.call(inspection, targets)
+        self.assertEqual(result['targetRecordCount'], 2)
+        targets['records'].append(copy.deepcopy(second))
+        with self.assertRaises(ValueError): self.call(inspection, targets)
+        targets['records'].pop()
+        raw, target = m.encode(inspection), m.encode(targets)
+        authority = {'evidenceMode': 'SIMULATED', 'fieldPairs': [{'inspectionField': 'SAMPLE_ID', 'targetNamespace': 'simulated-sgdp', 'targetField': 'Sample_ID'}], 'inspection': {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}, 'targets': {'bytes': len(target), 'sha256': hashlib.sha256(target).hexdigest()}}
+        original = copy.deepcopy(authority)
+        result = m.join_technical_source_lines(raw, target, authority)
+        result['sourcePins']['inspection']['bytes'] = 0
+        result['sourcePins']['targets']['sha256'] = 'changed'
+        result['rows'][0]['fieldPair']['targetNamespace'] = 'changed'
+        self.assertEqual(authority, original)
+
 
 if __name__ == '__main__':
     unittest.main()

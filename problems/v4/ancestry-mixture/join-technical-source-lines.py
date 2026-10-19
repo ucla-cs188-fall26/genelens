@@ -205,15 +205,66 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
     records = targets.get('records')
     if targets.get('kind') != 'technical-target-projection' or not isinstance(records, list) or len(records) > 20000:
         raise ValueError('Target projection bounds')
+    typed = targets.get('schema') == 'biolens-technical-target-projection/1'
+    namespaces = ('vcf-source', 'sample-metadata', 'base-panel', 'sgdp-original', 'public-anchor-representation')
+    lineage = None
+    if 'schema' in targets and not typed:
+        raise ValueError('Unknown projection schema')
+    if typed:
+        if set(targets) != {'kind', 'schema', 'graphPin', 'authoritySha256', 'records', 'counts', 'claims'}:
+            raise ValueError('Typed projection keys')
+        pin = targets['graphPin']
+        if not isinstance(pin, dict) or set(pin) != {'bytes', 'sha256'} or type(pin['bytes']) is not int or not 0 <= pin['bytes'] <= 8*1024*1024 or not isinstance(pin['sha256'], str) or not re.fullmatch('[a-f0-9]{64}', pin['sha256']) or not isinstance(targets['authoritySha256'], str) or not re.fullmatch('[a-f0-9]{64}', targets['authoritySha256']):
+            raise ValueError('Projection lineage pins')
+        if not isinstance(targets['counts'], dict) or set(targets['counts']) != set(namespaces) or any(type(n) is not int or not 0 <= n <= 20000 for n in targets['counts'].values()) or sum(targets['counts'].values()) != len(records):
+            raise ValueError('Projection complete census')
+        claims = targets['claims']
+        if not isinstance(claims, dict) or set(claims) != {'donorIdentity', 'independence', 'eligibility', 'permission', 'candidateFiltering', 'graphMutation'} or any(value is not False for value in claims.values()):
+            raise ValueError('Projection scientific claims')
+        lineage = {'schema': targets['schema'], 'graphPin': dict(pin), 'authoritySha256': targets['authoritySha256'], 'counts': dict(targets['counts'])}
+    elif set(targets) != {'kind', 'records'}:
+        raise ValueError('Legacy projection must not mix typed tags')
     keys = set()
+    actual_counts = dict.fromkeys(namespaces, 0)
     for record in records:
-        if not isinstance(record, dict) or not isinstance(record.get('namespace'), str) or not record['namespace'] or not isinstance(record.get('sourcePointer'), str) or not record['sourcePointer'] or not isinstance(record.get('sourceLine'), int) or isinstance(record['sourceLine'], bool) or record['sourceLine'] < 1 or not isinstance(record.get('fields'), dict) or len(record['fields']) > 64 or any(not isinstance(k, str) or not isinstance(v, str) or len(v.encode('utf-8')) > 16384 for k, v in record['fields'].items()):
+        if not isinstance(record, dict) or not isinstance(record.get('namespace'), str) or not record['namespace'] or not isinstance(record.get('sourcePointer'), str) or not record['sourcePointer'] or not isinstance(record.get('fields'), dict) or len(record['fields']) > 64 or any(not isinstance(k, str) or not isinstance(v, str) or len(v.encode('utf-8')) > 16384 for k, v in record['fields'].items()):
             raise ValueError('Target literal provenance')
-        key = (record['namespace'], record['sourcePointer'], record['sourceLine'])
+        common = {'namespace', 'sourcePointer', 'sourceLine', 'fields'}
+        if typed:
+            namespace = record['namespace']
+            forms = {
+                'vcf-source': ('sourceColumn', 'vcf-header-column-not-physical-line', r'/sourceInventories/inventory/[0-9]+'),
+                'base-panel': ('rowOrdinal', 'retained-row-order-not-physical-line', r'/sourceInventories/basePanelRows/[0-9]+'),
+                'public-anchor-representation': ('referencedSgdpLine', 'representation-reference-to-sgdp-not-anchor-file-line', r'/sourceInventories/sgdpRepresentationEdges/[0-9]+'),
+                'sample-metadata': (None, 'recorded-metadata-physical-line', r'/sourceInventories/(?:inventory/[0-9]+/metadata|metadataOnlyRows/[0-9]+)'),
+                'sgdp-original': (None, 'sgdp-source-row-order-header-line-one', r'/sourceInventories/opaqueSgdpMetadataRows/[0-9]+'),
+            }
+            if namespace not in forms: raise ValueError('Unknown target namespace')
+            locator, provenance, pattern = forms[namespace]
+            expected_keys = common | {'provenance'} | ({locator} if locator else set())
+            if set(record) != expected_keys or record['provenance'] != provenance or not re.fullmatch(pattern, record['sourcePointer']):
+                raise ValueError('Typed provenance form')
+            if locator:
+                if record['sourceLine'] is not None or type(record[locator]) is not int or record[locator] < (9 if locator == 'sourceColumn' else 1):
+                    raise ValueError('Nonphysical locator must remain explicit')
+                ordinal = int(record['sourcePointer'].rsplit('/', 1)[1])
+                if locator in ('sourceColumn', 'rowOrdinal') and record[locator] != ordinal + (9 if locator == 'sourceColumn' else 1):
+                    raise ValueError('Column/ordinal pointer mismatch')
+            elif type(record['sourceLine']) is not int or record['sourceLine'] < 1:
+                raise ValueError('Physical locator type')
+            if namespace == 'sgdp-original' and record['sourceLine'] != int(record['sourcePointer'].rsplit('/', 1)[1])+2:
+                raise ValueError('SGDP physical line mismatch')
+            actual_counts[namespace] += 1
+        elif set(record) != common or type(record.get('sourceLine')) is not int or record['sourceLine'] < 1:
+            raise ValueError('Legacy positive physical line required')
+        key = record['sourcePointer'] if typed else (record['namespace'], record['sourcePointer'], record['sourceLine'])
         if key in keys:
             raise ValueError('Duplicate target provenance')
         keys.add(key)
-    result = {'schema': 'biolens-technical-source-line-sidecar/1', 'kind': 'proposed-technical-correspondence-only', 'comparisonStatus': 'NO_REVIEWED_FIELD_PAIRS' if not pairs else 'PROPOSED_TECHNICAL_COMPARISONS', 'inspectedRowCount': len(rows), 'targetRecordCount': len(records), 'pairCount': len(pairs), 'authoritySha256': hashlib.sha256(encode(authority)).hexdigest(), 'provenance': 'PINNED_RECEIPT_ONLY_NOT_RAW_ROW_REVALIDATION', 'sourcePins': {name: authority[name] for name in ['inspection', 'targets']}, 'rows': [], 'claims': {key: False for key in ['donorIdentity', 'independence', 'eligibility', 'permission', 'candidateFiltering', 'genotypes', 'modelFit', 'sealApproved', 'graphMutation']}}
+    if typed and actual_counts != targets['counts']:
+        raise ValueError('Per-namespace census mismatch')
+    result = {'schema': 'biolens-technical-source-line-sidecar/1', 'kind': 'proposed-technical-correspondence-only', 'comparisonStatus': 'NO_REVIEWED_FIELD_PAIRS' if not pairs else 'PROPOSED_TECHNICAL_COMPARISONS', 'inspectedRowCount': len(rows), 'targetRecordCount': len(records), 'pairCount': len(pairs), 'authoritySha256': hashlib.sha256(encode(authority)).hexdigest(), 'provenance': 'PINNED_RECEIPT_ONLY_NOT_RAW_ROW_REVALIDATION', 'sourcePins': {name: dict(authority[name]) for name in ['inspection', 'targets']}, 'rows': [], 'claims': {key: False for key in ['donorIdentity', 'independence', 'eligibility', 'permission', 'candidateFiltering', 'genotypes', 'modelFit', 'sealApproved', 'graphMutation']}}
+    if typed: result['targetProjectionLineage'] = lineage
     # Charge every encoded row before retaining it. No giant cross-product list.
     used = len(encode(result))
     links = 0
@@ -235,13 +286,16 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
             matches = index.get(value, [])
             if links + len(matches) > LINK_LIMIT:
                 raise ValueError('Candidate link limit; no truncation')
-            item = {'sourceLine': row['sourceLine'], 'fieldPair': pair, 'literal': value, 'status': 'unmatched' if not matches else 'unique-literal-candidate' if len(matches) == 1 else 'ambiguous-many', 'targets': []}
+            item = {'sourceLine': row['sourceLine'], 'fieldPair': dict(pair), 'literal': value, 'status': 'unmatched' if not matches else 'unique-literal-candidate' if len(matches) == 1 else 'ambiguous-many', 'targets': []}
             cost = len(encode(item)) + 1
             if used + cost > OUTPUT_LIMIT - FAILURE_RESERVE:
                 raise ValueError('Output reservation')
             used += cost
             for match in matches:
                 pointer = {key: match[key] for key in ['namespace', 'sourcePointer', 'sourceLine']}
+                if typed:
+                    for key in ('provenance', 'sourceColumn', 'rowOrdinal', 'referencedSgdpLine'):
+                        if key in match: pointer[key] = match[key]
                 pointer.update(field=pair['targetField'], literal=value)
                 cost = len(encode(pointer)) + 1
                 if used + cost > OUTPUT_LIMIT - FAILURE_RESERVE:

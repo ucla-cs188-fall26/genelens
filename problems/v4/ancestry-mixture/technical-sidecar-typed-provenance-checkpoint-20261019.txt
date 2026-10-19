@@ -1,0 +1,30 @@
+Typed target projection/sidecar integration — SOURCE ONLY, UNRUN
+
+Owned join-technical-source-lines.py and its tests; projection source unchanged.
+Twelve synthetic test methods total, including actual pure projection factory to
+sidecar with SIMULATED values in all five real namespace names. No actual graph
+reads/joins, file/network access, CLI or field-pair approval.
+
+Only explicit biolens-technical-target-projection/1 accepts nullable sourceLine.
+Exact namespace/record keys/provenance tags and pointer forms required. VCF has
+column9+ordinal; base has rowOrdinal; anchor has referencedSgdpLine explicitly
+not an anchor-file line. Metadata/SGDP positive physical lines remain strict ints;
+SGDP pointer ordinal+2 checked. Unknown schema, mixed tags, bool locators, forged
+physical lines, duplicate pointers, mismatched counts/pins/claims reject.
+Legacy unversioned simulated fixtures retain positive-line-only exact schema and
+original duplicate identity tuple(namespace,pointer,line); only typed projections
+require globally unique sourcePointer. Output source pin and field-pair objects
+are detached from caller authority, with mutation regression coverage.
+
+Projection graphPin, canonical authority digest, all-namespace census and false
+science claims validated; detached typed locator/provenance copies survive into
+each output target and complete projection lineage into the sidecar. Existing
+exact sourcepins, candidate-only semantics, resource caps and opaque literal
+aliases/.DG unchanged. Typed provenance is not independent raw source validation.
+
+Proposed root-serialized tests, not executed by source author:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-join-technical-source-lines.py
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-project-technical-targets.py
+Future actual correspondence still needs separately reviewed field-pair authority,
+fresh source/artifact verification and explicit execution GO. No donor/rights/
+cohort/ancestry acceptance follows from technical string correspondence.
