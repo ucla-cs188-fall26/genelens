@@ -55,3 +55,10 @@ Successor codec source review found descriptor/get proxy disagreement could
 otherwise bypass prefix validation. Author repairing via exact actual primitive
 snapshot comparison before reconstruction skip, with regression test; no runtime
 or performance claim. Motifbatch source authoring also remains UNRUN/outsidec275.
+
+Same original78125:partition4 terminal0:20PASS0FAIL56.4s;first4 total83PASS0FAIL.
+Partition5 launched17396/24cases8files; remaining24partitions and finalaudit
+not established. No original rerun/retry. Successor codec8356da3 source committed
+after root/independent review; its eight authored tests remain UNRUN and it is
+not covered by this frozen c275 run. New2native prefix-reload recovery cases
+approved for source authoring only, outsidecurrent628. No speedup claimed.
