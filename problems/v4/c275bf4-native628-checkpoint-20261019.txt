@@ -105,3 +105,11 @@ Root later read original partition11..15 report.json independently:
 First15 total339PASS1FAIL. Same session78125 confirms partition16 LIVE
 pid26376 ownershipSamples29. Original run/finalcleanup/exact trace audit pending;
 no inference about later partitions or successor sources from these results.
+
+Same original78125: partition16 terminal1,20PASS2FAIL5.2min. Both Studio and
+Immersive inline-preparation-original-operation cases failed; first16 totals
+359PASS3FAIL. Studio exact trace/screenshot root diagnosis is separately retained
+in c275bf4-inline-dock-original-failure-20261019.txt: FIRST Close sequence dock
+click blocked by exact-tools fieldset, not later Toggle or recovery assertions.
+Immersive detailed cause still under review. Partition17 launched10296 with
+24cases5files; finalrun/cleanup/exact trace audit remain pending. No reruns.

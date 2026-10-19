@@ -31,7 +31,7 @@ subsequent correction/rerun remain preserved. Fresh actual browser discovery
 628cases157files; immutable28-partition capture full-c275bf4-v1 prepared with
 2259source/17compiled pins and independent preflight PASS. Separate Prepared GO
 session78125 actually launched2026-10-19T18:41:54.7855499Z and remains live.
-First15 completed partitions339PASS1FAIL; partition16 remains live. The Immersive
+First16 completed partitions359PASS3FAIL; partition17 launched. The Immersive
 metadata Retry button was blocked by sibling viewer-toolbar, original120s
 timeout preserved. Root exact report/screenshot/trace diagnosis is in
 c275bf4-metadata-retry-original-failure-20261019.txt. Successor shared-HUD fix
@@ -41,7 +41,8 @@ Later codec8356da3 and native prefix2 b5cafe6 source committed but UNRUN; motif
 batch integration bcceda9 and heartbeat extraction6653a2b also committed UNRUN.
 Independent source review found no demonstrable blocker in motif/metadata seams;
 this is not native/runtime acceptance. Partition16 original browser log now
-shows a further Studio inline-preparation failure: exact-tools fieldset intercepts
+has two further inline-preparation failures (Studio and Immersive). Studio:
+exact-tools fieldset intercepts
 the FIRST Close sequence dock click (spec line10:74; exact trace call zcoc@1881),
 not the later Toggle click on the same source line. Recovery assertions beyond
 that click are unestablished. Diagnosis active, no rerun or altered deadline. None
