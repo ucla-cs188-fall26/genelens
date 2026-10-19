@@ -42,3 +42,16 @@ Performance case software SwiftShader RAF mean16.666ms,p95~16.8ms/no>50ms
 intervals; request sequence125ms/overlay2578ms and warm1024base responses~2..9ms
 are observed finite case measurements, NOT GPU-presentedFPS/minhardware/network
 cold-cache acceptance. Existing physical/performance gates remain unchanged.
+
+Same original78125:partition3 terminal0:20PASS0FAIL1.4min;first3 total63PASS0FAIL.
+Root independently read scene-selection.spec.js case report:passed,retry0,
+errors0;actual3D mesh drag/highlight/annotate case reached all assertions in this
+successor. This does not relabel original df69 failure. Partition3 cleanup exact
+receipt listener0/owned0. Track/overview timeouts appeared in server stderr and
+are retained; do not characterize providers as universally successful from tests.
+Partition4 launched18604/20cases5files; full/finalcleanup/trace audit stillpending.
+
+Successor codec source review found descriptor/get proxy disagreement could
+otherwise bypass prefix validation. Author repairing via exact actual primitive
+snapshot comparison before reconstruction skip, with regression test; no runtime
+or performance claim. Motifbatch source authoring also remains UNRUN/outsidec275.
