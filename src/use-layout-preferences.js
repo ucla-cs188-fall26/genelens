@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { initialLayoutPreferences, layoutNames, readLocal, splitPresentation, releaseLayoutPointer,mergeArrangement,mayRestoreLayoutFocus } from '../shared/layout-preferences.js';
 
+export function assertLocalPresentationIdle({pointerCount=0,composing=false,pendingLayout=false}={}) {
+  if(pointerCount||composing||pendingLayout)throw new Error('Finish the active gesture or text composition, then apply setup again. Your setup choices are retained.');
+}
+
 // The same scene and editors stay mounted; only their containing CSS changes.
 export function useLayoutPreferences(user, legacyView) {
   const [value, setValue] = useState(() => initialLayoutPreferences(null));
@@ -81,5 +85,9 @@ export function useLayoutPreferences(user, legacyView) {
       if(node&&mayRestoreLayoutFocus({composing:composing.current,activeTag:active?.tagName,contentEditable:active?.isContentEditable,targetVisible:!!node.getClientRects().length&&!node.closest('[hidden],[inert]')&&!node.disabled}))node.focus({preventScroll:true});
     });return()=>cancelAnimationFrame(frame);
   },[value.layout]);
-  return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, setPresentationForLayout, pending, storageError };
+  const runLocalPresentation=useCallback(callback=>{
+    assertLocalPresentationIdle({pointerCount:pointers.current.size,composing:composing.current,pendingLayout:!!requested.current});
+    return callback();
+  },[]);
+  return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, setPresentationForLayout, runLocalPresentation, pending, storageError };
 }

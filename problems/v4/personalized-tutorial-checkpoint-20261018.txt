@@ -1,0 +1,33 @@
+Personalized tutorial implementation checkpoint, 2026-10-18
+
+User requested an experience- and task-adaptive tutorial. A Sol reviewer
+implemented the guide and root reviewed its component, helper, App wiring,
+styles and tests. Help > Personalized tutorial and the command palette open
+an explicitly requested, collapsible nonmodal guide. No automatic dialog
+steals input. Beginner/intermediate/advanced and seven selectable workflows
+provide targeted steps; users preview, apply, read without applying, skip,
+replay, reset and reopen. Choices persist per account on this device, with
+visible storage failure rather than silent persistence claims.
+
+Default keeps current layout. Explicit layout/panel/dock/help choices are
+local presentation only; scientific parameters, DNA, annotations, shared
+tracks, source/sample assumptions, submissions and training are not part of
+the setup contract. All advanced tools remain accessible. Actual hook refs
+reject a whole Apply before any mutation during pointers, composition or a
+queued layout; the user can retry with choices retained. A pending sequence
+draft keeps its dock visible even when a preset asks to close the dock.
+
+Also included: scale-save promise rejection is no longer swallowed, pending
+scale requests are guarded and inputs disabled, errors retain draft inputs,
+owner/history remounts isolate late errors. Evidence toggles expose pressed
+state, recovery copy names the actual Retry pending saves control, and the
+UCSC label no longer asserts a live connection.
+
+Frozen working-source validation: npm test session1469 terminal0:
+1178 tests passed, zero failed/skipped/cancelled, 35930.5853ms. Build
+session14809 terminal0, 19.21s, index-CvATat4X / GenomeScene-iukW2_mW /
+import-worker-CXdI3Ih_. Browser cases authored for both layouts, explicit
+alternate layout, replay, unchanged scientific state and actual failed-draft
+retention; NOT yet executed. Unit/build success does not establish browser
+usability or replace the original real-user pilot. Full current-runtime
+browser census and native performance acceptance remain outstanding.

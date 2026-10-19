@@ -1,0 +1,72 @@
+import {test,expect} from '@playwright/test';
+
+for(const layout of ['studio','immersive'])test(`${layout}: personalized tutorial previews local setup, preserves work and stays usable beside the scene`,async({page})=>{
+  const {user}=await (await page.request.post('/api/auth/guest',{data:{}})).json();
+  const created=await (await page.request.post('/api/workspaces',{data:{name:'Tutorial acceptance'}})).json();
+  const load=await page.request.post(`/api/workspaces/${created.id}/events`,{data:{id:crypto.randomUUID(),revision:created.revision,type:'load',payload:{genome:'custom',chrom:'tutorial',start:0,sequence:'ACGT'.repeat(40),source:'SIMULATED',tracks:[]}}});
+  expect(load.ok(),await load.text()).toBeTruthy();
+  await page.addInitScript(({userId,workspaceId,layout})=>{
+    localStorage.setItem('biolens:hints-dismissed','1');
+    localStorage.setItem('biolens:resume:'+userId,JSON.stringify({workspaceId}));
+    localStorage.setItem('biolens:layout:'+userId,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
+  },{userId:user.id,workspaceId:created.id,layout});
+  await page.goto('/');
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
+  await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+  const scientific=[];
+  page.on('request',request=>{if(request.method()==='POST'&&/\/api\/(?:optimize\/|workspaces\/[^/]+\/(?:research\/|train$|generate$|alphafold\/(?:jobs|similarity)$))/.test(new URL(request.url()).pathname))scientific.push(request.url());});
+  const before=await (await page.request.get(`/api/workspaces/${created.id}`)).json();
+  await page.getByText('Help',{exact:true}).click();
+  await page.getByRole('button',{name:'Personalized tutorial',exact:true}).click();
+  const guide=page.getByRole('region',{name:'Personalized BioLens tutorial',exact:true});
+  await expect(guide).toBeVisible();
+  await guide.getByRole('radio',{name:'Intermediate',exact:true}).check();
+  await guide.getByRole('checkbox',{name:'Edit DNA and inspect consequences',exact:true}).check();
+  await guide.getByRole('checkbox',{name:'Prepare primers or guides',exact:true}).check();
+  await guide.getByRole('button',{name:'Preview setup',exact:true}).click();
+  await expect(guide).toContainText('Keep current layout');
+  await expect(guide).toContainText('Sequence dock: open');
+  await guide.getByRole('button',{name:'Apply setup and start guide',exact:true}).click();
+  await expect(guide).toContainText('Resolve the editing target');
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
+  await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Minimize tutorial',exact:true}).click();
+  await expect(guide).toBeHidden();
+  // The guide is nonmodal: ordinary workspace controls remain reachable.
+  await expect(page.getByRole('button',{name:'Select DNA in 3D',exact:true})).toBeEnabled();
+  await page.getByRole('button',{name:'Expand tutorial',exact:true}).click();
+  await guide.getByRole('button',{name:'Next step',exact:true}).click();
+  await expect(guide).toContainText('Edit and inspect');
+  await guide.getByRole('button',{name:'Replay guide',exact:true}).click();
+  await expect(guide).toContainText('Resolve the editing target');
+  await page.getByRole('button',{name:'Close tutorial window',exact:true}).click();
+  await page.keyboard.press('Control+k');
+  await page.getByRole('button',{name:'Personalized tutorial',exact:true}).click();
+  await expect(guide.getByRole('radio',{name:'Intermediate',exact:true})).toBeChecked();
+  await expect(guide.getByRole('checkbox',{name:'Prepare primers or guides',exact:true})).toBeChecked();
+  const alternate=layout==='studio'?'immersive':'studio';
+  await guide.getByRole('combobox',{name:'Workspace layout',exact:true}).selectOption(alternate);
+  await guide.getByRole('button',{name:'Preview setup',exact:true}).click();
+  await guide.getByRole('button',{name:'Apply setup and start guide',exact:true}).click();
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',alternate);
+  const after=await (await page.request.get(`/api/workspaces/${created.id}`)).json();
+  for(const field of ['sequence','annotations','tracks','overlays'])expect(after.state[field]).toEqual(before.state[field]);
+  const scientificEvents=workspace=>workspace.events.filter(event=>['edit','annotation','track','analysis','batch','load'].includes(event.type));
+  expect(scientificEvents(after)).toEqual(scientificEvents(before));
+  expect(scientific).toEqual([]);
+  // Retain an actual failed local edit while a later setup asks to close its dock.
+  await page.route(`**/api/workspaces/${created.id}/events`,async route=>{
+    if(route.request().postDataJSON()?.type==='edit')await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Tutorial draft retention fixture'})});
+    else await route.continue();
+  });
+  await page.getByRole('button',{name:'Minimize tutorial',exact:true}).click();
+  const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+  const draft='T'+(await editor.inputValue()).slice(1);await editor.fill(draft);
+  await page.getByRole('button',{name:'Expand tutorial',exact:true}).click();
+  await guide.getByRole('button',{name:'Reset tutorial choices',exact:true}).click();
+  await guide.getByRole('checkbox',{name:'Explore loci and evidence',exact:true}).check();
+  await guide.getByRole('button',{name:'Preview setup',exact:true}).click();
+  await expect(guide).toContainText('Sequence dock: closed');
+  await guide.getByRole('button',{name:'Apply setup and start guide',exact:true}).click();
+  await expect(editor).toBeVisible();await expect(editor).toHaveValue(draft);
+});

@@ -1,0 +1,31 @@
+.tutorial-window {
+  position: fixed;
+  right: 16px;
+  bottom: 44px;
+  z-index: 80;
+  width: min(410px, calc(100vw - 24px));
+  max-height: min(74vh, 740px);
+  color: #edf1f5;
+  background: #252a32;
+  border: 1px solid #64707e;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px #0006;
+  overflow: auto;
+}
+.tutorial-window > header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; position: sticky; top: 0; background: #252a32; z-index: 1; }
+.tutorial-window > header strong { flex: 1; }
+.tutorial-window section { padding: 0 16px 16px; font-size: 13px; line-height: 1.5; }
+.tutorial-window h2 { font-size: 19px; margin: 8px 0; }
+.tutorial-window h3 { font-size: 16px; margin: 12px 0 6px; }
+.tutorial-window p { margin: 10px 0; }
+.tutorial-window fieldset { display: grid; gap: 8px; margin: 12px 0; border: 1px solid #64707e; padding: 10px; }
+.tutorial-window label { display: flex; align-items: center; gap: 8px; }
+.tutorial-window input[type='checkbox'], .tutorial-window input[type='radio'] { width: 18px; height: 18px; flex-shrink: 0; }
+.tutorial-window button { min-height: 32px; padding: 6px 9px; margin: 3px; white-space: normal; }
+.tutorial-window select { max-width: 100%; padding: 6px; }
+.tutorial-window button:focus-visible, .tutorial-window input:focus-visible, .tutorial-window select:focus-visible { outline: 2px solid #82d6ff; outline-offset: 2px; }
+.tutorial-window [hidden] { display: none; }
+@media (max-width: 600px) {
+  .tutorial-window { right: 12px; bottom: 42px; max-height: 58vh; }
+  .tutorial-window > header { flex-wrap: wrap; }
+}

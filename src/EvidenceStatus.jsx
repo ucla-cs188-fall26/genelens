@@ -1,16 +1,28 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {isSignalTrack} from './track-projection.js';
 import {signalScaleGroups,validateSharedSignalScale} from '../shared/shared-signal-scale.js';
 import {evidenceDisplayStatus} from '../shared/evidence-display-status.js';
-function ScaleControl({track,onScale}){
+export function ScaleControl({track,onScale,readOnly=false}){
   const [minimum,setMinimum]=useState(track.scaleLock?.[0]??-1),[maximum,setMaximum]=useState(track.scaleLock?.[1]??1);
+  const [pending,setPending]=useState(false),[error,setError]=useState('');
+  const inFlight=useRef(false),mounted=useRef(true),authority=useRef(null);
+  useLayoutEffect(()=>{authority.current=readOnly?null:onScale;},[onScale,readOnly]);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   useEffect(()=>{setMinimum(track.scaleLock?.[0]??-1);setMaximum(track.scaleLock?.[1]??1);},[track.id,track.scaleLock?.[0],track.scaleLock?.[1]]);
-  const valid=Number.isFinite(Number(minimum))&&Number.isFinite(Number(maximum))&&Number(minimum)<=0&&Number(maximum)>=0&&Number(maximum)>Number(minimum);
+  const valid=String(minimum).trim()!==''&&String(maximum).trim()!==''&&Number.isFinite(Number(minimum))&&Number.isFinite(Number(maximum))&&Number(minimum)<=0&&Number(maximum)>=0&&Number(maximum)>Number(minimum);
+  async function apply(scale){
+    if(inFlight.current||typeof authority.current!=='function'||(scale!==null&&!valid))return;
+    inFlight.current=true;setPending(true);setError('');
+    try{await authority.current(scale);}catch(failure){if(mounted.current)setError(failure?.message||String(failure));}
+    finally{inFlight.current=false;if(mounted.current)setPending(false);}
+  }
   return <fieldset><legend>Signal scale · {track.scaleLock?'locked':'automatic'}</legend>
-    <label>Minimum <input aria-label={`${track.id} scale minimum`} type="number" value={minimum} onChange={e=>setMinimum(e.target.value)}/></label>
-    <label>Maximum <input aria-label={`${track.id} scale maximum`} type="number" value={maximum} onChange={e=>setMaximum(e.target.value)}/></label>
-    <button disabled={!valid} onClick={()=>onScale([Number(minimum),Number(maximum)])}>Lock scale</button>
-    <button onClick={()=>onScale(null)}>Automatic scale</button>
+    <label>Minimum <input disabled={readOnly||pending} aria-label={`${track.id} scale minimum`} type="number" value={minimum} onChange={e=>setMinimum(e.target.value)}/></label>
+    <label>Maximum <input disabled={readOnly||pending} aria-label={`${track.id} scale maximum`} type="number" value={maximum} onChange={e=>setMaximum(e.target.value)}/></label>
+    <button disabled={readOnly||pending||!valid} onClick={()=>apply([Number(minimum),Number(maximum)])}>Lock scale</button>
+    <button disabled={readOnly||pending} onClick={()=>apply(null)}>Automatic scale</button>
+    {pending&&<p role="status">Saving signal scale…</p>}
+    {error&&<p role="alert">{error}</p>}
     <small>Zero remains the baseline. Values beyond the locked range are clipped visually, not changed.</small>
   </fieldset>;
 }

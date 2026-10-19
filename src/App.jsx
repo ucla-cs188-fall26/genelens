@@ -88,6 +88,8 @@ import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import {useWorkspaceField} from './use-workspace-field.js';
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
+import AdaptiveTutorial from './AdaptiveTutorial.jsx';
+import './tutorial.css';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
@@ -197,6 +199,8 @@ export default function App() {
     [navigationPreview, setNavigationPreview] = useState(null),
     [localBrowse, setLocalBrowse] = useState(null),
     [automationOpen, setAutomationOpen] = useState(false),
+    [tutorialOpen,setTutorialOpen] = useState(false),
+    [tutorialCollapsed,setTutorialCollapsed] = useState(false),
     [automaticResult, setAutomaticResult] = useState(null),
     [primerPairSelection,setPrimerPairSelection]=useState(null),
     [activeAnalysis, setActiveAnalysis] = useState(null),
@@ -277,7 +281,7 @@ export default function App() {
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
-  const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
+  const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,runLocalPresentation,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
   const windowArrangement=useMemo(()=>({layout,presentation,setPresentationForLayout,modal}),[layout,presentation,setPresentationForLayout,modal]);
   const followingRef=useRef(null);followingRef.current=following;
   const dockOpen = !!presentation.dockOpen || graphicsLost || keepDraftDock;
@@ -288,6 +292,16 @@ export default function App() {
   const setPropertiesOpen = value => setPresentation(old => ({propertiesOpen: typeof value === 'function' ? value(old.propertiesOpen) : value}));
   function activeDockDraft(){return document.activeElement?.matches('textarea,input[type="text"],input:not([type])')&&document.activeElement.closest('.inline-sequence-editor');}
   function requestLayout(name){if(activeDockDraft()||dockOpen&&localDraft&&work&&localDraft.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);changeLayout(name);}
+  function openTutorial(){setTutorialCollapsed(false);setTutorialOpen(true);requestAnimationFrame(()=>document.querySelector('.tutorial-window > header button')?.focus());}
+  function applyTutorialSetup(setup){
+    return runLocalPresentation(()=>{
+      const targetLayout=setup.layout||layout;
+      if(activeDockDraft()||dockOpen&&localDraft?.owner===work?.id&&localDraft.sequence!==work?.state.sequence)setKeepDraftDock(true);
+      setPresentationForLayout(targetLayout,{dockOpen:setup.dockOpen,menuOpen:setup.menuOpen});
+      setPanel('explore');setAutomationOpen(setup.automationOpen);setHintOpen(setup.hintOpen);
+      if(setup.layout)requestLayout(setup.layout);
+    });
+  }
   function pauseFollow(event){if(followingRef.current&&!event.target.closest('[data-follow-command]')){followingRef.current=null;setFollowing(null);}}
   const scenePointer = useRef(null);
   const searchEpoch = useRef(0), resumedWorkspace = useRef(null), workingTargets = useRef(new Map());
@@ -1590,7 +1604,7 @@ export default function App() {
             <button disabled={!!busy} onClick={() => chooseTool("view-sketch")}>View sketch (camera attached)</button>
             <button onClick={() => setModal("annotations")}>Search and manage annotations</button>
           </StudioMenu>
-          <StudioMenu label="Help"><button onClick={() => setHintOpen(true)}>Navigation and editing hints</button></StudioMenu>
+          <StudioMenu label="Help"><button onClick={openTutorial}>Personalized tutorial</button><button onClick={() => setHintOpen(true)}>Navigation and editing hints</button></StudioMenu>
         </div>
         <div className="layout-switch" role="group" aria-label="Workspace layout">
           {['studio','immersive'].map(name=><button key={name} aria-pressed={layout===name} onMouseDown={e=>e.preventDefault()} onClick={()=>requestLayout(name)}>{name==='studio'?'Studio':'Immersive'}</button>)}
@@ -1780,6 +1794,7 @@ export default function App() {
                 <button
                   key={key}
                   className="layer-toggle"
+                  aria-pressed={enabled}
                   onClick={() =>
                     action("overlay", { key, enabled: !enabled }).catch(
                       () => {},
@@ -1806,7 +1821,7 @@ export default function App() {
             </small>
           </div>
           <div className="sidebar-bottom">
-            <EvidenceStatus readOnly={viewerProject||historyIndex!==null} tracks={trackData.tracks||[]} onRetry={evidence.retry} onCancel={evidence.cancel} onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}).catch(()=>{}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}/>
+            <EvidenceStatus key={`${work.id}:${historyIndex??'live'}`} readOnly={viewerProject||historyIndex!==null} tracks={trackData.tracks||[]} onRetry={evidence.retry} onCancel={evidence.cancel} onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}/>
             <button onClick={() => setModal("new")}>
               <FilePlus size={17} />
               Create DNA from scratch
@@ -1819,7 +1834,7 @@ export default function App() {
             </button>
             <div className="source-note">
               <span className="status-dot" />
-              Connected to UCSC Genome Browser
+              Reference data provider: UCSC Genome Browser
               <br />
               <a
                 href="https://genome.ucsc.edu/goldenPath/help/api.html"
@@ -2923,7 +2938,7 @@ export default function App() {
               {syncPause.error&&<span role="alert">{syncPause.error}</span>}
               {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&recoveryRetryStatus.status==='exhausted'&&<button onClick={()=>recoveryRetry.current?.controller.start()}>Retry pending saves</button>}
               {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&recoveryRetryStatus.status==='permanent'&&<button onClick={()=>setModal('conflicts')}>Review rejected saves</button>}
-              {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&['waiting','retrying','exhausted','permanent'].includes(recoveryRetryStatus.status)&&<span role="status">{recoveryRetryStatus.status==='waiting'?`Automatic save retry ${recoveryRetryStatus.attempt+1}/3 in ${recoveryRetryStatus.nextDelay/1000}s`:recoveryRetryStatus.status==='retrying'?`Automatic save retry ${recoveryRetryStatus.attempt}/3`:recoveryRetryStatus.status==='exhausted'?'Automatic save retries exhausted; draft retained. Use Retry sync to try again.':'Automatic save retry stopped; review the retained operation.'}</span>}
+              {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&['waiting','retrying','exhausted','permanent'].includes(recoveryRetryStatus.status)&&<span role="status">{recoveryRetryStatus.status==='waiting'?`Automatic save retry ${recoveryRetryStatus.attempt+1}/3 in ${recoveryRetryStatus.nextDelay/1000}s`:recoveryRetryStatus.status==='retrying'?`Automatic save retry ${recoveryRetryStatus.attempt}/3`:recoveryRetryStatus.status==='exhausted'?'Automatic save retries exhausted; draft retained. Use Retry pending saves to try again.':'Automatic save retry stopped; review the retained operation.'}</span>}
             </span>
             <span>
               {state.source === "SIMULATED" ? (state.syntheticReference?.unknownSequence ? "SIMULATED · unknown sequence shown as N" : "SIMULATED · synthetic sequence") : state.genome === "custom" ? "Project sequence · custom coordinates" : "UCSC reference data · source evidence mapped to working copies"} · Schematic
@@ -2939,7 +2954,12 @@ export default function App() {
         onAnnotate={() => { setDockOpen(true); setTimeout(() => document.querySelector('[aria-label="Name highlighted DNA annotation"]')?.focus(), 0); }}
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
+      {tutorialOpen&&user?.id&&work&&<aside className="tutorial-window" aria-label="Tutorial window">
+        <header><strong>BioLens guide</strong><button aria-expanded={!tutorialCollapsed} aria-controls="biolens-tutorial-content" onClick={()=>setTutorialCollapsed(value=>!value)}>{tutorialCollapsed?'Expand tutorial':'Minimize tutorial'}</button><button aria-label="Close tutorial window" onClick={()=>setTutorialOpen(false)}>×</button></header>
+        <div id="biolens-tutorial-content" hidden={tutorialCollapsed}><AdaptiveTutorial key={user.id} userId={user.id} currentLayout={layout} onApply={applyTutorialSetup} onClose={()=>setTutorialOpen(false)}/></div>
+      </aside>}
       {modal === 'commands' && <Modal title="Command palette" onClose={()=>setModal(null)}><div className="command-list">
+        <button onClick={()=>{setModal(null);openTutorial();}}>Personalized tutorial</button>
         {['studio','immersive'].map(name=><button key={name} onClick={()=>{requestLayout(name);setModal(null);}}>Switch to {name==='studio'?'Studio':'Immersive'}</button>)}
         <button onClick={()=>{setModal(null);document.querySelector('[aria-label="Search genome"]')?.focus();}}>Search genome</button>
         <button onClick={()=>{setDockOpen(true);setModal(null);}}>Open conventional sequence browser</button>
