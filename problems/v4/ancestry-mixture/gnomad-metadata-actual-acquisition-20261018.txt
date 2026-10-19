@@ -1,0 +1,24 @@
+ONE approved sample-metadata acquisition under286d26b terminated0 in root-
+observed1.5838916s, within120s. No genotype/index/model data fetched. Exact
+new D:/BioLens-Verification-Archive/gnomad-sample-metadata-v1 contains raw,
+research summary, completed.json and initial incomplete-unless-completed marker;
+no failed.json. Root independently hashed all four after terminal completion.
+
+Raw3409856B SHA d5c212dd6534fbaf6deb1110cc70a6e9fd0322b97f27d6f0acde2a3fa6cb52a9
+Inflated11716888B SHA8b80395598420c2b7847557363d34d8d5e6146cf2df40c8c001a5659925f1479
+Summary SHA4f05becba3781526efa061f2ed0e9eabc4dec77cdce43e604827bd3bef15a2cb
+Completed SHA84c1dbeb708f53e47790e557b17d50f71638c96324526a7e7ff892656f9abea9
+Initial marker SHA3a194326aab876e6833bdaed526ee3182475c2cfdfe7d2142665c6754231810d
+
+Transfer/storage/schema inspection succeeded, NOT donor eligibility.4151rows;
+actual table has nested hgdp_tgp_meta and relatedness_inference columns, not
+the flattened fields expected by the prospective parser. The summary explicitly
+reports missing project/population/related fields. Its zero selected rows are
+NOT zero available Native donors. Historic49 donor rows are not substituted.
+Root inspected complete header schema and summary/hash. A separate read-only
+schema adaptation must validate actual nested fields before any donor count or
+population/quality interpretation; original raw and summary remain unchanged.
+
+No inference on individual ancestry, full donor crosswalk, genotype callability,
+allele-aware mapping, independent expanded QC/seal, model/CAL/TEST or validated
+percentages occurred. The original v1 cohort rejection is retained unchanged.

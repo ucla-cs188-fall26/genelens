@@ -1,0 +1,29 @@
+Prospective root full current-runtime browser census approval
+
+Root read complete run-full-fb65e12-frozen.ps1 and inspected the actual plan.
+Prepare-only session82155 terminated0; no browser/server launched. Source413
+Git blobs/rawSHA records and three matching compiled assets verified. Actual
+full536 cases/127files;23 deterministic whole-file partitions contain exactly
+536unique IDs, no omissions/duplicates. All23 selected actual manifests checked.
+Plan SHA2564f353b867010b68b38aec2e353483824ced2ee9df7774f2632681fab7bfc9979
+D:/BioLens-Verification-Archive/captures/v4-full-Die-LOHg-fb65e12/plan.json
+Root inspected current script's final exit fix: any failed part yields1 after
+cleanup, while all parts still execute with failures retained. Report/manifest
+acceptance remains separate; process exit alone cannot establish acceptance.
+
+Frozen runtime fb65e12dc33d564d861892fcb1cc962893f38843, index-Die-LOHg /
+GenomeScene-BilEXgeV / import-worker-CXdI3Ih_. ONE full prepared launch approved
+after metadata acquisition terminal0; no concurrent browser/build/full Node/
+scientific benchmark or genotype stage. Original deadlines, all assertions,
+all scientific workloads, default ACK, functional SwiftShader, viewport1440x1000,
+all8diagnostics OFF, retries0, traceON, isolated3114/owned cleanup/env restoration.
+
+Part counts22,21,20,20,20,18,22,23,24,24,30,8,42,20,24,22,22,24,21,22,46,17,24.
+Whole-file exceptions30gesture/42historical/46tool-parity are explicit, not skips
+or smaller replacements. No resume/retry after a failure. Poll original actual
+orchestrator through terminal; observation expiry is not terminal. Preserve all
+report/discovery/trace artifacts, exact attempt coverage and full CRC audits.
+
+The preceding six focused original cases already passed, but do not substitute
+for this whole536 census. No full-green, native<50ms, physical/participant,
+AF3 inference or ancestry accuracy/completion claim is made by this approval.
