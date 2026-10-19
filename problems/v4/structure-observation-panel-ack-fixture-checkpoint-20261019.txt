@@ -1,0 +1,23 @@
+Structure observation fixture panel ACK ordering, 2026-10-19
+
+Closed original full census partition22: studio failure at aWork.revision===
+query.invocation.workspaceRevision (saved head1 versus query0); immersive passed.
+Original capture/failure preserved. Subsequent observation/export/viewer/archive
+assertions were not reached in that failing case.
+
+Source cause: App activatePanel immediately renders panel, then queues real
+action('view',{panel:'alphafold'},true). Previous fixture queried immediately after
+panel appeared, assuming ACK already applied. A correct query can capture head0
+while view event1 is still pending; later saved GET is head1. No demonstrated
+scientific capture defect and no production change justified.
+
+Scoped successor: e2e/v4-structure-observation-archive.spec.js registers real
+view POST response wait BEFORE native AlphaFold click, validates actual compact
+ACK event type/panel/id/revision, awaits existing all-changes-saved state, and
+checks actual persisted workspace includes that exact event/panel/head. Only
+then begins lookup/query. Existing exact aRevision equality, observation cutoffs,
+original DNA, viewer permissions, archive/export payload assertions and all
+deadlines retained. No mock head, sleeps, forced clicks or provider-policy change.
+
+Status: SOURCE ONLY, UNRUN. No browser/runtime/test execution by agent. Original
+full census uses its immutable snapshot unchanged; no passing successor claim.

@@ -1,0 +1,35 @@
+RESTORE PREVIEW NATIVE FIXTURE SUCCESSOR — SOURCE ONLY, UNRUN
+
+Original full-1e51e74-v2 partition21 retained two failures (both layouts) in
+v4-restore-preview-ownership.spec.js. They timed out expecting B project name at
+line50 after held B GET. Later stale-preview-disabled/status/no-restore checks
+were NOT reached. Original artifacts and failures remain immutable; no passing
+replacement or trace CRC claim is made here.
+
+Source cause: original fixture started B request with historyIndex=null, then
+committed A history1 and opened A restoration preview. Reader baseCurrent and
+hook history dependency intentionally retire reads across committed history.
+Existing reader replay tests require this. A staying displayed is correct;
+removing that guard merely to satisfy the old expectation would be a regression.
+
+Successor original two cases establish actual A history1 BEFORE B request. B
+then remains a current historical intent while A preview opens. Same equal-head
+setup and original preview-readout/disable/status/no-restore assertions retained;
+ordinary UI/deadlines retained. No production ownership guard changed.
+
+Additional two native cases preserve the original ordering explicitly: old live
+B response cannot replace A/history1/current preview; cancel and Return to live
+then an explicit fresh B selection succeeds, no restoration dispatched to either.
+No forced clicks, evaluate-based application mutation or private command injection.
+
+New Node file restore-preview-saved-read-ownership.test.js has two cases coupling
+actual App selector body + production reader + revision factory/modal lifetime.
+Both history-order cases exercised; stale A confirmation after actual B adoption
+at identical parent revision produces no action/mutation. Held promises released
+and settled in finally, finite test deadlines.
+
+Changed existing native file now four cases (previous two plus two new); new Node
+file two cases. All successor cases UNRUN. No tests, browser/server/network,
+build, commit or frozen artifact mutation performed. Root serialized commands:
+node --test tests/restore-preview-saved-read-ownership.test.js tests/version-restore-preview-handlers.test.js tests/workspace-saved-read.test.js
+Then fresh frozen native capture, never overwrite/relabel original failures.

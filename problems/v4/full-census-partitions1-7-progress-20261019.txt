@@ -68,3 +68,90 @@ same-entry ABA and null record acceptance hazards; fixes/tests are in progress.
 Root also caught successor viewport-ink native fixture requesting noncompact ACK
 while asserting compact fields. Fixture must use actual compact:true contract,
 retain event/revision/GET assertions; no native execution or passing claim yet.
+
+Further original receipts: partition13:30pass/0fail,1.1min,TERMINALexit0;
+partition14:8pass/0fail,19.1s,TERMINALexit0. Partial first14 total291pass/1fail.
+Partition15 launched pid27172,42cases/1wholefile, same original launcher2898.
+The gesture matrix passed its original30 cases; this is not trusted OS IME/touch,
+minimum-hardware, or physical-input-device certification.
+
+Successor aafeca7 combines source-reviewed viewport ink pagination and AUT23
+actor/replay/timer ownership plus atomic malformed-ledger preservation. Author,
+root and independent reviewer inspected final timer-token and record guards.
+Five new ink unit cases/eight new monitoring cases/two new native ink cases are
+authored but UNRUN. Existing test assertions retained with faithful real endpoint
+{runs:[]} mock shapes. New native fixture now explicitly requests compact ACKs
+and checks persisted event identity. No new runtime/bundle/discovery performed.
+
+Further original receipts: partition15:42pass/0fail,1.7min,TERMINALexit0;
+partition16:20pass/0fail,1.4min,TERMINALexit0. Partial first16 total353pass/1fail.
+Partition17 launched pid50532,24cases/5files, same live launcher2898.
+
+Successor selection model repair adds bounded explicit inspection provenance
+and preserves source coordinates across working edits. Known old reference-only
+sourceContext events migrate explicitly; contextless local events keep their
+existing coordinate mapping. Four model/replay/import regressions remain UNRUN.
+UI-side canonical feature range/source-context integration remains in progress;
+root caught and requested fixes for legitimate B-browsing inspection and mapped
+event endpoints before that successor can freeze. No new runtime acceptance.
+
+Further original receipt: partition17:24pass/0fail,2.4min,TERMINALexit0.
+Partial first17 total377pass/1fail. Partition18 launched pid52844,
+24cases/9files under same2898 launcher, no restart or retry.
+
+UI selection source review caught an eager work.owner dereference introduced by
+the new factory guard: initial App work is null. Author repaired optional access
+and added preload/no-work regression before commit. Inspection ownership is
+separate from working-binding eligibility; exact reference boundary support and
+track-only inspector identity fallback are also under source review. These are
+successor changes, not failures observed in the immutable original runtime.
+
+Further original receipts: partition18:24pass/0fail,2.2min,TERMINALexit0;
+partition19:24pass/0fail,1.1min,TERMINALexit0. Partial first19 total425pass/1fail.
+Partition20 launched pid39200,22cases/8files, confirmed live via session2898.
+Finite mixed-session/resource checks in these partitions are not long-duration
+hardware leak, real-provider network, presented GPU frame or user-pilot proof.
+
+Boundary successor adds one explicit inspection-boundary case (model total5),
+still UNRUN. UI source review additionally tests canonical track-only source
+identity passed through actual Inspector arguments, and imported 3D-renderer
+identity enrichment compatibility before its eventual freeze. No original
+snapshot, plan, deadline, retry budget, or acceptance threshold changed.
+
+Original partition20 reported22pass/0fail,1.5min; launcher terminal receipt still
+pending at this observation. Reported first20 total447pass/1fail, not a final
+integrity-certified verdict. Same session2898 remains the authority.
+
+Successor feature integration source is frozen after author/root/independent
+review. Fourteen new helper/actual-command/model/presenter-argument cases are
+UNRUN. Actual custom GFF import, canonical projection, unequal edit and rendered
+fragment identity enrichment are covered by authored source, not a native pass.
+Event-time custom canonical projection recomputation preserves authority, but
+its performance is unmeasured and must not be claimed to meet acknowledgment
+targets. Existing inspector/Gene/open paths now share canonical track fallback
+without rewriting selected source records; explicit anchor/feature precedence
+is retained. All original full-v4 and external acceptance gates remain OPEN.
+
+Original partition20 launcher TERMINALexit0 confirmed; partition21 reported
+21pass/2fail,2.9min,TERMINALexit1; partition22:23pass/1fail,3.2min,TERMINALexit1;
+partition23:4pass/0fail,17.1s,TERMINALexit0. First23 total495pass/4fail.
+Partition24 launched pid43848,46cases/1wholefile, same live2898 launcher.
+
+Additional original failures retained:
+part21 bothlayout restore-preview ownership expected late B after newer A replay
+intent, but saved-reader exacthistory guard correctly retires that old B request.
+Root inspected original log, error context, Studio screenshot and frozen source;
+independent source diagnosis concurs. Successor keeps wrongworkspace/equalhead
+assertions by moving A replay before heldB, and adds originalordering cancellation
+cases. Original failures are NOT retroactively passes; later original assertions
+were unreached. No product history guard relaxed.
+part22 Studio structure-observation archive failed line78: query captured actual
+revision0, readhead was1 after asynchronous benign panel view event. Immersive
+case passed. Source diagnosis/fixture ACK synchronization repair is underway;
+later Studio observation/replay/export/viewer assertions were unreached. No
+scientific capture correctness inferred solely from the alternate layout pass.
+
+New foreign-evidence model repair and two native hidden-record regression cases
+are source-reviewed/committed but UNRUN. Same-number source B must not acquire
+A-derived mapped coordinates. Whole foreign source remains unchanged; compatible
+local records still map; mixed tracks have no false blanket mapped status.
