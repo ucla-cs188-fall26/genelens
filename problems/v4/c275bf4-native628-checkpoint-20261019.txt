@@ -35,3 +35,10 @@ network/dependency/capturewrite/commit authority. Root runtime lane remains seri
 Original df69a6a606PASS4FAIL and audit functionalfalse remain preserved; this
 new run cannot relabel those failures. All whole-v4 gates remain active; native
 cases/source fixtures are not real provider/scientific/hardware/human acceptance.
+
+Same original78125 later receipt:partition2 terminal0:21PASS0FAIL56.9s.
+First two completed partitions43PASS0FAIL. Final run/cleanup/trace audit pending.
+Performance case software SwiftShader RAF mean16.666ms,p95~16.8ms/no>50ms
+intervals; request sequence125ms/overlay2578ms and warm1024base responses~2..9ms
+are observed finite case measurements, NOT GPU-presentedFPS/minhardware/network
+cold-cache acceptance. Existing physical/performance gates remain unchanged.
