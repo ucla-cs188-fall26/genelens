@@ -374,7 +374,13 @@ export default function App() {
     },300);
     return()=>{clearTimeout(timer);if(searchEpoch.current===epoch)searchEpoch.current++;};
   },[search,searchComposing,state.genome,chromosomes,chromosomeAssembly]);
-  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail});
+  function canDispatchWorkspaceRecovery(){
+    // Lazy: the hook runs before these existing layout-committed refs are
+    // declared, but dispatch checks run only after the completed render.
+    const current=workRef.current,actor=statusIdentity.current?.userId;
+    return !!current&&!!actor&&committedDraftAcceptance.current?.historyIndex===null&&navigationPreviewRef.current?.workspaceId!==current.id&&(current.owner===actor||current.roles?.[actor]!=='viewer');
+  }
+  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail});
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const draftPending = hasPendingWorkingDraft(localDraft,work);

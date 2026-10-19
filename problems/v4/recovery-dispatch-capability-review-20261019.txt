@@ -1,0 +1,62 @@
+Source review — recovery dispatch before passive cleanup — 2026-10-19
+No source implementation or runtime execution in this review.
+
+Subsequent root authorization released the bounded source repair after report:
+App passes named lazy canDispatchWorkspaceRecovery, reading existing committed
+history, workRef roles/owner, statusIdentity actor and current-owned preview ref.
+Hook keeps every captured scalar guard and adds this current capability check.
+No new owner store and no direct early ref-value access/TDZ. Successful already
+issued ACK handling is unchanged. Default predicate retains isolated compatibility
+consumers; App supplies canonical predicate in production.
+
+tests/workspace-recovery-hook.test.js adds1 actual mounted hook + REAL journal
+drain case covering held first ACK and replay/role/preview canonical changes with
+NO old-effect cleanup/rerender. First ACK stands/removes original request; next
+event stays queued; live resumption drains same original second ID/revision.
+The actual App predicate is executed, not a test-only boolean. Unrelated preview
+does not block current project. No test execution by this agent.
+This later scoped delta16 Node/2 native, cumulative agent74 Node/16 native;
+not root/full repository census. Source awaiting root verification.
+
+Confirmed controlflow, HIGH correctness priority:
+src/recovery-journal.js drain awaits send for each original entry, then checks
+shouldContinue before next entry. src/use-workspace-recovery.js canRun captures
+isLive and readOnlyProject from the effect's render. Canonical actor/workspace
+refs remain checked live, but those refs do not encode historical mode/role/
+navigation preview. Entering replay on the same actor/workspace can layout-commit
+historyIndex before passive recovery-effect cleanup flips cancelled. If the
+previous request settles in that interval, drain's next shouldContinue still
+sees captured isLive=true and can issue next DNA event while replay is displayed.
+Role downgrade accept changes workRef.current.roles before passive cleanup;
+previewNavigation sets navigationPreviewRef synchronously before readOnly render.
+Both similarly leave old captured permission briefly permissive. No native
+reproduction claimed; this conclusion follows from live ref vs captured scalar
+dependencies and awaits in the real journal drain, not an invented test race.
+
+Minimal proposed repair reuses existing canonical refs only:
+- Add optional dispatch-capability predicate to useWorkspaceRecovery, required
+  by App. Keep existing captured isLive/readOnlyProject and owner/network/pause
+  guards; additionally require predicate true immediately when canRun is queried.
+- App predicate checks committedDraftAcceptance.current?.historyIndex===null,
+  !navigationPreviewRef.current and current workRef owner/roles against canonical
+  actor (same owner/viewer rule as current viewerProject), plus verified identity
+  if desired. No new permission store or mirrored history boolean.
+- Avoid TDZ: committedDraftAcceptance useRef declaration currently App1107 is
+  later than recovery hook call around377. Passing ref value there directly
+  throws during render. Pass a lazy callback referencing existing refs (not
+  evaluated until passive effect/drain) or move only ref declaration earlier
+  while preserving original useLayoutEffect writes/cleanup unchanged.
+- Predicate used for FUTURE dispatch and new conflict inventory reads, not for
+  rejecting already-issued successful same-actor/workspace ACK. Preserve journal
+  removal/operation IDs and ACK reconciliation after pause/historical transition.
+
+Regression boundary:
+Execute actual hook with real journal drain and two persisted original requests.
+Hold first event HTTP, change committed historical/preview/viewer refs WITHOUT
+running cleanup (models canonical boundary before passive cleanup), then settle
+first ACK. First original operation must reconcile/remove exactly once; second
+must remain queued, no second HTTP. Controller result paused. Repeat with role
+and preview, then restore canonical live permission and resume same original
+second request ID/revision. Current live state dispatches normally. Verify App
+predicate actually uses same canonical refs, not just optional test-only gate.
+Existing hook exhausted-budget, actor, conflict refresh and cleanup tests retained.

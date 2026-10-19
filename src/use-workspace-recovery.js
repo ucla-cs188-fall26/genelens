@@ -4,13 +4,13 @@ import * as recoveryJournal from './recovery-journal.js';
 import {isSyncPaused} from './sync-pause.js';
 import {createRecoveryRetryController} from '../shared/recovery-retry-controller.js';
 
-export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail}){
+export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,canDispatch=()=>true,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail}){
   useEffect(() => {
     if (!workspaceId || !userId) {setRecoveryCount(0,statusIdentity.current);return;}
     const identity = { workspaceId, userId };
     let cancelled = false;
     const currentOwner=()=>!cancelled&&workRef.current?.id===identity.workspaceId&&statusIdentity.current?.userId===identity.userId;
-    const canRun=()=>!cancelled&&isLive&&!readOnlyProject&&navigator.onLine&&!isSyncPaused(identity)&&workRef.current?.id===identity.workspaceId&&statusIdentity.current?.userId===identity.userId;
+    const canRun=()=>!cancelled&&isLive&&!readOnlyProject&&navigator.onLine&&!isSyncPaused(identity)&&workRef.current?.id===identity.workspaceId&&statusIdentity.current?.userId===identity.userId&&canDispatch();
     const recover = async () => {
       try {
         setRecoveryCount(recoveryJournal.list(identity).length,identity);

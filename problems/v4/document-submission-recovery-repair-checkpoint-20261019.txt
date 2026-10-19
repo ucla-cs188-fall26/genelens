@@ -87,7 +87,15 @@ permitted Run consumes its human input intent. Existing tool guard suppresses
 different-tool catch. Failed manifest/recording state is not discarded. New
 tests/scientific-error-owner-handlers.test.js adds2 actual callback/full Run cases.
 
-This scoped authored delta15 Node/2 native. Earlier agent delta58 Node/14 native
-therefore cumulative73 Node/16 native; not full repository census. Root-owned
+Additional approved recovery dispatch capability closes captured-policy window
+before passive cleanup: App lazy predicate reads existing committed historical,
+roles and owned-preview refs; hook retains captured guards plus canonical check.
+One added actual mounted-hook/REAL journal test covers first held ACK, prohibited
+next dispatch and same-original-ID live recovery without rerender/cleanup.
+Report problems/v4/recovery-dispatch-capability-review-20261019.txt records exact
+boundaries; no runtime execution by this agent.
+
+This scoped authored delta16 Node/2 native. Earlier agent delta58 Node/14 native
+therefore cumulative74 Node/16 native; not full repository census. Root-owned
 tests/refactor cases are separate. New native cases are not covered by running
 archived572 census and need later discovery/frozen execution. No passing claims.

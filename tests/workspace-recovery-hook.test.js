@@ -5,6 +5,8 @@ import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
+import * as actualJournal from '../src/recovery-journal.js';
+import {initialState,applyAction} from '../shared/model.js';
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/use-workspace-recovery.js',import.meta.url),'utf8');
 const hook=source.replace(/^import .*;\r?\n/gm,'').replace(/\n  useEffect\(/,'\n const {window,navigator,recoveryJournal,isSyncPaused,api,createRecoveryRetryController}=environment;\n  useEffect(');
 const moduleSource=`import {useEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let environment;export function setup(value){environment=value;}${hook}`;
@@ -60,4 +62,42 @@ test('conflict inventory refresh cannot accept or notify after actor/workspace c
 
 test('paused owner does not dispatch new conflict inventory request or discard original proposals',async()=>{
  const pending=deferred(),f=await fixture({replay:()=>pending.promise});try{await f.render();f.paused=true;await act(async()=>pending.resolve({status:'conflict'}));assert.deepEqual(f.requests,[]);assert.deepEqual(f.accepted,[]);assert.deepEqual(f.notices,[]);assert.equal(f.counts.at(-1)[0],1);}finally{await f.close();}
+});
+
+test('actual hook/journal with full workspace ACKs block replay/preview and synthetic role barrier before passive cleanup',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=app.indexOf('  function canDispatchWorkspaceRecovery('),end=app.indexOf('  useWorkspaceRecovery(',start);assert.ok(start>=0&&end>start);assert.match(app,/canDispatch:canDispatchWorkspaceRecovery/);
+ for(const change of ['replay','role','preview']){
+  const priorStorage=globalThis.localStorage,values=new Map();globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index]??null,getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+  let secondAcknowledgment;const first=deferred(),f=await fixture({api:(_url,payload)=>payload.id==='original-1'?first.promise:Promise.resolve({workspace:secondAcknowledgment})});
+  const committedDraftAcceptance={current:{historyIndex:null}},navigationPreviewRef={current:null};
+  const env={workRef:f.props.workRef,statusIdentity:f.props.statusIdentity,committedDraftAcceptance,navigationPreviewRef};
+  const capability=Function('env',`with(env){${app.slice(start,end)};return canDispatchWorkspaceRecovery;}`)(env);
+  f.environment.recoveryJournal=actualJournal;
+  const one={workspaceId:'A',userId:'u',id:'original-1',revision:1,type:'edit',payload:{start:0,end:1,sequence:'T'}},two={workspaceId:'A',userId:'u',id:'original-2',revision:2,type:'edit',payload:{start:1,end:2,sequence:'G'}};
+  const load={id:'load-original',revision:1,userId:'u',type:'load',payload:{genome:'custom',chrom:'A',start:0,sequence:'ACGT',source:'SIMULATED'}},base={id:'A',owner:'u',roles:{},members:['u'],conflicts:[],revision:1,events:[load],state:applyAction(initialState(),load)},firstEvent={...one,revision:2},secondEvent={...two,revision:3},firstAcknowledgment={...base,revision:2,events:[load,firstEvent],state:applyAction(base.state,firstEvent)};
+  secondAcknowledgment={...base,revision:3,events:[load,firstEvent,secondEvent],state:applyAction(firstAcknowledgment.state,secondEvent)};
+  f.props.workRef.current=structuredClone(base);
+  // Faithful same-workspace acceptance updates canonical workRef, just as App
+  // accept does. It does not reset the independent committed replay/preview refs.
+  f.props.accept=value=>{f.accepted.push(value);f.props.workRef.current=structuredClone(value);};
+  try{
+   actualJournal.enqueue(one);actualJournal.enqueue(two);await f.render({canDispatch:capability});assert.equal(f.requests.length,1);
+   // Change only canonical refs; deliberately do NOT rerender/clean up the old
+   // effect. This is the layout/intent boundary before passive cleanup.
+   if(change==='replay')committedDraftAcceptance.current.historyIndex=1;
+   if(change==='role'){
+    // Synthetic predicate barrier, NOT a claimed backend role-downgrade flow:
+    // no live downgrade API was found. Both canonical document and full ACK
+    // consistently carry the synthetic role, so accept cannot erase this guard.
+    f.props.workRef.current.owner='other';f.props.workRef.current.roles={u:'viewer'};firstAcknowledgment.owner='other';firstAcknowledgment.roles={u:'viewer'};
+   }
+   if(change==='preview')navigationPreviewRef.current={workspaceId:'A'};
+   await act(async()=>first.resolve({workspace:firstAcknowledgment}));
+   assert.deepEqual(f.props.workRef.current,firstAcknowledgment);assert.equal(f.props.workRef.current.state.sequence,'TCGT');
+   if(change==='replay')assert.equal(committedDraftAcceptance.current.historyIndex,1);if(change==='preview')assert.equal(navigationPreviewRef.current.workspaceId,'A');
+   assert.equal(f.requests.length,1);assert.equal(f.accepted.length,1,'Already issued same-owner ACK remains authoritative');assert.deepEqual(actualJournal.list({workspaceId:'A',userId:'u'}).map(entry=>entry.request),[two]);assert.equal(f.controllers[0].starts.at(-1).status,'paused');
+   committedDraftAcceptance.current.historyIndex=null;f.props.workRef.current.owner='u';f.props.workRef.current.roles={};navigationPreviewRef.current={workspaceId:'unrelated'};assert.equal(capability(),true,'Unowned stale preview does not block current project');
+   await act(async()=>f.listeners.get('online')());assert.equal(f.requests.length,2);assert.deepEqual(f.requests[1],['/workspaces/A/events',{id:two.id,revision:two.revision,type:two.type,payload:two.payload}]);assert.equal(f.accepted.length,2);assert.deepEqual(actualJournal.list({workspaceId:'A',userId:'u'}),[]);
+  }finally{await f.close();if(priorStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=priorStorage;}
+ }
 });
