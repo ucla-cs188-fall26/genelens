@@ -1,0 +1,38 @@
+Root verification and FULL CENSUS PREPARATION ONLY approval - 2026-10-19
+
+Runtime4584d2463ba2effd94c178b779325fae61e76177 includes coordinated working-
+target/session repairs, UI34 four-failure repairs, tracks and corrected Stage3E.
+Full npm test8058 TERMINAL0:1327PASS,0fail/skip/cancel,1319top-level+8nested,
+29930.1641ms. OutputD:/BioLens-Verification-Archive/captures/working-target-session-node-v1.txt
+Separate build44264 TERMINAL0:2424modules,9.16s.
+OutputD:/BioLens-Verification-Archive/captures/4584d24-build.txt
+index-D02Xevgs.js SHA256
+b6ff3aade54e0b5b3964063120b75ff70ba5a1e1051cf7d7385632ddc00bd399
+GenomeScene-Di5crw5e.js SHA256
+bf9572fd237d576ef8effb9ef0d1c412644cc5fde633033ff3624b3ab9f4ca42
+import-worker-CXdI3Ih_.js SHA256
+baaf18c0eed7327d2518e7f0dde7ec48ee2801661f761afdb30810fb7ea1a41a
+
+Root fully read committed new full runner and pure test source. Pure AST-only
+partition17checks PASS; no body/capture/discovery/server/browser ran then.
+Runtime includes the exact launcher source committed30496fb; do not run an older
+runtime lacking its own launcher pin. Production/test/config/launcher closure
+diff against4584d24 checked zero, no untracked runtime/test source. UserPNGdirty
+artifacts preserved. App committed/working source matched f513d8e16cde993b93bf28de2b363ac2463636df.
+
+Root NOW predeclares full expected554cases/135files: prior550/133 plus tracks2
+and working-target2, rename/modal case counts unchanged. Actual discovery must
+match before any plan succeeds; counts cannot be reduced based on outcomes.
+Approve -PrepareOnly for new full-D02Xevgs-4584d24-v1 capture. Ordinal wholefile
+partitions target24, individual oversized-file exceptions explicit. Source/dist/
+all partition manifests/identity union and launcher SHA must be pinned.
+No server/browser GO authorized here. Inspect actual immutable plan/hash and
+all partitions after terminal preparation, then separate explicit Prepared GO.
+Source freeze remains until actual full LAUNCH final recheck barrier passes.
+Root still must review/run the new read-only full-census audit helpers before
+using that audit; its source presence is not runtime certification.
+
+Earlier UI34 actual30PASS4FAIL retained. Latest source-only repairs are not native
+passed results. Full-census functional SwiftShader run will NOT certify native
+latency/dense minimumhardware/resource release/scientific gates/userpilot or
+remaining full refactor. All required acceptance work stays open until proven.
