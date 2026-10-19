@@ -1,0 +1,26 @@
+Root independent pre-GO rejection and successor preparation authority
+
+Preparation2860 completed TERMINAL0 for full-D02Xevgs-4584d24-v1:
+554 cases/135 files,25 whole-file partitions,1690 source and17 dist paths.
+No server/browser launched; cleanup reported zero remaining listeners/owned.
+Root independently rehashed1707 source/dist pins and26 manifest pins without
+error, then rejected GO on executing-launcher/snapshot raw-byte identity.
+
+Actual executing root launcher:29847 bytes,zero CRLF sequences,
+SHA256 8E950CCF1074BB2C438C34AA281D7291E7DACBECADD7F62491B639DDB25AE2F6.
+Archived committed launcher:30236 bytes,389 CRLF sequences,
+SHA256 A97EE88B9D3B952FEEC4948C8F6EF6B4F9D2CF0FDCA593D5B60DA824421609FF.
+Text equality after CRLF-to-LF normalization was true; core.autocrlf=true.
+Snapshot source gitBlob6a60e42265c46201b0a6a4b2a36cb222dba3a920.
+This explains but does NOT excuse the failed exact raw-byte gate.
+The original v1 plan and all evidence remain untouched; no GO for v1.
+
+Prospective zero-code correction: execute the exact immutable v1 snapshot
+launcher for a new full-D02Xevgs-4584d24-v2 preparation and eventual GO. The
+script has a fixed repository path; PSCommandPath only supplies launcher SHA.
+The new archived launcher must match those executing bytes exactly before GO.
+Runtime remains4584d2463ba2effd94c178b779325fae61e76177, census554/135,
+assets index-D02Xevgs.js,GenomeScene-Di5crw5e.js,import-worker-CXdI3Ih_.js.
+No changes to audit, raw-byte checks, census, settings, thresholds or deadlines.
+PrepareOnly authorized; browser GO still requires independent terminal v2
+plan/source/dist/manifests/partition identity verification and explicit approval.
