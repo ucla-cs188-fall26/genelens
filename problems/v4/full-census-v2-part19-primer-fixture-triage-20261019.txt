@@ -1,0 +1,16 @@
+Original part19 primer-pair failures - independent editor and graph controls
+
+Closed original report:20PASS4FAIL, all four layout/template combinations in
+v4-primer-pair-selection.spec.js. Each reaches line55, then cannot find the DNA
+editor after clicking 2D tracks. Earlier exact target/selection/worker count,
+colored graph regions and unobstructed 3D ray checks passed up to this point.
+Later failed-save invalidation assertions were not reached or certified.
+
+The fixture had explicitly closed the sequence editor earlier. The independent
+2D tracks button cannot reopen it and may instead hide the graph that the final
+assertion intends to inspect. Root correction clicks the actual Toggle sequence
+dock control and requires BOTH editor and graph visible before editing. This
+retains all original worker/target/selection/color/3D/failed-save/server DNA
+assertions and strengthens the final graph precondition. No production change,
+deadline relaxation, retry or original evidence mutation. All four corrected
+cases remain unexecuted and require matching-source verification.

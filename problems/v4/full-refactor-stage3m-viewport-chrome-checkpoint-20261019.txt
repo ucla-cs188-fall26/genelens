@@ -1,0 +1,25 @@
+Stage3M viewport toolbar/detail footer — SOURCE FREEZE, not executed
+
+WorkspaceViewportToolbar renders canonical StudioToolShelf and original toolbar
+as sibling hosts via Fragment. Explicit presentation/callback inputs preserve
+shelf order/density/tool mode, protected editor dock flag, tracks recovery gate,
+native history-only pan/zoom disabling, status labels and head-on reset. App
+retains original pan math using view, zoom factors, framing and local-only tracks
+handler. WorkspaceViewFooter retains exact detail choices/keys/active formulas,
+chromosome span fallback and rotation input. App owns original frameGene versus
+updateView centering/level rules; no camera/navigation controller moved.
+
+No DOM wrapper, hook/state/memo/lazy/lifecycle changes. Scene host ref/gesture
+handlers/Canvas/SceneBoundary, tool drafts, lens and dock untouched. Removed only
+unused direct shelf/icon imports after moving rendering. Auth reviewer owns
+session/controller edits; source patch avoids those hunks. New3 actual production
+boundary tests in workspace-viewport-chrome-boundaries.test.js cover canonical
+shelf forwarding/gates/keys, exact detail/rotation and actual App camera/framing
+callbacks. No runtime/tests/build/browser/commits by agent; source reviewed only.
+
+Root followup:new file +tracks-presentation.test.js +layout/keyboard/scene target
+tests, then full current-source Node/build and both-layout pan/zoom/tracks/detail/
+framing/focus browser cases after exclusive frozen census. Prior source batches
+remain pending batch verification. Stage3 remaining scene chrome/overlays/tool
+controls and dock/lens boundary; Stage4 controllers,Stage5 remaining renderer
+families,Stage6 remaining server domains,Stage7 migration/final verification open.
