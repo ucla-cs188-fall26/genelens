@@ -1,0 +1,31 @@
+Pure bootstrap/output contract seams — SOURCE ONLY, eight synthetic methods UNRUN
+
+New standard-json-v2-entry-accounting.py +test-standard-json-v2-entry-accounting.py.
+No canonical codec/adapter change, filesystem source loader/writer, entry/default
+authority/CLI/network/data reads or execution. Canonical module must already be
+installed at exact fixed cache name/source origin; no fallback loader/newbudget.
+
+BootstrapPreledger same lower-only128MiB/36MiB counters. One irreversible transfer
+into exact canonical budget before codec exposure; failed bootstrap/transfer
+cannot retry/reset/refund; read-only receipt properties. Existing API budget
+validity/canonical source loading remains trusted bootstrap responsibility.
+
+PrechargedFailureOutput prepares nine fixed JSON templates whilehealthy via
+canonical precharge; immutable bytes in readonly mapping. Buffers/encoding plus
+one16KiB futurefailure-write allowance charged. Same16KiB irrevocably withheld
+inside4MiB outputcap. Successful requested writes charge full allowance before
+callback evenpartial/throw; failure path accepts ONLY original catalog byteobject
+identity, consumes single permit before writer, no serialization/copy/newledger
+reservation/retry. Partial count !=complete, exceptions propagate with allowance
+spent. Injected writer contract is pure bytecallback returning actual count,
+NOT proof of exclusive filesystem ownership/durability/cancellation.
+
+Bootstrap/handoff/catalog failure before ownershipready has NO invented inner
+FAILED marker; future outer supervisor must retain fixed bounded diagnostics.
+Actual initial interpreter source allowance externally pre-reserved, fixed source
+read/fd/ancestor pins, exact exclusive writer, all11428records/780rows/fivepairs,
+full repeatedserialization accounting and30s ownedprocess remain OPEN. These
+pure seams do not close executable bootstrap accounting or prove corpusfit/RSS.
+
+Root-serialized proposed check (not run by source author):
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-standard-json-v2-entry-accounting.py
