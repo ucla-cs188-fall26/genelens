@@ -29,6 +29,8 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const [isFocused, setIsFocused] = useState(false);
   const previousRange = useRef(`${range?.start}:${range?.end}`);
   const [label, setLabel] = useState("");
+  const labelIntent=useRef(0),labelRenderIntent=labelIntent.current;
+  useLayoutEffect(()=>()=>{labelIntent.current++;},[]);
   const [saving, setSaving] = useState(0);
   const [failed, setFailed] = useState(null), [localBulk, setLocalBulk] = useState(null), [normalization, setNormalization] = useState("");
   const bulk=onBulkPreviewChange?bulkPreview:localBulk,setBulk=onBulkPreviewChange||setLocalBulk;
@@ -69,7 +71,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
   const failureBlocksEditing=!!failed&&!canEditRetained();
   const targetContext=()=>({identity,owner:recoveryKey,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state)});
-  const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible});
+  const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible,annotationStart:range?.start,annotationEnd:range?.end});
   useLayoutEffect(()=>{
     const node=input.current,previous=committedNativeSelection.current,context=nativeSelectionContext();
     // An old queued native event cannot reinterpret offsets in a new source.
@@ -303,11 +305,14 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
 
   async function annotate() {
     if (!range || range.end <= range.start || saving || readOnly || compositionBlocked()) return;
+    const generation=epoch.current,context=nativeSelectionContext();
+    const owns=()=>editorOperationCurrent(lifetimeIdentity,generation,currentLifetime.current,epoch.current)&&labelIntent.current===labelRenderIntent&&!syncPermission.current.readOnly&&sameNativeSelectionContext(context,committedNativeSelection.current?.context)&&context.annotationStart===committedNativeSelection.current?.context.annotationStart&&context.annotationEnd===committedNativeSelection.current?.context.annotationEnd;
     try {
       await onAnnotate({ start: range.start, end: range.end, label: label.trim() || "Highlight", color: annotationColor, strand });
-      setLabel("");
-    } catch (error) { report(error); }
+      if(owns()){labelIntent.current++;setLabel("");}
+    } catch (error) { if(owns())report(error); }
   }
+  function changeAnnotationLabel(event){labelIntent.current++;setLabel(event.target.value);}
 
   return endPhaseRender(phaseRender,<section className={`inline-sequence-editor${compact ? " is-lens" : ""}`} aria-label="Direct DNA editing">
     <div className="inline-editor-heading">
@@ -396,7 +401,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     </div>}
     <div className="inline-annotation-controls">
       <input aria-label="Name highlighted DNA annotation" placeholder="Name highlighted sequence" value={label}
-        maxLength={200} disabled={readOnly} onChange={event => setLabel(event.target.value)}
+        maxLength={200} disabled={readOnly} onChange={changeAnnotationLabel}
         onKeyDown={event => { if (event.key === "Enter"&&!event.nativeEvent.isComposing&&event.keyCode!==229) { event.preventDefault(); annotate(); } }} />
       <button type="button" disabled={readOnly || compositionText!==null || saving > 0 || !range || range.end <= range.start} onClick={annotate}>Annotate highlight</button>
       {onUndo && <button disabled={readOnly || compositionText!==null || saving > 0 || !!failed} onClick={()=>{if(!compositionBlocked())onUndo();}}>Undo</button>}{onRedo && <button disabled={readOnly || compositionText!==null || saving > 0 || !!failed} onClick={()=>{if(!compositionBlocked())onRedo();}}>Redo</button>}
