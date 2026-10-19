@@ -1,0 +1,36 @@
+Windows committed-read physical lease repair — SOURCE FREEZE, NOT EXECUTED
+
+Authority: windows-committed-read-root-repair-approval-20261019.txt (read fully).
+Actual retained baseline: focused 64 PASS / 1 FAIL; full 1736 PASS / 16 FAIL.
+The real Windows EPERM replacement failure is not ignored, retried blindly, or
+converted into a fake POSIX test. Root owns the other fifteen harness failures.
+
+Files:
+server/workspace-read-leases.js (new resource-only target coordinator)
+server/workspace-persistence.js (writer intent and publication ordering)
+server/workspace-committed-reader.js (pending-open lease, invalidation and wait)
+tests/workspace-read-leases.test.js (three authored cases)
+tests/workspace-committed-read.test.js (sixteen authored cases, formerly fourteen)
+this checkpoint
+
+The original held-read / real save SUCCESS / release-read / new committed-head
+regression remains unchanged. New real-file pending-open coverage verifies the
+writer cannot replace until the late-open handle physically closes once. Pure
+coordinator cases cover per-target priority, unrelated targets, shared close,
+failed-close retention, and the actual five-second fail-closed resource ceiling.
+Existing same-writer rename-before-publication coverage now expects deadline
+without physical attempts; separate external digest mismatch retains exactly
+three opens and two yields. No product read admission/attempt/deadline increased.
+
+The coordinator is not a second mutation queue or workspace store. Writer intent
+begins before temp preparation; preparation overlaps close drainage. Only target
+physical handles block replacement. Publication occurs before synchronous release.
+Logical reads retain admission slots until their own buffers/I/O cleanup finish.
+Pending opens register before await; invalidated late handles immediately close.
+Close failures remain tracked and prohibit fresh opens for that physical target.
+Existing canonical writer retryScopes and auth paths remain unchanged.
+
+All nineteen cases UNRUN after this repair. Root should first execute these two
+test files, retaining failures, then full Node/build and later adapter/native
+acceptance. No routes/socket adapters integrated, no runtime/build/commit performed.
+Full refactor acceptance and durable-read integration remain incomplete.

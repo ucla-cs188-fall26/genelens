@@ -1,0 +1,35 @@
+Root source repair approval, 2026-10-19; implementation/verification pending.
+Read full Windows coordination design and primary Microsoft/libuv references.
+Actual held-open-target EPERM reproduced in original focused AND full Node runs;
+do not call it antivirus/ACL trouble, skip it, fake POSIX, unlink target, or retry
+the original test without a reviewed correction. These failures stay retained.
+
+Approve same canonical persistence factory's writer-priority physical-handle
+lease coordination. It is read resource control, not a new mutation queue/store.
+Register pending opens before await, use canonical physical target paths, close
+each actual handle once through shared promise, prevent new target opens during
+writer intent. Auth writes and unrelated shard/immutable legacy readers retain
+their existing independence. Whole read slots remain counted until real logical
+cleanup; physical closure alone never frees buffers/slots prematurely.
+
+Quiescence may overlap existing temp write/sync. Before rename require confirmed
+target-handle closure; publish descriptor BEFORE synchronously releasing intent.
+Approve prospective5s maximum additional writer coordination wait as fail-closed
+resource bound, NOT a relaxed ACK/performance acceptance threshold. All original
+interaction/20s/AC42 limits remain. Unknown close/expiry rejects save normally,
+retains retryScopes/operation IDs/receipts, publishes no descriptor/ACK. Actual
+external EPERM remains genuine failure, no broad retry/delete/native workaround.
+
+Interrupted reader attempt discards bytes, waits same writer intent under original
+5s caller deadline, then reads current descriptor with at most3physical attempts.
+Waiting for intent alone must not consume attempts/spin. Pending-open invalidation
+and late close are tracked. A rejected uncertain close may remain fail-closed until
+operator/restart; do not claim recovery without actual physical close evidence.
+
+Preserve original Windows regression order: held read, await real save SUCCESS,
+release logical continuation, return new committed head. Add pending-open/priority/
+close-once/bounded-failure/unrelated-path cases. Keep exact3-attempt digest-race
+coverage via a separate external rewrite test; coordinated writer now prevents
+new opens while its intent is held, so adjust that distinct test's expectations
+honestly rather than removing old integrity assertions. Root executes all tests.
+No route/socket integration or runtime execution/commits by author in this batch.

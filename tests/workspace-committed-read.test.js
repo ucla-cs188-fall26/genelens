@@ -59,11 +59,17 @@ test('rename-before-descriptor publication returns unavailable rather than promo
  await pending;assert.equal((await f.persistence.readCommittedWorkspace('A')).workspace.revision,1);
 });
 
-test('same-shard rename before publication exhausts exactly bounded races, then reads new committed generation',{timeout:20000},async t=>{
+test('same-shard writer intent prevents opens until descriptor publication without spending attempts',{timeout:20000},async t=>{
  let pause=false;const renamed=deferred(),release=deferred(),yields=[];const f=await fixture(t,{io:{...fs,rename:async(...args)=>{await fs.rename(...args);if(pause){renamed.resolve();await release.promise;}}},readOptions:{runtime:{yieldTurn:async()=>{yields.push(1);}}}});await f.persistence.save({workspaceIds:['A']});pause=true;f.database.workspaces.A.revision=2;const pending=f.persistence.save({workspaceIds:['A']});
- try{await barrier(renamed,pending,'same shard rename barrier');const result=await f.persistence.readCommittedWorkspace('A');assert.deepEqual(result,{status:'unavailable',reason:'race'});assert.equal(yields.length,2);assert.equal(f.persistence.getCommittedDescriptor('A').summary.revision,0);}
+ try{await barrier(renamed,pending,'same shard rename barrier');const result=await f.persistence.readCommittedWorkspace('A');assert.deepEqual(result,{status:'unavailable',reason:'deadline'});assert.equal(yields.length,0);assert.equal(f.persistence.getCommittedDescriptor('A').summary.revision,0);}
  finally{release.resolve();await settleRequests(f.persistence,[pending]);}
  await pending;assert.equal((await f.persistence.readCommittedWorkspace('A')).workspace.revision,2);
+});
+
+test('external digest races still exhaust exactly three physical attempts',{timeout:20000},async t=>{
+ let opens=0,yields=0;const f=await fixture(t,{io:{...fs,open:async(file,flags)=>{if(flags==='r')opens++;return fs.open(file,flags);}},readOptions:{runtime:{yieldTurn:async()=>{yields++;}}}});
+ await f.persistence.save({workspaceIds:['A']});await fs.writeFile(f.file('A'),JSON.stringify(head('A',99)));
+ assert.deepEqual(await f.persistence.readCommittedWorkspace('A'),{status:'unavailable',reason:'race'});assert.equal(opens,3);assert.equal(yields,2);
 });
 
 test('external valid-higher, corrupt, truncated, wrong ID or symlink source never promotes descriptors',{timeout:20000},async t=>{
@@ -104,4 +110,16 @@ test('aborted queued read is removed without allocating a handle; uncertain clea
  try{await barrier(entered,first,'abort held read barrier');queued=f.persistence.readCommittedWorkspace('B',{signal:controller.signal});controller.abort();assert.equal((await queued).reason,'aborted');assert.equal(f.persistence.committedReadStats().waiting,0);}
  finally{controller.abort();release.resolve();await settleRequests(f.persistence,[first,queued]);}
  assert.equal((await first).status,'unavailable');assert.equal(opens,1);assert.deepEqual(f.persistence.committedReadStats(),{active:1,waiting:0,cleanupFailures:1});
+});
+
+test('writer includes pending real opens and closes invalidated handle once before replacing shard',{timeout:20000},async t=>{
+ const entered=deferred(),release=deferred(),prepared=deferred();let pause=false,held=false,closes=0,renames=0;
+ const f=await fixture(t,{io:{...fs,open:async(file,flags)=>{
+  const handle=await fs.open(file,flags);if(flags==='r'&&pause&&!held){held=true;entered.resolve();await release.promise;return {stat:()=>handle.stat(),read:(...args)=>handle.read(...args),close:async()=>{closes++;await handle.close();}};}
+  if(flags==='w'&&pause)prepared.resolve();return handle;
+ },rename:async(...args)=>{if(pause){assert.equal(closes,1,'pending physical read must close before replacement');renames++;}return fs.rename(...args);}}});
+ await f.persistence.save({workspaceIds:['A']});pause=true;const read=f.persistence.readCommittedWorkspace('A');let saved;
+ try{await barrier(entered,read,'pending real open');f.database.workspaces.A.revision=3;saved=f.persistence.save({workspaceIds:['A']});await barrier(prepared,saved,'writer temp prepare');assert.equal(renames,0);assert.equal(f.persistence.committedReadStats().active,1);}
+ finally{release.resolve();await settleRequests(f.persistence,[read,saved]);}
+ await saved;assert.equal((await read).workspace.revision,3);assert.equal(closes,1);assert.equal(renames,1);
 });

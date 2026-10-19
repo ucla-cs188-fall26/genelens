@@ -1,0 +1,113 @@
+Windows open-target replacement failure — SOURCE DIAGNOSIS / DESIGN, NO CODE GO
+
+Retained actual result (root-owned, not rerun): d19c716 focused65 terminal1,
+64PASS1FAIL3499.409ms. Original report:
+D:/BioLens-Verification-Archive/node/d19c716-focused1/node.spec.txt.
+workspace-committed-read test line95 held a real shard FileHandle while awaiting
+canonical save; Windows rename tmp->that target rejected EPERM. This is a real
+platform/production gap, not a reason to fake POSIX, skip the case or ignore EPERM.
+
+Primary-source diagnosis
+libuv Windows implementation currently opens ordinary files with share-read/write/
+delete, but its rename path uses MoveFileExW(MOVEFILE_REPLACE_EXISTING):
+https://github.com/libuv/libuv/blob/v1.x/src/win/fs.c
+Microsoft documents open-target rename restrictions and a separate POSIX-semantics
+rename flag that permits existing handles to remain attached to replaced files:
+https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/ns-ntifs-_file_rename_information
+MoveFileEx API contract:
+https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw
+Inference: ordinary read sharing does not guarantee POSIX open-target replacement
+for this Windows path. Exact installed Node/libuv version was NOT executed/read
+from runtime here; current upstream source is context, actual retained EPERM is
+local evidence. No antivirus/permission attribution is proven by this result.
+
+Recommended same-writer correction: writer-priority physical-handle leases
+One process-local READ RESOURCE coordinator, owned by existing persistence factory
+and supplied to its committed reader. Not another mutation store or save queue.
+Key leases by canonical physical target path (case-normalized on Windows), not
+workspace ID alone: immutable legacy baseline range readers must not block first
+creation of a different shard path. Auth file is not a committed-reader target.
+
+Two lifetimes must stay separate
+1 Whole read request/attempt resource slot: remains counted until its buffer/logical
+  I/O continuation/final cleanup really finishes, even after a response deadline.
+2 Physical target-handle lease: registered BEFORE opening is awaited, carries one
+  close-once promise and physical close completion. Writer needs physical closure,
+  not completion of a logical test/application continuation holding a read Promise.
+Never decrement whole-read resource slots just because writer requested closure.
+
+Reader acquisition/open race
+- Before io.open, atomically acquire a pending-open lease only if no writer intent
+  for that target. No await between permission and pending-lease registration.
+- If intent exists, wait on that SAME intent completion within original request
+  deadline; do not spin or consume all3 physical read attempts while no open occurs.
+- Writer can invalidate pending-open leases. When open resolves, attach the real
+  handle to its lease and close immediately if already invalidated, before stat/read.
+- Every subsequent read/stat/project phase checks lease validity plus original
+  descriptor/request authority. No future read issued after lease invalidation.
+- Actual handle close happens through one canonical idempotent close function;
+  attempt finally and writer interruption await the SAME close promise, never call
+  wrapped handle.close twice or falsely release physical ownership early.
+
+Writer critical section / ACK pressure
+- At the original per-scope write point, announce writer intent for its target.
+  New target opens stop immediately; active/pending reader leases invalidate.
+- Request close on attached handles promptly. Native FileHandle.close may itself
+  wait for already-active kernel operations; do not pretend canceling a JS Promise
+  closes a physical handle. Pending-open leases attach/close when they resolve.
+- Prepare/write/sync/close existing .tmp concurrently with reader quiescence so
+  normal closure latency overlaps existing disk work, minimizing extra ACK delay.
+- BEFORE rename, await confirmed closure of all leases for that target. Proposed
+  maximum ADDITIONAL coordination wait5s (root approval needed); no unlimited
+  writer wait or retry loop. If unknown/unclosed after bound, fail save normally,
+  retain retryScopes/live operation IDs/receipts, publish no descriptor/ACK/packet.
+- Only after physical target leases drain call the unchanged atomic rename. Then
+  publish exact descriptor and release writer intent in the SAME synchronous
+  continuation/order before admitting new readers. Do not unlock in atomicWrite
+  before outer descriptor publication.
+- On write/sync/rename failure: no descriptor advance, existing retryScopes exactly
+  preserved. Release normal intent once no rename will occur; uncertain close must
+  remain tracked/fail-closed for that target until confirmed cleanup/operator action.
+- Actual external handle/antivirus EPERM remains a genuine save failure, not a
+  blanket retry/delete/copy fallback. No target unlink gap, forced handle kill,
+  native addon, platform flag assumption or new persistence file format.
+
+Interrupted reads / finite generations
+Writer invalidates an ATTEMPT, not whole caller identity. Treat interrupted old-
+handle error/result as a generation race, discard all partial bytes and close via
+lease. Wait for existing writer-intent completion within original5s read deadline,
+then reacquire latest descriptor/path; retain maximum3 physical attempts and current
+actor/generation checks. No old-buffer response after invalidation. If request
+deadline expires first, unavailable/noDTO; physical resource slot still held until
+actual cleanup. Writer priority prevents a stream of reads starving mutation ACKs.
+
+Why this fixes the retained test without fake platform behavior
+Its injected read wrapper pauses BEFORE real FileHandle.read. The coordinator can
+physically close that idle underlying handle once; canonical writer then renames
+and publishes. After save completes, original test releases the logical wrapper;
+old read fails/invalidates, cleans once and retries actual new committed bytes.
+If a real kernel read is already in flight, close waits for it; bounded writer wait
+fails conservatively rather than claiming unsupported cancellation succeeded.
+
+Required tests (root authority only, no execution here)
+- Retain failing line95 scenario/order/assertions: actual Windows file, held read,
+  await save success, release continuation, read returns new committed generation.
+- Pending-open race; close exactly once across writer/finally; no read issued after
+  invalidation; descriptor cannot publish until real close, including late completion.
+- Writer priority blocks new opens; unrelated shard reads continue; legacy-range
+  reader does not block first shard; unrelated auth ordering/retryScopes unchanged.
+- Bounded unknown close -> rejected save/no descriptor/no ACK, later confirmed
+  cleanup/retry preserves operation and advances once, no resource slot undercount.
+- Existing same-owned-shard rename-before-publication case changes into intentional
+  no-open/finite unavailable while exclusive intent is held. KEEP separate exact3
+  digest/rename-race coverage with externally rewritten fixture source outside
+  coordinator. This expands coverage rather than deleting old integrity assertions.
+- Real Windows focused65 (and expanded cases), all existing writer/auth/ACK/conflict
+  tests, then full Node/build. No blind rerun of original failure before review.
+
+Open approval details
+Approve coordinator location/API, proposed5s extra writer quiescence ceiling and
+read waiting semantics/test migration before production edits. Root currently
+collecting full current Node failures; production/test sources remain frozen.
+No code, tests, build, server/browser/process/scientific run or commit performed
+for this diagnosis. Original failure/report remains unchanged.

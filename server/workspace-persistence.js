@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import {byteDigest,strictJSONText,indexLegacyWorkspaceRanges} from './workspace-json-bytes.js';
 import {committedWorkspaceMetadata} from './workspace-summary.js';
 import {createCommittedWorkspaceReader} from './workspace-committed-reader.js';
+import {createWorkspaceReadLeases} from './workspace-read-leases.js';
 
 const filename = id => `${createHash('sha256').update(id).digest('hex')}.json`;
 function freezeDetached(value,seen=new WeakSet()){
@@ -26,7 +27,8 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
   let pending = [], writing = false;
   const retryScopes = new Set();
   const committed=new Map();let generation=0,physicalDirectory=path.resolve(directory);
-  const reader=createCommittedWorkspaceReader({io,getDescriptor:id=>committed.get(id),limits:readOptions.limits,runtime:readOptions.runtime});
+  const leases=createWorkspaceReadLeases();
+  const reader=createCommittedWorkspaceReader({io,leases,getDescriptor:id=>committed.get(id),limits:readOptions.limits,runtime:readOptions.runtime});
 
   async function load() {
     await io.mkdir(shards, { recursive: true });
@@ -59,11 +61,12 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
     return database;
   }
 
-  async function atomicWrite(file, text) {
+  async function atomicWrite(file, text, intent) {
     // Flush before rename; a failed write leaves the previous committed file intact.
     const handle = await io.open(file + '.tmp', 'w');
     try { await handle.writeFile(text); await handle.sync(); }
     finally { await handle.close(); }
+    if(intent)await intent.quiesce();
     await io.rename(file + '.tmp', file);
   }
 
@@ -106,8 +109,11 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
           return [path.join(shards,filename(scope)),text,scope,Object.freeze({kind:'shard',path:path.join(physicalDirectory,'workspace-shards',filename(scope)),offset:0,length:Buffer.byteLength(text),digest:byteDigest(text),...metadata})];
         });
         for (const [file,text,scope,descriptor] of writes){
-          await atomicWrite(file,text);
-          if(scope!==null)committed.set(scope,Object.freeze({...descriptor,generation:++generation}));
+          const intent=scope===null?null:leases.beginWrite(descriptor.path);
+          try{
+            await atomicWrite(file,text,intent);
+            if(scope!==null)committed.set(scope,Object.freeze({...descriptor,generation:++generation}));
+          }finally{intent?.release();}
         }
         captured.forEach(entry => entry.resolve());
       } catch (error) {
