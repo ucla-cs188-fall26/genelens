@@ -11,7 +11,7 @@ auth/session/ownership guards and refactor slices, plus new real-cookie/draft
 Node tests. Four auth native cases are source-reviewed, NOT executed. Actual
 full discovery572cases140files. PrepareOnly69585 terminated0; independent
 preflight-only audit passed all1822pins and exact discovery/packing/cleanup.
-Prepared GO launched original session39009; partition16 launched pid15848.
+Prepared GO launched original session39009; partition18 launched pid43584.
 Original orchestrator remains live; no retry or restart was performed.
 Partitions1/2/3/4 ended exit1 without retry:5/17,9/12,15/5,6/14 pass/fail.
 Partitions5/6/9 ended exit0 with24/24,20/20,23/23 passing respectively.
@@ -23,8 +23,10 @@ failure contexts contain the malformed-session gate. Partition13 report records
 30PASS/0FAIL (report alone is not independent cleanup proof); partition14 ended
 exit0 with8PASS/0FAIL. Partition15 ended exit1 with0PASS/42FAIL; all42 retained
 contexts contain the malformed-session gate. Recorded cleanup has no remaining
-owned processes/listeners. Partition16 stdout reports20passed; the original
-orchestrator remains live, not yet a full-run terminal result. All reports
+owned processes/listeners. Partition16 ended exit0 with20PASS/0FAIL. Partition17
+ended exit1 with10PASS/14FAIL:13malformed-session contexts and1new-user session
+identity-reconciliation gate before canvas. The original orchestrator remains
+live, not yet a full-run terminal result. All reports
 observed so far have zero skipped/flaky; final integrity audit remains.
 The snapshot remains immutable; later source edits cannot repair its results.
 See e5e2fb3-node-build-full-prepare-approval.txt, full-e5e2fb3-launch-observed-
@@ -70,6 +72,13 @@ absolute overview axes/endpoint/replay navigation, coupled auth/creator/science
 factories are independently source-reviewed. New5custom-bounds,2overview and
 7auth/7creator/8science factory cases are UNRUN; old1452Node/build baseline
 cannot certify these commits. Broad custom gene projection remains in progress.
+Further pushed source through71564c3 adds custom gene projection with full-source
+density summaries, immutable source identities and a non-occluding bracket;
+13Node+2realAPI/native cases authored, UNRUN. Draft lifecycle and bootstrap/socket
+extractions have6+6new cases, also UNRUN. Reverse imported-map support and real
+100k projection latency/memory acceptance remain open. A separately diagnosed
+stale socket gap-response/online-status ownership defect is being repaired;
+the mechanical extraction deliberately did not silently fix that behavior.
 Reciprocal marker/TBI cost algorithms have14 authored fixtures, no accepted
 chain/reference authority or bounded dataset runners. UCSC chain acquisition
 is on permission hold; a nonblocking intended-use question is pending. No

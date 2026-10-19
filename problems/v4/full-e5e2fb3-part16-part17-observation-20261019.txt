@@ -1,0 +1,27 @@
+Original immutable e5e2fb3 census, partitions16/17 observation, 2026-10-19
+Capture D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1
+Same original orchestrator39009, no retries/restarts or frozen-source changes.
+
+partition16/report.json
+SHA256 E36EC06433319A7A19F6A6440F0F6F697079AC34C7BFB9624756BE99E1E9BBA1
+startTime2026-10-19T11:54:42.441Z duration72311.70199999999ms
+expected20 unexpected0 skipped0 flaky0. Original launcher printed terminal exit0.
+
+partition17/report.json
+SHA256 B30CF285B1E3676B378DD87DAD06C60753ADFB176D458C73675FB13BE0404AD1
+startTime2026-10-19T11:56:12.840Z duration330463.17100000003ms
+expected10 unexpected14 skipped0 flaky0. Original launcher printed terminal exit1.
+Read all14 retained error-context.md files. Thirteen contain exact text:
+The browser session response is unavailable or malformed.
+The remaining new-user layout case contains:
+The verified browser session differs from the requested account.
+It stops before canvas initialization. Archived fixture always returns null from
+/auth/me for newUser even after guest POST; current source3eedc50 uses stateful
+sessionUser and explicit guest boolean. This is a separate reconciliation gate,
+not the same malformed-user message, nor successful layout preference coverage.
+The relevant later source assertions and fixture repairs remain UNEXECUTED.
+
+Same launcher subsequently printed partition18 launched pid43584/cases24/files9
+and live heartbeats. No full-run terminal or independent final audit yet.
+These results certify neither newer source71564c3 nor scientific, device,
+usability, current UI performance, full refactor or all-v4 acceptance.
