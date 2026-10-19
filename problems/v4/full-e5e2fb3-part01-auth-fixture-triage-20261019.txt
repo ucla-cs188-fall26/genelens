@@ -1,0 +1,26 @@
+Closed original partition01 - malformed mocked session fixtures
+
+New full e5e2fb3 original report part01:5PASS17FAIL,0skip/flaky,388668.75ms.
+Representative broad-highlights failure is initial .scene canvas missing at
+line32. Retained error-context shows boot:Browser session unknown; alert browser
+session response unavailable or malformed. Later highlight/nav assertions were
+not reached or certified. Original full run continues, no retry/source mutation.
+
+Source-confirmed cause in inspected mocks: broad-highlights,chromosome-navigation,
+chromosome-popup route /api/auth/me to literaluser with id/name/color but no guest.
+Real server publicUser returns guest:u.guest, with createUser's boolean flag;
+canonical auth controller requires explicit boolean before editable publication.
+Actual real-cookie Node and pure malformed-response tests support this contract.
+Do not weaken UNKNOWN gating to accept malformed mocked identity.
+
+Root added guest:false only to the three mock account literals, preserving
+original IDs/names/colors and all assertions/deadlines. Further e2e source inventory
+shows similar old mocked response literals in other specs; refactor agent tasked
+with exhaustive mock-only contract migration and guard test. Real session response
+fixtures must retain their genuine guest/account identity; no API interception
+or fake successful auth is added. Corrected fixtures remain UNRUN on source.
+
+These are fixture-contract corrections, not a green browser rerun or proof of
+all17 failures having no second cause after startup. A fresh matching-source
+run remains mandatory. Source tests cannot certify ordinary/click/Ctrl/drag/
+streaming focus/navigation outcomes that this attempt never reached.

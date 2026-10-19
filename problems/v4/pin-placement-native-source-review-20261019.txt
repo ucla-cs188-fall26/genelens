@@ -1,0 +1,22 @@
+UI16 pin placement native source review, 2026-10-19
+Status: four authored cases, UNRUN by this reviewer.
+
+Two layouts x two flows:
+- Numeric placement is made durable through real route.fetch, ACK held, tool
+  changes to selection and a newer exact range is chosen. Release checks latest
+  raw range, no note editor, exactly one original saved annotation and no DNA edit.
+- Canvas placement uses read-only camera projection/readiness then actual mouse
+  input, holds durable ACK, focuses a connected Search genome control, releases
+  and checks focus/no note editor/original annotation and no DNA edit.
+Both use original default deadlines and finally release held requests.
+
+Source issue sent root: canvas Search genome locator uses role textbox while
+actual GenomeSearch explicitly role=combobox. Correct the locator role only;
+do not remove or weaken focus assertions. No browser reproduction was run.
+
+Scope limits: these four do NOT independently cover tool-only intent without
+range change, workspace B handoff, account change, replay entry, modal dismissal,
+or user focus leaving and returning before ACK. Numeric combines tool and range
+intent so it cannot isolate which guard worked. Body/pure tests are separate
+coverage, not native verification. Failed-save/retry and original prepared-text
+parity gates also remain independent. No full native UI16 certification yet.
