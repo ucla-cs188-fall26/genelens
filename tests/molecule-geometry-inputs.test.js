@@ -7,7 +7,7 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 
 const require=createRequire(import.meta.url);
-const source=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
+const source=await readFile(new URL('../src/SceneMolecularRenderers.jsx',import.meta.url),'utf8');
 const start=source.indexOf('  const span = view.span,',source.indexOf('function Molecule('));
 const end=source.indexOf('  const trackMaxima=',start);
 assert.ok(start>=0&&end>start);

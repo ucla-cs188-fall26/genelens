@@ -11,7 +11,7 @@ const require=createRequire(import.meta.url),THREE=require('three');
 extend(THREE);
 // Mount the exact production component body with the actual Fiber reconciler.
 // Isolate its module imports from the rest of the application, not its effects.
-const source=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
+const source=await readFile(new URL('../src/SceneMolecularRenderers.jsx',import.meta.url),'utf8');
 const start=source.indexOf('function BasePairs('),end=source.indexOf('function Molecule(',start);
 assert.ok(start>=0&&end>start);
 const constantsStart=source.indexOf('const INSTANCE_CAPACITY'),constantsEnd=source.indexOf('function GeneStructure(',constantsStart);

@@ -7,7 +7,7 @@ test('annotation inspector integration uses raw document provenance and explicit
  assert.match(app,/inspectionDocument=useMemo\(\(\)=>work\?\(historyIndex===null\?work.state:replay\(work.initial,work.events,historyIndex\)\)/);
  assert.match(app,/documentState:inspectionDocument/);assert.match(app,/markAnnotationInspection\(a,work.id\)/);
  assert.match(app,/workspaceId=\{work.id\} state=\{state\} view=\{shownView\} data=\{trackData\} onSelect=\{selectFeature\}/);
- const scene=await read('SceneAnnotations.jsx'),tracks=await read('SequenceTracks.jsx'),genome=(await read('GenomeScene.jsx'))+(await read('SceneChromosomeRenderers.jsx'));
+ const scene=await read('SceneAnnotations.jsx'),tracks=await read('SequenceTracks.jsx'),genome=(await read('GenomeScene.jsx'))+(await read('SceneChromosomeRenderers.jsx'))+(await read('SceneMolecularRenderers.jsx'));
  assert.match(scene,/markAnnotationInspection\(annotation,workspaceId\)/);assert.match(tracks,/markAnnotationInspection\(a,workspaceId\)/);
  assert.equal((genome.match(/markAnnotationInspection\(/g)||[]).length,3);
  assert.equal((genome.match(/<ReferenceHighlightMarks workspaceId=\{workspaceId\}/g)||[]).length,2);

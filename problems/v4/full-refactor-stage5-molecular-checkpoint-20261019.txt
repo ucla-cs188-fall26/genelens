@@ -1,0 +1,32 @@
+Stage5 molecular/base-pair resource family — source checkpoint only
+
+SceneMolecularRenderers.jsx moves unchanged INSTANCE_CAPACITY/BASE_GLYPHS,
+visibleInstanceRaycast, GeneStructure, BasePairs and Molecule. Explicit exports
+at module end retain source-body boundaries. Existing canonical Html/budget,
+transcript/evidence/color helpers and pure caches are imported, never duplicated.
+GenomeScene retains Canvas/providers, render governor, camera/grid, graphics
+recovery and interaction/selection/card assembly; imports GeneStructure/Molecule.
+
+All resource/effect/frame/event bodies remain unchanged: memo atlas CanvasTexture,
+label PlaneGeometry/ShaderMaterial, explicit disposal, instanced geometry refs,
+dirty attribute paths and pick bounds; molecular semantic detail hysteresis,
+motion transitions, callbacks and reference/working sequence ownership. No new
+singleton/context/state or memoization/optimization.
+
+New scene-molecular-boundary.test.js four authored mounted/actual module cases:
+Molecule source edit geometry retention/selection/coarse reduced-motion shape;
+GeneStructure source-aware transcript overflow/selection; BasePairs stable
+owned resources with unmount disposal; canonical context/assembly seam.
+Existing base-pairs/molecule-geometry tests now read actual new module; original
+assertions retained. Annotation producer integration reads molecular module;
+earlier transcript/evidence/chromosome seam tests follow actual consumers while
+retaining prior import/ownership assertions. No tests/build/runtime/commits.
+
+Suggested root focused verification once exclusive lane permits:
+node --test tests/scene-molecular-boundary.test.js tests/base-pairs-component.test.js tests/molecule-geometry-inputs.test.js tests/annotation-inspection-integration.test.js tests/scene-transcript-boundary.test.js tests/scene-evidence-boundary.test.js tests/scene-chromosome-boundary.test.js tests/scene-presentation-context.test.js
+Then full Node/build and native frozen molecular/selection/resource gates.
+
+Full refactor remains incomplete: Stage3 dock/lens/scene presentation; Stage4
+remaining canonical controller/effect owners; Stage5 remaining camera/governor/
+grid/scene assembly review; Stage6 remaining server domains/lifecycle; Stage7
+compatibility cleanup/migration/full regression and native acceptance.
