@@ -17,3 +17,15 @@ The frozen capture predates source-only auth mock contract/session corrections.
 No report/capture edits, retries, exclusions, timeout increases or production
 auth validation weakening were performed. Current source-only changes cannot
 be credited as verified fixes for these failures. Full census still incomplete.
+
+Follow-up bounded error-context scan: all12 partition02 failure contexts and
+all5 partition03 failure contexts contain the exact boot alert "The browser
+session response is unavailable or malformed." Inspected popup hover context
+shows only the session-unknown gate, Account and Retry session check, and its
+frozen user literal has no guest boolean. All five replay failure context
+directories likewise match this alert. Thus these observed attempts are blocked
+before the intended feature assertions; they do not establish failures in popup
+geometry, editor coordinates or replay semantics beyond that gate. The corrected
+fixture contract commit3eedc50 remains unexecuted, and later assertions still
+require new matching verification. Scan read error-context.md only; no trace
+decompression, runtime launch or source/capture mutation.
