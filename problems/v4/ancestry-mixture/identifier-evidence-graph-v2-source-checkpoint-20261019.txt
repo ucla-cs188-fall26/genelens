@@ -1,0 +1,105 @@
+SOURCE ONLY new graphv2 implementation and10 synthetic fixtures, unexecuted.
+V1 diagnostic and its14fixtures untouched. No joins/imports/tests/network/
+processes/genotypes/commits executed by author.
+
+identifier-evidence-graph-v2.py constructs distinct record nodes for all source
+inventories and explicit typed-token evidence membership. Exact record/base/
+individualpublicanchor edges plus DECLARED candidate bridges only:
+SGDP Illumina_ID or Sample_ID whole-cell equality to VCF source ID. Whole alias
+cells retained in separate namespace, never split or arbitrarily bridged.
+All344 SGDP rows includingrestricted remain diagnostic with sourcepermission
+flag, not authorized calls. Nodes point into full original diagnostic inventory,
+keeping flags/labels/rawcell provenance without percomponent content copies.
+
+Deterministic evidenceconnectedcomponents retain every edge/node exactly once,
+includingisolated unresolved records. Multi-status flags show exactoverlap,
+ambiguous tokenmultiplicity, explicitcandidate, same-namespace populationconflict,
+crossnamespace labelunadjudicated and same-text tokennamespacecollision. No
+donor merges or representative selection; crossnamespace Maya/Mayan preserved.
+Technical fieldauthority is empty: source/library_type categories NEVERedges;
+unknown explicit library/accession fields not regexguessed. Technicalevidence
+unavailable remains explicit, not clearance. Mapping new technicalidentityfields
+requires separately reviewed version; current code deliberately rejects a
+nonempty unreviewed mapping rather than pretending general support.
+
+Helper sourceSHA authority None until rootprospectivepin; source<=128KiB/
+reparsechecked before dynamicimport. Same original inputrawpins via v1 bounded
+reads; metadata16MiBinflate, edges100000/output4MiB unchanged, fail nottruncate.
+Source helperread itself is separate bounded128KiB control-code read, not inside
+v1 datasetread16MiB accounting; root must decide whether combined rawreadbudget
+requires reserving that too beforeGO. Imported downstream helper source modules
+are ordinary reviewed runtimecode dependencies, not newly fetched datasets.
+New fixed fresh D:/BioLens-Verification-Archive/gnomad-source-id-evidence-graph-v2,
+exclusive fsynced incomplete/failed/completedmarkers, exactchild30s supervisor.
+
+10 fixtures cover completepartition, restricted diagnostic-onlyalias, opaque
+aliases/noncategoryedges,3wayambiguity/provenance, crossnamespace labels,
+same-namespace conflict, singleton/flags, caps/helperauthority, unreviewed
+technicalmapping rejection and exactfake supervisor. Fixtures unexecuted.
+Root-review correction before freeze: HELPER_SHA256 now exact reviewed rawSHA
+d0f53e1d33867c1673db531880d9b17176bd0adae5731662249f753535e17a70.
+Helper size+1 reserved BEFOREopen inside same16MiB budget; datasetread available
+allowance reduced by that reservation before any dataset open. All helper
+ancestors checked ordinarydirectory/noWindowsreparse. Hash retained helperbytes
+then compile+exec THOSE bytes into fresh namedmodule with__file__, no loader
+secondread/pyc; mockfixture forbids second open and verifies retainedVALUE.
+Additional source fixtures helperpreopenbudget/changedpin/ancestorreparse;
+source old statement separate128KiB budget/Noneauthority superseded here.
+13 newgraphfixtures now authored, UNEXECUTED. Root must recheck helperrawSHA
+and independently review frozen source before actualGO; originalv1+14tests intact.
+
+Final dependencyclosure correction supersedes single-helper loader described
+above. Four explicit root-reviewed rawpins:
+reconciler d0f53e1d33867c1673db531880d9b17176bd0adae5731662249f753535e17a70
+inspector 7c6ae6f9cfdd6d29043b7de10bcccd1a4c19509d4c0353b3ae16dfedd4362451
+probe a55f7d4859945bd802302fe9e4eb500647bba4d2104526d2d6cc2a6b69e372d3
+resolver a049de8ed6484e029b5f175ffc53f28f1aaf5a8c050f11cca8b3f5c1f322ebd7
+Read/hash/reserve ALL4 sourceS+1 before ANY execution; each<=128KiB, ordinary
+file and ancestor/noReparse checks. TOTALcode reservation reduces available
+dataset16MiB allowance. Module bodies unchanged. On-demand parent->dependency
+retainedbytecompile/exec via per-module restrictedimportlibfacade; unknownlocal
+path/unreviewedimport/duplicate/cyclicexec rejected. No globalstdlibpatch,
+source reread, pyc, sourcefilesystemloader or preexecuteall/duplicate dependency.
+Additional fakefixtures combinedclosurepreopenbudget, nestedretainedexecution,
+unknown/duplicate module refusal and no globalimportlibpatch. Updated oldsingle
+helper fixtures.15graphfixtures now authored, allUNEXECUTED bysourceauthor.
+This is a reviewed-code execution-boundary mechanism, not a sandbox for malicious
+code: normalstdlibhelpers remain available to the source-pinned original bodies.
+
+Aggregateoutput correction beforeGO: lossless compactJSON (no droppedrecords/
+edges/flags) and OutputBudget charges actualpublishedbytes before everywrite,
+including incomplete/completed/failedmarkers. Reserve16KiB inside original4MiB
+for failurepublication; graph+successmarker checked before graphwrite. Failure
+text bounded1024characters with explicit truncationflag; source/evidence never
+truncated. Partialfailed writes remain conservatively charged. No capincrease.
+Two new UNEXECUTEDfixtures aggregatewrite refusal/markers and fullprospective
+4151VCF+4151metadata+2504base+344SGDP+278anchors/all62inventory roundtrip,
+componentscovereveryrecord/edge and serializedgraph+allmarkers within4MiB.
+Existing keepermetadata/anchortokenfixtures preserved; frozenloader untouched.
+Prospective scale fixture is synthetic, not proof actualretainedoutput fits.
+
+V2 source completion is NOT scientific/donoracceptance, canonicalcrosswalk,
+permissionclosure, KING, validexpandedseal or ancestrypercentages.
+
+Independent graph completeness correction, source-only 2026-10-19:
+Metadata record IDs (both header-linked and metadata-only) now have literal
+token membership in explicit metadata-source-id namespace; anchored public
+record IDs likewise use anchor-source-id. These memberships permit collision
+inventory against every retained record's identifier without inventing equality
+bridges across namespaces. Existing VCF/metadata concordance and individually
+authorized anchor/SGDP representation edges remain unchanged. Two additional
+authored fixtures check metadata-only/SGDP/base same-token collisions remain
+separate components, and anchor/base same-token collision preserves only the
+existing authorized anchor-to-SGDP bridge. The singleton-record fixture now
+accounts for its own literal token node rather than expecting a lone record.
+17 graph fixtures authored total, UNEXECUTED by this reviewer. Original v1
+and its14 tests untouched; closure loader, raw/input/output budgets untouched.
+Root's full-scale/combined-output-cap review remains pending, no actual GO.
+
+Root follow-up after independent aggregate-output review (source only):
+The prospective scale fixture now asserts COMPLETE graph JSON roundtrip, not
+only sourceInventories. Success markers use the actual pretty JSON payloads,
+including scientificAcceptance:false; worst-case escaped1024-character failure
+payload is separately checked against the reserved16KiB. All19 authored graph
+fixtures remain UNEXECUTED. Count-scale synthetic assertions do not prove actual
+retained metadata fits4MiB, and no actual join or execution GO is granted here.

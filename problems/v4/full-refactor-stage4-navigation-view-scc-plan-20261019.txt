@@ -1,0 +1,152 @@
+Stage4 complete navigation/view SCC map — SOURCE ONLY, no implementation yet
+
+Reviewed current App after transport1d994f3. Current full1452Node/build baseline
+predates many later changes; source approval is not passing runtime acceptance.
+Root alone schedules targeted/full Node/build and immutable browser/audit gates.
+No App/production/test changes or execution performed for this plan.
+
+Canonical dependency graph
+
+All UI navigation -> previewNavigation/finishNavigation/loadRegion/navigate
+ -> same transport action/accept -> same workRef/loadGeneration/workingTargets
+ -> updateView/zoom -> same viewRef/viewDirty/gestureSamples/viewTimer/viewFrame
+ -> action view recording (including transport's recursive gesture flush)
+ -> stream tile effect -> same tileCache + stream state -> derived sourceData
+ -> renderer/evidence/lens/sequence editor, never a second working document.
+Auth/creator/workspace selection/frameWorkingDNA also advance SAME generation.
+Session resume and accept also write SAME viewRef and canonical selection setters.
+Recovery, draft, modal and selection ownership remain established existing owners.
+
+Snapshot-vs-live responsibilities
+
+preview captures render state.browsingReference/user/selected/range, live workRef.
+Writes navigationPreviewRef before preview React state and viewRef before setView.
+finish reads live generation/preview/work/viewDirty and invokes restoreWorkingTarget
+only returning to project without preserveSelection. Dirty final view records
+through the originating render transport closure. No newer-controller delegate.
+restoreWorkingTarget checks live committed-draft live status, status workspace and
+actor; derives mapping from canonical workingTargets+workRef then sets controlled
+range/selected. It must not reread cached target at another publication phase.
+loadRegion captures actor/owner/generation at entry and uses committed-live owner
+checks through every await; intentional created-document accept handoff advances
+owner+generation only once synchronously. Optional tracks additionally compare
+assembly/contig/start/exact loaded sequence per dispatch. No parallel prefetch.
+navigate captures render destination defaults and user viewer interpretation;
+flushes pending view timer/gestures, increments generation, previews browse,
+dispatches through same action, finishes conditionally, then selects source record
+only if original preserveSelection/working target rules permit. Organism adapter
+uses render organism default source; no hidden reference-data fetch.
+
+updateView captures render replay/readOnlyProject/chromosomes/state and action.
+Local presentation split is synchronous. Read-only camera remains local; pending
+preview sets viewDirty. Editable path resets camera on scene-level change, clamps
+span/center, samples original pose, publishes viewRef, marks dirty, schedules ONE
+RAF if absent, appends gesture and reschedules350ms flush. Flush captures its v
+but reads SAME live gesture buffer. Exactly256 samples flush full chunk. Do not
+replace with trailing throttling or drop path data. App unmount clears SAME timer
+and RAF. Transport action can flush those samples earlier before an edit.
+zoom uses render selection anchor fallback and current viewRef center/span; scene
+level uses render chromosome size. It is not always hover-based; scene sets an
+explicit wheel coordinate and marks hovered atlas wheel as already handled.
+
+Native wheel ownership: zoomHandler.current assigned during render to current
+zoom closure. Listener effect depends ONLY work?.id, attached passive:false on
+sceneElement.current; prevents default/propagation, skips native
+biolensChromosomeZoom, normalizes line/page deltas and forwards zoom coordinate.
+Keep same ref, assignment timing, element lifetime, options and cleanup.
+
+Inline scene adapters currently remain in App:
+- pan reads live viewRef, render custom locus bounds, then updateView center+camera;
+- pinch uses canonical boundGenomicPinchView plus render chromosome/custom bounds;
+  replay updates local replay view, live calls updateView;
+- chromosome pinch replay only current chromosome, live navigate async error path;
+- request exact, camera change, detail/reset/head-on use same view owner.
+No duplicated geometry/camera state should be added to these adapters.
+
+Effects/listeners and exact original dependencies/order
+
+1 chromosome metadata effect [state.genome]. Custom source length is captured
+at owner render despite intentionally absent sequence-length dep. Cancellation
+dead flag blocks publication/error; no current-ref strengthening during move.
+2 tilePlan useMemo [view.center,view.span,sceneLevel,state.genome,state.chrom,
+chromosomes]. Null above100000 or nonsequence; canonical referenceTile bound.
+3 viewportInsideLoaded computed from state.sequence/start/end and view center/span.
+4 tile effect [tilePlan?.key,viewportInsideLoaded,state.genome,state.chrom,
+state.start,state.end,historyIndex]. Canonical tileCache FIFO insertion cap6;
+80ms delayed sequence fetch tracks:false, cached stream startTransition publish,
+then optional tracks:true. Cleanup sets dead+clears timer. Existing late optional
+response STILL enriches cache before dead-guarded React publication; do not alter
+that behavior or silently infer freshness policy from cache writes. stream is
+separate presentation data and final sourceData source matching remains same.
+5 replay-view reset effect [historyIndex] then playback effect [playing,
+historyIndex,speed,work?.events.length]. Playback uses existing playTimer/replayClock
+and performance/RAF sampling, preserves sample elapsed across speed changes.
+6 live view unmount cleanup effect [] clears viewTimer and cancels viewFrame.
+7 zoomHandler.current render assignment, native wheel effect [work?.id].
+8 later keyboard/popup effect [toolOpen,historyIndex,work?.id,user?.id,
+readOnlyProject,state.genome,state.chrom,state.browsingReference,state.start,
+state.sequence.length,range.start,range.end,runSnapshotInspection,modal]. Captures
+original view commands/session wrappers and honors modal/text/control ownership.
+Do not fold it into navigation effect with a fresh dependency bag.
+9 committedDraftAcceptance layout effects [work,historyIndex] and [] cleanup
+must stay original position/order. Passive draft acknowledgment effect and
+automatic publisher layout freshness must not migrate with navigation.
+
+Recommended implementation checkpoints (approval separately)
+
+N1 first coherent pure navigation factory (not another presenter split):
+createWorkspaceNavigation returns original previewNavigation,finishNavigation,
+restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,
+frameOpenedDNA. Fresh EACH render, no hook/state/cache/generation allocation.
+API explicit render snapshots {work,user,state,historyIndex,selected,range,
+organisms,inspectionDocument}; canonical refs {workRef,statusIdentity,
+loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,
+gestureSamples}; injected original action/accept/refreshList/fail and original
+controlled setters for navigation/browse/view/stream/selected/hover/lens/range/
+busy/matches/search/replay/notice. Canonical helpers imported directly.
+Pass readCommittedDraftAcceptance:()=>committedDraftAcceptance.current deferred
+reader to avoid TDZ: later existing ref MUST NOT move hook order or be copied.
+Factory call after transport and derived state, before consumer callback props;
+all original internal mutual calls stay same render factory. frameGene and
+scientific inspection/focus callers remain their own semantic controllers and
+delegate unchanged to returned methods. No view effect moved in this checkpoint.
+
+N1 tests actual factory: stale actor/owner/gen/live at every load await and
+intentional construct handoff; optional track sequence guard; latest browse
+generation vs prior ACK; preserved selection/working target remap; frameWorkingDNA
+dirty camera and project return; replay frame local-only; no resource/network at
+construction; two render factories share refs but retain snapshots. Existing
+actual navigation/working-target/transition/inspection harness assertions migrate
+faithfully. Full current Node/build + frozen navigation/account/draft browser.
+
+N2 pure view-command factory updateView/zoom/resetHeadOn and named pan/pinch
+adapters only after N1 checkpoint. Preserve per-render snapshots, same RAF/timer
+owners and exact gesture256/350ms semantics. Tests actual callbacks/timers with
+non-drop samples, camera clamps, selection zoom and replay/local policy. No
+new latest context; keep existing zoomHandler render assignment.
+
+N3 extract metadata+tile plan/stream effects as one useReferenceViewport owner
+at SAME original hook position, all original hook/dependency order intact. App
+still owns chromosomes/stream/cache refs, supplied original setters; return only
+derived tilePlan if actual consumers require (otherwise keep it private). No
+extra invalidation epoch/cache services. Tests80ms cancellation/cache6/deferred
+optional enrichment/working vs reference source publications/replay/custom gates.
+
+N4 extract original live timer cleanup+zoomHandler assignment+wheel effect in
+place, preserving interleaving relative to playback and committed-draft layout.
+May keep tiny adjacent hook if combining with N2 requires hook reordering.
+Do not move playback merely to group source physically: playback can get its
+own lifecycle hook at exact original position with canonical timer/clock refs.
+
+N5 global keyboard/popup effect only after command contracts stabilize, with
+same exact dependencies and original modal/session ownership checks. Extraction
+requires real focus/native text/shortcut regression; not generic global-key hook.
+
+Remaining full refactor
+
+Stage3 dock/lens/scene presentation; Stage4 navigation checkpoints plus auth/
+creator/scientific/draft control owners; Stage5 assembly/resource/interaction
+review; Stage6 workspace/events/conflicts/imports and middleware/WebSocket/
+lifecycle; Stage7 compatibility migration, architecture docs, full integrated
+Node/build/browser/audit and separate scientific/native/resource acceptance.
+Linecounts and successful source movement are not full-refactor completion.

@@ -1,0 +1,109 @@
+V2 SOURCE SCOPE PROPOSAL BEFORE CODING. Original identifier diagnostic source
+ea8ad47 and its14existing fixtures remain unchanged. No actual joins, tests,
+dataset analysis, network/genotype reads, processes or commits performed.
+
+Read original retained-source-identifier-reconciliation-plan and complete source
+proposal including independent scope clarification. V1's inventory/literal
+ledger is not completion of original connected evidence/technicalduplicate/
+labelconflict requirements. V2 must implement those requirements, without
+turning identifier connectivity into biological donor identity or KING families.
+
+VERSIONING AND INPUT AUTHORITY
+New file identifier-evidence-graph-v2.py and new pure fixture file; no mutation
+of v1 diagnostic or its14tests. Fresh fixed output only:
+D:/BioLens-Verification-Archive/gnomad-source-id-evidence-graph-v2.
+Same raw source pins, header4151/all62 candidate consistency, base2504 rows,
+public278 anchors, original344SGDP opaque rows as v1. V2 can reuse v1 pure
+parsers/validation and bounded reads as imports, but must not execute its CLI
+or depend on an unexecuted/unknown-hash v1 output. Pin imported helper source
+bytes prospectively at rootreview/GO. No historical caps or authority changes.
+
+GRAPH NODE MODEL
+Distinct record nodes, never inferred donor nodes:
+vcf:<original column>; metadata:<original row>; base:<panel row>;
+sgdp:<original344row>; anchor:<original278row>.
+Each node carries original source-ID, source pointer/raw sourceSHA, original
+project/population/release namespace/permission and candidate membership where
+applicable. Labels preserve originals; no case/punctuation/population spelling
+normalization. Missing metadata retains VCF node and explicit missing relation;
+metadata-only nodes retained. All344 SGDP rows retained regardlesspermission;
+restricted/unanchored nodes have no materialization/eligibility authorization.
+
+EVIDENCE EDGE MODEL
+1. Exact VCFsourceID<->metadata sourceID concordance, explicitly record-level.
+2. Exact base panelID<->VCFsourceID shared-token evidence, not donoridentity.
+3. Individually anchored public literalSGDP_ID+'.DG' representation edge only
+   after exact priorpermission/ASCII/uniqueness checks; no blanket normalization.
+4. Across ALL344SGDP rows, preserve raw Illumina_ID/Sample_ID/alias cells with
+   typed source field pointers. Single EXACT whole-cell equality to a VCF/
+   metadata/base/anotherSGDP identifier becomes candidate evidence. Unknown
+   compoundalias separators remain opaque: no split on semicolon/comma/space.
+   Restricted-row evidence is diagnostic only, never authorization to use calls.
+5. Explicit technical identifier fields: only schema-verified identities such
+   as library ID/accession/sample accession, with explicit fieldname and source
+   provenance. Existing observed library_type/source are CATEGORIES, so never
+   edges. Unknown technical keys retained as unresolved availablefields, not
+   auto-discovered by regex/value resemblance. If observed metadata has no
+   verified library/accession fields, report unavailable evidence; do not claim
+   technical duplicate clearance. Later source-specific field mapping requires
+   separate reviewed authority, not an automatic heuristic.
+
+COLLISIONS AND EFFICIENT REPRESENTATION
+Use typed evidence-token nodes to connect records sharing one explicit token,
+with a membership edge per record/field, rather than O(n^2) pair expansion.
+Token type includes field namespace/declared semantics; retain same-text across
+different namespaces as possible collision with pointers, never equate by default.
+Reserve max100000 evidence edges before insertion; every edge keeps all source
+field pointers. Deduplicate exact identical edge only by full evidence identity;
+do not lose multiple distinct provenance assertions. If cap exceeded fail stage,
+not truncate. Connected components are EVIDENCE groups, no donor merge.
+
+COMPONENT OUTPUT AND STATUS RULES
+Deterministic node IDs from source ordinals and stable sorted edge/component
+ordering, preserve source column/row order in separate inventory. Every node
+belongs to exactly one component, including isolated unresolved nodes. Every
+edge appears once and endpoints must belong to its component. Output pointer
+arrays instead of duplicating full344row or4151row content percomponent.
+Per-component multi-status flags, never one overwriting another:
+exact-record-overlap, explicit-alias-candidate, shared-library-candidate,
+ambiguous-token-multiplicity, cross-namespace-collision, conflicting-labels,
+unresolved-identity, technical-evidence-unavailable. Most evidence groups may
+remain unresolved; source IDs are not canonical donors.
+
+LABEL CONFLICT ANALYSIS
+Show original label assertions and their provenance for linked candidate
+records. Compare project/release namespaces as different data contexts, not
+automatic identity conflicts. Flag incompatible assertions under SAME declared
+label namespace, or crossnamespaceunadjudicated when population schemas differ.
+Example MAYA vs Mayan remains a visible difference awaiting authoritative map,
+not silently normalized or declared biologically contradictory. Multiple
+sample records connected by the same explicit library is duplicate-CANDIDATE
+evidence; contradictory population/release labels add conflict flags, never
+drop a row, choose a representative, change source group or infer relatedness.
+
+CAPS AND EXECUTION GATE UNCHANGED
+Local rawrequestedreads16MiB combined, inflated metadata16MiB, JSONdepth64/
+nodes250000, output4MiB; max10000 sourceIDs PER SOURCE INVENTORY as prior
+diagnostic (combined record nodes may exceed10000 due4151VCF+4151metadata+
+2504base+344SGDP+278anchors; no global10000record claim). Explicit evidence
+edges<=100000. One exact child30s supervisor; no shell/descendants/network,
+fsynced exclusive output/incomplete/failedmarkers, reparse checks and rawpins.
+If output4MiB insufficient, compact pointers/hashes with complete source-backed
+inventory; otherwise fail, never silently drop nodes/edges/flags or raise caps.
+
+NEW PURE FIXTURES REQUIRED, ORIGINAL14RETAINED
+Singleton coverage; exactrecord concordance; one-token3way ambiguous group;
+multiplefields samepair retainprovenance; all344includingrestricted rows kept
+withoutgrantingauthorization; all62 flags preserved; categoricalPCR/sanger
+never edges; explicit verifiedlibrary shared creates candidate not merge;
+unknowntechnicalkey remainsunavailable; compoundaliases opaque; namespace
+collision retained; conflicting same-namespace label flags; crossnamespace
+Maya/Mayan difference unadjudicated; deterministic inputorder/sourceordinals;
+components partition allnodes and alledges exactlyonce; edge/output cap refusal
+beforetruncation; imported source/rawinputpin changes and exactsupervisorhandle.
+
+LIMITATION/PREDECLARATION
+This is full requested identifier-evidence reconciliation, not a donor identity
+seal. Authoritative alias adjudication, permission scope, rawgenotype QC and
+duplicatecrosssourceKING closure/buildallele/validv2split gates remain separate.
+No newscientific eligibility, ancestrypercentage or fitting authority granted.
