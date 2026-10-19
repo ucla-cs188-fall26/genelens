@@ -1,0 +1,29 @@
+SUPERVISOR V3 LAUNCH PATH REPAIR — SOURCE ONLY, UNRUN
+
+Root actual fresh-v2 PrepareOnly failed before Node/network; FAILED.json retained
+child PID47756 identity mismatch, null proven identity, refused unproven kill,
+cleanup uncertainty and two completed zero-byte output artifacts. Later exact PID
+query was empty; this is not universal descendant cleanup certification. V1 and
+V2 leaves remain untouched. Inner acquisition-v1 remains unchanged/unlaunched.
+
+Forward-slash supplied GitExe vs backslash CIM executable is a source-supported
+hypothesis, not proven original mismatch field: original receipt omitted fields.
+Run-Owned now canonicalizes executable AND working directory BEFORE spawn and
+reuses that same executable spelling in ProcessStartInfo, observation and cleanup.
+Actual observed command line and arguments are NOT normalized or relaxed. Existing
+two exact quoted/unquoted executable prefix forms, parent and lifetime checks
+remain. No alias matching, shell wrapper, broad kill or authority inferred.
+
+Extracted actual identity assertion retains bounded field-match flags and exe
+paths plus SHA256 of command strings (not arbitrary full command text). Helps
+future diagnosis without guessing which field failed. Future fixed outer leaf
+technical-crosswalk-supervision-v3 only. No new runtime/acquisition GO granted.
+
+New pure AST-helper fixture covers forwardslash canonical launch, working-dir
+normalization, valid quoted/unquoted existing forms, wrong parent/exe/arguments
+rejections and bounded hash diagnostics. UNRUN; all four offline PS scripts need
+root serialized rerun. No process, network, commit or capture mutation by author.
+
+Root reviewed full updated supervisor diff/new fixture, serialized all four
+offline scripts: all PASS, exit0. Still no real v3 PrepareOnly/probe/acquisition
+proof. Root will commit/pin exact supervisor bytes before any fresh v3 attempt.

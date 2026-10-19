@@ -9,7 +9,7 @@ param(
  [string]$ExpectedPlanSha256
 )
 $ErrorActionPreference='Stop'
-$Capture='D:\BioLens-Verification-Archive\technical-crosswalk-supervision-v2'
+$Capture='D:\BioLens-Verification-Archive\technical-crosswalk-supervision-v3'
 $Inner='D:\BioLens-Verification-Archive\technical-crosswalk-acquisition-v1'
 $Relative=@('problems/v4/ancestry-mixture/acquire-technical-crosswalk.mjs','problems/v4/ancestry-mixture/inspect-technical-crosswalk.mjs','problems/v4/ancestry-mixture/run-technical-crosswalk-acquisition.mjs')
 $Utf8=New-Object System.Text.UTF8Encoding($false,$true)
@@ -24,6 +24,16 @@ function Json-Bytes($Value){return ,$Utf8.GetBytes(($Value|ConvertTo-Json -Depth
 function Node-Identity([string]$Path){$item=Get-Item -LiteralPath $Path -Force;if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Extension -ine '.exe' -or $item.FullName -ine [IO.Path]::GetFullPath($Path)){throw 'Node executable identity rejected'};[pscustomobject]@{path=$item.FullName;bytes=$item.Length;lastWriteUtc=$item.LastWriteTimeUtc.ToString('o');version=[Diagnostics.FileVersionInfo]::GetVersionInfo($item.FullName).FileVersion;binaryHashPerformed=$false}}
 function Assert-Pins($Pins){if(@($Pins).Count -ne 3){throw 'Exactly three source pins required'};foreach($relative in $Relative){$found=@($Pins|Where-Object {$_.path -ceq $relative});if($found.Count -ne 1 -or $found[0].sha256 -cnotmatch '^[0-9a-f]{64}$' -or $found[0].bytes -lt 1 -or $found[0].bytes -gt 65536 -or [double]$found[0].bytes -ne [long]$found[0].bytes){throw 'Invalid exact source pin'}}}
 function Read-SourcePinsJson([string]$Json){if($Json.Length -gt 8192){throw 'Pin JSON cap failed'};$value=ConvertFrom-Json -InputObject $Json;Assert-Pins $value;return ,$value}
+function Canonical-OwnedPath([string]$Path){if($Path -match '["\r\n\x00]' -or -not [IO.Path]::IsPathRooted($Path)){throw 'Unsafe/nonabsolute owned launch path'};return [IO.Path]::GetFullPath($Path).Replace('/','\')}
+function Assert-ObservedLaunch($Record,[string]$Executable,[string]$Arguments){
+ $expected=@(('"'+$Executable+'" '+$Arguments),($Executable+' '+$Arguments))
+ $parentMatches=$Record.ParentProcessId -eq $PID;$exeMatches=$Record.ExecutablePath -ieq $Executable;$commandMatches=$Record.CommandLine -cin $expected
+ if(-not ($parentMatches -and $exeMatches -and $commandMatches)){
+  $observedExe=[string]$Record.ExecutablePath;$expectedExe=$Executable;if($observedExe.Length -gt 512){$observedExe=$observedExe.Substring(0,512)};if($expectedExe.Length -gt 512){$expectedExe=$expectedExe.Substring(0,512)}
+  $commandHash=Hash-Bytes ($Utf8.GetBytes([string]$Record.CommandLine));$expectedHash=Hash-Bytes ($Utf8.GetBytes($expected[0]))
+  throw ('Child parent/exe/command identity mismatch; parentMatches='+$parentMatches+'; exeMatches='+$exeMatches+'; commandMatches='+$commandMatches+'; expectedExe='+$expectedExe+'; observedExe='+$observedExe+'; observedCommandSha256='+$commandHash+'; quotedExpectedCommandSha256='+$expectedHash)
+ }
+}
 function Assert-ZipEntries($Entries){$files=@();$names=@{};$total=0L;foreach($entry in $Entries){$name=$entry.FullName;if($names.ContainsKey($name.ToLowerInvariant())){throw 'Duplicate ZIP entry'};$names[$name.ToLowerInvariant()]=$true;if($name.Contains('\') -or $name.StartsWith('/') -or $name -match '(^|/)\.\.(/|$)' -or $name.Contains(':')){throw 'ZIP traversal rejected'};$mode=($entry.ExternalAttributes -shr 16) -band 61440;if($name.EndsWith('/')){if(-not @($Relative|Where-Object {$_.StartsWith($name,[StringComparison]::Ordinal)}).Count -or $entry.Length -ne 0 -or $mode -notin @(0,16384)){throw 'Unexpected ZIP directory'};continue};if($name -cnotin $Relative -or $mode -notin @(0,32768) -or $entry.Length -lt 1 -or $entry.Length -gt 65536){throw 'Extra/nonregular/oversize ZIP file'};$files+=,$entry;$total+=$entry.Length};if($files.Count -ne 3 -or $total -gt 196608){throw 'ZIP file census/expanded bound failed'};return ,$files}
 function Observe-Child($Process,[string]$Executable,[string]$Arguments){
  $Process.Refresh();$start=$null;$startFailure=$null
@@ -32,7 +42,7 @@ function Observe-Child($Process,[string]$Executable,[string]$Arguments){
  try{$record=Get-CimInstance Win32_Process -Filter "ProcessId = $($Process.Id)" -OperationTimeoutSec 2}catch{$cimFailure=$_.Exception.Message}
  if($Process.HasExited -and (-not $record -or $startFailure -or $cimFailure)){return [pscustomobject]@{pid=$Process.Id;startUtc=$start;creation=$null;parent=$null;exe=$null;command=$null;alreadyTerminal=$true;identityObserved=$false;exitCode=$Process.ExitCode;startFailure=$startFailure;cimFailure=$cimFailure}}
  if($startFailure -or $cimFailure -or -not $record){throw ('Live child identity unavailable: '+$startFailure+' '+$cimFailure)}
- $expected=@(('"'+$Executable+'" '+$Arguments),($Executable+' '+$Arguments));if($record.ParentProcessId -ne $PID -or $record.ExecutablePath -ine $Executable -or $record.CommandLine -cnotin $expected){throw 'Child parent/exe/command identity mismatch'}
+ Assert-ObservedLaunch $record $Executable $Arguments
  [pscustomobject]@{pid=$Process.Id;startUtc=$start;creation=$record.CreationDate.ToUniversalTime().ToString('o');parent=$record.ParentProcessId;exe=$record.ExecutablePath;command=$record.CommandLine;identityObserved=$true}
 }
 function Failure-Bytes($Original,$Owned,$AttemptList,[long]$Bytes){
@@ -101,6 +111,7 @@ function Verify-Inner($Pins){
  return @{bytes=$total;files=$observed;status='UNREVIEWED_ONLY'}
 }
 function Run-Owned([string]$Executable,[string]$Arguments,[string]$WorkingDirectory,[int]$Seconds,[int]$StdoutCap=65536){
+ $Executable=Canonical-OwnedPath $Executable;$WorkingDirectory=Canonical-OwnedPath $WorkingDirectory
  $info=New-Object Diagnostics.ProcessStartInfo;$info.FileName=$Executable;$info.Arguments=$Arguments;$info.WorkingDirectory=$WorkingDirectory;$info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
  Set-OwnedEnvironment $info
  $process=New-Object Diagnostics.Process;$process.StartInfo=$info;$watch=[Diagnostics.Stopwatch]::StartNew();$reason=$null;$identity=$null;$ownedPid=$null;$stage='start';$result=$null
