@@ -4,7 +4,8 @@ param(
  [Parameter(Mandatory=$true)][string]$SceneAsset,
  [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
  [Parameter(Mandatory=$true)][string]$CaptureName,
- [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1')][string]$SelectionProfile='original16-v1',
+ [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1')][string]$SelectionProfile='original16-v1',
+ [string]$ExpectedPlanSha256,
  [switch]$PrepareOnly,
  [switch]$Prepared
 )
@@ -13,6 +14,7 @@ $ErrorActionPreference='Stop'
 # under redirected pipes, which can throw after a successful browser process.
 $ProgressPreference='SilentlyContinue'
 if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
+if($Prepared -and $SelectionProfile -ceq 'repairs60-v1' -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs60-v1 requires the reviewed exact plan SHA256.'}
 if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
 if($CaptureName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$' -or $CaptureName.Contains('..')){throw 'CaptureName must be a new single directory name.'}
 foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if($asset -notmatch '^[a-zA-Z0-9_-]+\.js$'){throw 'Exact compiled asset basenames are required.'}}
@@ -28,6 +30,26 @@ function Get-FocusedSelectionProfile([string]$name){
  'v4-annotation-rename-conflict.spec.js'=2
  }
  switch -CaseSensitive ($name){
+  'repairs60-v1' {
+   $repairCounts=[ordered]@{
+    'chromosome-popup.spec.js'=11
+    'genomic-context.spec.js'=1
+    'scene-selection.spec.js'=1
+    'scene-workspace.spec.js'=1
+    'v4-chromosome-metadata-ownership.spec.js'=2
+    'v4-chromosome-metadata-toolbar.spec.js'=6
+    'v4-editor-prefix-recovery.spec.js'=2
+    'v4-evidence-lane-pages.spec.js'=2
+    'v4-evidence-legend-details.spec.js'=4
+    'v4-exact-tools-dock-coexistence.spec.js'=8
+    'v4-inline-preparation-original-operation.spec.js'=2
+    'v4-motif-annotation-batch.spec.js'=4
+    'v4-numeric-preparation-recovery.spec.js'=10
+    'v4-viewport-note-edge-preparation.spec.js'=4
+    'workspace.spec.js'=2
+   }
+   return @{name=$name;fullCases=660;fullFiles=162;selectedCases=60;caseCounts=$repairCounts}
+  }
   'interaction30-v1' {
    $interaction=Get-FocusedSelectionProfile 'ownership26-v1'
    $interaction.caseCounts['v4-cross-level-highlight.spec.js']=4
@@ -63,6 +85,11 @@ function Get-FocusedSelectionProfile([string]$name){
    return @{name=$name;fullCases=550;fullFiles=133;selectedCases=34;caseCounts=$counts}
   }
   default {throw 'Unknown exact focused selection profile.'}
+ }
+}
+function Assert-FocusedPlanHash([string]$profileName,[string]$expected,[string]$actual){
+ if($profileName -ceq 'repairs60-v1' -or $expected){
+  if($expected -notmatch '^[a-fA-F0-9]{64}$' -or $actual -notmatch '^[a-fA-F0-9]{64}$' -or $expected.ToLowerInvariant() -cne $actual.ToLowerInvariant()){throw 'Prepared reviewed plan SHA256 mismatch or missing pin.'}
  }
 }
 function Assert-FocusedPreparedProfile($plan,$profile){
@@ -147,6 +174,7 @@ if($PrepareOnly){
  }
  New-Item -ItemType Junction -Path (Join-Path $snapshot 'node_modules') -Target (Join-Path $repo 'node_modules')|Out-Null
 }elseif(!(Test-Path -LiteralPath (Join-Path $capture 'plan.json'))){throw 'Prepared plan does not exist.'}
+if($Prepared){Assert-FocusedPlanHash $SelectionProfile $ExpectedPlanSha256 (Get-FileHash -LiteralPath (Join-Path $capture 'plan.json') -Algorithm SHA256).Hash}
 Assert-SafeAncestors $snapshot
 Assert-SafeAncestors (Join-Path $snapshot 'dist')
 
@@ -264,6 +292,7 @@ try{
   Write-Output "PREPARED ONLY runtime=$RuntimeCommit profile=$($profile.name) full=$($full.Count)/$($profile.fullFiles) selected=$($selected.Count) committedPaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."
   return
  }
+ Assert-FocusedPlanHash $SelectionProfile $ExpectedPlanSha256 (Get-FileHash -LiteralPath (Join-Path $capture 'plan.json') -Algorithm SHA256).Hash
  $plan=Get-Content -LiteralPath (Join-Path $capture 'plan.json') -Raw|ConvertFrom-Json
  Assert-FocusedPreparedProfile $plan $profile
  if($plan.runtimeCommit -ne $RuntimeCommit -or @($plan.sources.PSObject.Properties).Count -ne $sources.Count){throw 'Prepared plan identity changed.'}

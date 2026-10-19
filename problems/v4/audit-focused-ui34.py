@@ -41,6 +41,23 @@ OWNERSHIP_COUNTS = {
     'v4-pin-placement-ownership.spec.js': 4,
 }
 PROFILES = {
+    'repairs60-v1': (660, 162, {
+        'chromosome-popup.spec.js': 11,
+        'genomic-context.spec.js': 1,
+        'scene-selection.spec.js': 1,
+        'scene-workspace.spec.js': 1,
+        'v4-chromosome-metadata-ownership.spec.js': 2,
+        'v4-chromosome-metadata-toolbar.spec.js': 6,
+        'v4-editor-prefix-recovery.spec.js': 2,
+        'v4-evidence-lane-pages.spec.js': 2,
+        'v4-evidence-legend-details.spec.js': 4,
+        'v4-exact-tools-dock-coexistence.spec.js': 8,
+        'v4-inline-preparation-original-operation.spec.js': 2,
+        'v4-motif-annotation-batch.spec.js': 4,
+        'v4-numeric-preparation-recovery.spec.js': 10,
+        'v4-viewport-note-edge-preparation.spec.js': 4,
+        'workspace.spec.js': 2,
+    }),
     'ui34-v1': (550, 133, CASE_COUNTS),
     'ownership26-v1': (586, 145, OWNERSHIP_COUNTS),
     'interaction30-v1': (590, 146, {**OWNERSHIP_COUNTS, 'v4-cross-level-highlight.spec.js': 4}),

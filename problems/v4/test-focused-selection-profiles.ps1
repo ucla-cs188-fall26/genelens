@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $tokens=$null;$parseErrors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'run-focused-regressions-frozen.ps1'),[ref]$tokens,[ref]$parseErrors)
 if($parseErrors.Count){throw 'Launcher source parse failed.'}
-foreach($name in @('Get-FocusedSelectionProfile','Assert-FocusedPreparedProfile')){
+foreach($name in @('Get-FocusedSelectionProfile','Assert-FocusedPreparedProfile','Assert-FocusedPlanHash')){
  $definitions=@($ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$true))
  if($definitions.Count -ne 1){throw "Expected one pure function: $name"}
  Invoke-Expression $definitions[0].Extent.Text
@@ -22,6 +22,21 @@ $new=Get-FocusedSelectionProfile 'endpoint28-v1'
 $ui=Get-FocusedSelectionProfile 'ui34-v1'
 $ownership=Get-FocusedSelectionProfile 'ownership26-v1'
 $interaction=Get-FocusedSelectionProfile 'interaction30-v1'
+$repairs=Get-FocusedSelectionProfile 'repairs60-v1'
+Check ($repairs.fullCases -eq 660 -and $repairs.fullFiles -eq 162 -and $repairs.selectedCases -eq 60 -and $repairs.caseCounts.Count -eq 15) 'Repairs profile census changed.'
+Check ((($repairs.caseCounts.Values|Measure-Object -Sum).Sum) -eq 60) 'Repairs profile file sum changed.'
+Assert-FocusedPreparedProfile (New-Plan $repairs) $repairs;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $repairs $true) $repairs} 'Unprofiled repairs plan accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $interaction) $repairs} 'Historical interaction plan accepted as repairs.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $repairs) $interaction} 'Repairs plan accepted as interaction.'
+$badRepairs=New-Plan $repairs;$badRepairs.expectedDiscovery.caseCounts.'chromosome-popup.spec.js'=10
+Reject {Assert-FocusedPreparedProfile $badRepairs $repairs} 'Reduced popup scope accepted.'
+Assert-FocusedPlanHash 'repairs60-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'repairs60-v1' '' ('a'*64)} 'Missing repair hash accepted.'
+Reject {Assert-FocusedPlanHash 'repairs60-v1' ('a'*63) ('a'*64)} 'Malformed repair hash accepted.'
+Reject {Assert-FocusedPlanHash 'repairs60-v1' ('b'*64) ('a'*64)} 'Wrong repair hash accepted.'
+Assert-FocusedPlanHash 'original16-v1' '' '';$checks++
+Check ((Get-FocusedSelectionProfile 'interaction30-v1').caseCounts.Count -eq 9) 'Repairs mutated historical profile.'
 Check ($interaction.fullCases -eq 590 -and $interaction.fullFiles -eq 146 -and $interaction.selectedCases -eq 30 -and $interaction.caseCounts.Count -eq 9) 'Interaction profile changed.'
 Check ($interaction.caseCounts['v4-cross-level-highlight.spec.js'] -eq 4) 'Cross-level highlight scope changed.'
 foreach($file in $ownership.caseCounts.Keys){Check ($interaction.caseCounts[$file] -eq $ownership.caseCounts[$file]) "Interaction scope lost original ownership case: $file"}

@@ -70,3 +70,24 @@ forwarding is intentional ownership guard, not removed to satisfy fixture.
 Root added a real readContext callback to the exact shared callback fixture;
 existing exact deep equality now verifies it is forwarded unchanged for live/
 readonly/replay combinations. No old assertions/skips changed. Full rerun pending.
+
+SUCCESSOR FULL NODE RERUN
+Committed fixture2021b1406af3c020d3d7580d97766250b5f41c20,447testfiles.
+Focused forwarding three cases PASS120.5567ms/nativeexit0 before rerun.
+Full2 session3590 terminal0:2105PASS0FAIL0skip/cancel/todo,27925.9549ms,
+2097top-level+nested2105. D:/BioLens-Verification-Archive/node/
+post-c275-full2-2021b14/stdout.tap.txt SHA
+59452872FA3BAC3F6AD2ACE8E0BE214E2F7C561A4BD1F81CB57D616CD2E78241.
+Original full1 failure remains retained. Fresh D TEMP/TMP restored.
+
+First clean production build on2021b14 session20043 terminal0,2491modules,
+24.47s. Embedded revision2021b1406af3c020d3d7580d97766250b5f41c20,
+sourceDirtyfalse,409sourcefiles, sourceTreeSha256
+5ef504669c0772bcf4ea43e853080cbc955b3b01caf5286dc2f204ddbd1d7157.
+Fresh native discovery session85122 terminal0:660cases162files/errors0,
+report D:/BioLens-Verification-Archive/node/post-c275-discovery-2021b14/.
+Root selected exactly60cases15wholefiles including all10failed original cases
+and new/changed popup/legend/dock/motif/metadata/prefix recovery. New explicit
+repairs60-v1 verification profile pure tests pass; final runtime must contain
+that profile and rebuilt lineage before snapshot. No updated-code native result
+is claimed from discovery/build or original628. Full-v4 gates still OPEN.

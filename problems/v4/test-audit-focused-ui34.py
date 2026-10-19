@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import sys
+import re
 import unittest
 
 # Importing a sibling source module must not create a .pyc artifact.
@@ -12,6 +13,22 @@ spec.loader.exec_module(audit)
 
 
 class AuditHelpers(unittest.TestCase):
+    def test_repairs_profile_exact_whole_file_scope_and_historical_caps(self):
+        cases, files, counts = audit.PROFILES['repairs60-v1']
+        self.assertEqual((cases, files, len(counts), sum(counts.values())), (660, 162, 15, 60))
+        self.assertEqual(counts['chromosome-popup.spec.js'], 11)
+        self.assertEqual(counts['v4-numeric-preparation-recovery.spec.js'], 10)
+        self.assertEqual(counts['v4-exact-tools-dock-coexistence.spec.js'], 8)
+        self.assertEqual(audit.BYTE_CAP, 2*1024**3)
+        self.assertEqual(audit.PROFILES['interaction30-v1'][:2], (590, 146))
+        self.assertEqual(len(audit.PROFILES['interaction30-v1'][2]), 9)
+        launcher = Path(__file__).with_name('run-focused-regressions-frozen.ps1').read_text(encoding='utf-8-sig')
+        block = re.search(r"'repairs60-v1'\s*\{\s*\$repairCounts=\[ordered\]@\{(.*?)\}\s*return @\{name=\$name;fullCases=660;fullFiles=162;selectedCases=60;", launcher, re.S)
+        self.assertIsNotNone(block)
+        entries = re.findall(r"'([^']+\.spec\.js)'\s*=\s*(\d+)", block.group(1))
+        self.assertEqual(len(entries), 15)
+        self.assertEqual({name:int(count) for name,count in entries}, counts)
+
     def test_interaction_profile_preserves_ownership_scope(self):
         full_cases, full_files, counts = audit.PROFILES['interaction30-v1']
         self.assertEqual((full_cases, full_files, len(counts), sum(counts.values())), (590, 146, 9, 30))

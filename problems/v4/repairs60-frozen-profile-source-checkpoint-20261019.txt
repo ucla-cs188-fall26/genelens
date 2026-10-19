@@ -1,0 +1,49 @@
+Prospective repairs60-v1 focused immutable profile — SOURCE ONLY, UNRUN
+
+Root reports actual discovery660cases162files on2021b14,2105NodePASS/cleanbuild.
+This new explicit profile selects60cases across15 whole files exactly supplied
+by root. No grep/individual exclusion, deadline/workload/assertion/retry change.
+Historical profile/default mappings unchanged. Frozen runtime must include this
+launcher revision; root must rebuild/reconcile lineage before newPrepare.
+
+ExpectedPlanSha256 optional new parameter; Prepared repairs60 requires valid64hex
+matching exact plan bytes. Checked before prepared work and again immediately
+before plan decode/launch checks; no old plan or pin rewritten. Existing complete
+source/asset/discovery/settings/process/cleanup checks remain. Old profiles may
+omit hash unchanged; provided hash must match. Pure function tests include scope
+sum/census/crossprofile/reducedfile/nohash/malformed/wronghash/historical isolation.
+No runtime/test/discovery/Prepare/browser/sourcehash commands performed by author.
+
+Minimal audit reuse approved by root and SOURCE implemented:
+One repairs60-v1 tuple/dedicated dictionary in audit-focused-ui34.py PROFILES
+and pure profile test. Existing audit already accepts exact profile/runtime/planSHA,
+verifies source/dist rawbytes/hash, full/selected manifest identities/title/file/line,
+oneattempt/retry0/all60traceCRC/safe ZIP paths and cleanup/exit. Keep original2GiB
+read/expanded cap,64MiBJSON/100kentries and all other guards unchanged. If full60
+traces exceed cap, fail with evidence; do not raise cap/skip/retry to manufacture
+success. Original full failed/passed attempts remain separate immutable history.
+No large new auditor, relaxed checks or fullcensus acceptance inferred.
+
+Supplemental known-owned cleanup proposal ONLY (not implemented): for newprofile
+after existing identity-checked stops, query each tracked PID again, compare exact
+creation/parent/command with Same-Process, record remainingKnownOwned and reused/
+unproven PIDs distinctly, fail overall if any exact-owned process remains or query
+is uncertain. Fresh receipt must not overwrite old observations; auditor should
+require that newprofile-only receipt if approved. This cannot certify absence of
+unobserved short-lived/double-forked descendants. Port0 alone is not all-process
+cleanup proof. Existing cleanup behavior/claims for historical profiles unchanged.
+
+Source review gate: root must confirm exact fifteen discovered basenames/counts,
+read full delta and run pure profile checks serialized, then explicit separate
+PrepareOnly and hash-pinned PreparedGO. Prospective selected60 is not yet an actual
+prepared/verified run. All browser/verification authority remains with root.
+
+Root reviewed complete launcher and focused auditor before reading these deltas,
+all pure profile tests and exact matching counts from actual660/162 discovery.
+Serialized verification:72 PowerShell source-extracted checks PASS exit0;
+10 Python auditor-helper methods PASS exit0. No browser/capture execution in
+these tests. Evidence D:/BioLens-Verification-Archive/verification/
+post-c275-repairs60-profile1. Root must rebuild pinned lineage, prepare a fresh
+exclusive capture and independently check its actual plan/pins before separate
+hash-pinned GO. Known-owned post-cleanup verification remains a separate root
+check, not inferred from old focused port-only receipt or added to old profiles.
