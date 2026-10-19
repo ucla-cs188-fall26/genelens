@@ -1,0 +1,35 @@
+Root current integration verification - 2026-10-19
+
+Sourcea6b45fa5653df1578539fd4312e30bb959f1022a includes corrected Stage3E
+App scope, optional tracks/editor ownership and UI34 native-failure repairs.
+Full npm test session9392 actual TERMINAL0:1307PASS,0fail/skip/cancel,
+1299top-level plus8nested,29248.5148ms.
+D:/BioLens-Verification-Archive/captures/annotation-modal-repair-node-v1.txt
+Original public23770-marker case included; no thresholds/markers reduced.
+
+Separate build session93657 TERMINAL0:2421modules,9.71s.
+D:/BioLens-Verification-Archive/captures/a6b45fa-build.txt
+index-KoBn_-Zf.js SHA256
+cff2086099ed0c07e5c6053d4b843ca09d73e88a34eb67b8b76d79d2d4f67eea
+GenomeScene-BWJNuu2K.js SHA256
+167fc608b3c8e13c928166a984acdbdd04665f5bfb36cd9d77bc169bc3e2d9a7
+import-worker-CXdI3Ih_.js SHA256
+baaf18c0eed7327d2518e7f0dde7ec48ee2801661f761afdb30810fb7ea1a41a
+Tracked production/test/config closure diff0; no untracked runtime/test files.
+Four user artifactPNGs preserved/unstaged. No other runtime job remains live.
+
+Before fullsuite: root44 focused annotation/modal checks PASS1930.1455ms.
+Corrected Stage3E/tracks combined82 checks PASS425.7531ms retained separately.
+Fullsuite/build now verify corrected fullApp scope, unlike previously disclosed
+bad partial-index intermediate e5c3cc5; that intermediate was never built/run.
+
+No native browser on this new build yet. Frozen080e92f UI34 30PASS4FAIL is
+retained; source repairs do not constitute passed native reruns. Four failing
+original flows/assertions remain, strengthened uniqueness/layout/containment
+checks added, no first/nth/timeout relaxation. Tracks2 native cases unexecuted.
+Full-census partition runner is being prepared source-only, no browser GO here.
+
+Next source task is confirmed HIGH cached working-target remapping across
+collaborator edits, with navigation and analysis local-frame restores sharing
+correct construct/revision ownership. Separate delayed rename-modal ACK risk,
+remaining refactor/science/performance/fullbrowser/userpilot gates remain open.
