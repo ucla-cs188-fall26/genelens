@@ -1,0 +1,80 @@
+Independent metadata arithmetic review of original failed cohort
+
+Read only the 61,649-byte diagnostic at fixed D archive path and verified SHA256
+2ad6ea3510a3f201f790a81cf4b514b915d276334450b0ec52cd979c139c1317.
+No genotype, matrix, ancestry coefficient, CAL or TEST data was read. Original
+failed seal remains failed; no assignment/threshold/split/seed change or retry.
+
+Independently summed Native-bearing component records, retained-individual
+records and original representative assignments. Results agree exactly:
+22 original America-metadata SGDP individuals, 21 retained, 20 eligible-bearing
+components, selected representatives TRAIN10 / CAL9 / TEST1. TEST requires3,
+so its shortfall is2. All four other basis groups exceed10/3/3:
+AFR220/48/50; EAS290/64/63; EUR264/57/56; SAS253/57/56 (TRAIN/CAL/TEST).
+B_Mixe-1.DG is the sole America sample excluded, for original fixed-panel
+coverage. S_Karitiana-1.DG and S_Karitiana-2.DG remain one component, with
+S_Karitiana-1.DG selected. They count as two retained population-weight units,
+but only one independent selected representative. No bridge is discarded.
+
+Why TEST receives only one Native representative
+----------------------------------------------
+The frozen assignment balances each published population separately, not the
+basis total or a guaranteed global70/15/15 quota. Component cost for partition i
+is sum over populations p of componentWeight[p] * alreadyAssignedWeight[p,i]
+divided by (fraction[i] * originalEligiblePopulationTotal[p]). Component hash
+order is fixed by seed20261013; equal costs choose TRAIN, then CAL, then TEST.
+
+The ten America populations have independent component counts:
+Chane1; Karitiana2; Mayan2; Mixe2; Mixtec2; Piapoco2; Pima2; Quechua3; Surui2;
+Zapotec2. The first component of each previously unrepresented population has
+zero cost everywhere and goes to TRAIN. Its second component finds positive
+TRAIN cost but zero CAL and TEST costs, so the unchanged tie rule chooses CAL.
+Only Quechua has a third independent component: TRAIN/CAL costs are positive
+and TEST cost is zero, so that component goes to TEST. Karitiana's TRAIN
+component carries two individuals but remains one component; its other single
+component goes to CAL. Therefore counts10/9/1 follow the population-weighted
+rule, not a lost sample, mysterious TEST filter or CAL/TEST genotype outcome.
+At this tiny per-population size,70/15/15 are normalized deficit targets, not
+guaranteed integer basis proportions. Reassigning two CAL donors to TEST would
+contradict the frozen algorithm and is not an authorized fix.
+
+Prospective expansion requirements, not an execution authorization
+------------------------------------------------------------------
+Keep original failed v1 tree, all QC/diagnostic evidence and immutable manifests.
+Create a separately named expanded-reference candidate only after root freezes
+the complete donor selection rule from primary publisher metadata/permissions:
+include ALL explicitly public donors meeting the predeclared relevant modern
+America-metadata population/source eligibility, not just individuals that would
+land in TEST or improve model outputs. Freeze complete available/eligible/
+excluded ID inventories and every exclusion's permission/source/quality reason
+before screening or allocation. Do not try successive subsets until10/3/3 pass.
+
+Predeclare source-call semantics before reading ancestry outcomes. A new source
+must not be pretended to satisfy SGDP's PL20/AD10 caller policy without its real
+required fields and provenance. Preserve SGDP Q1 caller-only primary semantics;
+new source's variant caller/reference/imputation dependence needs its own
+explicitly reviewed policy and limitations. Donor geographic labels are not
+pure Native, ancient, tribal, genealogical or clinical ground truth.
+
+If assembly differs, freeze an audited allele-aware coordinate conversion or
+source-equivalent build strategy before merging markers. No same-number GRCh38
+to GRCh37 merge, guessed allele orientation, unresolved lift or missing-to-zero
+conversion. Preserve every original23770 marker's outcome, including absent,
+ambiguous and uncallable cases and unchanged fixed-panel denominators.
+
+Reconstruct full expanded label-blind source universe, official/declared aliases,
+all cross-source duplicate and empirical relatedness edges, every unordered pair
+status including unknowns, excluded/background bridges and literal coverage
+counts. Reuse of the old20 Native components is not independence proof for added
+donors. Freeze the expanded N and N*(N-1)/2 census and bounded resource plan before
+any execution; original2782/3868371 belongs to v1, not a false expanded census.
+
+Apply the same predeclared sample/pair/marker gates, whole-component algorithm,
+seed and five-basis10/3/3 minimums to the full expanded cohort. Expanded metadata
+can change allocations through the unchanged algorithm, but no old-v1 overwrite
+or manual reassignment is allowed. If the expanded candidate fails, preserve
+failure and seek additional justified reference data rather than relax quotas.
+Only an actually accepted expanded seal can authorize a new TRAIN-only panel/
+frequency stage. CAL and final TEST remain separately sealed until their original
+validation prerequisites are met. Existing TRAIN-v1 draft remains blocked,
+authority None, and is not an accepted path around the failed v1 seal.

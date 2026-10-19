@@ -1,0 +1,25 @@
+ONE approved metadata-only diagnostic under9697a2c terminated0, observed
+0.5884563s including a subsequent small audit read; worker0.08074599999235943s
+through durable output.406523 conservatively charged metadata read bytes.
+Exact exclusive output:
+D:/BioLens-Verification-Archive/ancestry-mixture-cohort-shortage-diagnostic-v1.json
+SHA2562ad6ea3510a3f201f790a81cf4b514b915d276334450b0ec52cd979c139c1317
+Root independently hashed it and inspected all basis counts, minimum shortages,
+Native component/retention summaries and original exclusion records. Independent
+metadata arithmetic review separately confirms those counts and the reason.
+
+Native modern SGDP-America metadata:22original,21retained,20eligible components.
+Original fixed population-weighted assignment:TRAIN10/CAL9/TEST1. Only TEST
+fails its minimum3, short by2. This is NOT a claim that only1 donor exists or
+that total20 is below16; the unchanged allocation under small per-population
+counts is the issue. First component per population goes TRAIN, second CAL
+under the declared tie order; only Quechua has a third component for TEST.
+Coverage excludes B_Mixe-1.DG; S_Karitiana-1/2 form one preserved component.
+All other bases exceed10/3/3:AFR220/48/50,EAS290/64/63,EUR264/57/56,SAS253/57/56.
+
+Original failed seal remains failed. No allocation change, CAL donor transfer,
+seed change, minimum relaxation, genotype/marker access, fitting or TEST use.
+The diagnostic explicitly has acceptedSeal=False,assignmentChanged=False,
+fitApproved=False. Any expanded source universe requires a new predeclared,
+permission-checked donor inventory, alias/relatedness QC and allele-aware build
+compatibility before a separately versioned seal. No outcome-picked subsets.

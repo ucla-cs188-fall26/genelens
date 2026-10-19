@@ -1,0 +1,54 @@
+Tutorial and full physical archive successor: all six original cases pass
+
+Frozen source: fb65e12dc33d564d861892fcb1cc962893f38843.
+Built assets: index-Die-LOHg, GenomeScene-BilEXgeV,
+import-worker-CXdI3Ih_. Snapshot compiled SHA-256 values matched root dist;
+source Git blob checks include WorkspaceTools, the source-presentation helper,
+archive preflight modules, tutorial component and both original test files.
+Actual full discovery contains 536 cases. Selected complete files contain six:
+e2e/v4-adaptive-tutorial.spec.js (two) and
+e2e/v4-structure-observation-archive.spec.js (four).
+
+One browser attempt only; authoritative session 64985 terminated exit 0.
+Six passed in approximately 3 minutes. Original renderer is functional SwiftShader,
+default ACK, all eight diagnostic flags off, retries zero, trace on, viewport
+1440 by 1000. Original test assertions, scientific workload and deadlines remain
+unchanged. No root scientific diagnostic/full Node test/build overlapped this run.
+Root did commit/push documentation/metadata-source updates during the run and Git
+printed an automatic background-packing notice; no native performance claim is
+made from this functional capture. The frozen source/build remained unchanged.
+
+Original case results (milliseconds elapsed per case):
+Studio tutorial: 7,307 PASS.
+Immersive tutorial: 2,959 PASS.
+Studio original-observation historical replay: 8,527 PASS.
+Studio large physical archive: 76,200 PASS.
+Immersive original-observation historical replay: 11,424 PASS.
+Immersive large physical archive: 66,371 PASS.
+
+Both full large archive tests complete before their unchanged 180,000 ms deadline.
+They exercise the exact physical downloaded archive through preview, real browser
+POST import, reload and second physical export, preserving two full 3,000-residue
+observations/coordinate maps and all 23,770 public HG00096 genotype calls, full
+source text, source/assembly provenance, structures and scientific equalities.
+This is not a smaller archive, easier layout, partial equality check, delayed
+assertion accepted after timeout, fixture rewrite or enlarged timeout.
+
+Independent report audit: all exact six discovery IDs, no missing/extra/duplicate
+cases, one attempt per case, retry zero, all passed, report-level errors empty.
+All six full ZIP traces passed CRC: 871 total entries; every trace SHA-256 recorded.
+Evidence directory:
+D:/BioLens-Verification-Archive/captures/fb65e12-tutorial-archive-v1
+The report, discovery manifests, preflight and independent-report-crc-audit.json
+remain preserved there. Owned isolated port 3114 had zero listeners after cleanup;
+prior process environment was restored. No retry was launched.
+
+The earlier a210787 capture (four passes/two original large-case timeouts), exact
+recovered inputs and trace-stage diagnosis remain preserved. The successful
+successor validates the scoped large-source presentation change in the original
+archive workflow; it does not erase the earlier failures or prove one universal
+CPU cause for their differing stages.
+
+Scope: these six focused original cases pass. A current whole 536-case browser
+census, strict native input latency, real AF3 backend inference, ancestry model
+validation and all other original v4 acceptance gates remain separate work.

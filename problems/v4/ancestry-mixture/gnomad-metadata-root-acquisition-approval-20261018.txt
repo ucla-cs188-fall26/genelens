@@ -1,0 +1,22 @@
+Prospective root approval: ONE public sample-metadata acquisition only.
+Root read the complete hardened MJS and four fixture sources, independently
+ran4/4PASS87.4318ms and verified the target leaf is absent before approval.
+
+Only allowlisted publisher GCS3.1.2sample_meta.tsv.bgz may be requested, no
+redirects, individual genotype files, large indexes, credentials or paid jobs.
+Exact URL is fixed in acquire-gnomad-sample-metadata.mjs; publication research
+checkpoint records its primary permission/use references and limitations.
+Fixed new output D:/BioLens-Verification-Archive/gnomad-sample-metadata-v1.
+All ancestors including D root reject reparse points. Exclusive leaf and wx
+fsynced files only, raw8MiB/inflated64MiB/JSON2MiB bounds, strictUTF8,
+supervised whole120s child. Initial incomplete marker and any failures/partials
+remain; actual supervisor terminal0 and observed bounded wall time are required
+in addition to completed.json. Never accept a completion after timeout/nonzero.
+
+Metadata schema/provenance/row flags are exploratory, not genotype quality,
+independence, ancestry accuracy or an accepted donor/partition/model manifest.
+Unknown/missing fields remain explicit; historic49 curated donor rows are not
+substituted for current metadata or current BioLens eligibility. Full raw public
+metadata and headers/hashes stay on D. Existing failed cohort is unchanged.
+No expanded genotype acquisition, marker lift, model fitting/CAL/TEST, or
+deployment of ancestry percentages is authorized by this metadata approval.

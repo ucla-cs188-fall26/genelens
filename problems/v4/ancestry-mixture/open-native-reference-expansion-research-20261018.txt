@@ -1,0 +1,162 @@
+Open modern Indigenous American reference expansion: research checkpoint
+2026-10-18. Read-only public-source research; no genotype acquisition/training.
+
+Candidate: HGDP 929 (Bergstrom et al., Science 2020).
+Primary manuscript figure reports Americas61: Pima13, Maya21, Colombian7,
+Surui8, Karitiana12. These are publication cohort counts, NOT verified independent
+donors passing BioLens QC or its frozen split/marker protocol.
+https://cea.hal.science/cea-04419421/document
+https://doi.org/10.1126/science.aay5012
+Primary methods verify GRCh38 mapping and inclusion of SGDP/Meyer libraries:
+https://reich.hms.harvard.edu/sites/reich.hms.harvard.edu/files/inline-files/aay5012-Bergstrom-SM.pdf
+HGDP metadata name: hgdp_wgs.20190516.metadata.txt. Fields include sample,
+library, sample_accession, source (sanger/sgdp/meyer2012), population, region,
+coverage and technical QC. Original URL (not successfully fetched here):
+https://ngs.sanger.ac.uk/production/hgdp/hgdp_wgs.20190516/hgdp_wgs.20190516.metadata.txt
+Original callset directory:
+https://ngs.sanger.ac.uk/production/hgdp/hgdp_wgs.20190516/
+Official UCSC mirror listing confirms full VCF310GB + tabix2.5MB:
+https://hgdownload.soe.ucsc.edu/gbdb/hg38/phasedVars/hgdp/
+https://hgdownload.soe.ucsc.edu/gbdb/hg38/phasedVars/hgdp/hgdp_wgs.20190516.full.vcf.gz
+https://hgdownload.soe.ucsc.edu/gbdb/hg38/phasedVars/hgdp/hgdp_wgs.20190516.full.vcf.gz.tbi
+Indexed range extraction plausible; HTTP range response/allele compatibility
+NOT measured. No VCF/index downloaded. This is hg38, not direct hg19 input.
+
+Official IGSR collection and overlap evidence:
+https://www.internationalgenome.org/data-portal/data-collection/HGDP/
+https://www.internationalgenome.org/data-portal/data-collection/SGDP/
+Portal HGDP828 samples is NOT identical to publication929 combined callset.
+SGDP overlaps HGDP and1000G. Same donor sequenced/called twice is not independent.
+Canonical bridges: HGDPxxxxx, SGDP sample aliases, ENA BioSample/accession,
+library/source; validate joins against original metadata and donor genotypes.
+No complete Native alias crosswalk was verified by this research checkpoint.
+Do not infer identity from population name or similar identifiers alone.
+
+Permissions: freely downloadable is not a blanket new license.
+Official IGSR HGDP reuse statement says data freely shared subject to Fort
+Lauderdale priority and points to WTSI sharing policy and CEPH access/use:
+https://raw.githubusercontent.com/igsr/1000Genomes_data_indexes/master/data_collections/HGDP/README_HGDP_datareuse_statement.md
+https://raw.githubusercontent.com/igsr/1000Genomes_data_indexes/master/data_collections/HGDP/README_HGDP.md
+https://cephb.fr/en/hgdp_panel.php
+CEPH physical DNA distribution terms specify qualified non-commercial academic
+research laboratories; do not automatically conflate physical DNA agreements
+with terms on openly released sequence files. No commercial/clinical approval
+or consent clearance is claimed here. Official CEPH genotype database currently
+withholds individual genotypes under GDPR; offers frequencies instead:
+https://cephb.fr/en/hgdp_database.php
+Historical array mirrors are not a permission workaround.
+
+Official identity/relatedness sources:
+https://cephb.fr/common/HGDPid_populations.xls
+https://cephb.fr/en/data/RosenbergPreprint.pdf
+Relationship report Tables17-20 give parent/offspring, full-sib, second-degree,
+trios; old numeric panel IDs require validated HGDPxxxxx canonicalization.
+Old Americas108 array donors shrink to64 in H952 (Colombian7, Karitiana14,
+Maya21, Pima14, Surui8). Not publication929 cohort counts. Report explicitly
+warns that Karitiana/Surui relatedness remains uncertain even after H952 pruning.
+H952 membership alone does not prove BioLens independent split eligibility.
+
+Preferred metadata enrichment: gnomAD HGDP+1KG v3.1.2/harmonized resource.
+Same donors/callset alternative, NOT another independent reference cohort.
+https://gnomad.broadinstitute.org/downloads#v3-hgdp-1kg
+https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/
+Paraphrase of official release section 'The gnomAD HGDP and1000 Genomes
+callset': individual-level subset is publicly available without access
+restrictions and explicitly suggested as a training set for ancestry inference.
+This statement describes the published reference subset; it grants no clinical
+claim, user-data consent, tribal identity inference or blanket legal clearance.
+https://gnomad.broadinstitute.org/news/2021-10-gnomad-v3-1-2-minor-release/
+Provides subcontinental-aware high_quality, pairwise related_samples kin/IBD0/1/2
+and related exclusion annotation. Describes kin>0.05 pruning for its own release;
+BioLens frozen relatedness/split rules must still be enforced unchanged.
+https://pmc.ncbi.nlm.nih.gov/articles/pmid/38749656/
+2024 paper reports4094 QC-passing,3400 inferred unrelated overall, not Native
+post-QC count. Published raw genotypes include low-quality calls; BioLens's
+declared genotype/site QC cannot be bypassed. Official resource path code:
+https://raw.githubusercontent.com/broadinstitute/gnomad_qc/main/gnomad_qc/v3/resources/release.py
+Internal gs://gnomad paths in that code are not automatically public URLs.
+
+Excluded as immediately open individual-level option: IAGDP128 new genomes
+(2026),45 populations,28 language families,~44x. Individual data controlled via
+EGA EGAD50000002396, DAC response initially2-4weeks; open allele frequencies do
+not provide independent donors or individual holdouts.
+https://www.nature.com/articles/s41586-026-10406-w
+https://ega-archive.org/datasets/EGAD50000002396
+
+Frozen protocol feasibility limits:
+1. Preserve all23770 feature slots and scientific gates. Validate hg19->hg38
+   per-site mapping, reference/alternate alleles, strand, contig, build and
+   uniqueness; ambiguities remain missing. No silent marker replacement.
+2. Variant absent from VCF does not establish callable reference-homozygous DNA.
+   Require recorded calls/callability; no missing-to-zero imputation.
+3. Canonical donor dedup across SGDP/HGDP/1KG, relatedness-family components and
+   deterministic frozen splits precede eligibility counts and model fitting.
+4. Record reference version, extraction/QC provenance and all exclusions. No
+   assertion yet that Native10/3/3 or five-basis seal becomes satisfiable.
+5. Modern reference-group labels do not establish pure ancestry, genealogy,
+   community membership, tribal citizenship or universal Indigenous coverage.
+
+Follow-up authorized: official public manifest/metadata only; <=2MiB whole
+fetch with explicit size bound. No individual genotypes or large indexes.
+
+Metadata endpoint inspection (2026-10-18 local /2026-10-19 UTC):
+Official public metadata URL, HEAD only, HTTP200:
+https://storage.googleapis.com/gcp-public-data--gnomad/release/3.1.2/vcf/genomes/gnomad.genomes.v3.1.2.hgdp_1kg_subset_sample_meta.tsv.bgz
+Content-Length3409856; ETag310646e49c10b9bd518e921f5d857375;
+x-goog-generation1635563729238236; Last-Modified2021-10-30T03:15:29Z;
+Accept-Ranges:bytes. Exceeds original2MiBcap; NOT fetched.
+Official contributor-team README:
+https://raw.githubusercontent.com/atgu/hgdp_tgp/master/README.md
+links current metadata:
+https://storage.googleapis.com/gcp-public-data--gnomad/release/3.1/secondary_analyses/hgdp_1kg_v2/metadata_and_qc/gnomad_meta_updated.tsv
+HEAD HTTP200 Content-Length6158624; ETag35844f5782df8f1c5c8ea5d18dbb966e;
+Last-Modified2024-05-01T00:01:30Z. Exceeds cap; NOT fetched.
+Original Sanger metadata endpoint listed earlier returned HTTP404 on HEAD.
+
+Small historical official-bucket list, whole fetch authorized under2MiB:
+https://storage.googleapis.com/gcp-public-data--gnomad/release/3.1/secondary_analyses/hgdp_1kg/data_intersection/hgdp_1kg_sample_info.unrelateds.pca_outliers_removed.with_project.tsv
+HTTP200; bytes57541; ETag6824d4f4a43953c1d3284d220cc65155;
+Last-Modified2023-02-17T00:03:28Z;
+SHA2568bd981bb7a6bb4c3974a590684b82a3c16aafe3a1d7c1246aeb63aa818e40650.
+Columns Sample,SuperPop,Project;3380rows;49rows Project=HGDP,SuperPop=AMR.
+The filename declares unrelated/PCA-outlier-removed but exact currentQC
+provenance and canonicalization are NOT established by filename or this count.
+It lacks fine population, per-donor high_quality, pairwise relatedness and alias
+columns. Not usable as proof of currentQC/BioLens independent Native eligibility.
+Donor/library identifiers in these49 historical candidate rows:
+HGDP00703 HGDP00708 HGDP00832 HGDP00837 HGDP00838 HGDP00843 HGDP00849
+HGDP00854 HGDP00856 HGDP00858 HGDP00859 HGDP00860 HGDP00861 HGDP00862
+HGDP00863 HGDP00864 HGDP00869 HGDP00870 HGDP00871 HGDP00872 HGDP00875
+HGDP00876 HGDP00877 HGDP00970 HGDP00995 HGDP00999 HGDP01001 HGDP01009
+HGDP01010 HGDP01014 HGDP01019 HGDP01037 HGDP01041 HGDP01050 HGDP01051
+HGDP01055 HGDP01057 HGDP01058 HGDP01059 HGDP01060 LP6005441-DNA_A12
+LP6005441-DNA_B12 LP6005441-DNA_E10 LP6005441-DNA_F10 LP6005441-DNA_G06
+LP6005441-DNA_G07 LP6005441-DNA_H06 LP6005441-DNA_H07 SS6004476
+No alias-to-SGDP crosswalk asserted for those library identifiers yet.
+
+Additional primary code describing QC/metadata sources (not executed):
+https://raw.githubusercontent.com/atgu/pca_projection/master/hgdp_tgp_reference/hgdp_tgp_pca_intersection.py
+Do not copy its marker filtering/pruning or generic liftover into BioLens's
+frozen marker/allele/protocol contracts. It describes a different PCA workflow.
+
+Prospective acquisition authorization scope updated by root: ONLY the3.1.2
+sample_meta.tsv.bgz endpoint above, raw<=8MiB/inflated<=64MiB, new exclusive
+D-drive output, SHA256/URL/HTTP headers/counts. DO NOT fetch until root GO
+after browser64985 terminal. No individual genotype files/columns, no6MB
+updated metadata object, no index files or model fitting within this scope.
+
+Prospective acquisition hardened before root GO (no target fetch):
+Only target D:/BioLens-Verification-Archive/gnomad-sample-metadata-v1 allowed;
+target absent at preparation check. Every ancestor including D root and new leaf
+checked for Windows ReparsePoint attributes/non-directory state. Parent must
+already exist; new leaf exclusive mkdir. Supervisor hard120second wall clock
+covers preflight, HTTP/stream, inflate, parsing, fsync/publication; kills only its
+worker and exits124 at timeout. Initial fsynced failure-or-incomplete.json remains
+unless completed.json proves success; normal failure adds failed.json without
+deleting partial outputs. Raw8MiB/inflate64MiB/summary2MiB bounds, fatal UTF8,
+exclusive wx/fsync/close for all outputs. Source raw bytes, URL, full public
+HTTP headers, hashes, schema and metadata-only counts retained on success.
+Repeatable tests: tests/gnomad-metadata-acquisition.test.js (4passed), covering
+schema/unknown flags/genotype-column rejection, bounded raw/inflate/JSON/UTF8,
+fixed output/ancestor reparse policies, exclusive synced writes. Tests use only
+synthetic data; no target network. Production UI remains unchanged.
