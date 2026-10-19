@@ -1,0 +1,28 @@
+Root checkpoint and PREPARE ONLY approval - no browser GO yet
+
+Runtime/source commit e5e2fb373002d4e82514a6d5feb4ca8fe1f4a66d.
+Fullnpmtest57668 terminal0:1452PASS0FAIL/skip/cancel,1444top-level+8nested,
+29480.84ms. Build1406 terminal0:2444modules9.99s. Exact NEW assets:
+index-D8TruVUA.js,GenomeScene-C39UPEEr.js,import-worker-CXdI3Ih_.js.
+Raw SHA256 respectively:
+97AC589617228BC3206FC7127B92D673F84D7ED0634046A17817E0BF8AC58880
+414495994BFB54A4CDE291D9E389A9721794334437D8117DA4CBE11D67C79481
+BAAF18C0EED7327D2518E7F0DDE7EC48EE2801661F761AFDB30810FB7EA1A41A
+Do not substitute previous0698457 build filenames; fresh raw inventory required.
+Native discovery terminal0:572cases140files; no runtime/testsource unstaged diff.
+
+Approve PrepareOnly with these exact inputs and fresh capture
+full-D8TruVUA-e5e2fb3-v1. Executing immutable archived launcher:
+D:/BioLens-Verification-Archive/captures/full-D02Xevgs-4584d24-v1/snapshot/problems/v4/run-full-census-frozen.ps1
+rawSHA256A97EE88B9D3B952FEEC4948C8F6EF6B4F9D2CF0FDCA593D5B60DA824421609FF.
+That is the same validated launcher code as committed source, with archive CRLF
+bytes, avoiding the earlier raw-LF execution/snapshot mismatch. Prepare must
+independently pin its exact launcher/source/dist/discovery and cleanup. Browser
+GO remains separate after root plan/raw inventory/whole-file union review.
+
+Original full554 census remains integrityFAIL/15functional failures; no failed
+attempt overwritten. New screenshot outputs are per-test paths outside snapshot,
+but only a fresh raw audit can prove inputs stayed unchanged after execution.
+All other budgets/deadlines/renderer/defaultACK/trace/retry settings unchanged.
+Four dirty user PNGs preserved/excluded. No completion/scientific/performance
+acceptance claim; full572cases must be attempted without masking failed cases.
