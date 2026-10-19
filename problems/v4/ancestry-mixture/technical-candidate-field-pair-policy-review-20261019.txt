@@ -1,0 +1,44 @@
+Root field-pair INTENT review, 2026-10-19; not executable entry authority or GO
+
+Reviewed local immutable-source authority:
+technical-crosswalk-root-reviewed-authority-v1.json, exact21-column header and
+22-line preamble. SAMPLE_ID is explicitly SRA/ERA sample accession; SAMPLE_NAME
+is sample name. Do not treat those columns as synonyms or donor identities.
+Reviewed pure projector exposes the five namespace fields below literally,
+without alias splitting, case folding, punctuation or .DG normalization.
+Independent refactor reviewer agrees the comparison intent is legitimate only
+as proposed exact-string candidates; no actual dataset read/run by reviewer.
+
+Root approves this prospective exact-equality comparison set for future review:
+inspectionField SAMPLE_NAME -> targetNamespace vcf-source, targetField sourceSampleId
+inspectionField SAMPLE_NAME -> targetNamespace sample-metadata, targetField sourceSampleId
+inspectionField SAMPLE_NAME -> targetNamespace base-panel, targetField 0
+inspectionField SAMPLE_NAME -> targetNamespace sgdp-original, targetField SGDP_ID
+inspectionField SAMPLE_NAME -> targetNamespace public-anchor-representation, targetField anchorId
+
+Rationale: compare the declared sample-name literal to each retained namespace's
+declared literal identifier representation, generating proposals and retaining
+every unmatched/ambiguous result, NOT establishing semantic equivalence. VCF and
+metadata entries are correlated representations; base/anchor/SGDP overlaps may
+be correlated too. Five matching fields are NOT five independent confirmations,
+people, donor links or rights grants. SAMPLE_ID accession joins are not approved
+by this policy; no unnamed alias/technical field comparisons are implied.
+
+Future sidecar must preserve all780 inspection rows across each of five pairs,
+not first-match resolution, candidate-only filtering, or dropping mismatches.
+All11428 projected records retained:4151VCF,4151metadata,2504base,344SGDP,
+278anchor representation. Physical-line vs VCF zero-based column9 vs rowordinal
+vs referencedSGDPline provenance stays typed; no invented physical lines.
+
+Execution authority still ABSENT. Exact wrapper/source/graph/marker/projection
+and executing source-closure pins must be reviewed freshly; input field authority
+must be bound to those exact pins/counts/header/preamble/output caps. No default
+ACTUAL_AUTHORITY change, actual comparison, private input or genotype read here.
+The standalone incremental decoder/parser, conservative17MiB cumulative resource
+feasibility including serialization, lower-only output accounting, fixed fresh
+exclusive output and root30s supervised execution remain OPEN. This policy does
+not authorize broad source discovery or a resource-cap increase.
+
+All donor identity/independence/eligibility/collection-specific permissions,
+genotypes/model fit/cohort split/seal/ancestry percentage claims remain false or
+unestablished. No existing graph edge/62flags/11linkedcomponents modified.
