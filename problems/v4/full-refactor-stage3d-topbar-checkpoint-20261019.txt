@@ -1,0 +1,46 @@
+Stage 3D topbar workflows — source ready, unexecuted
+
+Extracted WorkspaceMenubar, controlled GenomeSearch, WorkspaceLayoutSwitch and
+WorkspaceHeaderActions. App retains exact header host, navigation toggle/brand,
+root capture/context ancestry, all controller state/refs and domain operations.
+Menubar explicit named callbacks preserve original export/copy/edit/view/modal
+closures and ordering; no generic command bag or duplicate state. Peer/menu keys,
+annotation busy gates, live/history disclosure and tool selection remain intact.
+Search epoch/composition/key callbacks remain App-owned and synchronous; result
+buttons retain native type, IDs/index keys, original decode helper and canonical
+source-disclosure helper. Layout fragment adds no DOM wrapper, mouseDown prevents
+focus loss as before; avatar deduplication/cap/keys and account action order stay.
+
+One intermediate unimported Menubar module existed during root's separate prior
+build; it was not a consumer then. Its generated peer-field typo was identified
+and corrected before App imported it or any agent test/browser execution.
+
+New workspace-topbar-boundaries.test.js has4 tests transforming actual production
+presenters with leaf icon/menu substitutes and canonical source helper. Covers
+all menu callbacks, dynamic IDs/undo/layout/tool arguments, key/permission/copy,
+search semantics/callbacks/provider disclosure, layouts/account and App-owned
+actual key-handler body plus composition/action order wiring. Not executed and
+not mounted/native-browser evidence. No existing direct-source test consumer
+was found requiring migration. Existing search-suggestion-source tests remain.
+
+Root should inspect exact App/controller separation and run new focused tests
+plus search-suggestion-source and relevant existing keyboard/layout/tutorial
+tests, then full Node/build and both-layout menus/search/composition/focus browser
+checks on resulting build. No runtime/test/build/browser/commit by agent.
+
+Stage3 still has substantial pending playback/drawers, viewport/dock/lens,
+history/advanced editor, inspector presenter and workflow dialogs. Stage4-7
+controllers/renderers/server/migration are not delivered by this extraction.
+
+Root read all four production modules, full App diff, new tests and this report.
+Actual topbar/search/modebar focused run: nine PASS, zero fail/skip/cancel,
+152.8079ms. Suggested keyboard-ownership.test.js does not exist; that invocation
+did not cover keyboard checks. Root corrected to actual genomic/exact-tools
+keyboard test filenames and ran16 cases:13PASS/3FAIL,176.6456ms. All three failures
+are ReferenceError modal is not defined in actual global-handler test harness:
+concurrent revision05 adds modal lexical dependency. Bug agent owns its harness
+migration and additional modal guard cases; those semantic hunks are excluded
+from this mechanical extraction commit. No assertion or coverage removed.
+Only first four App import hunks and final topbar presentation hunk are staged;
+the two modal shortcut/dependency hunks remain separate uncommitted work.
+No new fullsuite/build/native browser proof for Stage3D is claimed here.

@@ -35,7 +35,6 @@ import {
   Dna,
   BrainCircuit,
   LineChart,
-  Search,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -69,7 +68,6 @@ import {
   Save,
   Scissors,
   Tag,
-  Maximize2,
 } from "lucide-react";
 import { diffChars } from "diff";
 import { visibleHistoryDiff, historyComparisonTarget } from '../shared/visible-history-diff.js';
@@ -88,12 +86,16 @@ import {
 import SequenceTracks from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
-import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
+import { StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
 import TutorialWindow from './TutorialWindow.jsx';
 import WorkspaceModebar from './WorkspaceModebar.jsx';
 import WorkspaceCollectionSidebar from './WorkspaceCollectionSidebar.jsx';
 import WorkspaceHeaderNotices from './WorkspaceHeaderNotices.jsx';
+import WorkspaceMenubar from './WorkspaceMenubar.jsx';
+import GenomeSearch from './GenomeSearch.jsx';
+import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
+import WorkspaceHeaderActions from './WorkspaceHeaderActions.jsx';
 import './tutorial.css';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
@@ -133,7 +135,6 @@ import { proposalApplicability } from '../shared/analysis-binding.js';
 import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
-import {searchSuggestionSource} from '../shared/search-suggestion-source.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
 import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
@@ -1547,142 +1548,54 @@ export default function App() {
           <strong>BioLens</strong>
           <span className="brand-sub">STUDIO</span>
         </div>
-        <div className="studio-menubar">
-          <StudioMenu label="File">
-            <button onClick={() => { setNewSequence(""); setModal("new"); }}><FilePlus size={14} />New DNA workspace</button>
-            <button onClick={() => setMenuOpen(true)}><Layers size={14} />Open workspace controls</button>
-            <button onClick={() => setModal("import")}><FilePlus size={14} />Import sequence, tracks or project</button>
-            <button onClick={async () => { try { accept(await api(`/workspaces/${work.id}/copy`, {})); await refreshList(); } catch(error) { fail(error.message); } }}>Create my copy</button>
-            <button onClick={exportWorkspaceArchive}><Download size={14} />Export workspace</button>
-            <button title={historyIndex === null ? 'Export the saved working construct; excludes reference browsing and unsaved editor drafts.' : 'Export the working construct at the selected historical snapshot.'} onClick={() => download("sequence.fasta", projectFastaExport(work, historyIndex))}><Dna size={14} />Export DNA FASTA</button>
-            <button title="Export saved project and reference interval annotations at the current document or selected historical snapshot, independent of reference browsing." onClick={() => { try { download("annotations.bed", exportAnnotationBed(projectExportState(work,historyIndex),work.id)); } catch(error) { fail(error.message); } }}><Download size={14} />Export interval annotations (mapped BED)</button>
-            <button title="Saved working construct or selected historical snapshot: one complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." onClick={()=>{try{download('working-copy-difference.vcf',exportVariantVcf(projectExportState(work,historyIndex)),'text/plain');}catch(error){fail(error.message);}}}>Export compatible difference (VCF)</button>
-          </StudioMenu>
-          <StudioMenu label="Edit">
-            <button onClick={openLens}><Scissors size={14} />Edit DNA directly</button>
-            <button onClick={() => undo(false)}>Undo my last change <kbd>Ctrl Z</kbd></button>
-            <button onClick={() => undo(true)}>Redo my change <kbd>Ctrl Shift Z</kbd></button>
-            <button onClick={() => setModal("conflicts")}>Review edit conflicts ({(work.conflicts || []).filter(c => c.status === "open").length})</button>
-            <button onClick={() => { activatePanel("edit"); setAdvancedEditing(true); }}><Settings2 size={14} />Advanced range editor</button>
-            <button onClick={() => activatePanel("history")}><History size={14} />History & replay</button>
-          </StudioMenu>
-          <StudioMenu label="View">
-            {peers.filter(peer=>peer.user.id!==user.id).map(peer=><button key={peer.connectionId||peer.user.id} data-follow-command onClick={()=>setFollowing(peer.user.id)}>Follow {peer.user.name}</button>)}
-            <button onClick={() => requestLayout('studio')}>Studio layout</button>
-            <button onClick={() => requestLayout('immersive')}>Immersive layout</button>
-            <button onClick={() => setModal('commands')}>Command palette <kbd>Ctrl K</kbd></button>
-            <button onClick={()=>setModal('layout-arrangement')}>Arrange this layout</button>
-            <button onClick={frameOpenedDNA}><Maximize2 size={14} />Frame opened DNA</button>
-            <button onClick={resetHeadOn}><RotateCcw size={14} />Reset to head-on view</button>
-            <button onClick={() => setPropertiesOpen(open => !open)}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
-            <button onClick={() => setDockOpen(open => !open)}><Scissors size={14} />Sequence dock</button>
-            <button onClick={() => setMenuOpen(open => !open)}><Layers size={14} />Scene collection</button>
-            <button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse-complement display · {activeStrand}</button>
-            <button onClick={() => updateView({ theme: shownView.theme === "light" ? "dark" : "light" })}>{shownView.theme === "light" ? "Dark" : "Light"} theme</button>
-            <button onClick={() => updateView({ reducedMotion: !shownView.reducedMotion })}>{shownView.reducedMotion ? "Allow" : "Reduce"} motion</button>
-            <button onClick={() => { setDockOpen(true); updateView({ layout: "conventional", dockOpen: true }); }}>Conventional preset</button>
-            <button onClick={() => { setDockOpen(false); updateView({ layout: "immersive", dockOpen: false, dockHeight: 28 }); }}>Reset immersive layout</button>
-            <button onClick={() => setModal("features")}>Accessible feature list</button>
-          </StudioMenu>
-          <StudioMenu label="Tools">
-            <button onClick={()=>setAutomationOpen(value=>!value)}>Automatic local context</button>
-            {nav.filter(([id]) => ["analysis", "training", "alphafold", "research"].includes(id)).map(([id, Icon, label]) =>
-              <button key={id} onClick={() => activatePanel(id)}><Icon size={14} />{label}</button>)}
-          </StudioMenu>
-          <StudioMenu label="Annotate">
-            <button disabled={!!busy} onClick={() => setInteractionMode("select")}><MousePointer2 size={14} />Base-snapped range</button>
-            <button disabled={!!busy} onClick={() => chooseTool("pin")}>Pin between bases</button>
-            <button disabled={!!busy} onClick={() => chooseTool("highlight")}>Highlight interval</button>
-            <button disabled={!!busy} onClick={() => chooseTool("text")}>Anchored text</button>
-            <button disabled={!!busy} onClick={() => chooseTool("draw")}><Tag size={14} />Locus sketch</button>
-            <button disabled={!!busy} onClick={() => chooseTool("view-sketch")}>View sketch (camera attached)</button>
-            <button onClick={() => setModal("annotations")}>Search and manage annotations</button>
-          </StudioMenu>
-          <StudioMenu label="Help"><button onClick={openTutorial}>Personalized tutorial</button><button onClick={() => setHintOpen(true)}>Navigation and editing hints</button></StudioMenu>
-        </div>
-        <div className="layout-switch" role="group" aria-label="Workspace layout">
-          {['studio','immersive'].map(name=><button key={name} aria-pressed={layout===name} onMouseDown={e=>e.preventDefault()} onClick={()=>requestLayout(name)}>{name==='studio'?'Studio':'Immersive'}</button>)}
-        </div>
-        {pendingLayout && <span className="layout-pending" role="status">Finish the active gesture or composition to switch to {pendingLayout}.</span>}
-        {layoutError && <span role="alert">{layoutError}</span>}
-        <form className="search-form" onSubmit={searchGenome}>
-          <Search size={17} />
-          <input
-            aria-label="Search genome"
-            role="combobox" aria-expanded={matches.length>0} aria-controls="genome-suggestions" aria-autocomplete="list"
-            aria-activedescendant={suggestionIndex>=0?`genome-suggestion-${suggestionIndex}`:undefined}
-            onKeyDown={event=>{
-              if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}
-              if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSuggestionIndex(-1);}
-              if(['ArrowDown','ArrowUp'].includes(event.key)&&matches.length){event.preventDefault();setSuggestionIndex(index=>(index+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length);}
-            }}
-            placeholder="Search a gene, chromosome or location…"
-            value={search}
-            onCompositionStart={()=>{searchComposition.current=true;setSearchComposing(true);}}
-            onCompositionEnd={event=>{searchComposition.current=false;setSearchComposing(false);setSearch(event.currentTarget.value);}}
-            onBlur={()=>{searchComposition.current=false;setSearchComposing(false);}}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <button aria-label="Search" disabled={searching}>
-            {searching ? (
-              <Loader2 size={14} className="spin" />
-            ) : (
-              <span className="keycap">↵</span>
-            )}
-          </button>
-          {matches.length > 0 && (
-            <div className="search-results" id="genome-suggestions" role="listbox">
-              {matches.map((m, i) => (
-                <button type="button" key={i} id={`genome-suggestion-${i}`} role="option" aria-selected={suggestionIndex===i} onClick={() => navigate(m)}>
-                  <strong>{decode(m.name)}</strong>
-                  <small>
-                    {m.chrom}:{(m.start + 1).toLocaleString()}–
-                    {m.end.toLocaleString()}
-                  </small>
-                  <span>{decode(m.description)}</span>
-                  <small>Source: {decode(searchSuggestionSource(m))}</small>
-                </button>
-              ))}
-            </div>
-          )}
-        </form>
-        <div className="header-actions">
-          <div className="avatars">
-            {[
-              user,
-              ...peers.map((p) => p.user).filter((p) => p.id !== user?.id),
-            ]
-              .filter((u, i, a) => a.findIndex((x) => x.id === u.id) === i)
-              .slice(0, 4)
-              .map((u) => (
-                <span
-                  key={u.id}
-                  title={u.name}
-                  style={{
-                    background: u.color + "25",
-                    color: u.color,
-                    borderColor: u.color + "50",
-                  }}
-                >
-                  {u.name[0].toUpperCase()}
-                </span>
-              ))}
-          </div>
-          <button className="share-button" onClick={share}>
-            <Share2 size={14} />
-            Share workspace
-          </button>
-          <button
-            className="account-button"
-            aria-label="Account"
-            onClick={() => {
-              setModal("auth");
-              setAuthMode(user.guest ? "register" : "login");
-            }}
-          >
-            <span style={{ background: user?.color }}>{user?.name[0]}</span>
-          </button>
-        </div>
+        <WorkspaceMenubar replaying={historyIndex!==null} conflictCount={(work.conflicts||[]).filter(c=>c.status==="open").length} peers={peers} userId={user.id}
+          activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
+          onNew={() => { setNewSequence(""); setModal("new"); }}
+          onOpenControls={() => setMenuOpen(true)}
+          onImport={() => setModal("import")}
+          onCopy={async () => { try { accept(await api(`/workspaces/${work.id}/copy`, {})); await refreshList(); } catch(error) { fail(error.message); } }}
+          onExportWorkspace={exportWorkspaceArchive}
+          onExportFasta={() => download("sequence.fasta", projectFastaExport(work, historyIndex))}
+          onExportAnnotations={() => { try { download("annotations.bed", exportAnnotationBed(projectExportState(work,historyIndex),work.id)); } catch(error) { fail(error.message); } }}
+          onExportVcf={()=>{try{download('working-copy-difference.vcf',exportVariantVcf(projectExportState(work,historyIndex)),'text/plain');}catch(error){fail(error.message);}}}
+          onEditDNA={openLens}
+          onUndo={undo}
+          onConflicts={() => setModal("conflicts")}
+          onAdvancedEditor={() => { activatePanel("edit"); setAdvancedEditing(true); }}
+          onActivatePanel={activatePanel}
+          onFollow={setFollowing}
+          onRequestLayout={requestLayout}
+          onCommands={() => setModal('commands')}
+          onArrange={()=>setModal('layout-arrangement')}
+          onFrame={frameOpenedDNA}
+          onResetHeadOn={resetHeadOn}
+          onToggleProperties={() => setPropertiesOpen(open => !open)}
+          onToggleDock={() => setDockOpen(open => !open)}
+          onToggleCollection={() => setMenuOpen(open => !open)}
+          onReverseComplement={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}
+          onToggleTheme={() => updateView({ theme: shownView.theme === "light" ? "dark" : "light" })}
+          onToggleMotion={() => updateView({ reducedMotion: !shownView.reducedMotion })}
+          onConventional={() => { setDockOpen(true); updateView({ layout: "conventional", dockOpen: true }); }}
+          onImmersive={() => { setDockOpen(false); updateView({ layout: "immersive", dockOpen: false, dockHeight: 28 }); }}
+          onFeatures={() => setModal("features")}
+          onToggleAutomatic={()=>setAutomationOpen(value=>!value)}
+          onSelect={() => setInteractionMode("select")}
+          onChooseTool={chooseTool}
+          onAnnotations={() => setModal("annotations")}
+          onTutorial={openTutorial}
+          onHints={() => setHintOpen(true)}/>
+        <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
+        <GenomeSearch value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} onSubmit={searchGenome} decode={decode}
+          onKeyDown={event=>{
+            if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}
+            if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSuggestionIndex(-1);}
+            if(['ArrowDown','ArrowUp'].includes(event.key)&&matches.length){event.preventDefault();setSuggestionIndex(index=>(index+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length);}
+          }}
+          onCompositionStart={()=>{searchComposition.current=true;setSearchComposing(true);}}
+          onCompositionEnd={event=>{searchComposition.current=false;setSearchComposing(false);setSearch(event.currentTarget.value);}}
+          onBlur={()=>{searchComposition.current=false;setSearchComposing(false);}}
+          onChange={(e)=>setSearch(e.target.value)} onNavigate={navigate}/>
+        <WorkspaceHeaderActions user={user} peers={peers} onShare={share} onAccount={()=>{setModal("auth");setAuthMode(user.guest?"register":"login");}}/>
       </header>
       <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel}/>
       <div className="app-body">
