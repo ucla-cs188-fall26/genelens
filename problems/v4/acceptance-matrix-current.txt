@@ -5,6 +5,21 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Source checkpoint192576c is pushed: planned full-refactor stages1-7 are source
+authored with compatibility exports/retained assembly owners intact. Independent
+source review is not integrated acceptance. ACK-prefix repair captures detached
+successful replies before save barriers and prevents mismatched/duplicate socket
+event application; seven regression cases authored, UNRUN. Global live-read
+isolation and full-response clone performance remain open. Inline annotation
+draft-loss repair and final source integration review are ongoing.
+Original live handle39009 now reports partition23 pid33564. Partitions18-22
+original pass/fail:24/0,18/4,12/12,17/6,6/16; all38 failed contexts across19-22
+contain the malformed-session boot gate. No retries/restarts. Final26-partition
+integrity/traceCRC/exact-case/cleanup audit is still outstanding; see pinned
+full-e5e2fb3-terminal-audit-plan-20261019.txt. Current source is not certified by
+the older immutable runtime. Original1452Node/build baseline below remains the
+latest executed full Node/build checkpoint, not current-source proof.
+
 Latest verified Node/build baseline e5e2fb3:full1452Node testsPASS,2444module build9.99s,
 index-D8TruVUA/GenomeScene-C39UPEEr/import-worker-CXdI3Ih_. Includes committed
 auth/session/ownership guards and refactor slices, plus new real-cookie/draft

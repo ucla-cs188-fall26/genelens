@@ -1,0 +1,67 @@
+Final source-only refactor integration review — runtime acceptance PENDING
+
+Reviewed current f88ba22 composition plus source-frozen ACK-prefix overlay with
+bug agent coordination. No further extraction is proposed or required merely to
+reduce line counts. Original plan's retained App/GenomeScene/server owners stay.
+
+Concrete scoped defect found and repaired
+tests/archive-combined-science.test.js extracts actual archive-import route body
+through Function(environment). ACK-prefix added captureWorkspaceAck to that body,
+but this harness had no helper binding. It would throw a ReferenceError instead
+of exercising the large archive roundtrip. Added canonical workspace-ack import
+and environment binding only; no scientific data/workload/assertion/timeout changed.
+Production semantic modules and unrelated PNGs were not edited by this review.
+
+Dependency/ownership source audit
+Read production import/reexport/literal dynamic-import edges across 350 source
+modules, 828 existing relative edges. No cycle traverses App, new controller/hook/
+presenter modules, renderer families, route installers or ACK helper. Two observed
+shared cycles were verified present at baseline e5e2fb3 by reading original import
+sites: model -> annotation-provenance -> analysis-run -> optimization-source ->
+model, and the same path via population-source -> model. These are NOT newly
+introduced by extraction and were not rewritten during source integration.
+Graph is a source-text/path audit, not a resolver/AST/build/runtime certification.
+
+App temporal/source ownership checked
+- Navigation's earlier draft reader stays a deferred closure. Recovery capability
+  reader is called inside effects, not during factory construction. Committed
+  acceptance layout hook remains at original slot with its same one ref.
+- Creator preview remains lazily resolved inside newDocument's original try;
+  domain factory initialization does not evaluate later preview declarations.
+- Annotation/revision input-intent captures are distinct, explicitly reviewed
+  semantic changes sharing App's canonical refs; no copied publisher/store/queue.
+- Lens conditional and always-mounted dock preserve original slots/keys/DOM;
+  retained scene/layout providers and graphics owner are not moved or duplicated.
+- Only canonical tool module imports remain executable internally; five public
+  WorkspaceTools named reexports remain unchanged pending contract/verification.
+
+ACK-prefix source integration checked, not executed
+workspace-ack is a dependency leaf: detached full public DTO snapshot and compact
+event-prefix capture, no new DB/recorder/queue. Mutation/document installers and
+recordModelEvent/pretrained packets refer to exact event revision instead of a
+postawait mutable workspace head. Snapshot-before-save/broadcast-after-save paths
+remain guarded by canonical persistence. Conflict receipt/durable retry changes
+were separately reviewed semantic work, not attributed to mechanical refactor.
+Socket uses original effect dependencies and same socket/work/status refs, now
+checks actor/current connection/ID/revision/duplicate event gates. No new transport
+subscriber or shadow work state is introduced. Actual persistence/restart/HTTP/
+wire and larger DTO resource implications require scheduled tests/browser gates.
+
+Verification inventory consistency
+full-refactor-focused-verification-inventory-20261019.txt pins committed 73-file
+baseline diff to f88ba22, explicitly separates pending ACK-prefix files, exact
+package test entry and source import checks. Added retained pretrained-run caller
+and archive harness repair note; now 21 retained cross-boundary paths. Active
+bug-agent InlineSequenceEditor annotation fix/new tests must be included after
+their source freeze; this review does not edit those files or predict final counts.
+
+Remaining acceptance / honest status
+Original planned responsibility boundaries and consumer migration are source-
+authored; public facade retained intentionally. Full refactor is NOT verified
+complete. Root must finish original immutable census/audit, integrate source,
+execute current focused and entire Node suites, production build, full current
+frozen browser/integrity/coverage/cleanup/artifact checks and independent native
+caret/draft/layout/renderer-resource/graphics recovery/HTTP role/store restart/
+scientific/hardware/usability gates. Do not remove prior failures or weaken tests
+to call source migration complete. No tests/build/server/browser/network/process/
+scientific execution or commits were performed in this review.

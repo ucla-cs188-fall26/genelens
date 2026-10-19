@@ -126,6 +126,16 @@ tests/scene-presentation-context.test.js
 tests/model.test.js
 tests/recovery-journal.test.js
 tests/recovery-retry-controller.test.js
+tests/pretrained-run.test.js
+
+Final integration review addendum
+pretrained-run.test.js is an additional retained actual caller for the pending
+pretrained event packet clone change (21 retained paths now, not 20). The final
+archive-combined-science source harness now explicitly imports/binds canonical
+captureWorkspaceAck after ACK-prefix changed the extracted import handler body;
+all scientific supplement/hash/history assertions and workload remain unchanged.
+Future agent-owned editor annotation tests must join full npm test when frozen;
+they are not silently covered by the f88ba22 committed-diff count.
 
 New uncommitted source/semantic overlay observed during audit
 tests/workspace-ack-prefix.test.js exists and is included in Priority A, but was
