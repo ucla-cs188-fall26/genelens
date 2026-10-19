@@ -1,0 +1,18 @@
+Original part15 keyboard failures - preserve actual shortcut ownership
+
+Closed original report part15:18PASS2FAIL, both v4-keyboard-workflow.spec.js
+line55, inspector expected open after single Tab then n. Independent UI reviewer
+bounded report/source triage: search activation leaves search input focused;
+next Tab reaches Search submit button, not neutral viewport. Original shortcut
+ownership deliberately lets buttons own ordinary keys. Sending n to that button
+must not operate genomic chrome. Failure does not demonstrate broken N shortcut
+from the correct viewport context. Later pin/highlight/edit/undo not reached or
+certified by this attempt. Original reports/traces remain unchanged.
+
+Root fixture correction uses EXISTING keyboard-only tabTo helper to reach actual
+aria-labelled 3D genome viewport (tabIndex0), explicitly checks focus, then sends
+n and retains original inspector assertion. No click/focus/fill/DOM-selection
+injection, menu workaround, shortcut removal, assertion/deadline/budget/retry
+change. All original search/pin/highlight/native edit/real server undo and exact
+DNA/annotation/browser-error checks remain required. No production change.
+Correction remains unexecuted; both full keyboard journeys need next-build run.

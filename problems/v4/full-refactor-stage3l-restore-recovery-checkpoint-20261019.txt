@@ -1,0 +1,34 @@
+Stage3L restore/recovery-conflict dialogs — SOURCE FREEZE, not executed
+
+VersionRestoreDialog uses canonical Modal, captured preview summary/current flag/
+readonly plus App confirmVersionRestore callback. UI15 preview/current/confirmation
+controller functions stay App verbatim, including modal/account/workspace/revision/
+permission/submitting guards. Source readouts never use another work.state. Only
+last existing version-restore-preview-handlers wiring test follows new module/
+props; all7 existing tests retained,6 controller behaviors/assertions unchanged.
+New2 restore presenter tests cover captured source/target summary,1000base bounded
+readonly preview, canonical callback identity and all8 gate combinations/warning.
+
+After root named resolvePreservedConflict/markup handoff, RecoveryConflictDialog
+extracts full canonical Modal and RecoveryInventory subscription. App retains
+scope/read/export/archive/resolve callbacks. Crucially readLocalEntries is CALLED
+inside RecoveryInventory's child render, not an App-computed entries snapshot;
+every store update re-reads journal under same identity. Existing rejected/conflict
+filtering, ID keys, statuses/original request exports, server-open list and range
+disclosure retained. App guard handler remains canonical and button delegates
+conflict/resolution; readonly display never replaces invocation-time role checks.
+
+New recovery-conflict-dialog-boundary.test.js3 cases include actual canonical
+useSyncExternalStore RecoveryInventory mounted with captured presenter child,
+proving a changed journal is read on store update without rebuilding outer
+dialog; wrong-owner updates ignored. Other cases cover filtering/keys/callbacks/
+readonly and App live read/controller wiring. Not executed; no native-browser
+modal proof. Root focused list:two new boundary files plus existing version-
+restore-preview-handlers.test.js,conflict-resolution-owner-handlers.test.js,
+recovery-effect-lifetime.test.js and annotation/note/modal regressions.
+
+App no longer contains direct workflow Modal JSX; canonical Modal import removed
+only after all domain dialogs migrated. Scene/dock/editor controls remain, so
+Stage3 not complete. No tests/runtime/build/browser/commits by agent; exclusive
+frozen census uses earlier source and cannot certify these changes. Stages4-7
+remain incomplete despite root's separate initial context/route seams.

@@ -1,0 +1,26 @@
+Stage3K import/annotation domain dialogs — SOURCE FREEZE, unexecuted
+
+WorkspaceImportDialog renders canonical Modal and unchanged ImportPreview with
+exact displayed state/immutable working reference/chromosome/workspace/revision
+inputs and App importData/error callbacks. No new key, parser, source context,
+worker, mount policy, local state or effect. AnnotationManagerDialog preserves
+canonical manager subscriptions/editor owners, independent isLive/readOnly,
+document/range/chromosome inputs and exact action/selection/editor callbacks.
+
+App preserves original conditional mounts and entire onFocus body/mark inspection
+semantics, project range resolution, optional zoom flag and note editor destination
+before close. Controller families importData/creation/copy/simulation/proposal are
+reviewer-owned and unchanged by this extraction; restore UI15/ordinary inspector
+UI14 untouched. Removed only now-unused direct manager/import facade imports.
+
+New tests/workspace-import-annotation-dialog-boundaries.test.js3 production
+boundary cases:canonical child identity/reference/live/readonly/callback props,
+actual App onFocus marker/range/ordering/reference optional zoom and edit-note
+destination→close, conditional import forwarding. Not executed, not real native
+or worker lifecycle evidence. Root focused followup:these tests plus existing
+import-preview-baseline-mounted,annotation-manager-permission,annotation-note-
+draft-mounted and annotation-inspection integration/handler tests, then full
+current-source Node/build and source-pinned both-layout modal/draft/import cases.
+No tests/runtime/build/browser/commits by agent; frozen census is exclusive and
+predates this source. Stage3 still conflict/restoration dialogs and viewport/dock/
+lens; later controller/renderer/server/migration stages remain incomplete.

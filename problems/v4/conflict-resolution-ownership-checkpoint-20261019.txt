@@ -1,0 +1,26 @@
+Preserved conflict resolution ownership - source only, not verified
+
+App resolvePreservedConflict captures the rendered workspace and actor, rejects
+wrong-owner invocation, live/committed replay, viewer access, pending navigation,
+changed reviewed revision and conflicts no longer open. It re-resolves the
+canonical conflict rather than trusting a stale caller payload. Reviewed range
+and sequence are submitted against the captured workspace and revision.
+
+Success and error reconciliation require the same current actor/workspace and
+matching returned workspace ID. An already-issued server mutation may finish;
+there is no rollback claim. Late A results cannot accept A or announce A errors
+after B becomes current. RecoveryConflictDialog delegates to this controller;
+its extraction does not replace invocation-time permission checks.
+
+Six actual-handler Node tests cover canonical payload, preflight barriers, late
+success/error, current rejection reconciliation and mismatched response IDs.
+Two native cases (one per layout) create a real stale-overlap server conflict,
+hold a real keep-current ACK after server execution, switch to B, release A,
+and check B remains current while A's resolution remains durable. These native
+cases cover successful keep-current ownership, not every rejection or resolution
+variant; those have separate handler coverage.
+
+All new source and tests remain unexecuted. The running frozen 4584d24 census
+does not contain or certify this repair. Required next evidence: matching-source
+Node/build checks and both native cases, followed by broader recovery regression
+coverage. Original census failures and traces must remain intact.
