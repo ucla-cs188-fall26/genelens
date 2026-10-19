@@ -1,0 +1,47 @@
+Original endpoint28 browser capture, 2026-10-19
+
+Frozen source bc914012299fa5a5ab45937fbf23df5ef8e56070.
+D:/BioLens-Verification-Archive/captures/focused-CqJF3H5E-bc91401-v1
+PlanSHA d92120ba903572098babe161f812b1e72b11682060734cb3f078bf6786f31f4e.
+Actual launcher71061 TERMINAL1, browser exit1. 28original single attempts:
+26PASS/2FAIL,0retry/skip/flaky/reportErrors. Report start2026-10-19T08:12:06.704Z,
+duration125010.62400000001ms. No original attempt/evidence overwritten.
+
+All original16focused cases PASS on this new build. Endpoint-drafts2 PASS with
+actual layout+canvas readiness checks. New surfaces4 PASS: both-layout raw pair
+scene->manager->close->reload recovery and explicit discard without mutation;
+one shared pending save, explicit400 pre-server rejection, retained draft/error,
+one actual retry, two distinct requests/one committed update/unchanged DNA.
+Original reverse-strand handles2 and numeric locus-sketch2 also PASS.
+
+Original interval numeric project/reference2 FAIL at line31 crossing-message
+locator: article.getByRole(status) matches compact-note Saved, endpoint validation
+error, and local-draft persistence status. The exact nonempty integer error is
+present. This is a concrete strict-selector failure, not evidence bounds accepted
+the crossing. The following no-event/no-change and reference-edit assertions
+were UNREACHED, so no completion claim for those later phases.
+
+Prospective source-only selector repair now scopes exact endpoint form and status
+matching the same nonempty integer interval text. Same input values40/20, same
+message assertion, unchanged20s deadline, unchanged no-event/no-change/reference
+assertions. New source has NOT been browser-executed; original failures remain.
+
+Read-only audit-focused-endpoint28.py actual TERMINAL1 (because two failures),
+outer3.0598833s. Integrity PASS: all1606source/17assetpins, discovery hashes, exact
+28uniqueIDs/oneattempt each, complete28ZIP CRC,1851entries/57479289expanded bytes.
+Report rawSHA d5e466c43a3faee70dea6b97826a4415153a9bdd2336115e979edd032a2cc537.
+All individual trace SHA/bytes and original errors retained in independent-audit.json;
+receipt rawSHA1fcd802c7965af712900565159ce00708768cc483663c94fbacbac6c69ec1395.
+Root read receipt summary and hashed it; no second full CRC run claimed.
+
+Browser cleanup recorded phase=browser, launcherExitCode1, no3114listeners,
+environment restored. No browser-cleanup-error; periodic sampling cannot prove
+every short-lived orphan absent. Original preparation20701 failure remains in
+cleanup-error.json; browser-phase successful cleanup does not erase that failure.
+The .NET listener replacement avoided the prior NetTCPIP progress-host exception
+in this actual browser finally. No broad process kill or implicit retry.
+
+Later TutorialWindow/Modebar refactor ed06f69 and in-progress inspector source
+are NOT covered by this frozen capture. Stage3B targeted4testsPASS135.8539ms;
+new full Node/build/native tests remain pending. Full v4/refactor/science/native
+performance/dense/real-user acceptance is still incomplete.
