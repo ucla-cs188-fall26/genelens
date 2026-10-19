@@ -1,0 +1,89 @@
+BioLens v4 UI intuitiveness revision19 — ADDITIVE READABILITY CONTRACT / UNVERIFIED
+2026-10-19. UI33: readable atlas identity, contextual help and complete layer legends.
+
+Inherit original specs/v4/biolens-automation-and-layout-spec-v4.txt, revisions01–18
+and their addenda unchanged. This derives concrete AUT07/LAY07/readable density
+and contextual card acceptance from actual screenshot defects, not a cosmetic
+redesign or new scientific feature. No original workflow/acceptance criterion,
+hardware limit, physical touch/AT/IME or real-participant gate is removed. No
+pilot evidence or blanket claim that the UI is intuitive is asserted here.
+
+OBSERVED EVIDENCE AND SOURCE CAUSES
+All following paths are inside the immutable original full-c275bf4-v1 capture:
+ partition02/attempt1/chromosome-popup-atlas-cli-ed58f-some-including-label-clicks/
+ chromosome-popup.png: atlas identifiers/sizes/gene status run horizontally into
+ adjacent labels. The BR-separated button inherits global inline-flex row style.
+ partition02/attempt1/genomic-context-reference--a0d54-ithout-opening-the-2D-graph/
+ blender-chromosome-context.png: first-use hints cover lower selected HBB card
+ controls. First-use hints were absent from the card obstacle inventory.
+ Same directory blender-gene-structure.png: long conservation legend extends
+ outside viewport, clipping units/partial-coverage meaning.
+ partition03/attempt1/scene-workspace-3D-is-the--13846--genome-levels-are-explicit/
+ blender-workspace-mobile.png: spatial layer legend clipping at narrow width.
+The original screenshot/native capture is evidence of those old states, not
+proof of successor source. The original browser run remains in progress at this
+authoring; no final functional/audit conclusion is imported into this revision.
+
+DERIVED USER CONTRACTS
+
+1 Bounded atlas labels retain complete meaning and semantic hit ownership.
+Chromosome identifiers, size and source/gene status must not collide across
+neighboring label controls in either layout. Ordinary label activation inspects
+the original chromosome; explicit Ctrl/wheel retains existing navigation.
+Accessible Select chrN identity and canonical source/extent are unchanged.
+Density may compact <=600px visible labels to identifiers, without reducing
+font size to hide the problem. Full exact size and current status must then be
+available through the ordinary visible inspect card, usable by touch/keyboard,
+not only title/aria text. Wider labels retain bounded multi-line presentation.
+Custom extent is still local working coordinates, not a reference chromosome.
+No missing/unavailable genes become zero biology, and no count is fabricated.
+Native verification must inspect actual all-label rectangles and center hit
+ownership, not just class names or arithmetic. Full description inspection must
+work with an ordinary unforced activation and must not zoom/change working DNA.
+
+2 First-use help coexists with contextual work.
+First-use guidance must not cover the selected/pinned card's controls or hide
+the first task's actionable target. Treat visible guidance as actual placement
+obstacle while preserving biological leader/anchor, manual screen placement,
+card dismissal/pinning and normal task focus. Do not solve collision by silently
+discarding drafts, changing loci, disabling ordinary inspect, forcing a click or
+pretending guidance proves task completion. Bounded layouts may reposition or
+provide accessible scroll/retraction, but both help and necessary actions remain
+reachable. Physical/participant understanding of the guidance stays unproven.
+
+3 Spatial density never makes scientific qualifiers inaccessible.
+A short bounded spatial layer title may replace a long world-anchored sentence,
+but the COMPLETE unchanged legend remains available from the existing readable
+screen-facing evidence browser even when there are only1–3 expanded layers.
+Do not require a fourth source or open 2D dock merely to discover units/status.
+Use a compact disclosure so the 3D task remains central; retain existing native
+details, paging, selected-source priority, pin/reset and event isolation.
+Full legend preserves observed vs displayed counts/summaries, typed source,
+declared or unspecified units, shared/independent or locked scale and clipping,
+zero baseline, unknown gaps and exact empty/loading/failed/partial/unavailable
+qualification. No absent unit, unobserved region or capped output becomes a
+measured zero/exhaustive absence. Formatting is not another projection authority.
+Automatic evidence uses the SAME canonical DOM/scene capability: invalidation
+must also hide/aria-hide full detail, not leave stale text accessible until a
+parent rerender. No extra source fetch, compute/retry, selection or durable event
+is authorized by opening/copying a legend. Long text wraps/scrolls within the
+readable control rather than extending beyond the viewport.
+
+IMPLEMENTATION / PROOF STATUS AT AUTHORING
+Atlas repair b961d40 and first-use obstacle repair e90bd2a are root-reported
+committed successor source, all added cases UNRUN here. Atlas checkpoint lists
+one added presenter case and six native geometry/hit cases. Root's first-use
+repair has separate unit/two native sources. Their assertions are not results.
+Evidence legend lane is frozen source only: src/evidence-legend.js plus existing
+SceneEvidenceRenderers browser/scoped CSS. Checkpoint:
+problems/v4/evidence-legend-readable-details-checkpoint-20261019.txt.
+Four new Node cases and four new native cases are authored UNRUN; existing lane
+paging sources migrate selectors while preserving full count/state/event claims.
+No runtime/network/build/commit by this author for this revision or lane.
+
+Root must separately establish current integrated Node/build, fresh frozen native
+geometry/actual hit/reachability, narrow/long-status/gate invalidation matrices,
+minimum hardware and physical AT/touch/participant task outcomes. The c275 build/
+Node2045 result and old screenshots cannot certify later source. All prior
+metadata-authority, source provenance, immutable capture, science/licensing,
+donor/independence/model/seal and full-v4 acceptance gates remain OPEN.

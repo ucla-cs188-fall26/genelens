@@ -48,3 +48,19 @@ test('visible first-use hints join canonical obstacles and dismissed hints do no
  assert.ok(selector.split(',').includes('.first-use-hints'));
  visible=false;assert.deepEqual(scenePopupObstacles(scene,bounds),[]);
 });
+
+test('visible evidence browser is an automatic card obstacle and disappearing browser releases its space',()=>{
+ const rect={left:100,top:100,right:900,bottom:700,width:800,height:600},panel=element({left:600,top:150,right:850,bottom:350,width:250,height:200});
+ let visible=true,selector;
+ const root={querySelectorAll:value=>{selector=value;return value.split(',').includes('.scene-evidence-browser')?[{...panel,getClientRects:()=>visible?[panel.getBoundingClientRect()]:[]}]:[];}};
+ const scene={closest:value=>value==='[data-scene-popup-root]'?null:root},bounds={rect,left:60,top:40,right:788,bottom:560};
+ assert.deepEqual(scenePopupObstacles(scene,bounds),[{left:494,top:44,width:262,height:212}]);assert.ok(selector.split(',').includes('.scene-evidence-browser'));
+ visible=false;assert.deepEqual(scenePopupObstacles(scene,bounds),[]);
+});
+
+test('embedded evidence browser obstacle stays inside its explicit scene root',()=>{
+ const rect={left:100,top:100,right:900,bottom:700,width:800,height:600},local=element({left:200,top:200,right:400,bottom:300,width:200,height:100}),calls=[];
+ const isolated={querySelectorAll:selector=>{calls.push('isolated');assert.ok(selector.split(',').includes('.scene-evidence-browser'));return [local];}},workspace={querySelectorAll:()=>{throw Error('background evidence browser must not be consulted');}};
+ const scene={closest:selector=>selector==='[data-scene-popup-root]'?isolated:workspace};
+ assert.deepEqual(scenePopupObstacles(scene,{rect,left:60,top:40,right:788,bottom:560}),[{left:94,top:94,width:212,height:112}]);assert.deepEqual(calls,['isolated']);
+});

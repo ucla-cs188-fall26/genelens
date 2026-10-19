@@ -16,11 +16,11 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: every evidence sourc
     await route.fulfill({json:data});
   });
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
-  const controls=page.getByRole('group',{name:'3D evidence layer browser',exact:true}),labels=page.locator('.scene span').filter({hasText:/^custom · Source \d+ · 1 observed records/});
+  const controls=page.getByRole('group',{name:'3D evidence layer browser',exact:true}),labels=page.locator('.scene-evidence-spatial-title').filter({hasText:/^custom · Source \d+$/});
   await expect(controls).toBeVisible();const before=JSON.stringify(work.state),events=work.events.length,visited=[];
   const visibleOrder=()=>labels.evaluateAll(nodes=>nodes.map(node=>({y:node.getBoundingClientRect().top,id:Number(node.textContent.match(/Source (\d+)/)[1])})).sort((a,b)=>a.y-b.y).map(item=>item.id));
   for(let index=0;index<5;index++){
-    const count=Math.min(3,13-index*3);await expect(labels).toHaveCount(count);await expect(controls.getByRole('status')).toHaveText(`${count} of 13 evidence layers shown in 3D · page ${index+1} of 5`);
+    const count=Math.min(3,13-index*3);await expect(labels).toHaveCount(count);await expect(controls.locator('.scene-evidence-legend p')).toHaveCount(count);for(const legend of await controls.locator('.scene-evidence-legend p').allTextContents())expect(legend).toMatch(/^custom · Source \d+ · 1 observed records \/ 1 displayed records or summaries$/);await expect(controls.getByRole('status')).toHaveText(`${count} of 13 evidence layers shown in 3D · page ${index+1} of 5`);
     visited.push(...await visibleOrder());
     if(index<4)await controls.getByRole('button',{name:'Next 3D evidence layers',exact:true}).click();
   }

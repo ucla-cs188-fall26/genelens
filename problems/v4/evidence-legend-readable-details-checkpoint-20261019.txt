@@ -1,0 +1,61 @@
+Readable 3D evidence legends — SOURCE FIX / NEW CASES UNRUN
+2026-10-19. Existing AUT07/LAY07/readable density contract, no science extension.
+
+Frozen screenshot evidence (actual paths discovered/read, not invented):
+D:/BioLens-Verification-Archive/captures/full-c275bf4-v1/partition02/attempt1/
+genomic-context-reference--a0d54-ithout-opening-the-2D-graph/blender-gene-structure.png
+and partition03/attempt1/scene-workspace-3D-is-the--13846--genome-levels-are-explicit/
+blender-workspace-mobile.png show long spatial layer legends clipped, including
+unit/partial-coverage qualifiers. Current source had one nowrap noninteractive
+world-anchored string; the existing screen browser was absent for <=3 layers.
+Root viewed screenshot/source and approved this bounded lane. Original frozen
+c275 screenshot/run is not proof of the later repair; preserve it unchanged.
+
+Source ownership:
+NEW src/evidence-legend.js shared exact full formatter; SceneEvidenceRenderers.jsx
+imports it, presents bounded compact spatial typed title, and exposes full legend
+inside a compact native details disclosure in the EXISTING screen-facing 3D
+evidence browser even for one layer. Existing >3 paging/pinning/reset/native
+inputs remain. src/v4.css adds scoped title bounds/ellipsis and details wrapping.
+No App, data provider, source schema, scientific projection, record count, scale
+authority or store change. Full text preserves original source/type, observed/
+displayed counts, shared/independent scale, units/unspecified, baseline/gaps and
+exact evidenceCoverageLabel. Spatial clipping never becomes the sole caveat path.
+Details use the existing canonical useAutomaticDOMGate on their containing
+section; source invalidation hides/aria-hides full details synchronously, not
+merely on parent rerender. No stale inspection authority or automatic retry.
+
+New tests ALL UNRUN:
+tests/evidence-legend.test.js: 2 exact formatter/empty/status/subtype cases.
+tests/scene-evidence-boundary.test.js: 2 added mounted production cases for
+one-source browser/disclosure and real automatic DOM gate invalidation. Existing
+paging/pin/resource assertions retained. The harness exposes the actual local
+details component for testing, not a replacement implementation.
+e2e/v4-evidence-legend-details.spec.js: 4 new cases, both layouts1440/390, actual
+guest/workspace/load/view API with explicitly SIMULATED signed partial track.
+Ordinary disclosure, visible full count/scale/units/partial caveat, wrapped text
+bounding/scroll width, no DNA/annotation/revision change. No forced click/deadline
+increase or fabricated biological signal. Screenshots use testInfo.outputPath.
+e2e/v4-evidence-lane-pages.spec.js: existing two cases migrate spatial selector
+to compact class/text; original full per-layer observed/displayed count meaning
+is additionally asserted on readable legend text each page. All reachability,
+selected order, pins/reset, state/events and bounds assertions preserved.
+
+Prospective root command, NOT executed by author:
+node --test tests/evidence-legend.test.js tests/scene-evidence-boundary.test.js
+Root should also rerun automatic scene/DOM gates, evidence projection/isolation,
+existing lane paging and full Node/build before prospective frozen native proof.
+Physical touch/keyboard/AT, participant usability and minimum-hardware/science/
+license/full-v4 acceptance remain OPEN. No new arbitrary spec revision needed.
+Source freezes after this bounded repair; further candidates are report-only.
+
+Root integration review: read complete formatter/renderer/CSS diffs, four new
+Node and four native sources, exact existing paging assertion migration, actual
+automatic DOM gate and revision19. Independently reviewed by bug agent. Root
+added actual first-use hints to evidence panel's existing chrome obstacles;
+independent integration adds evidence browser to automatic card obstacles with
+two pure regression sources. Neither alters manual card placement or sources.
+Atlas fixture descriptor/readiness corrected separately without removing native
+geometry/identity assertions. All tests remain UNRUN; cramped no-space placement
+fallback and physical interaction remain unverified. This is source integration,
+not original c275 native acceptance or actual evidence/provider certification.

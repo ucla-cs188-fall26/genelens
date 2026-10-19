@@ -1,0 +1,70 @@
+Independent atlas/evidence/popup source review — SOURCE FROZEN / UNRUN
+2026-10-19. Read e90bd2a first-use obstacle and b961d40 atlas/style/numeric-menu
+changes, current evidence legend formatter/renderer/gates/tests/native sources.
+No tests/build/browser/network/commits or captured artifact writes by author.
+
+Source verdict / original contracts
+----------------------------------
+First-use hints participate in canonical visible/clipped automatic card obstacles;
+explicit embedded roots still exclude background chrome. No source/selection or
+manual placement behavior changed. Atlas labels use explicit column/border-box
+style instead of BR inside inherited flex-row; <=600 hides only size/status
+spans, while ordinary inspection description retains full actual extent/status
+and assembly/custom-origin context. Ctrl/wheel handlers still route the same
+descriptor, ordinary click only inspects. Numeric preparation menu helper now
+scopes to StudioMenu's actual role=group aria-label='<label> menu', preventing
+duplicate button-name ambiguity without forced clicks or altered deadlines.
+
+Concrete fixture race repaired under root approval
+------------------------------------------------
+chromosome-popup fixture returned overview size250000000 for every chromosome,
+although authoritative fixture sizes decrease4M per index. useAtlasGenes requires
+matching size and has two asynchronous workers; chr18 therefore legitimately
+changed Loading genes -> Genes unavailable. New six native label cases captured
+aria-description then clicked, allowing metadata arrival to invalidate the old
+text expected against a correctly newer card description.
+Fixture now returns exact matching descriptor.size for queried chromosome and
+400 for unknown fixtures, not invented fallback. Six cases use default finite
+expect.poll for all24 labels' expected known-empty 'base pairs · 0 gene regions'
+before bounding-box capture, plus exact chr18 size182000000 description. No
+sleeps/timeouts/pointer-force or removed geometry/hit/source assertions. This is
+a disclosed deterministic API fixture, not authoritative human-genome data.
+
+Concrete new-panel composition omission repaired under root approval
+------------------------------------------------------------------
+Evidence browser now appears for <=3 layers to expose readable full legend;
+canonical scenePopupObstacles lacked .scene-evidence-browser. Automatic record
+cards could therefore choose its occupied rectangle. Added that selector only,
+retaining existing clipping/visibility/isolated-root behavior and manual placement
+semantics. tests/scene-popup.test.js adds TWO pure cases: visible panel produces
+exact clipped obstacle, disappeared panel releases it, embedded scene consults
+only local panel. All previous tests remain. No new camera/annotation owner.
+
+Root separately added .first-use-hints to EvidenceLanes.placeControls existing
+obstacle selector (SceneEvidenceRenderers.jsx48). Independently read confirmed:
+same existing visible/hidden/display/rect filtering and position search now see
+the real help rectangle before selecting evidence browser placement. Author did
+not duplicate/edit this root-owned hunk. It does not prove all cramped layouts
+have a collision-free candidate: existing no-space fallback remains explicit
+native geometry work, not a source-level universal fit claim.
+
+Evidence source/gate verdict
+---------------------------
+Full exact legend formatter retains prior count/scale/units/baseline/coverage
+semantics; spatial title is compact, readable details use SAME track projection
+and canonical automatic DOM gate. Invalidation hides details/aria synchronously.
+Three-lane paging/pinning/selection callback contracts remain unchanged. New
+screen disclosure does not fetch data, save state or create scientific authority.
+New native signed-signal cases use actual custom load with explicit SIMULATED
+track/units; testInfo.outputPath artifacts, ordinary disclosure, unchanged model.
+No further concrete source blocker found. Actual wrapping/hit/camera settlement,
+touch/keyboard/AT and fresh source native acceptance remain UNVERIFIED.
+
+Owned successor files: src/scene-popup.js; tests/scene-popup.test.js;
+e2e/chromosome-popup.spec.js exact matching-fixture/readiness hunks; this note.
+Keeper/root evidence renderer/style/native files read-only by author.
+Proposed root checks after serialized lane release:
+node --test tests/scene-popup.test.js tests/scene-chromosome-boundary.test.js tests/evidence-legend.test.js tests/scene-evidence-boundary.test.js
+npx playwright test e2e/chromosome-popup.spec.js e2e/v4-evidence-legend-details.spec.js
+These tests are UNRUN in this source successor; original browser failures/results
+remain unchanged, no retroactive green or performance/data/model acceptance.

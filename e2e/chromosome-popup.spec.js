@@ -17,7 +17,7 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
     else if(path==='/api/organisms')data=[{id:'hg38',name:'Human'}];
     else if(path==='/api/workspaces')data=[work];
     else if(path.endsWith('/chromosomes'))data=chromosomes;
-    else if(path.endsWith('/chromosome-overview'))data={genome:'hg38',chrom:url.searchParams.get('chrom'),size:250000000,genes:[],bins:[]};
+    else if(path.endsWith('/chromosome-overview')){const chrom=url.searchParams.get('chrom'),descriptor=chromosomes.find(item=>item.name===chrom);if(!descriptor)return route.fulfill({status:400,json:{error:'Unknown simulated fixture chromosome'}});data={genome:'hg38',chrom,size:descriptor.size,genes:[],bins:[]};}
     else if(path.endsWith('/events')){
       const body=route.request().postDataJSON(),event={...body,revision:++work.revision,time:Date.now(),userId:user.id};
       work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};
@@ -120,6 +120,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: automatic atlas card
 
 for(const layout of ['studio','immersive'])for(const width of [1440,760,390])test(`${layout}: ${width}px atlas labels have distinct native hit areas and touch-readable full inspection`,async({page},testInfo)=>{
  await page.setViewportSize({width,height:900});const {work,errors}=await fixture(page),before={chrom:work.state.chrom,span:work.state.view.span};await page.getByRole('button',{name:layout==='studio'?'Studio':'Immersive',exact:true}).click();const labels=page.locator('button.atlas-chromosome-label');await expect(labels).toHaveCount(24);
+ await expect.poll(()=>labels.evaluateAll(elements=>elements.every(element=>element.getAttribute('aria-description')?.endsWith('base pairs · 0 gene regions')))).toBe(true);
+ await expect(page.getByRole('button',{name:'Select chr18',exact:true})).toHaveAttribute('aria-description','182,000,000 base pairs · 0 gene regions');
  const boxes=await labels.evaluateAll(elements=>elements.map(element=>{const b=element.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,name:element.getAttribute('aria-label'),description:element.getAttribute('aria-description'),direction:getComputedStyle(element).flexDirection};}));
  for(const box of boxes){expect(box.direction).toBe('column');expect(box.description).toMatch(/base pairs · (Loading genes|Genes unavailable|(?:Partial · )?\d+ gene regions)/);expect(box.width).toBeGreaterThan(0);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width);}
  for(let i=0;i<boxes.length;i++)for(let k=i+1;k<boxes.length;k++){const a=boxes[i],b=boxes[k];expect(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y,`${a.name} intersects ${b.name}`).toBeTruthy();}

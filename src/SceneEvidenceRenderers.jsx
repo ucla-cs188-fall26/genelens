@@ -9,8 +9,8 @@ import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from '../shared/automatic-scene-gate.js';
 import {primerPresentationColor} from '../shared/primer-pair-selection.js';
-import {isSignalTrack,normalizedSignal,signalScaleLabel} from './track-projection.js';
-import {evidenceCoverageLabel} from '../shared/evidence.js';
+import {normalizedSignal} from './track-projection.js';
+import {evidenceLegend,evidenceSpatialTitle} from './evidence-legend.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {evidenceLanePage} from '../shared/evidence-lane-pages.js';
 
@@ -21,22 +21,19 @@ const colors = {
   conservation: "#71baf5",
   custom: "#b4bece",
 };
-function trackContextLabel(track){
-  if(track.kind==="methylation"&&!isSignalTrack(track))return "Methylation sites/probes (not beta values)";
-  return track.kind==="acetylation"?"Acetylation":track.kind==="genes"?"Gene annotations":track.kind;
-}
 function EvidenceLane({track,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
   const group=useRef(),gate=track[AUTOMATIC_PRESENTATION_GATE],label=useAutomaticDOMGate(gate),overflow=useAutomaticDOMGate(gate);
   useAutomaticSceneGate(gate,group);
   const select=(...args)=>{if(automaticGateCurrent(gate))onSelect?.(...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
   return <group ref={group}>
     <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
-    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><span ref={label}>{trackContextLabel(track)} · {track.label||track.id} · {track.visibleCount} observed records / {track.features.length} displayed records or summaries{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</span></Html>
+    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><span ref={label} className="scene-evidence-spatial-title">{evidenceSpatialTitle(track)}</span></Html>
     {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><span ref={overflow}><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={select} onNavigate={navigate}/></span></Html>}
   </group>;
 }
 function CollapsedEvidenceLabel({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <span ref={element}>{track.label||track.id}: {track.visibleCount} records; </span>;}
 function CollapsedEvidenceOption({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <option ref={element} value={track.id}>{track.label||track.id}</option>;}
+function EvidenceLegendDetails({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <section ref={element} className="scene-evidence-legend" aria-label={`Evidence legend ${track.id}`}><strong>{track.label||track.id}</strong><p>{evidenceLegend(track)}</p></section>;}
 export function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
   const [pinned,setPinned]=useState([]);
   const [navigation,setNavigation]=useState({page:0,selectedTrack:null});
@@ -48,7 +45,7 @@ export function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeatur
     const height=Math.max(44,Math.min(bounds.height*.35,bounds.height-top-24));
     node.style.top=`${top}px`;node.style.maxHeight=`${height}px`;
     const width=node.offsetWidth,panelHeight=Math.min(node.offsetHeight,height),root=gl.domElement.closest('.studio-app');
-    const obstacles=[...(root?.querySelectorAll('.automation-panel,.inspector.open,.tool-drawer,.sidebar.open,.genome-context,.scene-sequence-lens,.history-panel,.editor-panel,.view-footer,.viewport-title,.scene-heading,.studio-bottom-dock')||[])].filter(panel=>!panel.hidden&&getComputedStyle(panel).display!=='none'&&getComputedStyle(panel).visibility!=='hidden').map(panel=>panel.getBoundingClientRect()).filter(rect=>rect.width>0&&rect.height>0);
+    const obstacles=[...(root?.querySelectorAll('.automation-panel,.inspector.open,.tool-drawer,.sidebar.open,.genome-context,.scene-sequence-lens,.history-panel,.editor-panel,.view-footer,.viewport-title,.scene-heading,.first-use-hints,.studio-bottom-dock')||[])].filter(panel=>!panel.hidden&&getComputedStyle(panel).display!=='none'&&getComputedStyle(panel).visibility!=='hidden').map(panel=>panel.getBoundingClientRect()).filter(rect=>rect.width>0&&rect.height>0);
     const lefts=[Math.max(60,bounds.width-width-8),60,Math.max(60,(bounds.width-width)/2)];
     const tops=[...new Set([top,...obstacles.map(rect=>Math.max(top,rect.bottom-bounds.top+8))])].sort((a,b)=>a-b);
     let position;
@@ -74,9 +71,10 @@ export function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeatur
   const go=index=>setNavigation({page:index,selectedTrack});
   return <group>
     {expanded.map((track,row)=><EvidenceLane key={track.id} track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>)}
-    {(collapsed.length>0||pinned.length>0)&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div ref={node=>{screenPanel.current=node;placeControls(node);}} className="scene-user" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
-      <div role="status">{expanded.length} of {scaled.length} evidence layers shown in 3D · page {page.page+1} of {page.pageCount}</div>
-      <div><button aria-label="Previous 3D evidence layers" disabled={page.page===0} onClick={()=>go(page.page-1)}>Previous</button> <button aria-label="Next 3D evidence layers" disabled={page.page===page.pageCount-1} onClick={()=>go(page.page+1)}>Next</button></div>
+    {scaled.length>0&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div ref={node=>{screenPanel.current=node;placeControls(node);}} className="scene-user scene-evidence-browser" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
+      {(collapsed.length>0||pinned.length>0)&&<><div role="status">{expanded.length} of {scaled.length} evidence layers shown in 3D · page {page.page+1} of {page.pageCount}</div>
+      <div><button aria-label="Previous 3D evidence layers" disabled={page.page===0} onClick={()=>go(page.page-1)}>Previous</button> <button aria-label="Next 3D evidence layers" disabled={page.page===page.pageCount-1} onClick={()=>go(page.page+1)}>Next</button></div></>}
+      <details className="scene-evidence-details"><summary>Evidence legend details ({expanded.length} layers)</summary>{expanded.map(track=><EvidenceLegendDetails key={track.id} track={track}/>)}</details>
       {collapsed.length>0&&<><select aria-label="Expand summarized evidence layer" value="" onChange={event=>{const track=collapsed.find(track=>track.id===event.target.value);if(track&&automaticGateCurrent(track[AUTOMATIC_PRESENTATION_GATE])){setPinned(current=>[...current.filter(id=>id!==track.id),track.id]);go(0);}}}><option value="">Pin a layer on the first page</option>{collapsed.map(track=><CollapsedEvidenceOption key={track.id} track={track}/>)}</select><details><summary>{collapsed.length} additional layer summaries</summary>{collapsed.map(track=><CollapsedEvidenceLabel key={track.id} track={track}/>)}</details></>}
       {pinned.length>0&&<button onClick={()=>{setPinned([]);go(0);}}>Reset to three expanded layers</button>}
     </div></Html></group>}
