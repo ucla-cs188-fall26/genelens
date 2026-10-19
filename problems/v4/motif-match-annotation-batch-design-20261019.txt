@@ -1,0 +1,115 @@
+Safe Annotate matches — EXACT SOURCE DESIGN, IMPLEMENTATION NOT AUTHORIZED
+2026-10-19. Original AUT20/AUT24, AC20/24/38; no new scientific capability.
+Root baseline c275bf4: reported2045 Node PASS, clean2484-module build9.95s;
+full628/157 prepared capture7665 still in preparation. No app/test/runtime edits.
+
+CONFIRMED CAUSE
+OptimizationPanel425–438 loops up to100 hits after one initial eligibility check.
+App onAnnotate={annotate} through ScientificToolDrawer reaches annotation command
+102ff, which catches errors and returns no event/failure. Each transport action
+captures workRef.current.id when invoked, not the original batch workspace.
+Hold first A ACK, switch to B, release: remaining A payloads can target B.
+Repeated start/ambiguous delivery has no batch-level identity/progress guard.
+
+PROPOSED MINIMAL OWNERSHIP (root approval required)
+Keeper owns OptimizationPanel, NEW src/motif-annotation-batch.js, NEW pure schema
+shared/motif-annotation-preparation.js, focused tests/native source/checkpoint.
+Bounded App/ScientificToolDrawer callback/reader props and workspace-annotation-
+commands annotate options must be coordinated with their owners before edits.
+No transport/journal/storage implementation change, no alternate mutation queue.
+No permission API or new model action. Existing genomic result projection stays
+canonical; do not regenerate targets from current camera or new workspace.
+
+ONE EXISTING FIELD, METADATA ONLY
+Use existing actor/workspace useWorkspaceField owner JSON([userId,workspaceId]),
+panel optimization:motif-annotation, field input (existing256KiB cap). Strict
+versioned envelope for current batch (<=100 items) plus bounded original
+references (total<=existing JOURNAL_LIMITS.entries, currently200; no eviction):
+{schema,workspaceId,userId,batchId,runId,inputHash,resultDigest,sourceKey,items}
+item={batchId,runId,itemKey,operationId,payloadDigest,phase}; itemKey binds original result hit
+identity + ordinal to disambiguate identical coordinates. operationId UUID<=80.
+No DNA, payload, request revision or resend schedule in envelope. Canonical
+recorded run/result is sole scientific recipe; existing journal is sole issued
+request/revision/retry authority. Unknown schema stays raw-copyable, not silently
+replaced. Missing journal never proves no issue. Local quota before issue blocks
+send with memory-only/copy guidance. Existing synchronous canonical field read /
+status accessors prevent same-turn double click/two presenter stale snapshots.
+Genuinely new batches may coexist with retained issued references within those
+existing caps; do not impose an arbitrary one-outstanding-batch-per-tool rule.
+
+Allocate stable per-item IDs once for this deliberate batch before any send.
+Persist the metadata envelope synchronously before permission to issue. Do NOT
+claim all items submitted: phase prepared is distinct from claimed/submitted.
+Before each item's action, atomically claim only exact batch/item/operationID,
+persist phase submitted and verify canonical storage status. Fresh successful
+claim may mint existing private issueTicket; no ticket reconstructed on reload.
+Local uncontestable preissue failure rolls back only exact fresh claim, retaining
+the ID/draft; all errors after journal attempt remain unresolved originals.
+Canonical events prove completed item only exact actor/workspace/type/id plus
+expected annotation subtype; transformed anchor is not request digest equality.
+Original journal proof also requires original payload digest. No fresh-ID retry.
+
+PER-STEP OWNER, NOT JUST RENDER-TIME DISABLED BUTTON
+Capture actor/workspace, committed history, loadGeneration, active run ID/input
+hash/result digest and tool input/inspection intent at deliberate Start. Before
+claim AND immediately before every action, read current canonical ownership.
+Require same actor/workspace/live editable context, no navigation preview,
+same selected current run and source-compatible DNA using existing
+motifMatchesWorkspace/analysisCurrency rules. Exact working sequence revision /
+declared source version must remain compatible. Panel/tool/run/input change
+retires continuation; unrelated camera/layout/annotation ACK must not retire
+the scientific source. Never switch to a new workspace/current result implicitly.
+Use existing canonical capability for permissions; no guessed role subset.
+After an issued item's completion, reconcile original evidence regardless of
+current UI owner, but do not continue, focus, show success or clear another
+workspace's status after retirement. One in-flight item per batch.
+
+SINGLE annotate CALLER CONTRACT, BACKWARD COMPATIBLE
+Extend annotate(p,options) only; old manual/no-options callers retain current
+clear-owned-form and legacy error behavior. Options for batch:
+{operationId,issueTicket,expectedOwner,propagateError:true}.
+Return actual event from action on success. Batch call MUST get a rejection on
+failure; no swallowed error/undefined treated as success. Validate expectedOwner
+against canonical current reader before invoking action, then pass operationId /
+ticket through existing transport arguments. Issue denial before invocation may
+use existing private never-issued proof with exact canonical journal reader;
+API booleans/missing journal cannot unlock. Do not alter manual autosave/drafts.
+App injects bounded canonical read/capability/submit callbacks through existing
+drawer seam; no store lifted into App and no new hooks per result item.
+
+FINITE PARTIAL/UNKNOWN UX
+Label selected scope: up to100 original matches from named run, exact count and
+any omitted count. During issue show acknowledged N / total, one active, prepared
+remaining; no global busy/focus jump. Double click cannot start another batch.
+On retirement: stop issuing future items, retain plan/original references; say
+'Stopped preparing further annotations; already issued requests may complete.'
+On ambiguous failure: stop and show original operation ID / Review original
+requests (existing Edit conflict recovery destination); do not offer fresh Save
+for uncertain items. Original canonical Resume/Retry replays journal IDs only.
+On proven unissued: explicit Continue remaining may use retained prepared IDs
+after revalidation. Never automatically continue remaining after reload/ACK.
+On all acknowledged: finite Completed N status. A deliberately new batch is a
+separate explicit workflow, never a disguised retry of partial original work.
+Discard preparation does not cancel issued operations. Need source choice on
+how this new bounded metadata is displayed in existing original inventory:
+prefer extending its reference reader for this envelope, not creating a new
+retry modal/queue. This is integration work, not silently 'already covered'.
+
+REQUIRED AUTHORING BEFORE FREEZE (all prospective)
+1 Actual command/transport +model: hold A first ACK, switchB, release; one A
+issued event only, zero B annotations/future A issues, no B notice/focus reset.
+2 Same-owner source edit/run/input/history changes stop next issue; camera/layout
+changes do not. Replayed initial head and current roles use canonical readers.
+3 Partial success then actual commit/lostACK retains original IDs/journal;
+duplicate click/remount cannot recreate successful or unknown items. Explicit
+canonical recovery exactIDs produces one event each, no recomputed revision.
+4 Preissue quota/private ticket proof/unknown schema +copy and original journal
+unchanged. Genuine new batch intent does not erase unresolved originals.
+5 Legacy manual annotate behavior/assertions retained; batch failure propagates
+and success returns actual event. UI finite progress/partial/original recovery.
+6 Both-layout native real motif run, ordinary Annotate matches and held actual
+event response; no forcedclick/injected result, deadline expansion or fake DNA.
+
+No implementation, execution, network or commit by this author for this plan.
+Root must resolve envelope/inventory extension and approve exact file ownership
+after immutable snapshot before writes. Full v4/science/hardware/human gates OPEN.

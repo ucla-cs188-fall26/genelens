@@ -1,0 +1,108 @@
+Editor recovery codec incremental-validation proposal — SOURCE DESIGN ONLY
+2026-10-19. No implementation, execution, dataset read, or acceptance claim.
+
+Evidence correction / retained gates
+-----------------------------------
+quiet-native-a38be0b-checkpoint.txt identifies the original40 capture at
+D:/BioLens-Verification-Archive/captures/v4-quiet-CXZD8gBM-a38be0b.
+Studio native EventTiming visible acknowledgement p95 is56ms, conservative
+52..60ms, strict<50 FAIL; other groups24ms. This used mocked compact ACK transport,
+not a real server/network/disk ACK latency measurement. Actual recorded adapter
+was IrisXe/ANGLE D3D11; this is NOT minimum-device or physical-frame certification.
+full-fb65e12-proxy-budget-checkpoint.txt preserves separate legacy-full-ACK,
+SwiftShader/Playwright-trace-on RAF proxy failure294/310=.9483870967741935<.95.
+These differing protocols cannot be combined or superseded by source reasoning.
+The source candidate below does NOT establish causality for the first cold56ms.
+
+Current work and correctness contract
+-------------------------------------
+InlineSequenceEditor.jsx commit appends exact operation ID/payload/expected/next
+to recoveryJournal.current, then calls retain synchronously before publication
+or submission. editor-draft-storage.js retain invokes encodeEditorDraftSync.
+editor-draft-codec.js prepareEditorDraftBody reconstructs EVERY journal operation
+from baseSequence and checks exact expectedSequence/nextSequence; it also counts
+reconstructed characters<=20M, operations<=1000, bases<=100k, verifies parent and
+final displayed DNA, copies bounded metadata, canonicalizes/hashes, and persists.
+For n outstanding operations over L bases, repeated prefix reconstruction can
+grow toward O(n*L) per input. Canonical serialization/hash/persistence still must
+remain synchronous and exact. A first operation has no long reusable prefix.
+
+Minimal proposed ownership/API
+------------------------------
+Add an OPTIONAL private validator/session created by a codec factory, owned by
+one createEditorDraftStorage instance (therefore existing owner/key/lifetime).
+Default public prepare/encode APIs remain stateless full-validation paths.
+No global cache, persisted cache, new journal, request payload ledger, or owner
+authority. Storage recovery decode remains fully validated before any cache seed.
+No caller input is frozen/mutated. Cache authority never crosses storage owner,
+source/strand/base revision replacement, decode/reload, or schema version.
+
+Cache a single successfully validated prefix, NOT arbitrary memoized journals.
+Private records snapshot the exact validation-relevant primitive values:
+baseSequence, baseRevision, source genome/chrom/start, strand; each operation's
+id, payload.start/end/sequence, expectedSequence and nextSequence. Keep references
+to immutable string values already held by the caller, not extra reconstructed
+full-DNA copies. Do not rely on operation object identity, journal array identity,
+declared revision alone, hash alone, or mutable caller objects. Input journals
+currently append in place and recovery can replace/reset them.
+
+On each call, validate the same base/source, operation/count/bases constraints,
+IDs/uniqueness, and compare every candidate prefix operation's exact primitive
+values against the private snapshot. Only a fully equal validated prefix can
+skip DNA reconstruction for those operations. Recompute cumulative reconstructed
+character count from known lengths with identical overflow/cap semantics. Recover
+the last validated nextSequence as suffix start; validate every appended operation
+using the existing reconstruction/checks. Shrink/reorder/change/base/source/strand
+invalidates reuse and follows original full path (including invalid-data errors).
+No invalid prefix is accepted merely because another operation has the same ID.
+
+Parent checkpoint semantics must remain EXACT: choose the earliest checkpoint
+whose canonical DNA equals parentCanonical, including repeated equal checkpoints.
+Search base plus validated prefix nextSequence values and newly validated suffix
+in original order. Final displayed sequence validation is unchanged. All metadata
+boundedCopy, accessor/cycle/JSON checks, depth/node/serialized caps, canonical
+ordering, SHA and final byte representation remain unchanged EVERY call; prefix
+reuse is not permission to reuse arbitrary mutable metadata or stale hashes.
+This avoids extra retained reconstructed strings; string comparisons may still
+scan equal string contents, so do not promise O(1) or a particular speedup.
+
+Publish a new cache snapshot only after the entire body passes validation/copy;
+prefer after successful encoding for simple failure semantics. Failed calls do
+not partially extend cache. Memory is one prefix<=1000 entries referencing bounded
+existing strings plus scalar records; release it when storage lifetime ends or
+explicit discard/reset occurs. Logical20M reconstruction limit still applies even
+when computation is reused; reuse does not expand any accepted workload/budget.
+
+Proposed tests (new dedicated file, existing tests/assertions unchanged)
+---------------------------------------------------------------------
+Compare optimized vs original encoder byte-for-byte and equivalent rejection on
+append chains, reverse strand, repeated equal checkpoints/earliest parent, literal
+parent, nonzero source, operation/base/strand changes, shrink/reorder, same-ID
+payload mutation, replacement of equal-value operation objects, source ABA,
+getter/cycle/malformed metadata, operation/base/reconstruction/storage caps.
+Actual storage/controller cases: held ACK long append chain; failed setItem keeps
+exact recoverable draft; another owner write blocks unchanged; retry/reload fully
+decodes canonical journal and preserves original IDs; owner reset cannot reuse
+prior cache. Assert no mutation/freezing of caller objects. A forced encoding
+failure then corrected input must not reuse a partially validated prefix.
+Instrument a test-only reconstruction counter via the factory, not timing gates:
+validated unchanged prefix performs no new DNA rebuild; changed prefix executes
+the full validation path and rejects exactly as the stateless reference does.
+
+Phase diagnostics / verification proposal
+-----------------------------------------
+Keep existing editor-codec-prepare/canonical/utf8/hash/envelope marks unchanged.
+If approved, bounded additional prefix-hit/suffix-count/scalar-byte counters may
+be diagnostic-only, with zero sequence/payload content. Do not add hidden prewarm,
+debounce persistence, defer freshness invalidation, drop cold operations, alter
+workload, or change original deadlines/thresholds. Root first runs equivalence and
+mounted recovery tests, then independently approves one frozen original-workload
+diagnostic and unchanged quiet native/proxy gates. Faster reconstruction counters
+alone are not latency acceptance; canonicalization/React reconciliation/other
+work may dominate. Physical GPU/minimum hardware remain separate open gates.
+
+Proposed files if approved later: shared/editor-draft-codec.js private factory;
+shared/editor-draft-storage.js per-instance injection/lifetime reset; NEW codec
+prefix-equivalence tests, storage integration tests, and evidence checkpoint.
+InlineSequenceEditor needs no new scientific/payload behavior or source owner.
+Current production remains untouched pending root design review/runtime launch.

@@ -1,0 +1,60 @@
+Root serialized verification, 2026-10-19
+
+Full Node first attempt terminal1:2044PASS1FAIL,27931.0628ms.
+Fixture correction and original failure described in
+refactor-bug-review-verification-20261019.txt. Failed report preserved:
+D:/BioLens-Verification-Archive/node/refactor-card-successor-full1/full.tap.txt
+SHA256 c9893847847c09cf0cf6b25b139d42191572d402a908e517733e081ec93ca6e3.
+
+Full second attempt session89101 terminal0:2045PASS0FAIL0cancel/skip/todo,
+27927.7325ms. TAP2037 top-level plus nested cases totals2045 actual tests.
+D:/BioLens-Verification-Archive/node/refactor-card-successor-full2/full.tap.txt
+SHA256 aa33c296d6c3823a5d2d046bf0e13ee5f63e92a8d87440a460829bbaaa31b0a7.
+Fresh temp on D; no parallel test/build/scientific runtime.
+
+Clean-source npm.cmd run build session75308 terminal0,2484modules9.95s.
+Build runtime c275bf426bcf17170e3b0e121597461e8757ba3b,
+sourceDirty false,sourceFiles401,
+sourceTreeSha256 b2b4fb4030531fa012f340c901929e242fe450b0f287b6a8a56c475192a874d4.
+Build stdout SHA256
+822b3c0050627a727d99b8494d7d30c029bb04994c8eee433d53fbf103ad2b04
+under D:/BioLens-Verification-Archive/node/refactor-card-successor-build1-c275bf4.
+index-Dfi7T6BL.js SHA256
+8d9b8fa8bc6161eaeafcb7851ac25a392750da7dcf60517765404a69156163f8
+GenomeScene-D6B4omwB.js SHA256
+38cad42a089c103f1cbd12cef764242e6587f66fc56d48068fe6a93a3a478c22
+import-worker-CVr_ISi_.js entry retained.
+
+Pure synthetic byte-boundary tests root terminal0:5tests,0.003s OK.
+No actual decoder/metadata candidate join or scientific authority implied.
+
+Actual root Playwright list terminal0:628cases157files,0reporterrors.
+Discovery D:/BioLens-Verification-Archive/node/refactor-card-c275bf4-discovery.
+Planned failure/preparation scope actual25cases8files (selection1,metadata2,
+inline2,numeric10,inventory2,tutorial2,edge4,workspace2). Discovery is not passes.
+
+Full immutable preparation launched session7665, full-c275bf4-v1,
+using original archived launcher raw SHA256
+a97ee88b9d3b952feec4948c8f6ef6b4f9d2cf0fdca593d5b60da824421609ff.
+PrepareOnly is NOT server/browser GO. Final source/assets/discovery/plan/cleanup
+and independent preflight receipts required before a separate exact-plan GO.
+New authoring after this runtime cannot borrow its Node/build/native evidence.
+Full goal remains active: browser, hardware, scientific and human gates OPEN.
+
+Preparation7665 TERMINAL0:628/157/28partitions,2259source/17compiled,
+remainingPortListeners0/remainingOwned0/environmentrestored.
+Plan SHA256
+edcd659008d04dfa8d2915864465a85b6f7d5550665778c3ccda2ae2b7e023d7.
+Executing archived launcher raw pin equals frozen snapshot launcher raw pin.
+Independent preflight-only audit TERMINAL0:preparationIntegrity PASS,
+sourcePinViolations empty,allDiscoveryAndPartitions PASS,49,682,484B read budget.
+D:/BioLens-Verification-Archive/audits/full-c275bf4-v1/preflight.json.
+This is NOT browser/trace functional acceptance.
+
+Root chooses full628 original census including all25 changed/failure-focus cases
+instead of a separately changed focused launcher profile. No cases dropped or
+deadlines/retries/workloads reduced. Separate exact-plan Prepared GO launched
+session78125; still revalidating before execution marker at this checkpoint.
+Browser launch/results must be observed, never inferred from this command.
+App/test source edits remain held until root observes execution-started.json
+and actual original browser process. No rerun/resume/overwrite of either capture.

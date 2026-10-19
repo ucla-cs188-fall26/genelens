@@ -1,0 +1,34 @@
+Pure metadata byte boundaries — source authoring and root focused evidence
+
+New technical-candidate-boundaries.py and test-technical-candidate-boundaries.py.
+No filesystem/CLI/default authority/entry/network/actual joins or worker imports.
+Exact stored/decoded lengths/SHA256, single gzip CRC/EOF, no trailing/concat,
+8MiB decoded/4MiB stored, aggregate17MiB lower-only cumulative reservation.
+Failures retain charges; no refund/release or reused credit. Before zlib each
+bounded requested output allowance is charged, including excess probe. Decoded
+destination is exact-size bytearray allocated once after reservation; output is
+that same owned buffer, not an additional unchecked giant bytes concatenation.
+Input memoryview slices avoid copying a whole archive. zlib/interpreter internal
+state/tail and allocator overhead are not a physical RSS/cancellation guarantee.
+
+Reservation is deliberately conservative: stored input +decoded destination +all
+requested decompressor temporary allowances. This can exhaust17MiB sooner than
+the old plan arithmetic charging decoded bytes only once. A future entry must
+account for this explicitly, not discount allowances or claim an actual run fits.
+Returned bytearray also requires a separately reviewed parser/entry consumption
+contract to avoid uncharged full-buffer conversion into bytes. Existing pure
+projector/sidecar signatures are unchanged and still require bytes.
+
+Lower-only projection budget/serialization integration and complete actual-entry
+authority/supervision remain OPEN. These helpers do not enable entry execution.
+No actual field pair, graph access, donor/rights/cohort/model acceptance inferred.
+
+Proposed root-serialized check, not run by author:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-technical-candidate-boundaries.py
+
+Root executed original five methods serially after application build:terminal0,
+5tests,0.003s OK. Independent source reviewer found no concrete blocker; suggested
+chunk-boundary/trailer and partial-progress budget coverage. Root then authored
+a sixth method for65535/65536/65537-byte decode and budget exhaustion after first
+64KiB output. This sixth method is UNRUN while frozen browser preparation owns
+the runtime lane. Do not conflate original five-method pass with current six.
