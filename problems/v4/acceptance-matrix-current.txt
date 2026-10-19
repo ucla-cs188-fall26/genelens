@@ -5,6 +5,43 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+2026-10-19 current production runtime4584d24: full1327 Node tests PASS, build
+2424modules/9.16s (index-D02Xevgs,GenomeScene-Di5crw5e,worker-CXdI3Ih_).
+Includes corrected complete Stage3E extraction, tracks/editor ownership,
+canonical working-target edit mapping and Rename modal-session ownership.
+See4584d24-node-build-full-prepare-approval.txt. These results are not current
+native-browser or scientific/performance acceptance.
+
+Latest terminal focused browser runtime080e92f UI34:30PASS/4FAIL, single original
+attempt each; complete report/traceCRC/cleanup integrity audited. Two filter
+dialog-dismissal and two rename duplicate-input failures retained. Later repairs
+fix duplicate React sibling keys, compact note placement and backdrop intent;
+newer source has not yet passed matching native tests. Tutorial2, interval6,
+inspector2, modal2, endpoint6, retry4, exactscene4 and snapshot4 passed on080e92f.
+Seeui34-080e92f-actual.txt and ui34-modal-rename-repair-checkpoint-20261019.txt.
+
+Current full554case/135file census: fresh full-D02Xevgs-4584d24-v2 preparation
+completed TERMINAL0, independently verified1707 source/dist pins,26manifest
+pins and25whole-file partition identity union. Explicit Prepared GO approved
+in full-census-v2-prepared-go-20261019.txt; orchestrator86707 is in final
+prelaunch verification at this checkpoint, NOT observed LAUNCH or terminal.
+Rejected v1 preparation retained because executing/snapshot raw launcher bytes
+differed only in line endings. v2 uses exact immutable archived launcher and
+preserves strict raw identity checks. No all-green or completion claim.
+
+New source-confirmed bugs pending fixes: workspace-response ordering, fresh
+local selection overwritten by cached target, ordinary same-id feature binding
+annotation handles, stale Share invitation UI, and explicit working-DNA/Gene
+framing identity. See independent-transition-review-20261019.txt and UI revision08.
+Full refactor remains stages3-7 incomplete; Stage3F and scene/server source plans
+do not constitute implementation. User PNG modifications remain preserved.
+
+All original acceptance gates remain: strict native Studio latency still misses
+50ms; dense100k fixture has8 integrity tests, not browser/resource/ten-minute
+performance proof; real user pilot/device/IME/AT and liveAF3 inference remain
+unproved. Ancestry mixture seal remains rejected, no validated percentages.
+Public HGDP metadata interpretation does not replace donor/relatedness/QC gates.
+
 2026-10-18 later source delta69b96cb/da48caa: focused tutorial/control keyboard
 ownership prevents ordinary Enter/arrows/F/N/Home from also operating genomic
 pin/navigation handlers. Intentional canvas shortcuts, Escape, command palette

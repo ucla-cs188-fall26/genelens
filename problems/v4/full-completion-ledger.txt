@@ -2,6 +2,15 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+2026-10-19 latest authoritative checkpoint: runtime4584d24 has1327passing Node
+tests and2424module build9.16s. Latest terminal focused UI34 remains30PASS4FAIL
+on080e92f; later repairs still await matching browser evidence. Current frozen
+full554/135 census v2 is prepared and independently pinned, GO approved, process
+86707 in prelaunch verification (not yet observed LAUNCH/terminal here).
+See full-census-v2-prepared-go-20261019.txt and acceptance-matrix-current.txt.
+Full refactor, new transition bugs and original scientific/performance/device/
+participant gates remain unfinished. All older running/pending statements below
+are chronological records, not authority to restart historical processes.
 Current-status entry point: acceptance-matrix-current.txt. The chronological
 checkpoints below are retained historical evidence, not current running jobs or
 current missing implementations. As of runtime9637db9,714 Node tests and build
