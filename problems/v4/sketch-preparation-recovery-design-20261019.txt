@@ -1,0 +1,157 @@
+DESIGN ONLY — ROOT APPROVAL REQUIRED BEFORE IMPLEMENTATION
+
+Confirmed existing gaps, distinct from completion-owner fixes:
+App keys AnnotationOverlay by workspace; its local draftNote disappears on
+workspace unmount. NumericSketchTools exists only while mode=draw; local point
+text disappears on tool exit. A retained note keeps its original anchor across
+same-workspace source changes, but currently does not disclose that anchor.
+These conflict with existing v4 continuity/AUT24 and LAY06 draft recovery, not a
+new scientific capability. In-progress pointer samples are a separate gesture
+scope; this slice preserves typed viewport notes and numeric point recipes only.
+
+EXISTING OWNERS / PRIVACY POLICY
+Reuse src/use-workspace-field.js singleton createWorkspaceFieldStore, exactly as
+prepared annotations and AnnotationIntervalFields do. Owner=JSON.stringify of
+verified userId/workspaceId, NEVER workspace-only or fallback 'legacy/unscoped'.
+Use separate panels sketch-preparation:viewport-note and :numeric-points, field
+'input' (already persisted), plus existing nonpersisted 'busy' field for an
+atomic same-owner claim. No second store, queue, document state or background
+writer. Missing verified identity gets memory-only/disabled persistence, never
+an unscoped localStorage record. No copying drafts to a new actor/workspace.
+
+Store policy remains device-local/not shared, current version1 outer wrapper,
+256KB per-field limit, existing cache pressure policy and storage-error status.
+Show useToolDraftStatus(owner) near both controls. Storage denial must say memory
+only/copy before reload, not 'saved'. Do not claim encryption or stronger local
+privacy than existing drafts. Do not persist DNA, credentials or full work DTO.
+No migration needed from old component-local unsaved state: it had no durable
+record. Unknown/malformed new schema is retained for explicit review/copy or
+discard; never silently overwrite or autoexecute it.
+
+VERSIONED VALIDATED INNER RECORDS (shared/sketch-preparation-draft.js proposed)
+Viewport: version, kind, opaque local draftId/inputGeneration, text<=200,
+position normalized[0,1], original anchor {genome,chrom,sceneLevel,center,span},
+color. Numeric: version, kind, draftId/inputGeneration, verbatim point text,
+baseline {genome,chrom,start,sequenceRevisionId,sourceVersion,range,strand,
+shape,color}. Validate finite/bounded coordinates and supported enums/strings;
+keep current 2–1024 parsed-point mutation constraints unchanged. Malformed point
+text is a recoverable draft, not silently 'corrected' or submitted. No whole DNA
+in baseline. Camera movement alone does not invalidate a numeric recipe: actual
+camera-facing plane is deliberately sampled only at explicit Create.
+
+RECOVERY / INTUITIVE PRESENTATION
+Valid same-context records restore automatically into the existing input, no
+autofocus/autosubmit; same source/tool/layout transitions retain raw text.
+Viewport note ALWAYS captions original genome/contig, level, center/span and
+'View-bound note, not a genomic interval'. If current viewport differs, explicit
+'Review original viewport note' exposes retained text and 'Save for original
+viewport' (not a misleading current-view Save); Discard removes only local
+preparation. No silent relocation/reanchoring. New note placement while an old
+draft exists must require explicit retain/review/discard, never overwrite it.
+Numeric same-baseline input restores normally. Changed source/revision/range/
+strand/shape shows original/current target and disables Create until explicit
+'Use these points at the current target' or Discard. That is local preparation,
+not an annotation/event/navigation or coordinate auto-transform. Camera-only
+pan/zoom/layout changes preserve current recipe and existing completion semantics.
+Controls remain readable in replay/viewer mode but cannot mutate or rebaseline.
+
+CRITICAL ISSUED REQUEST VS FRESH DRAFT
+Do not solve persistence by simply replacing useState with useWorkspaceField:
+the existing component-local pending ref disappears on unmount/reload and could
+permit a fresh duplicate operation. Keep journal as sole mutation/retry authority.
+At explicit Save, first validate/prepare synchronously; only then atomically
+claim canonical nonpersisted busy and persist one bounded submitted marker:
+original operationId, submitted draftId/generation and payload digest (NOT a
+second payload/job ledger). App onCreate(payload, {operationId}) can forward that
+ID through EXISTING action's operationId parameter. No transport change/new POST
+retry, no generic 'save again' using a fresh ID after uncertain completion.
+This callback seam needs root approval; payload/model semantics stay unchanged.
+
+Original ACK/event-ID proof clears the submitted marker and only the exact
+unchanged submitted preparation, using functional field updates. A newer draft
+survives; status/focus authority still uses current component owner. Store ACK
+reconciliation must work even if the old input unmounted. On reload, original
+work.events plus existing recoveryJournal.list({workspaceId,userId}) identify
+the same operation. Pending/unknown marker disables fresh Save and points to
+existing Resume syncing/Retry pending saves/review/export controls. Clearing a
+preview does not discard/retry/archive its journal operation. Definitive rejected
+requests retain existing explicit review/archive workflow. Never infer 'not
+submitted' merely because ACK or current journal entry is absent. Only explicit
+preparation/eligibility failure before issuing may leave fresh Save available.
+
+MINIMAL IMPLEMENTATION OWNERS / ORDER
+1 shared schema+pure equality/validation; existing field/status APIs unchanged.
+2 NumericSketchTools and AnnotationOverlay replace only preparation state;
+preserve latest numeric eligibility-ABA recipe guard and original stroke anchor.
+3 bounded App callback operationId plumbing plus current acknowledged event /
+canonical journal inspection seam, no App selection/navigation changes.
+4 mounted actual controls+real journal/model tests; native source after root
+review. Coordinate independent_bug_review's current frozen numeric files first.
+
+REQUIRED REGRESSIONS (UNAUTHORED / UNRUN HERE)
+Tool exit/reopen, workspace A/B/A, actor isolation, reload, layout/camera changes;
+exact raw text/original anchor retained; storage-denial/unknown-schema disclosure;
+original-vs-current target review with no event until explicit Save; readOnly and
+history eligibility ABA; unmount/remount while pending yields ONE original ID;
+server-committed/lost ACK then reload uses journal recovery, no fresh duplicate;
+old ACK cannot clear new draft; same owned ACK clears normally; explicit local
+Discard never clears another owner's field or issued journal. Keep all existing
+sketch-owner tests/assertions and native default deadlines.
+
+Open approval point: exact submitted-marker reconciliation API should be root-
+reviewed against current journal/ACK transport before edits. This plan does not
+assert implementation, runtime proof or full gesture-draft recovery. All full-v4,
+native/human/hardware/scientific/performance gates remain OPEN. No execution,
+network, production/test edits or commits performed for this design.
+
+ROOT-REVIEWED API REFINEMENT (supersedes single-outstanding wording above)
+Genuinely new draft/recipe generations remain usable while earlier operations
+are unresolved. Store submissions[] metadata references keyed by original
+operationId/draftId/generation, bounded by existing JOURNAL_LIMITS.entries (200)
+and existing field size policy. Never evict an unresolved reference to make room;
+refuse another issue with actionable local storage/recovery status instead.
+Same draftId/generation remains blocked across eligibility/remount/reload ABA.
+No payload/source DTO/DNA/request revision ledger in submissions[]. Canonical
+journal alone owns original payload/revision/retry. New draft preparation may
+be retained while older references remain; discarding preparation never discards
+those references or canonical journal requests.
+
+Proposed NEW src/sketch-preparation-recovery.js factory:
+createSketchPreparationRecovery({identity:{workspaceId,userId},kind,read,update,
+  readStorageStatus,isCurrent})
+  read()
+  setDraft(draft,{readOnly,isLive})
+  rebindDraft(nextBaseline,{readOnly,isLive})
+  discardDraft({readOnly,isLive})
+  claimSubmission({operationId,draftId,generation,payloadDigest},capability)
+  observeAck({workspaceId,event})
+  observeFailure(operationId,error)
+  reconcile({workspaceId,events,journalEntries})
+All field mutations use existing canonical functional update. isCurrent is the
+component's existing owner guard, not another owner store. Claims atomically
+verify current record/draft/generation/capability. After canonical setter returns,
+readStorageStatus MUST read canonical store synchronously; React-render status is
+insufficient because store.set swallows storage errors. Failed persistence never
+permits issue and never claims saved; marker/draft stays conservatively retained.
+
+Required tiny existing-store seam (pending post-snapshot permission): export
+readWorkspaceToolDraftStatus(owner) from src/use-workspace-field.js, delegating
+to its EXISTING singleton store.status. No second store or direct localStorage
+verification from adapter. Until this is available, pure factory requires the
+readStorageStatus dependency and hook wiring cannot honestly certify persistence.
+
+ACK event itself lacks workspaceId: supply canonical enclosing workspaceId;
+require original operationId, expected type and event.userId. Numeric also
+requires event.payload.kind==='locus-sketch'. Never compare request digest to
+server-transformed ACK anchor payload. Digest binds retained original journal
+request (with canonical actor/ID/type/workspace), not transformed ACK equality.
+Queued/conflict/rejected journal entries are existing authorities, not new retry
+statuses. No matching event AND no matching journal remains UNKNOWN. Direct
+promise-returned ACK must satisfy the same proof; rejection is possibly issued.
+Only explicit sketchNotSubmitted pre-action preparation/eligibility proof may
+release a never-issued marker, not generic error status or missing journal.
+
+Authoring hold: root full Node1933PASS at0ed5121, native snapshot preparation
+requires even NEW untracked src/shared runtime files absent. Therefore no schema,
+adapter, App/component or runtime edits until root explicit release. Only this
+problems-only API refinement authored; implementation and tests still pending.

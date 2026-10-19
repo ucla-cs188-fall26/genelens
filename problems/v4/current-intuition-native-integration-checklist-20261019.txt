@@ -1,0 +1,64 @@
+PRIORITIZED ACTUAL-USER CHECKLIST — NOT ACCEPTANCE EVIDENCE
+
+Source integration reviewed after root-reported 09e755d / 0f4beab / 7e97890.
+New source/tests remain UNRUN. The still-running original full census cannot
+certify these later changes. Root owns future build, exact discovery, frozen
+capture selection and all execution. No new requirement/version is invented.
+
+P0 — SOURCE TARGET VS WORKING EDITOR
+Both layouts: use View > Accessible feature list to inspect a retained hidden
+foreign track-only record with the same contig/numbers as working A. Inspector
+must identify source B; no ordinary zoom, local range/text replacement or cursor
+rebind. Retain the exact replacement draft, start/end and mounted input, not just
+DNA. Explicit native Replace must edit only the reviewed A interval; source B
+inspection and foreign source records must not be rebased through A.
+Authored native: v4-foreign-record-editor-ownership.spec.js (2, UNRUN).
+Actual browsing B with canonical working A is a separate native gap: do not call
+the retained-record test browse-B coverage. Its command/model case is not native
+proof. A future native case must use real browsing UI and truthful source data,
+not manufacture foreign placement or an authorized reference DNA load.
+
+P0 — ISSUED SAVE VS NEW DRAFT
+Delayed annotation/pin/note/endpoint response: change selection, draft or owner
+before response; old success/error must not clear or retarget the newer draft.
+Current owned success still clears/reconciles normally, current failure remains
+actionable. Submitted-but-unconfirmed highlight has no fresh duplicate Save;
+existing journal recovery reuses the original operation ID. Escape/Cancel does
+not assert that an issued operation was never saved. Preserve all original
+ownership/native assertions and production deadlines.
+
+P1 — TWO DIFFERENT ANNOTATION SYSTEMS
+Locus annotations: Manage annotations > Delete > Include deleted targets and
+notes > Restore, including explicit current-selection restoration of deleted
+targets. Active rename filtered out of search keeps the same editor/caret until
+deliberate exit/query change; note conflicts stay recoverable.
+View ink: Annotate > View sketch (camera attached) > Saved viewport ink. Seven
+unlabeled saved strokes: Older reaches the oldest; remove it independently;
+newer six and DNA/locus notes remain unchanged; page clamps. Count/page/newest-
+first and actual viewport context distinguish view marks from genomic intervals.
+Authored native: v4-viewport-ink-recovery.spec.js (2, UNRUN).
+All-200 access is currently mounted/model coverage, not native/human usability
+proof. Narrow viewport scrolling, focus and long labels still need native review.
+
+P1 — READ/RECOVERY STATUS IS NOT A MUTATION REQUEST
+Saved read 503/20s timeout settles with current document/drafts retained and an
+explicit same-target Retry. Established refresh must not emit hidden writes.
+Destination retry adoption visibly pauses canonical syncing before mounting a
+preexisting journal; Resume syncing is the deliberate write choice. No auth,
+demo, join/create or failed mutation POST is silently retried by a read control.
+Do not interpret saved-read failure as authorization/not-found or clear drafts.
+
+P1 — JOB STATUS AND TASK DISCOVERY
+Replay then return live: previously monitored active workspaces resume GET-only
+reconciliation once, explicit user-paused monitors remain paused, malformed
+status response retains known identities and bounded actionable failure. Account
+switch retires old timers/results; no scientific resubmission. Local monitor
+pause is still workspace/device-scoped by intentional compatibility policy.
+Tutorial uses real current labels, distinguishes head-on pose / opened-DNA frame
+and source views, and offers pretrained chat without training. Merely choosing
+a tutorial goal must not train, run or download weights. Scientific validation,
+external-resource/license holds and first-use download disclosures remain gates.
+
+All original full-v4, native full-census, hardware/performance, scientific and
+human-pilot gates remain OPEN. This checklist is source-derived guidance only;
+it is not a replacement manifest, relaxed assertion, or fabricated pilot result.

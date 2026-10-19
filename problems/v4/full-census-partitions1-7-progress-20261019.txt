@@ -155,3 +155,48 @@ New foreign-evidence model repair and two native hidden-record regression cases
 are source-reviewed/committed but UNRUN. Same-number source B must not acquire
 A-derived mapped coordinates. Whole foreign source remains unchanged; compatible
 local records still map; mixed tracks have no false blanket mapped status.
+
+Original run FINAL: partition24:46pass/0fail,1.9min; partition25:19pass/0fail,
+48.3s; partition26:22pass/0fail,1.2min; partition27:10pass/0fail,1.2min.
+All27 original partitions TERMINAL, 592pass/4fail of596, launcherexit1.
+Final cleanup remainingPortListeners=0 remainingOwned=0, environment restored.
+No retry, restart, replacement or skipped partition. Original runtime remains
+1e51e745995d75391253bbd696e34db0cc434875, planSHA remains
+a99217cd1b7b3201b102b945dfdecdd088b8925555b678319f4559362855f86c.
+
+Original conservative audit TERMINALexit2, global8GiB accounted-read cap exceeded
+in partition27. All2114 source/17dist pins and discovery/partition checks passed;
+first26 trace traversal completed but final full integrity is FAIL, NOT accepted.
+Immutable audit D:/BioLens-Verification-Archive/audits/full-1e51e74-v2/audit.json
+SHA6393E6CEB5533A46F19FCB8A21E3F91610A9BCAAFEF1799B809DE8304EDCC55F.
+An opt-in exact-metered compressed-read refactor is under source/synthetic review;
+all original caps and four functional failures remain. New synthetic checks found
+Windows fd/path identity disagreement before acquisition; no real successor audit
+has run or passed yet.
+
+Current source7e97890 full Node run TERMINAL:1919tests,1917pass/2fail,
+0cancelled/skip/todo,27381.0266ms. Fresh D temp, no concurrent runtime probes.
+Report D:/BioLens-Verification-Archive/node/7e97890-integrated1.spec.txt
+SHA7B90691D7273479C8C65B74C3B07E6011D3793D3EAB6110FD8E4257FB3131A93.
+Failures: numeric endpoint test incorrectly requires JSX children to be a string;
+tutorial source fixture still searches App for label moved to ViewportInkList.
+Source diagnosis is not a rerun pass; assertions are being adapted to actual
+rendered text/component ownership without dropping intended checks. Separate
+sketch/ink async presentation bugs found by independent source review are under
+repair. New app refactor isolates request-access helpers without changing auth.
+No current-source build/native acceptance or complete-v4 claim follows.
+
+Root exact-metered successor audit TERMINALexit1 (functional failures retained):
+integrityPASS/allTraceCRCsPASS/allPartitionsLaunchedtrue/cleanupRecordedtrue;
+functionalPassedfalse/launcherPassedfalse, same596cases147files and four failures.
+Auditor3f384d6b35c5845b0509ec9e6b80f7996a6ae294 raw worktreeSHA
+32AD94478AF5B6422B401416C3841AF1DC01FEAA5F6D303E1EA39B4B6EF8267F.
+New output D:/BioLens-Verification-Archive/audits/full-1e51e74-v2/audit-exact-metered-v1.json
+SHA C5444C49FAFC0E22D561DB6F3397849568211A5E88BE789FDFF7236334F01FC0.
+All596 original traces read/CRC-to-EOF/SHA recorded, expanded3418938520B,
+exact accounted7042798830B under unchanged8GiB/4GiB/perpartition2GiB caps.
+Old conservative failed audit retained unchanged. New method acquires/computes
+container SHA once then charges every actual ZIP buffer read plus expanded bytes;
+no skipped trace/partition, changed acceptance threshold or manufactured pass.
+Final cleanup receipts are sampled owned-process evidence, not universal absence
+of every short-lived orphan or a hardware/scientific qualification.

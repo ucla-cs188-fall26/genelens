@@ -1,0 +1,38 @@
+ROOT INTEGRATED VERIFICATION, 2026-10-19
+
+Runtime0ed5121dce833bd4975ca9c130f579c87709a190, branch feature/v4-automation-layouts.
+Full npm test1933PASS0FAIL/skip/cancel/todo,27691.4363ms, exit0.
+Fresh isolated D temp; no concurrent root runtime/agent probes.
+Report D:/BioLens-Verification-Archive/node/0ed5121-integrated1.spec.txt
+SHA436733004FCDC269EB654325326BE479F21BA9B72B0D0BE6722A544E60CC8BC6.
+Previous7e97890 run1917PASS2FAIL retained, not overwritten or renamed passing.
+
+Production build2475modules,9.76s,exit0.
+index-C8UIb27-.js SHA914A6C1BBF212DD800CF30699C2F707C1654072593A79A0E0E54458E858ED3D4
+GenomeScene-Bjp655Hv.js SHA6F4EF2247933354BD1E186953BBB4B4513D8C94EF3A2677DB60DC63F11664367
+import-worker-CVr_ISi_.js SHA31A3CCE0F88F34BF839AC173DD22084B55F503BCD58F451CB3F8CE761AE190BB
+
+Actual root discovery606cases151files0errors. Manifest
+D:/BioLens-Verification-Archive/node/0ed5121-full-discovery.json.
+This is discovery, not browser acceptance. Frozen fresh full-0ed5121-v1
+PrepareOnly currently running session94952; no browser execution GO yet.
+Executing launcher is old verified archived CRLF bytes, rawSHA
+a97ee88b9d3b952feec4948c8f6ef6b4f9d2cf0fdca593d5b60da824421609ff.
+All fixed renderer/defaultACK/diagnosticsOFF/deadlines/retries settings retained.
+
+Broader unsaved sketch preparation persistence/issued-operation duplicate
+recovery remains separately planned, not included or falsely accepted here.
+All v4 native/hardware/scientific/human/license/external inference gates remain.
+
+PrepareOnly94952 TERMINALexit0: full606/151,27wholefilepartitions,2175source
+paths,17compiledpaths. Preparation cleanup remaininglisteners0/owned0, restored.
+Root reviewed planSHA42b50b5796d2a64b98d81f617ccd5f07b8355569eb652c3b017f927b1b3f1e1e
+and exact runtime/settings/launcher identity. Read-only preflight audit PASS,
+2175source/17asset pins and all discovery/partition identities; accounted48865848B.
+D:/BioLens-Verification-Archive/audits/full-0ed5121-v1-preflight.json.
+Preflight explicitly NOT_EXECUTED, not browser/trace acceptance.
+
+Root separately issued Prepared original single-attempt GO using same plan and
+archived launcher. Session27717 is live in frozen source verification before
+browser launch. No restart/retry/repartition or source weakening. Existing runtime
+edits held until execution-started marker after final root-source check.

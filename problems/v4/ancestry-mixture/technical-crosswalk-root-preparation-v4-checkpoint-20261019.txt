@@ -1,0 +1,52 @@
+ROOT ACTUAL PREPARATION, NOT ACQUISITION OR SCIENTIFIC ACCEPTANCE
+
+Original v1 failed leaf retained. Fresh v2 PrepareOnly FAILED identity stage:
+FAILED.json642B, snapshot.zip0B, prepare-stderr.log0B, childPID47756,
+identityunproven, cleanupuncertain/refusedunprovenkill. No Node/network.
+Later exact PID47756 CIM query returned no record, not universal orphan proof.
+
+V3 PrepareOnly created archive and plan but sourcePins serialized to wrapped
+{value:[3pins],Count:3}, an invalid prepared schema. PlanSHA
+0f21591a2952702c0c538bbaa702a88a403af4d83d6a95f059ff73764e1132f6.
+V3 untouched, never probed or acquired. Path canonicalization was justified
+source repair; original v2 failed field not observed and not retrospectively
+claimed known.
+
+Committed6149ea6 supervisor rawSHA
+cd18b96164daaf9c5fffdfcfbdc487b6bfb3f18bc44f78764eb6609a0b558a58.
+All4 offline supervisor scripts PASS, including real serializer/schema roundtrip
+but simulatedprocess fixtures only.
+
+Fresh actual v4 PrepareOnly PASS, root read actualplan sourcePins is flatarray
+with exact3pins; runtime1e51e745995d75391253bbd696e34db0cc434875.
+D:/BioLens-Verification-Archive/technical-crosswalk-supervision-v4/prepared-plan.json
+SHA988e124b417660a8c1647fbe98900d6affe396ab3aa4006f002850d5ec109254.
+ArchiveSHA3d88dc0244d66d080b9f763a3c19b832888dcd9327e07461d67e0fbca4114a90.
+attemptedPrepareBytes20961; outer1MiB/inner4MiB/combined5MiB unchanged.
+Trusted Node path C:/Program Files/nodejs/node.exe,80511640B,version22.11.0,
+mtime2024-10-29T09:47:40.0000000Z; binaryHashPerformedfalse/readbudget0.
+No Node ownership probes, metadata HTTP GET or inner acquisition yet.
+Both benign complete/timeout ownership probes must pass before acquisition GO.
+No GT/kinship/cohort/filter/model/seal/percentage validation changed.
+
+Root REAL benign Complete probe PASS:2592ms,exit0,pid17116, exact identity observed,
+cleanupUncertainfalse,69Bstdout/0Bstderr. Timeout probe PASS:2886ms,exit-1,
+pid25848, exact identity observed before bounded owned kill, failure precisely
+'Owned outer deadline exceeded', cleanupUncertainfalse,0Bstreams. No acquisition
+invoked by either; no physicalIO cancellation certification.
+
+Separate root acquisition GO after both receipts and complete module review:
+TERMINALexit0,1387ms,pid27836 exact identity, two fixed HTTPS GETs only.
+Inner429523B/sixfiles, exact pinned manifests verified by supervisor; all unchanged
+caps. totalRaw426801B, networkBodiesCompletedWithinDeadline true,20s network cap.
+Retained index426432B SHAcb113ef51012fe3a8af8274ad3f8993bccbb058c9c79efc508ef51bc08e9dac5
+GitHub commit03615ef6e1919a126e976f2be8e4ab62d47527f0. UNREVIEWED ONLY.
+Source-pins/COMPLETED/proposal/ref/raw are immutable acquired evidence, not edited.
+
+Root actual first23lines review:22 ##metadata preamble lines; actual tabular
+header line23 #ENA_FILE_PATH plus20othercolumns includes required technical5.
+Original UNREVIEWED-proposal.header contains only firstrawline ##FileDate=20160811,
+NOT the tableheader. Existing plainheader inspector must reject this artifact;
+no acceptance attempted, no source rows accepted or donor/eligibility inferred.
+Explicit exact-preamble/header-line adapter is source work pending root review/
+pure tests/fresh authority, without modifyingraw/reGET/raisingcaps/defaultauthority.
