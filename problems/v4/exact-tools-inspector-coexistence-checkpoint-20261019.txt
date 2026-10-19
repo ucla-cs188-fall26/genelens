@@ -1,0 +1,38 @@
+SOURCE FROZEN, ALL NEW DELTA UNRUN
+Actual57e416b native failure: studio transition reached final Open feature
+sequence; visible/enabled Inspector button was intercepted by ExactTools output/
+disabled selection action. Original screenshot/log/capture retained unchanged.
+
+Repair is CSS-only (src/spec2.css): scope both-open canonical has-properties
+plus actual mounted :has(.exact-tools). Wide>=1101 reserves current Inspector
+width on right with bounded border-box tool width. Narrow<=1100 stacks existing
+mounted panels in disjoint vertical slots using their common inset0 browser
+coordinates, independent scrolling, and left rail/mobile bottom toolrail insets.
+No App/ExactTools/controller/keys/focus/draft change; no autoclose or z-index-only
+swap. Current supported native browser is Chromium; older :has support is not
+claimed. Extremely small heights and real AT/layout remain actual native gates.
+
+NEW tests/exact-tools-inspector-layout.test.js two source-contract cases.
+NEW e2e/v4-exact-tools-inspector-coexistence.spec.js six native cases:
+Studio/Immersive at1440,760,390 widths; real guest/workspace/load/view routes,
+clearly SIMULATED custom gene source; actual keyboard source inspection; retain
+prepared note and focused textarea across resize; actual positive DOM rectangles
+disjoint; actual Open feature sequence center unobstructed and unforced click;
+saved local framing, original DNA unchanged and zero annotations. Screenshot
+uses testInfo.outputPath. Original transition native click is unchanged.
+
+Six prospective new cases require NEW full discovery/scope after root commit/
+build; do not alter frozen57e plan/manifests or infer discovery by arithmetic.
+Suggested root source-test command:
+ node --test tests/exact-tools-inspector-layout.test.js tests/workspace-viewport-chrome-boundaries.test.js
+Native coverage is authored only; no execution/discovery performed by author.
+
+Root caught and corrected a fixture precondition assumption before execution:
+command helper must not assume events ACK includes workspace. It now verifies
+actual returned event ID/type/revision and ACK revision, then performs real GET
+to refresh saved work and verify that event is present. No synthesized ACK DTO,
+state injection or relaxed native assertions. Root reports7 source-focused
+checks PASS129.6497ms; native six cases remain UNRUN.
+
+Related additive requirements now in spec-revisions/revision16 UI27; UI24–26
+retain popup/2D owner/source contracts. All original acceptance gates remain.

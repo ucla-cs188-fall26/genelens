@@ -5,6 +5,17 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Successor popup/owned2Ddrag/nonoccluding panel source: FULL1862NodePASS/0FAIL/
+0skip/cancel/todo30911.7516ms (session63487). Earlier integrated1862 run had
+1861PASS1FAIL due old adjacent-prop source assertion; root retained assertion
+and restored original prop grouping, then full rerun passed. Build/native pending.
+Original57e416b native44518 TERMINAL28PASS2FAIL6.4min, integrityPASS2090source/
+17dist/30exact original attempts/alltraceCRCs. First gene click now succeeds;
+both failures occur later when ExactTools covers Inspector feature-open button.
+See interaction30-57e416b-terminal-and-successor-checkpoint-20261019.txt. New
+responsive coexistence CSS and six native cases are not yet browser-verified.
+No original capture may be restarted. Full census/science/hardware/human OPEN.
+
 Current runtime57e416b:FULL1843NodePASS/0FAIL/0skip/cancel/todo30975.6466ms,
 production build2471modules/10.09sPASS. See57e416b-node-build-checkpoint-20261019.txt.
 Original409a9b3 interaction30 TERMINAL28PASS2FAIL6.1min, integrityPASS for2080

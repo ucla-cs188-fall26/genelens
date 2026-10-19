@@ -102,5 +102,36 @@
 }
 .spec2-app .studio-bottom-dock .stream-note { position: static; flex-shrink: 0; max-width: none; margin: 4px 10px; z-index: auto; }
 .spec2-app .dock-reference-preview { padding: 8px 12px; font-size: 12px; flex-shrink: 0; }
+
+/* Both persistent panels must remain actionable: do not close a draft or put
+   one panel over the other's controls. :has targets the actual mounted tool. */
+.spec2-app.has-properties:has(.exact-tools) .exact-tools {
+  box-sizing: border-box; min-width: 0;
+}
+@media (min-width: 1101px) {
+  .spec2-app.has-properties:has(.exact-tools) .exact-tools {
+    right: calc(min(var(--inspector-width, 290px), calc(100% - 70px)) + 28px);
+    width: min(285px, calc(100% - min(var(--inspector-width, 290px), calc(100% - 70px)) - 100px));
+  }
+}
+@media (max-width: 1100px) {
+  .spec2-app.has-properties:has(.exact-tools) .exact-tools {
+    left: 60px; right: 16px; top: 100px; bottom: calc(50% + 8px);
+    width: auto; max-height: none; overflow: auto;
+  }
+  .spec2-app.has-properties:has(.exact-tools) .browser-layout > .inspector.open {
+    box-sizing: border-box; min-width: 0;
+    left: 60px; right: 16px; top: calc(50% + 8px); bottom: 16px;
+    width: auto; height: auto; max-height: none; overflow: auto;
+  }
+}
+@media (max-width: 760px) {
+  .spec2-app.has-properties:has(.exact-tools) .exact-tools {
+    left: 8px; right: 8px; top: 110px;
+  }
+  .spec2-app.has-properties:has(.exact-tools) .browser-layout > .inspector.open {
+    left: 8px; right: 8px; bottom: 102px;
+  }
+}
 .spec2-app .dock-reference-preview label { display: block; margin: 6px 0; }
 .spec2-app .dock-reference-preview textarea { width: 100%; min-height: 48px; font-family: monospace; letter-spacing: .12em; resize: vertical; }

@@ -44,7 +44,7 @@ export function WorkspaceSequenceDock({state,range,workspaceId,userId,interactio
                     onAnnotate={onAnnotate} onError={onError} />}
                   </div>
                   {tracksVisible && <SequenceTracks
-                    workspaceId={workspaceId} userId={userId} historyIndex={historyIndex} readOnly={historyIndex!==null||readOnlyProject||state.browsingReference} interactionMode={interactionMode} strand={activeStrand} state={state} view={shownView} data={trackData} onSelect={onSelectFeature}
+                    workspaceId={workspaceId} state={state} view={shownView} data={trackData} onSelect={onSelectFeature} userId={userId} historyIndex={historyIndex} readOnly={historyIndex!==null||readOnlyProject||state.browsingReference} interactionMode={interactionMode} strand={activeStrand}
                     onHover={onHover} onRange={onRange} onZoom={onZoom} selectedRange={range} peers={peers} />}
                   </div>);
 }

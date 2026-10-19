@@ -1,0 +1,154 @@
+BioLens v4 UI intuitiveness addendum, revision16
+Date: 2026-10-19
+Scope: popup projection lifetimes and 2D biological drag/source ownership.
+Status: source-confirmed causal findings and additive approved contracts.
+Popup and2D source authored/frozen, with new tests UNRUN at this checkpoint.
+Panel coexistence source/tests are newly authored, not accepted or native proved.
+
+Preserve revisions01–15 and every original full-v4, scientific, performance,
+hardware, native accessibility and real-human acceptance gate. No new dataset,
+weaker threshold, forced click, retry exemption or authorization is introduced.
+Frozen57e416b browser is live at authoring and cannot certify later popup/2D
+source. Root's earlier1843 Node green is not verification of these new deltas.
+No runtime/build/browser/network/commit was performed for this documentation.
+
+UI24: biological popup anchors outlive a display coordinate system, not vice versa.
+Confirmed source: GenomeScene selectedFeature-only synchronization retained a
+picked recordPosition; recordLocation reused that xyz for any later broad level.
+Changing chromosome/atlas/sequence with the SAME selected object could attach
+the leader to an unrelated old coordinate system. Pins had the same weakness.
+SceneRecordCard projects that leader separately from manual screen cardPositions.
+
+Required
+- Keep the single selected record/pinned comparison owners. Same-level compatible
+  explicit picked world points remain exact during camera/layout changes.
+- On a geometry/LOD/source-extent transition derive the leader's current world
+  projection from the original biological coordinate and current canonical scene
+  layout. Do not carry broad y/z into a sequence row or horizontal x into atlas.
+  A reverse-strand sequence pick acquires its biological coordinate exactly once.
+- Geometry equality is NOT a lifetime token. A→B→A must not revive old world
+  capture. Current authored provenance uses scene-instance identity plus advancing
+  geometry generation; a serialized pin from another mount is conservatively
+  reprojected. Legacy pins lacking provenance cannot assert stale xyz authority.
+- Pins preserve biological record/source identity and original anchor coordinate.
+  Manual screen placement/keys remain independent and untouched. Foreign pinned
+  source availability remains truthful; do not map it onto the current source.
+  An ordinary reference record on another displayed atlas contig may still be
+  projected to its actual matching rod: pinned unavailability does not authorize
+  erasing ordinary cross-contig inspection or fabricating assembly conversion.
+- Derive position without broadening selected-effect setRecord dependencies:
+  explicit Close/Pin must not be undone by a later LOD/layout/camera render.
+  Choosing another overlap candidate must refresh its biological anchor rather
+  than inherit unrelated candidate state. Screen placement is not selection.
+
+Required verification: actual selected object held across chromosome→atlas→
+sequence→chromosome; same-level explicit world point; reverse pick; source-size
+change; pinned ABA and serialized fresh mount; legacy pin; closed/pinned no reopen;
+manual screen placement unchanged; canonical reference/custom contig identity.
+Mounted controller/card-expression tests do not establish native leader pixels,
+camera occlusion, manual DOM dragging, accessibility or rendering performance.
+
+UI25: a 2D held base drag belongs to its original actor, pointer and source.
+Confirmed source: SequenceTracks numeric anchor ref was reused with CURRENT
+state/view/onRange on move/up; dock/track surface stays mounted across documents.
+Remote insertion or keyboard workspace/replay change could reinterpret old
+offset under a new source and finalize an accidental highlight. This is a
+source-confirmed reachable causal path, not a claim of observed data corruption.
+
+Required
+- Capture pointer and canonical workspace/actor/source identity/revision/history,
+  permission/tool/strand context at down. Preserve viewport pan/zoom continuity
+  only while the biological owner remains compatible; do not remount on view.
+- Retained callbacks after remote edit/load, workspace/account change, replay,
+  permission loss, tool/strand change, cancellation/lost capture, blur or unmount
+  cannot preview or finalize against a new owner. Ownership ABA cannot revive an
+  abandoned drag. A different pointer cannot complete or cancel its owner.
+- Retire capture finitely and safely, including before passive cleanup can run.
+  Releasing the original issued operation, if any, is not cancellation of durable
+  work. New intentional compatible gestures remain usable and finalize once.
+- Replay/viewer/reference inspection must not call the working highlight final
+  mutation path. Keep original selection/editor/camera/draft behavior outside the
+  incompatible drag; do not create a second range store or infer remapping.
+
+UI26: the displayed base and its selectable coordinate domain must agree.
+Confirmed source: narrow SequenceTracks bases read data.sequence/data.start
+(which can be a browsed reference stream), while point()/onRange used state.start
+and working length. Working edits and stream reference can disagree at the same
+coordinates. Labels must not disguise reference letters as editable working DNA.
+
+Required branch contract (2D implementation still in progress at this checkpoint)
+- Within the actual working construct, displayed letters/strand/source labels
+  and project selection come from canonical working DNA, not a convenient stream
+  reference copy. Coordinate origins are applied once; unknown/missing sequence
+  is disclosed, never fabricated as confirmed reference/working content.
+- Outside or separately browsing the working construct, reference letters belong
+  to their actual declared assembly/contig/absolute interval and are inspection
+  only. No clamping an outside click into the nearest working offset and no
+  hidden call to the working highlight mutation path. Replay cannot initiate a
+  live reference navigation or mutation under an inspection guise.
+- Approved source branch distinguishes reference inspection from working edits:
+  a pure reference drag may produce one existing source-qualified legacy
+  selection event, but never an A working setRange/setEditSequence/annotation.
+  'No mutation' must not be misreported as 'no events whatsoever'; retain exact
+  existing protocol semantics and inspect actual payload sourceContext.
+- A cross-boundary drag cannot silently mix project and reference domains or
+  turn into an accidental working annotation. Keep the initial-domain ownership
+  explicit; reject/retire incompatible continuation with clear scoped feedback,
+  rather than infer an edited→reference map. Source identity must survive hover,
+  ordinary pick and final inspection callback as well as base rendering.
+- Retain deliberate Open this region for editing as the explicit working-copy
+  action. Reading/selecting reference is not consent to replace working DNA.
+
+Verification must use actual SequenceTracks handlers through the canonical range/
+annotation consumer and real model where claimed: compatible project exactlyonce;
+remote edit/load/source changes and actor/workspace/history ABA zero wrong-owner
+events; pointer cancellation/blur/unmount; working-edited letters versus distinct
+stream reference letters; reference hover/pick identity; cross-boundary drag;
+nonzero custom origin and reverse strand. Assert original DNA, journal, selection
+and durable event counts, not only invoked fake callbacks. Scientific datasets,
+real HTTP/filesystem durability and native browser behavior are separate gates.
+
+Source references
+ independent-interaction-source-review-57e416b-20261019.txt
+ scene-popup-projection-lifetime-checkpoint-20261019.txt
+ src/GenomeScene.jsx / src/SceneAnnotations.jsx
+ src/SequenceTracks.jsx / src/WorkspaceSequenceSurfaces.jsx
+No statement here upgrades unrun source to native acceptance or closes full-v4.
+
+UI27: persistent tools and Inspector must coexist without occluding actions.
+Actual new57e416b native failure reached the final Open feature sequence action
+after the gene click succeeded. The enabled visible Inspector button was blocked
+by ExactTools' Select exact interval/output area. Existing source positioned
+ExactTools right20/top140 above the right-side Inspector with a higher z-index.
+The full57e browser was still live at this source checkpoint; this is a retained
+case failure, not a terminal capture summary or inferred all-case result.
+
+Required: both open persistent panels remain separately actionable in Studio
+and Immersive, wide and narrow. Do not force-click, remove the original real
+feature-open assertion, close a prepared note/draft, steal focus or merely swap
+z-index so the other panel becomes inaccessible. Keep source fields/Inspector
+actions accessible through independent panel scrolling; avoid horizontal page
+overflow. Canonical user Inspector width still governs the wide reservation.
+
+Current authored CSS reserves the Inspector column when both panels exist on
+wide screens. At narrow widths it assigns disjoint vertical slots in their
+common browser coordinate space, with mobile toolrail inset. This does not
+remount fields or change App controller state, keys or scientific behavior.
+Scoped :has rules rely on the supported Chromium native verification browser;
+do not imply untested legacy-browser compatibility. Other placement strategies
+are acceptable only if they meet the same actual accessibility/interaction gates.
+
+Verification: unchanged native transition final click; six authored coexistence
+cases (two layouts ×1440/760/390 widths) require positive actual DOM rectangles
+with no overlap, retained prepared text/focus across resize, unobstructed actual
+button center and unforced successful local feature action, original DNA and no
+annotation side effect. Source CSS arithmetic/regex is not native layout proof.
+Original deadlines, all-source access, human/hardware/scientific gates remain.
+
+Later root checkpoint (append-only; original authoring history above retained)
+Root reports frozen57e416b interaction30 terminal28PASS/2FAIL with integrityPASS.
+This proves the retained original-attempt evidence closure, not acceptance of
+the two failed transitions or later source. Root also reports29 focused popup/
+drag cases and7 CSS/source-focused cases passing. Those are scoped checks, not
+native validation of new popup/drag/panel coexistence changes. The new six native
+coexistence cases remain UNRUN, and full-v4/science/hardware/human gates stay OPEN.
