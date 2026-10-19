@@ -1,0 +1,30 @@
+Prospective ROOT GO — local identifier evidence graph only
+
+Scope: execute committed5a98c31 graph worker once using its explicit supervised
+--evidence-graph-local-only CLI. Root fully read module, test and four helper
+bodies (inspector reread individually after combined output truncation).
+Independent graph storage source review found no blocker;20synthetictests PASS.
+
+Before launch root actual read-only checks: output path does NOT exist;
+all4 helper raw SHA256s exactly equal CLOSURE_PINS. Existing7 source files present:
+inspection239159B; candidate interpretation68627B; metadataBGZF3409856B;
+basepanel55156B; priorpublicanchor6048B; SGDPmetadata54485B; probe11222B.
+Total3844553 raw source bytes; exact source hashes verified by worker BEFORE
+parsing. Four helper source bytes verified/retained before exec; no reread loader.
+
+One exact child,30s wall supervisor, no shell/descendants/network; Python -B.
+Combinedrequested raw16MiB includes helper reservations; metadata inflation16MiB;
+JSONdepth64/nodes250000; sourceIDs10000 perinventory; edges100000; aggregate
+output4MiB including markers/failure reserve16KiB; gzip decoded8MiB. No cap
+changes/retries/truncation to force a passing real run. Fixed fresh exclusive:
+D:/BioLens-Verification-Archive/gnomad-source-id-evidence-graph-v2
+Preserve any failed/incomplete output; no rerun over it or automatic deletion.
+
+Worker may only read approved retained metadata/header/panel/anchor/probe inputs,
+construct typed record/token evidence components and publish bounded local
+artifacts. No genotype access, variant extraction, canonical donor choice,
+permission expansion, relatedness closure, new seal or CAL/TEST fitting allowed.
+Do not treat source label connectivity as donor identity or ancestry percentages.
+After terminal exit inspect markers, artifact size/hash/decode integrity, full
+inventory/component counts, candidate/permission flags and no-science booleans.
+Any failure remains failure and requires a separately reviewed next action.

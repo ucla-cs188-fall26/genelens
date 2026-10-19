@@ -1,0 +1,33 @@
+Actual retained-source evidence graph run — integrity PASS, science NOT accepted
+
+Prospective authority: identifier-graph-local-root-go-20261019.txt.
+Root command .venv/Scripts/python.exe -B
+problems/v4/ancestry-mixture/identifier-evidence-graph-v2.py
+--evidence-graph-local-only completed exit0,1.994s. No restart/retry.
+Fresh fixed output D:/BioLens-Verification-Archive/gnomad-source-id-evidence-graph-v2
+contains incomplete marker29B, completed marker413B, gzip artifact694804B only.
+Total695246B remains below original aggregate4MiB, with failure reserve intact.
+
+Read-only root verifier (new verify-local-identifier-graph.py) completed exit0,
+0.546s: raw stored length/SHA, bounded single-gzip EOF/CRC/no trailing data,
+decoded exact length/SHA, original record census/candidate flags, exact component
+node/edge partition and endpoints, helper pins/budget contract and no-science
+booleans all PASS. It does not independently reproduce the source join algorithm.
+
+Actual records:4151VCF,4151metadata,2504base,344SGDP,278publicanchor;11428
+record nodes plus12460 typed token nodes.19545 edges,4343 evidence components,
+all62 VCFcandidate flags retained.279 SGDProws carry explicit public source labels
+but ONLY278 prior individual anchors are represented: a public label does NOT
+grant additional genotype/materialization permission or choose a donor.
+No canonical donor choice, relatedness closure, cohort seal or fitting accepted.
+
+Stored SHA948c03524abf9a844b62da69cedba7e7ef429ce5fea70ff3c8239936485a6db7
+Decoded7664562B SHA83debec1dab5d41d291743e307c430525a83728bcbe3f09b9ebe96b980d0dcec
+Requested raw source3844560B plus helper44136B, combined3888696B<16MiB.
+Original source/hash guards and output/decoded caps were not changed for this run.
+
+This is real retained metadata/header/panel/anchor evidence reconciliation, not
+synthetic-only evidence. It is NOT biological donor equivalence, technical-library
+duplicate clearance, genotype QC, kinship, accepted allele/build mapping, ancestry
+percentages, calibration validation, native UI or release acceptance. No network,
+new dataset, chain license acceptance, variant read, CAL/TEST fit or new seal.
