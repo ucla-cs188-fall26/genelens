@@ -2,7 +2,8 @@ import {preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import {retainExactSelectionState} from '../shared/selection-state.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 
-export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation}){
+export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation}){
+  const formGeneration=annotationFormIntent.current,formSelection=selectionIntent.capture(),formSession=captureModalSession();
   function selectFeature(f) {
     if (historyIndex !== null) return;
     setSelected(f);
@@ -85,9 +86,10 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     }).catch(() => {});
   }
   async function annotate(p) {
+    const manual=!p,actor=user?.id,workspaceId=work.id,generation=loadGeneration.current;
     try {
       await action("annotation", p || { ...range, label: annotation, color });
-      setAnnotation("");
+      if(manual&&annotationFormIntent.current===formGeneration&&selectionIntent.isCurrent(formSelection)&&isCurrentModalSession(formSession)&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex){annotationFormIntent.current++;setAnnotation("");}
     } catch {}
   }
   return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate};

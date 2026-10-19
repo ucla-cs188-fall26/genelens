@@ -200,7 +200,7 @@ export default function App() {
     [range, rawSetRange] = useState({ start: 0, end: 1 }),
     [editSequence, rawSetEditSequence] = useState(""),
     [annotation, setAnnotation] = useState(""),
-    [color, setColor] = useState("#66dfb1"),
+    [color, rawSetColor] = useState("#66dfb1"),
     [newSequence, setNewSequence] = useState(""),
     [newName, setNewName] = useState("My sequence"),
     [invite, setInvite] = useState(""),
@@ -228,6 +228,9 @@ export default function App() {
     [restorePreview, setRestorePreview] = useState(null),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
+  const annotationFormIntent=useRef(0);
+  const changeAnnotation=event=>{annotationFormIntent.current++;setAnnotation(event.target.value);};
+  const setColor=value=>{annotationFormIntent.current++;rawSetColor(value);};
   const bookmarkNameIntent=useRef(0);
   const changeBookmarkName=event=>{bookmarkNameIntent.current++;setBookmarkName(event.target.value);};
   const [selectionIntent]=useState(()=>{
@@ -486,7 +489,7 @@ export default function App() {
       catch(error){if(workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation)fail(error.message);}
     }else updateView(patch);
   }
-  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation});
+  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation});
   async function focusSceneRecord(feature) {
     const genome=feature.anchor?.assembly||feature.genome||state.genome;
     const chrom=feature.anchor?.contig||feature.chrom||state.chrom;
@@ -1067,7 +1070,7 @@ export default function App() {
                                   end: Number(e.target.value),
                                 }))}
                     onReplacementChange={(e) =>
-                            setEditSequence(e.target.value.toUpperCase())} onAnnotationChange={(e) => setAnnotation(e.target.value)} onColorChange={(e) => setColor(e.target.value)}/>
+                            setEditSequence(e.target.value.toUpperCase())} onAnnotationChange={changeAnnotation} onColorChange={(e) => setColor(e.target.value)}/>
                 ) : null}
               </div>
               <WorkspaceInspector open={propertiesOpen} width={presentation.panelWidths?.inspector} selected={selected} annotationInspection={annotationInspection} isLive={historyIndex===null}
