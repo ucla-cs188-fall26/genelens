@@ -1,0 +1,59 @@
+SOURCE RESEARCH ONLY: overrides proposed chainHEAD timing in preceding resource
+report. No chain/reference/mapping media, APIjobs, processes/tests or commits.
+
+ROOT PERMISSION HOLD
+Do NOT perform even proposed chainHEAD acquisition until applicable licensing
+scope resolved. No chains acquired/bundled and no usernoncommercial status
+assumed. Exact primary licenseURL named by officialdirectory:
+https://genome.ucsc.edu/license/EULA.pdf
+Directory shortquote: "Any other use of UCSC Chain Files requires a commercial
+license, for which users should contact".
+https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/
+Full scope/restrictions read from officialdirectory text, not a claimed complete
+EULAPDF legal review. Userprovided lawfullylicensed chain inputs could later be
+supported without bundling, but rights/provenance still explicit and reviewable.
+
+POTENTIAL OFFICIAL ALTERNATIVES, NOT YET CLEARED SUBSTITUTIONS
+Ensembl documented assemblymap API converts explicit GRCh37/GRCh38 intervals;
+both directions available as assembly arguments, no chainfile bundling needed.
+https://rest.ensembl.org/documentation/info/assembly_map
+General policy says projectgenerated data unrestricted, but expressly retains
+thirdparty constraints. Therefore APIavailability DOES NOT establish that its
+underlying assemblyalignment is independently produced or exempt from UCSC
+chain rights. Need documented origin/specificdatasetterms before choosing it
+as licensealternative, plus immutableversion/responseprovenance and allmapping
+results/reciprocity/strand semantics. No mapping APIrequests made.
+https://jun2026.archive.ensembl.org/info/about/legal/disclaimer.html
+Ensembl reference sequence region endpoint is documented, potentially avoiding
+wholeFASTA transfer. Referenceassembly host/pin and exactsequenceversion must
+still matchboth sourcebuilds and HGDPcallerreference; no callmade.
+https://rest.ensembl.org/documentation/info/sequence_region
+OfficialGRCh37 annotation description explicitly identifies assembly used for
+UCSChg19. This helps provenance but does not certify decoy/patch/allcontigidentity.
+https://grch37.ensembl.org/Homo_sapiens/Info/Annotation
+
+NCBI's own2014 announcement says it generated assemblyalignments for Remap and
+offered them asGFF3, establishing a genuinely distinctproducer route worth
+investigating, NOT a verified currentservice or specificfile/checksum/license.
+https://www.ncbi.nlm.nih.gov/books/NBK431017/pdf/Bookshelf_NBK431017.pdf
+OfficialNCBImoleculardata policy places no NCBIreuse/distributionrestrictions,
+while disclaiming authority over possible submitter IP. Sourceprovenance still
+required; do not relabel any mirrored thirdpartychains publicdomain.
+https://www.ncbi.nlm.nih.gov/home/about/policies/
+Proposed authoritativeassemblyproducts GCF_000001405.25_GRCh37.p13 and
+GCF_000001405.40_GRCh38.p14, using exactNC_chraccessionversion/assemblyreport
+and checksum manifests for primaryautosomes, not filenameguessing. Attempted
+officialFTPdirectory metadata viawebtool returnedinaccessible forboth and
+pub/remap/Homo_sapiens/1.7; no currentalignmentproduct URL/size/checksumverified.
+No fallbackfullgenomedownload or APIjobsubmitted. A futureboundedmetadata-only
+research/acquisition could resolve current NCBI alignmentproduct manifest,
+producer/license and assemblyreport/checksum before anymedia or mapperchange.
+Existing purechainparser cannot parse GFF3; differentadapter would need explicit
+sourceversion and syntheticproof of reciprocalunique/perbaseallelemapping,
+never loosen original23770slots or use rsIDcoordinate substitution.
+
+RECOMMENDATION
+Keep licensedchain route onhold; prioritize primary-originNCBIalignmentmanifest/
+referenceassembly metadata research, with Ensembl as candidate only once its
+alignmentorigin/terms clarified. Neither alternative yet passes permission,
+version or scientificmapping gates. No data/runtime authority granted.

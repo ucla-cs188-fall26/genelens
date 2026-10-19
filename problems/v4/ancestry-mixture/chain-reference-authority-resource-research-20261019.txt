@@ -1,0 +1,112 @@
+Primary documentation/metadata research ONLY. No chain/reference/genotype media
+download, mapping, localprocess, tests or scientific computations performed.
+
+NEW PERMISSION PRECONDITION
+Official UCSC chain directories limit free chain use to noncommercial Independent
+Researchers and Nonprofit Organizations; other use needs a commercial license,
+and redistribution must retain license restrictions. This is not a blanket
+open-data grant. Applicability to BioLens distribution/commercial use remains
+unresolved; no purchase/contact/acceptance of new terms performed.
+https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/
+https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/
+Do not acquire/redistribute chains under an invented permission assumption.
+Independent personal research may fit the documented category, but that is a
+scope determination for root/user, not a scientific pass inferred from HTTP200.
+
+EXACT OFFICIAL RESOURCE NAMES AND CHECKSUM AUTHORITIES
+Forward https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz
+Official MD5 35887f73fe5e2231656504d1f6430900.
+Reverse https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToHg19.over.chain.gz
+Official MD5 ff3031d93792f4cbb86af44055efd903.
+Authoritative small checksum manifests actually read:
+https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/md5sum.txt
+https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/md5sum.txt
+Directory listings show forward222K dated2013-12-31 and reverse1.2M dated
+2013-12-31. These are rounded listing sizes, NOT exact Content-Length/pinned
+transfer counts or inflated sizes/block counts. New2026 chainBridge product is
+listed separately and NOT silently substituted for these declared directions.
+Neither compressed bytes nor inflater/block census was fetched or measured.
+
+Reference products:
+https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.2bit
+official MD5 bcdbfbe9da62f19bee88b74dabef8cd3;
+https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
+official MD5 dcc3ea27079aa6dc3f9deccd7275e0f8.
+Checksum authorities actually read:
+https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/md5sum.txt
+https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/md5sum.txt
+Wholeobjects listed~778M/~797M, not proposed full downloads. Full-fileMD5 does
+NOT authenticate a handful of partialrange bytes; retain this distinction.
+Official chromosome-size checksums in those manifests:
+hg19.chrom.sizes b3b0fcf79b5477ab0b3af02e81eac8dc;
+hg38.chrom.sizes c42e9f75fff906c6a7143cb2fac86602.
+Patchlevel/decoy/alternate contig/referencecoordinate equivalence still requires
+source assembly report/sequence identity, not merely matching build names.
+
+2BIT PRACTICAL RANDOM ACCESS CONTRACT
+Primary binaryformat documentation read:
+https://genome.ucsc.edu/FAQ/FAQformat.html#format7
+Header16B with signature/endian/version/count/reserved; variable sequence-name
+index points to sequence records. Records include length, N/mask block arrays
+and packedDNA with TCAG two-bit encoding, most-significantbasefirst. Correct
+base evidence must honor Nblocks; barepackedDNA can falsely looklikeACGT atN.
+Masking means case, not a different allele. Version/endianness/offset/array
+counts must be bounded and validated before calculated range requests.
+Format random access does NOT establish actual server206/ETag/If-Match support.
+
+Possible sequenceAPI alternative documented, not used:
+https://genome.ucsc.edu/goldenPath/help/api.html
+getData/sequence takes explicit genome/chrom/start/end; use start0based/end
+exclusive interpretation with exact returned length and positive strand.
+Store URL/date/rawresponseSHA and assembly context, but such response pins are
+not proof against a whole2bitMD5 or an immutable reference release. APIproduct
+does not automatically solve versionequivalence/cryptographicrangeproof.
+No sequenceAPIrequests were made in this task. No47k one-base requests planned
+without batching/rate/resource review; never send private userDNA.
+
+SEPARATE NEXT METADATA-ONLY ACQUISITION PLAN -- NOT GO
+Prepare source-only supervisor/client with fixed allowlist and explicit rootGO:
+1. HEAD EXACTtwochainURLs and EXACTtwo2bitURLs above; HEAD twochrom.sizesURLs.
+   Max6requests/no redirects/retries/proxy/auth/requesterpay; do not fall back
+   to GET for HEADunsupported. Record parsedheaders/status/URL only. Require
+   nonnegative exact Content-Length, Content-Encoding absent/identity (or
+   separately reported mismatch), Last-Modified, ETag/Accept-Ranges if present.
+   HEAD metadata existence alone is not range behavior proof.
+2. GET EXACTfoursmallmd5manifestURLs above, body<=64KiB each and<=256KiB
+   combinedheaders+bodies; stricttext/entryambiguitychecks, retain whole manifest
+   rawSHA and exact approved target entries. No automaticdirectory traversal.
+3. GET license/README text only under separately pinned exactURL and<=64KiB;
+   optional EULA PDF<=256KiB must be explicitly predeclared, not automaticlink
+   crawling. Combinedmetadata/rawresponses<=512KiB, output<=1MiBaggregateall
+   markers,30s exactchildsupervisor, fixedfreshDoutput, failedattemptretained.
+   Provider MD5 is integrity/version evidence, not a signature or collision-
+   resistant security guarantee. Record acquired SHA256 upon laterauthorized
+   wholechain download and freeze it before parse; do not invent it now.
+
+PROSPECTIVE FOLLOWING STAGES, EACH NEEDS ITS OWN SOURCE/RESOURCE/GO
+A. Once permission scope and exactlengths reviewed, candidate chainacquisition
+   raw<=4MiB combined, gzipinflated<=16MiB combined, blocks<=100000,30s/freshD.
+   These are candidate bounds, NOT a claim observed products fit. Fail retained
+   on limits; don't raise oldpuremodule limits behind an actual failure. Gzip
+   requires gzipmemberCRC/ISIZE validation and expansion cap, not BGZF BC tags.
+   Separate declaration/resourceversion needed if full resource cannot fit.
+B. 2bit transport pilot HEADpins+ETag/LastModified/If-Match, exact206/Range/
+   ContentLength beforebody, no200body fallback; first16B then boundedindex/
+   sequence-recordmetadata reads with perrequest32KiB/combined<=1MiB until
+   fulltargetbasecostplan reviewed. Requestonlyknownoffsets afterbounds, no
+   whole778M fallback. Pilot does not certify allbases or publishedfullMD5.
+C. Freeze explicit22pairaliases1->chr1,...,22->chr22, with build/reference
+   sourceauthorities and chrsequence lengths checked against chain+2bit records.
+   No chromosomeX/Y/MT/alt equivalence inference. OriginalREF must matchGRCh37
+   and reciprocalmappedhg38REF/complement/swap semantics before acceptedledger.
+   All23770originalrows kept, failed/unverifiedslotsmissing, no replacement.
+D. Coalescedbasebyte requests planned from bothbuilds' original/mappedpositions
+   plus Nblockevidence, completeprovenance perbase. Either explicit provider
+   version-boundpartialresponse evidence accepted after independentreview or
+   additional referenceintegrity source needed; partial2bitbytes cannot be
+   falsely called full-fileMD5verified. No unknownbase used as referenceallele.
+
+All62candidate/QC/fullcrosscohortKING/permissions/newv2seal/TRAIN/CAL/TEST gates
+remain separate. Existing purealgorithms alwaysfailCLIauthority until actual
+accepted inputs+boundedrunners exist; this report does not call them completed
+scientific stages or grant a dataacquisition/paidinfra/credential authority.
