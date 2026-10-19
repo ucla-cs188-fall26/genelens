@@ -1,0 +1,32 @@
+Sequence reference highlight handoff — source-only checkpoint 2026-10-19
+
+Cause: sequence gesture release supplied the legacy {genome,chrom,start,end}
+payload to onReferenceHighlight, while App now requires canonical target.context.
+The App validator correctly rejected it rather than creating an annotation.
+
+Repair: capture sequenceHighlightContext at primary down using canonical
+broadHighlightContext and the actual matching chromosome size, never target's
+fallback picking extent. Capture source start and convert offset to absolute once
+on release. Keep ordinary onReferenceRange's separate legacy payload unchanged.
+An inside-working reference start additionally requires a canonical forward,
+contiguous affine reference map at state.start across the loaded window. Edited
+insertions/deletions that make this ambiguous fail closed through the unchanged
+App validator; outside-start reference-owned drags remain reference-owned.
+Existing gesture owner identity/cancellation now also uses the already supplied
+userId (App -> GenomeScene props -> SceneInteraction); no second owner store.
+
+Files: src/SceneInteraction.jsx, shared/broad-highlight.js,
+tests/reference-highlight-handoff.test.js, this checkpoint.
+Authored tests: three Node cases, zero native cases. Actual mounted R3F controller
+receives native pointer events, then invokes extracted actual App callback into
+prepareBroadHighlight/action and actual model annotation. Cases cover outside
+reference start; pristine inside-to-outside conversion; missing real extent;
+workspace/actor switch; unchanged ordinary reference-range contract; real model
+insertion/deletion crossings rejected, outside-start edited-source drags accepted.
+DNA immutability asserted throughout. Node deadlines are harness deadlock bounds,
+not product latency/performance thresholds. ALL NEW TESTS UNRUN.
+
+Scope limits: no broad LOD/secondary-button gesture changes, no delayed save
+preview, no automatic deferred annotation, no runtime/build/browser execution.
+Ambiguous edited-window cross-domain highlights remain explicitly unavailable,
+not claimed mapped or completed. General account/transport gating is unchanged.

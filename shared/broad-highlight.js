@@ -9,6 +9,19 @@ export function broadHighlightContext(state,chrom,size,workspaceId){
  if(project&&(chrom!==state.chrom||size!==state.sequence.length))return null;
  return {workspaceId,domain:project?'project':'reference',genome:state.genome,chrom,size,...(project?{start:state.start,sequenceRevision:sequenceRevision(state).id,sourceVersion:JSON.stringify(declaredSourceVersion(state))}:{})};
 }
+/** A working-copy offset may escape to reference only with proven affine placement. */
+export function sequenceHighlightContext(state,size,workspaceId,startsInReference){
+ const context=broadHighlightContext(state,state.chrom,size,workspaceId);
+ if(!context||context.domain==='project'||startsInReference)return context;
+ const revision=sequenceRevision(state),reference=revision.reference;
+ if(reference?.domain!=='reference'||reference.assembly!==state.genome||reference.contig!==state.chrom)return null;
+ let position=0;
+ for(const segment of revision.segments){
+  if(segment.orientation==='-'||segment.referenceStart!==state.start+position)return null;
+  position+=segment.length;
+ }
+ return position===state.sequence.length?context:null;
+}
 export function prepareBroadHighlight(target,state,workspaceId,{color,strand='+'}={}){
  const source=target?.context;
  if(!source||source.workspaceId!==workspaceId||source.genome!==state?.genome)throw new Error('The highlight source changed. Draw the region again.');

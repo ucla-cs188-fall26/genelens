@@ -6,6 +6,7 @@ import { coordinateAtLocalX, localXAtCoordinate, sequenceInteractionTarget, sequ
 import {refreshLensProjectionRecipient} from '../shared/lens-anchor-store.js';
 import {pinchContacts,genomicPinchView,chromosomePinchRayCoordinate,withPinchControlCleanup} from '../shared/genomic-pinch.js';
 import {keyboardControlOwnsEvent} from '../shared/keyboard-ownership.js';
+import {sequenceHighlightContext} from '../shared/broad-highlight.js';
 
 // Scalar projected endpoints keep unchanged selection geometry stable across
 // acknowledgments and scientific-result publications without delaying movement.
@@ -15,7 +16,7 @@ function SelectionLine({start,end,bottom=-1.9,top=bottom,lineWidth=3}){
 }
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome, sceneLevel='sequence', readOnly=false, workspaceId, layout, onReferenceHighlight, onReferenceRange, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, chromosomes=[], previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
@@ -24,7 +25,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const refreshSelection=useRef(()=>{});
   const previewRef=useRef(null);
   const setPreview=value=>{previewRef.current=value;setPreviewState(value);};
-  latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, annotationColor, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,sceneLevel,readOnly,workspaceId,onReferenceHighlight, onReferenceRange, chromosomes };
+  latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, annotationColor, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,sceneLevel,readOnly,workspaceId,userId,onReferenceHighlight, onReferenceRange, chromosomes };
   const raycaster = useRef(new THREE.Raycaster());
   const projected = useRef("");
   const projectedPublisher = useRef(null);
@@ -82,7 +83,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const touches=new Map(),cancelledContacts=new Set(),ignoredContacts=new Set();let pinch=null,draining=false,cleaning=false;
     const rememberCancelled=id=>{cancelledContacts.delete(id);cancelledContacts.add(id);while(cancelledContacts.size>32)cancelledContacts.delete(cancelledContacts.values().next().value);};
     const cleanupControl=id=>{const event=new PointerEvent('pointercancel',{pointerId:id,pointerType:'touch',bubbles:true});event.biolensControlCleanup=true;withPinchControlCleanup(controls.current,()=>canvas.dispatchEvent(event));};
-    const ownerKey=()=>{const d=latest.current;return JSON.stringify([d.workspaceId,d.state.genome,d.state.chrom,d.state.start,d.state.sequenceRevision?.id,d.strand]);};
+    const ownerKey=()=>{const d=latest.current;return JSON.stringify([d.workspaceId,d.userId,d.state.genome,d.state.chrom,d.state.start,d.state.sequenceRevision?.id,d.strand]);};
     const block=event=>{event.preventDefault();event.stopImmediatePropagation();};
     function finishPinch(){
       if(!pinch&&!draining)return;
@@ -168,9 +169,13 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }
       const data = latest.current;
       if(active.owner==='selection'&&(active.target.reference||(data.interactionMode==='highlight'&&(active.range.start<0||active.range.end>data.state.sequence.length)))){
-        const callback=data.interactionMode==='highlight'?data.onReferenceHighlight:data.onReferenceRange;
+        if(active.ownerKey!==ownerKey())return;
         setReferenceRange(active.range);
-        callback?.({genome:data.state.genome,chrom:data.state.chrom,start:data.state.start+active.range.start,end:data.state.start+active.range.end});
+        if(data.interactionMode==='highlight'){
+          const context=active.highlightContext;
+          const origin=context?.domain==='project'?0:active.sourceStart;
+          data.onReferenceHighlight?.({context,start:origin+active.range.start,end:origin+active.range.end});
+        }else data.onReferenceRange?.({genome:data.state.genome,chrom:data.state.chrom,start:data.state.start+active.range.start,end:data.state.start+active.range.end});
         return;
       }
       if (active.owner === "handle")data.onRange?.(active.range,true);
@@ -232,7 +237,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         const hit=target(event);
         if(!hit)return;
         const owner=data.interactionMode==="pin"||data.interactionMode==="text"?"pin":"selection";
-        gesture.current={owner,pointerId:event.pointerId,target:hit,pickPlane:hit.pickPlane,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end},initialRange:data.selectedRange?{...data.selectedRange}:null,revision:data.state.sequenceRevision?.id,style:{color:data.annotationColor,width:2}};
+        gesture.current={owner,pointerId:event.pointerId,target:hit,pickPlane:hit.pickPlane,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end},initialRange:data.selectedRange?{...data.selectedRange}:null,revision:data.state.sequenceRevision?.id,style:{color:data.annotationColor,width:2},sourceStart:data.state.start,highlightContext:data.interactionMode==='highlight'?sequenceHighlightContext(data.state,data.state.genome==='custom'?data.state.sequence.length:data.chromosomes.find(chromosome=>chromosome.name===data.state.chrom)?.size,data.workspaceId,hit.reference):null};
         if(owner==="pin") {setPreview(hit);data.onPinPreview?.(hit);}
         else {setDragRange({start:hit.start,end:hit.end});if(!hit.reference&&hit.start>=0&&hit.end<=data.state.sequence.length)data.onRange?.({start:hit.start,end:hit.end},false);}
       }
@@ -353,7 +358,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     return()=>{delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};window.removeEventListener('pointerdown',freshContact,true);for(const type of ['pointermove','pointerup','pointercancel','click'])window.removeEventListener(type,cancelledContactEvent,true);canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
   },[camera,gl,controls]);
   useEffect(()=>{refreshSelection.current();},[view.center,view.span]);
-  useEffect(()=>{cancelGesture.current();setReferenceRange(null);},[interactionMode,enabled,sceneLevel,readOnly,workspaceId,layout,strand,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
+  useEffect(()=>{cancelGesture.current();setReferenceRange(null);},[interactionMode,enabled,sceneLevel,readOnly,workspaceId,userId,layout,strand,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
   useEffect(()=>{
     if(!["pin","text"].includes(interactionMode))return;
     if(!Number.isInteger(previewBoundary)||previewBoundary<0||previewBoundary>state.sequence.length){if(previewRef.current?.source==="numeric")setPreview(null);return;}
