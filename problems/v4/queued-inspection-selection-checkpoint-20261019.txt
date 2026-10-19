@@ -1,0 +1,17 @@
+Queued inspection selection source-context repair, 2026-10-19
+Confirmed transport action queue transformed every legacy selection through later
+working edits, despite explicit immutable inspection context. New model schema
+then rejects changed envelope with unchanged context (or formerly maps wrong DNA).
+Scoped fix src/workspace-transport.js uses canonical inspectionSelectionContext
+validator before bypassing this project-only transform, never trusts a raw flag.
+Contextless local and typed selections retain their existing transform branch.
+New tests/transport-inspection-selection.test.js has 2 authored actual transport
+factory +model +fakeHTTP queue cases: held earlier working edit then foreign
+inspection unchanged, local legacy transformed, malformed context rejected before
+selection HTTP, pending identities released. UNRUN. No runtime/commit by agent.
+Root command: node --test tests/transport-inspection-selection.test.js
+
+Root read exact transport/model/source-context diff and actual mutation route:
+server does not perform a second selection transform. Focused transport suite
+2PASS0FAIL,exit0,88.8358ms. Full integrated suite/native are separate pending
+verification; fake HTTP case is not a claimed end-to-end browser result.

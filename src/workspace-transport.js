@@ -8,6 +8,7 @@ import {splitPresentation} from '../shared/layout-preferences.js';
 import {isSyncPaused} from './sync-pause.js';
 import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
+import {inspectionSelectionContext} from '../shared/selection-source-context.js';
 
 // Pure per-render closure construction. All mutable owners are supplied by App.
 export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace}){
@@ -142,7 +143,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
               (navigationGeneration !== null || !["edit", "load", "restore"].includes(event.type)))
             ? workRef.current.revision : originatingRevision;
           let outgoingPayload = capturedPayload;
-          if (type === "selection" && later.length) {
+          if (type === "selection" && later.length && !inspectionSelectionContext(capturedPayload)) {
             if (capturedPayload.kind === "interval-set") {
               outgoingPayload = { ...capturedPayload, intervals: capturedPayload.intervals.map(interval => {
                 const mapped = transformEdit({ ...interval, sequence: "" }, later);
