@@ -33,7 +33,7 @@ for(const layout of ['Studio','Immersive'])for(const draft of [false,true])test(
   // A panel acknowledgment does not drain the independent automatic-save timer.
   // Keep the failed draft, but establish exhausted recovery before asserting
   // that snapshot-only interactions produce absolutely no document requests.
-  await expect(page.locator('footer.studio-statusbar').getByRole('status')).toHaveText('Automatic save retries exhausted; draft retained. Use Retry sync to try again.',{timeout:15000});
+  await expect(page.locator('footer.studio-statusbar').getByRole('status')).toHaveText('Automatic save retries exhausted; draft retained. Use Retry pending saves to try again.',{timeout:15000});
   expect(failedAttempts).toHaveLength(4);
   const identity=({id,revision,type,payload})=>({id,revision,type,payload});
   for(const attempt of failedAttempts)expect(identity(attempt)).toEqual(identity(failedAttempts[0]));

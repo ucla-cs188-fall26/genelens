@@ -16,3 +16,13 @@ retries and retained exhausted draft appeared in the reported trace, but later
 original successful recovery/fifth-request assertions were not reached in those
 failed attempts. They remain UNVERIFIED until a later actual original-scope run.
 The current immutable full536 census continues without a retry or source change.
+
+Later part19 found the same obsolete sentence in the failed-draft variant of
+v4-run-snapshot-inspection.spec.js. Root read its complete original four-case
+fixture and corrected ONLY that expected footer sentence, retaining timeout15s,
+four identical failed requests, durable draft/selection checks, snapshot geometry,
+no-document-write/no-scientific-request checks and original unchanged-run scope.
+Repository search found no remaining old exhausted-status sentence in e2e/tests.
+The live frozen census retains its original expectation and failure artifacts;
+the later failed-draft snapshot assertions remain unverified in failed attempts.
+A separate original four-case snapshot run is required after the resource hold.
