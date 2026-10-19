@@ -1,15 +1,24 @@
 import {splitPresentation} from '../shared/layout-preferences.js';
 import {localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 
 // Fresh snapshots, existing refs and scheduling owners; no hooks or resources.
 export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail}){
+  const workspaceId=work?.id,actor=user?.id,generation=loadGeneration.current,source=work?.state,revision=work?.revision,headId=work?.events?.at(-1)?.id??null;
+  const viewer=work?.owner!==actor&&work?.roles?.[actor]==='viewer';
+  const expected=source&&{genome:source.genome,chrom:source.chrom,start:source.start,sequence:source.sequence,revision:source.sequenceRevision?.id,sourceVersion:declaredSourceVersion(source)};
+  let flushGeneration=0;
+  const owns=()=>{
+    const current=workRef.current,dna=current?.state;
+    return !!workspaceId&&!!actor&&current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&readCommittedDraftAcceptance()?.historyIndex===historyIndex&&(current.owner!==actor&&current.roles?.[actor]==='viewer')===viewer&&!!expected&&dna?.genome===expected.genome&&dna.chrom===expected.chrom&&dna.start===expected.start&&dna.sequence===expected.sequence&&dna.sequenceRevision?.id===expected.revision&&declaredSourceVersion(dna)===expected.sourceVersion&&Number.isInteger(revision)&&current.revision>=revision&&Array.isArray(current.events)&&(current.events[revision-1]?.id??null)===headId&&!current.events.slice(revision).some(event=>['edit','batch','load','restore'].includes(event.type));
+  };
   const customBounds=view=>{
     const span=Math.max(12,Math.min(4e9,view.span)),padding=Math.min(span,state.sequence.length)/2;
     return {span,center:Math.max(state.start+padding,Math.min(state.start+state.sequence.length-padding,view.center))};
   };
   function updateView(p) {
-    if (historyIndex !== null) return;
+    if (historyIndex !== null||!owns()) return;
     const [local,shared] = splitPresentation(p);
     if (Object.keys(local).length) setPresentation(local);
     p = shared;
@@ -37,14 +46,18 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
     if (!viewFrame.current) viewFrame.current = requestAnimationFrame(() => { viewFrame.current = null; setView(viewRef.current); });
     gestureSamples.current.push({ time: sampleTime, center: v.center, span: v.span, rotation: v.rotation });
     clearTimeout(viewTimer.current);
+    const serial=++flushGeneration;
     const flush = () => {
+      // A canceled timer may already be queued. Never take another owner's
+      // samples or invoke an old closure against its now-current workspace.
+      if(!owns()||serial!==flushGeneration)return;
       const samples = gestureSamples.current;
       gestureSamples.current = [];
       if (samples.length) action("view", { ...v, samples }).catch(() => {});
     };
     // Flush full chunks instead of dropping any samples during long wheel gestures.
     if (gestureSamples.current.length === 256) flush();
-    else viewTimer.current = setTimeout(flush, 350);
+    else {const timer=setTimeout(()=>{if(viewTimer.current!==timer||!owns()||serial!==flushGeneration)return;viewTimer.current=null;flush();},350);viewTimer.current=timer;}
   }
   function zoom(factor, anchorCoordinate) {
     if(!Number.isFinite(anchorCoordinate))anchorCoordinate=localSelectionZoomAnchor(state,range,selected);
@@ -67,12 +80,14 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
                             updateView({ center, camera });
                           }
   function pinchView({span,center}){
+                            if(!owns())return;
                             const size=state.genome==='custom'?state.sequence.length:chromosomes.find(c=>c.name===state.chrom)?.size;
                             const bounded=state.genome==='custom'?([span,center].every(Number.isFinite)?customBounds({span,center}):null):boundGenomicPinchView({span,center},{start:0,end:size||1e12});if(!bounded)return;
                             const next={...bounded,sceneLevel:bounded.span>=5e6?size&&bounded.span>size*1.05?'genome':'chromosome':'sequence'};
                             if(historyIndex!==null)setReplayView({...shownView,...next});else updateView(next);
                           }
   async function pinchChromosome(c,center){
+                            if(!owns())return;
                             if(state.genome==='custom'){
                               if(c.name!==state.chrom||!Number.isFinite(center))return;
                               const next={...customBounds({span:Math.max(12,Math.min(state.sequence.length,100000)),center:state.start+center}),sceneLevel:'sequence'};

@@ -1,0 +1,62 @@
+Camera command ownership source review and scoped repair
+Date:2026-10-19. SOURCE ONLY; no tests/build/browser/server/network or commits.
+Root authorized this isolated repair while frozen610 session93926 runs.
+
+Confirmed causal defect (source evidence, not newly executed reproduction)
+src/workspace-view-commands.js updateView scheduled flush350ms without canonical
+owner checks. flush read and cleared shared gestureSamples.current, then called
+an old action closure with captured view v. src/workspace-transport.js action
+captures workspaceId from workRef.current at INVOCATION, not render construction.
+If A's canceled timer is already queued, A→B same-actor handoff can occur first.
+That callback can steal B's new samples and register A camera against B. Current
+transport owner checks cannot detect this because invocation itself captured B.
+Severity: HIGH wrong-workspace persisted presentation / lost gesture samples;
+no claim of DNA mutation. clearTimeout cannot retract an already queued callback.
+Retained custom replay pinch also lacked exact canonical history revision check.
+
+Repair files
+- src/workspace-view-commands.js
+- tests/workspace-view-commands.test.js
+- this checkpoint
+
+Implementation
+Factory captures rendered canonical WORKING workspace/actor/source, generation,
+role classification and original event prefix. owns rereads canonical workRef,
+statusIdentity, committed history and loadGeneration before setters/consumption.
+Working source identity is distinct from displayed browsingState: a fresh viewer
+can legitimately frame browseB while workingA remains unchanged. Current viewer
+camera path remains local; no extra permission to write was introduced.
+Old editor callback after synthetic viewer-role transition is retired even though
+transport also independently handles current viewer view actions locally.
+Harmless view/head revisions do not invalidate source-compatible camera commands.
+Actual edit/batch/load/restore after captured prefix blocks restored-source ABA.
+Both pinch entries check exact history before live or replay presentation changes.
+
+Each delayed flush captures its timer handle and per-factory schedule serial,
+then checks BOTH plus canonical owner before reading/clearing any shared samples.
+Immediate256-sample flush and trailing350ms policy preserved; no samples dropped
+or threshold/deadline relaxed. RAF remains original coalescing of CURRENT viewRef,
+not captured A payload; no second RAF resource owner/registry introduced.
+
+Fixture migration
+Existing factory tests supplied work={id:'A'} without canonical state/history.
+Render helper now supplies real-shaped work state/revision/events and commits
+the requested history snapshot. Existing12 behavioral assertions preserved.
+
+Seven authored additional cases (19 total in file), all UNRUN
+1 retained timer after A→B cannot take B samples/send old view;
+2 canceled same-owner callback cannot clear/flush current replacement timer;
+3 stale actor/history/navigation/role/source callbacks/timers inert;
+4 old custom replay callback cannot overwrite newer replay; fresh replay works;
+5 ordinary view-only rerender still flushes current gesture;
+6 fresh viewer browsingB with canonical workingA remains local and functional;
+7 restored identical DNA after edit/restore cannot revive old timer.
+Prospective root command: node --test tests/workspace-view-commands.test.js
+
+Scope limits
+No general camera/cross-level/hardware/performance acceptance from source review.
+No new claim about detecting an unobserved live→replay→same-live phase ABA without
+any canonical owner/generation/source/event change. Current exact committed
+history is fenced; workspace/source ABA has explicit generation/prefix proof.
+Native gestures/raycast, timing, ownership races and integrated full suite await
+root execution. Frozen prior captures and authored preparation e2e untouched.
