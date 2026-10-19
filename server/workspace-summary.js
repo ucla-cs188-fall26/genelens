@@ -8,3 +8,6 @@ export function committedWorkspaceMetadata(workspace){
   if(workspace.members!==undefined&&(!Array.isArray(workspace.members)||workspace.members.some(id=>typeof id!=='string')))throw new Error('Invalid committed workspace members.');
   return Object.freeze({summary:Object.freeze(workspaceSummary(workspace)),memberIds:Object.freeze([...(workspace.members||[])]),sequenceLength:typeof workspace.state?.sequence==='string'?workspace.state.sequence.length:0});
 }
+export function publicWorkspaceMembers(workspace,getUser,publicUser){
+  return workspace.members.map(getUser).filter(Boolean).map(publicUser);
+}

@@ -1,0 +1,83 @@
+Durable workspace backend adapters — SEMANTIC source freeze, UNEXECUTED
+
+Root approval received after full read of durable-workspace-adapter-integration-
+plan-20261019.txt: implement sections1–5 and actual HTTP/ws regression source in7.
+Missing current user profiles are omitted from public member projections; no
+invented identities/private fields. Descriptor member IDs authorize and summary
+member count remains canonical. Backend agent did NOT implement section6/client.
+Keeper separately owns approved client integration; no client files edited here.
+This work changes durability/security/availability behavior beyond original
+behavior-preserving refactor; do not attribute it to mechanical extraction.
+
+Production files
+server/store.js: committed APIs bound to SAME canonical persistence instance.
+server/workspace-summary.js: canonical missing-safe public member projection.
+server/workspace-durable-reads.js NEW: one request-bound authority/observation
+service, descriptor-only collection list, detail503 and supplemental original-
+status error committed-or-omit, HTTP abort cleanup. Session(req) current token/
+actor plus live and committed membership rechecked before/after cold await AND
+again synchronously immediately before detail/error DTO send. No live fallback,
+save, full-head cache or new mutation owner.
+server/workspace-document-routes.js: committed list/detail; both import-race
+errors; missing-safe join packet public members. ACK capture/save order unchanged.
+server/workspace-mutation-routes.js: six event/undo supplement branches and one
+conflict review branch through durable service. Nine total error paths migrated.
+server/workspace-socket.js NEW: raw error/close/abort guards before cold read,
+deferred upgrade, session/membership/descriptor/readable/writable guards before
+handoff, single peer registration and committed sync then presence. Original50ms
+cursor throttle retained with LATEST committed sequenceLength; no full read per
+cursor. Handshake unavailable503, no sync/peer; original heartbeat remains index.
+server/index.js: shared summary/member projection, one service construction and
+explicit installer dependencies at same route/upgrade registration positions.
+
+Authored dedicated regression source (14 cases, all UNRUN)
+tests/workspace-durable-adapters.test.js:8 actual loopback HTTP/ws/temp-writer
+cases: saved list/detail/error bytes; missing user/public secrecy/count; failed
+first persisted scope/list absence/503; token change during cold read; saved sync
+and latest persisted cursor bounds; close+revocation before peer; actual failed
+conflict save GET/error/sync remain open, disk reload open, exact retry once;
+HTTP abort/admission cleanup; raw503; live-only and revoked membership gates.
+tests/workspace-durable-final-send.test.js:6 queued-microtask authority/descriptor
+changes after observation resolution, before detail/error send; no supplemental
+DTO leaks, original409 preserved, listeners removed.
+
+Faithful existing harness migrations (assertions retained)
+tests/workspace-document-routes.test.js: injected recorder durable service stub;
+actual durability is the network/temp-writer suite, not claimed for that stub.
+tests/workspace-mutation-routes.test.js: canonical store import source assertion
+includes original bindings plus new same-instance committed exports.
+tests/workspace-ack-history-prefix.test.js: actual data(w) body environment binds
+canonical publicWorkspaceMembers, all original prefix/history assertions retained.
+
+Root review followup addressed: final response guard is after httpObservation
+promise continuation, not merely inside observe. Six tests queue actual mutations
+from public projection to cross exactly that boundary. Socket similarly rechecks
+after cold await and in upgrade callback. No product deadline/attempt/throttle,
+workload/scientific assertion or original status relaxed.
+
+Required root verification
+Run both new files plus document/mutation/conflict-durability/ACK-prefix/history/
+auth cookie/server/committed-read/lease suites; then full Node/build. Current
+immutable native baseline and audit must remain isolated and authoritative.
+Native frontend retry/journal/draft tests depend on keeper's separate freeze.
+These authored cases are not exhaustive resource/GPU/scientific acceptance.
+No tests/build/server/browser/network/scientific execution or commits performed.
+User PNGs, original capture evidence and unrelated dirty files untouched.
+
+ROOT actual verification after freeze (supersedes UNRUN for named Node tests):
+Initial11-file focused run68PASS0FAIL0skip/cancel/todo,5433.9291ms,exit0.
+Root then added explicit conflictId guard to generic supplemental error lookup
+and one ID-less legacy-conflict regression (workspace contents retained; no
+invented separate conflict). Same11-file rerun69PASS0FAIL0skip/cancel/todo,
+5443.5109ms,exit0. Dedicated new cases now15, not14.
+Command: node --test tests/workspace-durable-adapters.test.js
+tests/workspace-durable-final-send.test.js tests/workspace-document-routes.test.js
+tests/workspace-mutation-routes.test.js tests/workspace-ack-history-prefix.test.js
+tests/conflict-resolution-durability.test.js tests/workspace-ack-prefix.test.js
+tests/workspace-committed-read.test.js tests/workspace-read-leases.test.js
+tests/server.test.js tests/auth-http-cookie-controller.test.js
+
+Still NOT exhaustive: actual apply-reviewed/partialbatch HTTP, all9 supplemental
+branches individually, raw error/close timings at each handshake stage, kernel
+read disconnect, upgrade callback descriptor race, archive/RSS, client journal,
+full integrated Node/build and native input/resource/scientific release gates.

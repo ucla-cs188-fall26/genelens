@@ -30,3 +30,6 @@ const persistence = createWorkspacePersistence({
 });
 export const save = persistence.save;
 export const transactAuth = persistence.transactAuth;
+export const getCommittedDescriptor=persistence.getCommittedDescriptor;
+export const listCommittedDescriptors=persistence.listCommittedDescriptors;
+export const readCommittedWorkspace=persistence.readCommittedWorkspace;

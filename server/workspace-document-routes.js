@@ -6,15 +6,11 @@ import {archiveWorkspaceProjection} from '../shared/archive-catalog.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
 import {archiveSupplement} from '../shared/archive-format.js';
 import {captureWorkspaceAck} from './workspace-ack.js';
+import {publicWorkspaceMembers} from './workspace-summary.js';
 
-export function installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,newWorkspace,summary,data,publicUser,broadcast,getDatabase}){
+export function installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,newWorkspace,summary,data,publicUser,broadcast,getDatabase,durableReads}){
 app.get("/api/workspaces", authorize, (req, res) =>
-  res.json(
-    Object.values(getDatabase().workspaces)
-      .filter((w) => w.members.includes(req.auth.userId))
-      .map(summary)
-      .sort((a, b) => b.updatedAt - a.updatedAt),
-  ),
+  res.json(durableReads.list(req)),
 );
 app.post("/api/workspaces", authorize, async (req, res) => {
   const name =
@@ -27,7 +23,7 @@ app.post("/api/workspaces", authorize, async (req, res) => {
   res.status(201).json(ack);
 });
 app.get("/api/workspaces/:id", authorize, (req, res) =>
-  res.json(data(workspace(req))),
+  durableReads.detail(req,res),
 );
 app.post("/api/workspaces/:id/invite", authorize, async (req, res) => {
   const w = workspace(req);
@@ -50,7 +46,7 @@ app.post("/api/join", authorize, limited, async (req, res) => {
       .status(404)
       .json({ error: "Invitation is invalid or was replaced." });
   if (!w.members.includes(req.auth.userId)) { w.members.push(req.auth.userId); w.roles = { ...(w.roles || {}), [req.auth.userId]: w.inviteRole || "editor" }; }
-  const ack=captureWorkspaceAck(w,data),members=structuredClone(w.members.map(id=>publicUser(getDatabase().users[id])));
+  const ack=captureWorkspaceAck(w,data),members=structuredClone(publicWorkspaceMembers(w,id=>getDatabase().users[id],publicUser));
   await save({ workspaceIds: [w.id] });
   broadcast(w.id, {
     type: "members",
@@ -60,13 +56,13 @@ app.post("/api/join", authorize, limited, async (req, res) => {
 });
 }
 
-export function installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks}){
+export function installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads}){
 app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   const w = workspace(req);
-  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Workspace changed. Preview this import again.", workspace: data(w) });
+  if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Workspace changed. Preview this import again."):res.status(409).json({ error: "Workspace changed. Preview this import again." });
   const prepared = await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId:crypto.randomUUID()});
   if(workspace(req)!==w)throw Object.assign(new Error('Workspace changed while validating import.'),{status:409});
-  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Workspace changed while validating the import. Preview it again.", workspace: data(w) });
+  if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Workspace changed while validating the import. Preview it again."):res.status(409).json({ error: "Workspace changed while validating the import. Preview it again." });
   const event = { id: crypto.randomUUID(), type: "batch", payload: {actions:prepared.tracks.map(track=>({type:'track',payload:track}))}, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
   event.inverse = inverseAction(w.state,event);
   w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;

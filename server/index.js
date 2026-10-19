@@ -18,7 +18,10 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
-import { db, init, save, transactAuth, indexWorkspaceHistory } from "./store.js";
+import { db, init, save, transactAuth, indexWorkspaceHistory,getCommittedDescriptor,listCommittedDescriptors,readCommittedWorkspace } from "./store.js";
+import {workspaceSummary,publicWorkspaceMembers} from './workspace-summary.js';
+import {createWorkspaceDurableReads} from './workspace-durable-reads.js';
+import {installWorkspaceSocket} from './workspace-socket.js';
 import {createAuthSessionService} from './auth-session-service.js';
 import {
   organisms,
@@ -198,14 +201,7 @@ function newWorkspace(u, name = "Untitled genome") {
   return w;
 }
 function summary(w) {
-  return {
-    id: w.id,
-    name: w.state.name,
-    revision: w.revision,
-    updatedAt: w.updatedAt,
-    owner: w.owner,
-    members: w.members.length,
-  };
+  return workspaceSummary(w);
 }
 function data(w) {
   // Own-prefix ACKs are captured before the writer's save callback. Keep their
@@ -214,13 +210,14 @@ function data(w) {
   return {
     ...w,
     invite: undefined,
-    members: w.members.map((id) => publicUser(db.users[id])),
+    members: publicWorkspaceMembers(w,id=>db.users[id],publicUser),
   };
 }
 app.get("/api/health", (req, res) => res.json({ status: "ok", cache: stats }));
 const authSessions=createAuthSessionService({transactAuth});
 installAuthRoutes(app,{limited,session,publicUser,issueSession,getDatabase:()=>db,bcrypt,peers,authSessions});
-installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,newWorkspace,summary,data,publicUser,broadcast,getDatabase:()=>db});
+const durableReads=createWorkspaceDurableReads({session,getDatabase:()=>db,getDescriptor:getCommittedDescriptor,listDescriptors:listCommittedDescriptors,readWorkspace:readCommittedWorkspace,data});
+installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,newWorkspace,summary,data,publicUser,broadcast,getDatabase:()=>db,durableReads});
 function broadcast(id, message) {
   for (const p of peers.values())
     if (p.workspaceId === id && p.socket.readyState === WebSocket.OPEN)
@@ -235,10 +232,10 @@ function presence(id) {
       cursor: p.cursor,
     }));
 }
-installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration});
-installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks});
+installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration,durableReads});
+installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks,durableReads});
 installWorkspaceResearchRoutes(app,{authorize,limited,workspace,cancelResearch,dispatchComputation,save,runResearch});
-installWorkspaceConflictRoutes(app,{authorize,workspace,save,data,broadcast});
+installWorkspaceConflictRoutes(app,{authorize,workspace,save,data,broadcast,durableReads});
 app.get("/api/organisms", (req, res) => res.json(organisms));
 const automaticPolicyService=createAutomaticPolicyService({getUser:id=>db.users[id],config:alphaFoldConfig,submitAlphaFold:submitAlphaFoldJob,validateTraining,validateGeneration,persist:id=>save({workspaceIds:[id]}),
   submitProtein:(w,body,userId,persist)=>{
@@ -282,65 +279,7 @@ app.get('/api/ancestry/classifier', authorize, async (req,res) => {
   try { res.json(await ancestryClassifierMetadata()); }
   catch { res.status(503).json({status:'unavailable',message:'The validated local ancestry classifier bundle is unavailable. No ancestry estimate was made.'}); }
 });
-server.on("upgrade", (req, socket, head) => {
-  const s = session(req);
-  let url;
-  try {
-    url = new URL(req.url, "http://localhost");
-  } catch {
-    socket.destroy();
-    return;
-  }
-  const w = db.workspaces[url.searchParams.get("workspace")];
-  if (
-    url.pathname !== "/socket" ||
-    !allowedOrigin(req.headers.origin) ||
-    !s ||
-    !w?.members.includes(s.userId)
-  ) {
-    socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
-    socket.destroy();
-    return;
-  }
-  wss.handleUpgrade(req, socket, head, (ws) => {
-    const id = crypto.randomUUID(),
-      peer = {
-        id,
-        socket: ws,
-        userId: s.userId,
-        token: s.token,
-        workspaceId: w.id,
-        cursor: null,
-        alive: true,
-      };
-    peers.set(id, peer);
-    ws.send(JSON.stringify({ type: "sync", workspace: data(w) }));
-    broadcast(w.id, { type: "presence", peers: presence(w.id) });
-    ws.on("pong", () => (peer.alive = true));
-    let lastCursor = 0;
-    ws.on("message", (raw) => {
-      try {
-        const m = JSON.parse(raw);
-        if (m.type === "cursor" && Date.now() - lastCursor > 50) {
-          lastCursor = Date.now();
-          const pos = Number(m.position);
-          if (
-            Number.isFinite(pos) &&
-            pos >= 0 &&
-            pos <= w.state.sequence.length
-          ) {
-            peer.cursor = pos;
-            broadcast(w.id, { type: "presence", peers: presence(w.id) });
-          }
-        }
-      } catch {}
-    });
-    ws.on("close", () => {
-      peers.delete(id);
-      broadcast(w.id, { type: "presence", peers: presence(w.id) });
-    });
-  });
-});
+installWorkspaceSocket(server,{wss,session,getDatabase:()=>db,getDescriptor:getCommittedDescriptor,durableReads,allowedOrigin,peers,broadcast,presence,randomUUID:()=>crypto.randomUUID()});
 const heartbeat = setInterval(() => {
   for (const p of peers.values()) {
     if (

@@ -4,7 +4,8 @@ import {trackSettings} from './track-settings.js';
 import {evidenceSourceIdentity,sameEvidenceSource} from '../shared/evidence-source-identity.js';
 import {captureWorkspaceAck,captureEventAck} from './workspace-ack.js';
 
-export function installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration}){
+export function installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration,durableReads}){
+const savedError=(req,res,status,message,options)=>durableReads?durableReads.error(req,res,status,message,options):res.status(status).json({error:message});
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
@@ -85,25 +86,22 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
           parentRevision: revision, currentRevision: w.revision, type, payload: p, reason: e.message, time: Date.now(), status: "open" };
         w.conflicts = [...(w.conflicts || []), conflict].slice(-200);
         await save({ workspaceIds: [w.id] });
-        return res.status(409).json({ error: e.message, conflict, workspace: data(w) });
+        return savedError(req,res,409,e.message,{conflictId:conflict.id});
       }
     } else if (type === "annotation") {
-      if (p.anchor?.domain !== 'reference' && later.some(event => ["edit", "batch", "load", "restore"].includes(event.type))) return res.status(409).json({ error: "Sequence changed while placing this annotation. The preview must be reviewed at the current revision.", workspace: data(w) });
+      if (p.anchor?.domain !== 'reference' && later.some(event => ["edit", "batch", "load", "restore"].includes(event.type))) return savedError(req,res,409,"Sequence changed while placing this annotation. The preview must be reviewed at the current revision.");
     } else if (
       ["load", "restore", "removeAnnotation", "updateAnnotation", "restoreAnnotation", "analysis", "track"].includes(
         type,
       )
     )
-      return res.status(409).json({
-        error: "Workspace changed. Review the latest revision and retry.",
-        workspace: data(w),
-      });
+      return savedError(req,res,409,"Workspace changed. Review the latest revision and retry.");
   }
   if (type === "load") {
     const bundledDemo=p.demonstration===true;
     if(bundledDemo){
       const trusted=await demonstration();
-      if(w.revision!==revision)return res.status(409).json({error:'Workspace changed while loading the demonstration. Retry.',workspace:data(w)});
+      if(w.revision!==revision)return savedError(req,res,409,'Workspace changed while loading the demonstration. Retry.');
       p={...trusted,manifest:{...trusted.sourceManifest,organism:trusted.organism||'Synthetic example',assemblyName:trusted.assemblyName||'Custom',representation:trusted.representation,sourceStatus:trusted.sourceStatus}};
     }
     if (
@@ -128,10 +126,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
         tracks: false,
       });
       if (w.revision !== revision)
-        return res.status(409).json({
-          error: "Workspace changed while loading. Retry.",
-          workspace: data(w),
-        });
+        return savedError(req,res,409,"Workspace changed while loading. Retry.");
       p = { ...trusted, ...(p.view ? { view: p.view } : {}) };
     } else if(!bundledDemo) {
       if (p.genome !== "custom") throw new Error("Imported or simulated DNA must use a custom sequence identity.");
@@ -174,11 +169,11 @@ app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
     const ack=captureEventAck(w,event,false,data),packet={type:'event',event:structuredClone(event),revision:event.revision};
     await save({ workspaceIds: [w.id] }); broadcast(w.id,packet);
     res.json(ack);
-  } catch (error) { res.status(409).json({ error: error.message, workspace: data(w) }); }
+  } catch (error) { return savedError(req,res,409,error.message); }
 });
 }
 
-export function installWorkspaceConflictRoutes(app,{authorize,workspace,save,data,broadcast}){
+export function installWorkspaceConflictRoutes(app,{authorize,workspace,save,data,broadcast,durableReads}){
 app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (req, res) => {
   const w = workspace(req), conflict = w.conflicts?.find(c => c.id === req.params.conflictId);
   if (!conflict) throw new Error("Conflict is unavailable or already resolved.");
@@ -197,7 +192,7 @@ app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (
     for(const packet of packets)broadcast(w.id,packet);
     return res.json(ack);
   }
-  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Project changed. Review the conflict again.", workspace: data(w) });
+  if (req.body.revision !== w.revision) return durableReads?durableReads.error(req,res,409,"Project changed. Review the conflict again."):res.status(409).json({ error: "Project changed. Review the conflict again." });
   let nextState=structuredClone(w.state);const events=[];
   if (req.body.resolution === "apply-reviewed") {
     const p = reviewed;
