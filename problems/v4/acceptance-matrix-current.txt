@@ -25,7 +25,14 @@ commits c82ec32/6c12599/6bd3475/bd3fbbc/61e07c4; later115febc fixes note-help
 occlusion and43f72dc extracts HTTP policy. Root focused groups17,50,19 PASS;
 the50 group first failed one premature timer-invocation fixture, then corrected
 and reran; both outcomes recorded. Pure synthetic projection6/sidecar12 PASS.
-Full integrated Node/build and native preparation16+metadata2 remain UNRUN.
+Successor c275bf4 full integrated Node2045PASS0FAIL0skip/cancel/todo and
+clean-source build2484modules9.95s PASS. Original full1 fixture failure and
+subsequent correction/rerun remain preserved. Fresh actual browser discovery
+628cases157files; immutable28-partition capture full-c275bf4-v1 prepared with
+2259source/17compiled pins and independent preflight PASS. Separate Prepared GO
+session78125 revalidating before launch; no native result claimed yet. See
+c275bf4-node-build-checkpoint-20261019.txt. Later motif-batch/codec designs are
+not implementations and cannot borrow this runtime's verification.
 Source commits and revision18 UI contract are not acceptance evidence. Follow
 camera-metadata-successor-verification-plan-20261019.txt after original terminal
 cleanup/integrity; do not mix results from old and successor source snapshots.
