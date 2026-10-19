@@ -13,7 +13,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 ARCHIVE=pathlib.Path('D:/BioLens-Verification-Archive')
 OUTPUT=ARCHIVE/'ancestry-mixture-cohort-seal-root-plan-v1.json'
 FAILURE=ARCHIVE/'ancestry-mixture-cohort-seal-plan-rejected-v1.json'
-INDEPENDENT_PROOF_SHA256=None  # Root must pin a separately accepted actual proof.
+INDEPENDENT_PROOF_SHA256='1ec2fdf3eee95b5afba6a2ece1bd720e37dbad02263c360814ed97710dcdf3d2'
 PROOF_ROOT_PLAN_SHA256='322bce31daa8f942f778fe8253cdd17a63a7877eb0011f212e1721a68c6bcb4c'
 FILE_SHA256={
  'qcReport':'e5129268b275f184f6bad3d3e65fce46322e31ca4ab3095c38f0684c031f514a',

@@ -1,0 +1,26 @@
+One actual independent QC proof under prospective bf2f810 authority, with
+unchanged pinned producers, executed in session23480 and terminated0. Root's
+outer Stopwatch observed12.2177112 seconds through process completion; worker
+reports11.772525999986101s. Thus acceptance does not rely on its pre-fsync
+elapsed field alone (the known pinned producer deadline gap is retained).
+No browser/build/benchmark ran concurrently; archive six-case run and all six
+full-CRC audits were terminal before launch. No retry/resume occurred.
+
+Root fully read and independently SHA256-hashed the exact exclusive output:
+D:/BioLens-Verification-Archive/ancestry-mixture-q1-qc-independent-verification-v1.json
+1ec2fdf3eee95b5afba6a2ece1bd720e37dbad02263c360814ed97710dcdf3d2
+The proof checks all3868371 canonical pairs,2782samples,23770markers, all source
+components/retention/exclusions, original metadata-derived bridges, literal
+call counts and accepted binary identity. Component digest:
+c19bfed1e6bcbd28c1b429ffb2273a20d5b52f0b961bff1f1eb80592f74041c3
+Original root/source/matrix/acceptance/binary lineage matches the reviewed plan.
+This is not independent genotype truth, KING coefficient recomputation,
+ancestry accuracy or fit approval. fitApproved remains false.
+
+Root read the complete prospective metadata-only cohort plan author and
+existing seal runner/helper; pure metadata-author fixtures5/5 passed0.042s.
+Root now pins this actual accepted proof in that author. This approves ONE
+metadata-author invocation only (32MiB reads/8MB individual/2MB exclusive output,
+one300s copied-environment child/six threads1). No cohort seal or fit is
+authorized until root separately inspects and anchors its resulting plan.
+Original five bases/whole components/70-15-15 seed/10-3-3 stay unchanged.

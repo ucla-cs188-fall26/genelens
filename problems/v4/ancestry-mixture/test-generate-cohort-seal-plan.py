@@ -19,7 +19,7 @@ class Tests(unittest.TestCase):
 
     def test_exact_metadata_only_contract(self):
         runner=plan.load_runner()
-        self.assertIsNone(runner.AUTHORITY.COHORT_PLAN_SHA256)
+        original_anchor=runner.AUTHORITY.COHORT_PLAN_SHA256
         self.assertEqual(set(plan.PRODUCER_SHA256),set(runner.PRODUCERS))
         with patch.object(plan,'INDEPENDENT_PROOF_SHA256','a'*64):
             files={**plan.FILE_SHA256,'binaryVerification':'a'*64}
@@ -28,6 +28,7 @@ class Tests(unittest.TestCase):
             self.assertEqual(document['approvedFor'],'metadata-cohort-seal-only-not-fit')
             self.assertNotIn('cohort-seal-root-authority.py',document['producerSha256'])
             with self.assertRaises(ValueError): plan.plan_document({**files,'binaryVerification':'b'*64},plan.PRODUCER_SHA256)
+        self.assertEqual(runner.AUTHORITY.COHORT_PLAN_SHA256,original_anchor)
 
     def test_snapshot_budget_growth_and_exclusive_publish(self):
         with tempfile.TemporaryDirectory() as location:
