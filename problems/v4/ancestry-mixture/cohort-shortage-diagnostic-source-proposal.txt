@@ -1,0 +1,45 @@
+Failed cohort seal: bounded metadata diagnostic proposal
+
+Draft source and pure fixtures only. DIAGNOSTIC_APPROVAL remains None; worker
+and CLI refuse before filesystem IO, loader, child spawn or output. Root must
+read/freeze source, explicitly approve this diagnostic-only stage and issue GO
+before any real execution. No actual metadata diagnostic was run in this work.
+
+Fixed original failed tree must contain exactly stage-start.json and
+seal-rejected.json, with root-provided respective hashes
+ea40eca1db9ab864e281d5ca2bcb2f24459f139f8a44eb0c682d7ed0297f7307 and
+229e086538053e4bf48ec6f28681b4241c909d8b8621e4598e1ad3d1dbf06e26.
+There must be no accepted seal. Original full QC, acceptance, independent QC
+proof, sample metadata, approved protocol and failed cohort plan are fixed by
+explicit SHA256; original pure cohort/protocol sources are pinned too.
+
+One child, hard30s including final durable output, six copied-environment thread
+settings1, maximum16MiB total conservatively charged snapshot metadata reads,
+8MB individual metadata, exclusive/fsynced diagnostic and rejection files capped
+at2MB each. No matrix, marker, NumPy, genotype, panel, frequency, ancestry fit,
+CAL or TEST access. Failure/timeout preserves partial evidence and records an
+explicit rejection; a diagnostic can never constitute an accepted cohort seal.
+
+The pure diagnostic reproduces the exact original assignment, including its
+seed20261013 whole-component hashed order, original population weights,
+70/15/15 normalized costs, TRAIN/CAL/TEST tie order and lexicographically smallest
+eligible representative. Only the terminal minimum-count behavior differs:
+instead of issuing a seal or raising without counts, it reports the original
+assignment as diagnosticOnly=True, acceptedSeal=False, assignmentChanged=False,
+with original five-basis counts and shortfalls against unmodified10/3/3.
+No rerun, reallocation, quota adjustment, threshold relaxation, model selection
+or TEST borrowing occurs. TRAIN stage authority stays None.
+
+Output reports per-basis original and retained individuals, eligible-bearing
+components and selected representatives; all America-metadata SGDP individuals,
+population counts before/after QC and exact original exclusion records; Native-
+bearing component complete membership including excluded/background bridges,
+original assigned partition and selected representative/basis. This label means
+modern SGDP America geography only, never pure/ancient/tribal ancestry.
+
+Five pure tests passed0.022s: exact assignment parity with accepted synthetic
+original helper; failed Native minimum diagnostics without redistribution;
+excluded-background bridge and original exclusion record preservation; unset
+approval refusing before IO/load/spawn; conservative byte reservation/growth
+rejection, exclusive publication and copied30s/six-thread child configuration.
+No actual failed-stage artifact or scientific data was opened by these tests.

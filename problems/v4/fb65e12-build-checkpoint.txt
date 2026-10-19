@@ -1,0 +1,23 @@
+Frozen runtime fb65e12 production validation checkpoint, 2026-10-18
+
+After the native file-input clear follow-up was included, root session66274
+ran full npm test, then built only on its exit0. Entire command terminal0.
+The final combined output was truncated around the Node summary; root does
+not manufacture a new exact count/time from that truncation. The immediately
+preceding pre-clear full1183/1183 PASS34569.7602ms is separately retained.
+Current complete npm test success is established by the gated command exit,
+not an assertion that its exact timing/count was independently recovered.
+
+Matching production build12.58s:
+index-Die-LOHg.js856405B
+GenomeScene-BilEXgeV.js1041229B
+import-worker-CXdI3Ih_.js119470B
+index-DIz6F1Aq.css66015B
+
+No browser acceptance, native latency gain or resolution of either original
+large archive timeout is inferred. A fresh frozen six-case successor is
+authorized with original assertions/deadlines/retries0/traceON/default ACK,
+all8diagnostics OFF and functional SwiftShader. Separate current full536-case
+census, original nine corrected fixtures and scientific accuracy gates remain
+open. The current ancestry cohort seal was rejected; independent QC passed,
+but no TRAIN/model/CAL/TEST run is authorized.
