@@ -5,6 +5,33 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+2026-10-18 frozen fb65e12: original six tutorial/archive browser cases all PASS,
+one attempt each, unchanged assertions/deadlines/default ACK/SwiftShader,
+all8diagnostics OFF/traceON/retries0. Both full physical archive paths now pass
+in76200/66371ms (original180000ms deadlines), preserving exact downloaded input,
+two3000-residue observations and all23770 public genotype calls. Owner exact6
+report audit and full6ZIP871-entry CRC pass; root inspected receipt, not a second
+full CRC pass. See fb65e12-tutorial-archive-checkpoint.txt. Earlier failed captures
+remain retained. Current whole536/127 census is prospectively approved and its
+single orchestrator23633 is LIVE; no full-green or completion claim yet.
+
+Full independent Q1 QC closure actually PASSED (root observed terminal0 within
+12.2177112s), all2782/23770/3868371 scope, proofSHA1ec2fdf3...dcdf3d2. This does
+not recompute KING coefficients or establish genotype/ancestry accuracy. The
+subsequent original metadata cohort seal actually REJECTED: Native modern
+SGDP-America fixed assignment10TRAIN/9CAL/1TEST, below TEST minimum3. Diagnostic
+SHA2ad6ea35...139c1317 confirms22original/21retained/20eligible components and
+original population-weighted tie allocation, not lost TEST genotypes. No donor
+transfer, seed/threshold/basis change, retry, fitting or CAL/TEST evaluation.
+See ancestry-mixture/cohort-shortage-actual-root-checkpoint-20261018.txt.
+
+One bounded official gnomAD sample-metadata acquisition completed,3409856B raw,
+11716888B inflated, with preserved SHA/header/schema. Its nested metadata fields
+do not match initial flat-field expectations; explicit missing-fields results
+are not zero available Native donors. Read-only schema adaptation/research is
+ongoing; no expanded genotype/callability/alias/relatedness QC or model acceptance.
+All Native percentage/scientific/device/AF3/participant gates remain open.
+
 2026-10-18 runtime a210787: personalized skill/task tutorial is implemented,
 manual Help/command-palette entry, nonmodal/collapsible, previewed local-only
 setup, account/device choices, pointer/composition barriers and retained draft
