@@ -1,0 +1,31 @@
+Stage 3B TutorialWindow and WorkspaceModebar extraction — source ready
+
+Root released production edits after actual immutable28-case LAUNCH. Only guide
+and modebar App JSX/imports extracted; inspector/producer fixes remain separately
+owned. Parent tutorial mount condition, state and focus request remain in App.
+Child AdaptiveTutorial key=userId and hidden-not-unmounted content remain intact,
+as do modal inert/aria-hidden, header selector and current layout/apply callbacks.
+Modebar retains div/span/nav/span ancestry, nav-item keys and original focus
+handler geometry using NAV.parentElement. Both stay under original arrangement
+provider and root capture event ancestry. No hooks, wrappers, refs or controllers
+introduced; no memoization/lazy loading or callback timing changes.
+
+New tests transform actual production modules with only React import resolution
+and leaf guide/icon substitutions. Cover tutorial DOM/props/keys/callback identity,
+collapsed/modal states, modebar DOM/keys/labels/callback IDs and actual focus-scroll
+handler signed overflow branches. App wiring/source assertions cover original
+conditional mount/focus selector and relative placement. These are not mounted
+focus/browser tests. No tests/build/browser execution performed by agent.
+
+Root must review exact extraction and run focused tests after capture terminal,
+then full Node/build and relevant both-layout tutorial/panel navigation browser
+coverage on the new build. Concurrent immutable28 capture predates this source.
+Stage 3 remains incomplete; substantial remaining boundaries are enumerated in
+full-refactor-stage3b-completion-plan-20261019.txt. Stage 4 remains source-map only.
+
+Root follow-up: complete module/test/App diff read and independent Sol source
+review found no concrete extraction regression. Actual
+node --test tests/workspace-guide-modebar-boundaries.test.js
+TERMINAL0,4PASS/0fail/skip/cancel,total135.8539ms. Root staged only the3 mechanical
+App hunks; inspector semantic changes remain unstaged. Full Node/build and native
+proof on this new extraction remain pending; older frozen28 does not cover it.

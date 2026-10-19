@@ -91,7 +91,8 @@ import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
-import AdaptiveTutorial from './AdaptiveTutorial.jsx';
+import TutorialWindow from './TutorialWindow.jsx';
+import WorkspaceModebar from './WorkspaceModebar.jsx';
 import './tutorial.css';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
@@ -1658,22 +1659,7 @@ export default function App() {
           </button>
         </div>
       </header>
-      <div className="studio-modebar">
-        <span className="studio-session-label"><Dna size={13} /> Genome Studio</span>
-        <nav className="studio-workspaces" aria-label="Workspace modes" onFocusCapture={event=>{
-          const button=event.target.closest('button'),strip=event.currentTarget.parentElement;
-          if(!button)return;
-          const target=button.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
-          if(target.left<bounds.left)strip.scrollLeft+=target.left-bounds.left;
-          else if(target.right>bounds.right)strip.scrollLeft+=target.right-bounds.right;
-        }}>
-          {nav.map(([id, Icon, label]) => <button key={id} aria-label={label}
-            className={shownPanel === id ? "active" : ""} onClick={() => activatePanel(id)}>
-            <Icon size={13} /><span>{{ explore: "Layout", edit: "Sequence", analysis: "Design", training: "Training", alphafold: "AlphaFold", research: "Research", history: "History" }[id]}</span>
-          </button>)}
-        </nav>
-        <span className="studio-project-name">{state.name}</span>
-      </div>
+      <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel}/>
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
@@ -2912,10 +2898,7 @@ export default function App() {
         onAnnotate={() => { setDockOpen(true); setTimeout(() => document.querySelector('[aria-label="Name highlighted DNA annotation"]')?.focus(), 0); }}
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
-      {tutorialOpen&&user?.id&&work&&<aside className="tutorial-window" aria-label="Tutorial window" inert={modal?true:undefined} aria-hidden={modal?true:undefined}>
-        <header><strong>BioLens guide</strong><button aria-expanded={!tutorialCollapsed} aria-controls="biolens-tutorial-content" onClick={()=>setTutorialCollapsed(value=>!value)}>{tutorialCollapsed?'Expand tutorial':'Minimize tutorial'}</button><button aria-label="Close tutorial window" onClick={()=>setTutorialOpen(false)}>×</button></header>
-        <div id="biolens-tutorial-content" hidden={tutorialCollapsed}><AdaptiveTutorial key={user.id} userId={user.id} currentLayout={layout} onApply={applyTutorialSetup} onClose={()=>setTutorialOpen(false)}/></div>
-      </aside>}
+      {tutorialOpen&&user?.id&&work&&<TutorialWindow userId={user.id} currentLayout={layout} collapsed={tutorialCollapsed} modalOpen={modal} onToggle={()=>setTutorialCollapsed(value=>!value)} onClose={()=>setTutorialOpen(false)} onApply={applyTutorialSetup}/>}
       {modal === 'commands' && <Modal title="Command palette" onClose={()=>setModal(null)}><div className="command-list">
         <button onClick={()=>{setModal(null);openTutorial();}}>Personalized tutorial</button>
         {['studio','immersive'].map(name=><button key={name} onClick={()=>{requestLayout(name);setModal(null);}}>Switch to {name==='studio'?'Studio':'Immersive'}</button>)}
