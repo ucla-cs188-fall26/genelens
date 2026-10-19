@@ -1,0 +1,29 @@
+Primary metadata research leads, not accepted scientific authority
+
+IGSR-maintained technical sequence index:
+https://github.com/igsr/1000Genomes_data_indexes/blob/master/data_collections/simons_diversity_data/simons_diversity_wgs.sequence.index
+Root web inspection confirms rows for SAMEA3302790 / ERS1042261 share experiment
+ERX1104505 and library LP6005441-DNA_G06 across ERR1025635 and ERR1419154.
+This is sample/experiment/library metadata evidence, NOT identical-read proof,
+HGDP donor equivalence, independence, eligibility or genotype confirmation.
+Next intake needs immutable repository revision, bounded exact-byte pinning,
+schema/column validation and explicit alias bridge to retained candidate records.
+No FASTQ/GT download, candidate filtering, cohort seal or model work occurred.
+
+Independent researcher also found indexed IGSR HGDP00855 aliases S_Mayan-1,
+simons_data_sample_189 and SAMEA3302866. Direct page returned a JavaScript shell;
+pinning actual authoritative rows remains required, not inferred from search alone.
+https://www.internationalgenome.org/data-portal/sample/HGDP00855
+
+Independent researcher found NIST/GIAB paper identifies a legacy GRC alignment:
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9706577/
+https://ftp.ncbi.nlm.nih.gov/pub/remap/Homo_sapiens/2.1/GCF_000001405.13_GRCh37/GCF_000001405.26_GRCh38/
+Root paper retrieval hit recaptcha; FTP browser retrieval was inaccessible.
+Exact current filenames/bytes/digests/reverse products/provenance remain unverified.
+NCBI hosting does not itself prove UCSC-independent rights or redistribution terms.
+Official parser semantics reference, not an accepted mapping:
+https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/file-formats/annotation-files/about-ncbi-gff3/
+Need pinned assemblies/contigs/references, Target/Gap/orientation and ambiguity
+parser, exact reciprocal round-trip/base checks and prospective resource budget.
+No alignment bytes downloaded and no mapping authority or license accepted.
+All62 candidates/all4151 source records and existing scientific gates preserved.

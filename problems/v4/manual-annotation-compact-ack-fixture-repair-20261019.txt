@@ -1,0 +1,15 @@
+Original frozen interaction30 manual annotation failures: both layouts fail at
+e2e/v4-manual-annotation-draft-ownership.spec.js:8:443 with undefined.workspace
+state access. Original stdout lines329/358 and retained error contexts agree.
+The preceding real annotation event payload assertion passed. The canonical
+transport sends compact:true; captureEventAck deliberately returns event and
+revision without workspace. This is a fixture/schema mismatch, not evidence
+that ABA input protection failed or passed.
+
+Approved source-only repair replaces only the assumed full ACK workspace read
+with an actual committed workspace GET before releasing the held browser ACK.
+Asserts original event ID/revision present in saved history, exactly one saved
+annotation, unchanged DNA and matching compact event revision. All original
+payload, ABA text, subsequent owned-clear, final two labels, DNA and deadline
+assertions remain. Both native cases require a new execution; no production
+change, runtime execution or commit by this agent.
