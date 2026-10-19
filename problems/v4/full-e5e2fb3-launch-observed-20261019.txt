@@ -1,0 +1,10 @@
+Actual browser LAUNCH observed - source freeze released only afterward
+
+Prepared session39009 emitted actual LAUNCH originalfull572/140 partitions26
+runtimee5e2fb373002d4e82514a6d5feb4ca8fe1f4a66d, then partition1LAUNCHED
+pid43820 cases22files5 and repeated LIVE ownership samples. Same specific handle
+remains live; no restart/secondGO. Capture full-D8TruVUA-e5e2fb3-v1, plan
+a957e1d561f7001b39091b9758ee02cba3df2ebe67557e1f17a0eb75981a6d36.
+Root recorded sourcefreeze release ONLY after this observed launch. Later source
+changes are isolated from frozen snapshot and cannot be certified by this run.
+No terminal/functional/CRC/cleanup result yet; original failed capture preserved.

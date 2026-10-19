@@ -1,0 +1,161 @@
+Stage4 current canonical ownership and first extraction proposal — SOURCE ONLY
+2026-10-19; inspected current App auth and creator guards after e5e2fb3 freeze.
+No production/shared/server/test/e2e files changed; no runtime/discovery executed.
+This supersedes the older closure map where account ownership was less explicit.
+
+1. Shared authority graph (arrows are calls or shared mutable ownership)
+
+Auth owner (authController/authFlight/authIdentity)
+  -> retireAuthWorkspace -> loadGeneration/workspaceListRequest/modal session
+  -> closes socket/stops recovery, clears workRef/statusIdentity BEFORE React
+  -> finishAuthSession -> loadAuthenticatedWorkspace -> accept
+  -> fetchWorkspaceList (latest request object + actor guard)
+Document creators -> captureDocumentIntent -> generation/modal session
+  -> documentRequest actor check before AND after issued HTTP phase
+  -> prepareCreatedDocument -> finishDocumentCreation (actor vs focus separate)
+Action transport <-> accept -> workRef/viewRef/draft reconciliation
+  -> recoveryJournal -> recovery retry -> accept
+Navigation preview/finish/load/browse -> action/accept + SAME loadGeneration
+Editor -> synchronous draft/selection publication -> action -> accept
+Socket -> accept; view gestures -> action; undo -> SAME action queue.
+
+Canonical mutable owners must remain singular and App-owned in first slice:
+workRef, statusIdentity, queue, submittedActions, loadGeneration,
+navigationPreviewRef, workingTargets, viewRef/viewDirty/viewTimer/viewFrame,
+gestureSamples, recoveryRetry, modal session owner, auth controller and
+committedDraftAcceptance. No hook-local replacement ref or replicated state.
+
+2. Capture-vs-live contracts from current source
+
+action entry captures originatingActor from render user and checks current
+statusIdentity synchronously. History/reference policy remains render-scoped;
+workspace/viewer/preview checks read current refs. Gesture flush recursively
+queues its view BEFORE the subsequent operation. ID/origin revision/start and
+structuredClone(payload) are captured BEFORE queue.then. Registration and
+pending increment also precede queue entry. Finally always releases/decrements.
+Queued work rechecks actor, workspace, navigation and presentation generations,
+and current viewer role. Coordinate operations keep origin revision; selection
+transform uses captured start. Retried edits reuse retained original request.
+Journal enqueue precedes dispatch. ACK durable journal cleanup is distinct from
+current-owner UI acceptance. Full/compact/gap-refresh acceptance remains guarded.
+Do not extract action without accept: they share reconciliation and ordering.
+
+accept synchronously updates workRef before setWork and acknowledges local
+draft against accepted workspace. Remote edits map selection; load/restore
+reset it. Workspace change invalidates modal ownership, increments navigation,
+clears gestures/preview/local transient UI. Dirty view/remote presentation and
+pending gestures protect camera. These reads must not become passive effects.
+
+Auth retirement synchronously blocks old actor before any future task can send;
+generation increments and socket/recovery stop precede workspace React clear.
+Already issued writes remain durable; stale UI ACKs do not regain authority.
+Same-account continuity is fetched fresh then restores previous workRef solely
+to let accept reconcile scoped draft/context. Do not synthesize same continuity
+from new render user or move bootstrap ordering into an unrelated owner.
+
+Creation intent is captured synchronously and consumes modal/navigation intent.
+Actor-current allows durable list refresh after destination focus is obsolete;
+intent-current additionally requires workspace+generation+modal session for UI.
+This distinction is not a generic cancellation token. Duplicate creation work
+is a separate bug-agent plan; this proposal does not change those controllers.
+
+Navigation generation is shared by load, browse, selection, undo, creation,
+auth, preview, frame and action. finishNavigation restores working targets only
+under committed live account context and respects dirty camera. Optional track
+enrichment checks owner/genome/chrom/start/exact loaded sequence before each
+dispatch. No request parallelism/cache/memoization changes in this refactor.
+
+Restore confirmation consumes session synchronously before await; source parent
+revision and current role are revalidated. Conflict resolution reads canonical
+open conflict, current revision, live history and preview, not presenter copies.
+Keep these controllers in App until coupled transport extraction is reviewed.
+
+3. First proposed cohesive implementation: useWorkspaceRecovery effect owner
+
+Move ONLY the complete existing recovery useEffect body (currently after search
+effect and before shownPanel computation) to src/use-workspace-recovery.js.
+Call the hook at that SAME hook-order position. Existing recoveryRetry ref and
+recoveryRetryStatus useState remain App-owned. Hook returns nothing.
+
+API (explicit domain inputs, no App context bag):
+useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,
+  workRef,statusIdentity,recoveryRetry,
+  accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail})
+
+Import existing api, recoveryJournal, isSyncPaused and
+createRecoveryRetryController directly from their current canonical modules.
+No new service instances. Map render user/work IDs to scalar inputs; isLive is
+historyIndex===null; syncPaused is syncPause.paused. Keep effect dependency keys
+EXACTLY [workspaceId,userId,syncPaused,isLive,readOnlyProject]. Do NOT include
+fresh accept/fail callback identities or refactor to latest-callback delegates:
+either changes restart/capture behavior. The hook's effect captures callbacks
+from its dependency-changing render, just as today's inline effect does. Add a
+comment explaining deliberate capture semantics; future lint configuration is
+not authority to add render callback dependencies or remove scalar gates.
+
+Effect-owned resources: local cancelled flag, ONE retry controller, initial
+activate, online/offline listener pair. Cleanup sets cancelled then disposes,
+conditionally clears recoveryRetry.current by controller identity, removes
+listeners. Preserve all exact ordering and retry budgets/checkpoint identity.
+No new subscription to socket state: socket churn must not replenish budget.
+
+canRun preserves captured isLive/readOnlyProject plus LIVE navigator.onLine,
+sync pause lookup, workspace ref and actor ref. Pausing stops future sends but
+does not invalidate issued successful ACK. Existing conflict refresh owner
+checks must be copied verbatim, not silently strengthened in mechanical move.
+Keep error and paused/drain branches and second replay when shared drain was
+stopped by a prior effect. External RecoveryInventory store remains canonical.
+
+Why first: meaningful controller/effect seam with fully local lifecycle and
+single external retry ref; no circular action/accept factory, no hook-order
+movement of session or selection/draft publication. It prepares later recovery
+domain ownership without pretending the larger transport SCC is decoupled.
+
+4. Required verification before acceptance (author only after LAUNCH release)
+
+Add actual production hook tests using mocked existing transport/journal/retry
+leaf dependencies, mounted React harness and controlled promises/events:
+- mount activates once; dependency-equivalent rerenders/fresh callbacks do not
+  restart; each existing dependency change cleans old controller and activates
+  once; listeners removed and retry ref cleared only when still owned;
+- captured callbacks remain those of effect-owning render until dependency
+  change (do not inadvertently promise latest closure behavior);
+- account/workspace/live/viewer/offline/pause gates prevent future dispatch;
+- already-issued successful ACK after pause accepted only by existing owner
+  check, journal replay's original request/ID and budget preserved;
+- cleanup/old late completion cannot publish retry status or conflict notice;
+- stopped shared drain may re-enter exactly once under current owner;
+- pending/conflict/error paths and count identity preserved;
+- socket-only rerender does not recreate controller/replenish retry budget.
+Migrate source-inspection tests only if they actually inspect moved body;
+preserve all existing assertions. Root runs focused lifecycle/recovery/auth/
+action tests, full Node and build, then frozen browser offline/reconnect and
+account-navigation scenarios. Source-only edits are not runtime acceptance.
+
+5. Following Stage4 sequence, subject to review/checkpoints
+
+A. Session resume hook: immediate workspace ID effect + original 250ms
+presentation persistence effect in original order; keep resumedWorkspace ref
+and canonical view/selection writes shared. Verify mount restoration vs write
+and unresolved target behavior before moving.
+B. Transport+accept cohesive factory/hook with original queue/ref owners passed
+explicitly and per-render snapshot constructor (not stable stale callback).
+Fixtures must protect synchronous retention, origin coordinates, actor changes,
+viewer transition, compact gaps, recovery identities and queue-finally cleanup.
+C. Navigation/view controller boundary only after the shared ref dependency SCC
+has an explicit API; retain timer/frame cancellation, preview lifetime and
+captured-vs-live target/session checks. No batching or memoization optimization.
+D. Auth and creator controllers after their current bug fixes are independently
+verified; retain single auth mutation queue and actor/focus distinction.
+E. Scientific completion and draft publication effects last: retain layout vs
+passive timing and originating job workspace contract, not generic live-owner
+guards that drop inspectable results.
+
+6. Remaining full-refactor stages
+
+Stage3 scene heading/legend/hints and dock/lens/editor presentation lifetimes;
+Stage4 controllers/effects above; Stage5 evidence lanes/track instances,
+molecular/GPU resources, chromosome renderers and scene assembly; Stage6 server
+domain routes/middleware/WebSocket/lifecycle beyond initial public reference
+seam; Stage7 compatibility migration/cleanup and full regression/resource/native
+acceptance. No stage is complete merely because App or GenomeScene gets shorter.

@@ -1,0 +1,27 @@
+UI16 late placement presentation ownership - source only, unexecuted
+
+Root fixed source-confirmed placePin post-ACK range/editor/notice takeover AFTER
+actual e5e2fb3 census LAUNCH. Its snapshot does not contain or certify this fix.
+Existing createSelectionIntent remains single owner: exposes opaque per-owner
+generation capture/current checks, wraps tool and numeric-boundary setters as
+well as existing range/selected/editor setters. Setter invalidation remains
+synchronous before React queues state; functional updaters forwarded unchanged.
+
+placePin captures actor/workspace/navigation/modal/selection owner plus connected
+focus identity before action. Revalidates canonical current actor/workspace,
+generation/modal/selection and committed live revision before presentation.
+Changed focus prevents older range/notice/editor writes. Issued annotation stays
+durable in original document, not canceled/rolled back/reissued. Stale rejection
+does not reach unguarded outer caller fail; current rejection still propagates.
+Generic action durability/recovery reporting remains canonical, not suppressed.
+Numeric openEditor:false and prepared-note payload/retention contract unchanged.
+
+Six actual-handler test cases authored for success/numeric parity; newer owner/
+navigation/modal/replay; newer range/tool/boundary; focused destination; stale/
+current rejection; unverified/preflight replay. One pure token-owner/updater
+fixture. Existing prepared-annotation test only gains canonical context harness;
+all original payload and no-clear assertions retained. No tests/build/browser
+run yet. Independent source review requested. Need next matching-source Node/
+build and real held-server-ACK numeric/canvas cases in both layouts, alongside
+prepared-text/failed-save/discard regressions. Source correctness is not native
+focus/caret or complete feature acceptance proof.

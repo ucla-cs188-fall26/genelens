@@ -1,0 +1,50 @@
+BioLens v4 UI intuitiveness addendum, revision 12
+Date: 2026-10-19
+Scope: late pin/text placement acknowledgment must not retarget current editing.
+Status: source-confirmed reachable completion race; native reproduction pending.
+
+All original v4/inherited requirements and acceptance gates remain intact. No
+production/e2e/test changes, runtime execution or commits were made for this
+review. A successful saved annotation is not itself evidence of correct focus
+or selection continuity.
+
+UI16: placePin completes into whichever workspace/selection is current after
+its annotation request settles, without verifying the originating UI intent.
+
+Evidence in current App.jsx placePin (approximately1468-1475):
+The handler awaits action('annotation', captured boundary/pin/text payload), then
+unconditionally sets noteEditor to returned event.id when openEditor is true,
+sets range to the captured offset and announces Pin saved at boundary offset.
+ExactTools uses onPin={placePin} and openEditor:false; the scene's onPinPlace
+also invokes this handler and normally permits opening the note editor.
+
+The generic action handler correctly gates document acceptance to the original
+workspace/account, but still returns r.event after a successful issued request.
+Thus A's real request may be dispatched, B selected while its acknowledgment is
+held, and A's successful completion later sets B's current range to A's offset.
+This remains a wrong-context UI write even if no matching note id exists on B.
+Numeric placement avoids note autofocus but still overwrites range/notice.
+Similarly, a newer selection on A can be replaced by the older placement ACK.
+This is separate from revision01's prepared text parity and the inspector/gene
+framing fixes; it does not allege lost or wrongly persisted annotation data.
+
+Required bounded contract:
+- Keep the already issued annotation durable in its original document. Never
+  silently cancel/reissue or move it to a newer workspace to resolve this race.
+- Gate post-ACK range/editor/focus changes by originating account/workspace and
+  current selection/tool intent. A newer selection, dismissal, tool change,
+  replay entry or navigation must win before React's next commit as needed.
+- An allowed current placement may still select/open its saved note. Numeric
+  placement must retain the prepared note and its existing no-autofocus contract.
+- A late success/error may not claim the currently shown locus or steal its
+  editor focus. Report original-document completion only with explicit scope
+  if notification remains useful; do not fabricate a current boundary label.
+
+Supplementary acceptance recipe (not executed): hold a real A pin/text response
+after server dispatch, choose a newer local range then release; repeat with B
+having different length/start and with replay/tool dismissal. Assert exactly
+one original A annotation event, B DNA/annotations untouched, latest range and
+connected focus unchanged, and no unrelated note editor. Cover numeric and
+canvas placement in both layouts while retaining ordinary successful placement,
+prepared-text, failed-save retry and explicit discard tests. Original acceptance
+thresholds and real human usability gates are not replaced by these checks.

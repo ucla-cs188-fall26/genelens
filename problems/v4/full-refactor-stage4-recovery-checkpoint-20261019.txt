@@ -1,0 +1,31 @@
+Stage4 initial recovery-effect extraction — source checkpoint only
+
+New src/use-workspace-recovery.js owns the exact former App recovery effect.
+App calls it at the original hook-order position with explicit identity/policy
+scalars, canonical refs and original callbacks. Only work?.id/user?.id/history
+and syncPause.paused expressions become equivalent scalar inputs. Dependency
+keys/order remain equivalent; callbacks intentionally captured on the owning
+render, not latest-ref delegated or added as dependencies. No actor-gap fix or
+other behavior change included; root/bug reviewer evaluate that separately.
+
+Lifecycle/guards/ordering preserved: single controller, shared journal/retry ref,
+online/offline ownership, bounded retries, paused shared drain re-entry, issued
+ACK handling, cancellation and conditional ref cleanup. App retains state,
+action queue/accept, session/modal/draft/navigation and synchronous edit owners.
+
+Migrated tests/recovery-effect-lifetime.test.js from extracting inline source to
+executing the production hook with same real retry controller and original
+assertions. New tests/workspace-recovery-hook.test.js has five authored mounted
+production-hook cases covering capture/dependency lifecycle, policy/live gates,
+issued ACKs and actor guards, cancellation/ref ownership, second drain/conflict/
+error/absent identity. No tests executed here; no runtime/build/commits.
+
+Suggested root verification when runtime lane permits:
+node --test tests/workspace-recovery-hook.test.js tests/recovery-effect-lifetime.test.js tests/recovery-retry-controller.test.js tests/recovery-journal.test.js tests/app-action-permission.test.js tests/auth-app-handlers.test.js tests/auth-gate-draft-retention.test.js
+Then full Node/build and proportionate browser offline/account/navigation gates.
+
+Full refactor remains incomplete: remaining Stage3 scene/dock/lens presentation,
+Stage4 transport+accept/session/navigation/auth/creator/scientific ownership,
+Stage5 renderer/resource/assembly families, Stage6 server domains/lifecycles and
+Stage7 migration/compatibility cleanup/full acceptance remain. See current
+Stage4 ownership plan for dependency graph and subsequent checkpoints.
