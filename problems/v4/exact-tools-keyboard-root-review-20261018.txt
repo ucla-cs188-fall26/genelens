@@ -1,0 +1,19 @@
+Confirmed local ExactTools keyboard conflict and focused fix
+
+Root read the complete original ExactTools section, production delta and three
+new event-body tests. Enter on its Close button previously bubbled into local
+Enter-to-place and prevented native activation. Descendant arrows also changed
+the genomic boundary. Guard now requires target===currentTarget on the existing
+focusable section, preserving its intended Enter/oriented arrow/page shortcuts
+and native Close/Place button clicks without changing pin submission behavior.
+
+Root independently ran local+global ownership regressions:7PASS/0FAIL,
+258.4757ms. Tests compile actual production handler bodies with mocked targets;
+they are NOT mounted React/native button activation proof. Source syntax and
+diff checks are separate. Existing two tutorial browser cases now also assert
+actual Close exact tools Enter closes without adding an annotation. Those new
+assertions have NOT been executed. No new browser cases or deadline changes.
+
+Current frozen fb65e12 census does not include this later production fix. A
+matching new build and focused two-layout browser verification remain required
+after the existing census and CRC/report audit are terminal.

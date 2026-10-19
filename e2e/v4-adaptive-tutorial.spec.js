@@ -42,6 +42,12 @@ for(const layout of ['studio','immersive'])test(`${layout}: personalized tutoria
   const afterKeyboard=await (await page.request.get(`/api/workspaces/${created.id}`)).json();
   expect(afterKeyboard.state.annotations).toEqual(beforeKeyboard.state.annotations);
   expect(afterKeyboard.state.view).toEqual(beforeKeyboard.state.view);
+  // Native Close activation must not bubble into local Enter-to-place handling.
+  await page.getByRole('button',{name:'Close exact tools',exact:true}).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region',{name:'Exact genomic tools',exact:true})).toHaveCount(0);
+  const afterExactClose=await (await page.request.get(`/api/workspaces/${created.id}`)).json();
+  expect(afterExactClose.state.annotations).toEqual(beforeKeyboard.state.annotations);
   await page.getByRole('button',{name:'Orbit molecule',exact:true}).click();
   await page.getByText('File',{exact:true}).click();
   await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();

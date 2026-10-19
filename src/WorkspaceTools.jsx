@@ -124,7 +124,9 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
     if(Number.isInteger(offset) && offset >= 0 && offset <= state.sequence.length) Promise.resolve(onPin({ offset, strand, label: text, color, openEditor: false })).catch(onError);
   };
   return <section ref={formRef} className="exact-tools" aria-label="Exact genomic tools" onKeyDown={event => {
-    if (mode !== "pin" || event.target.matches("input,textarea,select")) return;
+    // Only the focusable section owns these shortcuts. Descendant buttons and
+    // fields retain their native activation/editing keys (including Close).
+    if (mode !== "pin" || event.target !== event.currentTarget) return;
     const delta = ({ ArrowLeft: -1, ArrowRight: 1, PageUp: -10, PageDown: 10 })[event.key];
     if (delta) { event.preventDefault(); changeBoundary(Math.max(0, Math.min(state.sequence.length, boundary + delta * (strand === "-" ? -1 : 1)))); }
     if (event.key === "Enter") { event.preventDefault(); place(); }
