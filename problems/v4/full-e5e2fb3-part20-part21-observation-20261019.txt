@@ -1,0 +1,28 @@
+Original immutable e5e2fb3 census partitions20/21, 2026-10-19
+Capture D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1
+Same original orchestrator39009, no retries/restarts or frozen input changes.
+
+partition20/report.json
+SHA256 3DCE3683344700171FBD2C5213E7B60EC888215D377CF3414D1C3A6745CB071E
+startTime2026-10-19T12:07:42.435Z duration319736.48600000003ms
+expected12 unexpected12 skipped0 flaky0; original launcher terminal exit1.
+All12 retained error-context files contain the malformed-session boot message.
+
+partition21/report.json
+SHA256 81A2C566628A9F2FE0B4030D6E07A0006C8E60A208DC2CFDE0ECC68A8C485BB0
+startTime2026-10-19T12:13:52.940Z duration570597.886ms
+expected17 unexpected6 skipped0 flaky0; original launcher terminal exit1.
+All6 retained error-context files contain the malformed-session boot message.
+
+Exact shared message: The browser session response is unavailable or malformed.
+Do not interpret these boot barriers as execution of downstream ownership,
+proposal, export, reference record/catalog or resumed-target assertions.
+Successful unrelated cases remain their original results; none was retried.
+Current fixture repairs are separate unexecuted source, not replacements for
+these immutable original attempts.
+
+Same launcher proceeded to partition22 pid8848/cases22/files4 with live
+heartbeats. Remaining partitions and final independent exact-case/attempt/trace/
+pin/cleanup audit remain outstanding. Reports/terminal lines alone do not prove
+that audit or scientific/hardware/usability acceptance. Newer source including
+e0e276f conflict repair and fef74b5 presenters is not verified by this census.
