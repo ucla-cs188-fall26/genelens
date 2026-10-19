@@ -1,0 +1,61 @@
+Sketch completion ownership and endpoint assertion diagnosis, 2026-10-19
+
+Retained original Node failure: archive node/7e97890-integrated1.spec.txt,
+numeric endpoint changed-baseline test asserted children is a string. Actual
+conflict paragraph has JSX children array (literal + interpolated endpoints).
+The assertion now flattens text/numbers and still requires the SAME conflict
+phrase; error suppression/draft assertions untouched. No product change for
+this failure, no assertion/time limit relaxed.
+
+Confirmed product source defects: NumericSketchTools async completion had no
+owner/lifetime guard. AnnotationOverlay guarded only passive mounted state, so
+same-workspace replay/tool/source retirement could still receive old global
+errors and old ACK could clear a newer note. Original issued mutations themselves
+were not canceled and must retain ordinary transport/journal authority.
+
+Approved source scope: NumericSketchTools.jsx, AnnotationOverlay.jsx, App only
+explicit workspace/actor/history/source scalar props, above endpoint test fix,
+new tests/sketch-completion-ownership.test.js (6 authored mounted/model cases).
+
+Owners now invalidate on actual workspace/actor/history/source/tool eligibility
+changes; mounted authority ends in layout cleanup. Camera-only center/span/LOD
+movement does NOT retire current gesture or save completion. A stroke retains
+the exact viewport anchor captured at press; numeric payload captures its original
+plane/range. Old retained handlers cannot finish/cancel newer owner. Current
+errors still delivered; obsolete global errors/success messages suppressed.
+
+Viewport note recovery distinction: inactivity hides rather than deletes note.
+Local note carries original actor/workspace owner, invisible to another actor.
+Same original note remains busy across inactive ABA until original request settles
+(no duplicate Save). Successful durable ACK may clear only its exact unchanged
+original note object, never newer note input. Failed original note remains for
+deliberate retry; original operation/journal not canceled/replaced automatically.
+Pending local claims release only their own pointer. Saved payload/schema stays
+unchanged; local draft owner marker is not included in persisted annotation.
+
+Six cases cover real model-preserved annotation payload, held numeric old/current/
+ABA/unmount errors and success, old overlay ACK vs newer note, current and retired
+ink errors, held camera pan original anchor, numeric camera continuity, inactive
+same-note duplicate prevention and actor draft isolation. Source-only, UNRUN;
+no runtime/network/test/build launched by agent.
+
+Focused root command:
+node --test tests/annotation-endpoint-draft-mounted.test.js tests/sketch-completion-ownership.test.js
+
+Root follow-up: complete component/test diff reviewed; focused endpoint/sketch/
+tutorial checks24PASS0FAIL, exit0,268.9862ms. Seven sketch tests include pending
+numeric same-recipe readOnly/replay ABA duplicate prevention. Full integrated
+Node/build/native remain pending. Camera-only motion retains exact original
+viewport anchor, not a newly guessed placement. Separate unsaved-draft persistence
+and ambiguously settled annotation operation recovery are still under review;
+this commit is not a claim those broader v4 recovery requirements are complete.
+
+Root-reviewed follow-up: numeric pending claim additionally compares exact
+logical recipe (actor/workspace/source/range/strand/shape/color/text generation),
+excluding blocked/history/camera presentation. Eligibility ABA cannot submit the
+same still-pending geometry again. Current pending pointer alone is released;
+settlement refreshes disabled controls without a stale success/error message.
+Added seventh mounted case held readOnly/replay ABA/no duplicate, settled failure
+permits existing deliberate creation, successful ACK never auto-submits. No
+transport retry/journal semantics changed; no exactly-once claim after ambiguous
+failed HTTP is made. This is pending-request duplicate prevention only. UNRUN.

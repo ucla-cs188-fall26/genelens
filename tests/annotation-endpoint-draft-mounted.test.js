@@ -39,7 +39,7 @@ test('numeric endpoint rejected save retains draft but cannot publish error afte
 
 test('numeric endpoint rejected save cannot surface over changed canonical sequence baseline',{timeout:30000},()=>mounted(async f=>{
  await f.type('First','22');await f.submit();await f.render({state:{genome:'custom',chrom:'a',start:0,sequence:'A'.repeat(100),sequenceRevision:{id:'r2'}}});
- await act(async()=>f.pending[0].reject(Error('Old revision failed')));assert.deepEqual(f.errors,[]);assert.equal(f.input('First').props.value,'22');assert.ok(f.find(n=>n.props?.role==='status'&&typeof n.props.children==='string'&&n.props.children.includes('Saved endpoints or sequence context changed')));
+ await act(async()=>f.pending[0].reject(Error('Old revision failed')));assert.deepEqual(f.errors,[]);assert.equal(f.input('First').props.value,'22');assert.ok(f.find(n=>n.props?.role==='status'&&[n.props.children].flat(Infinity).filter(value=>typeof value==='string'||typeof value==='number').join('').includes('Saved endpoints or sequence context changed')));
 }));
 test('numeric endpoint draft preserves unsaved strings across remote reanchor and explicit discard writes no event',()=>mounted(async f=>{
  await f.type('First','22');await f.render({annotation:{id:'a',kind:'highlight',start:40,end:50}});

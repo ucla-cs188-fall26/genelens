@@ -911,7 +911,7 @@ export default function App() {
                         />
                       </Suspense>
                     </SceneBoundary>
-                    <AnnotationOverlay key={work.id} color={color} annotations={state.freeformAnnotations || []}
+                    <AnnotationOverlay key={work.id} workspaceId={work.id} userId={user.id} historyIndex={historyIndex} sourceRevision={state.sequenceRevision?.id} sourceVersion={declaredSourceVersion(state)} color={color} annotations={state.freeformAnnotations || []}
                       active={interactionMode === "view-sketch" && historyIndex === null && !busy && !readOnlyProject} anchor={annotationAnchor}
                       onCreate={payload => {
                         if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
@@ -955,7 +955,7 @@ export default function App() {
                   {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
                     <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
                     <label>Color <input aria-label="Locus sketch color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
-                    <NumericSketchTools state={state} view={shownView} range={range} strand={activeStrand} shape={sketchShape} color={color} readOnly={historyIndex!==null||readOnlyProject||!!busy} onCreate={payload=>action('annotation',{kind:'locus-sketch',start:payload.anchor.start,end:payload.anchor.end,label:'Locus sketch',strand:activeStrand,color:payload.style.color,points:payload.points,plane:payload.plane,style:payload.style})} onError={fail}/>
+                    <NumericSketchTools workspaceId={work.id} userId={user.id} historyIndex={historyIndex} state={state} view={shownView} range={range} strand={activeStrand} shape={sketchShape} color={color} readOnly={historyIndex!==null||readOnlyProject||!!busy} onCreate={payload=>action('annotation',{kind:'locus-sketch',start:payload.anchor.start,end:payload.anchor.end,label:'Locus sketch',strand:activeStrand,color:payload.style.color,points:payload.points,plane:payload.plane,style:payload.style})} onError={fail}/>
                     <button onClick={() => setModal("annotations")}>Erase or manage strokes</button><button onClick={() => chooseTool("orbit")}>Done</button></div>}
                   {interactionMode === "view-sketch" && <div className="annotation-help">
                     <strong>FREE-FORM PEN</strong><span>Draw anywhere · double-click to type a note · no base snapping</span>
