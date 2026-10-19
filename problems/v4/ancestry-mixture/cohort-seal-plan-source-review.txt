@@ -1,0 +1,51 @@
+Prospective next step after actual independent QC proof acceptance
+
+The next existing stage is run-cohort-seal-only.py --seal-only, not ancestry
+fitting. It consumes seven pinned metadata inputs: full QC report and acceptance,
+independent QC proof, original reference sample panel, public SGDP authority,
+matrix receipt and approved prospective protocol. Its root plan also pins three
+sources: runner, pure cohort helper and protocol helper. The separate cohort
+authority remains None. No actual proof result was read or presumed here.
+
+generate-cohort-seal-plan.py is a SOURCE-ONLY proposal for authoring that root
+plan. INDEPENDENT_PROOF_SHA256 is deliberately None and rejects before archive
+IO, source loader, child spawn or output. Root must first independently inspect
+the actual successful proof and explicitly pin its SHA256, then review/freeze
+the generator before any metadata author run. Root separately anchors a verified
+resulting plan; metadata authorship never changes the cohort authority.
+
+Generator limits: 32 MiB combined conservatively reserved snapshot-read budget,
+8 MB individual input metadata, 2 MB exclusive/fsynced plan output, one child
+with hard 300-second timeout and six child-scoped thread settings. It reads no
+genotypes, computes no coefficients, chooses no partitions or representatives,
+fits no frequencies and evaluates no CAL/TEST. Five synthetic fixtures passed
+in 0.046 seconds. No actual metadata author or cohort-seal run occurred.
+
+Existing pure cohort helper retains all five basis groups: AFR (excluding ACB
+and ASW), EAS, EUR, SAS, and SGDP-America-metadata. The fifth is modern public
+metadata geography, not pure/ancient/tribal ancestry. It assigns entire original
+components including background/excluded bridges using seed 20261013 and the
+unchanged population-weighted 70/15/15 deficit procedure, then takes the
+lexicographically smallest eligible representative. All five bases must meet
+TRAIN/CAL/TEST 10/3/3; insufficient components reject without quotas, repartition
+or borrowing. No metadata-author call invokes this partitioning helper.
+
+native-panel-candidate.py is only a prospective/synthetic TRAIN-only helper.
+After a separately accepted cohort seal, a NEW bounded root-authorized stage
+will be needed for the original TRAIN-only coverage/frequency/LD panel and
+frequencies. Its validation inspects TRAIN rows only, rejects ineligible
+background from the TRAIN prior, preserves the five groups, uses original
+minimum observed count 10 and 90% coverage, and excludes CAL/TEST genotypes.
+No actual panel/frequency source loader, authority or accepted execution is
+established by the current cohort-plan proposal.
+
+Pinned independent-proof timing gap (DO NOT mutate pinned producers silently):
+run-independent-qc-proof.py checks elapsed before success write/fsync, but not
+after fsync. Its parent wait has a hard timeout but no post-wait elapsed check
+and writes no contradictory deadline artifact if killed. Therefore the proof
+file alone cannot prove complete durable publication within 300 seconds. Root
+must require the original process terminal 0 and an observed bounded overall
+elapsed time before accepting/pinning proof metadata; a surviving file after
+timeout/nonzero is not accepted. Current proof scope remains byte/identity/
+sample-count/graph/retention reconstruction, not independent genotype truth,
+KING coefficient recomputation or ancestry accuracy.
