@@ -1,0 +1,42 @@
+Metadata retry occlusion repair — SOURCE ONLY, UNRUN
+
+Original full-c275bf4-v1 partition08:19PASS1FAIL; immersive metadata ownership
+native reached all afterWheel assertions, then real toolbar intercepted Retry
+until120s. Original capture/trace/failure remain untouched. Not a provider timeout
+or fixture permission to forceclick/increase deadlines.
+
+Old absolute scene card trapped inside isolated scene below sibling toolbar.
+Now one role=status metadata cluster is first normal-flow toolbar child. Compact
+badge+Retry+Details live in same shared chrome, not a child zindex/absolute offset.
+Full exact message remains in status accessible text and ordinary visible canonical
+WorkspaceModal Details. No auto-open/focus on metadata arrivals. Details uses
+existing App modal state/focus/backdrop; close restores initiating focus. No
+additional status role in dialog; ready/custom toolbar status count zero.
+
+Toolbar horizontal scroll/nonshrinking controls preserve compact navigation
+reachability without increasing original toolbar height or shifting Canvas/dock/
+inspector. Existing metadata epoch/source/pending GET-only retry owner unchanged.
+Scoped App JSX/import seams coordinated keeper; motif App state/props untouched.
+
+Owned WorkspaceViewportToolbar.jsx, ChromosomeMetadataDialog.jsx,
+shared/chromosome-metadata-message.js, App metadata-only JSX/imports, scoped
+v4.css, tests/chromosome-metadata-toolbar.test.js (4cases),
+e2e/v4-chromosome-metadata-toolbar.spec.js (6cases:bothlayouts×1440/760/390).
+Original ownership native assertions/spec untouched. New native uses explicit
+transient SIMULATED supported-assembly metadata response (no biology claim),
+actual auth/workspace and unforced visible hit-tests, dock/inspector on, Details
+fulltext/Escape/focus, GET-only retry then nav control reachability. No new fake
+provider identities or forced clicks. No runtime/build/commit by source author.
+
+Root-serialized proposed checks, UNRUN:
+node --test tests/chromosome-metadata-toolbar.test.js tests/workspace-viewport-chrome-boundaries.test.js
+Native original e2e/v4-chromosome-metadata-ownership.spec.js plus new toolbar spec.
+Then integrated Node/build. Layout/touch/native focus acceptance remains pending.
+
+Root source review addendum: reviewed combined App integration, shared message
+helper, toolbar/dialog/CSS, original ownership-test harness migration, four new
+component/source cases and six native cases. Ready status now says metadata is
+available; retained sizes with refresh failure no longer claim all sizes missing.
+These are authored source checks, not physical DOM/focus/layout proof. Original
+failure and its unchanged deadline remain authoritative for c275bf4. Independent
+bug review and root-serialized runtime checks remain pending before acceptance.

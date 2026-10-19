@@ -91,6 +91,8 @@ import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
 import VersionRestoreDialog from './VersionRestoreDialog.jsx';
 import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
+import ChromosomeMetadataDialog from './ChromosomeMetadataDialog.jsx';
+import {chromosomeMetadataMessage} from '../shared/chromosome-metadata-message.js';
 import WorkspaceViewFooter from './WorkspaceViewFooter.jsx';
 import './tutorial.css';
 import {preparedAnnotationScope} from '../shared/prepared-annotation.js';
@@ -102,6 +104,7 @@ import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.js
 import NumericSketchTools from './NumericSketchTools.jsx';
 import {locusSketchAnnotationPayload} from '../shared/sketch-annotation-payload.js';
 import {createPreparedAnnotationSubmitter} from './prepared-annotation-submit.js';
+import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
 import ViewportInkList from './ViewportInkList.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
@@ -643,6 +646,10 @@ export default function App() {
     if(workRef.current?.id!==identity.workspaceId||statusIdentity.current?.userId!==identity.userId)return null;
     return {workspaceId:identity.workspaceId,events:workRef.current.events,journalEntries:recoveryJournal.list(identity)};
   }
+  function readMotifAnnotationContext(expected){
+    const current=workRef.current,actor=statusIdentity.current?.userId;
+    return current&&actor?{workspaceId:current.id,userId:actor,generation:loadGeneration.current,historyIndex:committedDraftAcceptance.current?.historyIndex,sourceKey:motifAnnotationSourceKey(current.state),state:current.state,revision:current.revision,session:captureModalSession(),currentIntent:!expected||isCurrentModalSession(expected.session),canAnnotate:canDispatchWorkspaceRecovery()}:null;
+  }
   function openSketchRecovery(){
     if(workRef.current?.id===work?.id&&statusIdentity.current?.userId===user?.id)setModal('conflicts');
   }
@@ -790,6 +797,7 @@ export default function App() {
             onInspectRun={inspectRun}
             onPublishSimulation={publishSimulation} onInputIntent={documentInputIntent}
             onFocus={focusAnalysisResult} onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal} onAnnotate={annotate}
+            annotationUserId={user.id} readAnnotationContext={readMotifAnnotationContext} readAnnotationEvidence={readSketchSubmissionEvidence} onOpenAnnotationRecovery={openSketchRecovery}
             onShowGuides={showGuides}/>
             <div className="browser-layout">
               <div className="browser-main">
@@ -797,7 +805,8 @@ export default function App() {
                   <WorkspaceViewportToolbar shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
                     onDock={() => setDockOpen(open => !open)} dockOpen={editorDockOpen} onLayers={()=>setMenuOpen(open=>!open)} onProperties={()=>setPropertiesOpen(open=>!open)} propertiesOpen={propertiesOpen}
                     onHistory={()=>activatePanel("history")} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={toggleTracks} navigationDisabled={historyIndex!==null}
-                    onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}/>
+                    onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}
+                    metadataAssembly={state.genome} metadataStatus={state.genome==='custom'?'ready':currentChromosomeMetadataStatus.status} metadataKnownSizes={chromosomes.length>0} metadataMessage={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} onRetryMetadata={retryChromosomeMetadata} onMetadataDetails={()=>setModal('chromosome-metadata')}/>
                   <div
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
@@ -844,7 +853,6 @@ export default function App() {
                         )}
                       </span>
                     </div>
-                    {state.genome!=='custom'&&currentChromosomeMetadataStatus.status!=='ready'&&<div role="status" aria-label="Chromosome metadata" style={{position:'absolute',top:48,left:8,maxWidth:'calc(100% - 16px)',maxHeight:'25%',overflow:'auto',zIndex:4,background:'#23262ef2',padding:6}}><span>{currentChromosomeMetadataStatus.status==='pending'?(chromosomes.length?`Refreshing chromosome metadata for ${state.genome}; last verified sizes remain available.`:`Loading chromosome metadata for ${state.genome}.`):(chromosomes.length?`Chromosome metadata refresh unavailable for ${state.genome}; last verified sizes remain available.`:`Chromosome metadata unavailable for ${state.genome}.`)}{!chromosomes.length&&' Reference chromosome controls are unavailable.'}{currentChromosomeMetadataStatus.error&&' '+currentChromosomeMetadataStatus.error}</span><button type="button" disabled={currentChromosomeMetadataStatus.status==='pending'} onClick={retryChromosomeMetadata}>Retry chromosome metadata</button></div>}
                     <SceneBoundary onKeep={()=>setDockOpen(true)} onFailure={() => { setGraphicsLost(true);window.dispatchEvent(new Event('biolens-renderer-failed')); }} onRetry={()=>{if(activeDockDraft()||localDraft?.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);setGraphicsLost(false);}}>
                       <Suspense
                         fallback={
@@ -1126,6 +1134,7 @@ export default function App() {
             if(workRef.current?.id!==work.id || browsingState(workRef.current.state).genome!==state.genome)return Promise.reject(new Error('The workspace or assembly changed. Reopen the source catalog for the intended context.'));
             return action('track',payload);
           }}/>}
+      {modal === 'chromosome-metadata' && <ChromosomeMetadataDialog message={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} pending={currentChromosomeMetadataStatus.status==='pending'} onRetry={retryChromosomeMetadata} onClose={()=>setModal(null)}/>}
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
       {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}

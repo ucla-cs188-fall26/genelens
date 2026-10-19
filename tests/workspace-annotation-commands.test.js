@@ -5,6 +5,7 @@ import React,{act,useState} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {createWorkspaceAnnotationCommands} from '../src/workspace-annotation-commands.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
+import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
 
 function fixture(){
  const calls=[],intent=createSelectionIntent(),values={range:{start:0,end:0},selected:null},state={genome:'custom',chrom:'x',start:100,end:104,sequence:'ACGT',sequenceRevision:{id:'r1'}},work={id:'A',state};
@@ -15,6 +16,18 @@ function fixture(){
  for(const name of ['setSelected','setRange','setEditSequence','setNumericPinBoundary','setInteractionMode'])input[name]=intent.wrap(input[name]);
  return {calls,values,input,intent,modalSession,create:()=>createWorkspaceAnnotationCommands(input)};
 }
+
+test('opt-in annotation forwards original ID and private ticket and returns actual event without clearing manual draft',async()=>{
+ const f=fixture(),ticket={},event={id:'original',type:'annotation',userId:'u',payload:{kind:'highlight'}},payload={kind:'highlight',start:0,end:1,label:'Motif'},owner={workspaceId:'A',userId:'u',generation:1,historyIndex:null,session:1,sourceKey:motifAnnotationSourceKey(f.input.state)};f.input.action=async(...args)=>{f.calls.push(args);return event;};assert.equal(await f.create().annotate(payload,{expectedOwner:owner,propagateError:true,operationId:'original',issueTicket:ticket}),event);assert.deepEqual(f.calls,[['annotation',payload,false,null,'original',ticket]]);assert.equal(f.input.annotationFormIntent.current,0);
+});
+test('opt-in annotation failure propagates while legacy explicit caller still preserves its existing swallowed-error contract',async()=>{
+ const f=fixture(),failure=Error('held response failed');f.input.action=async()=>{throw failure;};await assert.rejects(f.create().annotate({start:0,end:1},{propagateError:true}),error=>error===failure);assert.equal(await f.create().annotate({start:0,end:1}),undefined);assert.equal(f.calls.length,0);
+});
+test('opt-in motif command refuses a retired original owner before transport invocation',async()=>{
+ for(const change of [f=>{f.input.workRef.current={...f.input.work,id:'B'};},f=>{f.input.statusIdentity.current.userId='other';},f=>{f.input.loadGeneration.current++;},f=>{f.input.committedDraftAcceptance.current.historyIndex=1;},f=>{f.modalSession.current=2;},f=>{f.input.workRef.current={...f.input.work,state:{...f.input.state,sequenceRevision:{id:'new'}}};}]){
+  const f=fixture(),commands=f.create(),expectedOwner={workspaceId:'A',userId:'u',generation:1,historyIndex:null,session:1,sourceKey:motifAnnotationSourceKey(f.input.state)};change(f);await assert.rejects(commands.annotate({kind:'highlight',start:0,end:1},{propagateError:true,expectedOwner,operationId:'original'}),/context changed/);assert.equal(f.calls.length,0);
+ }
+});
 
 test('actual feature commands preserve local-coordinate cursor, off-source inspection and replay guards',()=>{
  const f=fixture(),commands=f.create();assert.equal(f.calls.length,0);const feature={chrom:'x',start:101,end:103,name:'Gene'};commands.selectFeature(feature);assert.deepEqual(f.values.range,{start:1,end:3});assert.equal(f.values.setEditSequence,'CG');assert.deepEqual(f.calls.find(c=>c[0]==='cursor'),['cursor',{type:'cursor',position:1}]);assert.deepEqual(f.calls.at(-1),['action','selection',{start:101,end:103,name:'Gene'}]);f.calls.length=0;commands.sceneSelectFeature({...feature,chrom:'elsewhere'});assert.equal(f.calls.some(c=>c[0]==='setRange'),false);assert.deepEqual(f.calls.at(-1),['setPropertiesOpen',false]);f.input.historyIndex=1;f.calls.length=0;f.create().selectFeature(feature);assert.deepEqual(f.calls,[]);

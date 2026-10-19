@@ -34,6 +34,7 @@ import {motifNavigationTargets} from '../shared/result-navigation.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
 import {vcfSourceWork} from './vcf-source-worker.js';
+import MotifAnnotationBatch from './MotifAnnotationBatch.jsx';
 export default function OptimizationPanel({
   state,
   workspaceId,
@@ -54,6 +55,7 @@ export default function OptimizationPanel({
   onCreateProposal,
   onInputIntent,
   importedSourceTracks = [],
+  annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery,
 }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
@@ -423,18 +425,8 @@ export default function OptimizationPanel({
               {result.hits && (
                 <>
                   <p>{result.hits.length} motif matches on both strands.</p>
-                  <button
-                    disabled={mutationBlocked||currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)}
-                    onClick={async () => {
-                      if (mutationBlocked||currency!=='current'||!motifMatchesWorkspace(resultInput, resultSource, state)) return;
-                      try {
-                        for (const hit of result.hits.slice(0, 100))
-                          await onAnnotate({ ...hit, label: `Motif ${result.pattern} (${hit.strand})`, color: "#d2a5fa",runId:runManifest.id });
-                      } catch (error) { onError(error.message); }
-                    }}
-                  >
-                    Annotate matches (up to 100)
-                  </button>
+                  <MotifAnnotationBatch workspaceId={workspaceId} userId={annotationUserId} toolScope={panelScope} run={runManifest} input={resultInput} result={result} source={resultSource} inputText={input} currentInput={policyInput?.input}
+                    blocked={mutationBlocked||currency!=='current'||!motifMatchesWorkspace(resultInput,resultSource,state)} onAnnotate={onAnnotate} readContext={readAnnotationContext} readEvidence={readAnnotationEvidence} onOpenRecovery={onOpenAnnotationRecovery}/>
                   {onFocus&&motifNavigationTargets(runManifest,result).slice(0,20).map((target,index)=><button key={index} onClick={()=>onFocus(target,runManifest,result)}>Focus match {index+1}</button>)}
                   {!motifMatchesWorkspace(resultInput, resultSource, state) && <p className="assumption">Annotation disabled: these matches are from another sequence or locus. Use open sequence and rerun the analysis.</p>}
                 </>

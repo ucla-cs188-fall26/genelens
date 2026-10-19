@@ -8,10 +8,11 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useWorkspaceField} from '../src/use-workspace-field.js';
 import {makeSketchPreparation,makeSketchSubmission,sketchPayloadDigest} from '../shared/sketch-preparation-draft.js';
+import {MOTIF_BATCH_PANEL,motifBatchPlan,motifPreparation} from '../shared/motif-annotation-preparation.js';
 const require=createRequire(import.meta.url);
 let source=await readFile(new URL('../src/OriginalOperationRecovery.jsx',import.meta.url),'utf8');
 source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
-for(const relative of ['./use-workspace-field.js','../shared/sketch-preparation-draft.js'])source=source.replace(`from '${relative}'`,`from ${JSON.stringify(new URL(relative,new URL('../src/OriginalOperationRecovery.jsx',import.meta.url)).href)}`);
+for(const relative of ['./use-workspace-field.js','../shared/sketch-preparation-draft.js','../shared/motif-annotation-preparation.js'])source=source.replace(`from '${relative}'`,`from ${JSON.stringify(new URL(relative,new URL('../src/OriginalOperationRecovery.jsx',import.meta.url)).href)}`);
 const {code}=await transform(source,{loader:'jsx',format:'esm'});
 const {default:Recovery,originalOperationInventory:inventory,OriginalOperationRecoveryView:View}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 const identity={workspaceId:'original-recovery-w',userId:'original-recovery-u'},kind='inline-highlight',payload={start:1,end:3,label:'Retained',strand:'+',color:'#123456'};
@@ -67,6 +68,17 @@ test('actual canonical field subscription reveals missing original even with no 
   await act(async()=>set(record()[0][1]));assert.equal(rendered.props.unknown[0].operationId,'op0');assert.equal(sends,0);
   entries=[entry()];await act(async()=>root.render(React.createElement(Harness)));assert.equal(rendered.props.unknown.length,0);assert.equal(rendered.props.queued[0].request.id,'op0');assert.equal(sends,0);
  }finally{await act(async()=>{set?.(null);root.unmount();});globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+});
+
+test('motif original inventory excludes prepared IDs and preserves exact batch run item references for issued unknown outcomes',()=>{
+ const payloads=[{kind:'highlight',start:1,end:3,label:'Motif'}],plan=motifBatchPlan({id:'motif-run',inputHash:'a'.repeat(64)},'b'.repeat(64),payloads),record=motifPreparation(identity,[plan]);assert.equal(inventory(identity,[['motif-match-batch',record]],[],[]).unknown.length,0);plan.items[0].phase='submitted';const unknown=inventory(identity,[['motif-match-batch',record]],[],[]).unknown;assert.equal(unknown.length,1);assert.equal(unknown[0].batchId,plan.id);assert.equal(unknown[0].runId,plan.runId);const exact={id:plan.items[0].operationId,type:'annotation',userId:identity.userId,payload:payloads[0]};assert.equal(inventory(identity,[['motif-match-batch',record]],[],[exact]).unknown.length,0);assert.equal(inventory(identity,[['motif-match-batch',record]],[],[exact,exact]).unknown.length,1);
+});
+
+test('mounted zero-journal unknown motif field is copyable and never claims an empty original inventory',async()=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const owner=JSON.stringify(['motif-unknown-user',crypto.randomUUID()]),[userId,workspaceId]=JSON.parse(owner);let set,rendered,sends=0;const canvas={width:20,height:20},root=createRoot(canvas);
+ function Harness(){[,set]=useWorkspaceField(owner,MOTIF_BATCH_PANEL,'input',null);rendered=Recovery({identity:{workspaceId,userId},readLocalEntries:()=>[],events:[],onRetryExisting:()=>sends++});return null;}
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness)));await act(async()=>set({schema:'future',keep:'exact'}));const tree=View(rendered.props);assert.match(text(tree),/cannot be fully inventoried/);assert.doesNotMatch(text(tree),/No queued original requests/);const copy=nodes(tree).find(node=>node.type==='textarea'&&node.props['aria-label']==='Unrecognized motif annotation preparation');assert.equal(copy.props.readOnly,true);assert.deepEqual(JSON.parse(copy.props.value),{schema:'future',keep:'exact'});assert.equal(copy.props.autoFocus,undefined);assert.equal(sends,0);
+ }finally{try{await act(async()=>{set?.(null);root.unmount();});}finally{if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}}
 });
 
 test('actual App recovery delegates refuse retired actor/workspace/auth/history/navigation and active retries',async()=>{

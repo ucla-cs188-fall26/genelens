@@ -2,6 +2,9 @@ import {preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import {retainExactSelectionState} from '../shared/selection-state.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {featureWorkingRange,featureInspectionContext} from '../shared/feature-working-range.js';
+import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
+import {createNeverIssuedFailure} from '../shared/never-issued-operation.js';
+import * as recoveryJournal from './recovery-journal.js';
 
 export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation}){
   const formGeneration=annotationFormIntent.current,formSelection=selectionIntent.capture(),formSession=captureModalSession();
@@ -99,12 +102,14 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
       name: "Sequence range",
     }).catch(() => {});
   }
-  async function annotate(p) {
+  async function annotate(p,options={}) {
     const manual=!p,actor=user?.id,workspaceId=work.id,generation=loadGeneration.current;
     try {
-      await action("annotation", p || { ...range, label: annotation, color });
+      if(options.expectedOwner){const expected=options.expectedOwner,current=workRef.current,identity={workspaceId:expected.workspaceId,userId:expected.userId,operationId:options.operationId,type:'annotation'};if(current?.id!==expected.workspaceId||statusIdentity.current?.userId!==expected.userId||loadGeneration.current!==expected.generation||committedDraftAcceptance.current?.historyIndex!==expected.historyIndex||expected.historyIndex!==null||!isCurrentModalSession(expected.session)||motifAnnotationSourceKey(current.state)!==expected.sourceKey)throw createNeverIssuedFailure('The original motif annotation context changed before issue.',{ticket:options.issueTicket,identity,readJournalEntries:()=>recoveryJournal.list({workspaceId:identity.workspaceId,userId:identity.userId})});}
+      const event=options.propagateError?await action("annotation",p||{...range,label:annotation,color},false,null,options.operationId,options.issueTicket):await action("annotation", p || { ...range, label: annotation, color });
       if(manual&&annotationFormIntent.current===formGeneration&&selectionIntent.isCurrent(formSelection)&&isCurrentModalSession(formSession)&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex){annotationFormIntent.current++;setAnnotation("");}
-    } catch {}
+      return event;
+    } catch(error) {if(options.propagateError)throw error;}
   }
   return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate};
 }

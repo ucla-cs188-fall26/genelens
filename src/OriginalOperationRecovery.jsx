@@ -1,12 +1,14 @@
 import React from 'react';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import {readSketchPreparation,sketchAcknowledgementMatches,sketchJournalMatches} from '../shared/sketch-preparation-draft.js';
+import {MOTIF_BATCH_PANEL,readMotifPreparation,motifBatchReferences,motifBatchAcknowledged,motifBatchJournalMatches} from '../shared/motif-annotation-preparation.js';
 
 export function originalOperationInventory(identity,records,entries,events){
  entries=entries.filter(entry=>entry.request?.workspaceId===identity.workspaceId&&entry.request?.userId===identity.userId);
  const queued=entries.filter(entry=>entry.status==='queued');
  const unknown=[],claims=[];
  for(const [kind,value] of records){
+  if(kind==='motif-match-batch'){const parsed=readMotifPreparation(value,identity);if(parsed.status==='known')for(const submission of motifBatchReferences(parsed.record))claims.push({kind,submission});continue;}
   const parsed=readSketchPreparation(value,identity,kind);if(parsed.status!=='known')continue;
   for(const submission of parsed.record.submissions)claims.push({kind,submission});
  }
@@ -15,15 +17,16 @@ export function originalOperationInventory(identity,records,entries,events){
  for(const event of events){const id=event?.id;if(ids.has(id)){const group=eventIndex.get(id)||[];group.push(event);eventIndex.set(id,group);}}
  for(const entry of entries){const id=entry.request.id;if(ids.has(id)){const group=journalIndex.get(id)||[];group.push(entry);journalIndex.set(id,group);}}
  for(const {kind,submission} of claims){
-  const acknowledgments=(eventIndex.get(submission.operationId)||[]).filter(event=>sketchAcknowledgementMatches(submission,kind,{workspaceId:identity.workspaceId,event}));
-  const requests=(journalIndex.get(submission.operationId)||[]).filter(entry=>sketchJournalMatches(submission,kind,entry));
+  const acknowledgments=(eventIndex.get(submission.operationId)||[]).filter(event=>kind==='motif-match-batch'?motifBatchAcknowledged(submission,identity,event):sketchAcknowledgementMatches(submission,kind,{workspaceId:identity.workspaceId,event}));
+  const requests=(journalIndex.get(submission.operationId)||[]).filter(entry=>kind==='motif-match-batch'?motifBatchJournalMatches(submission,identity,entry):sketchJournalMatches(submission,kind,entry));
+  if(kind==='motif-match-batch'&&(acknowledgments.length>1||requests.length>1)){unknown.push({kind,...submission});continue;}
   if(acknowledgments.length===1||requests.length===1)continue;
   unknown.push({kind,...submission});
  }
  return {queued,unknown};
 }
 
-export function OriginalOperationRecoveryView({queued,unknown,storageStatus,journalError,readOnly=false,syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportEntry}){
+export function OriginalOperationRecoveryView({queued,unknown,storageStatus,journalError,unrecognizedPreparation=false,unrecognizedRaw,readOnly=false,syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportEntry}){
  const active=['waiting','retrying'].includes(recoveryRetryStatus?.status);
  return <section aria-label="Original save operations">
   <h3>Original save operations</h3>
@@ -33,9 +36,11 @@ export function OriginalOperationRecoveryView({queued,unknown,storageStatus,jour
    {active&&<small role="status">Original recovery is already {recoveryRetryStatus.status}; no additional retry was started.</small>}
    {queued.map(entry=><article key={entry.key}><h4>Original {entry.request.type} · {entry.request.id}</h4><p>Status: {entry.status}{entry.error?' · '+entry.error:''}</p><p>Do not recreate this preparation while its original request is unresolved. Earlier rejected or conflicting operations may need review before delivery can continue.</p><button disabled={!onExportEntry} onClick={()=>onExportEntry(entry)}>Export original operation</button></article>)}
   </>}
-  {unknown.map(item=><article key={item.kind+':'+item.operationId}><h4>Outcome unknown · {item.operationId}</h4><p>Original type: {item.type} · preparation: {item.kind}.</p><p>No unique matching canonical acknowledgment or recoverable journal request is currently available. Missing or ambiguous evidence is not proof that this request was never issued. It may still complete; do not create a replacement or discard its original reference to bypass this uncertainty.</p><textarea aria-label={'Original operation reference '+item.operationId} readOnly rows={8} value={JSON.stringify({workspaceId:item.workspaceId,userId:item.userId,operationId:item.operationId,type:item.type,payloadDigest:item.payloadDigest},null,2)}/><p>Retain this reference for reconciliation with the saved workspace or server. There is no request body here to retry, and viewing this record sends nothing.</p></article>)}
+  {unknown.map(item=><article key={item.kind+':'+item.operationId}><h4>Outcome unknown · {item.operationId}</h4><p>Original type: {item.type} · preparation: {item.kind}.</p><p>No unique matching canonical acknowledgment or recoverable journal request is currently available. Missing or ambiguous evidence is not proof that this request was never issued. It may still complete; do not create a replacement or discard its original reference to bypass this uncertainty.</p><textarea aria-label={'Original operation reference '+item.operationId} readOnly rows={8} value={JSON.stringify({workspaceId:item.workspaceId,userId:item.userId,operationId:item.operationId,type:item.type,payloadDigest:item.payloadDigest,...(item.kind==='motif-match-batch'?{batchId:item.batchId,runId:item.runId,itemKey:item.key}:{})},null,2)}/><p>Retain this reference for reconciliation with the saved workspace or server. There is no request body here to retry, and viewing this record sends nothing.</p></article>)}
   {journalError&&<p role="status">Local original request inventory is unavailable: {journalError}. Existing references were not removed and absence has not been established.</p>}
-  {!journalError&&!queued.length&&!unknown.length&&<p>No queued original requests or outcome-unknown preparation references for this account and workspace.</p>}
+  {unrecognizedPreparation&&<p role="status">Original requests cannot be fully inventoried because unrecognized local preparation is retained. Its contents are not evidence of an empty inventory.</p>}
+  {unrecognizedPreparation&&<section aria-label="Unrecognized motif preparation recovery"><p>Unrecognized local motif preparation retained. Its contents do not establish which requests were issued. Copy for review in Optimization studio; existing journal operations were not removed.</p><textarea aria-label="Unrecognized motif annotation preparation" readOnly value={JSON.stringify(unrecognizedRaw)}/></section>}
+  {!journalError&&!unrecognizedPreparation&&!queued.length&&!unknown.length&&<p>No queued original requests or outcome-unknown preparation references for this account and workspace.</p>}
   <small role="status">{storageStatus.message}</small>
  </section>;
 }
@@ -45,10 +50,11 @@ export default function OriginalOperationRecovery({identity={},readLocalEntries=
  const [numeric]=useWorkspaceField(owner,'sketch-preparation:numeric-points','input',null);
  const [viewport]=useWorkspaceField(owner,'sketch-preparation:viewport-note','input',null);
  const [inline]=useWorkspaceField(owner,'sketch-preparation:inline-highlight','input',null);
+ const [motif]=useWorkspaceField(owner,MOTIF_BATCH_PANEL,'input',null);
  const storageStatus=useToolDraftStatus(owner);
  // Read inside this subscribed child, including when recoveryCount is zero.
  // Field metadata is only a reference; neither it nor this view sends requests.
  let entries=[],journalError='';try{entries=readLocalEntries();if(!Array.isArray(entries))throw Error('Invalid local journal inventory');}catch(error){entries=[];journalError=error.message;}
- const inventory=originalOperationInventory({workspaceId,userId},[['numeric-points',numeric],['viewport-note',viewport],['inline-highlight',inline]],entries,events);
- return <OriginalOperationRecoveryView {...props} {...inventory} storageStatus={storageStatus} journalError={journalError}/>;
+ const inventory=originalOperationInventory({workspaceId,userId},[['numeric-points',numeric],['viewport-note',viewport],['inline-highlight',inline],['motif-match-batch',motif]],entries,events),motifParsed=readMotifPreparation(motif,{workspaceId,userId});
+ return <OriginalOperationRecoveryView {...props} {...inventory} storageStatus={storageStatus} journalError={journalError} unrecognizedPreparation={motifParsed.status==='unknown'} unrecognizedRaw={motifParsed.raw}/>;
 }

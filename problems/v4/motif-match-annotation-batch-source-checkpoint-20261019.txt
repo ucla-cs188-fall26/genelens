@@ -1,0 +1,87 @@
+Safe Annotate matches — SOURCE IMPLEMENTATION CHECKPOINT, NOT VERIFIED
+2026-10-19. Additive implementation of the separately retained design history.
+
+AUTHORITY AND EVIDENCE BOUNDARY
+Root released this lane only after full-c275bf4-v1 execution marker
+2026-10-19T18:41:54.7855499Z (628 cases / 157 files). That immutable snapshot
+does not include this work. Root's c275bf4 Node2045/build result likewise does
+not verify this source. No runtime, network, browser, build or commit was run
+by this author. All newly authored cases below are UNRUN. Full v4, scientific,
+license, hardware and human/pilot gates remain OPEN.
+
+OWNED IMPLEMENTATION FILES
+shared/motif-annotation-preparation.js (new)
+src/motif-annotation-batch.js (new)
+src/MotifAnnotationBatch.jsx (new)
+src/OptimizationPanel.jsx
+src/ScientificToolDrawer.jsx
+src/workspace-annotation-commands.js
+src/OriginalOperationRecovery.jsx
+src/App.jsx ONLY motif import, canonical reader and drawer forwarding seams.
+Concurrent metadata-toolbar App JSX/import seams belong to refactor agent;
+root must review/commit the combined App blob without attributing them here.
+
+CANONICAL OWNERS AND USER CONTRACT
+The existing actor/workspace field store holds bounded batches[] metadata,
+not DNA or request bodies. Existing journal remains the sole issued request,
+revision and retry authority. Stable IDs are allocated before issue; prepared
+items are not listed as issued requests. Each item is synchronously claimed,
+persisted, then reread by exact batch/item/ID/digest/phase before a fresh private
+issue ticket is minted. Storage failure before send returns that exact fresh
+claim to prepared. Ambiguous action failure retains its original identity and
+stops, never creates a replacement. Unique canonical actor/type/subtype/event
+proof acknowledges an item; original journal proof also checks payload digest.
+
+Before every issue, canonical actor/workspace/live capability, navigation,
+history, source revision, run/result and raw input are checked. The presentation
+token is published at layout commit and retires on source/input/session ABA,
+not annotation ACK or unrelated camera/layout. Old ACK may update only its
+original metadata; it cannot continue the loop or display another owner's
+success. No automatic continuation after reload, reconciliation or recovery.
+
+Legacy annotate callers retain swallowed-error/manual-clear semantics; only
+the explicit opt-in batch API receives actual events and propagated errors.
+The existing original-operation destination subscribes to motif metadata even
+with zero journal rows. Unknown schema remains copyable and suppresses false
+empty-state claims. Prepared leftovers remain an explicit tool Continue action.
+
+INTERIM REVIEW DISPOSITIONS
+1 Canonical post-persist claim reread added, with reentrant replacement test.
+2 Source/history/session ABA uses layout-committed opaque lifetime token.
+3 Explicit new deliberate copy after completed run allocates new IDs; ordinary
+  repeated Start still reuses the original plan, not a duplicate batch.
+4 Completed metadata may be explicitly removed only with unique canonical ACK
+  proof for every item and exact unchanged batch; unresolved references are
+  never evicted. Existing 200-reference/field byte caps were not increased.
+5 Unknown motif schema no longer simultaneously claims no unknown references.
+
+AUTHORED TEST INVENTORY (ALL UNRUN)
+tests/motif-annotation-batch.test.js: 13 new pure/actual-field-store cases.
+tests/motif-annotation-transport.test.js: 2 new controller -> actual annotation
+ command -> actual transport -> real model/journal cases (held ACK/workspace
+ switch and commit/lost ACK/original-ID recovery).
+tests/motif-annotation-ui-mounted.test.js: 3 new mounted production control
+ cases (first click, source ABA, same-turn input and two surfaces).
+tests/workspace-annotation-commands.test.js: 3 added opt-in compatibility cases.
+tests/original-operation-recovery.test.js: 2 added inventory/zero-journal unknown
+ schema cases; existing source-import harness migrated without assertion loss.
+Total: 23 newly authored Node cases, not 23 executed cases.
+e2e/v4-motif-annotation-batch.spec.js: 4 new prospective real UI/API cases,
+ both layouts: held first ACK/workspace switch and lost ACK/original recovery/
+ explicit Continue. No forceclick, injected scientific result, deadline increase
+ or claim of HTTP durability. These do not change the frozen c275 manifest.
+
+ROOT-OWNED PROSPECTIVE FOCUSED COMMAND
+node --test tests/motif-annotation-batch.test.js tests/motif-annotation-transport.test.js tests/motif-annotation-ui-mounted.test.js tests/workspace-annotation-commands.test.js tests/original-operation-recovery.test.js
+Then root should include scientific forwarding/manual annotation/recovery
+ boundary regressions and full Node/build before prospective frozen native proof.
+Event-time custom source projection latency and representative long-history
+performance remain verification gates; no performance claim is made here.
+
+ROOT INTEGRATION REVIEW
+Root reviewed final production/schema/controller/UI/transport/recovery changes,
+the new test sources and combined App metadata-toolbar seams. Separate independent
+bug reviewer re-read canonical ownership/claim/unknown recovery paths and found
+no demonstrable new source blocker. This is not an executed test result: all 23
+new Node and four native cases remain UNRUN, as do narrow toolbar/native layout
+checks. Original frozen browser failures are preserved and require diagnosis.

@@ -7,7 +7,7 @@ const OptimizationPanel=lazy(()=>import('./OptimizationPanel.jsx')),
   ResearchPanel=lazy(()=>import('./ResearchPanel.jsx')),
   AlphaFoldPanel=lazy(()=>import('./AlphaFoldPanel.jsx'));
 
-export default function ScientificToolDrawer({open,toolsWidth,shownPanel,onClose,keyedPanelIdentity,replaySnapshot,mutationsAllowed,readOnly,panelWorkspace,panelState,workspaceId,workspaceRevision,replayRevision,historyToken,selection,importedSourceTracks,transcript,onError,onCreateSequence,onRecord,onInspectRun,onPublishSimulation,onInputIntent,onFocus,onApplyProposal,onCreateProposal,onAnnotate,onShowGuides}) {
+export default function ScientificToolDrawer({open,toolsWidth,shownPanel,onClose,keyedPanelIdentity,replaySnapshot,mutationsAllowed,readOnly,panelWorkspace,panelState,workspaceId,workspaceRevision,replayRevision,historyToken,selection,importedSourceTracks,transcript,onError,onCreateSequence,onRecord,onInspectRun,onPublishSimulation,onInputIntent,onFocus,onApplyProposal,onCreateProposal,onAnnotate,onShowGuides,annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery}) {
   return <div className="tool-drawer" hidden={!open}>
     <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight persistedWidth={toolsWidth}/>
     <button className="tool-drawer-close" aria-label="Close tool panel" onClick={onClose}><X size={18} /> Return to 3D</button>
@@ -31,7 +31,8 @@ export default function ScientificToolDrawer({open,toolsWidth,shownPanel,onClose
         <OptimizationPanel mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceRevision={workspaceRevision}
           historyToken={historyToken} state={panelState} workspaceId={workspaceId} selection={selection} readOnly={readOnly}
           importedSourceTracks={importedSourceTracks} transcript={transcript} onApplyProposal={onApplyProposal} onCreateProposal={onCreateProposal} onInputIntent={onInputIntent}
-          onInspectRun={onInspectRun} onFocus={onFocus} onRecord={onRecord} onAnnotate={onAnnotate} onError={onError} onShowGuides={onShowGuides}/>
+          onInspectRun={onInspectRun} onFocus={onFocus} onRecord={onRecord} onAnnotate={onAnnotate} onError={onError} onShowGuides={onShowGuides}
+          annotationUserId={annotationUserId} readAnnotationContext={readAnnotationContext} readAnnotationEvidence={readAnnotationEvidence} onOpenAnnotationRecovery={onOpenAnnotationRecovery}/>
       </Suspense>
     ) : null}
   </div>;
