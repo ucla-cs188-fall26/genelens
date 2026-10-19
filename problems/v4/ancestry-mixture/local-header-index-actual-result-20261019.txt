@@ -1,0 +1,25 @@
+Actual local-only structural inspection terminal0 - no genotypes parsed
+
+RootGO inspector invocation terminal0 in0.597s. Fixed fresh output leaf:
+D:/BioLens-Verification-Archive/gnomad-chr22-header-index-inspection-v1
+inspection.json rawSHA256
+A3ACD6322404A97784DC5F2C4E457AC719E94E9B9E0D40EAD035075025DFED26.
+completed.json complete/scientificAcceptancefalse. Zero network requests.
+
+Pinned65536BVCF prefix:7complete CRC/ISIZE-validated BGZF members,458486inflated
+bytes,64930stored bytes consumed;606incomplete final bytes explicitly retained
+as incomplete tail, canonicalEoffalse. No synthesized complete chromosome.
+Complete #CHROM header found:187500bytes,1217lines,4151unique source sample IDs.
+These are source record identifiers, not verified donors or eligible panel rows.
+No variant-row text/genotype field parsing occurred.
+
+Pinned41840BTBI:3complete BGZF members,79682inflated bytes, all stored bytes
+consumed,0tail, canonicalEOFtrue. ExactVCF tabix config accepted. One reference
+chr22,2284bins/2284ordinarychunkpairs,3102linear entries, no pseudo counts or
+optional no-coordinate count. Offset/range/count/exhaustion checks passed.
+
+Nine synthetic parser/supervisor tests passed0.009s beforeGO. Source/caps/input
+pins are in local-header-index-root-go-20261019.txt and source proposal. This
+establishes bounded retained header/index structure, not genotype availability
+at every target marker or sample aliases/permission/QC/KING/newseal/mixture fit.
+Original failed modern-Native seal remains rejected and no percentages accepted.

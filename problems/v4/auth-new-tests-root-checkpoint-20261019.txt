@@ -1,0 +1,22 @@
+Root auth additional checks - browser execution pending
+
+Production remains frozen0698457, full1450Node/build checkpoint unchanged.
+Root independently read new real-cookie browser cases and both new Node files.
+node --test tests/auth-gate-draft-retention.test.js
+tests/auth-http-cookie-controller.test.js terminal0:2PASS0FAIL/skip/cancel,
+1065.4559ms. Actual mounted scoped draft survives unmount/fresh head; actual
+isolated local HTTP server confirms guest registration identity continuity,
+logout/newguest isolation and authoritative session reconciliation after real
+Set-Cookie plus simulated lost login body. Test temp directory/child cleanup is
+exactly scoped. Native browser cookie behavior is separate, not proved here.
+
+Discovery-only npx --no-install playwright test --list --reporter=line
+--output=D:/BioLens-Verification-Archive/discovery-only-auth-no-run-20261019
+terminal0:572tests140files. This is discovery, not browser execution. Four new
+auth cases use real server/login/register cookies in both layouts. Root source
+review: independent request fixture owns otheraccount, actual page cookies own
+guest, custom SIMULATED input only, delayed realPOST, noAppstateinjection.
+Same-ID registration awaits fresh-head/recovered endpoint and explicit review;
+changed-actor close/reopen waits manual verified workspace choice. No assertion,
+deadline or scientific gate removed. Complete new fullNode/build and immutable
+browser capture remain required; original failed capture remains untouched.

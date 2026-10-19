@@ -1,0 +1,19 @@
+Root GO - one LOCAL-ONLY bounded header/index inspection
+
+Root fully read inspector/synthetic tests/proposal and reviewed pinned retained
+input/CRC/ISIZE/BGZF caps, incomplete prefix disclosure, exact TBI configuration/
+pseudo-bin counts/offset bounds and no-variant-text parsing. Synthetic suite root
+terminal0:9PASS0.009s. Source rawSHA256
+7C6AE6F9CFDD6D29043B7DE10BCCCD1A4C19509D4C0353B3AE16DFEDD4362451.
+Fresh fixed D:/BioLens-Verification-Archive/gnomad-chr22-header-index-inspection-v1
+absent at preflight. All inputs already retained exactv2 manifest/body SHA pins.
+
+Approve one .venv/Scripts/python.exe -B
+problems/v4/ancestry-mixture/inspect-local-chr22-header-index.py --inspect-local-only
+
+NO network/new media;30s exact-child supervisor;2MiB inflated/input4MiBcombined,
+1024members,65536/member, bounded header/index counts/output and exclusive fresh
+publication. Source sample IDs only if complete newline-terminated #CHROM;
+incomplete finalVCF block reported, not synthesized. No variant genotype fields,
+donor joins/eligibility/QC/KING/newseal/fitting/CAL/TEST authority. Prior captures
+remain unchanged, failed/incomplete outcome retained with no automatic retry.

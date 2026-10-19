@@ -1,0 +1,56 @@
+AUTH HIGH4 source checkpoint — 2026-10-19
+
+Production/controller source is frozen at root commit
+0698457341cef621123045f06a1015273505b686. Root reported full Node
+1450 PASS, no failures/skips/cancellations, and build success (2444 modules).
+Those results preceded the three additional source files listed below; they
+must not be presented as verification of these newly authored cases.
+
+Canonical App-lifetime controller serializes actual cookie mutations plus
+authoritative /auth/me reconciliation. Dialog lifetime is not cookie lifetime.
+UNKNOWN permits GET-only recovery, not mutation replay. Old document is gated
+immediately; actual known actor, latest list request, navigation generation and
+canonical modal session determine later publication. Same-ID guest registration
+uses fresh workspace GET, not stale pre-gate snapshot. Current actor can select
+a verified workspace after closing/reopening the pending dialog. Original keyed
+annotation draft store survives unmount; caret preservation is not claimed.
+
+Already root-run focused auth tests: auth-session-controller.test.js (9),
+auth-app-handlers.test.js (7). Existing account/keyboard harness migrations retain
+the original assertions. Root fixed unrelated source-inspection extraction
+migrations after the first full-suite 1448 PASS/2 FAIL attempt; second full run
+1450 PASS is the reported verified baseline. No tests were executed by this agent.
+
+NEW source awaiting root review/execution:
+tests/auth-gate-draft-retention.test.js — 1 actual mounted endpoint component
+case using the established JSX-capture/fiber harness: draft survives auth-style
+unmount, fresh-head conflict remains explicit, other actor cannot see the draft.
+This is actual component hook/store lifetime coverage, not a DOM/caret proof.
+
+tests/auth-http-cookie-controller.test.js — 1 real isolated local HTTP server
+case with explicit cookie jar, register guest identity continuity, logout/new
+guest exact request count, permissions isolation, and simulated response-body
+loss AFTER real login Set-Cookie. /me must reconcile actual cookie; no retry POST.
+Only the exact newly created and validated temporary test directory is removed.
+
+e2e/v4-auth-session-ownership.spec.js — 4 actual browser cases (2 per layout).
+Real guest/login/register/Set-Cookie/server mutations; custom SIMULATED DNA only,
+no provider/solver. One case holds actual login before dispatch, closes/reopens
+account, edits newer credentials, then verifies actual new identity/cookie and
+explicit destination choice rather than old-document takeover. Other case holds
+guest registration, appends actual server edit while gate is active, then checks
+same actor/fresh head/retained unsaved numeric draft and explicit review.
+No direct App-state injection, reduced timeout, .first() ambiguity suppression,
+or screenshot output path added. Tests have not yet run; native success is not
+claimed. Root should independently review transport/locator preconditions.
+
+Auth-authored delta now 18 new Node cases (9 pure +7 actual handler +1 mounted
++1 real HTTP) and4 new native cases. Prior transition/creator/list delta40 Node
+and10 native is separate. Combined agent-authored delta58 Node/14 native, not
+the repository's full census. Existing migrated tests do not add case count.
+
+Remaining explicitly separate issue: duplicate Create/import/copy submission
+can create duplicate durable records. Current source prevents late focus/owner
+takeovers but does not claim synchronous per-modal submission de-duplication.
+Root plans bounded per-modal claim + visible pending next. Auth cross-modal
+singleflight must not be replaced by that UI-only guard.

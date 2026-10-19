@@ -1,0 +1,48 @@
+LOCAL ONLY SOURCE PROPOSAL. No retained input decoding, tests/imports/processes,
+network/data acquisition or commits performed by source author.
+
+Sources actually consulted: official Tabix format, SAM/BGZF specification and
+HTSlib hts.c META_BIN/hts_idx_finish/hts_idx_get_stat implementation.
+https://samtools.github.io/hts-specs/tabix.pdf
+https://samtools.github.io/hts-specs/SAMv1.pdf
+https://raw.githubusercontent.com/samtools/htslib/develop/hts.c
+Tabix is little-endian and BGZF-compressed. Its special bin37450 contains an
+offset pair followed by mapped/unmapped COUNTS. The second pair is not treated
+as virtual offsets or ordered; synthetic fixture deliberately uses huge mapped
+count and smaller unmapped count to prevent accidental rejection.
+
+New source inspector/tests: inspect-local-chr22-header-index.py and
+test-inspect-local-chr22-header-index.py. Fixed retained v2 manifest SHA and
+both exact body sizes/hashes checked before decoding; no network request path
+is called. Imports sibling helper definitions only, no CLI entrypoint invoked.
+Inputs remain unchanged. Fresh fixed output:
+D:/BioLens-Verification-Archive/gnomad-chr22-header-index-inspection-v1.
+
+BGZF FEXTRA-only bounded strict subset; reject optional filename/comment/FHCRC
+flags rather than guessing. xlen<=4096, subfields<=128, unique BC length2,
+BSIZE<=65536, output<=65536/member, CRC32/ISIZE exact, no unused deflate bytes,
+max1024members and2MiB inflated perinput/4MiB combined. Complete TBI requires
+canonical terminal EOF and no bytes after it. VCF prefix retains only complete
+validated blocks; incomplete final stored tail reported, not synthesized EOF.
+Unsupported valid gzip variants fail closed and would require explicit review.
+
+VCF header<=2MiB/10000lines/10000sample names, strict UTF8 only for header
+lines. Stops on complete newline-terminated #CHROM before decoding any variant
+bytes into records. Incomplete header reports completefalse/sourceSampleIdsnull;
+source sample IDs (if present) are NOT canonical donor identities or eligibility.
+No donor joins, genotype QC, marker extraction, fit/CAL/TEST/newseal authority.
+
+TBI exactVCF configuration, nref<=100, names<=65536B/unique/nonempty/chr22required,
+<=40000bins/reference and80000total, <=100000chunkpairs andlinearentries each.
+Check remaining bytes before count-driven loops. Ordinary virtualoffset block
+positions<=pinned59465212964; EOFblockposition only within-blockoffset0. Sorted
+ordinary chunk starts/start<=end; pseudobin shape exactly2 pairs, first offset
+pair validated, second two uint64counts. Exact exhaustion except optional8B
+n_no_coor. Output counts/names, not full index chunk inventories. Result<=2MiB.
+
+All IO/publication inside single child supervised30s via exactPopenhandle,
+kill/wait124 on timeout. No descendants/shell/tree matching. OS scheduling,
+startup and termination acknowledgement overhead not certified hard physical
+wall latency. Exclusive fsynced outputs/reparse checks/incomplete/failure markers
+preserve failed stages without replacing history. Source requires separate root
+review, pure fake tests and actualGO before any retained-byte decoding.
