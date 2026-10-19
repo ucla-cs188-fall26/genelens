@@ -1,0 +1,19 @@
+Separately versioned benign supervisor harness correction; still default denied
+
+V1 failed before inner scenarios because Windows venv redirector PID differed
+from its interpreter. Original v1 output remains unchanged. Root's harmless
+direct-base diagnostic observed launcherPID37612==childPID37612, exit0.
+V2 uses a separate fixed new D capture leaf and starts its outer stdlib-only
+worker with absolute sys._base_executable, not the workspace venv redirector.
+The worker and its children then use that same direct executable. No identity,
+deadline, cleanup, sentinel or output-budget assertion is relaxed.
+
+Root read the complete original harness/child/supervisor; correction is limited
+to the new leaf, explicit base-executable selection/start metadata and outer
+launch argument. New pure guard case requires an absolute declared base path.
+All existing stable handle/creation/nonce checks remain. No diagnostic browser
+or scientific Python environment is substituted by this stdlib-only correction.
+
+PREFLIGHT_APPROVAL remains None. This source change is not permission to run.
+Actual one-attempt v2 needs separate committed root approval and fresh-target
+check. No overwrites/retries of v1, no actual v2 execution claimed here.

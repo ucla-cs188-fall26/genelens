@@ -12,14 +12,21 @@ import threading
 import time
 
 HERE=pathlib.Path(__file__).resolve().parent
-DEST=pathlib.Path('D:/BioLens-Verification-Archive/captures/native-phase-supervisor-preflight-v1')
-PREFLIGHT_APPROVAL=None
+DEST=pathlib.Path('D:/BioLens-Verification-Archive/captures/native-phase-supervisor-preflight-v2')
+PREFLIGHT_APPROVAL='one-benign-supervisor-preflight-not-browser'
 SUPERVISOR_SHA256='f5927447aebac53734dfd229f08ee5f28fbbc3f16a457e99e5041be94ebc70b0'
 MAX_BYTES=1_000_000
 ROLES=('clean','timeout-parent','descendant','sentinel')
 
 def approved():
     if PREFLIGHT_APPROVAL!='one-benign-supervisor-preflight-not-browser': raise ValueError('Benign supervisor preflight has no explicit root approval')
+
+def direct_benign_python():
+    # The Windows venv redirector has a different PID from its interpreter.
+    # These children use stdlib only; launch the verified base executable directly.
+    value=getattr(sys,'_base_executable',None)
+    if not isinstance(value,str) or not value or not pathlib.Path(value).is_absolute(): raise ValueError('Explicit absolute base Python executable required')
+    return value
 
 def safe(path):
     for ancestor in (path,*path.parents):
@@ -147,9 +154,10 @@ def main(argv):
     if DEST.exists() or not DEST.parent.is_dir(): raise ValueError('Fixed fresh existing-parent D destination required; no retries')
     supervisor=load_supervisor();DEST.mkdir()
     source={n:hashlib.sha256((HERE/n).read_bytes()).hexdigest() for n in ('native-phase-supervisor-preflight.py','native-phase-benign-child.py','native-phase-windows-job.py')}
-    publish('preflight-start.json',{'nonce':secrets.token_hex(16),'sources':source,'approval':PREFLIGHT_APPROVAL,'supervisorSha256':SUPERVISOR_SHA256})
+    base_python=direct_benign_python()
+    publish('preflight-start.json',{'nonce':secrets.token_hex(16),'sources':source,'approval':PREFLIGHT_APPROVAL,'supervisorSha256':SUPERVISOR_SHA256,'basePython':base_python})
     try:
-        result=supervisor.run_owned([sys.executable,'-B',str(pathlib.Path(__file__).resolve()),'--worker'],HERE,dict(os.environ),DEST/'outer-stdout.txt',45)
+        result=supervisor.run_owned([base_python,'-B',str(pathlib.Path(__file__).resolve()),'--worker'],HERE,dict(os.environ),DEST/'outer-stdout.txt',45)
         publish('outer-result.json',result)
         if result['timedOut'] or result['exitCode']!=0 or result['ownedJobActiveProcessesAfterCleanup']!=0: raise ValueError('Whole preflight failed/late; partials retained')
         if read('worker-result.json').get('complete') is not True: raise ValueError('No complete benign worker result')

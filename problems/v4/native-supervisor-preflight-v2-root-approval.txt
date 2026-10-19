@@ -1,0 +1,17 @@
+Prospective root approval for ONE separately versioned v2 benign preflight
+
+Root reviewed v2 source delta and ran five pure tests PASS0.001s. Fresh fixed
+D captures/native-phase-supervisor-preflight-v2 absent on read-only recheck.
+V1 failed output preserved; no reexecution/overwrite of v1 is approved.
+Direct-base PID identity was independently observed in harmless diagnostics.
+All stable object/creation/nonce assertions, clean5s/timeout6s/outer45s and
+separate cleanup limits remain unchanged. No runtime lane is currently active.
+
+After this approval is committed execute exactly once:
+.venv/Scripts/python.exe -B problems/v4/native-phase-supervisor-preflight.py --preflight-once
+The harness now starts its stdlib-only outer worker via absolute base Python;
+the worker and its descendants use that direct interpreter. Record exact source
+and base path in start receipt. No browser, scientific inference, network,
+genotype processing or performance acceptance is approved by this check.
+Retain partials on failure; no automatic retry. Observe actual terminal/elapsed,
+inspect actual per-case receipts, then restore default-denied authority.
