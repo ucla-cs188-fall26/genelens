@@ -1,0 +1,29 @@
+Primary-source follow-up for11 candidate evidence links — no donor adjudication
+
+Read-only web search/open, no dataset download, account/letter/EULA acceptance,
+genotype access or model fitting. Candidate graph links remain UNADJUDICATED.
+
+https://www.ncbi.nlm.nih.gov/bioproject/PRJEB9586/
+Opened project record: PRJEB9586, Harvard Medical School submission2015-07-01,
+SGDP deep sequencing, linked279 SRA experiments and a BioSample collection link.
+This provides a prospective accession/source-provenance route, NOT an exact
+sample-level HGDP<->SGDP donor crosswalk. Project labels and experiment count
+cannot establish biological independence, current permission or278anchor mapping.
+
+https://www.internationalgenome.org/data-portal/data-collection/SGDP/
+https://www.internationalgenome.org/data-portal/data-collection/HGDP/
+Search indexed summaries describe overlapping SGDP/HGDP/1000Genomes collections.
+Direct opens returned JavaScript Loading shells only. Thus the indexed summaries
+are discovery leads, NOT reviewed underlying sample-row/schema/alias evidence.
+
+https://www.nature.com/articles/nature18964
+Original SGDP paper search result distinguishes fully public from restricted
+samples with letter/commercial-use restrictions. Exact prior public anchors and
+individual metadata permissions still control current local eligibility; do not
+infer all BioProject/BioSample entries are reusable from a public landing page.
+
+Next reviewed step, not executed here: prospectively bound a metadata-only exact
+accession/BioSample crosswalk fetch for relevant candidate source IDs, verify
+release/source-field semantics and permission, retain provenance and unresolved
+rows, and combine with genotype/kinship checks before choosing canonical donors.
+No project-level prose is accepted as the missing sample-level crosswalk.

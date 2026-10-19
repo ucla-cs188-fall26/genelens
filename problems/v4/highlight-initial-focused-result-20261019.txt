@@ -1,0 +1,30 @@
+Initial cross-level highlight focused execution — NOT GREEN
+
+Production and Node tests frozen by implementation agent before root launch.
+Root command node --test --test-reporter=spec on:
+cross-level-highlight-controller,broad-highlight-surface-mounted,
+reference-highlight-handoff,scene-chromosome-boundary,broad-highlight-model,
+reference-highlight,scene-pinch-lifecycle (all tests/*.test.js).
+First direct output contained enormous dataURL stack frames; root repeated SAME
+unchanged cases with reporter destination to retain complete readable evidence:
+D:/BioLens-Verification-Archive/node/highlight-initial1/node.spec.txt
+Both executions exit1. Retained second run34cases32PASS2FAIL0skip/cancel/todo,
+482.5163ms. No timeout/assertion change or skipped case introduced.
+
+Failures: touch-pinch drain test's Pointer Event fixture Object.assign tries to
+write read-only bubbles property supplied by actual production cleanupControl.
+Unmount then produces asynchronous error activity. Subsequent exact20s watchdog
+case errors window undefined; investigate cleanup contamination, not automatically
+assume that test or actual browser behavior is valid/invalid from this symptom.
+Root released freeze ONLY for faithful fixture/cleanup/act-scheduling repairs;
+all original pinch/lateACK/noannotation/source/DNA assertions remain required.
+
+Separate source precondition defect in new native fixture: simulated hg38 DNA
+load violates existing canonical server load guard requiring custom imported DNA
+or trusted reference/demo source. Agent must use actual trusted bundled demo and
+derive identities/sequence, not weaken server or fabricate successful API load.
+Native cases remain UNRUN and cannot support current feature acceptance.
+
+Prior separate client+boundedGET focused15files124PASS367.3854ms remains evidence
+for those exact callers only. Full integrated Node/build/browser and original
+scientific/hardware/resource/human gates remain OPEN.
