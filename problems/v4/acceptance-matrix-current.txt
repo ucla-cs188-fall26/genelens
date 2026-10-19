@@ -31,7 +31,7 @@ subsequent correction/rerun remain preserved. Fresh actual browser discovery
 628cases157files; immutable28-partition capture full-c275bf4-v1 prepared with
 2259source/17compiled pins and independent preflight PASS. Separate Prepared GO
 session78125 actually launched2026-10-19T18:41:54.7855499Z and remains live.
-First16 completed partitions359PASS3FAIL; partition17 launched. The Immersive
+First17 completed partitions383PASS3FAIL; partition18 remains live. The Immersive
 metadata Retry button was blocked by sibling viewer-toolbar, original120s
 timeout preserved. Root exact report/screenshot/trace diagnosis is in
 c275bf4-metadata-retry-original-failure-20261019.txt. Successor shared-HUD fix
@@ -46,7 +46,11 @@ exact-tools fieldset intercepts
 the FIRST Close sequence dock click (spec line10:74; exact trace call zcoc@1881),
 not the later Toggle click on the same source line. Recovery assertions beyond
 that click are unestablished. Diagnosis active, no rerun or altered deadline. None
-of these successor sources borrow c275 verification.
+of these successor sources borrow c275 verification. Both inline failures were
+independently confirmed same FIRST Close action; source repair779d4fa composes
+exact tools/dock/inspector bounds and guards stale manager outer errors, UNRUN.
+Technical adapter optional canonical accounting fddfef0 is also source-only;
+nine synthetic integration cases are authored but not executed, no actualentryGO.
 Pure lower-output projection now7authored cases UNRUN (prior6PASS is historical);
 new resource helpers/128MiB separate profile are not actual-entry/science GO.
 Source commits and revision18 UI contract are not acceptance evidence. Follow

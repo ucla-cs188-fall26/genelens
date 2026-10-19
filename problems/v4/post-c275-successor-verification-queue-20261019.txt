@@ -1,0 +1,40 @@
+Successor verification queue; source review is NOT executed acceptance.
+
+Original full-c275bf4-v1 remains session78125:383PASS3FAIL through17 partitions,
+partition18 live. Preserve original deadlines/assertions/retries0 and remaining
+partitions; do not restart on observation timeout. After actual terminal, verify
+owned-process/listener cleanup and run official exact-metered audit on original
+628/157/28 manifest and original source/asset pins. Do not borrow later source.
+
+Current reviewed successor production includes8356da3 codec prefix reuse,
+bcceda9 motif stable-ID batch+metadata shared-HUD repair,6653a2b heartbeat,
+779d4fa exacttools/dock composition+manager stale-error guard. New native source
+b5cafe6 prefix recovery is outside original628. No new tests/build/native run yet.
+
+Root-serialized next steps, fresh D TEMP/TMP and retained stdout/stderr/exit:
+1 Focus codec six suites listed in editor-codec-prefix-reuse checkpoint.
+2 Focus motif five suites listed in motif batch source checkpoint.
+3 Metadata-toolbar+metadata-ownership+viewport-chrome-boundaries.
+4 Peer-heartbeat+workspace-socket-handoff.
+5 Manager error-ownership+filter-focus+permission+note-draft-mounted+
+  endpoint-draft-mounted.
+6 Exact-tools-dock-layout+exact-tools-inspector-layout.
+7 Pure Python test-standard-json-resource-v2.py,
+  test-standard-json-resource-v2-adapters.py,test-project-technical-targets.py,
+  test-join-technical-source-lines.py,test-technical-candidate-boundaries.py.
+  These use synthetic inputs, not retained actual dataset entry/GO.
+8 Full integrated Node, preserve any initial failure before targeted correction.
+9 Clean-source production build with exact lineage/assets and fresh actual
+  native discovery. Do not infer case totals from authored counts.
+10 Freeze fresh immutable native manifest. Include original failed metadata and
+   inline cases plus new metadata-toolbar/motif-batch/prefix-recovery/exacttools
+   coexistence cases and complete regression census. Root owns serialization.
+
+No diagnostics/retries/forceclicks/deadline expansion to make tests pass. Fixtures
+must reflect actual source ownership and guards without weakening expectations.
+Any source delta after build invalidates current-source browser attribution.
+
+Real AF3 backend credentials/approved inputs, ancestry identity/rights/cohort/
+fit/seal, minimum physical hardware/network/FPS/long-session performance,
+physical IME/touch/stylus/AT and >=8-person usability pilot remain full-v4 gates.
+Finite synthetic/native checks cannot stand in for these missing proofs.

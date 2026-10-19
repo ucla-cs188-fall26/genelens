@@ -1,0 +1,128 @@
+PROPOSAL ONLY — NEXT ACTUAL-ENTRY PREREQUISITES
+2026-10-19. No executable entry, data/capture reads, network, tests or GO.
+
+STATUS / KEEP THE HISTORICAL FAILURE BOUNDARY
+Root approved the reservation-only adapter source seam, not an actual metadata
+operation. New helper/projector/join integration tests are pending root execution
+at authoring. The unchanged old17MiB helper/defaults and failed evidence remain
+unchanged. Passing a ResourceCodec budget into the old boundary helper is NOT an
+approved integration: its read/gzip/immutable/publication accounting must first
+be reviewed call by call. No all11428-fit or physical-memory assertion follows.
+
+1 FIXED INPUT AUTHORITY, NOT DISCOVERY
+Use only exact root-approved retained locations, refreshed by a later separately
+authorized bounded verifier. The following are DOCUMENTED prior receipt pins,
+NOT freshly read/rehashed by this review:
+ D:/BioLens-Verification-Archive/gnomad-source-id-evidence-graph-v2/
+ evidence-graph.json.gz: stored694804B,
+ 948c03524abf9a844b62da69cedba7e7ef429ce5fea70ff3c8239936485a6db7
+ decoded7664562B,
+ 83debec1dab5d41d291743e307c430525a83728bcbe3f09b9ebe96b980d0dcec
+ completed.json413B,
+ bdb2d69f93d5930356e2ffe509680b4688736ff1f1a54a50a18d329a19f3bfc5
+ failure-or-incomplete.json29B,
+ 7a4ec78ac2018be6186a802889c7bb79cda2e591c4532a70a7ac154ccdb85fe8
+ D:/BioLens-Verification-Archive/technical-crosswalk-inspection-v1/inspection.json
+ 1701532B,
+ 9be068019d8c03c77b34b6528a3658f4123c0585cd6424b92df471e58c8335a2
+Prior pin source: local-technical-candidate-entry-design-20261019.txt and
+technical-source-line-join-adapter-plan-20261019.txt. Do not silently adopt a new
+receipt if any fixed identity differs. Graph directory exact3-file inventory,
+completed storage/decode contract and incomplete sentinel must agree; no failure
+marker, presence-only success inference or altered old evidence. Inspection must
+retain reviewed wrapper/raw/source pins,21-column header23/data24..803,
+780rows/279groups and exact source/inspector authority contract.
+
+Root must approve a concrete authority document, including EACH exact field
+pair, source closure/interpreter identity, explicit NEW profile, lower projection
+ceiling, output leaf and caps. Empty pairs mean NO_REVIEWED_FIELD_PAIRS only.
+Default ACTUAL_AUTHORITY remains None; source implementation is not authority.
+
+2 REVIEW A NEW-PROFILE READER / SOURCE BOOTSTRAP BEFORE CODE
+One canonical128MiB cumulative requested-buffer ledger, optional36MiB secondary
+subceiling, no refunds or fallback budget. Confirm exact accounting allocation
+classes in source before authorizing them. Resource profile is logical buffers,
+NOT Python RSS, Unicode backing storage, parser/zlib scratch or hardware proof.
+Before open/read: fixed absolute path and ancestor lstat/reparse checks, regular
+file exact-length bound, reserve each requested read+EOF probe, then bounded
+read. Chunk accumulation and any join/bytearray growth/copy require their own
+precharges. Retain fd/path own-method baselines and common identity comparison
+before/after; exact digest/length/EOF mandatory. Observation is not a hostile
+filesystem sandbox or physical cancellation guarantee.
+Source loader reads are I/O too. Bootstrap imports/canonical helper source bytes
+and compilation cannot be called free merely because codec creation occurs
+later. A trusted pinned bootstrap must have an explicitly reviewed pre-reserved
+source-read allowance before source loads, with one unambiguous accounting
+handoff; resolve this ordering before implementing entry. Do not claim the
+current adapter source loader alone closes this entry-level allocation gate.
+
+3 BOUNDED GZIP AND IMMUTABLE GRAPH CONVERSION
+No import/execution of old graph/reconciliation workers to obtain a decoder.
+Review new standalone single-member gzip decoding or a separately reviewed pure
+seam. Stored bytes exact pin first; reserve destination and every requested zlib
+output allowance BEFORE decompress/flush, including header-only rounds, rounding
+and final excess probe. Charge retained chunks, unused/unconsumed tail copies,
+destination conversion and explicit immutable bytes copy separately. One shared
+ledger, no discount because prior objects become unreachable. Ceiling8MiB and
+exact decoded7664562B/hash; CRC, EOF, truncation, concatenated members, trailing
+bytes and bombs all fail closed. No parser before immutable exact-byte identity.
+Existing decoder API cannot be assumed to satisfy these new reservations.
+
+4 ADAPTERS AND ENTRY PUBLICATION KEEP EVERY CHARGE
+Pass the SAME canonical codec into projector and join. Explicit projection
+output_limit<=4MiB, full4151VCF/4151metadata/2504base/344SGDP/278anchor census or
+failure; preserve all validators and exact physical/null provenance. Entry's
+projection encode to derive exact sidecar pin is ANOTHER complete serialization
+charge, not reuse of adapter final-check credit. Join inspection/targets input
+and logical text reservations count again under documented facade semantics.
+Final sidecar publication encode is another text+ASCII reservation; hashing its
+bytes adds bounded digest outputs. Do not skip repeated final checks or change
+scientific/source validation to make the budget fit. No guarantee P<=4MiB for
+actual retained data has been established here.
+
+5 EXCLUSIVE OUTPUT / FAILURE WITHOUT RESETTING A POISONED BUDGET
+Root chooses a fresh exact absolute leaf; refuse existing leaf/reparse/ancestor
+changes. No rewrite/removal of old evidence. Aggregate published sidecar +all
+markers/diagnostics <=4MiB, including16KiB failure headroom reserved BEFORE work.
+Charge requested writes before issuing, count partial writes conservatively,
+retain incomplete artifacts on failure and verify final identities/bytes. No
+completed marker before every exact pin/count/cap/write durability check.
+Poisoned ResourceCodec cannot serialize a newly invented failure receipt using
+a new budget. Review an immutable bounded pre-encoded/pre-reserved failure
+template path before work (or equally explicit approved failure-only reserve
+mechanism); selecting it must not allocate uncharged dynamic diagnostics.
+Failure publication is not permission to reset/reuse credits. Bounded stdout
+receipt only, not a second full graph/sidecar copy. No projection publication by
+default and no truncation/filtering/selected-only denominator to meet outputcap.
+
+6 SOURCE CLOSURE / SUPERVISOR / AUTHORITY SEPARATION
+Pin exact executing entry, authority, canonical helper, both adapters, reader/
+decoder/writer/supervisor and every transitive local source, plus interpreter
+identity. Fixed sibling cache origin/type checks stay; no input-selected loader,
+pyc fallback, worker import or global parser patch. Source preflight and actual
+execution must use identical frozen bytes; any delta needs fresh approval.
+Outer root-owned exact PID/descendant supervisor:30s wall, bounded output and
+diagnostics, cleanup sampling, explicit timeout/cleanup-uncertain failure. Inner
+entry has no network/subprocess or acquisition authority. A source/fixture pass
+does not establish real I/O cancellation, disk durability or low-memory safety.
+
+7 SYNTHETIC/FAULT PROOF BEFORE SEPARATE ACTUAL GO
+Root first executes existing/new pure codec+adapter suites. Then review/author
+reader/gzip/writer/entry integration fixtures: before-open allocation refusal,
+growth/short/extra/path/identity mismatch; CRC/trailing/multi-member/truncated/
+expansion and output-allowance exhaustion; immutable-copy/serializer repeated
+charge; unknown/changed authority/sourceclosure; exact all-record inventory and
+780-row wrapper; unmatched and every ambiguous literal retained; outputcap,
+partial writes and poisoned failure template; exclusive leaf collision; owned
+timeout/cleanup uncertainty; no old-worker/network/genotype import. Preserve
+every original rejection and old17MiB failure. Actual all11428 fit is an OPEN
+observation, not a synthetic pass. Any overflow fails without cap increase.
+
+DECISION POINT
+Next authorized action remains source review +root synthetic verification of
+the already-authored seam. A new executable entry requires separate approval
+after the above allocation/bootstrap/failure contracts are resolved; one actual
+metadata-only invocation requires a later explicit GO. No donor equivalence,
+relatedness/independence closure, permission, cohort/train/test eligibility,
+genotype intake, fitted ancestry percentages, model/seal or full-v4 acceptance.
+No62flags/11components/4151source baseline change is authorized by this proposal.

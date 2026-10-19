@@ -122,3 +122,10 @@ reported strict50ms threshold met in this finite native benchmark. Chromium
 This is evidence for this fixture/protocol/runtime only, not minimum physical
 hardware/provider/network/real-server-ACK or whole-v4 performance certification.
 Historical a38 native56ms failure remains a separate preserved observation.
+
+Same original78125 partition17 terminal0:24PASS0FAIL2.0min, first17 totals
+383PASS3FAIL. Partition18 launched24272/24cases9files, confirmed LIVE sample9.
+Both partition16 failures independently confirmed FIRST Close sequence dock:
+Studio zcoc@1881, Immersive xout@156, same line10:74 and exact-tools fieldset
+interception. Successor repair779d4fa is source reviewed/committed but UNRUN.
+Final original run/cleanup/exact trace audit still pending.
