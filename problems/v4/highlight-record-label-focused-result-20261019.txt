@@ -1,0 +1,10 @@
+Broad highlight label repair root verification, 2026-10-19
+
+SceneChromosomeRenderers selected records now preserve saved label as name,
+matching existing sequence annotation producers. Kind/ID/anchor/coordinates and
+saved-annotation inspection target are unchanged. Two mounted real producer/card
+cases cover horizontal/atlas default, renamed and empty-label fallback.
+Root combined22-case focus PASS335.8424ms; actual header assertion unchanged.
+Earlier missing-window/array-traversal fixture failures remain documented in
+interaction30-27a8461-terminal-and-successor-checkpoint-20261019.txt.
+Native original4 failures remain retained; successor native proof is still needed.
