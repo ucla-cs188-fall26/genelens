@@ -20,3 +20,9 @@ Report existence is not independent terminal/cleanup proof. At this observation
 the SAME orchestrator still returned session39009, with streamed output. Final
 all26partition identity/trace/pin/cleanup audit remains mandatory. Source newer
 than e5e2fb3 is UNVERIFIED by this immutable run.
+
+FOLLOWUP: same session39009 subsequently printed PARTITION15 TERMINAL exit1,
+then PARTITION16 LAUNCHED pid15848/cases20/files6. Retained partition15 cleanup
+JSON reports phase browser, launcherExitCode1, launched=true, partition15,
+remainingPortListeners0 and remainingOwned empty. This narrow recorded cleanup
+observation does not replace the final independent all-input/trace audit.

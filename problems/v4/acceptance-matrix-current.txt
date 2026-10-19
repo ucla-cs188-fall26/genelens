@@ -11,7 +11,7 @@ auth/session/ownership guards and refactor slices, plus new real-cookie/draft
 Node tests. Four auth native cases are source-reviewed, NOT executed. Actual
 full discovery572cases140files. PrepareOnly69585 terminated0; independent
 preflight-only audit passed all1822pins and exact discovery/packing/cleanup.
-Prepared GO launched original session39009; partition15 confirmed LIVE pid30624.
+Prepared GO launched original session39009; partition16 launched pid15848.
 Original orchestrator remains live; no retry or restart was performed.
 Partitions1/2/3/4 ended exit1 without retry:5/17,9/12,15/5,6/14 pass/fail.
 Partitions5/6/9 ended exit0 with24/24,20/20,23/23 passing respectively.
@@ -21,8 +21,11 @@ zero skipped/flaky in their original reports. This is NOT a green census.
 Partitions11/12 ended exit1 with10/12 and0/4 pass/fail respectively; their16
 failure contexts contain the malformed-session gate. Partition13 report records
 30PASS/0FAIL (report alone is not independent cleanup proof); partition14 ended
-exit0 with8PASS/0FAIL. Partition15 is still live. All reports observed so far
-have zero skipped/flaky; later partitions and the final integrity audit remain.
+exit0 with8PASS/0FAIL. Partition15 ended exit1 with0PASS/42FAIL; all42 retained
+contexts contain the malformed-session gate. Recorded cleanup has no remaining
+owned processes/listeners. Partition16 stdout reports20passed; the original
+orchestrator remains live, not yet a full-run terminal result. All reports
+observed so far have zero skipped/flaky; final integrity audit remains.
 The snapshot remains immutable; later source edits cannot repair its results.
 See e5e2fb3-node-build-full-prepare-approval.txt, full-e5e2fb3-launch-observed-
 20261019.txt and full-e5e2fb3-part02-part03-observation-20261019.txt.
@@ -62,6 +65,11 @@ in pushed d825e3a, with5 authored Node cases UNEXECUTED. Custom pan/pinch origin
 clamps and stale custom metadata remain separate open work. N4 playback/wheel
 and N5 keyboard lifecycle extractions are also source-reviewed in d825e3a;
 their14 mounted cases are UNEXECUTED. Full refactor completion is not implied.
+Source through235b3ea is pushed: custom camera bounds/metadata/pinch producer,
+absolute overview axes/endpoint/replay navigation, coupled auth/creator/science
+factories are independently source-reviewed. New5custom-bounds,2overview and
+7auth/7creator/8science factory cases are UNRUN; old1452Node/build baseline
+cannot certify these commits. Broad custom gene projection remains in progress.
 Reciprocal marker/TBI cost algorithms have14 authored fixtures, no accepted
 chain/reference authority or bounded dataset runners. UCSC chain acquisition
 is on permission hold; a nonblocking intended-use question is pending. No
