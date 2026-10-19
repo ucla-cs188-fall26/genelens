@@ -1,0 +1,43 @@
+Actual preparation receipt; NOT browser acceptance
+
+Runtime cc2883e79ca1a37aadd866a6617a8ee1687e02f0.
+Capture D:/BioLens-Verification-Archive/captures/repairs60-cc2883e-v1.
+Prepare session68640 terminal0: actual660cases162files, selected60cases15files,
+2325 committed source paths and17 compiled paths; port listeners0; environment
+restored. No server/browser launched by preparation.
+Plan SHA256 83a8e222ddd43b5a66b64ca94fd2222f713d448d7d623660f540f7126aa898c0.
+
+Root independently checked all raw source/dist pins, manifest hashes, exact
+ID/title/file/line membership, whole-file counts and original settings using the
+existing focused auditor's bounded Audit primitives. Actual exit0,48,169,394
+accounted read bytes. This was preparation-only, not the report/trace audit.
+Original default ACK, SwiftShader, all8 diagnosticsOFF, retry0, traceON and
+original unchanged deadlines remain. No prior report or preparation cleanup
+failure present. This selected60 is not complete660 acceptance.
+
+Current build2 cc2883e actual terminal0,2491modules,9.63s.
+Build stdout SHA256
+99D2B9C93A412C57597D6939E56915E75931721E469078A766D7D9994D9069F5.
+Its production/application/test sources are unchanged from full Node2105PASS
+2021b14; no claim that the full Node suite reran at literal cc2883e HEAD.
+
+Root read complete launcher. Archived executed launcher SHA256
+E7AE29BA6433999D21EE67447E578A354349EF3C42A81043037CED8615C43FCA;
+worktree SHA256 A81BE19FF441DB234366E482D307CBC27D04E51CA3F35152333549DDB581B477.
+Root compared complete strings: equal after CRLF/LF normalization only.
+Separate Prepared GO issued with exact reviewed plan hash via archived launcher;
+session89001 currently live in source-pin preflight. No terminal or browser
+results yet. Observe same handle; never restart/overwrite this original attempt.
+
+Independent follow-up reviews (read-only; not yet fixed or tested):
+1. Saved annotation card can retain an old label after canonical rename. Scene
+selection snapshots name while canonical inspector resolves current annotation
+by ID. Resolve live saved-annotation presentation without moving its placement
+or altering deliberately pinned comparisons. Also reconcile generic Annotation
+title on manager-originated selection. Add held-ACK and deleted-target checks.
+2. server/index shutdown fallback is armed after persistence/worker awaits; a
+stalled await can prevent fallback from starting. This is preexisting, not an
+extraction regression. Define lifecycle policy and fault tests before changing.
+Completed refactor boundaries show no new source-proven blocker. Further broad
+UI splitting without evidence would add ownership risk; preserve source freeze
+during current verification. Neither finding is counted as completed work.
