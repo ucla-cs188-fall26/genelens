@@ -1,0 +1,44 @@
+SOURCE ONLY bounded successor to5d3ab97, no runtime/tests/build/network/commits.
+All new tests UNRUN; original saved-card/native coverage retained.
+
+Cause: placement ownership covered drag/nudge/reset, but retained Focus/Pin/
+Inspect/Close/overlap handlers and GenomeScene pinRecord could act from retired
+workspace/source/history. Canonical saved record resolution alone did not fence
+the presentation action's originating authority.
+
+App now publishes an opaque context in layout: actor/workspace/exact committed
+history/load generation/canonical inspection document and current head source.
+The event-time reader refuses retired context, authunknown, changed actor/
+workspace/history/generation/head even before React rerender. Focus checks it
+before canonical lookup and navigation for all records. Current navigation
+rejection uses actual issued navigation generation + original canonical tuple,
+so its own preview/render does not hide current errors; stale errors suppressed.
+
+GenomeScene publishes separate action token for owner/history/document and
+projection lifetime. Event-time canonical reader validates it before direct
+pinRecord or comparison changes. Canonical saved annotation resolves through
+current validated document. SceneRecordCard layout action token gates non-drag
+actions; placement owner unchanged, so rename ACK does not cancel held drag.
+Pinned records keep snapshot semantics but actions belong to current workspace.
+No extra journal/retry/store or scientific operation cancellation introduced.
+
+Files: App.jsx, GenomeScene.jsx, SceneAnnotations.jsx; tests/saved-annotation-
+card.test.js now6 (actual reader+Focus actor/workspace/history/document/generation
+and auth refusal/ABA/current-v-stale held rejection; actual GenomeScene authority);
+tests/scene-record-card-drag-ownership.test.js now7 (actionABA+event-time refusal
+while held same-placement drag still commits exactlyonce). Existing assertions
+retained; extracted current Focus/pin fixture dependencies migrated explicitly.
+
+Command for root: node --test tests/saved-annotation-card.test.js
+tests/scene-record-card-drag-ownership.test.js
+Native previous two cases unchanged; no browser acceptance claimed.
+
+Root final review refinement: scalar catch tuple alone missed history ABA.
+A separate App layout-published opaque lifetime is keyed only workspace/actor/
+exact history, not navigation generation or preview/document updates. Focus
+failure requires this lifetime plus existing actual-issued-generation and head
+checks. Thus its own navigation preview rerender keeps current errors actionable,
+but live->replay->live cannot revive retired failure even with equal head/gen.
+Actual held-rejection test adds exact history ABA while asserting unchanged
+head/generation and preserving the positive current-navigation-error assertion.
+Same6+7 cases, all still UNRUN; no broader ownership/store refactor.

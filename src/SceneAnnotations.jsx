@@ -33,7 +33,7 @@ export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+
 }
 
 /** Screen-facing record; the tether starts at the record's picked world point. */
-export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel="",protectSequence=false,placementOwner,placement,onPlacementChange,title,recordStatus,focusAvailable=true,presentationRecord,pinAvailable=true}){
+export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel="",protectSequence=false,placementOwner,placement,onPlacementChange,title,recordStatus,focusAvailable=true,presentationRecord,pinAvailable=true,actionOwner,isCurrentAction}){
   const {camera,size,invalidate,gl}=useThree(),card=useRef(),leader=useRef(),outside=useRef();
   const attachCard=useCallback(node=>{card.current=node;if(node)invalidate();},[invalidate]);
   useLayoutEffect(()=>{invalidate();},[invalidate,record,title,recordStatus,presentationRecord?.start,presentationRecord?.end,presentationRecord?.referenceStart,presentationRecord?.referenceEnd,position?.[0],position?.[1],position?.[2],cardIndex,anchorAvailable]);
@@ -41,6 +41,9 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
   const drag=useRef(null),draftPlacement=useRef(null);
   const reference=recordReferenceAnchor(record),identity=JSON.stringify([placementOwner??null,record?.id||record?.name||record?.kind,record?.track,record?.genome,record?.chrom,record?.start,record?.end,reference?.assembly,reference?.contig,reference?.start,reference?.end,reference?.sourceVersion,record?.sourceVersion??record?.provenance?.sourceVersion??null,placement?.x,placement?.y,!!onPlacementChange]);
   const owner=useMemo(()=>({}),[identity]),committedOwner=useRef(null),owns=()=>committedOwner.current===owner;
+  const actions=useMemo(()=>({}),[owner,actionOwner]),committedActions=useRef(null);
+  useLayoutEffect(()=>{committedActions.current=actions;return()=>{if(committedActions.current===actions)committedActions.current=null;};},[actions]);
+  const ownsAction=()=>committedActions.current===actions&&(!isCurrentAction||isCurrentAction());
   const retire=()=>{const held=drag.current;drag.current=null;draftPlacement.current=null;if(held?.target?.hasPointerCapture(held.id))held.target.releasePointerCapture(held.id);};
   useLayoutEffect(()=>{committedOwner.current=owner;return()=>{if(committedOwner.current===owner)committedOwner.current=null;retire();};},[owner]);
   useEffect(()=>{const cancel=()=>{retire();invalidate();};window.addEventListener('blur',cancel);window.addEventListener('biolens-renderer-failed',cancel);return()=>{window.removeEventListener('blur',cancel);window.removeEventListener('biolens-renderer-failed',cancel);};},[invalidate]);
@@ -97,20 +100,20 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
   return <Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} zIndexRange={[20,15]} style={{pointerEvents:"none"}}>
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>
     <article ref={attachCard} data-card-order={cardIndex} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
-      <header><strong>{title??(displayRecord.name||displayRecord.kind||"Genomic record")}</strong><button aria-label="Close feature card" onClick={onClose}>×</button></header>
+      <header><strong>{title??(displayRecord.name||displayRecord.kind||"Genomic record")}</strong><button aria-label="Close feature card" onClick={()=>{if(ownsAction())onClose?.();}}>×</button></header>
       {onPlacementChange&&<div><button aria-label="Move feature card" title="Drag or use arrow keys to move; Shift moves one pixel. Position controls offer click alternatives." style={{touchAction:'none',cursor:'move'}} onKeyDown={keyMoveCard} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={event=>endDrag(event)} onPointerCancel={event=>endDrag(event,true)} onLostPointerCapture={event=>endDrag(event,true)}>Move card</button>{placement&&<button onClick={()=>{if(owns())onPlacementChange(null);}}>Automatic placement</button>}
         <details><summary>Position controls</summary><p>Move 10 pixels per click, or use arrow keys on Move card. Shift + arrow moves one pixel.</p>{[['left',-10,0],['right',10,0],['up',0,-10],['down',0,10]].map(([label,dx,dy])=><button key={label} aria-label={`Move card ${label}`} onClick={()=>nudgeCard(dx,dy)}>{label}</button>)}</details>
       </div>}
       <small ref={outside} hidden>{anchorAvailable?"Anchor outside the viewport. Focus to return to this record.":`Anchor belongs to ${anchorLabel}. Open that assembly and contig to focus.`}</small>
       <div>{displayRecord.kind}{displayRecord.track?` · ${displayRecord.track}`:""}</div>
       {recordStatus&&<p role="status">{recordStatus}</p>}
-      {candidates.length>1&&<details className="scene-overlap-choices" open><summary>{candidates.length} overlapping records · choose target</summary>{candidates.map((candidate,index)=><button key={candidate.id||`${candidate.start}:${candidate.end}:${index}`} onClick={()=>onChoose?.(candidate)}>{candidate.name||candidate.kind} · {candidate.start+1}–{candidate.end}{candidate.details?.name?` · ${candidate.details.name}`:""}</button>)}</details>}
+      {candidates.length>1&&<details className="scene-overlap-choices" open><summary>{candidates.length} overlapping records · choose target</summary>{candidates.map((candidate,index)=><button key={candidate.id||`${candidate.start}:${candidate.end}:${index}`} onClick={()=>{if(ownsAction())onChoose?.(candidate);}}>{candidate.name||candidate.kind} · {candidate.start+1}–{candidate.end}{candidate.details?.name?` · ${candidate.details.name}`:""}</button>)}</details>}
       {Number.isFinite(displayStart)&&<p>{projectAnchor?"Project: ":"Displayed coordinates: "}{displayStart===displayEnd?`Boundary ${displayStart}`:`${(displayStart+1).toLocaleString()}–${displayEnd?.toLocaleString()} bp`}</p>}
       {Number.isFinite(displayRecord.referenceStart)&&<p>Source reference: {displayRecord.referenceStart+1}–{displayRecord.referenceEnd}</p>}
       {referenceAnchor&&<p>Reference: {referenceAnchor.assembly} {referenceAnchor.contig}:{(referenceAnchor.start+1).toLocaleString()}–{referenceAnchor.end.toLocaleString()}</p>}
       {displayRecord.value!==undefined&&<p>Value: {displayRecord.value}</p>}
       {displayRecord.description&&<p>{displayRecord.description}</p>}
-      <div className="scene-card-actions"><button disabled={!anchorAvailable||!focusAvailable} onClick={()=>{if(anchorAvailable&&focusAvailable)onFrame?.(record);}}>{record.kind==='Chromosome'?'Open chromosome':'Focus'}</button><button onClick={()=>onInspect?.(displayRecord)}>All source fields</button>{onPin&&!pinned&&<button disabled={!pinAvailable} onClick={()=>{if(pinAvailable)onPin(record);}}>Pin comparison</button>}</div>
+      <div className="scene-card-actions"><button disabled={!anchorAvailable||!focusAvailable} onClick={()=>{if(ownsAction()&&anchorAvailable&&focusAvailable)onFrame?.(record);}}>{record.kind==='Chromosome'?'Open chromosome':'Focus'}</button><button onClick={()=>{if(ownsAction())onInspect?.(displayRecord);}}>All source fields</button>{onPin&&!pinned&&<button disabled={!pinAvailable} onClick={()=>{if(ownsAction()&&pinAvailable)onPin(record);}}>Pin comparison</button>}</div>
     </article>
   </Html>;
 }

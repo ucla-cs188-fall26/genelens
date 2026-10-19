@@ -90,3 +90,17 @@ test('canonical title ACK preserves held drag and optimistic placement; unavaila
   assert.equal(f.writes.length,1);assert.equal(record.start,102);
  }finally{await f.close();}
 });
+
+test('presentation action ABA retires retained callbacks independently of held placement drag',{timeout:10000},async()=>{
+ const f=await fixture();try{
+  let current=true;const calls=[],a={},b={};const record={id:'record',kind:'Gene',start:100,end:120};
+  const handlers={record,actionOwner:a,isCurrentAction:()=>current,onFrame:()=>calls.push('focus'),onPin:()=>calls.push('pin'),onInspect:()=>calls.push('inspect'),onClose:()=>calls.push('close')};
+  await f.render(handlers);const tree=f.lookup('Anchored feature details'),findButton=text=>nodes(tree).find(node=>node.type==='button'&&node.props.children===text),old=[findButton('Focus'),findButton('Pin comparison'),findButton('All source fields'),f.lookup('Close feature card')];
+  const move=f.lookup('Move feature card');await act(async()=>{move.props.onPointerDown(f.event());move.props.onPointerMove(f.event(1,160,140));});
+  await f.render({actionOwner:b,title:'Canonical rename'});await f.render({actionOwner:a});
+  await act(async()=>{for(const button of old)button.props.onClick();});assert.deepEqual(calls,[]);
+  await act(async()=>move.props.onPointerUp(f.event()));assert.equal(f.writes.length,1,'Action retirement must not cancel legitimate same-placement drag');
+  const currentTree=f.lookup('Anchored feature details');const focus=nodes(currentTree).find(node=>node.type==='button'&&node.props.children==='Focus');await act(async()=>focus.props.onClick());assert.deepEqual(calls,['focus']);
+  current=false;await act(async()=>focus.props.onClick());assert.deepEqual(calls,['focus'],'Event-time canonical owner refusal works before rerender');
+ }finally{await f.close();}
+});

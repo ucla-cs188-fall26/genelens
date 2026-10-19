@@ -509,7 +509,18 @@ export default function App() {
     }else updateView(patch);
   }
   const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation});
+  const sceneCardLifetime=useMemo(()=>({}),[work?.id,user?.id,historyIndex]);
+  const committedSceneCardLifetime=useRef(null);
+  useLayoutEffect(()=>{committedSceneCardLifetime.current=sceneCardLifetime;return()=>{if(committedSceneCardLifetime.current===sceneCardLifetime)committedSceneCardLifetime.current=null;};},[sceneCardLifetime]);
+  const sceneCardContext=useMemo(()=>({workspaceId:work?.id,userId:user?.id,historyIndex,generation:loadGeneration.current,documentState:inspectionDocument,headState:work?.state}),[work?.id,user?.id,historyIndex,inspectionDocument,work?.state,loadGeneration.current,state.genome,state.chrom,state.start]);
+  const committedSceneCardContext=useRef(null);
+  useLayoutEffect(()=>{committedSceneCardContext.current=sceneCardContext;return()=>{if(committedSceneCardContext.current===sceneCardContext)committedSceneCardContext.current=null;};},[sceneCardContext]);
+  function readSceneCardContext(){
+    if(committedSceneCardContext.current!==sceneCardContext||authIdentity.current.phase!=='verified'||workRef.current?.id!==sceneCardContext.workspaceId||statusIdentity.current?.userId!==sceneCardContext.userId||committedDraftAcceptance.current?.historyIndex!==sceneCardContext.historyIndex||loadGeneration.current!==sceneCardContext.generation||workRef.current?.state!==sceneCardContext.headState)return null;
+    return sceneCardContext;
+  }
   async function focusSceneRecord(feature,{resolveSaved=false}={}) {
+    if(!readSceneCardContext())return;
     const saved=resolveSaved?savedAnnotationCard(feature,{workspaceId:workRef.current?.id,documentState:committedDraftAcceptance.current?.historyIndex===null?workRef.current?.state:inspectionDocument}):null;
     if(saved){if(!saved.focusTarget)return fail(saved.status);feature=saved.focusTarget;}
     const genome=feature.anchor?.assembly||feature.genome||state.genome;
@@ -518,10 +529,11 @@ export default function App() {
     const start=feature.anchor?.domain==='reference'?feature.anchor.start:feature.start;
     const end=feature.anchor?.domain==='reference'?feature.anchor.end:feature.end;
     if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return fail("This record has no navigable genomic interval.");
+    let requestedGeneration=loadGeneration.current;
     try{
-      if(chrom!==state.chrom||feature.kind==='Chromosome')await navigate({chrom,start,end:Math.max(start+1,end)});
+      if(chrom!==state.chrom||feature.kind==='Chromosome'){const pending=navigate({chrom,start,end:Math.max(start+1,end)});requestedGeneration=loadGeneration.current;await pending;}
       else updateView({center:(start+end)/2,span:Math.max(24,(end-start)*1.2),sceneLevel:end-start>=5e6?'chromosome':'sequence',geneView:false,camera:null});
-    }catch(error){fail(error.message);}
+    }catch(error){if(committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified'&&workRef.current?.id===sceneCardContext.workspaceId&&statusIdentity.current?.userId===sceneCardContext.userId&&committedDraftAcceptance.current?.historyIndex===sceneCardContext.historyIndex&&loadGeneration.current===requestedGeneration&&workRef.current?.state===sceneCardContext.headState)fail(error.message);}
   }
   function showInspectedProject(){
     if(historyIndex!==null||annotationInspection?.status!=='active'||!annotationInspection.localTarget)return;
@@ -870,6 +882,8 @@ export default function App() {
                           workspaceId={work.id}
                           userId={user.id}
                           isLive={historyIndex===null}
+                          historyIndex={historyIndex}
+                          readSceneCardContext={readSceneCardContext}
                           onCardPlacementChange={(key,position)=>setPresentation(old=>{const cardPositions={...old.cardPositions};if(position)cardPositions[key]=position;else delete cardPositions[key];return {cardPositions};})}
                           state={sceneState}
                           view={{ ...shownView, dockOpen }}
