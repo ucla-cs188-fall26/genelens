@@ -1,0 +1,61 @@
+NEW pure standard JSON resource helpers — SOURCE FROZEN, UNRUN
+2026-10-19. Approval candidate-standard-json-v2-source-approval-20261019.txt fully
+read before authoring; root separately approved numeric token4096ASCII chars.
+
+NEW standard-json-resource-v2.py and test-standard-json-resource-v2.py only.
+No old17MiB helper/default/projector/sidecar/API/authority change; no entry/CLI,
+filesystem/network/worker import, actual input read or scientific comparison.
+Named profile candidate-standard-json-v2 explicit at constructor;128MiB cumulative
+logical requested buffers, optional lower total and36MiB secondary ceilings,
+no refunds. Reservation/call failures poison the budget, no fallback/truncation.
+
+decode_json accepts immutable bounded bytes<=8MiB and charges input plus logical
+UTF8 text before decode/parse. Preflight scanner bounds depth64, counts container
+openings/string keys+values/numeric+word tokens <=raw byte count (derived ceiling,
+not an unreviewed250k corpus cap), optionally lower caller ceiling; no arbitrary
+16KiB raw string restriction. Numeric token<=4096ASCII characters includes sign/
+exponent and precedes parser conversion. json.loads remains grammar authority:
+strict UTF8, duplicate keys, nonfinite constants/overflow rejected; finite float
+underflow retains stdlib semantics. parse_int uses9digit chunks without changing
+or depending on global integer-string digit conversion configuration. Its own
+sign/chunk text allocations are precharged to secondary pool.
+
+encode_json supports plain builtin dict/list/JSON scalars only. Walk checks cycle,
+depth, logical node ceiling and lower-only4MiB output ceiling before full encoding.
+JSON string escape length is exact for ensure_ascii, including controls, DEL,
+nonBMP and escaped surrogate values; no whole string encoding before the walk.
+Integer magnitude capped before string conversion, conservative bit_length-based
+digit upper bound precharges bounded chunk/join/scalar formatting; float scalar
+formatting reserves64logical bytes first. Final exact-size JSON text and ASCII
+bytes are BOTH reserved before stdlib dumps/encode. Final stdlib size mismatch
+fails, never truncates. Sorting changes order, not size. Caller values must remain
+owned/unmodified throughout synchronous walk+serialization; this is not an
+adversarial multithreaded mutable-object sandbox. Full dumps may fail under an
+unusually restrictive ambient encoder integer conversion limit: fail terminally,
+never mutate global sys settings or silently relax the decode token policy.
+
+Physical limits expressly NOT certified: Python object/Unicode backing storage,
+dict/list/key tables, scalar integer objects, allocator arenas, JSON internals,
+GC/timing, zlib internals or cancellation. Logical UTF8/ASCII lengths are not RSS.
+No bytes->graph/schema/source-pin validator, gzip accounting, output writer or
+supervisor is integrated yet. This helper does not prove128MiB actual path fit.
+Fixed future exactinputs/all11428records/780rows/fivecandidatepairs/4MiBoutput/
+30s/rootGO/false-science policy remains unchanged and actualGO ABSENT.
+
+Eight synthetic methods: explicit/lower-only/no-refund/poison budgets; exact
+stdlib Unicode/scalar/DAG byte equality; reservations before full dumps; strict
+UTF8/duplicate/nonfinite/grammar errors;4096digit chunk parse and oversize token
+rejection before loads; depth64/65 and derived node ceiling/no16KiB cell cap;
+cycles/nonplain/oversize output fail before serialization; scalar temporary/text
+reserve failures before conversion/parser. No actual datasets or worker imports.
+
+Proposed ROOT-only check after independent source review/exclusive lane release:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-standard-json-resource-v2.py
+Author ran no tests/build/process/network/data reads/commits/capture writes.
+
+Root read complete helper, all eight synthetic methods, this checkpoint and
+the explicit approval/resource-policy evidence. No concrete source blocker
+found at this review. Root commits source only; all eight cases remain UNRUN
+while frozen628 browser owns runtime. Later serial tests must establish actual
+results. Existing helper/projector/sidecar integration and every future actual
+entry authority/allocation-coverage/pin/supervisor gate remain OPEN.
