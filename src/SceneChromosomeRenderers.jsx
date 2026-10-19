@@ -32,7 +32,7 @@ function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,v
     </mesh>
   </group>;
 }
-export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome }) {
+export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview }) {
   const zoomInto = (event, chromosome) => {
     const native = event.nativeEvent || event;
     if (!(native.deltaY < 0) || native.biolensChromosomeZoom) return;
@@ -41,7 +41,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
     onChromosome(chromosome);
   };
   const {candidates,primary,displayed:cs,maximum,rows}=sceneChromosomeLayout(state,chromosomes),columns=8;
-  const providerAtlasGenes=useAtlasGenes(state.genome,cs),workingOverview=useMemo(()=>customGeneOverview(state),[state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
+  const providerAtlasGenes=useAtlasGenes(state.genome,cs),workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const atlasGenes=workingOverview?{[state.chrom]:{overview:workingOverview,status:'ready'}}:providerAtlasGenes;
   return (
     <group>
@@ -148,8 +148,8 @@ export function WorkingGeneDensityBands({overview,onHover,onSelect,onNavigate}){
   </instancedMesh>;
 }
 
-export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSelect,onFocusRecord, chromosomeOverview,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome }) {
-  const workingOverview=useMemo(()=>customGeneOverview(state),[state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
+export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSelect,onFocusRecord, chromosomeOverview,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview }) {
+  const workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const project=state.genome==='custom';
   if(project&&!state.sequence.length)return <group><Html center>Empty working construct · add DNA before highlighting bases</Html></group>;
   const size = project?state.sequence.length:chromosomes.find(c => c.name === state.chrom)?.size || Math.max(state.start + state.sequence.length, 1);

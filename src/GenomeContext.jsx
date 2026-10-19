@@ -9,12 +9,14 @@ import {evidenceDisplayStatus,emptyEvidenceMessage} from '../shared/evidence-dis
 const contextHorizontalAnchor=panel=>window.innerWidth>=900&&panel?.closest?.('.scene-with-dock')?'right':'left';
 
 /** Visible metadata context; absence is not interpreted as a negative assay. */
-export default function GenomeContext({ state, view, data, level, overview, loadingOverview, onTracks }) {
+export default function GenomeContext({ state, view, data, level, overview, loadingOverview, workingGeneOverview, onTracks }) {
   const minimum = view.center - view.span / 2, maximum = view.center + view.span / 2;
   const tracks = (data?.tracks || []).filter(track => state.overlays[track.kind] !== false && state.overlays[track.id] !== false);
   const genes = tracks.filter(track => track.kind === "genes").flatMap(track => track.features || [])
     .filter(feature => feature.start < maximum && feature.end > minimum);
   const geneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))].slice(0, 5);
+  const project=state.genome==='custom';
+  const workingSummary=workingGeneOverview?<><small>Working construct · {state.chrom} · {state.sequence.length?`absolute project coordinates ${(state.start+1).toLocaleString()}–${(state.start+state.sequence.length).toLocaleString()}`:`empty DNA at project origin ${state.start.toLocaleString()}`}</small><p>{workingGeneOverview.counts.mappedSources} mapped gene/transcript source records · {workingGeneOverview.counts.displayedFragments} of {workingGeneOverview.counts.totalFragments} exact fragments displayed{workingGeneOverview.truncated?' · partial observed evidence':''}</p><small>Observed source records are not deduplicated biological genes. Neutral regions do not establish absent genes or complete genome coverage.</small>{!workingGeneOverview.counts.totalFragments&&<small>No eligible displayed working gene annotation in the current evidence.</small>}{workingGeneOverview.warnings.map((warning,index)=><small key={index}>{warning}</small>)}</>:<small>Working gene evidence summary unavailable; no reference gene map is requested for custom DNA.</small>;
   return <details className="genome-context">
     <summary><Layers size={12} /> <span className="genome-context-label">GENOMIC CONTEXT</span><ChevronDown size={12} /></summary>
     <WindowResize label="genomic context" minWidth={200} minHeight={120} horizontalAnchor={contextHorizontalAnchor}/>
@@ -25,12 +27,19 @@ export default function GenomeContext({ state, view, data, level, overview, load
         {state.sourceManifest.sourceDates&&Object.entries(state.sourceManifest.sourceDates).map(([name,date])=><small key={name}>{name} source date: {date||'not supplied'}</small>)}
         {state.sourceManifest.meaning&&<small>{state.sourceManifest.meaning}</small>}
       </div>}
-      {level === "chromosome" ? <>
+      {level === "chromosome" && project ? <>
+        <strong>Observed working gene/transcript regions</strong>
+        <small>Colors identify source records, not expression or activity.</small>
+        {workingSummary}
+      </> : level === "chromosome" ? <>
         <strong>Annotated gene regions</strong>
         <div className="gene-identity-legend" aria-label="Gene region colors">{["#b789c5", "#72bac8", "#cdae70", "#82bc82", "#c58d85"].map(color => <i key={color} style={{ background: color }} />)}</div>
         <small>Distinct colors identify genes · not gene expression</small><small>Neutral regions: intergenic or unobserved when data is partial.</small>
         <p>{loadingOverview ? "Loading chromosome gene map…" : overview ? `${overview.track?.label || "Gene annotations"}${overview.truncated ? " · partial data" : ""}` : "Gene map unavailable"}</p>
         {overview?.warnings?.map((warning, index) => <small key={index}>{warning}</small>)}
+      </> : level === "genome" && project ? <>
+        <strong>Working construct atlas</strong><small>Opened DNA length scaled to base pairs; local project coordinates, not a complete reference genome or physical folding.</small>
+        {workingSummary}
       </> : level === "genome" ? <>
         <strong>Reference chromosome atlas</strong><small>Length scaled to base pairs; not physical folding.</small><small>Choose a chromosome to see its gene map.</small>
       </> : <>

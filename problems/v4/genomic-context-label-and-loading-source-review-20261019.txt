@@ -1,0 +1,49 @@
+SOURCE-ONLY REVIEW — full2898 frozen census running partition5
+No runtime, browser inspection, network, scientific execution or commits.
+No current production/e2e edits. No arbitrary numbered spec revision.
+
+Confirmed1: overview loading can survive retirement of its request context.
+App349–359 eligibility guard excludes custom/replay/nonwide/genome. Eligible
+request sets loadingOverview=true, cleanup sets cancelled=true, and old finally
+then cannot clear the flag. The replacement ineligible effect returns without
+settling it. Therefore starting reference chromosome loading then switching to
+custom/replay/nonwide can leave true indefinitely until another eligible request
+eventually completes. GenomeContext chromosome branch consumes this unowned flag
+and can say Loading chromosome gene map despite no current request.
+Bounded proposed repair: settle existing loading scalar when the new context is
+ineligible, retaining old-response cancellation, or make pending status explicitly
+source-qualified. Do not accept old overview into new source or invent a cache.
+Test actual effect: holdA, switchineligibleB, confirm current loading settles;
+completeoldA, no wrong-source overview/status; currentneweligibleC remainsloading
+until its own completion. No executed native reproduction is claimed here.
+
+Confirmed2: custom working gene context is mislabeled as reference/unavailable.
+GenomeContext28–36 chromosome branch uses only provider overview/loading and
+otherwise says Gene map unavailable. App350 intentionally skips custom provider
+requests and matchingOverview is normally null there. But actual broad custom
+renderers project loaded working/imported gene evidence through customGeneOverview.
+GenomeContext37–38 genome branch always calls it Reference chromosome atlas and
+asks choosing a chromosome. SceneChromosomeRenderers already calls the same custom
+surface Working construct atlas/localproject, with one actual working rod.
+User can simultaneously read a correct local scene label and incorrect context.
+Proposed repair: custom-specific wording identifies working construct/project
+coordinates and loaded observed source-record evidence; distinguish notrequested
+reference map from unavailable applicable data. Reuse existing cheap loaded-track
+status/metadata or actual existing projected overview if already available; do not
+run a duplicate rich gene projection merely for copy and do not infer complete
+genome coverage, gene absence, expression, physical folding or biological dedup.
+Tests actual custom/ref context headings, nonzeroorigin, partial/unavailable/no
+evidence and no false provider-loading wording; preserve exact reference copy.
+
+Other reviewed contracts: footer Bases/Helix/Sequenceoverview now has truthful
+activefamilies; custom atlas actualsource label is already correct; colors are
+explicitly identity/observed coverage not expression, and neutralunknown caveats
+exist in renderers. Annotation Delete/Restore controls are discoverable through
+existing Annotate menu and newly authored tutorial8372bcd guidance, whose new
+tests remain UNRUN in exclusive browser lane. No new deletion product bug or
+scientific model validation asserted. Source-record count vs biological-gene
+meaning remains the established revision13/15 requirement, not a new capability.
+
+Earlier closed part1–4 artifacts were not opened in this review; no claims about
+their functional results or later source certification are made. Full snapshot
+remains immutable; all full-v4 native/hardware/scientific/human gates stay OPEN.

@@ -95,6 +95,7 @@ import './tutorial.css';
 import {preparedAnnotationScope} from '../shared/prepared-annotation.js';
 import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
+import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
@@ -344,10 +345,11 @@ export default function App() {
   const sceneState = useMemo(()=>{
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,draftPending,historyIndex})};
   },[state,activeAnalysis,work?.id,draftPending,historyIndex]);
+  const workingGeneOverview=useMemo(()=>['chromosome','genome'].includes(sceneLevel)?customGeneOverview(sceneState):null,[sceneLevel,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
   const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics);
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   useEffect(() => {
-    if (historyIndex !== null || state.genome === "custom" || !wideTrackView || sceneLevel === "genome") return;
+    if (historyIndex !== null || state.genome === "custom" || !wideTrackView || sceneLevel === "genome") {setLoadingOverview(false);return;}
     let cancelled = false;
     setLoadingOverview(true);
     api(`/genome/${encodeURIComponent(state.genome)}/chromosome-overview?` + new URLSearchParams({ chrom: state.chrom }))
@@ -830,6 +832,7 @@ export default function App() {
                           view={{ ...shownView, dockOpen }}
                           data={trackData}
                           chromosomeOverview={matchingOverview}
+                          workingGeneOverview={workingGeneOverview}
                           geneView={!!shownView.geneView}
                           chromosomes={chromosomes}
                           highlightChromosomeAssembly={chromosomeAssembly}
@@ -939,7 +942,7 @@ export default function App() {
                   </div>
                   {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
                   <GenomeContext state={state} view={shownView} data={trackData}
-                    level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview}
+                    level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} workingGeneOverview={workingGeneOverview}
                     onTracks={() => setPresentation({tracksOpen:true})} />
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}

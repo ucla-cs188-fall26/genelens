@@ -1,0 +1,50 @@
+SOURCE FROZEN — NEW DELTA UNRUN
+Root released implementation while original immutable full2898 census is live.
+No runtime/test/build/browser/network or commits by author.
+
+Read canonical shared/custom-gene-overview.js completely before implementation.
+Canonical projection still owns imported-map handling, declared identities,
+source-record grouping, partial/unavailable diagnostics, full scalar bins before
+named-fragment cap. No scientific algorithm/coverage/dedup rule was changed.
+
+App now computes ONE memoized customGeneOverview(sceneState) only at broad
+chromosome/genome levels using the existing renderer's actual projection input
+dependencies. It passes the exact object to GenomeScene and GenomeContext.
+GenomeScene already spreads props into Chromosomes/ChromosomeOverview; each
+renderer now consumes provided workingGeneOverview without recalculating it.
+Standalone renderers retain canonical helper fallback only if prop is undefined,
+with all original memo inputs retained plus the explicit projected prop. No new
+store/cache or per-frame rich gene projection; sequence-only App view skips it.
+Reference browsing sceneState is not replaced with unrelated working DNA.
+
+The existing App overview effect now settles its existing loading scalar on an
+ineligible current context. Previous request cleanup still cancels publication;
+late A finally cannot clear a current C pending request. No automatic retries,
+extra GETs or stale overview acceptance introduced.
+
+GenomeContext uses canonical local source-count/fragment/warning fields in custom
+broad views, not provider-null 'Gene map unavailable' or stale reference loading.
+Custom atlas is explicitly Working construct atlas/localproject, not complete
+reference genome/physical folding. Counts describe observed source records, not
+deduplicated biological genes. Neutral/empty observed evidence does not establish
+gene absence. Empty DNA uses origin label, not reversed start/end interval.
+Reference headings/meanings remain unchanged.
+
+Exact source files:
+ src/App.jsx (helper import/memo, ineligible-loading reset, two shared propbindings)
+ src/SceneChromosomeRenderers.jsx (two optional projection consumers)
+ src/GenomeContext.jsx (custom branches and canonical summary)
+ tests/custom-gene-renderers-mounted.test.js (one faithful optionalprop binding)
+ NEW tests/genomic-context-source-status.test.js (3cases)
+
+Actual regression-source scope: mounted actual App effect heldA→custom/replay/
+nonwide/genomeB→eligibleC, late A suppressed/current C loading preserved;
+actual GenomeContext SSR reference/custom/partialforeign/empty source labels;
+mounted actual App memo stable presentation inputs, same object to both renderer
+expressions with no duplicate helper, standalone fallback and real GenomeScene
+prop-spread consumers. These are not native rendered pixels/AT proof.
+
+Root suggested exclusive execution command:
+ node --test tests/genomic-context-source-status.test.js tests/custom-gene-overview.test.js tests/custom-gene-renderers-mounted.test.js tests/scene-chromosome-boundary.test.js
+
+All original full-v4/science/hardware/performance/native/human gates remain OPEN.
