@@ -1,0 +1,116 @@
+Preparation/recovery native coverage map and bounded successor plan
+SOURCE REVIEW ONLY — not a run result or acceptance certificate
+
+Context supplied by root: df69a6a has 2001 Node PASS and a clean build;
+successor native610 session93926 was in final source verification when this
+review began. No browser execution or capture inspection performed here.
+Do not change frozen manifests or infer these proposed cases are discovered.
+Full v4, human/pilot, hardware, scientific and performance gates remain OPEN.
+
+AUTHORED NATIVE COVERAGE, NOT NECESSARILY CURRENT NATIVE PASS
+
+e2e/v4-viewport-note-edge-preparation.spec.js: four cases (two layouts x
+390x640/760x520). Actual edge doubleclick, bounded editor, long simulated
+quota failure with no save, then real server commit/lost browser response;
+button center ownership, original viewport coordinates, one annotation/ID,
+and original recovery dialog opens. Sockets and browser retry GETs deliberately
+unavailable. Does NOT prove successful recovery, modal unknown inventory,
+reload retention, numeric raw preparation, or inline shared surface exclusion.
+
+e2e/v4-annotation-interval-edit.spec.js: two-layout numeric locus sketch
+creation/undo; v4-annotation-help-placement.spec.js adds pointer reachability
+and narrow controls. These are ordinary creation, not preparation reload or
+unknown schema recovery. v4-locus-sketch-relocation.spec.js exercises saved
+genomic attachment/orbit/relocation/reload, not unsaved viewport-note recovery.
+
+e2e/inline-editor.spec.js, scene-selection.spec.js, v4-annotation-style.spec.js:
+ordinary inline highlight paths/style; v4-manual-annotation-draft-ownership
+targets the separate advanced manual annotation form. Do not count these as
+inline preparation lost-ACK or simultaneous lens/dock exclusion coverage.
+
+e2e/v4-adaptive-tutorial.spec.js: two-layout personalization/local setup,
+nonmodal access, modal inert/keyboard ownership and retained failed DNA edit.
+It selects edit/design goals, so does NOT reach appended annotate recovery
+steps, unknown-outcome copy, original-viewport distinction or pretrained goal.
+
+NODE-ONLY PROOF IS NOT NATIVE DOM/STORAGE/HIT TEST PROOF
+
+sketch-preparation-draft/recovery tests exercise strict schema, actor scope,
+same-event input/claim, multiple field surfaces, quota, private never-issued
+proof, captured stroke retention, original-ID references and reconciliation.
+sketch-completion-ownership and inline-annotation-ownership-mounted tests
+exercise actual component callbacks, replay/viewer/ABA/unmount and raw copy.
+original-operation-recovery tests cover scoped queued/unknown inventory,
+subscriptions and guarded callbacks. These do not prove browser focus, text
+selection/copy, modal scroll reachability, reload storage, or native two-surface
+activation. Preserve all existing assertions rather than replacing them.
+
+PRIORITIZED BOUNDED NEW NATIVE FLOWS (proposed; each in both layouts)
+
+1. Numeric preparation restoration and explicit retarget.
+Use existing actual custom SIMULATED load + exact working target + Numeric
+sketch UI. Enter valid raw text with meaningful whitespace, switch tool and
+workspace away/back, then reload. Assert exact raw value, original target
+caption, original DNA/events unchanged and no automatic annotation. Change
+working target: original text remains, Create blocked until explicit Use these
+points at the current target. Deliberate Create yields exactly one canonical
+locus-sketch event at the reviewed target. Readonly/replay field must remain
+keyboard selectable/copyable without modification or submit authority.
+
+2. Numeric unrecognized local preparation review/discard.
+Create canonical preparation through UI first; deliberately corrupt ONLY its
+actual existing local field schema as a clearly labeled compatibility fixture
+(not a synthetic workspace event or hidden API). Reload: exact original raw
+data visible in readonly textarea, no silent replacement/no POST. Copy via
+native keyboard, replay/viewer disallows discard; return live and explicit
+Discard unrecognized numeric preparation clears only that field. Any separately
+issued original claim/journal must remain. If using a journal in this case,
+obtain it from a real attempted mutation, never inject a fabricated request.
+
+3. Inline highlight lost ACK with both actual surfaces.
+Open real lens and dock through normal controls on one working range. Name
+highlight, use route.fetch to let actual annotation commit, then withhold its
+ACK and block alternate ACK channels explicitly. Activate both surfaces using
+normal pointer/keyboard: same logical preparation must issue only original ID,
+no new annotation. Edit label deliberately to a genuinely new intent: old ACK
+cannot clear it. Close/reopen surfaces and reload; original recovery reference
+remains. Release/reconcile original request by canonical recovery, not a fresh
+Annotate action; inspect saved events for exactly one original annotation and
+unchanged DNA. Preserve same-context ordinary-success clearing assertion too.
+
+4. Original operation modal queued/unknown/readOnly behavior.
+Reuse actual lost-ACK preparation, open its Review original control AND verify
+Edit > Review edit conflicts reaches same Preserved edit proposals destination.
+Assert Original save operations, original ID and truthful queued text. Explicit
+Resume/Retry delegates existing canonical recovery with exact ID; no hidden
+send merely by opening. For outcome unknown, use acknowledged-but-browser-
+unobserved actual event plus controlled local journal absence and unavailable
+canonical reads, never invent a server mutation. Assert readonly copyable
+reference, no fresh retry/discard control for unknown, no claim that absence
+means never issued. Replay/viewer shows inventory but no sends. Verify long
+content and controls via scroll and elementFromPoint at narrow width.
+
+5. Tutorial guide-to-real-control route.
+Choose Annotate a locus at each layout, walk appended steps through actual
+Next step controls. Verify named recovery destination exists and opens, guide
+is inert under modal and does not steal focus on return. Check local-discard
+warning and original viewport-vs-genomic target wording. No annotation/save,
+training, weights download or scientific preference request from reading.
+Keep original personalization/step-ID/goal tests intact; no tutorial auto-action.
+
+TEST DISCIPLINE
+
+No direct component hook calls, forced clicks, feature injection or fabricated
+scientific placement. Real guest/API fixtures must identify SIMULATED data.
+Use actual canonical ACK shape (compact:true then verify event/revision + GET),
+route.fetch for commit-before-response-loss; finally release held responses.
+Keep original deadlines and screenshots/attachments under testInfo.outputPath.
+Network counters include original IDs, mutation type, persisted events and DNA;
+UI status alone is insufficient. Alternate ACK-channel blocking is a disclosed
+fixture limitation, not collaboration recovery validation. Native tests cannot
+establish power-loss durability, pilot usability or biological validity.
+
+Scope proposal: ten prospective cases across five flows/two layouts, not yet
+authored/discovered. Root may split the larger inline/recovery flows to retain
+existing per-case budgets rather than lengthen deadlines. Actual discovery
+after authoring/build is authoritative; never adjust an old frozen census.

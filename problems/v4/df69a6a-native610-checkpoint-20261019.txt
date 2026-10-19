@@ -1,0 +1,39 @@
+ORIGINAL610 NATIVE RUN - CURRENT PARTIAL RECEIPT, NOT FINAL ACCEPTANCE
+
+Runtime df69a6a061f08c2d1abd5ce1fea65e3546eb7dac; clean committed-source build
+and2001NodePASS documented in preparation-successor-node-build-checkpoint.
+Capture D:/BioLens-Verification-Archive/captures/full-df69a6a-v1.
+Plan35c0cfa7bb81e3750d90ec85e463a8590849bf2178521483693785be5328e7bc;
+610cases/152files/27ordinal whole-file partitions,2210source/17compiledpins.
+PrepareOnly36869 TERMINALexit0,cleanup listeners0/owned0/envrestored.
+Root preflight PASS; browser/trace NOT_EXECUTED at that earlier phase.
+
+Separate Prepared GO session93926 remains LIVE; do not restart on observation
+timeout. Actual execution-started.json read and root confirmed:
+2026-10-19T17:35:45.0673978Z,singleOriginalAttempttrue,same runtime/plan/27parts.
+Original defaultACK,SwiftShader,1440x1000,all8diagnosticsOFF,retries0,tracesON,
+unchanged deadlines/fresh per-part data/temp. No settings weakened.
+Partition1:22PASS0FAIL55.7s,TERMINALexit0. Later partitions/finalcleanup and
+traceintegrity remain pending. New edge4cases occur only inpartition27.
+
+Root released source-only future e2e authoring AFTER execution marker. Keeper
+owns numeric restoration/unknown/tutorial native gaps; independent reviewer
+owns inline surface transition/lostACK and queued/unknown modal review. These
+are NOT part of current frozen610 cases and remain UNRUN. No production writes
+approved through those assignments; no agent tests/build/network/capture writes.
+Lens/dock native tests must use actual visible surface switching, not force
+clicks into the hidden mounted dock or invent simultaneous visible controls.
+
+Root read corrected technical-source-line-join plan and actual prior graph
+receipt. Approved separate pure adapter + synthetic tests only, no actual join/
+file decoder/CLI/namespace acceptance. Technical proposals cannot mutate graph,
+62flags/11linkedcomponents/4151sources, biological eligibility or scientific seal.
+Actual inspected780 technical rows/279groups are not proven donors. Existing
+graph integrity receipt is real, not synthetic-only; fresh current pins are still
+required before future joins. Current browser runtime lane remains exclusive.
+
+Rights research retry through browser tool: scoped searches yielded no results;
+pinned GitHub directory returned cache miss; official SGDP FTP directory was
+inaccessible through that tool. These are failed retrieval observations only,
+not proof of absence or collection-specific permission. No rights gate cleared.
+No new acquisition/genotypes/model fitting/ancestry percentages inferred.

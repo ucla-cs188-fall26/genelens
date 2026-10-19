@@ -1,0 +1,114 @@
+PROPOSED SOURCE-LINE TECHNICAL JOIN — NO EXECUTION AUTHORITY
+2026-10-19
+
+Reviewed source: inspect-technical-crosswalk.mjs, identifier-evidence-graph-v2.py,
+reconcile-retained-source-identifiers.py, inspection-v1 checkpoint, graph
+source/lossless-storage checkpoints, identifier-graph-local-result-20261019.txt,
+identifier-graph-local-root-go-20261019.txt and verify-local-identifier-graph.py.
+No runtime, network, genotype or actual graph operation was performed for this
+plan. Correction after root supplied the actual local-result receipt: the real
+retained graph IS identified (the earlier lossless-storage checkpoint alone was
+synthetic, but is not the latest actual evidence). Do not substitute synthetic
+hashes/sizes for the following actual retained artifact.
+
+Actual retained graph, per root result receipt:
+D:/BioLens-Verification-Archive/gnomad-source-id-evidence-graph-v2
+evidence-graph.json.gz stored694804B SHA256
+948c03524abf9a844b62da69cedba7e7ef429ce5fea70ff3c8239936485a6db7;
+decoded7664562B SHA256
+83debec1dab5d41d291743e307c430525a83728bcbe3f09b9ebe96b980d0dcec.
+Root worker exit0 and bounded read-only verifier integrity PASS are recorded;
+the verifier checks exact decode, record counts, component coverage, helper pins
+and no-science booleans, but does not independently reproduce the join algorithm.
+These documented pins still require fresh bounded verification before a future
+actual join. This source review did not re-read or rehash the capture artifacts.
+
+Existing evidence and deliberate boundary
+The actual inspected metadata receipt reports 780 rows, source lines24..803,
+279 technical groups, input426432B SHA256
+cb113ef51012fe3a8af8274ad3f8993bccbb058c9c79efc508ef51bc08e9dac5.
+Receipt1701532B SHA256
+9be068019d8c03c77b34b6528a3658f4123c0585cd6424b92df471e58c8335a2.
+These are checkpoint pins, not freshly rehashed evidence in this review.
+The parser preserves exact column values and original sourceLine; groups are
+technical sample/name/experiment/library tuples, NOT donors or independence.
+Reconciliation preserves whole SGDP cells and source sgdpLine. Existing graph
+explicitly rejects nonempty TECHNICAL_FIELD_AUTHORITY pending a new reviewed
+implementation; categorical PCR/library/source labels are intentionally not links.
+
+Proposed standalone pure adapter (not a change to graph v2)
+New join-technical-source-lines.py plus test-join-technical-source-lines.py.
+Pure function receives already bounded decoded inspection and graph/reconciliation
+objects and explicit authority; a later separately approved entry may read exact
+local pins. Default authority absent => fail. No graph mutation or in-place update.
+No imports execute old workers or perform reconciliation/network implicitly.
+
+Authority must enumerate EACH permitted field pair: e.g inspected SAMPLE_ID to
+SGDP Sample_ID, or SAMPLE_NAME to SGDP Illumina_ID ONLY after a reviewer approves
+that pair's namespace/provenance. These are examples, NOT approved mappings.
+No automatic union of similarly named columns; no alias splitting, trimming,
+case-folding, punctuation stripping, .DG suffix guessing, regex ID extraction,
+run-to-person equivalence or cross-product library category equality.
+First stage can produce a bounded literal-cell candidate inventory for named
+reviewed pairs, explicitly labeled unapproved correspondence, without emitting
+any approved graph edge. An empty mapping authority produces no links and a
+clear unreviewed-field status rather than guessing a crosswalk.
+
+Algorithm / provenance contract
+Validate receipt schema, source commit/path/raw pins, exact21-column header and
+tableLayout, all780 unique source lines24..803, values/fields equality, required
+five columns, group membership exactly partitioning rows. Reject duplicate JSON
+keys, missing/extra/unexpected line indices and invalid group references.
+Recheck each compared cell against retained raw source line if raw bytes are
+provided under the same input pin; otherwise explicitly record receipt-only
+provenance, never claim raw-line revalidation. Raw physical line number is not
+row-array index. Retain duplicate identical raw rows as distinct line records.
+Build one bounded exact-value index per authorized target field, preserving all
+matches. Emit each sourceLine/field/value and every target record source pointer,
+metadataLine/sgdpLine/field/value; distinguish unmatched, unique literal candidate,
+and ambiguous-many. Never choose the first collision. Preserve source hashes,
+authority hash/version and exact literal text. RUN_ID/EXPERIMENT_ID/LIBRARY_NAME
+may explain technical membership within the inspected source, not donor identity.
+
+Output is a sidecar technical-candidate report, NOT graph schema2 with new edges.
+Original graph/source inventories and component membership remain byte/object
+unchanged. Preserve62 candidate flags,11 SGDP-linked components,4151 VCF sources;
+these counts are baseline invariants, not new scientific conclusions. Report any
+input disagreement as failure, not filtering. No cohort/train/test/rights/model,
+seal or donor fields may be promoted. Every acceptance boolean remains false.
+
+Proposed bounded resources (require root approval before implementation/entry)
+Inspection JSON <=4MiB; raw metadata <=1MiB; existing graph compressed <=4MiB
+and decoded <=8MiB, using its existing exact-hash/single-gzip-EOF decoder; total
+input reservation <=17MiB including decoded allocation (not a strict RSS claim).
+JSON depth64, duplicate-key rejection; source rows<=5000, columns<=64, target
+records<=20000, compared field pairs<=8; candidate links<=100000. Check before
+append/publication; overflow fails, no truncation. Final sidecar+markers <=4MiB
+with16KiB diagnostic reserve. Do not copy full graph into sidecar. One index per
+pair, no nested all-history scans. Raw values remain bounded by existing16KiB
+line ceiling. No unlimited pair authority or arbitrary path discovery. Any local
+entry needs exact file descriptors/pins, regular-file/reparse checks, fixed fresh
+output and externally supervised finite lifetime; none authorized by this plan.
+
+Required source-authored synthetic tests before any actual GO
+1. Plain exact approved-pair candidate retains original line24 and target pointer.
+2. Duplicate identical raw lines retain both; many-target collision stays ambiguous.
+3. Same token in unapproved namespace yields no link; aliases remain opaque.
+4. Case/space/suffix differences do not match; categorical library labels no edges.
+5. Wrong raw/receipt/graph pins, fields/value mismatch, duplicate source lines,
+   omitted groups, foreign group lines and duplicate JSON keys reject.
+6. Boundaries for pairs/rows/links/depth/output fail without partial success.
+7. All baseline graph nodes/edges/components/flags/inventories unchanged by call;
+   no donor/eligibility/permission/fit/seal claims; no hidden file/network calls.
+8. Actual receipt-shape simulated fixture uses header23/data24, not line1 guesses.
+9. Input object immutability and deterministic candidate ordering with full
+   unmatched rows retained; no selected-only or candidate-only denominator.
+
+Open gates
+Root approval of field-pair semantics, fresh verification of the identified real
+graph and its embedded reconciliation sourceInventories plus inspection receipts,
+bounded source implementation and tests, then separate metadata-only execution
+authority. Collection-specific rights and biological identity/kinship remain
+independent unresolved gates. No new genotype intake or ancestry percentages are
+authorized or inferred. This plan makes technical evidence auditable; it cannot
+repair those external scientific/rights gates by renaming exact string matches.
