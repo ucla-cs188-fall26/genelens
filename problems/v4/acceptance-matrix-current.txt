@@ -5,6 +5,24 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+2026-10-18 later source delta69b96cb/da48caa: focused tutorial/control keyboard
+ownership prevents ordinary Enter/arrows/F/N/Home from also operating genomic
+pin/navigation handlers. Intentional canvas shortcuts, Escape, command palette
+and existing non-text Ctrl/Cmd+Z remain. Root11 focused helper/event-body tests
+PASS, not mounted/native DOM proof. Existing two tutorial cases gained browser
+assertions without case-count changes; NEW assertions/build are still pending.
+Beginner guidance names Orbit molecule; preference-save points are explicit.
+The running fb65e12 census cannot certify these later source changes.
+
+Frozen census also exposed obsolete footer-message expectations in automatic
+retry and failed-draft snapshot fixtures. Test-only b87915a/58ce2f4 correct the
+expected actual Retry pending saves label, without changing original budgets,
+timeouts, request identity, recovery or snapshot assertions. Original failed
+attempts remain retained; assertions they did not reach require later runs.
+See save-retry-footer-copy-fixture-20261018.txt. Prepared human pilot kit is NOT
+participant evidence. Native diagnostic launcher3e64bcc remains default-denied;
+8 pure tests do not exercise its Windows supervisor or establish performance.
+
 2026-10-18 frozen fb65e12: original six tutorial/archive browser cases all PASS,
 one attempt each, unchanged assertions/deadlines/default ACK/SwiftShader,
 all8diagnostics OFF/traceON/retries0. Both full physical archive paths now pass
