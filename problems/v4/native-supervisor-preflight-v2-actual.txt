@@ -1,0 +1,24 @@
+ONE actual v2 benign supervisor preflight PASSED
+
+Prospective30550e0, exact command TERMINAL0, outer PowerShell observed7.0391324s.
+Root read actual clean/timeout/worker/outer receipts. Clean child53188 exits0,
+not timed out, own job active0. Intentional timeout parent48284 and descendant
+8300 were observed alive with held kernel creation identities, then those SAME
+objects terminated; own job active0. Sentinel survived both inner jobs and
+shut down normally. Outer pid52368 exits0, not timed out, own job active0.
+Timeout metadata exitCode259 is the pre-termination still-active observation,
+not a claimed final exit code; explicit held-object checks establish termination.
+
+Outer supervisor6.584149700007401s before separate cleanup,6.587972200009972s
+through cleanup. Worker6.434043899993412s. No nominal whole-run<=6s claim.
+Exact Windows supervisor rawSHA f5927447aebac53734dfd229f08ee5f28fbbc3f16a457e99e5041be94ebc70b0.
+Root independently verified all14 pre-completion artifact sizes/SHA,3296bytes,
+and exact15-file output tree. Final complete.json SHA:
+c2ea18dfd76738bd908965233d7a841e9caf6990e16bc7003f6f8c07c1c75fb7
+Path D:/BioLens-Verification-Archive/captures/native-phase-supervisor-preflight-v2.
+Root process query afterward found no native-phase Python command remaining.
+
+V1 failed artifacts remain intact. Authority reset None after one v2 attempt.
+This proves only these benign clean/timeout/descendant/sentinel scenarios.
+Native browser diagnostic/capture authorities remain None; no latency,
+scientific accuracy, minimum hardware or physical presentation gate passed.
