@@ -1,0 +1,10 @@
+After the prospective proof authority was deliberately anchored, two synthetic
+tests still assumed the live authority would remain None forever. Root
+observed the metadata-generator suite fail 1/5 on that assumption (actual
+anchor 322bce31..., not a scientific/data failure). The denial test now patches
+its own fixture authority to None; the no-mutation test captures and compares
+the actual starting authority rather than requiring an unapproved deployment.
+
+All production verifier/generator bytes and existing plan pins are unchanged.
+Root reran closure fixtures 8/8 PASS 0.028s, generator fixtures 5/5 PASS 0.022s.
+No real plan generation was repeated and no proof or model stage executed.

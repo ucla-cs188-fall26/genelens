@@ -43,7 +43,7 @@ class ClosureTests(unittest.TestCase):
     def test_unapproved_future_runner_denies_before_any_data_io(self):
         spec=importlib.util.spec_from_file_location('proof_runner',pathlib.Path(__file__).with_name('run-independent-qc-proof.py'))
         runner=importlib.util.module_from_spec(spec); spec.loader.exec_module(runner)
-        with patch.object(runner,'sha',side_effect=AssertionError('data accessed')):
+        with patch.object(runner.AUTHORITY,'QC_PROOF_PLAN_SHA256',None), patch.object(runner,'sha',side_effect=AssertionError('data accessed')):
             with self.assertRaises(ValueError): runner.verify_authority()
     def test_pure_original_receipt_lineage_and_literal_flags(self):
         spec=importlib.util.spec_from_file_location('proof_runner_lineage',pathlib.Path(__file__).with_name('run-independent-qc-proof.py'))

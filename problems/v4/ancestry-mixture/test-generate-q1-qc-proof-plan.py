@@ -12,7 +12,7 @@ plan=importlib.util.module_from_spec(spec); spec.loader.exec_module(plan)
 class Tests(unittest.TestCase):
     def test_exact_proof_contract_scope_and_no_anchor_mutation(self):
         runner=plan.load_runner()
-        self.assertIsNone(runner.AUTHORITY.QC_PROOF_PLAN_SHA256)
+        original_anchor=runner.AUTHORITY.QC_PROOF_PLAN_SHA256
         self.assertEqual(set(plan.FILE_SHA256),set(runner.FILES))
         self.assertEqual(set(plan.PRODUCER_SHA256),set(runner.PRODUCERS))
         value=plan.plan_document(dict(plan.FILE_SHA256),dict(plan.PRODUCER_SHA256))
@@ -21,7 +21,7 @@ class Tests(unittest.TestCase):
         for files,producers in (({**plan.FILE_SHA256,'report':'0'*64},plan.PRODUCER_SHA256),
                                 (plan.FILE_SHA256,{**plan.PRODUCER_SHA256,'extra.py':'a'*64})):
             with self.assertRaises(ValueError): plan.plan_document(files,producers)
-        self.assertIsNone(runner.AUTHORITY.QC_PROOF_PLAN_SHA256)
+        self.assertEqual(runner.AUTHORITY.QC_PROOF_PLAN_SHA256,original_anchor)
 
     def test_budget_reserved_before_open_and_growth_truncation_hash_rejected(self):
         with tempfile.TemporaryDirectory() as location:
