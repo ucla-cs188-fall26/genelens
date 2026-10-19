@@ -1,0 +1,15 @@
+Independent refactor follow-through, 2026-10-19
+
+Original production refactor stages1-7 remain source-complete. Independent review
+found no justified additional production extraction before native verification.
+Completed optional test-only consolidation: tests/helpers/durable-http-resources.js
+now owns shared bounded resource cleanup for workspace-durable-adapters.test.js
+and workspace-durable-fault-http.test.js. Domain setup, fault injection, all12
+case bodies and assertions remain in their original tests. Cleanup registration
+now precedes asynchronous fixture initialization; validated temp-directory removal
+and original10second harness limit retained. No product deadline changes.
+
+Root execution: node --test tests/workspace-durable-adapters.test.js
+tests/workspace-durable-fault-http.test.js
+12PASS, zero failed/skipped/cancelled/todo, 601.6197ms, terminal0.
+This focused result verifies this test-only refactor, not full v4/native acceptance.

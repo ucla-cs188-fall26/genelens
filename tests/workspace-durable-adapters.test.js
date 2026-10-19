@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
 import http from 'node:http';
 import express from 'express';
 import {once} from 'node:events';
@@ -14,26 +12,25 @@ import {installWorkspaceConflictRoutes,installWorkspaceMutationRoutes} from '../
 import {initialState} from '../shared/model.js';
 import {installWorkspaceSocket} from '../server/workspace-socket.js';
 import {publicWorkspaceMembers,workspaceSummary} from '../server/workspace-summary.js';
+import {bounded,createDurableHttpResources} from './helpers/durable-http-resources.js';
 const deferred=()=>{let resolve;const promise=new Promise(yes=>resolve=yes);return {promise,resolve};};
-async function bounded(promise){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Harness deadline')),10000);})]);}finally{clearTimeout(timer);}}
 async function fixture(t){
- const directory=await fs.mkdtemp(path.join(os.tmpdir(),'biolens-durable-adapter-'));
+ const resources=await createDurableHttpResources(t,'biolens-durable-adapter-'),{directory}=resources;
  const state={...initialState(),name:'saved',sequence:'ACGT'},db={users:{u:{id:'u',name:'User',guest:false,passwordHash:'SECRET'}},workspaces:{A:{id:'A',owner:'u',members:['u','missing'],revision:0,updatedAt:0,initial:state,state:structuredClone(state),events:[],conflicts:[{id:'c',status:'open',parentRevision:0}]}}};
- let auth={token:'token',userId:'u',user:db.users.u},gate=null,entered=null,reads=0,failSave=false;const pending=new Set(),sockets=new Set();
- const persistence=createWorkspacePersistence({directory,getDatabase:()=>db,io:{...fs,rename:async(...args)=>{if(failSave)throw Error('Injected durable save failure');return fs.rename(...args);}}});await persistence.load();await persistence.save({workspaceIds:['A']});
+ let auth={token:'token',userId:'u',user:db.users.u},gate=null,entered=null,reads=0,failSave=false;
+ const persistence=createWorkspacePersistence({directory,getDatabase:()=>db,io:{...fs,rename:async(...args)=>{if(failSave)throw Error('Injected durable save failure');return fs.rename(...args);}}});resources.attach({persistence,beforeCleanup:()=>gate?.resolve()});await persistence.load();await persistence.save({workspaceIds:['A']});
  const session=req=>req.headers.cookie==='token'?auth:null;
  const data=w=>({...w,members:publicWorkspaceMembers(w,id=>db.users[id],u=>({id:u.id,name:u.name,guest:u.guest}))});
- const durableReads=createWorkspaceDurableReads({session,getDatabase:()=>db,getDescriptor:persistence.getCommittedDescriptor,listDescriptors:persistence.listCommittedDescriptors,data,readWorkspace:async(...args)=>{reads++;entered?.resolve();if(gate)await gate.promise;const promise=persistence.readCommittedWorkspace(...args);pending.add(promise);try{return await promise;}finally{pending.delete(promise);}}});
+ const durableReads=createWorkspaceDurableReads({session,getDatabase:()=>db,getDescriptor:persistence.getCommittedDescriptor,listDescriptors:persistence.listCommittedDescriptors,data,readWorkspace:async(...args)=>{reads++;entered?.resolve();if(gate)await gate.promise;return resources.track(persistence.readCommittedWorkspace(...args));}});
  const app=express();app.use(express.json());const authorize=(req,res,next)=>{req.auth=session(req);if(!req.auth)return res.status(401).json({error:'Sign in'});next();};
  installWorkspaceCollectionRoutes(app,{authorize,limited:(_q,_s,next)=>next(),workspace:req=>db.workspaces[req.params.id],save:persistence.save,newWorkspace:()=>{throw Error('No implicit create');},summary:workspaceSummary,data,publicUser:u=>u,broadcast:()=>{},getDatabase:()=>db,durableReads});
  const deps={authorize,workspace:req=>db.workspaces[req.params.id],save:persistence.save,data,broadcast:()=>{},durableReads};installWorkspaceConflictRoutes(app,deps);installWorkspaceMutationRoutes(app,deps);
  app.get('/error/:id',authorize,(req,res)=>durableReads.error(req,res,409,'Original conflict',{conflictId:'c'}));
  const server=http.createServer(app),wss=new WebSocketServer({noServer:true}),peers=new Map();
- server.on('connection',socket=>{sockets.add(socket);socket.on('close',()=>sockets.delete(socket));});
+ resources.attach({server,wss,peers});
  const broadcast=(_id,packet)=>{for(const peer of peers.values())if(peer.socket.readyState===WebSocket.OPEN)peer.socket.send(JSON.stringify(packet));};
  installWorkspaceSocket(server,{wss,session,getDatabase:()=>db,getDescriptor:persistence.getCommittedDescriptor,durableReads,allowedOrigin:()=>true,peers,broadcast,presence:()=>[...peers.values()].map(p=>({cursor:p.cursor})),randomUUID:()=>String(Math.random())});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base=`http://127.0.0.1:${server.address().port}`;
- t.after(async()=>{gate?.resolve();await bounded(Promise.allSettled([...pending]));for(const peer of peers.values())peer.socket.terminate();for(const socket of sockets)socket.destroy();await bounded(new Promise(resolve=>server.close(resolve)));wss.close();await bounded((async()=>{while(persistence.committedReadStats().active)await new Promise(resolve=>setImmediate(resolve));})());assert.equal(persistence.committedReadStats().active,0);assert.equal(path.dirname(directory),path.resolve(os.tmpdir()));assert.ok(path.basename(directory).startsWith('biolens-durable-adapter-'));await fs.rm(directory,{recursive:true,force:true});});
  app.use((error,_req,res,_next)=>res.status(500).json({error:error.message}));
  return {db,persistence,peers,directory,get reads(){return reads;},set failSave(value){failSave=value;},set auth(value){auth=value;},hold(){gate=deferred();entered=deferred();return {entered,release:()=>{gate.resolve();gate=null;}};},get:(url,options={})=>fetch(base+url,{headers:{cookie:'token'},...options}),post:(url,body)=>fetch(base+url,{method:'POST',headers:{cookie:'token','Content-Type':'application/json'},body:JSON.stringify(body)}),socket:(id='A')=>new WebSocket(base.replace('http','ws')+'/socket?workspace='+id,{headers:{cookie:'token'}})};
 }
