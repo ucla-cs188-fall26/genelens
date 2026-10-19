@@ -1,0 +1,24 @@
+Actual first benign supervisor attempt FAILED; no retry
+
+Prospective approval9e0aad9. Actual exact command TERMINAL1; outer PowerShell
+observed0.7699834s. D captures/native-phase-supervisor-preflight-v1 retained with
+preflight-start,outer-stdout,outer-result,rejected,sentinel-stdout,sentinel.json.
+Failure is Sentinel PID mismatch before either inner clean/timeout case ran.
+Do not claim those scenarios passed. Outer supervisor returned pid49428,
+exit1/timedOut=false/ownedJobActiveProcessesAfterCleanup0. Root later process
+query found no python command containing native-phase. No broad process kill.
+
+Root read all relevant tiny failure receipts/stdout. Sentinel reports actual
+pid52644; Popen launcher object differed. Windows venv redirector hypothesis
+was tested with separate harmless stdout-only diagnostics (not stage retries):
+sys.executable is workspace .venv/Scripts/python.exe; sys._base_executable is
+the configured Python3.13.14 WindowsApps package python.exe. Direct base child
+diagnostic returned launcherPid37612 == child self-reported37612, exit0.
+No file/data mutation or long-lived child in these diagnostics.
+
+Follow-up must use an explicitly approved separate v2 output and stdlib-only
+direct base interpreter to preserve PID identity, or otherwise prove stable
+process lineage. Do not weaken identity checks, overwrite v1 or assume clean/
+timeout/sentinel scenarios passed. Authority reset None; actual native capture
+authorities remain None. This failure is a preflight-launcher assumption, not
+evidence that native browser latency meets or misses the original target.
