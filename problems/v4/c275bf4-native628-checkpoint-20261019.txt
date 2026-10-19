@@ -139,3 +139,11 @@ not observed numeric data-integrity assertion failures; detailed original
 selectors/locations preserved in c275bf4-numeric-menu-original-failures-20261019.txt.
 Successor b961d40 scopes only intended menu, original assertions/deadlines remain.
 Original whole-run terminal/cleanup/trace audit still pending. No original retry.
+
+Same original78125:partition22 terminal0:23PASS0FAIL1.8min;
+partition23 terminal0:24PASS0FAIL3.5min (structure/archive/policy cases);
+partition24 terminal0:6PASS0FAIL39.7s. First24 totals516PASS7FAIL.
+Partition25 launched42604/46cases1file, confirmed LIVE ownership sample11.
+Whole-run final/cleanup/exact trace audit pending. Root source3ca53d9 commits
+readable evidence legends and additive revision19, explicitly UNRUN/outside
+original628; production source frozen for next serialized verification.

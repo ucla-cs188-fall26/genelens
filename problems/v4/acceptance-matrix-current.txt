@@ -31,7 +31,7 @@ subsequent correction/rerun remain preserved. Fresh actual browser discovery
 628cases157files; immutable28-partition capture full-c275bf4-v1 prepared with
 2259source/17compiled pins and independent preflight PASS. Separate Prepared GO
 session78125 actually launched2026-10-19T18:41:54.7855499Z and remains live.
-First21 completed partitions463PASS7FAIL; partition22 launched. The Immersive
+First24 completed partitions516PASS7FAIL; partition25 remains live. The Immersive
 metadata Retry button was blocked by sibling viewer-toolbar, original120s
 timeout preserved. Root exact report/screenshot/trace diagnosis is in
 c275bf4-metadata-retry-original-failure-20261019.txt. Successor shared-HUD fix
@@ -60,7 +60,11 @@ obstacles and readable atlas labels; original screenshots remain preserved.
 eleven adapter methods UNRUN. None constitute actual data-entry/model acceptance.
 Pure lower-output projection now7authored cases UNRUN (prior6PASS is historical);
 new resource helpers/128MiB separate profile are not actual-entry/science GO.
-Source commits and revision18 UI contract are not acceptance evidence. Follow
+3ca53d9 adds readable gated 3D evidence legend disclosure for1..3layers, scoped
+popup coexistence and metadata-settled atlas fixture; four new Node+two popup
+Node and four new native cases are UNRUN. Revision19 adds screenshot-grounded
+readability contracts without weakening inherited scope. Source commits and
+revisions18/19 UI contracts are not acceptance evidence. Follow
 camera-metadata-successor-verification-plan-20261019.txt after original terminal
 cleanup/integrity; do not mix results from old and successor source snapshots.
 

@@ -46,3 +46,12 @@ obstacle +two native cases; b961d40 atlas label column/compact responsive detail
 (adapter suite now11). Include scene-popup, projection-lifetime and chromosome
 boundary focus, unchanged original popup/numeric cases and new atlas/hints cases.
 Fresh discovery must determine actual final native counts. All additions UNRUN.
+
+Latest reviewed production source3ca53d9: readable gated evidence legend details,
+automatic card/evidence-browser obstacle integration, matched-descriptor atlas
+fixture and explicit metadata settlement. Add focused evidence-legend +scene-
+evidence-boundary +scene-popup suites and original/new evidence lane native
+cases; two additional pure popup and four new legend Node/four native sources.
+Readability revision19 is a contract, not evidence. Production source now frozen
+pending verification, except concrete test-discovered corrections. Latest original
+progress first24=516PASS7FAIL, part25LIVE; final audit remains first next step.
