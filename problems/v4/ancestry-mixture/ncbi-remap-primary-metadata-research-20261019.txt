@@ -65,3 +65,34 @@ library linkage and biological independence remain distinct missing gates. No
 large data/download, local dataset read, genotype/kinship/filter/cohort/model/seal,
 runtime/test/build/browser process or commit performed. Only primary web pages
 reviewed and this new research note authored; production freeze preserved.
+
+FOLLOWUP bounded comparison-specific discovery,2026-10-19 (2web calls of12cap)
+Allowed primary domains only were relied upon; no alignment/chain/genome/GT body
+download or local dataset/runtime activity. Search-result spillover outside the
+approved domains was not opened or used as evidence.
+
+Actual official landing page reviewed:
+https://www.ncbi.nlm.nih.gov/cgv/
+Returned HTML exposes four EMPTY select controls for species/assembly and an empty
+Recently added alignments table. It contains no actual human comparison link,
+comparisonID, populated accession pair, Download data URL or artifact metadata.
+Targeted indexed searches for exact human accessions plusCGV did not surface a
+comparison-specific primary record. OfficialGitHub search produced no reviewed
+NCBI repository supplying the missing comparison metadata. No unknown/private
+API path, inferred browse URL or constructed filename was attempted.
+
+Assembly identity can be confirmed separately, but is not alignment authority:
+https://www.ncbi.nlm.nih.gov/grc/human
+https://www.ncbi.nlm.nih.gov/grc/help/faq/
+Official GRC pages identify GRCh37 asGCF_000001405.13 (GenBankGCA_000001405.1)
+and GRCh38 asGCF_000001405.26 (GenBankGCA_000001405.15). These identify assemblies,
+not a pinned comparison's producing pipeline, exact downloadable files or rights.
+
+STOP condition reached: the actual CGV selection surface requires dynamic data
+not exposed by the reviewed primary HTML. Under root instruction, no guessed API
+or expanded acquisition was attempted. Exact human37/38 comparisonID/download
+URL/README/manifest/origin/bytepins/licence still UNRESOLVED. Prior retirement and
+hosting-not-independent-authority caveats remain unchanged. No conclusion that
+such alignment does not exist; only that this bounded documentation route did
+not retrieve it. No mapping acceptance, permission inference, candidate removal,
+donor canonicalization or additional data acquisition authorized/performed.

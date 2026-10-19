@@ -1,0 +1,31 @@
+Fresh full browser preparation90613 TERMINAL0:actual596/147,27partitions,
+2114source17dist,cleanup0listeners0owned/environment restored.
+PlanSHA256 a99217cd1b7b3201b102b945dfdecdd088b8925555b678319f4559362855f86c
+Executing and archived launcher rawSHA both
+a97ee88b9d3b952feec4948c8f6ef6b4f9d2cf0fdca593d5b60da824421609ff.
+Official preflight-only auditor TERMINAL0:preparationIntegrityPASS, all discovery
+and partition identities PASS; accounted reads48438544bytes. No browser launched.
+Independent reviewer also verified every source/asset/manifest rawpin, exact596
+identities/147files/27ordinal whole-file packing and union, originalsettings,
+preparationcleanup and absence of prior execution outputs. No concreteGO blocker.
+Official retained preflight:
+D:/BioLens-Verification-Archive/audits/full-1e51e74-v2/preflight.json
+Native/browser/trace/runtime acceptance remains NOT_EXECUTED.
+
+Before full browserGO, root attempted explicitly authorized metadata PrepareOnly.
+It TERMINAL1 at JSON input parsing BEFORE any capture or Git/Node child launch:
+Windows PowerShell5's array-producing ConvertFrom-Json nested under @(...)
+appeared as one record, rejecting the actual three root source pins.
+Both fixed supervision/acquisition leaves verified ABSENT after failure.
+No runtime acquisition/process attempt was restarted or overwritten.
+
+Root repaired only the JSON parsing seam into actual Read-SourcePinsJson with
+unwrapped assignment and original Assert-Pins/caps. Added actual Windows parser
+roundtrip/empty/oversize tests to existing pure AST harness. Both offline PS
+scripts subsequently TERMINAL0; original failure retained in tool output.
+New supervisor rawSHA (supersedes old prospective A4EA... root pin):
+1f69af05b971eae42d712bb4ff3cfdb157c0ad56a6687a0eea564a6d3a7084d3
+Exact3 module archive pins and sourcecommit1e51e74 remain unchanged. Root may issue
+a new explicit PrepareOnly stage under this corrected supervisor pin, but must
+inspect the actual prepared archive/plan and real no-network process probes
+before considering separate metadata acquisition. Scientific authority unchanged.
