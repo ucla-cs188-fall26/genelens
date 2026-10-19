@@ -3,6 +3,7 @@ import {useSketchPreparation} from './use-sketch-preparation.js';
 import {sketchPayloadDigest} from '../shared/sketch-preparation-draft.js';
 import {createNeverIssuedFailure} from '../shared/never-issued-operation.js';
 import * as recoveryJournal from './recovery-journal.js';
+import {viewportNoteBottomInset} from './viewport-note-layout.js';
 
 /** Screen-space ink, deliberately distinct from base-coordinate annotations. */
 export default function AnnotationOverlay({ annotations = [], active = false, showPreparation=active,anchor, onCreate, onRemove, onError, color = "#f6bd60",workspaceId,userId,historyIndex=null,sourceRevision,sourceVersion,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
@@ -25,6 +26,26 @@ export default function AnnotationOverlay({ annotations = [], active = false, sh
   useLayoutEffect(()=>{setSaving(false);setFocusNoteId(null);if(gesture.current?.owner!==token){retire();setStroke(null);}},[token]);
   useEffect(() => { if (!active) { retire();composing.current=false;setStroke(null); } }, [active]);
   const currentCancel=useRef(null);currentCancel.current=cancel;
+  const measureLayout=useRef(null);
+  useLayoutEffect(()=>{
+    const svg=surface.current,container=svg?.parentElement;
+    if(!container?.style?.setProperty)return;
+    const rail=svg.closest?.('.studio-app')?.querySelector('.studio-toolrail');
+    let retired=false;
+    const measure=()=>{
+      if(retired)return;
+      const style=rail&&window.getComputedStyle?.(rail);
+      const visible=rail&&!rail.hidden&&style?.display!=='none'&&style?.visibility!=='hidden'&&rail.getClientRects?.().length;
+      const inset=viewportNoteBottomInset(svg.getBoundingClientRect(),visible?rail.getBoundingClientRect():null);
+      container.style.setProperty('--viewport-note-bottom-inset',`${inset}px`);
+    };
+    measureLayout.current=measure;measure();
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+    observer?.observe(svg);if(rail)observer?.observe(rail);
+    window.addEventListener('resize',measure);
+    return()=>{retired=true;if(measureLayout.current===measure)measureLayout.current=null;observer?.disconnect();window.removeEventListener('resize',measure);};
+  },[]);
+  useLayoutEffect(()=>{measureLayout.current?.();});
   useEffect(()=>{const blur=()=>currentCancel.current?.();window.addEventListener('blur',blur);return()=>window.removeEventListener('blur',blur);},[]);
   const visible = annotations.filter(annotation => sameAnchor(annotation.anchor, anchor));
   function point(event) {
@@ -117,7 +138,7 @@ export default function AnnotationOverlay({ annotations = [], active = false, sh
       style={{ position: "absolute", left: `${annotation.points[0][0] * 100}%`, top: `${annotation.points[0][1] * 100}%`, color: annotation.color, background: "#20232be8", padding: "4px 7px", borderRadius: 3, maxWidth: "min(280px, 50%)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
       {annotation.label}{active && annotation.id && onRemove && <button type="button" aria-label={`Remove freeform note ${annotation.label}`} style={{ marginLeft: 8 }} onPointerDown={event => event.stopPropagation()} onClick={()=>{if(!owns()||!active)return;Promise.resolve().then(()=>{if(owns())return onRemove(annotation.id);}).catch(error=>{if(owns())onError?.(error.message);});}}>×</button>}
     </div>)}
-    {showPreparation&&note && <div className="freeform-note-editor" style={{ position: "absolute",pointerEvents:'auto',boxSizing:'border-box', left: `clamp(8px, ${note.position[0]*100}%, max(8px, calc(100% - 288px)))`, top: `clamp(8px, ${note.position[1]*100}%, max(8px, calc(100% - 268px)))`, background: "#23262e", padding: 8, border: `1px solid ${note.color}`, width: "min(280px, calc(100% - 16px))",maxHeight:'min(260px, calc(100% - 16px))',overflow:'auto' }} onPointerDown={event => event.stopPropagation()}>
+    {showPreparation&&note && <div className="freeform-note-editor" style={{ position: "absolute",pointerEvents:'auto',boxSizing:'border-box', left: `clamp(8px, ${note.position[0]*100}%, max(8px, calc(100% - 288px)))`, top: `clamp(8px, ${note.position[1]*100}%, max(8px, calc(100% - 268px - var(--viewport-note-bottom-inset, 0px))))`, background: "#23262e", padding: 8, border: `1px solid ${note.color}`, width: "min(280px, calc(100% - 16px))",maxHeight:'min(260px, calc(100% - 16px - var(--viewport-note-bottom-inset, 0px)))',overflow:'auto' }} onPointerDown={event => event.stopPropagation()}>
       <small>Drawing settings return after this note is saved or discarded. Switching modes retains this preparation.</small>
       <small>Prepared for {note.anchor.genome} {note.anchor.chrom} · {note.anchor.sceneLevel} view · center {note.anchor.center}, span {note.anchor.span} bp. View-bound note, not a genomic interval.</small>
       {!sameAnchor(note.anchor,anchor)&&<p>Original viewport retained; saving does not move this note to the current view.</p>}
@@ -127,7 +148,7 @@ export default function AnnotationOverlay({ annotations = [], active = false, sh
       <button type="button" disabled={!active||saving ||sameNote(pending.current?.note,note)||noteSubmitted|| !note.text.trim()} onClick={submitNote}>{sameAnchor(note.anchor,anchor)?'Save note':'Save for original viewport'}</button> <button type="button" disabled={!active||saving} onClick={() => {if(owns()&&currentDraftMatches(note)){inputGeneration.current++;recovery.discardDraft(capability);}}}>Discard prepared note</button>
       {preparationStatus}
     </div>}
-    {showPreparation&&!note&&<div style={{position:'absolute',pointerEvents:'auto',boxSizing:'border-box',bottom:8,left:8,maxWidth:'min(320px, calc(100% - 16px))',maxHeight:'min(25vh, calc(100% - 16px))',overflow:'auto',background:'#23262ef2',padding:6}} onPointerDown={event=>event.stopPropagation()}>
+    {showPreparation&&!note&&<div style={{position:'absolute',pointerEvents:'auto',boxSizing:'border-box',bottom:'calc(8px + var(--viewport-note-bottom-inset, 0px))',left:8,maxWidth:'min(320px, calc(100% - 16px))',maxHeight:'min(25vh, calc(100% - 16px - var(--viewport-note-bottom-inset, 0px)))',overflow:'auto',background:'#23262ef2',padding:6}} onPointerDown={event=>event.stopPropagation()}>
       {preparationStatus}
     </div>}
   </div>;

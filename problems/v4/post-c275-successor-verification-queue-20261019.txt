@@ -55,3 +55,14 @@ cases; two additional pure popup and four new legend Node/four native sources.
 Readability revision19 is a contract, not evidence. Production source now frozen
 pending verification, except concrete test-discovered corrections. Latest original
 progress first24=516PASS7FAIL, part25LIVE; final audit remains first next step.
+
+Report-only next usability repair, NOT implemented during production freeze:
+root independently viewed partition20/attempt1/v4-numeric-preparation-rec-f4b1c-
+re-deliberate-target-rebind/test-failed-1.png: inspector title Original target,
+scene card generic Annotation. App manager onFocus constructs selected record
+with markAnnotationInspection(a),start,end,kind:'Annotation' but no name;
+SceneRecordCard heading uses record.name||record.kind and ignores retained label.
+Other annotation producers already propagate label as name. After verification,
+repair canonical saved-annotation display name/producer parity with current
+owner/label-edit/anchor tests, without source/selection mutation. Original numeric
+failure remains separately the menu strict selector, not this display issue.

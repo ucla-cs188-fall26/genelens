@@ -1,0 +1,38 @@
+SOURCE-ONLY successor repair; no runtime executed by author.
+
+Original full-c275bf4-v1 remains 618 PASS / 10 FAIL. Partition28 Studio and
+Immersive 760x520 failed the FIRST Save hitOwns predicate after20s; later
+quota/recovery assertions were not reached. Original native cases unchanged.
+Screenshots show horizontal toolrail over the Save row. Bounded trace review
+retained only boolean false, not an exact intercepted descendant identity.
+
+Cause: note layout used entire SVG height, ignoring sibling bottom rail.
+Immersive top47px also outranked narrow top:auto while bottom45px remained,
+stretching the rail. No biological anchor or operation protocol defect claimed.
+
+Successor source: AnnotationOverlay measures visible horizontal rail against
+actual SVG geometry in layout, on resize observation/windowresize and ordinary
+committed rerenders. A retired observer cannot publish. The presentation-only
+CSS variable clears BOTH typed-note scroll owner and stroke/status card above
+the rail. Narrow immersive rule restores top:auto. No z bump, hidden rail,
+anchor relocation, new store, autosave, forced click or changed deadline.
+
+Files: src/viewport-note-layout.js; src/AnnotationOverlay.jsx; src/v4.css;
+tests/viewport-note-layout.test.js (3 new source/pure cases);
+tests/sketch-completion-ownership.test.js (existing layout expectation only).
+Existing actual mounted preparation/ACK assertions and all four native edge
+cases are retained. New geometry cases are not native hit proof or a mounted
+ResizeObserver integration test. Runtime verification remains root-owned.
+
+Suggested focused command: node --test tests/viewport-note-layout.test.js
+tests/sketch-completion-ownership.test.js (single command, arguments together).
+Native successor must retain initial Save elementFromPoint ownership at760x520
+and390x640, quota/recovery content, exact original anchor and exactlyone save.
+
+Root reviewed complete helper/overlay/CSS diffs, new three source/pure cases,
+existing mounted harness import resolution and exact style expectation migration.
+Root then ran four focused suites (layout, completion ownership, help composition,
+freeform model):22PASS0FAIL0skip/cancel/todo,487.2348ms, native exit0.
+Evidence D:/BioLens-Verification-Archive/node/post-c275-edge-focus1/stdout.tap.txt.
+This does not close the explicitly missing mounted ResizeObserver integration
+or native hit-proof gates. Original failed edge cases and all deadlines unchanged.

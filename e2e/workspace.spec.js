@@ -113,7 +113,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await p2.getByLabel("Edit end").fill("12");
   await p2.getByLabel("Replacement DNA").fill("TT");
   await p2.getByRole("button", { name: "Replace", exact: true }).click();
-  await expect(p2.getByRole("status")).toContainText("Sequence edit saved");
+  await expect(p2.locator('.toast.notice[role="status"]')).toContainText("Sequence edit saved");
   await expect(page.locator(".region-summary")).toContainText("revision");
   await page.screenshot({
     path: testInfo.outputPath("collaboration.png"),

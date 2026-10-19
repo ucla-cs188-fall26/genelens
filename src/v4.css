@@ -21,6 +21,9 @@
 .studio-app.layout-immersive .viewer-toolbar { top:46px; left:60px; right:12px; border-radius:6px; border:1px solid #555a65; background:#303238de; }
 .studio-app.layout-immersive .view-footer { top:85px; }
 .studio-app.layout-immersive .studio-toolrail { top:47px; border-radius:8px; }
+@media (max-width:760px) {
+  .studio-app.layout-immersive .studio-toolrail { top:auto; }
+}
 .studio-app.layout-immersive .viewport-title { top:128px; }
 .studio-app.layout-immersive .scene-heading { top:186px; }
 .studio-app.layout-immersive .inspector { top:90px; border-radius:8px; }

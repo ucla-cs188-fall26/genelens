@@ -147,3 +147,12 @@ Partition25 launched42604/46cases1file, confirmed LIVE ownership sample11.
 Whole-run final/cleanup/exact trace audit pending. Root source3ca53d9 commits
 readable evidence legends and additive revision19, explicitly UNRUN/outside
 original628; production source frozen for next serialized verification.
+
+ORIGINAL RUN TERMINAL:78125 exit1, all28 attempted,618PASS10FAIL.
+Final cleanup0owned/listeners,ENVrestored. Root independently summed allreports.
+Official exact-metered auditor9850 terminal1: integrity/sourcepins/identities/
+alltraceCRCsPASS; cleanupRecordedtrue; functionalPassedfalse; reportErrors0.
+Final receipt/hash and exact failure map are in
+c275bf4-final-audit-and-successor-focus-20261019.txt. Later source tests don't
+retrogreen originals. Successor root focused Node39/42/114 plus edge22 PASS;
+six pure Python suites50synthetic methods PASS. FullNode/build/native pending.

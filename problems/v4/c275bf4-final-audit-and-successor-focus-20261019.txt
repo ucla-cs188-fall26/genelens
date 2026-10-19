@@ -1,0 +1,59 @@
+Original frozen c275bf4 complete; successor focused results are separate.
+
+ORIGINAL628 FINAL
+Runtime c275bf426bcf17170e3b0e121597461e8757ba3b; capture full-c275bf4-v1.
+Plan edcd659008d04dfa8d2915864465a85b6f7d5550665778c3ccda2ae2b7e023d7.
+Session78125 terminal1:618PASS10FAIL, root independently summed28 report.stats.
+All28 partitions attempted;157files628cases, no reruns. Final cleanup0remaining
+owned/portlisteners; environment restored. Partition-results records10failedcases.
+
+Official unchanged auditor32AD94478AF5B6422B401416C3841AF1DC01FEAA5F6D303E1EA39B4B6EF8267F
+root session9850 actual terminal1 (not null/coerced exit), exact-metered mode.
+Report D:/BioLens-Verification-Archive/audits/full-c275bf4-v1/audit-exact-metered-v1.json
+SHA256 DAF3FDAF8C5A09B35690DEB223054143EB545F9E568BADBB2D336B558D6679BF.
+IntegrityPASS; sourcePinViolations[]; fullIdentityAndAttemptsPASS; allTraceCRCsPASS;
+allPartitionsLaunchedtrue; cleanupRecordedtrue; reportErrors0; partitions28.
+FunctionalPassedfalse; launcherPassedfalse (original nonzero test outcomes).
+Expanded3518953890B; accounted reads7327130017B. stderr0B.
+Integrity/cleanup do NOT turn original functional failures green.
+
+Original failure map:
+part08 metadata Retry Immersive1: actual sibling-toolbar obstruction.
+part16 inline preparation2: exact-tools intercept FIRST dock-close, both layouts.
+part20 numeric preparation4: global menu locator matches scene annotation/toolbar.
+part28 edge notes2: FIRST Save hitOwns=false at760x520, both layouts; screenshots
+show toolbar obstruction. Quota/recovery later assertions NOT reached.
+part28 workspace1: second user's global role=status save assertion ambiguous
+between actual save toast and tool-draft status (line116). Later broad workflow
+assertions NOT established. Root scoped same expectation to actual save notice;
+this prospective fixture correction remains native UNRUN. Other diagnoses retain
+their separate exact original evidence/checkpoints. No force/deadline changes.
+
+SUCCESSOR ROOT FOCUSED NODE (not full Node/build/native acceptance)
+Fresh D TEMP/TMP; each original stdout/stderr retained; process env restored.
+All groups terminal0, no skipped/cancelled/todo/failed:
+post-c275-codec-focus1: six suites39PASS,1632.4938ms.
+stdout SHA315C2A9790D2CC1B18EAC5FE189A4D347157CBEA480533B331D52EB8670F239C.
+post-c275-motif-focus1: five suites42PASS,1626.7485ms.
+stdout SHAAF4FC793DDB74EC526F5C1E8FB67874DB72DF566A20369C6145116BE72EAC7D4.
+post-c275-ui-focus1:17suites114PASS,2872.0164ms (metadata, heartbeat, manager,
+dock geometry, popup, atlas and evidence). stdout
+SHAD50E09E83BCAC23B7F822D1C1F7E6F25E01861E1EA7F3735BA9BE0D9770B9564.
+Each path D:/BioLens-Verification-Archive/node/<group>/stdout.tap.txt.
+Production through3ca53d9/7e91c23 source, before pending edge-inset repair.
+No measured latency improvement or native hit correctness inferred from Node.
+
+SUCCESSOR ROOT PURE PYTHON
+D:/BioLens-Verification-Archive/python/post-c275-pure-focus1, each named suite
+retains stdout/stderr; all six separate native exits0,50 synthetic methods PASS:
+standard-json-resource-v2=8, adapters=11, standard-json-v2-gzip=6,
+project-technical-targets=7, join-technical-source-lines=12,
+technical-candidate-boundaries=6. Invoked .venv/Scripts/python.exe -B, no bytecode
+writes, fresh D TEMP/TMP restored. Reported durations .008/.039/.010/.004/.044/.004s.
+These prove only asserted synthetic contracts, not actual retained-corpus fit,
+source acquisition, field-pair authority, ancestry donor/rights/cohort/model/seal
+or a real AF3 endpoint. No actual metadata entry/GO/dataset read occurred here.
+
+Next: measured short-window rail/note fix source review/focus, full integrated
+Node/clean build, fresh immutable native focus then complete regression census.
+Preserve all first failures. Full-v4 physical/human/scientific gates stay OPEN.
