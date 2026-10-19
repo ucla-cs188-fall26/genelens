@@ -1,0 +1,76 @@
+Frozen browser result and scoped large-source presentation change
+
+Runtime source: a21078768db1f3c6423b4f6155c7793c5795359f.
+Compiled assets: index-CvATat4X, GenomeScene-iukW2_mW,
+import-worker-CXdI3Ih_. Raw asset SHA-256 and source Git blob identities are
+recorded in captures/a210787-tutorial-archive-v1/preflight.json on D.
+An initial HEAD-only guard stopped before capture creation/browser launch because
+documentation/scientific-fixture commits advanced HEAD. Root explicitly authorized
+the unchanged a210787 production source; replacement guard compared actual source
+against a210787 before the single launch. No browser retry occurred.
+
+Actual full discovery: 536 cases. Selected complete original files: six cases,
+two tutorial and four structure/archive cases. Actual report matches all six IDs,
+with exactly one attempt each, no duplicates/missing/extra cases and no report
+errors. All six retained trace ZIPs passed full CRC (800 total entries).
+Authoritative process 96683 terminated exit 1: four passed, two timed out.
+Owned port 3114 had zero listeners after cleanup; environment restored.
+Report and independent-report-crc-audit.json are preserved in the D capture.
+
+PASS: Studio tutorial 6,786 ms; Immersive tutorial 2,966 ms;
+Studio historical structure observation 9,733 ms; Immersive historical 19,636 ms.
+FAIL: Studio large archive 192,772 ms; Immersive large archive 204,151 ms.
+Both retain the original 180,000 ms test deadline; result durations include
+overrun/teardown and are not enlarged deadlines. All worker/import/size limits,
+scientific equality assertions, retries=0 and trace=on remained unchanged.
+
+Trace timestamps below are milliseconds on each worker's trace clock, NOT
+elapsed test durations or a shared wall clock across different workers.
+
+Studio: setup archive import completed. Setup textarea source is 4,226,879 bytes.
+Final physical file upload: 60,096.340 to 62,180.308 ms.
+Final Preview import enabled assertion: 62,195.815 to 66,429.306 ms (PASS).
+Final Preview import click starts 69,439.213 ms. Its trace never reports locator
+resolution/actionability/click dispatch; test-side error ends at 220,133.680 ms.
+Consequently this failure precedes dispatch of that manual worker preview; it is
+not evidence of the worker's 30-second timeout. No complete final Studio textarea
+snapshot was captured, so its exact final source hash was not reconstructed.
+
+Immersive: final physical input recovered unchanged from the textarea snapshot:
+17,876,948 bytes, SHA-256
+1210631ef9e58601c77331bf0cab038f017c2d5b4445de1f8dd54d5536c5e882.
+Final Preview click: 340,889.048 to 355,711.257 ms.
+Import previewed data enabled assertion: 355,934.981 to 369,551.660 ms (PASS).
+Import click: 369,589.338 to 381,872.994 ms. Reload and second export then occur.
+Second physical download size assertion passes at 419,234.973 ms. The original
+test deadline fires during subsequent verifyProjectArchive(second), before
+After Hooks at 428,517.616 ms. Further scientific assertions execute late while
+the context is already tearing down; they do NOT turn this timed-out test into
+accepted success. The two large cases fail at different stages.
+
+Source observation: ImportPreview previously placed the complete multi-megabyte
+source in a controlled, soft-wrapped textarea and JSON-stringified that source
+again on every render as part of its freshness key. This is a plausible UI-stall
+mechanism consistent with the pre-click Studio failure, not a CPU-profile proof.
+
+Root authorized a scoped presentation fix, now pending browser verification:
+- At most 65,536 UTF-16 code units appear in a large-source textarea (a boundary
+  surrogate pair is kept intact). It is explicitly read-only, with wrapping off.
+- A visible notice reports full character/UTF-8 byte size and explains that only
+  the display is shortened; the complete source remains authoritative.
+- Download complete original source, choose replacement file, and explicit clear
+  remain available. A read-only prefix cannot silently overwrite the source.
+- Worker input, context hash and import callback still receive complete original
+  text. Small-source editing is unchanged. All old freshness dependencies are
+  preserved using a memoized opaque identity, without serializing full text.
+- Auto-preview/manual-preview behavior, all validation limits and timeouts are
+  unchanged. No production/source scientific data was dropped or abbreviated.
+
+Small pure/mounted checks pass, including full worker/context/hash/download/
+import text, bounded read-only display, prefix-edit rejection, name/revision
+invalidation, multi-file rejection, replacement, clear, and original VCF immutable
+reference-baseline behavior. A first new mounted fixture failed because its
+extracted component harness did not import the existing ARCHIVE_LIMITS dependency;
+that fixture-only import was corrected. Original failure is not a production
+validation bypass. No successor build, browser run or whole Node suite has yet
+verified this presentation change.

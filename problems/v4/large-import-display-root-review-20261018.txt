@@ -1,0 +1,17 @@
+Root reviewed ImportPreview/helper and expanded mounted fixtures. Display is
+bounded to65536 UTF16 code units, read-only/wrap-off only when large, with an
+explicit complete UTF8 byte/character count. Full original text still supplies
+worker validation, context SHA, download and import. Display cannot overwrite
+source through its prefix. Explicit clear also clears native file selection,
+so reselecting the same file works; pending file reads cannot undo a clear.
+Small input editing, multi-file refusal and all former context/revision/name/
+reference freshness dependencies remain. No parse deadline/size/scientific
+validation/e2e assertion changed. Opaque memoized input identity avoids repeated
+escaping of full source; exact content hashing still occurs for provenance.
+
+Full npm test10866 BEFORE the final tiny native-file clear follow-up:
+1183PASS/0FAIL/0SKIP/0CANCEL,34569.7602ms. Root independently reran four import
+pure/mounted checks before that last follow-up,4PASS1267.3546ms. Agent reports
+post-follow-up4PASS1271.5ms. Current complete post-clear Node/build/browser
+validation remains pending. Prior a210787 both large browser timeouts remain
+failures; no causal performance or current browser acceptance claim yet.
