@@ -1,0 +1,82 @@
+BioLens v4 UI intuitiveness addendum, revision 01
+Date: 2026-10-19
+Scope: unplaced pin/text annotation preparation and placement parity.
+Status: source-confirmed findings; implementation pending root review.
+
+Relationship to the base specification
+The original specs/v4/biolens-automation-and-layout-spec-v4.txt remains immutable.
+This addendum clarifies AUT11, LAY04/LAY06/LAY08, AC11, AC30 and AC31.
+All original scientific, performance, accessibility and usability acceptance
+gates remain required at their original thresholds. Source review is not the
+required real eight-person usability pilot or a browser acceptance result.
+
+Confirmed finding UI01: the two pin placement paths disagree about note text
+Evidence: src/WorkspaceTools.jsx ExactTools, lines 104 and 125-127, stores the
+Note textarea in local text state and passes label:text to numeric Place pin.
+SceneInteraction.jsx lines 182, 303 and 338 submit pointer-release, drop and
+preview-Enter placements without a label. App.jsx lines 2199 and 1235-1243 pass
+these payloads to placePin, which substitutes Between ... when label is absent.
+App.jsx lines 2282-2286 do not expose ExactTools text to the scene handler.
+Therefore entering a custom Note and then deliberately clicking a scene
+boundary creates a default-labelled saved pin rather than that prepared Note.
+The saved-note editor opening afterward does not preserve the preparation:
+its initial text is the saved default label. Numeric Place pin uses the Note.
+This is a source-confirmed command-payload mismatch, not a browser observation.
+
+Confirmed finding UI02: closing tools silently drops unplaced annotation text
+Evidence: ExactTools text and interval input exist only in component state
+(WorkspaceTools.jsx lines 104-105). App.jsx lines 2282-2286 conditionally mount
+ExactTools for pin/select/highlight/text and Close chooses orbit. App.jsx
+lines 1496-1502 also switch to orbit on Escape, even from a Note textarea.
+Returning to the tool initializes an empty Note. No recovery path is present
+in this component. This concerns an UNPLACED annotation draft, not the saved
+AnchoredNoteEditor draft, which has separate scoped local persistence.
+
+Proposed clarifying interaction requirements
+UI01-R1: numeric button, canvas placement and canvas keyboard placement consume
+the same prepared note text, color and strand for the same annotation tool.
+Each deliberate placement creates exactly one annotation/history operation.
+UI01-R2: prepare a workspace-scoped unplaced annotation draft outside the
+conditionally mounted tool. Switching tool, closing its panel or cancelling
+a gesture preserves that draft unless the user explicitly discards it.
+Escape cancels the gesture without placing or silently discarding prepared
+text. Explicit discard can be a separate action; do not add confirmation to
+ordinary deliberate placement. Do not imply that unplaced text is autosaved
+as a permanent annotation.
+UI01-R3: define the post-placement behavior visibly and consistently: retain
+prepared text for another placement or clear it only after acknowledgment.
+Do not let a late acknowledgment clear text entered for the next placement.
+UI01-R4: keep drafts attached to their workspace and tool semantics so a draft
+cannot leak into a different working construct. Layout switches preserve the
+same draft and place commands in Studio and Immersive.
+
+Suggested scoped implementation for review
+Lift the prepared Note into App or a small workspace-scoped draft owner and
+make ExactTools controlled for that value. Have placePin resolve its label
+from the active prepared draft when the command has no explicit label.
+Keep gesture coordinates in the existing gesture owner. Define explicit
+discard and acknowledgment behavior before choosing draft clearing logic.
+No production change is made by this addendum.
+
+Verification required after the resource hold
+Mounted handler test: enter Note; numeric placement and scene placement
+payloads contain identical labels; empty labels retain neutral defaults.
+Both-layout browser test: enter Note, place by pointer and canvas Enter;
+inspect saved label, exact boundary, color, strand and one history operation.
+Cancel pointer gesture and Escape; assert no annotation, reopen tool and
+recover prepared text. Close and reopen, switch tools and switch layouts;
+assert draft continuity and no implicit permanent note.
+Delay placement acknowledgment, type the next note and verify the late result
+does not clear it. Switch workspaces and verify draft isolation.
+No browser, build, Node suite, network or scientific job was run for this pass
+because the full-regression resource hold is active.
+
+Optional ideas
+None proposed in this revision; these findings concern concrete lost input
+and divergent command behavior rather than visual preferences.
+
+Next review slice
+AnnotationManager rename, resolve/hide/delete/restore and Ctrl-Z interaction:
+inspect blur-triggered rename ordering, acknowledgment display, selection
+after deletion/restoration and consistency with the anchored saved-note
+editor. Source-only until the root clears the regression resource hold.

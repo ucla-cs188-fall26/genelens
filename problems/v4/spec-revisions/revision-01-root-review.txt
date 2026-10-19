@@ -1,0 +1,18 @@
+Root reviewed UI revision01 against current source (2026-10-19).
+
+Confirmed ExactTools local text is supplied by numeric Place pin but absent in
+all three SceneInteraction placement payloads; App fallback supplies neutral
+Between label. Conditional ExactTools mount and Close/Escape orbit transition
+discard its component-local unplaced Note. These are real source-level input
+continuity/parity gaps, not browser observations or saved-note-editor failures.
+
+Revision01 is accepted as a clarifying implementation contract, NOT fulfilled
+behavior. Implement shared workspace/tool-scoped prepared text with explicit
+discard and visible post-placement retention policy. Do not clear on late ack,
+silently create permanent annotations or leak text to a different workspace.
+Keep gesture cancellation separate from draft discard. Tests must distinguish
+numeric/canvas/keyboard placement and ownership through layout/tool switches.
+
+Original v4 and all scientific/performance/human-validation gates stay intact.
+No production fix or runtime verification is claimed in this review. Reviewer
+continues its next annotation-management slice for a later version if needed.
