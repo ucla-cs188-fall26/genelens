@@ -1,0 +1,79 @@
+Independent follow-up: revision04/05 — SOURCE ONLY
+2026-10-19. Inspector files frozen. No production changes or runtime jobs.
+
+Reachable defects remain (confirming prior findings, not duplicate new IDs):
+1. AnnotationManager.jsx items still filters saved a.label and other saved
+   metadata; AnchoredNoteEditor still autosaves after750ms while focused. An
+   accepted rename out of the old query unmounts the same-id row/editor. Scoped
+   draft recovery prevents a proven text-loss claim, but does not preserve current
+   DOM focus/caret or continued typing. This is revision04 UI06, not a new bug.
+2. WorkspaceModal.jsx still has no initial focus/containment/return implementation.
+   App shortcuts still handles Ctrl/Meta+Z before keyboardControlOwnsEvent and
+   only exempts runSnapshotInspection. Modal button focus can reach construct
+   undo, not native text undo. Shared modal lacks key propagation ownership.
+3. Escape on any modal descendant currently reaches App's broad cleanup branch
+   before keyboardTextOwnsEvent: besides closing modal it closes annotation note,
+   lens, properties, tools and changes interactionMode to orbit. This confirms
+   revision05's unrelated-scene-command concern; no browser mutation claimed.
+
+Smallest filtered-row repair scope (parallelizable):
+Own AnnotationManager.jsx only plus focused mounted/browser source cases. Pin
+the currently editing row by stable user/workspace/id while its rename editor
+or associated conflict/retry controls own focus. Include that row independently
+of saved-field query match, with a short visible 'Editing — no longer matches
+filter' explanation. Keep all other rows filtered normally. On deliberate row
+exit reapply filter; if removed announce it with a stable status and leave focus
+at the already selected connected destination (search is useful fallback).
+Use row focusin/focusout and relatedTarget containment, not remount keys or a
+second text draft. Clicking a conflict/retry button inside the same row must not
+release it before its action runs. Deliberate query changes clear/replace pinned
+editing context predictably; closing preserves existing scoped text recovery.
+Do not change autosave timing, baseline/conflict semantics or document operations.
+Tests: real saved-label update during active rename, remote changed label with
+dirty conflict, continued same input/caret, row exit, deliberate query edits,
+close/reopen; both layout native DOM evidence still required.
+
+Smallest modal repair scope (separate parallel task):
+Own WorkspaceModal.jsx + a reusable focus-owner hook/helper and focused tests;
+coordinate App shortcut hunk/root integration only. Initial useful focus (close
+button unless explicit child autofocus), active modal containment, Tab wrapping,
+Escape close only active modal. Bubble keydown ownership prevents background
+window shortcuts while preserving native input undo/control activation; do NOT
+stop propagation at capture before child handlers receive their keys. Enforce
+ownership even when background accidentally retains focus: App needs current
+modal guard as well, not only event.target.closest('.modal'). A direct modal
+closure guard must include modal in effect dependencies or use an existing latest
+owner ref; current shortcut effect dependency list does NOT include modal.
+
+Focus lifecycle constraints:
+- Close ordinary: restore connected opener; removed opener -> explicit stable
+  workspace fallback. Do not call document.body.focus as a supposed useful target.
+- Child-selected destination (Edit annotation text, Search genome, tutorial)
+  wins over restoration. A deferred restore should check the actual post-commit
+  focus destination; don't blindly refocus opener in unmount cleanup.
+- Modal-to-modal replacement requires inheriting logical return target and
+  cancellation of obsolete cleanup focus. Separate conditional Modal instances
+  can unmount/mount at different JSX positions; assuming one instance survives
+  title change is insufficient. A shared focus-owner session/hook can arbitrate
+  tokens and return lineage; this is presentation ownership, not persistence.
+- Trap only active modal, not a hidden/obsolete instance. Respect nested explicit
+  snapshot modal ownership. Don't steal focus from next dialog or autoFocus note.
+- Focusable filtering needs actual tabIndex, visibility, inert and inherited
+  disabled state, including resize controls; selectors alone are not enough.
+
+App explicit child paths to include in integration cases:
+Command palette -> personalized tutorial (openTutorial schedules focus), Search
+genome (focuses existing background input synchronously), other modal selection;
+manager Edit annotation text (sets noteEditor + closes modal; editor autofocus);
+feature/annotation inspect (closes modal, opens inspector), and layout switch
+which may remove/replace original opener. Default Escape should not clear these
+unrelated workspace tools or change orbit mode merely because a modal closed.
+
+Suggested task split / dependencies:
+A filtered-row continuity agent may change AnnotationManager, not shared modal.
+B modal focus/keyboard agent may change WorkspaceModal/helper/App shortcut hunk,
+not inspector or annotation draft storage. Separate tests/commits make regressions
+attributable. Root runtime lane serializes real browser/build jobs after source
+reviews. They can be implemented in parallel after explicit release, but integrated
+native focus/caret tests must cover both together before declaring requirements
+complete. Current report only diagnoses and designs; no fix/runtime proof here.

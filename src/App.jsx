@@ -1486,6 +1486,9 @@ export default function App() {
     const shortcuts = event => {
       if(runSnapshotInspection?.workspaceId===work?.id)return;
       if(event.isComposing||event.keyCode===229||event.defaultPrevented)return;
+      // Shared modal owns keyboard interaction, even if focus was still on the
+      // background during its opening commit. Native text undo remains native.
+      if(modal){if(event.key==='Escape'){event.preventDefault();setModal(null);}return;}
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
       if (event.key === "Escape") {
         setAutomationOpen(false);
@@ -1507,7 +1510,7 @@ export default function App() {
     window.addEventListener("pointerdown", closePopups);
     window.addEventListener("keydown", shortcuts);
     return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
-  }, [toolOpen, historyIndex, work?.id, readOnlyProject, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection]);
+  }, [toolOpen, historyIndex, work?.id, readOnlyProject, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal]);
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
     return visibleHistoryDiff({work,sequence:historyTarget.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});

@@ -1,0 +1,85 @@
+Revision05 shared modal implementation checkpoint — 2026-10-19
+
+Source authored after root release, no runtime/tests/build/browser/commit by
+implementation agent. Existing inspector files unchanged/frozen.
+
+WorkspaceModal now uses reusable useModalFocus hook and modal-focus-owner service
+(per-document WeakMap, no scientific/persistence state). Opens to useful Close
+unless a child already deliberately autofocuses; traps focus in active modal;
+wraps Tab/ShiftTab including resize controls; root/negative tabindex focus also
+has explicit forward/backward continuation. Natural nonnested contenteditable
+without explicit tabindex remains reachable; disabled/inert/hidden/CSS invisible
+controls are excluded. New snapshot foreign modal takes precedence; managed
+nested dialogs retain parent/opener lineage.
+
+Key ownership is bubbling (not capture), so child handlers/native text undo and
+ordinary activation run normally. Escape closes only active modal, not every
+workspace tool. App adds current modal guard before CtrlK/undo/scene shortcuts
+and includes modal in shortcut-effect dependencies; even accidentally retained
+background focus cannot dispatch workspace shortcuts during modality.
+
+Return behavior:
+Ordinary close defers restoration after commit to connected usable opener;
+removed opener falls back to visible Search genome or focusable scene canvas.
+Child click/submit/change activation temporarily permits explicit destination
+handoff, then verifies ownership after commit using animation-frame scheduling,
+not a pre-React microtask that could steal synchronous Search focus. Child
+autofocus, tutorial RAF focus and new modal ownership override obsolete cleanup.
+Modal replacement inherits logical original opener; cleanup generation token
+prevents old instance returning focus over the new one. Nested managed close
+returns to its exact connected parent opener. Hidden/disabled external active
+element is not accepted as a meaningful focus destination suppressing restoration.
+
+No broad background inert mutation is applied. aria-modal, overlay, document
+focusin containment, shared bubbling key ownership and App guard provide keyboard
+ownership. This deliberately avoids making explicit child-selected outside focus
+targets inert during their handoff; screen-reader/native behavior still requires
+actual browser/assistive-technology verification, not claimed here.
+
+Authored test delta (not executed):
+- tests/modal-focus-owner.test.js EIGHT pure fake-DOM service cases: focus entry,
+  tab/resize, undo/composition/childprevented keys, ordinary/removed opener,
+  explicit destinations, replacement lineage, nested/snapshot ownership,
+  contenteditable/rootnegativeTab and CSS visibility.
+- tests/modal-focus-mounted.test.js ONE actual React-mounted production hook
+  lifecycle/current callback/handoff case using fake document, not native DOM.
+- tests/genomic-keyboard-ownership.test.js ONE new actual App handler-body guard
+  case; existing cases unchanged except harness supplies current modal=null.
+- e2e/v4-modal-focus.spec.js EXACT TWO layout cases. Native entry/Tab/resize,
+  background undo/redo/DNA invariance, native text undo, Escape/focus return,
+  palette→manager/search/note/tutorial destination handoffs; asserts actual
+  layout and ready canvas. These browser cases have NOT been executed.
+Total new Node TEN; browser TWO. Original assertions/deadlines not relaxed.
+
+Root intermediate harness failure retained:
+Expanded Stage3D+keyboard16 run TERMINAL1:13PASS3FAIL176.6456ms, ReferenceError
+modal is not defined in the existing handler-body test harness after new lexical
+guard. Harness now explicitly supplies modal=null for original behavior and
+current modal for new guard cases. This is test context migration, not permission
+to discard original assertions or attribute that failure to mechanical refactor.
+
+Root review/runtime verification pending. No UI usability pilot/AT proof claimed.
+
+Root subsequent verification: read final helper/hook/sharedModal/App diff,
+all new Node/browser sources and independent Sol review. Original27-case focused
+attempt26PASS/1FAIL215.8028ms retained above. Return candidate repair preserves
+original opener assertion. Same27-case command then TERMINAL0,27PASS219.6122ms.
+Root added an explicit negative-tabindex return regression versus an unfocusable
+intermediate opener, without changing prior assertions. Final command:
+node --test tests/modal-focus-owner.test.js tests/modal-focus-mounted.test.js
+tests/genomic-keyboard-ownership.test.js tests/exact-tools-keyboard-ownership.test.js
+tests/workspace-topbar-boundaries.test.js
+tests/annotation-manager-filter-focus-mounted.test.js
+TERMINAL0,28PASS,zero fail/skip/cancel,206.4228ms. Nine pure owner cases now;
+new Node delta ELEVEN, browser delta still TWO. Native browser, fullsuite/build
+and assistive-technology acceptance are not implied by this focused result.
+
+Retained root focused result: original27 TERMINAL1,26PASS1FAIL215.8028ms.
+Replacement-lineage test expected original opener but got fallback: acquire
+accepted document.body as a merely visible replacement opener, masking inherited
+root return target. Original assertion unchanged. Production now excludes body
+and uses explicit usable programmatic return eligibility (visible, connected,
+not disabled, focus method), separate from sequential Tab eligibility. This
+preserves legitimate tabindex=-1 programmatic opener returns without adding such
+controls to the Tab cycle. Release chooses inherited root when direct opener is
+unusable. No execution by implementation agent; updated source frozen for root.

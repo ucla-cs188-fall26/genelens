@@ -11,13 +11,13 @@ const app=(await readFile(new URL('../src/App.jsx',import.meta.url),'utf8')).rep
 function bodyBetween(source,start,end){const at=source.indexOf(start);assert.ok(at>=0,start);const stop=source.indexOf(end,at);assert.ok(stop>at,end);return source.slice(at+start.length,stop);}
 const sceneBody=bodyBetween(scene,'    const key=event=>{','    };\n    canvas.addEventListener');
 const appBody=bodyBetween(app,'    const shortcuts = event => {','    };\n    window.addEventListener("pointerdown", closePopups)');
-function harness(){
+function harness(modal=null){
   const calls=[];const latest={current:{interactionMode:'pin',state:{sequence:'ACGTACGT',start:100},view:{},strand:'+',onPinPlace:payload=>calls.push(['pin',payload]),onPinPreview:value=>calls.push(['pin-preview',value])}};
   const previewRef={current:{offset:3,point:[0,0,0]}};
   const sceneHandler=Function('keyboardControlOwnsEvent','latest','previewRef','direction','localXAtCoordinate','setPreview','cancel',`return event=>{${sceneBody}}`)(keyboardControlOwnsEvent,latest,previewRef,()=>1,coordinate=>coordinate,value=>{previewRef.current=value;calls.push(['preview',value]);},()=>calls.push(['cancel']));
   const noop=()=>{};
-  const appHandler=Function('keyboardControlOwnsEvent','keyboardTextOwnsEvent','runSnapshotInspection','work','setModal','setAutomationOpen','setContextMenu','setMenuOpen','setPropertiesOpen','setAdvancedEditing','setLensOpen','setInteractionMode','setNoteEditor','document','toolOpen','activatePanel','historyIndex','readOnlyProject','undo','frameOpenedDNA','updateView','state','range',`return event=>{${appBody}}`)(keyboardControlOwnsEvent,keyboardTextOwnsEvent,null,{id:'workspace'},value=>calls.push(['modal',value]),noop,noop,noop,value=>calls.push(['properties',value]),noop,noop,noop,noop,{querySelectorAll:()=>[],querySelector:()=>({focus:()=>calls.push(['focus-search'])})},false,noop,null,false,value=>calls.push(['undo',value]),()=>calls.push(['frame']),value=>calls.push(['navigate',value]),{start:100},{start:2,end:5});
-  return {calls,latest,previewRef,dispatch(event){sceneHandler(event);appHandler(event);}};
+  const appHandler=Function('modal','keyboardControlOwnsEvent','keyboardTextOwnsEvent','runSnapshotInspection','work','setModal','setAutomationOpen','setContextMenu','setMenuOpen','setPropertiesOpen','setAdvancedEditing','setLensOpen','setInteractionMode','setNoteEditor','document','toolOpen','activatePanel','historyIndex','readOnlyProject','undo','frameOpenedDNA','updateView','state','range',`return event=>{${appBody}}`)(modal,keyboardControlOwnsEvent,keyboardTextOwnsEvent,null,{id:'workspace'},value=>calls.push(['modal',value]),noop,noop,noop,value=>calls.push(['properties',value]),noop,noop,noop,noop,{querySelectorAll:()=>[],querySelector:()=>({focus:()=>calls.push(['focus-search'])})},false,noop,null,false,value=>calls.push(['undo',value]),()=>calls.push(['frame']),value=>calls.push(['navigate',value]),{start:100},{start:2,end:5});
+  return {calls,latest,previewRef,dispatchApp:appHandler,dispatch(event){sceneHandler(event);appHandler(event);}};
 }
 const neutral={closest:()=>null};
 const owned={closest:selector=>selector===KEYBOARD_CONTROL_SELECTOR?{}:null};
@@ -45,4 +45,10 @@ test('text owners retain native undo and contenteditable variants never invoke g
 test('ownership includes native controls, semantic controls, tutorial prose and contenteditable variants without capturing canvas tabindex',()=>{
   for(const selector of ['button','summary','a[href]','[role="menuitem"]','[role="slider"]','.tutorial-window','.exact-tools','[contenteditable]:not([contenteditable="false"])'])assert.ok(KEYBOARD_CONTROL_SELECTOR.includes(selector));
   assert.equal(keyboardControlOwnsEvent({isContentEditable:true}),true);assert.equal(keyboardControlOwnsEvent(neutral),false);assert.equal(keyboardControlOwnsEvent(null),false);assert.ok(!KEYBOARD_CONTROL_SELECTOR.includes('[tabindex]'));
+});
+test('actual App modal guard suspends background undo and scene commands even when background retains focus',()=>{
+ for(const target of [neutral,owned])for(const [key,extra] of [['z',{ctrlKey:true}],['z',{metaKey:true,shiftKey:true}],['Home',{}],['f',{}],['n',{}],['F3',{}],['k',{ctrlKey:true}]]){
+  const handlers=harness('annotations'),keyEvent=event(key,target,extra);handlers.dispatchApp(keyEvent);assert.deepEqual(handlers.calls,[],key);assert.equal(keyEvent.defaultPrevented,undefined,'Native/default control behavior remains available');
+ }
+ const handlers=harness('annotations'),escape=event('Escape');handlers.dispatchApp(escape);assert.deepEqual(handlers.calls,[['modal',null]]);assert.equal(escape.defaultPrevented,true);
 });
