@@ -1,0 +1,24 @@
+Bounded retained identifier diagnostic source checkpoint, 2026-10-19
+
+Reviewed source and14 synthetic fixtures are being retained for the next local
+scientific intake step. This checkpoint does NOT authorize or report an actual
+retained-data join. No network, genotype acquisition, calibration or fitting.
+The frozen browser census remains the runtime owner.
+
+Current raw source SHA256:
+reconcile-retained-source-identifiers.py
+D0F53E1D33867C1673DB531880D9B17176BD0ADAE5731662249F753535E17A70
+test-reconcile-retained-source-identifiers.py
+094D4D4401D4653ADB448769A5BF126D79944F50550BDDE5B46974E08BAF36FF
+
+Independent source review found bounded pinned reads/inflate, exact identifier
+concordance, individual public .DG bridge constraints and unresolved alias
+collision retention coherent. Future root GO must independently verify original
+input pins, fresh exact output leaf and supervisor caps before actual execution.
+
+This stage is NOT full donor reconciliation. The original evidence-group graph,
+technical duplicate-candidate ledger, conflicting population/release/namespace
+adjudication, authoritative crosswalk/permission review and full genotype/QC/
+relatedness gates remain required. Source IDs, library categories and literal
+alias agreement do not establish independent donors. The rejected cohort seal
+remains rejected, and no ancestry percentage acceptance is claimed.

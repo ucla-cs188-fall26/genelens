@@ -1,0 +1,70 @@
+SOURCE AUTHORING ONLY; no tests/imports/joins/network/processes/commits executed.
+New reconcile-retained-source-identifiers.py plus nine synthetic test cases.
+
+Original SGDP metadata independently pinned from existing headerauthority and
+original probe: metadata54485B SHA1e4f0076ddadc57ce9feb252c1f9a782ea9d5ba4e6606627fcd60e9c5bf2ef33;
+probeSHAcb5d03b2af4c897b5ebb94dd07fa50fa8d8e8575567aa72f0a47469c4375e893.
+Worker verifies both exact raw pins plus probe metadata sourceSHA before joins.
+Same historical latin1/tab contract from audit-sgdp-header.py,344rowcensus;
+literal source fieldcells retained, compound aliases never guessed/split.
+
+Fixed prior-plan input hashes, requestedreadreservation<=16MiB before each
+open, exact raw/inflated metadata identity,16MiB decodecap and strict nested
+schema; bounded JSONdepth64/nodes250000. No genotypefile opened. All4151
+header/metadata IDs compared; mismatches explicitly retained, not dropped;
+all62historical candidate sets/contents checked, regardlessquality/relatedflag.
+Base2504 original fieldrows preserved;278anchoredSGDP IDs each require one
+literal metadataSGDP_ID+.DG pair and FullyPublic/X source permission fields.
+Only explicit exact identifierfield matches produce candidate edges, never
+canonical donor merges; ambiguous same-token multirow references retained.
+Shared technical source/librarytype categories do not generate any edges.
+
+Output<=4MiB or fail, max10000IDs/rows,100000evidence edges; fresh fixed Dleaf
+gnomad-source-id-reconciliation-v1 with incomplete/failed/completedmarkers.
+30s exactchild supervisor. Localinputs hashedbeforeparse; no originalwrites.
+Current source does not second-read all inputs after analysis: parsed values
+are tied to retained exact bytes already hashed in memory, not a claim that
+external filesystem contents stayed unchanged after reading. Root can compare
+input hashes independently before/after actualGO without rerunning joins.
+
+The whole344-row SGDP source inventory is retained as opaque metadata to avoid
+dropping unanchored/restricted/collision evidence; only anchored public278
+produce representation/alias candidates. Exact same-token identifier concordance
+is not fingerprint proof. No sourcecategory or providerrelatedflag becomesKING.
+No permission to acquire newgenotypes, canonicaldonor choice, relatednessclosure,
+expandedseal/TRAIN/CAL/TEST or acceptedpercentages.
+
+Nine pure fixtures cover concordance, orderstability, missing/extras, duplicate/
+historicalconflict, unsplitopaquecells/technicalnonedges, collisions, strict
+individualpublic.DG bridge, JSONdepth and exact fake supervisor. Testcoverage
+now additionally exercise mocked preopen combined-read reservation, oversized
+input refusal without read, changed/short input and ancestor reparse failure,
+mocked decoder cap/identity failures and actual in-memory4MiB output overflow.
+Duplicate JSON keys are rejected by object_pairs_hook at every nested level;
+new synthetic duplicate-key fixture covers that path. None executed by author.
+
+SGDP permission/identity semantics aligned exactly to prior audit contract:
+exact full permission column name (not prefix), required SGDP_ID/Population_ID/
+Region/Embargo/permission ASCII strings, unique SGDP_ID, exact FullyPublic/X,
+ASCII individually anchored ID equals literalSGDP_ID+'.DG'. Aliases were not
+canonical-donor bridges in prior contract and still are NOT; new exact opaque
+cell matches are labeled candidate-only and never split/merged. No extra
+normalization, inferred independent donor, or permission expansion introduced.
+
+Independent scope clarification, 2026-10-19 (source review only):
+The current script is an identifier-concordance diagnostic stage, not the full
+evidence reconciliation proposed in retained-source-identifier-reconciliation-plan.
+Its complete marker means this bounded inventory/ledger computation finished;
+it does not mean the original full reconciliation or scientific gates passed.
+Still required separately: the proposed connected identifier-evidence groups
+preserving every record/edge and ambiguous/conflicting statuses; technical
+duplicate-candidate evidence using actual library/accession identities (never
+categorical library_type/source); and conflicting population/release/namespace
+label adjudication without canonical donor selection by resemblance. Retaining
+opaque source rows is useful evidence preservation, not completion of those
+analyses. Their original downstream requirements are neither removed nor met
+by exact source-ID overlap, .DG representation edges or literal alias candidates.
+Authoritative crosswalk/permission review and genotype duplicate/relatedness/QC,
+marker/allele/build harmonization and valid split/seal remain independent gates.
+No actual join, network, genotype read, test or scientific execution was performed
+for this clarification; no source input, script or existing result was changed.

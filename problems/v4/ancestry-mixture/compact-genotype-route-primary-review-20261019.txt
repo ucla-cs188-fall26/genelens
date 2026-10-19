@@ -1,0 +1,111 @@
+Research-only primary-source review: compact intake cannot discard raw QC
+2026-10-19. Documentation/listing browsing only. No genotype/index/media
+downloads, data analyses, processes, tests, newseal or fitting performed.
+
+NEW CONCRETE ALTERNATIVE FOUND, AND WHY IT DOES NOT CLOSE THE SCIENTIFIC GATE
+Official PLINK resource page offers HGDP929 unphased PGEN representations,
+GRCh38, unsplit multiallelic variants. Listed chr22 compressed genotype49.9MiB
++ no-annotation variant map8.85MiB, versus our observed gnomAD chr22 VCF
+59465212964B. Whole HGDP PGEN2.26GiB plus no-annotation map573MiB. Crucially,
+the provider explicitly says per-genotype AD/DP/GQ/PL were NOT preserved.
+https://www.cog-genomics.org/plink/2.0/resources
+Thus this compact package is NOT a valid replacement for the frozen per-call
+QC intake. The separate statphase package is additionally not an unphased
+raw-call substitute. Page's unrestricted-analysis statement is useful provider
+evidence but does not itself prove all62 gnomAD candidates exist in its929,
+canonical cross-study identity, exact permission scope for redistributed data,
+marker compatibility or independent KING eligibility. No Dropbox media opened.
+Published sizes are approximate compressed package costs, not measured transfer
+or random-access costs. PGEN.zst must be decompressed before ordinary use; no
+server-side sample subsetting is established by those static download links.
+
+SERVER-SIDE SLICING: EXISTS AS A TOOL CATEGORY, NOT VERIFIED FOR THIS CALLSET
+Official IGSR describes custom public VCF/index/population mapping inputs and
+points to Data Slicer for regional extraction. It does not certify our exact
+version-pinned gnomAD URL, preservation of required FORMAT fields, multipoint
+23k-marker limits, generation preconditions, stable response provenance or a
+public unauthenticated machine API/SLA.
+https://www.internationalgenome.org/variation-pattern-finder/
+Ensembl's own training demonstrates region plus GBR-population VCF subsetting,
+but that example is an IGSR file, not our HGDP callset; it is not evidence of
+supported production automation for gnomAD/HGDP.
+https://training.ensembl.org/exercise/vep_cmd_human
+HTSGET is a published transport protocol, not proof that an endpoint hosting
+our exact HGDP version exists. No official public HGDP sample-subset HTSGET
+deployment was verified by this research. Do not invent an endpoint, send user
+DNA/sample lists to an unreviewed service, or assume free paid-cloud execution.
+https://samtools.github.io/hts-specs/htsget.html
+
+BEST CURRENT RAW-QC-PRESERVING ROUTE: PREREGISTERED RANGE UNION, NOT23KBLINDGETS
+Keep the actual pinned gnomAD raw unphased VCFs and their independent TBI
+versions as transport authority. Do not acquire whole59GB..280GB chromosomes.
+First complete local identifier reconciliation and dual-build mapping; then
+construct a LOCAL deterministic index-derived compressed-span cost plan before
+any genotype request. Plan construction, not speculative PGEN downloading, is
+the next concrete optimization prerequisite.
+
+Official bcftools documents indexed -R regions versus -T full sequential scans,
+and sample-selection options. Local sample selection reduces OUTPUT but cannot
+remove other samples' bytes already interleaved in a remote compressed VCF
+record; this latter cost observation follows from the VCF row representation,
+not a measured speedup. Never claim selecting62/4151 makes transfer62/4151.
+https://www.htslib.org/doc/bcftools.html
+
+PROSPECTIVE STAGED PLAN -- EACH REQUIRES SEPARATE ROOT SOURCE/RESOURCE GO
+1. Preserve all23770 frozen original marker slots/order/allele coding. Obtain
+   source-pinned reciprocal hg19<->hg38 chain/reference resources only under a
+   separately capped metadata/acquisition plan. Official UCSC directories list
+   chain products; listing existence does not prove unique reciprocal mapping.
+   https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/
+   Map each marker as1bp interval, check reciprocal coordinate, contig, strand,
+   both reference alleles and exact alt/complement/swap semantics. Ambiguous,
+   palindromic-unresolved or nonunique slots remain missing, never replaced.
+2. After ID audit, retain ALL62 source-defined Native candidates, including
+   related/low-quality labels, as frozen universe candidates. Decide identity
+   ambiguities before eligibility/seal, not after observing split/fit outcomes.
+   Existing2504/278 genotype sources stay pinned and separate. HGDP929 compact
+   source is a different inventory and must not silently replace gnomAD948.
+3. Metadata-only pin remaining22autosomal VCF/index names,size,generation,etag
+   against current known complete97-object listing. Request only indexes after
+   explicit capped acquisitionGO; sum EXACT metadata index sizes first. The
+   already-retained chr22 TBI can support first local cost-planner development.
+4. Deterministic TBI mapping: for every mapped marker compute overlapping bins,
+   apply linear-index lower bounds, retain all candidate chunks; metadata
+   pseudo-bin counts are never offsets. Convert virtual-offset endpoints to
+   compressed spans and conservatively include the endpoint BGZF block (at
+   most65536storedbytes). Deduplicate/merge overlapping spans across ALL markers
+   before costing. Do not charge same chunk repeatedly permarker. Do not merge
+   distant spans merely to hide large transfer; any gap-coalescing policy/cap
+   must be fixed before outcomes. Document boundary record carry and complete
+   block framing; TBI chunk offsets do not imply one marker perBGZF block.
+5. Emit ALL marker-to-span relationships, exact unique planned compressedbytes,
+   range count, upper-bound blockinflate/recordbytes and unresolved slots. No
+   actual genus/QC donor data needed for this cost calculation. Exact overall
+   traffic cannot yet be claimed: chr22 structural counts alone do not establish
+   mapped-marker spans. Original observed107376B was transport/header proof,
+   not a representative average-genotype estimate.
+6. Prospective resource guard suggestion (not approval): first pilot<=16MiB
+   unique compressed payload,<=256ranges,<=256MiBinflated,30s stage timeout,
+   one predetermined ascending-coordinate marker group selected WITHOUT call/
+   accuracy outcomes. Success/failure and exact requested regions stay retained.
+   Full materialization may require much more; derive its cap from complete
+   index plan and resource review, not repeated pilot cap increases. If planned
+   traffic exceeds authorized bound, stop BEFORE requests and report exactcost.
+7. Decoder must preserve GT and frozen required QC fields, site FILTER/alleles/
+   build and source samples. Output missing with reason for absent records,
+   failing QC, partial genotype, missing quality or ambiguous alleles. Never
+   infer hom-ref from variant absence. Explicit only-callability-supported0/0
+   counts; no imputation/phased backfill. Verify equivalent source-independent
+   parser on pilot, then independently audit full matrix before acceptance.
+8. Full cross-source donor duplication/kinship computation and independently
+   reconstructed graph still precede fixed newv2 split. Unknown relationship
+   remains unknown; provider no1stdegree statement or relatedfalse isn't our
+   closure. Preserve seed/ties/minima, noCAL->TEST transfers or favorable donor
+   pruning. Existing rejected Native10TRAIN/9CAL/1TEST remains immutable.
+
+FALLBACK CONCLUSION
+No verified compact source currently both preserves required per-callQC and
+matches all62 candidates. No verified public exact-version server-side subset
+API currently closes that gap. The sound next step is bounded LOCAL index-cost
+planning plus dual-build identity/allele preparation, not weakened QC, full
+downloads, paid cloud deployment or claiming percentages finished.

@@ -1,0 +1,106 @@
+SOURCE PLAN BEFORE CODING. No complete input analysis, joins, tests, processes,
+genotype reads, network, scientific execution or commits performed by author.
+
+New actionable bridge: existing SGDP public metadata explicitly contains
+Illumina_ID, Sample_ID, Sample_ID(Aliases), SGDP_ID, population and release
+authorization fields. The completed HGDP metadata has technicalMetadata source/
+library_type, which alone is NOT such a donor bridge. Reconciliation should use
+the retained explicit SGDP identifier fields, not infer HGDP IDs from technical
+library type or population. Source-specific field semantics must stay visible.
+
+Sources inspected for schema/path evidence only:
+local-header-index-actual-result-20261019.txt;
+interpret-gnomad-local-metadata.mjs; parse-gnomad-nested-metadata.mjs;
+q1-source-intake-anchor-checkpoint.txt; q1-acceptance-gate.py;
+sgdp-public-probe-v2/metadata.txt first3lines; probe.json first32lines;
+gnomad-sample-metadata-nested-v1/interpretation.json first35lines plus one
+candidate field excerpt. No whole4151row reconciliation executed.
+
+PROPOSED INPUTS, ROOT MUST RE-PIN EXACT BYTES BEFORE GO
+1. D:/BioLens-Verification-Archive/gnomad-chr22-header-index-inspection-v1/
+   inspection.json SHA a3acd6322404a97784dc5f2c4e457ac719e94e9b9e0d40ead035075025dfed26;
+   complete #CHROM and4151 unique source IDs are prerequisite, not donor proof.
+2. Existing nested interpretation.json SHA
+   7b4100134da7e846bfd342f81e0567574acfa20293fb860c70dbc9cb402e5204
+   preserves all62 candidates and original technical metadata/flags. Because
+   this artifact lists only candidates, it CANNOT prove full header4151 versus
+   full metadata4151 equality. Full original metadata must also be parsed.
+3. Existing metadata source.sample_meta.tsv.bgz3409856B SHA
+   d5c212dd6534fbaf6deb1110cc70a6e9fd0322b97f27d6f0acde2a3fa6cb52a9;
+   exact inflated11716888B SHA
+   8b80395598420c2b7847557363d34d8d5e6146cf2df40c8c001a5659925f1479.
+   Reuse the independently reviewed nested-schema contract, not flattened
+   assumption. No genotype columns accepted; no provider relatedflag promotion.
+4. D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/samples.panel
+   SHA b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858,
+   exact2504 source IDs/population labels; source acceptance anchor
+   ancestry-mixture-q1-root-acceptance-v1.json SHA
+   2f45772e77b11f4690a3afa58194f16cf0c63892ec55adc08258a0c887926ba0
+   also gives original278 SGDP source IDs. No genotype matrix reads needed.
+5. Retained sgdp-public-probe-v2/metadata.txt and its probe/transport identity
+   must be pinned through current authority/report, not a newly guessed SHA.
+   Public sample IDs use .DG suffix in extraction; metadata SGDP_ID does not.
+   Allow this only as an explicitly documented source representation bridge
+   to the anchored278 IDs, preserving both original forms and proof of unique
+   match; never generic punctuation/case/suffix normalization of any other ID.
+
+PROPOSED DETERMINISTIC OUTPUT RELATIONS (NOT A CANONICAL DONOR SEAL)
+A. Complete source-row inventory ordered by original VCF column index, keeping
+   original ID bytes/text, metadata row number, original project/population,
+   quality/related flags, technical fields and authorization provenance.
+   Exact source-ID equality only. Report header-only and metadata-only IDs;
+   duplicate IDs/schema/count inconsistency fail, never drop a troublesome row.
+B. All62 candidate rows retained, each matched to its exact header column or
+   explicit missing status. Compare candidate sets/content to retained nested
+   interpretation. Source flag differences fail historical consistency check;
+   no filtering for favorable QC/relatedness/split outcome.
+C. Exact2504 base-panel source-ID overlap and nonoverlap with VCF identifiers,
+   with existing population labels shown separately; same literal ID with
+   conflicting project/identity evidence is collision, not automatic proof.
+   Exact-ID overlap establishes source identifier concordance only.
+D. SGDP explicit identifier-edge ledger: retain each original field cell and
+   source row/field pointer. Single-field Illumina_ID/Sample_ID equality may
+   propose record linkage; aliases list delimiter must be established from
+   existing source parser/docs, not guessed by splitting whitespace. Unknown
+   compound aliases remain opaque. Mapping multipleSGDP rows to a common ID,
+   multiple HGDP source rows to one alias, conflicting releases/populations or
+   cross-namespace same-token collisions stays explicit unresolved/collision.
+E. Technical duplicate candidates: shared explicit library/accession labels
+   can flag possible duplicates, not merge donors. Technical library_type/source
+   are categories and MUST NOT generate donor edges (many rows share PCR).
+   Do not treat HGDP prefix resemblance, padded numbers, population matching or
+   source related=false as identity/independence evidence.
+F. Each connected identifier-evidence group preserves ALL source records and
+   evidence edges, with status exact-record-overlap/explicit-alias-candidate/
+   ambiguous/conflicting/unresolved. No union that discards contradictory row
+   identity, no canonical donor choice or representative before root-reviewed
+   authoritative crosswalk and later genotype duplicate/relatedness closure.
+   This audit must not call its identifier graph the KING family graph.
+
+SAFETY/RESOURCE PROPOSAL FOR SEPARATE SOURCE IMPLEMENTATION
+One local-only supervised30s exact child, no shell/network/native packages,
+fresh D:/BioLens-Verification-Archive/gnomad-source-id-reconciliation-v1.
+Requested local raw reads<=16MiB combined, inflated metadata<=16MiB (expected
+11716888), max10000 source rows/IDs, max100000 explicit evidence edges,
+JSONdepth<=64/nodes<=250000, output<=4MiB. Reserve read lengths before open;
+reject reparse/nonregular paths and changed hashes before parsing. Strict
+exclusive fsynced output/incomplete/failure markers; verify originals unchanged.
+The bounded BGZF decoder may be reused for original metadata only if its
+complete-member/EOF contract matches that acquired object; do not weaken it
+silently or accidentally parse the59GB VCF. Raw metadata parsing is a NEWGO,
+not permitted by this source plan. No indexes/VCF/genotype arrays read.
+
+PURE FIXTURE REQUIREMENTS BEFORE GO
+Exact one-to-one source concordance; shuffled rows stable header-index output;
+missing/extra metadata/header entries; duplicate IDs and conflicting project;
+all62 retained regardlessflags; technical categorical values never edges;
+explicit alias collision/reused library flagged not merged; unknown aliases
+opaque; .DG bridge allowed only known unique SGDP metadata-to-anchor pair;
+modified pins/depth/node/read/inflate/output limits; exact supervisor handle.
+
+ACCEPTANCE LIMIT
+Successful reconciliation proves reproducible source-ID/metadata relationships
+and exposes unresolved identity work. It does NOT establish donor independence,
+permission to infer personal/tribal identity, marker callability/alleles/build
+harmonization, genotype QC, cross-cohort KING closure, valid expanded v2 split
+or ancestry percentages. Original Native10TRAIN/9CAL/1TEST seal remains rejected.
