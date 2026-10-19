@@ -30,6 +30,7 @@ import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import Modal from './WorkspaceModal.jsx';
 import SceneBoundary from './SceneBoundary.jsx';
+import WorkspaceStatusbar from './WorkspaceStatusbar.jsx';
 import {historyPosition} from '../shared/history-position.js';
 import {
   Dna,
@@ -2898,24 +2899,11 @@ export default function App() {
             </div>
         </main>
       </div>
-          <footer className="app-footer studio-statusbar">
-            <span className="save-state">
-              <span className={"status-dot " + (!online ? "offline" : "")} />
-              <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} footer syncPaused={syncPause.paused}/>
-              <button onClick={()=>setSyncPaused(syncIdentity,!syncPause.paused)} disabled={!syncIdentity} title="Pause queued document writes and draft retries; navigation remains available. Already sent requests may finish.">{syncPause.paused?'Resume syncing':'Pause syncing'}</button>
-              {syncPause.error&&<span role="alert">{syncPause.error}</span>}
-              {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&recoveryRetryStatus.status==='exhausted'&&<button onClick={()=>recoveryRetry.current?.controller.start()}>Retry pending saves</button>}
-              {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&recoveryRetryStatus.status==='permanent'&&<button onClick={()=>setModal('conflicts')}>Review rejected saves</button>}
-              {recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id&&['waiting','retrying','exhausted','permanent'].includes(recoveryRetryStatus.status)&&<span role="status">{recoveryRetryStatus.status==='waiting'?`Automatic save retry ${recoveryRetryStatus.attempt+1}/3 in ${recoveryRetryStatus.nextDelay/1000}s`:recoveryRetryStatus.status==='retrying'?`Automatic save retry ${recoveryRetryStatus.attempt}/3`:recoveryRetryStatus.status==='exhausted'?'Automatic save retries exhausted; draft retained. Use Retry pending saves to try again.':'Automatic save retry stopped; review the retained operation.'}</span>}
-            </span>
-            <span>
-              {state.source === "SIMULATED" ? (state.syntheticReference?.unknownSequence ? "SIMULATED · unknown sequence shown as N" : "SIMULATED · synthetic sequence") : state.genome === "custom" ? "Project sequence · custom coordinates" : "UCSC reference data · source evidence mapped to working copies"} · Schematic
-            </span>
-            <span>
-              {state.genome} · {state.chrom} ·{" "}
-              {state.sequence.length.toLocaleString()} bp
-            </span>
-          </footer>
+          <WorkspaceStatusbar actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} online={online}
+            syncPaused={syncPause.paused} syncError={syncPause.error} canToggleSync={!!syncIdentity} onToggleSync={()=>setSyncPaused(syncIdentity,!syncPause.paused)}
+            retryState={recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null} retryAttempt={recoveryRetryStatus?.attempt} retryNextDelay={recoveryRetryStatus?.nextDelay}
+            onRetry={()=>recoveryRetry.current?.controller.start()} onReviewRejected={()=>setModal('conflicts')}
+            source={state.source} unknownSequence={state.syntheticReference?.unknownSequence} genome={state.genome} chrom={state.chrom} sequenceLength={state.sequence.length}/>
       <StudioContextMenu position={contextMenu} onClose={() => setContextMenu(null)}
         onFrame={frameOpenedDNA} onSelect={() => setInteractionMode("select")}
         onEdit={() => activatePanel("edit")}

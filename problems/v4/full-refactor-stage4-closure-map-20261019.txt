@@ -1,0 +1,101 @@
+Stage 4 initial closure and ownership map — source-only proposal
+
+Inspected App.jsx after Stage 2 extraction. This does not authorize controller
+movement or certify runtime behavior. Preserve existing captured-versus-live
+reads mechanically; changing that distinction is a separate behavioral change.
+
+Canonical shared owners that must not be duplicated
+
+workRef: authoritative latest accepted workspace; assigned during render and
+synchronously by accept before setWork. Every transport/navigation callback must
+observe that same ref. queue: one ordered promise chain shared by all action
+callers, not recreated per render/workspace or split into independent queues.
+submittedActions: register/release identities through queue finally, including
+early stale-generation returns. actionStatus/statusIdentity: existing external
+store and scoped recovery inventory. selectionIntent: existing synchronous
+range/selected/editSequence publication owner. automaticPublisher: existing
+freshness/publication owner. recoveryJournal, retry controller and sync pause
+store remain canonical; do not create hook-local replacements.
+
+Transport/reconciliation strongly connected boundary
+
+action calls itself to flush queued gesture samples BEFORE later operations and
+to re-evaluate permissions for queued viewer transitions. It calls accept on
+full and compact ACKs, on conflict workspaces and on refresh fallback. accept
+also reads submitted identity/history/recovery state and resets navigation.
+Treat action + accept as a reviewed coupled boundary, not independent moves.
+
+Dispatch entry reads: captured historyIndex, user, state.browsingReference and
+presentation callbacks; live workRef, navigationPreviewRef, gestureSamples,
+viewTimer/viewRef, loadGeneration. Captures immutable operation ID, workspace,
+origin revision/start, cloned payload and presentation generation BEFORE queue.
+Do not move these captures into the queued .then or capture current revision at
+send time: coordinate operations intentionally keep their original parent.
+
+Queued stage reads live workspace/roles/generation/submitted IDs. Metadata can
+advance revision only through currently allowed own queued events; coordinate
+edits remain server-transformable once. Selection transforms use original
+start versus live start and retain interval-set/boundary semantics. Recovery
+enqueue precedes network dispatch and keeps original request for stable edit
+retry IDs. Pause blocks future sends without canceling already-sent ACKs.
+Compact ACK accepts only contiguous next event; gaps fetch authoritative state.
+Finally must always release registration and decrement the existing status.
+
+accept reads previous live workspace and captured user, maps remote edit ranges,
+handles load/restore resets, acknowledges conflict resolutions, and publishes
+new workRef BEFORE React work state. Workspace switch increments loadGeneration,
+clears preview/local view gestures/stream/follow/selection and UI modes. Dirty
+view, remote presentation, pending gesture and preview guards jointly prevent
+late ACKs from overwriting local navigation. Preserve exact ordering.
+
+Session/resume/recovery effect boundary
+
+Resume uses user/workspace storage keys plus resumedWorkspace ref. Position
+write debounce 250ms is separate from immediate workspace-ID publication.
+Resume policies and source-target recovery remain existing pure helpers.
+Recovery effect creates one scoped retry controller, uses live identity checks,
+online/paused/editable/history gates, and preserves original bounded retry budget.
+Cancellation prevents future work but does not invalidate an already-sent ACK.
+Socket churn must not restart the HTTP retry budget. Extract this as an effect
+with explicit inputs and latest-reader dependencies, not a second action queue.
+
+Navigation owner boundary
+
+loadGeneration and navigationPreviewRef must be shared by accept/action/view
+and all region/browse/stream operations. previewNavigation records working
+targets before reference browsing, publishes preview identity/state and view,
+then clears stream/selection/hover/lens. finishNavigation ignores stale generation,
+clears preview, restores saved working target only when returning to project,
+and avoids overriding a dirty camera; it may enqueue final view instead.
+loadRegion creates an editable working construct deliberately, fetches sequence
+before optional tracks, and guards optional enrichment against generation,
+workspace, assembly, contig, start and exact loaded sequence changes. Do not
+combine extraction with caching, request parallelization or queue optimization.
+
+Other coupled state requiring complete mapping before implementation
+
+View owner includes updateView, zoom, viewRef/viewDirty, viewTimer/viewFrame,
+gestureSamples, wheel listener and replayView; local presentation is split from
+shared document view and viewer-local browsing. Read the complete effects and
+navigation handlers before moving this owner. Evidence tile cache and source
+generations must remain aligned with provider cancellation and loaded locus.
+
+Scientific result publication: committedDraftAcceptance layout effects gate
+late editor callbacks and automaticPublicationContext/source revisions gate
+late analysis presentation. Keep synchronous invalidation and commit ordering;
+do not turn them into passive effects. recordAnalysis can target original job
+workspace with current role validation even after UI switches; preserve that
+contract rather than assuming every completion belongs to displayed work.
+
+Proposed implementation sequence after Stage 3 checkpoint
+
+First add explicit transition fixtures around current transport/accept closure,
+including synchronous retention, delayed ACK/workspace switch, stale generation,
+viewer transition, remote edits, compact gap fetch and queue-finally cleanup.
+Then extract one stable owner with dependencies declared in one place. Review
+actual dependency identity before memoizing callbacks; no blanket useCallback.
+Resume/recovery and view/navigation can move only after coupled refs and effect
+order are fully mapped. Existing passing unit tests alone do not cover native
+focus, race ordering, real collaboration latency or all-day resource behavior.
+
+No Stage 4 source changes, tests, build or browser execution performed here.

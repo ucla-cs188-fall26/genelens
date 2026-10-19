@@ -1,0 +1,27 @@
+Stage 3A: statusbar-only presentation extraction, source ready
+
+WorkspaceStatusbar.jsx retains the original footer/span/button markup and copy.
+App still owns all stores, state, refs, sync/retry controllers and callbacks.
+App computes matching retry workspace/account at render, passes scalar retry
+state/attempt/delay and sequence metadata, and passes the original click closures.
+The retry callback still reads recoveryRetry.current at click time. Canonical
+ActionStatusText receives the same store, identity, dirty ref and status props.
+No wrapper, hook, memoization, lazy loading or visibility/mount changes added.
+The footer remains beneath App capture handlers and WindowArrangementContext.
+
+New production-boundary test transforms the actual module, substituting only
+React import resolution and ActionStatusText leaf. Covers DOM, exact subscription
+inputs, caller callback identity, every retry state/copy, source disclosures and
+App render-time identity/live-ref wiring. This is not mounted/browser evidence.
+
+No tests/build/browser executed by agent. Root must run focused boundary tests,
+full suite/build and both-layout save/retry cases on the resulting build. Frozen
+pre-extraction capture does not certify this change. Tutorial/modebar remain in
+App; Stage 3B and Stage 4 implementations are not authorized/completed here.
+
+Root follow-up: read complete module/App boundary/test source, then executed
+node --test tests/workspace-statusbar-boundary.test.js
+ tests/workspace-presentation-boundaries.test.js
+Actual TERMINAL0,8PASS/0fail/skip/cancel,total138.9317ms. This does not replace
+full suite/build/native checks. Root staged only the statusbar App hunks; numeric
+endpoint isLive provenance remains a separate uncommitted behavioral change.
