@@ -5,6 +5,17 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current runtime27a8461: FULL1821NodePASS, zero failures/skips/cancellations/todo,
+32291.2708ms. Production build2471modules/10.24s PASS. Exact report/asset hashes:
+integrated-final-node-build-checkpoint-20261019.txt. Committed durable reads,
+client same-target saved-read retries, finite detail-GET deadlines and continuous
+cross-level highlights are source-integrated and covered by that full Node run.
+Fresh native interaction30 preparation is in progress, not native acceptance.
+Historical pending-source statements below are superseded by this checkpoint.
+Real retained-input identifier graph verification also passed; it establishes
+identifier evidence only, not donor independence, eligible cohorts or ancestry
+percentages. Scientific/native/hardware/resource/human gates remain OPEN.
+
 Current committed delta4874170: durable HTTP list/detail/error and deferred
 WebSocket sync now read writer-owned committed views, not tentative live heads.
 Root focused69NodePASS/0FAIL/0skip/cancel/todo5443.5109ms across11files. See
