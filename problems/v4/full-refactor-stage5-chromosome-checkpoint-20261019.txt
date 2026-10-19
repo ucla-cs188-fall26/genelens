@@ -1,0 +1,32 @@
+Stage5 chromosome renderer family — source checkpoint, not runtime acceptance
+
+New SceneChromosomeRenderers.jsx moves unchanged contiguous reference highlight
+marks/surface, chromosome atlas, chromosome gene bands and chromosome overview.
+Shared unchanged pure geneColor moves to scene-gene-color.js, imported by both
+the new family and existing GeneStructure. No duplication/cycle/state store.
+GenomeScene retains Canvas/context providers, camera/load governor, molecule
+and scene assembly; imports atlas/overview. Canonical Html, AtlasGeneBands,
+useAtlasGenes, reference annotation projection and pinch-depth helpers retained.
+
+Mounted resource ownership unchanged: per-instance matrices/colors/bounds,
+declarative geometries/materials, refs, layout effect, gesture capture and lost
+capture/Escape/blur cleanup stay in same components. Keys/conditional mounting,
+Ctrl-only navigation, ordinary inspection, hover wheel ownership and annotation
+inspection producer identities unchanged. No memoization/performance change.
+
+New scene-chromosome-boundary.test.js four authored actual production cases:
+atlas primary order/keys/ordinary+Ctrl/wheel/pinch identity; overview source
+matching/reference annotation ownership; mounted gene matrices/colors/events;
+canonical imports/cleanup/resource seam. Existing base-pairs source boundary
+ends at GeneStructure instead of moved geneColor. Annotation inspection test
+reads both actual producer modules; original assertions/counts preserved.
+No tests/build/runtime/network/commits executed; frozen census untouched.
+
+Suggested root focused verification after exclusive lane allows:
+node --test tests/scene-chromosome-boundary.test.js tests/base-pairs-component.test.js tests/annotation-inspection-integration.test.js tests/atlas-genes-mounted.test.js tests/genomic-pinch.test.js
+Then full Node/build and proportionate frozen chromosome gesture/native checks.
+
+Remaining full refactor: Stage3 scene/dock/lens presentation, Stage4 canonical
+controllers/effects, Stage5 molecular/base-pair resources and assembly, Stage6
+remaining server domains/lifecycle, Stage7 compatibility/migration/full gates.
+Source extraction and authored cases do not certify native GPU resource use.

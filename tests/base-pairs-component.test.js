@@ -12,9 +12,9 @@ extend(THREE);
 // Mount the exact production component body with the actual Fiber reconciler.
 // Isolate its module imports from the rest of the application, not its effects.
 const source=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
-const start=source.indexOf('function BasePairs('),end=source.indexOf('function TrackInstances(',start);
+const start=source.indexOf('function BasePairs('),end=source.indexOf('function Molecule(',start);
 assert.ok(start>=0&&end>start);
-const constantsStart=source.indexOf('const INSTANCE_CAPACITY'),constantsEnd=source.indexOf('function geneColor(',constantsStart);
+const constantsStart=source.indexOf('const INSTANCE_CAPACITY'),constantsEnd=source.indexOf('function GeneStructure(',constantsStart);
 assert.ok(constantsStart>=0&&constantsEnd>constantsStart);
 const constants=source.slice(constantsStart,constantsEnd);
 const component=`import React,{useRef,useMemo,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};

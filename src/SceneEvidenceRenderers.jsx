@@ -1,0 +1,139 @@
+import React,{useRef,useState,useMemo,useCallback,useLayoutEffect} from 'react';
+import {useThree,useFrame} from '@react-three/fiber';
+import * as THREE from 'three';
+import {Html} from './ScenePresentationContext.jsx';
+import Line from './StableLine.jsx';
+import OverflowChoice from './SceneOverflowChoice.jsx';
+import {useCommittedEvent} from './use-committed-event.js';
+import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
+import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from '../shared/automatic-scene-gate.js';
+import {primerPresentationColor} from '../shared/primer-pair-selection.js';
+import {isSignalTrack,normalizedSignal,signalScaleLabel} from './track-projection.js';
+import {evidenceCoverageLabel} from '../shared/evidence.js';
+import {independentSignalScales} from '../shared/shared-signal-scale.js';
+import {evidenceLanePage} from '../shared/evidence-lane-pages.js';
+
+const colors = {
+  genes: "#66dfb1",
+  acetylation: "#d2a5fa",
+  methylation: "#f3b776",
+  conservation: "#71baf5",
+  custom: "#b4bece",
+};
+function trackContextLabel(track){
+  if(track.kind==="methylation"&&!isSignalTrack(track))return "Methylation sites/probes (not beta values)";
+  return track.kind==="acetylation"?"Acetylation":track.kind==="genes"?"Gene annotations":track.kind;
+}
+function EvidenceLane({track,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
+  const group=useRef(),gate=track[AUTOMATIC_PRESENTATION_GATE],label=useAutomaticDOMGate(gate),overflow=useAutomaticDOMGate(gate);
+  useAutomaticSceneGate(gate,group);
+  const select=(...args)=>{if(automaticGateCurrent(gate))onSelect?.(...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
+  return <group ref={group}>
+    <TrackInstances track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
+    <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",whiteSpace:"nowrap",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><span ref={label}>{trackContextLabel(track)} · {track.label||track.id} · {track.visibleCount} observed records / {track.features.length} displayed records or summaries{track.signal?` · ${track.sharedScale?"shared":"independent"} scale ${signalScaleLabel(track,track.maximum)}${track.units?` ${track.units}`:" (units unspecified)"} · baseline 0; gaps unknown`:""}{evidenceCoverageLabel(track)?` · ${evidenceCoverageLabel(track)}`:""}</span></Html>
+    {track.overflow?.length>0&&<Html position={[0,baseY-row*rowSpacing,.7]} center><span ref={overflow}><OverflowChoice records={track.overflow} label={`${track.visibleCount} ${track.label||track.kind} records · ${track.features.length} displayed`} onSelect={select} onNavigate={navigate}/></span></Html>}
+  </group>;
+}
+function CollapsedEvidenceLabel({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <span ref={element}>{track.label||track.id}: {track.visibleCount} records; </span>;}
+function CollapsedEvidenceOption({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <option ref={element} value={track.id}>{track.label||track.id}</option>;}
+export function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
+  const [pinned,setPinned]=useState([]);
+  const [navigation,setNavigation]=useState({page:0,selectedTrack:null});
+  const {camera,gl}=useThree(),controls=useRef(),screenPanel=useRef(),direction=useMemo(()=>new THREE.Vector3(),[]);
+  const placeControls=useCallback(node=>{
+    if(!node)return;
+    const bounds=gl.domElement.getBoundingClientRect(),toolbar=gl.domElement.closest('.studio-app')?.querySelector('.viewer-toolbar')?.getBoundingClientRect();
+    const top=Math.max(8,toolbar?toolbar.bottom-bounds.top+8:8);
+    const height=Math.max(44,Math.min(bounds.height*.35,bounds.height-top-24));
+    node.style.top=`${top}px`;node.style.maxHeight=`${height}px`;
+    const width=node.offsetWidth,panelHeight=Math.min(node.offsetHeight,height),root=gl.domElement.closest('.studio-app');
+    const obstacles=[...(root?.querySelectorAll('.automation-panel,.inspector.open,.tool-drawer,.sidebar.open,.genome-context,.scene-sequence-lens,.history-panel,.editor-panel,.view-footer,.viewport-title,.scene-heading,.studio-bottom-dock')||[])].filter(panel=>!panel.hidden&&getComputedStyle(panel).display!=='none'&&getComputedStyle(panel).visibility!=='hidden').map(panel=>panel.getBoundingClientRect()).filter(rect=>rect.width>0&&rect.height>0);
+    const lefts=[Math.max(60,bounds.width-width-8),60,Math.max(60,(bounds.width-width)/2)];
+    const tops=[...new Set([top,...obstacles.map(rect=>Math.max(top,rect.bottom-bounds.top+8))])].sort((a,b)=>a-b);
+    let position;
+    for(const y of tops){
+      const candidateHeight=Math.min(panelHeight,bounds.height-y-24);if(candidateHeight<44)continue;
+      const x=lefts.find(x=>!obstacles.some(rect=>bounds.left+x<rect.right+8&&bounds.left+x+width>rect.left-8&&bounds.top+y<rect.bottom+8&&bounds.top+y+candidateHeight>rect.top-8));
+      if(x!==undefined){position={left:x,top:y,height:Math.min(height,bounds.height-y-24)};break;}
+    }
+    node.style.left=`${position?.left??lefts[0]}px`;node.style.right='auto';
+    if(position){node.style.top=`${position.top}px`;node.style.maxHeight=`${position.height}px`;}
+  },[gl]);
+  // Html still checks whether its world anchor is behind the camera. Keep only
+  // this screen control's anchor in front; never move the user's camera/data.
+  useFrame(()=>{placeControls(screenPanel.current);if(!controls.current)return;camera.getWorldPosition(controls.current.position);controls.current.position.add(camera.getWorldDirection(direction));controls.current.parent?.worldToLocal(controls.current.position);controls.current.updateMatrixWorld();});
+  const scaled=useMemo(()=>{
+    // Automatic axes are independent. Explicit comparison commands persist
+    // validated scaleLock values; matching names/units do not request sharing.
+    return independentSignalScales(tracks);
+  },[tracks]);
+  const selectedTrack=selectedFeature?.track??null;
+  const page=evidenceLanePage(scaled,pinned,selectedTrack,navigation.selectedTrack===selectedTrack?navigation.page:0);
+  const expanded=page.visible,collapsed=scaled.filter(track=>!expanded.includes(track));
+  const go=index=>setNavigation({page:index,selectedTrack});
+  return <group>
+    {expanded.map((track,row)=><EvidenceLane key={track.id} track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>)}
+    {(collapsed.length>0||pinned.length>0)&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div ref={node=>{screenPanel.current=node;placeControls(node);}} className="scene-user" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
+      <div role="status">{expanded.length} of {scaled.length} evidence layers shown in 3D · page {page.page+1} of {page.pageCount}</div>
+      <div><button aria-label="Previous 3D evidence layers" disabled={page.page===0} onClick={()=>go(page.page-1)}>Previous</button> <button aria-label="Next 3D evidence layers" disabled={page.page===page.pageCount-1} onClick={()=>go(page.page+1)}>Next</button></div>
+      {collapsed.length>0&&<><select aria-label="Expand summarized evidence layer" value="" onChange={event=>{const track=collapsed.find(track=>track.id===event.target.value);if(track&&automaticGateCurrent(track[AUTOMATIC_PRESENTATION_GATE])){setPinned(current=>[...current.filter(id=>id!==track.id),track.id]);go(0);}}}><option value="">Pin a layer on the first page</option>{collapsed.map(track=><CollapsedEvidenceOption key={track.id} track={track}/>)}</select><details><summary>{collapsed.length} additional layer summaries</summary>{collapsed.map(track=><CollapsedEvidenceLabel key={track.id} track={track}/>)}</details></>}
+      {pinned.length>0&&<button onClick={()=>{setPinned([]);go(0);}}>Reset to three expanded layers</button>}
+    </div></Html></group>}
+  </group>;
+}
+export function TrackInstances(props) {
+  const onSelect=useCommittedEvent(props.onSelect),onHover=useCommittedEvent(props.onHover);
+  return <MemoTrackInstances {...props} onSelect={onSelect} onHover={onHover}/>;
+}
+const MemoTrackInstances=React.memo(TrackInstancesContent);
+function TrackInstancesContent({ track, row, min, max, center, span, onSelect, onHover,baseY=-3,rowSpacing=.8 }) {
+  const mesh=useRef(),minimumScale=useRef(null);
+  const camera=useThree(state=>state.camera),size=useThree(state=>state.size);
+  const pixelScale=useCallback(()=>{
+    if(!track.signal||!mesh.current?.parent)return .018;
+    const a=new THREE.Vector3(0,baseY-row*rowSpacing,0),b=a.clone().add(new THREE.Vector3(0,1,0));
+    mesh.current.parent.updateWorldMatrix(true,false);
+    camera.updateMatrixWorld();
+    a.applyMatrix4(mesh.current.parent.matrixWorld).project(camera);b.applyMatrix4(mesh.current.parent.matrixWorld).project(camera);
+    const pixels=Math.hypot((b.x-a.x)*size.width/2,(b.y-a.y)*size.height/2);
+    return Number.isFinite(pixels)&&pixels>0?Math.max(.018,2/(pixels*.4)):.018;
+  },[track.signal,camera,size.width,size.height,baseY,row,rowSpacing]);
+  const gate=track[AUTOMATIC_PRESENTATION_GATE],raycast=useMemo(()=>guardAutomaticRaycast(gate,THREE.InstancedMesh.prototype.raycast),[gate]);
+  useAutomaticSceneGate(gate,mesh);
+  const updateInstances=useCallback(()=>{
+    const minimum=pixelScale();minimumScale.current=minimum;
+    const transform=new THREE.Object3D();
+    for(const [index,feature] of track.features.entries()){
+      const start=Math.max(min,feature.start),end=Math.min(max,feature.end);
+      const normalized=track.signal?normalizedSignal(feature.value,track.maximum,track):1;
+      const missing=normalized===null||!Number.isFinite(normalized);
+      const height=track.signal?Math.max(minimum,Math.abs(normalized)):0;
+      transform.position.set((((start+end)/2-center)/span)*22,baseY-row*rowSpacing+(track.signal&&!missing?Math.sign(normalized)*height*.2:0),0);
+      transform.scale.set(Math.max(.04,((end-start)/span)*22),missing?0:track.signal?height:1,missing?0:1);
+      transform.updateMatrix();mesh.current.setMatrixAt(index,transform.matrix);
+    }
+    mesh.current.count=track.features.length;
+    mesh.current.instanceMatrix.needsUpdate=true;
+    mesh.current.computeBoundingSphere();
+  },[track.features,track.signal,track.maximum,track.scaleLock,row,min,max,center,span,baseY,rowSpacing,pixelScale]);
+  useLayoutEffect(updateInstances,[updateInstances]);
+  useFrame(()=>{if(track.signal&&Math.abs(pixelScale()-(minimumScale.current??0))>1e-6)updateInstances();});
+  return <group>
+    {track.signal&&<Line points={[[-11,baseY-row*rowSpacing,0],[11,baseY-row*rowSpacing,0]]} color="#72828c" lineWidth={1}/>}
+    <instancedMesh ref={mesh} raycast={raycast} args={[undefined,undefined,160]} userData={{genomicTarget:'evidence',trackId:track.id,recordIds:track.features.map(feature=>feature.id)}}
+    onPointerOver={event=>{
+      if(!automaticGateCurrent(gate))return;
+      event.stopPropagation();const feature=track.features[event.instanceId];
+      if(feature&&automaticGateCurrent(gate))onHover({...feature,kind:feature.kind||track.kind,track:track.id,trackLabel:track.label||track.id,source:track.source,units:track.units,signal:track.signal,minimumSignalMarker:track.signal?2:undefined,description:feature.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})});
+    }} onPointerOut={()=>{if(automaticGateCurrent(gate))onHover(null);}}
+    onClick={event=>{
+      if(!automaticGateCurrent(gate))return;
+      event.stopPropagation();const feature=track.features[event.instanceId];
+      const eligible=[...new Set(event.intersections.filter(hit=>hit.object===event.object&&Number.isInteger(hit.instanceId)).map(hit=>hit.instanceId))].map(index=>track.features[index]).filter(Boolean).map(candidate=>({...candidate,kind:candidate.kind||track.kind,track:track.id,url:track.url,source:track.source,description:candidate.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})}));
+      if(feature&&automaticGateCurrent(gate))onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description,...(gate?{[AUTOMATIC_PRESENTATION_GATE]:gate}:{})},{world:event.point.toArray(),candidates:eligible});
+    }}>
+    <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
+    <meshStandardMaterial color={primerPresentationColor(track,colors[track.kind]||colors.custom)} transparent opacity={.88}/>
+  </instancedMesh></group>;
+}
