@@ -1,0 +1,16 @@
+Root source review of prospective native diagnostic launch proposal
+
+Read the complete post-census-native-diagnostic-launch-proposal-20261018.txt.
+The old catalogue launcher is not an authorized substitute: it pins an older
+revision, census and instrumentation combination. A dedicated reviewed launcher
+with explicit approval and owned-process timeout remains required.
+
+No capture/preparation/discovery/build is authorized by this review. Full frozen
+census23633 and its report/CRC audit must first reach observed terminal states,
+with owned processes cleaned up. Current default authority remains denied.
+
+The proposed native40 combined phase/timeline run is diagnostic only. Preserve
+all cold/first samples, source identity, original workload and thresholds. It
+cannot replace the existing strict quiet native failure or current RAF failure.
+Source-only launcher construction is delegated; root must inspect its complete
+implementation, dependencies and tests before selecting any actual output or GO.

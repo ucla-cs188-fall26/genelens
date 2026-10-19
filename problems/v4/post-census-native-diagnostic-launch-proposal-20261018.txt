@@ -1,0 +1,188 @@
+PROPOSED ONLY: one post-census native phase/timeline diagnostic
+
+No process, browser, build, benchmark or profile scan was launched to write this
+plan. Root must review/freeze a dedicated launcher and explicitly authorize ONE
+capture after full536 handle23633 is authoritatively terminal and owned browser/
+server/3114 cleanup is confirmed. Poll its existing handle, never restart because
+observation times out. No CPU, QC, fit, download, build or browser workload may
+overlap the diagnostic. Do not change any original test, scientific fixture,
+readiness wait, 40-operation order, first/cold sample, threshold or assertion.
+
+Inspected existing commands and limitations
+------------------------------------------
+Actual native case is e2e/v4-event-timing.spec.js, title:
+AUT42 trusted discrete interactions: Event Timing rendering-update observations.
+Its own timeout is240000ms; workers1 and viewport1440x1000 come from
+playwright.config.js; production isolated server startup timeout60000ms.
+No --timeout override or --grep subset is proposed.
+
+problems/v4/run-catalog-structure-frozen.ps1 is NOT a current launch command:
+-CurrentTimeline hardcodes old103433f/CXZD8gBM/BDfZqSnJ and534 cases, and only
+enables TIMELINE_TRACE, not combined phase mode. -QuietPair also launches an
+unrequested schema benchmark. Do not call either for this proposal or silently
+reinterpret their switches. Current full-run launcher run-full-fb65e12-frozen.ps1
+provides useful immutable blob/asset/manifest and owned-process patterns but
+launches the whole census, not one diagnostic. A dedicated current-source wrapper
+is therefore a missing prerequisite, not an existing runnable command.
+
+Freeze/snapshot binding procedure (only after root chooses actual revision)
+------------------------------------------------------------------------
+1. Root selects full40-character immutable commit R and records its complete
+   committed source/build receipt. Reject relevant uncommitted/untracked source
+   changes rather than omitting them. User PNG edits need not enter runtime.
+   Relevant closure includes src, shared, server, e2e, package.json/lock,
+   vite.config.js and playwright.config.js. Build must already be verified for
+   that exact source closure, or be separately authorized/completed before the
+   native measurement hold. Asset filename alone is insufficient.
+2. Last inspected functional launcher pins fb65e12dc33d564d861892fcb1cc962893f38843
+   with index-Die-LOHg.js, GenomeScene-BilEXgeV.js and import-worker-CXdI3Ih_.js.
+   These are historical source-listed candidates, NOT freshly verified current
+   build/HEAD assertions. If root reuses them, first prove the chosen R has byte-
+   equivalent production/test source closure to that build's frozen baseline.
+   Otherwise stop and identify the actual build/source identity; do not guess.
+3. Proposed fresh capture name:
+   D:/BioLens-Verification-Archive/captures/v4-phasetimeline-<actual-index-stem>-<R-first7>-v1
+   This is a naming template, not a selected existing path or approval. Root must
+   select and record one literal absolute path before GO, validate under captures,
+   and require it absent. Also require all future snapshot, native-report.json,
+   native-output, discovery JSON and stdout paths absent; no overwrite/resume.
+4. Export R with existing git archive --format=tar into new capture/runtime.tar,
+   extract to new capture/snapshot, copy the proven matching dist, and create only
+   snapshot/node_modules junction to existing repository node_modules. Never run
+   recursive cleanup across that junction. Record lock hash, Node/Playwright/
+   browser versions and dependency identity. No dependency installs during capture.
+5. For EVERY tracked closure file, compare Git canonical blob using
+   git rev-parse R:path and git hash-object --path=path snapshot/path; also record
+   raw snapshot SHA256 to distinguish CRLF archival bytes from canonical Git.
+   Require repository relevant source equality to R. Record all dist file SHA256
+   and byte sizes and require exact repository/snapshot equality, including HTML,
+   index, scene, import/automatic workers, WASM, CSS and lazy assets actually used.
+   Bind the build receipt's full asset inventory, not only three filenames.
+6. Require3114 clear and no owned census processes. Write a bounded preflight
+   record with R, source blobs/raw hashes, dist hashes, dependency identities,
+   exact environment, command, output paths and expected test ID. PREP ONLY must
+   end before browser/server launch, with a real terminal handle/result.
+
+Exact environment for the future dedicated wrapper
+--------------------------------------------------
+Save every original process environment value, then clear ALL following
+diagnostic switches before setting exactly the three stated enabled values:
+BIOLENS_CPU_PROFILE, BIOLENS_TIMELINE_TRACE, BIOLENS_COMMIT_TRACE,
+BIOLENS_LONG_FRAME_TRACE, BIOLENS_COMPOSITOR_TRACE,
+BIOLENS_COMPOSITOR_EXPLICIT, BIOLENS_PHASE_TRACE, BIOLENS_PHASE_TIMELINE.
+
+Set:
+  BIOLENS_NATIVE_GPU=1
+  BIOLENS_E2E_PRODUCTION=1
+  BIOLENS_E2E_PORT=3114
+  BIOLENS_ACK_MODE=production-compact
+  BIOLENS_BENCHMARK_STRAND=forward
+  BIOLENS_PHASE_TRACE=1
+  BIOLENS_TIMELINE_TRACE=1
+  BIOLENS_PHASE_TIMELINE=1
+Unset remaining five diagnostic switches. BIOLENS_E2E_ACK_MODE MUST be unset:
+the existing acknowledgment helper explicitly rejects that unsupported alias.
+Clear inherited BIOLENS_MIXED_DURATION_MS/BIOLENS_MIXED_CYCLES/
+BIOLENS_MIXED_PACE_MS. Set TEMP/TMP to new capture/temp, BIOLENS_DATA to new
+capture/data and BIOLENS_PYTHON to the already verified repository
+.venv/Scripts/python.exe (no training/inference is authorized). Use an isolated
+child environment or finally restoration of EVERY touched variable. Do not make
+extra warmup/profiler calls, await hash startup, alter default browser flags or
+modify frontend settings to improve timing.
+
+Existing supported commands, working directory = immutable snapshot
+------------------------------------------------------------------
+First discover without launching browser/server:
+  npx playwright test --list --reporter=json
+  npx playwright test e2e/v4-event-timing.spec.js --list --reporter=json
+Use distinct fresh PLAYWRIGHT_JSON_OUTPUT_FILE paths full-discovery.json and
+native-discovery.json. Require exact current frozen full manifest536 unique IDs
+and its actual file count; if new frozen source differs, root must reconcile it
+explicitly, not silently change536. Selected manifest must have exactly ONE test
+ID/title from the original native file, no duplicates, skips or report errors.
+
+Only after separate root GO, set PLAYWRIGHT_JSON_OUTPUT_FILE to new literal
+capture/native-report.json and invoke EXACTLY ONCE:
+  npx playwright test e2e/v4-event-timing.spec.js --retries=0 --trace=off --reporter=line,json --output=<literal-capture-path>/native-output
+Replace the single output path template with the previously approved literal
+path; no other placeholders or dynamically selected source/cases are allowed.
+Record actual returned live process handle, poll that SAME handle to terminal,
+and preserve complete stdout/stderr and original exit code. Do not mistake a
+prepared-only or discovery terminal0 for a completed browser run.
+
+Unchanged workload and retained observation checks
+--------------------------------------------------
+100000-bp original sequence;400 genes;2000 signal features; original five-profile
+JASPAR preset/default cache/readiness setup, real local worker, mocked workspace
+transport, no external scientific submissions. Native renderer is configured
+ANGLE D3D11, but MUST be confirmed from actual report as Intel IrisXe D3D11,
+with actual Chrome version, viewport1440x1000 and dpr recorded. Unsupported,
+SwiftShader or fallback renderer does not satisfy this native diagnostic.
+Require compact ACK mode/protocol hash and actual compact requests/responses,
+forward editor orientation, no post-event fallback workspace GETs.
+
+Exactly40 operations, in original order:
+  Studio-key-0..9, Studio-click-0..9,
+  Immersive-key-0..9, Immersive-click-0..9.
+For each of four layout/kind groups require10 completed/10 observed,
+0 missing/0 censored/0 unsupported, exact one trusted input event/one EventTiming
+entry per operation, correct displayed edit, one real canonical edit/save per key,
+unchanged ready assertions, no errors/unexpected requests/protocol failures or
+scientific submissions. Preserve all operation rows, including first/slow/failed
+ones. Both calibration probes must deliver. Native8ms quantization and strict
+p95+4<50 rule remain unchanged, BUT instrumentation means this run is never a
+strict acceptance pass irrespective of timing. Do not substitute schema100 pass.
+
+Capture bounds and known missing launcher protections
+-----------------------------------------------------
+Existing timeline helper uses20MiB trace buffer/20MiB retained stream cap,
+64KiB IO reads and30s tracingComplete wait. It records EOF, truncation,
+dataLossOccurred, incompleteWorkload and captureError. Require complete=true,
+EOF=true, no truncation/loss/error/incomplete before interpreting absent events.
+Per-read IO awaits have no independent explicit timeout in that helper; the
+dedicated launcher must therefore implement a hard owned-process overall bound
+(proposed360s, covering60s server startup +240s original test +30s trace completion
+with margin) and preserve timeout/nonzero evidence rather than hang or retry.
+This wrapper bound is a resource guard, not a changed test or timing threshold.
+No current generic launcher proves a total capture-directory disk cap; don't
+claim one. Dist/archive/dependency junction are separately inventoried. Record
+actual evidence byte totals and preserve partial trace/report on capture cap.
+
+Phase helper retains first1000 records per type and counts dropped records;
+document event capture/bubble arrays also have1000-per-type cap. Require eight
+listeners installed, attributionComplete=true, zero runtime/event drops/errors,
+no incomplete capture. Do not call dropped/absent capped work zero. Require120
+named operation begin/trusted-event/visible-verified marks and explicit measured
+trace/performance clock alignment with median/min/max/spread, not assumed origin.
+
+Required terminal evidence and cleanup
+--------------------------------------
+Actual native case terminal0 and original JSON report with exact discovered ID,
+single result attempt/retry0, all40 retained observations; exact source/asset/
+device/ACK evidence; raw native+phase+timeline attachments and hashes; complete
+timeline metadata; phase completeness/drop/error counts; actual process handle,
+elapsed wall time and exit code; finally-restored environment. Nonzero partials
+remain evidence, not a setup excuse or permission to rerun.
+Close only owned browser/server/process descendants identified by launch ancestry
+and immutable snapshot command identity, rechecking PID ownership before stop.
+Record3114 clear and no surviving owned processes; never kill unrelated node or
+esbuild. Preserve snapshot, junction, tar and all evidence; no recursive deletion.
+Release the resource hold only after actual terminal/cleanup is confirmed.
+
+Post-terminal read-only attribution commands already exist:
+  node problems/v4/analyze-interaction-timeline.mjs <literal-native-report.json> --kind keyboard-substitution
+  node problems/v4/analyze-interaction-timeline.mjs <literal-native-report.json> --kind dock-toggle
+They print JSON; a reviewed bounded writer can retain their output exclusively.
+The analyzer requires inline attachments; stop if the actual reporter uses paths
+instead of bodies, rather than invent missing input. Native gate CLI can be run
+for documentation but MUST fail diagnostic certification due instrumentation:
+  node problems/v4/check-event-timing-budget.mjs <literal-native-report.json>
+
+Attribution must map first Studio/all slow keys' retention subphases, App/editor
+bodies+commits, immediate publisher invalidation/gate notifications, ack and
+worker phases, including null-operationId records before native endpoint.
+Existing publication triggers mark enqueue/commit but do not separately time
+notifyScene listener self-work. If that residual matters, identify this missing
+instrumentation rather than claim exclusive gate cost. Nested wall spans/body
+intervals or their subtraction are not exclusive CPU. Instrumented speedups do
+not establish quiet causality, minimum hardware or physical photon presentation.
