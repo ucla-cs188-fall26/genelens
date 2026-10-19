@@ -12,6 +12,7 @@ import React, {
 import {useReducedMotion} from './use-reduced-motion.js';
 import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
+import {useWorkspaceResume} from './use-workspace-resume.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
@@ -135,7 +136,6 @@ import AutomaticAnalysis from './AutomaticAnalysis.jsx';
 import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
-import { resumePresentationPolicy, recoverResumeTarget } from '../shared/session-resume.js';
 import {retainExactSelectionState,localSelectionZoomAnchor} from '../shared/selection-state.js';
 import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
@@ -327,38 +327,7 @@ export default function App() {
     recordDiagnosticTrigger(globalThis.window,'ack-draft-clear');
     setLocalDraft(previous=>previous===localDraft?acknowledged:previous?.owner!==work?.id?null:acknowledgedLocalDraft(previous,work));
   },[work?.id,work?.state.sequence,work?.state.sequenceRevision?.id,localDraft]);
-  // Publish a newly opened workspace immediately. Caret/selection changes use
-  // the existing debounced position save below, not a synchronous duplicate
-  // write of this unchanged workspace identifier on every key event.
-  useEffect(()=>{
-    if(!user?.id||!work?.id||historyIndex!==null)return;
-    try{localStorage.setItem(`biolens:resume:${user.id}`,JSON.stringify({workspaceId:work.id}));}
-    catch{setNotice('Session position cannot be saved locally on this device.');}
-  },[user?.id,work?.id,historyIndex]);
-  useEffect(() => {
-    if (!user?.id || !work?.id || historyIndex !== null) return;
-    const key=`biolens:resume:${user.id}`;
-    if(resumedWorkspace.current!==work.id){
-      resumedWorkspace.current=work.id;
-      const saved=readLocal(`${key}:${work.id}`);
-      setUnresolvedResume(null);
-      if(saved){
-        const restore=resumePresentationPolicy(saved,work,user.id);
-        const recovered=recoverResumeTarget(saved,work);
-        if(restore.browse&&'browseLocation' in saved)setLocalBrowse({workspaceId:work.id,location:saved.browseLocation});
-        if(restore.view&&recovered.status==='resolved'&&saved.view){viewRef.current={...viewRef.current,...recovered.view};setView(viewRef.current);}
-        if(restore.browse&&recovered.status==='resolved'){if(recovered.range)setRange(recovered.range);setSelected(recovered.selected);}
-        else if(recovered.status==='unresolved'&&(saved.selected||saved.range||saved.unresolvedTarget))setUnresolvedResume({workspaceId:work.id,...recovered});
-      }
-    }
-    const timer=setTimeout(()=>{
-      try{
-        localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));
-        localStorage.setItem(`${key}:${work.id}`,JSON.stringify({revision:work.revision,sequenceRevision:work.state.sequenceRevision?.id||'initial',genome:work.state.genome,chrom:work.state.chrom,start:work.state.start,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation,view:splitPresentation(viewRef.current)[1],range,selected,unresolvedTarget:unresolvedResume?.workspaceId===work.id?unresolvedResume:null}));
-      }catch{setNotice('Session position cannot be saved locally on this device.');}
-    },250);
-    return()=>clearTimeout(timer);
-  },[user?.id,work?.id,work?.revision,view,range,selected,historyIndex,localBrowse,unresolvedResume]);
+  useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
   useEffect(()=>{
     const epoch=++searchEpoch.current;
     setMatches([]);setSuggestionIndex(-1);

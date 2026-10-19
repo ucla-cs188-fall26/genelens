@@ -1,0 +1,38 @@
+import {useEffect} from 'react';
+import {readLocal,splitPresentation} from '../shared/layout-preferences.js';
+import {resumePresentationPolicy,recoverResumeTarget} from '../shared/session-resume.js';
+
+export function useWorkspaceResume({userId,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice}){
+  // Publish a newly opened workspace immediately. Caret/selection changes use
+  // the existing debounced position save below, not a synchronous duplicate
+  // write of this unchanged workspace identifier on every key event.
+  useEffect(()=>{
+    if(!userId||!work?.id||historyIndex!==null)return;
+    try{localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:work.id}));}
+    catch{setNotice('Session position cannot be saved locally on this device.');}
+  },[userId,work?.id,historyIndex]);
+  useEffect(() => {
+    if (!userId || !work?.id || historyIndex !== null) return;
+    const key=`biolens:resume:${userId}`;
+    if(resumedWorkspace.current!==work.id){
+      resumedWorkspace.current=work.id;
+      const saved=readLocal(`${key}:${work.id}`);
+      setUnresolvedResume(null);
+      if(saved){
+        const restore=resumePresentationPolicy(saved,work,userId);
+        const recovered=recoverResumeTarget(saved,work);
+        if(restore.browse&&'browseLocation' in saved)setLocalBrowse({workspaceId:work.id,location:saved.browseLocation});
+        if(restore.view&&recovered.status==='resolved'&&saved.view){viewRef.current={...viewRef.current,...recovered.view};setView(viewRef.current);}
+        if(restore.browse&&recovered.status==='resolved'){if(recovered.range)setRange(recovered.range);setSelected(recovered.selected);}
+        else if(recovered.status==='unresolved'&&(saved.selected||saved.range||saved.unresolvedTarget))setUnresolvedResume({workspaceId:work.id,...recovered});
+      }
+    }
+    const timer=setTimeout(()=>{
+      try{
+        localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));
+        localStorage.setItem(`${key}:${work.id}`,JSON.stringify({revision:work.revision,sequenceRevision:work.state.sequenceRevision?.id||'initial',genome:work.state.genome,chrom:work.state.chrom,start:work.state.start,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation,view:splitPresentation(viewRef.current)[1],range,selected,unresolvedTarget:unresolvedResume?.workspaceId===work.id?unresolvedResume:null}));
+      }catch{setNotice('Session position cannot be saved locally on this device.');}
+    },250);
+    return()=>clearTimeout(timer);
+  },[userId,work?.id,work?.revision,view,range,selected,historyIndex,localBrowse,unresolvedResume]);
+}

@@ -1,0 +1,13 @@
+Original frozen e5e2fb3 census partition05, 2026-10-19
+
+Original browser output reports24 passed, with no retries. Root polled original
+exec39009 and observed partition05 TERMINAL exit0 then partition06 LAUNCHED
+pid35880, cases20/files5. Full census remains incomplete.
+
+This partition includes annotation endpoint surfaces, filtered annotation focus,
+annotation help placement and annotation inspection paths; passing results apply
+only to frozen e5e2fb3 source and the exact cases in its original discovery/report.
+They do not verify newer pin ownership, creator claims, recovery hooks, renderer
+extractions or other current source changes. Full report/trace/source-pin audit
+is still required after the original orchestration terminates. No capture edits,
+retries, exclusions, deadline changes or new runtime were performed.

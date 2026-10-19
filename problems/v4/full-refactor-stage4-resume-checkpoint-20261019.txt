@@ -1,0 +1,31 @@
+Stage4 session resume effect owner — source checkpoint only
+
+New use-workspace-resume.js moves both original effects together: immediate
+workspace-ID persistence then 250ms position save/target restoration. App calls
+at same pre-search/pre-recovery hook position. Original dependencies/order and
+render callback capture semantics retained; only user.id -> explicit userId.
+Canonical resumedWorkspace/viewRef and controlled selection/view/browse setters
+remain App-owned. Existing readLocal/splitPresentation and resume policy/target
+helpers remain canonical. No new state/ref/store/queue or latest-reader facade.
+
+Restoration sequencing, one read per workspace, unresolved source-target review,
+debounce cancellation and browser-storage error notice unchanged. Saving reads
+live viewRef but render-captured work/range/selected/local browse/unresolved
+data, matching original distinctions. Synchronous draft/selection owners are
+not moved or replaced by passive effects.
+
+New tests/workspace-resume-hook.test.js SIX authored mounted production-hook
+cases: immediate write/debounce/caret reuse/live view; real helper restoration;
+unresolved prior target; replay/missing identity/callback capture/cancellation;
+scoped browse/unresolved ownership/storage failure; App order/dependency owners.
+Transport/storage/timer leaves substituted only in harness; policy mapping real.
+No tests/build/runtime/network/commits executed; frozen census untouched.
+
+Suggested root focused verification when exclusive lane permits:
+node --test tests/workspace-resume-hook.test.js tests/session-resume.test.js tests/resume-target.test.js tests/reference-record-resume.test.js tests/workspace-recovery-hook.test.js tests/auth-gate-draft-retention.test.js
+Then full Node/build and frozen session/reload/navigation/draft browser gates.
+
+Full refactor remains incomplete: remaining Stage3 scene/dock/lens, Stage4
+transport+accept/navigation/auth/creator/scientific/draft controllers, Stage5
+scene assembly/lifecycle review, Stage6 remaining workspace/events/conflicts/
+imports/middleware/WebSocket/lifecycle, Stage7 migration/compatibility/full gates.
