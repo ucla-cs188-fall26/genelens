@@ -5,6 +5,13 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current source409a9b3:FULL1837NodePASS/0FAIL/0skip/cancel/todo29912.002ms,
+production build2471modules/9.95sPASS. See409a9b3-node-build-checkpoint-20261019.txt
+for exact report/assets. Replay, highlight label, complete two-pass gene hit areas
+and explicit wide sequence footer source are integrated. Fresh interaction30
+PrepareOnly51683 live; no current native acceptance claimed. The failed1835-case
+checkpoint below is superseded by full1837 green, not erased or reinterpreted.
+
 Original interaction30 on27a8461 is TERMINAL:18PASS12FAIL,30 original attempts,
 integrityPASS for2061source17assetpins/identities/traceCRCs, recorded cleanup
 listeners0 and environment restored. See interaction30-27a8461-terminal-and-

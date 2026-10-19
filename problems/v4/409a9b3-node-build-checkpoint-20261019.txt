@@ -1,0 +1,18 @@
+Verified integrated source409a9b3a2d34ae305c61fbb693849001b253b977
+
+Full Node39193 terminal0:1837PASS0FAIL0skip/cancel/todo,29912.002ms.
+Report D:/BioLens-Verification-Archive/node/replay-gene-integrated2.spec.txt
+SHA256A3271F7BF7F17AE4CBBB7C1BAB6C228825D9C34BBB8C26A9EFE2C48DFDBD1D94
+Production build89267 terminal0:2471modules,9.95seconds.
+index-BwympaN7.js SHA256:
+8CFCF7D30C09EB4D00A8F042506CA805470309DDF7611300AD3AE57D1BB23D7A
+GenomeScene-DSyEuRJX.js SHA256:
+E72DF01EFC628D20D6741B607737940BE596C03D105E90B8B93AD37CD91B9522
+Import worker remains import-worker-CXdI3Ih_.js.
+
+Root started separate PrepareOnly51683 for fresh captureinteraction30-409a9b3-v1,
+same reviewed interaction30 profile. At checkpoint process is live pinning source;
+no discovery success or browser result claimed. Poll exact handle, no restart.
+Original27a8461 capture18PASS12FAIL/integrityPASS remains immutable and distinct.
+Earlier failed Node1835 cases remain retained, superseded only by this full green.
+Native successor and scientific/resource/hardware/human release gates remain open.
