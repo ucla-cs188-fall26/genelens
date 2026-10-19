@@ -1,0 +1,26 @@
+Source-frozen successor repairs / verification pending, 2026-10-19
+
+Independent bug owner implemented replay ownership repair in App,
+workspace-navigation, workspace-transport and workspace-science. Canonical saved
+ACK/error workspace and recovery reconciliation continue; obsolete live-era
+navigation cannot replace replay selection/view or surface stale transient errors.
+Unissued queued view/browse work checks canonical history before HTTP; durable
+annotation/edit/restore work is not cancelled by that guard. Explicit workspace
+handoff retains destination framing even if the previous workspace was replaying.
+Exact actor/workspace/generation and owned-preview guards retain newer intent.
+Nine authored regression cases in pending-navigation-replay-ownership.test.js
+and transport-replay-error-ownership.test.js remain UNRUN.
+
+UI reviewer fixed broad highlight selected-record name propagation in
+SceneChromosomeRenderers.jsx, preserving saved label, ID, anchor, kind and exact
+coordinates. Two mounted producer-to-card cases cover horizontal/atlas original,
+renamed and fallback labels. Tests remain UNRUN. Existing native assertions stay.
+Independent refactor reviewer source verdict CLEAN for both repairs, including
+actual coupled navigation/transport ACK and queued durable-ID test paths. Root
+corrected only a test comment to disclose unrelated renderer-leaf isolation.
+
+Root runtime owner remains sole frozen browser launcher59152 for original capture
+interaction30-27a8461-v1. It is confirmed live; do not restart. Successor source
+does NOT alter its frozen snapshot. After terminal cleanup: audit original30
+identities/traces/pins; run new+related Node suites, then full suite/build, then
+freeze a separate successor browser attempt. Source review is not execution proof.
