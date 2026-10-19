@@ -62,3 +62,13 @@ not established. No original rerun/retry. Successor codec8356da3 source committe
 after root/independent review; its eight authored tests remain UNRUN and it is
 not covered by this frozen c275 run. New2native prefix-reload recovery cases
 approved for source authoring only, outsidecurrent628. No speedup claimed.
+
+Same original78125 later receipts:
+partition5 terminal0:24PASS0FAIL2.2min; exactcleanup listener0/owned0;
+partition6 terminal0:20PASS0FAIL1.0min. First6 total127PASS0FAIL.
+Partition7 launched36612/20cases6files. Whole run/finalcleanup/CRC audit pending.
+Server ancestry repeated-marker rejection logs in partition5 remain preserved
+and are expected negative validation, not calibrated ancestry acceptance.
+Successor native prefix2 source reviewed/committed b5cafe6, UNRUN/outside628.
+Motifbatch source review also requires unknownschema-notempty recovery state and
+safe explicit completed-reference cleanup, without erasing unresolved originals.
