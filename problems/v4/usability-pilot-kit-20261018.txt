@@ -40,6 +40,11 @@ positive transcript exons/CDS1..4 and9..13, phases0/2, genetic code1;
 negative transcript exons/CDS1..5 and10..13, phases2/0, genetic code1.
 Tests establish expected CDS ATGGCTTAA/proteinMA* for their respective13base
 synthetic prefixes. Preserve actual source mapping/genetic-code declarations.
+Also instantiate the overlapping positive-strand t2 isoform from the same
+test's preferred-transcript case: exon/CDS1..3 and11..13, both phase0, parentg.
+Validate both isoforms on PILOT_A through supported imports and freeze their
+expected distinct consequences before sessions. PILOT_B's negative transcript
+is not a substitute for two overlapping isoforms in the same working construct.
 An engineer must instantiate and validate these annotations through supported
 imports; do not manually label an invented protein as observed. Use explicit
 restriction-v1 local motif choice where compatible (source: tests/automatic-analysis.test.js).
@@ -53,7 +58,11 @@ declared endpoint, never invent a guide or primer to make a task pass.
 Evidence task additionally needs a preflight-verified public, nonpersonal
 measurement fixture with explicit source/version/sample/units, a true zero,
 a missing interval and a prediction layer. Record exact chosen file/source and
-permission in preregistration; no data are fetched by this kit. If only synthetic
+permission in preregistration. Include two signal tracks with declared
+compatible units as required by usability-pilot-protocol.txt; verify their
+source identities, sample identities and shared-scale applicability separately.
+Record exact chosen files and hashes;
+no data are fetched by this kit. If only synthetic
 traces are available, label them SIMULATED, never measured. They can support a
 rehearsal but cannot silently substitute for measured-evidence comprehension
 in a claimed complete pilot. Freeze which view/record supplies each answer.

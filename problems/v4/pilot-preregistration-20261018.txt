@@ -11,7 +11,9 @@ Experienced users' post-switch Studio continuation plan:
 Browser/OS/GPU/viewport/DPR/input/reduced-motion profile:
 Network/cache state; isolated-account reset method:
 Synthetic construct/annotation fixture IDs and hashes:
+Two overlapping PILOT_A isoforms and independently verified consequences:
 Measured public evidence source/version/license/sample/units/hash:
+Two compatible-unit signal tracks, identities and scale preflight:
 Prediction layer/model/version/compatible motif choice:
 Reference-browsing fixture and expected domain/coordinates:
 Completed immutable local run fixture ID/input revision:

@@ -15,3 +15,9 @@ remain in reporting. No synthetic trace may masquerade as measured evidence.
 Kit is preparation only. Fixture installation, real public measurement source,
 both-layout preflight, consent/recruitment and actual sessions remain required.
 No participants were recruited, responses fabricated or pilot success claimed.
+
+Follow-up cross-check with the existing protocol preserves its two-overlapping-
+isoform and two-compatible-signal-track requirements. The kit now explicitly
+names the source-test t2 annotation ranges; the opposite-strand PILOT_B alone
+cannot substitute for overlapping isoforms on PILOT_A. Actual installation and
+independent preflight remain outstanding rather than inferred from source.
