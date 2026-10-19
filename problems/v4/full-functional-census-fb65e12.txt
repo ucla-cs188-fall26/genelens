@@ -1,0 +1,80 @@
+Full current functional browser census: 531 passed, five failed
+
+Frozen source/build:
+fb65e12dc33d564d861892fcb1cc962893f38843
+index-Die-LOHg / GenomeScene-BilEXgeV / import-worker-CXdI3Ih_
+Evidence:
+D:/BioLens-Verification-Archive/captures/v4-full-Die-LOHg-fb65e12
+Root-approved immutable plan SHA-256:
+4f353b867010b68b38aec2e353483824ced2ee9df7774f2632681fab7bfc9979
+
+All 536 actual discovered cases across 127 files ran once, in 23 deterministic
+whole-file partitions. No original case was omitted, retried, skipped, reduced,
+resumed after failure, or moved to an easier workload. Whole-file exceptions to
+the approximately 24-case partition target are 30 gesture cases, 42 historical
+tool cases and 46 tool-parity cases; they remain complete original files.
+
+The original process 23633 terminated exit 1 after all partitions. Failed parts
+were 7, 19 and 23. Results: 531 passed / five failed. Default ACK, SwiftShader,
+all eight diagnostic flags off, trace on, retries zero, original assertions,
+deadlines, scientific fields and input sizes were preserved. Root production/
+test corrections made during this run did not modify the immutable snapshot.
+No parallel root build/full Node/scientific workload was launched under the hold.
+
+Failures remain failures:
+- Both layouts: v4-automatic-save-retry.spec.js:46 expects exhausted-state text
+  saying “Retry sync”, but actual footer says “Retry pending saves”. Original
+  later retry/request-identity/durable recovery assertions were not reached.
+- Both layouts: v4-run-snapshot-inspection.spec.js:36 has the same obsolete
+  exhausted-state expected sentence. Later snapshot-only geometry/no-write
+  assertions in those two cases were not reached.
+- workspace.spec.js:113: after the collaborator clicks Replace, the original
+  global status locator found no element containing “Sequence edit saved” within
+  the original 20-second expectation. This fifth failure is NOT classified as
+  wording-only. Subsequent collaboration assertions were not reached and need
+  diagnosis against its actual DOM/request/trace evidence.
+
+The fifth failure's exact error and DOM snapshot are preserved in:
+part23/workspace-live-UCSC-browsi-b17fa-laboration-and-optimization/
+error-context.md and trace.zip. No broad diagnostic rerun has been authorized.
+The four obsolete-sentence fixtures were corrected separately in root commits;
+this census has not been retroactively marked green using those later edits.
+
+The nine earlier motif/primer/variant disclosure corrections and both original
+large physical archive import/reload/reexport workflows pass in this census.
+All 23 original partitions still ran after the early failures. These successes
+do not prove the five unreached paths or a same-source whole-suite green run.
+
+Post-terminal offline audit process 96082 terminated exit 1 solely because the
+five real test failures keep allCasesPassed false. Its integrity checks pass:
+- Exactly 536 unique actual IDs match full discovery and partition selections.
+- Exactly 536 one-time attempts, zero retries, zero skipped cases, no report errors.
+- All 413 frozen source raw hashes and all three compiled asset hashes match.
+- All 536 full trace ZIPs pass CRC, with 46,938 entries total. Every ZIP SHA-256
+  and every failed case's exact error is retained in
+  independent-full-report-crc-audit.json.
+Receipt SHA-256:
+7214038137d8930d044ff52e0a9c79e7b6bd0b78979174eb5e73c148352a8759
+Sum of the 23 actual partition report durations: 2,512,258.226 ms. This is the
+sum of reported partition durations, not a claimed orchestrator wall-clock time.
+First partition start: 2026-10-19 06:23:09.007 UTC. Last partition start:
+2026-10-19 07:02:06.596 UTC; its report duration is 213,294.579 ms, yielding a
+computed last partition end of 07:05:39.890 UTC. First-start to computed last-end
+span is 2,550,883.579 ms; setup and final cleanup outside those reports are not
+included. The auditor did not record an internal elapsed-time metric, so no
+invented exact audit wall-clock duration is asserted.
+The isolated port 3114 was clean after owned-process cleanup; environment restored.
+The browser and audit were both terminal before releasing the heavy-work hold.
+
+Functional pass is not performance-gate pass. In partition 7 the original
+100-interaction schema/DOM-feedback case passed functionally, but its separate
+budget checker fails (exit 1): Studio edit RAF intervals within 33 ms were
+294/310 = approximately 0.948387, below the unchanged 95% requirement. That
+failure is retained. The Event Timing case used SwiftShader/default ACK, not the
+separate required native Intel D3D11 compact-ACK acceptance setup. Neither a
+functional PASS nor these reports override the outstanding strict native target.
+
+Remaining scope includes the five failed/unverified browser paths and separate
+original v4 performance, model/scientific, external-backend, human usability and
+long-session acceptance requirements. This is a complete census, not completion
+of the full v4 goal, not 536/536 green, and not permission for implicit retries.

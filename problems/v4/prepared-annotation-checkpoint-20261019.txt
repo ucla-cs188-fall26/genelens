@@ -1,0 +1,32 @@
+UI spec revision01 implementation: prepared annotation text
+
+App now owns prepared text through the existing bounded/recoverable workspace
+field store, keyed by account, workspace, locus and tool. ExactTools is controlled
+for Note text; conditional unmount, Close/Escape and layout switching do not
+discard it. Local persistence errors retain memory text and show store status.
+Scene placement label resolution consumes the same prepared text as numeric
+placement; explicit labels still take precedence and empty text has neutral
+defaults. Prepared text remains after placement; no acknowledgment clears it.
+Visible copy explains local preparation versus permanent annotation, and the
+explicit Discard prepared note action clears preparation only.
+
+Reused existing storage/recovery rather than a second independent draft cache.
+No gesture coordinate, source, annotation history, biological rule or scientific
+submission path is changed. ExactTools remount identity prevents local numeric
+inputs from carrying into a different account/workspace/locus/tool.
+
+Root focused run:12PASS/0FAIL,128.8593ms across prepared-annotation,
+exact-tools-keyboard-ownership and genomic-keyboard-ownership tests. Tests cover
+real field-store restoration/isolation/storage failure, label parity and actual
+App placement body with delayed acknowledgment. Target/DOM wiring is partially
+source asserted; these are NOT mounted native-browser proof.
+
+Existing A07 two-layout exact-scene cases retain all original assertions and
+gain numeric/pointer label equality, prepared-note close/reopen, canvas Enter
+placement and explicit discard checks. No new cases or changed deadlines.
+These additional assertions have only syntax checks so far. New matching build,
+focused actual browser execution and UI reviewer follow-up remain required.
+
+The prior531/5 full census used fb65e12, not this later implementation. Root
+independently read its audit receipt/hash and summary, not a second full536 CRC
+scan. Five failures and all original artifacts remain unchanged and retained.

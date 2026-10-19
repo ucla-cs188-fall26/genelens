@@ -1,0 +1,63 @@
+Fifth full-census failure: earlier queued view request delays collaborator edit
+
+Read-only diagnosis; no production/test changes, build or rerun performed.
+Frozen runtime/source: fb65e12, index-Die-LOHg / GenomeScene-BilEXgeV.
+Original test: e2e/workspace.spec.js:113. Original 20-second expectation retained.
+Original evidence:
+D:/BioLens-Verification-Archive/captures/v4-full-Die-LOHg-fb65e12/
+part23/workspace-live-UCSC-browsi-b17fa-laboration-and-optimization/
+error-context.md (18,328 bytes) and trace.zip (25,583,197 bytes).
+No separate failure screenshot file exists in that case directory. The DOM and
+trace are retained; the later planned collaboration screenshot was never reached.
+
+Actual failure DOM:
+- Collaborator page is in Immersive layout, with the correct workspace heading.
+- Advanced range editor shows start 10, end 12, replacement TT, Replace enabled.
+- Working DNA still contains the original GT at offsets [10,12), not TT.
+- Footer says “Syncing changes…”. No success status/toast appears in that snapshot.
+This is not simply a “Retry sync” versus “Retry pending saves” wording mismatch.
+
+Only the small collaborator trace/network entries and two tiny JSON responses
+were inspected, not a broad full-archive scan. Collaborator 3-trace.network is
+54,870 bytes; 3-trace.trace is 119,577 bytes. Relevant response snapshots:
+resources/58cb031bbafadcccd2226f88e3fa24059717952e.json (251 bytes)
+resources/976b81ca05358e2fb858d2e0315a0fb1dff19e35.json (489 bytes).
+
+Network wall-clock records (UTC):
+07:04:52.915: events POST, view {panel:edit}, revision 6 response, status 200.
+Browser HAR duration is 26,219.965 ms: wait 26,218.965 ms, receive 1 ms.
+07:05:19.154: following events POST, edit {start:10,end:12,sequence:TT}, revision 7
+response, status 200. Browser HAR duration is 504.556 ms.
+These tiny responses establish that the earlier pending operation was a view,
+and that the exact intended edit eventually committed, not a rejected/changed edit.
+
+Controller trace-clock timestamps (milliseconds, not UTC):
+Replace click starts at 170,261.206 and completes at 172,026.738.
+Success-status expectation starts at 172,344.690 and fails at 192,710.527.
+Do not subtract browser HAR/network monotonic timestamps from controller event
+timestamps as though they were one calibrated clock; ordering and each domain's
+own durations are sufficient for the finding. Late eventual completion does NOT
+make the original 20-second test pass or prove subsequent collaboration assertions.
+
+Matching source:
+App action() captures each operation and chains it through queue.current before
+awaiting api(/workspaces/:id/events). applyEdit() awaits action(edit) before setting
+“Sequence edit saved to version history.” The notice has an existing 5.5-second
+expiry. In this capture the earlier view POST remains pending for over 26 seconds
+and the next edit POST follows its completion. The failed DOM's pending state and
+unchanged DNA agree with that queue blocking. A missing/renamed success string
+alone cannot explain these observations.
+
+Server event handling persists before acknowledging; workspace-persistence uses
+atomic write, sync and rename through its persistence queue. This is a possible
+source of acknowledgement delay, but this capture has no server-side duration
+instrumentation. Browser scheduling/transport and durable-storage wait cannot be
+separated from these logs alone. Do NOT claim fsync, an OS stall, GPU rendering,
+or a particular code regression as proven cause of the 26-second response wait.
+
+Assessment: real observed queue/acknowledgement latency affecting collaboration,
+not a fixture wording-only failure. Whether this is deterministic production
+regression or an environmental I/O/scheduling outlier remains unproved. A future
+bounded diagnostic should preserve the original workflow/deadlines and distinguish
+server durable-write duration from client response receipt and action dispatch.
+Do not enlarge the test timeout or remove the saved-notice assertion to hide it.

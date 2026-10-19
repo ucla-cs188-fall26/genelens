@@ -32,6 +32,8 @@ for(const layout of ['studio','immersive']){
     await expect.poll(async()=>(await fixture.read()).state.annotations.length).toBe(1);
     const numeric=(await fixture.read()).state.annotations[0];
     expect(numeric).toMatchObject({start:105,end:105,anchor:{kind:'boundary',boundary:105,domain:'project'}});
+    expect(numeric.label).toBe('Numeric keyboard 105');
+    await expect(tools.getByRole('textbox',{name:'Genomic annotation text',exact:true})).toHaveValue('Numeric keyboard 105');
     // Original Ct48WzP2 failure used [0,1.99,0], underneath the newly placed
     // numeric pin's HTML label. Use the clear inter-base gap instead: x=0
     // remains exactly boundary105. Require actual canvas ownership, not a
@@ -46,8 +48,24 @@ for(const layout of ['studio','immersive']){
     // (including its strand) must still compare in full below.
     expect(pointer.strand).toBe(numeric.strand);
     expect(pointer.anchor).toEqual(numeric.anchor);
+    expect(pointer.label).toBe(numeric.label);
     expect(pointer.presentation.worldPoint[0]).toBeCloseTo(0,8);
     expect(after.state.sequence).toBe('ACGT'.repeat(60));expect(after.events.filter(event=>event.type==='edit')).toEqual([]);expect(fixture.errors).toEqual([]);
+    // Prepared text is local preparation, retained through closing and a new
+    // deliberate canvas-keyboard placement; it is not cleared by earlier ACKs.
+    await tools.getByRole('textbox',{name:'Genomic annotation text',exact:true}).fill('Next prepared note');
+    await tools.getByRole('button',{name:'Close exact tools',exact:true}).click();
+    await page.getByRole('button',{name:'Pin between bases',exact:true}).first().click();
+    await expect(tools.getByRole('textbox',{name:'Genomic annotation text',exact:true})).toHaveValue('Next prepared note');
+    await tools.getByRole('spinbutton',{name:'Pin boundary',exact:true}).fill('106');
+    await expect(page.locator('.scene-pin-preview')).toContainText('Between 106 and 107');
+    await page.getByLabel('3D genome viewport',{exact:true}).focus();await page.keyboard.press('Enter');
+    await expect.poll(async()=>(await fixture.read()).state.annotations.length).toBe(3);
+    const keyboard=(await fixture.read()).state.annotations[2];expect(keyboard).toMatchObject({start:106,end:106,label:'Next prepared note'});
+    await expect(tools.getByRole('textbox',{name:'Genomic annotation text',exact:true})).toHaveValue('Next prepared note');
+    await tools.getByRole('button',{name:'Discard prepared note',exact:true}).click();
+    await expect(tools.getByRole('textbox',{name:'Genomic annotation text',exact:true})).toHaveValue('');
+    expect((await fixture.read()).state.annotations).toHaveLength(3);
   });
   test(`A13 ${layout}: raycast picking retains measured zero and never turns a missing signal into zero`,async({page})=>{
     const fixture=await setup(page,layout,true),card=page.getByRole('article',{name:'Anchored feature details',exact:true});

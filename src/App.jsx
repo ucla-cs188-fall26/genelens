@@ -85,12 +85,13 @@ import {
 } from "../shared/model.js";
 import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
-import {useWorkspaceField} from './use-workspace-field.js';
+import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
 import AdaptiveTutorial from './AdaptiveTutorial.jsx';
 import './tutorial.css';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
+import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
@@ -336,6 +337,11 @@ export default function App() {
   const sequenceGCContent=useSequenceGC(state.sequence,{owner:work?.id,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:declaredSourceVersion(state),reference:state.reference,historyIndex,domain:state.browsingReference?'reference':'project',revision:state.sequenceRevision});
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const activeStrand = shownView.strand || "+";
+  // Unplaced annotation text belongs to this account, construct locus and tool,
+  // not to the transient ExactTools mount or a placement acknowledgment.
+  const {owner:preparedNoteOwner,panel:preparedNotePanel}=preparedAnnotationScope(user?.id,work?.id,state,interactionMode);
+  const [preparedNote,setPreparedNote]=useWorkspaceField(preparedNoteOwner,preparedNotePanel,'input','');
+  const preparedNoteStatus=useToolDraftStatus(preparedNoteOwner);
   const {store:lensAnchors,scope:lensAnchorScope,publish:publishLensAnchor}=useLensAnchor({owner:work?.id,state,historyIndex,strand:activeStrand,layout,view:shownView,range,dockOpen,propertiesOpen,menuOpen,presentation});
   useEffect(()=>{setRunSnapshotInspection(previous=>previous&&previous.workspaceId!==work?.id?null:previous);},[work?.id]);
   // A reviewed replacement belongs to its original workspace/source, not the
@@ -1235,7 +1241,7 @@ export default function App() {
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
     if (historyIndex !== null) return;
     const event = await action("annotation", { kind: interactionMode === "text" ? "text" : "pin", anchor: { kind: "boundary", boundary: offset }, start: offset, end: offset, boundary: offset, strand,
-      label: label || `Between ${offset} and ${offset + 1}`, color: pinColor || color, presentation });
+      label: preparedAnnotationLabel(label,preparedNote,offset), color: pinColor || color, presentation });
     // Numeric placements already have an editable note field. A late save must
     // not open an autofocus editor and steal the user's next boundary entry.
     if (openEditor) setNoteEditor(event.id);
@@ -2280,6 +2286,7 @@ export default function App() {
                     onTracks={() => setDockOpen(true)} />
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
+                    key={`${preparedNoteOwner}:${preparedNotePanel}`} noteText={preparedNote} onNoteTextChange={setPreparedNote} onDiscardNote={()=>setPreparedNote('')} draftStatus={preparedNoteStatus}
                     color={color} onColor={setColor}
                     previewBoundary={numericPinBoundary} onPreviewBoundary={setNumericPinBoundary}
                     onSelectIntervals={intervals => { setLensOpen(false); action("selection", { kind: "interval-set", intervals, strand: activeStrand }).catch(() => {}); }}

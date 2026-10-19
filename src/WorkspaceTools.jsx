@@ -96,10 +96,11 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,worksp
   </section>;
 }
 
-export function ExactTools({ state, range, strand, mode, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPin, onAnnotation, onClose, onError, color = "#66dfb1", onColor }) {
+export function ExactTools({ state, range, strand, mode, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPin, onAnnotation, onClose, onError, color = "#66dfb1", onColor, noteText, onNoteTextChange, onDiscardNote, draftStatus }) {
   const [start, setStart] = useState(range.start + 1), [end, setEnd] = useState(range.end), [boundary, setBoundary] = useState(range.start);
   const formRef = useRef(null), boundaryInput = useRef(null), numericEditedAt = useRef(-Infinity);
-  const [text, setText] = useState("");
+  const [localText, setLocalText] = useState("");
+  const text=noteText??localText, setText=onNoteTextChange??setLocalText;
   const [intervalText, setIntervalText] = useState("");
   useEffect(() => { setStart(range.start + 1); setEnd(range.end); }, [range.start, range.end]);
   // A previous pin's late acknowledgement must not overwrite the next entry.
@@ -150,6 +151,7 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
       <button disabled={!intervals} onClick={() => Promise.resolve(onSelectIntervals(intervals)).catch(onError)}>Select disjoint intervals</button>
     </fieldset>}
     <label>Note <textarea aria-label="Genomic annotation text" value={text} maxLength={200} onChange={e => setText(e.target.value)} placeholder="Optional title or note"/></label>
+    {onDiscardNote&&<><small>Prepared note stays with this workspace, locus and tool after closing or placement. It is not a saved annotation until you place it. Use Discard prepared note to clear it.</small><small role="status">{draftStatus?.message}</small><button disabled={!text} onClick={onDiscardNote}>Discard prepared note</button></>}
     <label>Color <input aria-label="Genomic annotation color" type="color" value={color} onChange={e => onColor?.(e.target.value)}/></label>
     {mode === "pin" ? <button disabled={!validBoundary} onClick={place}>Place pin</button> : <button disabled={!validRange} onClick={() => Promise.resolve(onAnnotation({ start: start - 1, end, label: text || (mode === "text" ? "Note" : "Highlight"), kind: mode === "text" ? "text" : "highlight", color, strand })).catch(onError)}>{mode === "text" ? "Add anchored text" : "Save highlight"}</button>}
   </section>;
