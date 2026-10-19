@@ -1,0 +1,51 @@
+Read-only full-census audit — prospective source, NOT executed
+
+New audit-full-census.py and test-audit-full-census.py; historical ui34/endpoint
+audits and caps unchanged. Required CLI:capture-name(valid single D capture leaf),
+runtime-commit40,plan-sha64,expected-cases and expected-files positive root-
+predeclared census. Exact full plan/scope/settings/source+dist rawSHA/bytes and
+all manifests checked. Executing launcher must exist in snapshot committed source
+inventory and equal plan.launcherSha256; older snapshots missing launcher rejected.
+
+Independently reconstructs ordinal whole-file greedy24case packing, marking only
+indivisible file>24 exceptions. Full discovery, each manifest, each plan partition
+and each original report must have exact ID/title/file/line equality and union
+every root-declared case once. No skipped/rerun/subset/count-only acceptance.
+Configured single project/retries0; one project-test, expectedpassed, original
+one attempt/retry0 per case. Failures/report errors retained in stdout JSON;
+partial failures retained even if later integrity read fails. Unlaunched records
+never count as complete execution; missing reports/traces are integrity failure.
+
+Every trace belongs to correct partitionNN/attempt1, unique globally and equals
+bounded traversal inventory; ZIP members streamed completely for CRC, no extraction.
+Reparse/symlink/special file/member/duplicate member/encryption/path escapes fail
+closed. Per-partition data reports/cleanup and final original execution marker/
+summary validated. Cleanup phase/samples/remainingOwned/port0 separately reported
+from functional failure and helper/launcher exit. Exit0 only all integrity,
+all cases passed, every partition launched, helper+launcher0 and per-part/final
+cleanup clean; recorded periodic-ancestry limitations remain explicit.
+
+Prospective budgets fixed before any actual read:each partition2GiB accounted
+reads/reservations AND2GiB expanded; global8GiB accounted reads/reservations plus
+4GiB expanded;100000 aggregate filesystem traversal+ZIP member entries;256MiB per
+compressed trace;64MiB JSON and depth64 (also100000nodes per document). Accounting
+includes raw hash/JSON/expanded reads plus conservative two-archive-length ZIP
+container reservation, not OS I/O telemetry. Metadata/source-global work happens
+before partition budget starts. These full-scope global limits are intentionally
+larger than ui34 and never modify that historical audit's2GiB caps.
+
+No writes/network/subprocess/process kill, stdoutJSON only. Python optimization
+mode rejected; checks use explicit exceptions rather than removable assert.
+Pure helper tests import source with bytecode writing disabled, use in-memory
+packing/paths/metadata/budget/cleanup/report/depth fixtures only. Not run; no actual
+capture/data reads, hashes, discovery, tests/runtime/build or commits by agent.
+Root must review complete sources, validate syntax/pure tests, and separately
+authorize real audit after fresh full capture; source existence is not acceptance.
+
+Root read complete final audit, all six helper fixtures and this checkpoint.
+Actual command .venv/Scripts/python.exe -I -S -B
+problems/v4/test-audit-full-census.py completed TERMINAL0:six tests PASS,0.001s.
+These are pure source/in-memory checks, not capture integrity/CRC/cleanup proof.
+No full capture audit ran. Full preparation2860 is confirmed LIVE and remains
+the one original process; do not restart it. Next runtime4584d24 includes the
+exact committed launcher required by the audit's snapshot-source SHA comparison.
