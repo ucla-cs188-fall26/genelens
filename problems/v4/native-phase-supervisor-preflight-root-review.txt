@@ -1,0 +1,23 @@
+Root source-only review; no native preflight approved
+
+Read entire harness, benign child, exact Windows supervisor, four pure tests
+and source-review notes. Independently verified supervisor rawSHA is
+f5927447aebac53734dfd229f08ee5f28fbbc3f16a457e99e5041be94ebc70b0.
+Root four pure tests PASS0.001s. No child/DLL/Job Object/browser was launched.
+
+PREFLIGHT_APPROVAL remains None. Fixed new D output is not created or approved
+by this review. Current census and full CRC audit must reach observed terminal
+states before any actual preflight. Separate root approval is still required.
+
+Checks use held kernel objects plus creation FILETIME/nonce, not reused PIDs.
+The sentinel is newly preflight-owned and outside INNER jobs, not an arbitrary
+user process. Outer owned job bounds worker/sentinel/descendants. Its own45s
+deadline excludes separate cleanup/fsync/validation; nominal limits do not
+prove OS operations cannot hang. Partial failures stay; no automatic retries.
+
+Reviewed final pre-completion artifact byte/SHA inventory after the existing
+actual1MB check; root added explicit per-artifact reparse/regular-file checks.
+Completion receipt is exclusive/fsynced and is not self-hashed. Source fixtures
+cannot prove actual timeout descendant cleanup, nested-job compatibility or
+sentinel survival. Those remain actual preflight requirements; any success
+would still not certify browser/scientific latency.

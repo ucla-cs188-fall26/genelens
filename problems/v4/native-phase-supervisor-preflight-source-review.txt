@@ -1,0 +1,58 @@
+Benign native supervisor preflight: SOURCE-ONLY proposal
+
+No real preflight, child, native DLL/JobObject, browser, build, network or
+scientific computation was executed. PREFLIGHT_APPROVAL remains None. Four pure
+guard/identity fixtures pass0.001s; the first attempt exposed only a regex
+SyntaxWarning, corrected to a raw literal; no native API was exercised.
+
+Files: native-phase-supervisor-preflight.py, native-phase-benign-child.py,
+test-native-phase-supervisor-preflight.py. Existing supervisor is used unchanged
+and required to hash exactly
+f5927447aebac53734dfd229f08ee5f28fbbc3f16a457e99e5041be94ebc70b0.
+Root must fully review/freeze these new files and separately set explicit benign
+approval before authorizing the single fixed command:
+python -B problems/v4/native-phase-supervisor-preflight.py --preflight-once
+
+Fixed fresh destination:
+D:/BioLens-Verification-Archive/captures/native-phase-supervisor-preflight-v1
+Must be absent with an existing non-reparse parent. No retries, resume,
+overwrites or deletion. All JSON receipts are exclusive/fsynced and bounded;
+evidence totals capped1MB, with source/identity receipts individually64KiB.
+If an OS call blocks, the exact existing supervisor's outer kill-on-close job
+still bounds its worker/descendants; OS/filesystem blocking cannot be certified
+away by pure fixtures or nominal timer limits.
+
+One outer benign worker uses the existing supervisor with45s supervised deadline
+and separate up-to5s cleanup polling. Inside, it starts its own harmless sentinel
+OUTSIDE the two inner private jobs; this is a new preflight-owned sentinel, not
+an existing user process. It retains a stable process handle/creation FILETIME,
+observes it alive before and after each inner job, then requests normal sentinel
+shutdown using an exclusive nonce-bound stop receipt. Cleanup fallback targets
+only its Popen-owned stable handle, never a process name or a reused PID.
+
+First inner case: clean tiny Python child (5s bound) writes PID/creation FILETIME/
+role/nonce then exits0. Verify supervisor-reported PID matches that child's
+receipt, exit0, no timeout, job active processes0, sentinel still alive.
+Second case: tiny Python parent spawns a tiny descendant (6s bound); both write
+their own stable PID/creation FILETIME/role/nonce. A bounded observer opens and
+HOLDS actual kernel process handles while both are alive, compares creation
+identities and nonce, then verifies those SAME objects are terminated after
+intentional job timeout. Job active processes must be0 and sentinel still alive.
+PID reuse cannot make a new process satisfy an old held handle. All benign loop
+children also have independent35s stop limits; no long-lived service is created.
+
+A source hash closure of harness/child/exact supervisor is checked before and
+after the worker and before final acceptance. Preserve clean, timeout, sentinel
+and outer stdout, per-case identities/results, actual supervisor elapsed and
+cleanup times, source hashes, outer terminal status and final artifact hashes.
+Outer job prevents leaked inner/sentinel processes on unexpected failure. Any
+nonzero/timeout/missing identity, lost sentinel, unproven cleanup, changed source
+or oversized evidence writes rejection/keeps partials, never restarts.
+
+Supervisor wait deadlines EXCLUDE separate cleanup/fsync/receipt checks; do not
+claim whole preflight<=45s or whole diagnostic<=360s from these nominal limits.
+Successful preflight would establish only these benign ownership/timeout cases,
+not browser performance, minimum hardware, scientific behavior or physical
+presentation. Root must inspect actual preserved terminal evidence before
+granting any separate native diagnostic preparation/capture approval. Existing
+launcher authorities remain unset and are not changed by this source proposal.

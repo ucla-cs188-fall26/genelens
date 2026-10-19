@@ -1,0 +1,152 @@
+Independent remaining-work / parallelization review, 2026-10-19
+
+Scope: read-only review requested by user; only this report is written. Read
+v4 sections 1-12, current acceptance matrix, inherited-v3 acceptance map,
+relevant v2 inherited requirements, current Git status/log and the named
+checkpoint sources below. No browser, build, test, network, genotype, benchmark
+or trace scan was launched. Live census status is supplied by its owner/root,
+not independently polled by this reviewer. HEAD inspected: a13a57a.
+
+Bottom line
+Substantial implementation exists, but full completion is contradicted by
+actual performance failures and the rejected ancestry cohort seal, and is not
+proved for later production deltas or external/human validation. Extra agents
+can make useful progress now on source-only, non-overlapping review/design.
+Do not let every reviewer launch its own browser, build or scientific job.
+
+Priority / requirement / remaining proof or work
+
+P0 Current-source functional acceptance (AC01-44, LAY10): finish the existing
+frozen fb65e12 census and its exact-ID/single-attempt/report/ZIP CRC audit.
+445 passes/four stale-message failures at the root's dispatch checkpoint is
+not a final result. Retain all original failures. Its passing large archives
+are real progress, not proof of subsequent production keyboard changes.
+After terminal audit, run original corrected automatic-retry4 and snapshot4
+cases; the previously failed assertion prevented later recovery checks from
+running. Build current production once, freeze matching assets/source, then
+run tutorial2 with new keyboard/ExactTools native-activation assertions.
+These are different verification scopes; do not present their union as one
+uninterrupted full-green census. Current focused event-body tests are not DOM
+activation tests. New production changes need their own regression boundary.
+
+P0 AC42 / section12.2: actual strict native acknowledgment remains failing:
+quiet Studio56ms, conservative upper60ms, not <50ms. Separately fullpart7
+Studio edit RAF294/310=0.9483870967741935 fails >=0.95. Functional protocol
+PASS does not evaluate that standalone budget. Native hardware/compact ACK
+and SwiftShader/legacy ACK/traceON are different conditions. Finish benign
+Windows supervisor preflight, prospectively authorize one bounded diagnostic,
+identify a source cause, implement a measured fix, and rerun unchanged quiet
+workloads. Do not drop cold edits, round fractions, reduce scientific scope,
+relax recovery/freshness, or treat diagnostic timing as acceptance. Minimum
+device and available presented-frame evidence remain separate requirements.
+
+P1 User-requested automatic ancestry/percentages (inherited research scope):
+current classifier and source extraction/QC do not validate mixture fractions.
+The actual fixed seal is rejected: modern SGDP-America10TRAIN/9CAL/1TEST,
+minimum TEST3. No fitting/CAL/TEST is approved by source-QC closure. First run
+the already-reviewed bounded local nested-metadata interpretation only after
+the resource hold is released and scoped authority is explicitly established.
+Then design a separately versioned, predeclared public donor universe with
+permission/build/allele/calling/alias/relatedness checks. New source intake,
+full matrix/pair QC and independent closure must precede a new cohort seal;
+TRAIN-only fitting/LD precedes CAL; TEST stays sealed until CAL passes. Never
+move CAL donors or choose a seed/subset because it produces desired TEST size.
+No ancestry-percent UI claim before the scientific gate actually succeeds.
+
+P1 AC35 / Gate5 / live providers: fixtures establish adapter behavior, not
+successful real AF3 GPU inference. A deployment/endpoint, credentials, supported
+entity/model/version/licensing/quotas and user-authorized input are external
+dependencies. Source-only adapter/run/export/import/security reviews can run
+now, but cannot replace real configured job reconciliation/result provenance.
+Do not purchase infrastructure, transmit personal sequences or invent a free
+prediction API. Broad UCSC support is a versioned capability catalog, not a
+claim that every hub/schema/assay works. Inventory declared supported families
+against actual adapters and real-provider contract evidence; unsupported states
+may be intentional, not implementation defects.
+
+P1 Section12.3: >=8 real users spanning novice/conventional users, >=90% unaided
+core completion, zero wrong-locus/wrong-strand commits/lost drafts, median
+ease>=5/7 and source/sample/freshness/prediction comprehension remain unproved.
+The pilot kit is preparation. Recruitment/consent/scheduling require external
+coordination; agents cannot serve as participants. Include switch task and
+experienced-user continuation in Studio. Tutorial allowance must be recorded
+consistently rather than coaching users until metrics pass.
+
+P1 LAY06/10, AC30/35 and inherited A24: native OS IME candidate-window, physical
+touch/stylus and assistive-technology checks remain unproved. Automated
+composition, keyboard events and desktop screenshots are useful but narrower.
+Prepare platform/task/checklist coverage now; actual device/user execution
+requires those environments. Failures should feed normal fixes and reruns.
+
+P2 AC43: finite mixed40, paced20-minute80-cycle, mounted96-entry eviction and
+subscription return evidence exist. They do not prove all-day heap behavior or
+all resource classes. First map the stated bounded AC43 requirement to actual
+current census resource reports; only schedule additional tests for uncovered
+resource classes/workloads. Do not automatically turn 'long session' into an
+invented arbitrary-duration release gate or falsely claim finite samples prove
+no leaks. Inherited dense fixture explicitly includes100,000 source features,
+three expanded layers and1,000 project annotations; five-motif400gene/2000signal
+100kb timing fixture is NOT interchangeable. Map and exercise inherited dense
+scope on declared hardware if not already evidenced.
+
+P2 Inherited scope and delivery artifacts: v4 explicitly supplements v2/v3.
+inherited-v3-acceptance-current.txt covers A01-26 but is not a complete v2
+research/adapter/deliverable map. Independently enumerate v2 research module
+requirements (seeded generator, simulator/model/baselines/sweeps, pinned setup,
+formulations, measured results, figures/CSV/limitations and web handoffs) and
+compare actual problems packages/artifacts. Explicitly distinguish optional
+'later adapters/methods' from current requirements. This is an immediate,
+parallelizable acceptance-audit gap, NOT a confirmed missing engine or result.
+
+P2 Tutorial addition: current source contains skill/goals/presentation setup;
+latest tutorial/ExactTools keyboard fixes require matching-build browser proof.
+Avoid adding more onboarding modes before verifying that chosen settings are
+local, reversible, preserve drafts and never silently select scientific inputs.
+Real usability outcomes remain separate from two-layout interaction tests.
+
+Safe parallel work now (during census + CRC resource hold)
+1. Census owner ONLY: monitor SAME live23633 and audit it when terminal.
+2. UI reviewer: source-only semantic/accessibility/tutorial task audit and
+   review of exact new two-layout assertions. Own no App edits concurrently
+   with another implementation agent; report concrete defects first.
+3. Scientific reviewer: source-only expansion protocol/alias/build/caller-QC
+   design, or bounded tool review. No interpretation/data scan/fit execution.
+4. Independent coverage reviewer: v2 research/dense-fixture/capability inventory
+   and evidence-gap map. Read small existing docs; no large outputs/profiles.
+With four total concurrency slots including root, choose two reviewers plus
+census owner; queue other reviews or finish/reuse a slot, do not oversubscribe.
+
+Post-hold scheduling
+Use one execution lane for builds/browser/benchmarks/heavy scientific or data
+jobs; source-only reviewers continue alongside. First close exact functional
+report/audit gaps. Share one matching frozen build for focused new-source
+checks where scientific/runtime identity permits, not separate stale builds.
+Run performance capture with no competing benchmark/build/science job. Local
+metadata interpretation is short/bounded but should still wait for the agreed
+hold; expanded scientific QC must not overlap latency measurements. Real-user
+pilot can be organized independently and later use a frozen verified release;
+live AF3 can run on independent hardware only after scope/configuration and
+without contaminating local timing/network measurements. Multiple web contexts
+or laptop-heavy scientific tasks are not resource-independent merely because
+different agents own them.
+
+High-impact newly confirmed implementation omission
+None established by this source-only review. Known keyboard defects already
+have fixes; their missing proof is explicitly listed. Do not manufacture a new
+bug from an old baseline statement or a stale chronological matrix paragraph.
+The strongest newly actionable audit gap is complete inherited-v2/dense-fixture
+traceability; it may uncover required missing work after actual package review.
+
+Authority / sources inspected
+specs/v4/biolens-automation-and-layout-spec-v4.txt (esp11-12)
+specs/spec2.txt (evidence, performance, research/delivery scope)
+problems/v4/acceptance-matrix-current.txt
+problems/v4/inherited-v3-acceptance-current.txt
+problems/v4/full-fb65e12-proxy-budget-checkpoint.txt
+problems/v4/exact-tools-keyboard-root-review-20261018.txt
+problems/v4/mixed-resource-recovery-coverage.txt
+problems/v4/live-resource-validation-plan.txt (includes executed follow-up)
+problems/v4/ancestry-mixture/cohort-shortage-actual-root-checkpoint-20261018.txt
+problems/v4/ancestry-mixture/local-metadata-interpretation-source-review.txt
+Git log/status: four user-modified PNGs and unrelated untracked research/
+diagnostic files preserved. No 'git add', commit, test or external mutation.
