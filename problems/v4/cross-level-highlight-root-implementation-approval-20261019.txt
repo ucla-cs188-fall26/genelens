@@ -1,0 +1,36 @@
+Root implementation decisions, 2026-10-19; source work approved, acceptance OPEN.
+Reviewed full gesture design, UI decision, actual SceneInteraction/GenomeScene,
+ReferenceHighlightSurface, broad-highlight helpers and App durable action caller.
+
+Explicit user workflow: hold primary highlight, use secondary-button camera/pan
+and wheel, cross genomic LOD while retaining original snapped biological anchor.
+Implement through the existing always-mounted SceneInteraction gesture owner.
+Broad meshes expose passive pick descriptors; remove their independent capture/
+gesture lifetime only when the unified owner covers actual producers. No parallel
+gesture store, OrbitControls primary contention or fabricated reference context.
+
+Ready compatible primary release preserves existing immediate exactly-one action.
+If compatible atlasB navigation is still pending, freeze original anchor + final
+endpoint into clearly UNSAVED preview, release capture, show waiting/not saved and
+Cancel. When ready require explicit Save highlight; navigation completion never
+submits. Save freshly validates source/domain/actor/workspace/permission/interval
+and dispatches once. Failure settles visibly with reason/cancel/restart; no hidden
+retry, indefinite loading, wrong-source fallback or silent lost drag. Preserve
+current separate local selection vs durable reference-highlight callback contracts.
+
+Secondary vertical motion pans camera plane only, not the biological anchor.
+Wheel targets captured/hovered chromosome, not unrelated selected chromosome.
+Reproject endpoint only after committed camera/view/LOD changes; initial anchor
+never re-picked. Custom origin conversion once, real extents, explicit domain,
+stable project revision/reference contig. True actor/workspace/project replacement
+or tool/Escape/blur cancels with specific message; captured referenceB navigation
+toB may remain compatible, unrelatedC may not. Keep existing touch pinch drain.
+
+Reuse canonical App actor/workspace/navigation/committed-context refs via explicit
+readers where necessary, not a shadow owner store. No stale rendered callback may
+publish into a newer owner. Do not read later hook refs at factory construction.
+Mounted controller plus actual App/model handoff tests and both-layout native
+realAPI input cases required; payload/count/source/DNA assertions, not preview-only
+proof. All authored cases UNRUN until root frees serialized runtime lane39009.
+Minimal broken reference-callback repair freezes/reviews first; then implement
+this integrated workflow in a separate source batch. No commits or runtime runs.

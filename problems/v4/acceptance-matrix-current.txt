@@ -5,6 +5,24 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Newest source throughfab3c51 is pushed: inline annotation completion preserves
+newer/ABA labels and suppresses obsolete errors (six authored Node cases); reference
+pinch/atlas catches retain current errors but ignore old actor/workspace/navigation/
+replay failures (two authored Node cases). All UNRUN. Full App index/worktree parity
+was checked before the latter commit. Last full executed Node/build remains e5e2fb3.
+Original partition23 TERMINAL1:0PASS/46FAIL/0skip/flaky; all46 retained contexts hit
+the malformed-session boot barrier, so intended tool-parity assertions were not
+reached. Recorded owned/listener cleanup zero. Same39009 advanced to partition24
+pid40268/cases19/files5, confirmed live. All26/final independent audit still pending.
+New confirmed open gaps: sequence-reference highlight callback lacks the canonical
+context required by App validator; broad highlight cannot yet retain drag through
+right-button camera/wheel/LOD. Repair/design work is ongoing, not accepted behavior.
+Unsolicited live GET/sync/error heads can expose unsaved resolution flags and retire
+recovery too early. Bounded writer-owned descriptor/read-through implementation is
+approved first slice; routes/socket not yet integrated, no runtime evidence. No
+full-head cache or new mutation store approved. Scientific/native/hardware/human
+and original full-refactor acceptance gates remain intact and incomplete.
+
 Source checkpoint192576c is pushed: planned full-refactor stages1-7 are source
 authored with compatibility exports/retained assembly owners intact. Independent
 source review is not integrated acceptance. ACK-prefix repair captures detached
