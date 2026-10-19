@@ -1,0 +1,26 @@
+Original frozen native capture interaction30-57e416b-v1
+Runtime57e416b97c732f348a56c3b59af0d4e2135b8c21.
+Launcher44518 TERMINAL1:28PASS2FAIL,6.4minutes, zero retries.
+Cleanup remainingPortListeners0; environment restored. Do not restart capture.
+Both failures are transition-intents line73, LAST Open feature sequence click:
+enabled inspector button is covered by Exact tools output/disabled control.
+First unforced gene-control click and subsequent source/retained-inspector checks
+now succeeded; final copy creation remains UNREACHED, not accepted.
+
+Strict audit TERMINAL1 with integrityPASS,2090source17dist pins,30exactoriginal
+identities and all trace CRCs PASS; functionalPassedfalse. Original caps retained.
+Audit: D:/BioLens-Verification-Archive/audits/interaction30-57e416b-v1/audit.json
+SHA256 B42841858556C19ECAE4BE4BA81F1BECC4278FBB733222AEEEB314424D20AC97
+ReportSHA256 57720db9f1d25ee811d274827931886837f29310cfa52b0e5979e93684a238ff
+Accounted read665965598bytes, expanded264019551bytes,3377entries.
+
+Successor popup provenance and owned2Ddrag source reviewed by root. Focused actual
+mounted controller/SVG-to-command/model plus existing gene/hover/layout tests:
+29PASS0FAIL0skip/cancel/todo429.1444ms. Command:
+node --test tests/scene-popup-projection-lifetime.test.js
+ tests/custom-chromosome-layout.test.js tests/scene-hover-ownership.test.js
+ tests/sequence-tracks-drag-ownership.test.js tests/sequence-tracks-gene-hit-target.test.js
+This is not native rendering/pointer proof. Popup/drag changes have not yet had
+full integrated Node/build/native verification. Nonoccluding panels repair and
+new both-layout narrow/desktop native cases remain source work in progress.
+Full v4, inherited research, human, hardware and scientific gates remain OPEN.

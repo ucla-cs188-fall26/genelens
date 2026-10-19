@@ -1,0 +1,19 @@
+Root reviewed entire supervisor/caller/acquisition sources and all three new
+test sources. No actual metadata acquisition or no-network process probe yet.
+
+Actual caller-body injected tests:3PASS0FAIL0skip/cancel/todo70.9956ms.
+Initial PowerShell offline verifier failed in fake fixture accounting:
+Measure-Object could not resolve bytes on fake hashtable records. Production
+reads JSON into PSCustomObject records. Root faithfully changed fake artifact
+records to PSCustomObject, retaining every assertion and production verifier.
+Initial failure is retained in execution output, not counted as a pass.
+Subsequent BOTH offline PowerShell scripts TERMINAL0:
+supervise-technical-crosswalk.offline.test.ps1
+supervise-technical-crosswalk.inventory.offline.test.ps1
+They cover only injected validator/cleanup/environment/inventory contracts.
+
+Real Windows successful-child and timeout-cleanup probes remain UNRUN. No outer
+process-lifecycle certification, network GO, donor/eligibility adjudication,
+genotypes, cohort expansion, calibrated model or ancestry percentage acceptance.
+Archive/caller/inspector exact source commit pins and separately reviewed prepared
+plan remain necessary before each explicit real probe or acquisition stage.

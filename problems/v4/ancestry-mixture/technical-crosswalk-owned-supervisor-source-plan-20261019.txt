@@ -1,0 +1,77 @@
+PROPOSAL ONLY: no implementation/execution/network GO or scientific authority
+
+Task-specific files proposed:
+1 explicit Node caller .mjs importing only archived acquisition runner, requiring
+   exact --metadata-root-go; missing/unknown flags exit before network. It never
+   invokes the inspector. Its source pins identify the executed archived paths.
+2 PowerShell supervisor (no generic launcher framework), mandatory explicit
+   choice of PrepareOnly or Prepared; no default action or launch.
+   Root supplies exact40hex committed repository revision, canonical Node exe,
+   root-reviewed exact3 source lengths/SHA256 and supervisor own immutable pin.
+
+Archived sources EXACTLY these three committed modules:
+problems/v4/ancestry-mixture/acquire-technical-crosswalk.mjs
+problems/v4/ancestry-mixture/inspect-technical-crosswalk.mjs
+problems/v4/ancestry-mixture/run-technical-crosswalk-acquisition.mjs (new caller)
+Root must first commit/review the caller; no changing-worktree source may execute.
+PrepareOnly creates fresh fixed D:\BioLens-Verification-Archive\technical-crosswalk-supervision-v1
+after canonical ancestor/no-junction checks; EEXIST fatal. Hidden git archive
+exports only exact paths from supplied commit, no network. .NET ZIP inspection
+requires exact3 regular files, no duplicate/traversal/symlink entries, only their
+known parent-directory entries, compressed archive<=256KiB, each source<=64KiB,
+combined extracted<=192KiB. Exclusive extraction into new leaf, precharge writes.
+Verify exact raw file bytes/digests against root pins, emit Prepared manifest
+including commit, caller/Node identity, archive/source pins and all fixed budgets.
+PrepareOnly does not start Node or create the inner acquisition capture.
+
+Separate explicit PreparedGO consumes that SAME frozen manifest+exact supplied
+manifestSHA, rechecks archive/source/Node/supervisor pins and fresh-inner-leaf
+absence. It does not re-export/rebuild a different snapshot. Executed caller path
+must be archived caller; working directory archived root. Node child launched
+via System.Diagnostics.ProcessStartInfo UseShellExecute=false,CreateNoWindow=true,
+redirect stdout/stderr. No shell/child wrapper and no environment credential
+injection. Node imports only built-ins plus exact archived runner/inspector;
+source audit forbids child_process/dynamic external dependencies. The Node caller
+is the sole network-capable child, never a mutable worktree import.
+
+Outer timeout30s measured from actual child launch with Stopwatch, independent
+of inner20s fetch/body timer. Poll asynchronously/boundedly while draining both
+streams. Each log<=64KiB encodedUTF8 including partial output; overflow is owned
+failure, not silent truncation/success. Streaming should use bounded read buffers
+and precharge output allowance. No unbounded ReadToEnd/line buffering. Retain
+terminal result or timeout/log-failure and all original logs, never retry/restart.
+
+Capture exact Process object/PID/StartTimeUTC at launch; bounded Win32_Process
+query records parent PID==supervisorPID, executable canonicalNodePath, creation
+time and actual commandline. Initial commandline must equal one of the two
+explicit Windows CreateProcess quoted/unquoted executable spellings + exact
+quoted archivedcaller + fixedflag, not loose substring. Store initial rawstring.
+Before Kill(), requery THIS PID and require same creationtime,parent,exepath,
+rawcommandline, same Process object identity and original StartTime. If mismatch
+do not kill an unproven process; retain cleanup-uncertain failure and stop. Never
+Stop-Process by name, broad taskkill or inferred PID arithmetic. Exact owned
+Process.Kill then bounded WaitForExit and terminal metadata; timeout is FAILED,
+not evidence mutation cancelled. Runtime direct-child census must show no extra
+children; unexpected descendants are failure/cleanup uncertainty, not clean pass.
+Root must review exact Windows commandline/starttime querying before actual GO.
+
+Rehash archive/extracted3 and Node/supervisor pins after terminal cleanup; changed
+identity invalidates result. Verify inner artifacts/failure manifests boundedly,
+source-pins must equal executed archivedsource rawpins. Inner output status is
+UNREVIEWED only: separate root exactpin/header review and inspection GO still
+required. No automatic actual inspector, candidate grouping or authority upgrade.
+
+Storage contract: inner4MiB existing acquisition aggregate, PLUS outer1MiB
+supervision allowance; combined maximum5MiB, explicitly not unbounded. Outer
+archive256KiB +extracted192KiB +stdout/stderr128KiB +all receipts/plans/pins128KiB
++failure/cleanup32KiB =736KiB, remaining288KiB reserve. Every attempted write
+precharged before open/write/sync/close, including partial failures. No capture
+overwrite, recursive cleanup or source dataset read/upload. Logs may contain
+metadata errors only; no genotype, kinship, cohort/model or permissions decisions.
+
+Offline tests proposed: PrepareOnly zeroNode/network; wrong/missingcommit/pins,
+path/junction/existingcapture/archive entry/caps rejection; exactPreparedGO pins;
+fake process timeout identity unchanged vsPIDreuse/wrongparent/commandline/exe;
+stdout/stderr overflow; post-source mutation and partial-write output accounting;
+terminal cleanup uncertainty retained. Fakes never launch real processes/network.
+No source implementation or tests executed under this proposal.

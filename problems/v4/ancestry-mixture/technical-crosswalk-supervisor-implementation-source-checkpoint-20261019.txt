@@ -1,0 +1,101 @@
+SOURCE FREEZE, no actual acquisition GO / runtime / network / commit
+
+New caller run-technical-crosswalk-acquisition.mjs requires exact single flag
+--metadata-root-go; other argv exits before invoking acquisition. Builtin-only
+archived module imports; actual inspector never invoked. Two actual caller-body
+fake tests authored in run-technical-crosswalk-acquisition.test.mjs, UNRUN.
+
+Task-specific supervise-technical-crosswalk.ps1 requires explicit PrepareOnly
+or Prepared. Root supplies40hex commit,3source length/SHA pins, own supervisor
+SHA, canonicalNode/Git paths, and Prepared requires exact preparedplanSHA.
+Fresh fixed capture and same immutable prepared archive; stdout archive captured
+in bounded256KiB memory BEFORE disk write (never unbounded git --output file).
+ZIP validation checks exact3 regular files/path/caps/unique entries before source
+write. Source pin lengths/digests verified before/after; archive/supervisor raw
+pins and Node path/bytes/mtime/version rechecked. Node binary hash is NOT performed
+and binary read budget=0; version metadata is not cryptographic binary attestation.
+Root may require separately pinned executable hash before any actual GO.
+
+ProcessStartInfo hidden, UseShellExecutefalse; bounded raw streams,30s Stopwatch,
+exact Process PID/startUTC plus observed CIM creation/parent/exe/commandline before
+any Kill. No broadkill/restart. Unexpected identity/descendants retain failure and
+cleanup uncertainty; only proven original child may be killed. Already-terminal
+fast child without CIM is recorded as terminal, never a basis for timeout kill.
+Local IO/cancellation not physically time-certified. No automatic deletion.
+
+Combined prospective storage<=5MiB: inner4MiB+outer1MiB; output writes precharge
+requested bytes including partial failures. Outer failure reserves32KiB encoded
+record; artifact/ZIP/read bounds explicit. Source extraction192KiB, archive256KiB,
+child stdout/stderr64KiB each. Inner successful output separately bounded/hash
+verified, exact archived runner/inspector pins compared to recorded inner pins,
+status staysUNREVIEWED. No eligibility/permission/genotype/cohort/model changes.
+
+Offline PS test loads ONLY pure production validator functions through AST;
+fake pins, duplicate/traversal/nonregular/oversize ZIP and exact child ownership
+fields checked. No actual process/Git/Node/network acquisition tests are claimed.
+Root commands for separate serialized offline execution:
+node --test problems/v4/ancestry-mixture/run-technical-crosswalk-acquisition.test.mjs
+powershell -NoProfile -File problems/v4/ancestry-mixture/supervise-technical-crosswalk.offline.test.ps1
+All authored cases UNRUN. A real supervised benign subprocess preflight and
+Windows identity/cleanup proof remain necessary before acquisition GO; source
+validation tests alone do not certify process lifecycle. Controlled parent-path
+TOCTOU limitations from approved proposal still apply.
+
+Root-approved hardening implementation addendum — SOURCE FROZEN / UNRUN
+Refactor owner changed only this checkpoint plus supervisor/caller/offline tests.
+Production runtime/e2e, existing browser snapshots and unrelated files untouched.
+
+Run-Owned now attempts exact-proven-child cleanup also after stream/CIM exceptions,
+using the same initial identity and fresh Observe/Assert-SameChild before Kill.
+Absent initial proof or a changed/unqueryable identity remains cleanup-uncertain;
+no broad kill, descendants kill, fabricated terminal result or automatic retry.
+Child-only environment removes NODE_OPTIONS/NODE_PATH and Node/OpenSSL TLS/proxy
+injection settings, never logs values or mutates the supervisor environment.
+
+Prepared recomputes exact bounded six-file base inventory and all actual read
+lengths, rejects extra/missing/reparse entries/directories and verifies original
+prepare accounting against retained archive/stderr/source bytes. Legitimate
+ownership probe files are the only allowed additions and must have passed,
+same-plan receipts and exact log hashes/lengths. Fixed inner/outer/combined caps
+are explicitly checked; no manifest counter alone authorizes more storage.
+Verify-Inner requires exactly five distinct manifested pre-completion artifacts,
+all raw hashes/actual lengths, network/read/write totals, fixed deadline and
+unreviewed flags. Index/proposal/header/ref/immutable commit/URL are mutually
+bound; original two archived observational source pins still match exact bytes.
+This is provenance verification, not donor/permission/eligibility authority.
+
+Two explicit separate modes ProbeComplete / ProbeTimeout execute the SAME
+archived caller and Run-Owned path without ever calling acquisition. Complete
+probe waits2s with3s supervisor allowance; timeout probe waits3s with2s allowance.
+Each gets fresh one-use PROBE-kind START/RESULT and bounded stdout/stderr logs.
+Both passed same-plan probe receipts are now required before Prepared acquisition;
+neither is network GO and neither creates the inner acquisition leaf. Postprobe
+source/archive/supervisor/Node metadata are rechecked. Binary hashing still NOT
+claimed. Actual benign probes remain UNRUN and require root's serialized authority.
+
+Offline source tests now cover child-only environment, proven/unproven/changed
+fake cleanup identities, exact inner manifest/raw accounting and proposal digest,
+plus NEW supervise-technical-crosswalk.inventory.offline.test.ps1 validates exact
+prepared inventory, actual read lengths, extra/missing/reparse/oversize failures.
+Caller tests add both probe branches with injected immediate timers and assert
+zero acquisition calls. No real process/network/dataset fixture is executed.
+
+Root recommendations (all author-UNRUN):
+node --test problems/v4/ancestry-mixture/run-technical-crosswalk-acquisition.test.mjs
+powershell -NoProfile -File problems/v4/ancestry-mixture/supervise-technical-crosswalk.offline.test.ps1
+powershell -NoProfile -File problems/v4/ancestry-mixture/supervise-technical-crosswalk.inventory.offline.test.ps1
+After independent source review/commit and explicit authority, prepare immutable
+three-source closure; run BOTH benign probes separately and inspect actual Windows
+start/CIM/raw-command/cleanup receipts before considering separate acquisition GO.
+
+Broader full-refactor assessment remains unchanged: original stages1–7 canonical
+ownership migration is source-authored; this hardening repairs a newly introduced
+tooling lifecycle, not justification for more App/renderer extraction. Current
+native/full integration/scientific acceptance is not established by source edits.
+
+Preparation clarification: PrepareOnly DOES launch the exact owned Git archive
+process through Run-Owned; it launches no Node acquisition and no network stage.
+Probe allowances include initial CIM/stream setup: complete child2s under3s outer
+allowance, timeout child3s under2s outer allowance. Slow-host probe failures are
+retained, never automatically retried or normalized. Extraction now uses explicit
+$entryStream rather than PowerShell's automatic $input variable.
