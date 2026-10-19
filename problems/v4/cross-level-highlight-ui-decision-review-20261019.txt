@@ -1,0 +1,53 @@
+Cross-level highlight interaction decision review — 2026-10-19
+SOURCE DESIGN RECOMMENDATION ONLY; root approval/implementation/tests pending.
+No execution, production edits or commits. Existing user all-level simultaneous
+left highlight + right camera/wheel requirement remains OPEN, not fulfilled here.
+
+Critical authority fact
+App onReferenceHighlight calls action('annotation',prepareBroadHighlight(...)).
+Finalization is a durable annotation request, not merely a local selection. Thus
+retaining a drag through navigation must not silently queue a future mutation.
+
+Recommended finite release contract
+- Compatible, ready source at primary release: preserve current direct-release
+  behavior, exactly one deliberate annotation action, same original anchor.
+- Compatible atlas B -> pending browse B at release: retain original anchor and
+  final endpoint in UNSAVED pending preview; release pointer/camera capture.
+  Clearly say waiting for B navigation, highlight not saved, with Cancel.
+- When B becomes ready, show explicit Save highlight + Cancel. Save revalidates
+  actor/workspace/domain/source/permission/interval and dispatches once. Navigation
+  completion alone NEVER submits. No automatic retry of a failed annotation.
+- Navigation failure or incompatible C/source: settle waiting with specific reason
+  and cancel/restart affordance. Do not retain an indefinite spinner or reinterpret
+  B coordinates in A/C. Preserve the unsaved interval description until deliberate
+  cancel/restart where compatible with security/owner retirement.
+- Escape/tool/source-edit/actor/workspace invalidation cancels with clear scoped
+  explanation; no durable annotation was saved. Stale completion cannot revive it.
+
+Camera semantics
+Canonical primary gesture retains initial biological anchor through camera and
+LOD changes. Secondary vertical motion is camera-plane pan, not a change in the
+anchor's base/contig. Horizontal genomic pan only where defined by that surface.
+Wheel uses captured/hovered chromosome, not unrelated selected chromosome. Reproject
+only endpoint from retained lastPointer after camera/LOD commits. Preserve touch
+pinch cancel/drain policy; do not convert canceled contacts into annotations.
+
+Verification additions to existing plan, all pending
+Real annotation payload and count must be asserted, not just selected interval.
+Hold compatible B navigation through primary release; verify zero annotation
+before AND after browse ACK until explicit Save; then one original B interval.
+Cancel before ACK/after readiness; release after navigation failure; unrelated C
+transition; source edit/account/workspace changes; no stale revival or wrong DNA.
+Ready direct release still commits once without extra confirmation. Both layouts,
+all levels, right-button pan/wheel while left held, source identity/nonzero custom
+origin, pointer release/Escape/lost capture and existing touch semantics remain.
+Native tests must use actual input/real API routes with artifacts outputPath; no
+new weakened deadlines, performance thresholds or acceptance substitutions.
+
+Durable-read design interaction
+The separate bounded read-through design now explicitly settles unavailable503
+and preserves draft/journal with same-target GET-only retry. A pending highlight
+must similarly distinguish reference navigation/read failure from authorization
+or successful save; it cannot force a save or silently navigate elsewhere to
+make the operation possible. Existing read budgets/resource choices still need
+root approval and are not approved by this UI recommendation.

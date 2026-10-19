@@ -16,3 +16,9 @@ At this observation the report exists but no partition23 ownership-cleanup
 receipt exists yet; the original39009 handle remains nonterminal. Do not infer
 cleanup/launcher status from report presence. Remaining original partitions and
 final exact572-case/traceCRC/pin/cleanup audit are outstanding.
+
+Later same-handle observation: partition23 TERMINAL exit1 launchedTrue; original
+launcher proceeded to partition24 pid40268/cases19/files5 and live samples3.
+Recorded partition23 receipt:phase browser/partition23/launchedtrue/exit1,
+remainingOwned empty/remainingPortListeners0. This supersedes above initial
+receipt-unavailable observation, but does not replace independent terminal audit.
