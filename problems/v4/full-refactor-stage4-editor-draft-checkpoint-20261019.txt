@@ -1,0 +1,46 @@
+Stage 4 canonical editor draft boundary — SOURCE FREEZE, verification pending
+
+Scope
+src/workspace-editor-controller.js owns three separately positioned lifecycle
+hooks and the paired editDNA/applyEdit command factory. App calls the hooks in
+their original slots rather than combining or moving them across intervening
+effects/layout work. The factory is fresh per render at the old editDNA slot.
+
+Ownership/temporal contract
+- useAcknowledgedEditorDraft retains the early passive effect, exact operation
+  ACK cleanup, functional newer-draft protection and original four dependencies.
+- useEditorDraftAcceptance retains the single useRef, layout commit publication,
+  layout unmount clear, original memo key and captured origin. Its returned ref
+  is that same canonical ref, not mirrored state or a latest-context proxy.
+- Earlier navigation/recovery readers remain lazy closures, never evaluated by
+  initialization before this hook. Publisher/context/state still belong to App.
+- useAutomaticDraftContext retains its later layout position, exact six original
+  dependencies, project/draft/reference selection and reconcile ordering.
+- editDNA/applyEdit bodies, action authority, recovery owner retry policy,
+  operation ID, expected sequence guards and manual render input remain unchanged.
+- No eager callsites require editDNA/applyEdit before the original editDNA slot.
+
+Authored production tests (NOT EXECUTED by implementation agent)
+tests/workspace-editor-controller.test.js: six cases, including actual mounted
+hooks with layout/cleanup, suspended replay vs committed acceptance, exact ACK
+functional updates, context-before-reconcile and actual command factory guards.
+Five source-boundary migrations preserve their prior assertions/order checks:
+workspace-navigation-factory, workspace-navigation-lifecycles,
+workspace-resume-hook, workspace-science-factory,
+workspace-scientific-playback-boundaries (all tests/*.test.js).
+
+Suggested root verification
+Run the new six cases and those five migrated files, plus existing
+editor-draft-publication, auth-gate-draft-retention, acknowledged-local-draft,
+workspace-auth-transitions, workspace-creation-factory, workspace-recovery-hook
+and workspace-transport tests using their actual repository filenames. Then full
+Node/build and immutable browser acceptance when root releases the runtime lane.
+No test/build/browser/server/network/process/scientific execution or commit was
+performed for this slice. Other agents' gene changes and user PNGs are untouched.
+
+Remaining complete-refactor scope
+Still open: annotation/selection/version/conflict controllers; bootstrap/socket
+lifecycle; remaining dock/lens/scene assembly ownership; workspace/event/import
+server domains and canonical persistence/broadcast/shutdown lifecycle; consumer
+migration/facade review; integrated Node/build/frozen browser/artifact/resource,
+scientific and usability gates. This slice does not complete the full refactor.

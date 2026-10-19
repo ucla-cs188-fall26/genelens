@@ -23,18 +23,17 @@ import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
 import {createWorkspaceScience} from './workspace-science.js';
+import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext,createWorkspaceDraftCommands} from './workspace-editor-controller.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
-import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {createAutomaticPublisher,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
 import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
 import {selectedPrimerTracks} from '../shared/primer-pair-selection.js';
 import RunSnapshotInspection from './RunSnapshotInspection.jsx';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
-import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
@@ -322,13 +321,7 @@ export default function App() {
   const readOnlyProject = authPhase!=='verified'||!!navigationPreview||viewerProject;
   const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
-  useEffect(()=>{
-    if(!localDraft)return;
-    const acknowledged=localDraft.owner!==work?.id?null:acknowledgedLocalDraft(localDraft,work);
-    if(acknowledged!==null)return;
-    recordDiagnosticTrigger(globalThis.window,'ack-draft-clear');
-    setLocalDraft(previous=>previous===localDraft?acknowledged:previous?.owner!==work?.id?null:acknowledgedLocalDraft(previous,work));
-  },[work?.id,work?.state.sequence,work?.state.sequenceRevision?.id,localDraft]);
+  useAcknowledgedEditorDraft({localDraft,work,setLocalDraft});
   useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
   useEffect(()=>{
     const epoch=++searchEpoch.current;
@@ -510,13 +503,7 @@ export default function App() {
   const compatibleTranscript = work && !draftPending && historyIndex === null && automaticResult?.owner === work.id && transcriptSource?.domain === 'project' && transcriptSource.sequence === work.state.sequence && transcriptSource.revision === (work.state.sequenceRevision?.id || 'initial') && transcriptSource.start === work.state.start && transcriptSource.genome === work.state.genome && transcriptSource.chrom === work.state.chrom ? automaticResult.transcript : null;
   const evidenceProjection=useMemo(()=>({sourceData,state,historyIndex,draftPending,workspaceId:work?.id,analyses:sceneState.analyses,evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent}),[sourceData,state,historyIndex,draftPending,work?.id,sceneState.analyses,evidence.tracks,evidence.hasIntent]);
   const [readAutomaticProjection]=useState(()=>createAutomaticProjectionReader(automaticPublisher));
-  const committedDraftAcceptance=useRef(null);
-  useLayoutEffect(()=>{committedDraftAcceptance.current={origin:editorDraftOrigin(work),historyIndex};},[work,historyIndex]);
-  useLayoutEffect(()=>()=>{committedDraftAcceptance.current=null;},[]);
-  const onEditorDraft=useMemo(()=>{
-    const origin=editorDraftOrigin(work);
-    return draft=>acceptEditorDraft({origin,committed:committedDraftAcceptance.current,currentWork:workRef.current,draft,publisher:automaticPublisher,setDraft:setLocalDraft});
-  },[work?.id,work?.state.genome,work?.state.chrom,work?.state.start,automaticPublisher]);
+  const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance({work,historyIndex,workRef,automaticPublisher,setLocalDraft});
   const automaticData=useMemo(()=>readAutomaticProjection(evidenceProjection,automaticResult),[evidenceProjection,automaticResult,readAutomaticProjection]);
   const data=useMemo(()=>{
     const tracks=selectedPrimerTracks(primerPairSelection,automaticResult,{publisher:automaticPublisher,workspaceId:work?.id,historyIndex,draftPending});
@@ -525,11 +512,7 @@ export default function App() {
   const browsingOutsideProject = historyIndex === null && state.genome !== 'custom' &&
     (!state.sequence.length || shownView.center < state.start ||
       shownView.center >= state.start + state.sequence.length);
-  useLayoutEffect(()=>{
-    const expected=browsingOutsideProject?sourceData:draftPending?{...work.state,sequence:localDraft.sequence,sequenceRevision:localDraft.sequenceRevision}:work?.state;
-    automaticPublicationContext.current={owner:work?.id,historyIndex,domain:browsingOutsideProject?'reference':'project',sequence:expected?.sequence,genome:expected?.genome,chrom:expected?.chrom,start:expected?.start,revision:browsingOutsideProject?'initial':expected?.sequenceRevision?.id||'initial',sourceVersion:expected?declaredSourceVersion(expected):null};
-    automaticPublisher.reconcileContext();
-  },[work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft]);
+  useAutomaticDraftContext({work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft,automaticPublicationContext,automaticPublisher});
   const canOpenStream = historyIndex===null && !!stream && stream.genome===state.genome && stream.chrom===state.chrom && shownView.center>=stream.start && shownView.center<stream.end;
   const visibleReference=canOpenStream?referenceExcerpt(stream,shownView):null;
   const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
@@ -691,13 +674,7 @@ export default function App() {
     try { await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true); setBookmarkName(""); setNotice("Named version saved."); } catch {}
   }
   function selectNamedVersion(revision) {setPlaying(false);setHistoryIndex(revision);}
-  function editDNA(payload, { expectedSequence, operationId, retry = false }) {
-    if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
-    if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
-    if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
-    if(retry&&recoveryRetry.current?.workspaceId===work.id&&recoveryRetry.current.userId===user?.id&&!['permanent','conflict'].includes(recoveryRetry.current.controller.state().status))recoveryRetry.current.controller.start({status:'saved'});
-    return action("edit", payload, false, null, operationId);
-  }
+  const {editDNA,applyEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail});
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
@@ -785,17 +762,6 @@ export default function App() {
     } finally {
       if(epoch===searchEpoch.current)setSearching(false);
     }
-  }
-  async function applyEdit(mode) {
-    if (state.selection?.kind === "interval-set") return fail("Choose one contiguous interval before editing DNA.");
-    try {
-      await action("edit", {
-        start: range.start,
-        end: mode === "insert" ? range.start : range.end,
-        sequence: mode === "delete" ? "" : editSequence.replace(/\s/g, ""),
-      });
-      setNotice("Sequence edit saved to version history.");
-    } catch {}
   }
   async function annotate(p) {
     try {

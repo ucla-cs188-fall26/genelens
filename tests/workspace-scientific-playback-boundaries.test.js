@@ -82,7 +82,7 @@ test('App scientific callbacks retain live workspace guard, original sequencing 
 });
 
 test('App playback/bookmark callbacks retain write order and original head/history ownership',async()=>{
- const start=app.indexOf('  async function saveNamedVersion()'),end=app.indexOf('  function editDNA(',start),body=app.slice(start,end),calls=[];
+ const start=app.indexOf('  async function saveNamedVersion()'),end=app.indexOf('  const {editDNA,applyEdit}=',start),body=app.slice(start,end),calls=[];
  const environment={bookmarkName:'  Named  ',historyIndex:3,work:{revision:9},action:async(...args)=>calls.push(['action',...args]),setBookmarkName:name=>calls.push(['name',name]),setNotice:notice=>calls.push(['notice',notice]),setPlaying:value=>calls.push(['playing',value]),setHistoryIndex:value=>calls.push(['history',value])};
  const handlers=Function(...Object.keys(environment),`${body};return {saveNamedVersion,selectNamedVersion};`)(...Object.values(environment));await handlers.saveNamedVersion();handlers.selectNamedVersion(7);
  assert.deepEqual(calls,[['action','bookmark',{label:'Named',revision:3},true],['name',''],['notice','Named version saved.'],['playing',false],['history',7]]);
