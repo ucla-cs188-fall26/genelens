@@ -1,0 +1,59 @@
+Camera/metadata successor verification plan - NOT EXECUTED
+
+The current original df69a6a browser run remains session93926, not this source.
+Wait for its authoritative terminal result, cleanup and independent trace audit;
+never restart on observation timeout or overwrite its original failure/capture.
+Existing2001 Node PASS/clean build and earlier606 native PASS apply only to
+their pinned snapshots. Subsequent source commits are not verification results.
+
+Before root executes this plan: obtain source freeze from current assembly
+metadata owner, inspect every final diff, discover exact test files and use
+fresh bounded D-drive report/temp paths. No parallel runtime/scientific probes.
+Preserve four unrelated screenshots, transition checkpoint and unknown files.
+
+Focused source-reviewed commands (new assembly files still to be discovered):
+node --test tests/workspace-model-events.test.js tests/workspace-ack-prefix.test.js tests/model-routes-boundary.test.js tests/research-routes-boundary.test.js tests/workspace-view-commands.test.js tests/reference-viewport-hook.test.js
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-project-technical-targets.py
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-join-technical-source-lines.py
+
+Then full npm.cmd test and npm.cmd run build, serial, preserving failed original
+reports if any. Migrate fixtures only when correspondence is evidenced; do not
+remove ownership, data fidelity, error, event-prefix or actual native assertions.
+Build must embed the intended committed application source, not precommit/dirty
+lineage. Documentation-only later commits cannot turn an old build into new code.
+
+Native focus after verified source/build and fresh immutable preparation:
+e2e/scene-selection.spec.js
+e2e/v4-inline-preparation-original-operation.spec.js
+e2e/v4-original-operation-recovery-inventory.spec.js
+e2e/v4-numeric-preparation-recovery.spec.js
+e2e/v4-tutorial-original-recovery.spec.js
+These contain prospective17 cases; actual discovery, identities and execution
+must be checked rather than inferred from authored loops. Preserve original
+retry0/deadlines/default ACK/diagnostics settings and functional/integrity split.
+
+Behavioral proof required:
+- stale camera timer/retained callback cannot take successor samples, navigate
+  another workspace, replace replay pose or revive edited/restored source;
+- fresh sameassembly/view-only callbacks, viewer browsing and historical display
+  H distinct from canonical head A remain functional with local-only replay;
+- ineligible reference loading settles false, queued canceled timer cannot start
+  another request, and old held fetch cannot clear a new eligible request;
+- canonical scientific recorder retains reconcile/reducer/save/captured ACK/
+  broadcast order and original failures without duplicate scientific submission;
+- assembly metadata cannot relabel old rods/sizes with a new assembly; valid
+  custom extent and authoritative noncore reference sequences remain usable;
+- pending/failed metadata states have truthful current-scope GET-only retry;
+- all original preparation/unknown/local-discard/original-ID claims and narrow
+  modal hit/scroll assertions remain, with compatibility fixtures disclosed.
+
+Only after these targeted checks should the complete current census be freshly
+discovered/preflighted/run and independently audited. Do not merge results from
+different source snapshots into a single all-green claim. Native tests are not
+physical GPU/IME/touch/AT, real AF3 provider, cohort/calibration or human-pilot
+evidence. The full original v4 scope and numerical gates remain unchanged.
+
+Separate future metadata lane: projection/sidecar pure tests do not authorize an
+actual correspondence run. Review exact retained/source/marker pins, per-field
+comparison authority and17MiB aggregate reservations, then separate GO. No donor,
+eligibility, collection-specific rights, genotype, fit, split or seal inference.

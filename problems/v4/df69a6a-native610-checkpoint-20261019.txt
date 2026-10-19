@@ -115,3 +115,25 @@ metadata lines versus explicit VCFcolumns/baseordinals/SGDPreferences;6synthetic
 methods UNRUN. Typed sidecar integration preserves exact provenance without
 making null lines look physical;12synthetic methods UNRUN. No real graph read,
 field-pair authority, technical join, donor/rights/cohort/fit/seal acceptance.
+
+Same93926 original terminals: partition13:30PASS0FAIL53.7s exit0;
+partition14:8PASS0FAIL16.0s exit0; partition15:42PASS0FAIL1.4min exit0.
+First15 aggregate337PASS1FAIL. Partition16 launched pid40284,20cases/6files,
+then reported20PASS0FAIL1.2min; terminal cleanup not yet observed here.
+First16 reported357PASS1FAIL. No original retry/restart or settings changes.
+
+Postrun successor plan now camera-metadata-successor-verification-plan-20261019.
+Includes targeted actual recorder/camera/reference hook checks, new native
+preparation cases, fresh full discovery/build lineage, and separate scientific
+source checks; explicitly NOT EXECUTED. Local technical entry DESIGN ONLY is
+reviewed for aggregate17MiB accounting: blindly reserving8MiB projection atop
+known10060898B storedgraph+decodedgraph+inspection would exceed cap. Specific
+field-pair authority, fresh marker/source pins and bounded serializer accounting
+remain required before any implementation/actual GO. No resources caps raised.
+
+Independent source review found old reference chromosome metadata could survive
+assembly change and supply old sizes to new-assembly rods/navigation. Current
+source repair in progress centralizes matching metadata, committed descriptor
+scope and visible pending/failed GET-only retry. Existing noncore/custom intent
+must remain valid. Native held-metadata cases are being authored separately,
+outside frozen610; neither source nor authored tests establish native acceptance.

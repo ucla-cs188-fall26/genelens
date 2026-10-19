@@ -1,0 +1,109 @@
+DESIGN ONLY: bounded local technical candidate entry
+No implementation, execution, capture reads, network or scientific GO.
+
+Inputs fixed by existing committed root receipts (fresh verification still needed)
+1. D:/BioLens-Verification-Archive/gnomad-source-id-evidence-graph-v2/
+   evidence-graph.json.gz
+   Stored694804B SHA256
+   948c03524abf9a844b62da69cedba7e7ef429ce5fea70ff3c8239936485a6db7.
+   Decoded7664562B SHA256
+   83debec1dab5d41d291743e307c430525a83728bcbe3f09b9ebe96b980d0dcec.
+2. Same graph capture completed.json413B and failure-or-incomplete.json29B:
+   exact marker pins must be reviewed and added BEFORE entry implementation/GO;
+   no invented hashes or success inference from file presence. Capture inventory
+   exactly these three files, no failed marker. Completed status/storage contract
+   must agree with the independently pinned graph identity above.
+3. D:/BioLens-Verification-Archive/technical-crosswalk-inspection-v1/inspection.json
+   1701532B SHA256
+   9be068019d8c03c77b34b6528a3658f4123c0585cd6424b92df471e58c8335a2.
+   Wrapper carries original metadata426432B hashcb113ef51012fe3a8af8274ad3f8993b
+   ccbb058c9c79efc508ef51bc08e9dac5, repository commit03615ef6e1919a126e976f2be8
+   e4ab62d47527f0, exact21-column header/preamble23 and780rows/279technicalgroups.
+   Entry consumes pinned receipt, not raw-row revalidation or a new GET.
+
+Still-absent authority: specific field pairs
+Root must review EACH exact inspectionField/targetNamespace/targetField pair.
+No default pairs, guessed namespace mapping or implicit SAMPLE_ID equivalence.
+Authority includes schema/version, exact input and source-closure pins, all-record
+projection census4151VCF/4151metadata/2504base/344SGDP/278anchor, exact reviewed
+inspection wrapper/source/preamble contract, output identity and resource limits.
+An empty pair set can produce NO_REVIEWED_FIELD_PAIRS only, not imply candidates
+were adjudicated. This entry is not authorized until root approves actual pairs
+and separately issues GO. Default actual authority in pure modules stays None.
+
+Proposed new entry/supervisor ownership
+New local-technical-candidates.py plus a separate fixed authority document and
+pure fixtures; use reviewed pure projection/sidecar code only. Do not import old
+identifier graph/reconciliation worker modules (their entry/lifecycle code need
+not execute). New standalone bounded gzip decoder or separately reviewed pure
+decoder seam: no executing old workers simply to obtain decode_compressed.
+No subprocess/network from inner entry; outer root-owned exact process supervisor
+enforces30s wall, bounded output/diagnostics and verified cleanup. This is not
+certification that Python local I/O can be physically cancelled.
+
+Filesystem/pin contract BEFORE open
+Only fixed explicit absolute input/output paths; no discovery/globs/user supplied
+arbitrary path. Walk each ancestor with lstat, reject reparse/symlink/non-directory;
+file lstat regular/nonreparse, exact expected length <=approved bound. Reserve
+read allocation+EOFprobe BEFORE open, then use bounded reads (never readFile or
+unbounded read). Compare fd baseline and path baseline before/after separately;
+crosscompare common dev/ino/size/mtime and birthtime where available, avoiding
+Windows path/fd ctime semantic mismatch while retaining each own-method ctime.
+Verify exact SHA, no extra byte, final identities. Observational checks are not
+an adversarial-filesystem sandbox. Any failure preserves output evidence.
+
+Compressed graph integrity
+Read stored bytes only after reservation/hash/length verification. Single gzip
+member only: stream output in bounded chunks, before allocation/retention cap
+decoded7664562B and approved8MiB ceiling; check CRC, EOF, no concatenated/trailing
+bytes, exact decoded length/hash. Reject truncation, bombs, extra members and
+unexpected encoding. Parse only after identity checks, duplicate-key/depth64
+guards. Do not silently accept a graph reserialized with a different raw pin.
+
+17MiB aggregate allocation/reservation feasibility (must prove before GO)
+Current known graph stored694804 +decoded7664562 +inspection1701532 =10060898B,
+before markers/authority/source closure/projection. A full8MiB projection reservation
+would exceed17MiB (17825792B); therefore cannot reserve every maximum concurrently.
+Entry must use an explicit staged lifetime/reservation design, not claim all fit:
+release compressed raw after decode/hash and release graph decoded bytes/object
+after projection; preserve only pinned projection plus necessary inspection bytes.
+However graph object RSS exceeds raw bytes and Python reclamation is not an exact
+physical ceiling. Define aggregate budget as conservative cumulative requested
+input+decoded+projection bytes (not reusable live RSS) unless root explicitly
+approves a different semantic. Under that conservative contract, available
+projection reservation is <7764894B after fixed inputs, minus markers/authority/
+source closure/EOF probes. Need a reviewed projection-size ceiling below that
+remaining allowance, charged during construction BEFORE appends, not an8MiB
+reservation later discounted. If actual full projection exceeds it: fail; preserve
+failure, do not drop records, increase budget or silently reuse credit.
+Projection output serializer itself must avoid prebuilding an unlimited duplicate
+byte buffer: bounded incremental encoding or charge both temporary serialized
+bytes and retained structures under explicitly reviewed accounting. Sidecar input
+pins require exact projection bytes; review this allocation seam before code.
+
+Output publication
+Fresh exclusive fixed D:/BioLens-Verification-Archive/technical-candidates-v1
+is prospective only, no authority to create it now. Refuse preexisting leaf;
+never remove/rewrite old evidence. Exact source/authority pins, input reservations,
+stage receipts, all-record counts, candidate-only sidecar, completed/incomplete/
+failed status with diagnostic metadata. Output all published bytes <=4MiB with
+16KiB failure reserve charged before each write including partial failures.
+No input graph/inspection mutation, full projection publication by default or
+claim filtering to fit. No successful marker before final exact counts/pins/caps.
+If sidecar too large, fail without truncation; original partial artifacts retained.
+Do not publish a giant stdout copy; bounded stdout receipt only.
+
+Required pure/fault tests before separate GO
+Pinned-source mismatch/reparse/path escape/file growth/identity mismatch; gzip
+CRC/truncated/trailing/concatenation/decode limits; wrapper/source mismatch;
+all11428 projected records and physical/null locator semantics retained;
+exact-pair namespace collision/unmatched/duplicate candidates; zero pairs explicit;
+17MiB accounting fails BEFORE excess allocation; output/partial-write/failure
+reserve; source closure changes; exclusive leaf collision; held I/O supervisor
+timeout and cleanup uncertainty; no network/GT/old worker import; no-science flags.
+
+Acceptance is only proposed technical correspondence with exact provenance.
+No donor equivalence,62flags/11components/4151sources change, genotype intake,
+independent-person denominator, permissions, cohort/train/test split, model/seal
+or ancestry percentages. Root reviews authority and implementation, runs fixtures,
+then separately authorizes one actual metadata-only invocation if still warranted.
