@@ -64,6 +64,7 @@ import { retrieveStructureEvidence } from './structure-evidence.js';
 import {recordStructureCorrespondence} from './structure-correspondence.js';
 import { createAutomaticPolicyService } from './automatic-policy-service.js';
 import {recoverRemoteSubmissions} from './recover-remote-submissions.js';
+import {createWorkspaceRequestAccess} from './workspace-request-access.js';
 await init();
 await recoverRemoteSubmissions({db,save,observeJobStatus,observeProviderReplay});
 const app = express(),
@@ -73,6 +74,7 @@ const app = express(),
   rates = new Map();
 const port = Number(process.env.PORT || 3001),
   host = process.env.HOST || "127.0.0.1";
+const {session,authorize,workspace}=createWorkspaceRequestAccess({getDatabase:()=>db});
 app.disable("x-powered-by");
 // Larger bodies are authorized and parsed only on the project-import endpoint.
 app.use(projectImportBody(authorize));
@@ -96,24 +98,8 @@ app.use((req, res, next) => {
   if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
   next();
 });
-function session(req) {
-  const match = (req.headers.cookie || "").match(
-      /(?:^|;\s*)biolens=([a-f0-9]{64})/,
-    ),
-    s = match && db.sessions[match[1]];
-  return s && s.expires > Date.now() && db.users[s.userId]
-    ? { ...s, token: match[1], user: db.users[s.userId] }
-    : null;
-}
 function publicUser(u) {
   return { id: u.id, name: u.name, color: u.color, guest: u.guest };
-}
-function authorize(req, res, next) {
-  const s = session(req);
-  if (!s)
-    return res.status(401).json({ error: "Sign in to open this workspace." });
-  req.auth = s;
-  next();
 }
 function limited(req, res, next) {
   const k = req.ip + ":" + req.path,
@@ -129,18 +115,6 @@ function limited(req, res, next) {
       .status(429)
       .json({ error: "Too many requests. Try again shortly." });
   next();
-}
-function workspace(req) {
-  const w = db.workspaces[req.params.id];
-  if (!w || !w.members.includes(req.auth.userId)) {
-    const e = new Error("Workspace not found.");
-    e.status = 404;
-    throw e;
-  }
-  if (req.method !== "GET" && w.owner !== req.auth.userId && w.roles?.[req.auth.userId] === "viewer" && !req.path.endsWith("/copy")) {
-    const error = new Error("This project is read-only. Create your own copy to edit."); error.status = 403; throw error;
-  }
-  return w;
 }
 async function issueSession(res, token) {
   // Called only after the shared persistence barrier publishes committed auth.

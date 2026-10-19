@@ -1,0 +1,39 @@
+REQUEST ACCESS REFACTOR — SOURCE AUTHORED, UNRUN
+
+Root-approved bounded security ownership seam: session cookie lookup, authorize
+middleware and workspace membership/viewer check moved verbatim to one factory,
+with only explicit getDatabase lookup added inside original read functions.
+No cached user/session/workspace, new authentication state or authority policy.
+
+Same session instance goes to HTTP auth routes, durable final authority checks
+and raw socket upgrade service. Factory construction precedes project import
+middleware's authorize read (original function declaration was hoisted). Init,
+restart recovery, server construction, route/middleware order otherwise retained.
+Cookie issuance/publicUser/rates/auth transactions stay with existing owners.
+Preserved exact regex, expiration comparison, user requirement, 401/403/404 text,
+member/owner/viewer checks and existing copy suffix exception. No semantic fix.
+
+Changed files: server/workspace-request-access.js; server/index.js import/init/
+three function removals; tests/workspace-request-access.test.js five cases;
+tests/structure-inspection-callback.test.js source harness now actual factory,
+all original correspondence route/viewer/owner/nonmember assertions retained.
+
+New tests exercise canonical auth replacement/revocation, exact cookie/expiry,
+middleware stop, live membership/viewer/copy authority and startup/shared wiring.
+UNRUN. Root recommended focused command:
+node --test tests/workspace-request-access.test.js tests/structure-inspection-callback.test.js
+Then integrated Node/build/HTTP/socket authority regression as root serializes.
+
+Architecture assessment: v4's core ownership separations are already authored;
+the useful next work is explicit safety boundaries and verification, not a new
+UI/controller rewrite. This seam avoids importing a live server to verify request
+authority and reduces future HTTP/upgrade authorization drift. Retained assembly
+remains intentional for middleware/lifecycle ordering. This is not evidence of
+universal correctness or full user-goal completion; current native failures and
+scientific/hardware/external acceptance gates remain independently tracked.
+No runtime, build, network, server, commit or frozen capture changes performed.
+
+Root follow-up: read complete service/tests/diff, then focused actual service,
+structure-inspection callback and tutorial control-label checks11PASS0FAIL,
+exit0 (90.4198ms). Full integrated Node/build/native remain pending. Author's
+no-execution statement above is distinct from this root verification.
