@@ -5,6 +5,15 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current runtime57e416b:FULL1843NodePASS/0FAIL/0skip/cancel/todo30975.6466ms,
+production build2471modules/10.09sPASS. See57e416b-node-build-checkpoint-20261019.txt.
+Original409a9b3 interaction30 TERMINAL28PASS2FAIL6.1min, integrityPASS for2080
+source17assetpins/30identities/alltraceCRCs, cleanup listeners0/envrestored.
+Both remaining failures are firstgene semanticgroup vs siblinghitrect ownership;
+current source makes paintedrect solecontrol and tests actualcenter belowexons.
+Fresh PrepareOnly33632 live for57e, native result pending. Full590/scientific/
+hardware/resource/human gates remain OPEN. Do not restart either original capture.
+
 Current source409a9b3:FULL1837NodePASS/0FAIL/0skip/cancel/todo29912.002ms,
 production build2471modules/9.95sPASS. See409a9b3-node-build-checkpoint-20261019.txt
 for exact report/assets. Replay, highlight label, complete two-pass gene hit areas

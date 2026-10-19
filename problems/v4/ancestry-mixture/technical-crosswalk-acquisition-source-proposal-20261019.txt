@@ -1,0 +1,43 @@
+Prospective SOURCE ONLY metadata acquisition; NO execution approval implied
+
+Runner acquire-technical-crosswalk.mjs exports explicit rootGo=false by default,
+no automatic CLI. Exactly two requests: fixed GitHub master ref API (64KiB),
+then raw immutable40hex commit index URL (1MiB). Strict expected ref/type/SHA,
+HTTPS fixed hosts, redirect:error/no redirected response, identity encoding,
+streamed byte bounds total1114112B. Shared20s abort/deadline covers requests and
+body reads, not an inference of scientific acceptance. No source URL discovery,
+FASTQ following, genotype, kinship, cohort/model/eligibility/rights work.
+
+Fixed fresh leaf D:\BioLens-Verification-Archive\technical-crosswalk-acquisition-v1.
+Ancestor lstat/realpath rejects linked/noncanonical paths; nonrecursive mkdir
+must create new leaf; all files wx+sync. Controlled parent must remain unchanged
+during execution: preflight is NOT handle-relative Windows TOCTOU immunity.
+Output aggregate4MiB reserves8KiB failure record; retained INCOMPLETE status,
+source pins (runner+pure inspector64KiB each), exact raw ref/index, SHA/length,
+UNREVIEWED pin/header proposal, completed-unreviewed or failure manifest.
+Never imports/runs inspector; never labels ROOT_REVIEWED_METADATA. Root must
+review actual immutable pin/header/bytes then authorize SEPARATE inspection GO.
+
+Offline fake tests9 authored UNRUN; use injected SIMULATED fetch/filesystem only,
+including fake-clock exact20s stalled-body expiry and failure-marker assertion.
+Root hardening: status must be200 and Content-Range absent. Source pin reads
+allocate at most65537B and read bounded chunks; growth past original stat/cap
+rejects. Network chunk must be Uint8Array and counts against remaining per-file
+and combined caps before Buffer copying; rejected received bytes remain reported.
+Root command: node --test problems/v4/ancestry-mixture/acquire-technical-crosswalk.test.mjs
+No runtime/network/download/intake/commit by author. All62 candidates and4151
+source records untouched. Technical libraries/runs are not donor independence.
+
+Final hardening clarification: all attempted artifact lengths are precharged
+BEFORE open/write/sync/close, including partially failed writes; manifests track
+attempted versus completed bytes. FAILED JSON is capped at8192 encoded bytes by
+shortening diagnostic text only. Source pins must be regular files; bounded
+reads retain exact length/digest but are observational disk pins, not proof of
+the already executed module's identity. Root must separately pin its caller.
+The20s window covers the two network requests/body reads. After the second body,
+elapsed time and abort state are checked and timer cleared BEFORE publication.
+Local source/output IO and physical reader cancellation are NOT time-certified;
+manifests say localIOBound=false,cancellationCompletionCertified=false. An outer
+owned30s child supervisor is REQUIRED for any future actual GO. No such GO or
+network execution has occurred. Offline partial-write/control-char/regular-file
+and slow-local-publication regressions remain UNRUN.

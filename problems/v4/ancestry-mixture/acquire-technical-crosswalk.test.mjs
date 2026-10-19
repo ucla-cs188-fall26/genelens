@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {win32} from 'node:path';
+import {acquireTechnicalCrosswalk,REF_URL,OUTPUT_DIRECTORY,ACQUISITION_LIMITS} from './acquire-technical-crosswalk.mjs';
+function fixture({badRef=false,redirect=false,oversize=false,linked=false,existing=false,growth=false,status=200,contentRange=false,invalidChunk=false,sourceType=true,partialControl=false}={}){
+ const files=new Map(),requests=[],commit='a'.repeat(40),raw=Buffer.from('#ENA_FILE_PATH\tSAMPLE_ID\tSAMPLE_NAME\tEXPERIMENT_ID\tLIBRARY_NAME\tRUN_ID\nSIMULATED_PATH\tFAKE_SAMPLE\tFAKE_ALIAS\tFAKE_EXPERIMENT\tFAKE_LIBRARY\tFAKE_RUN\n');
+ const io={lstat:async()=>({isDirectory:()=>true,isSymbolicLink:()=>linked}),realpath:async path=>path,mkdir:async()=>{if(existing)throw Object.assign(Error('exists'),{code:'EEXIST'});},open:async(path,mode)=>{if(mode==='r'){const bytes=growth?Buffer.alloc(65537):Buffer.from('SIMULATED source pin');let position=0;return {stat:async()=>({size:growth?1:bytes.length,isFile:()=>sourceType}),read:async(buffer,offset,length)=>{const count=Math.min(length,bytes.length-position);bytes.copy(buffer,offset,position,position+count);position+=count;return {bytesRead:count};},close:async()=>{}};}assert.equal(mode,'wx');assert.equal(files.has(String(path)),false);let content;return {writeFile:async bytes=>{if(partialControl&&String(path).endsWith('source-pins.json')){content=Buffer.from(bytes.subarray(0,Math.floor(bytes.length/2)));throw Error('\u0001'.repeat(2048));}content=Buffer.from(bytes);},sync:async()=>{},close:async()=>{if(content)files.set(String(path),content);}};}};
+ const fetchImpl=async(url,options)=>{requests.push({url,options});const bytes=url===REF_URL?Buffer.from(JSON.stringify({ref:badRef?'refs/heads/other':'refs/heads/master',object:{type:'commit',sha:commit}})):raw;return {ok:true,status,url,redirected:redirect,headers:{get:name=>name==='content-range'&&contentRange?'bytes0-9/100':name==='content-length'?String(oversize?ACQUISITION_LIMITS.indexBytes+1:bytes.length):null},body:new ReadableStream({start(controller){controller.enqueue(invalidChunk?{byteLength:1}:bytes);controller.close();}})};};
+ return {io,fetchImpl,requests,files,raw,commit,read:name=>files.get(win32.join(OUTPUT_DIRECTORY,name))};
+}
+test('SIMULATED acquisition preserves exact metadata bytes and emits only UNREVIEWED pins with fixed two requests',async()=>{const f=fixture(),proposal=await acquireTechnicalCrosswalk({rootGo:true,...f});assert.equal(f.requests.length,2);assert.equal(f.requests[0].url,REF_URL);assert.ok(f.requests[1].url.includes('/'+f.commit+'/'));for(const request of f.requests){assert.equal(request.options.redirect,'error');assert.equal(request.options.headers['Accept-Encoding'],'identity');assert.ok(request.options.signal);}assert.deepEqual(f.read('sequence.index.tsv'),f.raw);assert.equal(proposal.evidenceMode,'UNREVIEWED');assert.equal(proposal.status,'UNREVIEWED_PIN_HEADER_PROPOSAL');assert.equal(JSON.parse(f.read('COMPLETED.json')).scientificAcceptance,false);assert.equal(f.read('FAILED.json'),undefined);assert.ok([...f.files.values()].reduce((sum,bytes)=>sum+bytes.length,0)<=ACQUISITION_LIMITS.outputBytes);});
+test('missing GO, foreign output, linked ancestor and existing capture reject without network',async()=>{for(const [options,patch] of [[{},{}],[{}, {rootGo:true,outputDirectory:'D:\\other'}],[{linked:true},{rootGo:true}],[{existing:true},{rootGo:true}]]){const f=fixture(options);await assert.rejects(acquireTechnicalCrosswalk({...f,...patch}));assert.equal(f.requests.length,0);assert.equal(f.files.size,0);}});
+test('wrong ref, redirect and oversized metadata fail with no completed authority or downstream follow',async()=>{for(const options of [{badRef:true},{redirect:true},{oversize:true}]){const f=fixture(options);await assert.rejects(acquireTechnicalCrosswalk({rootGo:true,...f}));assert.equal(f.requests.length,1);assert.equal(f.read('COMPLETED.json'),undefined);assert.equal(f.read('UNREVIEWED-proposal.json'),undefined);assert.equal(JSON.parse(f.read('FAILED.json')).status,'FAILED');}});
+
+test('partial responses, nonbyte chunks and source growth reject before downstream intake',async()=>{
+ for(const options of [{status:206},{contentRange:true},{invalidChunk:true},{growth:true}]){const f=fixture(options);await assert.rejects(acquireTechnicalCrosswalk({rootGo:true,...f}));assert.equal(f.requests.length,options.growth?0:1);assert.equal(f.read('COMPLETED.json'),undefined);assert.equal(f.read('UNREVIEWED-proposal.json'),undefined);assert.equal(JSON.parse(f.read('FAILED.json')).status,'FAILED');}
+ const f=fixture(),fetchImpl=async url=>({status:200,ok:true,url,headers:{get:name=>name==='content-range'?'':null}});await assert.rejects(acquireTechnicalCrosswalk({rootGo:true,...f,fetchImpl}),/Nonexact/);assert.equal(f.read('COMPLETED.json'),undefined);assert.equal(JSON.parse(f.read('FAILED.json')).status,'FAILED');
+});
+
+test('partial failed artifact is precharged and control-character failure diagnostic fits reserved bytes',async()=>{
+ const f=fixture({partialControl:true});await assert.rejects(acquireTechnicalCrosswalk({rootGo:true,...f}));const raw=f.read('FAILED.json'),failure=JSON.parse(raw);assert.ok(raw.length<=8192);const attempt=failure.attempts.find(item=>item.name==='source-pins.json');assert.equal(attempt.status,'ATTEMPTED');assert.ok(attempt.requestedBytes>f.read('source-pins.json').length);assert.equal(failure.attemptedBytes,failure.attempts.reduce((sum,item)=>sum+item.requestedBytes,0));assert.equal(failure.committedBytes,f.read('INCOMPLETE.json').length);assert.equal(failure.localIOBound,false);assert.equal(failure.cancellationCompletionCertified,false);assert.equal(f.requests.length,0);
+});
+
+test('nonregular source pin rejects before network',async()=>{const f=fixture({sourceType:false});await assert.rejects(acquireTechnicalCrosswalk({rootGo:true,...f}),/type/);assert.equal(f.requests.length,0);assert.equal(f.read('COMPLETED.json'),undefined);});
+
+test('oversize received chunk is recorded before rejection without downstream request',async()=>{
+ const f=fixture(),chunk=new Uint8Array(ACQUISITION_LIMITS.refBytes+1),fetchImpl=async url=>({status:200,ok:true,url,headers:{get:()=>null},body:new ReadableStream({start(controller){controller.enqueue(chunk);controller.close();}})});
+ await assert.rejects(acquireTechnicalCrosswalk({rootGo:true,...f,fetchImpl}),/byte cap/);const failure=JSON.parse(f.read('FAILED.json'));assert.equal(failure.totalRaw,chunk.byteLength);assert.equal(failure.requests,1);assert.equal(f.read('COMPLETED.json'),undefined);
+});
+
+test('network timer is retired before slow local publication and does not claim local IO deadline',{timeout:30000},async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});const f=fixture(),open=f.io.open;f.io.open=async(path,mode)=>{const handle=await open(path,mode);if(String(path).endsWith('COMPLETED.json')){const write=handle.writeFile;handle.writeFile=async bytes=>{t.mock.timers.tick(30000);await write(bytes);};}return handle;};
+ try{await acquireTechnicalCrosswalk({rootGo:true,...f});const completed=JSON.parse(f.read('COMPLETED.json'));assert.equal(completed.networkBodiesCompletedWithinDeadline,true);assert.equal(completed.localIOBound,false);assert.ok(f.requests.every(request=>!request.options.signal.aborted));}finally{t.mock.timers.reset();}
+});
+
+test('shared20s deadline includes a stalled body and leaves finite failure rather than authority',{timeout:30000},async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});const f=fixture();let bodyRead=false,cancelled=false;
+ const fetchImpl=async url=>({ok:true,status:200,url,headers:{get:()=>null},body:{getReader:()=>({read:()=>{bodyRead=true;return new Promise(()=>{});},cancel:async()=>{cancelled=true;},releaseLock(){}})}});
+ const pending=acquireTechnicalCrosswalk({rootGo:true,...f,fetchImpl}),rejected=assert.rejects(pending,/deadline/);
+ try{for(let turn=0;turn<100&&!bodyRead;turn++)await Promise.resolve();assert.equal(bodyRead,true);t.mock.timers.tick(ACQUISITION_LIMITS.deadlineMs);await rejected;assert.equal(cancelled,true);assert.equal(JSON.parse(f.read('FAILED.json')).status,'FAILED');assert.equal(f.read('COMPLETED.json'),undefined);}finally{t.mock.timers.reset();}
+});

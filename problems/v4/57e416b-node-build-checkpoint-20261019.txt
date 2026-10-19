@@ -1,0 +1,22 @@
+Verified runtime57e416b97c732f348a56c3b59af0d4e2135b8c21
+
+Full Node30700 TERMINAL0:1843PASS0FAIL0skip/cancel/todo30975.6466ms.
+Report D:/BioLens-Verification-Archive/node/loaded-evidence-gene-integrated2.spec.txt
+SHA2563BDFFD1F21ACB45EFD89C398F5F37D3125D8D44F2C6FD3C13DCFAF233E5AA1ED
+Production build24457 TERMINAL0:2471modules,10.09seconds.
+index-sDQ0m1DK.js SHA256:
+67981DA14531E2E0B6E547BA44BEB9F1F88D3C2DC7528989B5F34FCC3889E04A
+GenomeScene-bBUgEEKh.js SHA256:
+DCAD2BFCFF157BE66F905421D10E532C81CE8D83434A650831D0497A2ED667DA
+Import worker unchanged import-worker-CXdI3Ih_.js.
+
+Includes final semantic gene-control center refinement and loaded-evidence status
+source, not merely pre-offset green. Original409a9b3 native28PASS2FAIL remains
+retained with integrityPASS. Both failedfirstgene-role clicks unchanged in the
+successor tests; later trusted-copy fixture preserves source/selection/original
+DNA continuity and no longer supplies simulated DNA under a reference identity.
+
+Root started fresh PrepareOnly33632 captureinteraction30-57e416b-v1 with identical
+reviewed interaction30 selection. Process live pinning at checkpoint; poll exact
+handle, no restart. No discovery/browser/native success claimed yet. Scientific,
+full native/resource/hardware/human acceptance gates remain unachieved.

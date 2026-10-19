@@ -1,0 +1,18 @@
+Root OFFLINE verification only, 2026-10-19
+
+Root read complete acquisition source/tests/proposal after hardening. Independent
+refactor review checked bounds, pins, partial writes, serialized failure reserve,
+network-only deadline and uncancelled physical-I/O limitations. Root additionally
+rejects present-but-empty Content-Range and retained that regression.
+Root command node --test problems/v4/ancestry-mixture/acquire-technical-crosswalk.test.mjs
+9PASS0FAIL0skip/cancel/todo98.6952ms, terminal0. Report:
+D:/BioLens-Verification-Archive/node/technical-crosswalk-acquisition-fake1.spec.txt.
+Every request/filesystem operation was injected SIMULATED; no real request,
+capture directory, source metadata, FASTQ, genotype, cohort or model was accessed.
+
+Runner default rootGo=false; future actual acquisition requires separate root GO
+and reviewed outer30s owned-child supervisor. That supervisor/caller is currently
+being authored, not executed. Network20s deadline is not local disk-I/O or physical
+cancellation certification. Source disk pins are observational until a frozen
+executed-module closure is independently verified. Output stays UNREVIEWED only;
+actual inspector authority remains null and cannot be approved by this runner.
