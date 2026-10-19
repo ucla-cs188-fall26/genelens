@@ -109,3 +109,37 @@ cannot unlock a claim. Four authored tests remain UNRUN. Root also requested
 explicit review of queued prepared creation when history/source changes between
 App invocation and dequeue; existing server coordinate transforms are not by
 themselves proof that current prepared-context ownership is preserved.
+
+Next original receipt: partition15:42PASS0FAIL1.4min,TERMINALexit0;
+first15 total338PASS0FAIL. Partition16 launched/live pid50896,20cases6files.
+
+Exact server source review corrected a proposed explanation: project annotation
+coordinates are NOT transformed through intervening edits. The annotation branch
+in workspace-mutation-routes.js rejects older-revision project annotations if
+later edit/batch/load/restore events exist (409); reference-domain anchors have
+their distinct exemption. Retain already-authorized queued intent and original
+journal request rather than cancelling/recomputing it at dequeue. Agent is adding
+coupled handler/transport proof for load/restore rejection and original-ID
+retention; those tests remain UNRUN. This supersedes any informal transformation
+explanation, not any original observed native result.
+
+Root source review also identified small native-double-click pointer jitter
+being classified as a stroke. Reviewer authored 4-CSS-pixel initial drag slop and
+expanded actual pointer callback sequence with 2px/1px motion, UNRUN. Root flagged
+a separate saved-label mirror issue after a range change: exact canonical ACK
+must not leave unchanged already-saved text offered as a fresh annotation; newer
+raw input must survive. Refactor owner is assessing that path before freeze.
+
+Original partition16:20PASS0FAIL1.2min,TERMINALexit0 confirmed; first16 total
+358PASS0FAIL. Partition17 launched pid10296,24cases5files. No final verdict.
+
+Further source review before successor integration found missing scoped Inline
+memory-only warning/unknown-schema review route and numeric blocked-input
+keyboard-copy access. Approved repairs use the existing actor-scoped status and
+adapter's exact unknown discard (issued requests explicitly not cancelled), and
+readOnly rather than capability-disabled raw input. No extra store/journal.
+Root caught a missing action dependency in the newly authored coupled queued
+rejection fixture; author corrected it before execution. These are SOURCE ONLY
+repairs and test additions, not passing runtime evidence. Saved-label ACK mirror
+now source-corrected across range changes with a newer-input preservation case;
+all successor tests remain UNRUN while original browser lane is occupied.
