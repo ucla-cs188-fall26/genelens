@@ -1,0 +1,32 @@
+SOURCE AUTHORED ONLY — FOUR NATIVE CASES UNRUN
+
+NEW e2e/v4-browsing-working-ownership.spec.js: two layouts. Real API guest,
+workspace, SIMULATED working A, saved retained source B, overlay/view commands;
+compact ACK and real saved event identity verified. Real search UI browses hg19
+B using explicitly SIMULATED browsing-only search/chromosome/region adapters,
+never editable reference loading or trusted scientific data. B's retained source
+stays hidden until actual Scene collection toggle after browsing B. Actual View
+loaded-record browser picks B while canonical working document remains A.
+Asserts current B inspection/sourceContext, no ordinary zoom or mutation, exact
+A advanced editor range/replacement draft and same mounted input. Actual Frame
+opened DNA returns to A without replacing the draft. No direct state injection,
+hook invocation, forced click or fabricated foreign scene placement.
+
+This closes the previously explicitly documented native scenario gap at source
+level only; actual runtime is still required. Existing hidden-source/A deliberate
+edit cases remain separate and unchanged.
+
+NEW e2e/v4-narrow-viewport-ink.spec.js: two layouts at390x844. Real API saves13
+unlabeled viewport strokes, with compact ACK + saved event verification. Actual
+Annotate > View sketch route pages through three pages, reaches/removes oldest
+independently, clamps to page2of2, returns newer. Every clicked pagination/removal
+control is scrolled normally, checked inside viewport and by actual center-point
+elementFromPoint ownership, then clicked unforced. Checks exact remaining IDs,
+one removal event/payload, unchanged DNA/no locus annotations, no page horizontal
+overflow. This proves no all200 native coverage until separately executed.
+
+Both files preserve project default deadlines/retries; no custom enlarged timeout
+or weakened existing assertion. Screenshots use testInfo.outputPath only. Four
+prospective new cases require actual root discovery; frozen past manifests and
+captures unchanged. No runtime/network/build/discovery/commit by author.
+All original full-v4, native/hardware/performance/scientific/human gates OPEN.
