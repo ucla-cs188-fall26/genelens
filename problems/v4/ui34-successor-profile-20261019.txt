@@ -1,0 +1,28 @@
+Prospective frozen browser profile ui34-v1 - root source implementation
+
+Original16 and endpoint28 profiles remain unchanged, including legacy-plan and
+fail-closed discovery/selection rules. New profile adds whole inspector2,
+filtered-editor2 and modal-focus2 files to original endpoint28 (34 cases/11files).
+Expected current full census550cases/133files derives from544/130 plus these
+three two-case files. It MUST match actual discovery during preparation; these
+numbers are a prospective contract, not an observed census or authorization GO.
+Modal source is still being completed. No capture has been prepared or launched.
+
+Pure AST-extracted profile test command:
+powershell -NoProfile -File problems/v4/test-focused-selection-profiles.ps1
+Actual TERMINAL0,38 checks PASS. No launcher body, discovery, capture hash,
+server or browser ran. Tests retain original23 checks and add new profile,
+original-eight-file preservation, crossprofile/legacy rejection and reduced
+modal-scope rejection. Expected-count changes cannot silently shrink scope.
+
+Before preparation: freeze all production and e2e source; independently review
+modal and filtered editor implementations; targeted suites; commit; full Node
+and separate build; exact asset/source fingerprints; actual discovery closure.
+Only after inspecting a new immutable plan may root explicitly authorize GO.
+Do not reuse old frozen28 capture/report or treat its selector repair as verified.
+The old26PASS/2FAIL remains, and all original interval6 must run unchanged except
+the already committed form/status locator scoping fix. Retries remain zero.
+
+This successor verifies focused integrated UI regressions, not all currentv4
+features or performance acceptance. Full current browser census, native latency,
+dense ten-minute resource proof, scientific gates and user pilot remain separate.

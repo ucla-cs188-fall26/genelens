@@ -19,15 +19,25 @@ function New-Plan($profile,[bool]$legacy=$false){
 }
 $old=Get-FocusedSelectionProfile 'original16-v1'
 $new=Get-FocusedSelectionProfile 'endpoint28-v1'
+$ui=Get-FocusedSelectionProfile 'ui34-v1'
 Check ($old.fullCases -eq 538 -and $old.fullFiles -eq 128 -and $old.selectedCases -eq 16 -and $old.caseCounts.Count -eq 5) 'Original profile changed.'
 Check ($new.fullCases -eq 544 -and $new.fullFiles -eq 130 -and $new.selectedCases -eq 28 -and $new.caseCounts.Count -eq 8) 'Successor profile changed.'
 Check ($new.caseCounts['v4-annotation-endpoint-drafts.spec.js'] -eq 2 -and $new.caseCounts['v4-annotation-endpoint-surfaces.spec.js'] -eq 4 -and $new.caseCounts['v4-annotation-interval-edit.spec.js'] -eq 6) 'Endpoint and original interval files changed.'
+Check ($ui.fullCases -eq 550 -and $ui.fullFiles -eq 133 -and $ui.selectedCases -eq 34 -and $ui.caseCounts.Count -eq 11) 'UI successor profile changed.'
+Check ($ui.caseCounts['v4-annotation-inspection.spec.js'] -eq 2 -and $ui.caseCounts['v4-annotation-filter-focus.spec.js'] -eq 2 -and $ui.caseCounts['v4-modal-focus.spec.js'] -eq 2) 'UI successor additions changed.'
+foreach($file in $new.caseCounts.Keys){Check ($ui.caseCounts[$file] -eq $new.caseCounts[$file]) "UI successor lost original endpoint scope: $file"}
 Reject {Get-FocusedSelectionProfile 'endpoint18-v1'} 'Unknown profile accepted.'
 Reject {Get-FocusedSelectionProfile 'endpoint22-v1'} 'Superseded unexecuted profile accepted.'
 Reject {Get-FocusedSelectionProfile 'ORIGINAL16-V1'} 'Nonexact profile accepted.'
 Assert-FocusedPreparedProfile (New-Plan $old) $old;$checks++
 Assert-FocusedPreparedProfile (New-Plan $old $true) $old;$checks++
 Assert-FocusedPreparedProfile (New-Plan $new) $new;$checks++
+Assert-FocusedPreparedProfile (New-Plan $ui) $ui;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $ui $true) $ui} 'Unprofiled UI successor accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $new) $ui} 'Endpoint plan accepted as UI successor.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $ui) $new} 'UI successor accepted as original endpoint plan.'
+$uiPlan=New-Plan $ui;$uiPlan.expectedDiscovery.caseCounts.'v4-modal-focus.spec.js'=1
+Reject {Assert-FocusedPreparedProfile $uiPlan $ui} 'Reduced modal scope accepted.'
 Reject {Assert-FocusedPreparedProfile (New-Plan $new $true) $new} 'Unprofiled successor accepted.'
 Reject {Assert-FocusedPreparedProfile (New-Plan $old) $new} 'Cross-profile plan accepted.'
 foreach($field in @('selectionProfile','expectedDiscovery')){

@@ -4,7 +4,7 @@ param(
  [Parameter(Mandatory=$true)][string]$SceneAsset,
  [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
  [Parameter(Mandatory=$true)][string]$CaptureName,
- [ValidateSet('original16-v1','endpoint28-v1')][string]$SelectionProfile='original16-v1',
+ [ValidateSet('original16-v1','endpoint28-v1','ui34-v1')][string]$SelectionProfile='original16-v1',
  [switch]$PrepareOnly,
  [switch]$Prepared
 )
@@ -34,6 +34,15 @@ function Get-FocusedSelectionProfile([string]$name){
    $counts['v4-annotation-endpoint-surfaces.spec.js']=4
    $counts['v4-annotation-interval-edit.spec.js']=6
    return @{name=$name;fullCases=544;fullFiles=130;selectedCases=28;caseCounts=$counts}
+  }
+  'ui34-v1' {
+   $counts['v4-annotation-endpoint-drafts.spec.js']=2
+   $counts['v4-annotation-endpoint-surfaces.spec.js']=4
+   $counts['v4-annotation-interval-edit.spec.js']=6
+   $counts['v4-annotation-inspection.spec.js']=2
+   $counts['v4-annotation-filter-focus.spec.js']=2
+   $counts['v4-modal-focus.spec.js']=2
+   return @{name=$name;fullCases=550;fullFiles=133;selectedCases=34;caseCounts=$counts}
   }
   default {throw 'Unknown exact focused selection profile.'}
  }
