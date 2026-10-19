@@ -1,0 +1,55 @@
+Preparation native flows 3/4 authoring checkpoint
+Date: 2026-10-19. SOURCE ONLY, no runtime/discovery/build/network or commits.
+Root confirmed immutable full610/df69a6a execution93926 before authoring release.
+These new files are NOT part of that frozen census and have never run.
+Read full preparation-recovery-native-coverage-plan-20261019.txt before authoring.
+
+New files, SOURCE FROZEN for root review
+- e2e/helpers/preparation-original-operation.js
+- e2e/v4-inline-preparation-original-operation.spec.js (2 layouts / 2 cases)
+- e2e/v4-original-operation-recovery-inventory.spec.js (2 layouts / 2 cases)
+Prospective command:
+npx playwright test e2e/v4-inline-preparation-original-operation.spec.js e2e/v4-original-operation-recovery-inventory.spec.js
+No timeouts extended, forced clicks, component hooks or fabricated journal writes.
+
+Fixture authority
+Real guest API, real created workspace and compact event ACK+real GET verification.
+Custom SIMULATED DNA loaded via supported server contract; exact range selected
+through ordinary Select DNA controls. Initial span160 permits actual lens.
+Actual dock toggle replaces visible lens; never force both surfaces visible.
+Browser sockets explicitly disconnected and blocked count observed. First
+annotation route.fetch commits to real server, then holds its real response until
+the test releases it as503. Browser snapshot ACKs and retries remain unavailable
+until explicit fixture permission; all attempted original IDs recorded. Finally
+always releases first held response. This does NOT certify live collaboration,
+provider availability, physical power-loss durability or external clipboard state.
+
+Flow3: inline held/lost ACK and ordinary success
+Actual lens creates original highlight. Actual dock sees same preparation and
+cannot create replacement. New deliberate label survives old response loss and
+close/reopen. Syncing paused after original HTTP dispatch, before released503.
+Original-operation modal Resume invokes existing canonical recovery, after ACK
+paths become available; requires another actual attempt using ONLY original ID.
+Canonical ACK clears original claim without clearing newer label. Reload retains
+newer text; normal UI reselects intended range and a separate deliberate create
+must clear its current label normally. Final real events: one original ID,
+one genuinely new label, exact2..6 ranges, unchanged DNA.
+
+Flow4: queued / unknown / readonly inventory
+Actual attempted annotation, not invented request, appears as queued in original
+Review control and Edit menu destination; simply opening sends no annotation.
+Replay inventory retains exact ID with Resume/Retry disabled. Explicit disclosed
+failure fixture removes ONLY that actual journal entry by its real operation ID,
+while real preparation reference and server event remain. Browser ACK channels
+still unavailable, so unknown outcome is legitimate, not a fabricated mutation.
+Unknown inventory has readonly exact reference, no fresh retry control, native
+keyboard select/copy shortcut and elementFromPoint after normal modal scrolling
+at760x620. Actual server retains exactly one annotation and unchanged DNA.
+No assertion that missing journal means never issued; no request-body recreation.
+
+Limitations / open gates
+All four cases UNRUN. Source review cannot establish actual menu/range hit
+geometry, per-case execution budget, focus, clipboard-content delivery or browser
+storage/transport ordering. New tests must be discovered and run by root on a
+future snapshot; old frozen manifests/results remain unchanged. Existing current
+product Node/build results do not certify these native cases.

@@ -1,0 +1,87 @@
+Numeric/tutorial preparation native authoring — SOURCE FROZEN / SIX UNRUN CASES
+
+NEW files only:
+e2e/v4-numeric-preparation-recovery.spec.js (two flows x two layouts = four)
+e2e/v4-tutorial-original-recovery.spec.js (one flow x two layouts = two)
+No runtime, discovery, browser, build, network or commit performed by author.
+Frozen df69a6a610 manifest/capture remains unchanged; root actual prospective
+discovery is authoritative. No claims about these new cases passing.
+
+Numeric flow1: real guest/custom SIMULATED load + two saved highlight targets,
+actual manager inspection and numeric tools. Exact whitespace raw text remains
+through tool/workspace changes and reload; original target caption and DNA /
+annotation inventory preserved. New selected target requires explicit rebind,
+then one deliberate locus-sketch creation at reviewed interval.
+
+Numeric flow2: first create local preparation through UI, then deliberately
+change ONLY its existing local schema to a labeled unsupported future schema.
+Reload preserves exact raw JSON in readonly keyboard-selectable textarea;
+Create blocked and issued-request warning visible. Explicit local discard
+restores absent/default input without event POST or mutation. This case has
+NO issued claim: it does not prove claim/journal retention after local discard.
+It presses native SelectAll/Copy but does not claim OS clipboard inspection.
+
+Tutorial: existing annotation steps traversed in order, then appended guidance
+opens actual Edit > Review edit conflicts > Preserved edit proposals > Original
+save operations. Tutorial inert under modal, Tab stays out, close does not
+autofocus guide. Unknown/no-replacement, discard/not-cancellation and original
+viewport-vs-genomic target copy verified. Reading causes no POST or state/event
+change. No automatic setup application or scientific execution.
+
+All setup mutations use compact:true ACK identity/revision + real GET; no fake
+accepted workspace, direct hook, forced click, scene injection or deadline
+extension. Existing Playwright per-case defaults unchanged.
+
+Remaining native scope explicit: numeric replay/viewer keyboard-copy and
+discard refusal; unknown-schema discard with a separate actual issued claim;
+actor-isolated preparation; fullstroke cancellation/reload. Inline held original
+surface switching and modal queued/unknown/readOnly are owned separately by
+independent reviewer. No promise lens and dock are both visibly actionable.
+Source/Node ownership proof is not native DOM/clipboard/durability proof.
+
+Suggested root command (NOT RUN):
+npx playwright test e2e/v4-numeric-preparation-recovery.spec.js e2e/v4-tutorial-original-recovery.spec.js --workers=1
+
+Full-v4 human/pilot/hardware/science/performance gates remain OPEN.
+
+APPROVED GAP FOLLOW-UP — SOURCE ONLY, FOUR ADDITIONAL UNRUN CASES
+
+Numeric file now contains eight cases, tutorial two: ten total authored here.
+Replay cases use actual History & replay / History revision controls, verify
+retained readonly point text is focusable/SelectAll/Copy-invocable and cannot be
+typed over, discarded or submitted; return live retains exact input. Copy
+invocation and selected text are checked, not OS clipboard contents.
+
+Issued-original cases use real route.fetch numeric annotation commit, hold ACK,
+explicitly pause sync before a simulated503 response, and block websocket / gap
+ACK channels. Existing canonical journal entry is captured, never fabricated.
+Only local preparation schema is then deliberately made unsupported. Reload
+uses actual saved GET (sync remains paused); exact local discard must preserve
+original journal bytes. Original save operations / Resume syncing original
+operations then resends exact original ID and leaves one event/annotation.
+Held response released in finally; page routes removed. This is not power-loss
+or server fsync validation.
+
+SAME-ACTOR EDITOR TO VIEWER TRANSITION: NOT FABRICATED / ROOT DECISION PENDING.
+Source server/workspace-document-routes.js /join assigns roles only when actor
+is not already a member. Joining a viewer invite after editor membership does
+NOT downgrade that actor. No public member-role mutation endpoint found.
+Existing v4-viewer-tool-permissions test starts a different actor as viewer and
+seeds actor-local tool input; it does not establish a real role transition.
+Reported this route limitation to root rather than label a synthetic downgrade
+as actual production behavior. A genuine viewer context/local-preparation
+compatibility fixture needs explicit agreed scope; current ten cases do not
+claim viewer-role native acceptance. Existing Node readonly guards remain.
+
+ROOT-APPROVED VIEWER FIXTURE ADDENDUM — TWO MORE UNRUN CASES
+Numeric file now ten cases; tutorial two; own prospective total twelve.
+Real second guest joins actual viewer invitation. Its role is verified in the
+real saved DTO. A validated makeSketchPreparation record is explicitly seeded
+ONLY into that viewer's actor/workspace local field, following existing viewer
+tool compatibility fixtures. No other actor's preparation is copied, no role
+downgrade or organic viewer authoring claimed. Actual numeric UI must expose
+readonly raw text with native focus/SelectAll/Copy invocation, refuse typing,
+disable Create/Discard, issue no POST and preserve saved DNA/events. Context
+always closes in finally. OS clipboard contents remain outside this assertion.
+Unsupported real editor-to-viewer transition remains a separate open route
+limitation, not 'covered' by this fixture. All twelve tests remain UNRUN.

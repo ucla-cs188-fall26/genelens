@@ -1,0 +1,95 @@
+Revision17 additive discoverability/status reconciliation — DRAFT SOURCE REVIEW
+Not a new governing spec or full-v4 acceptance statement
+
+Preserve specs/v4/biolens-automation-and-layout-spec-v4.txt, revisions01–17,
+all original native/physical-touch/IME/accessibility/performance/science/license
+and human gates. AUT24 (spec337ff) requires failed-draft preservation, exact
+acknowledgment reconciliation and idempotent retry; AUT04–07 (spec161–177)
+requires truthful source/coverage and unsupported-state discoverability. Those
+requirements are not reduced to the tests named here. No user pilot performed.
+
+STATUS RECONCILIATION, NOT ANOTHER ARBITRARY UI REVISION
+
+UI28–31 describe confirmed historical gaps. Current source now has the shared
+preparation protocol, actor-scoped fields and metadata-only original references,
+readonly raw-copy paths and an Original save operations inventory. Their old
+'pending implementation' paragraphs remain historical authoring evidence, not
+a claim that current source still omits these changes.
+
+Implemented/source-reviewed route:
+Edit > Review edit conflicts > Preserved edit proposals > Original save operations.
+WorkspaceMenubar22, RecoveryConflictDialog8/12, OriginalOperationRecovery28ff.
+Inline's former 'Save and recovery' label is now the actual Edit route
+(InlineSequenceEditor472); preparation-specific buttons reach the same owner.
+The modal distinguishes queued originals, missing/ambiguous evidence and no
+server conflicts. Unknown reference is readonly keyboard-copyable, no invented
+request body/retry authority. Opening/reading is not a send action.
+
+Implemented/source-reviewed guidance:
+shared/adaptive-tutorial.js appends annotate-4..6, preserving earlier IDs and
+version1 goals/skill profiles. It explains original IDs versus replacement,
+unknown outcome versus proof of non-delivery, local discard versus cancellation,
+session-only storage, original viewport ink versus working-coordinate locus
+annotations, and deliberate numeric retarget. Reading does not apply setup or
+run science. This addresses a real missing-route explanation, not pilot proof.
+
+ROOT-REPORTED BASELINE versus NEW PROSPECTIVE COVERAGE
+
+Root reports runtime df69a6a 2001 Node PASS/clean build. A frozen native610 run
+uses that immutable snapshot; its source identity cannot certify later tests.
+Own twelve newly authored numeric/tutorial cases are UNRUN and unpublished:
+e2e/v4-numeric-preparation-recovery.spec.js ten cases;
+e2e/v4-tutorial-original-recovery.spec.js two cases.
+They cover ordinary restore/rebind, unknown raw-copy/local discard, replay,
+real viewer compatibility fixture, actual numeric lost ACK/original journal
+and tutorial-to-real-modal routing. Source assertions are not browser results.
+Independent reviewer owns inline surface-switch and modal unknown/readOnly
+cases; do not count those without their exact source/discovery/run evidence.
+
+SPEC-TO-USER CHECKLIST STILL UNFINISHED (not necessarily missing source)
+
+P1 AUT24/LAY04/06: native proof of retained raw preparation across tool,
+workspace, layout and reload; exact original ID retained through lost ACK;
+new deliberate input remains possible while old operation stays unresolved;
+private never-issued proof cannot be replaced by missing-journal inference.
+Need actual browser DOM/storage/focus and original-event checks, not only
+mounted callbacks. Narrow view must retain unforced Save/Discard/recovery hit
+ownership under long quota/unknown text. Existing edge cases are bounded proof.
+
+P1 UI29/31: replay/viewer users can inspect/copy but not submit/discard/rebind;
+unknown inventory has no misleading 'nothing saved' or fresh retry. Unrecognized
+local schema is reviewed in its originating tool; original request inventory
+is not a universal editor for unsent raw preparation. Preserve that distinction
+in help and test reports rather than imply modal opens every local draft.
+
+P2 AUT04–07: motif capped/unknown count now uses listed-hit/non-exhaustive
+wording in source; measured-binding and loaded-tile/ambiguity disclaimers remain.
+The exact counted population must stay visible when moving between overview,
+loaded record browser and automatic output. An empty supported scan is not
+equivalent to unsupported/unloaded/stale/capped evidence. No ancestry percentage
+or biological validation follows from motif prediction/classifier confidence.
+
+P2 task completion: test tutorial reading against actual controls and no hidden
+POST, but do not treat successful guide traversal as unaided task completion.
+Manage annotations Delete/Restore is distinct from view-ink removal. Head-on
+pose reset is distinct from Frame opened DNA/locus overview. Existing tutorial
+copy names these; physical devices, assistive technology and human completion
+remain required original gates, not waived by discoverability wording.
+
+REAL ROUTE LIMITATION (no new role API proposed)
+Public /join assigns role only for first membership. Rejoining an editor with
+a viewer invitation does not create a true editor-to-viewer transition.
+Viewer native cases therefore use actual viewer permissions with an explicitly
+seeded own-actor local preparation compatibility fixture. This proves neither
+organic viewer authoring nor a production downgrade workflow. Preserve this
+coverage boundary; do not invent authority or mutate server internals for tests.
+
+RECOMMENDATION TO REFACTOR OWNER
+No additional cosmetic split is justified by this review. Preserve canonical
+field/journal/retry ownership, same mounted input where required, and single
+scroll composition for note/status/recovery content. Presenter extraction must
+not turn original-operation inventory into a second queue or duplicate source
+status authority. New architecture work needs an actual defect/performance case.
+
+No production/test edits or runtime execution for this addendum. All current
+acceptance remains bounded by exact root evidence; full v4 remains OPEN.

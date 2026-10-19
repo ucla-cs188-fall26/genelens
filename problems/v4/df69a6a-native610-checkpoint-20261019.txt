@@ -78,3 +78,9 @@ and retained-callback tests. Neither proposed change is browser-certified.
 
 Partition7 subsequently20PASS0FAIL1.3min,TERMINALexit0. First7 aggregate
 146PASS1FAIL. Partition8 launched pid45568,18cases/5files; same93926 live.
+
+Partition8 subsequently18PASS0FAIL1.8min,TERMINALexit0. First8 aggregate
+164PASS1FAIL. Partition9 launched pid46984,23cases/5files; same93926 live.
+AUT42 benchmark reported as passing its bounded browser case; this does not
+clear minimum physical GPU/presentation, dense real-provider or human gates.
+Root has not substituted proxy DOM/RAF timings for those original requirements.
