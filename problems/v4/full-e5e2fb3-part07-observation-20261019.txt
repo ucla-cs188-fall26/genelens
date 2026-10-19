@@ -1,0 +1,17 @@
+Original frozen e5e2fb3 census partition07, 2026-10-19
+
+Original browser output:12 passed,8 failed. Failed names are atlas gene-region
+six cases and automatic-presentation two cases. Original report and error
+contexts remain retained; later source repairs do not count as verified fixes.
+Full census and independent terminal report/trace/source-pin audit remain open.
+No retries, exclusions, deadline/assertion changes or capture mutations.
+
+Direct report stats: expected12, unexpected8, skipped0, flaky0,
+duration238639.92299999998ms. Exact-text error-context.md scan found all8 failure
+contexts contain "The browser session response is unavailable or malformed."
+These attempts therefore do not reach intended post-session feature assertions;
+corrected mock source3eedc50 still requires fresh matching verification.
+
+Report availability/browser completion alone does not prove launcher cleanup;
+continue polling original exec39009 for its terminal partition observation and
+remaining original partition launches. Do not restart based on observation gaps.
