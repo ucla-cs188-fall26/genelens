@@ -1,0 +1,18 @@
+Root reviewed full shared keyboard helper, both production handler deltas,
+four event-body tests and assertions added inside existing two tutorial cases.
+Root independently ran node --test tests/genomic-keyboard-ownership.test.js:
+4PASS/0FAIL,83.8474ms. Browser fixture syntax and git diff --check passed.
+
+Actual production handler bodies are tested with mocked target.closest; this
+does NOT prove mounted React/native selector matching. The two original-layout
+browser cases now check actual focused tutorial controls with retained numeric
+pin preview and unchanged annotations/view. Those new assertions have NOT run.
+Current frozen fb65e12 census cannot verify this later production change.
+
+Intentional Escape cancellation, Ctrl/Cmd+K and existing non-text-control
+Ctrl/Cmd+Z remain. Text-input/contenteditable native undo remains owned locally.
+Neutral canvas pin placement/navigation remain tested. No scientific thresholds,
+source binding, same-event freshness or draft retention was changed.
+
+A new matching production build and focused original tutorial cases are required
+after the current census/audit resource hold ends. No old asset reuse claim.

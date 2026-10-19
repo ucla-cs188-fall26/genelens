@@ -1,0 +1,54 @@
+Personalized tutorial source audit; agent review, NOT human pilot evidence.
+No browser/build/fullNode/network used. Production changes await root review.
+
+Confirmed issue, focused fix prepared:
+SceneInteraction.jsx window key handler previously handled Enter/arrows/PageUp/
+PageDown whenever pin/text preview existed, excluding only text controls and
+exact-tools. Tutorial buttons were not excluded. Opening tutorial after setting
+a preview and activating a tutorial button with Enter could place a genomic pin.
+App.jsx similarly interpreted F/N/Home on focused tutorial/control buttons.
+New shared/keyboard-ownership.js guards native/semantic interactive controls,
+their descendants and the tutorial region, while leaving neutral canvas focus
+available. No existing shared keyboard ownership helper was found; existing
+mayRestoreLayoutFocus concerns restoration, not shortcut event ownership.
+Scene Escape cancellation and global Ctrl/Cmd+K retain previous behavior.
+Existing global Ctrl/Cmd+Z on non-text buttons is intentionally preserved.
+Native inputs and contenteditable true/empty/plaintext-only retain their undo.
+
+Verification scope: tests/genomic-keyboard-ownership.test.js compiles ACTUAL
+production event-handler bodies and dispatches events with mocked DOM targets.
+It is NOT a mounted React handler test and does NOT validate native closest()
+selector matching. No DOM-emulation dependency is present in package.json.
+Browser assertions authored inside the existing two v4-adaptive-tutorial cases
+cover real tutorial button focus with retained numeric pin preview and
+Enter/arrows/F/N/Home; no additional browser case count. Not executed here.
+
+Other source findings, no fixes made:
+1. Beginner orientation says drag empty space to rotate, but tutorial setup
+   retains active tool. GenomeScene OrbitControls is enabled only orbit/inspect;
+   SceneInteraction draw mode starts a locus-sketch gesture across the canvas.
+   If tutorial is replayed while draw remains active, following the orientation
+   can create a sketch rather than rotate. Narrow fix: instruction explicitly
+   says choose Orbit molecule before camera dragging; do not auto-change tool.
+   Acceptance: beginner orientation names actual control; draw-mode tutorial
+   replay never implies a background drag is harmless camera navigation.
+2. Reset tutorial choices changes component memory only; closing without later
+   Apply/Read/Skip restores old stored choices on reopen. Configuration text
+   currently says choices are remembered without explaining save point. Narrow
+   fix: clarify persistence point or explicitly persist a reset; test reopen.
+   No DNA draft loss claimed; this concerns tutorial preferences only.
+
+Instruction accuracy checked against actual capture pointer handler:
+SceneInteraction infers selection on readable bases in orbit/inspect as well
+as select mode. Do NOT infer from BasePairs select-only fallback that choosing
+Select DNA in 3D is mandatory. Pinning/typing is handled by scene capture and
+App onBoundary/selectRange, not just mesh clicks. Current workflow control names
+Search genome, Workspace controls, Evidence sources and coverage, Automatic
+local context, Optimization studio, Research prototypes, AlphaFold and Version
+history match their actual controls/accessibility names. Free-form annotation
+toolbar currently routes to locus-sketch draw; the separate camera-attached
+viewport freeform tool is View sketch (camera attached), explicitly labeled
+non-genomic in App. Tutorial does not claim those are measured biology.
+
+Human usability thresholds and the separate pilot kit remain unfulfilled by
+agent review or these automated checks. No participant results were generated.

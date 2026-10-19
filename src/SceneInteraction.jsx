@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { coordinateAtLocalX, localXAtCoordinate, sequenceInteractionTarget, sequenceDragPlaneNormal, sequenceGestureRange, sketchPoints } from "./scene-targets.js";
 import {refreshLensProjectionRecipient} from '../shared/lens-anchor-store.js';
 import {pinchContacts,genomicPinchView,chromosomePinchRayCoordinate,withPinchControlCleanup} from '../shared/genomic-pinch.js';
+import {keyboardControlOwnsEvent} from '../shared/keyboard-ownership.js';
 
 // Scalar projected endpoints keep unchanged selection geometry stable across
 // acknowledgments and scientific-result publications without delaying movement.
@@ -326,7 +327,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const key=event=>{
       if(event.isComposing||event.keyCode===229||event.defaultPrevented)return;
       if(event.key==="Escape"){cancel();return;}
-      if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current||event.target.closest?.("input,textarea,select,.exact-tools"))return;
+      if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current||keyboardControlOwnsEvent(event.target))return;
       const delta=({ArrowLeft:-1,ArrowRight:1,PageUp:-10,PageDown:10})[event.key];
       if(delta){
         event.preventDefault();

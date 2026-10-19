@@ -28,6 +28,21 @@ for(const layout of ['studio','immersive'])test(`${layout}: personalized tutoria
   await expect(guide).toContainText('Sequence dock: open');
   await guide.getByRole('button',{name:'Apply setup and start guide',exact:true}).click();
   await expect(guide).toContainText('Resolve the editing target');
+  // Real DOM keyboard ownership: a tutorial button must not operate a retained
+  // genomic pin preview. Adds assertions inside the same two layout cases.
+  await page.getByRole('button',{name:'Pin between bases',exact:true}).click();
+  const pinBoundary=page.getByRole('spinbutton',{name:'Pin boundary',exact:true});
+  await pinBoundary.fill('3');
+  await expect(page.locator('.scene-pin-preview')).toContainText('Between 3 and 4');
+  const beforeKeyboard=await (await page.request.get(`/api/workspaces/${created.id}`)).json();
+  await guide.getByRole('button',{name:'Replay guide',exact:true}).focus();
+  for(const key of ['ArrowLeft','ArrowRight','PageUp','PageDown','f','n','Home','Enter'])await page.keyboard.press(key);
+  await expect(page.locator('.scene-pin-preview')).toContainText('Between 3 and 4');
+  await expect(pinBoundary).toHaveValue('3');
+  const afterKeyboard=await (await page.request.get(`/api/workspaces/${created.id}`)).json();
+  expect(afterKeyboard.state.annotations).toEqual(beforeKeyboard.state.annotations);
+  expect(afterKeyboard.state.view).toEqual(beforeKeyboard.state.view);
+  await page.getByRole('button',{name:'Orbit molecule',exact:true}).click();
   await page.getByText('File',{exact:true}).click();
   await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();
   const importDialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});

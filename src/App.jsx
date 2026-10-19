@@ -90,6 +90,7 @@ import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.j
 import LayoutArrangement from './LayoutArrangement.jsx';
 import AdaptiveTutorial from './AdaptiveTutorial.jsx';
 import './tutorial.css';
+import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
@@ -1501,8 +1502,9 @@ export default function App() {
         if (toolOpen) activatePanel("explore");
         return;
       }
-      if (event.target.closest("input, textarea, select, [contenteditable=true]")) return;
+      if (keyboardTextOwnsEvent(event.target)) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && historyIndex === null && !readOnlyProject) { event.preventDefault(); undo(event.shiftKey); return; }
+      if (keyboardControlOwnsEvent(event.target)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "F3") { event.preventDefault(); document.querySelector('[aria-label="Search genome"]')?.focus(); }
       if (event.key.toLowerCase() === "n") { event.preventDefault(); setPropertiesOpen(open => !open); }

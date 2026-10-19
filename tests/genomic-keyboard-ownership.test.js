@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {keyboardControlOwnsEvent,keyboardTextOwnsEvent,KEYBOARD_CONTROL_SELECTOR} from '../shared/keyboard-ownership.js';
+
+// Compile the actual production event handler bodies, keeping dispatch/callback
+// branches intact. These are event-body regressions, NOT mounted React/real DOM
+// tests: closest() is mocked. Selector matching awaits the authored browser case.
+const scene=(await readFile(new URL('../src/SceneInteraction.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
+const app=(await readFile(new URL('../src/App.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
+function bodyBetween(source,start,end){const at=source.indexOf(start);assert.ok(at>=0,start);const stop=source.indexOf(end,at);assert.ok(stop>at,end);return source.slice(at+start.length,stop);}
+const sceneBody=bodyBetween(scene,'    const key=event=>{','    };\n    canvas.addEventListener');
+const appBody=bodyBetween(app,'    const shortcuts = event => {','    };\n    window.addEventListener("pointerdown", closePopups)');
+function harness(){
+  const calls=[];const latest={current:{interactionMode:'pin',state:{sequence:'ACGTACGT',start:100},view:{},strand:'+',onPinPlace:payload=>calls.push(['pin',payload]),onPinPreview:value=>calls.push(['pin-preview',value])}};
+  const previewRef={current:{offset:3,point:[0,0,0]}};
+  const sceneHandler=Function('keyboardControlOwnsEvent','latest','previewRef','direction','localXAtCoordinate','setPreview','cancel',`return event=>{${sceneBody}}`)(keyboardControlOwnsEvent,latest,previewRef,()=>1,coordinate=>coordinate,value=>{previewRef.current=value;calls.push(['preview',value]);},()=>calls.push(['cancel']));
+  const noop=()=>{};
+  const appHandler=Function('keyboardControlOwnsEvent','keyboardTextOwnsEvent','runSnapshotInspection','work','setModal','setAutomationOpen','setContextMenu','setMenuOpen','setPropertiesOpen','setAdvancedEditing','setLensOpen','setInteractionMode','setNoteEditor','document','toolOpen','activatePanel','historyIndex','readOnlyProject','undo','frameOpenedDNA','updateView','state','range',`return event=>{${appBody}}`)(keyboardControlOwnsEvent,keyboardTextOwnsEvent,null,{id:'workspace'},value=>calls.push(['modal',value]),noop,noop,noop,value=>calls.push(['properties',value]),noop,noop,noop,noop,{querySelectorAll:()=>[],querySelector:()=>({focus:()=>calls.push(['focus-search'])})},false,noop,null,false,value=>calls.push(['undo',value]),()=>calls.push(['frame']),value=>calls.push(['navigate',value]),{start:100},{start:2,end:5});
+  return {calls,latest,previewRef,dispatch(event){sceneHandler(event);appHandler(event);}};
+}
+const neutral={closest:()=>null};
+const owned={closest:selector=>selector===KEYBOARD_CONTROL_SELECTOR?{}:null};
+const event=(key,target=neutral,extra={})=>({key,target,preventDefault(){this.defaultPrevented=true;},...extra});
+test('actual global handlers leave tutorial/control Enter, arrows and F/N/Home to their focus owner',()=>{
+  for(const key of ['Enter','ArrowLeft','ArrowRight','PageUp','PageDown','f','F','n','N','Home']){
+    const handlers=harness(),before=handlers.previewRef.current;handlers.dispatch(event(key,owned));assert.deepEqual(handlers.calls,[],key);assert.equal(handlers.previewRef.current,before,key);
+  }
+});
+test('actual handlers retain intended canvas pin placement, pin adjustment, frame/selection and properties shortcuts',()=>{
+  let handlers=harness();handlers.dispatch(event('Enter'));assert.equal(handlers.calls[0][0],'pin');assert.equal(handlers.calls[0][1].offset,3);
+  handlers=harness();handlers.dispatch(event('ArrowRight'));assert.equal(handlers.previewRef.current.offset,4);assert.equal(handlers.calls[0][0],'preview');
+  handlers=harness();handlers.dispatch(event('Home'));assert.deepEqual(handlers.calls,[['frame']]);
+  handlers=harness();handlers.dispatch(event('f'));assert.equal(handlers.calls[0][0],'navigate');assert.equal(handlers.calls[0][1].center,103.5);
+  handlers=harness();handlers.dispatch(event('n'));assert.equal(handlers.calls[0][0],'properties');
+  handlers=harness();handlers.dispatch(event('k',owned,{ctrlKey:true}));assert.deepEqual(handlers.calls,[['modal','commands']]);
+  handlers=harness();handlers.dispatch(event('z',owned,{ctrlKey:true}));assert.equal(handlers.calls[0][0],'undo','Existing global undo from buttons stays intentional.');
+  handlers=harness();handlers.dispatch(event('Escape',owned));assert.equal(handlers.calls[0][0],'cancel','Escape keeps intentional scene cancellation.');
+});
+test('text owners retain native undo and contenteditable variants never invoke genomic undo or placement',()=>{
+  const textSelector='input,textarea,select,[contenteditable]:not([contenteditable="false"])';
+  const targets=[...['input','textarea','select'].map(tag=>({closest:selector=>selector===textSelector||selector===KEYBOARD_CONTROL_SELECTOR?{tag}:null})),...['true','','plaintext-only'].map(value=>({isContentEditable:true,contenteditable:value,closest:()=>null}))];
+  for(const target of targets){for(const [key,extra] of [['z',{ctrlKey:true}],['Enter',{}],['ArrowRight',{}],['f',{}]]){const handlers=harness();handlers.dispatch(event(key,target,extra));assert.deepEqual(handlers.calls,[],key);}}
+});
+test('ownership includes native controls, semantic controls, tutorial prose and contenteditable variants without capturing canvas tabindex',()=>{
+  for(const selector of ['button','summary','a[href]','[role="menuitem"]','[role="slider"]','.tutorial-window','.exact-tools','[contenteditable]:not([contenteditable="false"])'])assert.ok(KEYBOARD_CONTROL_SELECTOR.includes(selector));
+  assert.equal(keyboardControlOwnsEvent({isContentEditable:true}),true);assert.equal(keyboardControlOwnsEvent(neutral),false);assert.equal(keyboardControlOwnsEvent(null),false);assert.ok(!KEYBOARD_CONTROL_SELECTOR.includes('[tabindex]'));
+});
