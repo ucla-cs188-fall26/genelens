@@ -1,0 +1,23 @@
+Synthetic marker harmonization / index-cost verification
+
+Root read the entire fixture file and both imported algorithm modules, then ran:
+  .venv/Scripts/python.exe -B
+    problems/v4/ancestry-mixture/test-marker-harmonization-and-cost.py
+
+First execution:14 tests,13PASS1FAIL. Non-ASCII chain ID correctly rejected, but
+the eager ASCII encoding raised UnicodeEncodeError before the specified explicit
+Chain ID validation error. No mapping was accepted from the invalid input.
+Repair: translate non-ASCII chain encoding failure into explicit ValueError with
+Chain ID/header/block ASCII-only diagnostic; preserve strict ASCII and byte cap.
+Original assertion unchanged. Second execution:14PASS0FAIL,0.002s,exit0.
+
+Fixtures cover reciprocal positive/negative strand and gaps, multiplicity,
+complement/dosage swap, missing/reference mismatch, marker denominator, chain ID
+bounds, binary TBI pseudo-counts vs offsets, invalid/truncated index, clipping,
+global chunk union and physical range splitting. These are synthetic fixtures,
+NOT actual accepted-chain mapping, real index-cost execution, genotype extraction,
+cohort/kinship verification, calibrated fitting, ancestry percentages or UI proof.
+
+Both require_authority functions still reject actual dataset execution. UCSC
+chain licensing and exact accepted chain/reference bytes remain unresolved.
+No network, donor data, dataset CLI, CAL/TEST fitting or new cohort seal used.

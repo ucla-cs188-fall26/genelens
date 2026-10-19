@@ -14,7 +14,11 @@ def require_authority():
 
 
 def parse_chain(text):
-    if len(text.encode('ascii'))>MAX_CHAIN_BYTES: raise ValueError('Chain byte cap.')
+    try:
+        raw = text.encode('ascii')
+    except UnicodeEncodeError as error:
+        raise ValueError('Chain ID/header/block must contain ASCII only.') from error
+    if len(raw)>MAX_CHAIN_BYTES: raise ValueError('Chain byte cap.')
     lines=iter(text.splitlines())
     blocks=[]; ids=set()
     for line in lines:
