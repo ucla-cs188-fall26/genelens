@@ -129,3 +129,13 @@ Both partition16 failures independently confirmed FIRST Close sequence dock:
 Studio zcoc@1881, Immersive xout@156, same line10:74 and exact-tools fieldset
 interception. Successor repair779d4fa is source reviewed/committed but UNRUN.
 Final original run/cleanup/exact trace audit still pending.
+
+Same original78125 later receipts:partition18 terminal0:24PASS0FAIL1.9min;
+partition19 terminal0:16PASS0FAIL35.2s;partition20 terminal1:18PASS4FAIL1.2min;
+partition21 terminal0:22PASS0FAIL1.3min. Root independently summed original
+report.json stats for parts1..21:463PASS7FAIL0skip. Partition22 launched26632
+with23cases8files. Numeric four failures are strict global-menu ambiguities,
+not observed numeric data-integrity assertion failures; detailed original
+selectors/locations preserved in c275bf4-numeric-menu-original-failures-20261019.txt.
+Successor b961d40 scopes only intended menu, original assertions/deadlines remain.
+Original whole-run terminal/cleanup/trace audit still pending. No original retry.

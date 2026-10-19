@@ -38,3 +38,11 @@ Real AF3 backend credentials/approved inputs, ancestry identity/rights/cohort/
 fit/seal, minimum physical hardware/network/FPS/long-session performance,
 physical IME/touch/stylus/AT and >=8-person usability pilot remain full-v4 gates.
 Finite synthetic/native checks cannot stand in for these missing proofs.
+
+Later source additions to verify, not covered by c275: e90bd2a first-use help
+obstacle +two native cases; b961d40 atlas label column/compact responsive detail
++six native cases (shared file entered e90bd2a) and precise numeric menu scope;
+111f7c3 canonical gzip seam six Python methods +direct helper poison two methods
+(adapter suite now11). Include scene-popup, projection-lifetime and chromosome
+boundary focus, unchanged original popup/numeric cases and new atlas/hints cases.
+Fresh discovery must determine actual final native counts. All additions UNRUN.
