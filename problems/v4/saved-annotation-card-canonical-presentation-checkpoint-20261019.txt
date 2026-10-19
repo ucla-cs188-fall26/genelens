@@ -1,0 +1,53 @@
+SOURCE-ONLY successor, authored after immutable cc2883e repairs60 LAUNCH.
+No tests/build/browser/network/commits executed by author. All new cases UNRUN.
+
+Confirmed source defect: SceneAnnotations copies label to picked record.name;
+GenomeScene retains that object across canonical annotation updates. Manager
+selection often has label but no name, yielding generic Annotation title.
+Canonical inspector already resolves saved ID correctly; persistence was not
+the defect. SceneRecordCard title used the stale/generic snapshot.
+
+Repair: App passes existing canonical inspectionDocument (live or historical,
+not browsing preview) to GenomeScene. New saved-annotation-card helper resolves
+ONLY explicitly marked saved annotation IDs with workspace validation. Unpinned
+card title follows canonical label/kind; deleted/unavailable reason is visible
+and Focus disabled. All source fields remains available for canonical inspector.
+No setRecord, picked point, biological coordinate, placement key, or manual card
+position is replaced. Demand frame invalidation includes title/status changes.
+Generic cards and pinned comparison snapshot presentation are unchanged.
+
+Focus is event-time revalidated in App ONLY for the new unpinned resolveSaved
+option. It uses canonical current workRef document live, existing inspection
+document in replay; deleted targets refuse. Project coordinates are canonical
+origin+local bounds, reference targets retain canonical reference anchor.
+Default generic/pinned Focus remains snapshot-based. This is not a general
+navigation callback ownership redesign.
+
+Production: src/saved-annotation-card.js (new), App.jsx (import/Focus option/
+canonical document prop), GenomeScene.jsx (unselected snapshot untouched),
+SceneAnnotations.jsx (optional presentation/status/Focus capability only).
+Tests: new tests/saved-annotation-card.test.js3 cases (actual model rename,
+deleted/unavailable/foreign identity, actual App Focus body + wiring); existing
+tests/scene-record-card-drag-ownership.test.js adds1 mounted actual card test
+for canonical title change during held drag/optimistic placement + deleted
+Focus. Existing five ownership cases/assertions retained.
+
+Root suggested command:
+node --test tests/saved-annotation-card.test.js tests/scene-record-card-drag-ownership.test.js
+Native label/position outcome and integrated full Node/build remain unverified.
+
+Root-reviewed scope refinement before verification: canonical accepted presentation
+also supplies coordinate/reference text, not only title. The picked record,
+world refs and placement owner remain untouched. Pin comparison resolves the
+accepted canonical annotation at click and copies label/target into its snapshot;
+subsequent updates do not change that existing pin. Deleted/unavailable targets
+cannot create active stale pins. Generic/pinned presentation remains unchanged.
+New pure case extracts actual GenomeScene pinRecord body and proves current
+accepted fields + original captured world position + later frozen snapshot.
+Mounted case now asserts accepted Boundary3 text alongside same held drag.
+New e2e/v4-saved-annotation-card-presentation.spec.js2 (both layouts) uses actual
+custom load/annotation APIs, ordinary native scene label click, real accepted
+server rename/reanchor via collaboration, visible title/boundary and Focus,
+native Pin comparison, later update with frozen prior pin and unchanged DNA.
+No injected journal/state/provider or forced click; collaboration availability
+is required and not mocked. All new tests remain UNRUN.

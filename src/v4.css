@@ -1,4 +1,9 @@
 .layout-switch { display:inline-flex; flex-shrink:0; gap:2px; padding:2px; border:1px solid var(--border); border-radius:5px; }
+.studio-app.spec2-app > .first-use-hints { position:relative; inset:auto; z-index:auto; flex:0 0 auto; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr); align-items:center; gap:12px; width:auto; max-width:none; min-width:0; min-height:0; max-height:min(180px,25dvh); box-sizing:border-box; overflow:hidden; padding:8px 12px; margin:0; border-radius:0; box-shadow:none; }
+.studio-app.spec2-app > .first-use-hints > .first-use-hints-text { min-width:0; min-height:0; max-height:max(0px,calc(min(180px,25dvh) - 16px)); overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
+.studio-app.spec2-app > .first-use-hints p { margin:3px 0; }
+.studio-app.spec2-app > .first-use-hints > .first-use-hints-text:focus-visible { outline:2px solid #f6bd60; outline-offset:-2px; }
+.studio-app.spec2-app > .first-use-hints > button { align-self:center; min-height:44px; flex-shrink:0; white-space:normal; }
 .scene-evidence-spatial-title { display:inline-block; max-width:min(180px,calc(100vw - 100px)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .scene-evidence-browser,.scene-evidence-legend { box-sizing:border-box; min-width:0; overflow-wrap:anywhere; }
 .scene-evidence-details > summary { cursor:pointer; white-space:normal; }
@@ -26,7 +31,9 @@
 }
 .studio-app.layout-immersive .viewport-title { top:128px; }
 .studio-app.layout-immersive .scene-heading { top:186px; }
-.studio-app.layout-immersive .inspector { top:90px; border-radius:8px; }
+/* Beat later studio.css base/narrow selectors without overriding the more
+   specific exact-tools/dock split scrollports. Never layer over navigation. */
+.studio-app.layout-immersive .browser-layout > .inspector.open { top:90px; border-radius:8px; }
 .studio-app.layout-immersive .studio-bottom-dock { border-radius:8px; }
 .studio-app.layout-immersive .studio-toolrail:not(:hover):not(:focus-within) { opacity:.75; }
 .studio-app .automation-panel { position:absolute; z-index:24; right:14px; top:90px; bottom:45px; width:min(420px,calc(100% - 76px)); overflow:auto; background:var(--panel,#303238); border:1px solid var(--border); border-radius:6px; padding:14px; }

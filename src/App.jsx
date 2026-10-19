@@ -97,6 +97,7 @@ import WorkspaceViewFooter from './WorkspaceViewFooter.jsx';
 import './tutorial.css';
 import {preparedAnnotationScope} from '../shared/prepared-annotation.js';
 import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
+import {savedAnnotationCard} from './saved-annotation-card.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
@@ -508,7 +509,9 @@ export default function App() {
     }else updateView(patch);
   }
   const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation});
-  async function focusSceneRecord(feature) {
+  async function focusSceneRecord(feature,{resolveSaved=false}={}) {
+    const saved=resolveSaved?savedAnnotationCard(feature,{workspaceId:workRef.current?.id,documentState:committedDraftAcceptance.current?.historyIndex===null?workRef.current?.state:inspectionDocument}):null;
+    if(saved){if(!saved.focusTarget)return fail(saved.status);feature=saved.focusTarget;}
     const genome=feature.anchor?.assembly||feature.genome||state.genome;
     const chrom=feature.anchor?.contig||feature.chrom||state.chrom;
     if(genome!==state.genome)return fail("Switch to the record's assembly before opening its region.");
@@ -758,6 +761,7 @@ export default function App() {
       </header>
       <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel}/>
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
+      {hintOpen && !toolOpen && <aside className="first-use-hints"><div className="first-use-hints-text" tabIndex={0} aria-label="Schematic genome workspace guidance"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p></div><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
@@ -880,6 +884,7 @@ export default function App() {
                           strand={activeStrand}
                           readOnly={historyIndex !== null || !!busy || readOnlyProject}
                           selectedFeature={selected}
+                          annotationDocument={inspectionDocument}
                           onDismissSelected={() => {}}
                           onInspect={feature => { setSelected(feature); setPropertiesOpen(true); }}
                           onBoundary={offset => selectRange({ start: offset, end: offset }, true)}
@@ -960,7 +965,6 @@ export default function App() {
                       onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                       lensAnchors={lensAnchors} lensAnchorScope={lensAnchorScope} sceneElement={sceneElement} onClose={()=>setLensOpen(false)}/>}
-                    {hintOpen && <aside className="first-use-hints"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
                     <div className="scene-bottom">
                       <div className="base-legend">

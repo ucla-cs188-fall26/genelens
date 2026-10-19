@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {transform} from 'esbuild';
+import {savedAnnotationCard} from '../src/saved-annotation-card.js';
 const require=createRequire(import.meta.url);
 let source=await readFile(new URL('../src/SceneAnnotations.jsx',import.meta.url),'utf8');
 source=source.replace("import Line from './StableLine.jsx';",'const Line=()=>null;')
@@ -67,4 +68,25 @@ test('wrong pointer does not steal drag; cancellation, capture loss and blur nev
 });
 test('unmounted card callbacks cannot publish placement',{timeout:10000},async()=>{
  const f=await fixture();let closed=false;try{await f.render();const old=f.lookup('Move feature card');await act(async()=>{old.props.onPointerDown(f.event());old.props.onPointerMove(f.event(1,160,140));});await f.close();closed=true;old.props.onPointerUp(f.event());assert.equal(f.writes.length,0);assert.equal(f.capture.size,0);}finally{if(!closed)await f.close();}
+});
+
+test('canonical title ACK preserves held drag and optimistic placement; unavailable Focus is inert',{timeout:10000},async()=>{
+ const f=await fixture();try{
+  const record={id:'pin',kind:'Annotation',start:102,end:102,inspectionTarget:{type:'saved-annotation',workspaceId:'work',annotationId:'pin'}};
+  const document={genome:'custom',chrom:'source',start:100,sequence:'ACGT',annotations:[{id:'pin',kind:'pin',label:'Original',start:2,end:2,anchor:{domain:'project',kind:'boundary'}}],deletedAnnotations:[]};
+  let presentation=savedAnnotationCard(record,{workspaceId:'work',documentState:document});const frames=[];
+  await f.render({record,title:presentation.title,presentationRecord:presentation.presentationRecord,recordStatus:presentation.status,focusAvailable:!!presentation.focusTarget,onFrame:value=>frames.push(value)});
+  const move=f.lookup('Move feature card');await act(async()=>{move.props.onPointerDown(f.event());move.props.onPointerMove(f.event(1,160,140));});
+  document.annotations=[{...document.annotations[0],label:'Renamed',start:3,end:3}];presentation=savedAnnotationCard(record,{workspaceId:'work',documentState:document});
+  await f.render({title:presentation.title,presentationRecord:presentation.presentationRecord});
+  assert.equal(nodes(f.lookup('Anchored feature details')).find(node=>node.type==='strong').props.children,'Renamed');
+  assert.ok(nodes(f.lookup('Anchored feature details')).some(node=>node.type==='p'&&String(node.props.children).includes('Boundary 3')),'Canonical coordinate text changes without replacing picked record');
+  await act(async()=>move.props.onPointerUp(f.event()));assert.equal(f.writes.length,1);f.draw();assert.equal(f.card.style.transform,'translate(160px,140px)');
+  document.deletedAnnotations=document.annotations;document.annotations=[];presentation=savedAnnotationCard(record,{workspaceId:'work',documentState:document});
+  await f.render({title:presentation.title,recordStatus:presentation.status,focusAvailable:false});
+  const tree=f.lookup('Anchored feature details'),focus=nodes(tree).find(node=>node.type==='button'&&node.props.children==='Focus');
+  assert.equal(focus.props.disabled,true);await act(async()=>focus.props.onClick());assert.equal(frames.length,0);
+  assert.match(nodes(tree).find(node=>node.props?.role==='status').props.children,/Deleted/);
+  assert.equal(f.writes.length,1);assert.equal(record.start,102);
+ }finally{await f.close();}
 });

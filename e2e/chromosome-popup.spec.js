@@ -104,10 +104,14 @@ test('chromosome rod cards stay by the picked locus and above the open sequence 
   expect(errors).toEqual([]);
 });
 
-for(const layout of ['studio','immersive'])test(`${layout}: automatic atlas card placement avoids visible first-use help`,async({page})=>{
+for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1440,height:1000},{width:760,height:900},{width:390,height:520}])test(`${layout}: ${width}x${height} automatic atlas card placement avoids visible first-use help`,async({page})=>{
+ await page.setViewportSize({width,height});
  const {work,errors}=await fixture(page,'genome',{hints:true,layout}),span=work.state.view.span;
  await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);
  const help=page.locator('.first-use-hints');await expect(help).toBeVisible();
+ const scene=await page.locator('.scene').boundingBox(),helpBox=await help.boundingBox();expect(helpBox.y+helpBox.height).toBeLessThanOrEqual(scene.y+1);expect(helpBox.x).toBeGreaterThanOrEqual(0);expect(helpBox.x+helpBox.width).toBeLessThanOrEqual(width);expect(scene.height).toBeGreaterThan(0);
+ const labels=page.locator('button.atlas-chromosome-label');await expect(labels).toHaveCount(24);await expect.poll(()=>labels.evaluateAll(elements=>elements.every(element=>{const r=element.getBoundingClientRect();return r.width>0&&r.height>0&&element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}))).toBe(true);
+ const guidance=help.locator('.first-use-hints-text');await expect(guidance).toHaveAttribute('tabindex','0');if(height===520){expect(await guidance.evaluate(element=>element.scrollHeight>element.clientHeight)).toBe(true);await guidance.focus();await guidance.press('End');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop+element.clientHeight>=element.scrollHeight-1)).toBe(true);await guidance.press('Home');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop)).toBe(0);}
  await page.getByRole('button',{name:'Select chr17',exact:true}).click();
  const card=page.getByRole('article',{name:'Anchored feature details',exact:true});
  await expect(card.locator('header strong')).toHaveText('chr17');

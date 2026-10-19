@@ -15,6 +15,7 @@ import AnnotationIntervalHandles from './AnnotationIntervalHandles.jsx';
 import {PINCH_CONTROL_CLEANUP} from '../shared/genomic-pinch.js';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
+import {savedAnnotationCard} from './saved-annotation-card.js';
 import {cardPlacementKey} from '../shared/layout-preferences.js';
 import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
 import {broadSceneFeaturePosition,sceneChromosomeLayout} from '../shared/scene-chromosome-layout.js';
@@ -138,6 +139,8 @@ export default function GenomeScene(props) {
   const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||(level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0]);recordAnchorCoordinate.current=anchor?.world&&level==='sequence'?props.view.center+anchor.world[0]*(props.strand==='-'?-1:1)*props.view.span/22:(feature.start+feature.end)/2;recordProjectionContext.current=projectionContext;props.onSelect?.(feature);};
   const changeComparisons=next=>{setComparisons(next);props.onPinnedCardsChange?.(next);};
   const pinRecord=feature=>{
+    const saved=savedAnnotationCard(feature,{workspaceId:props.workspaceId,documentState:props.annotationDocument});
+    if(saved){if(!saved.presentationRecord)return;feature=saved.presentationRecord;}
     const assembly=feature.anchor?.assembly||feature.genome||props.state.genome,chrom=feature.anchor?.contig||feature.chrom||props.state.chrom;
     const key=[assembly,chrom,feature.id||feature.name,feature.track,feature.start,feature.end].join(":");
     const snapshot={key,record:feature,position:recordLocation(feature,recordPosition.current,recordAnchorCoordinate.current,recordProjectionContext.current),anchorCoordinate:recordAnchorCoordinate.current,projectionContext,assembly,chrom};
@@ -149,6 +152,7 @@ export default function GenomeScene(props) {
     const row=(props.data?.tracks||[]).filter(track=>props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).findIndex(track=>track.id===feature.track);
     return [localXAtCoordinate(coordinate,props.view)*(props.strand==='-'?-1:1),compatible?(position?.[1]||0):row<0?0:props.geneView?-1.65-row*.72:-3-row*.8,compatible?(position?.[2]||0):0];
   };
+  const annotationCard=record?savedAnnotationCard(record,{workspaceId:props.workspaceId,documentState:props.annotationDocument}):null;
   return endPhaseRender(phaseRender,lost ? (
     <div className="scene-fallback">
       <p>3D context unavailable. Your working sequence and draft remain available in the conventional editor.</p>
@@ -197,7 +201,7 @@ export default function GenomeScene(props) {
       <SceneInteraction {...props} sceneLevel={level} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly||props.interactionMode==='highlight'}/>
       {level==='sequence'&&<AnnotationIntervalHandles {...props} Html={Html}/>}
       {level==="sequence"&&<SceneAnnotations {...props} Html={Html} onSelect={selectFeature}/>}
-      {record&&<SceneRecordCard {...cardPlacementProps(record)} protectSequence={level==='sequence'&&!props.geneView} record={record} position={recordLocation(record,recordPosition.current,recordAnchorCoordinate.current,recordProjectionContext.current)} Html={Html} candidates={candidates} onChoose={feature=>selectFeature(feature)} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={props.onFocusRecord} onInspect={props.onInspect||props.onSelect}/>}
+      {record&&<SceneRecordCard {...cardPlacementProps(record)} title={annotationCard?.title} presentationRecord={annotationCard?.presentationRecord} pinAvailable={!annotationCard||!!annotationCard.presentationRecord} recordStatus={annotationCard?.status} focusAvailable={!annotationCard||!!annotationCard.focusTarget} protectSequence={level==='sequence'&&!props.geneView} record={record} position={recordLocation(record,recordPosition.current,recordAnchorCoordinate.current,recordProjectionContext.current)} Html={Html} candidates={candidates} onChoose={feature=>selectFeature(feature)} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={feature=>props.onFocusRecord?.(feature,{resolveSaved:true})} onInspect={props.onInspect||props.onSelect}/>}
       {comparisons.slice(0,2).map((item,index)=><SceneRecordCard {...cardPlacementProps(item.record,{genome:item.assembly,chrom:item.chrom})} protectSequence={level==='sequence'&&!props.geneView} key={item.key} record={item.record} position={recordLocation(item.record,item.position,item.anchorCoordinate,item.projectionContext)} Html={Html} pinned cardIndex={index+1} anchorAvailable={item.assembly===props.state.genome&&item.chrom===props.state.chrom} anchorLabel={`${item.assembly} ${item.chrom}`} onClose={()=>changeComparisons(comparisons.filter(other=>other.key!==item.key))} onFrame={feature=>props.onFocusRecord?.({...feature,genome:item.assembly,chrom:item.chrom})} onInspect={props.onInspect||props.onSelect}/>)}
       {comparisons.length>2&&<Html fullscreen style={{pointerEvents:"none"}}><details className="scene-comparison-stack" style={{position:"absolute",right:16,bottom:64,pointerEvents:"auto",background:"var(--panel-surface,#252a30)",padding:10}}><summary>{comparisons.length-2} more pinned comparisons</summary>{comparisons.slice(2).map(item=><button key={item.key} onClick={()=>changeComparisons([item,...comparisons.filter(other=>other.key!==item.key)])}>{item.record.name||item.record.kind}</button>)}</details></Html>}
       <OrbitControls

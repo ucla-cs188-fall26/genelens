@@ -1,0 +1,26 @@
+Source-only repair; no author runtime/tests/build/network/commits.
+Original repairs60-cc2883e-v1 immutable evidence remains unchanged.
+
+Cases20/21 immersive1440/760 failed ownsHit at spec17 called FROM23:67,
+the FINAL Zoom out step in v4-chromosome-metadata-toolbar.spec.js. Metadata
+Details open, Escape/focus restoration, GET-only retry/status removal and no
+POST assertions had already passed. Do not attribute these failures to Retry.
+Screenshots b5fbc andbcfb4 show inspector over the upper-right zoom toolbar.
+Trace evaluate retained boolean false, not exact intercepted descendant.
+
+Source cause: App imports v4.css before main imports studio.css/spec2.css.
+Immersive toolbar top46 has greater specificity than studio toolbar top0.
+Intended immersive inspector top90 had only3classes, tied by later studio
+base top43 and beaten by narrow open top80. Inspector z20 covers toolbarz8.
+
+Only production change: existing immersive inspector selector now directly
+qualifies browser-layout > inspector.open (5classes), preserving original90px
+top/border-radius only. No z-index, hidden/closed inspector, workload or timeout
+change. More-specific exact-tools split selectors (>=6classes) still win.
+Other narrow dimensions/max-height70%, bottom16 and overflow rules untouched.
+
+New tests/immersive-inspector-toolbar-cascade.test.js2 source/cascade cases:
+base/narrow specificity, intended toolbar clearance, no layering/size override,
+purposeful split priority and retained scroll/caps. Both UNRUN. Original six
+metadata-toolbar native cases/assertions unchanged and require successor run.
+Command: node --test tests/immersive-inspector-toolbar-cascade.test.js

@@ -1,0 +1,51 @@
+First-use guidance reserves layout instead of covering scene targets — SOURCE ONLY
+2026-10-19. Root approved after actual repairs60-cc2883e-v1 Studio native failure.
+
+Actual screenshot viewed before proposal:
+D:/BioLens-Verification-Archive/captures/repairs60-cc2883e-v1/part1/
+chromosome-popup-studio-au-d5d3c-oids-visible-first-use-help/test-failed-1.png
+First Select chr17 timed out120s: first-use paragraph intercepts native label.
+Help x64..364/y677..871 covers bottom atlas targets BEFORE any card exists.
+Earlier adding it to card obstacles did not protect the underlying targets.
+Original failure/capture/assertion/deadline are unchanged; no retroactive pass.
+
+Implemented bounded geometry:
+App.jsx ONLY moves the original controlled aside/text/Got it callback before
+app-body, with an inner keyboard-focusable text scrollport. Existing hintOpen
+preference and Got it persistence remain. Existing canonical !toolOpen gates
+scene guidance in scientific drawer modes (shownPanel-derived), preventing a
+new global Design/Training interruption or another panel-state implementation.
+No focus is moved automatically; going back to browser retains undiscarded help.
+All unrelated agent App import/focus/annotationDocument edits were preserved.
+
+Scoped v4.css gives the direct app child normal relative flex flow (no absolute
+inset/z-index overlay), grid text+separate Got it columns, bounded180px/25dvh
+strip with a separately bounded text scrollport. Got it is outside that scroll
+region, min44px; text remains original font size, wraps, has visible keyboard
+focus and can scroll. Actual app-body flex space/canvas height shrinks: help and
+ALL scene points have disjoint boxes, rather than guessing a target-free corner.
+Canvas/framing measures the real resulting viewport. No pass-through-only fix,
+scene/DNA/camera command or new tutorial/preference authority.
+
+Authored/updated tests ALL UNRUN:
+NEW tests/first-use-help-layout.test.js:3 cases use actual extracted App JSX,
+normal-flow/scroll CSS contract, unchanged text/callback/preference, canonical
+tool visibility and no autofocus. Source checks are not browser geometry proof.
+e2e/chromosome-popup.spec.js expands existing two first-use cases to6 cases:
+both layouts at1440x1000,760x900,390x520. Original first Select chr17 native
+click and card/help disjoint/Got it/card-close/state assertions remain unforced.
+Adds actual help-vs-canvas disjoint bounds, all24 atlas label centers own native
+hit targets, keyboard End/Home scrollport at shortheight, reachable help/card
+button centers and positive scene extent. No timeout/selector weakening.
+Uses default assertion polling, no arbitrary sleep or forced target action.
+
+Also corrected the separately reviewed unknown-recovery identity fixture to
+read exact textarea values rather than text(children); no recovery production
+change in this lane. Its six cases remain UNRUN. See that separate checkpoint.
+
+Root-owned prospective command (NOT executed here):
+node --test tests/first-use-help-layout.test.js tests/original-operation-recovery.test.js
+Then root integrated Node/build and fresh frozen native proof; current repairs60
+snapshot does NOT include this successor. No runtime/build/network/commits by
+author. Physical touch/AT, participant task comprehension, minimum hardware,
+scientific/licensing and full-v4 gates remain OPEN. Source frozen after fix.

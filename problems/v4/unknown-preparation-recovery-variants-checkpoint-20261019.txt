@@ -41,3 +41,10 @@ Root should include original recovery dialog/preparation suites and successor
 integrated Node/build/native scope before accepting. No new spec revision is
 needed: this enforces existing uncertainty/recovery requirements. All full-v4,
 human/hardware/science/license gates remain OPEN. Source frozen after this change.
+
+Peer source review correction before execution: the identity test's text()
+helper reads children, not textarea.value. Positive raw-owner assertions could
+not pass and negative privacy assertions were vacuous. Corrected ONLY that
+test to query exact labeled textarea values, including A ->other actor ->other
+workspace ->A and retained late A-store updates. All ownership expectations
+remain; no production change, no assertion removal and all six cases stillUNRUN.
