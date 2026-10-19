@@ -18,6 +18,20 @@ does not block current project. No test execution by this agent.
 This later scoped delta16 Node/2 native, cumulative agent74 Node/16 native;
 not root/full repository census. Source awaiting root verification.
 
+Fixture fidelity correction after independent keeper review (no execution):
+Initial new test used spy-only accept and partial {id,revision} ACK, unlike real
+App acceptance. Corrected to model-generated complete workspace snapshots with
+owner/roles/members/conflicts/full event history/state, original request parents
+1 then2, canonical ACK revisions2 then3. Fixture accept now replaces workRef as
+well as recording the ACK. Same-workspace committed replay and navigation refs
+are explicitly preserved/asserted. This prevents a false pass where omitted role
+metadata or nonupdating accept hid capability changes.
+Role case is explicitly SYNTHETIC predicate-barrier coverage with consistent role
+metadata on both canonical document and returned full ACK. No live role-downgrade
+API was found; this is NOT evidence of a reachable stale-role ACK regression or
+runtime proof of backend permission transitions. No speculative role-version
+store was added. Replay/preview remain actual production intent/ref boundaries.
+
 Confirmed controlflow, HIGH correctness priority:
 src/recovery-journal.js drain awaits send for each original entry, then checks
 shouldContinue before next entry. src/use-workspace-recovery.js canRun captures

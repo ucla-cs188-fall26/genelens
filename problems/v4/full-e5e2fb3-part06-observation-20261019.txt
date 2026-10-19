@@ -1,0 +1,8 @@
+Original frozen e5e2fb3 census partition06, 2026-10-19
+
+Original browser output:20 passed. Original exec39009 reported partition06
+TERMINAL exit0 and partition07 LAUNCHED pid47648, cases20/files6.
+Includes annotation note-draft, permission, rename-conflict and style paths as
+enumerated in its original discovery/report; applies only to the frozen snapshot.
+No new-source acceptance, full integrity/trace audit or full completion inferred.
+No retries, capture/report changes, assertion/deadline changes or new runtime.

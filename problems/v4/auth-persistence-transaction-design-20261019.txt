@@ -1,0 +1,125 @@
+Exact auth transaction API/ordering proposal — 2026-10-19
+Source design only; no implementation, tests or runtime execution authorized yet.
+
+Evidence/invariants
+Current register hashes before mutation (root fix), but then changes live user
+tables and issueSession mutates tokens/appends Set-Cookie before save. Logout
+deletes live token/closes peer before save. Generic persistence batches scopes,
+writes serially and resolves/rejects whole captured batch: auth may have been
+written before unrelated workspace failure rejects caller. A naive catch rollback
+can erase a later committed auth mutation and cannot undo a delivered cookie.
+Cookie-after-save alone therefore does not solve authoritative committed tables.
+
+Proposed exact public APIs
+createWorkspacePersistence returns existing {load,save} PLUS:
+  transactAuth(stage): Promise<value>
+stage({users,sessions},{now}) is a SYNCHRONOUS PURE builder, evaluated at its FIFO
+writer turn against latest committed tables; returns {users,sessions,value}. It must not
+mutate inputs, workspace tables, response, peers or perform I/O/await. Promise
+return is rejected. Service allocates random token/UUID outside builder, and
+supplies current time as explicit {now} argument at stage evaluation; validation
+decisions remain inside builder. Error may carry HTTP status.
+Builder copies auth tables and only changed user/session records, retaining all
+unaffected committed records; returned snapshot is captured/serialized before
+any await. No global table mutation or temporary publication.
+
+server/store.js exports transactAuth=persistence.transactAuth. It does NOT expose
+a second auth disk writer or separate .tmp filename. Every production auth
+mutation (new guest/register/login/logout) migrates to transaction builder; source
+search found no other production users/sessions writes except bootstrap helpers.
+createUser becomes pure allocation or staged helper; issueSession stages token
+and returns committed user/token. Existing generic save({auth:true}) compatibility
+remains for persistence tests/explicit flush; auth routes no longer rely on it.
+
+FIFO queue mechanics (same existing writer)
+- pending entries carry kind:'save' or kind:'auth'. Both enqueue synchronously
+  into ONE array; existing writing flag/setImmediate drain remains one owner.
+- A normal generation captures ONLY contiguous save entries before next auth
+  barrier, unions existing retryScopes, serializes committed current database,
+  writes/syncs/renames, then settles that generation exactly as today.
+- An auth barrier runs ALONE, never unions unrelated workspace retryScopes or
+  batches with another stage. Evaluate stage against latest committed auth at
+  this turn, validate synchronous result, serialize exact staged auth payload.
+  Write via SAME atomicWrite(authFile,text) and SAME auth.json.tmp writer.
+  A genuine no-op builder may return the exact original users AND sessions
+  references; resolve value without I/O/publication. This supports existing valid
+  guest/no-active-session logout without introducing new auth writes or cookies.
+- After successful atomicWrite/rename, SYNCHRONOUSLY publish users+sessions into
+  getDatabase()'s current object BEFORE resolving transaction AND BEFORE taking
+  any next generation snapshot. Never replace db.workspaces or outer database.
+  Publication consists only of nonthrowing property assignments, not arbitrary
+  route callbacks. This ordering prevents queued generic auth save from capturing
+  old auth after staged disk commit but before an awaited route continuation.
+- Then resolve value. Route may append Set-Cookie/close revoked-token peers/send
+  response. Cookie/peer effects are postcommit only. A disconnected response
+  cannot roll back durable identity; reconcile /me reflects actual cookie.
+- On stage/serialization/write/sync/close/rename rejection, reject only auth
+  entry, no live publication/cookie/peerclose. NEVER insert staged payload into
+  retryScopes or auto-retry on unrelated save. Next transaction starts from
+  committed tables. Existing failed workspace retryScopes remain untouched for
+  later NORMAL save generation; auth transaction does not drain them.
+- Normal save preceding barrier must finish (or fail) before stage begins;
+  normal save after barrier must capture freshly published tables. An unrelated
+  workspace failure after barrier cannot turn committed auth result into reject.
+  All promises are settled and writer continues after any rejected entry.
+
+Route staging/revalidation
+Guest: under barrier parse supplied request token against latest committed
+tables/time; if valid reuse without new mutation/session. Else stage pure new
+guest+token; append cookie only after commit. Existing guest endpoint semantics
+and display-name/color allocation retained.
+Register: validate fields/hash outside barrier; under barrier recheck normalized
+email uniqueness and current request session/guest. Stage same guest ID and
+credentials, retaining workspace membership/history by leaving workspaces alone;
+otherwise stage new user. Never mutate preexisting user while hashing/persisting.
+Login: find/hash-compare outside barrier; under barrier validate current user ID,
+email and passwordHash still match verified credential snapshot (otherwise reject
+or repeat explicit validation outside queue, never await hash inside stage).
+Stage session token only; append cookie postcommit. Do not adopt response.user as
+client authority; client /me reconciliation remains unchanged.
+Logout: under barrier revalidate current supplied token, stage its deletion only;
+after durable commit close only its peers and clear cookie. Failed commit leaves
+old token/session/peers usable, so /me and restart agree logout did NOT succeed.
+No active session may clear invalid cookie without mutation. Peer close failure
+must not falsely imply auth rollback; report/log side-effect issue separately.
+
+Ambiguity/durability honesty
+Preserve current flush-file-before-rename durability contract and existing gates;
+do not weaken fsync or call power-loss directory durability newly proven. Tests
+inject failures BEFORE actual rename, verifying old committed file. An artificial
+'rename succeeded then throw' transport has ambiguous physical commit; never
+promise universal rollback in that scenario. Cookie cannot be appended precommit.
+Same-ID registration means preexisting old guest cookie may still refer to now
+committed account; client /me remains authoritative for actual session. Old-token
+revocation/security policy is separate from staging (see note below).
+
+Required regression coverage, preserving existing tests
+1. Real persistence with injectable IO holds stage write: live auth unchanged,
+   no cookie/peer effect; read/session sees old committed identity throughout.
+2. Inject open/write/sync/close/pre-rename failure independently: auth route rejects,
+   no user/token live mutation, no cookie/peerclose; reload old auth tables, old
+   guest/workspace intact. Failed snapshot never appears after unrelated save.
+3. Queue generic old-auth save BEFORE transaction, and generic auth save DURING
+   held commit: final live+reloaded auth equals committed staged table; no stale
+   snapshot overwrites it. Pin synchronous commit publication ordering.
+4. Auth barrier then failing unrelated workspace write: auth transaction still
+   succeeds, cookie identity durable, workspace failure retains its own retry.
+5. Concurrent guest/register/login/logout builders serialize on latest committed
+   tables: no lost new user, uniqueness/session/hash revalidation after awaits;
+   later failure cannot erase earlier committed auth. Queue continues after throw.
+6. Same-ID registration retains guest ID, old workspace ID/sequence/history and
+   scoped draft ownership. Current client controller /me and unknown GET-only
+   recovery tests retain semantics. Existing real HTTP/native cookies still apply.
+7. Logout persist failure does NOT close peer/revoke token/clear cookie; success
+   closes only current-token peer and remains revoked after reload. Login failure
+   before commit issues no cookie/new token and preserves prior session.
+
+Separate preexisting security policy note for root decision
+issueSession currently adds a token but keeps prior tokens for same guest ID
+during registration; old guest bearer token therefore remains valid after account
+upgrade. This may be session-fixation exposure if old guest token was known to
+another party. Staging should not silently invent all-device logout policy.
+Recommend explicit decision whether registration atomically revokes original guest
+token(s) while publishing new token. Existing authorized in-flight guest request
+may finish, but no new request with revoked token should authorize after commit.
+No such policy implementation authorized in this source-only design.

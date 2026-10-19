@@ -1,0 +1,138 @@
+Stage4 transport/accept/navigation boundary — SOURCE-ONLY proposal, approval needed
+
+Current source reviewed after resume f42f87c and subsequent reviewed fixes.
+Current full Node/build baseline predates many authored extractions. Nothing in
+this document certifies those changes; targeted/full Node/build plus fresh frozen
+browser and independent artifact audit remain mandatory root-controlled gates.
+No production/test/server edits, runtime or commits performed for this plan.
+
+1. First implementation proposal: coupled transport + acceptance factory
+
+New src/workspace-transport.js exports createWorkspaceTransport. A PURE factory
+is called once EACH App render: fresh same-render accept/action closures, no
+React hook, useMemo, useCallback, latest-context ref or global instance. The
+factory creates no queue/journal/status resource and performs no writes/network.
+Move original function accept and function action bodies together, preserving
+their recursion and all statements/order; return {accept,action}. Existing
+recordAnalysis/fetchWorkspaceList/fail remain App-owned for this checkpoint.
+
+Explicit API, flat named dependencies (not entire App state/context):
+createWorkspaceTransport({
+ user,historyIndex,browsingReference,
+ workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,
+ viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,
+ invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,
+ setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,
+ setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,
+ setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail
+})
+
+Render snapshots: original user and historyIndex; action currently uses only
+state.browsingReference, pass that scalar under explicit browsingReference and
+replace that one field expression mechanically. No remaining state snapshot
+is needed. Every listed ref is the EXISTING canonical object, never recreated.
+Setters are original controlled/selection-intent wrappers, not raw React setters.
+Import existing api, recoveryJournal, model transforms/apply, presentation sync,
+layout split, acknowledged draft, working target advance, sync pause, retryable
+recovery error and diagnostics directly from canonical modules. No duplicated
+services or alternative transport, recovery inventory or presentation store.
+
+Factory invocation placement: immediately after derived state before the first
+effect requiring accept (current recovery hook receives accept as value). It
+cannot remain at former accept declaration position: function declarations were
+hoisted, but a const factory result would be TDZ when recovery props are read.
+All required canonical refs/setters and setPropertiesOpen are already initialized
+before derived state. fail is an existing HOISTED function declaration. Pure
+factory placement adds no hooks or effects and does not alter hook ordering.
+Source test must pin invocation after workRef.current=work/derived state and
+before useWorkspaceRecovery. No new layout/passive bridge or ref publication.
+
+2. Exact authority/ordering invariants
+
+accept and action form the same per-render closure pair. Original action self
+recursion for pending gestures and queued viewer transition stays inside factory;
+it must not dispatch through the newest render's action or a second queue.
+Origin actor/ID/revision/start/structuredClone(payload) capture stays BEFORE
+queue entry; generation checks and ref ownership stay at their original phases.
+submitted registration and pending count remain existing status-store owners;
+finally releases exactly once on all errors, stale generation and viewer paths.
+action journal enqueue remains before dispatch, using original stable edit retry
+request parent; no new async gap before synchronous edit intent/draft retention.
+
+accept advances cached working target; maps remote edit ranges; acknowledges
+recovery resolutions; on workspace switch consumes modal owner and increments
+generation, clears preview/gestures/transients, and publishes workRef BEFORE
+setWork. Original setLocalDraft functional reconciliation remains same order.
+Dirty view, remote presentation and gesture checks remain unchanged. Do not
+change actor/generation policy as part of extraction even if another review
+finds gaps: isolated bug fix/checkpoint first, then exact move of fixed source.
+
+Callbacks stored by older effects retain old-render user/history snapshots but
+read canonical live refs exactly as now. Recovery resume/socket/auth consumers
+keep original callback capture/dependency arrays. Do not add factory outputs to
+effect dependency arrays: fresh identities are deliberate existing behavior.
+App's editDNA/selection intent/draft layout publication stay unchanged owners.
+
+3. Required authored regression coverage before acceptance
+
+Execute real factory, not a copied implementation, with actual pending identity
+and action-status stores and controlled transport/journal leaves where feasible:
+- factory construction is inert and shares supplied refs/queue with a second
+  same-owner render factory; queue order spans both render closures;
+- entry captures clone/revision/start before pending queue; original coordinate
+  parent is preserved through queued edits, metadata rebases only eligible own
+  submitted IDs, and interval-set/boundary selection retains transform policy;
+- gesture view enters SAME queue before subsequent mutation; no stale view flush
+  after mutation; registration/count cleanup on reject/stale/workspace/actor path;
+- actor/workspace/generation switch before dispatch suppresses side effects;
+  post-dispatch durable journal removal independent of old-owner UI acceptance;
+- queued role downgrade uses same captured factory's local viewer handling,
+  no unauthorized send and no recursive second queue deadlock;
+- full ACK and contiguous compact ACK reconcile exact source; gap fetch rechecks
+  current owner; conflict and retry notifications preserve current phase gates;
+- accept same-workspace remote edit mapping/load reset, workRef publication before
+  setWork, draft acknowledgment, modal/generation/transient reset, dirty camera;
+- two factory renders do not become latest-user delegates for previously captured
+  asynchronous callbacks; no additional effect restart due to callback identity.
+Migrate existing action source-inspection harnesses to actual module boundaries
+without dropping assertions; add actual factory integration fixtures separately.
+Root then runs targeted action/recovery/auth/draft/navigation tests, full Node,
+build, frozen collaboration/offline/account/selection/draft browser cases and audit.
+
+4. Following navigation owner, NOT mixed into first transport checkpoint
+
+Navigation dependency SCC includes previewNavigation, finishNavigation,
+restoreWorkingTarget, loadRegion, browse()/return handlers, frameGene,
+updateView/zoom, genomic pan/pinch, selection focus and stream tile effects.
+Shared refs: loadGeneration/navigationPreviewRef/workingTargets/workRef,
+statusIdentity/viewRef/viewDirty/viewTimer/viewFrame/gestureSamples plus committed
+draft acceptance and selection intent. Session/auth/creator actions intentionally
+advance SAME generation; never create a navigation-hook-local generation/cache.
+
+previewNavigation captures current working target before reference browsing,
+publishes preview ref before React state and view; finish respects generation,
+restores saved working target only under committed live owner, preserves dirty
+camera and may enqueue final view. loadRegion deliberately creates an editable
+document when needed, advances intentional owner handoff with accept, guards
+every async phase by actor/owner/generation/committed-live context, and optional
+track enrichment also pins assembly/contig/start/exact loaded sequence.
+
+Important declaration constraint: committedDraftAcceptance is an existing ref
+declared later in hook order. Passing it directly to an earlier factory causes
+TDZ or moving it changes hook order. Future navigation factory may accept a
+DEFERRED readCommittedDraftAcceptance=()=>committedDraftAcceptance.current,
+matching existing lazy function closure; do not invent another current ref.
+Before implementation map ALL view/browse/tile effects and exact dependencies,
+not only loadRegion. Keep timers/listeners/frame cleanup together with original
+hook order; effects should be extracted in separate cohesive checkpoint rather
+than silently folded into a stable singleton controller.
+
+5. Remaining stages and gates
+
+Stage3 dock/lens/scene presentation; Stage4 canonical transport+accept then full
+navigation/view, auth/creator/scientific/draft ownership; Stage5 scene assembly
+governor/camera/grid responsibility/resource review; Stage6 workspace/events/
+conflicts/imports and middleware/WebSocket/lifecycle; Stage7 compatibility
+consumer migration/cleanup/current architecture docs and full acceptance.
+Fewer lines/files are not completion; original stage goals and user workflows
+must be behaviorally verified against the final integrated current source.

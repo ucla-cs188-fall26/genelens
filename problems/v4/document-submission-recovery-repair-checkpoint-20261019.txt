@@ -92,6 +92,11 @@ before passive cleanup: App lazy predicate reads existing committed historical,
 roles and owned-preview refs; hook retains captured guards plus canonical check.
 One added actual mounted-hook/REAL journal test covers first held ACK, prohibited
 next dispatch and same-original-ID live recovery without rerender/cleanup.
+Keeper identified initial spy-only accept/partial ACK fixture gap; corrected to
+full model-generated snapshots and canonical workRef replacement. Replay/preview
+refs survive same-workspace accept. Role test explicitly synthetic predicate
+barrier, not an actual backend downgrade flow; no such API was found. No test
+case removed or added in this correction; original queue/identity assertions stay.
 Report problems/v4/recovery-dispatch-capability-review-20261019.txt records exact
 boundaries; no runtime execution by this agent.
 

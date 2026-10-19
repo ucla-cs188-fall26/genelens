@@ -1,0 +1,89 @@
+Independent source review — 2026-10-19
+
+No runtime executions, server/browser/test/build processes, or commits by this
+agent. Frozen full census39009 uses archived source, not these dirty later fixes.
+Read root auth extraction and current producer/recovery changes independently.
+
+Confirmed and root-approved isolated source repair: deliberate Run intent
+ResearchPanel.run and OptimizationPanel.run previously did not signal newer
+producer input intent. Start a simulation/proposal creation, then Run a new
+experiment/optimization on the same tool. Run clears result/manifest and starts
+new computation, but old creation retained canonical presentation ownership and
+could later activate Explore, hiding newer work. Human Run now invokes optional
+onInputIntent AFTER permission and unresolved-run checks, BEFORE setBusy/result
+clears/first await. No asynchronous completion/status callback invokes it.
+tests/document-producer-input-intents.test.js adds1 actual run-prefix case across
+both real production handlers, including denied/unresolved no-intent branches.
+No execution claimed. This raises this scoped author delta from12 to13 Node
+cases, with2 native unchanged (cumulative agent71 Node/16 native, not full suite).
+
+Remaining confirmed source issue — MEDIUM stale scientific failure UI:
+App ScientificToolDrawer still receives raw onError={fail} around1912.
+OptimizationPanel.run catch around158 and ResearchPanel.run catch around144
+call onError(e.message) after awaits unconditionally. createToolOwnerGuard
+matches guards onInspectRun publication, not this catch. Start A scientific
+computation, navigate to B or change actor/auth gate, then let old HTTP/reconcile
+or recording fail: old mounted-closure catch can change B/gate global error.
+Existing action/recordAnalysis owner guards prevent stale durable writes but do
+not guard that outer callback. This is a source-confirmed reachable stale UI
+message; no native reproduction or data-loss claim.
+Suggested bounded repair: capture originating actor/workspace at App's scientific
+error presentation boundary; callback checks canonical current actor/workspace
+before global fail. Also consider activeTool.current.matches for same-workspace
+different-tool transient errors, without suppressing canonical result/journal
+recording or deleting durable outcomes. Actual deferred handler regression must
+settle old errors after workspace/account change and current errors normally.
+No App edit without root coordination. This finding is not a refactor regression.
+
+Subsequent root approval released that bounded source fix. App now passes named
+scientificToolError checking canonical actor/workspace and an optional current
+modal-session token. documentInputIntent returns its new token; each permitted
+human Run captures it AFTER consuming intent (a render-time token would wrongly
+suppress all current failures). Actual run catches additionally use existing
+activeTool.matches before transient onError(message,token). No new task owner
+store, suppressed journal/result write, or fabricated rollback. Other scientific
+errors without tokens still receive actor/workspace protection.
+tests/scientific-error-owner-handlers.test.js adds2 actual callback/full-run-body
+cases: current errors visible; delayed errors after workspace/account/input/tool
+change suppressed; failed run manifest and finally/busy writes retained. No
+execution. This latest scoped delta15 Node/2 native, cumulative agent73 Node/16
+native, not repository census. Existing tests preserved.
+
+Root auth extraction review:
+server/auth-routes.js installAuthRoutes retains endpoint registration order,
+limited middleware on guest/register/login, publicUser projection, same-guest
+registration identity, cookie/session ownership in bootstrap issueSession, and
+logout peer-token closure ordering. getDatabase:()=>db remains a LIVE binding;
+it does not capture an obsolete reassigned database object. Existing boundary
+tests cover live replacement and persistence rejection on logout. No new
+extraction-specific behavioral regression was found by source review.
+
+PRE-EXISTING auth failure atomicity concern — MEDIUM, not extracted regression:
+register mutates guest user name, guest=false, email before awaited bcrypt.hash.
+If hashing rejects (resource/runtime dependency failure), original guest remains
+in-memory converted with reserved email but no passwordHash. /auth/me presents
+registered user, same-email register retry409, login cannot work for that email.
+createUser for new registration is likewise inserted before hash succeeds.
+The current body mock always resolves hash and therefore does not exercise this.
+Bounded first step: actual installed handler with hash rejection and same guest;
+assert desired guest/credential invariants BEFORE designing atomic staging.
+Do not simply restore shared user blindly on catch: concurrent legitimate
+registration/session operations can have changed identity while hash awaited.
+
+Root separately repaired hashing failure after this report: hash is computed
+BEFORE user creation/mutation, then live email uniqueness is checked again AFTER
+await. Root's2new route tests cover hash rejection leaving guest/database intact
+and collision introduced during hashing. Independent source reread found this
+bounded delta correct; those root-authored cases are not counted as this agent's
+delta. No execution by this agent; root owns verification.
+
+Related durability limit (source evidence, not proof of durable failure):
+bootstrap issueSession sets in-memory token and appends Set-Cookie before awaited
+save({auth:true}). On persistence rejection generic HTTP error can still carry
+cookie header; /me observes live in-memory user/token, which does not prove that
+session/account will survive restart. Existing client authoritative /me behavior
+is correct for actual cookie truth and must NOT be changed to pretend old cookie
+rollback. Any server durability fix requires explicit failure-safe staging and
+tests with injected save failure/restart. Preserve issued-request side effects
+and distinguish in-memory verified identity from committed durability. Root owns
+auth route extraction; no server/controller implementation changes made here.

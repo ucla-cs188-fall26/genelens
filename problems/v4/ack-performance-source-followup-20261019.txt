@@ -1,0 +1,46 @@
+Bounded read-only ACK performance source follow-up — 2026-10-19
+No runtime/trace scan, tests, benchmarks, browser, build or server started.
+Uses existing workspace-census-fb65e12-diagnosis.txt, benchmark-acknowledgment-
+protocol.txt, compact-ack-key-findings.txt and small current source reads only.
+
+Existing observed failure remains original20-second expectation FAIL: pending view
+POST waited26218.965ms, following exact edit eventually ACKed in504.556ms. Compact
+response was tiny. This does NOT prove fsync, GPU or a specific CPU function was
+the cause; current source may differ from frozenfb65e12. No deadlines changed.
+
+Concrete source candidates, not measured attribution:
+1. App action queue around577 awaits earlier view ACK before edit dispatch.
+   Pending gesture is deliberately enqueued before later action (around559).
+   This explains observed head-of-line propagation, not the original26s cause.
+   Do not reorder/drop view durability or forge operation revisions without
+   preserving replay semantics and original IDs. Current latest-intent guards
+   suppress obsolete presentation generations only before actual dispatch.
+
+2. server/workspace-persistence.js42–57 captures scopes across pending requests,
+   synchronously serializes each COMPLETE workspace/history/snapshots, then
+   sequentially writes/syncs/renames every shard before resolving ANY captured
+   caller. Thus unrelated shard delay can propagate to the view ACK in same batch.
+   A tiny compact HTTP body does not imply tiny serialization/durable work. This
+   is structurally head-of-line blocked by design, not proof the captured batch
+   contained unrelated scopes or the OS sync was slow. Authentication persistence
+   also joins scopes; failure retries preserve them. Any optimization must retain
+   captured generation durability, atomic shard commits and original retry IDs.
+
+3. server/store.js20–21 adds a full structuredClone(state) snapshot at EVERY50th
+   total revision, including view/presentation revisions, and persistence writes
+   all snapshots again in JSON. A long camera/history session can accumulate
+   duplicate large scientific/DNA states without new document edits. No snapshot
+   retention pruning was seen in this bounded source read. This can grow work
+   and memory; no timing magnitude or regression attribution established. Archive
+   compatibility/history replay would need exact tests before any compaction.
+
+Recommended bounded diagnostic, NOT executed/implemented:
+Retain original workflow20s/assertions and compact production protocol. Stamp
+one causal operation ID across client enqueue/dispatch/response receipt, server
+receipt/model/serialization/persistence-generation capture/write/sync/rename/ACK
+and first visible accepted UI commit. Record monotonic durations within each
+process, not subtract unrelated clock domains. Record bytes, scope count and
+snapshot/event count without sequence/password payloads. Distinguish own shard
+time vs wait behind other batch scopes. Keep logs bounded and explicitly mark
+instrumented diagnostic vs quiet acceptance run. No API durability shortcuts or
+claims of improved latency until actual controlled measurement.
