@@ -1,0 +1,18 @@
+One cohort metadata-author invocation under c23cd0d terminated0, observed
+0.4879658s / worker0.02260480000404641s /460268 charged read bytes. Root fully
+read and independently SHA256-hashed its exact exclusive output:
+D:/BioLens-Verification-Archive/ancestry-mixture-cohort-seal-root-plan-v1.json
+857d4c31cbf2425d5a82598f415565944b668a9bffe347b23e8f0056d1401ff3
+
+Root prospectively anchors that plan in the separate cohort authority now,
+before observing any actual partition. ONE --seal-only invocation is approved:
+all2782 source graph vertices, accepted independent proof, same whole source
+components, retained eligible samples only, original five bases, seed20261013,
+population-weighted70/15/15 assignment and minimum10/3/3 per basis. Failure
+rejects unchanged: no quota pruning, borrowing, repartition or retry. No genotype
+data, TRAIN frequencies/LD, model fitting, calibration or TEST may be accessed.
+Original hard300s child, 8MB combined exclusive outputs and scoped six numerical
+thread variables remain. Root additionally requires terminal0 and observed full
+durable process completion within300s before accepting the result.
+
+This is prospective approval, NOT execution or scientific accuracy evidence.
