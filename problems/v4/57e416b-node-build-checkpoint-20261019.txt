@@ -20,3 +20,19 @@ Root started fresh PrepareOnly33632 captureinteraction30-57e416b-v1 with identic
 reviewed interaction30 selection. Process live pinning at checkpoint; poll exact
 handle, no restart. No discovery/browser/native success claimed yet. Scientific,
 full native/resource/hardware/human acceptance gates remain unachieved.
+
+Subsequent authoritative preparation observation: session33632 TERMINAL0.
+Actual discovery590cases/146files; selected30cases/9files; committed2090paths
+and compiled17paths. No server/browser launched; cleanup listeners0 and
+environment restored. Frozen plan SHA256:
+4F74951C1B04C698F0BD0770A07427EB96BD01F84C6C893151EA1F6C39606ED1
+Independent prepared-plan preflight requested before separate explicit browserGO.
+Preparation is not native acceptance and does not supersede original28/2 outcome.
+
+Independent keeper preflight rehashed all2090source/17dist pins with0mismatch,
+matched2090gitblob identities, both discovery hashes and exact selectedID/title/
+file/line identities against full590/146. Originalsettings retained, no prior
+attempt outputs. No concreteGO blocker found. Root issued explicit PreparedGO
+with same commit/assets/profile/capture; session44518 live, final closure checks
+precede LAUNCH. Keep production source frozen until LAUNCH is observed. Poll
+same44518, do not restart. No browser result or full-v4 completion claimed.
