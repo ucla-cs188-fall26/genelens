@@ -1,0 +1,109 @@
+Stable annotation inspector resolver design — 2026-10-19
+SOURCE ONLY. No production edits, tests, build, browser, data or network jobs.
+Implements existing revision02/03 contracts without replacing coordinate-model
+or annotation-export mapping policy. Original spec gates remain unchanged.
+
+Current selected producers (App line numbers are observational, may shift)
+- Manager onFocus~3104: copies annotation, overwrites kind='Annotation', replaces
+  start/end by absolute view numbers. Definitively an annotation producer.
+- GenomeScene~183 gene-mode annotation box;~634 sequence annotation box;
+  ~693 broad annotation mesh: copies annotation/fragments, sets kind Annotation.
+- SceneAnnotations~20: copies saved annotation, changes kind to Boundary pin
+  or Locus annotation; absolute local endpoints. Includes locus-sketch.
+- SequenceTracks~297: copies annotation fragment and canonical annotationStart/
+  annotationEnd, changes kind Annotation; reference metadata separately retained.
+  A picked fragment's render endpoints must not become the canonical annotation.
+- App selectFeature~1108 and sceneSelectFeature~1128 accept BOTH annotations
+  and ordinary source feature records; do not infer saved identity by id alone.
+- App onInspect~2155 may receive either scene record kind; onReferenceRange
+  ~2157 creates a temporary Reference selection, NOT a saved annotation.
+- Automatic result onSelect~1683, search result~1346, selectRange~1253 create
+  ordinary/temporary records. Never rebind them to a coincident annotation id.
+- Local recovery~340 and workingTargets restore~704/~1307 resurrect previously
+  captured selected records; they must preserve the discriminator/owner metadata.
+- null clears on workspace/load/restore/navigation remain allowed; no automatic
+  resurrection after explicitly dismissed selection is required.
+
+Explicit identity boundary
+Add a pure attachAnnotationInspection(annotation,workspaceId) helper returning
+the existing presentation record PLUS a dedicated marker such as
+inspectionTarget:{type:'saved-annotation',workspaceId,annotationId}. Invoke ONLY
+at the concrete annotation producers listed above, before kinds/endpoints are
+overwritten. Pass workspaceId through scene/track props where missing. The
+marker is local presentation metadata, not part of annotation event payload.
+Do not match by kind string, label, anchor shape or id membership: external
+features and automatic records can have the same id and anchor-shaped metadata.
+Do not mutate all incoming selectFeature records into saved annotations.
+Historical snapshot scenes need explicit snapshot identity or their existing
+separate inspector path; never bind a snapshot record to live workspace data.
+
+Authoritative resolver inputs/output
+resolveAnnotationInspection(selection,{workspaceId,documentState,viewState})
+returns untouched ordinary selection for no marker; an explicit owner-mismatch
+or missing/deleted result for unmatched marker; otherwise derives current saved
+annotation from documentState.annotations/deletedAnnotations by stable id.
+documentState is work.state in live mode, replay(work.initial,events,index) in
+historical mode BEFORE browsingState projection. Current App state is not always
+that document: browsingState filters out project notes and replaces genome/chrom,
+sequence/revision with the displayed reference. Using it alone would falsely
+delete a selected construct annotation or assign its offsets to another locus.
+viewState may explain off-locus visibility but cannot redefine target ownership.
+Output includes annotation status/hidden/mappingStatus, coordinate domain,
+exact target, display readout, navigation capability/reason and canonical identity.
+Derive this via useMemo, not an effect writing copied selected after each update.
+
+Lifecycle
+Rename/reanchor/status and remote accepted update automatically re-resolve.
+Removal resolves an explicit deleted status with no live coordinate actions;
+delete undo resolves current active note; redo returns deleted. If actual id is
+absent, show unavailable target rather than detached old coordinates. Restore
+resolves current replacement anchor, never pre-delete endpoints. A load may
+clear selection per existing contract; retained library entries are NOT active
+annotations unless deliberately opened. Historical inspection uses that exact
+snapshot; viewer permissions don't make live data historical. This is independent
+of scoped note/endpoint drafts; resolver must never clear/rebase a draft.
+
+Coordinate/navigation policy
+Reference interval: canonical anchor.assembly/contig/start/end regardless of the
+currently displayed locus or picked projected fragment. Default outgoing URL
+must encode actual db/contig and 1-based inclusive interval. Different assembly
+requires explicit assembly navigation choice or disabled action with reason;
+never silently substitute displayed assembly. No document edit to navigate.
+Project interval: display local project coordinates separately from source/view
+origin; use coordinate-model sequenceRevision and existing segment mapping for
+reference navigation. Preserve inserted/unmapped bases and deletion gaps. Never
+simply add state.start and pretend a mixed/inserted interval is one reference
+interval. annotation-export already demonstrates the complete-reference versus
+project-contig distinction; don't duplicate/change its semantics. For a mixed or
+discontiguous mapping, disable single-reference Open with explicit reason or
+offer separately labeled mapped pieces; do not silently truncate to first piece.
+Opening project sequence should operate on exact working interval locally,
+not refetch UCSC and overwrite edited DNA. Custom source has no UCSC capability.
+Boundary: display exact project boundary b, before-first/after-final or Between
+b and b+1; negative displayed strand changes presentation, not stored boundary.
+Reference context navigation, if available, uses a separately validated nonempty
+flanking interval with reference bounds. Preserve exact pin target independently.
+Inserted boundaries with ambiguous/no reference mapping expose project-only
+capability/reason; no invented mapping from origin+b or empty loadRegion call.
+
+Implementation boundary
+New shared annotation-inspection helper for marker/resolver/viewmodel and pure
+tests. Thin App memo supplies explicit live/replay document and renders fields/
+actions from viewmodel. Producer marker integration in AnnotationManager focus,
+SceneAnnotations, GenomeScene annotation-only branches and SequenceTracks.
+Keep general feature/automatic/search paths unchanged. Keep export mapping,
+coordinate-model and event serialization unchanged; extract shared projection
+only with separate regression proof if needed, not as incidental cleanup.
+
+Required evidence before completion
+Pure cases: external same-id remains feature; wrong workspace cannot bind;
+rename/reanchor/remote/delete/undo/redo/restore; replay versus live; browsing other
+contig still resolves canonical project document; reference other assembly/contig;
+fragment vs canonical reference interval; project origin0/nonzero/custom;
+inserted/mixed/deletion-gap reference mapping; boundary0/interior/len both strands;
+unmapped/ambiguous boundaries; invalid bounds -> disabled actions, no guessed URL.
+Mounted wiring tests assert only annotation producers attach identity and the
+memo uses historical document, not current browse projection. Both-layout browser
+cases verify labels AND actual outgoing link/navigation request identities,
+selection status after remote update/deletion/undo/restore, and unchanged DNA,
+anchor/event counts/drafts through inspection. Source design is not runtime proof.

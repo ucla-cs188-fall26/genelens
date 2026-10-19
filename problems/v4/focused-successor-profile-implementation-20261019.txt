@@ -1,0 +1,29 @@
+Prospective launcher profile implementation — root review pending, unexecuted
+
+Supersedes endpoint18-v1 proposal and unexecuted endpoint22-v1 implementation ONLY
+for future successor captures. Neither profile was executed. Fixed choices now:
+ original16-v1 (default):538 full cases/128 files, original16 selected/five files.
+ endpoint28-v1:544 full cases/130 files, original16 +endpoint-drafts2 +endpoint-
+ surfaces4 +ORIGINAL annotation-interval-edit6 =28 selected/eight files. Original
+ six assertions/deadlines/workloads are unchanged. Discovery not run here.
+
+Launcher adds two pure functions for fixed profile construction and prepared-plan
+validation. All new plans bind selectionProfile and expectedDiscovery including
+exact fixed per-file counts. Prepared requires matching profile, expected/actual
+counts and exact file selection, alongside unchanged source/dist/manifest/ID
+verification. Legacy plans missing BOTH profile fields remain accepted only under
+original16-v1 with original counts/file set; partial fields fail closed. Existing
+plans/reports/manifests/captures are not changed. No retry or overwrite added.
+
+New pure PowerShell test parses the launcher AST and invokes ONLY the two named
+function definitions, never launcher body. Fixtures are in-memory JSON objects.
+Tests cover fixed profiles, unknown/cross-profile/partial/mutated plans, old-plan
+compatibility and changed/missing/extra/duplicate file/count cases. Test script
+has not been executed, nor has launcher parsing/metadata/discovery/hash/build/
+browser execution been performed by this agent.
+
+Settings, process ownership/cleanup, stdlib probe, deadlines and assertions stay
+unchanged. Root will first commit updated endpoint browser tests and rebuild;
+no runtime commit/assets are hardcoded into profiles. Root must inspect complete
+launcher/test changes, run pure checks, approve a fresh prepare-only command,
+review immutable manifests and then separately authorize actual browser GO.

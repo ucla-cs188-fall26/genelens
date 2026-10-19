@@ -1,0 +1,32 @@
+Root source review for successor endpoint28 profile, 2026-10-19
+
+Root read full new surface4 browser source, existing endpoint2 assertion delta,
+full launcher plus profile delta and pure profile validation script. Existing
+original interval-edit6 source inspected; assertions/deadlines/workload unchanged.
+Fixed successor scope: original16 + endpoint2 + surfaces4 + original interval6,
+28 cases/eight whole files; expected full544/130 requires actual discovery.
+Old original16-v1 default and its pre-profile frozen evidence remain unchanged.
+Neither superseded18 nor22 profile was prepared/executed. No original capture
+may be overwritten or retried by this change. New plan binds exact profile,
+counts/file sets plus existing complete source/assets/manifests/case identities.
+
+Root executed test-focused-selection-profiles.ps1:23 pure checks PASS, no
+launcher body/discovery/hash/server/browser execution. Root then added cleanup
+failure propagation for PrepareOnly: return inside try would skip final exit;
+finally now explicitly throws if cleanup recorded failure. Same23pure checks
+PASS afterward. Parse passes; root read final patch. Progress remains suppressed
+script-locally to avoid the previously retained PowerShell progress-pipe error.
+No timing/result threshold, scientific workload, process ownership or retry
+rule changed. No new scheduled runtime authorized by this source review alone.
+
+Surface tests use real scene selection/numeric controls and same canonical
+manager fields, explicit actual layout/ready assertions and trusted input.
+They test raw strings/reload/discard and one shared pending request across
+surfaces. Rejection fixture never forwards its first400 request; real retry
+uses route.fetch then fulfills the genuine response. Request IDs/committed
+event counts/DNA are checked. Owner/replay/reference scenarios are not claimed
+by these4; other existing tests remain separately required.
+
+Next: commit candidate source, separately rebuild, inspect actual assets and
+source equivalence to full1248NodePASS3e3023d, then approve ONE fresh prepare-only
+command. Actual plan/manifest review and distinct GO remain required.

@@ -12,6 +12,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: unsaved numeric anno
  const id=work.state.annotations[0].id;
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
  await page.goto('/');
+ await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
+ await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  async function open(){await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name:'Search and manage annotations',exact:true}).click();}
  await open();
  const form=page.getByRole('form',{name:`Edit interval ${id}`,exact:true}),first=page.getByLabel(`First base of annotation ${id}`,{exact:true}),last=page.getByLabel(`Last base of annotation ${id}`,{exact:true});

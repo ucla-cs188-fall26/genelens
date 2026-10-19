@@ -1,0 +1,94 @@
+Prospective focused launcher profile support — not implemented or executed
+
+SUPERSEDED BEFORE EXECUTION: root expanded successor to endpoint28-v1, selected
+28 across eight files/full544/130. See focused-successor-profile-implementation-
+20261019.txt and current launcher. Historical18 proposal below is not authority
+and is not an additional supported profile. Neither18 nor22 was executed.
+
+Scope: problems/v4/run-focused-regressions-frozen.ps1 only. Existing capture
+directories, plan.json, reports, manifests and failed cleanup evidence immutable.
+No discovery/hash/build/browser/process job performed for this proposal.
+
+Add optional parameter after CaptureName:
+ [ValidateSet('original16-v1','endpoint18-v1')]
+ [string]$SelectionProfile='original16-v1',
+
+Keep existing five-file caseCounts unchanged. Immediately after it, configure:
+ $expectedFullCases=538
+ $expectedFullFiles=128
+ $expectedSelectedCases=16
+ if($SelectionProfile -eq 'endpoint18-v1'){
+  $caseCounts['v4-annotation-endpoint-drafts.spec.js']=2
+  $expectedFullCases=540
+  $expectedFullFiles=129
+  $expectedSelectedCases=18
+ }
+Then derive caseFiles exactly as before. Do not use a user-supplied arbitrary
+file list, glob, grep filter, test count or threshold. Fixed profiles preserve
+the original16 selection, adding ONLY both-layout original endpoint draft cases.
+
+Replace hardcoded discovery checks 538/128 and16 with those profile values.
+Keep unique full/selected ID, exact per-file count and selected-in-full checks.
+Also explicitly compare selected file-name set against caseCounts.Keys (reject
+extra unexpected selected files, not merely total-count matching). Existing
+per-file counts already make an extra file impossible with exact total; explicit
+comparison makes this contract readable and future-safe.
+
+New plan fields (in addition to every existing plan field):
+ selectionProfile=$SelectionProfile
+ expectedDiscovery=@{
+  fullCases=$expectedFullCases;fullFiles=$expectedFullFiles;
+  selectedCases=$expectedSelectedCases;caseCounts=$caseCounts
+ }
+All new plans, including newly prepared original16 plans, MUST contain these.
+Do not rewrite old plan.json to add them. Print actual dynamic full count/file
+count, selection profile and selected count in PREPARED and LAUNCH messages.
+Change the Python probe comment from 'these16 browser cases' to 'these selected
+browser cases'; probe scope/deadlines remain unchanged.
+
+Prepared verification, in addition to current complete source/dist/manifest/
+selected-ID checks:
+
+1. If plan.selectionProfile is present, require case-sensitive equality with
+   requested SelectionProfile. Require expectedDiscovery to exist and exact
+   fullCases/fullFiles/selectedCases match profile. Require exact caseCounts
+   key set and per-key counts. Require plan.fullCases/plan.fullFiles match fixed
+   profile counts, plan.selected.Count match selected expected count, and exact
+   plan.caseFiles set match currently derived caseFiles. Existing selected IDs
+   and manifest hashes remain mandatory; no substitute count-only verification.
+2. For pre-profile original evidence ONLY: if BOTH selectionProfile and
+   expectedDiscovery fields are absent, permit legacy plan validation only when
+   requested SelectionProfile is original16-v1; require original538/128/16 and
+   exact original caseFiles set. This preserves the existing frozen old plan
+   rather than mutating or silently upgrading it. New endpoint18 profile may
+   NEVER consume an unprofiled plan. A partial profile (one field missing),
+   unknown/empty profile, extra case-count key or changed count must fail closed.
+3. Current root runtime closure and supplied entry assets must still match full
+   plan inventories. Profile selection does not authorize a different commit or
+   skip immutable source/asset verification. No retries or overwrite changes.
+
+Prospective successor identity (root must supply and independently approve)
+
+Runtime source:3e3023d9c05ed56056780a1c4d58a8ddd378ca45
+Index asset:index-MbR7cCdu.js
+Scene asset:GenomeScene-bDuZ6fK1.js
+Worker asset:import-worker-CXdI3Ih_.js
+Profile:endpoint18-v1
+Expected actual full discovery:540 cases/129 files (NOT yet discovered here).
+Expected selected:18 cases/six files, original16 plus endpoint2.
+CaptureName:root chooses a fresh validated leaf; existing capture never reused.
+Separate -PrepareOnly command then terminal root manifest/plan review then an
+explicit separate -Prepared GO. Do not combine these phases or infer GO from
+passing preparation. Existing default ACK/SwiftShader/all8OFF/retries0/traceON,
+1440x1000/3114 and original per-case/expect/worker assertions/deadlines unchanged.
+
+Review/verification before execution
+
+Root should inspect final complete launcher diff and parse PowerShell without
+launching it, then approve source pin. Add pure profile/plan validation tests if
+extracting a helper makes this safely testable; denial tests must not prepare,
+read D captures, invoke discovery or launch processes. Check original profile
+defaults, new profile exact18/540/129, legacy old-plan acceptance only under old
+profile, new-plan profile/count/file mismatch rejection and partial fields.
+Root must explicitly approve the actual preparation command after final review.
+No full discovery claim or browser verification is provided by this proposal.

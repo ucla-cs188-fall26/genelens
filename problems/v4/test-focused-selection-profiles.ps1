@@ -1,0 +1,55 @@
+# Pure source-extracted profile validation. Never dot-source the launcher body:
+# that body performs real source checks, capture preparation and browser launch.
+$ErrorActionPreference='Stop'
+$tokens=$null;$parseErrors=$null
+$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'run-focused-regressions-frozen.ps1'),[ref]$tokens,[ref]$parseErrors)
+if($parseErrors.Count){throw 'Launcher source parse failed.'}
+foreach($name in @('Get-FocusedSelectionProfile','Assert-FocusedPreparedProfile')){
+ $definitions=@($ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$true))
+ if($definitions.Count -ne 1){throw "Expected one pure function: $name"}
+ Invoke-Expression $definitions[0].Extent.Text
+}
+$checks=0
+function Check([bool]$condition,[string]$message){if(!$condition){throw $message};$script:checks++}
+function Reject([scriptblock]$action,[string]$message){$rejected=$false;try{& $action}catch{$rejected=$true};Check $rejected $message}
+function New-Plan($profile,[bool]$legacy=$false){
+ $plan=@{fullCases=$profile.fullCases;fullFiles=$profile.fullFiles;selected=@(1..$profile.selectedCases|ForEach-Object {@{id="case$_"}});caseFiles=@($profile.caseCounts.Keys|ForEach-Object {'e2e/'+$_})}
+ if(!$legacy){$plan.selectionProfile=$profile.name;$plan.expectedDiscovery=@{fullCases=$profile.fullCases;fullFiles=$profile.fullFiles;selectedCases=$profile.selectedCases;caseCounts=$profile.caseCounts}}
+ return ($plan|ConvertTo-Json -Depth 8|ConvertFrom-Json)
+}
+$old=Get-FocusedSelectionProfile 'original16-v1'
+$new=Get-FocusedSelectionProfile 'endpoint28-v1'
+Check ($old.fullCases -eq 538 -and $old.fullFiles -eq 128 -and $old.selectedCases -eq 16 -and $old.caseCounts.Count -eq 5) 'Original profile changed.'
+Check ($new.fullCases -eq 544 -and $new.fullFiles -eq 130 -and $new.selectedCases -eq 28 -and $new.caseCounts.Count -eq 8) 'Successor profile changed.'
+Check ($new.caseCounts['v4-annotation-endpoint-drafts.spec.js'] -eq 2 -and $new.caseCounts['v4-annotation-endpoint-surfaces.spec.js'] -eq 4 -and $new.caseCounts['v4-annotation-interval-edit.spec.js'] -eq 6) 'Endpoint and original interval files changed.'
+Reject {Get-FocusedSelectionProfile 'endpoint18-v1'} 'Unknown profile accepted.'
+Reject {Get-FocusedSelectionProfile 'endpoint22-v1'} 'Superseded unexecuted profile accepted.'
+Reject {Get-FocusedSelectionProfile 'ORIGINAL16-V1'} 'Nonexact profile accepted.'
+Assert-FocusedPreparedProfile (New-Plan $old) $old;$checks++
+Assert-FocusedPreparedProfile (New-Plan $old $true) $old;$checks++
+Assert-FocusedPreparedProfile (New-Plan $new) $new;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $new $true) $new} 'Unprofiled successor accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $old) $new} 'Cross-profile plan accepted.'
+foreach($field in @('selectionProfile','expectedDiscovery')){
+ $plan=New-Plan $new;$plan.PSObject.Properties.Remove($field)
+ Reject {Assert-FocusedPreparedProfile $plan $new} "Partial profile accepted: $field"
+}
+foreach($field in @('fullCases','fullFiles','selectedCases')){
+ $plan=New-Plan $new;$plan.expectedDiscovery.$field++
+ Reject {Assert-FocusedPreparedProfile $plan $new} "Changed expected count accepted: $field"
+}
+foreach($field in @('fullCases','fullFiles')){
+ $plan=New-Plan $new;$plan.$field++
+ Reject {Assert-FocusedPreparedProfile $plan $new} "Changed actual count accepted: $field"
+}
+$plan=New-Plan $new;$plan.selected=@($plan.selected|Select-Object -Skip 1)
+Reject {Assert-FocusedPreparedProfile $plan $new} 'Missing selected case accepted.'
+$plan=New-Plan $new;$plan.caseFiles[0]='e2e/unreviewed.spec.js'
+Reject {Assert-FocusedPreparedProfile $plan $new} 'Changed case file accepted.'
+$plan=New-Plan $new;$plan.caseFiles+=@($plan.caseFiles[0])
+Reject {Assert-FocusedPreparedProfile $plan $new} 'Duplicate case file accepted.'
+$plan=New-Plan $new;$plan.expectedDiscovery.caseCounts.'v4-annotation-endpoint-drafts.spec.js'=3
+Reject {Assert-FocusedPreparedProfile $plan $new} 'Changed file count accepted.'
+$plan=New-Plan $new;$plan.expectedDiscovery.caseCounts|Add-Member -NotePropertyName 'unreviewed.spec.js' -NotePropertyValue 0
+Reject {Assert-FocusedPreparedProfile $plan $new} 'Extra expected file accepted.'
+Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."

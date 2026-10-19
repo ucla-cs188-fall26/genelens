@@ -4,6 +4,7 @@ param(
  [Parameter(Mandatory=$true)][string]$SceneAsset,
  [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
  [Parameter(Mandatory=$true)][string]$CaptureName,
+ [ValidateSet('original16-v1','endpoint28-v1')][string]$SelectionProfile='original16-v1',
  [switch]$PrepareOnly,
  [switch]$Prepared
 )
@@ -18,13 +19,42 @@ foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if($asset -notm
 $repo='C:\Safe Room\Code\BioLens Example'
 $capture=Join-Path 'D:\BioLens-Verification-Archive\captures' $CaptureName
 $snapshot=Join-Path $capture 'snapshot'
-$caseCounts=[ordered]@{
+function Get-FocusedSelectionProfile([string]$name){
+ $counts=[ordered]@{
  'v4-automatic-save-retry.spec.js'=4
  'v4-run-snapshot-inspection.spec.js'=4
  'v4-adaptive-tutorial.spec.js'=2
  'v4-exact-scene-targets.spec.js'=4
  'v4-annotation-rename-conflict.spec.js'=2
+ }
+ switch -CaseSensitive ($name){
+  'original16-v1' {return @{name=$name;fullCases=538;fullFiles=128;selectedCases=16;caseCounts=$counts}}
+  'endpoint28-v1' {
+   $counts['v4-annotation-endpoint-drafts.spec.js']=2
+   $counts['v4-annotation-endpoint-surfaces.spec.js']=4
+   $counts['v4-annotation-interval-edit.spec.js']=6
+   return @{name=$name;fullCases=544;fullFiles=130;selectedCases=28;caseCounts=$counts}
+  }
+  default {throw 'Unknown exact focused selection profile.'}
+ }
 }
+function Assert-FocusedPreparedProfile($plan,$profile){
+ $hasProfile=$null -ne $plan.PSObject.Properties['selectionProfile']
+ $hasExpected=$null -ne $plan.PSObject.Properties['expectedDiscovery']
+ if($hasProfile -ne $hasExpected){throw 'Prepared profile fields are incomplete.'}
+ if($hasProfile){
+  if($plan.selectionProfile -cne $profile.name){throw 'Prepared selection profile changed.'}
+  $expected=$plan.expectedDiscovery
+  if(!$expected -or $expected.fullCases -ne $profile.fullCases -or $expected.fullFiles -ne $profile.fullFiles -or $expected.selectedCases -ne $profile.selectedCases){throw 'Prepared expected discovery changed.'}
+  if(!$expected.caseCounts -or @(Compare-Object @($profile.caseCounts.Keys) @($expected.caseCounts.PSObject.Properties.Name) -CaseSensitive).Count){throw 'Prepared expected file set changed.'}
+  foreach($file in $profile.caseCounts.Keys){if($expected.caseCounts.$file -ne $profile.caseCounts[$file]){throw "Prepared expected file count changed: $file"}}
+ }elseif($profile.name -cne 'original16-v1'){throw 'Only the original profile can consume an unprofiled legacy plan.'}
+ if($plan.fullCases -ne $profile.fullCases -or $plan.fullFiles -ne $profile.fullFiles -or @($plan.selected).Count -ne $profile.selectedCases){throw 'Prepared actual discovery scope changed.'}
+ $expectedFiles=@($profile.caseCounts.Keys|ForEach-Object {'e2e/'+$_})
+ if(@($plan.caseFiles).Count -ne $expectedFiles.Count -or @(Compare-Object $expectedFiles @($plan.caseFiles) -CaseSensitive).Count){throw 'Prepared case file selection changed.'}
+}
+$profile=Get-FocusedSelectionProfile $SelectionProfile
+$caseCounts=$profile.caseCounts
 $caseFiles=@($caseCounts.Keys|ForEach-Object {'e2e/'+$_})
 $runtimeScope=@('src','shared','server','public','e2e','package.json','package-lock.json','vite.config.js','playwright.config.js')
 function Assert-RootSource{
@@ -156,7 +186,7 @@ try{
  }
  if($PrepareOnly){
   # Metadata only: importing scientific packages here would not verify any of
-  # these 16 browser cases or resolve the retained full-suite classifier timeout.
+  # these selected browser cases or resolve the retained full-suite classifier timeout.
   $probeInfo=[Diagnostics.ProcessStartInfo]::new()
   $probeInfo.FileName=$env:BIOLENS_PYTHON
   $probeInfo.Arguments='-I -S -B -c "import sys; print(sys.executable); print(sys.version)"'
@@ -190,19 +220,21 @@ try{
  }
  $full=@(Collect-Specs (Get-Content -LiteralPath $fullPath -Raw|ConvertFrom-Json))
  $selected=@(Collect-Specs (Get-Content -LiteralPath $selectedPath -Raw|ConvertFrom-Json))
- if($full.Count -ne 538 -or @($full|Group-Object file).Count -ne 128 -or @($full|Group-Object id|Where-Object Count -ne 1).Count){throw 'Actual full discovery does not match reviewed 538/128 scope.'}
- if($selected.Count -ne 16 -or @($selected|Group-Object id|Where-Object Count -ne 1).Count -or @($selected|Where-Object {$_.id -notin $full.id}).Count){throw 'Actual selected case identities do not match 16 original cases.'}
+ if($full.Count -ne $profile.fullCases -or @($full|Group-Object file).Count -ne $profile.fullFiles -or @($full|Group-Object id|Where-Object Count -ne 1).Count){throw 'Actual full discovery does not match reviewed profile scope.'}
+ if($selected.Count -ne $profile.selectedCases -or @($selected|Group-Object id|Where-Object Count -ne 1).Count -or @($selected|Where-Object {$_.id -notin $full.id}).Count){throw 'Actual selected case identities do not match reviewed profile.'}
+ if(@(Compare-Object @($caseCounts.Keys) @($selected|Select-Object -ExpandProperty file -Unique) -CaseSensitive).Count){throw 'Actual selected file set changed.'}
  foreach($file in $caseCounts.Keys){if(@($selected|Where-Object file -eq $file).Count -ne $caseCounts[$file]){throw "Actual file selection mismatch: $file"}}
  $manifestHashes=@{full=(Get-FileHash -LiteralPath $fullPath -Algorithm SHA256).Hash;selected=(Get-FileHash -LiteralPath $selectedPath -Algorithm SHA256).Hash}
  if($PrepareOnly){
-  $plan=@{runtimeCommit=$RuntimeCommit;entryAssets=@($IndexAsset,$SceneAsset,$ImportWorkerAsset);sources=$sources;dist=$frozenDist;manifests=$manifestHashes;fullCases=$full.Count;fullFiles=@($full|Group-Object file).Count;selected=@($selected|Select-Object id,title,file,line);caseFiles=$caseFiles;settings=@{ack='original default';renderer='SwiftShader';diagnostics='all8OFF';retries=0;trace='on';port=3114;viewport=@(1440,1000);deadlines='original unchanged'}}
+  $plan=@{selectionProfile=$profile.name;expectedDiscovery=@{fullCases=$profile.fullCases;fullFiles=$profile.fullFiles;selectedCases=$profile.selectedCases;caseCounts=$caseCounts};runtimeCommit=$RuntimeCommit;entryAssets=@($IndexAsset,$SceneAsset,$ImportWorkerAsset);sources=$sources;dist=$frozenDist;manifests=$manifestHashes;fullCases=$full.Count;fullFiles=@($full|Group-Object file).Count;selected=@($selected|Select-Object id,title,file,line);caseFiles=$caseFiles;settings=@{ack='original default';renderer='SwiftShader';diagnostics='all8OFF';retries=0;trace='on';port=3114;viewport=@(1440,1000);deadlines='original unchanged'}}
   if(Test-Path -LiteralPath (Join-Path $capture 'plan.json')){throw 'Plan already exists.'}
   $plan|ConvertTo-Json -Depth 9|Set-Content -LiteralPath (Join-Path $capture 'plan.json') -Encoding UTF8
-  Write-Output "PREPARED ONLY runtime=$RuntimeCommit full=$($full.Count)/128 selected=16 committedPaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."
+  Write-Output "PREPARED ONLY runtime=$RuntimeCommit profile=$($profile.name) full=$($full.Count)/$($profile.fullFiles) selected=$($selected.Count) committedPaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."
   return
  }
  $plan=Get-Content -LiteralPath (Join-Path $capture 'plan.json') -Raw|ConvertFrom-Json
- if($plan.runtimeCommit -ne $RuntimeCommit -or $plan.selected.Count -ne 16 -or @($plan.sources.PSObject.Properties).Count -ne $sources.Count){throw 'Prepared plan identity changed.'}
+ Assert-FocusedPreparedProfile $plan $profile
+ if($plan.runtimeCommit -ne $RuntimeCommit -or @($plan.sources.PSObject.Properties).Count -ne $sources.Count){throw 'Prepared plan identity changed.'}
  if(@(Compare-Object $plan.entryAssets @($IndexAsset,$SceneAsset,$ImportWorkerAsset)).Count){throw 'Prepared entry assets changed.'}
  Assert-Inventory $frozenDist $plan.dist
  foreach($file in $sources.Keys){if($plan.sources.$file.gitBlob -ne $sources[$file].gitBlob -or $plan.sources.$file.sha256 -ne $sources[$file].sha256 -or $plan.sources.$file.bytes -ne $sources[$file].bytes){throw "Prepared committed closure changed: $file"}}
@@ -212,7 +244,7 @@ try{
  if(Get-NetTCPConnection -LocalPort 3114 -State Listen -ErrorAction SilentlyContinue){throw 'Isolated port occupied before launch.'}
  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=Join-Path $capture 'report.json'
  if((Test-Path -LiteralPath $env:PLAYWRIGHT_JSON_OUTPUT_FILE)-or(Test-Path -LiteralPath (Join-Path $capture 'part1'))){throw 'Original attempt evidence exists; no overwrite/retry.'}
- Write-Output "LAUNCH original16 runtime=$RuntimeCommit capture=$capture"
+ Write-Output "LAUNCH profile=$($profile.name) selected=$($selected.Count) runtime=$RuntimeCommit capture=$capture"
  $stdoutPath=Join-Path $capture 'browser-stdout.log';$stderrPath=Join-Path $capture 'browser-stderr.log'
  foreach($path in @($stdoutPath,$stderrPath)){if(Test-Path -LiteralPath $path){throw 'Original process log exists; no overwrite/retry.'}}
  # Only fixed case names and a validated single capture-directory name enter
@@ -260,5 +292,8 @@ try{
   Pop-Location;foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}
   Write-Output 'ENVIRONMENT RESTORED'
  }
+ # PrepareOnly returns from the try body, so the final exit below is skipped.
+ # A retained plan is not a successful preparation when cleanup failed.
+ if($PrepareOnly -and $result -ne 0){throw 'Preparation cleanup failed; inspect retained evidence before any separate GO.'}
 }
 exit $result
