@@ -1,0 +1,61 @@
+Editor recovery prefix validation — SOURCE FROZEN, 2026-10-19
+
+Approved design: editor-codec-prefix-reuse-design-source-only-20261019.txt.
+Production: shared/editor-draft-codec.js, shared/editor-draft-storage.js only.
+NEW tests/editor-draft-prefix-reuse.test.js: eight synthetic actual-codec/storage
+cases, UNRUN by author. No App/editor submit/protocol/scientific changes.
+
+createEditorDraftEncoder owns one private validated prefix; each storage instance
+creates one encoder and resets it on successful clear/discard. Stateless prepare,
+sync/async encode and decode remain full validation, with no prefix retention.
+Lineage includes strand/baseDNA/baseRevision/source genome/chrom/start/version.
+Each previous operation must exactly match ID/start/end/replacement/expected/next.
+Shrink/reorder/change/source or version ABA triggers reconstruction rather than
+accepting old object identity. Descriptor preflight alone is NOT authority:
+the actual six primitives read by each validation iteration are checked again
+immediately before skipping reconstruction (root found and closed proxy trap).
+Operation source objects and arrays remain mutable by caller; no caller freezing.
+Cache snapshots reference caller's validated immutable strings, NOT newly rebuilt
+DNA copies; only one bounded prefix retained, maximum1000 scalar records.
+Accessor-backed operations do not seed reuse; mismatched compact copied payload
+or lineage also prevents seeding. A failed encode never advances cache.
+
+All workload limits remain logical, including20M reconstructed characters even
+when prefix computation was reused. Every invocation validates constraints/IDs,
+counts actual sequence lengths, preserves earliest equal parent checkpoint,
+validates final displayed DNA, copies bounded current metadata, canonicalizes,
+UTF8 encodes, hashes and constructs the same synchronous recovery envelope.
+Storage ownership check/write/version/error/blocked/memory-only semantics remain
+unchanged; a successfully validated encode may seed even if setItem later fails,
+but no persisted record or submission is fabricated. Reload still full-decodes.
+
+Eight cases cover exact byte equivalence and original IDs, incremental counters,
+mutable equal-value replacements, reverse display/earliest parent/literal parent,
+shrink/reorder/sameID tamper/sourceABA/version/reset, cycle/accessor metadata and
+post-preparation escaped-JSON-cap failure without cache advancement, Proxy
+descriptor/get disagreement and dynamic/mutable operation rejection, original
+operation/base/metadata/reconstruction caps, throwing diagnostics, quota failure,
+unacknowledged journal roundtrip/reload and other-controller overwrite refusal.
+Existing production diagnostic phase labels/order are unchanged. Optional factory
+onValidation reports only reused/rebuilt counts and cannot alter error/output.
+
+Suggested root command (author did NOT execute):
+node --test tests/editor-draft-prefix-reuse.test.js tests/editor-draft-storage.test.js
+Also run existing codec/recovery/retention suites under root's serialized lane.
+
+No latency acceptance claim. Suffix-reconstruction counters are not timings.
+Canonicalization/hash/storage/React may dominate; cached exact-string equality
+can itself scan strings. First cold56ms native EventTiming remains unexplained;
+not a real server ACK/minimum-device/physical-frame qualification. Original
+SwiftShader RAF294/310 failure is distinct and retained without gate changes.
+No runtime/tests/build/network/commits/capture writes occurred in this slice.
+
+Root read final diff, all eight test sources and this checkpoint. Independent
+refactor reviewer final source verdict found no concrete blocker. Root commits
+source with verification pending, not a functional or performance acceptance.
+Current c275 browser run remains exclusive runtime; no claim it covers this code.
+Root discovered existing focused suites for later serial execution:
+node --test tests/editor-draft-prefix-reuse.test.js tests/editor-draft-storage.test.js tests/editor-draft-codec.test.js tests/editor-draft-recovery.test.js tests/editor-draft-publication.test.js tests/editor-draft-hash.test.js
+Then full integrated Node/clean-source build and unchanged original native
+workloads, with fresh reports and original failures retained. New synthetic count
+evidence cannot replace latency or physical/minimum-device requirements.
