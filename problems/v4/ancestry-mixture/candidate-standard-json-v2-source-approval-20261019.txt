@@ -1,0 +1,57 @@
+Root approval: NEW prospective source profile, NOT actual dataset execution GO
+2026-10-19
+
+Reviewed technical-candidate-prospective-resource-policy-review-20261019.txt.
+The old17MiB proposal/helper and historical outcomes remain unchanged. No user
+or V4 numerical acceptance requirement is changed by this separate profile.
+64MiB is not defended for the reviewed repeated-buffer path. Root approves
+SOURCE IMPLEMENTATION ONLY of candidate-standard-json-v2 with an explicit
+128MiB cumulative requested logical-buffer ceiling, no refunds/reused credits.
+This is NOT128MiB RSS or a guarantee actual inputs fit. No auto-increase.
+
+Reason: fixed stored/decoded graph and inspection inputs plus repeated standard
+JSON validation/serialization cannot honestly be bounded by the original17MiB
+input-only proposal. A standard-library path with explicit charge coverage is
+preferable to inventing a new JSON grammar parser solely to retain that proposal.
+Major estimate at projection<=4MiB/output<=4MiB is89,282,068B; a separately capped
+36MiB secondary pool leaves7,186,924B below128MiB. These are planning ceilings,
+not measured costs or worst-case success proof. Every allocator must be covered
+BEFORE request, including failed records/temporary serialization/string checks.
+
+Approved initial ownership: NEW pure standard-json-resource-v2.py and synthetic
+test file/checkpoint. Explicit named profile required; no filesystem/CLI/default
+actual authority/entry, worker imports, scientific comparison or network. Standard
+json remains grammar authority with strict UTF8, duplicate keys, nonfinite and
+depth/structural/numeric preflight; no replacement streaming grammar parser.
+Preflight/encode/decode helpers must state logical UTF8/ASCII buffer semantics
+and exclusions for Python Unicode backing storage/objects/internal allocations.
+Bounded before-allocation size walks must not silently allocate full JSON first.
+Stage/cumulative failures are terminal for a call, no fallback or truncation.
+Keep existing projector/sidecar validation/API/default budgets unchanged at this
+initial stage. Any later optional accounting seam needs separate source review.
+
+Future actual profile stays restricted to exact pinned graph stored694804B,
+decoded7664562B and inspection1701532B plus exact reviewed source/marker/authority
+pins. Full11428 records/780rows/five exact candidate-only field pairs, typed
+provenance, all unmatched/ambiguous outcomes, lower4MiB projection, total4MiB
+published output including failure reserve, fixed fresh exclusive output and
+root-owned30s supervisor remain required. No scientific claims are relaxed.
+
+Actual GO remains ABSENT pending complete accounting-call coverage, synthetic
+boundary tests, full module integration/source closure/fresh pin checks and
+independent review. No genotype intake, donor/rights/cohort/model/seal acceptance
+or external submission follows from this source approval. Physical host free
+memory is not a certification of fit; no runtime runs alongside frozen browser.
+
+Root approves initial NEWprofile preflight policy: raw input<=8MiB/depth64,
+string extent bounded by exact raw input byte length (no invented small cell
+ceiling), structural token/node ceiling<=raw byte length, a finite bound derived
+from input rather than an unverified250000 corpus node assumption. Explicit
+numeric-token ceiling4096 ASCII characters before conversion, including signs/
+exponents; standard json remains grammar authority and finite numbers required.
+Integer parsing must not silently depend on ambient intdigit settings or mutate
+global Python settings; bounded small-chunk conversion is acceptable. Encoder
+numeric sizing cannot allocate an uncharged huge decimal string first; reserve
+a proved safe digit bound before conversion/serialization. Distinguish exact
+string size calculation from conservative numeric bound. All are prospective
+source guards, not proof that the retained capture passes or that a run fits.

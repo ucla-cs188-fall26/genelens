@@ -1,0 +1,132 @@
+PROSPECTIVE resource-policy review — not implementation or actual-run authority
+2026-10-19. Source/docs only; no capture/data reads, execution or source edits.
+
+Authority lineage, not a user numerical acceptance gate
+------------------------------------------------------
+Earliest located17MiB statement is technical-source-line-join-adapter-plan-
+20261019.txt, 'Proposed bounded resources (require root approval before
+implementation/entry)': inspection4MiB +optional raw metadata1MiB +stored graph
+4MiB +decoded graph8MiB =17MiB. It was initially an input reservation proposal,
+not a demonstrated end-to-end memory bound. local-technical-candidate-entry-
+design-20261019.txt subsequently defined cumulative, no-refund input/decoded/
+projection accounting; incremental-graph-resource-design-20261019.txt additionally
+counted decompressor temporary allowances and serialization copies. Existing
+technical-candidate-boundaries.py deliberately enforces that conservative policy.
+No17MiB was located in the bounded reviewed root-approval/root-go documents or
+acceptance-matrix-current.txt. Root independently reported no such V4 spec gate.
+This does not prove absence from every historical document. It establishes the
+located number as a local proposed resource contract, not authority to change a
+user/spec performance requirement. Existing17MiB helper/defaults/past failures
+MUST remain unchanged and historical statements must not be rewritten as passes.
+
+New named profile, if root approves separately
+--------------------------------------------
+A separately named candidate-standard-json-v2 profile may use a NEW cumulative
+requested-buffer ceiling, without raising old helper/default limits. Keep exact
+fixed graph stored694804B and decoded7664562B, inspection1701532B and existing
+marker/source-closure pins; all11428 records, full validation, field-pair policy,
+780rows, all unmatched/ambiguous outcomes, output4MiB including failure reserve,
+fresh exclusive output,30s owned supervisor, explicit root GO and all false
+science/identity/independence/rights/eligibility/cohort/model/seal claims unchanged.
+No arbitrary new inputs/dataset discovery or genotype access follows.
+
+Current standard-library path and repeated logical buffers
+--------------------------------------------------------
+Let S=694804, D=7664562, I=1701532, P=projection serialized bytes, O=sidecar bytes.
+The unchanged bytes-only projector requires an immutable decoded graph bytes
+copy after the reviewed gzip bytearray; project.decode then allocates decoded
+JSON text. The sidecar separately decodes inspection bytes and projection bytes.
+These are actual distinct API-level buffers/texts, even if earlier objects die.
+No refunds are allowed by this prospective cumulative contract.
+
+Known major-buffer subtotal (excluding allowance rounding and secondary calls):
+ S + decoded destination D + decompressor output allowances approximately D
+   + immutable graph bytes D + graph JSON text logical bytes D
+   + inspection input I + inspection JSON text logical bytes I
+ = S+4D+2I =34756116B.
+The approximately D term is NOT a proved allowance bound: header-only compressed
+chunks/output rounding/final excess probe can charge more. Keep a separate capped
+allowance ledger checked before each zlib request; never assume actual output
+length equals cumulative requested output allowances.
+
+Existing projector append encodes each record for its cost: JSON string +ASCII
+bytes total up to about2P across successful records. Its final output check again
+encodes the entire projection (2P). The entry must serialize it for sidecar exact
+pin (another2P), and sidecar bytes->JSON text costs another P: total about7P.
+Existing sidecar similarly encodes row/pointer costs (about2O), final output
+check (2O), then entry publication serialization (2O): total about6O. Envelope,
+commas, metadata and extra final counters mean these are major terms, not exact
+maximum-proof equalities. Counts alone do not measure actual serialized size.
+
+At a prospective LOWER projection ceiling4MiB, retaining ALL11428 records or
+failing without truncation, major terms are:
+ 34756116 +7*4194304 +6*4194304 =89282068B (about85.15MiB).
+At existing projection ceiling8MiB, same calculation is118642196B (113.15MiB).
+Thus64MiB is NOT a defended bound for the unchanged full validation/serialization
+path. Freeing buffers cannot rescue cumulative accounting. No conclusion that
+actual retained data fits either projection ceiling was established here.
+
+128MiB is a reasonable PROSPECTIVE review envelope, not a proof of success:
+with P<=4MiB, major terms89282068B plus an explicitly capped36MiB secondary
+reservation pool =127030804B, leaving7186924B below128MiB=134217728B.
+The secondary pool must cover measured/precharged decompressor overallowance,
+literal UTF8 validation encodings, authority encode/hash repetitions, per-record
+envelope differences, bounded source/marker/authority reads+EOF probes, output
+markers and diagnostics, and any additional caller-level conversion/serialization
+not in the main formula. No uncharged fallback allocation if that pool exhausts.
+This is a proposed enforceable allocation ledger split, NOT an independently
+proved worst-case success cost: code-level charge coverage and synthetic boundary
+tests must establish it before actual GO. At P<=8MiB, only15575532B remains before
+128MiB even BEFORE secondary work; do not promise that profile fits.
+
+Pre-allocation and parser conditions still required
+-------------------------------------------------
+Current per-record encode() happens BEFORE its size check. A larger global number
+alone does not make that a before-allocation guard. The new entry/adapter path
+must reserve a proven upper bound for each pending stdlib dumps/encode/decode/
+read request BEFORE calling it, or pre-reserve a statically justified stage pool
+covering every such call including the first rejected record. Exact-byte counters
+observed only afterward cannot authorize an already excessive request. Standard
+JSON encoder iterencode or a bounded encoded-size preflight could be reviewed
+without inventing a new JSON parser; do not silently change original public
+serializer/validator behavior or bypass its final checks to fit the budget.
+
+Standard json.loads remains preferable to a novel streaming grammar parser.
+Retain strict UTF8, duplicate-key rejection, nonfinite rejection and depth64
+preflight. Current project/sidecar decoders have depth scans but no shared preparse
+total-node/token ceiling. A new bounded lexical structural preflight (not a new
+grammar parser) should enforce an explicitly approved node/token/string/numeric
+token allowance before json.loads, preserving full input or failing, never
+filtering. Root must select/count this policy against fixed source contracts;
+250000 graph nodes is a historical proposal, not proof every token/key fits it.
+Numeric conversion bounds cannot depend silently on an ambient Python version's
+integer-digit setting. Fixed interpreter identity and explicit safe parse hooks
+or reviewed numeric-token bounds are needed. No schema/data normalization.
+
+Requested buffers vs physical resource risks
+-------------------------------------------
+The above charges UTF8/ASCII logical text/output byte lengths and explicit caller
+buffers. Python Unicode representation, dict/list/tuple/object headers, key tables,
+allocator arenas, json/zlib internal workspaces/over-allocation, traceback-retained
+objects and GC timing are NOT certified by it. json.loads may create much larger
+objects than raw input; decoded escaped strings can use wider Unicode storage.
+If policy instead charges physical Unicode backing storage, the text formula
+must reserve up to4bytes/codepoint plus overhead, not quietly use UTF8 length.
+Defining these exclusions explicitly is essential;128MiB is not an RSS cap.
+Observed host16GB total/~1.4GB free does not prove safe headroom. Outer30s timeout
+does not prove physical cancellation/cleanup of local I/O or an RSS bound.
+Before GO require independent source review of full allocation-call coverage,
+synthetic oversized/deep/wide/Unicode/partial-I/O/failure-reserve cases, immutable
+executing-source pins and a root decision on acceptable logical vs physical
+resource limits. No actual dataset read/run is authorized by this recommendation.
+
+Recommendation
+--------------
+Root can explicitly approve a NEW128MiB cumulative requested-buffer profile with
+lower4MiB all-record projection ceiling and unchanged4MiB output/30s boundaries,
+then review/implement standard-library allocation instrumentation and test it.
+It may still fail on the fixed actual records; preserve that failure, never drop
+records, infer eligibility, auto-increase caps, or claim science acceptance.
+Do not spend scientific-validation risk on a novel parser merely to preserve a
+proposal-derived17MiB figure. Do not label the uninstrumented current path bounded
+by128MiB or claim physical memory fit before the above proof and separate GO.
