@@ -1,0 +1,22 @@
+Original full census e5e2fb3, partition15 report observation, 2026-10-19
+
+Same original live orchestrator session39009; no retry, restart or snapshot edit.
+Capture: D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1
+Report: partition15/report.json
+SHA256: 3756E3ED6BA4B2E30019525683B325A34887FA18C9EB6084BA732B6E9BD8FA4F
+stats.startTime=2026-10-19T11:37:18.138Z
+stats.duration=900127.384ms
+expected=0 unexpected=42 skipped=0 flaky=0
+
+Read all42 retained error-context.md files below partition15/attempt1 using
+literal capture root. All42 contain exact text:
+The browser session response is unavailable or malformed.
+This is an authentication boot barrier, not proof that historical tool snapshot
+binding, saved inputs/results or future-ledger exclusion assertions ran or failed
+after initialization. Current source fixture correction cannot repair this frozen
+attempt. No failing case was omitted or retried.
+
+Report existence is not independent terminal/cleanup proof. At this observation
+the SAME orchestrator still returned session39009, with streamed output. Final
+all26partition identity/trace/pin/cleanup audit remains mandatory. Source newer
+than e5e2fb3 is UNVERIFIED by this immutable run.
