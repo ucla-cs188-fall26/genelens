@@ -1,0 +1,20 @@
+Prospective independent QC proof approval, 2026-10-18
+
+One metadata-only author invocation under frozen 601efe4 terminated 0 in
+0.581729s observed, 0.14428020000923425s worker; 159693831 charged snapshot
+read bytes. No proof, matrix parsing, model fitting or evaluation executed.
+Root fully read and independently SHA256-hashed the resulting fixed plan:
+D:/BioLens-Verification-Archive/ancestry-mixture-q1-qc-proof-root-plan-v1.json
+322bce31daa8f942f778fe8253cdd17a63a7877eb0011f212e1721a68c6bcb4c
+
+Root now prospectively anchors that exact plan in the separate authority
+module. The five verifier sources and twelve accepted artifact pins are
+unchanged. Only ONE full-census independent proof is approved, with original
+300-second child watchdog, exact 2782/23770/3868371 scope, exclusive fixed
+2 MB output and combined 512 MiB derived-artifact bound. No retry, resume,
+subsampling or relaxed protocol. The proof must reconstruct all components,
+including excluded bridges and final concern closure. A failure remains a
+failure with artifacts retained. This approval is not execution evidence.
+
+No cohort sealing, TRAIN fitting, calibration, final TEST or validated
+ancestry percentage claim is approved by this independent-proof authority.
