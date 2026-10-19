@@ -1,0 +1,35 @@
+Pure graph target projection — source authored, UNRUN
+
+New project-technical-targets.py and test-project-technical-targets.py (four
+synthetic methods initially; now six after collision/null-line coverage). No CLI,
+worker imports, gzip decoder, filesystem/network,
+actual retained-data reads or joins. Actual authority defaults None; explicit
+reviewed authority requires exact decoded graph byte/hash pin and per-namespace
+all-record census. Graph schema2/empty technical authority/false science guards.
+
+ALL source VCF, both metadata locations, base panel, SGDP and individual anchor
+representation records projected under distinct namespaces. All pointers prefix
+/sourceInventories. Physical metadataLine retained; SGDP physical lines index+2.
+VCF sourceColumn explicit and sourceLine null. Base rowOrdinal is NOT physical
+line. Anchor referencedSgdpLine explicitly references SGDP, NOT anchor-file line.
+Aliases and .DG cells remain literal opaque strings. Empty original panel cells
+are retained. No62-selection/filtering, identity merge or field-pair authority.
+
+Input8MiB exact pin before parse; duplicate keys/depth64 checked; explicit counts
+and20000 combined records; output8MiB minus16KiB reserve charged before append.
+Duplicate VCF/base/anchor IDs and metadata IDs/physical lines across both metadata
+locations reject rather than collapse. Test helper document argument avoids the
+former graph-pin keyword collision, preserving actual ValueError pin rejection.
+Graph pin and canonical authority digest accompany complete projection. No donor,
+permission, independence, eligibility, graph mutation or scientific acceptance.
+
+INTEGRATION MISMATCH intentionally retained pending separate approval:
+current join-technical-source-lines.py requires positive sourceLine on every
+target; this projection correctly includes null-line VCF/base/anchor records.
+Do NOT feed it into sidecar or invent source lines. A reviewed schema extension
+must preserve typed column/ordinal/reference provenance before actual integration.
+
+Root-serialized proposed check (not executed by author):
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-project-technical-targets.py
+Synthetic census is small; future reviewed actual authority must include all
+4151VCF/4151metadata/2504base/344SGDP/278anchor records, not62 selected sources.
