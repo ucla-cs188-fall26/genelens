@@ -23,7 +23,7 @@ export function useLayoutPreferences(user, legacyView) {
     identity.current = `biolens:layout:${user.id}`;
     const saved = readLocal(identity.current);
     const migratedSaved=saved??{arrangements:{studio:splitPresentation(legacyView)[0]}};
-    const next = initialLayoutPreferences(migratedSaved, !user.newSession);
+    const next = initialLayoutPreferences(migratedSaved, !user.newSession, legacyView);
     focusRequest.current={layout:next.layout,generation:focusGeneration.current};
     latest.current = next; setValue(next);
     try { localStorage.setItem(identity.current,JSON.stringify(next)); }

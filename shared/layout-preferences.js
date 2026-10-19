@@ -11,9 +11,10 @@ export function normalizeWindowSizes(sizes={}){
   return width===undefined&&height===undefined?[]:[[key,{...(width!==undefined?{width}:{}),...(height!==undefined?{height}:{})}]];
  }));
 }
-export const presentationKeys = ['dockOpen', 'dockHeight', 'pinnedCards', 'theme', 'reducedMotion', 'propertiesOpen', 'menuOpen','panelWidths','windowSizes','cardPositions','shelfOrder','shelfDensity','lastFocus'];
+export const presentationKeys = ['dockOpen', 'tracksOpen', 'dockHeight', 'pinnedCards', 'theme', 'reducedMotion', 'propertiesOpen', 'menuOpen','panelWidths','windowSizes','cardPositions','shelfOrder','shelfDensity','lastFocus'];
 export function normalizeArrangement(patch={}){
   const result={...patch};
+  if('tracksOpen'in patch)result.tracksOpen=patch.tracksOpen===true;
   if('panelWidths'in patch)result.panelWidths=Object.fromEntries(Object.entries(patch.panelWidths||{}).filter(([key,value])=>['inspector','tools'].includes(key)&&Number.isFinite(value)).map(([key,value])=>[key,Math.max(key==='inspector'?240:320,Math.min(key==='inspector'?600:1000,value))]));
   if('windowSizes'in patch){
     result.windowSizes=normalizeWindowSizes(patch.windowSizes);
@@ -50,15 +51,23 @@ export function releaseLayoutPointer(pointers,event,lastButtons=0) {
   if(event.type==='lostpointercapture'&&(event.buttons||lastButtons)||event.type==='pointerup'&&event.buttons)return false;
   pointers.delete(event.pointerId);return true;
 }
-export function initialLayoutPreferences(saved, existingUser = true) {
+export function dockVisibility(presentation={}, {graphicsLost=false,keepDraftDock=false}={}){
+ const editorOpen=!!presentation.dockOpen||graphicsLost||keepDraftDock,tracksVisible=!!presentation.tracksOpen||graphicsLost;
+ return {editorOpen,tracksVisible,containerOpen:editorOpen||tracksVisible};
+}
+export function initialLayoutPreferences(saved, existingUser = true, legacyView = {}) {
   const layout = layoutNames.includes(saved?.layout) ? saved.layout : existingUser ? 'studio' : 'immersive';
   return { layout, arrangements: Object.fromEntries(layoutNames.map(name => [name, {
-    dockOpen: false, dockHeight: 28, pinnedCards: [], propertiesOpen: false, menuOpen: false,panelWidths:{},windowSizes:{},cardPositions:{},shelfOrder:[],shelfDensity:'comfortable',lastFocus:null,
-    ...migrateArrangement(saved?.arrangements?.[name] || {}),
+    dockOpen: false, tracksOpen: false, dockHeight: 28, pinnedCards: [], propertiesOpen: false, menuOpen: false,panelWidths:{},windowSizes:{},cardPositions:{},shelfOrder:[],shelfDensity:'comfortable',lastFocus:null,
+    ...migrateArrangement(saved?.arrangements?.[name] || {},legacyView),
   }])) };
 }
-function migrateArrangement(arrangement){
- const normalized=normalizeArrangement(arrangement);if('windowSizes'in arrangement)return normalized;
+function migrateArrangement(arrangement,legacyView){
+ // The legacy default sequence2d=true never meant an opened panel. Preserve
+ // tracks only for an explicitly opened old arrangement, never open one by it.
+ const normalized=normalizeArrangement(arrangement);
+ if(!('tracksOpen'in arrangement))normalized.tracksOpen=arrangement.dockOpen===true&&legacyView.sequence2d===true;
+ if('windowSizes'in arrangement)return normalized;
  const windowSizes={};for(const [legacy,key] of [['inspector','properties'],['tools','tools']])if(normalized.panelWidths?.[legacy]!==undefined)windowSizes[key]={width:normalized.panelWidths[legacy]};
  return {...normalized,windowSizes};
 }

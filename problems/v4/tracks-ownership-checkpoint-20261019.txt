@@ -1,0 +1,64 @@
+Optional tracks/editor ownership repair — SOURCE ONLY
+No test/build/browser/process or commit run by this agent. Root review pending.
+
+New local per-layout tracksOpen preference uses existing layout preference owner,
+normalization, persistence and splitPresentation; no parallel store. Existing
+sequence2d field remains readable in schema/history, but no live tracks click
+creates a shared view sequence2d event. Migration only retains old tracks when
+an explicitly saved dockOpen=true and legacy sequence2d=true establish that the
+old panel was opened. The legacy default alone never opens a permanent panel.
+Explicit new tracksOpen always wins over migration.
+
+App distinguishes editorDockOpen (saved editor/fallback/protected draft),
+tracksVisible (saved tracks/fallback), and dockOpen (shared physical container).
+Toolbar aria-pressed reflects effective tracks visibility. Tracks controls only
+write tracksOpen; shelf Toggle sequence dock reports editor ownership. Context
+Open genome tracks also writes only tracksOpen. Explicit Conventional preset
+opens both; Reset immersive closes both, as deliberate local preset choices.
+
+Native editor subtree/key stays mounted in a hidden wrapper; changing tracks
+does not clear draft protection or mutate its text/caret state. Lens counterpart
+exclusion uses editor ownership, while lens geometry scope, scene CSS/camera
+reserved height and container visibility use the physical container. Stream
+actions remain in the common header/context. Tracks-only header labels itself
+2D TRACKS and has Hide2Dtracks; Close sequence dock affects editor only.
+
+Graphics failure forces both surfaces without changing either saved preference.
+Tracks controls remain pressed/disabled during failure. Retry preserves existing
+dirty-editor protection and returns to saved tracks preference. Existing graphics
+recovery and layout native suites are untouched and remain required.
+
+Authored checks (NOT executed):
+- tests/tracks-presentation.test.js:4cases, visibility truth table, temporary
+  fallback/protected draft, migration, independent local merge and actual App
+  handler asserting no action/draft-protection side effects and owner wiring.
+- tests/tracks-presentation-mounted.test.js:1case using actual layout hook,
+  independent layout writes/persistence and unchanged legacy view.
+- e2e/v4-tracks-ownership.spec.js:2cases, one per asserted layout, actual optional
+  tracks/editor toggles, same textarea identity/caret/raw retained draft, separate
+  layout preference and reload, real WebGL context loss and retry. Uses native
+  Pause syncing to retain dirty edit; no fake state result injection. Canonical
+  DNA/edit events unchanged and no view sequence2d write asserted.
+
+Native viewer/replay/composition variants are not claimed by those2cases.
+Original full browser, performance/scientific/human usability gates unchanged.
+App writes held at root request during selective Stage3E commit; current patch
+is ready for source review/freeze, with no claim it passed runtime acceptance.
+
+Root read full layout helper/hook diff, App ownership consumers, all new focused
+and native test sources. Actual command node --test
+tests/tracks-presentation.test.js tests/tracks-presentation-mounted.test.js
+tests/layout-preferences.test.js tests/layout-setter-identity-mounted.test.js
+tests/layout-focus-mounted.test.js tests/workspace-guide-modebar-boundaries.test.js
+TERMINAL0,27PASS,zero fail/skip/cancel,192.7618ms. No native/build/fullsuite proof.
+
+Root caught a staging-only integration error in immediately preceding unpushed
+Stage3E commit e5c3cc5: selective zero-context index patch placed selectNamedVersion
+inside editDNA. Working-tree source used for55focused tests was correct, so that
+result did NOT verify the incorrect committed index. A second zero-context
+repair also mispositioned the editDNA declaration in the INDEX (not worktree).
+Root stopped partial index patching and staged the complete reviewed App file,
+including this tested tracks repair, to restore exact worktree/index equality.
+No build/browser ran on either incorrect index state. Earlier commit retained
+for transparent attribution; subsequent source/build verification must use the
+corrected full App, not claim e5c3cc5 was independently verified as committed.

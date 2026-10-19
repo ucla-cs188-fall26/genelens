@@ -124,7 +124,7 @@ import * as recoveryJournal from "./recovery-journal.js";
 import {syncPauseState,setSyncPaused,subscribeSyncPause,isSyncPaused} from './sync-pause.js';
 import {createRecoveryRetryController,retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import { useLayoutPreferences } from './use-layout-preferences.js';
-import { readLocal, splitPresentation } from '../shared/layout-preferences.js';
+import { readLocal, splitPresentation, dockVisibility } from '../shared/layout-preferences.js';
 import './v4.css';
 import { browsingState } from '../shared/browsing.js';
 import TrackCatalog from './TrackCatalog.jsx';
@@ -249,19 +249,20 @@ export default function App() {
   const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,runLocalPresentation,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
   const windowArrangement=useMemo(()=>({layout,presentation,setPresentationForLayout,modal}),[layout,presentation,setPresentationForLayout,modal]);
   const followingRef=useRef(null);followingRef.current=following;
-  const dockOpen = !!presentation.dockOpen || graphicsLost || keepDraftDock;
+  const {editorOpen:editorDockOpen,tracksVisible,containerOpen:dockOpen}=dockVisibility(presentation,{graphicsLost,keepDraftDock});
   const propertiesOpen = !!presentation.propertiesOpen;
   const menuOpen = !!presentation.menuOpen;
   const setMenuOpen = value => setPresentation(old => ({menuOpen:typeof value==='function'?value(old.menuOpen):value}));
   const setDockOpen = value => {setKeepDraftDock(false);setPresentation(old => ({dockOpen: typeof value === 'function' ? value(old.dockOpen) : value}));};
+  function toggleTracks(){if(!graphicsLost)setPresentation(old=>({tracksOpen:!old.tracksOpen}));}
   const setPropertiesOpen = value => setPresentation(old => ({propertiesOpen: typeof value === 'function' ? value(old.propertiesOpen) : value}));
   function activeDockDraft(){return document.activeElement?.matches('textarea,input[type="text"],input:not([type])')&&document.activeElement.closest('.inline-sequence-editor');}
-  function requestLayout(name){if(activeDockDraft()||dockOpen&&localDraft&&work&&localDraft.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);changeLayout(name);}
+  function requestLayout(name){if(activeDockDraft()||editorDockOpen&&localDraft&&work&&localDraft.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);changeLayout(name);}
   function openTutorial(){setTutorialCollapsed(false);setTutorialOpen(true);requestAnimationFrame(()=>document.querySelector('.tutorial-window > header button')?.focus());}
   function applyTutorialSetup(setup){
     return runLocalPresentation(()=>{
       const targetLayout=setup.layout||layout;
-      if(activeDockDraft()||dockOpen&&localDraft?.owner===work?.id&&localDraft.sequence!==work?.state.sequence)setKeepDraftDock(true);
+      if(activeDockDraft()||editorDockOpen&&localDraft?.owner===work?.id&&localDraft.sequence!==work?.state.sequence)setKeepDraftDock(true);
       setPresentationForLayout(targetLayout,{dockOpen:setup.dockOpen,menuOpen:setup.menuOpen});
       setPanel('explore');setAutomationOpen(setup.automationOpen);setHintOpen(setup.hintOpen);
       if(setup.layout)requestLayout(setup.layout);
@@ -1187,8 +1188,8 @@ export default function App() {
   async function saveNamedVersion() {
     try { await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true); setBookmarkName(""); setNotice("Named version saved."); } catch {}
   }
-  function editDNA(payload, { expectedSequence, operationId, retry = false }) {
   function selectNamedVersion(revision) {setPlaying(false);setHistoryIndex(revision);}
+  function editDNA(payload, { expectedSequence, operationId, retry = false }) {
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
     if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
@@ -1572,8 +1573,8 @@ export default function App() {
           onReverseComplement={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}
           onToggleTheme={() => updateView({ theme: shownView.theme === "light" ? "dark" : "light" })}
           onToggleMotion={() => updateView({ reducedMotion: !shownView.reducedMotion })}
-          onConventional={() => { setDockOpen(true); updateView({ layout: "conventional", dockOpen: true }); }}
-          onImmersive={() => { setDockOpen(false); updateView({ layout: "immersive", dockOpen: false, dockHeight: 28 }); }}
+          onConventional={() => { setDockOpen(true); setPresentation({tracksOpen:true}); updateView({ layout: "conventional", dockOpen: true }); }}
+          onImmersive={() => { setDockOpen(false); setPresentation({tracksOpen:false}); updateView({ layout: "immersive", dockOpen: false, dockHeight: 28 }); }}
           onFeatures={() => setModal("features")}
           onToggleAutomatic={()=>setAutomationOpen(value=>!value)}
           onSelect={() => setInteractionMode("select")}
@@ -1673,7 +1674,7 @@ export default function App() {
               <div className="browser-main">
                 <section className="browser-card">
                   <StudioToolShelf order={presentation.shelfOrder} density={presentation.shelfDensity} busy={!!busy || readOnlyProject} mode={interactionMode} onMode={chooseTool}
-                    onDock={() => setDockOpen(open => !open)} dockOpen={dockOpen}
+                    onDock={() => setDockOpen(open => !open)} dockOpen={editorDockOpen}
                     onLayers={() => setMenuOpen(open => !open)}
                     onProperties={() => setPropertiesOpen(open => !open)} propertiesOpen={propertiesOpen}
                     onHistory={() => activatePanel("history")} onFrame={frameOpenedDNA} />
@@ -1684,14 +1685,10 @@ export default function App() {
                         3D genome workspace
                       </span>
                       <span className="viewport-interaction-mode">{interactionMode === "select" ? "Selecting DNA · base snap" : interactionMode === "draw" ? "Free-form annotation" : "Object Mode"}</span>
-                      <button
-                        onClick={() => {
-                          setDockOpen(true);
-                          if (dockOpen) setDockOpen(false);
-                          else if (!state.view.sequence2d) action("view", { sequence2d: true }).catch(() => {});
-                        }}
+                      <button aria-pressed={tracksVisible} disabled={graphicsLost} title={graphicsLost?'Tracks remain available during graphics recovery.':undefined}
+                        onClick={toggleTracks}
                       >
-                        {state.view.sequence2d ? (
+                        {tracksVisible ? (
                           <Eye size={15} />
                         ) : (
                           <EyeOff size={15} />
@@ -1880,7 +1877,7 @@ export default function App() {
                         if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
                         return action("freeformAnnotation", payload);
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
-                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !dockOpen && sceneLevel === "sequence") && <AnchoredSequenceLens store={lensAnchors} scope={lensAnchorScope} sceneRef={sceneElement}>
+                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !editorDockOpen && sceneLevel === "sequence") && <AnchoredSequenceLens store={lensAnchors} scope={lensAnchorScope} sceneRef={sceneElement}>
                       <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" disabled={!!bulkEditPreview} title={bulkEditPreview?'Apply or explicitly cancel the retained edit preview before closing.':undefined} onClick={() => setLensOpen(false)}>×</button></header>
                       <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
                         syncPaused={syncPause.paused} canSync={canSyncDraft} annotationColor={color} bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
@@ -1910,7 +1907,7 @@ export default function App() {
                   {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
                   <GenomeContext state={state} view={shownView} data={trackData}
                     level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview}
-                    onTracks={() => setDockOpen(true)} />
+                    onTracks={() => setPresentation({tracksOpen:true})} />
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
                     key={`${preparedNoteOwner}:${preparedNotePanel}`} noteText={preparedNote} onNoteTextChange={setPreparedNote} onDiscardNote={()=>setPreparedNote('')} draftStatus={preparedNoteStatus}
@@ -1978,13 +1975,15 @@ export default function App() {
                     </label>
                   </div>
                   <div className="studio-bottom-dock" hidden={!dockOpen} style={{ height: `${shownView.dockHeight || 28}%`, maxHeight: "50%" }}>
-                    <div className="dock-header"><span><Scissors size={13} /> {browsingOutsideProject?"REFERENCE BROWSER":"SEQUENCE EDITOR"}</span>
+                    <div className="dock-header"><span><Scissors size={13} /> {editorDockOpen?(browsingOutsideProject?"REFERENCE BROWSER":"SEQUENCE EDITOR"):"2D TRACKS"}</span>
                       <label>Height <input aria-label="Conventional browser height" type="range" min="20" max="50" value={shownView.dockHeight || 28} onChange={e => updateView({ dockHeight: Number(e.target.value) })}/></label>
-                      <button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>{activeStrand} strand</button>
-                      <button aria-pressed={advancedEditing} onClick={() => { setAdvancedEditing(open => !open); setPanel("edit"); }}>Advanced range editor</button>
-                      <button aria-label="Close sequence dock" onClick={() => { setDockOpen(false); setAdvancedEditing(false); }}><X size={14} /></button>
+                      <button hidden={!editorDockOpen} onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>{activeStrand} strand</button>
+                      <button hidden={!editorDockOpen} aria-pressed={advancedEditing} onClick={() => { setAdvancedEditing(open => !open); setPanel("edit"); }}>Advanced range editor</button>
+                      <button hidden={!editorDockOpen} aria-label="Close sequence dock" onClick={() => { setDockOpen(false); setAdvancedEditing(false); }}><X size={14} /></button>
+                      <button hidden={!tracksVisible} disabled={graphicsLost} onClick={()=>setPresentation({tracksOpen:false})}>Hide 2D tracks</button>
                     </div>
                   {stream&&<div className="stream-note">Reference browsing · your working construct is preserved. <button disabled={!canOpenStream||!!navigationPreview} onClick={openStream}>Open this region for editing</button></div>}
+                  <div className="sequence-editor-surface" hidden={!editorDockOpen}>
                   {sceneLevel === "sequence" && browsingOutsideProject && <section className="dock-reference-preview" aria-label="Visible reference preview">
                     <div role="status">Reference browsing only. Open this region as a new construct before editing its DNA. {work.state.sequence.length>0&&<button onClick={frameOpenedDNA}>Return to opened DNA</button>}</div>
                     {visibleReference?<><label htmlFor="visible-reference-dna">{state.genome} {state.chrom}:{(visibleReference.start+1).toLocaleString()}–{visibleReference.end.toLocaleString()} · {activeStrand} strand · Read-only{visibleReference.excerpt?' · 200 bp excerpt centered on view':''}</label>
@@ -2000,7 +1999,8 @@ export default function App() {
                     strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} onUndo={() => undo(false)} onRedo={() => undo(true)}
                     acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r => selectRange(r,false)} onEdit={editDNA}
                     onAnnotate={payload => action("annotation", payload)} onError={fail} />}
-                  {(state.view.sequence2d||graphicsLost) && <SequenceTracks
+                  </div>
+                  {tracksVisible && <SequenceTracks
                     workspaceId={work.id} state={state} view={shownView} data={trackData} onSelect={selectFeature}
                     onHover={setHover} onRange={selectRange} onZoom={zoom} selectedRange={range} peers={shownPeers} />}
                   </div>
