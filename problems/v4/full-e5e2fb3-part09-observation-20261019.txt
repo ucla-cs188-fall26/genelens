@@ -1,0 +1,10 @@
+Original frozen e5e2fb3 census partition09, 2026-10-19
+
+Original browser output:23 passed. Original exec39009 observed partition09
+TERMINAL exit0, launched=True, no retries. Includes compound recovery, compute
+ownership, conflict-resolution ownership and exact construct/browse return cases
+as enumerated in the original discovery/report. Applies only to frozen e5e2fb3.
+
+Later transport/navigation/auth/creator/renderer source changes remain unverified
+by this earlier snapshot. Full original census and final independent report/trace/
+pin audit are not complete. No original results/assertions/deadlines modified.
