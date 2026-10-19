@@ -28,6 +28,8 @@ import {createPendingActionIdentities} from '../shared/pending-action-identities
 import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
+import Modal from './WorkspaceModal.jsx';
+import SceneBoundary from './SceneBoundary.jsx';
 import {historyPosition} from '../shared/history-position.js';
 import {
   Dna,
@@ -149,49 +151,6 @@ const decode = (s) =>
   String(s || "")
     .replace(/&#x2F;/g, "/")
     .replace(/&amp;/g, "&");
-function Modal({ title, onClose, children }) {
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <section
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="panel-header">
-          <h2>{title}</h2>
-          <button aria-label="Close dialog" onClick={onClose}>
-            <X size={18} />
-          </button>
-        </div>
-        {children}
-        <WindowResize label={title} minWidth={280} horizontalAnchor="center" verticalAnchor="center"/>
-      </section>
-    </div>
-  );
-}
-class SceneBoundary extends React.Component {
-  constructor(p) {
-    super(p);
-    this.state = { error: false };
-  }
-  static getDerivedStateFromError() {
-    return { error: true };
-  }
-  componentDidCatch() { this.props.onFailure?.(); }
-  render() {
-    return this.state.error ? (
-      <div className="scene-fallback">
-        3D rendering failed. The 2D sequence browser remains available.
-        <GraphicsRecoveryNotice onKeep={this.props.onKeep}/>
-        <button onClick={()=>{this.setState({error:false});this.props.onRetry?.();}}>Retry 3D renderer</button>
-      </div>
-    ) : (
-      this.props.children
-    );
-  }
-}
 export default function App() {
   const phaseRender=beginPhaseRender(globalThis.window,'App');
   useCommitDiagnostic('App');
@@ -3150,7 +3109,7 @@ export default function App() {
       </Modal>}
       {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail}/></Modal>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
-      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
+      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager workspaceId={work.id} userId={user.id} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
         setSelected({...a,start,end,kind:"Annotation"});setPropertiesOpen(true);
         if(!reference)setRange({start:a.start,end:a.end});

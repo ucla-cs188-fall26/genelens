@@ -1,0 +1,31 @@
+Stage 1 mechanical presentation extraction
+
+Root approved Stage1 only. WorkspaceTools and all controllers remain untouched.
+App now imports Modal from WorkspaceModal.jsx and SceneBoundary from
+SceneBoundary.jsx. Their previous function/class bodies are unchanged; only module
+imports and export declarations were added. Modal retains PersistedWindowResize
+(not the lower-level resize implementation). App's own WindowResize and
+GraphicsRecoveryNotice imports remain because other App markup still uses them.
+
+Focused verification: node --test tests/workspace-presentation-boundaries.test.js
+Terminal 0, 4 passed, 0 failed, duration 135.2232ms.
+Tests transform actual production modules, substituting only imported leaf UI
+dependencies, and inspect React elements plus actual callbacks. They cover modal
+DOM/resize/children identity, inner propagation versus close callbacks, scene
+fallback children, onFailure/onKeep and clear-error-before-onRetry, and omitted
+optional callbacks. They are NOT mounted lifecycle/browser or build evidence.
+No hooks, state owners, source identities, gates or scientific logic changed.
+
+Pending root review: full source diff, build/full suite under root scheduling,
+existing both-layout modal/tutorial/focus and graphics recovery browser cases.
+No commit made by refactor agent. Full refactor remains incomplete: stages2-7
+in full-refactor-plan-20261019.txt are proposals, not delivered work.
+
+Root reviewed complete before/after App definitions, both extracted modules and
+all four focused test sources. Root independent focused run4PASS/0FAIL,
+116.4397ms. Bodies/callback order/resize dependency are mechanically preserved.
+Root additionally supplied account/workspace props at the AnnotationManager
+callsite for the separately assigned rename repair; that lower-callsite plumbing
+is not a controller extraction and the upcoming compact editor must consume it.
+Current source differs from prior3f1460b build. New full-suite/build/browser
+checkpoint remains required before Stage2 is authorized.
