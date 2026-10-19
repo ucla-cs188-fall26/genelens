@@ -1,0 +1,39 @@
+Root independent prepared census verification and browser GO
+
+Preparation65368 TERMINAL0:554 cases/135files,25whole-file partitions,
+1690source paths/17compiled paths. No browser/server launched in preparation.
+Exact immutable executing path for both phases:
+D:/BioLens-Verification-Archive/captures/full-D02Xevgs-4584d24-v1/snapshot/problems/v4/run-full-census-frozen.ps1
+Its rawSHA A97EE88B9D3B952FEEC4948C8F6EF6B4F9D2CF0FDCA593D5B60DA824421609FF
+now exactly matches v2 plan launcherSHA AND v2 committed snapshot source pin.
+Rejected v1 capture retained unchanged; no line-ending normalization or relaxed
+identity check used to accept it.
+
+Root read-only preflight using reviewed bounded audit helpers completed exit0:
+all1707 raw source/dist SHA+bytes pins and26manifest SHA+bytes pins PASS;
+actual full discovery554/135 matches plan ID/title/file/line exactly; independent
+ordinal greedy whole-file reconstruction and each partition discovery exact,
+union every554case once, one project percase, original settings unchanged.
+Plan SHA256:
+7e95e52b5df37705d014c199e2f47d52a1984b66362fcf901149888a2f04abff
+Accounted preflight reads45615272bytes; no report/trace audit claimed.
+Partitions case/file counts:
+01 22/5;02 21/10;03 20/6;04 20/5;05 24/8;06 20/5;07 16/5;
+08 16/4;09 23/5;10 21/7;11 23/8;12 30/1 exception;13 8/3;
+14 42/1 exception;15 20/6;16 24/5;17 24/9;18 22/7;19 24/9;
+20 21/8;21 22/4;22 46/1 exception;23 19/5;24 24/7;25 2/1.
+Exceptions are indivisible whole files, not omitted/retried cases.
+Preparation cleanup launcher0,samples2,remainingOwned[],remainingPortListeners0;
+periodic ancestry observation limitation retained. No execution-started or
+partition-results exists. Live listener3114 independently empty. Tracked runtime
+scope diff vs4584d24 zero, no untracked runtime/e2e files. User PNGs preserved.
+
+Authorize single original Prepared browser GO for full-D02Xevgs-4584d24-v2,
+runtime4584d2463ba2effd94c178b779325fae61e76177, exact planSHA above and
+assets index-D02Xevgs.js,GenomeScene-Di5crw5e.js,import-worker-CXdI3Ih_.js.
+Default ACK,SwiftShader,all8diagnosticsOFF,retries0,traceON,1440x1000,3114;
+original deadlines unchanged. No resume/second GO/rerun/overwrite authorized.
+Keep root source freeze until actual LAUNCH passes final source recheck. After
+that immutable snapshot isolates execution and agents may repair known bugs.
+Actual terminal reports, attempt identity, full trace CRC and cleanup audit still
+required. This is GO authority, not a passing browser result or v4 completion.
