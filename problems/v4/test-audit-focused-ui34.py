@@ -12,6 +12,15 @@ spec.loader.exec_module(audit)
 
 
 class AuditHelpers(unittest.TestCase):
+    def test_ownership_profile_is_separate(self):
+        full_cases, full_files, counts = audit.PROFILES['ownership26-v1']
+        self.assertEqual((full_cases, full_files, len(counts), sum(counts.values())), (586, 145, 8, 26))
+        self.assertEqual(counts['v4-auth-session-ownership.spec.js'], 4)
+        self.assertEqual(counts['workspace.spec.js'], 2)
+        self.assertEqual(audit.PROFILES['ui34-v1'], (550, 133, audit.CASE_COUNTS))
+        with self.assertRaises(ValueError):
+            audit.audit_capture('unused', '0' * 40, '0' * 64, 'OWNERSHIP26-V1')
+
     def test_exact_profile(self):
         self.assertEqual(len(audit.CASE_COUNTS), 11)
         self.assertEqual(sum(audit.CASE_COUNTS.values()), 34)

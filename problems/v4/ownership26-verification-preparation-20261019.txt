@@ -1,0 +1,28 @@
+Focused native verification preparation — NOT a browser result
+
+Adds a separate ownership26-v1 profile: full discovery expected586 cases145
+files, selected26 cases in8 complete files. Historical original16,endpoint28,
+ui34 profiles and default selection are unchanged. The audit defaults to ui34
+and requires an explicit exact ownership26-v1 argument for the new scope.
+Existing identity, single-attempt, trace, raw-pin and resource checks remain.
+No timeout, retry, resource cap or functional assertion was relaxed.
+
+Actual root commands completed successfully:
+  npx playwright test e2e/v4-producer-lineage.spec.js
+    e2e/v4-pin-placement-ownership.spec.js --list
+  Result6 cases2 files (producer2,pin4), discovery only, no browser launched.
+  powershell -NoProfile -File problems/v4/test-focused-selection-profiles.ps1
+  Result44 pure profile checks PASS; no capture or runtime performed.
+  .venv/Scripts/python.exe -B problems/v4/test-audit-focused-ui34.py
+  Result8 pure helper tests PASS; no actual capture audit performed.
+
+Selection: auth ownership4, custom broad highlights4, observed gene regions2,
+manual annotation ownership2, transition intents6, workspace2, producer lineage2,
+pin placement ownership4. This is focused coverage, NOT full native acceptance.
+
+No capture was prepared or launched at this checkpoint. Source changes by the
+approved hover bug-fix and durable-read integration agents remain prospective;
+freeze and rebuild their integrated source before preparing a new native run.
+The prior1760 Node/build baseline cannot verify those forthcoming changes.
+Recorded focused cleanup sampling has finite coverage; it is not a proof that
+every short-lived orphan is impossible. No broader cleanup claim is introduced.

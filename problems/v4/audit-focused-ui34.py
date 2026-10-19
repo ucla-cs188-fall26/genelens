@@ -30,6 +30,20 @@ CASE_COUNTS = {
 BYTE_CAP = 2 * 1024**3
 JSON_CAP = 64 * 1024**2
 ENTRY_CAP = 100000
+OWNERSHIP_COUNTS = {
+    'v4-auth-session-ownership.spec.js': 4,
+    'v4-custom-broad-highlights.spec.js': 4,
+    'v4-custom-observed-gene-regions.spec.js': 2,
+    'v4-manual-annotation-draft-ownership.spec.js': 2,
+    'v4-transition-intents.spec.js': 6,
+    'workspace.spec.js': 2,
+    'v4-producer-lineage.spec.js': 2,
+    'v4-pin-placement-ownership.spec.js': 4,
+}
+PROFILES = {
+    'ui34-v1': (550, 133, CASE_COUNTS),
+    'ownership26-v1': (586, 145, OWNERSHIP_COUNTS),
+}
 
 
 def require(condition, message):
@@ -210,21 +224,24 @@ def same_identities(expected, actual):
     require(expected == actual, 'Case ID/title/file/line identity mismatch')
 
 
-def audit_capture(capture, runtime_commit, plan_sha):
+def audit_capture(capture, runtime_commit, plan_sha, profile='ui34-v1'):
+    require(profile in PROFILES, 'Unknown exact focused profile')
+    full_cases, full_files, case_counts = PROFILES[profile]
+    selected_count = sum(case_counts.values())
     audit = Audit(CAPTURE_BASE / capture_name(capture))
     require(re.fullmatch(r'[0-9a-f]{40}', runtime_commit) is not None, 'Invalid runtime commit')
     require(re.fullmatch(r'[0-9a-f]{64}', plan_sha) is not None, 'Invalid plan hash')
     require(audit.digest(audit.root / 'plan.json') == plan_sha, 'Plan hash mismatch')
     plan = audit.load('plan.json')
-    require(plan['runtimeCommit'] == runtime_commit and plan['selectionProfile'] == 'ui34-v1', 'Runtime/profile mismatch')
-    require(plan['fullCases'] == 550 and plan['fullFiles'] == 133, 'Pinned full census mismatch')
+    require(plan['runtimeCommit'] == runtime_commit and plan['selectionProfile'] == profile, 'Runtime/profile mismatch')
+    require(plan['fullCases'] == full_cases and plan['fullFiles'] == full_files, 'Pinned full census mismatch')
     expected_scope = plan['expectedDiscovery']
-    require(expected_scope == {'fullCases': 550, 'fullFiles': 133, 'selectedCases': 34, 'caseCounts': CASE_COUNTS}, 'Expected profile census mismatch')
-    require(sorted(plan['caseFiles']) == sorted('e2e/' + name for name in CASE_COUNTS), 'Whole-file selection mismatch')
+    require(expected_scope == {'fullCases': full_cases, 'fullFiles': full_files, 'selectedCases': selected_count, 'caseCounts': case_counts}, 'Expected profile census mismatch')
+    require(sorted(plan['caseFiles']) == sorted('e2e/' + name for name in case_counts), 'Whole-file selection mismatch')
     settings = plan['settings']
     require(settings == {'ack': 'original default', 'renderer': 'SwiftShader', 'diagnostics': 'all8OFF', 'retries': 0, 'trace': 'on', 'port': 3114, 'viewport': [1440, 1000], 'deadlines': 'original unchanged'}, 'Original runtime settings changed')
-    selected_expected = identities(plan['selected'], 34)
-    require(Counter(item['file'] for item in selected_expected.values()) == CASE_COUNTS, 'Selected per-file count mismatch')
+    selected_expected = identities(plan['selected'], selected_count)
+    require(Counter(item['file'] for item in selected_expected.values()) == case_counts, 'Selected per-file count mismatch')
     pin_counts = {}
     for label, directory in [('sources', 'snapshot'), ('dist', 'snapshot/dist')]:
         pins = plan[label]
@@ -236,14 +253,14 @@ def audit_capture(capture, runtime_commit, plan_sha):
         pin_counts[label] = len(pins)
     for label, name in [('full', 'full-discovery.json'), ('selected', 'selected-discovery.json')]:
         require(audit.digest(audit.root / name) == plan['manifests'][label].lower(), 'Manifest raw pin mismatch')
-    full = identities(specs(audit.load('full-discovery.json')), 550)
-    require(len({item['file'] for item in full.values()}) == 133, 'Actual full discovery file count mismatch')
-    selected = identities(specs(audit.load('selected-discovery.json')), 34)
+    full = identities(specs(audit.load('full-discovery.json')), full_cases)
+    require(len({item['file'] for item in full.values()}) == full_files, 'Actual full discovery file count mismatch')
+    selected = identities(specs(audit.load('selected-discovery.json')), selected_count)
     same_identities(selected_expected, selected)
     same_identities(selected, {identity: full[identity] for identity in selected})
     report = audit.load('report.json')
     actual = specs(report)
-    same_identities(selected, identities(actual, 34))
+    same_identities(selected, identities(actual, selected_count))
     projects = report['config']['projects']
     require(isinstance(projects, list) and projects and all(type(project.get('retries')) is int and project['retries'] == 0 for project in projects), 'Report retry configuration changed')
     traces, failures = [], []
@@ -262,7 +279,7 @@ def audit_capture(capture, runtime_commit, plan_sha):
         trace = audit.safe(trace)
         require(trace.is_relative_to(audit.root / 'part1') and trace.name == 'trace.zip', 'Trace attachment outside original attempt output')
         traces.append(trace)
-    require(len(set(traces)) == 34 and audit.traces() == set(traces), 'Trace inventory mismatch')
+    require(len(set(traces)) == selected_count and audit.traces() == set(traces), 'Trace inventory mismatch')
     receipts = []
     for trace in traces:
         audit.crc(trace)
@@ -277,7 +294,7 @@ def audit_capture(capture, runtime_commit, plan_sha):
     functional_passed = not failures and not report['errors']
     report_sha = audit.digest(audit.root / 'report.json')
     output = {'integrity': 'PASS', 'sourceAndAssetPins': pin_counts, 'identityAndAttempts': 'PASS', 'allTraceCRCs': 'PASS',
-              'profile': 'ui34-v1', 'runtimeCommit': runtime_commit, 'planSha256': plan_sha, 'cases': 34,
+              'profile': profile, 'runtimeCommit': runtime_commit, 'planSha256': plan_sha, 'cases': selected_count,
               'functionalPassed': functional_passed, 'failures': failures, 'reportErrors': report['errors'], 'stats': report['stats'],
               'entries': audit.zip_entries, 'expandedBytes': audit.expanded_bytes, 'accountedReadBudgetBytes': audit.read_bytes,
               'reportSha256': report_sha, 'traces': receipts,
@@ -292,9 +309,10 @@ def main():
     parser.add_argument('--capture-name', required=True)
     parser.add_argument('--runtime-commit', required=True)
     parser.add_argument('--plan-sha', required=True)
+    parser.add_argument('--profile', choices=tuple(PROFILES), default='ui34-v1')
     args = parser.parse_args()
     try:
-        output, code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha)
+        output, code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.profile)
     except Exception as error:
         output, code = {'integrity': 'FAIL', 'errorType': type(error).__name__, 'error': str(error),
                         'functionalPassed': False, 'cleanupRecorded': False, 'launcherPassed': False}, 2

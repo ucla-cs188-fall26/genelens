@@ -20,6 +20,13 @@ function New-Plan($profile,[bool]$legacy=$false){
 $old=Get-FocusedSelectionProfile 'original16-v1'
 $new=Get-FocusedSelectionProfile 'endpoint28-v1'
 $ui=Get-FocusedSelectionProfile 'ui34-v1'
+$ownership=Get-FocusedSelectionProfile 'ownership26-v1'
+Check ($ownership.fullCases -eq 586 -and $ownership.fullFiles -eq 145 -and $ownership.selectedCases -eq 26 -and $ownership.caseCounts.Count -eq 8) 'Ownership profile changed.'
+Check ((($ownership.caseCounts.Values|Measure-Object -Sum).Sum) -eq 26) 'Ownership file counts do not sum to selection.'
+Assert-FocusedPreparedProfile (New-Plan $ownership) $ownership;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $ownership $true) $ownership} 'Unprofiled ownership plan accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $ui) $ownership} 'UI plan accepted as ownership scope.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $ownership) $ui} 'Ownership plan accepted as UI scope.'
 Check ($old.fullCases -eq 538 -and $old.fullFiles -eq 128 -and $old.selectedCases -eq 16 -and $old.caseCounts.Count -eq 5) 'Original profile changed.'
 Check ($new.fullCases -eq 544 -and $new.fullFiles -eq 130 -and $new.selectedCases -eq 28 -and $new.caseCounts.Count -eq 8) 'Successor profile changed.'
 Check ($new.caseCounts['v4-annotation-endpoint-drafts.spec.js'] -eq 2 -and $new.caseCounts['v4-annotation-endpoint-surfaces.spec.js'] -eq 4 -and $new.caseCounts['v4-annotation-interval-edit.spec.js'] -eq 6) 'Endpoint and original interval files changed.'

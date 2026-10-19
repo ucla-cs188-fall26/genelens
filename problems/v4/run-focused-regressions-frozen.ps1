@@ -4,7 +4,7 @@ param(
  [Parameter(Mandatory=$true)][string]$SceneAsset,
  [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
  [Parameter(Mandatory=$true)][string]$CaptureName,
- [ValidateSet('original16-v1','endpoint28-v1','ui34-v1')][string]$SelectionProfile='original16-v1',
+ [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1')][string]$SelectionProfile='original16-v1',
  [switch]$PrepareOnly,
  [switch]$Prepared
 )
@@ -28,6 +28,19 @@ function Get-FocusedSelectionProfile([string]$name){
  'v4-annotation-rename-conflict.spec.js'=2
  }
  switch -CaseSensitive ($name){
+  'ownership26-v1' {
+   $ownershipCounts=[ordered]@{
+    'v4-auth-session-ownership.spec.js'=4
+    'v4-custom-broad-highlights.spec.js'=4
+    'v4-custom-observed-gene-regions.spec.js'=2
+    'v4-manual-annotation-draft-ownership.spec.js'=2
+    'v4-transition-intents.spec.js'=6
+    'workspace.spec.js'=2
+    'v4-producer-lineage.spec.js'=2
+    'v4-pin-placement-ownership.spec.js'=4
+   }
+   return @{name=$name;fullCases=586;fullFiles=145;selectedCases=26;caseCounts=$ownershipCounts}
+  }
   'original16-v1' {return @{name=$name;fullCases=538;fullFiles=128;selectedCases=16;caseCounts=$counts}}
   'endpoint28-v1' {
    $counts['v4-annotation-endpoint-drafts.spec.js']=2
