@@ -11,8 +11,8 @@ auth/session/ownership guards and refactor slices, plus new real-cookie/draft
 Node tests. Four auth native cases are source-reviewed, NOT executed. Actual
 full discovery572cases140files. PrepareOnly69585 terminated0; independent
 preflight-only audit passed all1822pins and exact discovery/packing/cleanup.
-Prepared GO launched original session39009; partition4 is confirmed LIVE pid3560.
-Partitions1/2/3 ended exit1 without retry:5/17,9/12,15/5 pass/fail respectively,
+Prepared GO launched original session39009; partition5 launched pid3664.
+Partitions1/2/3/4 ended exit1 without retry:5/17,9/12,15/5,6/14 pass/fail,
 zero skipped/flaky in their original reports. This is NOT a green census.
 The snapshot remains immutable; later source edits cannot repair its results.
 See e5e2fb3-node-build-full-prepare-approval.txt, full-e5e2fb3-launch-observed-
@@ -26,6 +26,15 @@ uniqueness after hashing. Independent source review clean;16 authored handler
 tests NOT executed, no matching build/native acceptance. Further dirty producer,
 pin-placement, recovery/evidence and browser-fixture repairs likewise remain
 source-only;1452 baseline cannot certify these newer deltas.
+
+New source through f80a94e, pushed: complete molecular family extraction source
+bodies independently compared unchanged; canonical recovery capability now blocks
+next dispatch after committed replay/current-owned preview/current viewer barrier,
+while keeping issued ACKs. New hook/journal fixture updates workRef with complete
+model-backed ACK snapshots; synthetic role case is not a backend downgrade proof.
+Node/build/native verification of these deltas remains pending. Identifier
+diagnostic source retained, but no actual retained-ID join or new scientific gate
+passed. Model/research route source work is newer still and not verified.
 
 Historical preceding verified checkpoint (not newest production):
 2026-10-19 current production runtime4584d24: full1327 Node tests PASS, build

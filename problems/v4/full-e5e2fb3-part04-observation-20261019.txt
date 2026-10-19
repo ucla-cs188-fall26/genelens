@@ -1,0 +1,13 @@
+Original frozen e5e2fb3 census partition04, 2026-10-19
+
+Read authoritative partition04/report.json under original full-D8TruVUA-e5e2fb3-v1
+capture: expected6, unexpected14, skipped0, flaky0, duration419701.658ms.
+Bounded exact-text scan finds all14 error-context.md failure artifacts contain
+the boot alert "The browser session response is unavailable or malformed."
+Intended later feature assertions therefore remain unverified by these failures.
+No original capture/report/assertion/deadline edits, exclusions or retries.
+
+Root polled original exec session39009: partition04 TERMINAL exit1; original
+partition05 LAUNCHED pid3664, cases24/files8. This is not full-census completion.
+Committed corrected mock identities3eedc50 are outside this immutable snapshot;
+new source execution is still pending and cannot be credited to this attempt.
