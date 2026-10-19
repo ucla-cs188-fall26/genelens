@@ -1,0 +1,63 @@
+import React, { useEffect, useRef, useState } from "react";
+import { parseIntervalSelection } from '../shared/selection-input.js';
+
+export function ExactTools({ state, range, strand, mode, preview, previewBoundary, onPreviewBoundary, onSelectIntervals, onRange, onPin, onAnnotation, onClose, onError, color = "#66dfb1", onColor, noteText, onNoteTextChange, onDiscardNote, draftStatus }) {
+  const [start, setStart] = useState(range.start + 1), [end, setEnd] = useState(range.end), [boundary, setBoundary] = useState(range.start);
+  const formRef = useRef(null), boundaryInput = useRef(null), numericEditedAt = useRef(-Infinity);
+  const [localText, setLocalText] = useState("");
+  const text=noteText??localText, setText=onNoteTextChange??setLocalText;
+  const [intervalText, setIntervalText] = useState("");
+  useEffect(() => { setStart(range.start + 1); setEnd(range.end); }, [range.start, range.end]);
+  // A previous pin's late acknowledgement must not overwrite the next entry.
+  function changeBoundary(value) {
+    numericEditedAt.current = performance.now();
+    setBoundary(value);
+    onPreviewBoundary?.(Number.isInteger(value) && value >= 0 && value <= state.sequence.length ? value : null);
+  }
+  useEffect(() => { if(mode === 'pin') changeBoundary(range.start); }, [mode]);
+  // The parent value is an outgoing scene preview, not a second source of form
+  // state. Echoing it back can restore an older boundary after the next keystroke.
+  // Likewise, pointer previews must not rewrite a number while its form is active.
+  useEffect(() => {
+    if (Number.isInteger(preview?.offset) && preview.source !== 'numeric' && preview.observedAt > numericEditedAt.current && !formRef.current?.contains(document.activeElement)) setBoundary(preview.offset);
+  }, [preview?.offset, preview?.observedAt]);
+  const validRange = Number.isInteger(start) && Number.isInteger(end) && start >= 1 && end >= start && end <= state.sequence.length;
+  const validBoundary = Number.isInteger(boundary) && boundary >= 0 && boundary <= state.sequence.length;
+  let intervals = null, intervalError = "";
+  try { intervals = parseIntervalSelection(intervalText, state.sequence.length); } catch (error) { intervalError = error.message; }
+  const place = () => {
+    const offset = boundaryInput.current?.valueAsNumber ?? boundary;
+    if(Number.isInteger(offset) && offset >= 0 && offset <= state.sequence.length) Promise.resolve(onPin({ offset, strand, label: text, color, openEditor: false })).catch(onError);
+  };
+  return <section ref={formRef} className="exact-tools" aria-label="Exact genomic tools" onKeyDown={event => {
+    // Only the focusable section owns these shortcuts. Descendant buttons and
+    // fields retain their native activation/editing keys (including Close).
+    if (mode !== "pin" || event.target !== event.currentTarget) return;
+    const delta = ({ ArrowLeft: -1, ArrowRight: 1, PageUp: -10, PageDown: 10 })[event.key];
+    if (delta) { event.preventDefault(); changeBoundary(Math.max(0, Math.min(state.sequence.length, boundary + delta * (strand === "-" ? -1 : 1)))); }
+    if (event.key === "Enter") { event.preventDefault(); place(); }
+  }} tabIndex={0}>
+    <header><strong>{mode === "pin" ? "Pin at boundary" : mode === "text" ? "Text at selection" : "Exact interval"}</strong><button aria-label="Close exact tools" onClick={onClose}>×</button></header>
+    <small>{state.genome} · {state.chrom} · {strand} strand · project coordinates</small>
+    {mode === "pin" ? <>
+      <label>Boundary <input ref={boundaryInput} aria-label="Pin boundary" type="number" min="0" max={state.sequence.length} value={boundary} onChange={e => changeBoundary(e.target.value === "" ? "" : Number(e.target.value))}/></label>
+      <output>{!validBoundary ? "Choose an exact boundary within the working sequence." : boundary === 0 ? "Before the first base" : boundary === state.sequence.length ? `After the final base ${boundary}` : `Between ${boundary} and ${boundary + 1}`}</output>
+      <small>Arrow keys move one boundary; Page Up/Down move ten. Enter places the pin.</small>
+    </> : <div className="coordinate-fields">
+      <label>First base <input aria-label="Selection first base" type="number" min="1" max={state.sequence.length} value={start} onChange={e => setStart(Number(e.target.value))}/></label>
+      <label>Last base <input aria-label="Selection last base" type="number" min="1" max={state.sequence.length} value={end} onChange={e => setEnd(Number(e.target.value))}/></label>
+      <button disabled={!validRange} onClick={() => onRange({ start: start - 1, end })}>Select exact interval</button>
+      <output>{validRange ? `${end - start + 1} bases · internal [${start - 1}, ${end})` : "Choose an interval within the working sequence."}</output>
+    </div>}
+    {mode !== "pin" && onSelectIntervals && <fieldset className="interval-set-fields"><legend>Disjoint interval selection</legend>
+      <label>Inclusive base ranges <input aria-label="Disjoint selection intervals" value={intervalText} placeholder="1-3, 6-8" onChange={event => setIntervalText(event.target.value)}/></label>
+      <small>Project bases, one-based and inclusive. Commas keep separate intervals; no bases between ranges are selected.</small>
+      <output>{intervals ? `${intervals.length} interval(s) · ${intervals.reduce((total, interval) => total + interval.end - interval.start, 0)} bases · ${intervals.map(interval => `[${interval.start}, ${interval.end})`).join(", ")}` : intervalText ? intervalError : "Enter ranges to preview their exact coverage."}</output>
+      <button disabled={!intervals} onClick={() => Promise.resolve(onSelectIntervals(intervals)).catch(onError)}>Select disjoint intervals</button>
+    </fieldset>}
+    <label>Note <textarea aria-label="Genomic annotation text" value={text} maxLength={200} onChange={e => setText(e.target.value)} placeholder="Optional title or note"/></label>
+    {onDiscardNote&&<><small>Prepared note stays with this workspace, locus and tool after closing or placement. It is not a saved annotation until you place it. Use Discard prepared note to clear it.</small><small role="status">{draftStatus?.message}</small><button disabled={!text} onClick={onDiscardNote}>Discard prepared note</button></>}
+    <label>Color <input aria-label="Genomic annotation color" type="color" value={color} onChange={e => onColor?.(e.target.value)}/></label>
+    {mode === "pin" ? <button disabled={!validBoundary} onClick={place}>Place pin</button> : <button disabled={!validRange} onClick={() => Promise.resolve(onAnnotation({ start: start - 1, end, label: text || (mode === "text" ? "Note" : "Highlight"), kind: mode === "text" ? "text" : "highlight", color, strand })).catch(onError)}>{mode === "text" ? "Add anchored text" : "Save highlight"}</button>}
+  </section>;
+}

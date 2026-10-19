@@ -1,0 +1,60 @@
+Stage 3 presentation ownership map (source-only, not implementation)
+
+Inspected App.jsx after committed Stage 1 and annotation rename repair.
+No controller extraction or acceptance claim is made by this inventory.
+
+Recommended initial boundaries
+
+WorkspaceStatusbar: preserve footer/span/button ancestry and ActionStatusText
+subscription. Explicit values: actionStatus, statusIdentity.current, draftPending,
+busy, viewDirty, online, syncPause, syncIdentity, recoveryRetryStatus, workspaceId,
+userId, state. Explicit callbacks: toggle sync, retry retained operations, review
+rejected saves. Recovery retry controller and identity checks remain App-owned;
+do not create a second retry lifecycle or move refs into presentation state.
+
+TutorialWindow: retain the existing conditional mount in App. Props: layout,
+userId, collapsed, modal-open, apply setup, close and toggle collapsed. Preserve
+AdaptiveTutorial key=user.id, hidden content rather than conditional unmount,
+inert/aria-hidden modal overlap, and exact aside/header/content DOM hierarchy.
+Do not combine the extraction with the separate modal-focus behavioral repair.
+
+WorkspaceModebar: nav values, shownPanel, project name, activatePanel callback.
+Preserve nav item keys=id and focus-capture scrolling relative to the nav's parent
+strip. Adding a wrapper changes parentElement geometry and is not equivalent.
+
+NewWorkspaceDialog and RenameWorkspaceDialog: controlled field values/setters
+remain App-owned so reopening/transition semantics do not change. New workspace
+uses the existing preview and newDocument callback. Rename retains await action,
+close, then refreshList order; pass an App-owned submission callback rather than
+reimplementing transport in the presentation component.
+
+Later boundaries needing explicit freshness review
+
+Track catalog retains key=workspaceId+assembly, live workRef/browsingState guard
+before dispatch, and the existing enabled-track source. Pass the guarded onAdd
+callback; a captured workspace/assembly prop alone cannot replace the guard.
+
+Restoration dialog retains parentRevision check against workRef.current before
+restore, followed by history/playback/modal/preview changes in the same order.
+Conflict dialog retains user/workspace-scoped recovery journal queries, request
+identity, navigationPreviewRef, current live role, and revision validation. Keep
+these guarded effects in App until separately mapped Stage 4 controller work.
+
+Annotation dialog retains onEditNote's destination-before-close order, manager
+user/workspace props and existing per-editor keys. Inspector identity/boundary
+bug fixes must be independently reviewed before extracting inspector markup.
+
+Do not start with search, scene or editor dock
+
+Search owns composition state/ref, search generation, result selection, keyboard
+propagation, and focus destinations. Scene uses sceneElement ref plus geometry,
+gesture, camera and source identities. Lens/dock editors have work/strand keys
+and retained bulk-edit/draft ownership. Those are explicit lifecycle boundaries,
+not arbitrary JSX chunks, and need dedicated invariant maps and browser checks.
+
+All extracted presentation remains beneath WindowArrangementContext.Provider
+and App's pauseFollow capture handlers, in the same relative DOM order. Do not
+memoize new components, lazy-load them, add wrappers, or move callbacks into
+effects as part of mechanical extraction. Component definitions must be module
+scope, not recreated inside App. Verify both layouts, keyboard focus, modal
+transitions and dirty drafts after each approved small extraction.

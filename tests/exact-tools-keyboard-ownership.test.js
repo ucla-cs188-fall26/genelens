@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 
 // Actual production handler body with event targets mocked. This is an event
 // regression, not a mounted React or native-browser activation test.
-const source=(await readFile(new URL('../src/WorkspaceTools.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
+const source=(await readFile(new URL('../src/ExactTools.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
 const start=source.indexOf('return <section ref={formRef} className="exact-tools"');
 const keyStart=source.indexOf('onKeyDown={event => {',start)+'onKeyDown={event => {'.length;
 const end=source.indexOf('  }} tabIndex={0}>',keyStart);
@@ -29,6 +29,6 @@ test('focused exact-tools section retains pin Enter, oriented arrows and clamped
   const fixture=handlerFixture('text'),keyEvent=event('Enter');fixture.handler(keyEvent);assert.deepEqual(fixture.calls,[]);assert.equal(keyEvent.defaultPrevented,false);
 });
 test('production section remains focusable and Close/Place retain native button click handlers',()=>{
-  const sectionSource=source.slice(start,source.indexOf('export function AnnotationManager',start));
+  const sectionSource=source.slice(start);
   assert.match(sectionSource,/tabIndex=\{0\}/);assert.match(sectionSource,/aria-label="Close exact tools" onClick=\{onClose\}/);assert.match(sectionSource,/onClick=\{place\}>Place pin/);
 });

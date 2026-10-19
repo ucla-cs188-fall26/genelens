@@ -1,0 +1,35 @@
+Stage 2 mechanical tool extraction — source ready, runtime verification pending
+
+Root released production edits only after actual frozen focused browser launch.
+Five unchanged function bodies moved from WorkspaceTools.jsx to same-directory
+AnchoredNoteEditor.jsx, ExactTools.jsx, AnnotationManager.jsx, ImportPreview.jsx
+and FeatureList.jsx. WorkspaceTools retains all original named exports as a
+compatibility facade. App imports therefore remain unchanged.
+
+annotation-coordinates.js contains the unchanged shared formatter, imported by
+the note editor and manager. ImportPreview still imports the same canonical
+parse-import-worker.js; worker construction/URL module itself is untouched.
+No hooks, state owners, effects, callback order, keys, DOM markup or worker
+lifetimes changed. No memoization, lazy loading or remount keys were introduced.
+
+Source-only before/after comparison found all five complete exported function
+bodies exactly equal after trimming trailing whitespace. git diff --check passed
+with only repository CRLF conversion notices. These are NOT runtime evidence.
+
+Four tests previously extracting production bodies from WorkspaceTools now read
+the actual extracted modules and use the file end as component end. Existing
+assertions are unchanged: annotation-manager-permission, annotation-note-draft-
+mounted, exact-tools-keyboard-ownership, import-preview-baseline-mounted.
+New workspace-tools-boundaries tests cover the facade/import graph, canonical
+formatter outputs, and unchanged worker dependency/URL; not executed yet.
+
+Root-scheduled verification required: those five test files, existing import
+freshness/full-source/cancellation coverage, prepared-annotation tests, full Node
+suite and production build. Both-layout original exact-scene placement, tutorial
+keyboard, rename-conflict and import browser checks must use the resulting build;
+the concurrent frozen capture cannot certify these new source changes.
+
+Annotation endpoint draft behavioral repair is separately owned and must not be
+conflated with this mechanical extraction. Full refactor remains incomplete:
+presentation boundaries and controller/rendering/server stages 3–7 remain.
+No test/build/browser execution or commit by this refactor agent.
