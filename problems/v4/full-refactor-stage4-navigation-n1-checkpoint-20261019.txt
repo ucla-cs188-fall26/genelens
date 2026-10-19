@@ -1,0 +1,37 @@
+Stage4 N1 navigation command owner — SOURCE ONLY checkpoint
+
+New src/workspace-navigation.js exports pure per-render factory containing exact
+original eight functions: previewNavigation, finishNavigation, restoreWorkingTarget,
+loadRegion, navigate, organismChange, frameWorkingDNA and frameOpenedDNA. Explicit
+render snapshots, canonical refs and original transport/callbacks injected. Only
+committedDraftAcceptance.current expressions become deferred reader calls. Same
+internal mutual calls stay same factory, no new state/ref/generation/cache/hooks.
+
+App constructs factory immediately after transport and supplies deferred
+readCommittedDraftAcceptance:()=>committedDraftAcceptance.current; later existing
+ref hook stays original position. No effects, timer/cache owners, metadata/tile
+fetch, view commands or wheel/keyboard listeners moved. Original await ownership,
+intentional document handoff, optional track source guards, preserveSelection,
+working target restoration and frame/replay policies are unchanged.
+
+Seven authored actual factory cases in workspace-navigation-factory.test.js:
+inert/lazy construction; latest metadata browse/preserved selection; stale actor/
+generation/history created-copy suppression; deliberate copy handoff and optional
+DNA enrichment guard; canonical working target restore/live framing; replay and
+organism defaults; App owner/TDZ/effect boundary. Existing actual-body harnesses
+migrated with assertions intact: annotation-inspection frame/browse, auth-app,
+document-creation, transition-intent, working-target-app and feature-context.
+Adapters only supply canonical deferred committed reader where old fixtures had
+direct committed ref. No tests/build/runtime/network/commits executed.
+
+Suggested root focused verification once exclusive lane permits:
+node --test tests/workspace-navigation-factory.test.js tests/annotation-inspection-frame-handler.test.js tests/annotation-inspection-browse-handler.test.js tests/auth-app-handlers.test.js tests/document-creation-owner-handlers.test.js tests/transition-intent-handlers.test.js tests/working-target-app-handlers.test.js tests/feature-context.test.js tests/workspace-transport-factory.test.js
+Then current full Node/build and fresh frozen navigation/source/draft/account/
+collaboration browser gates plus audit. Older1452Node/build is not this batch.
+
+N2 view commands, N3 metadata/tile effect owner, N4 native wheel/live cleanup+
+playback lifecycles and N5 keyboard/popup remain pending separate approval.
+Full refactor also retains Stage3 dock/lens, Stage4 auth/creator/scientific/draft
+owners, Stage5 assembly review, Stage6 remaining workspace/events/conflicts/
+imports/middleware/WebSocket/lifecycle, Stage7 compatibility/migration/full gates.
+Neither this source checkpoint nor module count means full completion.

@@ -1,0 +1,13 @@
+Original frozen e5e2fb3 census partition08, 2026-10-19
+
+Original report: expected4, unexpected12, skipped0, flaky0,
+duration272058.803ms. All12 failure error-context.md files contain the exact
+boot alert "The browser session response is unavailable or malformed."
+Those attempts do not verify their intended post-auth feature/timing assertions.
+In particular the dense AUT42 benchmark failure is not a new latency measurement.
+Previous actual native performance failures remain unresolved separate evidence.
+
+Corrected mock identities3eedc50 and newer production source are outside this
+immutable capture. No original failures/retries/assertions/deadlines were altered.
+Report availability is not launcher terminal/cleanup proof; keep polling original
+exec39009 for remaining original partitions and later exact integrity audit.

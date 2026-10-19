@@ -5,15 +5,17 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
-Newest source e5e2fb3:full1452Node testsPASS,2444module build9.99s,
+Latest verified Node/build baseline e5e2fb3:full1452Node testsPASS,2444module build9.99s,
 index-D8TruVUA/GenomeScene-C39UPEEr/import-worker-CXdI3Ih_. Includes committed
 auth/session/ownership guards and refactor slices, plus new real-cookie/draft
 Node tests. Four auth native cases are source-reviewed, NOT executed. Actual
 full discovery572cases140files. PrepareOnly69585 terminated0; independent
 preflight-only audit passed all1822pins and exact discovery/packing/cleanup.
-Prepared GO launched original session39009; partition7 confirmed LIVE pid47648.
+Prepared GO launched original session39009; partition7 TERMINAL exit1 and
+partition8 LAUNCHED pid21024. Original orchestrator remains live.
 Partitions1/2/3/4 ended exit1 without retry:5/17,9/12,15/5,6/14 pass/fail.
-Partitions5/6 ended exit0 with24/24 and20/20 passing respectively,
+Partitions5/6 ended exit0 with24/24 and20/20 passing respectively; partition7
+reported12PASS/8FAIL, all8 failure contexts stopped at malformed-session gate,
 zero skipped/flaky in their original reports. This is NOT a green census.
 The snapshot remains immutable; later source edits cannot repair its results.
 See e5e2fb3-node-build-full-prepare-approval.txt, full-e5e2fb3-launch-observed-
@@ -37,10 +39,12 @@ Node/build/native verification of these deltas remains pending. Identifier
 diagnostic source retained, but no actual retained-ID join or new scientific gate
 passed. Model/research route source work is newer still and not verified.
 
-Source through0fd1779 is pushed. Model/research installers and session-resume
+Source through3df7ea1 is pushed. Model/research installers and session-resume
 hook source reviewed independently;14 handler and6 mounted resume tests authored,
 NOT executed. Auth staged-persistence, coupled accept/action factory and ancestry
-evidence-graph v2 are currently being implemented; no source-only review or
+evidence-graph v2 are source-reviewed and committed, NOT runtime-verified. Added
+8 auth persistence,9 transport factory and19 graph fixtures; none establishes
+execution success, actual retained-data graph fit or scientific approval. No source-only review or
 commit is a substitute for the required full Node/build/frozen-browser proof.
 
 Historical preceding verified checkpoint (not newest production):

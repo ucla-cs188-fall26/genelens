@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
-const body=source.slice(source.indexOf('  function showInspectedProject(){'),source.indexOf('  async function browseInspectedReference(){'))+source.slice(source.indexOf('  function frameWorkingDNA('),source.indexOf('  function frameOpenedDNA()'));
+const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
+const body=source.slice(source.indexOf('  function showInspectedProject(){'),source.indexOf('  async function browseInspectedReference(){'))+navigation.slice(navigation.indexOf('  function frameWorkingDNA('),navigation.indexOf('  function frameOpenedDNA()'));
 const names=['historyIndex','annotationInspection','loadGeneration','viewTimer','gestureSamples','navigationPreviewRef','setNavigationPreview','setBusy','setLocalBrowse','work','workRef','statusIdentity','user','state','restoreWorkingTarget','setStream','setLensOpen','viewRef','viewDirty','setView','action','fail'];
 const make=new Function(...names,body+';return showInspectedProject;');
 test('actual App annotation local-frame handler uses canonical construct view, supersedes pending B and never changes DNA',()=>{

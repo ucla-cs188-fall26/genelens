@@ -5,7 +5,9 @@ import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const extract=(start,end)=>{const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);};
-const bodies=extract('  async function changeWorkspace(','  async function browseTracks(')+extract('  function frameWorkingDNA(','  function resetHeadOn(')+extract('  async function frameGene(','  function updateView(')+extract('  async function navigate(','  async function organismChange(');
+const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
+const navExtract=(start,end)=>navigation.slice(navigation.indexOf(start),navigation.indexOf(end,navigation.indexOf(start)));
+const bodies=extract('  async function changeWorkspace(','  async function browseTracks(')+navExtract('  function frameWorkingDNA(','  return {previewNavigation,')+extract('  async function frameGene(','  function updateView(')+navExtract('  async function navigate(','  async function organismChange(');
 function fixture(){
  const calls=[],pending=[],session=createModalSession(modalOwnerKey('u','A'));
  const work={id:'A',owner:'u',state:{start:900000,sequence:'ACGT',view:{center:900002,span:36}}};

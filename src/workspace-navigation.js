@@ -1,0 +1,158 @@
+import {api} from './api.js';
+import {applyAction} from '../shared/model.js';
+import {browsingState} from '../shared/browsing.js';
+import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
+
+// Fresh render snapshots; all navigation authority and resources remain supplied.
+export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
+  function previewNavigation(generation, payload, type='load', preserveSelection=false) {
+    if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range));
+    const preview = { generation, workspaceId: workRef.current.id,
+      state: applyAction(workRef.current.state, { type, payload }) };
+    navigationPreviewRef.current = preview;
+    setNavigationPreview(preview);
+    viewRef.current = preview.state.view;
+    setView(preview.state.view);
+    setStream(null);
+    if(!preserveSelection)setSelected(null);
+    setHover(null);
+    setLensOpen(false);
+    if(type!=='browse')setRange({ start: 0, end: 0 });
+  }
+  function finishNavigation(generation, failed = false, localState=null,preserveSelection=false) {
+    if (generation !== loadGeneration.current) return;
+    navigationPreviewRef.current = null;
+    setNavigationPreview(null);
+    if (failed) viewDirty.current = false;
+    const destination=localState||workRef.current.state;
+    if(!failed)setLocalBrowse({workspaceId:workRef.current.id,location:destination.browseLocation||null});
+    const priorTarget=workingTargets.current.get(workRef.current.id);
+    if(!preserveSelection&&priorTarget&&!browsingState(destination).browsingReference)restoreWorkingTarget();
+    if (failed || !viewDirty.current) {
+      viewRef.current = destination.view;
+      setView(destination.view);
+    } else action("view", viewRef.current).catch(() => {});
+    setBusy("");
+  }
+  function restoreWorkingTarget(){
+    const current=workRef.current;
+    // Deferred navigation may still hold a live-era closure after the user
+    // enters replay or changes account. Existing committed owner context wins.
+    if(!current||readCommittedDraftAcceptance()?.historyIndex!==null||statusIdentity.current?.workspaceId!==current.id)return;
+    const resolved=resolveWorkingTarget(workingTargets.current.get(current.id),current,statusIdentity.current?.userId);
+    if(resolved.status==='absent')return;
+    workingTargets.current.set(current.id,resolved);
+    if(resolved.status!=='available'){setRange({start:0,end:0});setSelected(null);setLensOpen(false);setNotice(resolved.reason);return;}
+    setRange(resolved.range);setSelected(resolved.selected);
+  }
+  async function loadRegion(genome, chrom, start, end, span = end - start) {
+    if(historyIndex!==null){setNotice('Return to the current revision before opening a sequence.');return;}
+    if(readCommittedDraftAcceptance()?.historyIndex!==null||statusIdentity.current?.userId!==user?.id)return;
+    const actor=user?.id;let owner=workRef.current?.id,generation=++loadGeneration.current;
+    const active=()=>generation===loadGeneration.current&&workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;
+    try{
+    // Opening an editable reference is deliberate, but must not replace another construct.
+    if(workRef.current?.state.sequence.length||workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer'){
+      const created=await api('/workspaces',{name:`${chrom}:${Math.round(start)+1}–${Math.round(end)} working construct`});
+      if(!active())return;
+      accept(created);
+      // This accepted, owned workspace handoff intentionally advances the same
+      // navigation intent once. No asynchronous gap may claim a newer intent.
+      owner=created.id;generation=loadGeneration.current;
+      await refreshList();if(!active())return;
+    }
+    clearTimeout(viewTimer.current);
+    gestureSamples.current = [];
+    viewDirty.current = false;
+    const destinationView = { center: (start + end) / 2, span, sceneLevel: span >= 5e6 ? "chromosome" : "sequence", camera: null };
+    previewNavigation(generation, { genome, chrom, start: Math.max(0, Math.round(start)), sequence: "", tracks: [], source: "UCSC", view: destinationView });
+    setBusy("Streaming UCSC region");
+      const r = await api(
+        "/region?" +
+          new URLSearchParams({
+            genome,
+            chrom,
+            start: Math.max(0, Math.round(start)),
+            end: Math.max(Math.round(start) + 1, Math.round(end)),
+            tracks: "false",
+          }),
+      );
+      if (!active()) return;
+      await action("load", { ...r, view: destinationView }, false, generation);
+      if (!active()) return;
+      finishNavigation(generation);
+      setStream(null);
+      setSelected(null);
+      setRange({ start: 0, end: 1 });
+      const workspaceId = workRef.current?.id, loadedSequence = r.sequence;
+      // Optional tracks must never delay the first usable scene or overwrite edits.
+      api("/region?" + new URLSearchParams({ genome, chrom, start: r.start, end: r.end, tracks: "true" }))
+        .then(async enriched => {
+          for (const track of enriched.tracks) {
+            const current = workRef.current;
+            if (!active() || current?.id !== workspaceId || current.state.genome !== genome || current.state.chrom !== chrom || current.state.start !== r.start || current.state.sequence !== loadedSequence) return;
+            await action("track", track);
+          }
+          if (active() && enriched.warnings?.length) setNotice("Some tracks unavailable: " + enriched.warnings.join(" · "));
+        }).catch(e => { if (active()) fail(e.message); });
+      if (r.warnings?.length)
+        setNotice("Some tracks unavailable: " + r.warnings.join(" · "));
+      return true;
+    } catch (e) {
+      if(active()){finishNavigation(generation, true);fail(e.message);}
+    } finally {
+      if (active()) setBusy("");
+    }
+  }
+  async function navigate(m,{preserveSelection=false,viewPatch={}}={}) {
+    if(historyIndex!==null){setNotice('Return to the current revision before navigating.');return;}
+    let destinationState=null;
+    setMatches([]);
+    setSearch("");
+    // A deliberate destination supersedes pending camera saves and older loads.
+    clearTimeout(viewTimer.current);
+    gestureSamples.current = [];
+    viewDirty.current = false;
+    {
+      // Chromosome navigation needs metadata only, not a blocking DNA fetch.
+      const generation = ++loadGeneration.current;
+      const payload = { genome: m.genome||state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), end:Math.max(Math.floor(m.start)+1,Math.ceil(m.end)),
+        view: { center: (m.start + m.end) / 2, span: Math.max(72,m.end - m.start), sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera: null,...viewPatch } };
+      previewNavigation(generation, payload,'browse',preserveSelection);
+      try {
+        await action("browse", payload, false, generation);
+        if (generation !== loadGeneration.current) return;
+        const current=workRef.current,viewer=!!user&&current.owner!==user.id&&current.roles?.[user.id]==='viewer';
+        destinationState=viewer?applyAction(current.state,{type:'browse',payload}):current.state;
+        finishNavigation(generation,false,viewer?destinationState:null,preserveSelection);
+      } catch (error) {
+        finishNavigation(generation, true,null,preserveSelection);
+        throw error;
+      }
+    }
+    const current=workRef.current;
+    if(!preserveSelection&&(browsingState(destinationState||current.state).browsingReference||!workingTargets.current.has(current.id)))setSelected({ ...m, kind: "Search result" });
+  }
+  async function organismChange(id) {
+    const o = organisms.find((o) => o.id === id);
+    await navigate({genome:id,chrom:o.defaultChrom,start:o.start,end:o.start+300});
+  }
+  function frameWorkingDNA(patch,{restoreTarget=true}={}){
+    const current=workRef.current;
+    if(historyIndex!==null||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
+    const generation=++loadGeneration.current,actor=user?.id;clearTimeout(viewTimer.current);gestureSamples.current=[];
+    navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
+    if(restoreTarget&&state.browsingReference)restoreWorkingTarget();
+    setLocalBrowse({workspaceId:current.id,location:null});
+    const next={...current.state.view,...patch};
+    viewRef.current=next;viewDirty.current=true;setView(next);
+    action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor)fail(error.message);});
+  }
+  function frameOpenedDNA() {
+    const working=historyIndex===null?workRef.current.state:inspectionDocument;
+    const patch={center:working.start+working.sequence.length/2,span:72,rotation:0,sceneLevel:'sequence',geneView:false,camera:null};
+    if(historyIndex!==null){setReplayView(previous=>({...working.view,...previous,...patch}));return;}
+    frameWorkingDNA(patch);
+  }
+  return {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA};
+}
