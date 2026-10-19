@@ -1,0 +1,60 @@
+Independent source bug review — 2026-10-19
+
+Scope: read-only review of current production source and existing tests. No
+browser, network, benchmark, build, scientific run, or production modification.
+This is a concrete finding, not an assertion that the entire application is
+bug-free. Existing frozen regression failures remain independently recorded.
+
+HIGH: Annotation manager can silently revert a newer annotation label.
+
+Location: src/WorkspaceTools.jsx, AnnotationManager, the Rename annotation input
+(line 169 at review time). It uses defaultValue={a.label}, retains the article
+identity via key={a.id}, and onBlur submits the DOM value whenever it differs
+from the CURRENT a.label. There is no onChange dirty tracking or saved baseline.
+
+Reproduction from control flow:
+1. Leave the manager mounted with annotation a label "Original".
+2. Receive an updated state for the same annotation id with label "Reviewed"
+   (collaborator update or another annotation-edit path).
+3. React updates defaultValue but does not replace the existing uncontrolled
+   input's current value, which remains "Original".
+4. Focus and blur that rename field without typing.
+5. The latest blur handler compares "Original" with "Reviewed" and calls
+   updateAnnotation with label "Original". A mere focus change overwrites the
+   newer label. The field also displays stale text before that overwrite.
+
+The same missing baseline allows an in-progress local rename to overwrite an
+incoming remote label without a conflict/review step. This is distinct from
+the prepared-note draft work and the anchored note editor's baseline checks.
+
+Existing evidence/test gap:
+- tests/annotation-manager-permission.test.js checks read-only mutation guards;
+  it does not rerender writable same-id rows with a changed label.
+- e2e/annotation-lifecycle.spec.js exercises direct rename then reopen, not a
+  live mounted row receiving an external label change.
+- shared/model.js handles updateAnnotation; this UI callback supplies only id
+  and label, not the authoring baseline needed to distinguish this overwrite.
+
+Proposed safe repair (requires root-assigned implementation scope):
+Extract a small keyed rename control with explicit local value, saved baseline,
+dirty state, and current permission/owner identity. Synchronize clean fields to
+incoming labels. Never submit on blur unless the user actually changed text.
+For dirty local text plus a different remote baseline, retain local text and
+show the current saved label with explicit reviewed apply/discard, following
+the existing anchored-note editor semantics. Preserve drafts across a failed
+save and isolate stale promises from a new annotation/owner. Do not simply
+add label to the React key: that would discard an in-progress local rename.
+
+Required focused checks:
+- Same-id clean remote label update changes the displayed value; untouched blur
+  makes zero mutation calls.
+- Dirty local rename + remote label update preserves local text and does not
+  auto-submit until explicit review.
+- Failed save preserves text and allows deliberate retry.
+- Permission loss blocks both blur and reviewed apply, including stale callbacks.
+- Switching annotation/workspace/user cannot submit or surface a late error in
+  the new owner.
+- Real browser DOM case is needed to prove uncontrolled-value regression; a
+  JSX callback capture alone does not simulate input DOM value behavior.
+
+No production changes or commits were made by this reviewer.

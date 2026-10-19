@@ -1,0 +1,94 @@
+Full application refactor proposal, 19 October 2026
+
+Status: SOURCE REVIEW ONLY. No production extraction authorized or completed.
+Baseline inspected: current worktree at 551371b; unrelated user artifacts preserved.
+
+Requested end state
+The application should have explicit presentation, session/action, navigation,
+scientific-input, and rendering boundaries rather than concentrating these in App.
+This is a maintainability refactor, not a new UI, scientific algorithm, or weakened
+v4 acceptance definition. Existing useful modules remain canonical; do not create
+parallel draft, permission, freshness, job, projection, or recovery systems.
+
+Observed architecture
+App.jsx: 3185 lines; imports existing selection intent, automatic publisher,
+projection reader, recovery retry controller, workspace jobs, layout preferences,
+and prepared annotation helpers. Its component additionally owns session state,
+action transport/reconciliation, navigation, hot draft publication, menus, dialogs,
+and workspace rendering. These existing controllers are seams, not replacements.
+WorkspaceTools.jsx: five independent exported tools, with shared import parsing
+and annotation helpers but different state lifetimes. ImportPreview is embedded
+here, not a separate existing component. Existing consumers/tests import this file.
+GenomeScene.jsx: rendering governor, evidence lanes, transcript/base/helix renderers,
+genome/chromosome renderers, camera framing, and scene assembly.
+server/index.js: middleware ordering, session/authorization, event transport,
+workspace routes, scientific routes, and websocket integration coexist.
+
+Stages and dependency order
+1. Extract App's unchanged Modal and SceneBoundary to named presentation modules.
+   Preserve component types, all markup, resize context, fallback callbacks, and
+   event ordering. Do not introduce hooks or new wrappers. App state remains owned
+   by App. This stage establishes extraction conventions and tests.
+2. Split WorkspaceTools' existing five components into corresponding files;
+   retain WorkspaceTools as compatibility reexports. Annotation coordinate label
+   formatting stays one canonical helper where shared. Preserve import graph and
+   worker construction paths. No lazy-loading or mounting/lifecycle changes.
+3. Extract App presentation sections (menus, dialogs, sidebar/dock) one at a time
+   with explicit props. Preserve keys, DOM ancestry/order, focus ownership,
+   WindowArrangementContext, callbacks and existing conditional mounting.
+4. Separate App navigation, session/recovery, and action transport controllers in
+   independent stages. Map every ref/closure and committed identity first. Preserve
+   synchronous edit retention and freshness invalidation, deduplication, sequence
+   revisions, history, cancellation, navigation generations and pending conflicts.
+   Do not combine controller extraction with performance optimization.
+5. Split GenomeScene into renderer families; retain governor/camera/scene assembly
+   ownership and automatic DOM/scene gates. Preserve object/geometry disposal,
+   instance visibility/raycast, event propagation, and world/screen projection.
+6. Extract server route registration by domain with explicit dependencies. Keep
+   middleware and route order, authentication, persistence queues, broadcast and
+   idempotent job reconciliation unchanged. No API/schema migration by refactor.
+7. Remove obsolete imports/compatibility facades only after all repository
+   consumers migrate and independent verification proves no external contract loss.
+
+Ownership and coordination
+Root approves each stage and controls commits, full Node/build/browser execution.
+This agent owns approved extraction files and the corresponding focused tests.
+Bug reviewer is read-only and should flag overlapping fixes before edits.
+Sol UI reviewer owns numbered specification proposals, not these extractions.
+Ancestry data/acceptance tools and performance diagnostic tools are out of scope.
+No browser/build/full suite, network, benchmark, or process launch without root.
+
+Verification matrix
+Every stage: inspect exact before/after source, import graph, syntax/bundle check
+under root scheduling, and smallest focused tests covering changed boundaries.
+Stage1: modal close/backdrop propagation and resize props; renderer error fallback,
+onFailure/onKeep/retry ordering and retained children. Existing modal keyboard,
+graphics recovery and tutorial overlap browser cases must run on resulting build.
+Stage2: existing import freshness/full-source/worker/cancellation tests; note editor
+storage conflict/late owner/read-only tests; exact numeric placement and selection;
+annotation manager focus/deletion; feature-list selection. Source-based tests must
+follow the actual implementation module, never be deleted to make extraction green.
+Stage3: both layouts, modal focus isolation, tutorial nonmodal behavior, dirty dock
+retention, presentation-only layout changes, keyboard-owned controls.
+Stage4: draft retention before acknowledgment, automatic invalidation before result
+arrival, canceled/stale source suppression, replay/read-only, retry exhaustion and
+manual recovery, websocket conflicts, navigation handoff, exact selection anchor.
+Stage5: both layouts and every scene level, all tool parity, hover/popup placement,
+range/pin/sketch gestures, zoom selection, geometry lifecycle and graphics recovery.
+Stage6: HTTP integration, authorization/roles, persistence/restart, source IDs,
+cancel/reconcile/retry, archive import/export and history/event continuity.
+Final: current full Node suite, production build, complete browser census and
+independent artifact/report audit; unchanged scientific validation and hardware/
+usability acceptance gates remain independently required.
+
+Migration criteria and risks
+Each stage needs behavior-equivalent code and passing appropriate focused tests
+before next stage. Baseline failures remain recorded, not silently normalized.
+Do not claim full refactor from Stage1 or a lower App line count. Complete means
+all above responsibility boundaries migrated, no duplicate sources of truth,
+documentation reflects actual ownership, and final cross-boundary checks pass.
+Biggest risks: closure freshness, React remount/focus changes, effect ordering,
+cyclic imports, worker URL changes, source-inspection tests tied to monoliths,
+route registration order and synchronous safety work accidentally deferred.
+Address these by mechanical extractions first and explicit invariant tests before
+controller movement; never use a rewritten test expectation as behavior evidence.
