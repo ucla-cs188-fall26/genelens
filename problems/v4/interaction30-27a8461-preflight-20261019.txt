@@ -1,0 +1,25 @@
+Frozen interaction30 preflight and root GO, 2026-10-19
+
+Capture D:/BioLens-Verification-Archive/captures/interaction30-27a8461-v1
+Runtime27a8461794a307249b2ed4eb50a7400ba8a0de34.
+PrepareOnly session25883 terminal0: actual590cases146files, selected30,
+2061 committed paths and17 compiled assets; zero remaining port3114 listeners,
+environment restored. No browser/server launched during preparation.
+Plan SHA2561774F44B910DAD829EE736CD3831A9C1AE9D1A66FB6D07D1411E4E16F68BD445.
+
+Root compared exact final-build entry asset hashes; independent UI reviewer
+rehashed all2061 source and17 compiled pins and checked full/selected manifest
+hashes, unique IDs and exact file/title/line identities. No GO blocker found.
+Original default ACK, SwiftShader, all8 diagnosticsOFF, zero retries, tracesON,
+1440x1000, port3114 and original deadlines remain fixed.
+
+Root separately invoked Prepared with the same explicit runtime/assets/profile
+and capture. Session59152 is the sole browser-run launcher; at this checkpoint
+it is revalidating inputs, with no LAUNCH output yet. Poll this exact handle;
+do not restart or overwrite this original attempt. No browser result claimed.
+This30-case scope cannot certify the full590, hardware, science or human gates.
+
+Separate source repairs for pending live-navigation completion during replay
+are held until the frozen launch passes its final root-source checks. The
+production-source baseline remains27a8461. New tests-only resource cleanup
+commit0652846 passed its affected12 tests and does not alter frozen runtime.
