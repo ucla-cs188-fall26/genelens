@@ -29,3 +29,4 @@ const persistence = createWorkspacePersistence({
   directory: dir, getDatabase: () => db, beforeWorkspaceSave: indexWorkspaceHistory,
 });
 export const save = persistence.save;
+export const transactAuth = persistence.transactAuth;

@@ -1,0 +1,76 @@
+Staged auth persistence source checkpoint — 2026-10-19
+Root explicitly authorized implementation and guest-upgrade bearer rotation.
+No tests/build/server/browser/network/commits executed by this agent. Current
+archived census39009 does not run this later source. Verification pending.
+
+Owned production files:
+server/workspace-persistence.js, server/store.js, server/auth-session-service.js
+(new), server/auth-routes.js, server/index.js. No App/UI controller edits.
+
+Persistence transactAuth(stage) shares existing FIFO writer and auth.json.tmp.
+Normal save batches stop before each auth barrier; auth barrier is independent
+from workspace retry scopes and cannot misreport committed auth due unrelated
+shard failure. Stage receives detached deep-frozen auth clone plus explicit now.
+Live tables are never frozen. Mutating/throwing/Promise/invalid-stage results
+reject before disk; finite JSON and cloneable returned value validated before IO.
+Input-reference no-op preserves original live refs without write. Published tables
+are thawed JSON values; result value cloned separately (caller cannot mutate auth).
+After atomic write/sync/close/rename succeeds, auth users/sessions publish
+SYNCHRONOUSLY before resolving or capturing next normal generation. Workspaces
+are never replaced. Failed stage payload is never retried by later generic save.
+Existing workspace retry/durable generation semantics retained.
+
+Service stages guest/register/login/logout only. UUID/token allocated outside
+pure builder; stage decisions use latest committed snapshot. Hashing/compare
+outside barrier, normalized email/session/verified hash rechecked at writer turn.
+Verification snapshot is captured BEFORE password comparison await. Cookie helper
+now appends cookie only AFTER committed service result; peer close also postcommit.
+Peer close exception cannot falsely report rollback of already committed auth.
+API endpoint/middleware order/public-user secrecy retained.
+
+Intentional security change authorized by root:
+Registering an existing guest keeps same userID and all workspace/history data,
+but atomically revokes ALL pre-upgrade session tokens for that same guestID and
+adds new token. Only peers carrying those revoked guest tokens close postcommit.
+Other users and existing registered-account devices are not revoked. Logout
+still revokes only supplied current session token. Failed persistence leaves
+prior guest/account/token/peer/cookie state intact; no catch rollback guess.
+This changes old guest bearer policy deliberately, not an extraction accident.
+
+Verification source files:
+NEW tests/auth-transaction-persistence.test.js —8 cases using real temporary
+filesystem, injectable IO failure boundaries and actual persistence/service/routes:
+1 detached/frozen/no-op stage safety, async/invalid results, return-value isolation;
+2 held commit old live session/no cookie/peer effects, sameID/history/token rotation
+  and concurrent workspace save untouched;
+3 all5 open/write/sync/close/pre-rename failures, restart old auth, no late retry;
+4 old generic save before barrier and queued save during commit cannot overwrite;
+5 unrelated shard failure after successful auth cannot reject/revert committedauth;
+6 concurrent builders preserve identities/sessions and unrelated registereddevices;
+7 postawait uniqueness/hash revalidation rejects stale stages, queue still drains;
+8 failed login/logout no effects/restart old sessions, successful token-only logout.
+Temporary cleanup is exact validated newly created directory only.
+
+Existing tests/auth-routes-boundary.test.js all9 cases retained/migrated to actual
+auth service with isolated transaction transport leaf. Old direct-create/save
+expectations now assert commit-before-cookie/peerclose, immutable prior user,
+same-ID guest data and actual session shapes. Fixture emulates Express status
+mapping for service 401/409 and propagates injected nonstatus persistence failures.
+Existing route/middleware/order/validation/public-field/hash failure assertions
+retained; failed logout now supplies REAL valid session to require commit failure,
+not a no-op false positive.
+Existing tests/auth-http-cookie-controller.test.js case retained; adds actual HTTP
+old-guest-cookie /me=null and workspace401 after registration. Original registered
+sameID/workspace/durable cookie/controller ambiguous-body checks retained.
+No new native cases; existing4 auth browser cases need later frozen verification.
+
+This scoped authored delta8 Node/0 native. Prior cumulative agent74 Node/16native
+therefore cumulative82 Node/16native; not repository/full census totals. Root's
+hash-failure/auth-route extraction cases are separate and not counted here.
+
+Limits: no new directory-fsync/power-loss durability certification, no automatic
+retry of auth POST or staged failed identity, no universal external HTTP response
+ordering guarantee across conflicting clients. Client /me remains authoritative
+for actual cookie and server-committed identity, including ambiguous delivered
+responses. Failed rename injection occurs BEFORE real rename; not pretending to
+roll back a physically completed rename followed by artificial transport failure.

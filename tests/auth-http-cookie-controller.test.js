@@ -33,6 +33,8 @@ test('real cookie mutations reconcile authoritative identity and retain register
   work=(await request(`/workspaces/${work.id}/events`,{id:'auth-cookie-load',revision:work.revision,type:'load',payload:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGTACGT',source:'SIMULATED'}})).workspace;
   const credentials={name:'Cookie researcher',email:'cookie@example.test',password:'Cookie password 123'},registration=controller.mutate('register',credentials);
   assert.equal(controller.mutate('logout',{}).accepted,false);const registered=await registration.promise;assert.equal(registered.user.id,originalId);assert.equal(registered.user.guest,false);assert.notEqual(cookie,guestCookie);assert.equal((await request(`/workspaces/${work.id}`)).state.sequence,'ACGTACGT');
+  const obsoleteGuest=await fetch(base+'/api/auth/me',{headers:{Cookie:guestCookie}});assert.equal((await obsoleteGuest.json()).user,null,'Pre-upgrade guest bearer must not authenticate the saved account');
+  const obsoleteWorkspace=await fetch(base+`/api/workspaces/${work.id}`,{headers:{Cookie:guestCookie}});assert.equal(obsoleteWorkspace.status,401);
   const beforeLogout=calls.length,loggedOut=await controller.mutate('logout',{}).promise;assert.equal(loggedOut.user.guest,true);assert.notEqual(loggedOut.user.id,originalId);
   assert.deepEqual(calls.slice(beforeLogout).map(call=>call.endpoint),['/auth/logout','/auth/me','/auth/guest','/auth/me']);
   await assert.rejects(request(`/workspaces/${work.id}`),error=>error.status===404);

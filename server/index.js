@@ -19,7 +19,8 @@ import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
 import {trackSettings} from './track-settings.js';
 import {evidenceSourceIdentity,sameEvidenceSource} from '../shared/evidence-source-identity.js';
-import { db, init, save } from "./store.js";
+import { db, init, save, transactAuth } from "./store.js";
+import {createAuthSessionService} from './auth-session-service.js';
 import {
   organisms,
   demonstration,
@@ -177,9 +178,8 @@ function workspace(req) {
   }
   return w;
 }
-async function issueSession(res, u) {
-  const token = crypto.randomBytes(32).toString("hex");
-  db.sessions[token] = { userId: u.id, expires: Date.now() + 30 * 86400000 };
+async function issueSession(res, token) {
+  // Called only after the shared persistence barrier publishes committed auth.
   res.cookie("biolens", token, {
     httpOnly: true,
     sameSite: "strict",
@@ -187,19 +187,6 @@ async function issueSession(res, u) {
     maxAge: 30 * 86400000,
     path: "/",
   });
-  await save({ auth: true });
-}
-function createUser(name, guest = true) {
-  const u = {
-    id: crypto.randomUUID(),
-    name: name.slice(0, 60),
-    color: ["#66dfb1", "#ad9cfa", "#f6b96b", "#6bbdf7"][
-      Object.keys(db.users).length % 4
-    ],
-    guest,
-  };
-  db.users[u.id] = u;
-  return u;
 }
 function newWorkspace(u, name = "Untitled genome") {
   const id = crypto.randomUUID(),
@@ -238,7 +225,8 @@ function data(w) {
   };
 }
 app.get("/api/health", (req, res) => res.json({ status: "ok", cache: stats }));
-installAuthRoutes(app,{limited,session,publicUser,createUser,issueSession,getDatabase:()=>db,bcrypt,peers,save});
+const authSessions=createAuthSessionService({transactAuth});
+installAuthRoutes(app,{limited,session,publicUser,issueSession,getDatabase:()=>db,bcrypt,peers,authSessions});
 app.get("/api/workspaces", authorize, (req, res) =>
   res.json(
     Object.values(db.workspaces)
