@@ -1,0 +1,30 @@
+Stage4 N2 view command owner — SOURCE ONLY checkpoint
+
+New workspace-view-commands.js pure per-render factory moves unchanged updateView,
+zoom, resetHeadOn and three exact inline adapter bodies now named panGenome,
+pinchView, pinchChromosome. Canonical refs/scheduling owners and snapshots passed
+explicitly; no hooks/state/resources/memo/latest-context/dependency changes.
+App initializes after readOnlyProject, same original zoomHandler render assignment
+and ALL effects/listeners/cleanup remain original positions. N1 frame commands
+and frameGene stay existing owners. Custom broad-highlight bug-agent hunk untouched.
+
+Exact350ms trailing flush,256sample full chunks, one RAF/live view read, span/
+camera/locus clamps, selection anchor fallback vs explicit hover coordinate,
+replay-local pinch/current chromosome rules preserved. Only callback naming and
+module boundary change. Canonical pure helpers remain imported once.
+
+New workspace-view-commands.test.js EIGHT authored actual factory cases cover
+construction/scheduling/capture; full256 sample recording; replay/local policy;
+clamps/reset; explicit/fallback anchors; custom pan/replay and live pinch; error
+handling; App effects/initialization/adapter wiring. Two existing source harness
+end markers (document-creation and transition-intent) follow unchanged next App
+boundary, original assertions retained. No tests/build/runtime/network/commits.
+
+Suggested root focused verification when exclusive runtime lane permits:
+node --test tests/workspace-view-commands.test.js tests/workspace-navigation-factory.test.js tests/document-creation-owner-handlers.test.js tests/transition-intent-handlers.test.js tests/selection-state.test.js tests/genomic-pinch.test.js
+Then current full Node/build and frozen wheel/pan/pinch/replay/selection/draft
+native browser acceptance plus audit. Older1452baseline is not this batch.
+
+N3 viewport metadata/tile effects, N4 wheel+live timer cleanup/playback lifecycles,
+N5 keyboard/popup still pending approval. Full remaining Stage3-7 responsibilities
+and compatibility/scientific/native acceptance remain open, not cosmetic counts.
