@@ -1,0 +1,134 @@
+Expanded ancestry intake: stored-byte range contract and v2 prerequisites
+2026-10-19. SOURCE REVIEW ONLY; no genotype/index requests or scientific run.
+
+Existing evidence read before research:
+open-native-reference-expansion-research-20261018.txt;
+local-metadata-interpretation-actual-20261019.txt;
+cohort-shortage-actual-root-checkpoint-20261018.txt;
+q1-qc-actual-checkpoint-20261018.txt.
+The completed nested metadata interpretation already establishes 62 candidate
+HGDP modern Native population-label rows, all source high_quality=true. This
+review neither recounts them nor treats related=false49 as independence proof.
+Original Native TRAIN10/CAL9/TEST1 rejection and its minimum TEST3 stand.
+
+NEW CONCRETE PRECONDITION RESOLVED: a safe range request is NOT established by
+Accept-Ranges alone. Google documents that decompressive transcoding silently
+ignores Range and can serve an entire large compressed object. It documents
+Accept-Encoding:gzip as a way to retain stored compression when appropriate.
+https://docs.cloud.google.com/storage/docs/transcoding
+Consequently a prospective BGZF/BCF range transport must disable transparent
+client decompression, request the stored representation, validate status206,
+exact Content-Range and received-byte count before accepting data, and close
+the response BEFORE reading its body if status200, representation ambiguity,
+unexpected encoding, missing range, redirect, or generation mismatch occurs.
+A stream cap alone is not evidence that the server honored the range. No
+target endpoint's actual range behavior was tested during this review.
+
+Google's Objects:get API separates object metadata (default JSON) from object
+data (alt=media), supports Range for data, and provides generation selection
+and ifGenerationMatch preconditions. These enable a metadata-only stage first,
+then a separately approved immutable-version transport pilot.
+https://docs.cloud.google.com/storage/docs/json_api/v1/objects/get
+Generation pins prevent mixing a newer genotype object with an older index.
+Pin genotype and index independently; do not assume their generations match.
+Requiring a stable generation can fail closed if the provider removed that
+version; it must not silently fall back to the current version.
+
+SOURCE ROUTE CHOICE (not a downloaded dataset)
+Prefer unphased genotype VCF with per-call QC fields, not phased haplotypes as
+an automatic substitute. Official project README distinguishes the public
+pre-QC callset from phased haplotypes_v2 and identifies updated metadata.
+https://raw.githubusercontent.com/atgu/hgdp_tgp/master/README.md
+The linked phasing document rendered only a JavaScript shell in this tool;
+its body and any claim of retained GQ/DP/AD were NOT verified.
+https://docs.google.com/document/d/1LCx74zREJaJwtN0MzonSv1QB3UahVtgTfjkepXaQUxc/edit
+Official production resource code distinguishes dense/sparse Matrix Tables,
+subset VCF and metadata, but its VCF paths use internal gs://gnomad, not the
+public bucket. Do not mechanically replace that bucket as proof of existence.
+https://raw.githubusercontent.com/broadinstitute/gnomad_qc/main/gnomad_qc/v3/resources/release.py
+Public Downloads rendered no text; public-bucket JSON listing requests were
+not accessible through the browsing tool. Exact public per-contig VCF/index
+names, object sizes/generations and schema therefore remain unverified.
+https://gnomad.broadinstitute.org/downloads#v3-hgdp-1kg
+
+HTSlib documents indexed remote BGZF retrieval and distinguishes -R indexed
+regions from -T whole-file scanning. Thus a bounded plan must never substitute
+-T for failed indexed access. Region syntax is one-based inclusive, unlike
+zero-based half-open BED. No decoder was run here.
+https://www.htslib.org/doc/tabix.html
+
+PERMISSION STATUS, NOT A BLANKET LEGAL CLEARANCE
+Official gnomAD release documentation expressly offers the individual-level
+HGDP/1KG subset without access restrictions and proposes ancestry training as
+a use. It also says low-quality called genotypes are present and specifies
+per-call filtering; public release does not mean every genotype is usable.
+https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/
+This is positive provider evidence for research intake of that exact subset,
+not permission inferred from the CC license on software or a publication.
+The current /policies page yielded no readable policy body in this browser;
+no CC0 attribution or commercial redistribution determination is asserted.
+https://gnomad.broadinstitute.org/policies
+HGDP's IGSR reuse statement additionally points to producer publication
+priority, WTSI policy and CEPH panel access/use. Archive the applicable exact
+statements and their scope before distribution. Physical panel terms must not
+be conflated with public sequence-file terms. No reidentification, private
+DNA upload, tribal-membership inference or clinical approval is authorized.
+https://raw.githubusercontent.com/igsr/1000Genomes_data_indexes/master/data_collections/HGDP/README_HGDP_datareuse_statement.md
+
+PROSPECTIVE V2 DESIGN -- NOT AN ACCEPTED SEAL OR FIT AUTHORITY
+1. Freeze a versioned full candidate inventory before genotype outcomes:
+   existing SGDP/1KG universe plus ALL62 metadata-declared HGDP Native rows;
+   retain other original bases unchanged. Include every row and every later
+   exclusion with reasons. Do not choose only donors producing enough TEST
+   cases, favorable fractions, clean clustering, or convenient overlap.
+2. Resolve original sample IDs, HGDP donor IDs, technical libraries, SGDP
+   aliases and ENA/BioSample accessions using explicit provenance joins.
+   Technical source/library is not canonical identity. Ambiguous identity
+   remains unresolved, not a new independent donor. Duplicate calls across
+   releases/studies never add donor count. Freeze representative priority
+   independent of split labels and model performance.
+3. Preserve all23770 marker slots and the original allele semantics. Create
+   a separately pinned hg19-to-hg38 map with reciprocal unique mappings,
+   contig/strand/reference checks on both builds, and explicit complement and
+   dosage-swap rules. Ambiguous/failed mappings stay missing, never replaced
+   by different markers. A 1bp coordinate lift alone is insufficient.
+4. Validate actual header sample/schema identity and explicit called genotypes
+   plus the frozen genotype/site QC. Missing variants are not evidence of
+   homozygous reference callability. Imputed/phased values without required
+   call-quality provenance cannot satisfy a missing raw-call gate. Record
+   every absent locus and missingness exclusion before eligibility sealing.
+5. Recompute full cross-source identity/relatedness closure, not only within
+   HGDP and not only candidate Native pairs. Preserve unknown pair outcomes;
+   do not promote unknown to unrelated. Reuse the frozen KING/graph policies;
+   provider related flags are supporting metadata, never a replacement.
+6. Independently reconstruct QC/graph; seal the new universe once using the
+   original seed, population-weighted assignment, tie order and10/3/3 minima.
+   Related components stay together. Report an insufficient v2 seal honestly
+   if it fails. Never reroll, transfer CAL to TEST, alter minimums or borrow
+   a donor. Original v1 rejection remains immutable and separately labeled.
+7. Only after accepted v2 seal and separately authorized resource plans may
+   TRAIN fitting, CAL tuning and final TEST evaluation occur in that order.
+   Preserve held-out TEST, preregistered accuracy/uncertainty/abstention gates,
+   provenance and limits on interpretation. No percentage feature certification
+   follows from metadata inventory or transport success.
+
+NEXT EXECUTABLE BOUNDED STEP FOR ROOT TO AUTHORIZE
+Implement/review a metadata-only object resolver, then explicitly approve one
+run after the current browser runtime lane is free. Not authorized by this
+report: any run, genotype range, header block, index fetch, model or cloud job.
+Proposed resolver contract: official public-bucket object metadata/listing only;
+no alt=media; bounded prefix, max100 entries, no automatic next-page traversal,
+combined response<=1MiB, 30s wall cap, no credentials/requester-pays/account,
+no redirects, exclusive fresh D-drive output and complete headers/rawSHA.
+Return exact candidate VCF/index names, size, generation, ETag, contentType,
+contentEncoding and checksums or a retained explicit failure. Require source
+download-manifest linkage before treating guessed object names as authoritative.
+Use the existing successfully acquired metadata object as a control metadata
+request, not another full metadata download. A listing failure does not justify
+a 310GB fallback. Review results before authorizing even a header/index pilot.
+The subsequent pilot needs its OWN source/index pins, combined transfer and
+inflate caps, finite request/deadline budget, exact206 validation, stored-byte
+decompression policy and no genotype decoding beyond approved scope.
+
+No tests/builds/benchmarks/server/process launches, large transfers, genotype
+reads, scientific computations, model fitting, CAL/TEST use or commits occurred.

@@ -1,0 +1,58 @@
+SOURCE AUTHORING ONLY -- NOT EXECUTION APPROVAL
+Files: resolve-public-object-metadata.py, test-resolve-public-object-metadata.py.
+No imports, tests, processes, network operations or scientific computations run
+by the authoring agent. Root review and separate execution GO remain required.
+
+Control object name is from acquire-gnomad-sample-metadata.mjs METADATA_URL,
+whose actual successful acquisition/hash was recorded in
+gnomad-metadata-actual-acquisition-20261018.txt. This resolver requests only
+GCS JSON metadata about that known object, never its media bytes. A second
+fixed-prefix JSON listing requests max100. Neither guessed object existence
+nor source-manifest linkage is claimed by a returned listing. nextPageToken
+is reported incomplete, never followed. No alt=media/index/header/VCF reads.
+
+Network transport disables proxy environment, credential construction and
+redirect following. Exact fixed URL allowlist, metadata JSON type, identity
+encoding, combined1MiB body+header-accounting cap, strict UTF8, decimal-string
+size/generation validation, duplicate/count checks. Generation is not converted
+through a lossy float. Listing metadata alone never grants genotype access.
+Headers use HTTP parser raw_items (duplicates preserved); this is semantic raw
+header inventory, NOT literal wire framing/case-byte proof. BodySHA is exact
+received JSON bytes. Header overhead is conservatively charged via repr UTF8,
+not a claim of precise socket-byte telemetry. Socket/TLS internal buffers are
+not proven capped by this application's1MiB retained response allowance.
+
+All IO, DNS, blocking reads and exclusive publication occur inside one child.
+Parent waits30s then kills ONLY its retained Popen handle, waits for termination
+and exits124; no broad PID scan/tree kill. The10s socket timeout is not called
+a hard wall bound. Process startup/OS scheduling/kill acknowledgement can add
+overhead beyond30s; deadline means supervisor timeout, not guaranteed observed
+end-to-end duration under a stalled OS. Child spawns no descendants.
+
+Fixed fresh D leaf; ordinary-directory/reparse-attribute ancestor verification;
+exclusive files with flush/fsync; failure-or-incomplete marker retained; only
+completed.json means successful metadata resolution. Bounded response headers
+are published before body checks; rejected overbudget headers are not copied.
+Network exceptions before a response have failure text rather than fabricated
+headers. Failed partial bodies are not published as successful raw JSON.
+Existing destination or ancestor failure never overwrites an old capture.
+
+Pure fake-transport source tests cover no pagination, incomplete listing,
+exact generation strings, media/requesterpay/guessed paths, redirects, shared
+body/header caps, deadline/transport timeout and duplicate/count/schema errors.
+These tests are NOT executed and not evidence of actual public endpoint access
+or Windows supervisor correctness. Supervisor-specific timeout/handle tests
+and root review remain advisable before any GO.
+
+Source-only follow-up adds fake Popen handle tests: normal child exit returns
+its exact code without killing; TimeoutExpired records wait30, kill on the
+same retained handle, then terminal wait and124. Popen is patched, so these
+test definitions launch no real child when subsequently run. Additional fake
+responses cover compressed/unsupported content, truncated length, missing-
+Content-Length streamed overflow with observed multiple bounded read calls,
+two individually small responses overflowing the shared budget in readloop,
+and wrong control bucket/name. CLI guard assertions inspect source, not a
+launched dispatcher. None of these newly authored tests has been executed.
+
+Scientific permissions/aliases/build/QC/newseal remain separate gates described
+in expanded-intake-range-contract-review-20261019.txt. No TRAIN/CAL/TEST approval.
