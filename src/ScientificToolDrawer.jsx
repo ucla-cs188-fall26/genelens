@@ -1,0 +1,38 @@
+import React, {lazy,Suspense} from 'react';
+import {X} from 'lucide-react';
+import WindowResize from './PersistedWindowResize.jsx';
+
+const OptimizationPanel=lazy(()=>import('./OptimizationPanel.jsx')),
+  TrainingPanel=lazy(()=>import('./TrainingPanel.jsx')),
+  ResearchPanel=lazy(()=>import('./ResearchPanel.jsx')),
+  AlphaFoldPanel=lazy(()=>import('./AlphaFoldPanel.jsx'));
+
+export default function ScientificToolDrawer({open,toolsWidth,shownPanel,onClose,keyedPanelIdentity,replaySnapshot,mutationsAllowed,readOnly,panelWorkspace,panelState,workspaceId,workspaceRevision,replayRevision,historyToken,selection,importedSourceTracks,transcript,onError,onCreateSequence,onRecord,onInspectRun,onPublishSimulation,onFocus,onApplyProposal,onCreateProposal,onAnnotate,onShowGuides}) {
+  return <div className="tool-drawer" hidden={!open}>
+    <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight persistedWidth={toolsWidth}/>
+    <button className="tool-drawer-close" aria-label="Close tool panel" onClick={onClose}><X size={18} /> Return to 3D</button>
+    {shownPanel === 'alphafold' ? (
+      <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
+        <AlphaFoldPanel key={keyedPanelIdentity} replaySnapshot={replaySnapshot} mutationsAllowed={mutationsAllowed}
+          proteinContext={transcript} structureEnabled work={panelWorkspace} readOnly={readOnly} onError={onError} onCreate={onCreateSequence}/>
+      </Suspense>
+    ) : shownPanel === 'research' ? (
+      <Suspense fallback={<div className="loading-panel">Loading research prototypes…</div>}>
+        <ResearchPanel mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceId={workspaceId} state={panelState}
+          onRecord={onRecord} onError={onError} readOnly={readOnly} onInspectRun={onInspectRun} onPublishSimulation={onPublishSimulation} onFocus={onFocus}/>
+      </Suspense>
+    ) : shownPanel === 'training' ? (
+      <Suspense fallback={<div className="loading-panel">Loading inverse design lab…</div>}>
+        <TrainingPanel mutationsAllowed={mutationsAllowed} key={keyedPanelIdentity} replaySnapshot={replaySnapshot}
+          work={panelWorkspace} readOnly={readOnly} onError={onError} onCreate={onCreateSequence}/>
+      </Suspense>
+    ) : shownPanel === 'analysis' ? (
+      <Suspense fallback={<div className="loading-panel">Loading optimization studio…</div>}>
+        <OptimizationPanel mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceRevision={workspaceRevision}
+          historyToken={historyToken} state={panelState} workspaceId={workspaceId} selection={selection} readOnly={readOnly}
+          importedSourceTracks={importedSourceTracks} transcript={transcript} onApplyProposal={onApplyProposal} onCreateProposal={onCreateProposal}
+          onInspectRun={onInspectRun} onFocus={onFocus} onRecord={onRecord} onAnnotate={onAnnotate} onError={onError} onShowGuides={onShowGuides}/>
+      </Suspense>
+    ) : null}
+  </div>;
+}

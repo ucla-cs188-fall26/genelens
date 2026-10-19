@@ -1,0 +1,51 @@
+Stage 3E scientific drawer + playback/named versions — source ready
+
+Root released after actual immutable ui34 browser LAUNCH. Extracted complete
+ScientificToolDrawer canonical panel branches/Suspense/lazy declarations and
+HistoricalPlaybackControls +shared NamedVersionControls. App retains all current
+state/controllers/ref ownership, branch input selection, live/history panel key
+computation, role/readOnly distinction and original guarded scientific callbacks.
+No generic children wrapper, duplicate submission/recovery/clock state or hook.
+App's saveNamedVersion/selectNamedVersion callbacks retain original await/clear/
+notice and stop-before-select ordering; both old named-version mounts now share
+the canonical controlled presenter and original App bookmarkName state.
+
+Drawer hidden host remains mounted, exact DOM position/context/resize preserved.
+AlphaFold/Training retain live-work/replay-snapshot keys; Research/Optimization
+remain unkeyed. Original panel-specific props and fallback copy preserved; one
+canonical onCreateSequence retains identical original three-setter order. App
+onShowGuides body mechanically moved only to drawer callback prop, not child.
+Inspection checks workRef.current at callback time; publishing retains create/
+accept/load/focus/refresh/panel sequence. No permissions/science optimizations.
+
+New tests/workspace-scientific-playback-boundaries.test.js contains4 production
+boundary tests (panel-specific props/keys/permissions, playback/named controls,
+actual App callback scientific sequencing/guards and bookmark/write order).
+Transforms real presenters, substituting only lazy panel/leaf UI dependencies;
+App callback bodies execute only under fake controlled dependencies in tests.
+Not executed by agent, not mounted/native/browser evidence.
+
+Root suggested focused command:node --test
+ tests/workspace-scientific-playback-boundaries.test.js
+ tests/history-position.test.js tests/live-tool-permissions.test.js
+ tests/training-history.test.js tests/job-history.test.js
+ tests/provider-replay.test.js tests/sequence-proposal.test.js
+ tests/workspace-jobs.test.js tests/workspace-job-notifications.test.js
+ tests/analysis-binding.test.js tests/visible-history-diff.test.js
+Additional source-pinned full Node/build and both-layout all-panel/replay/viewer/
+job-completion/close-reopen/named-version browser checks remain root-controlled.
+No test/runtime/build/browser/commit by agent. Concurrent browser capture uses
+earlier immutable source and cannot certify this extraction. Tracks/dock changes
+belong to Sol reviewer and are preserved; Stage3 still has viewport/dock/lens,
+history/advanced editor, inspector and dialogs. Stages4-7 not delivered here.
+
+Root read full modules/App diff/all four new production boundary tests and plan.
+Actual suggested expanded11-file command completed TERMINAL0:55PASS,
+zero fail/skip/cancel,345.5249ms. All filenames confirmed by rg before execution.
+Includes actual callback-body sequencing/guards and original history/job/role
+tests, not native panel mounting/job completion proof. No whole-v4 claim.
+Root selectively staged seven zero-context App hunks for drawer/lazy imports,
+bookmark callbacks, playback/drawer presentation and history named mount only;
+tracks/dock semantic hunks remain unstaged. No tracksOpen/editorDockOpen/
+dockVisibility changes included in this mechanical checkpoint. Current UI34
+frozen source predates this extraction; its30PASS4FAIL cannot verify Stage3E.

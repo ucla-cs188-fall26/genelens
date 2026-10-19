@@ -96,6 +96,9 @@ import WorkspaceMenubar from './WorkspaceMenubar.jsx';
 import GenomeSearch from './GenomeSearch.jsx';
 import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
 import WorkspaceHeaderActions from './WorkspaceHeaderActions.jsx';
+import ScientificToolDrawer from './ScientificToolDrawer.jsx';
+import HistoricalPlaybackControls from './HistoricalPlaybackControls.jsx';
+import NamedVersionControls from './NamedVersionControls.jsx';
 import './tutorial.css';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
@@ -139,11 +142,7 @@ import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
 import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
 import { withJoinedWorkspace } from '../shared/workspace-entry.js';
-const GenomeScene = lazy(() => import("./GenomeScene.jsx")),
-  OptimizationPanel = lazy(() => import("./OptimizationPanel.jsx")),
-  TrainingPanel = lazy(() => import("./TrainingPanel.jsx")),
-  ResearchPanel = lazy(() => import("./ResearchPanel.jsx")),
-  AlphaFoldPanel = lazy(() => import("./AlphaFoldPanel.jsx"));
+const GenomeScene = lazy(() => import("./GenomeScene.jsx"));
 const formatSpan = (n) =>
   n >= 1e9
     ? (n / 1e9).toFixed(2) + " Gb"
@@ -1185,16 +1184,11 @@ export default function App() {
     setRestorePreview({ revision: historyIndex, parentRevision: workRef.current.revision, target: state });
     setModal("restore-preview");
   }
-  function namedVersions() {
-    return <div className="named-versions" aria-label="Named versions">
-      <input aria-label="Version bookmark name" placeholder="Name this version" maxLength={120} value={bookmarkName} onChange={event => setBookmarkName(event.target.value)}/>
-      <button disabled={readOnlyProject || !bookmarkName.trim()} onClick={async () => {
-        try { await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true); setBookmarkName(""); setNotice("Named version saved."); } catch {}
-      }}>Save named version</button>
-      {(work.state.versionBookmarks || []).map(bookmark => <button key={bookmark.id} onClick={() => { setPlaying(false); setHistoryIndex(bookmark.revision); }}>{bookmark.label} · r{bookmark.revision}</button>)}
-    </div>;
+  async function saveNamedVersion() {
+    try { await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true); setBookmarkName(""); setNotice("Named version saved."); } catch {}
   }
   function editDNA(payload, { expectedSequence, operationId, retry = false }) {
+  function selectNamedVersion(revision) {setPlaying(false);setHistoryIndex(revision);}
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
     if (workRef.current.state.sequence !== expectedSequence) return Promise.reject(new Error("DNA changed while typing. Your draft is retained for conflict review."));
@@ -1625,87 +1619,21 @@ export default function App() {
             replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
             error={error} notice={notice} unresolvedResume={unresolvedResume?.workspaceId===work?.id?unresolvedResume:null}
             onDismissError={()=>setError("")} onDismissNotice={()=>setNotice("")} onDismissResume={()=>setUnresolvedResume(null)}/>
-          {historyIndex !== null && (
-            <div className="replay-controls" role="region" aria-label="Historical playback">
-              <span>Recorded {shownPanel} panel · Revision {historyIndex} of {work.revision}</span>
-              <button onClick={() => setPlaying((value) => !value)}>
-                {playing ? <Pause size={15} /> : <Play size={15} />}
-                {playing ? "Pause" : "Continue replay"}
-              </button>
-              <input aria-label="History revision" type="range" min="0" max={work.revision}
-                value={historyIndex} onChange={(e) => { setPlaying(false); setHistoryIndex(Number(e.target.value)); }} />
-              <select aria-label="Replay speed" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-                {[1,5,20,100].map((value) => <option key={value} value={value}>{value}×</option>)}
-              </select>
-              <button disabled={readOnlyProject} onClick={previewRestore}>Restore this version</button>
-              <button onClick={() => { setPlaying(false); setHistoryIndex(null); }}>Return to live</button>
-              {namedVersions()}
-            </div>
-          )}
-          <div className="tool-drawer" hidden={!toolOpen}>
-            <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight persistedWidth={presentation.panelWidths?.tools}/>
-            <button className="tool-drawer-close" aria-label="Close tool panel" onClick={() => { setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}><X size={18} /> Return to 3D</button>
-          {shownPanel === "alphafold" ? (
-            <Suspense fallback={<div className="loading-panel">Loading AlphaFold…</div>}>
-              <AlphaFoldPanel key={historyIndex === null ? 'live-'+work.id : historyPosition(work,historyIndex).key}
-                replaySnapshot={historyPosition(work,historyIndex)} mutationsAllowed={!viewerProject}
-                proteinContext={compatibleTranscript} structureEnabled
-                work={{ ...work, state:historyIndex===null?work.state:state }} readOnly={historyIndex !== null} onError={fail}
-                onCreate={(sequence, name) => { setNewSequence(sequence); setNewName(name); setModal("new"); }} />
-            </Suspense>
-          ) : shownPanel === "research" ? (
-            <Suspense
-              fallback={
-                <div className="loading-panel">
-                  Loading research prototypes…
-                </div>
-              }
-            >
-              <ResearchPanel mutationsAllowed={!viewerProject} replayRevision={historyIndex} workspaceId={work.id} state={historyIndex===null?work.state:state} onRecord={recordAnalysis} onError={fail} readOnly={historyIndex!==null}
-                onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
-                onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
-                onFocus={focusAnalysisResult}/>
-            </Suspense>
-          ) : shownPanel === "training" ? (
-            <Suspense
-              fallback={
-                <div className="loading-panel">Loading inverse design lab…</div>
-              }
-            >
-              <TrainingPanel
-                mutationsAllowed={!viewerProject}
-                key={historyIndex === null ? "live-" + work.id : historyPosition(work,historyIndex).key}
-                replaySnapshot={historyPosition(work,historyIndex)}
-                work={{ ...work, state:historyIndex===null?work.state:state }}
-                readOnly={historyIndex !== null}
-                onError={fail}
-                onCreate={(sequence, name) => {
-                  setNewSequence(sequence);
-                  setNewName(name);
-                  setModal("new");
-                }}
-              />
-            </Suspense>
-          ) : shownPanel === "analysis" ? (
-            <Suspense
-              fallback={
-                <div className="loading-panel">
-                  Loading optimization studio…
-                </div>
-              }
-            >
-              <OptimizationPanel mutationsAllowed={!viewerProject} replayRevision={historyIndex}
-                workspaceRevision={work.revision} historyToken={{eventCount:work.events.length,headEventId:work.events.at(-1)?.id??null}}
-                state={historyIndex===null?work.state:state} workspaceId={work.id} selection={range} readOnly={historyIndex!==null}
-                importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]}
-                transcript={compatibleTranscript}
-                onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal}
-                onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
-                onFocus={focusAnalysisResult}
-                onRecord={recordAnalysis}
-                onAnnotate={annotate}
-                onError={fail}
-                onShowGuides={async (guides) => {
+          {historyIndex !== null && <HistoricalPlaybackControls shownPanel={shownPanel} historyIndex={historyIndex} headRevision={work.revision} playing={playing} speed={speed} readOnly={readOnlyProject}
+            onTogglePlaying={()=>setPlaying(value=>!value)} onRevisionChange={e=>{setPlaying(false);setHistoryIndex(Number(e.target.value));}} onSpeedChange={e=>setSpeed(Number(e.target.value))}
+            onRestore={previewRestore} onReturnLive={()=>{setPlaying(false);setHistoryIndex(null);}} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
+            onBookmarkNameChange={event=>setBookmarkName(event.target.value)} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}/>}
+          <ScientificToolDrawer open={toolOpen} toolsWidth={presentation.panelWidths?.tools} shownPanel={shownPanel}
+            onClose={() => { setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}
+            keyedPanelIdentity={historyIndex===null?'live-'+work.id:historyPosition(work,historyIndex).key} replaySnapshot={historyPosition(work,historyIndex)}
+            mutationsAllowed={!viewerProject} readOnly={historyIndex!==null} panelWorkspace={{...work,state:historyIndex===null?work.state:state}} panelState={historyIndex===null?work.state:state}
+            workspaceId={work.id} workspaceRevision={work.revision} replayRevision={historyIndex} historyToken={{eventCount:work.events.length,headEventId:work.events.at(-1)?.id??null}}
+            selection={range} importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]} transcript={compatibleTranscript}
+            onError={fail} onCreateSequence={(sequence,name)=>{setNewSequence(sequence);setNewName(name);setModal("new");}} onRecord={recordAnalysis}
+            onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
+            onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
+            onFocus={focusAnalysisResult} onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal} onAnnotate={annotate}
+            onShowGuides={async (guides) => {
                   const g =
                     guides.find(
                       (g) =>
@@ -1740,11 +1668,7 @@ export default function App() {
                   });
                   await action("overlay", { key: "crispr", enabled: true });
                   setPanel("explore");
-                }}
-              />
-            </Suspense>
-          ) : null}
-          </div>
+                }}/>
             <div className="browser-layout">
               <div className="browser-main">
                 <section className="browser-card">
@@ -2108,7 +2032,7 @@ export default function App() {
                       <button aria-label="Close history panel" onClick={() => activatePanel("explore")}><X size={14} /></button>
                     </div>
                     <div className="replay-controls">
-                      {namedVersions()}
+                      <NamedVersionControls name={bookmarkName} readOnly={readOnlyProject} bookmarks={work.state.versionBookmarks||[]} onNameChange={event=>setBookmarkName(event.target.value)} onSave={saveNamedVersion} onSelectRevision={selectNamedVersion}/>
                       <button
                         className="primary"
                         onClick={() => {
