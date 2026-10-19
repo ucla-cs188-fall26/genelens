@@ -1,0 +1,21 @@
+Current full Node run failed; do not substitute earlier green suite
+
+Root actual session62870 TERMINAL1, retained complete output:
+D:/BioLens-Verification-Archive/captures/fc2441c-node-test.txt
+1223tests:1222PASS/1FAIL,0skip/cancel,39384.2182ms.
+Only failure: tests/ancestry-full-vcf-pipeline.test.js original full23770marker
+VCF import/archive/materialization/classifier case. Error Classifier inference
+timeout from unchanged server/ancestry-classifier.js30s child deadline; case
+duration38818.2351ms. No classification result in this failed run. Other tests
+including presentation/compact rename pass; that does not make whole suite green.
+
+Root read complete original pipeline fixture and classifier Python adapter.
+No classifier source, scientific fields, confidence assertion, marker scope or
+timeout changed in recent UI/refactor commits. Exact cause remains unproved;
+do not assert unrelated code change, fsync or CPU contention as established.
+
+Next approved bounded diagnostic: run the SAME original single pipeline test
+once in isolation, retaining full output and original timeout/assertions. This
+is a diagnostic scope comparison, NOT an automatic full-suite retry, a timeout
+increase, reduced marker workload or acceptance replacement. Even an isolated
+pass cannot erase the full-run failure or prove a concurrency cause.
