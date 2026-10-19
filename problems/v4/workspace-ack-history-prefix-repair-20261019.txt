@@ -1,0 +1,18 @@
+Canonical ACK history-prefix repair, 2026-10-19; SOURCE ONLY / UNRUN.
+
+Source evidence: store.beforeWorkspaceSave invokes indexWorkspaceHistory inside
+writer capture, while recent ACK snapshots call data(w) before awaiting save.
+Thus events/revision can be current but documentEvents/presentationEvents and
+revision50 snapshots stale or missing in the detached successful reply. No current
+UI data-loss claim is inferred; these remain public DTO compatibility fields.
+
+Canonical data(w) now invokes existing indexWorkspaceHistory before projection.
+No new index implementation/cache/owner; original writer callback remains and
+canonical incremental indexer is idempotent. Snapshot is cloned at exact ACK prefix.
+Current live read isolation gap remains open; this does not turn live data into a
+committed read. Future durable DTO normalization must use same canonical helper.
+
+Two authored Node cases in workspace-ack-history-prefix.test.js exercise actual
+extracted production DTO + canonical indexer, and real temporary persistence with
+held sync/reload. Assert current indexes and immutable revision50 snapshot equal
+saved prefix while live advances51. All UNRUN; no performance/native acceptance.

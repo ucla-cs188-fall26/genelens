@@ -18,7 +18,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
-import { db, init, save, transactAuth } from "./store.js";
+import { db, init, save, transactAuth, indexWorkspaceHistory } from "./store.js";
 import {createAuthSessionService} from './auth-session-service.js';
 import {
   organisms,
@@ -208,6 +208,9 @@ function summary(w) {
   };
 }
 function data(w) {
+  // Own-prefix ACKs are captured before the writer's save callback. Keep their
+  // derived history metadata at that same prefix using the canonical indexer.
+  indexWorkspaceHistory(w);
   return {
     ...w,
     invite: undefined,
