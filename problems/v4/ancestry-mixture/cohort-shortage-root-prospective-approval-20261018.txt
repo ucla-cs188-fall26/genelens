@@ -1,0 +1,20 @@
+Root read complete diagnose-cohort-shortage.py and pure fixture source, checked
+its nine metadata pins against the accepted QC/proof and exact failed cohort
+tree, and independently ran five pure tests PASS0.029s. Existing cohort and
+protocol source pins are unchanged. This is not a new seal or scientific fit.
+
+Root prospectively approves ONE metadata-only --diagnose-only invocation after
+the live fb65e12 browser workload and its trace audit are terminal. No execution
+has occurred at this approval boundary. Fixed exclusive output,30s whole child,
+six child thread settings1,16MiB reserved metadata reads,8MB each input and2MB
+each diagnostic/rejection remain. No genotype/matrix/marker/NumPy access.
+
+It must reproduce only the original failed assignment and report minimum-count
+shortages, retained Native-bearing component membership and original exclusion
+reasons. All original vertices, excluded bridges, seed, weights, tie order,
+five bases and10/3/3 stay unchanged. acceptedSeal/assignmentChanged/fitApproved
+remain false. No retry, repartition, threshold relaxation or TEST borrowing.
+
+The existing failed seal and full independent QC proof remain immutable.
+Prospective TRAIN draft authority stays None. Dataset expansion is separate
+future source identity/permission/relatedness/QC work, not an accepted remedy.
