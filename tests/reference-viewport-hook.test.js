@@ -93,3 +93,13 @@ test('metadata scope suppresses retired assembly failure and token-only change r
   await act(async()=>{old.reject(Error('Obsolete metadata failure'));});assert.equal(f.errors.length,0);assert.equal(f.metadata.at(-1).status,'pending');await act(async()=>{current.resolve([{name:'chr1',size:1000000}]);});assert.equal(f.metadata.at(-1).status,'ready');assert.equal(f.chromosomes.length,1);
  }finally{old.resolve([]);current.resolve([]);await f.close();}
 });
+
+test('held metadata deadline becomes actionable failed status and explicit retry succeeds with independent tile timers',{timeout:20000},async()=>{
+ const held=deferred(),metadataTimers=new Map();let serial=0,attempts=0;const f=await fixture({api:async url=>{assert.match(url,/\/genome\/hg38\/chromosomes$/);if(++attempts===1)return held.promise;return [{name:'chr1',size:1000000}];}});
+ try{
+  await f.render({historyIndex:1,metadataSetTimer:(callback,delay)=>{assert.equal(delay,20000);metadataTimers.set(++serial,callback);return serial;},metadataClearTimer:id=>metadataTimers.delete(id)});assert.equal(f.metadata.at(-1).status,'pending');assert.equal(metadataTimers.size,1);assert.equal(f.timers.size,0);
+  await act(async()=>metadataTimers.values().next().value());assert.equal(f.metadata.at(-1).status,'failed');assert.match(f.metadata.at(-1).error,/remains unconfirmed/);assert.equal(metadataTimers.size,0);assert.equal(f.chromosomes.length,0);
+  await f.render({metadataRetryEpoch:1});assert.equal(f.metadata.at(-1).status,'ready');assert.equal(attempts,2);assert.equal(metadataTimers.size,0);assert.deepEqual(f.assemblies,['hg38']);assert.equal(f.requests.every(url=>url.endsWith('/chromosomes')),true);const statusCount=f.metadata.length;
+  await act(async()=>{held.resolve([{name:'late',size:123}]);});assert.equal(f.metadata.length,statusCount);assert.equal(f.chromosomes.at(-1)[0].name,'chr1');
+ }finally{held.resolve([]);await f.close();}
+});

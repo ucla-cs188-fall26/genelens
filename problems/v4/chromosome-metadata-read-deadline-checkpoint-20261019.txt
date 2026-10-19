@@ -1,0 +1,51 @@
+Finite chromosome metadata observation
+Date:2026-10-19. SOURCE FROZEN; no agent runtime/test/build/browser/network/commit.
+Root approved bounded follow-up to committed bd3fbbc metadata ownership repair.
+
+Confirmed source hole
+api() fetch/JSON parse has no finite deadline. A current metadata read can remain
+pending forever, leaving explicit Retry disabled. This is an observation/retry
+UX bug, not a save ACK failure or reason to submit another mutation.
+
+Exact owned files
+- NEW src/chromosome-metadata-request.js
+- src/use-reference-viewport.js
+- NEW tests/chromosome-metadata-request.test.js (6 authored cases)
+- tests/reference-viewport-hook.test.js (1 new;13 total)
+- this checkpoint
+No App, renderer, native fixture, saved-workspace request policy or dependency edit.
+
+Contract
+Factory accepts only exact /genome/<assembly>/chromosomes paths, with the existing
+word/dot/hyphen assembly alphabet <=80 and explicit '.'/'..' rejection. No query,
+trailing slash, external URL, region/sequence/save path accepted. Body undefined
+means GET through actual api(). Default20,000ms; configurable only1..20,000ms.
+Deadline includes fetch AND JSON body parse because it races the complete api
+promise. Timeout reports configured duration honestly and requests Abort.
+Caller retirement AbortSignal rejects observation immediately even if transport
+ignores Abort. Preaborted caller allocates no timer and makes no request. Finally
+clears deadline and parent listener; settled flag makes retained canceled timer
+inert. Timer-allocation failure fails before dispatch. No automatic retry.
+Underlying physical I/O cancellation/completion is NOT certified by this design.
+
+Hook integration
+Existing effect creates one wrapper using actual api plus optional independent
+metadataSetTimer/metadataClearTimer injection. Existing80ms tile timers untouched.
+Effect's controller aborts on cleanup AFTER dead=true, so retired rejection
+cannot publish a spurious error. Current timeout becomes scoped failed status,
+enabling existing explicit GET-only Retry; no mutation/ACK deadline changed.
+
+Authored tests, UNRUN
+6 pure/coupled helper cases: endpoint allowlist/preabort/no resources; timeout
+and late completion; abort-ignoring retirement/listener cleanup; settled timer
+cannot affect new request/current error preserved; actual api held JSON parse;
+invalid deadline/timer allocation failure zero dispatch.
+1 actual mounted hook case: held current metadata ->20s fake deadline ->failed
+actionable status ->explicit retry epoch ->ready; late original response cannot
+revive failed data; no sequence requests or tile timers. Prior hook assertions
+and prior metadata/80ms cancellation regressions unchanged.
+
+Prospective root command
+node --test tests/chromosome-metadata-request.test.js tests/reference-viewport-hook.test.js
+19 total cases in these files,7 new. Root verification/native gates pending;
+no timing, physical cancellation, biological/provider or v4 completion claim.

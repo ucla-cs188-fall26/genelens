@@ -2,8 +2,9 @@ import {useEffect,useMemo,startTransition} from 'react';
 import {api} from './api.js';
 import {referenceTile} from '../shared/sequence-navigation.js';
 import {validChromosomeMetadata} from '../shared/chromosome-metadata.js';
+import {createChromosomeMetadataRequest} from './chromosome-metadata-request.js';
 
-export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope}){
+export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope,metadataSetTimer,metadataClearTimer}){
   useEffect(() => {
     if (!state.genome || state.genome === "custom") {
       setChromosomeAssembly(state.genome);
@@ -14,10 +15,11 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
       return;
     }
     let dead = false;
+    const controller=new AbortController(),requestMetadata=createChromosomeMetadataRequest({request:api,setTimer:metadataSetTimer,clearTimer:metadataClearTimer});
     const token=metadataOwnerToken;
     const owns=()=>!dead&&(!readMetadataScope||readMetadataScope()?.assembly===state.genome&&readMetadataScope()?.epoch===metadataRetryEpoch&&readMetadataScope()?.token===token);
     setMetadataStatus({assembly:state.genome,status:'pending',error:null});
-    api("/genome/" + state.genome + "/chromosomes")
+    requestMetadata("/genome/" + state.genome + "/chromosomes",{signal:controller.signal})
       .then((cs) => {
         if (!Array.isArray(cs)) throw new Error("Chromosome metadata must be a list.");
         if(!validChromosomeMetadata(cs))throw Error('Chromosome metadata contains invalid names or sizes.');
@@ -28,6 +30,7 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
       });
     return () => {
       dead = true;
+      controller.abort();
     };
   }, [state.genome,state.genome==='custom'?state.chrom:null,state.genome==='custom'?state.sequence.length:null,metadataRetryEpoch,metadataOwnerToken]);
   const tilePlan = useMemo(() => {
