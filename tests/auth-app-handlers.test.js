@@ -30,7 +30,7 @@ function fixture(){
  env.setUser=value=>{env.user=value;calls.push(['user',value?.id??null]);session.observeOwner(modalOwnerKey(value?.id,env.workRef.current?.id??env.authIdentity.current.modalWorkspaceId));};
  env.setAuth=next=>{env.auth=typeof next==='function'?next(env.auth):next;calls.push(['auth',structuredClone(env.auth)]);};env.setAuthMode=value=>{env.authMode=value;};
  for(const [name,key] of [['setAuthPhase','authPhase'],['setBusy','busy'],['setAuthSessionError','sessionError'],['setAuthDocumentError','documentError'],['setWorkspaces','workspaces']])env[name]=value=>{env[key]=value;calls.push([name,value]);};
- for(const name of ['setNavigationPreview','setPeers','setOnline','setPlaying','setHistoryIndex','setStream','fail'])env[name]=(...args)=>calls.push([name,...args]);
+ for(const name of ['setNavigationPreview','setPeers','setOnline','setPlaying','setHistoryIndex','setStream','setNotice','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.accept=w=>{const same=env.workRef.current?.id===w.id;calls.push(['accept',w.id,w.revision,same]);if(!same){env.loadGeneration.current++;env.invalidateModalOwner(env.statusIdentity.current.userId,w.id);}env.workRef.current=w;env.setWork(w);env.statusIdentity.current.workspaceId=w.id;};
  const handlers=Function('env',`with(env){${bodies};return {retireAuthWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading,changeAuthField,changeAuthMode,changeWorkspace,signIn,signOut};}`)(env);
  function hold(predicate){let release,held=false;const gate=new Promise(resolve=>{release=resolve;});env.gate=(...args)=>{if(!held&&predicate(...args)){held=true;return gate;}};return {release,ready:()=>held};}

@@ -1,0 +1,41 @@
+Verified registration success notice — source repair checkpoint 2026-10-19
+No runtime/tests/build/server/browser/network execution or commits by author.
+
+Original p26 report SHA supplied by root:
+B634AF563CCAACBFB8A916BCF3D666251AB95F65F2842F823E1A3C75AC6D878E.
+Independently read exact partition26/report.json and retained workspace journey
+error-context.md. Original native journey failed Account saved toast assertion,
+20s threshold, before reload assertions. Read closed trace ZIP network entries
+and response resource JSON (no trace browser): POST /auth/register200 and following
+GET /auth/me200 return same ID, Browser scientist, guest=false. Screenshot context
+has Account B, original workspace Browser collaboration test, no account dialog.
+This is missing verified-success feedback, NOT evidence registration failed.
+
+Actual source: finishAuthSession verified/current-handle branch already computes
+owned canonical modal+navigation context, publishes authoritative /me actor and
+conditionally closes original auth dialog/clears original fields. It had no
+setNotice dependency/call. Repair injects existing App setNotice and announces
+Account saved only in the existing owned/no-mutationError register branch. It
+does not alter POST/cookie/singleflight, authoritative verification, actor or
+workspace continuity, error/retry, stale context ownership, or logout behavior.
+Notice occurs before document-loading awaits: list failure is not auth failure.
+Original native assertion/payload/timing remains untouched.
+
+Three new UNRUN actual-factory Node cases: successful verified owned register
+with later list failure; held register then newer modal/navigation intent no toast
+or form clear; unknown /me and rejected mutation no false success. Existing fixture
+adds canonical notice recorder; all previous assertions retained. No native delta.
+
+Separate full Node failure diagnosed from retained d19c716-full1/node.spec.txt:
+auth-routes-boundary successful-login fixture stores users.u while user.id is
+registered. Actual service correctly revalidates users[verified.id] under writer
+barrier and returns401; test dereferences missing user. Fixture corrected to key
+both valid and wrong-password account records by actual user ID, retains existing
+credential/password/cookie assertions, adds200 response assertion before user read.
+No production auth service/route policy weakened, zero new cases for migration.
+
+Frozen files: src/workspace-auth-transitions.js, App exact factory setNotice arg,
+tests/workspace-auth-transition-factory.test.js, tests/auth-routes-boundary.test.js,
+tests/auth-app-handlers.test.js (existing actual-body fixture adds canonical
+setNotice recorder; all prior assertions retained), this checkpoint. All changes/
+source tests UNRUN; root owns verification.

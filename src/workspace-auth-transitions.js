@@ -3,7 +3,7 @@ import {readLocal} from '../shared/layout-preferences.js';
 import {geneExons} from '../shared/gene-annotation.js';
 
 // Per-render callbacks with canonical shared auth/session/transport owners.
-export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth}){
+export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice}){
   function retireAuthWorkspace(handle,kind){
     if(!authController.current.isCurrent(handle))return null;
     if(handle.joined&&authFlight.current?.handle.token===handle.token)return authFlight.current;
@@ -89,6 +89,7 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
     if(owned&&!result.mutationError&&['login','register','logout'].includes(context.kind)){
       setModal(null);
       if(['login','register'].includes(context.kind))setAuth({name:'',email:'',password:''});
+      if(context.kind==='register')setNotice('Account saved');
     }
     const loading={...context,session:captureModalSession(),allowFocus:owned};authFlight.current=loading;
     setBusy('Opening verified workspace');await loadAuthenticatedWorkspace(me,loading);

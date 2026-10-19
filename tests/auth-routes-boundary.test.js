@@ -52,9 +52,9 @@ test('registration rechecks email collision after asynchronous hashing before mu
 });
 
 test('login reads live account binding and retains password rejection without cookie issuance',async()=>{
- const f=fixture(),u={id:'registered',name:'R',guest:false,email:'user@example.test',passwordHash:'hash'};f.setDb({users:{u},sessions:{}});const r=f.invoke(3,{body:credentials});await r.promise;assert.equal(r.res.value.user.id,'registered');assert.deepEqual(f.calls[0],['compare',credentials.password,'hash']);
+ const f=fixture(),u={id:'registered',name:'R',guest:false,email:'user@example.test',passwordHash:'hash'};f.setDb({users:{[u.id]:u},sessions:{}});const r=f.invoke(3,{body:credentials});await r.promise;assert.equal(r.res.code,200);assert.equal(r.res.value.user.id,'registered');assert.deepEqual(f.calls[0],['compare',credentials.password,'hash']);
  for(const password of [undefined,123,'x'.repeat(101)]){const denied=fixture(),result=denied.invoke(3,{body:{email:'user@example.test',password}});await result.promise;assert.equal(result.res.code,401);assert.equal(denied.calls.some(c=>c[0]==='issue'),false);}
- const failed=fixture();failed.db.users.u=u;failed.deps.bcrypt.compare=async()=>false;const invalid=failed.invoke(3,{body:credentials});await invalid.promise;assert.equal(invalid.res.code,401);assert.equal(failed.calls.some(c=>c[0]==='issue'),false);
+ const failed=fixture();failed.db.users[u.id]=u;failed.deps.bcrypt.compare=async()=>false;const invalid=failed.invoke(3,{body:credentials});await invalid.promise;assert.equal(invalid.res.code,401);assert.equal(failed.calls.some(c=>c[0]==='issue'),false);
 });
 test('logout revokes only current token/peers, persists auth before clearing cookie, and propagates persistence failure',async()=>{
  const f=fixture();f.db.users.u={id:'u',name:'U',guest:false};f.db.sessions={a:{userId:'u',expires:Date.now()+100000},b:{userId:'u',expires:Date.now()+100000}};f.peers.set('a',{token:'a',socket:{close:(...args)=>f.calls.push(['close',...args])}});f.peers.set('b',{token:'b',socket:{close:()=>assert.fail('Unrelated peer closed')}});
