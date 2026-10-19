@@ -9,7 +9,7 @@ param(
  [string]$ExpectedPlanSha256
 )
 $ErrorActionPreference='Stop'
-$Capture='D:\BioLens-Verification-Archive\technical-crosswalk-supervision-v3'
+$Capture='D:\BioLens-Verification-Archive\technical-crosswalk-supervision-v4'
 $Inner='D:\BioLens-Verification-Archive\technical-crosswalk-acquisition-v1'
 $Relative=@('problems/v4/ancestry-mixture/acquire-technical-crosswalk.mjs','problems/v4/ancestry-mixture/inspect-technical-crosswalk.mjs','problems/v4/ancestry-mixture/run-technical-crosswalk-acquisition.mjs')
 $Utf8=New-Object System.Text.UTF8Encoding($false,$true)
@@ -23,7 +23,7 @@ function Write-Artifact([string]$Name,[byte[]]$Bytes,[int]$Cap=131072,[int]$Rese
 function Json-Bytes($Value){return ,$Utf8.GetBytes(($Value|ConvertTo-Json -Depth 12 -Compress)+"`n")}
 function Node-Identity([string]$Path){$item=Get-Item -LiteralPath $Path -Force;if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Extension -ine '.exe' -or $item.FullName -ine [IO.Path]::GetFullPath($Path)){throw 'Node executable identity rejected'};[pscustomobject]@{path=$item.FullName;bytes=$item.Length;lastWriteUtc=$item.LastWriteTimeUtc.ToString('o');version=[Diagnostics.FileVersionInfo]::GetVersionInfo($item.FullName).FileVersion;binaryHashPerformed=$false}}
 function Assert-Pins($Pins){if(@($Pins).Count -ne 3){throw 'Exactly three source pins required'};foreach($relative in $Relative){$found=@($Pins|Where-Object {$_.path -ceq $relative});if($found.Count -ne 1 -or $found[0].sha256 -cnotmatch '^[0-9a-f]{64}$' -or $found[0].bytes -lt 1 -or $found[0].bytes -gt 65536 -or [double]$found[0].bytes -ne [long]$found[0].bytes){throw 'Invalid exact source pin'}}}
-function Read-SourcePinsJson([string]$Json){if($Json.Length -gt 8192){throw 'Pin JSON cap failed'};$value=ConvertFrom-Json -InputObject $Json;Assert-Pins $value;return ,$value}
+function Read-SourcePinsJson([string]$Json){if($Json.Length -gt 8192){throw 'Pin JSON cap failed'};if(-not $Json.TrimStart().StartsWith('[')){throw 'Source pins must be a flat JSON array'};$value=ConvertFrom-Json -InputObject $Json;Assert-Pins $value;foreach($pin in $value){[pscustomobject]@{path=$pin.path;sha256=$pin.sha256;bytes=$pin.bytes}}}
 function Canonical-OwnedPath([string]$Path){if($Path -match '["\r\n\x00]' -or -not [IO.Path]::IsPathRooted($Path)){throw 'Unsafe/nonabsolute owned launch path'};return [IO.Path]::GetFullPath($Path).Replace('/','\')}
 function Assert-ObservedLaunch($Record,[string]$Executable,[string]$Arguments){
  $expected=@(('"'+$Executable+'" '+$Arguments),($Executable+' '+$Arguments))
@@ -139,7 +139,7 @@ function Run-Owned([string]$Executable,[string]$Arguments,[string]$WorkingDirect
 # Explicit mode selection is mandatory. No function above launches a process.
 $captureOwned=$false
 try{
- $pins=Read-SourcePinsJson $SourcePinsJson
+ [object[]]$pins=@(Read-SourcePinsJson $SourcePinsJson)
  foreach($path in @($Repository,$NodeExe,$GitExe,$PSCommandPath)){if($path -match '["\r\n\x00]' -or -not [IO.Path]::IsPathRooted($path)){throw 'Unsafe/nonabsolute path'}}
  if((Hash-Bytes (Read-Bounded $PSCommandPath 65536)) -cne $SupervisorSha256){throw 'Supervisor pin mismatch'}
  Assert-CanonicalDirectory 'D:\';Assert-CanonicalDirectory 'D:\BioLens-Verification-Archive'
@@ -153,7 +153,7 @@ try{
   Add-Type -AssemblyName System.IO.Compression
   $memory=New-Object IO.MemoryStream(,$zipBytes);$archive=New-Object IO.Compression.ZipArchive($memory,[IO.Compression.ZipArchiveMode]::Read)
   try{$entries=Assert-ZipEntries @($archive.Entries);foreach($entry in $entries){$pin=$pins|Where-Object {$_.path -ceq $entry.FullName};$entryStream=$entry.Open();try{$buffer=New-Object byte[] 65537;$length=0;while($length -lt $buffer.Length){$n=$entryStream.Read($buffer,$length,$buffer.Length-$length);if($n -eq 0){break};$length+=$n};if($length -ne $pin.bytes -or $length -gt 65536){throw 'Expanded source length mismatch'};$bytes=New-Object byte[] $length;[Array]::Copy($buffer,$bytes,$length);if((Hash-Bytes $bytes) -cne $pin.sha256){throw 'Expanded source SHA mismatch'};$AttemptedBytes+=$length;if($AttemptedBytes -gt 1015808){throw 'Outer cap failed'};$target=Join-Path (Join-Path $Capture 'source') $entry.FullName;[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))|Out-Null;$stream=New-Object IO.FileStream($target,[IO.FileMode]::CreateNew);try{$stream.Write($bytes,0,$bytes.Length);$stream.Flush($true)}finally{$stream.Dispose()}}finally{$entryStream.Dispose()}}}finally{$archive.Dispose();$memory.Dispose()}
-  $plan=[pscustomobject]@{status='PREPARED_NO_NETWORK';commit=$RuntimeCommit;sourcePins=$pins;supervisorSha256=$SupervisorSha256;node=$node;archiveSha256=(Hash-Bytes $zipBytes);attemptedPrepareBytes=$AttemptedBytes;innerCap=4194304;outerCap=1048576;combinedCap=5242880;nodeBinaryReadBudget=0;physicalIOCancellationCertified=$false}
+  $plan=[pscustomobject]@{status='PREPARED_NO_NETWORK';commit=$RuntimeCommit;sourcePins=[object[]]$pins;supervisorSha256=$SupervisorSha256;node=$node;archiveSha256=(Hash-Bytes $zipBytes);attemptedPrepareBytes=$AttemptedBytes;innerCap=4194304;outerCap=1048576;combinedCap=5242880;nodeBinaryReadBudget=0;physicalIOCancellationCertified=$false}
   Write-Artifact 'prepared-plan.json' (Json-Bytes $plan) 65536
   Write-Output ('PREPARED planSHA256='+(Hash-Bytes (Read-Bounded (Join-Path $Capture 'prepared-plan.json') 65536)))
  }else{

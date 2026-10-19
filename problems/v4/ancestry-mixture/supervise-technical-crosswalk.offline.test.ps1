@@ -4,11 +4,19 @@ $tokens=$null;$errors=$null;$ast=[Management.Automation.Language.Parser]::ParseF
 if($errors.Count){throw ($errors|Out-String)}
 # Load ONLY pure validation definitions; never invoke main, filesystem, process,
 # git, Node or network paths. All records below are explicitly SIMULATED.
-foreach($name in @('Assert-Pins','Read-SourcePinsJson','Assert-ZipEntries','Assert-SameChild','Set-OwnedEnvironment','Stop-ProvenChild','Hash-Bytes','Verify-Inner')){$node=$ast.Find({param($item)$item -is [Management.Automation.Language.FunctionDefinitionAst] -and $item.Name -ceq $name},$true);if(-not $node){throw 'Missing production validator'};. ([ScriptBlock]::Create($node.Extent.Text))}
+foreach($name in @('Assert-Pins','Read-SourcePinsJson','Json-Bytes','Assert-ZipEntries','Assert-SameChild','Set-OwnedEnvironment','Stop-ProvenChild','Hash-Bytes','Verify-Inner')){$node=$ast.Find({param($item)$item -is [Management.Automation.Language.FunctionDefinitionAst] -and $item.Name -ceq $name},$true);if(-not $node){throw 'Missing production validator'};. ([ScriptBlock]::Create($node.Extent.Text))}
 $Relative=@('problems/v4/ancestry-mixture/acquire-technical-crosswalk.mjs','problems/v4/ancestry-mixture/inspect-technical-crosswalk.mjs','problems/v4/ancestry-mixture/run-technical-crosswalk-acquisition.mjs')
 function Rejects([scriptblock]$Action){$rejected=$false;try{& $Action}catch{$rejected=$true};if(-not $rejected){throw 'Expected fake validation rejection'}}
 $pins=@($Relative|ForEach-Object {[pscustomobject]@{path=$_;sha256=('a'*64);bytes=100}});Assert-Pins $pins;Rejects {Assert-Pins @($pins[0],$pins[0],$pins[2])};Rejects {Assert-Pins @($pins[0],$pins[1])}
 $parsed=Read-SourcePinsJson (ConvertTo-Json -InputObject $pins -Compress);Assert-Pins $parsed;if($parsed.Count -ne 3){throw 'Actual Windows JSON parser nested the three source records'};Rejects {Read-SourcePinsJson '[]'};Rejects {Read-SourcePinsJson (' '*8193)}
+$Utf8=New-Object Text.UTF8Encoding($false,$true)
+[object[]]$roundtripPins=@(Read-SourcePinsJson (ConvertTo-Json -InputObject $pins -Compress))
+$plan=[pscustomobject]@{status='PREPARED_NO_NETWORK';sourcePins=[object[]]$roundtripPins}
+$planJson=$Utf8.GetString((Json-Bytes $plan));$restored=ConvertFrom-Json -InputObject $planJson
+if($restored.sourcePins -isnot [Array] -or $restored.sourcePins.Count -ne 3 -or $planJson -notmatch '"sourcePins":\[' -or $planJson.Contains('"value":')){throw 'Actual plan serialization wrapped source pin array'}
+Assert-Pins $restored.sourcePins
+for($index=0;$index -lt 3;$index++){foreach($field in @('path','sha256','bytes')){if($restored.sourcePins[$index].$field -cne $pins[$index].$field){throw 'Plan roundtrip changed an exact pin field'}};if(@($restored.sourcePins[$index].PSObject.Properties).Count -ne 3){throw 'Plan pin acquired unexpected wrapper fields'}}
+Rejects {Read-SourcePinsJson '{"value":[],"Count":3}'}
 $entries=@($Relative|ForEach-Object {[pscustomobject]@{FullName=$_;Length=100;ExternalAttributes=0}});$checked=Assert-ZipEntries $entries;if($checked.Count -ne 3){throw 'Fake ZIP exact source census lost'}
 foreach($bad in @([pscustomobject]@{FullName='../escape';Length=1;ExternalAttributes=0},[pscustomobject]@{FullName='extra';Length=1;ExternalAttributes=0},[pscustomobject]@{FullName=$Relative[0];Length=65537;ExternalAttributes=0},[pscustomobject]@{FullName=$Relative[0];Length=1;ExternalAttributes=(-1610612736)})){Rejects {Assert-ZipEntries @($entries[1],$entries[2],$bad)}}
 $before=[pscustomobject]@{pid=123;startUtc='SIMULATED_START';creation='SIMULATED_CREATION';parent=456;exe='SIMULATED_NODE';command='SIMULATED_ARGS'};Assert-SameChild $before $before

@@ -1,0 +1,25 @@
+V4 SOURCE PIN ARRAY SCHEMA REPAIR — SOURCE ONLY, UNRUN
+
+Root actual v3 PrepareOnly completed local archive preparation with plan SHA
+0f21591a2952702c0c538bbaa702a88a403af4d83d6a95f059ff73764e1132f6.
+Actual retained plan incorrectly serialized sourcePins as {value:[3],Count:3}.
+That is not the required array and not a valid acquisition-ready preparation.
+No Node/probe/network started. Successful local archive creation does not certify
+prepared schema or acquisition. Original v3 plan/capture remains untouched.
+
+Read-SourcePinsJson now emits freshly constructed individual pin records rather
+than preserving a pipeline-wrapped ConvertFrom-Json array via unary comma. Caller
+collects [object[]] @(...) and plan sourcePins explicitly uses that array type.
+Input must be a JSON array; exact Assert-Pins validation remains before output.
+No count/hash/byte/field relaxation. Future fixed outer leaf v4 only; v1-v3 and
+inner acquisition-v1 untouched, no replay/overwrite or implicit GO.
+
+Offline fixture now uses ACTUAL Json-Bytes on a prepared-plan-shaped object,
+parses serialized JSON, requires real array schema (not count alone), validates
+all three pins, exact field values and exactly three fields per pin; wrapped
+object input is rejected. Latest schema fix UNRUN; root must serialize all four
+PS offline suites and inspect a fresh actual v4 plan before any ownership probe.
+
+Root follow-up: exact schema diff/test read and all four offline scripts PASS,
+exit0, including actual plan serialization roundtrip. Fresh actual v4 preparation
+and its plan inspection are still separate pending actions, not inferred passes.
