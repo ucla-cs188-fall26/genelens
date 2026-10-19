@@ -1,0 +1,201 @@
+Durable workspace reads, bounded NO full-head cache — SOURCE DESIGN v2
+Supersedes unbounded raw-string cache option in prior design. Root approval needed.
+No production/test edits or execution. Existing writer remains sole persistence.
+
+1. Chosen correctness/resource seam
+The existing writer owns ONLY a committed descriptor per workspace: monotone
+generation, SHA-256 of exact UTF-8 bytes, byte length, physical source locator and
+small canonical summary/member metadata. It retains NO serialized workspace head,
+parsed full workspace, entire legacy database text or response DTO after load/write.
+Current live DB remains exactly one existing mutation owner. Descriptors are a
+derived read index, not another independently writable persistence store.
+Read APIs are async, generation-pinned, detached and GET-only; they never save.
+
+Proposed exact read budgets, for root approval (not scientific validation limits):
+- 128 MiB maximum raw selected workspace value/shard per read;
+- 64 KiB streaming read chunks; no whole legacy-file buffer on read-through;
+- 2 active full workspace reads, at most 8 waiting read requests;
+- 5 s end-to-end acquisition/read/retry deadline; abort/destroy remaining read I/O
+  on expiry where supported, retaining slot/handle tracking until actual cleanup;
+- at most 3 generation-race attempts total (not 3 retries); no unbounded loop;
+- depth 128 and 4,000,000 structural JSON nodes checked while scanning BEFORE
+  JSON.parse, plus fatal UTF-8 validation; no partial/truncated DTO response;
+- small collection summary/member metadata only: lists do not read/parse every
+  scientific project. No full-workspace LRU/read cache is introduced.
+These are proposed transport/resource availability bounds requiring approval and
+large existing-project fixtures. A legitimate larger project returns explicit
+unavailable, never silent truncation or changed scientific interpretation. Raw
+buffers alone bound at 256 MiB active; JSON parse/strings/objects add memory, so
+this is NOT a claim total RSS is 256 MiB. Measure real archive peak before release.
+
+2. Descriptor representation and publication
+Example conceptual record (not an API/schema commitment):
+{generation,kind:'shard'|'legacy-range',path,offset,length,digest,
+ summary:{id,name,revision,updatedAt,owner,members:<count>},memberIds:<detached IDs>}
+Paths derive only from canonical data directory/hashed workspace filename or exact
+loaded legacy baseline, never request-provided paths. Summary/member projection
+uses one canonical helper/descriptor callback, not duplicated route DTO logic.
+
+Writer scope capture is synchronous at original beforeWorkspaceSave/JSON.stringify
+point. Compute digest/byte length from EXACT text already passed to atomicWrite,
+and detach small metadata in the same generation before any await. Do not retain
+text once existing write attempt/waiters release it. No extra full JSON.parse/
+structuredClone/stringify is required by descriptor bookkeeping per write.
+After EACH successful atomicWrite/rename returns, publish one new immutable
+descriptor object containing all fields atomically, then resolve applicable save
+waiters. No yield between descriptor publication fields. Partial batch A success/
+B failure publishes A only, rejects original batch as currently, and preserves
+retryScopes exactly. Failed first creation has no descriptor. Failed same-scope
+write keeps old descriptor even though live DB and physical file may differ.
+Auth staging order, rollback, queue coalescing and current retryScopes unchanged.
+
+Generation advances on successful scope publication; use descriptor identity as
+well as generation for race checks. Never mutate an existing descriptor in place.
+No descriptor publication in catch/finally merely because live head changed.
+Digest is of physical bytes, not live revision alone or a later reserialization.
+
+3. Startup and legacy baseline WITHOUT retaining full serialized DB
+Existing load resolves legacy baseline then shard overrides. For shard values,
+record exact loaded file byte length/digest + detached small metadata. Discard
+read bytes after normal live DB construction and descriptor establishment.
+
+Legacy values need exact byte locators, not JSON.stringify(workspace) offsets.
+During the SAME canonical legacy load, scan the bytes used to construct DB and
+record offset/length/digest for each final workspace value under root.workspaces.
+The scanner tracks JSON strings/escapes, UTF-8 byte offsets, nesting and property
+keys, skipping nested payloads without retaining them. Existing JSON parse still
+constructs the one live DB. Scanner retains only descriptors, not raw baseline.
+It must reproduce JSON.parse last-key-wins semantics for duplicate root workspaces
+keys and duplicate workspace IDs, including escaped key names. No regex substring
+extraction or naive brace counting. Validate full loaded JSON syntax with existing
+parse, strict byte decode and scanner consistency; compare selected parsed IDs.
+Shard overrides replace legacy locators, exactly as existing canonical load.
+
+This does NOT claim to solve pre-existing startup load's full-database transient
+allocation. A Buffer-based byte scanner may add a transient startup byte buffer;
+root must review startup peak before implementation. No full baseline is RETAINED.
+An incremental loader is additional scope if startup peak is unacceptable, not
+permission to introduce another store or silently drop legacy projects.
+
+Read-through of legacy uses descriptor byte range from canonical baseline file,
+not parsing/scanning entire baseline per GET. Per-workspace digest verifies exact
+previously loaded bytes; a valid different object at same offset is rejected.
+Offsets remain valid only for the known content. Any insertion/reformat that moves
+target yields digest mismatch/unavailable until canonical retry/restart establishes
+legitimate source. Do not fall back to searching current untrusted baseline text.
+
+4. Async stable-generation algorithm / rename-before-publication race
+For at most 3 attempts within deadline:
+a. Capture immutable descriptor D and actor/workspace request ownership. Absent D
+   means unavailable for authorized live workspace, not speculative live fallback.
+b. Open exact canonical file, no symlink/reparse escape; bind to opened handle.
+   Verify expected regular-file/source locator and range fits handle length. For
+   shard require full exact byte length; legacy requires valid offset/range.
+c. Read that handle in 64 KiB chunks, bounded selected bytes/nodes/depth, compute
+   SHA-256 while collecting ONLY selected value bytes. Reads from a renamed old
+   handle are fine if their bytes match D; later path replacement is checked too.
+d. After await, require descriptor identity still D and digest/length equal D.
+   Recheck current actor/session/live+committed membership/request intent. No read
+   may publish into a new account/workspace just because file I/O completed.
+e. If descriptor changed, discard bytes and retry latest generation (unless deadline).
+   If bytes mismatch while D stable, yield once to existing writer completion
+   before next bounded attempt: file rename can finish before JS publishes D+1.
+   Never accept mismatched bytes, mark D committed early, force save or trust live.
+f. Matching D bytes may be parsed/projected detached. Recheck descriptor/authority
+   immediately before resolving return. Keep no decoded full-cache entry.
+
+After 3 attempts/deadline or corruption with stable D: structured unavailable
+result, no workspace payload. Reads must release slot/buffer/file handle exactly
+once even abort/error/parse failure; no unbounded race retries or queued socket
+handshakes. No reader waits on writer by creating/awaiting a new save request.
+If underlying rename succeeded but injected I/O reports failure before publication,
+D stays old and reads fail closed until legitimate retry or restart. Do not infer
+durability from physical presence alone in a running process.
+
+5. External modifications/corruption
+Never promote an unknown on-disk object on read, even valid JSON with larger revision.
+Digest mismatch, short/truncated range, invalid UTF-8/JSON, excessive resource use,
+wrong ID, symlink/reparse/path escape or unreadable file gives unavailable.
+Ordinary path identity/size/mtime replacement checks before/after read add diagnosis,
+but cryptographic selected-byte identity is the authority, not mtime alone.
+For legacy, an unrelated byte outside requested range may change without changing
+returned target bytes; returned workspace is STILL exact committed target. Do not
+claim whole-baseline integrity from a target-range hash. Strict whole-baseline
+tamper detection would require an O(baseline bytes) streaming hash per read or a
+separate integrity policy; not required to avoid uncommitted TARGET publication.
+No external modification is adopted as a new committed target without canonical
+load or successful writer publication. Restart/load trust policy remains current
+existing-file validation, not an authenticated/anti-malicious-disk signature claim.
+
+6. Route/socket contract
+Keep data(w) LIVE ONLY for own-operation snapshot-before-save ACK capture. New
+committed read service uses detached parsed view + same canonical public data helper.
+Never globally replace ACK input with old durable view or accidentally acknowledge
+a newly edited operation with its previous state.
+
+Authorized GET detail: existing session + live workspace(req) checks, committed
+member check before and AFTER await, stable descriptor read. Success same DTO shape.
+Authorized live workspace with absent/racing/corrupt/over-budget view: 503 with
+{error:'Saved workspace is not available yet. Retry reading the saved workspace.'}
+and NO workspace/conflict payload. Optional bounded Retry-After: 1 s advisory, not
+automatic UI loop. Existing unauthorized/not-found contracts remain unchanged.
+Lists use committed small metadata, current+committed membership and original
+summary sort/shape. Failed creations/tentative names/membership stay invisible.
+
+Socket upgrade: async read happens BEFORE handleUpgrade/peer registration; check
+origin/session token/current live membership and D.memberIds initially and again
+after await, plus socket not destroyed/aborted. Then register exactly one original
+peer/listener set and send committed sync. No committed view returns HTTP503 and
+closes raw socket, no sync/peer. Unauthorized remains401. If native server callback
+cannot safely defer upgrade under current ws API, design exact adapter before edit.
+Read deadline/queue pressure applies to raw sockets too. Existing reconnect policy
+is distinct from bounded internal read attempts; add no hidden extra GET retry loop.
+Cursor validation must use current committed length or an approved exact connection
+snapshot/refresh rule, not speculative live w.state.sequence.length.
+
+Workspace-bearing errors: preserve original HTTP error/status, but attach only a
+stable committed DTO if available; otherwise omit workspace/conflict, leaving
+original failure readable. Do not replace a genuine 409 with false success or make
+failed read erase current client document/draft/journal. Persisted overlap-conflict
+detail comes from matching committed snapshot, not mutable captured live conflict.
+Own successful ACK/event packet behavior stays recent ACK-prefix implementation.
+
+UX/caller invariants: 503/missing workspace settles loading and retains current
+document/draft/recovery journal. Explicit Retry is GET-only and same target; never
+switch fallback workspace or implicitly persist failed edits. Recheck actor/location
+after cold read. Existing auth/creation owner guards must not consume durable create
+ACK into a forced fallback if a later read temporarily unavailable.
+
+7. Required exact tests (none executed or authored by this source design)
+Persistence descriptor tests with actual injected I/O + temp reload:
+- loaded raw shard identity, legacy UTF-8 offsets, escaped/duplicate keys,
+  shard override, no full raw text retained after load/write; small summary identity;
+- paused write, failed write, changed same-workspace generation during read;
+- rename finished but descriptor publication deliberately delayed: mismatch retries
+  never returns future bytes early; exactly 3 attempts/deadline unavailable;
+- old opened inode after rename matches old D only if stable; new D invalidates;
+- A/B partial failure publishes only successful scope, original waiter rejects,
+  retryScopes and auth barrier remain intact; later retry promotes proper generation;
+- external rewrite/valid-higher JSON/corrupt/short/symlink/wrong ID must not promote;
+- queued reads >2 active/8 waiting rejected bounded, aborted reads cleanup exactly
+  once, raw buffers/resource/node/depth bounds and no full-workspace list decoding.
+
+Actual routes/HTTP/websocket + client journal:
+- failed/paused resolve yields GET/sync/errors N/open, local conflict entry remains;
+  disk reload same, exact durable retry resolves once and then retires correct entry;
+- failed first-create/join not listed/admitted, both membership gates and actor/token
+  change during async read; no peer/sync before successful authorized read;
+- 503 and omitted error.workspace keep current doc/draft/recovery; explicit same-
+  target retry settles/loading, no fallback or hidden saves/extra provider work;
+- own ACK prefix and committed newer reads coexist; stale connection/gap guards,
+  all event revisions, malformed/duplicate packet behavior unchanged;
+- legacy history metadata compatibility, large scientific archive supplement/hash
+  roundtrip, resource peak/read latency and compact-path no-full-clone assertions.
+Existing real writer/auth/conflict/ACK-prefix/recovery/server tests remain intact.
+Full Node/build/current frozen browser/native/resource/scientific gates still open.
+
+8. Remaining approval decisions before code
+Root must approve proposed budgets and legacy byte-range scanner/public DTO metadata
+policy, committed cursor-bound rule, deferred websocket upgrade adapter, exact503/
+error-omission and GET-only retry UI contract. No unbounded full-head cache option
+remains. This correction is semantic durability work, not another refactor stage.

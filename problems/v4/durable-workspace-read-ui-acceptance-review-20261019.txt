@@ -1,0 +1,60 @@
+Durable workspace read: UI acceptance review, 2026-10-19
+SOURCE DESIGN REVIEW ONLY. No implementation, execution or approval implied.
+Companion: durable-workspace-read-design-source-review-20261019.txt.
+Original v4 and revision13 gates remain intact; no new product scope or weaker
+deadline/performance/scientific/human acceptance is introduced.
+
+User-visible response contract proposed for root approval
+1. Authorized live object with no durable view: explicit retryable503, no workspace
+   payload. Explain that the saved workspace is not yet available, not that the
+   document was deleted or access denied. A read must not force-save failed work.
+2. Bounded cold-read generation races: after the approved finite retry budget,
+   settle loading with an explicit retryable unavailable response. Never spin or
+   automatically retry indefinitely; never fall back to tentative live memory.
+3. Distinguish permission/notfound from temporary durability/read unavailability.
+   Recheck current actor/session and both live/committed membership after await.
+   A 503 must not be manufactured to hide an actual permission failure, nor may
+   temporary read failure authorize another document or account.
+
+Client continuity requirements
+- Failure with no error.workspace preserves current canonical document, dirty DNA,
+  local annotation/name fields, pending/rejected journal and connected inspection.
+  Never treat missing DTO as an empty workspace or evidence of successful save.
+- Workspace switching must settle its own loading state and retain an intelligible
+  existing view or unavailable destination state. Do not select an unrelated first
+  workspace, clear drafts or falsely relabel the previous DNA as the new target.
+- Auth verification remains separate from workspace loading. A verified account
+  whose document GET503s should retain the verified session and show document retry,
+  not repeat login/register/guest mutation or claim cookie identity is unknown.
+- Retry reads only. Existing deliberate pending-save/recovery actions remain their
+  separate controls; do not replay an old mutation merely to make GET succeed.
+- Socket unavailability must leave useful offline/reconnecting status without
+  inventing online handshake success; existing bounded owner/reconnect policy and
+  explicit error text must remain actionable. Do not retire recovery entries from
+  uncommitted resolved flags arriving through any GET/sync/error path.
+- Old read failure or success loses presentation rights after newer account,
+  workspace or navigation intent. Do not suppress genuinely current failures.
+
+Evidence and verification recipe (not executed)
+Current transport catch only accepts e.workspace when present/current-owned; its
+journal update treats503 as retryable rather than permanent rejection. Preserve
+that behavior. Auth transitions already separate verified-session errors from
+document-load errors; test the new unavailable response through actual callers,
+not only server helper output. Navigation, selector and recovery have different
+loading/rollback owners and require independent caller checks.
+
+Hold/fail first-create persistence and request list/detail/sync: no tentative DTO
+or implicit save; authorized detail gets explicit temporary unavailability. Then
+allow the canonical retry/save and verify same document becomes readable.
+Pause/fail resolution persistence: GET/sync/error must leave actual local conflict
+journal and dirty draft intact; committed retry then retires only correct entries.
+Exhaust bounded file-generation retries and assert finite settled failure plus
+GET-only manual retry, no indefinite busy state, forced save or auth mutation.
+Repeat owner changes while cold read awaits; current destination/focus wins.
+Cover current failures and successful recovery, legacy DTO/index compatibility,
+both layouts/native continuity and representative resource bounds under root lane.
+
+No numbered addendum yet: unavailable503/read-through is a proposed root design,
+while its anti-data-loss/owner/durability requirements follow existing v4 contracts
+and revision13. Revisit specification only if approved design exposes a genuinely
+new material interaction requirement, not merely another implementation module.

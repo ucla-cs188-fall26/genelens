@@ -1,0 +1,18 @@
+Original immutable e5e2fb3 census partition23, 2026-10-19
+Capture D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1
+Original orchestrator39009; no retry/restart or frozen input modification.
+
+partition23/report.json
+SHA256 0916E611A543FB2448465EEA017B83E51D280C43474639C5F7BA3E2FF83F9C19
+startTime2026-10-19T12:31:05.721Z duration985189.098ms
+expected0 unexpected46 skipped0 flaky0; report errors empty.
+All46 retained error-context.md files contain the exact boot barrier:
+The browser session response is unavailable or malformed.
+The intended optimization/research tool-parity and delayed-primer assertions
+were not reached. This is not execution evidence of those downstream features.
+Current auth fixture repairs remain separate UNRUN source.
+
+At this observation the report exists but no partition23 ownership-cleanup
+receipt exists yet; the original39009 handle remains nonterminal. Do not infer
+cleanup/launcher status from report presence. Remaining original partitions and
+final exact572-case/traceCRC/pin/cleanup audit are outstanding.

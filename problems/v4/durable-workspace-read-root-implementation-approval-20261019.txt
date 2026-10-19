@@ -1,0 +1,39 @@
+Root staged implementation approval, 2026-10-19; NO runtime acceptance.
+
+Reviewed full original and v2 bounded design, canonical workspace-persistence,
+store history initialization, summary/data and socket upgrade/cursor owners, plus
+keeper UI acceptance note. Approve v2 descriptor/read-through direction inside
+the existing writer; do not implement an unbounded full JSON/parsed head cache.
+
+Engineering safety bounds approved prospectively:128MiB selected raw workspace,
+64KiB chunks,2 active reads+8 waiting,5s acquisition/read/race deadline,3 total
+generation attempts,depth128/4000000 structural nodes/fatal UTF-8 checks before
+parse. These are availability guards, NOT relaxed acceptance/performance/scientific
+thresholds. Valid over-budget data is explicitly unavailable, never truncated.
+Startup and parse/RSS peaks remain measured release gates, not claimed bounded by
+raw buffer limits. No new timeout-based test retries or omission of legacy data.
+
+First implementation slice approved: pure bounded JSON/legacy byte-range indexing
+and reader helpers, canonical-writer descriptor publication/API plus actual temp
+filesystem/fault/race/resource source tests. Capture small metadata via one shared
+canonical summary projection; include committed sequenceLength so cursor bounds
+can follow latest successfully persisted sequence without decoding a full head.
+No live DB rollback/replacement, new store/queue for mutations or changes to auth
+transaction ordering/retryScopes. Read admission is bounded resource control only.
+
+Publish descriptor per successful scope rename, not whole batch. Digest exact
+physical bytes, preserve legacy duplicate/escaped-key JSON semantics and shard
+override. No per-request full legacy read, regex extraction or retained raw DB.
+Never promote external/mismatched bytes; bounded unavailable instead of live DTO.
+Reader handles/slots stay tracked until actual cleanup even after response expiry.
+
+Explicit HTTP503/noDTO and finite GET-only retry UX are approved as documented.
+Routes/socket integration is NEXT slice after helper/writer source freeze/review;
+do not edit those owners yet. Deferred upgrade must recheck current session/token,
+origin/live+committed membership and descriptor immediately before registration,
+without a new subscriber/peer registry. Root will review exact adapter then.
+Keep successful own ACK snapshots separate from committed unsolicited reads.
+
+All tests/build/browser/server/process/scientific execution remains root-owned;
+original39009 is live. Authors may edit code/test sources only and must report
+UNRUN cases, exact files, unresolved assumptions and resource/compatibility gates.
