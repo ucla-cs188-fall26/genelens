@@ -1,0 +1,37 @@
+Frozen original interaction30 terminal / successor verification, 2026-10-19
+
+Root launcher59152 TERMINAL1, runtime27a8461, captureinteraction30-27a8461-v1:
+30 original attempts,18PASS12FAIL,8.2minutes, no retries. Cleanup recorded zero
+remaining port3114 listeners and restored environment. Periodic live ancestry
+sampling is not proof of absence of every short-lived orphan.
+
+Independent strict audit: integrityPASS,2061 source17 compiled pins, exact30
+identities/originalattempts and all trace CRCsPASS. Functional false; launcher
+false because original tests failed. Accounted read655157155bytes within caps.
+Audit D:/BioLens-Verification-Archive/audits/interaction30-27a8461-v1/audit-lowercase.json
+SHA256D9624F7907E127D0FD56BF914D8594E18595041EDCB0511B6B2D2E938FFCE079
+Report SHA2561b0211839bd2fd666257dc9831538ce32d032d32988f09808c5431cd6813129c
+Initial audit.json preserves rejected CLI uppercase plan hash; it inspected no
+capture. Corrected lowercase input used the same unchanged hash and capture.
+
+Original failures:2illegal300kb custom fixtures;4broad highlight missing selected
+name;2wrong Sequence display-label expectations despite semantic sequence state;
+2compactACK fixtures assuming workspace property;2actual SVG gene hit-area bugs.
+All original evidence retained. Both real reference highlight held-ACK explicit
+Save/Cancel flows passed. This does not establish all gestures or full590 acceptance.
+
+Successor first root focused22:20PASS2FAIL467.899ms, mounted card fixture missing
+window. Added owned EventTarget window and guaranteed nested restoration only.
+Repaired1 report retains20PASS2FAIL because test React-tree walker omitted array
+children; fixed array traversal, preserving actual header/name/ID/anchor assertions.
+Repaired2:22PASS0FAIL335.8424ms, report
+D:/BioLens-Verification-Archive/node/replay-highlight-focused-repaired2.spec.txt.
+Genehit/footer focused9PASS227.1837ms, report gene-hit-footer-focused1.spec.txt.
+
+Full successor Node68555 TERMINAL1:1835cases1824PASS11FAIL31796.3836ms.
+Report D:/BioLens-Verification-Archive/node/replay-gene-integrated1.spec.txt.
+Canonical-history readers missing in old extracted-handler fixtures account for
+several failures; independent owner is auditing/repairing faithful harness context,
+not dropping assertions. Full integrated green/build/native successor remain PENDING.
+Gene hit geometry is also being completed to bound long passive label extent,
+not merely biological interval. No full-v4 acceptance is claimed.
