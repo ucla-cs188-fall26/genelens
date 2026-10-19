@@ -1,0 +1,19 @@
+Custom cross-layer independent review — 2026-10-19
+
+SOURCE REVIEW ONLY after 0832bcc; no tests/runtime/build/network. Concrete source paths, not native proof. No production edits in this review.
+
+1. Coordinate ruler inconsistent (medium).
+src/SceneChromosomeRenderers.jsx ChromosomeOverview renders left endpoint 0, right endpoint size, ticks size*fraction, while custom hover, marked annotations and click callback use state.start+local. For nonzero-origin imported/custom source start1000,length200 the rod's midpoint is biologically/display-coordinate1100 but ruler is100. Fix only custom ruler endpoint/tick formatting using actual origin, retain reference formats, label working coordinates. Tests production JSX endpoint/tick strings plus hover/click consistency.
+
+2. Exact right endpoint ordinary pick creates empty feature (medium).
+Same component computes center=origin+clamp(fraction,0,1)*size then feature.start=floor(center), feature.end=min(origin+size,floor(center)+1). At fraction1, start=end=origin+size. Source has at least one base (custom empty path already returns early). Clamp picked base start into [origin,origin+size-1]; Ctrl camera target can remain boundary. Applies reference too, preserve its coordinate domain. Test actual mesh click with worldToLocal at positive end and assert last valid base [end-1,end), no DNA change.
+
+3. Historical horizontal overview Ctrl-click no-op (medium).
+SceneChromosomeRenderers ChromosomeOverview Ctrl dispatches onNavigate(absoluteCenter,span). App GenomeScene onNavigate is unconditional updateView, whose workspace-view-commands begins historyIndex!==null return. Thus historical custom horizontal Ctrl cannot explore, unlike atlas custom Ctrl (local setReplayView) and pinch. Bounded App callback live/replay split needed; historical action must use replay document extent and local view only, preserve no-event/no-provider invariant. Coordinate App ownership with refactor agent before changes.
+
+4. Custom gene-color data path absent (feature gap, not malformed-provider evidence).
+App chromosome-overview effect explicitly skips state.genome custom. useAtlasGenes likewise returns before requesting custom; broad renderers consume only those provider overview gene lists. Consequently local genes from imported/custom state.tracks do not produce broad gene colors/labels, even if available in sequence tracks. Existing custom overlay hooks/renderers must be inspected for canonical projection/domain before implementation. Do not synthesize reference coordinates, infer ancestry or epigenetic measurements, or reuse absolute reference bands as local intervals. Separate larger scope: project recognized local gene-track intervals through canonical construct coordinates, preserve reverse/disjoint/edit mapping and evidence labels, render only observed records, no provider request. Need real model load/edit/reverse/import tests before claiming parity.
+
+Recommended order: small ruler/endpoint fixes together; explicit historical callback independently coordinated; local gene projection as separate approved behavior change. All original provider/reference assertions and immutable census remain untouched.
+
+Source repair freeze (later same day; still UNRUN): items1/2 implemented in SceneChromosomeRenderers.jsx with absolute custom ruler/endpoints/ticks and last-base clamp; reference labels retained. Item3 implemented in App GenomeScene onNavigate callback, coordinated with refactor agent: historical branch uses exact committed revision/actor/workspace guards and bounded local setReplayView, clears camera/gene view, no browse/events; live callback retains original updateView path. Two new Node cases in scene-chromosome-boundary.test.js and custom-chromosome-layout.test.js invoke actual production JSX click and App callback. No native cases, no execution. Item4 remains design-only pending canonical local track projection research/approval.

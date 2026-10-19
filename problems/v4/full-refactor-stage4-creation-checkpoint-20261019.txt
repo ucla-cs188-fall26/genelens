@@ -1,0 +1,34 @@
+Stage4 creator/submission ownership — SOURCE ONLY checkpoint
+
+New workspace-creation.js per-render factory owns coupled submission claim/input/
+capture/actor-vs-focus/request/prepare/finish helpers and ALL copy/simulation/
+proposal/import/new-document producers together. App single documentSubmissionRef
+and React claim state, modal tokens, navigation/status/work refs and accept stay
+canonical; explicit injected original callbacks. Scientific error/proposal apply
+and draft controllers intentionally remain next owners, no mixed semantic fixes.
+
+Factory initializes former beginDocumentSubmission position. Later existing
+newSequencePreview useMemo stays in original hook order. Deferred preview getter
+is invoked synchronously ONLY inside original newDocument try; newName keeps
+per-render snapshot. All other bodies unchanged. Duplicate claim, input-session
+aliasing, old-finally pointer equality, issued write durability vs actor continuation
+and obsolete modal/focus completion policy preserved. No new queues/state/refs.
+
+New workspace-creation-factory.test.js SEVEN authored actual factory cases cover
+lazy input/error timing; shared claims across all5producers; input clone/modal
+supersession with durable records; actor switch phase cutoff; pointer release;
+producer contracts; App owner/TDZ boundaries. Existing document creation,
+scientific error and scientific/playback body harnesses migrated faithfully with
+all assertions retained, deferred reader fixture supplied at original read phase.
+No tests/build/runtime/network/commits executed; current capture untouched.
+
+Suggested root focused verification once exclusive runtime lane permits:
+node --test tests/workspace-creation-factory.test.js tests/document-creation-owner-handlers.test.js tests/scientific-error-owner-handlers.test.js tests/workspace-scientific-playback-boundaries.test.js tests/workspace-creation-account-boundaries.test.js tests/workspace-import-annotation-dialog-boundaries.test.js
+Then current full Node/build and fresh frozen creator/import/scientific/modal/
+account/draft/native browser gates plus independent audit. Old baseline not current.
+
+Remaining FULL refactor: Stage3 dock/lens/scene presentation; Stage4 scientific/
+draft/annotation mutation +bootstrap/socket lifecycle owners; Stage5 assembly
+responsibility/resource review; Stage6 workspace/event/conflict/import/middleware/
+WebSocket/lifecycle; Stage7 compatibility consumers/docs and complete integrated,
+scientific/native/resource acceptance. File splitting alone is not completion.

@@ -5,7 +5,8 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 function extract(start,end){const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);}
-const bodies=extract('  async function fetchWorkspaceList(','  async function recordAnalysis(')+extract('  async function applySequenceProposal(','  async function placePin(')+extract('  async function importData(','  async function exportWorkspaceArchive(')+extract('  async function newDocument()','  async function signIn(');
+const creationSource=await readFile(new URL('../src/workspace-creation.js',import.meta.url),'utf8');
+const bodies=extract('  async function fetchWorkspaceList(','  async function recordAnalysis(')+extract('  async function applySequenceProposal(','  const {documentInputIntent,')+creationSource.slice(creationSource.indexOf('  function beginDocumentSubmission('),creationSource.indexOf('  return {beginDocumentSubmission,'))+extract('  function scientificToolError(','  async function placePin(');
 function fixture(){
  const calls=[],requests=[],db=new Map(),session=createModalSession(modalOwnerKey('u','A'));let serial=0;
  const make=(id,sequence='ACGT')=>({id,owner:'u',revision:1,events:[],state:applyAction(initialState(),{id:'load-'+id,type:'load',payload:{genome:'custom',chrom:id,start:0,sequence,source:'SIMULATED'}})});db.set('A',make('A'));db.set('B',make('B','GGGG'));
@@ -32,7 +33,7 @@ function fixture(){
  env.accept=w=>{calls.push(['accept',w.id]);if(env.workRef.current.id!==w.id){env.loadGeneration.current++;session.observeOwner(modalOwnerKey(env.user.id,w.id));}env.work=env.workRef.current=w;};
  for(const name of ['setHistoryIndex','setPlaying','setActiveAnalysis','setNotice','setWorkspaces','activatePanel','finishNavigation','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.verifyProjectArchive=async archive=>{calls.push(['verify',clone(archive)]);await env.verifyGate?.();};env.editDNA=async()=>{};
- const handlers=Function('env',`with(env){${bodies};return {newDocument,importData,copyDocument,publishSimulation,openSequenceProposal,applySequenceProposal,captureDocumentIntent,documentInputIntent};}`)(env);
+ env.readNewSequencePreview=()=>env.newSequencePreview;const handlers=Function('env',`with(env){${bodies};return {newDocument,importData,copyDocument,publishSimulation,openSequenceProposal,applySequenceProposal,captureDocumentIntent,documentInputIntent};}`)(env);
  function hold(predicate){let release,held=false;const gate=new Promise(resolve=>{release=resolve;});env.gate=(...args)=>{if(!held&&predicate(...args)){held=true;return gate;}};return {release,ready:()=>held};}
  function chooseB(){env.loadGeneration.current++;env.work=env.workRef.current=db.get('B');session.observeOwner(modalOwnerKey('u','B'));}
  return {env,calls,requests,db,handlers,hold,chooseB};

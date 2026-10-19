@@ -148,6 +148,7 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
   const project=state.genome==='custom';
   if(project&&!state.sequence.length)return <group><Html center>Empty working construct · add DNA before highlighting bases</Html></group>;
   const size = project?state.sequence.length:chromosomes.find(c => c.name === state.chrom)?.size || Math.max(state.start + state.sequence.length, 1);
+  const origin=project?state.start:0;
   const locus = project?size/2:state.sequence.length ? state.start + state.sequence.length / 2 : view.center;
   const marker = THREE.MathUtils.clamp(locus / size, 0, 1) * 22 - 11;
   const overview=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom?chromosomeOverview:null;
@@ -158,7 +159,7 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
       const local=event.object.worldToLocal(event.point.clone());
       const center=(project?state.start:0)+THREE.MathUtils.clamp((local.y+11)/22,0,1)*size;
       if(event.ctrlKey)onNavigate?.(Math.round(center),Math.min(size,100000));
-      else onSelect?.({kind:"Chromosome region",name:state.chrom,start:Math.floor(center),end:Math.min((project?state.start:0)+size,Math.floor(center)+1)},{world:event.point.toArray()});
+      else {const base=Math.max(origin,Math.min(origin+size-1,Math.floor(center)));onSelect?.({kind:"Chromosome region",name:state.chrom,start:base,end:base+1},{world:event.point.toArray()});}
     }} onPointerOver={() => onHover({ kind: "Chromosome", name: state.chrom, start: project?state.start:0, end: (project?state.start:0)+size,
       description: project?`${size.toLocaleString()} base pairs · Working construct [${state.start}, ${state.start+size}) · local project extent, not a reference chromosome or measured folding.`:`${size.toLocaleString()} base pairs. Schematic coordinate overview, not measured chromosome conformation. Ctrl-click to explore a region.` })}
       onPointerOut={() => onHover(null)}>
@@ -182,13 +183,13 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
     <Html position={[0, 2, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#d7ece4" }}>
       <strong>{state.chrom}</strong> · {(size / 1e6).toFixed(2)} Mb
     </Html>
-    <Html position={[-11, -1.6, 0]} center style={{ pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>0</Html>
-    <Html position={[11, -1.6, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>{size.toLocaleString()} bp</Html>
+    <Html position={[-11, -1.6, 0]} center style={{ pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>{origin.toLocaleString()}</Html>
+    <Html position={[11, -1.6, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>{(origin+size).toLocaleString()} bp{project?' · working coordinates':''}</Html>
     {Array.from({length:9},(_,index)=>{
       const fraction=(index+1)/10,x=fraction*22-11;
       return <group key={index} position={[x,0,0]}>
         <Line points={[[0,-.7,.1],[0,-1,.1]]} color="#667782" lineWidth={1}/>
-        <Html position={[0,-1.6,0]} center style={{pointerEvents:"none",color:"#87959f",fontSize:10,whiteSpace:"nowrap"}}>{(size*fraction/1e6).toFixed(1)} Mb</Html>
+        <Html position={[0,-1.6,0]} center style={{pointerEvents:"none",color:"#87959f",fontSize:10,whiteSpace:"nowrap"}}>{project?Math.round(origin+size*fraction).toLocaleString():(size*fraction/1e6).toFixed(1)}{project?' bp':' Mb'}</Html>
       </group>;
     })}
     <Html position={[0, -3, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>
