@@ -1,0 +1,39 @@
+STARTUP REMOTE RECOVERY: SOURCE-AUTHORED, UNVERIFIED
+
+Root approved this bounded application refactor while immutable browser census
+owns the runtime lane. No tests, builds, servers, network or scientific jobs ran.
+
+Files: server/recover-remote-submissions.js, server/index.js (one import and exact
+startup-block replacement), tests/recover-remote-submissions.test.js (five cases).
+Previously dirty scientific supervisor files and user PNGs remain separate.
+
+Rationale: startup recovery is one cohesive safety operation, not a display/file
+size concern. Its previous location required importing the server entrypoint to
+test actual restart transitions, which also constructs listeners and services.
+Explicit injection now allows actual reconciliation tests without startup side
+effects. The service owns no parallel state/cache/queue and performs no dispatch.
+
+Preserved: init completes first; canonical db/job objects mutate in the same
+order; identical statuses/messages/timestamps/request identities; same observer
+arguments/order; one insertion-ordered deduplicated workspace scope save; no save
+when unchanged; observer/save errors propagate; HTTP/socket construction remains
+after awaited reconciliation. No added retries or weakened restart uncertainty.
+
+Authored coverage: all three interrupted job families, untouched statuses/missing
+families, canonical identities and observer ordering, one scope save, held save
+await/rejection with finite harness cleanup, observer fail-fast, startup ordering.
+Required root command: node --test tests/recover-remote-submissions.test.js
+Then full Node/build and appropriate restart/native acceptance on new source.
+These checks have NOT run for this change.
+
+Broader assessment: original full-refactor stages already have domain presenters,
+canonical controller factories/lifecycle hooks, renderer families and server route
+installers. Retained App/GenomeScene/server assemblies intentionally own ordering,
+contexts, canonical refs/resources and boot orchestration. Rewriting these merely
+to reduce line counts would add ownership risk, not complete a missing requirement.
+This bounded seam improves isolated lifecycle verification; it is not evidence
+that the whole application is comprehensively verified or bug-free. Remaining
+acceptance includes current-source integrated Node/build, all native suite results
+and trace integrity, hardware/resource and scientific-data authority gates. More
+architecture work should follow concrete coupling/defect evidence, not arbitrary
+new extraction quotas. No claim of full user-goal completion is made here.
