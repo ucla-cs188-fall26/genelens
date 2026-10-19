@@ -1,0 +1,49 @@
+Chromosome metadata native ownership — TWO AUTHORED UNRUN CASES
+
+NEW e2e/v4-chromosome-metadata-ownership.spec.js only, two layouts.
+No execution/discovery/build/network/commit by author. No frozen capture edits.
+Source selectors follow coordinated App status contract: role=status named
+Chromosome metadata, Loading/Unavailable for assembly, Retry chromosome
+metadata pending-disabled. Agent final production freeze must be crosschecked.
+
+Real guest + actual custom SIMULATED working DNA/annotation. Native supported
+Select organism hg38 then hg19 routes browse reference without replacing A.
+Metadata is an explicit deterministic partial provider fixture (old chr1,
+new chr2); region DNA is SIMULATED unknown N and never an editable load.
+Overview adapters explicitly disclaim biological coverage. No remote compute.
+
+Old actual atlas label is observed before switch. Held new-assembly metadata
+must show pending and no old/new rods; native Ctrl+wheel at former label point
+cannot browse old chr1 under new assembly. Initial request then fails with
+visible reason; Retry is explicit GET-only and does not POST. Current metadata
+then produces chr2 label/243.2Mb, Ctrl-click browses actual hg19chr2. Working A
+DNA/annotations and all scientific mutation events remain unchanged. Existing
+default per-case deadlines, ordinary clicks, no direct hook/scene injection,
+forced clicks or new product functionality. Held gate releases in finally;
+screenshots use testInfo.outputPath, fixture scope attached.
+
+Scope limits: proves observable metadata controls / absent DOM atlas labels and
+native interaction outcome for deterministic adapter, not all GPU pixels or
+retained JS callback invocation, live UCSC availability, scientific validity,
+physical touch or hardware performance. No claim new source/native acceptance.
+
+Suggested root run after current source/build/discovery approval (NOT RUN):
+npx playwright test e2e/v4-chromosome-metadata-ownership.spec.js --workers=1
+
+Root source correction (UNRUN): broad chr2 Ctrl-click intentionally saves browse
+metadata/full chromosome view, not necessarily a DNA fetch. Native assertion now
+requires exact hg19/chr2 [0,243199373), center121599686.5, span243199373 and
+Chromosome LOD; it does not demand a chr2 base request. Every actual region
+request must remain valid and <=100000 bases. Fixture rejects oversized/invalid
+requests with422 rather than returning a long extent with truncated N bytes;
+valid response sequence length is exactly end-start. No lazy-loading weakening
+or mutation guard removal; current assembly/contig and workingA checks retained.
+
+Default-contig source correction (UNRUN): hg19 legitimately defaults to chr1,
+so initial hg19chr1 region requests are not evidence of stale hg38 navigation.
+After assembly choice and ordinary Genome view ACK/save completion, capture
+canonical browseLocation/revision. Native wheel at former old-control point
+must preserve that exact location and emit no subsequent browse event; normal
+view zoom events are allowed. Check after held metadata failure and actual UI
+save completion. No arbitrary sleep or assertion against legitimate startup
+browse, and no inference that initial chr1 implies use of the old assembly size.

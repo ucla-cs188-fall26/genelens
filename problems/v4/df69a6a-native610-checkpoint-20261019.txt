@@ -137,3 +137,18 @@ source repair in progress centralizes matching metadata, committed descriptor
 scope and visible pending/failed GET-only retry. Existing noncore/custom intent
 must remain valid. Native held-metadata cases are being authored separately,
 outside frozen610; neither source nor authored tests establish native acceptance.
+
+Original93926 later terminals: partition16 exit0; partition17:24PASS0FAIL2.0min
+exit0; partition18:24PASS0FAIL1.9min exit0; partition19:24PASS0FAIL50.8s exit0.
+First19 aggregate429PASS1FAIL. Partition20 launched pid19132,24cases/9files,
+samehandle confirmed live. Final8 partitions/cleanup/integrity remain pending.
+
+Successor bd3fbbc assembly metadata production/source tests root-read+committed,
+including exact assembly/descriptor token, layout-commit scope publication,
+tracked metadata request token/epoch, GET-only retry, full reference catalog,
+no invented fallback chromosome length and unknown-size footer refusal. Ten
+new Node cases authored, UNRUN. Native2 source-read then corrected for legitimate
+hg19 default chr1 and broad metadata-only navigation: preserve actual baseline
+browse location across stale-point wheel, then exact current chr2 bounds; do not
+forbid legitimate startup fetches or demand DNA retrieval at chromosome zoom.
+These native2 remain UNRUN and outside current610. No original result altered.

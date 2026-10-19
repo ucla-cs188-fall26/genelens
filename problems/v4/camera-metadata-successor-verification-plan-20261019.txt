@@ -11,8 +11,9 @@ metadata owner, inspect every final diff, discover exact test files and use
 fresh bounded D-drive report/temp paths. No parallel runtime/scientific probes.
 Preserve four unrelated screenshots, transition checkpoint and unknown files.
 
-Focused source-reviewed commands (new assembly files still to be discovered):
+Focused source-reviewed commands (actual results still required):
 node --test tests/workspace-model-events.test.js tests/workspace-ack-prefix.test.js tests/model-routes-boundary.test.js tests/research-routes-boundary.test.js tests/workspace-view-commands.test.js tests/reference-viewport-hook.test.js
+node --test tests/chromosome-metadata-ownership.test.js tests/reference-viewport-hook.test.js tests/scene-chromosome-boundary.test.js tests/custom-chromosome-layout.test.js tests/workspace-sidebar-header-boundaries.test.js tests/workspace-viewport-chrome-boundaries.test.js
 .venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-project-technical-targets.py
 .venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-join-technical-source-lines.py
 
@@ -28,7 +29,8 @@ e2e/v4-inline-preparation-original-operation.spec.js
 e2e/v4-original-operation-recovery-inventory.spec.js
 e2e/v4-numeric-preparation-recovery.spec.js
 e2e/v4-tutorial-original-recovery.spec.js
-These contain prospective17 cases; actual discovery, identities and execution
+e2e/v4-chromosome-metadata-ownership.spec.js
+These contain prospective19 cases; actual discovery, identities and execution
 must be checked rather than inferred from authored loops. Preserve original
 retry0/deadlines/default ACK/diagnostics settings and functional/integrity split.
 
