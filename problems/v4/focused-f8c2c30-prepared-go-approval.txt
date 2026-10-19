@@ -1,0 +1,32 @@
+Root focused capture approval, 2026-10-19
+
+Preparation session81607 TERMINAL1, not a clean preparation success. It emitted
+PREPARED ONLY full538/128 selected16 committedPaths1558 compiledPaths17, then
+cleanup reporting threw a Windows PowerShell warning-host console/pipe error.
+The underlying cleanup exception was not retained by the original catch. No
+server/browser ran. Preserve this original attempt; do not rerun preparation.
+
+Root independently checked no3114 listener and no matching capture process
+except its own read-only inspection shell. No broad process kill performed.
+Root then independently rehashed ALL1558 snapshot source files and ALL17 dist
+files against plan rawSHA/bytes, and both discovery manifest hashes: PASS.
+Selected16 unique IDs and counts4/4/2/4/2 verified; settings inspected unchanged.
+Plan SHA256 2fdb1e89ead08a2454976ffcf6f2c0451b017c8f86b96e3d9765c4acd2d9d914.
+One initial stdin-less Node audit invocation failed parsing PowerShell-mangled
+quotes before any file access; corrected stdin audit TERMINAL0 independently
+verified the retained files. Neither was a browser attempt.
+
+Launcher catch now retains original cleanup exception/position/stack in
+cleanup-error.json before stderr reporting, avoiding warning-host masking.
+Root reviewed this narrow reporting patch; no test assertions, deadlines,
+workload, process ownership proof or result thresholds changed.
+
+Approve ONE Prepared browser execution using same runtime/assets/capture and
+unchanged plan after this approval commit. Revalidation remains mandatory.
+Runtime f8c2c3022365b097a4739b089e7692cdf4aabc77
+Index index-ClRuUBLX.js; scene GenomeScene-BRnWurHD.js;
+worker import-worker-CXdI3Ih_.js; capture focused-ClRuUBLX-f8c2c30-v1.
+No auto retry, no preparation overwrite. Failed cleanup makes overall capture
+uncertified even if individual cases pass. Root must inspect terminal report,
+ownership observations, cleanup errors and original trace CRCs separately.
+Only after LAUNCH may agents edit production; frozen snapshot remains immutable.

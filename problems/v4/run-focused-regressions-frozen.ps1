@@ -244,7 +244,14 @@ try{
   if($Prepared){
    @{samples=$ownershipSamples;tracked=@($ownedProcesses.Values);remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $capture 'owned-process-observations.json') -Encoding UTF8
   }
- }catch{$result=1;Write-Warning 'Owned cleanup could not be fully proven. No broad process kill will be attempted.'}
+ }catch{
+  $result=1
+  # Retain the original cleanup exception before reporting it. Windows
+  # PowerShell's warning host can itself throw when the output pipe closes.
+  $cleanupError=@{message=$_.Exception.ToString();position=$_.InvocationInfo.PositionMessage;stack=$_.ScriptStackTrace;noBroadKill=$true}
+  $cleanupError|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $capture 'cleanup-error.json') -Encoding UTF8
+  [Console]::Error.WriteLine('Owned cleanup could not be fully proven; see cleanup-error.json. No broad process kill will be attempted.')
+ }
  finally{
   if($browser){$browser.Dispose()}
   Pop-Location;foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}
