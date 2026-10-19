@@ -36,3 +36,12 @@ Root separately issued Prepared original single-attempt GO using same plan and
 archived launcher. Session27717 is live in frozen source verification before
 browser launch. No restart/retry/repartition or source weakening. Existing runtime
 edits held until execution-started marker after final root-source check.
+
+Execution confirmed from original launcher27717 and actual marker:
+2026-10-19T16:34:37.4067817Z, same runtime/plan, singleOriginalAttempttrue,
+all27partitions intended. Partition1 launched/live pid20588,22cases5files.
+No outcome claimed yet. Source authoring released only after final root-source
+check and marker: agents now implement later sketch-preparation/AUT24 recovery
+against agreed shared field-store/journal protocol. These future source changes
+are not covered by this immutable current browser run and remain separately
+unverified. No package/dependency/dist/capture mutation authorized to agents.
