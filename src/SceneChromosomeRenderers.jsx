@@ -55,7 +55,9 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
           radius = Math.min(.24,height/2),
           selected = c.name === state.chrom;
         const origin=state.genome==='custom'?state.start:0;
-        const choose=event=>{event.stopPropagation();onHover(null);if(event.ctrlKey)onChromosome(c);else onSelect?.({kind:"Chromosome",name:c.name,genome:state.genome,chrom:c.name,start:origin,end:origin+c.size,...(state.genome==='custom'?{description:'Working construct · local project extent, not a reference chromosome'}:{})},{world:event.point?.toArray()||[x,y-2.05,0]});};
+        const geneStatus=atlasGenes[c.name]?.status==='ready'?`${atlasGenes[c.name].overview.truncated?'Partial · ':''}${atlasGenes[c.name].overview.genes.length} gene regions`:atlasGenes[c.name]?.status==='unavailable'?'Genes unavailable':state.genome==='custom'?'No reference genes':'Loading genes';
+        const labelDescription=`${c.size.toLocaleString()} base pairs · ${geneStatus}`;
+        const choose=event=>{event.stopPropagation();onHover(null);if(event.ctrlKey)onChromosome(c);else onSelect?.({kind:"Chromosome",name:c.name,genome:state.genome,chrom:c.name,start:origin,end:origin+c.size,description:state.genome==='custom'?`Working construct · local project extent, not a reference chromosome · ${labelDescription}`:`${state.genome} · ${labelDescription} · Length-scaled schematic, not measured folding.`},{world:event.point?.toArray()||[x,y-2.05,0]});};
         return (
           <group
             key={c.name}
@@ -91,8 +93,8 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
             </mesh>
             <ReferenceHighlightMarks workspaceId={workspaceId} state={state} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,.85]} onSelect={onSelect} onFocusRecord={onFocusRecord}/>
             {interactionMode==="highlight"&&c.size>0&&<ReferenceHighlightSurface state={state} workspaceId={workspaceId} genome={state.genome} metadataAssembly={highlightChromosomeAssembly} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,1]} onReferenceHighlight={onReferenceHighlight}/>}
-            <Html position={[0, -2.05, 0]} center style={{ color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center", whiteSpace:"nowrap" }}>
-              <button aria-label={`Select ${c.name}`} title="Click to inspect; Ctrl-click or scroll in to open chromosome" onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer",padding:"3px 7px"}}><strong>{c.name.replace("chr", "")}</strong><br/><span style={{fontSize:12,opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><br/><span style={{fontSize:10,opacity:.8}}>{atlasGenes[c.name]?.status==='ready'?`${atlasGenes[c.name].overview.truncated?'Partial · ':''}${atlasGenes[c.name].overview.genes.length} gene regions`:atlasGenes[c.name]?.status==='unavailable'?'Genes unavailable':state.genome==='custom'?'No reference genes':'Loading genes'}</span></button>
+            <Html position={[0, -2.05, 0]} center style={{ color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center" }}>
+              <button className="atlas-chromosome-label" aria-label={`Select ${c.name}`} aria-description={labelDescription} title={`${labelDescription}. Click to inspect; Ctrl-click or scroll in to open chromosome`} onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer"}}><strong>{c.name.replace("chr", "")}</strong><span className="atlas-chromosome-size" style={{opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><span className="atlas-chromosome-status" style={{fontSize:10,opacity:.8}}>{geneStatus}</span></button>
             </Html>
           </group>
         );

@@ -1,0 +1,53 @@
+Atlas chromosome labels — SOURCE REPAIR / ALL NEW CASES UNRUN
+2026-10-19. Grounded AUT07/LAY07/readable density requirement, no science change.
+
+Observed frozen screenshot:
+D:/BioLens-Verification-Archive/captures/full-c275bf4-v1/partition02/attempt1/
+chromosome-popup-atlas-cli-ed58f-some-including-label-clicks/chromosome-popup.png
+The chromosome identifier/size/gene status run in one row and overlap neighboring
+labels. Current renderer intended BR-separated rows inside a button; inherited
+styles.css button display:inline-flex has row direction, so BR did not create
+the intended three-line layout. This screenshot is not a runtime test failure
+of the proposed successor. Root independently viewed it and approved bounded fix.
+
+Changed SceneChromosomeRenderers.jsx label only: explicit scoped class, same
+Select chrN accessible name/choose/Ctrl-click/wheel source callbacks, full size
+and existing gene-status meaning in additive aria-description/title. Ordinary
+inspection now includes those same exact details in visible record.description,
+including preserved custom working-extent qualification. No assembly/metadata/
+provider/annotation authority changed. src/v4.css scoped column/width contract
+fixes inheritance, without shrinking fonts. At <=600px identifiers are compact;
+full size/status remain touch-readable through ordinary visible inspect card,
+not tooltip/aria alone. Wider labels show all rows with wrapping, no truncation.
+
+Authored tests (UNRUN): one additional actual presenter/source contract in
+tests/scene-chromosome-boundary.test.js preserves ordinary vs explicit navigation
+and exact custom coordinates/full descriptions. Six native cases appended to
+e2e/chromosome-popup.spec.js reuse existing disclosed simulated reference fixture,
+two layouts x1440/760/390 widths. They check actual all24 bounding rectangles
+pairwise disjoint, column style, full accessible description, native center
+elementFromPoint ownership and unforced ordinary inspect with visible fullsize/
+status; working chromosome/span unchanged. Screenshots use testInfo.outputPath.
+No forced click, removed old assertion, timeout increase or result injection.
+No native execution/physical touch/screenreader/participant proof performed.
+Root should execute focused boundary suite then original+new native scope in a
+fresh frozen successor; c275 snapshot remains immutable and cannot certify this.
+
+Separate NEXT CANDIDATE, NOT FIXED HERE:
+partition02/attempt1/genomic-context-reference--a0d54-ithout-opening-the-2D-graph/
+blender-chromosome-context.png shows first-use hints covering lower HBB record
+card controls. Current scene-popup.js obstacle selector omits .first-use-hints;
+App first-use hint is separately positioned bottom-left. Peer confirmed this
+was not covered by his card gesture ownership repair. Root review/authorization
+needed before adding obstacle treatment; no production change for this candidate
+is mixed into label repair. Existing metadata/dock overlaps already have separate
+successor fixes and are not reported here as unfixed. Full v4/hardware/human/
+science/license gates remain OPEN; no arbitrary new spec version authored.
+
+Root final source integration review: inspected renderer/CSS diffs, presenter
+test and all six native test source cases. Native cases entered e90bd2a with
+the shared popup test file during concurrent source authoring; root inspected
+them after that commit and before this production integration. They remain
+UNRUN and cannot prove label behavior. First-use help omission has separately
+been source repaired in e90bd2a, not by this label change. Original visual
+evidence remains preserved. No whole-v4/physical usability claim.

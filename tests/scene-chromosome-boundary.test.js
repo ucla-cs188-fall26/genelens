@@ -16,6 +16,17 @@ const {code}=await transform(presenterSource,{loader:'jsx',format:'esm'}),{Chrom
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 const state=()=>({genome:'hg38',chrom:'chr2',start:100,sequence:'ACGT',annotations:[]});
 
+test('atlas label owns bounded column presentation and ordinary inspect exposes full size and current gene status',async()=>{
+ const selected=[],opened=[],current=state(),tree=Chromosomes({state:current,chromosomes:[{name:'chr2',size:243199373}],workingGeneOverview:{genes:[{name:'observed'}],truncated:true},onHover(){},onSelect:record=>selected.push(record),onChromosome:record=>opened.push(record)}),button=nodes(tree).find(node=>node.type==='button'&&node.props['aria-label']==='Select chr2');
+ assert.equal(button.props.className,'atlas-chromosome-label');assert.equal(nodes(button).some(node=>node.type==='br'),false);
+ assert.equal(button.props['aria-description'],'243,199,373 base pairs · Partial · 1 gene regions');
+ assert.equal(nodes(button).find(node=>node.props.className==='atlas-chromosome-status').props.children,'Partial · 1 gene regions');
+ button.props.onClick({stopPropagation(){},ctrlKey:false});assert.equal(opened.length,0);assert.match(selected[0].description,/243,199,373 base pairs · Partial · 1 gene regions/);assert.equal(selected[0].chrom,'chr2');
+ button.props.onClick({stopPropagation(){},ctrlKey:true});assert.equal(opened[0].name,'chr2');
+ const css=await readFile(new URL('../src/v4.css',import.meta.url),'utf8');assert.match(css,/button\.atlas-chromosome-label\s*\{[^}]*flex-direction:column[^}]*width:clamp\(/);assert.match(css,/@media\(max-width:600px\)\s*\{\s*\.atlas-chromosome-label[^}]*display:none/);
+ const custom={genome:'custom',chrom:'local',start:1000,sequence:'ACGT',annotations:[]},picked=[],customTree=Chromosomes({state:custom,chromosomes:[],onHover(){},onSelect:record=>picked.push(record)}),customButton=nodes(customTree).find(node=>node.type==='button'&&node.props['aria-label']==='Select local');customButton.props.onClick({stopPropagation(){},ctrlKey:false});assert.match(picked[0].description,/Working construct · local project extent, not a reference chromosome/);assert.match(picked[0].description,/4 base pairs/);assert.deepEqual([picked[0].start,picked[0].end],[1000,1004]);
+});
+
 test('passive highlight descriptors require actual matching assembly metadata and never synthesize reference extent',()=>{
  const current=state(),props={state:current,chromosomes:[{name:'chr2',size:2000}],workspaceId:'w',interactionMode:'highlight',view:{center:102},highlightChromosomeAssembly:'hg19'},tree=ChromosomeOverview(props);assert.equal(nodes(tree).some(n=>n.type==='mesh'),false);assert.ok(nodes(tree).some(n=>n.type==='span'&&String(n.props.children).includes('Chromosome metadata unavailable')));
  const known=nodes(ChromosomeOverview({...props,highlightChromosomeAssembly:'hg38'})).find(n=>typeof n.type==='function'&&n.type.name==='ReferenceHighlightSurface'),descriptor=nodes(known.type(known.props)).find(n=>n.type==='mesh').props.userData.highlightSurface;assert.equal(descriptor.context.genome,'hg38');assert.equal(descriptor.size,2000);

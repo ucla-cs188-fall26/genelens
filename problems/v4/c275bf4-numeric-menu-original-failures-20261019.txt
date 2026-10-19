@@ -1,0 +1,18 @@
+Original c275 partition20:18PASS4FAIL1.2min, no retries. Root inspected exact
+original browser stdout and current fixture/menu composition. Four failures are
+strict menu-locator ambiguities, not evidence that numeric recovery succeeded
+or failed its later data-integrity assertions. Original evidence stays unchanged.
+
+Both layouts unknown-local-discard case line46 fails setup helper menu() line16
+when reopening Locus sketch at line54 after actual committed annotation. Two
+semantic buttons match globally: Annotate-menu command and rendered annotation
+label Locus sketch. Both layouts raw-preparation/rebind case line59 fails menu()
+at line61 Pin between bases: menu command and viewport toolbar both match.
+
+StudioChrome.StudioMenu provides existing role=group aria-label='Annotate menu'
+(also File/Edit/etc). Successor fixture now scopes requested command to that
+exact group after opening the exact summary. No first()/forced click/removed
+assertion/extra wait/deadline change. Same command and original later recovery/
+raw-draft/rebind assertions remain. Source-only; corrected cases UNRUN. Do not
+relabel original failures or infer at-most-once/resume correctness beyond reached
+assertions. Existing source c275 and full-run final audit remain separate.

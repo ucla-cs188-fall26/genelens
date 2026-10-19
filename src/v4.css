@@ -1,4 +1,9 @@
 .layout-switch { display:inline-flex; flex-shrink:0; gap:2px; padding:2px; border:1px solid var(--border); border-radius:5px; }
+.studio-app button.atlas-chromosome-label { display:inline-flex; flex-direction:column; gap:0; box-sizing:border-box; width:clamp(20px,calc((100vw - 120px)/10),96px); min-width:0; padding:3px 2px; white-space:normal; line-height:1.25; }
+.atlas-chromosome-label > :is(strong,span) { max-width:100%; overflow-wrap:anywhere; }
+@media(max-width:600px) {
+ .atlas-chromosome-label > :is(.atlas-chromosome-size,.atlas-chromosome-status) { display:none; }
+}
 .studio-app .window-resize { position:sticky; top:0; display:block; margin-left:auto; width:44px; min-height:44px; padding:2px; z-index:2; cursor:nwse-resize; touch-action:none; background:var(--panel,#303238); border:1px solid var(--border); }
 .studio-app .window-resize-left { margin-left:0; margin-right:auto; cursor:nesw-resize; }
 .studio-app .window-resize-top { cursor:nesw-resize; }
