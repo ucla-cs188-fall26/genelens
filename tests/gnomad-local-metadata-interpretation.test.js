@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {Readable} from 'node:stream';
 import {readFile} from 'node:fs/promises';
 import {parseGnomadNestedMetadataRow} from '../problems/v4/ancestry-mixture/parse-gnomad-nested-metadata.mjs';
-import {interpretMetadataRows,verifySourceBytes,validateInterpretationOutput,boundedBytes,boundedJson,OUTPUT_DIRECTORY,EXPECTED,LIMITS,INTERPRETATION_AUTHORITY,assertInterpretationAuthority,runApprovedInterpretation,stagePaths,validateStagePathRecords,ORIGINAL_HASHES,verifyOriginalTreeHashes,createRequestedReadBudget,readReservedFile} from '../problems/v4/ancestry-mixture/interpret-gnomad-local-metadata.mjs';
+import {interpretMetadataRows,verifySourceBytes,validateInterpretationOutput,boundedBytes,boundedJson,OUTPUT_DIRECTORY,EXPECTED,LIMITS,assertInterpretationAuthority,stagePaths,validateStagePathRecords,ORIGINAL_HASHES,verifyOriginalTreeHashes,createRequestedReadBudget,readReservedFile} from '../problems/v4/ancestry-mixture/interpret-gnomad-local-metadata.mjs';
 const header='s\thgdp_tgp_meta\trelatedness_inference\thigh_quality';
 const row=(id,project,population,quality,related)=>[id,JSON.stringify({project,population,genetic_region:null,hgdp_technical_meta:null}),JSON.stringify({related,related_samples:[]}),quality].join('\t');
 test('all exact source IDs and flags counted; all declared candidate rows retained including rejected source flags',()=>{
@@ -26,9 +26,17 @@ test('fixed source/parser pins and local output and byte bounds are explicit',as
   await assert.rejects(boundedBytes(Readable.from([Buffer.alloc(5)]),4),/bound/);assert.throws(()=>boundedJson({text:'x'.repeat(LIMITS.json)}),/2MiB/);
 });
 test('real null authority rejects the actual entrypoint before filesystem or worker preparation',async()=>{
-  assert.equal(INTERPRETATION_AUTHORITY,null);let touched=false;
-  assert.throws(()=>{assertInterpretationAuthority();touched=true;},/Approval None/);assert.equal(touched,false);
-  await assert.rejects(runApprovedInterpretation(OUTPUT_DIRECTORY),/Approval None/);
+  // Keep the denial fixture unapproved even after a future explicit root approval.
+  // Production supervisor/guard code is mounted unchanged; only its authority is
+  // replaced, so tests never invoke an approved real D: stage accidentally.
+  const source=await readFile(new URL('../problems/v4/ancestry-mixture/interpret-gnomad-local-metadata.mjs',import.meta.url),'utf8');
+  const declaration=/export const INTERPRETATION_AUTHORITY=[^\r\n]*;\r?\n/;
+  assert.match(source,declaration);
+  const fixture=source.replace(declaration,'export const INTERPRETATION_AUTHORITY=null;\n');
+  const unapproved=await import('data:text/javascript;base64,'+Buffer.from(fixture).toString('base64'));
+  assert.equal(unapproved.INTERPRETATION_AUTHORITY,null);let touched=false;
+  assert.throws(()=>{assertInterpretationAuthority(null);touched=true;},/Approval None/);assert.equal(touched,false);
+  await assert.rejects(unapproved.runApprovedInterpretation(OUTPUT_DIRECTORY),/Approval None/);
   assert.throws(()=>assertInterpretationAuthority({kind:'root-approved-local-metadata',output:OUTPUT_DIRECTORY,sourceSha256:'other'}),/Approval None/);
 });
 test('every original file and directory rejects reparse points before source reading',()=>{

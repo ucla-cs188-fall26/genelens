@@ -1,0 +1,10 @@
+Root made the interpretation authority-denial fixture independent of a future
+explicit root approval. It now loads production supervisor/guard source with
+only its authority constant replaced by null, then invokes the actual denial
+entrypoint. This prevents unit tests from accidentally reading real D: metadata
+if the deployed authority is later approved. The real production authority
+still remains null; no source-stage execution occurred.
+
+All six pure fixtures PASS195.0117ms. Runtime/parser/input pins and every source
+budget/eligibility rule remain unchanged. Source fixture rewriting is not an
+accepted metadata stage or a substitute for future actual execution evidence.

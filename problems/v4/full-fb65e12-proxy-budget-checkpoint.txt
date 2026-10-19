@@ -1,0 +1,22 @@
+Full frozen fb65e12 ongoing census: separate observed performance gate failure.
+Partition7 functional benchmark case completed all original100 operations, but
+its standalone DOM/RAF proxy budget is NOT green. Root independently executed
+check-local-feedback-budget.mjs against original part7-report.json, terminal1:
+Studio edit: fewer than95% RAF callback intervals are within33ms.
+
+Mode is original default legacy-full-snapshot ACK, forward, functional SwiftShader,
+Playwright traceON, eight diagnostic flagsOFF, fixture100kb/five declared motifs.
+The observation's instrumented=false flag describes its diagnostic toggles; it
+does not claim that Playwright tracing/RAF probes have zero overhead.
+Original20 Studio edits yield310 RAF intervals,294<=33ms, fraction
+0.9483870967741935. Do not round this up, drop slow intervals, prewarm, or replace
+it with an easier workload. Studio edit identity-matched ready-DOM p9545.39999997615814ms;
+Immersive p9536ms and RAF fraction0.9813084112149533 across321 intervals.
+All100 operations completed, but functional case PASS is NOT budget acceptance.
+
+These are DOM/RAF callbacks, not compositor-presented frames, native EventTiming
+visible acknowledgment or minimum-device certification. The older original40
+quiet native compact-ACK Studio56ms conservative52..60 failure remains separate.
+Different renderer, ACK mode, instrumentation and workloads are not conflated.
+This failure is retained alongside the two current retry-status fixture failures;
+the frozen whole536 census continues without retry or threshold changes.
