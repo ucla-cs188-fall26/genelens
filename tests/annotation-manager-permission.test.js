@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/WorkspaceTools.jsx',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('export function AnnotationManager('),source.indexOf('export function ImportPreview(')).replace('return <section className="annotation-manager"','capture(<section className="annotation-manager"').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
-const {code}=await transform(`import React,{useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields=()=>null;${body}`,{loader:'jsx',format:'esm'});
+const {code}=await transform(`import React,{useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields=()=>null;const AnchoredNoteEditor='test-anchored-note-editor';${body}`,{loader:'jsx',format:'esm'});
 const production=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 test('mounted read-only manager blocks all mutation callbacks while retaining inspection and deleted-target search',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -19,6 +19,9 @@ test('mounted read-only manager blocks all mutation callbacks while retaining in
   await act(async()=>root.render(React.createElement(production.AnnotationManager,{state:{annotations:[{id:'a',label:'Note',kind:'pin',start:0,end:0}],deletedAnnotations:[{id:'b',label:'Deleted',mappingStatus:'deleted-target'}],view:{}},range:{start:2,end:5},readOnly:true,onAction:(...args)=>calls.push(args),onFocus:(...args)=>focus.push(args),onEditNote:id=>notes.push(id),onError:error=>{throw error;}})));
   await act(async()=>all().find(node=>node.props?.type==='checkbox').props.onChange({target:{checked:true}}));
   assert.equal(all().filter(node=>node.type==='article').length,2);
+  const editors=all().filter(node=>node.type==='test-anchored-note-editor');
+  assert.equal(editors.length,2);
+  for(const editor of editors){assert.equal(editor.props.readOnly,true);assert.equal(editor.props.compact,true);}
   for(const node of all()){
    if(node.type==='button'&&node.props.title){await act(async()=>node.props.onClick({ctrlKey:false}));continue;}
    if(node.type==='button'){assert.equal(node.props.disabled,true);await act(async()=>node.props.onClick());}

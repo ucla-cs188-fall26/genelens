@@ -1,0 +1,22 @@
+Root review of controlled annotation rename repair
+
+Read complete existing AnchoredNoteEditor machinery, production diff, modified
+mounted/permission tests and both new browser cases. Compact manager fields
+reuse the SAME scoped record/baseline/conflict/retry/late-owner implementation;
+no parallel draft system. Root App integration supplies authenticated account/
+workspace; keyed rows prevent identity reuse. Long saved labels are preserved.
+Explicit conflict discard adopts current saved text without document mutation.
+
+Root independent focused run:20PASS/0FAIL,4666.5685ms. Covers compact clean remote
+sync/no untouched blur write, local conflict/discard, long text/late owner error,
+save failure/read-only stale callback/retry plus existing draft-recovery cases.
+Root strengthened parent manager test to assert both nested editors actually
+receive readOnly+compact, rather than silently losing that wiring check after
+the input moved into a child. Child guards remain exercised by mounted tests.
+
+New e2e/v4-annotation-rename-conflict.spec.js has two layout cases; current full
+discovery is expected to grow536->538, but actual IDs/counts must be checked.
+Those native DOM tests are source-only so far. They preserve original750ms
+autosave; slow external update can race and is not suppressed/timeout-expanded.
+Full suite/new matching build and focused browser verification remain required.
+No claim this new source is covered by old531/5 census or prior3f1460b build.

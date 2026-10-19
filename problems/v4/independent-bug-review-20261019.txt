@@ -57,4 +57,31 @@ Required focused checks:
 - Real browser DOM case is needed to prove uncontrolled-value regression; a
   JSX callback capture alone does not simulate input DOM value behavior.
 
-No production changes or commits were made by this reviewer.
+Scoped repair implemented after root assignment (not committed by reviewer):
+- AnnotationManager renders the existing AnchoredNoteEditor in compact mode,
+  sharing the exact same scoped recovery record, conflict and async machinery.
+- Root wires authenticated user/workspace identity in App; row editor keys
+  include user/workspace/id. Clean remote updates are controlled values.
+- Compact entry maxLength remains 200; existing long labels/drafts are not
+  truncated on mount. Original full-note editing remains available.
+- Conflict review now also offers explicit Discard local annotation draft;
+  it adopts current saved text without a scientific mutation and is guarded
+  against read-only and in-flight saves.
+- Four new mounted compact-mode cases cover clean sync/no blur write,
+  conflicting draft/discard, long text/late foreign-owner failure, and failed
+  save/retry/stale read-only callback protection.
+- Focused command: node --test tests/annotation-note-draft-mounted.test.js
+  tests/annotation-manager-permission.test.js
+  Result: 20 PASS, 0 FAIL, 0 SKIP, 1884.7607ms (latest run).
+- New browser source e2e/v4-annotation-rename-conflict.spec.js declares TWO
+  cases (Studio and Immersive): actual DOM remote clean update and untouched
+  blur, then conflicting local rename retained until explicit discard.
+  These browser cases have NOT been executed; no native DOM proof claimed.
+  They retain the original 750ms autosave deadline; a genuinely slow remote
+  command can make the race-sensitive conflict assertion fail, not skip.
+- Existing permission test harness now resolves the nested shared editor;
+  its prior direct parent-callback assertions remain, with actual editor
+  mutation guards exercised by the mounted editor tests.
+
+No browser, full suite, build, network, or scientific job was launched. No
+commits made by this reviewer; files frozen for root review.

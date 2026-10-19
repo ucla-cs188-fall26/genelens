@@ -19,7 +19,7 @@ async function mounted(run){
  let props={annotation:{id:'note',label:'Original',start:0,end:2},workspaceId:'A',userId:'u',onClose(){},onError(){},onSave:payload=>{calls.push(payload);return new Promise((resolve,reject)=>pending.push({resolve,reject}));}};
  const find=predicate=>{function visit(node){if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of [node.props?.children].flat(Infinity)){const found=visit(child);if(found)return found;}return null;}return visit(tree);};
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(editor.AnchoredNoteEditor,{...props,key:mount})));};
- const input=()=>find(node=>node.props?.['aria-label']==='Edit anchored annotation text');
+ const input=()=>find(node=>node.props?.['aria-label']===(props.compact?`Rename annotation ${props.annotation.id}`:'Edit anchored annotation text'));
  const type=async value=>act(async()=>input().props.onChange({target:{value}}));
  const blur=async()=>act(async()=>input().props.onBlur());
  const status=()=>find(node=>node.props?.role==='status').props.children;
@@ -28,6 +28,40 @@ async function mounted(run){
   await run({values,calls,pending,render,input,type,blur,status,find,deny:value=>{deny=value;},denyBackup:value=>{denyBackup=value;},remount:async()=>{mount++;await render({});}});
  }finally{await act(async()=>root.unmount());if(priorStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=priorStorage;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 }
+
+test('compact rename synchronizes untouched remote labels and never submits a focus-only blur',()=>mounted(async f=>{
+ await f.render({compact:true});assert.equal(f.input().props.value,'Original');
+ await f.render({annotation:{id:'note',label:'Remote label',start:0,end:2}});
+ assert.equal(f.input().props.value,'Remote label');await f.blur();assert.equal(f.calls.length,0);
+}));
+
+test('compact rename retains a conflicting local draft until explicit discard without a write',()=>mounted(async f=>{
+ await f.render({compact:true});await f.type('Local rename');
+ await f.render({annotation:{id:'note',label:'Remote label',start:0,end:2}});
+ assert.equal(f.input().props.value,'Local rename');await f.blur();assert.equal(f.calls.length,0);
+ const discard=f.find(node=>node.type==='button'&&node.props.children==='Discard local annotation draft');
+ await act(async()=>discard.props.onClick());assert.equal(f.input().props.value,'Remote label');await f.blur();assert.equal(f.calls.length,0);
+ await f.remount();assert.equal(f.input().props.value,'Remote label');
+}));
+
+test('compact rename preserves long annotation text and isolates rejected save from another owner',()=>mounted(async f=>{
+ const long='L'.repeat(450);await f.render({compact:true,annotation:{id:'note',label:long,start:0,end:2}});
+ assert.equal(f.input().props.value,long);await f.blur();assert.equal(f.calls.length,0);
+ await f.type('My rename');await f.blur();assert.equal(f.calls.length,1);
+ await f.render({workspaceId:'B',userId:'other',annotation:{id:'note',label:'Other owner',start:0,end:2}});
+ await act(async()=>f.pending[0].reject(Error('Old failure')));
+ assert.equal(f.input().props.value,'Other owner');assert.doesNotMatch(f.status(),/Sync failed/);
+ assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).text,'My rename');
+}));
+
+test('compact rename failed save retains text, blocks stale callbacks read-only, and permits deliberate retry',()=>mounted(async f=>{
+ await f.render({compact:true});await f.type('Retry me');await f.blur();
+ await act(async()=>f.pending[0].reject(Error('Offline')));assert.equal(f.input().props.value,'Retry me');assert.equal(f.status(),'Sync failed');
+ const retry=f.find(node=>node.type==='button'&&node.props.children==='Retry annotation save');
+ await f.render({readOnly:true});await act(async()=>retry.props.onClick());await f.blur();assert.equal(f.calls.length,1);
+ await f.render({readOnly:false});await act(async()=>f.find(node=>node.type==='button'&&node.props.children==='Retry annotation save').props.onClick());
+ assert.equal(f.calls.length,2);assert.equal(f.calls[1].label,'Retry me');await act(async()=>f.pending[1].resolve());
+}));
 
 test('actual annotation editor retains B when A acknowledges, deduplicates A blur, and restores B on immediate remount',()=>mounted(async f=>{
  await f.type('Draft A');await f.blur();await f.blur();assert.equal(f.calls.length,1,'Repeated blur shares the in-flight save');
