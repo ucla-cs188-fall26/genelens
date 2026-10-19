@@ -1,0 +1,32 @@
+Full browser censusv2: actual preparation90613 TERMINAL0, officialpreflight0 and
+independent READONLY preflight clear for exact596/147/27partitions/2114source/
+17dist. PlanSHA a99217cd1b7b3201b102b945dfdecdd088b8925555b678319f4559362855f86c.
+Root issued separate explicit PreparedGO using the verified archived v2 launcher,
+same runtime1e51e745995d75391253bbd696e34db0cc434875 and exact buildassets.
+Session2898 LIVE at checkpoint, still verifying closure before LAUNCH. Production
+source frozen until LAUNCH is observed. No browser/trace/functional acceptance
+inferred from preparation or root GO. Poll same2898, no restart or changed plan.
+
+Metadata stage, AFTER input-parser repair ffef190: root issued ONE explicit
+PrepareOnly under newownsupervisorSHA1f69af05b971eae42d712bb4ff3cfdb157c0ad56a6687a0eea564a6d3a7084d3.
+It TERMINAL1 in<1second with failure-record/cleanup uncertainty. Fixed outer
+D:/BioLens-Verification-Archive/technical-crosswalk-supervision-v1 contains ONLY
+prepare-stderr.log0B and snapshot.zip0B. No prepared-plan or FAILED marker exists;
+those absences are NOT success. Files retained, never deleted/reused/overwritten.
+Inner technical-crosswalk-acquisition-v1 remains ABSENT. No Node metadata caller,
+benign probe, network acquisition, source-row acceptance or model work occurred.
+Fresh root CIM query found no live process matching exact archive command or
+supervision-leaf commandline (apart from the query itself). That observation
+does not certify all possible short-lived descendants or physical IO cancellation.
+
+Source-only diagnosis found genuine masking paths, NOT proof of actual cause:
+Observe-Child unconditionally reads StartTime even when fast Git may have exited;
+failure JSON wraps Generic.List Attempts in @(...); outer catch replaces original
+error if marker construction/write fails. Missing original diagnostic prevents
+distinguishing actual initial StartTime/CIM/other failure. Refactor agent is
+authorized source-only repair preserving original ErrorRecord/owned-stage facts,
+bounded output/attempt accounting and strict no-unproven-kill. Future fixed
+outer supervision-v2 is a separately prospective capture, not a retry/resume of
+v1. NO actual new metadata stage is approved by this diagnosis checkpoint.
+
+Full v4 and inherited scientific, human, hardware and native gates remain OPEN.
