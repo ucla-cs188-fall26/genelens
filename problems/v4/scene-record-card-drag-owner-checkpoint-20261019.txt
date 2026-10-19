@@ -1,0 +1,34 @@
+Scene record card drag ownership repair — SOURCE FROZEN, 2026-10-19
+
+Source cause: SceneRecordCard is reused for selected records. Its prior held drag
+contained only screen geometry/pointer ID; after selecting another record, the
+new render's pointer-up handler could send the old geometry through the new
+record's placement callback. Retained keyboard/reset callbacks were similarly
+unqualified. This is a source-proven presentation write bug, not DNA mutation.
+
+Production scope: src/SceneAnnotations.jsx; src/GenomeScene.jsx only forwards
+the existing canonical cardPlacementKey as placementOwner. No new placement
+store or biological/source projection algorithm. Layout-committed opaque owner
+captures primitive record/source/key/manual-placement identity. Callback
+function identity and picked world position are deliberately excluded: ordinary
+renders/camera changes retain a valid drag. Source/workspace/record/manual
+placement transitions and unmount retire capture and draft. An A-B-A transition
+cannot reauthorize retained A callbacks. Pointer mismatch does not cancel the
+owning pointer. Cancellation/capture loss/blur never save. Successful placement
+retains the existing optimistic draft until placement prop ACK, avoiding a snap
+back while the view update is delayed. Automatic placement is owner guarded.
+
+NEW tests/scene-record-card-drag-ownership.test.js: five actual mounted Fiber
+component cases, with only Html DOM portal and frame registration isolated.
+They execute actual pointer/keyboard/reset handlers, real layout effects and
+actual frame placement math; test same-owner callback rerender, exact normalized
+geometry/optimistic position, record replacement, workspace/source ABA, wrong
+pointer/cancel/capture loss/blur, positive fresh drag and retained unmount events.
+Finite 10s harness limits are deadlock safeguards, not product latency gates.
+
+Suggested root command:
+node --test tests/scene-record-card-drag-ownership.test.js tests/broad-highlight-record-card.test.js tests/scene-popup-projection-lifetime.test.js
+
+All five NEW cases UNRUN by author. No browser/native geometry or full acceptance
+claim. Root owns execution and commits. Original native failures/captures and
+unrelated dirty artifact PNGs remain untouched. No App or popup-projection edits.

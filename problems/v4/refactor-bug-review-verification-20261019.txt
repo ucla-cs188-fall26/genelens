@@ -47,3 +47,20 @@ node --test tests/http-request-policy.test.js tests/auth-routes-boundary.test.js
 Exit0:19 PASS/0 FAIL/cancel/skip/todo,94.4274ms. Five newly authored policy
 cases included. Integrated server/socket/native behavior remains unverified on
 this successor until full checks; preserved policy is not security certification.
+
+Popup drag ownership source reviewed by root and independent refactor reviewer.
+node --test tests/scene-record-card-drag-ownership.test.js tests/broad-highlight-record-card.test.js tests/scene-popup-projection-lifetime.test.js
+Exit0:13 PASS/0 FAIL/cancel/skip/todo,332.9919ms; includes five new mounted
+Fiber cases. Html portal/frame registration isolated, not physical native input.
+Full integrated npm.cmd test launched session41012, original report preserved at
+D:/BioLens-Verification-Archive/node/refactor-card-successor-full1/full.tap.txt.
+Final result must be recorded separately, not inferred from launch.
+
+Full1 terminal exit1:2044 PASS/1 FAIL,0cancel/skip/todo,27931.0628ms.
+Failure custom-chromosome-layout.test.js compiled callback fixture omitted new
+real ownsChromosomeDescriptor dependency on its reference branch. Root supplied
+actual imported predicate, exact descriptor member and committed assembly token;
+did not stub predicate/relax reference browse assertion or alter production.
+Focused custom-layout+metadata ownership exit0:12 PASS,118.6825ms.
+Full2 launched fresh session89101 and separate refactor-card-successor-full2
+report directory. Full1 failed evidence remains preserved.

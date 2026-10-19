@@ -1,0 +1,33 @@
+Root read-only graph marker review, 2026-10-19
+
+Manual metadata-only inspection, not candidate-entry execution or scientific GO.
+Ancestor Get-Item checks D:/, D:/BioLens-Verification-Archive and fixed graph
+capture found ordinary directories with no ReparsePoint attribute. Fixed files
+were ordinary/nonreparse, length<=1024 before content reads. Inventory exactly:
+completed.json413B; evidence-graph.json.gz694804B;
+failure-or-incomplete.json29B. No failed.json or other leaf observed.
+
+completed.json SHA256
+bdb2d69f93d5930356e2ffe509680b4688736ff1f1a54a50a18d329a19f3bfc5
+failure-or-incomplete.json SHA256
+7a4ec78ac2018be6186a802889c7bb79cda2e591c4532a70a7ac154ccdb85fe8
+
+Completed content:status complete,scientificAcceptance false,
+artifact evidence-graph.json.gz,encoding gzip,decodedEncoding ascii-json,
+decodedBytes7664562,decodedSha256
+83debec1dab5d41d291743e307c430525a83728bcbe3f09b9ebe96b980d0dcec,
+storedBytes694804,storedSha256
+948c03524abf9a844b62da69cedba7e7ef429ce5fea70ff3c8239936485a6db7.
+Incomplete marker is exactly status incomplete. This is the original append-only
+sentinel, not a new failure: source identifier-evidence-graph-v2.py writes it
+before graph creation and publishes completed.json afterward; only exceptions
+publish failed.json. Existing verify-local-identifier-graph.py explicitly expects
+all three files and checks the same sentinel/completed statuses. Neither source
+module was imported/executed during this review.
+
+This manual review did not reopen/hash/decode the graph or inspection payload,
+perform handle/path identity checks or prove input stability adversarially.
+Exact marker pins can enter a reviewed prospective authority; fresh bounded
+reader checks/source closure/input pins, exact field-pair authority, lower-only
+projection budget and standalone supervisor remain prerequisites. No default
+pairs, actual join, genotype intake, donor/rights/cohort/calibration acceptance.

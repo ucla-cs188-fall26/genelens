@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {transform} from 'esbuild';
+const require=createRequire(import.meta.url);
+let source=await readFile(new URL('../src/SceneAnnotations.jsx',import.meta.url),'utf8');
+source=source.replace("import Line from './StableLine.jsx';",'const Line=()=>null;')
+ .replace('import { useFrame, useThree } from "@react-three/fiber";','import {useThree} from "@react-three/fiber"; let frame; const useFrame=callback=>{frame=callback;}; export function drawCard(){frame();}')
+ .replace(/from "([^"\n]+)"|from '([^'\n]+)'/g,(_,a,b)=>{const name=a||b;return `from ${JSON.stringify(name.startsWith('.')?new URL('../src/'+name,import.meta.url).href:pathToFileURL(require.resolve(name)).href)}`;});
+const {code}=await transform(source,{loader:'jsx',format:'esm'});
+const {SceneRecordCard,drawCard}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+function nodes(node){if(Array.isArray(node))return node.flatMap(nodes);if(!node||typeof node!=='object')return [];return [node,...nodes(node.props?.children)];}
+async function fixture(){
+ const priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
+ globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const rect={left:0,top:0,right:1000,bottom:600,width:1000,height:600};
+ const scene={querySelectorAll:()=>[]},canvas={width:1000,height:600,getBoundingClientRect:()=>rect,closest:selector=>selector==='.scene'?scene:null,ownerDocument:{querySelector:()=>null}};
+ const root=createRoot(canvas),writes=[],capture=new Set();let tree,props;
+ const card={offsetWidth:288,offsetHeight:200,getBoundingClientRect:()=>({left:100,top:100,width:288,height:200,right:388,bottom:300}),style:{},dataset:{}};
+ const target={setPointerCapture:id=>capture.add(id),hasPointerCapture:id=>capture.has(id),releasePointerCapture:id=>capture.delete(id)};
+ function Html({children}){tree=children;return null;}
+ await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:1000,height:600,top:0,left:0},frameloop:'never',dpr:1});
+ const lookup=label=>nodes(tree).find(node=>node.props?.['aria-label']===label);
+ async function render(next={}){props={record:{id:'record',genome:'hg38',chrom:'chr1',start:100,end:120},placementOwner:'workspace-A:record',position:[0,0,0],...props,...next};const destination=props.placementOwner;await act(async()=>root.render(React.createElement(SceneRecordCard,{...props,Html,onPlacementChange:value=>writes.push({destination,value})})));nodes(tree).find(node=>node.type==='article').props.ref(card);}
+ const event=(id=1,x=100,y=100)=>({button:0,pointerId:id,clientX:x,clientY:y,currentTarget:target,stopPropagation(){},preventDefault(){}});
+ return {render,lookup,event,writes,capture,card,draw:drawCard,async close(){try{await act(async()=>root.unmount());}finally{if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}}};
+}
+test('same-owner drag survives callback rerender and keeps optimistic placement until prop ACK',{timeout:10000},async()=>{
+ const f=await fixture();try{
+  await f.render();let move=f.lookup('Move feature card');await act(async()=>{move.props.onPointerDown(f.event());move.props.onPointerMove(f.event(1,160,140));});
+  await f.render({record:{id:'record',genome:'hg38',chrom:'chr1',start:100,end:120,name:'same record'}});move=f.lookup('Move feature card');await act(async()=>move.props.onPointerUp(f.event(1,160,140)));
+  assert.equal(f.writes.length,1);assert.equal(f.writes[0].destination,'workspace-A:record');assert.deepEqual(f.writes[0].value,{x:100/640,y:100/320});f.draw();const optimistic=f.card.style.transform;assert.equal(optimistic,'translate(160px,140px)');
+  await f.render();f.draw();assert.equal(f.card.style.transform,optimistic);assert.equal(f.capture.size,0);
+ }finally{await f.close();}
+});
+test('record replacement retires held drag and retained callbacks cannot place new record',{timeout:10000},async()=>{
+ const f=await fixture();try{
+  await f.render({placement:{x:.2,y:.2}});const old=f.lookup('Move feature card'),reset=nodes(f.lookup('Anchored feature details')).find(node=>node.type==='button'&&node.props.children==='Automatic placement');
+  await act(async()=>{old.props.onPointerDown(f.event());old.props.onPointerMove(f.event(1,160,140));});
+  await f.render({record:{id:'B',genome:'hg38',chrom:'chr1',start:200,end:220},placementOwner:'workspace-A:B'});assert.equal(f.capture.size,0);
+  await act(async()=>{old.props.onPointerMove(f.event(1,200,200));old.props.onPointerUp(f.event());old.props.onKeyDown({...f.event(),key:'ArrowRight'});reset.props.onClick();f.lookup('Move feature card').props.onPointerUp(f.event());});assert.equal(f.writes.length,0);
+  const current=f.lookup('Move feature card');await act(async()=>{current.props.onPointerDown(f.event());current.props.onPointerMove(f.event(1,140,120));current.props.onPointerUp(f.event());});assert.equal(f.writes.length,1);assert.equal(f.writes[0].destination,'workspace-A:B');
+ }finally{await f.close();}
+});
+test('workspace and source ABA cannot reactivate retained placement handlers',{timeout:10000},async()=>{
+ const f=await fixture();try{
+  await f.render();const old=f.lookup('Move feature card');await act(async()=>old.props.onPointerDown(f.event()));
+  await f.render({placementOwner:'workspace-B:record'});await f.render({placementOwner:'workspace-A:record'});
+  await act(async()=>{old.props.onPointerDown(f.event());old.props.onPointerMove(f.event(1,180,150));old.props.onPointerUp(f.event());});assert.equal(f.writes.length,0);
+  const current=f.lookup('Move feature card');await act(async()=>current.props.onPointerDown(f.event()));await f.render({record:{id:'record',genome:'hg19',chrom:'chr1',start:100,end:120,sourceVersion:'replacement'}});
+  await act(async()=>{current.props.onPointerMove(f.event(1,180,150));current.props.onPointerUp(f.event());});assert.equal(f.writes.length,0);assert.equal(f.capture.size,0);
+ }finally{await f.close();}
+});
+test('wrong pointer does not steal drag; cancellation, capture loss and blur never save',{timeout:10000},async()=>{
+ const f=await fixture();try{
+  await f.render();const button=f.lookup('Move feature card');
+  for(const cancel of ['onPointerCancel','onLostPointerCapture','blur']){
+   await act(async()=>{button.props.onPointerDown(f.event());button.props.onPointerMove(f.event(1,160,140));button.props.onPointerCancel(f.event(2));});assert.equal(f.capture.has(1),true);
+   await act(async()=>{if(cancel==='blur')window.dispatchEvent(new Event('blur'));else button.props[cancel](f.event());button.props.onPointerUp(f.event());});assert.equal(f.capture.size,0);assert.equal(f.writes.length,0);
+  }
+  await act(async()=>{button.props.onPointerDown(f.event());button.props.onPointerMove(f.event(1,160,140));button.props.onPointerUp(f.event());});assert.equal(f.writes.length,1);
+ }finally{await f.close();}
+});
+test('unmounted card callbacks cannot publish placement',{timeout:10000},async()=>{
+ const f=await fixture();let closed=false;try{await f.render();const old=f.lookup('Move feature card');await act(async()=>{old.props.onPointerDown(f.event());old.props.onPointerMove(f.event(1,160,140));});await f.close();closed=true;old.props.onPointerUp(f.event());assert.equal(f.writes.length,0);assert.equal(f.capture.size,0);}finally{if(!closed)await f.close();}
+});

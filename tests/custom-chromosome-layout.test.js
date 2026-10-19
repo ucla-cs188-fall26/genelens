@@ -37,7 +37,8 @@ test('actual custom Ctrl/wheel callback frames canonical live/replay working sou
  await compile(expression,{...env,historyIndex:2,committedDraftAcceptance:{current:{historyIndex:2}}})({name:current.chrom,size:90000});assert.equal(calls[0][0],'replay');assert.equal(calls[0][1].center,110);assert.equal(calls[0][1].span,72);assert.equal(calls.some(call=>call[0]==='browse'),false);calls.length=0;
  await compile(expression,{...env,committedDraftAcceptance:{current:{historyIndex:2}}})({name:current.chrom,size:90000});assert.deepEqual(calls,[]);await compile(expression,env)({name:'different',size:20});assert.deepEqual(calls,[]);
  const retainedReplay={center:432,span:123,camera:{saved:true}},beforeReplay=JSON.stringify(retainedReplay);await compile(expression,{...env,historyIndex:1,committedDraftAcceptance:{current:{historyIndex:2}},setReplayView:updater=>{calls.push(['replay',updater(retainedReplay)]);}})({name:current.chrom,size:90000});assert.deepEqual(calls,[]);assert.equal(JSON.stringify(retainedReplay),beforeReplay);
- await compile(expression,{...env,state:{...current,genome:'hg38'}})({name:'chr2',size:1000});assert.deepEqual(calls,[['browse',{chrom:'chr2',start:0,end:1000}]]);
+ const descriptor={name:'chr2',size:1000},token={};
+ await compile(expression,{...env,state:{...current,genome:'hg38'},ownsChromosomeDescriptor,chromosomeMetadataToken:token,chromosomeMetadataScope:{current:{assembly:'hg38',records:[descriptor],token}}})(descriptor);assert.deepEqual(calls,[['browse',{chrom:'chr2',start:0,end:1000}]]);
 });
 
 test('actual horizontal overview callback frames replay locally and rejects stale historical owners',()=>{

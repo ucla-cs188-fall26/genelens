@@ -1,4 +1,4 @@
-import React, { useRef, useCallback, useLayoutEffect, useEffect } from "react";
+import React, { useRef, useCallback, useLayoutEffect, useEffect,useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import Line from './StableLine.jsx';
 import * as THREE from "three";
@@ -33,19 +33,23 @@ export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+
 }
 
 /** Screen-facing record; the tether starts at the record's picked world point. */
-export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel="",protectSequence=false,placement,onPlacementChange}){
+export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,onPin,pinned=false,cardIndex=0,candidates=[],onChoose,anchorAvailable=true,anchorLabel="",protectSequence=false,placementOwner,placement,onPlacementChange}){
   const {camera,size,invalidate,gl}=useThree(),card=useRef(),leader=useRef(),outside=useRef();
   const attachCard=useCallback(node=>{card.current=node;if(node)invalidate();},[invalidate]);
   useLayoutEffect(()=>{invalidate();},[invalidate,record,position?.[0],position?.[1],position?.[2],cardIndex,anchorAvailable]);
   const positionRef=useRef(new THREE.Vector3());
   const drag=useRef(null),draftPlacement=useRef(null);
-  useEffect(()=>{const cancel=()=>{drag.current=null;draftPlacement.current=null;invalidate();};window.addEventListener('blur',cancel);window.addEventListener('biolens-renderer-failed',cancel);return()=>{window.removeEventListener('blur',cancel);window.removeEventListener('biolens-renderer-failed',cancel);};},[invalidate]);
+  const reference=recordReferenceAnchor(record),identity=JSON.stringify([placementOwner??null,record?.id||record?.name||record?.kind,record?.track,record?.genome,record?.chrom,record?.start,record?.end,reference?.assembly,reference?.contig,reference?.start,reference?.end,reference?.sourceVersion,record?.sourceVersion??record?.provenance?.sourceVersion??null,placement?.x,placement?.y,!!onPlacementChange]);
+  const owner=useMemo(()=>({}),[identity]),committedOwner=useRef(null),owns=()=>committedOwner.current===owner;
+  const retire=()=>{const held=drag.current;drag.current=null;draftPlacement.current=null;if(held?.target?.hasPointerCapture(held.id))held.target.releasePointerCapture(held.id);};
+  useLayoutEffect(()=>{committedOwner.current=owner;return()=>{if(committedOwner.current===owner)committedOwner.current=null;retire();};},[owner]);
+  useEffect(()=>{const cancel=()=>{retire();invalidate();};window.addEventListener('blur',cancel);window.addEventListener('biolens-renderer-failed',cancel);return()=>{window.removeEventListener('blur',cancel);window.removeEventListener('biolens-renderer-failed',cancel);};},[invalidate]);
   useLayoutEffect(()=>{draftPlacement.current=null;invalidate();},[placement?.x,placement?.y,invalidate]);
-  function startDrag(event){if(event.button!==0||!onPlacementChange)return;event.stopPropagation();const rect=card.current.getBoundingClientRect(),bounds=scenePopupBounds(gl.domElement);drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left-bounds.rect.left,top:rect.top-bounds.rect.top};event.currentTarget.setPointerCapture(event.pointerId);}
-  function moveDrag(event){if(drag.current?.id!==event.pointerId)return;event.stopPropagation();const bounds=scenePopupBounds(gl.domElement);draftPlacement.current=normalizedCardPosition(drag.current.left+event.clientX-drag.current.x,drag.current.top+event.clientY-drag.current.y,bounds,card.current.offsetWidth,card.current.offsetHeight);invalidate();}
-  function endDrag(event,cancel=false){if(drag.current?.id!==event.pointerId)return;event.stopPropagation();drag.current=null;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);const next=draftPlacement.current;if(cancel)draftPlacement.current=null;else if(next)onPlacementChange?.(next);invalidate();}
+  function startDrag(event){if(!owns()||event.button!==0||!onPlacementChange)return;event.stopPropagation();const rect=card.current.getBoundingClientRect(),bounds=scenePopupBounds(gl.domElement);drag.current={owner,target:event.currentTarget,id:event.pointerId,x:event.clientX,y:event.clientY,left:rect.left-bounds.rect.left,top:rect.top-bounds.rect.top};event.currentTarget.setPointerCapture(event.pointerId);}
+  function moveDrag(event){if(!owns()||drag.current?.owner!==owner||drag.current?.id!==event.pointerId)return;event.stopPropagation();const bounds=scenePopupBounds(gl.domElement);draftPlacement.current=normalizedCardPosition(drag.current.left+event.clientX-drag.current.x,drag.current.top+event.clientY-drag.current.y,bounds,card.current.offsetWidth,card.current.offsetHeight);invalidate();}
+  function endDrag(event,cancel=false){if(!owns()||drag.current?.owner!==owner||drag.current?.id!==event.pointerId)return;event.stopPropagation();drag.current=null;const next=draftPlacement.current;if(cancel)draftPlacement.current=null;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);if(!cancel&&next)onPlacementChange?.(next);invalidate();}
   function nudgeCard(dx,dy){
-    if(!onPlacementChange||!card.current||drag.current)return;
+    if(!owns()||!onPlacementChange||!card.current||drag.current)return;
     const bounds=scenePopupBounds(gl.domElement),node=card.current,rect=node.getBoundingClientRect();
     const manual=draftPlacement.current||placement;
     const current=manual?placedCard(manual,bounds,node.offsetWidth,node.offsetHeight):{left:rect.left-bounds.rect.left,top:rect.top-bounds.rect.top};
@@ -53,6 +57,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     draftPlacement.current=next;onPlacementChange(next);invalidate();
   }
   function keyMoveCard(event){
+    if(!owns())return;
     const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
     if(!direction||event.ctrlKey||event.metaKey||event.altKey||event.nativeEvent?.isComposing)return;
     event.preventDefault();event.stopPropagation();const step=event.shiftKey?1:10;nudgeCard(direction[0]*step,direction[1]*step);
@@ -92,7 +97,7 @@ export function SceneRecordCard({record,position,Html,onClose,onFrame,onInspect,
     <svg width={size.width} height={size.height} style={{position:"absolute",inset:0,pointerEvents:"none"}}><line ref={leader} stroke="#edc16b" strokeWidth="1.5"/></svg>
     <article ref={attachCard} data-card-order={cardIndex} className="scene-record-card" aria-label={pinned?"Pinned comparison details":"Anchored feature details"} style={{position:"absolute",top:0,left:0,width:288,pointerEvents:"auto"}} onPointerDown={event=>event.stopPropagation()}>
       <header><strong>{record.name||record.kind||"Genomic record"}</strong><button aria-label="Close feature card" onClick={onClose}>×</button></header>
-      {onPlacementChange&&<div><button aria-label="Move feature card" title="Drag or use arrow keys to move; Shift moves one pixel. Position controls offer click alternatives." style={{touchAction:'none',cursor:'move'}} onKeyDown={keyMoveCard} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={event=>endDrag(event)} onPointerCancel={event=>endDrag(event,true)} onLostPointerCapture={event=>endDrag(event,true)}>Move card</button>{placement&&<button onClick={()=>onPlacementChange(null)}>Automatic placement</button>}
+      {onPlacementChange&&<div><button aria-label="Move feature card" title="Drag or use arrow keys to move; Shift moves one pixel. Position controls offer click alternatives." style={{touchAction:'none',cursor:'move'}} onKeyDown={keyMoveCard} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={event=>endDrag(event)} onPointerCancel={event=>endDrag(event,true)} onLostPointerCapture={event=>endDrag(event,true)}>Move card</button>{placement&&<button onClick={()=>{if(owns())onPlacementChange(null);}}>Automatic placement</button>}
         <details><summary>Position controls</summary><p>Move 10 pixels per click, or use arrow keys on Move card. Shift + arrow moves one pixel.</p>{[['left',-10,0],['right',10,0],['up',0,-10],['down',0,10]].map(([label,dx,dy])=><button key={label} aria-label={`Move card ${label}`} onClick={()=>nudgeCard(dx,dy)}>{label}</button>)}</details>
       </div>}
       <small ref={outside} hidden>{anchorAvailable?"Anchor outside the viewport. Focus to return to this record.":`Anchor belongs to ${anchorLabel}. Open that assembly and contig to focus.`}</small>

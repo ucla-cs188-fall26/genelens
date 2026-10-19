@@ -87,7 +87,7 @@ function StudioGrid({light=false}){
 export default function GenomeScene(props) {
   const phaseRender=beginPhaseRender(globalThis.window,'GenomeScene');
   useCommitDiagnostic('GenomeScene');
-  const cardPlacementProps=(feature,location=props.state)=>{const key=cardPlacementKey(props.workspaceId,feature,location);return {placement:props.view.cardPositions?.[key],onPlacementChange:props.onCardPlacementChange?position=>props.onCardPlacementChange(key,position):undefined};};
+  const cardPlacementProps=(feature,location=props.state)=>{const key=cardPlacementKey(props.workspaceId,feature,location);return {placementOwner:key,placement:props.view.cardPositions?.[key],onPlacementChange:props.onCardPlacementChange?position=>props.onCardPlacementChange(key,position):undefined};};
   const [renderTier,setRenderTier]=useState('full');
   const [lost, setLost] = useState(false);
   const [interactiveReady,setInteractiveReady]=useState(false);

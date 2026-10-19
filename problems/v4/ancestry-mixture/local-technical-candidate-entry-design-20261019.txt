@@ -9,8 +9,13 @@ Inputs fixed by existing committed root receipts (fresh verification still neede
    Decoded7664562B SHA256
    83debec1dab5d41d291743e307c430525a83728bcbe3f09b9ebe96b980d0dcec.
 2. Same graph capture completed.json413B and failure-or-incomplete.json29B:
-   exact marker pins must be reviewed and added BEFORE entry implementation/GO;
-   no invented hashes or success inference from file presence. Capture inventory
+   Root manual review now recorded separately in
+   technical-candidate-marker-review-20261019.txt; completed SHA256
+   bdb2d69f93d5930356e2ffe509680b4688736ff1f1a54a50a18d329a19f3bfc5,
+   sentinel SHA256
+   7a4ec78ac2018be6186a802889c7bb79cda2e591c4532a70a7ac154ccdb85fe8.
+   Fresh bounded identity/pin checks remain required, not actual entry GO.
+   No invented hashes or success inference from file presence. Capture inventory
    exactly these three files, no failed marker. Completed status/storage contract
    must agree with the independently pinned graph identity above.
 3. D:/BioLens-Verification-Archive/technical-crosswalk-inspection-v1/inspection.json
