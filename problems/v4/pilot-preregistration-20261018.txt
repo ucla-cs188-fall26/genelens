@@ -1,0 +1,34 @@
+BioLens v4 human pilot preregistration (BLANK; complete before sessions)
+Owner/facilitator pseudonym:
+Protocol frozen date/version:
+Build commit/artifact SHA256:
+Session date range:
+Recruitment/consent/recording/accessibility arrangements owned externally:
+Planned participant count (>=8):
+How both new genomic-browser and experienced conventional-tool users are included:
+Starting-layout allocation/counterbalance schedule:
+Experienced users' post-switch Studio continuation plan:
+Browser/OS/GPU/viewport/DPR/input/reduced-motion profile:
+Network/cache state; isolated-account reset method:
+Synthetic construct/annotation fixture IDs and hashes:
+Measured public evidence source/version/license/sample/units/hash:
+Prediction layer/model/version/compatible motif choice:
+Reference-browsing fixture and expected domain/coordinates:
+Completed immutable local run fixture ID/input revision:
+Save-interruption simulation method/start/end and verified recovery:
+External submission/training/computation policies verified disabled:
+Both-layout preflight owner/date/evidence:
+Private T01..T08 expected endpoints/targets/strands/sequences/result identities:
+Which tasks cannot execute and why (must report coverage honestly):
+Core tasks/denominator frozen before first session (default T01..T08):
+Task stopping/time policy (set consistently before sessions):
+Tutorial policy: built-in tutorial/help allowed; record usage separately;
+facilitator workflow hints make attempt assisted.
+Primary completion calculation and missingness handling confirmed:
+Ease scale1..7 and median aggregation confirmed:
+Original spec targets unchanged: >=8 users spanning both experience groups;
+>=90% unaided core completion;0wrong-locus/strand commits;0lost drafts;median>=5/7.
+Comprehension questions and private source-backed expected answers:
+Data retention/location/access/pseudonym policy (no contacts in repo):
+Known limitations/external coordination still needed:
+Status: NOT RUN. No participant responses or successful outcomes entered.

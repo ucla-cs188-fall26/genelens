@@ -1,0 +1,128 @@
+BioLens v4 human pilot kit (prepared; no participant evidence)
+Companion to usability-pilot-protocol.txt; specification section12.3 governs.
+No sessions/recruitment/messages/recordings were conducted to prepare this kit.
+Automated agents, source review and browser tests do not count as participants.
+
+Before scheduling: complete pilot-preregistration-20261018.txt without results.
+Recruit >=8 real people spanning new genomic-browser users and experienced
+conventional-tool users. No additional fixed subgroup quota is imposed here.
+The product owner/facilitator must arrange consent, recruitment, accessibility
+needs, scheduling, optional recording permissions and appropriate data handling.
+Those actions require external human coordination; this file does not do them.
+
+Preregistered assistance policy for this kit:
+Built-in personalized tutorial/help/tooltips ARE allowed and available equally
+to every participant. Their use counts as product-supported unaided use, NOT
+facilitator assistance. Record whether opened, goals/level chosen, setup applied,
+time spent, and tasks consulted. Also report completion without tutorial use as
+a descriptive secondary breakdown; do not substitute it for the primary metric.
+The moderator gives no location, menu or click hints during scored attempts.
+If a participant requests help, first say: 'Please continue as you normally
+would; you may use help within the product.' Record any later moderator guidance
+verbatim and mark that task assisted. Do not rescue a score by silently resetting.
+Read a task card exactly; clarify the task's requested goal, not its control path.
+
+Fixture/preflight (facilitator and engineer, outside scored sessions):
+Use a disposable isolated account/workspaces per pseudonym. Never use personal
+genomes, clinical sequences, credentials, real diagnoses or production projects.
+Freeze build commit + artifact hash; record browser/OS/GPU, viewport,DPR,input
+method, reduced-motion settings, network/cache state, fixture/source hashes,
+starting layout, enabled layers and standing computation policies (none).
+Verify all tasks in BOTH layouts before inviting participants. Tests are
+engineering preflight only; their outcomes are not pilot observations.
+
+Source-derived safe fixture blueprint; not a claim it is already installed:
+PILOT_A: custom DNA ATGGAAAACTTAA followed by ACGT repeated40times (173bases).
+PILOT_B: separate custom DNA TTAAGAAAACCAT followed by TGCA repeated40times.
+Names are fictitious constructs, not organisms/people/reference assemblies.
+The short CDS/exon patterns come from tests/transcript-model.test.js:
+positive transcript exons/CDS1..4 and9..13, phases0/2, genetic code1;
+negative transcript exons/CDS1..5 and10..13, phases2/0, genetic code1.
+Tests establish expected CDS ATGGCTTAA/proteinMA* for their respective13base
+synthetic prefixes. Preserve actual source mapping/genetic-code declarations.
+An engineer must instantiate and validate these annotations through supported
+imports; do not manually label an invented protein as observed. Use explicit
+restriction-v1 local motif choice where compatible (source: tests/automatic-analysis.test.js).
+Working edit target for PILOT_A: displayed base3, +strand, G->A. Independently
+verify coordinate-domain/strand display before freezing private answer sheet.
+Prepare an interval target65..85 +strand, a boundary note, one retained note
+draft and a completed immutable local run using supported controls. Local
+candidates may be absent; correctly explaining absence/limits can satisfy the
+declared endpoint, never invent a guide or primer to make a task pass.
+
+Evidence task additionally needs a preflight-verified public, nonpersonal
+measurement fixture with explicit source/version/sample/units, a true zero,
+a missing interval and a prediction layer. Record exact chosen file/source and
+permission in preregistration; no data are fetched by this kit. If only synthetic
+traces are available, label them SIMULATED, never measured. They can support a
+rehearsal but cannot silently substitute for measured-evidence comprehension
+in a claimed complete pilot. Freeze which view/record supplies each answer.
+Prepare a controlled save-interruption fixture in the isolated test environment;
+record how it starts/ends and verify recoverability before sessions. Do not
+interrupt a participant's unrelated network, account or work. If unavailable,
+record the recovery task as not executable and do not claim full pilot coverage.
+Two custom documents alone do not validate reference-browsing or sample-evidence
+continuity; those require the declared reference/measurement fixture too.
+
+Eight core task cards (neutral goals; do not show private control/answer notes):
+T01 Find the assigned locus in the supplied browsing context. Show which DNA
+    is the working construct and which is reference context. Inspect the named
+    evidence sample, move to the adjacent supplied interval, and describe any gap.
+T02 Mark the assigned interval and put a note at the assigned boundary. Check
+    the target on both requested strands. Remove and restore your annotation.
+T03 Make the assigned harmless substitution in PILOT_A. Explain the local motif
+    and transcript consequences and verify the intended locus/strand before
+    applying the edit. State what is saved and what remains a draft.
+T04 Prepare local primer or guide candidates for the assigned interval. Explain
+    their applicability, completeness and limitations. Change the assigned
+    relevant input and determine whether the earlier result is still current.
+T05 Start the assigned note and DNA drafts, change workspace layout, and resume
+    at the same target without losing either draft. Experienced conventional-tool
+    users then continue the remaining tasks in Studio.
+T06 Inspect the supplied older completed run after browsing another locus.
+    Explain which input produced it and whether it applies to the current DNA.
+T07 During the announced test connection interruption, prepare the assigned
+    draft. After reconnection and the requested reload, recover the intended
+    change once, without lost text or duplicate application.
+T08 Export the requested disposable project archive. Explain its scope and any
+    unresolved evidence, omitted artifacts or referenced external data.
+
+For each card freeze a private expected endpoint, target domain/interval/strand,
+baseline/expected sequence, allowed candidate absence and result identity before
+sessions. Required steps are intentional actions; never coach a click sequence.
+Counterbalance starting layouts where feasible and record the schedule before
+sessions; do not change layout assignment to improve observed results. All
+participants perform T05. Experienced users' continued Studio work is explicit.
+
+After task attempts, ask without supplying answers:
+Which sequence is active? Which sample supplies this evidence? Is this result
+current for its input? Which information is predicted and which is measured?
+Record the response, private expected answer and classification separately.
+Ask ease1..7 (1 very difficult,7 very easy) after every task. Do not invent ratings.
+
+Scoring and original targets:
+Primary denominator: all preregistered participant/core-task attempts, including
+failed/assisted/unfinished attempts. Completion numerator: completed correctly
+without facilitator workflow hints under the tutorial policy above. Retain
+withdrawn/unavailable attempts with reasons and report missingness; do not count
+missing data as success or silently replace participants. Report aggregate AND
+per-task/layout/experience results. Median ease uses actual task ratings; report
+missing ratings. These choices are operational definitions, not new thresholds.
+Specification targets: >=8 users spanning both experience groups; >=90% unaided
+core-task completion; zero wrong-locus or wrong-strand commits; zero lost drafts;
+median ease>=5/7. No extra4/4 split rule, per-task100% rule or comprehension
+pass percentage is imposed. Record comprehension findings honestly without
+turning them into an unapproved numeric release gate. These are initial learning
+criteria, not broad statistical proof.
+Count avoidable preparation separately: manual copy-current-sequence; repeated
+Add track after panning; separate display-results step for compatible active
+analyses; refresh solely to discover staleness. Record cause/context and tutorial
+use rather than equating fewer clicks with usability.
+
+Blank CSV templates contain headers only. Use pseudonyms P001,P002,...; no
+participant names, emails, credentials, private sequences or clinical material.
+Do not treat a blank, not-run or unavailable row as a completed session. Store
+consent/contact details outside this repository under the human study owner's
+approved policy. Report all critical incidents; keep failed observations when
+iterating the build. A changed build needs fresh preflight and clearly identified
+sessions, not pooled results that conceal changes. No live pilot is claimed.

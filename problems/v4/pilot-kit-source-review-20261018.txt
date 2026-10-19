@@ -1,0 +1,17 @@
+Root review of prepared human usability pilot kit
+
+Reviewed the complete kit, preregistration and both header-only CSV templates.
+Compared synthetic transcript prefixes, ranges, phases and expected MA* against
+tests/transcript-model.test.js. These are source-derived fixture instructions,
+not installed/verified participant workspaces or observations.
+
+Preserves original targets: at least8 real users spanning new and conventional
+tool experience; at least90% unaided core completion; zero wrong-locus/strand
+commits or lost drafts; median ease at least5/7. No invented subgroup quota.
+Built-in tutorial use is explicitly preregistered and separately recorded;
+facilitator workflow hints count as assistance. All attempts and missingness
+remain in reporting. No synthetic trace may masquerade as measured evidence.
+
+Kit is preparation only. Fixture installation, real public measurement source,
+both-layout preflight, consent/recruitment and actual sessions remain required.
+No participants were recruited, responses fabricated or pilot success claimed.

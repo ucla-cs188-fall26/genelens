@@ -920,8 +920,12 @@ AC40 AUT13/22 I/D — Dependency reuse does not bypass binding/source currency:
 AC41 AUT20/24 I/D — Stale proposal cannot apply; separate construct explicit:
   v4-proposals, exactly one valid edit with no implicit scientific rerun.
 AC42 AUT22/26 LAY05 OPEN — Latest strict native acknowledgment gate still fails.
-  Schema proxy budgets pass only declared measured workload; no physical-frame
-  or minimum-device certification. See checkpoint boundary and benchmark docs.
+  Historical schema proxy passes cover only their declared workloads. The frozen
+  fb65e12 full census part7 functional timing protocol passed, but its separate
+  proxy-budget check FAILED: Studio edit RAF fraction294/310=0.9483870967741935
+  is below0.95. Native strict acknowledgment failure remains separate. No
+  physical-frame or minimum-device certification. See
+  full-fb65e12-proxy-budget-checkpoint.txt and native benchmark checkpoints.
 AC43 AUT06/23/24/26 LAY05 I/P — Mixed recovery40 and historical paced20-minute
   80-cycle workload; mounted 96-entry cache eviction/reuse/refetch, margin retry,
   exact service listener returns and durable drafts: mixed-resource-recovery-
