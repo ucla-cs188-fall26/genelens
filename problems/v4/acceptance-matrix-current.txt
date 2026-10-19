@@ -5,6 +5,21 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+NEW executed baseline8d123eb:FULL1760NodePASS/0FAIL/0skip/cancel/todo,
+33031.3213ms; build2467modules/10.28s, index-C7lnFSTG/GenomeScene-Aj9ySjCi.
+Windows physical-handle coordination focused19PASS includes original real-file
+regression. All earlier16fullNodefailures are retained and corrected without
+omitting cases; see8d123eb-node-build-checkpoint-20261019.txt for exact hashes.
+Original immutable e5e2fb3 browser39009 is now TERMINAL1:333PASS239FAIL0skip/flaky.
+Independent audit71799 terminal1:integrityPASS,572identities/traces+CRCs,1805source+
+17distpins/zero violations,all26launches+recordedcleanupPASS. Functional false;
+235boot-barrier failures,1guestfixture,2selectiontogglefixture,1missingverified
+registration toast. Their current source fixes need fresh browser proof. Do not
+restart original run or treat older chronological live statements as current.
+Full planned refactor now has green Node/build, not native acceptance. Global
+durable GET/list/error/socket integration and cross-level continuous highlight
+are still unfinished; scientific/hardware/native/resource/human gates unchanged.
+
 Newest source throughfab3c51 is pushed: inline annotation completion preserves
 newer/ABA labels and suppresses obsolete errors (six authored Node cases); reference
 pinch/atlas catches retain current errors but ignore old actor/workspace/navigation/

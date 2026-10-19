@@ -1,0 +1,33 @@
+New verified Node/build baseline8d123eb, 2026-10-19.
+
+Windows lease focused original command:19PASS/0FAIL/0cancelled/skipped/todo,
+5405.2057ms. Report D:/BioLens-Verification-Archive/node/windows-lease-focused1/node.spec.txt
+SHA2561494B6EE26338538954F761937F7E2253CF2ED6D68B0A3434DCCE03DB4C90E11.
+Original actual held-read -> await save SUCCESS -> release read -> new committed
+head case passes on Windows without skip/fake POSIX. Real5s ceiling cases retained.
+
+Full current Node89983 TERMINAL0:1760tests/1760PASS/0FAIL/0cancelled/skipped/todo,
+33031.3213ms. Command node --test --test-reporter=spec --test-reporter-destination=
+D:/BioLens-Verification-Archive/node/8d123eb-full1/node.spec.txt tests/*.test.js
+SHA256A4F53ED89A39A85B20FD27B670DEC85AB97D1FD30BA22AB8F553B52D8A7B87A6.
+All prior16failed areas included, not grep-filtered/omitted. Newauth3+reader2+
+physicallease3 cases explain count increase1752->1760. Earlier failed commands
+remain independent retained evidence, not retroactively made green.
+
+Production build98075 TERMINAL0:2467modules/10.28s. Exact assets:
+index-C7lnFSTG.js SHA256D714E8AA6B94C6037E41FB8C30D952124ADD8C3553A37D237EC18CA4D2A25840
+GenomeScene-Aj9ySjCi.js SHA25607CE7BDA07AE6367567DEEE9CF0CB44EFFD003ED5C8863AF9A27B333383F4902
+import-worker-CXdI3Ih_.js SHA256BAAF18C0EED7327D2518E7F0DDE7EC48EE2801661F761AFDB30810FB7EA1A41A
+Full App worktree/index parity at authnoticecommit:
+0bb86f20b55fe03433bd7fe073b7b7bf0359cd77. Unrelated user PNGs/note/untracked
+proposals remain unstaged and preserved. Production/test source was held fixed
+through this full Node/build run; reports are generated outside workspace.
+
+This proves Node/build scope only. Original e5e2fb3 full browser ended333PASS/
+239FAIL, integrityPASS; later source requires fresh browser verification. Full
+cross-level simultaneous-highlight workflow remains NOT IMPLEMENTED. Committed
+reader/helper is verified in Node but NOT wired to GET/list/error/socket; global
+unsaved-state recovery-publication risk remains until next integration slice.
+Ancestry data/cohort/seal/fit, AF3 real backend, physical/native/resource/hardware/
+participant gates remain open. Refactor is source-authored with green Node/build,
+NOT full native/scientific/usability acceptance or complete v4.
