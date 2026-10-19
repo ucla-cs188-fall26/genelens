@@ -1,0 +1,19 @@
+Original immutable e5e2fb3 census partition24, 2026-10-19
+Capture D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1
+Original orchestrator39009; no retry/restart or frozen input modification.
+
+partition24/report.json
+SHA256 5A3F68641A8DBB836050A21A8D49656D361BB6C2A7650B0F73E1B9E4DB0ABE5D
+startTime2026-10-19T12:49:51.480Z duration173061.321ms
+expected13 unexpected6 skipped0 flaky0; original launcher terminal exit1.
+All6 retained error-context.md files contain exact boot barrier:
+The browser session response is unavailable or malformed.
+Four are displayed-chromosome touch-pinch cases; two are training-history cases.
+Their intended downstream assertions were not reached. Passing unrelated cases
+remain original outcomes, not current-source or physical-device certification.
+
+Recorded receipt:phase browser/partition24/launchedtrue/launcherExitCode1,
+remainingOwned empty/remainingPortListeners0. Independent final audit outstanding.
+Same original launcher proceeded partition25 pid39512/cases22/files6; confirmed
+live on handle39009. Partitions25-26 and exact572-case/traceCRC/pin/cleanup audit
+remain outstanding. Newer source d5e5938 is not certified by this older runtime.
