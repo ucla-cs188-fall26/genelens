@@ -1,0 +1,31 @@
+Actual synthetic identifier graph fixture result — NOT accepted
+
+Root read the full test file and graph module, then executed:
+.venv/Scripts/python.exe -B
+  problems/v4/ancestry-mixture/test-identifier-evidence-graph-v2.py
+Result exit1:19 cases18PASS1ERROR,0.159s. The full prospective synthetic census
+cannot encode within the fixed aggregate4MiB output allowance. No retained
+dataset stage, helper closure, network request or real donor join was executed.
+
+Failure: encode raises ValueError('4MiB complete graph cap; no records dropped.').
+The original complete-census test and original output cap remain unchanged.
+This contradicts the prior source-only expectation that compact JSON would fit.
+
+Separate in-memory synthetic diagnostic only: runpy loaded the same fixture,
+temporarily enlarged its module-local limit solely to measure existing result
+fields through json.dumps, and ran that one test via unittest.TestCase.run().
+No output artifacts or dataset reads. This diagnostic is NOT a passing original
+fixture run and does not authorize a higher production cap.
+Measured compact JSON field values (bytes, ASCII synthetic data):
+nodes1794933; edges1487607; components2091673; sourceInventories1861463.
+Thus serialization formatting alone cannot satisfy4MiB; source records plus
+repeated graph provenance and component assertions dominate the size.
+
+Required next step: review a lossless representation/storage redesign preserving
+all4151VCF/4151metadata/2504base/344SGDP/278anchor records, every edge/component,
+all62candidate flags, source fields, permission evidence and original provenance.
+Consider deduplicated dictionaries or bounded compressed output with explicit
+decoder/integrity/resource contracts; do not silently change JSON consumers,
+drop source inventories, normalize away collisions or raise caps to force green.
+Original data authority, donor adjudication, kinship, seal and fitting gates stay
+OPEN; components remain evidence, not canonical donor identity or ancestry.
