@@ -1,0 +1,40 @@
+Actual frozen UI34 run and independent audit - root, 2026-10-19
+
+Runtime080e92f050bb9e1604f5f97888bab90e8738c6d5.
+CaptureD:/BioLens-Verification-Archive/captures/focused-RvlwdBPp-080e92f-ui34-v1
+PlanSHA28902645be4e710238def10e0c8db00d9b2745eef6a30038ebf168e8e94e406e
+Preparation14400 TERMINAL0,550/133 actualfull,34selected/11wholefiles,
+1652sourcepins/17compiledpins. Independent preGO1669rawpins/manifests/identities
+PASS recorded separately. GO98e3ecb; launcher52230 actually passed LAUNCH barrier,
+browserhelperpid51576. Source work released only after observed LAUNCH.
+
+Actual browser TERMINAL1:30PASS/4FAIL,0retry/skip/flaky/reporterrors.
+Start2026-10-19T08:44:24.728Z,duration194499.082ms. SwiftShader functional run,
+not nativeGPU performance. All original interval6 now PASS including scoped
+numeric status locator; new inspector2 and sharedmodal2 PASS. Original endpoint
+drafts2/surfaces4, tutorial2, save retry4, exactscene4, snapshot4 PASS.
+Original renameconflict2 FAIL at remote clean label assertion: strict locator
+found two same-ID rename inputs, values Original and Remote clean. Do not fix
+by selectingfirst or dropping duplicate/identity assertions. New filteredfocus2
+FAIL atline27: after search.click, rowgone but search/dialog notfound. Later
+conflict/discard/reopen checks UNREACHED, not verified from this run. Earlier
+same-node/caret/acceptedrename assertions passed before that failed exit step.
+
+Closed failuretrace review independently confirmed modal present before/action
+searchclick, absent after it. Backdrop down/up retargeting after centered-dialog
+row removal is a source-supported hypothesis, not directly instrumented fact.
+Compact note editor also confirmed visually outside modal under absolute CSS.
+Production repair requested, no threshold/timeout/assertion weakening authorized.
+
+Independent read-only audit-focused-ui34.py command with exact capture/runtime/
+planSHA completed TERMINAL1 because functional failures retained. IntegrityPASS:
+1652source/17asset rawpins,550/133/fullselectedmanifests,34exactidentities,
+oneattemptretry0,all34unique traceZIP streamsCRC.2241entries,65854655expandedbytes,
+243790291accountedreadbudgetbytes,2GiBcaps intact. Actualreceipt:
+independent-audit.json SHA386194b98b2c2a6bdf2fd97bdd4c726edcdd25a79afe8ca8c56fa005dea018c1
+ReportSHA69d022aa28008d33a5ae089e240880eaeb8cdfb4bdd98690dacba849060fcbb6
+Root read receipt summary/hash, not a second whole-CRC audit.
+Browsercleanuprecordphasebrowser,launcherExitCode1,138samples,portlisteners0;
+no browsercleanup error, original preparation clean. Environment restored.
+Periodic ownership sampling cannot prove absence of every short-lived orphan.
+No run/capture re-executed or overwritten. Fullv4 is NOT achieved.
