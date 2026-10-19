@@ -68,3 +68,24 @@ test('pretrained chat goal is explicit, server-scoped and strictly nonexecuting 
 test('annotation guide distinguishes unsaved cancellation, pending Save and unconfirmed original-operation recovery',()=>{
  const body=tutorialSteps({goals:['annotate'],level:'intermediate'}).map(step=>step.body).join(' ');assert.match(body,/Escape cancels an unsaved placement, not an issued save/);assert.match(body,/navigation completion alone never saves/);assert.match(body,/unconfirmed.*may still complete or be retained locally/);assert.match(body,/do not place a second copy/);assert.match(body,/Manage annotations/);assert.match(body,/Include deleted targets and notes/);assert.match(body,/Restore at current selection/);assert.match(body,/separate Remove freeform annotation controls/);
 });
+
+test('annotation recovery guidance is append-only and names the actual original-operation destination',async()=>{
+ const menu=await readFile(new URL('../src/WorkspaceMenubar.jsx',import.meta.url),'utf8'),dialog=await readFile(new URL('../src/RecoveryConflictDialog.jsx',import.meta.url),'utf8'),original=await readFile(new URL('../src/OriginalOperationRecovery.jsx',import.meta.url),'utf8');
+ assert.match(menu,/Review edit conflicts/);assert.match(dialog,/title="Preserved edit proposals"/);assert.match(original,/Original save operations/);assert.match(original,/Resume syncing original operations/);assert.match(original,/Retry original operations/);
+ for(const level of ['beginner','intermediate','advanced']){
+  const steps=tutorialSteps({level,goals:['annotate']}).filter(step=>step.goal==='annotate');
+  assert.deepEqual(steps.slice(0,4).map(step=>[step.id,step.title]),[['annotate-0','Choose a target'],['annotate-1','Place a note'],['annotate-2','Finish or recover a highlight'],['annotate-3','Manage saved notes']]);
+  assert.deepEqual(steps.slice(4).map(step=>step.id),['annotate-4','annotate-5','annotate-6']);
+  const body=steps.slice(4).map(step=>step.body).join(' ');
+  for(const label of ['Edit > Review edit conflicts','Preserved edit proposals','Original save operations','Resume syncing original operations','Retry original operations'])assert.ok(body.includes(label));
+  assert.match(body,/Outcome unknown.*not proof that nothing was saved/);assert.match(body,/Copy the original reference/);assert.match(body,/do not recreate the same annotation/);assert.match(body,/issued requests are not cancelled and may still complete/);assert.match(body,/genuinely new target or recipe is a new intent/);assert.match(body,/session-only preparation may not survive reload/);
+ }
+ assert.ok(!tutorialSteps({level:'advanced',goals:['explore']}).some(step=>step.goal==='annotate'));
+});
+
+test('retained target guidance matches actual viewport and locus preparation controls',async()=>{
+ const overlay=await readFile(new URL('../src/AnnotationOverlay.jsx',import.meta.url),'utf8'),numeric=await readFile(new URL('../src/NumericSketchTools.jsx',import.meta.url),'utf8');
+ const body=tutorialSteps({level:'advanced',goals:['annotate']}).find(step=>step.id==='annotate-6').body;
+ for(const label of ['Save for original viewport','Save original stroke']){assert.ok(overlay.includes(label));assert.ok(body.includes(label));}
+ assert.ok(numeric.includes('Use these points at the current target'));assert.match(body,/Use these points at the current target/);assert.match(body,/view-bound ink, not genomic intervals/);assert.match(body,/original assembly, chromosome, view, center and span/);assert.match(body,/working-sequence coordinates and strand/);assert.match(body,/does not relocate ink/);
+});

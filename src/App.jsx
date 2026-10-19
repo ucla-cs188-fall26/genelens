@@ -99,6 +99,8 @@ import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
+import {locusSketchAnnotationPayload} from '../shared/sketch-annotation-payload.js';
+import {createPreparedAnnotationSubmitter} from './prepared-annotation-submit.js';
 import ViewportInkList from './ViewportInkList.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
@@ -618,6 +620,14 @@ export default function App() {
     if (historyIndex === null || id !== "history")
       action("view", { panel: id }, true).catch(() => {});
   }
+  function readSketchSubmissionEvidence(identity){
+    if(workRef.current?.id!==identity.workspaceId||statusIdentity.current?.userId!==identity.userId)return null;
+    return {workspaceId:identity.workspaceId,events:workRef.current.events,journalEntries:recoveryJournal.list(identity)};
+  }
+  function openSketchRecovery(){
+    if(workRef.current?.id===work?.id&&statusIdentity.current?.userId===user?.id)setModal('conflicts');
+  }
+  const submitPreparedAnnotation=createPreparedAnnotationSubmitter({work,user,historyIndex,workRef,statusIdentity,loadGeneration,navigationPreviewRef,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readJournalEntries:identity=>recoveryJournal.list(identity),action});
   useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,updateView});
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
@@ -911,15 +921,14 @@ export default function App() {
                         />
                       </Suspense>
                     </SceneBoundary>
-                    <AnnotationOverlay key={work.id} workspaceId={work.id} userId={user.id} historyIndex={historyIndex} sourceRevision={state.sequenceRevision?.id} sourceVersion={declaredSourceVersion(state)} color={color} annotations={state.freeformAnnotations || []}
+                    <AnnotationOverlay key={work.id} workspaceId={work.id} userId={user.id} historyIndex={historyIndex} sourceRevision={state.sequenceRevision?.id} sourceVersion={declaredSourceVersion(state)} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} showPreparation={interactionMode==='view-sketch'} color={color} annotations={state.freeformAnnotations || []}
                       active={interactionMode === "view-sketch" && historyIndex === null && !busy && !readOnlyProject} anchor={annotationAnchor}
-                      onCreate={payload => {
-                        if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
-                        return action("freeformAnnotation", payload);
+                      onCreate={(payload,{operationId,issueTicket}={}) => {
+                        return submitPreparedAnnotation("freeformAnnotation",payload,operationId,issueTicket);
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
-                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !editorDockOpen && sceneLevel === "sequence") && <WorkspaceSequenceLens state={state} range={range} workspaceId={work.id} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !editorDockOpen && sceneLevel === "sequence") && <WorkspaceSequenceLens state={state} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
-                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload=>action("annotation",payload)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
+                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                       lensAnchors={lensAnchors} lensAnchorScope={lensAnchorScope} sceneElement={sceneElement} onClose={()=>setLensOpen(false)}/>}
                     {hintOpen && <aside className="first-use-hints"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
@@ -955,7 +964,7 @@ export default function App() {
                   {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
                     <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
                     <label>Color <input aria-label="Locus sketch color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
-                    <NumericSketchTools workspaceId={work.id} userId={user.id} historyIndex={historyIndex} state={state} view={shownView} range={range} strand={activeStrand} shape={sketchShape} color={color} readOnly={historyIndex!==null||readOnlyProject||!!busy} onCreate={payload=>action('annotation',{kind:'locus-sketch',start:payload.anchor.start,end:payload.anchor.end,label:'Locus sketch',strand:activeStrand,color:payload.style.color,points:payload.points,plane:payload.plane,style:payload.style})} onError={fail}/>
+                    <NumericSketchTools workspaceId={work.id} userId={user.id} historyIndex={historyIndex} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} state={state} view={shownView} range={range} strand={activeStrand} shape={sketchShape} color={color} readOnly={historyIndex!==null||readOnlyProject||!!busy} onCreate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation('annotation',locusSketchAnnotationPayload(payload,activeStrand),operationId,issueTicket)} onError={fail}/>
                     <button onClick={() => setModal("annotations")}>Erase or manage strokes</button><button onClick={() => chooseTool("orbit")}>Done</button></div>}
                   {interactionMode === "view-sketch" && <div className="annotation-help">
                     <strong>FREE-FORM PEN</strong><span>Draw anywhere · double-click to type a note · no base snapping</span>
@@ -970,9 +979,9 @@ export default function App() {
                       ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
                       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
                     })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>
-                  <WorkspaceSequenceDock state={state} range={range} workspaceId={work.id} userId={user.id} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+                  <WorkspaceSequenceDock state={state} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
-                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload=>action("annotation",payload)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
+                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
                     stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
@@ -1114,6 +1123,9 @@ export default function App() {
       {modal === 'layout-arrangement' && <LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>setModal(null)}/>}
       {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }} onClose={()=>setModal(null)}/>}
       {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}
+        events={work.events} syncPaused={syncPause.paused} recoveryRetryStatus={recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus:null}
+        onResumeExisting={()=>{if(authIdentity.current.phase!=='verified'||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user.id||!canDispatchWorkspaceRecovery())return;setSyncPaused({workspaceId:work.id,userId:user.id},false);}}
+        onRetryExisting={()=>{if(authIdentity.current.phase!=='verified'||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user.id||!canDispatchWorkspaceRecovery())return;const retry=recoveryRetry.current;if(retry?.workspaceId===work.id&&retry.userId===user.id&&!['waiting','retrying'].includes(retry.controller.state().status))retry.controller.start();}}
         conflicts={work.conflicts||[]} range={range} readOnly={readOnlyProject||historyIndex!==null} onClose={()=>setModal(null)}
         onExportAll={()=>download("biolens-pending-operations.json",JSON.stringify(recoveryJournal.list({workspaceId:work.id,userId:user.id}),null,2))}
         onExportEntry={entry=>download("biolens-unapplied-proposal.json",JSON.stringify(entry,null,2))}

@@ -1,0 +1,63 @@
+PREPARATION / ORIGINAL-OPERATION RECOVERY SUCCESSOR INTEGRATION
+2026-10-19 - root verification, not full-v4 acceptance
+
+Frozen older runtime0ed5121 original full browser run:606PASS0FAIL,27partitions,
+151files, no retries/restarts. Final exact-metered audit integrity/functional/
+identity/traceCRC/cleanup PASS; see0ed5121-node-build-checkpoint-20261019.txt.
+That native evidence does not certify this later successor source.
+
+Current source consolidates preparations over the existing actor/workspace field
+store; bounded claim metadata references the canonical original-ID journal.
+Private fresh never-issued proof distinguishes locally unissued failures from
+unknown or journal-owned delivery. Numeric/viewport/inline ownership, exact ACK,
+full-stroke cancellation retention, original targets and quota recovery share
+the same protocol. No second sender, mutation ledger or retry queue.
+Existing recovery modal now shows queued originals, ambiguous/missing outcomes,
+readable exact references and unavailable storage; explicit controls delegate
+only to existing guarded sync/retry owners. Single-scroll edge note controls,
+copyable blocked drafts, actual tutorial route and capped motif count wording
+are included. Scientific engine and ancestry eligibility/model gates unchanged.
+
+Original successor verification results retained:
+focus1:128tests123PASS0FAIL5CANCELLED,exit1. Test-only self-deadlock corrected:
+release held explicit-stroke save after dispatch rather than await its own
+unreleased response inside act. No assertion/deadline/production weakening.
+focus2:128PASS0FAIL0cancel/skip/todo,exit0,683.4027ms.
+Full1:2001tests1986PASS15FAIL0cancel,exit1,27662.3046ms. Existing extracted-source
+harnesses missed real helper dependencies or included adjacent new declarations.
+Actual helpers/canonical refs and exact function bounds supplied; all original
+permission/replay/ACK/auth/diagnostic/creation assertions preserved.
+Transport harness rerun13PASS; auth/diagnostic/creation rerun30PASS.
+Full2:2001PASS0FAIL0cancel/skip/todo,exit0,27837.1458ms.
+
+Reports under D:/BioLens-Verification-Archive/node/:
+ preparation-successor-integration1 and integration2
+ preparation-successor-full1 and full2
+ transport-harness-migration1
+ auth-diagnostic-harness-migration1
+ preparation-successor-build1
+Full2/full.tap.txt SHA256
+5C10A93D73ED1E99E71E50268CBE7062D2C422347971A65FECF7455E4D16C37B.
+
+Build1 PASS:2482modules,10.02s. Built before source commit, so its embedded
+build-lineage correctly reports precommit revision/dirty source. Rebuild AFTER
+source commit before preparing successor native capture; do not present these
+precommit assets as clean committed-build evidence.
+Build1 stdout SHA256
+3EC8F0C56B48A0E950A174AC3A2D04B0A8994681098EDF135008444FABF0F1F4.
+Precommit index-CzvjJoAP.js SHA256
+DB01C128759029740ECE0058F38A496CB230ECECC876F9751725BAC193B97E0E;
+GenomeScene-cnhur5DU.js SHA256
+D40284A324B232B9DA5C0260C610C59F67097C41DB14D7C74B87843834553EE1.
+
+Separate metadata inspector seven offline cases PASS,100.5963ms. Exact actual
+preamble/header authority is committed separately; actual metadata inspection
+NOT_EXECUTED. No donor equivalence, eligibility, rights, filtering, genotypes,
+cohort seal, fitted/calibrated ancestry model or percentages inferred.
+
+Next required: clean committed-source rebuild; fresh pinned successor browser
+capture including four new edge/quota/lost-response cases; native original-ID
+recovery and all inherited requirements. Full v4 physical input/accessibility,
+real-provider, minimum-hardware, real-participant pilot, AF3 and scientific/data
+gates remain open. Historical agent SOURCE ONLY checkpoints are preserved as
+authorship-time records; this root receipt supplies later executed evidence.

@@ -14,9 +14,13 @@ import {download} from './api.js';
 import {nativeEditorIntent,correctionEditorPreview} from '../shared/editor-input-intent.js';
 import {createEditorDraftStorage,editorLifetimeIdentity,editorOperationCurrent,editorRetentionAllowsSubmission} from '../shared/editor-draft-storage.js';
 import {attachNativeEditorSelection,ownedSelectionReceipt,sameNativeSelectionContext} from '../shared/native-editor-selection.js';
+import {useSketchPreparation} from './use-sketch-preparation.js';
+import {sketchPayloadDigest,sameSketchBaseline,sketchAcknowledgementMatches} from '../shared/sketch-preparation-draft.js';
+import {sequenceRevision} from '../shared/coordinate-model.js';
+import {createNeverIssuedFailure,isNeverIssuedFailure} from '../shared/never-issued-operation.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -28,7 +32,10 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const [windowStart, setWindowStart] = useState(() => viewport ? editorWindowStart({ ...viewport, start: state.start, length: (state.sequence || '').length, strand }) : Math.max(0, (range?.start || 0) - 60));
   const [isFocused, setIsFocused] = useState(false);
   const previousRange = useRef(`${range?.start}:${range?.end}`);
-  const [label, setLabel] = useState("");
+  const labelOwner=JSON.stringify([userId??null,recoveryKey]);
+  const [labelState,setLabelState]=useState(()=>({owner:labelOwner,text:''}));
+  const label=labelState.owner===labelOwner?labelState.text:'';
+  const setLabel=value=>setLabelState(previous=>{const text=typeof value==='function'?value(previous.owner===labelOwner?previous.text:''):value;return previous.owner===labelOwner&&previous.text===text?previous:{owner:labelOwner,text};});
   const labelIntent=useRef(0),labelRenderIntent=labelIntent.current;
   useLayoutEffect(()=>()=>{labelIntent.current++;},[]);
   const [saving, setSaving] = useState(0);
@@ -69,9 +76,41 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     const proof=recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:canonicalAuthoritative,currentSource:state});
     return proof.status==='ready'&&proof.intendedSequence===shown(shadow.current);
   }
+  function annotationDNAReady(){
+    if(bulk||pending.current||shadow.current!==displayedAuthoritative)return false;
+    if(!failed)return true;
+    try{const proof=failed.journal?recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:canonicalAuthoritative,currentSource:state}):null;return proof?.status==='ready'&&proof.remaining.length===0&&shown(proof.intendedSequence)===displayedAuthoritative;}catch{return false;}
+  }
   const failureBlocksEditing=!!failed&&!canEditRetained();
   const targetContext=()=>({identity,owner:recoveryKey,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state)});
   const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible,annotationStart:range?.start,annotationEnd:range?.end});
+  const [annotationMessage,setAnnotationMessage]=useState('');
+  const annotationCapability={isLive,readOnly:readOnly||!isLive};
+  const annotationBaseline=()=>({genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevisionId:sequenceRevision(state).id,sourceVersion:declaredSourceVersion(state),range:{start:range?.start??0,end:range?.end??0},strand,color:annotationColor});
+  const annotationPresentation=useRef(null),annotationMounted=useRef(false);
+  const annotationParts=[userId,recoveryKey,isLive,readOnly,state.genome,state.chrom,state.start,sequenceRevision(state).id,declaredSourceVersion(state),canonicalAuthoritative,range?.start,range?.end,strand,annotationColor];
+  if(!annotationPresentation.current||annotationParts.some((value,index)=>value!==annotationPresentation.current.parts[index]))annotationPresentation.current={parts:annotationParts};
+  const annotationToken=annotationPresentation.current;
+  const annotationCurrent=()=>annotationMounted.current&&annotationPresentation.current===annotationToken&&currentLifetime.current===lifetimeIdentity;
+  useLayoutEffect(()=>{annotationMounted.current=true;return()=>{annotationMounted.current=false;};},[]);
+  useLayoutEffect(()=>{setAnnotationMessage('');},[annotationToken]);
+  const annotationPreparation=useSketchPreparation({workspaceId:recoveryKey,userId,kind:'inline-highlight',ownershipToken:annotationToken,isCurrent:annotationCurrent,readSubmissionEvidence,submissionVersion});
+  const unknownAnnotationRaw=useMemo(()=>{if(annotationPreparation.parsed.status!=='unknown')return '';try{return (JSON.stringify(annotationPreparation.parsed.raw)??String(annotationPreparation.parsed.raw)).slice(0,262144)}catch{return 'Unrecognized preparation cannot be serialized; its original stored value is retained.'}},[annotationPreparation.parsed.status,annotationPreparation.parsed.raw]);
+  const annotationSeen=useRef(null),annotationAcknowledged=useRef(null);
+  useEffect(()=>{
+    const draft=annotationPreparation.parsed.record?.draft,seen=annotationSeen.current,sameOwner=seen?.workspaceId===recoveryKey&&seen?.userId===userId,previous=sameOwner?seen.draft:null;
+    let confirmed=false;
+    if(!draft&&previous){
+      const ack=annotationAcknowledged.current;
+      confirmed=ack?.workspaceId===recoveryKey&&ack?.userId===userId&&ack?.draftId===previous.draftId&&ack?.generation===previous.generation;
+      if(!confirmed)try{const evidence=readSubmissionEvidence?.({workspaceId:recoveryKey,userId});confirmed=evidence?.workspaceId===recoveryKey&&(seen.submissions||[]).some(item=>item.draftId===previous.draftId&&item.generation===previous.generation&&evidence.events?.some(event=>sketchAcknowledgementMatches(item,'inline-highlight',{workspaceId:recoveryKey,event})));}catch{}
+    }
+    const clearMirror=!draft&&previous&&confirmed&&!readOnly&&isLive&&labelIntent.current===seen.inputGeneration;
+    annotationSeen.current={workspaceId:recoveryKey,userId,draft:draft??(previous&&!clearMirror?previous:null),submissions:annotationPreparation.parsed.record?.submissions.length?annotationPreparation.parsed.record.submissions:sameOwner?seen.submissions:[],inputGeneration:draft&&previous&&sameSketchBaseline(previous,draft)?seen.inputGeneration:(!draft&&previous?seen.inputGeneration:labelIntent.current)};
+    if(!sameOwner){setLabel(draft?.text??'');setAnnotationMessage('');}
+    else if(draft&&(!previous||!sameSketchBaseline(previous,draft)))setLabel(draft.text);
+    else if(clearMirror)setLabel(current=>current===previous.text?'':current);
+  },[annotationPreparation.parsed.record?.draft,recoveryKey,userId,readOnly,isLive,annotationToken,submissionVersion]);
   useLayoutEffect(()=>{
     const node=input.current,previous=committedNativeSelection.current,context=nativeSelectionContext();
     // An old queued native event cannot reinterpret offsets in a new source.
@@ -304,15 +343,36 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
 
   async function annotate() {
+    if(!annotationCurrent())return;
     if (!range || range.end <= range.start || saving || readOnly || compositionBlocked()) return;
+    if(!annotationDNAReady()){setAnnotationMessage('Sync or resolve retained DNA draft before highlighting');return;}
+    if(!Number.isSafeInteger(range.start)||!Number.isSafeInteger(range.end)||range.start<0||range.end>canonicalAuthoritative.length||label.length>200||!/^#[0-9a-f]{6}$/i.test(annotationColor)){setAnnotationMessage('Select a valid interval in the saved working sequence and a valid highlight name/color.');return;}
+    if(labelIntent.current!==labelRenderIntent)return;
+    const recovery=annotationPreparation.recovery;
+    if(!recovery||!isLive){setAnnotationMessage('Verified live account ownership is required before saving a highlight.');return;}
     const generation=epoch.current,context=nativeSelectionContext();
-    const owns=()=>editorOperationCurrent(lifetimeIdentity,generation,currentLifetime.current,epoch.current)&&labelIntent.current===labelRenderIntent&&!syncPermission.current.readOnly&&sameNativeSelectionContext(context,committedNativeSelection.current?.context)&&context.annotationStart===committedNativeSelection.current?.context.annotationStart&&context.annotationEnd===committedNativeSelection.current?.context.annotationEnd;
+    const owns=()=>annotationCurrent()&&editorOperationCurrent(lifetimeIdentity,generation,currentLifetime.current,epoch.current)&&labelIntent.current===labelRenderIntent&&!syncPermission.current.readOnly&&sameNativeSelectionContext(context,committedNativeSelection.current?.context)&&context.annotationStart===committedNativeSelection.current?.context.annotationStart&&context.annotationEnd===committedNativeSelection.current?.context.annotationEnd;
+    const payload={ start: range.start, end: range.end, label: label.trim() || "Highlight", color: annotationColor, strand };
+    const parsed=recovery.read();if(parsed.status==='unknown'){setAnnotationMessage('Unrecognized highlight preparation retained; review it before creating another.');return;}
+    const baseline=annotationBaseline(),previous=parsed.record?.draft;
+    const draft=previous&&previous.text===label&&sameSketchBaseline(previous.baseline,baseline)?previous:{draftId:previous?.draftId??crypto.randomUUID(),generation:previous?previous.generation+1:0,text:label,baseline};
+    const saved=recovery.setDraft(draft,annotationCapability);if(!['updated','unchanged'].includes(saved.status)){setAnnotationMessage(saved.message);return;}
+    const operationId=crypto.randomUUID(),claim=recovery.claimSubmission({operationId,draftId:draft.draftId,generation:draft.generation,payloadDigest:sketchPayloadDigest(payload)},annotationCapability);
+    if(!claim.canIssue){setAnnotationMessage(claim.message);return;}
+    const issueIdentity={operationId,userId,workspaceId:recoveryKey,type:'annotation'},readJournalEntries=()=>{const evidence=readSubmissionEvidence?.({workspaceId:recoveryKey,userId});if(!evidence||!Array.isArray(evidence.journalEntries))throw Error('Canonical recovery status unavailable');return evidence.journalEntries;};
+    if(!annotationCurrent()){recovery.observeFailure(operationId,createNeverIssuedFailure('Highlight context changed before issue; no request was sent.',{ticket:claim.issueTicket,identity:issueIdentity,readJournalEntries}));return;}
+    setAnnotationMessage('Highlight request issued; awaiting its original acknowledgment.');
     try {
-      await onAnnotate({ start: range.start, end: range.end, label: label.trim() || "Highlight", color: annotationColor, strand });
-      if(owns()){labelIntent.current++;setLabel("");}
-    } catch (error) { if(owns())report(error); }
+      const event=await onAnnotate(payload,{operationId,issueTicket:claim.issueTicket});
+      const confirmed=sketchAcknowledgementMatches(claim.submission,'inline-highlight',{workspaceId:recoveryKey,event});
+      if(confirmed)annotationAcknowledged.current={workspaceId:recoveryKey,userId,draftId:draft.draftId,generation:draft.generation};
+      recovery.observeAck({workspaceId:recoveryKey,event});
+      if(owns()&&confirmed){labelIntent.current++;setLabel("");setAnnotationMessage('Highlight saved.');}
+      else if(owns())setAnnotationMessage('Acknowledgment is not yet verified. Find the original operation under Edit > Review edit conflicts > Original save operations.');
+    } catch (error) {recovery.observeFailure(operationId,error);if(owns()){setAnnotationMessage(isNeverIssuedFailure(error,issueIdentity)?'Highlight was not sent. Your preparation is retained.':'Highlight outcome is unconfirmed. Find the original operation under Edit > Review edit conflicts > Original save operations; do not create a replacement.');report(error);} }
   }
-  function changeAnnotationLabel(event){labelIntent.current++;setLabel(event.target.value);}
+  function changeAnnotationLabel(event){if(!annotationCurrent())return;const recovery=annotationPreparation.recovery;if(recovery?.read().status==='unknown'){setAnnotationMessage('Unrecognized preparation retained; copy and review it before deliberate discard.');return;}labelIntent.current++;const text=event.target.value;setLabel(text);setAnnotationMessage('');if(recovery){const previous=recovery.read().record?.draft;recovery.setDraft({draftId:previous?.draftId??crypto.randomUUID(),generation:previous?previous.generation+1:0,text,baseline:annotationBaseline()},annotationCapability);}}
+  function discardUnknownAnnotation(expectedRaw=annotationPreparation.parsed.raw){if(!annotationCurrent()||readOnly||!isLive||!annotationPreparation.recovery)return;const result=annotationPreparation.recovery.discardUnknown(expectedRaw,annotationCapability);if(annotationCurrent())setAnnotationMessage(result.message);}
 
   return endPhaseRender(phaseRender,<section className={`inline-sequence-editor${compact ? " is-lens" : ""}`} aria-label="Direct DNA editing">
     <div className="inline-editor-heading">
@@ -401,9 +461,15 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     </div>}
     <div className="inline-annotation-controls">
       <input aria-label="Name highlighted DNA annotation" placeholder="Name highlighted sequence" value={label}
-        maxLength={200} disabled={readOnly} onChange={changeAnnotationLabel}
+        maxLength={200} disabled={readOnly||annotationPreparation.parsed.status==='unknown'} onChange={changeAnnotationLabel}
         onKeyDown={event => { if (event.key === "Enter"&&!event.nativeEvent.isComposing&&event.keyCode!==229) { event.preventDefault(); annotate(); } }} />
-      <button type="button" disabled={readOnly || compositionText!==null || saving > 0 || !range || range.end <= range.start} onClick={annotate}>Annotate highlight</button>
+      <button type="button" disabled={readOnly || compositionText!==null || saving > 0 || !range || range.end <= range.start || !annotationDNAReady()} title={!annotationDNAReady()?'Sync or resolve retained DNA draft before highlighting':undefined} onClick={annotate}>Annotate highlight</button>
+      {!annotationDNAReady()&&<small role="status">Sync or resolve retained DNA draft before highlighting</small>}
+      {(annotationMessage||annotationPreparation.evidenceError)&&<small role="status">{annotationMessage||annotationPreparation.evidenceError}</small>}
+      <small role="status">{annotationPreparation.storageStatus.message}</small>
+      {annotationPreparation.evidenceError&&annotationMessage&&<small role="status">{annotationPreparation.evidenceError}</small>}
+      {annotationPreparation.parsed.status==='unknown'&&<details><summary>Review unrecognized highlight preparation</summary><p>Copy this retained preparation before deliberate discard. Preview is limited to 262,144 characters; the original stored value is not rewritten. Issued requests may still complete; discarding preparation does not cancel or remove their original recovery operations.</p><textarea aria-label="Unrecognized highlight preparation" readOnly value={unknownAnnotationRaw}/><button type="button" disabled={readOnly||!isLive||!annotationPreparation.verified} onClick={()=>discardUnknownAnnotation()}>Discard unrecognized highlight preparation</button></details>}
+      {!!annotationPreparation.parsed.record?.submissions.length&&<button type="button" onClick={onOpenRecovery} disabled={!onOpenRecovery}>Review original highlight operation (Edit &gt; Review edit conflicts)</button>}
       {onUndo && <button disabled={readOnly || compositionText!==null || saving > 0 || !!failed} onClick={()=>{if(!compositionBlocked())onUndo();}}>Undo</button>}{onRedo && <button disabled={readOnly || compositionText!==null || saving > 0 || !!failed} onClick={()=>{if(!compositionBlocked())onRedo();}}>Redo</button>}
       <small>{range?.end > range?.start ? `${range.end - range.start} bases highlighted` : "Drag across bases to select"}</small>
     </div>

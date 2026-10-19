@@ -1,0 +1,19 @@
+Capped motif count disclosure — SOURCE FROZEN / UNRUN
+
+Files: src/AutomaticAnalysis.jsx; tests/motif-count-disclosure.test.js.
+The reference-tile analysis can intentionally return total=null for capped
+motif output. The old summary rendered an empty numeric count before "sites".
+The actual summary now uses the listed hit count when capped or total unknown,
+explicitly calls output non-exhaustive and says total is not established.
+Complete zero/positive totals retain model/position prediction wording.
+
+No engine, threshold, score, statistical family, coverage, grouping or
+annotation behavior changed. Loaded-tile, ambiguity and non-measured-binding
+disclosures remain. Two authored source/helper tests cover capped known/null
+totals, unknown uncapped zero-listed output, complete zero/positive counts,
+actual summary wiring and retained disclosures. No tests/runtime executed.
+
+Suggested root command (NOT RUN):
+node --test tests/motif-count-disclosure.test.js tests/motif-scanner.test.js tests/automatic-presentation-mounted.test.js
+
+No native, scientific validation, user-pilot or full-v4 acceptance claimed.

@@ -61,6 +61,13 @@ reachable at left/right/bottom corners, both layouts and narrow widths, without
 forced clicks/autoclosing drafts or unexpected focus on restoration. Actual DOM
 rectangles, center hit ownership and unforced native actions must verify this;
 source arithmetic alone cannot pass accessibility/layout gates.
+Follow-up source review: individual edge clamps alone are insufficient. The
+separate bottom-left status/recovery sibling is later in DOM at the same auto
+stacking level, so long quota/unconfirmed content can paint over note controls.
+Proposed bounded repair is one scrollable preparation/status region while a note
+is present, not mutually occluding stacked panels. Native checks must exercise
+long error/recovery content and center hit ownership for Save/Discard AND original
+request review, using ordinary scrolling/clicks rather than just box containment.
 
 UI31 — An original-request recovery link must lead to actionable truthful review.
 NEW CONFIRMED SOURCE MISMATCH: all preparation recovery links open App's conflicts
@@ -83,3 +90,16 @@ schema copy/discard; both-layout narrow edge note placement and keyboard paths;
 queued/unknown recovery destination; no autofocus on restore. Preserve existing
 native assertions/deadlines and human/hardware/scientific gates. Do not mark full
 v4 accepted merely because source or Node checks pass.
+
+Later SOURCE-ONLY implementation checkpoint (not acceptance): Overlay now uses
+one scroll region for note controls plus preparation status; the separate bottom
+card renders only when no note exists. This removes the identified sibling-paint
+interception mechanism without reparenting the editable note input. Actual long-
+status narrow hit testing remains pending. OriginalOperationRecovery now lives
+inside the existing modal, subscribes to all three actor-scoped fields at count0,
+reads journal fresh, and shows queued original IDs, exact-proof missing/ambiguous
+unknown references, and unreadable-inventory warnings. Resume/Retry delegates
+remain canonical, guarded and explicit. No unknown reference retry/discard or
+autofocus is added. UI31 repair is authored/source-reviewed, not runtime-proved.
+Small remaining accessibility suggestion: unknown-reference metadata should be
+keyboard-focusable/copyable (e.g. labeled readonly textarea), not only <pre>.

@@ -5,10 +5,11 @@ import InlineSequenceEditor from './InlineSequenceEditor.jsx';
 import SequenceTracks from './SequenceTracks.jsx';
 import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
 
-export function WorkspaceSequenceLens({state,range,workspaceId,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,lensAnchors,lensAnchorScope,sceneElement,onClose}){
+export function WorkspaceSequenceLens({state,range,workspaceId,userId,readSubmissionEvidence,submissionVersion,onOpenRecovery,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,lensAnchors,lensAnchorScope,sceneElement,onClose}){
   return (<AnchoredSequenceLens store={lensAnchors} scope={lensAnchorScope} sceneRef={sceneElement}>
                       <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={onReverseStrand}>Reverse complement</button><button aria-label="Close sequence lens" disabled={!!bulkEditPreview} title={bulkEditPreview?'Apply or explicitly cancel the retained edit preview before closing.':undefined} onClick={onClose}>×</button></header>
                       <InlineSequenceEditor key={`${workspaceId}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
+                        userId={userId} isLive={historyIndex===null} readSubmissionEvidence={readSubmissionEvidence} submissionVersion={submissionVersion} onOpenRecovery={onOpenRecovery}
                         syncPaused={syncPaused} canSync={canSyncDraft} annotationColor={color} bulkPreview={bulkEditPreview} onBulkPreviewChange={onBulkPreviewChange}
                         onDraft={onEditorDraft}
                         strand={activeStrand} focusToken={focusToken} recoveryKey={workspaceId} compact
@@ -16,7 +17,7 @@ export function WorkspaceSequenceLens({state,range,workspaceId,acknowledgedEvent
                     </AnchoredSequenceLens>);
 }
 
-export function WorkspaceSequenceDock({state,range,workspaceId,userId,interactionMode,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,dockOpen,editorDockOpen,tracksVisible,graphicsLost,shownView,advancedEditing,stream,canOpenStream,navigationPending,sceneLevel,browsingOutsideProject,hasWorkingSequence,visibleReference,trackData,peers,onDockHeightChange,onToggleAdvanced,onCloseEditor,onHideTracks,onOpenStream,onFrameOpenedDNA,onSelectFeature,onHover,onRange,onZoom}){
+export function WorkspaceSequenceDock({state,range,workspaceId,userId,readSubmissionEvidence,submissionVersion,onOpenRecovery,interactionMode,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,dockOpen,editorDockOpen,tracksVisible,graphicsLost,shownView,advancedEditing,stream,canOpenStream,navigationPending,sceneLevel,browsingOutsideProject,hasWorkingSequence,visibleReference,trackData,peers,onDockHeightChange,onToggleAdvanced,onCloseEditor,onHideTracks,onOpenStream,onFrameOpenedDNA,onSelectFeature,onHover,onRange,onZoom}){
   return (<div className="studio-bottom-dock" hidden={!dockOpen} style={{ height: `${shownView.dockHeight || 28}%`, maxHeight: "50%" }}>
                     <div className="dock-header"><span><Scissors size={13} /> {editorDockOpen?(browsingOutsideProject?"REFERENCE BROWSER":"SEQUENCE EDITOR"):"2D TRACKS"}</span>
                       <label>Height <input aria-label="Conventional browser height" type="range" min="20" max="50" value={shownView.dockHeight || 28} onChange={onDockHeightChange}/></label>
@@ -33,6 +34,7 @@ export function WorkspaceSequenceDock({state,range,workspaceId,userId,interactio
                       <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
                   </section>}
                   {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${workspaceId}-dock-${activeStrand}`}
+                    userId={userId} isLive={historyIndex===null} readSubmissionEvidence={readSubmissionEvidence} submissionVersion={submissionVersion} onOpenRecovery={onOpenRecovery}
                     syncPaused={syncPaused} canSync={canSyncDraft}
                     annotationColor={color}
                     bulkPreview={bulkEditPreview} onBulkPreviewChange={onBulkPreviewChange} showBulkPreview={false}

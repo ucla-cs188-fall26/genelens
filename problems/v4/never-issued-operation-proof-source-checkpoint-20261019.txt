@@ -1,0 +1,43 @@
+EPHEMERAL NEVER-ISSUED OPERATION PROOF — SOURCE ONLY, UNRUN
+
+Root approved a non-forgeable local proof seam, NOT inference from missing
+journal entries after reload. One private WeakMap holds opaque per-call tickets
+minted only by successful fresh preparation claim; another brands locally created
+Error objects with exact operationId/userId/workspaceId/type. JSON/copies/API
+errors cannot mint brands. No persisted store, sender, retry queue or ID ledger.
+
+Ticket phase fresh -> never-issued / journal-attempted -> dispatched; journal
+attempt and dispatch are irreversible conservative barriers. A later journal or
+dispatch misuse invalidates an earlier proof. Producer additionally requires a
+successful canonical journal read with no existing original ID in that workspace;
+unreadable/malformed storage, missing ticket, retained/reloaded requests cannot
+certify absence. Adapter may release ONLY matching branded claim, retaining its
+draft. Shared adapter and App guard owners implement that separately.
+
+Transport optional sixth issueTicket argument preserves legacy callers. Only
+explicit locally authored session/history/viewer/source/navigation and queued
+actor/workspace guards use proof producer. No catch-all error branding. Mark
+journal-attempt BEFORE enqueue (even throwing/partial writes); mark dispatched
+before HTTP. Sync pause AFTER enqueue and all API/ACK/read failures remain original
+journal-owned/unknown. Same original request/ID and recovery protocol unchanged.
+
+Files owned here: shared/never-issued-operation.js; src/workspace-transport.js;
+tests/never-issued-operation.test.js four cases; this checkpoint. Keeper owns
+fresh claim ticket return/adapter release; bug reviewer App dispatch factory and
+ticket plumbing; Inline own component follows same explicit API. Integrated
+currentness and field-store acceptance remain review gates, not assumed complete.
+
+New tests pure proof forgery/scope/phases/journalabsence plus actual transport
+early historical/queued actor guards vs retained request/read failure/attempted
+write/HTTP failure. All UNRUN. No runtime, network, build, commit or capture writes.
+
+Architecture recommendation: original v4 full-refactor responsibility boundaries
+are already authored (controlled presenters, canonical lifecycle/controllers,
+scene renderer families and injected server domains). This seam is justified
+because it centralizes a security-relevant certainty boundary previously inferred
+in UI error handling: exact local non-issuance versus durable/unknown delivery.
+It deliberately does NOT move the canonical journal or create another retry owner.
+Prefer completing integrated verification and concrete authority/data-safety
+defects over another broad App/GenomeScene rewrite. Full native acceptance,
+current integrated Node/build and external scientific/hardware gates remain
+separate; this source checkpoint does not claim full goal completion.

@@ -72,6 +72,12 @@ Additional reviewed UI blockers and source repairs
   inventory correction. App now supplies canonical events/current-owned retry
   status and guarded Resume/Retry callbacks to EXISTING controllers only. This
   is a discoverability repair, not a new request/retry owner.
+- A later sibling recovery card could still cover the clamped note Save button.
+  Root approved a single common status fragment inside the same bounded note
+  editor; the bottom card now exists only without a typed note. Native source
+  adds long quota and committed/lost-response recovery hit checks. No runtime
+  validation yet. Resume/Retry now also check verified auth at invocation and
+  Retry cannot restart an already waiting/retrying controller.
 
 Independent result
 No additional source blocker found in the final reviewed Inline/shared seams

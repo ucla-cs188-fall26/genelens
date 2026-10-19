@@ -13,6 +13,7 @@ let source=await readFile(new URL('../src/RecoveryConflictDialog.jsx',import.met
 source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace("import Modal from './WorkspaceModal.jsx';",'const Modal="test-modal";')
  .replace("import {RecoveryInventory} from './ActionStatus.js';",'const RecoveryInventory="test-inventory";');
+source=source.replace("import OriginalOperationRecovery from './OriginalOperationRecovery.jsx';",'const OriginalOperationRecovery="test-original-operations";');
 const {code}=await transform(source,{loader:'jsx',format:'esm'}),Dialog=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
@@ -47,4 +48,13 @@ test('production server-conflict controls retain readonly gate and App canonical
  const conflicts=[{id:'open',status:'open',actorName:'Peer',parentRevision:3,payload:{}},{id:'closed',status:'resolved',payload:{}}],tree=Dialog({conflicts,range:{start:1,end:1},readOnly:true,readLocalEntries:()=>[]});assert.deepEqual(nodes(tree).filter(n=>n.type==='article').map(n=>n.key),['open']);for(const button of nodes(tree).filter(n=>n.type==='button'))assert.equal(button.props.disabled,true);
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');assert.match(app,/modal === "conflicts" && <RecoveryConflictDialog store=\{actionStatus\} identity=\{statusIdentity\.current\} readLocalEntries=\{\(\)=>recoveryJournal\.list\(\{workspaceId:work\.id,userId:user\.id\}\)\}/);assert.match(app,/readOnly=\{readOnlyProject\|\|historyIndex!==null\}/);assert.match(app,/onResolve=\{resolvePreservedConflict\}/);assert.ok((await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8')).includes('  async function resolvePreservedConflict('));
  assert.match(app,/onExportAll=\{\(\)=>download\("biolens-pending-operations\.json",JSON\.stringify\(recoveryJournal\.list\(/);assert.match(app,/recoveryJournal\.archive\(entry\.request\);setRecoveryCount\(recoveryJournal\.list\(/);
+});
+
+test('unreadable proposal inventory retains the subscribed metadata child and a visible failure without actions',()=>{
+ let actions=0;const tree=Dialog({identity:{workspaceId:'w',userId:'u'},readLocalEntries:()=>{throw Error('Storage unavailable');},conflicts:[],range:{start:0,end:0},onExportAll:()=>actions++,onArchive:()=>actions++});
+ const rendered=nodes(tree).find(n=>n.type==='test-inventory').props.children(2);
+ assert.match(text(rendered),/Local proposal inventory is unavailable: Storage unavailable/);
+ assert.match(text(rendered),/absence has not been established/);
+ assert.ok(nodes(rendered).some(n=>n.type==='test-original-operations'));
+ assert.equal(nodes(rendered).filter(n=>n.type==='button').length,0);assert.equal(actions,0);
 });

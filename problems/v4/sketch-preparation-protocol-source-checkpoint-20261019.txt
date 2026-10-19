@@ -1,0 +1,91 @@
+SOURCE FROZEN — ALL30 NEW CASES UNRUN
+
+Authorized only after root observed full606 frozen execution-started. Original
+snapshot/capture untouched. This protocol is not completed component wiring or
+native/human/performance acceptance.
+
+Owned files:
+ NEW shared/sketch-preparation-draft.js
+ NEW src/sketch-preparation-recovery.js
+ src/use-workspace-field.js: two canonical singleton read-only accessor exports
+ NEW tests/sketch-preparation-draft.test.js (7)
+ NEW tests/sketch-preparation-recovery.test.js (23)
+
+Schema supports viewport-note, numeric-points and approved inline-highlight.
+Actor+workspace identity required; no unscoped fallback. Raw point text is a
+draft even if not parseable. Original viewport anchor/position/color and compact
+numeric/inline source+target baselines retained; no DNA/source DTO/requestpayload
+ledger. Strict versioned records, unknown retained, field size bound and existing
+JOURNAL_LIMITS200 unresolved metadata references. Duplicate operation or logical
+draftId/generation references invalid; no eviction for another submission.
+operationId<=80 matches actual route. Inline ACK kind absent/highlight is distinct
+from numeric locus-sketch. Original journal payload digest uses existing canonical
+JSON and installed SHA256 dependency; transformed server ACK payload is not
+incorrectly compared to that digest.
+
+Pure adapter wraps existing canonical read/functional update/status dependencies.
+No sender/retry/store/global owner. Same logical draft generation blocks duplicate
+issue; genuinely new input may claim while prior references remain. Same-event
+input/Create and two mounted field views use actual singleton canonical getter,
+not a stale React render snapshot. Changed same-ID draft requires newer generation.
+ReadOnly/replay/retired owner cannot edit/rebind/discard/claim. Valid proof can
+reconcile the captured original field after component unmount.
+
+Claim persists first and synchronously checks canonical status (saved or
+memory-pressure without storage error). Before returning issue permission it
+rechecks current owner/input. Pre-issue failure rolls back only exact fresh claim
+using uncontestable local no-send proof, preserving new draft/other references;
+memory-only error stays visible and no request permitted. No release-on-action-
+error. Rejection/unknown both-missing state retains claim. Exact original
+workspace/eventID/type/userId (+numeric/inline subtype) clears only original
+unchanged preparation and original claim. Journal queued/conflict/rejected remains
+sole retry authority; no action-based new revision/payload retry is provided.
+
+Explicit discardUnknown(expectedRaw,capability) clears only reviewed unchanged
+unrecognized local field, with warning that issued requests are NOT cancelled
+and may still complete. Known draft discard preserves all submitted references.
+Unknown ordinary edits are blocked, not migrated/overwritten.
+
+Reconcile indexes events and journal by exact operation ID once; empty claims
+skip history entirely. Duplicate exact ACK proof remains ambiguous. It does not
+scan full history per claim. No-op observers/setDraft/reconcile avoid canonical
+setter notifications/persistence loops.
+
+Exports readWorkspaceToolDraftStatus/readWorkspaceToolField delegate to the SAME
+existing use-workspace-field singleton. No direct localStorage verifier/newstore.
+Independent_bug_review owns shared hook/numeric/viewport/App integration;
+refactor_implementation owns inline integration, same shared protocol.
+
+Root-approved pointer refinement: unpublished viewport drafts require variant
+note or stroke. Stroke preparation retains actual1–1024 normalized points and
+original anchor/color, never dummy text/first-point note data. One point is
+recoverable/copyable but cannot claim an issue until at least2 original points.
+seedCapturedDraft seeds while current/live and returns an opaque per-adapter
+grant. retainCapturedDraft may flush ONLY that exact original unissued stroke
+id/generation/anchor/color through its captured original field, even after owner
+retirement/unmount. It is one-use and cannot overwrite unknown/newer preparation
+or issued geometry, claim or send. Capture original sink along with grant across
+rerenders. Moves stay ref-only; release/cancel/retirement flush once. A genuinely
+new stroke may replace a submitted preview while original metadata remains.
+discardCapturedDraft uses the same exact grant checks for ordinary1point release
+cleanup so a click/double-click does not leave an unissued seed blocking notes.
+Actual cancellation may retain1point; no synthetic completion/base placement.
+
+Private never-issued refinement: successful fresh claim returns issueTicket,
+an ephemeral capability from shared/never-issued-operation.js, never persisted.
+observeFailure releases only exact actor/workspace/operationID/type private proof
+that remained fresh before journal attempt/dispatch and passed canonical journal
+inspection. API booleans, serialized/reloaded tickets, post-journal/dispatch
+errors and missing journal alone cannot release. All other failures retain the
+claim; valid never-issued release preserves original preparation. Refactor owner
+owns proof/transport module; this adapter only mints/verifies the agreed seam.
+setDraft status unchanged is successful, same as updated: no-op notification
+optimization must not prevent ordinary Create; regression verifies this path.
+
+Proposed root exclusive-lane focus:
+ node --test tests/sketch-preparation-draft.test.js tests/sketch-preparation-recovery.test.js tests/workspace-field-store.test.js
+Add component-owner integration cases when those authors freeze. Test filename
+for existing field-store coverage must be confirmed by root discovery/source.
+No runtime/tests/build/network/commit by author. Actual component pointer recovery
+still requires integration and verification; this protocol alone is not proof.
+All original full-v4/native/scientific/hardware/performance/human gates OPEN.

@@ -1,0 +1,92 @@
+AUT24 INLINE HIGHLIGHT ORIGINAL OPERATION — SOURCE ONLY, UNRUN
+
+Root confirmed original source could issue fresh annotation IDs on same-input
+retry after ambiguous ACK and before original journal replay. DNA saving counter
+did not guard annotation requests. No observed native failure is invented.
+
+Inline uses EXISTING shared sketch-preparation protocol extended by keeper with
+inline-highlight kind and the existing canonical field-store hook (bug reviewer).
+Exact owner/source/range/strand/color/text input generation is persisted, then a
+bounded original operation claim is persisted BEFORE issuing the existing App
+action. App supplies userId, live history, canonical event/journal evidence and
+Save/recovery handoff; both callbacks forward the claimed operationId to action.
+No second ledger, retry queue or direct retransmission added by this component.
+Same claimed draft/generation cannot issue twice across lens/dock/remount; unknown
+outcomes retain original reference and point to existing recovery controls. New
+input generations remain distinct; confirmed ACK allows deliberate same-label
+creation again. Only canonical matching event proof clears a submitted label;
+undefined/nonmatching returns are not success evidence. Stale presentation/label
+completion guards remain; obsolete same-turn callbacks now issue ZERO requests
+(root approved stronger safety) rather than issuing their older captured label.
+
+Owned files: InlineSequenceEditor.jsx; WorkspaceSequenceSurfaces.jsx; migrated
+inline-annotation-ownership-mounted.test.js (verified actor, real-shaped ACK
+fixtures; all stale label/error assertions retained except explicitly stronger
+zero-request obsolete-submit assertion); NEW inline-highlight-recovery-mounted
+test.js three cases. New tests mount both actual editor hook/handler prefixes and
+couple actual App annotation callback + transport + journal + installed server
+event handler. Lost ACK, other surface and remount do not create replacement;
+canonical replay uses original ID and one annotation; confirmed deliberate new
+intent gets a new ID. Held simultaneous surfaces claim once. No network sockets
+or actual external services are used by authored tests; they remain UNRUN.
+
+Related shared schema/adapter/hook and App files are separately owned by keeper
+and bug reviewer. Integrated root review/test serialization is required before
+commit. This checkpoint is not runtime/native acceptance or full-goal completion.
+No tests/build/network/server/scientific execution, commits or capture writes.
+
+Root additionally approved an annotation-only DNA readiness guard. A highlight
+cannot be issued while its editor shadow differs from canonical strand display,
+while DNA edits remain pending, or while retained failed/bulk DNA is unresolved.
+A failed draft can be considered reconciled only by actual acknowledged journal
+proof with remaining zero AND exact canonical display. DNA editing/retry behavior
+itself is unchanged. Disabled highlight button/status explains: Sync or resolve
+retained DNA draft before highlighting. Third coupled mounted case holds and
+loses ACK of an unequal-length DNA edit, observes zero annotation requests during
+both held/failed phases, retries original DNA ID, then creates exactly one
+annotation at the explicitly selected canonical post-edit range. UNRUN.
+
+Root review found and scoped annotation-only ABA/private-label follow-ups:
+render-current opaque presentation identity includes verified actor/workspace,
+live/readOnly and actual source/range/strand/color; retained handlers and transient
+completions require exact token, not merely equal fields after A/B/A. Mounted
+layout cleanup retires unmounted handlers. Durable matching ACK still reconciles
+the original captured preparation independently. Actor/workspace-bound label
+mirror renders blank immediately for another owner (before passive hydration),
+adopts only that owner's known draft and retains original scoped fields for return.
+Current status clears on presentation retirement. No DNA editing epoch changed.
+Two additional mounted cases cover readonly/replay/actor/source ABA stale-submit
+and old-error suppression plus A/B/A private labels. Existing owner-change label
+expectation now blank, explicitly preserving non-disclosure rather than old leak.
+Existing normal-label create case remains to cover shared adapter's successful
+no-op setDraft status 'unchanged', now accepted alongside 'updated' before claim.
+Migrated mounted file now eight cases plus three coupled cases, all UNRUN.
+
+Further root review: canonical matching ACK arriving during replay may clear the
+stored preparation while transient mirror stays visible. Mirror now retains the
+prior draft/proof association through blocked presentation, then clears unchanged
+text on return to its matching live context using exact event proof (not historical
+label equality). Newer input generation/text remains intact. Added ninth mounted
+case with held real-shaped ACK in replay, live return blank/no new request, and
+newer-input preservation variant. Nine mounted plus three coupled cases UNRUN.
+
+Root final mirror review: range/strand/source presentation changes must not keep
+an ALREADY canonically saved, unchanged label offered as a fresh annotation.
+Mirror clearing now depends on exact captured ACK/current owner/input generation,
+not current range equality. Changed raw input remains a separate generation and
+survives. Existing context cases now explicitly distinguish canonical ACK (saved
+unchanged text clears in live) from rejected operation (unsaved text retained);
+readonly delays clearing until live, other owner remains blank. Tenth mounted
+case holds ACK across selection change with newer-raw-input preservation variant,
+one original call and no automatic new submission. Ten plus three cases UNRUN.
+
+Keeper final UI review/root-approved additions: actor-scoped preparation storage
+status is always shown separately from transient label messages; evidence errors
+remain visible. Unknown preparation has compact readonly bounded raw review and
+explicit exact-value discard under current live/editable owner only. Warning
+states issued original requests may still complete and are not cancelled or
+removed by preparation discard. Unknown input is not silently overwritten.
+Two actual mounted cases inject quota failure then type again (warning retained,
+zero requests), and load unknown raw value then verify readonly inspection,
+wrong-value/replay discard refusal and exact live discard with zero requests.
+Final migrated mounted count twelve plus coupled three; all latest UNRUN.

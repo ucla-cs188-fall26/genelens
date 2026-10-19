@@ -3,6 +3,8 @@ import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
+import {createNeverIssuedFailure} from '../shared/never-issued-operation.js';
+import * as recoveryJournal from '../src/recovery-journal.js';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 import {initialState,applyAction} from '../shared/model.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
@@ -67,6 +69,7 @@ test('actual old verified workspace GET cannot publish after a newer serialized 
 });
 test('actual action and background result entry reject unverified actor before private view or HTTP paths',async()=>{
  const transport=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8'),science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8'),actionBody=transport.slice(transport.indexOf('  function action('),transport.indexOf('  return {accept,action};')),recordBody=science.slice(science.indexOf('  async function recordAnalysis('),science.indexOf('  async function applySequenceProposal(')),user={id:'u'},statusIdentity={current:{userId:null}};
- const action=Function('user','statusIdentity',actionBody+';return action;')(user,statusIdentity);await assert.rejects(action('view',{center:100}),/Verify the current browser session/);
+ const workRef={current:null},historyIndex=null,readCommittedHistory=()=>null;
+ const action=Function('user','statusIdentity','workRef','historyIndex','readCommittedHistory','createNeverIssuedFailure','recoveryJournal',actionBody+';return action;')(user,statusIdentity,workRef,historyIndex,readCommittedHistory,createNeverIssuedFailure,recoveryJournal);await assert.rejects(action('view',{center:100}),/Verify the current browser session/);
  const record=Function('user','statusIdentity',recordBody+';return recordAnalysis;')(user,statusIdentity);await assert.rejects(record('analysis',{},'A'),/account changed/);
 });

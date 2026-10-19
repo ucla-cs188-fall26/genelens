@@ -1,0 +1,157 @@
+Sketch preparation continuity / AUT24 integration, 2026-10-19
+
+SOURCE ONLY, UNRUN. New full census27717 uses immutable old0ed5121, not this patch.
+No runtime/tests/build/network/commit/capture writes by this agent.
+
+Canonical protocol owned by UI keeper: shared/sketch-preparation-draft.js,
+src/sketch-preparation-recovery.js and existing field-store getter seams. This
+integration uses ONLY the same actor/workspace-scoped persisted input field.
+No second queue/request-payload ledger. Claims store bounded metadata references
+to original IDs and draft generations; canonical recovery journal owns original
+payload/revision and retries. Rejection after action is possibly committed; same
+preparation remains locked, no fresh UUID retry. Missing event+entry is UNKNOWN.
+
+Owned integration files:
+src/NumericSketchTools.jsx, src/AnnotationOverlay.jsx, src/use-sketch-preparation.js
+(new store adapter hook), shared/sketch-annotation-payload.js (new exact final
+numeric payload constructor), src/App.jsx minimal callbacks/owner/proof props.
+tests/sketch-completion-ownership.test.js expanded from7 to13 top-level cases;
+tests/helpers/retained-highlight-action.js original-workspace capture replaces
+hardcoded w filter (existing w consumers unchanged). No Inline/surface source
+edits by this agent; refactor agent owns those consumers of this same protocol.
+
+App onCreate/onAnnotate forwards caller operationId via existing action argument.
+Numeric digest hashes exact final kind/start/end/label/strand/color/points/plane/
+style payload shared with App, never the intermediate parser result. Proof reader
+uses canonical enclosing workRef workspace/events and exact actor journal filter,
+never replay/browsing projections; existing Save/recovery modal is the review UI.
+Only valid exact actor/workspace/type/ID ACK (and numeric locus-sketch kind) can
+clear matching marker/draft. Newer preparation survives older ACK. Layout/tool/
+workspace unmount restores drafts without autofocus/autosubmit. Unknown schema
+read-only copy plus deliberate exact-record discard; no automatic overwrite.
+
+Numeric scientific source/revision/range/strand mismatch requires explicit
+current-target review. Deliberate shape/color changes do NOT need extra review;
+explicit Create updates style generation, original issued style stays journal-
+owned. Camera motion alone does not retire authoring or completion authority.
+
+Viewport typed note always discloses original source, level, center/span and
+view-bound/non-genomic meaning. Changed view uses Save for original viewport,
+not silent relocation. Original actor/workspace drafts are isolated by store key.
+Existing unissued preparation cannot silently be overwritten by another placement.
+
+Viewport stroke is an actual PREPARATION variant, not a dummy first-point note:
+1..1024 original normalized points/anchor/color, schema bounded. Pointerdown seeds
+once; moves remain ref-only. Ready release stores full geometry then claims ONE
+existing action. Current cancellation/lostcapture/blur/source retirement/unmount
+retains full original geometry through captured original-scope one-use grant.
+Grant cannot overwrite newer replacement/issued operation or unknown data.
+No automatic mutation for cancel. Ordinary single-click pointerup discards ONLY
+its transient unissued seed, so next drag/native double-click still works. Source
+retirement never rebinds old geometry. Partial1point remains copyable when truly
+interrupted, cannot submit. Preissue quota failure retains full geometry memory-
+only with copy, explicit Save original stroke/Discard and source caption. After
+issued uncertainty, fresh Save disabled and original journal recovery authoritative.
+
+Mounted/model tests preserve prior owner/pending/ABA/current error/DNA checks.
+Old unsafe generic-settled-failure fresh-retry assertions are intentionally
+strengthened under root-approved AUT24: same original generation stays recovery-
+locked; explicitly edited genuinely new recipe can create distinct operation.
+Fixtures now use actual field persistence and exact server-like actor/ID/type ACK,
+not undefined fake success. Added actual transport+journal server-commit/lost-ACK
+then remount: zero fresh POST, same-ID canonical recovery, one annotation and
+unchanged DNA; restored numeric source review/style directness; preissue validation
+and quota no HTTP; full-stroke quota/original view; cancel/source/unmount/newer
+replacement; ordinary click/native double-click callback sequence.
+
+2026-10-19 follow-up (SOURCE ONLY, not final freeze):
+Private ticket seam now forwarded from persisted claim through component/App
+callback to canonical transport. createPreparedAnnotationSubmitter captures the
+rendered canonical working document, not the browsed reference. It rejects an
+old callback before action when account/workspace/committed history/role/source
+or navigation authority changed. Six new prepared-annotation-submit tests cover
+current forwarding, benign view revision, same-turn owner takeover, replay/role/
+navigation, source ABA/prefix replacement, and nonforgeable unissued proof.
+The hook now captures isCurrent with an explicit ownershipToken; an old adapter
+cannot borrow a new render's authority through a latest-callback ref.
+
+Durable intent boundary: once action is invoked, later replay/navigation alone
+does not cancel the authorized mutation. Exact server source at
+workspace-mutation-routes.js annotation stale-revision branch rejects a project
+annotation after edit/batch/load/restore (409), rather than transforming its
+points. Reference-anchor exemption remains existing behavior. Freeform viewport
+ink retains its original anchor. Original-ID journal retention on server rejection
+still needs coupled source regression before final freeze; no mapping claim.
+
+Added one coupled queued-rejection case (load and restore subscenarios), using
+actual transport action, actual journal, actual installed server event handler,
+and model-applied source replacement before dequeue. It asserts original ID,
+payload and revision retained in conflict journal, zero annotation mutation,
+unchanged DNA, and pending-identity release. This is authored, not executed.
+
+Overlay click jitter now uses a 4 CSS pixel initial drag slop; the original
+ordinary-click/double-click callback test includes a small pointermove and still
+requires zero durable creations. Interrupted/cancelled seeds remain recoverable.
+Pending stroke request identity now uses the actual draftOverride, not note=null.
+
+Existing shared action harness now binds actual private ticket phase functions
+and forwards the ticket through the real extracted transport action. No tests
+have been executed by this agent. Our current component/guard/queue files contain
+22 authored test cases (15 + 6 + 1); protocol and Inline cases are owned/reported
+separately by their authors. All runtime/native/performance gates pending.
+
+Refactor assessment: keep the shared field-store adapter, exact payload builder,
+private issue capability, and captured command guard as narrow canonical seams.
+A whole-App rewrite would mix ownership/persistence authority with presentation
+and increase regression risk; extraction is not proof of behavioral completion.
+
+Final owned SOURCE FREEZE: NumericSketchTools.jsx, AnnotationOverlay.jsx,
+App.jsx scoped callback/owner seams, use-sketch-preparation.js,
+prepared-annotation-submit.js, shared/sketch-annotation-payload.js,
+tests/sketch-completion-ownership.test.js (15),
+tests/prepared-annotation-submit.test.js (6),
+tests/prepared-annotation-queued-rejection.test.js (1), and the existing shared
+tests/helpers/retained-highlight-action.js dependency/identity migration.
+Numeric points remain readonly (not disabled) in replay/viewer for keyboard copy;
+the real input callback refuses mutation and Create remains disabled. Added
+actual mounted callback assertions. No execution or acceptance claim.
+
+Root-approved edge UI follow-up: Overlay note editor now uses bounded border-box
+width/left/top, max-height and internal scroll; recovery card also fits available
+width. Position and original viewport anchor remain immutable. One mounted case
+and e2e/v4-viewport-note-edge-preparation.spec.js four SOURCE-ONLY native cases
+(studio/immersive at390x640 and760x520) added. App existing Recovery modal now
+receives exact owner-gated Resume/Retry callbacks delegating existing canonical
+sync-pause/retry controllers; modal inventory implementation belongs refactor
+agent, not a new queue. Refrozen for root verification, all new cases UNRUN.
+
+Final edge completion: when typed note exists, the common status/recovery fragment
+is inside its SAME bounded scroll editor after controls; bottom card exists only
+without a note. This removes sibling-card hit occlusion, not a z-index workaround.
+Mounted edge case asserts one scroll owner/no later bottom card. Four authored
+native edge cases now include long quota failure (zero issued annotation), then
+real server commit with deliberately lost503 response, exact original geometry,
+one event/DNA preserved, and actual Save/Discard/recovery hit ownership after
+normal scrolling. Source-only; no browser result claimed. App Resume/Retry also
+checks canonical verified auth at event time; Retry refuses waiting/retrying.
+
+Native fixture fidelity correction after root review: a real first commit can
+broadcast its ACK before the deliberately lost HTTP response. Edge fixture now
+explicitly disconnects browser WebSocket channels before goto and records observed
+blockedSockets; it withholds later browser GET acknowledgments and original-ID
+retry responses while inspecting genuinely unconfirmed UI. Only the first event
+POST route.fetch commits to the real server; subsequent attempts must reuse its
+ID and receive controlled503 without another server fetch. Out-of-page real API
+GET verifies exactly one committed event/DNA/anchor. Bounded test attachment records
+attemptedIds/commit count/blocked channels. This is NOT native collaboration or
+successful recovery coverage. All four cases still UNRUN.
+
+First root focused execution: 128 cases,123PASS,0FAIL,5CANCELLED,exit1;
+retained report preparation-successor-integration1/focus.tap.txt. First cancelled
+case was stroke quota/original-save: its act callback returned the deliberately
+held save promise, while the fixture resolved that promise only AFTER act. This
+was a test self-deadlock, not evidence of production failure. The callback now
+uses an explicit void block (same pattern as submitNumeric), preserving every
+payload/geometry/count assertion and separate ACK resolution. No product changes
+or deadline changes. Remaining four cases were parent-cancelled, not executed
+failures. Corrected test is refrozen; rerun pending, no agent execution.

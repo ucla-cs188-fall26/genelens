@@ -9,6 +9,7 @@ import {isSyncPaused} from './sync-pause.js';
 import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {inspectionSelectionContext} from '../shared/selection-source-context.js';
+import {createNeverIssuedFailure,markOperationJournalAttempt,markOperationDispatch} from '../shared/never-issued-operation.js';
 
 // Pure per-render closure construction. All mutable owners are supplied by App.
 export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace}){
@@ -77,14 +78,16 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       }
     }
   }
-  function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null) {
+  function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null, issueTicket = null) {
     const originatingActor=user?.id;
+    const issueIdentity={operationId,userId:originatingActor,workspaceId:workRef.current?.id,type};
+    const localFailure=message=>createNeverIssuedFailure(message,{ticket:issueTicket,identity:issueIdentity,readJournalEntries:()=>recoveryJournal.list({workspaceId:issueIdentity.workspaceId,userId:originatingActor})});
     if(['view','browse'].includes(type)&&typeof readCommittedHistory==='function'&&readCommittedHistory()!==historyIndex)return Promise.resolve();
-    if(!originatingActor||statusIdentity.current?.userId!==originatingActor)return Promise.reject(new Error('Verify the current browser session before changing a workspace.'));
+    if(!originatingActor||statusIdentity.current?.userId!==originatingActor)return Promise.reject(localFailure('Verify the current browser session before changing a workspace.'));
     if (historyIndex !== null && type !== "restore" && !allowHistorical) {
       const message = "Return to live before changing this workspace.";
       fail(message);
-      return Promise.reject(new Error(message));
+      return Promise.reject(localFailure(message));
     }
     const currentWorkspace=workRef.current,viewer=!!user&&currentWorkspace?.owner!==user.id&&currentWorkspace?.roles?.[user.id]==='viewer';
     if(viewer){
@@ -93,15 +96,15 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
         viewDirty.current=false;viewRef.current={...viewRef.current,...shared};setView(viewRef.current);return Promise.resolve({type,payload});
       }
       if(type==='browse'){
-        if(historyIndex!==null)return Promise.reject(new Error('Return to live before browsing another locus.'));
+        if(historyIndex!==null)return Promise.reject(localFailure('Return to live before browsing another locus.'));
         if(navigationGeneration!==null&&navigationGeneration!==loadGeneration.current)return Promise.resolve();
         const localState=applyAction(currentWorkspace.state,{type,payload});setLocalBrowse({workspaceId:currentWorkspace.id,location:localState.browseLocation});viewRef.current=localState.view;setView(localState.view);return Promise.resolve({type,payload});
       }
-      return Promise.reject(new Error('This project is read-only. Create your own copy to edit.'));
+      return Promise.reject(localFailure('This project is read-only. Create your own copy to edit.'));
     }
-    if(browsingReference&&(['edit','batch'].includes(type)||type==='annotation'&&payload.anchor?.domain!=='reference'))return Promise.reject(new Error('Open this reference region as a working construct before editing or annotating project bases.'));
+    if(browsingReference&&(['edit','batch'].includes(type)||type==='annotation'&&payload.anchor?.domain!=='reference'))return Promise.reject(localFailure('Open this reference region as a working construct before editing or annotating project bases.'));
     if (navigationPreviewRef.current && ["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "selection", "batch", "track", "removeTrack", "restore"].includes(type)) {
-      return Promise.reject(new Error("Wait for chromosome navigation to finish before changing its DNA or annotations."));
+      return Promise.reject(localFailure("Wait for chromosome navigation to finish before changing its DNA or annotations."));
     }
     // Preserve a gesture before a later edit or panel/navigation action enters
     // the queue, so its recorded path cannot appear after that later action.
@@ -125,13 +128,13 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
       .catch(() => {})
       .then(async () => {
         if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-dispatch');
-        if(statusIdentity.current?.userId!==originatingActor)throw new Error('Account switched. Retry the action from its original account.');
+        if(statusIdentity.current?.userId!==originatingActor)throw localFailure('Account switched. Retry the action from its original account.');
         if(['view','browse'].includes(type)&&typeof readCommittedHistory==='function'&&readCommittedHistory()!==historyIndex)return;
         if (navigationGeneration !== null && navigationGeneration !== loadGeneration.current ||
             presentationGeneration !== null && presentationGeneration !== loadGeneration.current) return;
         if (!workRef.current || workspaceId !== workRef.current.id)
-          throw new Error("Workspace switched. Retry the action.");
-        if(user&&workRef.current.owner!==user.id&&workRef.current.roles?.[user.id]==='viewer')return action(type,capturedPayload,allowHistorical,navigationGeneration,id);
+          throw localFailure("Workspace switched. Retry the action.");
+        if(user&&workRef.current.owner!==user.id&&workRef.current.roles?.[user.id]==='viewer')return action(type,capturedPayload,allowHistorical,navigationGeneration,id,issueTicket);
         let recoveryRequest,dispatched=false;
         try {
           const later = workRef.current.events.slice(originatingRevision);
@@ -171,6 +174,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           if (["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "rename"].includes(type) && user?.id) {
             recoveryRequest = { ...request, workspaceId, userId: user.id };
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-begin');
+            markOperationJournalAttempt(issueTicket,issueIdentity);
             const retained=recoveryJournal.enqueue(recoveryRequest,{reuseOriginalRequest:type==='edit'&&operationId!==null});
             // History/panel events can advance the document after a failed edit.
             // Its stable ID still denotes the exact original parent and payload.
@@ -180,6 +184,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           }
           if(recoveryRequest&&isSyncPaused({workspaceId,userId:user.id}))throw Object.assign(new Error('Syncing paused. The operation is retained locally; resume syncing to send it.'),{syncPaused:true});
           dispatched=true;
+          markOperationDispatch(issueTicket,issueIdentity);
           const r = await api("/workspaces/" + workspaceId + "/events", request);
           if (recoveryRequest) {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');

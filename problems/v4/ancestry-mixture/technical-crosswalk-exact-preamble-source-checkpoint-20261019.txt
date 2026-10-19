@@ -1,0 +1,27 @@
+EXACT TECHNICAL PREAMBLE ADAPTER — SOURCE ONLY, UNRUN
+
+Root actual bounded acquisition succeeded as UNREVIEWED metadata only. Original
+proposal records first raw line ##FileDate=20160811 as header; actual raw table
+starts line23 following22 ##metadata lines. Existing line1 inspector must reject
+it. No captured proposal/raw artifact was rewritten, re-fetched or accepted.
+
+Explicit opt-in authority.tableLayout format igsr-sequence-index-preamble-v1 now
+requires exact headerLine23 and22 literal reviewed preamble lines, each <=16KiB.
+No search, guessed skip or permissive comment handling. Raw SHA/byte pin remains
+first, default actual authority remains null. Root must separately review exact
+actual authority/header21/preamble pins before any actual inspection execution.
+
+All original technical columns required; exact first #ENA_FILE_PATH checked;
+actual rows retain original sourceLine24 onward, duplicate records unchanged.
+Metadata retains sourceLine and rawLine (including original CR when present).
+Absent tableLayout remains original plain-header behavior/output. Existing1MiB
+raw,5000 DATArows,64columns,16KiBline,4MiBoutput caps unchanged; explicit metadata
+capacity64 lines, supported layout still exactly22. No truncated result accepted.
+All donor/independence/identicalreads/eligibility/permission/filter/GT/model claims
+remain false. No actual authority, panel eligibility, seal, license or data rights
+decision created here.
+
+Files: inspect-technical-crosswalk.mjs; its test.mjs (three new fake cases, seven
+total); this checkpoint. New cases exact pins/metadata/source lines; no heuristic
+shift/guess/rewrites; cap/required field/column checks and CRLF raw metadata.
+All latest cases UNRUN. No runtime/network/commit/capture writes performed.

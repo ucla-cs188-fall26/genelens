@@ -1,0 +1,32 @@
+Tutorial original-operation guidance — SOURCE FROZEN / UNRUN
+
+Scope: shared/adaptive-tutorial.js; tests/adaptive-tutorial.test.js.
+No component, App, profile schema, goal, skill-level, scientific preference,
+runtime, capture or existing native assertion changes. No tests executed here.
+
+Confirmed source gap: annotation tutorial named generic status-bar recovery
+actions but not the actual original-request destination. The destination is
+Edit > Review edit conflicts > Preserved edit proposals > Original save
+operations (WorkspaceMenubar, RecoveryConflictDialog, OriginalOperationRecovery).
+Inline's separate nonexistent "Save and recovery" wording was sent to its
+owner for coordinated correction; this patch does not change that component.
+
+Three annotation-only steps appended after annotate-0 through annotate-3:
+- Original request IDs, offered Resume/Retry controls, unknown outcome versus
+  proof of non-delivery, copying a reference instead of creating a replacement.
+- Local preparation discard versus issued-request cancellation; unknown raw
+  copy before discard; new intent versus retry; session-only storage warning.
+- Original viewport note/stroke caption and explicit original-view save versus
+  working-sequence locus coordinates/strand and deliberate numeric rebind.
+
+Personalization version remains 1. Existing step IDs/titles are not replaced.
+Other goals and setup behavior remain unchanged. Two authored tests check all
+three skill levels, original four annotation IDs, actual destination/control
+labels, preparation boundaries, and absence from unrelated explore guidance.
+
+Suggested root verification (NOT RUN):
+node --test tests/adaptive-tutorial.test.js tests/tutorial-actual-control-labels.test.js tests/tutorial-presentation-barrier-mounted.test.js
+
+This is additive guidance for current source contracts, not a new acceptance
+claim or user-pilot evidence. Current component/protocol/native verification,
+full v4, human, hardware, scientific and performance gates remain unchanged.

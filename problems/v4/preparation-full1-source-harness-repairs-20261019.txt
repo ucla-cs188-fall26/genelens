@@ -1,0 +1,30 @@
+Preparation successor FULL1: source harness corrections
+Date: 2026-10-19
+Root result: 2001 tests,1986PASS,15FAIL. Original report retained at
+D:/BioLens-Verification-Archive/node/preparation-successor-full1/full.tap.txt.
+This agent owns only three of the failing source harnesses. No runtime executed.
+
+1. tests/auth-app-handlers.test.js
+The actual action function now constructs exact issue identity before its auth
+guard. Harness lacked canonical workRef and createNeverIssuedFailure. It now
+supplies workRef.current=null for the unknown session, matching live history
+reader, actual private failure helper and actual recoveryJournal module. Existing
+auth rejection and zero-private-path expectations remain unchanged.
+
+2. tests/commit-diagnostic.test.js
+Actual journal diagnostic bracket now marks the private operation ticket before
+enqueue. Harness now imports the actual ticket constructor and journal/dispatch
+phase helpers, supplying an exact edit ticket/identity for each bracket attempt.
+Successful value, throw identity and no-false-end trace assertions unchanged.
+No production bracket was removed, stubbed or reordered.
+
+3. tests/document-creation-owner-handlers.test.js
+activatePanel extraction previously extended until useWorkspaceKeyboard. New
+prepared submitter construction between them was incorrectly executed as part of
+that one-function fixture, producing an unbound-helper failure. Extraction now
+ends at the next actual function readSketchSubmissionEvidence and asserts the
+result is the complete activatePanel declaration. Original panel effects,
+creation-intent invalidation and late-created-workspace assertions unchanged.
+
+SOURCE FROZEN; only those three tests and this checkpoint changed. No production
+repair was justified by these harness failures. Root rerun remains pending.

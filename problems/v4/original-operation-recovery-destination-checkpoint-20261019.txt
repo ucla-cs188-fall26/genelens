@@ -1,0 +1,38 @@
+Original operation recovery destination — source checkpoint
+
+Scope: existing RecoveryConflictDialog now includes actor/workspace-scoped queued
+canonical journal originals and preparation references without unique canonical
+event/request evidence. No new sender, request body ledger, retry controller or
+claim-discard path was introduced. Existing rejected/conflict controls remain.
+Unknown reference metadata uses a labeled readonly textarea for keyboard selection
+and ordinary copying, with no autofocus, change handler or clipboard permission.
+
+OriginalOperationRecovery subscribes directly to all three canonical preparation
+fields under JSON([userId,workspaceId]), including when recoveryCount is zero.
+Fresh journal reads occur inside this subscribed child, not in App snapshots.
+History/request ID indexing is once per inventory call; empty claims skip those
+scans. Only exactly one matching ACK or request suppresses uncertain metadata;
+duplicate-only evidence remains visibly ambiguous. Unknown references have no
+send/retry/discard control. Viewing sends nothing.
+
+App callback wiring is independently authored by the bug reviewer. Resume/Retry
+reuse existing sync-pause/recovery controller and verify current actor, workspace,
+verified auth, live history, viewer/navigation ownership; Retry also rejects an
+already waiting/retrying controller. No new recovery owner or HTTP path.
+
+Authored verification, UNRUN by this agent:
+tests/original-operation-recovery.test.js: five cases (exact/duplicate evidence,
+linear scan counts, view-only controls, mounted canonical field subscription,
+actual App callback refusal matrix).
+tests/recovery-conflict-dialog-boundary.test.js: existing three cases retained;
+the new child import is stubbed in that old presenter harness. One additional
+case checks unreadable journal inventory at positive recoveryCount: visible
+failure, retained metadata child, no actions or false absence assertion. The
+production subscribed callback catches that error before rendering its children.
+
+Required focused command, root serialized only:
+node --test tests/original-operation-recovery.test.js tests/recovery-conflict-dialog-boundary.test.js
+
+Remaining acceptance: actual focused execution, integrated Node/build, native
+recovery-modal keyboard/focus/status visibility and original-ID replay. This
+repairs a concrete recovery destination gap, not a full-goal completion claim.
