@@ -1,0 +1,21 @@
+Root GO - one bounded stored-representation transport pilot only
+
+Root fully read source+eightfake tests+proposal; tests actual terminal0,8PASS,
+0.003s. Known retained raw metadata pins and independent chr22 VCF/TBI semantic
+name/size/generation/etag were rechecked. Fixed fresh output leaf absent.
+Script rawSHA256806888D0BD24D43ED03B0F91C8846DA6565B04B6A23B40F5DD6F3B69C8A68E4F.
+
+Approve exactly one invocation:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/probe-chr22-stored-range.py --stored-range-pilot
+
+At most two public exact-generation conditional requests:chr22VCF bytes0..65535,
+pairedTBI bytes0..41839. Successful bodies107376bytes. Shared128KiB retained
+header/body accounting;8192parsedheader cap/response;30s exact retained child
+supervisor, no redirects/proxies/credentials/retries/wholeobject fallback.
+Must reject non206, changed URL/range/length/generation/etag or encoding BEFORE
+reading body. Exact independent metadata pins retained. No decompression/index/
+VCF/header/genotype interpretation. Existing capture never overwritten.
+
+This is a transport prerequisite, not scientific intake acceptance, permission
+certification, donor/alias/QC/independence/newseal/fitting/CAL/TEST authority.
+Preserve failed or incomplete pilot if any barrier fails; no automatic retry.

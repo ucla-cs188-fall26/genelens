@@ -1,0 +1,29 @@
+Independent complete diagnostic audit - original integrity FAIL remains
+
+Root extended audit-full-census.py with explicit --diagnose-after-pin-failure.
+Default strict behavior still stops on a pin mismatch. Explicit diagnostics
+hash ALL source/dist inputs under unchanged path/read/cap checks, collect every
+violation (no filename exemptions), then inspect original reports/traces/cleanup.
+Any pin violation forces integrityFAIL and exit2 even if all other checks pass.
+Later exceptions also fail closed. Sol independent source review found no bypass.
+Root pure helper fixtures:8PASS0FAIL,0.001s. Existing6tests retained; new2 cover
+strict/default mismatch, diagnostic raw receipt, code/dist nonexemption and invalid
+byte metadata. No original capture/plan/screenshot/report modified by the audit.
+
+Actual root command same v2 capture/runtime4584d24/reviewed plan7e95e52b...04abff,
+554cases135files, with explicit diagnostic flag. Session43680 terminal2:
+integrityFAIL;23sourcePinViolations;15functionalFailures;0reportErrors;
+25partitionsAudited;fullIdentityAndAttemptsPASS;allTraceCRCsPASS;
+allPartitionsLaunchedtrue;cleanupRecordedtrue;launcherPassedfalse.
+46557combined traversal/ZIPentries;45394ZIPentries;
+3018287946expanded bytes;7884336452accounted read-budget bytes.
+Unchanged budgets:100000entries,4GiBexpanded,8GiBaccounted reads,2GiBpartition.
+All554original attempts and unique original traces audited, including full ZIP
+member CRCs. Functional accounting remains539expected15unexpected0flaky0skipped.
+
+Only23pinned screenshots changed, as recorded earlier; code/dist hashes match.
+The screenshot input/output harness defect STILL invalidates overall immutable
+input acceptance. This diagnostic result must NEVER be described as overall
+green or substituted for a fresh matching-source, fully immutable capture.
+Cleanup reflects recorded periodic ancestry/listener samples, not a proof that
+every short-lived orphan process was absent. Original failures remain retained.

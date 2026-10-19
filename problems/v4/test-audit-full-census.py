@@ -16,6 +16,25 @@ def cases(file, count):
 
 
 class FullAuditHelpers(unittest.TestCase):
+    def test_source_pin_strict_default_and_explicit_diagnostic_receipt(self):
+        pin = {'bytes': 10, 'sha256': 'A' * 64}
+        self.assertIsNone(audit.source_pin_result('snapshot/artifacts/x.png', pin, 10, 'a' * 64))
+        for size, checksum in [(11, 'a' * 64), (10, 'b' * 64)]:
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                audit.source_pin_result('snapshot/artifacts/x.png', pin, size, checksum)
+            violation = audit.source_pin_result('snapshot/artifacts/x.png', pin, size, checksum, True)
+            self.assertEqual(violation['path'], 'snapshot/artifacts/x.png')
+            self.assertEqual(violation['expectedBytes'], 10)
+            self.assertEqual(violation['actualBytes'], size)
+            self.assertEqual(violation['actualSha256'], checksum)
+
+    def test_diagnostics_never_exempts_code_or_invalid_pin_metadata(self):
+        pin = {'bytes': 1, 'sha256': 'a' * 64}
+        for path in ['snapshot/src/App.jsx', 'snapshot/dist/assets/app.js']:
+            self.assertIsNotNone(audit.source_pin_result(path, pin, 2, 'b' * 64, True))
+        with self.assertRaises(ValueError):
+            audit.source_pin_result('snapshot/any', dict(pin, bytes=True), 1, 'a' * 64, True)
+
     def test_exact_ordinal_whole_file_packing(self):
         source = cases('z.spec.js', 8) + cases('a.spec.js', 20) + cases('b.spec.js', 10) + cases('large.spec.js', 30)
         groups = audit.expected_partitions(source)

@@ -108,7 +108,8 @@ class Audit:
         path = self.safe(path)
         before = path.stat()
         if expected_bytes is not None:
-            require(integer(expected_bytes) and before.st_size == expected_bytes, 'Pinned file byte count changed')
+            require(integer(expected_bytes) and before.st_size == expected_bytes,
+                    f'Pinned file byte count changed: {path.relative_to(self.root)}; expected {expected_bytes}, observed {before.st_size}')
         self.can_read(before.st_size)
         checksum = hashlib.sha256()
         count = 0
@@ -292,7 +293,17 @@ def check_report_cases(actual, expected):
     return failures, traces
 
 
-def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress):
+def source_pin_result(name, pin, actual_bytes, actual_sha, diagnose=False):
+    require(integer(pin['bytes']), 'Invalid pinned byte count')
+    if actual_bytes == pin['bytes'] and actual_sha.lower() == pin['sha256'].lower():
+        return None
+    violation = {'path': name, 'expectedBytes': pin['bytes'], 'actualBytes': actual_bytes,
+                 'expectedSha256': pin['sha256'].lower(), 'actualSha256': actual_sha.lower()}
+    require(diagnose, 'Source/dist raw pin changed: ' + name)
+    return violation
+
+
+def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False):
     require(integer(expected_cases, 1) and expected_cases <= ENTRY_CAP
             and integer(expected_files, 1) and expected_files <= 10000, 'Invalid predeclared census')
     require(re.fullmatch(r'[0-9a-f]{40}', runtime_commit) is not None, 'Invalid runtime commit')
@@ -310,14 +321,21 @@ def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_fi
     require(plan['settings'] == settings, 'Frozen settings changed')
     pinned_full = identities(plan['full'], expected_cases)
     pin_counts = {}
+    source_violations = []
+    progress['sourcePinViolations'] = source_violations
     for label, directory in [('sources', 'snapshot'), ('dist', 'snapshot/dist')]:
         pins = plan[label]
         require(isinstance(pins, dict) and 0 < len(pins) <= ENTRY_CAP, 'Invalid source/dist inventory')
         for name, pin in pins.items():
             relative_name(name)
             require(re.fullmatch(r'[0-9a-fA-F]{64}', pin['sha256']) is not None, 'Invalid rawSHA pin')
-            require(audit.digest(audit.root / directory / name, pin['bytes']) == pin['sha256'].lower(),
-                    'Source/dist raw pin changed: ' + name)
+            path = audit.safe(audit.root / directory / name)
+            # Diagnostic mode still reads/hashes every input under the same caps;
+            # it reports violations, NEVER exempts paths or permits success.
+            checksum = audit.digest(path, None if diagnose_pins else pin['bytes'])
+            violation = source_pin_result(directory + '/' + name, pin, path.stat().st_size, checksum, diagnose_pins)
+            if violation is not None:
+                source_violations.append(violation)
         pin_counts[label] = len(pins)
     launcher_name = 'problems/v4/run-full-census-frozen.ps1'
     require(launcher_name in plan['sources']
@@ -430,13 +448,15 @@ def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_fi
     require(len(all_traces) == expected_cases, 'Full original trace count mismatch')
     functional_passed = not functional_failures and not report_errors
     launcher_passed = all_launcher_passed and exact_zero(summary['launcherExitCode']) and exact_zero(final_cleanup['launcherExitCode'])
-    progress.update({'integrity': 'PASS', 'profile': 'full-census-v1', 'runtimeCommit': runtime_commit, 'planSha256': plan_sha,
+    progress.update({'integrity': 'FAIL' if source_violations else 'PASS', 'profile': 'full-census-v1', 'runtimeCommit': runtime_commit, 'planSha256': plan_sha,
                      'cases': expected_cases, 'files': expected_files, 'fullIdentityAndAttempts': 'PASS', 'allTraceCRCs': 'PASS',
                      'allPartitionsLaunched': all_launched, 'functionalPassed': functional_passed,
                      'cleanupRecorded': all_clean and final_clean, 'launcherPassed': launcher_passed,
                      'entries': audit.zip_entries + audit.traversal_entries, 'zipEntries': audit.zip_entries,
                      'expandedBytes': audit.expanded_bytes, 'accountedReadBudgetBytes': audit.read_bytes,
                      'cleanupLimit': 'Recorded periodic ancestry sampling cannot prove absence of every short-lived orphan; audit never kills a process.'})
+    if source_violations:
+        return 2
     return 0 if functional_passed and launcher_passed and all_launched and all_clean and final_clean else 1
 
 
@@ -454,11 +474,13 @@ def main():
     parser.add_argument('--plan-sha', required=True)
     parser.add_argument('--expected-cases', required=True, type=positive)
     parser.add_argument('--expected-files', required=True, type=positive)
+    parser.add_argument('--diagnose-after-pin-failure', action='store_true',
+                        help='Continue collecting bounded report/trace diagnostics after source-pin mismatches; integrity remains FAIL and exit is nonzero.')
     args = parser.parse_args()
     progress = {'integrity': 'FAIL', 'functionalPassed': False, 'cleanupRecorded': False, 'launcherPassed': False,
                 'allPartitionsLaunched': False, 'failures': [], 'reportErrors': [], 'partitions': []}
     try:
-        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress)
+        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure)
     except Exception as error:
         progress.update({'integrity': 'FAIL', 'errorType': type(error).__name__, 'error': str(error)})
         code = 2

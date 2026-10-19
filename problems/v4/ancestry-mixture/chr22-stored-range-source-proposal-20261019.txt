@@ -1,0 +1,52 @@
+SOURCE ONLY -- no execution authority, tests/imports/processes/network not run.
+Files: probe-chr22-stored-range.py; test-probe-chr22-stored-range.py.
+
+Root-approved source design fixes two independent pinned objects observed in
+the retained metadata listing: chr22 VCF59465212964B generation1635563729614310
+etagCObr8diV8fMCEAE=, paired TBI41840B generation1635563729351334
+etagCKbl4diV8fMCEAE=. Successful retained bodies65536+41840=107376B.
+Range0..65535 VCF; range0..41839 index. No inflation, parsing, genotype/header
+interpretation, aliases, KING, donor eligibility, newseal or fitting occurs.
+
+All media requests use exact GCS JSON API names with alt=media and BOTH
+generation and ifGenerationMatch for the object's own generation. Metadata
+manifest506803163a9eeed60e095a1b3457f0667aa687e1f835724eb5f167b455300928
+and raw listingc75767bc109ae2781a49da9946521fbcf129fc861182327aaee8b4d4cbf316fa
+are checked before media work; then both inventories checked against compiled
+name/bucket/size/generation/etag/encoding pins, not guessed public paths.
+
+Primary API and transcoding contracts were actually read in the preceding
+source research, documented in expanded-intake-range-contract-review-20261019.txt:
+https://docs.cloud.google.com/storage/docs/json_api/v1/objects/get
+https://docs.cloud.google.com/storage/docs/transcoding
+Range support is NOT claimed to prove these actual endpoints honor requests.
+Observed object metadata has no contentEncoding. Request identity and reject
+anything except absent/identity response encoding, no automatic decompression.
+Require exact206, unchangedURL, Content-Range including exact total, exact
+Content-Length, x-goog-generation and quoted metadataETag BEFORE any read.
+If media ETag representation differs from the metadata ETag, fail closed and
+review provider contract/evidence; do not silently substitute another ETag.
+Redirects/proxies/auth/requester-pays/retries/fallbackwholeobjects forbidden.
+
+Budget128KiB shared body+reprUTF8 parsedheaders, max8192 parsedheaders per
+response. This is an application retained-data/accounting bound, NOT a proof
+of urllib/TLS/socket internal wire-buffer allocation. After declared bytes,
+one non-retained sentinel byte is requested to detect overlong fake/malformed
+responses; any such byte immediately fails. Successful bodies remain exact
+107376B. Even failed sentinels add at most one byte before immediate failure
+and fit the reserved128KiB envelope for the fixed request sizes/header caps.
+
+Bounded failed-response headers retained before status/schema rejection;
+overcap headers not copied. No failed partial media is labeled successful.
+Fresh fixed D:/BioLens-Verification-Archive/gnomad-chr22-range-pilot-v1;
+reparse checks/exclusive fsynced outputs, incomplete marker, explicit completed
+only on both successful bodies and publication. Prior capture never replaced.
+All blocking IO in single child; parent timeout30s then exactPopen.kill/wait124,
+no descendants, shell or broad process matching. Startup/OS scheduling/kill
+ack overhead means not guaranteed physical wall-end30s on a stalled OS.
+
+Eight source fake tests cover both exact ranges/query pins, all prebody
+barriers with readcountzero, missing/duplicate/oversize headers, short/long
+bodies, shared two-response budget, changed raw and independent semantic pins,
+unknown transportobject and exact supervisorhandle normal/timeout sequences.
+No test executed. Root review/tests and separate explicit actualGO required.

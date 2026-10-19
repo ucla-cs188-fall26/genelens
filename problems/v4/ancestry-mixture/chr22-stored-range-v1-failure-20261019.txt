@@ -1,0 +1,20 @@
+Actual v1 transport pilot - retained failure before media body read
+
+Root-approved first pilot terminal1 in0.889s:ETag mismatch. Fresh fixed
+D:/BioLens-Verification-Archive/gnomad-chr22-range-pilot-v1 retains incomplete,
+headers-0.json and failed.json only. No stored-range bins/completed manifest;
+second TBI request not reached. Code validates before any response.read.
+
+Actual first response206, Content-Range bytes0-65535/59465212964,
+Content-Length65536, X-Goog-Generation1635563729614310. Metadata ETag token
+CObr8diV8fMCEAE= was returned IDENTICALLY but unquoted in media HTTP header.
+Pilot required double quotes around the token, so failed closed as designed.
+This is observed representation mismatch, not different object identity proof.
+Headers also report stored encodingidentity and stored length59465212964.
+
+Preserve original output/source authority and failure. A separately versioned
+successor may explicitly accept exactly the metadata token bare or one pair of
+double quotes, rejecting weak/malformed/changed/duplicate ETags, and require
+stored length/encoding headers to match independent metadata. No silent broad
+ETag normalization/waiver, no retry in v1 path, no original evidence changes.
+No genotype/index parsing, new seal or fitting approved by this failure.
