@@ -5,6 +5,11 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current runtime1e51e74:FULL1862NodePASS/0FAIL/0skip/cancel/todo30911.7516ms,
+production build2471modules/10.95sPASS. See1e51e74-node-build-checkpoint-20261019.txt.
+Full census PrepareOnly76350 live for prospective596/147; actual discovery,
+independent preflight, separate browserGO and native acceptance remain pending.
+
 Successor popup/owned2Ddrag/nonoccluding panel source: FULL1862NodePASS/0FAIL/
 0skip/cancel/todo30911.7516ms (session63487). Earlier integrated1862 run had
 1861PASS1FAIL due old adjacent-prop source assertion; root retained assertion

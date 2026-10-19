@@ -1,0 +1,33 @@
+Verified runtime1e51e745995d75391253bbd696e34db0cc434875
+
+Full Node63487 TERMINAL0:1862PASS0FAIL0skip/cancel/todo30911.7516ms.
+Report D:/BioLens-Verification-Archive/node/popup-drag-panel-integrated2.spec.txt
+SHA256 A187CBE605DD51BEDDBBC102FB63766370D3F9381DEAE71D125517D82E31117F
+First integrated run21324 retained1861PASS1FAIL31491.684ms. Failure was an
+unchanged annotation-integration adjacent-prop source assertion. Root restored
+the original prop grouping while preserving all new source-ownership props;
+no test assertion removed or weakened. Focused12PASS330.09ms, then full green.
+
+Production build65516 TERMINAL0:2471modules,10.95seconds.
+index-CkBdBCCw.js SHA256
+9F5DB836DAB919E2C3987DF3C53D531B90B8A6052197AF8EF2DAA5060315F154
+GenomeScene-DfZfdKyb.js SHA256
+573DAB868DF8EE2127D22893EBBD9A5E7510E67CBFDFA25A92A537F67FF4FC58
+Import worker unchanged import-worker-CXdI3Ih_.js.
+
+Independent bug reviewer found no concrete source/fixture blocker in six new
+native coexistence cases after explicit compact ACK request/real GET refresh.
+Native result is not inferred from source review or Node/build success.
+
+Root started FULL census PrepareOnly76350, capture full-1e51e74-v1, with
+prospective expected596cases/147files (actual discovery must independently
+confirm). This is separate full-census-v1 tooling, preserving all original
+attempts/whole-file packing/original deadlines/zero retries. Focused2GiB audit
+caps unchanged; existing full audit8GiB accounted reads/4GiB expanded/2GiB per
+partition retained. No actual discovery/partition/browser success claimed yet.
+Executing launcher raw gitblob equals required committed source6a60e42265c46201b0a6a4b2a36cb222dba3a920,
+avoiding the historical LF/CRLF source-pin mismatch. Root read both complete
+full runner and auditor sources before any separate browserGO. Source must stay
+frozen until actual full LAUNCH. Poll same76350; do not restart on silence.
+
+Full v4 and inherited scientific/native/hardware/resource/human gates OPEN.
