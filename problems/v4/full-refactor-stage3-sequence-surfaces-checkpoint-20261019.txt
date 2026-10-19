@@ -1,0 +1,49 @@
+Stage3 dock/lens controlled surfaces — SOURCE FREEZE, runtime pending
+
+WorkspaceSequenceSurfaces.jsx exports WorkspaceSequenceLens and
+WorkspaceSequenceDock. Lens returns original AnchoredSequenceLens root; App keeps
+exact original conditional and scene child position after AnnotationOverlay.
+Dock returns original studio-bottom-dock div at original unconditional slot.
+Neither presenter introduces hooks, state, refs, providers or layout/Canvas owners.
+Original dirty editor child keys (work-lens-strand/work-dock-strand), hidden editor
+surface, tracks conditional, source/reference readonly rules, bulk-preview close
+barrier, input attributes, class names, DOM order and Unicode text are retained.
+
+Canonical props/callback ownership
+App owns actual state/ref/publisher/committed draft/modal/navigation/layout state,
+anchor store/scope, scene DOM ref, callbacks and all adapter bodies. Presenters get
+explicit domain state/scalars/event lists and controlled callbacks, not an opaque
+App bag or generic giant children wrapper. Callback bodies for range/edit/annotate/
+undo/redo/height/strand/advanced/close/tracks remain App-owned. SceneBoundary,
+Suspense/GenomeScene, layoutCanvas/WindowArrangementContext ancestry untouched.
+No presenter keyed on layout/tracks/dock/graphics; dock editor stays mounted while
+hidden as before. Reference/scene/strand conditions retain original remount rules.
+Unused moved X/reverseComplement/leaf imports removed from App only.
+
+Authored tests, NOT EXECUTED
+tests/workspace-sequence-surfaces.test.js has five cases: actual root/hidden/tracks/
+editor delegation; lens anchor/key/bulk barrier/readonly; reference preview/reverse
+complement; mounted actual presenter tree with stub leaves/host output adapted to
+non-DOM renderer proves retained draft/focus identity proxy/inherited context on
+visibility/tracks/layout/graphics prop changes and original strand-key remount;
+App exact conditional/slot/controller ownership. This is not native DOM caret,
+actual editor storage, Canvas lifecycle or browser focus proof.
+tracks-presentation and workspace-viewport-chrome-boundaries source assertions
+migrated to actual root-owner module with prior assertions preserved.
+
+Root verification recommendation: these three files; editor-paused-sync-mounted,
+editor-draft-publication, bulk edit/annotation endpoint/anchored lens/layout/draft
+retention tests; then current integrated Node/build/frozen browser/layout/focus/
+resource checks. No execution/build/browser/server/network/process/scientific
+runs or commits here. Current immutable census/user PNGs/bug-agent changes untouched.
+
+Remaining ORIGINAL full-refactor inventory
+Stages1-6 responsibility boundaries source-authored with retained canonical App/
+GenomeScene/server assembly owners per original plan; do not equate source review
+with runtime acceptance. Stage7 actual consumer/facade migration, remaining owner
+inventory justification/obsolete-import/source-harness cleanup and architecture
+map remain. Full integrated current Node/build/browser/artifact/resource/scientific
+and usability verification gates still required before full completion.
+Known source-harness follow-up: commit-diagnostic action/ACK bracket cases still
+read App instead of actual workspace-transport owner; retain all assertions when
+migrating in Stage7, no timeout/threshold/assertion relaxation.

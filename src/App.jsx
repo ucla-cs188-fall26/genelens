@@ -59,7 +59,6 @@ import {
   Play,
   Pause,
   Check,
-  X,
   BookOpen,
   Menu,
   Loader2,
@@ -76,10 +75,8 @@ import {
   applyAction,
   BASE_COLORS,
   complement,
-  reverseComplement,
 } from "../shared/model.js";
-import SequenceTracks from "./SequenceTracks.jsx";
-import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
+import {WorkspaceSequenceLens,WorkspaceSequenceDock} from './WorkspaceSequenceSurfaces.jsx';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import { StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangementDialog from './LayoutArrangementDialog.jsx';
@@ -140,7 +137,6 @@ import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
-import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx"));
 const formatSpan = (n) =>
   n >= 1e9
@@ -914,14 +910,11 @@ export default function App() {
                         if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Retry the annotation."));
                         return action("freeformAnnotation", payload);
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
-                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !editorDockOpen && sceneLevel === "sequence") && <AnchoredSequenceLens store={lensAnchors} scope={lensAnchorScope} sceneRef={sceneElement}>
-                      <header><strong>Sequence lens · {activeStrand} strand</strong><button onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>Reverse complement</button><button aria-label="Close sequence lens" disabled={!!bulkEditPreview} title={bulkEditPreview?'Apply or explicitly cancel the retained edit preview before closing.':undefined} onClick={() => setLensOpen(false)}>×</button></header>
-                      <InlineSequenceEditor key={`${work.id}-lens-${activeStrand}`} state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.browsingReference}
-                        syncPaused={syncPause.paused} canSync={canSyncDraft} annotationColor={color} bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview}
-                        onDraft={onEditorDraft}
-                        strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} compact
-                        acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload => action("annotation", payload)} onUndo={() => undo(false)} onRedo={() => undo(true)} onError={fail}/>
-                    </AnchoredSequenceLens>}
+                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !editorDockOpen && sceneLevel === "sequence") && <WorkspaceSequenceLens state={state} range={range} workspaceId={work.id} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+                      syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
+                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload=>action("annotation",payload)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
+                      onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
+                      lensAnchors={lensAnchors} lensAnchorScope={lensAnchorScope} sceneElement={sceneElement} onClose={()=>setLensOpen(false)}/>}
                     {hintOpen && <aside className="first-use-hints"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
                     <div className="scene-bottom">
@@ -970,36 +963,14 @@ export default function App() {
                       ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
                       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
                     })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>
-                  <div className="studio-bottom-dock" hidden={!dockOpen} style={{ height: `${shownView.dockHeight || 28}%`, maxHeight: "50%" }}>
-                    <div className="dock-header"><span><Scissors size={13} /> {editorDockOpen?(browsingOutsideProject?"REFERENCE BROWSER":"SEQUENCE EDITOR"):"2D TRACKS"}</span>
-                      <label>Height <input aria-label="Conventional browser height" type="range" min="20" max="50" value={shownView.dockHeight || 28} onChange={e => updateView({ dockHeight: Number(e.target.value) })}/></label>
-                      <button hidden={!editorDockOpen} onClick={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}>{activeStrand} strand</button>
-                      <button hidden={!editorDockOpen} aria-pressed={advancedEditing} onClick={() => { setAdvancedEditing(open => !open); setPanel("edit"); }}>Advanced range editor</button>
-                      <button hidden={!editorDockOpen} aria-label="Close sequence dock" onClick={() => { setDockOpen(false); setAdvancedEditing(false); }}><X size={14} /></button>
-                      <button hidden={!tracksVisible} disabled={graphicsLost} onClick={()=>setPresentation({tracksOpen:false})}>Hide 2D tracks</button>
-                    </div>
-                  {stream&&<div className="stream-note">Reference browsing · your working construct is preserved. <button disabled={!canOpenStream||!!navigationPreview} onClick={openStream}>Open this region for editing</button></div>}
-                  <div className="sequence-editor-surface" hidden={!editorDockOpen}>
-                  {sceneLevel === "sequence" && browsingOutsideProject && <section className="dock-reference-preview" aria-label="Visible reference preview">
-                    <div role="status">Reference browsing only. Open this region as a new construct before editing its DNA. {work.state.sequence.length>0&&<button onClick={frameOpenedDNA}>Return to opened DNA</button>}</div>
-                    {visibleReference?<><label htmlFor="visible-reference-dna">{state.genome} {state.chrom}:{(visibleReference.start+1).toLocaleString()}–{visibleReference.end.toLocaleString()} · {activeStrand} strand · Read-only{visibleReference.excerpt?' · 200 bp excerpt centered on view':''}</label>
-                      <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
-                  </section>}
-                  {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${work.id}-dock-${activeStrand}`}
-                    syncPaused={syncPause.paused} canSync={canSyncDraft}
-                    annotationColor={color}
-                    bulkPreview={bulkEditPreview} onBulkPreviewChange={setBulkEditPreview} showBulkPreview={false}
-                    onDraft={onEditorDraft}
-                    state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
-                    viewport={shownView}
-                    strand={activeStrand} focusToken={focusToken} recoveryKey={work.id} onUndo={() => undo(false)} onRedo={() => undo(true)}
-                    acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r => selectRange(r,false)} onEdit={editDNA}
-                    onAnnotate={payload => action("annotation", payload)} onError={fail} />}
-                  </div>
-                  {tracksVisible && <SequenceTracks
-                    workspaceId={work.id} state={state} view={shownView} data={trackData} onSelect={selectFeature}
-                    onHover={setHover} onRange={selectRange} onZoom={zoom} selectedRange={range} peers={shownPeers} />}
-                  </div>
+                  <WorkspaceSequenceDock state={state} range={range} workspaceId={work.id} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+                      syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
+                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={payload=>action("annotation",payload)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
+                      onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
+                    dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
+                    stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
+                    trackData={trackData} peers={shownPeers} onDockHeightChange={e=>updateView({dockHeight:Number(e.target.value)})} onToggleAdvanced={()=>{setAdvancedEditing(open=>!open);setPanel("edit");}} onCloseEditor={()=>{setDockOpen(false);setAdvancedEditing(false);}}
+                    onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={selectFeature} onHover={setHover} onRange={selectRange} onZoom={zoom}/>
                   {stream && !dockOpen && (
                     <div className="stream-note">
                       Browsing a streamed reference region.{" "}
