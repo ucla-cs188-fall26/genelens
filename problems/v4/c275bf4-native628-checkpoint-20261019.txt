@@ -81,3 +81,12 @@ Original process is not restarted on observation timeout. Full/final audit pendi
 Root committed explicit NEW standard-JSON resource SOURCE profile3182910 and
 current primary IGSR reuse research e6f9e1b; no actualmetadatajoin/genotyperead/
 scientificacceptance or datasetpermission gate granted by these source changes.
+
+Original78125 further results:partition8 terminal1:19PASS1FAIL3.9min. Immersive
+metadataownership case120s timeout: Retrymetadata click blocked by sibling
+viewer-toolbar. Root exact report/screenshot/trace diagnosis recorded separately
+in c275bf4-metadata-retry-original-failure-20261019.txt. Actual metadata pending/
+failure and afterWheel checks reached; successful retry/chr2 navigation not
+established. No retry/forceclick/deadline increase. Separate successor fixpending.
+Partition9 terminal0:23PASS0FAIL1.2min. First9 total189PASS1FAIL. Partition10
+launched19472/24cases7files. Full/finalcleanup/CRC audit remain pending.

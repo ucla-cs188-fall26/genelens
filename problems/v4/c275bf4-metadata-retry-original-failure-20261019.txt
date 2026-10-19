@@ -1,0 +1,37 @@
+Original frozen native failure diagnosis, 2026-10-19
+NOT a rerun, successor pass or timeout-policy change.
+
+Capture full-c275bf4-v1, partition08 original attempt1.
+v4-chromosome-metadata-ownership.spec.js Immersive case timedOut120000ms;
+Studio same-file case passed. Partition8 actual19PASS1FAIL3.9min.
+Root read exact report error/attachments, error-context snapshot, viewed original
+test-failed-1.png and bounded read-only ZIP trace entries. No capture mutation.
+Failure leaf v4-chromosome-metadata-own-e2859-reuse-another-assembly-rods.
+
+Reached stage, exact evidence
+test.trace shows line26 afterWheel location/event assertions completed; pending
+API call pkbf@5503 in1-trace.trace is click with exact selector:
+internal:role=status[name="Chromosome metadata"s] >> internal:role=button[name="Retry chromosome metadata"s]
+Repeated logs say div.viewer-toolbar intercepts pointer events. Screenshot shows
+the failed-metadata banner at top behind the Immersive viewer toolbar. Retry was
+enabled and in DOM, but inaccessible to an ordinary click. No request-count2/
+successful retry or subsequent chr2 navigation assertions were reached/proven.
+This is a real app composition defect, not a reason to forceclick/extend timeout.
+
+Source cause
+App metadata status inline absolute top48,left8,z4 is inside.scene.
+studio.css scene has isolation:isolate; viewer-toolbar is a sibling absolute z8.
+v4.css moves Immersive viewer-toolbar to top46, overlapping metadata at top48.
+A child z-index bump inside isolated.scene cannot outrank that sibling context.
+Studio's toolbar top0 does not create the same overlap, explaining layout split.
+
+Root requested separate source-only refactor agent diagnosis/layout proposal;
+keeper owns ongoing App motif-batch edits, so narrow status seam must be
+coordinated. No repair authorized here before exact ownership/design review.
+Preserve both-layout/compact/dock/inspector accessibility, metadata lifetime,
+GET-only retry, original native click/assertions/deadlines and evidence.
+
+Overall original628 run session78125 continues without retry/restart. Partition8
+terminal1, partition9 terminal0:23PASS1.2min. First9 total189PASS1FAIL; partition10
+launched19472/24cases7files. Finalcases/cleanup/integrity audit remain pending.
+Earlier df69 original606PASS4FAIL also remains preserved, not relabeled.
