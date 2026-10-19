@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {PerspectiveCamera,Vector3} from 'three';
 import {initialState,applyAction} from '../shared/model.js';
 test('rotated off-center base retains pose, locus and selection across layouts and aspect changes',async({page})=>{
-  const user={id:'camera-user',name:'Camera tester'},state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'.repeat(30),tracks:[]}});
+  const user={guest:false,id:'camera-user',name:'Camera tester'},state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'.repeat(30),tracks:[]}});
   state.view={...state.view,center:60,span:72,sceneLevel:'sequence',camera:{position:[8,5,24],target:[0,0,0]},dockOpen:true};
   const work={id:'camera-work',owner:user.id,name:'Camera fixture',state,initial:structuredClone(state),events:[],revision:0,members:[user]},errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:layout:camera-user',JSON.stringify({layout:'studio',arrangements:{studio:{dockOpen:true,dockHeight:28},immersive:{dockOpen:true,dockHeight:40}}}));});

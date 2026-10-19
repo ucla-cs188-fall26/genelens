@@ -35,7 +35,7 @@ CA MET A 1 X 10 1 2 3 1 1
 CA ALA A 3 X 12 4 5 6 1 1
 `;
 async function setup(page){
- const user={id:'origin-user',name:'Origin tester'},sequence='ATGGGTGCTTAA'.repeat(2);
+ const user={guest:false,id:'origin-user',name:'Origin tester'},sequence='ATGGGTGCTTAA'.repeat(2);
  const rows=['A','B'].flatMap((suffix,i)=>[['gene',`ID=g${suffix}`],['mRNA',`ID=tx${suffix};Parent=g${suffix}`],['exon',`Parent=tx${suffix}`],['CDS',`Parent=tx${suffix}`]].map(([type,attrs])=>['synthetic','fixture',type,i*12+1,i*12+12,'.','+',type==='CDS'?'0':'.',attrs].join('\t'))).join('\n');
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'synthetic',start:0,sequence,source:'Custom',tracks:[{id:'transcripts',kind:'gene',features:parseImport(rows,{format:'gff3',assembly:'custom'}).records}]}});
  state.view={...state.view,center:12,span:48,sceneLevel:'sequence',dockOpen:true};

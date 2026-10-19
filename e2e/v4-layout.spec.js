@@ -2,7 +2,8 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
 async function fixture(page,{newUser=false}={}){
-  const user={id:'layout-user',name:'Layout tester',color:'#66dfb1'};
+  const user={guest:false,id:'layout-user',name:'Layout tester',color:'#66dfb1'};
+  let sessionUser=newUser?null:user;
   const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'.repeat(30),source:'Custom',tracks:[]}});
   state.view={...state.view,span:72,center:60,sceneLevel:'sequence',dockOpen:true};
   const work={id:'layout-document',owner:user.id,name:'Layout document',state,initial:structuredClone(state),events:[],revision:0,members:[user]};
@@ -10,8 +11,8 @@ async function fixture(page,{newUser=false}={}){
   await page.addInitScript(()=>localStorage.setItem('biolens:hints-dismissed','1'));
   await page.route('**/api/**',async route=>{
     const path=new URL(route.request().url()).pathname;let data=work;
-    if(path==='/api/auth/me')data={user:newUser?null:user};
-    else if(path==='/api/auth/guest')data={user};
+    if(path==='/api/auth/me')data={user:sessionUser};
+    else if(path==='/api/auth/guest'&&route.request().method()==='POST'){user.guest=true;sessionUser=user;data={user};}
     else if(path==='/api/organisms')data=[];
     else if(path==='/api/workspaces')data=[work];
     else if(path.endsWith('/chromosomes'))data=[];

@@ -30,7 +30,7 @@ CA MET A 1 X 10 1 2 3 1 1
 CA ALA A 3 X 12 4 5 6 1 1
 `;
 async function fixture(page,{verifiedAccession=null,similarityJobs=[]}={}){
-  const user={id:'structure-user',name:'Structure tester'};
+  const user={guest:false,id:'structure-user',name:'Structure tester'};
   const rows=[['gene','ID=g'],['mRNA','ID=tx;Parent=g'],['exon','Parent=tx'],['CDS','Parent=tx']].map(([type,attrs])=>['synthetic','fixture',type,1,12,'.','+',type==='CDS'?0:'.',attrs].join('\t')).join('\n');
   const features=parseImport(rows,{format:'gff3',assembly:'custom'}).records;
   if(verifiedAccession)for(const feature of features){const model=feature.details?.transcriptModel;if(model)Object.assign(model,{accession:verifiedAccession,verifiedAccession:true,accessionProvenance:{source:'explicit synthetic fixture',verification:'declared synthetic identity'}});}

@@ -1,0 +1,22 @@
+Layout mocked auth session flow — separate source-only fixture correction
+
+e2e/v4-layout.spec.js now holds sessionUser initialized to null only for newUser
+and to existing nonguest user otherwise. POST /auth/guest sets guest=true and
+publishes that same user into the session; subsequent /auth/me calls return it,
+including across page reload using the same registered route closure. Existing
+native/layout/new-user assertions and deadlines are unchanged. No production
+auth changes or bypass of mandatory /me verification.
+
+New tests/layout-auth-fixture-state.test.js captures/executes the actual fixture
+route with pure page/fulfillment leaves. Two cases cover initial-null -> guest
+POST true -> repeated same verified me identity, and existing account false
+without any fabricated guest POST. No browser/server/network required.
+tests/e2e-auth-fixture-contract.test.js explicitly recognizes reviewed stateful
+response only with exact initial identity and guest POST transition; rejection
+cases protect missing publication, wrong guest boolean and unknown glob route.
+
+Suggested root focused verification:
+node --test tests/e2e-auth-fixture-contract.test.js tests/layout-auth-fixture-state.test.js
+Author did not execute tests/build/runtime or commit; running frozen census and
+all existing failure evidence remain untouched. This corrects fixture behavior,
+not a passing browser acceptance claim or authorization to retry partitions.

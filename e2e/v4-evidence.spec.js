@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
 async function fixture(page,{wide=false}={}){
- const user={id:'evidence-user',name:'Evidence tester',color:'#66dfb1'};
+ const user={guest:false,id:'evidence-user',name:'Evidence tester',color:'#66dfb1'};
  const state=applyAction(initialState(),{type:'load',id:'seed',payload:{genome:'hg38',chrom:'chr1',start:1000,sequence:'ACGT'.repeat(30),source:'UCSC',tracks:[]}});
  state.view={...state.view,center:1060,span:72,sceneLevel:'sequence',dockOpen:true};
  const work={id:'evidence-work',owner:user.id,name:'Evidence workspace',state,initial:structuredClone(state),events:[],revision:0,members:[user]};

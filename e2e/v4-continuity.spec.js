@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { initialState, applyAction } from '../shared/model.js';
 
 async function continuityFixture(page, { onSearch, searchResults } = {}) {
-  const user = { id: 'continuity-user', name: 'Continuity tester' };
+  const user = {guest:false, id: 'continuity-user', name: 'Continuity tester' };
   let state = applyAction(initialState(), { type: 'load', id: 'baseline', payload: { genome: 'hg38', chrom: 'chr1', start: 1000, sequence: 'ACGT'.repeat(30), source: 'UCSC', tracks: [] } });
   state = applyAction(state, { type: 'edit', id: 'intentional-edit', payload: { start: 4, end: 5, sequence: 'NNR' } });
   state = applyAction(state, { type: 'annotation', id: 'important-note', payload: { start: 2, end: 8, label: 'Preserve edited locus' } });

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { initialState, replay, applyAction } from '../shared/model.js';
 
 async function fixture(page, referenceOnly, oblique=false, beforeEvent=null) {
-  const user={id:'selection-tester',name:'Selection tester',color:'#66dfb1'};
+  const user={guest:false,id:'selection-tester',name:'Selection tester',color:'#66dfb1'};
   const sequence=referenceOnly?'':'A'.repeat(120);
   const initial={...initialState(),genome:referenceOnly?'hg38':'custom',chrom:referenceOnly?'chr11':'selection-test',start:1000,end:1000+sequence.length,sequence,reference:sequence,source:referenceOnly?'UCSC':'SIMULATED'};
   initial.view={...initial.view,center:1060,span:36,sceneLevel:'sequence',dockOpen:false,camera:oblique?{position:[8,12,23],target:[0,0,0]}:null};

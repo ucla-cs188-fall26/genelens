@@ -69,7 +69,7 @@ for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`$
 // Explicit synthetic reference-shaped catalog isolates camera/source navigation;
 // no claim that these sequences or contigs are biological hg38 measurements.
 for(const layout of ['studio','immersive'])for(const level of ['genome','chromosome'])test(`${layout} ${level} touch pinch uses exact displayed chromosome axis`,async({page},testInfo)=>{
- const user={id:'pinch-atlas-user',name:'Pinch atlas',color:'#66dfb1'},chromosomes=[{name:'chr1',size:16000000},{name:'chr2',size:8000000}];
+ const user={guest:false,id:'pinch-atlas-user',name:'Pinch atlas',color:'#66dfb1'},chromosomes=[{name:'chr1',size:16000000},{name:'chr2',size:8000000}];
  const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'ACGT'.repeat(30),reference:'ACGT'.repeat(30),source:'UCSC'};
  initial.view={...initial.view,center:8000000,span:level==='genome'?32000000:16000000,sceneLevel:level,dockOpen:false,camera:null};
  const work={id:'pinch-atlas',owner:user.id,name:'Synthetic pinch atlas',initial,state:structuredClone(initial),events:[],revision:0,members:[user]},unexpected=[],errors=[];

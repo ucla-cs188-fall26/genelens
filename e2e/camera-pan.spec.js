@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { initialState, applyAction, replay } from '../shared/model.js';
 
 async function fixture(page) {
-  const user = { id: 'camera-tester', name: 'Camera tester', color: '#66dfb1' };
+  const user = {guest:false, id: 'camera-tester', name: 'Camera tester', color: '#66dfb1' };
   const gene = { name: 'Camera fixture gene', start: 4800, end: 6200, strand: '+', exons: [{ start: 4800, end: 5100 }, { start: 5800, end: 6200 }] };
   const initial = { ...initialState(), genome: 'custom', chrom: 'camera-fixture', start: 0, end: 12000,
     sequence: 'ACGT'.repeat(3000), reference: 'ACGT'.repeat(3000), source: 'SIMULATED',

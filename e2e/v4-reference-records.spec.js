@@ -5,7 +5,7 @@ import {normalizeEvidence} from '../shared/evidence.js';
 // Isolate the broker's actual normalized anchor shape and rendering semantics;
 // synthetic API snapshots do not claim a live assay or remote-source result.
 for(const mode of ['Studio','Immersive'])test(`${mode}: normalized reference card and independent unspecified-unit signal axes`,async({page})=>{
-  const user={id:'reference-record-user',name:'Reference record tester'};
+  const user={guest:false,id:'reference-record-user',name:'Reference record tester'};
   const feature=normalizeEvidence({chromStart:50,chromEnd:58,name:'Immutable source observation',value:1},{assembly:'custom',chrom:'fixture',track:'small',sourceVersion:'v1',family:'signal'});
   const tracks=[{id:'small',kind:'signal',type:'bigWig',label:'Small synthetic signal',units:'unspecified',features:[feature],status:'complete'},{id:'large',kind:'signal',type:'bigWig',label:'Large synthetic signal',units:'unspecified',features:[{...feature,id:'large-observation',value:100}],status:'complete'}];
   const initial=applyAction(initialState(),{id:'source',type:'load',payload:{genome:'custom',chrom:'fixture',start:0,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks}});initial.view={...initial.view,center:54,span:72,sceneLevel:'sequence'};

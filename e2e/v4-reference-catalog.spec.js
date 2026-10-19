@@ -5,7 +5,7 @@ import {initialState,applyAction} from '../shared/model.js';
 // catalog UI navigation and preservation of the pinned editable construct;
 // provider catalog completeness is separately covered by server/helper tests.
 for(const layout of ['studio','immersive'])test(`A26 ${layout}: full reference catalog categories and exact contig navigation preserve working DNA`,async({page})=>{
-  const user={id:'catalog-user',name:'Catalog tester'},sequence='ACGT'.repeat(24);
+  const user={guest:false,id:'catalog-user',name:'Catalog tester'},sequence='ACGT'.repeat(24);
   const state=applyAction(initialState(),{id:'catalog-source',type:'load',payload:{genome:'hg38',chrom:'chr1',start:0,sequence,source:'UCSC',tracks:[]}});
   state.view={...state.view,center:48,span:96,sceneLevel:'sequence',dockOpen:false};
   const work={id:'catalog-work',owner:user.id,name:'Synthetic reference catalog fixture',state,initial:structuredClone(state),events:[],revision:0,members:[user]};

@@ -4,7 +4,7 @@ import {initialState,applyAction,replay} from '../shared/model.js';
 // Immutable stored-event fixtures only: no training, inference, Python or
 // provider execution is represented by these historical browser assertions.
 for(const layout of ['Studio','Immersive'])test(`${layout}: training replay retains exact original datasets and generation requests without consuming live drafts`,async({page})=>{
-  const user={id:`training-history-${layout}`,name:'Training history fixture'},id='training-history';
+  const user={guest:false,id:`training-history-${layout}`,name:'Training history fixture'},id='training-history';
   const earlyConfig={model:'recorded-model',epochs:2,seed:13,pairs:[{function:'early function',sequence:'AACC'}]},lateConfig={model:'recorded-model',epochs:4,seed:29,pairs:[{function:'late function',sequence:'GGTT'}]};
   const earlyInput={modelId:'recorded-adapter',function:'recorded early request',temperature:0.2,maxTokens:73},lateInput={modelId:'recorded-adapter',function:'recorded late request',temperature:0.7,maxTokens:91};
   const initial=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'training-history',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}});initial.view={...initial.view,center:48,span:72};

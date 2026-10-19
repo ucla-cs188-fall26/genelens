@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { initialState, applyAction, replay, transformEdit } from "../shared/model.js";
 
-const user = { id: "race-user", name: "Race tester", color: "#66dfb1" };
+const user = {guest:false, id: "race-user", name: "Race tester", color: "#66dfb1" };
 function workspace({ custom = false } = {}) {
   const initial = { ...initialState(), genome: custom ? "custom" : "hg38", chrom: custom ? "sequence" : "chr1",
     start: custom ? 0 : 1024, end: custom ? 120 : 1124,

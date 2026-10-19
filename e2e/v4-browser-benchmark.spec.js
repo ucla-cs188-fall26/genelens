@@ -17,7 +17,7 @@ test('AUT42 dense100kb attributed DOM feedback and RAF windows',async({page,brow
  const acknowledgmentMode=benchmarkAcknowledgmentMode(process.env);
  const orientation=benchmarkOrientation(process.env);
  if(process.env.BIOLENS_LONG_FRAME_TRACE==='1'&&process.env.BIOLENS_CPU_PROFILE==='1')throw Error('Run observer and CPU diagnostics separately');
- const user={id:'perf',name:'Synthetic benchmark'},tracks=[{id:'synthetic-genes',kind:'genes',features:Array.from({length:400},(_,i)=>({start:i*240,end:i*240+200,name:'gene-'+i}))},{id:'synthetic-signal',kind:'acetylation',type:'wig',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
+ const user={guest:false,id:'perf',name:'Synthetic benchmark'},tracks=[{id:'synthetic-genes',kind:'genes',features:Array.from({length:400},(_,i)=>({start:i*240,end:i*240+200,name:'gene-'+i}))},{id:'synthetic-signal',kind:'acetylation',type:'wig',features:Array.from({length:2000},(_,i)=>({start:i*50,end:i*50+40,value:i%19}))}];
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'synthetic-benchmark',start:0,sequence:'ACGT'.repeat(25000),source:'SIMULATED',tracks}});state.view={...state.view,span:200,center:100,sceneLevel:'sequence',dockOpen:true};
  if(orientation.strand==='-')state.view.strand='-';
  const work={id:'perf-work',owner:user.id,name:'Synthetic100kb benchmark',state,initial:structuredClone(state),events:[],revision:0,members:[user]},errors=[],unexpected=[];let scientific=0;

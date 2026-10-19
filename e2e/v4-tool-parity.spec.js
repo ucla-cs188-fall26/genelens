@@ -35,7 +35,7 @@ async function fixture(page,tool,{holdPrimers=false}={}){
   const classifier=tool.id==='ancestry-classifier'?await classifierParityFixture():null;
   let releasePrimers;
   const primersReleased=new Promise(resolve=>{releasePrimers=resolve;});
-  const user={id:'parity-user',name:'Parity tester'};
+  const user={guest:false,id:'parity-user',name:'Parity tester'};
   const state=applyAction(initialState(),{id:'parity-source',type:'load',payload:{genome:'custom',chrom:'construct',start:0,sequence,source:'Explicit UI parity construct',tracks:[]}});
   state.view={...state.view,span:36,center:4.5,sceneLevel:'sequence',dockOpen:true};
   const work={id:'tool-parity-workspace',owner:user.id,name:'Tool parity workspace',state,initial:structuredClone(state),events:[],revision:0,members:[user]},requests=[],errors=[],unexpected=[];

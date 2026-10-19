@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(async ({ page }) => { expect(browserErrors.get(page)).toEqual([]); });
 
-const user = { id: "recorded-user", name: "Recorded scientist", color: "#66dfb1" };
+const user = {guest:false, id: "recorded-user", name: "Recorded scientist", color: "#66dfb1" };
 function fixture(events = []) {
   const initial = { ...initialState(), genome: "custom", chrom: "sequence", start: 0,
     end: 120, sequence: "ACGT".repeat(30), reference: "ACGT".repeat(30), source: "Custom sequence" };

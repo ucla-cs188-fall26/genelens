@@ -8,7 +8,7 @@ import {canonicalInput} from '../shared/analysis-run.js';
 // independently verify persisted idempotency; these cases exercise browser IDs,
 // lost acknowledgments, exact exports and replay ownership via actual controls.
 async function fixture(page,layout){
-  const user={id:`pretrained-${layout}`,name:'Pretrained fixture'},id='pretrained-history';
+  const user={guest:false,id:`pretrained-${layout}`,name:'Pretrained fixture'},id='pretrained-history';
   const initial=applyAction(initialState(),{id:'source',type:'load',payload:{genome:'custom',chrom:'pretrained',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}});initial.view={...initial.view,center:48,span:72};
   let work={id,owner:user.id,name:'Pretrained durable fixture',initial,state:initial,events:[],revision:0,members:[user]};
   function append(type,payload,eventId){const event={id:eventId||crypto.randomUUID(),type,payload,revision:work.revision+1,time:(work.revision+1)*1000,userId:user.id};work={...work,events:[...work.events,event],state:applyAction(work.state,event),revision:event.revision};return event;}

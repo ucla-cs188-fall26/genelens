@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 for(const layout of ['Studio','Immersive'])test(`${layout}: streamed reference B cannot reuse project A editing ownership`,async({page})=>{
-  const user={id:'reference-owner',name:'Reference ownership tester'};
+  const user={guest:false,id:'reference-owner',name:'Reference ownership tester'};
   let state=applyAction(initialState(),{id:'initial',type:'load',payload:{genome:'hg38',chrom:'chr1',start:1000,sequence:'ACGT'.repeat(30),source:'Synthetic pinned A',tracks:[]}});
   state=applyAction(state,{id:'deliberate-edit',type:'edit',payload:{start:4,end:5,sequence:'NNR'}});state=applyAction(state,{id:'note',type:'annotation',payload:{start:2,end:8,label:'Keep project A note'}});state.view={...state.view,center:1060,span:72,sceneLevel:'sequence',dockOpen:true};
   const original=structuredClone(state),work={id:'reference-project-a',owner:user.id,name:'Edited A',state,initial:structuredClone(state),events:[],revision:0,members:[user]},works=[work],unexpected=[],scientific=[],errors=[];

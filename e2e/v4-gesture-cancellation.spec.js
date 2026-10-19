@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 async function setup(page){
-  const user={id:'gesture-user',name:'Gesture tester'},state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'.repeat(30),source:'Custom',tracks:[]}});
+  const user={guest:false,id:'gesture-user',name:'Gesture tester'},state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'.repeat(30),source:'Custom',tracks:[]}});
   state.view={...state.view,span:72,center:60,sceneLevel:'sequence',dockOpen:true};
   const work={id:'gesture-work',owner:user.id,state,initial:structuredClone(state),events:[],revision:0,members:[user]},requests=[];
   await page.addInitScript(()=>localStorage.setItem('biolens:hints-dismissed','1'));

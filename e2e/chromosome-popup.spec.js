@@ -5,7 +5,7 @@ import {initialState,applyAction,replay} from '../shared/model.js';
 const chromosomes=Array.from({length:24},(_,i)=>({name:`chr${i<22?i+1:i===22?'X':'Y'}`,size:250000000-i*4000000}));
 async function fixture(page,level='genome'){
   await page.addInitScript(()=>localStorage.setItem('biolens:hints-dismissed','1'));
-  const user={id:'popup-user',name:'Popup tester',color:'#66dfb1'};
+  const user={id:'popup-user',name:'Popup tester',color:'#66dfb1',guest:false};
   const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'A'.repeat(120),reference:'A'.repeat(120),source:'UCSC'};
   initial.view={...initial.view,center:125000000,span:level==='genome'?500000000:250000000,sceneLevel:level,camera:null,dockOpen:false};
   const work={id:'popup-fixture',owner:user.id,name:'Popup fixture',initial,state:replay(initial,[]),revision:0,events:[],members:[user]};

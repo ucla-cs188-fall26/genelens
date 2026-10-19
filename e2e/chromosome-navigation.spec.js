@@ -8,7 +8,7 @@ const chr11 = chromosomes[10];
 
 async function fixture(page, highlighted=false, options={}) {
   page.setDefaultTimeout(20000);
-  const user={id:'atlas-tester',name:'Atlas tester',color:'#66dfb1'};
+  const user={id:'atlas-tester',name:'Atlas tester',color:'#66dfb1',guest:false};
   const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'A'.repeat(120),reference:'A'.repeat(120),source:'UCSC'};
   initial.view={...initial.view,center:sizes[0]/2,span:sizes[0]*2,sceneLevel:'genome',dockOpen:false,camera:null};
   if(highlighted)initial.annotations=[{id:'chr11-highlight',kind:'highlight',label:'Chromosome 11 highlight',color:'#f3b776',start:0,end:1,anchor:{domain:'reference',kind:'interval',assembly:'hg38',contig:'chr11',start:0,end:chr11.size}}];

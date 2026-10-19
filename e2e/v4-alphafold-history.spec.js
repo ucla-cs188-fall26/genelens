@@ -3,7 +3,7 @@ import {initialState,applyAction,replay} from '../shared/model.js';
 
 // Captured provider-observation fixtures, not live AlphaFold/BLAST execution.
 for(const layout of ['Studio','Immersive'])test(`${layout}: AlphaFold replay exposes only earlier captured provider observations and evidence`,async({page},testInfo)=>{
-  const user={id:`af-history-${layout}`,name:'AF history fixture'},id='af-history';
+  const user={guest:false,id:`af-history-${layout}`,name:'AF history fixture'},id='af-history';
   const initial=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'af-history',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}});initial.view={...initial.view,center:48,span:72};
   const events=[1,2,3,4].map(revision=>({id:`af-event-${revision}`,type:'view',payload:{panel:revision===4?'history':'alphafold',span:72+revision},revision,time:revision*100,userId:user.id}));
   const observation=(at,revision,state)=>({schema:'biolens-provider-observation/1',observedAt:at,workspaceRevision:revision,workspaceId:id,source:'controlled-provider-fixture',state});

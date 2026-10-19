@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { PerspectiveCamera, Vector3, MathUtils } from "three";
 import { initialState, applyAction, replay } from "../shared/model.js";
 
-const user={id:"broad-user",name:"Broad highlight tester",color:"#66dfb1"};
+const user={id:"broad-user",name:"Broad highlight tester",color:"#66dfb1",guest:false};
 const chromosomeSize=10000000;
 async function fixture(page,level="chromosome") {
   const initial={...initialState(),genome:"hg38",chrom:"chr1",start:1000,end:1120,sequence:"A".repeat(120),reference:"A".repeat(120),source:"UCSC"};

@@ -4,7 +4,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
 
 async function fixture(page,{submissionStatuses=[],activeJob=false}={}){
-  const user={id:'analysis-user',name:'Analysis tester'};
+  const user={guest:false,id:'analysis-user',name:'Analysis tester'};
   const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'construct',start:0,sequence:'ACGT'.repeat(30),source:'Custom',tracks:[]}});
   state.view={...state.view,span:120,center:60,sceneLevel:'sequence',dockOpen:true};
   const work={id:'analysis-document',owner:user.id,name:'Analysis document',state,initial:structuredClone(state),events:[],revision:0,members:[user]};

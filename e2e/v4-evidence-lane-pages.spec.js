@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
 for(const layout of ['Studio','Immersive'])test(`${layout}: every evidence source remains reachable with three 3D lanes and repeated pins`,async({page})=>{
-  const user={id:'lane-user',name:'Lane tester'},tracks=Array.from({length:13},(_,index)=>({id:`lane-${index}`,kind:'custom',label:`Source ${index}`,source:'Custom',features:[{id:`record-${index}`,start:50,end:52,name:`Feature ${index}`}]}));
+  const user={guest:false,id:'lane-user',name:'Lane tester'},tracks=Array.from({length:13},(_,index)=>({id:`lane-${index}`,kind:'custom',label:`Source ${index}`,source:'Custom',features:[{id:`record-${index}`,start:50,end:52,name:`Feature ${index}`}]}));
   const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'.repeat(30),tracks}});
   state.view={...state.view,span:72,center:60,sceneLevel:'sequence',dockOpen:false};
   const work={id:'lane-work',owner:user.id,name:'Lane document',state,initial:structuredClone(state),events:[],revision:0,members:[user]},errors=[];

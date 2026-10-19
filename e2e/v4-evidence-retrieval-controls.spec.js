@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
 for(const layout of ['Studio','Immersive'])test(`${layout}: stopping and resuming evidence preserves source intent and loaded rows`,async({page},testInfo)=>{
- const user={id:'retrieval-user',name:'Retrieval tester'},tracks=['a','b'].map(id=>({id,label:'Evidence '+id,source:'UCSC',kind:'signal',type:'bigWig',features:[]}));
+ const user={guest:false,id:'retrieval-user',name:'Retrieval tester'},tracks=['a','b'].map(id=>({id,label:'Evidence '+id,source:'UCSC',kind:'signal',type:'bigWig',features:[]}));
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'hg38',chrom:'chr1',start:1450,sequence:'ACGT'.repeat(30),tracks}});
  state.trackIntents=tracks.map(({features,...track})=>track);state.view={...state.view,center:1500,span:72,sceneLevel:'sequence',dockOpen:true};
  const work={id:'retrieval-work',owner:user.id,state,initial:structuredClone(state),events:[],revision:0,members:[user]},requests=[],errors=[];

@@ -3,7 +3,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 
 async function fixture(page,stale=false,layout){
-  const user={id:'proposal-user',name:'Proposal tester'};
+  const user={guest:false,id:'proposal-user',name:'Proposal tester'};
   let state=applyAction(initialState(),{id:'source',type:'load',payload:{genome:'custom',chrom:'construct',start:0,sequence:'ATGGCTTAA',source:'Custom',tracks:[]}});
   const input={sequence:state.sequence,protein:'MA*'},result={sequence:'ATGGCCTAG',status:'optimal',feasible:true};
   const manifest=finishAnalysisRun(await createAnalysisRun({module:'codon',input,state,workspaceId:'proposal-document'}),'completed',{output:result});

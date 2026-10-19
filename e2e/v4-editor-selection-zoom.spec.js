@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
 for(const layout of ['Studio','Immersive'])test(`${layout}: native editor selection anchors toolbar zoom without a document selection event`,async({page})=>{
-  const user={id:'local-selection-user',name:'Local selection',color:'#66dfb1'};
+  const user={guest:false,id:'local-selection-user',name:'Local selection',color:'#66dfb1'};
   const sequence='ACGT'.repeat(750),initial={...initialState(),genome:'custom',chrom:'local-selection',start:1000,end:4000,sequence,reference:sequence,source:'SIMULATED'};
   initial.view={...initial.view,center:2000,span:200,sceneLevel:'sequence',dockOpen:true,rotation:0,camera:null};
   initial.selection=null;

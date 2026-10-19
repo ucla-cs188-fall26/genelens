@@ -3,7 +3,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 
 async function fixture(page,{delayEdit=false,sequence='GAATTC'+'C'.repeat(54)}={}) {
-  const user={id:'automatic-user',name:'Automatic tester',color:'#66dfb1'};
+  const user={guest:false,id:'automatic-user',name:'Automatic tester',color:'#66dfb1'};
   const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'local-context',start:0,sequence,source:'Custom',tracks:[]}});
   state.view={...state.view,span:60,center:30,sceneLevel:'sequence',dockOpen:true};
   const work={id:'automatic-document',owner:user.id,name:'Automatic document',state,initial:structuredClone(state),events:[],revision:0,members:[user]};

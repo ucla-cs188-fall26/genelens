@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { initialState, applyAction, replay } from '../shared/model.js';
 
 async function fixture(page, { custom = false, center = 1010 } = {}) {
-  const user = { id: 'boundary-tester', name: 'Boundary tester', color: '#66dfb1' };
+  const user = {guest:false, id: 'boundary-tester', name: 'Boundary tester', color: '#66dfb1' };
   const sequence = custom ? '' : 'ACGT'.repeat(100);
   const initial = { ...initialState(), genome: custom ? 'custom' : 'hg38', chrom: custom ? 'empty' : 'chr11',
     start: custom ? 0 : 1000, end: custom ? 0 : 1400, sequence, reference: sequence, source: 'SIMULATED' };

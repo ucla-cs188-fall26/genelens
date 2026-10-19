@@ -4,7 +4,7 @@ import {initialState,applyAction} from '../shared/model.js';
 // Explicit synthetic HTTP catalog fixtures isolate UI payload/ownership. The
 // companion evidence-routes test exercises actual server source-ID resolution.
 for(const layout of ['Studio','Immersive'])test(`${layout}: catalog preset preserves foreign pins and explicit samples with same provider ID`,async({page})=>{
- const user={id:'source-user',name:'Source tester',color:'#66dfb1'};
+ const user={guest:false,id:'source-user',name:'Source tester',color:'#66dfb1'};
  const pinned={id:'ensGene',sourceTrack:'ensGene',assembly:'hg38',source:'UCSC',sample:'brain',pinned:true,kind:'genes',features:[]};
  const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'construct',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[pinned]}});
  state.browseLocation={genome:'mm39',chrom:'chr1',start:0,end:96};state.view={...state.view,center:48,span:96,sceneLevel:'sequence'};

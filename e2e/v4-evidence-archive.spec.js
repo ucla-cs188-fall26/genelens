@@ -58,7 +58,7 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: evidence distinctions su
 });
 
 for(const mode of ['Studio','Immersive'])test(`${mode}: UI archive keeps stored chr11 provenance separate from displayed chr7 assembly and interval`,async({page},testInfo)=>{
- const user={id:'archive-origin-user',name:'Archive origin fixture',color:'#66dfb1'},stored={id:'stored-origin',label:'Saved assay',kind:'signal',source:'User import',sourceVersion:'saved-v1',status:'ready',features:[{id:'saved-row',start:1004,end:1008,value:0}]};
+ const user={guest:false,id:'archive-origin-user',name:'Archive origin fixture',color:'#66dfb1'},stored={id:'stored-origin',label:'Saved assay',kind:'signal',source:'User import',sourceVersion:'saved-v1',status:'ready',features:[{id:'saved-row',start:1004,end:1008,value:0}]};
  const displayed={id:'display-origin',label:'Displayed assay',kind:'signal',source:'UCSC',sourceVersion:'display-v2',assembly:'mm39',type:'bigWig',compatibility:{state:'available',renderer:'signal'}};
  const initial=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'hg38',chrom:'chr11',start:1000,sequence,source:'Synthetic pinned reference',tracks:[stored]}});initial.view={...initial.view,center:1048,span:72,dockOpen:false};initial.trackIntents=[displayed];
  const work={id:'archive-origin-work',owner:user.id,name:'Separate source identities',state:structuredClone(initial),initial:structuredClone(initial),events:[],revision:0,members:[user]},unexpected=[],errors=[];let summary=null;

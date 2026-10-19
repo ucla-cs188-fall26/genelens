@@ -42,7 +42,7 @@ export async function navigateWindow(page,index){
  return center;
 }
 export async function liveResourceFixture(page,layout,observations={}, {historyEdit=false}={}){
- const user={id:'live-resource-user',name:'Resource observer',color:'#66dfb1'};
+ const user={guest:false,id:'live-resource-user',name:'Resource observer',color:'#66dfb1'};
  const intent={id:SOURCE_ID,label:'Synthetic signal',kind:'signal',source:'UCSC',sourceVersion:SOURCE_VERSION,type:'bigWig',assembly:'hg38',compatibility:{state:'available',renderer:'signal'}};
  let state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'hg38',chrom:'chrFixture',start:8192,sequence:'ACGT'.repeat(24),source:'Synthetic reference-shaped fixture (not actual hg38)',tracks:[{...intent,features:[]}]}});
  if(historyEdit){state=applyAction(state,{id:'project-note',type:'annotation',payload:{start:4,end:8,label:'Saved project interval'}});state=applyAction(state,{id:'reference-note',type:'annotation',payload:{domain:'reference',assembly:'hg38',contig:'chrIndependent',start:200000,end:200008,strand:'-',label:'Independent reference interval'}});}

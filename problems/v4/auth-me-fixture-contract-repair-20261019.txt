@@ -1,0 +1,61 @@
+Auth/me mocked fixture contract repair — SOURCE ONLY
+
+Frozen census remains unchanged; failures are retained, no retries/reruns here.
+Real server publicUser includes explicit boolean guest, and the verified auth
+controller intentionally rejects missing/malformed values. No production gate
+is weakened. Added guest:false to 36 existing mocked user literals (including
+live-resource helper); original ids/names/colors/roles/assertions/deadlines and
+fixtures remain unchanged. Root separately corrected 3 literals in
+broad-highlights/chromosome-navigation/chromosome-popup, for 39 reviewed mocked
+auth identities combined. No existing intended guest fixture was changed.
+
+New tests/e2e-auth-fixture-contract.test.js source guard scans all e2e JS files
+and helpers. It accounts for every auth/me endpoint occurrence, distinguishes
+reviewed real request.get calls, requires known branch/response shape and one
+flat user literal with explicit boolean guest. Unknown new shape fails closed
+for review, rather than silently skipping it. Authored rejection fixtures cover
+missing/string guest, unknown route/response and nested user. No dependencies.
+Tests NOT executed; no build/browser/network/runtime/commits or PNG staging.
+
+Exact 36 literals/files changed by this agent:
+e2e/camera-pan.spec.js
+e2e/editor-boundaries.spec.js
+e2e/editor-viewport.spec.js
+e2e/reference-selection.spec.js
+e2e/replay.spec.js
+e2e/streaming-edit-races.spec.js
+e2e/v4-alphafold-history.spec.js
+e2e/v4-analysis-jobs.spec.js
+e2e/v4-atlas-gene-regions.spec.js
+e2e/v4-automatic-presentation.spec.js
+e2e/v4-automatic.spec.js
+e2e/v4-browser-benchmark.spec.js
+e2e/v4-camera-layout.spec.js
+e2e/v4-continuity.spec.js
+e2e/v4-editor-selection-zoom.spec.js
+e2e/v4-event-timing.spec.js
+e2e/v4-evidence-archive.spec.js
+e2e/v4-evidence-lane-pages.spec.js
+e2e/v4-evidence-retrieval-controls.spec.js
+e2e/v4-evidence.spec.js
+e2e/v4-gesture-cancellation.spec.js
+e2e/v4-historical-tool-snapshots.spec.js
+e2e/v4-layout.spec.js
+e2e/v4-pretrained-durability.spec.js
+e2e/v4-proposals.spec.js
+e2e/v4-reference-catalog.spec.js
+e2e/v4-reference-ownership.spec.js
+e2e/v4-reference-records.spec.js
+e2e/v4-resume-target.spec.js
+e2e/v4-source-qualified-catalog.spec.js
+e2e/v4-structure-policy.spec.js
+e2e/v4-structure-query-origin.spec.js
+e2e/v4-tool-parity.spec.js
+e2e/v4-touch-pinch.spec.js
+e2e/v4-training-history.spec.js
+e2e/helpers/live-resource-fixture.js
+
+Root suggested verification after exclusive lane permits:
+node --test tests/e2e-auth-fixture-contract.test.js
+Then full Node/build and fresh independently approved frozen browser capture;
+do not alter current census evidence or rerun failed original partitions.

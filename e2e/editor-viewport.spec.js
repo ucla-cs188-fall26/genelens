@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { initialState, applyAction, replay, reverseComplement } from '../shared/model.js';
 
 async function fixture(page, strand = '+') {
-  const user = { id: 'editor-camera-tester', name: 'Editor tester', color: '#66dfb1' };
+  const user = {guest:false, id: 'editor-camera-tester', name: 'Editor tester', color: '#66dfb1' };
   const sequence = Array.from({ length: 3000 }, (_, i) => 'ACGT'[Math.floor(i / 37) % 4]).join('');
   const initial = { ...initialState(), genome: 'custom', chrom: 'editor-camera', start: 1000, end: 4000,
     sequence, reference: sequence, source: 'SIMULATED' };

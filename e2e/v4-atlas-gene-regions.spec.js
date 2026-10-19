@@ -3,7 +3,7 @@ import {initialState,applyAction,replay} from '../shared/model.js';
 
 const chromosomes=[1,2,3,4].map(number=>({name:`chr${number}`,size:10000000}));
 async function fixture(page,layout,shortGenes=false){
- const user={id:'atlas-gene-user',name:'Atlas gene tester',color:'#66dfb1'};
+ const user={guest:false,id:'atlas-gene-user',name:'Atlas gene tester',color:'#66dfb1'};
  const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,sequence:'ACGT'.repeat(30),reference:'ACGT'.repeat(30),source:'UCSC'};
  initial.view={...initial.view,center:5000000,span:20000000,sceneLevel:'genome',dockOpen:false,camera:null};
  const work={id:'atlas-gene-fixture',owner:user.id,name:'Atlas gene fixture',initial,state:replay(initial,[]),revision:0,events:[],members:[user]};

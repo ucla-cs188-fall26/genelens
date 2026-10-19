@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
 for(const layout of ['Studio','Immersive'])for(const scenario of ['surviving-indel','internal-insertion'])test(`${layout}: resume ${scenario} preserves exact target context across reload`,async({page})=>{
-  const user={id:'resume-target-user',name:'Resume target fixture',color:'#66dfb1'};
+  const user={guest:false,id:'resume-target-user',name:'Resume target fixture',color:'#66dfb1'};
   const initial=applyAction(initialState(),{id:'fixture-source',type:'load',payload:{genome:'custom',chrom:'resume-contig',start:0,sequence:'ACGT'.repeat(30),tracks:[]}});
   initial.view={...initial.view,center:60,span:72,sceneLevel:'sequence',dockOpen:true};
   const edit={id:'remote-indel',type:'edit',payload:{start:scenario==='surviving-indel'?10:54,end:scenario==='surviving-indel'?10:54,sequence:'AAA'},userId:'collaborator',revision:1};

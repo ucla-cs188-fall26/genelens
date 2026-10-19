@@ -10,7 +10,7 @@ import {classifierParityFixture} from './helpers/ancestry-classifier-parity.js';
 // successive immutable snapshots without claiming a new solver parameter.
 const registry=[...tools.map(([id])=>({id,family:'optimization'})),...researchProjects.map(([id])=>({id,family:'research'}))];
 for(const layout of ['Studio','Immersive'])for(const {id:kind,family} of registry)test(`${layout}: ${family}/${kind} replay seeks bind original input/output and exclude future ledger`,async({page})=>{
-  const user={id:`historical-${family}-${kind}-${layout}`,name:'Historical fixture'};
+  const user={guest:false,id:`historical-${family}-${kind}-${layout}`,name:'Historical fixture'};
   const panel=family==='optimization'?'analysis':'research',eventType=family==='optimization'?'analysis':'research';
   const dataset=structuredClone(kind==='ancestry-classifier'?(await classifierParityFixture()).input:family==='optimization'?examples[kind]:researchExamples[kind]);
   const earlyInput={...dataset,historicalFixture:'Explicit early saved dataset'},lateInput={...structuredClone(dataset),historicalFixture:'Explicit later saved dataset'};
