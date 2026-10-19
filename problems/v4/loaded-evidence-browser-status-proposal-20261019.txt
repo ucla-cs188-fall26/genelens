@@ -1,0 +1,54 @@
+ROOT-APPROVED PROPOSAL — RUNTIME SOURCE NOW AUTHORED, UNRUN
+Initial proposal/tests-only phase preceded root's explicit frozen76307 LAUNCH
+release. Source below is now implemented; no native or runtime verification
+is claimed by this author.
+
+Existing FeatureList intentionally remains a browser of all LOADED retained
+records within the view, including layers hidden from 2D/3D presentation. Do not
+filter those records away or claim complete provider coverage. Replace 'Filter
+active evidence' with 'Filter loaded evidence'; explain loaded includes hidden
+layers. Keep dialog title, props/API, search/paging and source data unchanged.
+
+Per record: 'Layer shown'/'Layer hidden' uses data.overlays[track.kind/id] only,
+matching established canonical rendering controls. Do not invent track.enabled
+authority (enabledTrackIntents currently derives enabled state from overlays).
+'Shown' means the layer policy, not proof that every capped/projected geometry
+is drawn. Do not turn this list into the visible-layer legend or change AUT07
+units/scales/gap/value requirements (acceptance-matrix-current AC07/AUT07).
+
+Automatic projections additionally use EXISTING track/record ephemeral
+AUTOMATIC_PRESENTATION_GATE. Subscribe to the original gate and release on
+unmount; no copied ownership store. An invalidated row stays readable with full
+source context, but ordinary Select is disabled and a visible accessible reason
+is associated with the button. Recheck gate at event time, including retained
+callbacks before React updates. Do not invent authority to inspect a stale
+projection as historical/current; no new apply/navigation behavior.
+
+Source-qualified row keys must distinguish equal feature IDs from two tracks.
+Canonical record/source identity and onSelect object remain unchanged. No
+document/scientific actions, hidden retry, API change or new persistence.
+
+Authored unrun tests/feature-list-loaded-status.test.js has 5 actual-
+hook/JSX contracts: hidden kind/source retained and selectable with truthful
+labels (arbitrary enabled:false does not override real controls); original
+automatic-gate same-event stale callback rejection/subscription/readable reason;
+same-ID cross-source row keys and actual source-qualified selection; standalone
+missing visibility policy honestly unavailable; actual App data expression
+merges canonical state.overlays even when loaded reference data has no policy.
+The first four cases mount actual production hooks/capture JSX; App expression
+case checks exact current callsite. Earlier prospective cases were explicitly
+expected to fail before runtime source implementation, not a green claim.
+Existing tests/workspace-utility-dialog-boundaries.test.js props/title contract
+remains unchanged; only the App source marker follows the approved canonical
+overlays data wrapper. Standalone missing overlays displays Layer visibility
+unavailable. App has only that one bounded callsite change, no extra props/API.
+Native DOM/AT presentation is not proved by captured JSX.
+
+Final source files: src/FeatureList.jsx, src/App.jsx (one data expression),
+tests/feature-list-loaded-status.test.js, tests/workspace-utility-dialog-boundaries.test.js.
+Suggested focused command for root exclusive execution lane:
+ node --test tests/feature-list-loaded-status.test.js tests/workspace-utility-dialog-boundaries.test.js tests/workspace-tools-boundaries.test.js
+
+No runtime tests, browser, build, discovery, capture mutation or commits executed
+by author. Prepared interaction30-409a9b3-v1 remains an immutable earlier source
+baseline; these uncommitted prospective tests do not retroactively certify it.

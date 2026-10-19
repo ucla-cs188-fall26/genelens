@@ -1,0 +1,34 @@
+SOURCE ONLY prospective fixture correction, no runtime/native acceptance
+
+Independent source review found final explicit Open feature sequence step uses
+setup's browsing-only /api/region adapter returning sourceSIMULATED forhg38.
+The real server load correctly refuses noncustom simulated/imported DNA. Earlier
+original interaction30 failures stopped before this step; no claim those were
+caused by this newly identified subsequent barrier. Original76307 capture is
+immutable and all original failure evidence remains retained.
+
+Approved test-only correction in e2e/v4-transition-intents.spec.js requests the
+actual server8bp hg38/chr2:900002..900010 region via APIRequestContext, bypassing
+page.route. Asserts successful exactUCSC/context/length/DNA; only the exact browser
+region request (including tracksfalse) is fulfilled from that captured response.
+Other browser fixture routes fall back unchanged. Server independently re-fetches
+and validates sourceUCSC on the actual subsequent load; its guard is unchanged.
+Expected copy bases equal verified actual region, never inventedA8. Exact source,
+copy ownership, original source gene/provenance, all selection and original DNA
+preservation assertions and original deadlines remain. Existing profile already
+has liveUCSC dependency; this step adds explicit trusted reference acquisition.
+Both layout cases remain UNRUN by this agent. No network/runtime/commit performed.
+
+Chronological followup: source review found another previously unreached fixture
+barrier. browsingState intentionally clears working project tracks while browsing
+referenceB, and the browsing adapter returns tracks[]. Gene navigation retains
+the selected record via {...chosen,kind:'Search result'} with original identity,
+coordinates and source, so a second click on the absent original custom-track
+row is invalid. Approved correction replaces ONLY that redundant second click
+with stronger inspector heading/assembly/contig/exactcoordinate/UCSCposition/
+Open-enabled assertions and actual saved original trackID/featureID/SIMULATED
+provenance assertions. The FIRST native pointer roleclick remains unforced and
+unchanged. Gene navigation, real trusted8bp copy, original selection/DNA and
+deadlines retained. Inspector does not expose selected.source as a dedicated
+field; saved original source evidence and labelled name are checked honestly.
+This later workflow still requires native execution; no acceptance claimed.

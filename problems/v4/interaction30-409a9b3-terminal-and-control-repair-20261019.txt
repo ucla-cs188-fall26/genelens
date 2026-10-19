@@ -1,0 +1,35 @@
+Original frozen successor terminal and source repair, 2026-10-19
+
+Launcher76307 TERMINAL1:28PASS2FAIL,30 original attempts,6.1minutes.
+Captureinteraction30-409a9b3-v1, runtime409a9b3. Cleanup listeners0/environment
+restored. Separate strict audit terminal1:integrityPASS,2080source17compiledpins,
+exact30identities/originalattempts and alltraceCRCsPASS; functional/launcherfalse.
+Audit D:/BioLens-Verification-Archive/audits/interaction30-409a9b3-v1/audit.json
+SHA2565C0ADB8C2B994D5C521C2857284DAACE10B5758DBB154FAA0FEA11D6CC2A9AB3
+ReportSHAa76330731c87b7052554ef77d053495e13b5e0f56ec66ed0b5f9d8597843caae
+Accountedread723851740bytes within unchanged bounds. Periodic ancestry cleanup
+sampling still cannot certify every short-lived orphan.
+
+All four continuous-highlight and prior label/observed-gene/manual-annotation
+cases passed. Both failures remain the first unforced native gene-role click:
+actual correct gene hitrect is a sibling of the role group, so does not own its
+accessible hit region. Source repair makes exact-gene paintedrect sole role/tab/
+name/keyboard control, leaves foreground nonrole and preserves exon specificity
+and all backgrounds-before-foreground ordering. Summary/nongene controls unchanged.
+Independent source review identified exactcenter on exonbottom; final target
+shift y+3,height24 puts centerrow+15 below exonbottom14, within logicalrow27.
+
+Root focused20PASS326.9937ms for loaded-evidence+semantic-control integration.
+Full Node34401 TERMINAL0:1843PASS34393.6155ms BEFORE final offset refinement.
+After refinement focused7PASS254.7271ms with actualcenter paint checks and earlier
+exon priority preserved. Fresh full Node/build/native successor remain pending.
+
+Loaded evidence keeps hidden records inspectable, labels layer status truthfully
+from canonical App overlays, and keeps stale automatic details readable while
+disabling ordinary selection with capability rechecks. Five new focused cases.
+Source-qualified keys retain duplicate source IDs without merging records.
+Trusted-copy fixture amendments preserve first native click and all working-DNA/
+selection/source assertions. Later previously unreachable copy steps now use
+actual server UCSC DNA and retained inspector identity, not simulated reference
+DNA or an absent working-project track after reference navigation. Native proof
+of those steps remains unachieved. Original two failed captures remain intact.

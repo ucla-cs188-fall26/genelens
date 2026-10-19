@@ -199,6 +199,7 @@ function SequenceTracks({
             const fx=x(Math.max(min,f.start)),fw=Math.max(2,x(Math.min(max,f.end))-fx);
             const description=t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description;
             return {feature:f,fx,fw,geneHitWidth:Math.min(right-fx,Math.max(fw,fw>65?240:fw)),
+              title:`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${f.start+1}–${f.end}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${t.kind==='genes'?` · ${f.name} · ${geneWindowContext(f,min,max)}`:''}`,
               select:()=>onSelect({...f,kind:t.kind,track:t.id,url:t.url,description}),
               keyboardSelect:()=>onSelect({...f,kind:t.kind,track:t.id,url:t.url}),
               hover:()=>onHover({...f,kind:t.kind,track:t.id,description}),
@@ -217,25 +218,26 @@ function SequenceTracks({
               y2={top + row * rowHeight + (signal?12:18)}
               stroke="#22323c"
             />
-            {t.kind==='genes'&&featureViews.filter(({feature})=>feature.geometry!=='summary').map(({feature:f,fx,geneHitWidth,select,hover,unhover},i)=><rect key={`gene-hit:${f.id||i}`} data-gene-hit-target="true" data-feature-id={f.id} x={fx} y={top+row*rowHeight+2} width={geneHitWidth} height={24} fill="transparent" pointerEvents="all" onClick={select} onPointerOver={hover} onPointerOut={unhover}/>)}
+            {t.kind==='genes'&&featureViews.filter(({feature})=>feature.geometry!=='summary').map(({feature:f,fx,geneHitWidth,select,keyboardSelect,hover,unhover,title},i)=><rect key={`gene-hit:${f.id||i}`} className="track-feature gene-hit-target" role="button" tabIndex="0" aria-label={`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}`} data-kind={t.kind} data-gene-hit-target="true" data-feature-id={f.id} x={fx} y={top+row*rowHeight+3} width={geneHitWidth} height={24} fill="transparent" pointerEvents="all" onClick={select} onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect();}}} onPointerOver={hover} onPointerOut={unhover}><title>{title}</title></rect>)}
             {featureViews
-              .map(({feature:f,fx,fw,geneHitWidth,select,keyboardSelect,hover,unhover}, i) => {
+              .map(({feature:f,fx,fw,geneHitWidth,select,keyboardSelect,hover,unhover,title}, i) => {
                 const value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
                   y = top + row * rowHeight;
                 const exons=t.kind==="genes"&&f.geometry!=='summary'?geneExons(f).filter(exon=>exon.end>min&&exon.start<max):[];
                 const geneLabel=t.kind==='genes'?`${f.name} · ${geneWindowContext(f,min,max)}`:null;
+                const exactGene=t.kind==='genes'&&f.geometry!=='summary';
                 return (
                   <g
                     key={f.id||i}
                     className="track-feature"
-                    role="button" tabIndex="0" aria-label={`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}${signal?`, value ${f.value??'unavailable'}`:''}`}
-                    onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect();}}}
+                    role={exactGene?undefined:'button'} tabIndex={exactGene?undefined:'0'} aria-label={exactGene?undefined:`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}${signal?`, value ${f.value??'unavailable'}`:''}`}
+                    onKeyDown={exactGene?undefined:event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect();}}}
                     data-kind={t.kind}
                     onPointerOver={hover}
                     onPointerOut={unhover}
                     onClick={select}
                   >
-                    <title>{`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${f.start+1}–${f.end}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${geneLabel?` · ${geneLabel}`:''}`}</title>
+                    <title>{title}</title>
                     {f.geometry==='summary'?<rect x={fx} y={y+2} width={fw} height={14} fill={TRACK_COLORS[t.kind]||TRACK_COLORS.custom} opacity={.25+.65*Math.min(1,Math.log2(f.details.aggregation.count+1)/8)}><title>{f.name}; observed coverage {f.details.aggregation.coveredBases} bases</title></rect>:t.kind==="genes"?<>
                       <line x1={fx} x2={Math.min(right,fx+fw)} y1={y+9} y2={y+9} stroke={TRACK_COLORS.genes} strokeWidth="2"/>
                       {exons.slice(0,128).map(exon=>{

@@ -1108,7 +1108,7 @@ export default function App() {
         setModal(null);
       }}/>}
       {modal === 'layout-arrangement' && <LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>setModal(null)}/>}
-      {modal === "features" && <FeatureListDialog data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }} onClose={()=>setModal(null)}/>}
+      {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }} onClose={()=>setModal(null)}/>}
       {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}
         conflicts={work.conflicts||[]} range={range} readOnly={readOnlyProject||historyIndex!==null} onClose={()=>setModal(null)}
         onExportAll={()=>download("biolens-pending-operations.json",JSON.stringify(recoveryJournal.list({workspaceId:work.id,userId:user.id}),null,2))}

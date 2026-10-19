@@ -23,7 +23,13 @@ before ALL feature foreground groups within the same GatedTrackRow. This is
 essential: merely placing each target before its own exon allowed a later gene
 background to cover an earlier gene exon. Ephemeral projections share pointer
 callbacks; no second selection/state/gate authority is introduced. Backgrounds
-have no role or tab stop; original foreground roles/keyboard remain. The visible
+initially had no role or tab stop, which left a sibling intercepting the native
+role-group click in the409a9b3 capture. Root approved the final semantic repair:
+the painted exact-gene hit rectangle is now the SOLE role button/tab stop,
+carrying the complete aria name/title and original keyboard payload. Exact-gene
+foreground groups have no duplicate role/name/key handler. Summary/non-gene
+groups retain original semantics. All backgrounds still precede all foreground
+geometry, so actual exon-specific picks keep priority. The visible
 label is a fixed-size noninteractive foreignObject with
 HTML nowrap/ellipsis, not an unbounded SVG text child. Both label box and HTML
 child are pointer-passive. The complete name/context remain in the title and
@@ -35,11 +41,12 @@ represented as native proof.
 Files:
  src/SequenceTracks.jsx
  src/WorkspaceViewFooter.jsx
- tests/sequence-tracks-gene-hit-target.test.js (3 new mounted-hook/actual JSX
+ tests/sequence-tracks-gene-hit-target.test.js (4 new mounted-hook/actual JSX
    cases, each covers 36/100/300-bp views and right-edge clipping, long name,
    fixed passive label containment, unchanged role/title and exon specificity;
    third case forces a later expanded hit region over an earlier exon and checks
-   global paint order, shared callbacks, keyboard roles and exact exon identity)
+   global paint order, shared callbacks, sole painted semantic controls and
+   exact exon identity; fourth checks unchanged summary/non-gene semantics)
  tests/workspace-viewport-chrome-boundaries.test.js (existing assertions retained,
    explicit new target/boundary coverage; CSS wrapping and custom chromosome
    spans72/500 collision cases. Bases/Helix use label identity, not equal target
@@ -55,3 +62,13 @@ Mounted tests execute production SequenceTracks hooks and capture actual JSX;
 they validate geometry and existing handlers, not native SVG pointer targeting.
 No tests, build, browser, server, discovery or commits executed by author.
 No original capture evidence or native interaction assertions weakened.
+
+Final center-offset refinement (source authored after root-reported full1843
+PASS34393.6155ms; this delta itself UNRUN): target top is now row+3, height24,
+bottom=row+27. Its semantic center row+15 is strictly below exon bottom row+14
+and does not lose target size. Label row+14..26 and line row+9 remain inside.
+The first two mounted cases now evaluate actual semantic-center paint geometry
+with/without exons across all zoom/right-edge cases, asserting the final painted
+target there is the semantic rect itself. Separate earlier-exon-center overlap
+test stays unchanged and still requires the specific earlier exon to win.
+Containment accepts equality at the logical row end27, not overflow beyond it.
