@@ -1,0 +1,25 @@
+Integrated baseline verification, 2026-10-19
+
+Runtime source: 27a8461794a307249b2ed4eb50a7400ba8a0de34.
+Full Node run: 1821 passed, zero failed/skipped/cancelled/todo;
+duration 32291.2708 ms, process 97121 terminal exit 0.
+Report: D:/BioLens-Verification-Archive/node/frozen-integrated-final1/node.spec.txt
+SHA256: 85817583ECF6475EB8953BA5DF0B85B7A78F0E5642640C56FCB487924E79374A.
+
+Production build: npm run build, process 65181 terminal exit 0;
+2471 modules, 10.24 seconds.
+index-DNVdJ5w7.js SHA256:
+B005261B721E1DDB36626D181CE1B1740476258A025FE166666D3F0E5BF43822
+GenomeScene-Dil9papu.js SHA256:
+8FDE6E2DFDC5AA1B71086446A0AD83B8A39FE0E6B139A297F001554D449AC2EF
+
+These results supersede pending full-Node/build statements in the source
+checkpoints, not historical failed reports. Native browser validation remains
+unproven. Separate interaction30 frozen preparation is in progress; preparation
+and discovery do not constitute browser execution or acceptance.
+
+Independent bug review is active. Original production refactor stages remain
+source-complete; a separately scoped tests-only fixture lifecycle consolidation
+is authorized, with runtime verification still required after its edits.
+Scientific, hardware, human-usability and real AlphaFold backend gates remain
+open. The full v4 goal is not complete.
