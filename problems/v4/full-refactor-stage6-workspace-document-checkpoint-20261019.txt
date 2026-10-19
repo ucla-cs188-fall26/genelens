@@ -1,0 +1,48 @@
+Stage 6 document lifecycle routes — SOURCE FREEZE, execution pending
+
+server/workspace-document-routes.js owns collection5 list/create/get/invite/join
+and import3 track import/archive import/copy through two explicit installers.
+Index calls collection at original post-auth location before broadcast/presence;
+imports stays after mutation installer and before research routes. Canonical
+newWorkspace/summary/data/authorize/save/broadcast/DB remain index owners.
+
+Original handler bodies/order unchanged except explicit live getter substitutions
+at three original read sites: list workspaces, invitation lookup workspaces and
+joined members public-user lookup. getDatabase:()=>db is injected; no snapshot,
+new store, mirrored identity/constructor or lifecycle changes. Archive validation,
+catalog projection, hash verification, inverse recomputation, field-by-field
+history consistency, inert archived snapshots and bounded structure supplement
+remain unchanged. Canonical archive/model/crypto/util imports moved from index.
+Track importer remains canonical existing service, explicitly injected unchanged.
+
+Authored tests, NOT EXECUTED
+tests/workspace-document-routes.test.js: eight installed-handler/source cases:
+route/auth/limiter identity; live DB replacement/member-filter sort/join roles;
+durable create before response/owner invitation; copy resets history/bookmarks;
+track import same-object/head freshness after await; inverse/batch save-before-
+broadcast; actual canonical archive hash/history validation/inert provider jobs;
+index positions/canonical constructors/DTO/live getter. Fixtures exercise memory
+and installed handler contracts only, NOT persistence/restart durability proof.
+Source tests migrated faithfully: auth-routes-boundary, research-routes-boundary,
+workspace-mutation-routes (last index ordering marker only), and full existing
+archive-combined-science handler harness now reading actual document module.
+Scientific supplement/hash/history assertions in that harness remain unchanged.
+
+Root verification recommendation: these five files plus import-source-routes,
+project-import-body, archive/hash/catalog and HTTP session/role/persistence suites;
+then integrated full Node/build/current frozen browser/resource acceptance.
+No tests/build/runtime/browser/server/network/process/scientific jobs or commits
+performed here. Existing capture evidence, App annotation fix and user PNGs untouched.
+
+Remaining original full-refactor work
+Stage3 coherent dock/lens/editor presentation lifetime boundary; Stage4 inventory
+justification of intentional remaining App assembly; Stage7 actual facade consumer
+migration/external contract review, obsolete import cleanup and current ownership
+map; all source slice integrated acceptance gates. Stage6 domain route ownership
+is now source-authored, not runtime-verified. Original retained governor/camera/
+scene assembly and middleware/persistence/broadcast remain canonical and require
+lifecycle verification, not arbitrary extraction. Full refactor not complete.
+
+Known independent semantic work
+Conflict-resolution pre-persist broadcasts/failure-idempotency require separate
+fault-injection/restart review; no acceptance claim or fix mixed into this slice.

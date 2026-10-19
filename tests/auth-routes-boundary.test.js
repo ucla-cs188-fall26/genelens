@@ -64,5 +64,5 @@ test('logout revokes only current token/peers, persists auth before clearing coo
 });
 test('bootstrap installs auth once after health and before authorized workspaces with live database getter',async()=>{
  const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),call='installAuthRoutes(app,{limited,session,publicUser,issueSession,getDatabase:()=>db,bcrypt,peers,authSessions});',at=source.indexOf(call);
- assert.ok(at>source.indexOf('app.get("/api/health"'));assert.ok(at<source.indexOf('app.get("/api/workspaces"'));assert.equal(source.indexOf(call,at+1),-1);assert.doesNotMatch(source,/app\.(?:get|post)\("\/api\/auth\//);
+ assert.ok(at>source.indexOf('app.get("/api/health"'));assert.ok(at<source.indexOf('installWorkspaceCollectionRoutes(app,'));assert.equal(source.indexOf(call,at+1),-1);assert.doesNotMatch(source,/app\.(?:get|post)\("\/api\/auth\//);
 });

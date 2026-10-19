@@ -1,0 +1,103 @@
+import crypto from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
+import {validateProjectBundle} from '../shared/import-format.js';
+import {archiveWorkspaceProjection} from '../shared/archive-catalog.js';
+import {verifyProjectArchive} from '../shared/project-archive.js';
+import {archiveSupplement} from '../shared/archive-format.js';
+
+export function installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,newWorkspace,summary,data,publicUser,broadcast,getDatabase}){
+app.get("/api/workspaces", authorize, (req, res) =>
+  res.json(
+    Object.values(getDatabase().workspaces)
+      .filter((w) => w.members.includes(req.auth.userId))
+      .map(summary)
+      .sort((a, b) => b.updatedAt - a.updatedAt),
+  ),
+);
+app.post("/api/workspaces", authorize, async (req, res) => {
+  const name =
+    typeof req.body.name === "string"
+      ? req.body.name.trim().slice(0, 120)
+      : "Untitled genome";
+  const w = newWorkspace(req.auth.user, name || "Untitled genome");
+  await save({ workspaceIds: [w.id] });
+  res.status(201).json(data(w));
+});
+app.get("/api/workspaces/:id", authorize, (req, res) =>
+  res.json(data(workspace(req))),
+);
+app.post("/api/workspaces/:id/invite", authorize, async (req, res) => {
+  const w = workspace(req);
+  if (w.owner !== req.auth.userId)
+    return res
+      .status(403)
+      .json({ error: "Only the owner can create invitations." });
+  w.invite = crypto.randomBytes(24).toString("hex");
+  w.inviteRole = req.body.role === "viewer" ? "viewer" : "editor";
+  await save({ workspaceIds: [w.id] });
+  res.json({ invite: w.invite });
+});
+app.post("/api/join", authorize, limited, async (req, res) => {
+  const w = Object.values(getDatabase().workspaces).find(
+    (w) => w.invite && w.invite === req.body.invite,
+  );
+  if (!w)
+    return res
+      .status(404)
+      .json({ error: "Invitation is invalid or was replaced." });
+  if (!w.members.includes(req.auth.userId)) { w.members.push(req.auth.userId); w.roles = { ...(w.roles || {}), [req.auth.userId]: w.inviteRole || "editor" }; }
+  await save({ workspaceIds: [w.id] });
+  broadcast(w.id, {
+    type: "members",
+    members: w.members.map((id) => publicUser(getDatabase().users[id])),
+  });
+  res.json(data(w));
+});
+}
+
+export function installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,broadcast,chromosomes,prepareImportedTracks}){
+app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
+  const w = workspace(req);
+  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Workspace changed. Preview this import again.", workspace: data(w) });
+  const prepared = await prepareImportedTracks({request:req.body,workspace:w,readContigs:chromosomes,datasetId:crypto.randomUUID()});
+  if(workspace(req)!==w)throw Object.assign(new Error('Workspace changed while validating import.'),{status:409});
+  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Workspace changed while validating the import. Preview it again.", workspace: data(w) });
+  const event = { id: crypto.randomUUID(), type: "batch", payload: {actions:prepared.tracks.map(track=>({type:'track',payload:track}))}, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
+  event.inverse = inverseAction(w.state,event);
+  w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
+  await save({ workspaceIds: [w.id] }); broadcast(w.id, { type: "event", event, revision: w.revision }); res.json({ workspace: data(w) });
+});
+app.post("/api/workspaces/import", authorize, async (req, res) => {
+  const bundle = validateProjectBundle(req.body), source = archiveWorkspaceProjection(bundle);
+  await verifyProjectArchive(bundle);
+  const imported = { ...initialState(), ...structuredClone(source.state) };
+  const importedInitial = { ...initialState(), ...structuredClone(source.initial || imported) };
+  const importedEvents = Array.isArray(source.events) ? structuredClone(source.events) : [];
+  let historical = structuredClone(importedInitial);
+  for (const event of importedEvents) {
+    // Inverse metadata is derived from the imported operation history, never trusted from the file.
+    event.inverse = inverseAction(historical, event);
+    historical = applyAction(historical, event);
+  }
+  // Replay only local data; external provider jobs are never restarted by import.
+  if (importedEvents.length) {
+    const restored = JSON.parse(JSON.stringify(historical));
+    for (const field of new Set([...Object.keys(restored), ...Object.keys(imported)]))
+      if (!isDeepStrictEqual(restored[field], imported[field])) throw new Error(`Project history does not match the exported ${field}.`);
+  }
+  const w = newWorkspace(req.auth.user, `${imported.name || "Project"} · imported`);
+  w.initial = importedInitial; w.events = importedEvents;
+  w.state = imported; w.revision = w.events.length; w.importedFrom = { project: source.id, revision: source.revision, importedAt: Date.now() };
+  // Inert provenance only: do not restore executable policies, jobs, or reservations.
+  if (bundle.archive) w.archivedSnapshots = structuredClone(bundle.archive);
+  const structures=archiveSupplement(bundle,'structureEvidence');
+  if(Array.isArray(structures)&&structures.length<=32&&Buffer.byteLength(JSON.stringify(structures))<=8_000_000)w.structureEvidence=structuredClone(structures);
+  await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
+});
+app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
+  const source = workspace(req), w = newWorkspace(req.auth.user, `${source.state.name} · my copy`);
+  w.initial = { ...structuredClone(source.state), name: w.state.name, versionBookmarks: [] }; w.state = structuredClone(w.initial);
+  w.parentProject = { id: source.id, revision: source.revision }; await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
+});
+}

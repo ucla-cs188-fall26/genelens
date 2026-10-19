@@ -43,3 +43,13 @@ integrated acceptance. Stage5 governor/camera/assembly and server middleware/
 persistence/broadcast owners intentionally remain canonical per original plan;
 their lifecycle verification is required, arbitrary further file splits are not.
 Full refactor is not complete from this extraction or authored tests.
+
+Separate potential durability defect identified by root, deliberately unchanged
+Conflict resolution broadcasts edit and resolution before await save, unlike the
+events/undo handlers. A failed save can leave conflict.status resolved in memory
+and clients having observed unpersisted events; no idempotent resolution request
+path is established by this fixture. The ordering assertion proves faithful
+extraction only, NOT desired durability or restart/recovery correctness. A later
+semantic fault-injection/restart assessment is required; do not bless this as an
+acceptance guarantee from same-in-memory tests. Existing-ID event retry explicitly
+awaits persistence and is a different path, not evidence for conflict durability.
