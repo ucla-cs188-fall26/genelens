@@ -1,0 +1,27 @@
+Root correctness amendment to pending-highlight Save failure UI
+
+Independent keeper source review found: transport journals annotation before POST
+and retains original request for network/5xx/syncPaused recovery. Scene's generic
+failure -> fresh Save creates another operationID; first can later recover and
+both highlights persist. Existing mock failure test did not model this boundary.
+35focusedPASS is narrower evidence and does not establish safe retry semantics.
+
+ROOT APPROVAL: preserve original recovery authority, no new queue/store/rollback.
+Only synchronous payload preparation known to precede action can be explicitly
+marked highlightNotSubmitted=true and permit fresh deliberate Save. Unknown/action
+rejection is conservatively UNCONFIRMED/possibly saved or locally retained; no
+fresh Save button for that frozen submission. Direct user to canonical recovery/
+Resume controls, do not promise that automatic existing recovery is disabled.
+Cancel/Dismiss retires preview only and must not claim nothing was saved or that
+an issued operation was cancelled. Current success ACK may still confirm saved;
+obsolete completions must not revive another owner. Prepared interval remains
+available for inspection, but no second operation is silently created by Retry.
+
+This explicitly supersedes revision14/general 'failed Save offers fresh Save'
+wording ONLY for ambiguous/retained outcomes. Definitive preparation failures
+remain actionable explicit retry. Preserve original operationID, payload, DNA,
+durability/journal and permission/source requirements. New regression must combine
+actual transport/journal outcome with actual controller/App failure handling,
+prove no freshID/secondSave on ambiguous error and safe predispatch retry.
+Agent owns implementation, keeper reviews UI; root owns execution after freeze.
+This document records approval, NOT implemented/native acceptance.

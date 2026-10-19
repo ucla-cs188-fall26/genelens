@@ -43,6 +43,7 @@ OWNERSHIP_COUNTS = {
 PROFILES = {
     'ui34-v1': (550, 133, CASE_COUNTS),
     'ownership26-v1': (586, 145, OWNERSHIP_COUNTS),
+    'interaction30-v1': (590, 146, {**OWNERSHIP_COUNTS, 'v4-cross-level-highlight.spec.js': 4}),
 }
 
 

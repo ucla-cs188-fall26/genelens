@@ -1,0 +1,23 @@
+Prospective interaction30-v1 native scope — NOT a browser result
+
+Separate fixed profile: full expected590cases146files; selected30 in9wholefiles,
+original ownership26 selection plus four both-layout continuous highlight cases.
+Historical profiles/defaults/counts/resource caps and all existing pin/identity/
+singleattempt/trace/settings/cleanup checks remain unchanged. Historical ownership
+dictionary is fresh per PowerShell call; Python uses a copy, no mutation.
+Independent refactor agent source review found no blocker, no execution by reviewer.
+
+Root actual pure checks after focused runtime lease returned:
+powershell -NoProfile -File problems/v4/test-focused-selection-profiles.ps1
+59checksPASS. .venv/Scripts/python.exe -B problems/v4/test-audit-focused-ui34.py
+9testsPASS0FAIL,0.001s. No capture/discovery/server/browser launch or actual pin
+audit occurred. Counts remain prospective until exact current frozen discovery.
+No old census is reinterpreted as current590/146 proof.
+
+Related source/functional state:
+Agent focused7-file highlight repair run35PASS0FAIL0skip/cancel/todo451.036ms,
+report D:/BioLens-Verification-Archive/node/highlight-agent-pan1/node.spec.txt.
+Original32/34 and repaired33/34 failures remain retained. Root granted exclusive
+focused runtime lease; agent returned it with terminal0 and no live session.
+This green run does NOT cover the subsequent retained-journal ambiguity repair.
+Whole client/highlight App batch and full current Node/build still pending.

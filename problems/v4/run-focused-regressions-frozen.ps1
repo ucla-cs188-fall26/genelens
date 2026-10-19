@@ -4,7 +4,7 @@ param(
  [Parameter(Mandatory=$true)][string]$SceneAsset,
  [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
  [Parameter(Mandatory=$true)][string]$CaptureName,
- [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1')][string]$SelectionProfile='original16-v1',
+ [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1')][string]$SelectionProfile='original16-v1',
  [switch]$PrepareOnly,
  [switch]$Prepared
 )
@@ -28,6 +28,11 @@ function Get-FocusedSelectionProfile([string]$name){
  'v4-annotation-rename-conflict.spec.js'=2
  }
  switch -CaseSensitive ($name){
+  'interaction30-v1' {
+   $interaction=Get-FocusedSelectionProfile 'ownership26-v1'
+   $interaction.caseCounts['v4-cross-level-highlight.spec.js']=4
+   return @{name=$name;fullCases=590;fullFiles=146;selectedCases=30;caseCounts=$interaction.caseCounts}
+  }
   'ownership26-v1' {
    $ownershipCounts=[ordered]@{
     'v4-auth-session-ownership.spec.js'=4

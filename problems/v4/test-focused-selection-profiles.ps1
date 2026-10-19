@@ -21,6 +21,15 @@ $old=Get-FocusedSelectionProfile 'original16-v1'
 $new=Get-FocusedSelectionProfile 'endpoint28-v1'
 $ui=Get-FocusedSelectionProfile 'ui34-v1'
 $ownership=Get-FocusedSelectionProfile 'ownership26-v1'
+$interaction=Get-FocusedSelectionProfile 'interaction30-v1'
+Check ($interaction.fullCases -eq 590 -and $interaction.fullFiles -eq 146 -and $interaction.selectedCases -eq 30 -and $interaction.caseCounts.Count -eq 9) 'Interaction profile changed.'
+Check ($interaction.caseCounts['v4-cross-level-highlight.spec.js'] -eq 4) 'Cross-level highlight scope changed.'
+foreach($file in $ownership.caseCounts.Keys){Check ($interaction.caseCounts[$file] -eq $ownership.caseCounts[$file]) "Interaction scope lost original ownership case: $file"}
+Assert-FocusedPreparedProfile (New-Plan $interaction) $interaction;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $ownership) $interaction} 'Ownership plan accepted as interaction scope.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $interaction) $ownership} 'Interaction plan accepted as ownership scope.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $interaction $true) $interaction} 'Unprofiled interaction scope accepted.'
+Check ($ownership.caseCounts.Count -eq 8) 'New profile mutated historical ownership profile.'
 Check ($ownership.fullCases -eq 586 -and $ownership.fullFiles -eq 145 -and $ownership.selectedCases -eq 26 -and $ownership.caseCounts.Count -eq 8) 'Ownership profile changed.'
 Check ((($ownership.caseCounts.Values|Measure-Object -Sum).Sum) -eq 26) 'Ownership file counts do not sum to selection.'
 Assert-FocusedPreparedProfile (New-Plan $ownership) $ownership;$checks++

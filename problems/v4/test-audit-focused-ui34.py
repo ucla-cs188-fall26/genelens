@@ -12,6 +12,13 @@ spec.loader.exec_module(audit)
 
 
 class AuditHelpers(unittest.TestCase):
+    def test_interaction_profile_preserves_ownership_scope(self):
+        full_cases, full_files, counts = audit.PROFILES['interaction30-v1']
+        self.assertEqual((full_cases, full_files, len(counts), sum(counts.values())), (590, 146, 9, 30))
+        self.assertEqual(counts['v4-cross-level-highlight.spec.js'], 4)
+        self.assertEqual({key:counts[key] for key in audit.OWNERSHIP_COUNTS}, audit.OWNERSHIP_COUNTS)
+        self.assertNotIn('v4-cross-level-highlight.spec.js', audit.OWNERSHIP_COUNTS)
+
     def test_ownership_profile_is_separate(self):
         full_cases, full_files, counts = audit.PROFILES['ownership26-v1']
         self.assertEqual((full_cases, full_files, len(counts), sum(counts.values())), (586, 145, 8, 26))
