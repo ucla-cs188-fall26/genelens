@@ -1,0 +1,158 @@
+Stage 3F remaining presentation plan — SOURCE ONLY, production hold
+
+Current baseline follows483114e corrected complete App staging. Root reports82
+targeted passing cases on combined source; that is not full suite/build/browser
+acceptance. This plan does not change production or run anything. The prior
+temporary index nesting error was a staging issue, not the authored extraction;
+future commits must compare full staged App against reviewed worktree and parse
+both, rather than blindly apply zero-context function-boundary hunks.
+
+Prioritized next cohesive checkpoint: HistoryPanel + AdvancedRangeEditor
+
+These are the two full alternate sections beneath browser-card, with one parent
+ternary. Keep App's shownPanel===history && historyIndex===null first branch,
+then shownPanel===edit && advancedEditing second branch, else null. Do not move
+branch conditions into hidden attributes or combine panel mounting: replay index0
+switches from live history section into already-extracted HistoricalPlaybackControls.
+The original history Play action can therefore unmount its own initiating panel;
+do not interpret that as a bug and keep it mounted during this extraction.
+
+HistoryPanel explicit display inputs
+
+layout for version-history resize reset; headRevision/eventCount/historyIndex,
+playing/speed; readOnly; diffFrom/diff segments; historyTargetIsDraft; document
+events; bookmarkName/bookmarks plus canonical named-version callbacks. Preserve
+section.history-panel/WindowResize anchoredBottom, full header/replay/diff/events
+DOM hierarchy, slider bounds and labels, diff index keys, event id keys, reverse
+copy .slice().reverse() (never mutate canonical events), active event comparison,
+time formatting, action type wording/fallback and edit replacement count.
+
+History controller callbacks remain App-owned
+
+onReturnLive stops/clears in ORIGINAL panel order (historyIndex null THEN playing
+false here; historical top-strip order differs and must not be silently unified).
+onClose activates explore. onPlay retains original playing check and conditional
+setHistoryIndex(0) when null/out-of-range before setPlaying(true). onStop stops
+then index0. Speed Number conversion unchanged. Timeline scrub here sets index
+THEN playingfalse; preserve difference from top playback strip. Diff base Number
+conversion unchanged. onRestore=previewRestore. Event click sets event revision
+then stops. Save/select bookmarks keep canonical App handlers from Stage3E.
+Diff calculation/visibleHistoryDiff, history clock/replay refs/timer, event model
+and selection/mutation ownership remain in App/shared modules until Stage4.
+
+AdvancedRangeEditor explicit display inputs
+
+layout, shownPanel (retain currently redundant labels mechanically), sequence,
+sequenceName/genome/chrom/start/end, range, replacementDNA, annotationLabel/color,
+annotations, mutationDisabled=(historyIndex!==null||readOnlyProject). Preserve
+section/editor-grid/form/preview layout, BASE_COLORS canonical import, exact
+slice start=max(0,range.start-20), end=min(length,range.end+60), per-base absolute
+title/index key/selected class; no new windowing threshold or coordinate rewrite.
+Controlled input values stay App-owned. Original readonly gates/blank annotation
+disable and export-recorded-sequence wording stay unchanged. Same annotation id
+keys and current range display; do not opportunistically repair its historical
+reference-annotation coordinate policy during mechanical extraction.
+
+Editor callbacks remain App-owned
+
+onClose resets advancedEditing only. onExport retains original recorded displayed
+sequence/FASTA wrapping/locus format, not unsaved replacement. onSelectRange calls
+existing selectRange; onStartChange/onEndChange use existing functional setRange,
+Number conversion and preserve opposite endpoint; replacement change uppercases
+through canonical setEditSequence. onApplyEdit(mode) forwards exact replace/insert/
+delete; annotation/color input setters unchanged. onAnnotate invokes existing
+annotate() so its await/clear behavior remains original. onRemoveAnnotation(id)
+retains action(...).catch swallowing as before. No automatic training/navigation.
+
+Tests for these two presenters
+
+Actual source-module transformation/leaf resize/icon substitutions and canonical
+NamedVersionControls stub. Assert host/resize/DOM and original conditions via App
+wiring. Test all display/key/action maps, reversed events without mutation, draft
+diff disclosure, empty sequence/diff/list branches, selected base slice and local
+numeric field bounds. Invoke actual App-owned handlers under fake dependencies
+to assert differing playback orders, edit modes, range functional preservation,
+uppercasing and annotation/remove dispatch. Native both-layout history→playback,
+scrub/restore, dirty advanced draft reopen and readonly/viewer/reference checks
+remain separate browser evidence; no element-only claim of focus/lifecycle.
+Existing visible-history-diff, history-position, sequence-proposal, source-bound
+edit, acknowledged-local-draft, app-action-permission and workspace jobs tests
+must remain intact. Recheck source-inspection consumers before moving handlers;
+initial rg finds these helpers in App, not direct history/editor JSX consumers.
+
+Next coherent checkpoint: Inspector presenter (semantic model already separate)
+
+Pass resolved annotationInspection and selected ordinary feature separately;
+isLive, current assembly/chrom/readouts, sequence stats/annotationLibrary, source,
+collaborators/current user, inspector width/open/hasSelection, decode and explicit
+close/project-frame/reference-browse/ordinary-feature-open/history callbacks.
+Retain existing AnnotationInspection component as canonical semantic presenter;
+do not copy/re-resolve saved annotations locally. Its resolution comes from
+inspectionDocument and shared stable identity/source mapping in App.
+showInspectedProject/browseInspectedReference MUST stay App controllers with
+generation/cancellation/selection-intent guards. Existing source tests extract
+these exact function boundaries in tests/annotation-inspection-{frame,browse}-
+handler.test.js; keep them and their current end markers until Stage4 migration.
+Ordinary-feature fallback UCSC action stays its current distinct behavior; no
+new source URL fabrication for saved project annotations. Resize/context,
+selected/empty bodies, details key/value disclosure, collaborator dedupe/id keys,
+annotation library keys and history-tip callback remain exact. No new useState.
+
+Remaining workflow dialogs: explicit domain families, not one new AppDialogs
+
+WorkspaceCreationDialogs:new/rename controlled values+FASTA preview+original App
+submit handlers. AccountDialog:guest/name/mode/form values and explicit field/
+mode/signin/signout callbacks; signIn/latest account migration remains App-owned.
+WorkspaceShareDialog:invite text/role/owner-disabled flag, App latest-owner guard
+for invitation replacement and clipboard copy/fallback notice. CommandPalette:
+explicit tutorial/layout/search/browser/annotation callbacks retain destination
+focus ordering and canonical Modal focus-manager behavior.
+
+SourceCatalogDialog:workspace/assembly key remains on TrackCatalog, state tracks
+and App onAdd latest workRef/browsingState guard. VersionRestoreDialog:display
+current/target domain snapshots, controlled preview and App confirmation revision
+guard before restore; no dialog-local optimistic state or post-await identity
+rewrite. ImportDialog keeps original immutable-reference and workspace revision
+contracts through existing ImportPreview. AnnotationManagerDialog keeps owner/
+workspace/isLive/readOnly, prepared editor destination-before-close and stable
+inspection selection callbacks. FeatureListDialog keeps selected-record then
+close ordering. LayoutArrangementDialog remains canonical local-only setter.
+
+RecoveryConflictDialog needs dedicated boundary, not a static snapshot
+
+Retain RecoveryInventory store/identity subscription and render-time local
+journal refresh semantics. App supplies callbacks to list/export/archive requests
+and to resolve server conflicts; permission checks must still read live
+workRef/navigationPreviewRef/history/user at invocation, not only disabled UI.
+Existing original request IDs/status/payloads, rejected-versus-conflict filtering,
+scope and locally retained operations remain canonical. Do not compute journal
+entries once outside subscribed recovery render and accidentally stop updates.
+Use a coherent subscribed recovery subsection with explicit list/read callbacks,
+not an opaque full-App closure/context replacement. Export/archival/online event
+and resolution revision/payload ordering require actual handler tests.
+
+Other Stage3 remaining, not hidden by these extractions
+
+Viewport chrome/tool controls and docking/lens are still substantial App JSX.
+Tracks-versus-editor flags were just repaired separately; preserve new canonical
+dock-presentation helpers and both layouts. Later viewport/dock extraction must
+map sceneElement DOM ref, Canvas/SceneBoundary/resource lifetimes, overlay keys,
+active sketch gestures, editor committed-draft callback and bulk-preview barriers.
+Keep declared scene composition slot owned by App until renderer Stage5; do not
+move a huge JSX blob into children and call responsibility separated.
+
+Stage4 coupled handlers still intentionally in App
+
+accept/action and canonical workRef/queue/submitted identities, navigation preview/
+generation, view dirty/gesture timers, transport/recovery effect and session resume;
+selectRange/feature inspection/zoom/stream editing/source loading; applyEdit/
+editDNA/annotate/scientific publish/proposal/import/export; signIn/newDocument and
+role guards. Stages3D/E added explicit callback boundaries but did not migrate
+these owners. Stage4 must map and test captured-vs-live reads before extraction,
+preserve synchronous draft retention/freshness layout effects and single source
+of truth, and must not be mixed with queue/performance optimizations.
+
+Full-refactor status remains stages3–7 incomplete. Root approves each next
+production scope after freeze release, then source review, focused checks and
+source-pinned full suite/build/browser. No new thresholds, retries, test-count
+substitutions or relaxed scientific/hardware/usability gates from refactoring.

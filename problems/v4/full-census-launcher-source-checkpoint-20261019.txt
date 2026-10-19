@@ -1,0 +1,62 @@
+Full frozen partition runner — new source, ROOT REVIEW REQUIRED, NOT executed
+
+New run-full-census-frozen.ps1 derives safeguards from current focused launcher,
+not historical untracked full runners. No production/test/e2e edits, old evidence
+changes, capture/data reads, hashing, discovery, process or runtime execution.
+Root currently expects552/134; pending native navigation fixture may change that.
+RootExpectedCases/RootExpectedFiles are REQUIRED positive predeclared CLI values,
+stored immutably in plan and matched against actual full discovery at both phases.
+No case filters/profile subset/grep. All actual discovered IDs must occur exactly
+once across whole-file partitions. Counts are never inferred from pass outcomes.
+
+Two separate modes:PrepareOnly XOR Prepared. Exact runtime40,3entry assets and
+fresh single D capture leaf required. Prepared additionally requires reviewed
+ExpectedPlanSha25664 and same census/runtime/assets/launcher rawSHA. Full source
+gitBlob/rawSHA/bytes and all dist rawSHA/bytes pinned, snapshot/dist reparse-safe
+bounded traversal and only exact snapshot node_modules→repo node_modules junction.
+Original dirty user PNGs are archived from commit, not copied/modified.
+
+Preparation inventories actual full discovery and independently --lists EVERY
+partition before plan write; manifests rawSHA/bytes and each id/title/file/line
+retained. Deterministic ordinal filename order, sequential whole files to24case
+target; an indivisible file>24 is alone and explicitly marked wholeFileException.
+No deadline changes or test splitting. All partition manifests together must
+exactly equal full actual IDs/metadata, with no duplicates/omissions/extras.
+Stdlib-only Python metadata probe retained; not scientific-runtime certification.
+
+GO rehashes complete plan/source/dist/manifest closure and settings before launch.
+Fresh empty data/temp per partition; default ACK,SwiftShader,all8diagnosticsOFF,
+traceON,retries0,1440x1000/3114,original case/expect/worker deadlines unchanged.
+Distinct partitionNN/report/logs/attempt1 evidence, no overwrite/retry/resume and
+single execution marker. Each helper is hidden with durable stdout/stderr and
+15s heartbeat; original helper exit preserved separately from launcher validation.
+Report IDs/metadata/single project-test/oneattempt/retry0 checked per partition;
+failed cases remain in original reports and summary. Failure does not stop later
+partition attempts. An unknown occupied port is recorded as BLOCKED, never killed
+or falsely called executed coverage. All552/other predeclared cases are verified
+only when every partition actually executes and an independent trace audit passes.
+
+Live ancestry ownership stores PID+creation identity (including safe PID reuse),
+verifies parent creation/command/executable before adoption, then rechecks exact
+identity before stopping only owned processes. No substring/PID-only/broad kills.
+Per-partition cleanup includes same-object remaining owned checks and .NET TCP
+listener check, avoiding CIM listener/progress-host problem. Separate per-partition
+and final cleanup records; environment restored in nested finally even on failure.
+Periodic ancestry sampling cannot prove absence of every short-lived orphan.
+No new overall browser wall-clock timeout claimed; original test deadlines govern.
+
+New test-full-census-partitions.ps1 parses source AST and loads ONLY3pure helper
+definitions for in-memory packing/metadata/census/unsafe-path denial fixtures;
+does not dot-source launcher or access captures. Not executed. Root must fully
+read final runner, parse/perform pure tests and review command authority before
+any actual preparation, then inspect terminal plan/manifests before separate GO.
+Success requires exact full report/attempt/traceCRC audit, not helperexit0 alone.
+
+Root read complete final runner, helper tests and this checkpoint. Actual command
+powershell -NoProfile -File problems/v4/test-full-census-partitions.ps1 completed
+TERMINAL0:17 pure checks PASS. Source AST parsed successfully; three pure helpers
+only were loaded. No launcher body, source hashes, capture, discovery, server or
+browser executed. Root separately inspected repo node_modules: ordinary directory,
+not a reparse point. Snapshot's explicitly created junction remains prospective.
+The runner is committed for later frozen preparation, not approved GO. Runtime
+source/census/build still await integration of current selection/modal fixes.
