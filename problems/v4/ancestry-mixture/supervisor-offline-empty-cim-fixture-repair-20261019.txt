@@ -1,0 +1,26 @@
+SOURCE FIX ONLY — UNRUN
+
+Root offline supervisor batch: first two tests PASS; failure test failed at
+"Terminal clean query was not recognized". Read complete production supervisor
+and supervise-technical-crosswalk.failure.offline.test.ps1 before editing.
+
+The fake Get-CimInstance explicitly returned $null for no records. In PowerShell
+an explicit null pipeline item is counted by @(command).Count, unlike the real
+cmdlet's empty no-match pipeline. Production Resolve-OwnedCleanup therefore saw
+the fixture as one descendant and correctly refused to claim cleanup certainty.
+
+Fixture now emits no pipeline item when its fake record is null. All original
+terminal clean, query failure, unproven-live/no-kill assertions remain. Added
+query identity check (Win32_Process, exact ParentProcessId=123, timeout2), and
+actual nonempty fake descendant proves cleanup remains uncertain, original exit
+code remains, and no broad kill occurs. No production supervisor behavior or
+process cleanup authority weakened/changed.
+
+Changed only supervise-technical-crosswalk.failure.offline.test.ps1 plus this
+checkpoint. Root must rerun all three offline supervisor tests. No tests,
+processes, network, acquisition or commits executed by author. Failed v1/v2
+captures and all scientific/licensing/authority gates remain unchanged.
+
+Root follow-up: reviewed exact diff/checkpoint, reran all three offline supervisor
+scripts serially; all PASS, exit0. This remains simulated validator/failure-path
+proof only, not real process, PrepareOnly, benign probe or acquisition proof.

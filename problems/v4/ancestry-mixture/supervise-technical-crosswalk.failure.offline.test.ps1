@@ -5,7 +5,8 @@ if($errors.Count){throw 'Supervisor parse failed'}
 foreach($name in @('Observe-Child','Failure-Bytes','Failure-Stderr','Close-OwnedResources','Apply-DisposalFailures','Resolve-OwnedCleanup','Json-Bytes','Stop-ProvenChild','Assert-SameChild')){$definition=$ast.Find({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq $name},$true);if(-not $definition){throw 'Missing actual helper'};. ([ScriptBlock]::Create($definition.Extent.Text))}
 $Utf8=New-Object Text.UTF8Encoding($false,$true)
 function Rejects([scriptblock]$Action){$failed=$false;try{& $Action}catch{$failed=$true};if(-not $failed){throw 'Expected rejection'}}
-function Get-CimInstance {param($ClassName,$Filter,$OperationTimeoutSec)if($script:CimThrows){throw 'SIMULATED_CIM_FAILURE'};return $script:CimRecord}
+$script:CimQueries=New-Object 'System.Collections.Generic.List[object]'
+function Get-CimInstance {param($ClassName,$Filter,$OperationTimeoutSec)$script:CimQueries.Add([pscustomobject]@{className=$ClassName;filter=$Filter;timeout=$OperationTimeoutSec});if($script:CimThrows){throw 'SIMULATED_CIM_FAILURE'};if($null -ne $script:CimRecord){return $script:CimRecord}}
 function Fake-Process([bool]$Terminal){$p=[pscustomobject]@{Id=123;HasExited=$Terminal;ExitCode=0;Kills=0};$p|Add-Member ScriptMethod Refresh {}; $p|Add-Member ScriptProperty StartTime {throw 'SIMULATED_FAST_EXIT_STARTTIME'};$p|Add-Member ScriptMethod Kill {$this.Kills++};return $p}
 $script:CimRecord=$null;$script:CimThrows=$false
 $p=Fake-Process $true;$terminal=Observe-Child $p 'SIMULATED_EXE' 'SIMULATED_ARGS'
@@ -44,6 +45,11 @@ $script:CimThrows=$true;$p=Fake-Process $true;$cleanup=Resolve-OwnedCleanup $p $
 if(-not $cleanup.cleanupUncertain -or $cleanup.cleanupFailure -cne 'SIMULATED_CIM_FAILURE' -or $cleanup.exitCode -ne 0 -or $p.Kills){throw 'Terminal descendant-query failure claimed certain cleanup'}
 $script:CimThrows=$false;$script:CimRecord=$null;$cleanup=Resolve-OwnedCleanup $p $null 'SIMULATED_EXE' 'SIMULATED_ARGS' 123
 if($cleanup.cleanupUncertain -or $cleanup.exitCode -ne 0){throw 'Terminal clean query was not recognized'}
+$query=$script:CimQueries[$script:CimQueries.Count-1]
+if($query.className -cne 'Win32_Process' -or $query.filter -cne 'ParentProcessId = 123' -or $query.timeout -ne 2){throw 'Terminal cleanup did not query exact owned descendants within fixed timeout'}
+$script:CimRecord=[pscustomobject]@{ProcessId=456;ParentProcessId=123};$cleanup=Resolve-OwnedCleanup $p $null 'SIMULATED_EXE' 'SIMULATED_ARGS' 123
+if(-not $cleanup.cleanupUncertain -or $cleanup.cleanupFailure -cne 'Unexpected descendants remain; no broad kill performed' -or $cleanup.exitCode -ne 0 -or $p.Kills){throw 'Actual descendant item granted cleanup certainty or broad kill authority'}
+$script:CimRecord=$null
 $p=Fake-Process $false;$cleanup=Resolve-OwnedCleanup $p $null 'SIMULATED_EXE' 'SIMULATED_ARGS' 123
 if(-not $cleanup.cleanupUncertain -or $p.Kills){throw 'Live unobserved cleanup granted kill authority'}
 if($source.IndexOf('$streams=@($process.StandardOutput.BaseStream') -gt $source.IndexOf("`$stage='identity';`$identity=Observe-Child")){throw 'Drain setup follows fragile identity observation'}
