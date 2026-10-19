@@ -303,7 +303,18 @@ def source_pin_result(name, pin, actual_bytes, actual_sha, diagnose=False):
     return violation
 
 
-def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False):
+def preparation_cleanup_status(record):
+    require(isinstance(record, dict) and record.get('phase') == 'preparation-or-verification',
+            'Expected preparation cleanup, not browser execution evidence')
+    require(type(record.get('launcherExitCode')) is int and type(record.get('remainingPortListeners')) is int
+            and type(record.get('samples')) is int and isinstance(record.get('remainingOwned'), list)
+            and isinstance(record.get('tracked'), list) and record.get('allPartitionsAttempted') is False,
+            'Malformed preparation cleanup receipt')
+    return exact_zero(record['launcherExitCode']) and exact_zero(record['remainingPortListeners']) and record['samples'] >= 2 and not record['remainingOwned']
+
+
+def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False, preflight_only=False):
+    require(not (diagnose_pins and preflight_only), 'Preparation cannot diagnose away a failed source pin')
     require(integer(expected_cases, 1) and expected_cases <= ENTRY_CAP
             and integer(expected_files, 1) and expected_files <= 10000, 'Invalid predeclared census')
     require(re.fullmatch(r'[0-9a-f]{40}', runtime_commit) is not None, 'Invalid runtime commit')
@@ -378,6 +389,18 @@ def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_fi
         partitions.append((part, expected))
     same_identities(full, identities(union, expected_cases))
     progress.update({'sourceAndAssetPins': pin_counts, 'allDiscoveryAndPartitions': 'PASS', 'partitionCount': len(partitions)})
+    if preflight_only:
+        require(not source_violations, 'Preparation source pins must all match')
+        for forbidden in ('execution-started.json', 'partition-results.json', 'owned-process-observations.json',
+                          'browser-cleanup-error.json', 'cleanup-error.json'):
+            require(not audit.exists(forbidden), 'Prior execution/error evidence forbids a fresh preparation GO: ' + forbidden)
+        require(preparation_cleanup_status(audit.load('preparation-process-observations.json')),
+                'Preparation cleanup did not pass')
+        progress.update({'preparationOnly': True, 'preparationIntegrity': 'PASS', 'integrity': 'NOT_EXECUTED',
+                         'runtimeCommit': runtime_commit, 'planSha256': plan_sha, 'cases': expected_cases,
+                         'files': expected_files, 'preparationCleanupRecorded': True,
+                         'allTraceCRCs': 'NOT_EXECUTED', 'accountedReadBudgetBytes': audit.read_bytes})
+        return 0
     marker = audit.load('execution-started.json')
     require(marker['runtimeCommit'] == runtime_commit and marker['planSha256'].lower() == plan_sha
             and marker['partitions'] == len(partitions) and marker['singleOriginalAttempt'] is True, 'Original GO marker changed')
@@ -474,13 +497,16 @@ def main():
     parser.add_argument('--plan-sha', required=True)
     parser.add_argument('--expected-cases', required=True, type=positive)
     parser.add_argument('--expected-files', required=True, type=positive)
-    parser.add_argument('--diagnose-after-pin-failure', action='store_true',
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--diagnose-after-pin-failure', action='store_true',
                         help='Continue collecting bounded report/trace diagnostics after source-pin mismatches; integrity remains FAIL and exit is nonzero.')
+    modes.add_argument('--preflight-only', action='store_true',
+                       help='Verify exact prepared inputs/discovery/packing and preparation cleanup only; no browser or trace acceptance.')
     args = parser.parse_args()
     progress = {'integrity': 'FAIL', 'functionalPassed': False, 'cleanupRecorded': False, 'launcherPassed': False,
                 'allPartitionsLaunched': False, 'failures': [], 'reportErrors': [], 'partitions': []}
     try:
-        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure)
+        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure, args.preflight_only)
     except Exception as error:
         progress.update({'integrity': 'FAIL', 'errorType': type(error).__name__, 'error': str(error)})
         code = 2

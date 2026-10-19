@@ -16,6 +16,21 @@ def cases(file, count):
 
 
 class FullAuditHelpers(unittest.TestCase):
+    def test_preparation_receipt_is_not_browser_cleanup_or_functional_proof(self):
+        clean = {'phase': 'preparation-or-verification', 'launcherExitCode': 0,
+                 'remainingPortListeners': 0, 'samples': 2, 'remainingOwned': [],
+                 'tracked': [], 'allPartitionsAttempted': False}
+        self.assertTrue(audit.preparation_cleanup_status(clean))
+        for change in [{'launcherExitCode': 1}, {'remainingPortListeners': 1}, {'samples': 1}, {'remainingOwned': [123]}]:
+            self.assertFalse(audit.preparation_cleanup_status(dict(clean, **change)))
+        for change in [{'phase': 'browser'}, {'samples': True}, {'allPartitionsAttempted': True}]:
+            with self.assertRaises(ValueError):
+                audit.preparation_cleanup_status(dict(clean, **change))
+
+    def test_preparation_cannot_use_diagnostic_pin_exemptions(self):
+        with self.assertRaisesRegex(ValueError, 'Preparation cannot'):
+            audit.audit_capture('not-read', 'a'*40, 'b'*64, 1, 1, {}, True, True)
+
     def test_source_pin_strict_default_and_explicit_diagnostic_receipt(self):
         pin = {'bytes': 10, 'sha256': 'A' * 64}
         self.assertIsNone(audit.source_pin_result('snapshot/artifacts/x.png', pin, 10, 'a' * 64))

@@ -1,0 +1,30 @@
+Root Prepared browser GO after independent preflight - not launch/result proof
+
+PrepareOnly69585 TERMINAL0:572cases140files,26whole-file partitions,
+1805source paths17compiled paths. No server/browser launched. Cleanup0listeners,
+0owned, ENVIRONMENT RESTORED. Capture full-D8TruVUA-e5e2fb3-v1.
+Runtime e5e2fb373002d4e82514a6d5feb4ca8fe1f4a66d, full1452NodePASS/build2444
+9.99s; exactassets D8TruVUA/C39UPEEr/CXdI3Ih_, raw hashes in prepareapproval.
+Prepared plan rawSHA256
+a957e1d561f7001b39091b9758ee02cba3df2ebe67557e1f17a0eb75981a6d36.
+
+Root independent preflight-only audit terminal0,1.534s: all1822raw source/dist
+pins PASS, raw executing launcher equals archived snapshot pin, zero violations;
+full572/140 actual identities, single project multiplicity,26manifest pins,
+ordinal sorted whole-file greedy24 packing/indivisible exceptions/union exactly
+once PASS. Preparation cleanup2samples0owned/listeners, no prior execution/error
+markers. Accounted46360751read bytes under unchanged caps. Ten audit helper tests
+PASS0.001s; independent Sol source review confirms preflight not browser proof.
+Audit output integrityNOT_EXECUTED/allTraceCRCsNOT_EXECUTED, functionalfalse.
+
+Approve exactly one Prepared invocation with the above plan SHA/runtime/capture,
+same immutable archived launcher and exactassets. Retain26original partitions,
+no retry/resume/secondGO. All settings/budgets/deadlines/defaultACK/SwiftShader/
+traceon/retry0 unchanged. Snapshot inputs must remain unchanged after execution;
+28screenshot writers now per-test outputs, not old input artifacts. Original
+4584d24 failed census remains separate and unchanged.
+
+This GO does not claim actualLAUNCH, functionalpass, traceCRC/cleanup afterrun,
+native performance, scientific/device/human acceptance or full refactor/v4.
+Production/e2e remain frozen until an actual LAUNCH line is observed. Root owns
+specific processhandle polling and postterminal full integrity/report/ZIP audit.
