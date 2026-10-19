@@ -1,0 +1,18 @@
+Original part24 window persistence failures - shared host is not editor state
+
+Closed original partition24:22PASS2FAIL. Both ancillary layout cases time out
+at sequence-lens descriptor line19 waiting for Close sequence dock. The fixture
+checks shared .studio-bottom-dock visibility, but that host can remain visible
+for independent 2D tracks while the sequence editor and its close control are
+hidden. Earlier iterations may close the editor while retaining those tracks.
+Thus visible host does not prove an editor is available to close.
+
+Root source correction checks the actual Close sequence dock control before
+closing it for lens activation. The advanced-editor descriptor has the symmetric
+shared-host assumption and now checks its actual Advanced range editor button
+before toggling editor open. Neither change toggles tracks, hides requirements,
+skips descriptor iterations, changes window dimensions/tolerances or extends the
+120s deadline. Original size persistence, layout roundtrip/reload, DNA/annotation,
+browser-error and no-scientific-request assertions remain unchanged. No production
+change. Both complete corrected ancillary journeys and main regressions remain
+unexecuted. Original failure reports/traces are retained, not replaced by fixes.

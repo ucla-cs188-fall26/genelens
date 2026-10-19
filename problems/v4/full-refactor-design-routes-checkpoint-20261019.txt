@@ -1,0 +1,21 @@
+Stage6 design-tool registration slice - source only, unexecuted
+
+Root moved three contiguous POST registrations (guides, primers, optimize/:kind)
+to installDesignToolRoutes with explicit dependencies. Bootstrap calls it at the
+same position after genome-reference routes and before ancestry metadata. Import
+has no registration/startup side effects. Auth middleware identities, optimizer
+limiter, body forwarding, explicit-user policy for unowned computations, inherited
+request workspace authorization, canonical optimization context, dispatch policy,
+deferred solver execution and workspace-scoped persistence remain unchanged.
+
+Five boundary tests cover order/middleware, exact guide/primer arguments, unowned
+optimizer policy/input, owned dispatch/execute/persist closures and single original
+bootstrap position. Existing reference-route wiring test follows the new next
+registrar without dropping its preceding model-artifact/order checks. No API or
+scientific changes, queue/lifecycle movement or error-boundary replacement.
+
+No tests/build/HTTP executed: original full census still owns runtime and cannot
+certify this source. Required matching-source boundary/full Node checks and real
+HTTP design-tool authorization/policy regression coverage remain open. This is
+only one Stage6 slice; workspace/session/job/model/structure domains still need
+their separate extraction and verification. Full refactor/v4 not complete.

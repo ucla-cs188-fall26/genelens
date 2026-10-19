@@ -1,0 +1,38 @@
+Original full census v2 terminal result - NOT green / integrity FAIL
+
+Original session86707 terminated exit1. All25 original whole-file partitions
+attempted once. Launcher terminal reports remainingPortListeners=0,
+remainingOwned=0 and ENVIRONMENT RESTORED. Final partition-results.json and
+owned-process-observations.json exist. No retry or successor run started here.
+Independent full trace/cleanup audit has NOT passed.
+
+Read-only sum of25 original report.stats:539 expected,15 unexpected,0flaky,
+0skipped,554 total. This is report accounting, not an integrity-certified census.
+Failures:part03 replay2,part05 filter2,part13 graphics2,part15 keyboard2,
+part19 primer4,part24 ancillary-window2,part25 workspace1. Original reports,
+traces and snapshot remain untouched. New source fixes are separate/unexecuted.
+Part25 fails initial .sequence-svg HBB check line17, before later collaboration/
+durability path. It cannot certify or reproduce the earlier runtime's later ACK
+timing failure. Do not combine distinct attempts as one completed journey.
+
+Root read-only audit-full-census.py invocation used exact v2 capture,4584d24
+runtime, reviewed7e95e52b...04abff plan,554cases135files. Audit stopped with
+integrityFAIL: snapshot/artifacts/blender-chromosome-context.png expected177580
+bytes, observed187494. Diagnostic-only audit change now identifies failed path
+and sizes; same strict comparison/caps remain. No acceptance relaxation.
+
+Root independently hashed ALL1690source+17dist plan entries after terminal.
+23 mismatches, ALL under sources artifacts/*.png; no code/dist mismatch. Existing
+e2e hardcoded page.screenshot paths write into snapshot/artifacts, overwriting
+pinned baseline screenshots. Source search confirms these output paths. This is
+a harness input/output isolation defect, not permission to ignore failed pins or
+restore/modify old evidence. Preflight was valid before those runtime writes.
+Original capture remains integrityFAIL. Full ZIP CRC/report-union audit has not
+been reached and is not certified by the raw source inventory check.
+
+Independent reviewer tasked to move future screenshot outputs into per-test
+output paths/attachments, retaining all behavioral/pixel checks. User's four
+dirty workspace screenshots remain untouched. Future matching-source capture
+must prove immutable inputs AND original reports/traces/cleanup; new code cannot
+repair the original capture retroactively. Remaining source batches, auth, full
+refactor and scientific/hardware/human acceptance gates remain unverified/open.
