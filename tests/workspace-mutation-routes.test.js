@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {installWorkspaceMutationRoutes,installWorkspaceConflictRoutes} from '../server/workspace-mutation-routes.js';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
+
+function fixture(overrides={}){
+ const initial=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'x',start:0,sequence:'ACGT'}}),w={id:'A',initial,state:structuredClone(initial),events:[],revision:0,conflicts:[]},calls=[],routes=[];
+ const authorize=()=>{},deps={authorize,workspace:req=>{calls.push(['workspace',req.params.id]);return w;},save:async scope=>calls.push(['save',scope]),data:value=>({id:value.id,state:value.state,revision:value.revision}),broadcast:(...args)=>calls.push(['broadcast',...args]),catalog:async()=>[],trackData:async()=>({}),chromosomes:async()=>[{name:'chr1',size:1000}],region:async input=>({genome:input.genome,chrom:input.chrom,start:input.start,end:input.end,sequence:'TT',tracks:[],source:'UCSC'}),demonstration:async()=>({genome:'custom',chrom:'demo',start:0,sequence:'GG',source:'Synthetic example',sourceManifest:{trusted:true}}),...overrides};
+ const app={post:(path,...handlers)=>routes.push({path,handlers})};installWorkspaceMutationRoutes(app,deps);installWorkspaceConflictRoutes(app,deps);
+ function invoke(path,body={}){const route=routes.find(r=>r.path.endsWith(path));assert.ok(route,path);const req={params:{id:'A',conflictId:'c'},auth:{userId:'u',user:{id:'u',name:'User',color:'#abc'}},body},res={statusCode:200,status(value){this.statusCode=value;return this;},json(value){this.body=value;calls.push(['json',value]);return this;}};return {req,res,run:()=>route.handlers.at(-1)(req,res)};}
+ function append(payload){const event={id:'prior',type:'edit',payload,userId:'u',userName:'User',time:1,revision:w.revision+1};event.inverse=inverseAction(w.state,event);w.state=applyAction(w.state,event);w.events.push(event);w.revision++;return event;}
+ return {w,calls,routes,deps,authorize,invoke,append};
+}
+const request=(patch={})=>({revision:0,type:'edit',payload:{start:1,end:2,sequence:'T'},id:'op',...patch});
+
+test('installed mutation routes retain exact order and canonical authorization middleware',()=>{
+ const f=fixture();assert.deepEqual(f.routes.map(r=>r.path),['/api/workspaces/:id/events','/api/workspaces/:id/undo','/api/workspaces/:id/conflicts/:conflictId/resolve']);for(const r of f.routes)assert.equal(r.handlers[0],f.authorize);assert.deepEqual(f.calls,[]);
+});
+
+test('actual event handler rejects non-client authority/revision/id without persistence or mutation',async()=>{
+ for(const patch of [{type:'training'},{revision:1},{revision:-1},{id:null},{id:'x'.repeat(81)}]){const f=fixture(),h=f.invoke('/events',request(patch));await h.run();assert.equal(h.res.statusCode,400);assert.equal(f.w.revision,0);assert.equal(f.calls.some(c=>c[0]==='save'||c[0]==='broadcast'),false);}
+});
+
+test('actual idempotent compact retry waits for durable save before acknowledging existing event',async()=>{
+ let release;const f=fixture({save:()=>new Promise(resolve=>release=resolve)}),event=f.append({start:1,end:2,sequence:'T'}),h=f.invoke('/events',request({id:'prior',compact:true})),pending=h.run();assert.equal(h.res.body,undefined);release();await pending;assert.deepEqual(h.res.body,{event,revision:1});assert.equal(f.w.events.length,1);assert.equal(f.calls.some(c=>c[0]==='broadcast'),false);
+ const failed=fixture({save:async()=>{throw Error('disk failed');}});failed.append({start:1,end:2,sequence:'T'});const retry=failed.invoke('/events',request({id:'prior'}));await assert.rejects(retry.run(),/disk failed/);assert.equal(retry.res.body,undefined);
+});
+
+test('actual edit handler derives inverse, persists before broadcast and emits original compact/full shapes',async()=>{
+ for(const compact of [true,false]){const f=fixture(),h=f.invoke('/events',request({compact}));await h.run();assert.equal(f.w.state.sequence,'ATGT');assert.equal(f.w.revision,1);assert.ok(f.w.events[0].inverse);assert.deepEqual(f.calls.filter(c=>['save','broadcast','json'].includes(c[0])).map(c=>c[0]),['save','broadcast','json']);assert.equal(h.res.body.event,f.w.events[0]);if(compact)assert.deepEqual(Object.keys(h.res.body).sort(),['event','revision']);else assert.equal(h.res.body.workspace.id,'A');}
+});
+
+test('actual stale edit rebases disjoint changes and persists overlapping conflict without broadcasting a replacement',async()=>{
+ const f=fixture();f.append({start:0,end:0,sequence:'AA'});const h=f.invoke('/events',request({payload:{start:2,end:3,sequence:'T'}}));await h.run();assert.equal(f.w.events[1].payload.start,4);assert.equal(f.w.events[1].payload.end,5);
+ const overlap=fixture();overlap.append({start:1,end:3,sequence:'T'});const before=overlap.w.state,conflict=overlap.invoke('/events',request({payload:{start:0,end:2,sequence:'GG'}}));await conflict.run();assert.equal(conflict.res.statusCode,409);assert.equal(overlap.w.state,before);assert.equal(overlap.w.events.length,1);assert.equal(overlap.w.conflicts[0].operationId,'op');assert.equal(overlap.calls.some(c=>c[0]==='save'),true);assert.equal(overlap.calls.some(c=>c[0]==='broadcast'),false);
+});
+
+test('actual stale local annotation is rejected and server-only restoration metadata is stripped',async()=>{
+ const f=fixture();f.append({start:0,end:0,sequence:'A'});const h=f.invoke('/events',request({type:'annotation',payload:{start:0,end:1,label:'late'}}));await h.run();assert.equal(h.res.statusCode,409);assert.equal(f.w.events.length,1);
+ const clean=fixture(),bookmark=clean.invoke('/events',request({type:'bookmark',payload:{revision:0,label:'Version',bookmarkId:'forged',restoreAnnotations:['forged'],restoreSegments:['forged']}}));await bookmark.run();for(const key of ['bookmarkId','restoreAnnotations','restoreSegments'])assert.equal(Object.hasOwn(clean.w.events[0].payload,key),false);
+});
+
+test('actual trusted load rereads provider data and rejects changed head after either provider/demo await',async()=>{
+ const f=fixture(),h=f.invoke('/events',request({type:'load',payload:{genome:'hg38',chrom:'chr1',start:0,sequence:'AA',source:'UCSC',tracks:[{id:'forged'}]}}));await h.run();assert.equal(f.w.state.sequence,'TT');assert.deepEqual(f.w.events[0].payload.tracks,[]);
+ for(const demo of [false,true]){let release;const g=fixture({[demo?'demonstration':'region']:()=>new Promise(resolve=>release=resolve)}),pending=g.invoke('/events',request({type:'load',payload:demo?{demonstration:true}:{genome:'hg38',chrom:'chr1',start:0,sequence:'AA',source:'UCSC'}})),run=pending.run();g.w.revision=1;release({genome:'custom',chrom:'demo',start:0,sequence:'GG'});await run;assert.equal(pending.res.statusCode,409);assert.equal(g.w.events.length,0);}
+});
+
+test('actual undo uses canonical own inverse and preserves save/broadcast/response order',async()=>{
+ const f=fixture();f.append({start:1,end:2,sequence:'T'});const h=f.invoke('/undo',{redo:false});await h.run();assert.equal(f.w.state.sequence,'ACGT');assert.equal(f.w.revision,2);assert.deepEqual(f.calls.filter(c=>['save','broadcast','json'].includes(c[0])).map(c=>c[0]),['save','broadcast','json']);const empty=fixture(),rejected=empty.invoke('/undo');await rejected.run();assert.equal(rejected.res.statusCode,409);assert.equal(empty.w.revision,0);
+});
+
+test('actual reviewed conflict resolution preserves edit/resolution broadcasts before original final save',async()=>{
+ for(const resolution of ['keep-current','apply-reviewed']){const f=fixture();f.w.conflicts=[{id:'c',status:'open',parentRevision:0,payload:{sequence:'forged-old'}}];const h=f.invoke('/resolve',{revision:0,resolution,payload:{start:1,end:2,sequence:'G'}});await h.run();assert.equal(f.w.conflicts[0].status,'resolved');assert.equal(f.w.events.at(-1).type,'conflictResolution');assert.equal(f.w.events.length,resolution==='keep-current'?1:2);if(resolution==='apply-reviewed')assert.equal(f.w.state.sequence,'AGGT');const order=f.calls.filter(c=>['save','broadcast','json'].includes(c[0])).map(c=>c[0]);assert.deepEqual(order,resolution==='keep-current'?['broadcast','save','json']:['broadcast','broadcast','save','json']);}
+ const f=fixture();f.w.conflicts=[{id:'c',status:'open'}];const stale=f.invoke('/resolve',{revision:1,resolution:'keep-current'});await stale.run();assert.equal(stale.res.statusCode,409);assert.equal(f.w.events.length,0);
+});
+
+test('index retains mutation/conflict installer positions and canonical persistence/broadcast assembly',async()=>{
+ const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),presence=source.indexOf('function presence('),mutations=source.indexOf('installWorkspaceMutationRoutes(app,'),imports=source.indexOf('app.post("/api/workspaces/:id/import-tracks"'),research=source.indexOf('installWorkspaceResearchRoutes(app,'),conflicts=source.indexOf('installWorkspaceConflictRoutes(app,'),organisms=source.indexOf('app.get("/api/organisms"');assert.ok(presence<mutations&&mutations<imports&&imports<research&&research<conflicts&&conflicts<organisms);assert.match(source,/function broadcast\(/);assert.match(source,/import \{ db, init, save, transactAuth \}/);for(const name of ['installWorkspaceMutationRoutes','installWorkspaceConflictRoutes'])assert.equal((source.match(new RegExp(name+'\\(app,','g'))||[]).length,1);assert.doesNotMatch(source,/app\.post\("\/api\/workspaces\/:id\/(events|undo|conflicts)/);
+});

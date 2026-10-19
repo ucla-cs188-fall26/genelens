@@ -1,0 +1,45 @@
+Stage 6 workspace HTTP mutation boundary — SOURCE FREEZE, not executed
+
+server/workspace-mutation-routes.js exports installWorkspaceMutationRoutes for
+the original contiguous events+undo handlers, and installWorkspaceConflictRoutes
+for original reviewed-conflict handler. Index invokes these at the same original
+sites: after presence/broadcast declarations, before track/archive imports; then
+after research routes, before organisms. Registration and middleware order stay
+unchanged. Handler bodies are unchanged, including original broadcast/save order.
+
+Canonical ownership
+authorize/workspace/save/data/broadcast and reference/catalog service functions
+are explicitly injected from existing index owners. Existing crypto/model/track
+settings/evidence-source helpers are imported in the installer, not copied.
+Index still owns the same DB bindings, persistence, authorization, websocket peer
+registry, broadcast/presence, lifecycle and shared model recorder. No schema,
+allowlist, route, queue, authority, idempotency or freshness semantics changed.
+Unused moved helper imports removed from index; retained model helpers there still
+serve import/research and canonical infrastructure.
+
+Authored coverage, NOT EXECUTED
+tests/workspace-mutation-routes.test.js has ten installed-handler/source cases:
+exact routes/middleware; invalid client action/revision/id; durable idempotent
+compact retry plus disk failure; edit inverse/save-before-broadcast and compact/
+full ACK; disjoint rebase vs persisted overlap conflict; stale annotation guard
+and restoration metadata stripping; trusted load/provider/demo freshness after
+await; canonical undo inverse/order; reviewed conflict edit+resolution event order
+(including original broadcast-before-save); actual index installer positions.
+tests/research-routes-boundary.test.js source marker migrated to actual conflict
+installer without dropping original ordering/dependency assertions.
+
+Suggested root verification: these two files; existing model, track-settings,
+evidence-source identity and import-source-routes/server HTTP integration suites;
+then full Node/build/current frozen browser and persistence restart gates.
+No tests/build/browser/server/network/process/scientific runs or commits here.
+Concurrent App/annotation form bug fix, user PNGs and census evidence untouched.
+
+Remaining complete-refactor inventory
+See full-refactor-current-architecture-inventory-20261019.txt for complete stage
+mapping. Required next: Stage3 coherent dock/lens/editor presentation lifetimes;
+Stage6 workspace collection/invitation/import/copy route registration; Stage7
+actual consumer/facade migration with contract proof, final ownership docs and
+integrated acceptance. Stage5 governor/camera/assembly and server middleware/
+persistence/broadcast owners intentionally remain canonical per original plan;
+their lifecycle verification is required, arbitrary further file splits are not.
+Full refactor is not complete from this extraction or authored tests.

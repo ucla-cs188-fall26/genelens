@@ -1,0 +1,55 @@
+Full refactor current architecture inventory — source assessment, not acceptance
+
+Read against ORIGINAL full-refactor-plan-20261019.txt after 3220759. Original
+baseline report status remains historical; newer checkpoints are source evidence.
+Authored tests and source reviews must not be treated as current full runtime PASS.
+
+Implemented responsibility boundaries
+1 Modal/SceneBoundary presentation identities and contexts.
+2 WorkspaceTools five real modules plus compatibility facade/canonical helpers.
+3 Header/sidebar/menus/status/tutorial/scientific/history/inspector/creation/auth/
+  share/catalog/command/layout/features/import/annotation/restore/recovery dialogs,
+  playback/named versions, viewport toolbar/footer pure presentation boundaries.
+4 Recovery/resume/auth transitions/transport/creation/science/editor/revision/
+  annotation owners, navigation functions/view commands, metadata/tile stream,
+  playback/wheel/keyboard and bootstrap/socket lifecycles. App still owns the one
+  state/ref set and initializes each owner at its original temporal position.
+5 Canonical scene contexts and transcript/evidence/chromosome/molecular renderer
+  families/resource lifecycles. GenomeScene retains governor/camera/grid/assembly.
+6 Genome reference/design/auth/structure/model/research route installers. Original
+  canonical authorization, persistence and broadcast owners remain index.
+
+Required remaining implementation/review
+Stage3: explicit dock/lens/editor/scene presentation lifetime mapping and coherent
+  extraction where it creates an actual boundary rather than an opaque App bag.
+Stage4: inventory remaining search/list/workspace/share/inspector framing helpers;
+  justify intentional App assembly vs any remaining domain controller movement.
+Stage6: core workspace events/undo/conflict HTTP mutation owner; workspace
+  collection/invitation/copy/archive/track-import domain registration.
+Stage7: migrate actual in-repository facade consumers if contract-safe; preserve
+  compatibility where external contracts need it; remove only proven obsolete
+  imports. Publish final dependency/ownership map and updated lifecycle inventory.
+
+Do not invent additional mandatory splits beyond original end state
+Stage5 explicitly retains governor/camera/scene assembly ownership. Verification
+  and clear ownership of those lifecycles remain required, not arbitrary new files.
+Stage6 explicitly preserves middleware/order/auth/persistence queues/broadcast/job
+  reconciliation. Retaining their canonical assembly owner is permitted; do not
+  duplicate these systems or extract them merely to claim a smaller index.
+Shared event recordModelEvent remains intentionally shared by policy/model paths.
+
+Unfulfilled verification gates
+Current focused/new tests for all later source slices, full Node, production build,
+complete current immutable browser census and independent artifact/report audit.
+Browser failures from original frozen source remain evidence; no retry/overwrite.
+Resource/disposal, focus/draft/actor/navigation/replay, HTTP authorization/history/
+persistence continuity and scientific/native/usability acceptance stay required.
+Full refactor is NOT complete from module/line counts or authoring alone.
+
+Next proposed substantial seam (pending root scope approval)
+Workspace mutation domain module, two installers at original sites: events+undo,
+then conflict resolve after research installer. Preserve original bodies, allowlist,
+idempotent persistence, transforms, trusted data reread checks, event/inverse order,
+broadcast/save order and compact/full responses. Canonical shared model/track
+helpers imported; canonical authorize/workspace/data/save/broadcast/services
+injected. No API/schema changes or semantic hardening mixed into extraction.
