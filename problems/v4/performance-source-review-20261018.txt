@@ -1,0 +1,91 @@
+Read-only source audit while full functional census runs
+
+No browser, build, benchmark, profile parse, NumPy or production edit occurred
+in this audit. The following timing evidence belongs to frozen103433f/runtime
+380793a, not an assertion that later production sources have the same timings.
+Current source was inspected only to identify preserved dataflow and hypotheses.
+
+Authoritative open gate: quiet original40 native observations at a38be0b retain
+Studio typing p95/first56ms, conservative52..60ms, strict<50 FAIL. Other native
+groups24ms; proxy100-schema pass cannot supersede this native failure. The matched
+103 diagnostic also measured56ms quantized/53.871ms exact, but instrumentation
+increased keydown6.7ms versus quiet0.6ms. It is diagnostic, not acceptance.
+
+The matched timeline's nested first-input spans are:
+keypress33.886ms wall/19.912 thread CPU, containing input29.159/18.008, containing
+React dispatcher21.752/13.1, then separate scene handler2.874/2.687. Do not add
+nested spans. Nor label dispatcher wall time exclusive application CPU. Exact
+inner JavaScript call stacks are absent. Trace's post-input layout and paint
+begin approximately41.715 and44.446ms after native start; commit46.2ms. A React
+microtask starts53.139ms, straddling the53.871 endpoint, mostly following it.
+GPU-process task duration is not hardware execution or proof of driver waits.
+
+Current source dataflow
+----------------------
+Source paths/labels: src/InlineSequenceEditor.jsx edit/commit/onKeyDown/onChange;
+src/App.jsx selectRange/onEditorDraft/draftPending/evidenceProjection;
+shared/accept-editor-draft.js acceptEditorDraft;
+shared/editor-draft-storage.js retain and shared/editor-draft-codec.js encode;
+shared/automatic-presentation.js invalidateDraft/notifyScene;
+shared/automatic-scene-gate.js bindAutomaticSceneGate;
+src/use-automatic-dom-gate.js and src/use-automatic-scene-gate.js mounted bindings.
+
+InlineSequenceEditor normal trusted T onKeyDown records before.current selection/
+intent. It does not call commit for ordinary T; special boundary delete/undo/
+invalid-character paths differ. onBeforeInput preserves intent. onChange edit
+calls commit: local shadow/setSequence/caret; onRange(selectRange nonpersistent)
+updates selection intent and App range/editSequence/selected; operation journal;
+synchronous ownership check, recovery encode/hash/localStorage; prepareAnalysisDraft;
+onDraft; then saving/pending and Promise-queued onEdit/save.
+
+App onEditorDraft uses acceptEditorDraft guards for owner/locus/current live work;
+publisher.invalidateDraft urgently enqueues automatic presentation null and
+synchronously notifies mounted scene/DOM gates; then setLocalDraft. This keeps
+stale prediction visibility/picking/archive safety invalidated in the same event.
+DOM gates synchronously hide stale elements; scene gates hide objects and request
+invalidation, rather than performing a new scientific scan. App draftPending,
+scene analyses, evidence projection and mounted editor status can rerender.
+The later queued save/ack can update work and create further commits before the
+next presentation; current timeline lacks phase attribution to time these steps.
+
+No exclusive bottleneck proven
+-----------------------------
+Strongest next hypothesis is cold React dispatch/reconciliation and scheduling
+around legitimate same-event selection plus urgent draft invalidation/publication,
+possibly with later ack commit, not a second canonical serializer or the rejected
+cold-regressing projection experiment. Retention remains a possible contributor:
+source codec no longer serializes the full canonical body twice, but still needs
+validated synchronous persistence, and SHA service may fall back before async
+startup is ready. No evidence permits deferring persistence, suppressing genuine
+selection updates, hiding scientific output without provenance, or weakening
+same-event freshness/owner/replay/recovery guarantees. Existing unchanged scene
+track instance geometry is memoized; cannot assert all2000 signals rebuild from
+each caret without actual component/host attribution.
+
+Targeted diagnostic proposal AFTER full census terminates and owned cleanup
+-----------------------------------------------------------------------
+ONE original40 run, freshly frozen current HEAD/assets, actual IrisXeD3D11,
+same compactACK, strand, browser/viewport and default scientific fixture. Preserve
+all first/cold operations, order, readiness, per-operation deadlines, retained
+observations and original thresholds. No startup prewarm/new waits or case retry.
+Use existing PHASE_TRACE=1, TIMELINE_TRACE=1, PHASE_TIMELINE=1 combined mode;
+CPU/commit/long-frame/compositor flags OFF, Playwright trace OFF. Existing mode
+already measures input capture/bubble, App/editor/automatic bodies/commits,
+retention/storage/codec subphases, draft publication, queue/action/ack and worker
+phases. Preserve raw trace under20MiB, EOF/loss/truncation/capture metadata,
+dropped/error counts, all40 operation marks and original native observations.
+Resource hold covers capture only, then original cleanup/environment restoration.
+
+For first Studio and every slow retained operation, align named marks with
+explicit clock uncertainty; pair actual event IDs; retain phase records after
+operationId becomes null if they precede native EventTiming end. Report retention
+subphase interval union, source preparation/publication times, body/commit root
+sequence, and any uninstrumented residual. Render bodies exclude reconciliation/
+descendants; residual interval subtraction is unattributed WALL, not exclusive
+CPU. Distinguish first-key cold work from later recurring work without dropping
+either. If this leaves the21.752ms dispatcher opaque, a separately authorized
+current CPU+timeline capture can identify exclusive LEAF sample membership with
+clock/sample uncertainty; it still is not exact source execution time or quiet
+causal proof. No strict gate rerun is justified merely by a faster diagnostic;
+only an evidence-backed production change followed by unchanged quiet original
+native test can establish improvement.

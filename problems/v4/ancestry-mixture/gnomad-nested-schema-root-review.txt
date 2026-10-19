@@ -1,0 +1,15 @@
+Root read the complete pure nested-cell parser and four tests; independent
+4/4PASS73.7976ms. Only the acquired metadata header/first row was inspected
+to establish actual JSON field names/types. No whole4151-row interpretation,
+donor crosswalk, genotype/callability/relatedness model or expanded seal ran.
+
+The parser preserves sourceSampleId, explicit source project/population/region,
+strict high_quality true/false/NA, related JSON boolean/null, and opaque original
+related_samples/technicalMetadata. It neither invents canonicalDonorId nor
+certifies independence. Missing first-row population/quality remains unresolved;
+the synthetic truth sample is not relabeled HGDP. Original raw/flat-summary
+artifacts remain unchanged. Further bounded actual interpretation requires
+separate root review/approval and cannot be an accepted donor manifest or fit.
+
+The ongoing full536-case browser census is frozenfb65e12, not a coverage claim
+for these new offline metadata fixtures. Core production files remain unchanged.

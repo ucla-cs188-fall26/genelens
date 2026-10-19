@@ -160,3 +160,25 @@ Repeatable tests: tests/gnomad-metadata-acquisition.test.js (4passed), covering
 schema/unknown flags/genotype-column rejection, bounded raw/inflate/JSON/UTF8,
 fixed output/ancestor reparse policies, exclusive synced writes. Tests use only
 synthetic data; no target network. Production UI remains unchanged.
+
+Post-acquisition schema-only inspection (root authorized after one completed
+transfer; no refetch, no changes to original raw/acquisition summary):
+Read/decode capped local BGZF and inspected header + FIRST metadata row only.
+Actual12 columns: s,bam_metrics,sample_qc,gnomad_sex_imputation,
+gnomad_population_inference,gnomad_sample_qc_residuals,gnomad_sample_filters,
+gnomad_high_quality,gnomad_release,relatedness_inference,hgdp_tgp_meta,high_quality.
+hgdp_tgp_meta and relatedness_inference are JSON objects, NOT flattened columns.
+First source sample CHMI_CHMI3_WGS2: project synthetic_diploid_truth_sample,
+population/genetic_region/hgdp_technical_meta null; high_quality literalNA;
+relatedness_inference JSON related=false,related_samples=[] (array).
+Observed hgdp_tgp_meta field names: project,study_region,population,
+genetic_region,latitude,longitude,hgdp_technical_meta,global_pca_scores,
+subcontinental_pca,gnomad_labeled_subpop. Nested technical metadata field names
+and related_samples element shapes NOT observed because first row has null/[];
+no inferred alias bridge or relationship-element schema asserted.
+Earlier acquisition selected-zero result reflected missing flattened columns,
+NOT zero eligible Native donors. Original artifacts remain historical unchanged.
+New pure parser: parse-gnomad-nested-metadata.mjs; exact nested field names,
+strict boolean/string/null/array types; sourceSampleId is not canonical donorID.
+Tests tests/gnomad-nested-metadata.test.js4passed; synthetic rows only, no
+whole4151-row analysis, no new derived dataset output, no genotype/network IO.
