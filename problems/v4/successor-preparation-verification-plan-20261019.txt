@@ -1,0 +1,69 @@
+SUCCESSOR PREPARATION INTEGRATION VERIFICATION PLAN - NOT EXECUTED
+
+Original frozen browser run session27717 is still active. It covers runtime
+0ed5121, NOT the dirty successor preparation/recovery changes. Root alone owns
+runtime verification. Do not run this plan concurrently with that browser lane.
+Do not restart original capture because an observation times out. Preserve all
+original outcomes and final cleanup/integrity receipts before subsequent runs.
+
+After terminal original run and cleanup, require source freeze from all owners,
+review final diffs/new files and confirm fresh D-drive temporary/report paths.
+Focused existing/new Node files (discover final modal additions separately):
+ tests/sketch-preparation-draft.test.js
+ tests/sketch-preparation-recovery.test.js
+ tests/never-issued-operation.test.js
+ tests/sketch-completion-ownership.test.js
+ tests/prepared-annotation-submit.test.js
+ tests/prepared-annotation-queued-rejection.test.js
+ tests/inline-annotation-ownership-mounted.test.js
+ tests/inline-highlight-recovery-mounted.test.js
+ tests/workspace-field-store.test.js
+ tests/workspace-field-notifications.test.js
+ tests/tool-field-scope.test.js
+ tests/recovery-conflict-dialog-boundary.test.js
+ tests/recovery-journal.test.js
+ tests/recovery-rejected.test.js
+
+Do not substitute source-authored test counts for actual results. Repair test
+fixture correspondence without weakening production ownership or data-safety
+assertions. Then full npm.cmd test and npm.cmd run build, serial, with original
+reports retained. All untested current code remains uncommitted until proportionate
+verification; unrelated artifacts/transition checkpoint/untracked work preserved.
+
+Required actual behaviors, not merely helper-level green:
+ - Same-event input/Create and simultaneous lens/dock issue exactly once.
+ - Lost ACK/remount uses original canonical journal ID, not fresh operation.
+ - Generic/API/copied failures cannot release claimed preparations.
+ - Fresh private proven pre-journal failure can release only its own claim.
+ - Enqueue attempts/HTTP/unknown reload remain conservative original-ID recovery.
+ - Same-turn workspace/account/source ABA cannot dispatch to a different owner.
+ - Already-authorized queued annotation conflicts retain original revision/ID/
+   payload after actual server load/restore rejection; no wrong-locus annotation.
+ - Canonical ACK clears unchanged saved mirror after replay/range changes; newer
+   raw input survives and other-owner labels are never exposed.
+ - Pending/failed unequal-length DNA cannot supply optimistic annotation offsets.
+ - Stroke retains actual bounded geometry on quota/cancel/retirement, no synthetic
+   placement; ordinary small-jitter double-click produces note, not durable ink.
+ - Typed note/stroke original viewport anchors remain explicit and immutable.
+ - Replay/viewer allows copying retained raw drafts without mutation.
+ - Memory-only warning survives typing; unknown schema has explicit exact review/
+   discard with issued-request non-cancellation warning.
+ - Edge note Save/Discard reachable at narrow/short viewports without relocating
+   the recorded note; recovery destination lists queued IDs and unknown outcome.
+ - Merely opening recovery does not send; explicit Resume/Retry reuses canonical
+   existing controls and respects live/role/session/retry capability.
+
+After successful integrated tests/build, commit explicit reviewed files only.
+Fresh browser plan must pin that successor runtime and compiled assets, include
+new edge/recovery native cases and retain unchanged deadlines/retry policy.
+Prior frozen native results cannot certify successor rendering or UI reachability.
+Final trace integrity is separate from functional result and hardware acceptance.
+
+Independent follow-on lane after browser terminal: seven offline technical
+crosswalk inspector tests, then separately root-reviewed actual exact22-line
+preamble/header authority. Acquired metadata remains UNREVIEWED until that work;
+no donor-equivalence/rights/model/seal/ancestry-percentage claim follows from it.
+
+Full v4 goal unchanged: scientific, real-provider, minimum-hardware, physical
+input/accessibility and real participant pilot gates remain open. This plan is
+an integration checklist, not a narrowed definition of completion.

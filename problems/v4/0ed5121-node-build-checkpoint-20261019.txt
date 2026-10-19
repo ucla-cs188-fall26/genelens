@@ -143,3 +143,26 @@ rejection fixture; author corrected it before execution. These are SOURCE ONLY
 repairs and test additions, not passing runtime evidence. Saved-label ACK mirror
 now source-corrected across range changes with a newer-input preservation case;
 all successor tests remain UNRUN while original browser lane is occupied.
+
+Source-only UI review continued rather than treating frozen authorship as done:
+edge-positioned viewport note editor could clip Save/Discard at narrow/right or
+bottom edges; reviewer is constraining presentation box without moving original
+anchor. All three new recovery links open the existing conflicts modal, which
+currently omits queued original requests and both-missing metadata claims. That
+destination is not yet adequate original-operation review; repair assigned to
+refactor owner with minimal coordinated App context, no second retry store or
+sender. Missing journal/event remains outcome unknown, never non-issuance proof.
+Inline actor-scoped storage warning and exact unknown-record review/discard now
+source-authored, UNRUN. No new functional/integrity acceptance inferred.
+
+Read-only disk check: C free666976256B; D free33217880064B. No deletion performed.
+Evidence-only commits through08827a6 pushed to origin/feature/v4-automation-layouts;
+dirty successor runtime remains deliberately uncommitted before verification.
+
+Same original session27717 partition17:24PASS0FAIL2.1min,TERMINALexit0;
+first17 total382PASS0FAIL. Partition18 launched pid42752,24cases9files.
+Root authored separate successor-preparation-verification-plan-20261019.txt:
+explicit integration coverage/serial commands after original lane terminal,
+followed by full Node/build/fresh successor native pins. Not executed.
+Keeper additive DRAFT spec revision17 source-reviewed; it preserves governing
+v4 and all external gates rather than claiming source-level acceptance.

@@ -1,0 +1,85 @@
+BioLens v4 UI intuitiveness addendum, revision17 — DRAFT SOURCE REVIEW
+Date: 2026-10-19
+Scope: prepared annotation recovery, truthful original targets and reachable UI.
+
+ADDITIVE PROPOSAL, NOT REPLACEMENT GOVERNING SPEC / NOT ACCEPTANCE
+Preserve revisions01–16 and every original v4/scientific/licensing/performance/
+hardware/native accessibility/human gate. Existing v4 continuity, LAY04/LAY06 and
+AUT24 motivate these refinements; no new scientific capability or weaker gate.
+Current schema/adapter and component changes are authored/source-reviewed only;
+new integration tests are UNRUN. Root's1933 Node baseline and live frozen0ed5121
+census do not certify later source. No runtime/network/commit for this document.
+
+UI28 — A preparation is not a second pending-operation ledger.
+Source evidence: old local viewport-note state unmounted on workspace change;
+numeric points unmounted on tool exit. A component-local pending ref likewise
+does not survive reload. Generic action retry is not canonical exact journal
+replay, and a lost ACK may already represent a committed annotation.
+Approved/being implemented: reuse existing actor+workspace field store with
+validated original preparation and bounded metadata-only submission references;
+canonical journal remains sole original payload/revision/retry authority.
+Fresh same-intent submission is blocked while its outcome is uncertain; genuinely
+new deliberate draft generations remain allowed. Strict original workspace,
+actor,event ID,type and annotation subtype prove ACK; server-transformed anchor
+payload must not be incorrectly compared with the original request digest.
+Only private fresh pre-journal/pre-dispatch never-issued proof can unlock a
+claimed but unissued preparation. Missing journal/API booleans are not proof.
+Preparation storage failure prevents issue and remains memory-only with copyable
+data. Actual full stroke geometry is preparation, not a dummy first-point note.
+Cancelled partial strokes are retained without synthetic completion; ordinary
+click/double-click must not create accidental ink. All of this remains native/
+failure-mode verification pending, not a completion claim.
+
+UI29 — Recover the original preparation without stealing focus or hiding identity.
+Current source: App readSketchSubmissionEvidence/openSketchRecovery props reach
+NumericSketchTools, AnnotationOverlay and both lens/dock InlineSequenceEditor.
+Numeric/Overlay have original source captions and unknown/raw review paths;
+Inline owner is adding scoped storage status and explicit unknown review/discard.
+Numeric capability-blocked text is now readOnly instead of disabled (unverified).
+Required derived acceptance: tool/workspace/layout/reload restoration preserves
+raw preparation and actor isolation, does not autofocus or submit on remount,
+and does not silently reinterpret an original target as the current target.
+Original viewport center/span/level must be labeled view-bound, not genomic
+interval. Numeric/inline baseline is working source/target context, not proof
+of biological coverage. Unknown schema stays readable/copyable with explicit
+exact-current local discard; issued operations are not cancelled by that action.
+Replay/viewer controls cannot mutate/rebind/submit, but keyboard users can focus
+and copy retained data and reach original recovery. No stale callback may target
+another owner. Do not silently overwrite unknown data or hide memory-only status.
+
+UI30 — Prepared-note controls must fit the actual scene, not only a wide desktop.
+NEW CONFIRMED SOURCE GAP: AnnotationOverlay .freeform-note-editor uses
+left=min(x,.7)*100%, top=min(y,.85)*100%, width=min(280px,70%), padding/border,
+without bounded vertical scrolling. At390px right-edge placement this is
+273+273+18=564px; styles.css .scene has overflow:hidden. Original-target captions
+increase form height, so bottom-edge controls can be clipped too. This arithmetic
+is source evidence, not a native hit-test result. Root/owner repair pending.
+Proposed bounded acceptance: preserve original note anchor independently of
+editor screen placement; border-box editor fits within actual scene insets with
+bounded scroll and min-width0. Save/Discard/copy remain keyboard- and pointer-
+reachable at left/right/bottom corners, both layouts and narrow widths, without
+forced clicks/autoclosing drafts or unexpected focus on restoration. Actual DOM
+rectangles, center hit ownership and unforced native actions must verify this;
+source arithmetic alone cannot pass accessibility/layout gates.
+
+UI31 — An original-request recovery link must lead to actionable truthful review.
+NEW CONFIRMED SOURCE MISMATCH: all preparation recovery links open App's conflicts
+modal. RecoveryConflictDialog filters local rows to rejected/conflict, omitting
+queued originals, and can say 'No unresolved server proposals'. Unknown outcome
+with no current journal row has no modal row either. Existing preparation IDs
+remain visible, but the linked destination does not explain these cases.
+PROPOSED, ROOT TRIAGE/IMPLEMENTATION PENDING: retain existing mutation/recovery
+authority while showing original queued request IDs/status and explaining how
+existing Resume syncing/Retry pending saves applies. Both-missing must explicitly
+remain outcome unknown, not 'not saved'/'unapplied' or permission to resubmit the
+same intent. Export/local-discard wording must distinguish preparation from
+canonical operation; no new retry queue, automatic POST, auth retry or guessed
+new revision. A modal with no server conflict must not imply no pending request.
+
+Verification guidance (all prospective): actual scoped store + two-surface
+same-turn claim; quota/memory-only original data; lost ACK/remount original ID;
+private proof phase/actor mismatch; replay/live label reconciliation; unknown
+schema copy/discard; both-layout narrow edge note placement and keyboard paths;
+queued/unknown recovery destination; no autofocus on restore. Preserve existing
+native assertions/deadlines and human/hardware/scientific gates. Do not mark full
+v4 accepted merely because source or Node checks pass.
