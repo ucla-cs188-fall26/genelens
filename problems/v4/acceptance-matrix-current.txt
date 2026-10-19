@@ -42,8 +42,9 @@ batch integration bcceda9 and heartbeat extraction6653a2b also committed UNRUN.
 Independent source review found no demonstrable blocker in motif/metadata seams;
 this is not native/runtime acceptance. Partition16 original browser log now
 shows a further Studio inline-preparation failure: exact-tools fieldset intercepts
-Toggle sequence dock after closing the dock; recovery assertions beyond that
-click are unestablished. Diagnosis active, no rerun or altered deadline. None
+the FIRST Close sequence dock click (spec line10:74; exact trace call zcoc@1881),
+not the later Toggle click on the same source line. Recovery assertions beyond
+that click are unestablished. Diagnosis active, no rerun or altered deadline. None
 of these successor sources borrow c275 verification.
 Pure lower-output projection now7authored cases UNRUN (prior6PASS is historical);
 new resource helpers/128MiB separate profile are not actual-entry/science GO.

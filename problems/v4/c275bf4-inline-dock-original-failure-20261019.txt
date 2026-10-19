@@ -1,0 +1,28 @@
+Original frozen c275bf4 partition16 inline-preparation failure: NOT repaired
+by assertion changes and not a claim that original-ID recovery is broken.
+
+Capture full-c275bf4-v1, original session78125 still live at observation.
+Studio leaf: partition16/attempt1/
+v4-inline-preparation-orig-0d30b-K-recovers-only-original-ID.
+Root read browser-stdout.log, error-context.md, original screenshot and ZIP trace.
+Independent refactor reviewer separately diagnosed the same original evidence.
+
+Exact call zcoc@1881 in 1-trace.trace is a strict ordinary click on button
+Close sequence dock. Source e2e/v4-inline-preparation-original-operation.spec.js
+line10:74. The later Toggle sequence dock click on the same line was NOT reached.
+Repeated fieldset.interval-set-fields within section.exact-tools intercepts
+pointer events. Screenshot confirms the exact-interval floating panel extends
+across dock header controls. Button center first observed x1399,y683.4;
+dock button box x1385,y672.40625,width28,height22. No forceclick/deadline change.
+
+Earlier checks reached original actual server commit once, preserved same-label
+duplicate prevention, newer deliberate label, pause and lost acknowledgment.
+Subsequent recovery-dialog/resume/reload/exact-ID/final-new-label assertions
+were NOT established by this failed case. Native failure is real chrome
+occlusion, not evidence of a successful recovery or a reason to weaken the test.
+
+Original stdout/screenshot/error/trace remain untouched. Prospective source fix
+must compose exact tools with dock/inspector bounds without hiding controls or
+merely changing z-index to obstruct other tools. Root approved a source-only
+repair lane; its tests and any future run are separate evidence. Immersive case
+and entire partition/full-run terminal results remain pending at this checkpoint.
