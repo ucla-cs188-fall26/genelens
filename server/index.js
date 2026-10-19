@@ -5,6 +5,7 @@ import {installDesignToolRoutes} from './design-tool-routes.js';
 import {installAuthRoutes} from './auth-routes.js';
 import {installStructureRoutes} from './structure-routes.js';
 import {installModelRoutes} from './model-routes.js';
+import {createWorkspaceModelEventRecorder} from './workspace-model-events.js';
 import {installWorkspaceCollectionRoutes,installWorkspaceImportRoutes} from './workspace-document-routes.js';
 import {installWorkspaceMutationRoutes,installWorkspaceConflictRoutes} from './workspace-mutation-routes.js';
 import {installWorkspaceResearchRoutes,installResearchArtifactRoutes} from './research-routes.js';
@@ -197,26 +198,7 @@ const automaticPolicyService=createAutomaticPolicyService({getUser:id=>db.users[
 installComputationPolicyRoutes(app, { authorize, workspace, persist: id => save({workspaceIds:[id]}),createAutomatic:(w,userId,body)=>automaticPolicyService.arm(w,userId,body) });
 installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAlphaFold,lookupAlphaFoldCoordinates,recordStructureCorrespondence,retrieveStructureEvidence,dispatchComputation,submitAlphaFoldJob,pollAlphaFoldJob,reconcileComputationJob,save,cancelAlphaFoldJob,submitProteinSearch,pollProteinSearch,getDatabase:()=>db});
 installResearchArtifactRoutes(app,{authorize,limited,researchArtifacts,artifactPath,runResearch});
-async function recordModelEvent(w, user, type, payload) {
-  if (type === 'training') reconcileComputationJob(w, payload);
-  const event = {
-    id: crypto.randomUUID(),
-    type,
-    payload,
-    userId: user.id,
-    userName: user.name,
-    color: user.color,
-    time: Date.now(),
-    revision: w.revision + 1,
-  };
-  w.state = applyAction(w.state, event);
-  w.events.push(event);
-  w.revision++;
-  w.updatedAt = event.time;
-  const packet={type:'event',event:structuredClone(event),revision:event.revision};
-  await save({ workspaceIds: [w.id] });
-  broadcast(w.id,packet);
-}
+const recordModelEvent=createWorkspaceModelEventRecorder({applyAction,reconcileComputationJob,save,broadcast,randomUUID:()=>crypto.randomUUID(),now:()=>Date.now()});
 installModelRoutes(app,{authorize,limited,workspace,progress,reconcileComputationJob,save,cancelTraining,recordModelEvent,dispatchComputation,startTraining,runPretrainedRecorded,broadcast,generate,checkpointDirectory});
 installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData});
 installDesignToolRoutes(app,{authorize,limited,discoverGuides,primerCandidates,executeSolver,workspace,optimizationExecutionContext,dispatchComputation,save});

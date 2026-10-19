@@ -41,5 +41,5 @@ test('installed artifact download preserves exact allowlist, workspace model val
 });
 
 test('index keeps one model installer after canonical shared recorder before genome routes',async()=>{
- const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),recorder=source.indexOf('async function recordModelEvent('),call=source.indexOf('installModelRoutes(app,'),after=source.indexOf('installGenomeReferenceRoutes(app,');assert.ok(recorder>=0&&recorder<call&&call<after);assert.equal((source.match(/installModelRoutes\(app,/g)||[]).length,1);assert.match(source.slice(call,after),/cancelTraining,recordModelEvent,dispatchComputation,startTraining/);assert.match(source.slice(0,recorder),/recordModelEvent\(w,user,'training'/);
+ const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),recorder=source.indexOf('const recordModelEvent=createWorkspaceModelEventRecorder('),call=source.indexOf('installModelRoutes(app,'),after=source.indexOf('installGenomeReferenceRoutes(app,');assert.ok(recorder>=0&&recorder<call&&call<after);assert.equal((source.match(/installModelRoutes\(app,/g)||[]).length,1);assert.match(source.slice(call,after),/cancelTraining,recordModelEvent,dispatchComputation,startTraining/);assert.match(source.slice(0,recorder),/recordModelEvent\(w,user,'training'/);
 });

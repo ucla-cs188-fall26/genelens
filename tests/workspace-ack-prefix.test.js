@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {captureWorkspaceAck,captureEventAck} from '../server/workspace-ack.js';
+import {createWorkspaceModelEventRecorder} from '../server/workspace-model-events.js';
 import {installWorkspaceMutationRoutes,installWorkspaceConflictRoutes} from '../server/workspace-mutation-routes.js';
 import {installWorkspaceImportRoutes} from '../server/workspace-document-routes.js';
 import {prepareImportedTracks} from '../server/import-tracks.js';
@@ -43,5 +44,5 @@ test('actual handlers publish only their writer-covered prefix while a distinct 
 });
 
 test('actual model event recorder broadcasts captured event revision rather than later live head',async()=>{
- const source=await fs.readFile(new URL('../server/index.js',import.meta.url),'utf8'),start=source.indexOf('async function recordModelEvent('),end=source.indexOf('installModelRoutes(app,',start);assert.ok(start>=0&&end>start);let release;const broadcasts=[],record=Function('crypto','applyAction','reconcileComputationJob','save','broadcast',`${source.slice(start,end)};return recordModelEvent;`)(globalThis.crypto,applyAction,()=>{},()=>new Promise(resolve=>release=resolve),(...args)=>broadcasts.push(args)),w={id:'A',state:initialState(),events:[],revision:0},pending=record(w,{id:'u',name:'User'},'analysis',{kind:'SIMULATED',result:{source:'original'}});const first=w.events[0],later={id:'later',type:'view',payload:{center:10},revision:2,userId:'u',time:2};w.state=applyAction(w.state,later);w.events.push(later);w.revision=2;release();await pending;assert.equal(broadcasts.length,1);assert.equal(broadcasts[0][1].revision,1);assert.deepEqual(broadcasts[0][1].event,first);assert.notEqual(broadcasts[0][1].event,first);
+ let release;const broadcasts=[],record=createWorkspaceModelEventRecorder({randomUUID:()=>globalThis.crypto.randomUUID(),now:()=>Date.now(),applyAction,reconcileComputationJob:()=>{},save:()=>new Promise(resolve=>release=resolve),broadcast:(...args)=>broadcasts.push(args)}),w={id:'A',state:initialState(),events:[],revision:0},pending=record(w,{id:'u',name:'User'},'analysis',{kind:'SIMULATED',result:{source:'original'}});const first=w.events[0],later={id:'later',type:'view',payload:{center:10},revision:2,userId:'u',time:2};w.state=applyAction(w.state,later);w.events.push(later);w.revision=2;release();await pending;assert.equal(broadcasts.length,1);assert.equal(broadcasts[0][1].revision,1);assert.deepEqual(broadcasts[0][1].event,first);assert.notEqual(broadcasts[0][1].event,first);
 });

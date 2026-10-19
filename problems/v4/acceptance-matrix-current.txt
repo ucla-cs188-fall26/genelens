@@ -5,6 +5,34 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current verification update (2026-10-19): runtime df69a6a has full2001 Node
+PASS/0FAIL/0skip/cancel/todo and clean-source production build2482modules PASS.
+Exact evidence: preparation-successor-node-build-checkpoint-20261019.txt.
+Its original frozen610-case/152-file/27-part browser run remains live in
+session93926, capture full-df69a6a-v1. First7 completed partitions146PASS1FAIL;
+partition8 launched. The original failure is a strict ambiguous readout selector
+in scene-selection; actual drag highlighted7bases, later case assertions not
+reached. Successor selector correction122d720 is UNRUN and cannot retrogreen
+that case. See df69a6a-native610-checkpoint-20261019.txt. Final trace audit and
+remaining cases are pending. New refactor/bug-fix/native source is outside that
+frozen snapshot and requires fresh verification.
+
+Previous full0ed5121-v1 browser run:606PASS0FAIL/151files/27parts, original
+terminal0. Exact-metered final audit integrityPASS, functionalPassedtrue,
+cleanup recorded, source/assets/discovery/identities/alltraceCRCs PASS. See
+0ed5121-node-build-checkpoint-20261019.txt and full-completion-ledger.txt for
+historical evidence; it does not certify later df69a6a or worktree changes.
+
+Actual reviewed technical crosswalk inspection:780source rows24..803 and279
+technical groups, receipt1701532B SHA9BE068019D8C03C77B34B6528A3658F4123C0585CD6424B92DF471E58C8335A2.
+See ancestry-mixture/technical-crosswalk-inspection-v1-checkpoint-20261019.txt.
+Not279donors; no reviewed field-pair joins, eligibility/cohort/rights decisions,
+genotypes, fitting or seal acceptance. Hardware/performance, real AF3 endpoint,
+physical interaction and real-participant usability gates remain OPEN.
+
+Earlier chronological launch/pending statements below are historical, not the
+current process state; original failed results remain preserved.
+
 Full1e51e74-v2 LAUNCH observed UTC2026-10-19T15:22:59.6249030Z for all596/147,
 27original partitions. Session2898 confirmed live partition1pid17152/22cases.
 No full native result yet. Frozen snapshot unchanged; successor tutorial/source

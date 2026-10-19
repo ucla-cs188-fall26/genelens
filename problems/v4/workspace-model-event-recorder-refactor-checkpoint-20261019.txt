@@ -1,0 +1,40 @@
+Canonical model-event recorder refactor — source authored, UNRUN
+
+Whole-app assessment: existing controlled presenters, transport/navigation/auth/
+draft owners, durable-reader service, route families and renderer/context seams
+already address the original full-refactor responsibility plan. Further wholesale
+splitting of App/GenomeScene would risk closure timing, draft DOM identity and
+resource lifetimes without demonstrated benefit. Retain their composition and
+canonical refs; line count is not an acceptance criterion.
+
+Selected justified remaining seam: scientific event recording was still an inline
+server composition responsibility shared by automatic generation/training and
+installed model routes. New workspace-model-events.js exposes one factory with
+explicit reducer, job reconciliation, persistence, broadcast, UUID and clock
+dependencies. index retains all service/store/route/lifecycle owners and creates
+the recorder at its original definition position. Earlier automatic-policy
+callbacks reference it lazily; factory construction does not invoke callbacks.
+
+Exact behavior preserved: training reconciliation before event construction;
+same payload reference in live event; reducer before event append/revision;
+detached event/revision packet before await save; save failure rejects with live
+mutation retained and no broadcast; broadcast failure propagates after save;
+no retry/resubmission, new event schema or persistence queue introduced.
+
+Five new actual-service tests cover ordering/metadata, detached held-save packet,
+reconcile/reducer failures, save failure and broadcast failure. Existing model/
+research source-order assertions migrate only to the new initializer marker.
+Existing ACK-prefix recorder test now imports the real factory, preserving all
+original later-head/captured-packet assertions. No stub recorder replaces it.
+
+Required root-serialized verification (NOT RUN by author):
+node --test tests/workspace-model-events.test.js tests/workspace-ack-prefix.test.js tests/model-routes-boundary.test.js tests/research-routes-boundary.test.js
+Then full Node/build and relevant native/scientific lifecycle verification.
+
+Remaining risks: startup lazy-callback initialization must stay lazy; canonical
+scientific progress/state authority and persistence/ACK concurrency deserve
+behavioral verification rather than gratuitous additional stores/extractions.
+Prepared annotation recovery and native focus/selection gates are separately
+under repair/verification. Scientific donor/rights/calibration gates cannot be
+completed by architectural rewrites. This is a complete bounded extraction, not
+a claim that all application behavior or full user goal is verified complete.
