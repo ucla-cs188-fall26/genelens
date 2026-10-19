@@ -1,6 +1,7 @@
 import {api} from './api.js';
 
-export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
+export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
+  const bookmarkRenderIntent=bookmarkNameIntent.current;
   async function undo(redo = false) {
     if(historyIndex!==null||readOnlyProject){setNotice('Return to an editable live project before undoing or redoing a change.');return;}
     const workspaceId=workRef.current?.id,actor=user?.id,generation=loadGeneration.current;
@@ -65,7 +66,12 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
     }
   }
   async function saveNamedVersion() {
-    try { await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true); setBookmarkName(""); setNotice("Named version saved."); } catch {}
+    const intent=bookmarkRenderIntent,actor=user?.id,workspaceId=work.id,generation=loadGeneration.current;
+    try {
+      await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true);
+      if(bookmarkNameIntent.current!==intent||workRef.current?.id!==workspaceId||statusIdentity.current?.userId!==actor||loadGeneration.current!==generation||committedDraftAcceptance.current?.historyIndex!==historyIndex)return;
+      bookmarkNameIntent.current++;setBookmarkName("");setNotice("Named version saved.");
+    } catch {}
   }
   function selectNamedVersion(revision) {setPlaying(false);setHistoryIndex(revision);}
   return {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,saveNamedVersion,selectNamedVersion};

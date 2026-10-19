@@ -14,7 +14,7 @@ test('archive physical download is exact compact UTF8 JSON with integrity and no
 });
 
 test('production export callback downloads serializer bytes rather than pretty-printing or retargeting captured workspace',async()=>{
- const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=source.indexOf('  async function exportWorkspaceArchive() {'),end=source.indexOf('  function selectRange(',start),body=source.slice(start,end);
+ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=source.indexOf('  async function exportWorkspaceArchive() {'),end=source.indexOf('  async function searchGenome(',start),body=source.slice(start,end);
  assert.ok(start>=0&&end>start);assert.match(source,/import \{serializeProjectArchive\} from "\.\.\/shared\/archive-download\.js"/);
  const state=initialState(),work={id:'original-export-owner',state,initial:state,events:[],revision:0},downloads=[],errors=[];let serializerCalls=0;
  const environment={work,state,automaticPublisher:null,evidenceProjection:null,wideTrackView:false,matchingOverview:null,historyIndex:null,localDraft:null,captureAutomaticEvidence:()=>({}),api:async path=>{assert.equal(path,'/workspaces/original-export-owner/structure-evidence');return [];},createProjectArchive,serializeProjectArchive:bundle=>{serializerCalls++;return serializeProjectArchive(bundle);},download:(...args)=>downloads.push(args),setNotice:()=>{},fail:error=>errors.push(error)};

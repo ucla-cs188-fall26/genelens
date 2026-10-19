@@ -7,12 +7,13 @@ import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 function fixture(){
  const calls=[],session=createModalSession(modalOwnerKey('u','A')),conflict={id:'c',status:'open',payload:{sequence:'TT'}},work={id:'A',owner:'u',roles:{},revision:5,conflicts:[conflict],state:{name:'A',genome:'custom',chrom:'x',sequence:'ACGT',annotations:[]}};
  const input={historyIndex:2,readOnlyProject:false,work,user:{id:'u'},state:{...work.state,sequence:'AT'},range:{start:1,end:3},bookmarkName:'  Captured  ',restorePreview:null,workRef:{current:work},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:1},committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},queue:{current:Promise.resolve()},captureModalSession:()=>session.capture(),isCurrentModalSession:value=>session.isCurrent(value),action:async(...args)=>{calls.push(['action',...args]);},accept:value=>calls.push(['accept',value]),setModal:value=>{session.intent();calls.push(['modal',value]);},setRestorePreview:value=>{input.restorePreview=value;calls.push(['preview',value]);}};
+ input.bookmarkNameIntent={current:0};
  for(const name of ['setNotice','fail','setPlaying','setHistoryIndex','setBookmarkName'])input[name]=value=>calls.push([name,value]);
  return {input,calls,session,conflict,create:()=>createWorkspaceRevisionCommands(input)};
 }
 
 test('actual revision factory is inert and bookmarks retain render-captured values and callback order',async()=>{
- const f=fixture(),commands=f.create();assert.equal(f.calls.length,0);f.input.bookmarkName='new render';f.input.historyIndex=null;await commands.saveNamedVersion();commands.selectNamedVersion(7);assert.deepEqual(f.calls,[['action','bookmark',{label:'Captured',revision:2},true],['setBookmarkName',''],['setNotice','Named version saved.'],['setPlaying',false],['setHistoryIndex',7]]);
+ const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;const commands=f.create();assert.equal(f.calls.length,0);f.input.bookmarkName='new render';f.input.historyIndex=null;await commands.saveNamedVersion();commands.selectNamedVersion(7);assert.deepEqual(f.calls,[['action','bookmark',{label:'Captured',revision:2},true],['setBookmarkName',''],['setNotice','Named version saved.'],['setPlaying',false],['setHistoryIndex',7]]);
 });
 
 test('actual factory restore needs committed preview render and synchronously consumes the canonical modal session',async()=>{
@@ -29,6 +30,30 @@ test('actual restore completion cannot close a newer modal or clear its replacem
 
 test('actual conflict factory dispatches canonical payload and ignores late response after actor transition',async()=>{
  const prior=globalThis.fetch,f=fixture();f.input.historyIndex=null;let release,request;globalThis.fetch=(url,options)=>{request={url,body:JSON.parse(options.body)};return new Promise(resolve=>release=resolve);};try{const pending=f.create().resolvePreservedConflict({...f.conflict,payload:{sequence:'forged'}},'apply-reviewed');assert.deepEqual(request,{url:'/api/workspaces/A/conflicts/c/resolve',body:{revision:5,resolution:'apply-reviewed',payload:{start:1,end:3,sequence:'TT'}}});f.input.statusIdentity.current.userId='other';release({ok:true,json:async()=>({workspace:{id:'A',revision:6}})});await pending;assert.deepEqual(f.calls,[]);}finally{globalThis.fetch=prior;}
+});
+
+test('both bookmark inputs use actual synchronous shared field-intent handler including same-value ABA',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),marker='const changeBookmarkName=',start=app.indexOf(marker),end=app.indexOf('\n',start);assert.ok(start>=0&&end>start);const expression=app.slice(start+marker.length,end).trim().replace(/;$/,''),bookmarkNameIntent={current:0},values=[],change=Function('bookmarkNameIntent','setBookmarkName',`return (${expression});`)(bookmarkNameIntent,value=>values.push(value));change({target:{value:'A'}});change({target:{value:'B'}});change({target:{value:'A'}});assert.equal(bookmarkNameIntent.current,3);assert.deepEqual(values,['A','B','A']);assert.equal((app.match(/onBookmarkNameChange=\{changeBookmarkName\}/g)||[]).length,2);assert.doesNotMatch(app,/onBookmarkNameChange=\{event=>setBookmarkName/);
+});
+
+test('held named save keeps captured durable payload but cannot clear a newer field intent including ABA',async()=>{
+ for(const value of ['New value','  Captured  ']){const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;let resolve;f.input.action=(...args)=>{f.calls.push(['action',...args]);return new Promise(yes=>resolve=yes);};const pending=f.create().saveNamedVersion();f.input.bookmarkNameIntent.current++;f.input.bookmarkName='Away';f.input.bookmarkNameIntent.current++;f.input.bookmarkName=value;resolve();await pending;assert.deepEqual(f.calls,[['action','bookmark',{label:'Captured',revision:2},true]]);assert.equal(f.input.bookmarkName,value);}
+});
+
+test('named save late ACK cannot clear or notify a different workspace actor navigation or historical frame',async()=>{
+ for(const owner of ['workspace','actor','navigation','history']){const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;let resolve;f.input.action=()=>new Promise(yes=>resolve=yes);const pending=f.create().saveNamedVersion();if(owner==='workspace')f.input.workRef.current={...f.input.work,id:'B'};if(owner==='actor')f.input.statusIdentity.current={userId:'other'};if(owner==='navigation')f.input.loadGeneration.current++;if(owner==='history')f.input.committedDraftAcceptance.current.historyIndex=3;resolve();await pending;assert.deepEqual(f.calls,[]);assert.equal(f.input.bookmarkName,'  Captured  ');}
+});
+
+test('successful owned clear consumes field intent before an older parallel completion',async()=>{
+ const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;const releases=[];f.input.action=(...args)=>{f.calls.push(['action',...args]);return new Promise(resolve=>releases.push(resolve));};const commands=f.create(),first=commands.saveNamedVersion(),second=commands.saveNamedVersion();assert.equal(releases.length,2);releases[1]();await second;assert.equal(f.input.bookmarkNameIntent.current,1);releases[0]();await first;assert.equal(f.calls.filter(call=>call[0]==='setBookmarkName').length,1);assert.equal(f.calls.filter(call=>call[0]==='setNotice').length,1);assert.equal(f.calls.filter(call=>call[0]==='action').length,2,'issued durable saves are not retracted');
+});
+
+test('failed named save retains input intent and never clears or announces success',async()=>{
+ const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;f.input.action=async()=>{throw Error('Durability rejected');};await f.create().saveNamedVersion();assert.deepEqual(f.calls,[]);assert.equal(f.input.bookmarkNameIntent.current,0);assert.equal(f.input.bookmarkName,'  Captured  ');
+});
+
+test('retained pre-input save callback cannot clear same-turn newer name before React rerenders',async()=>{
+ const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;const old=f.create();f.input.bookmarkNameIntent.current++;f.input.bookmarkName='New name before render';await old.saveNamedVersion();assert.deepEqual(f.calls,[['action','bookmark',{label:'Captured',revision:2},true]]);assert.equal(f.input.bookmarkName,'New name before render');
 });
 
 test('App creates revision commands after committed draft hook and before draft/scientific commands with no new owner stores',async()=>{

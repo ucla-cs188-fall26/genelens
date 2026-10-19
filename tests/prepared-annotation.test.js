@@ -41,7 +41,7 @@ test('numeric explicit label and scene omitted label resolve identically, with n
 });
 
 test('actual App placement body reads prepared note and never clears next text on delayed acknowledgment',async()=>{
-  const source=(await readFile(new URL('../src/App.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
+  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),source=(await readFile(new URL('../src/workspace-annotation-commands.js',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
   const signature='  async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {';
   const start=source.indexOf(signature),end=source.indexOf('\n  function chooseTool',start);assert.ok(start>=0&&end>start);
   const body=source.slice(start+signature.length,end).trim().replace(/\}$/,'');
@@ -53,6 +53,6 @@ test('actual App placement body reads prepared note and never clears next text o
   assert.equal(calls[0][1].strand,'+');assert.equal(calls[0][1].boundary,3);
   assert.ok(!body.includes('setPreparedNote'),'Placement acknowledgment must not clear later prepared text.');
   release();await pending;assert.equal(calls.length,1);
-  assert.match(source,/noteText=\{preparedNote\} onNoteTextChange=\{setPreparedNote\}/);
-  assert.match(source,/onDiscardNote=\{\(\)=>setPreparedNote\(''\)\}/);
+  assert.match(app,/noteText=\{preparedNote\} onNoteTextChange=\{setPreparedNote\}/);
+  assert.match(app,/onDiscardNote=\{\(\)=>setPreparedNote\(''\)\}/);
 });

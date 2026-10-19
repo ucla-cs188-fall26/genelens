@@ -23,6 +23,7 @@ import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
 import {createWorkspaceScience} from './workspace-science.js';
+import {createWorkspaceAnnotationCommands} from './workspace-annotation-commands.js';
 import {createWorkspaceRevisionCommands} from './workspace-revision-commands.js';
 import {useWorkspaceBootstrap,useWorkspaceSocket} from './use-workspace-session-lifecycle.js';
 import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext,createWorkspaceDraftCommands} from './workspace-editor-controller.js';
@@ -105,7 +106,7 @@ import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
 import WorkspaceViewFooter from './WorkspaceViewFooter.jsx';
 import './tutorial.css';
-import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
+import {preparedAnnotationScope} from '../shared/prepared-annotation.js';
 import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
@@ -137,7 +138,6 @@ import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
 import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
-import {retainExactSelectionState} from '../shared/selection-state.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
 import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
@@ -228,6 +228,8 @@ export default function App() {
     [restorePreview, setRestorePreview] = useState(null),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
+  const bookmarkNameIntent=useRef(0);
+  const changeBookmarkName=event=>{bookmarkNameIntent.current++;setBookmarkName(event.target.value);};
   const [selectionIntent]=useState(()=>{
     const intent=createSelectionIntent();
     return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrap(rawSetSelected),setEditSequence:intent.wrap(rawSetEditSequence),setInteractionMode:intent.wrap(rawSetInteractionMode),setNumericPinBoundary:intent.wrap(rawSetNumericPinBoundary)};
@@ -484,32 +486,7 @@ export default function App() {
       catch(error){if(workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation)fail(error.message);}
     }else updateView(patch);
   }
-  function selectFeature(f) {
-    if (historyIndex !== null) return;
-    setSelected(f);
-    setPropertiesOpen(true);
-    if ((!f.chrom||f.chrom===state.chrom) && (!f.anchor?.contig||f.anchor.contig===state.chrom) && f.start >= state.start && f.end <= state.end) {
-      const r = {
-        start: Math.max(0, f.start - state.start),
-        end: Math.min(state.sequence.length, f.end - state.start),
-      };
-      setRange(r);
-      setEditSequence(state.sequence.slice(r.start, r.end));
-      socket.current?.readyState === 1 &&
-        socket.current.send(
-          JSON.stringify({ type: "cursor", position: r.start }),
-        );
-    }
-    action("selection", {
-      start: f.start,
-      end: f.end,
-      name: f.name || f.label,
-    }).catch(() => {});
-  }
-  function sceneSelectFeature(feature) {
-    selectFeature(feature);
-    setPropertiesOpen(false);
-  }
+  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation});
   async function focusSceneRecord(feature) {
     const genome=feature.anchor?.assembly||feature.genome||state.genome;
     const chrom=feature.anchor?.contig||feature.chrom||state.chrom;
@@ -541,34 +518,10 @@ export default function App() {
     setLensOpen(true); setFocusToken(value => value + 1);
     if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
-  const {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
+  const {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
   const {editDNA,applyEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail});
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
-  async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
-    if (historyIndex !== null) return;
-    const workspaceId=workRef.current?.id,actor=user?.id;
-    if(!workspaceId||workspaceId!==work.id||!actor||statusIdentity.current?.userId!==actor||committedDraftAcceptance.current.historyIndex!==null)return;
-    const selection=selectionIntent.capture(),generation=loadGeneration.current,session=captureModalSession(),focus=document.activeElement;
-    const ownsPresentation=()=>workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&isCurrentModalSession(session)&&selectionIntent.isCurrent(selection)&&committedDraftAcceptance.current.historyIndex===null;
-    let event;
-    try{
-      event = await action("annotation", { kind: interactionMode === "text" ? "text" : "pin", anchor: { kind: "boundary", boundary: offset }, start: offset, end: offset, boundary: offset, strand,
-        label: preparedAnnotationLabel(label,preparedNote,offset), color: pinColor || color, presentation });
-    }catch(error){if(ownsPresentation())throw error;return;}
-    // The original annotation stays durable; a newer selection/tool/modal or
-    // connected focus destination owns presentation, even before React commits.
-    if(!ownsPresentation()||document.activeElement!==focus)return event;
-    // Numeric placements already have an editable note field. A late save must
-    // not open an autofocus editor and steal the user's next boundary entry.
-    if (openEditor) setNoteEditor(event.id);
-    setRange({ start: offset, end: offset }); setNotice(`Pin saved at boundary ${offset}.`);
-    return event;
-  }
-  function chooseTool(mode) {
-    setNumericPinBoundary(null);
-    setInteractionMode(mode); setContextMenu(null);
-  }
   async function exportWorkspaceArchive() {
     try {
       const capturedAutomatic=captureAutomaticEvidence(automaticPublisher,work.id,evidenceProjection,{wideTrackView,matchingOverview,state});
@@ -580,37 +533,6 @@ export default function App() {
       download("biolens-workspace.json", serializeProjectArchive(bundle));
       setNotice("Archive exported with recorded inputs/results, coverage snapshots and checksums. External files are listed, not downloaded; unsaved drafts remain unapplied.");
     } catch (error) { fail(error.message); }
-  }
-  function selectRange(r, persist = true) {
-    if (historyIndex !== null) return;
-    const target={
-      name: "Selected sequence",
-      kind: "Selection",
-      start: r.start + state.start,
-      end: r.end + state.start,
-    };
-    const apply=()=>{
-      setRange(persist?r:previous=>retainExactSelectionState(previous,r));
-      setEditSequence(state.sequence.slice(r.start, r.end));
-      setSelected(persist?target:previous=>retainExactSelectionState(previous,target));
-    };
-    if (!persist) {
-      selectionIntent.submit(r,{owner:work?.id,user:user?.id,state,genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),strand:activeStrand,historyIndex},apply);
-      return;
-    }
-    apply();
-    if (shownView.span <= 180 && interactionMode !== "highlight") setLensOpen(true);
-    setFocusToken(value => value + 1);
-    if (interactionMode === "highlight" && r.end > r.start) action("annotation", { kind: "highlight", start: r.start, end: r.end, label: "Highlight", strand: activeStrand, color }).catch(() => {});
-    socket.current?.readyState === 1 &&
-      socket.current.send(
-        JSON.stringify({ type: "cursor", position: r.start }),
-      );
-    action("selection", {
-      kind: r.start === r.end ? "boundary" : r.end - r.start === 1 ? "base" : "interval",
-      start: r.start, end: r.end, boundary: r.start, strand: activeStrand,
-      name: "Sequence range",
-    }).catch(() => {});
   }
   async function searchGenome(e) {
     e?.preventDefault();
@@ -630,12 +552,6 @@ export default function App() {
     } finally {
       if(epoch===searchEpoch.current)setSearching(false);
     }
-  }
-  async function annotate(p) {
-    try {
-      await action("annotation", p || { ...range, label: annotation, color });
-      setAnnotation("");
-    } catch {}
   }
   async function signIn(e) {
     e.preventDefault();
@@ -840,7 +756,7 @@ export default function App() {
           {historyIndex !== null && <HistoricalPlaybackControls shownPanel={shownPanel} historyIndex={historyIndex} headRevision={work.revision} playing={playing} speed={speed} readOnly={readOnlyProject}
             onTogglePlaying={()=>setPlaying(value=>!value)} onRevisionChange={e=>{setPlaying(false);setHistoryIndex(Number(e.target.value));}} onSpeedChange={e=>setSpeed(Number(e.target.value))}
             onRestore={previewRestore} onReturnLive={()=>{setPlaying(false);setHistoryIndex(null);}} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
-            onBookmarkNameChange={event=>setBookmarkName(event.target.value)} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}/>}
+            onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}/>}
           <ScientificToolDrawer open={toolOpen} toolsWidth={presentation.panelWidths?.tools} shownPanel={shownPanel}
             onClose={() => { setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}
             keyedPanelIdentity={historyIndex===null?'live-'+work.id:historyPosition(work,historyIndex).key} replaySnapshot={historyPosition(work,historyIndex)}
@@ -1093,7 +1009,7 @@ export default function App() {
                 {shownPanel === "history" && historyIndex === null ? (
                   <WorkspaceHistoryPanel layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
                     diffFrom={diffFrom} diff={diff} historyTargetIsDraft={historyTarget.isDraft} events={work.events} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
-                    onBookmarkNameChange={event=>setBookmarkName(event.target.value)} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}
+                    onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}
                     onReturnLive={() => {
                           setHistoryIndex(null);
                           setPlaying(false);

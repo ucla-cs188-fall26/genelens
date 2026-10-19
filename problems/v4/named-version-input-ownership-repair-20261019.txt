@@ -1,0 +1,9 @@
+Named-version input completion ownership — 2026-10-19
+
+SOURCE ONLY / UNRUN. No tests/runtime/build/browser/network/commit. Files: App.jsx bookmark intent ref/shared handler, exact factory arg, two presenter input props; workspace-revision-commands.js saveNamedVersion and captured render intent; tests/workspace-revision-commands.test.js; tests/workspace-scientific-playback-boundaries.test.js fixture migration; this report. Coordinated disjoint App hunks with refactor agent.
+
+One canonical App field intent counter shared by both name inputs increments synchronously BEFORE setState, including same string/ABA edits. Factory captures field generation at render construction, not save invocation: retained pre-edit callbacks cannot adopt a later field's ownership before React rerenders. Save keeps original captured label trim, history/head revision, action bookmark payload and allowHistorical=true unchanged. Durable ACK still settles even after input/workspace/actor/navigation/history changes; only transient clear/notice are suppressed. Successful owned clear increments intent first so older parallel completions cannot clear a new field or duplicate success notice. Failed ACK does not clear input/consume intent.
+
+Post-ACK completion requires same field render generation, canonical actor/workspace, load generation and exact committed history index. No new state store, save cancellation/rollback, duplicate durable submission guarantee, or reinterpretation of already issued saves.
+
+Six new Node cases (actual shared App input handler, request-held input/ABA, workspace/actor/navigation/history stale ACK, parallel completion consumption, failed ACK, retained callback before rerender). Existing captured payload/order test preserved with faithful canonical history fixture; scientific-playback actual body extraction fixture receives canonical owner refs and captured render generation. Zero new native cases. All UNRUN; no claims of successful execution.

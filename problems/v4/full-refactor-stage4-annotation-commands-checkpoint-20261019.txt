@@ -1,0 +1,51 @@
+Stage 4 selection/annotation command owner — SOURCE FREEZE, verification pending
+
+Production seam
+src/workspace-annotation-commands.js owns selectFeature, sceneSelectFeature,
+placePin, chooseTool, selectRange and annotate in one fresh per-render domain
+factory. App initializes at original selectFeature position after committed draft
+acceptance and before all event/JSX consumers. No earlier eager callsite exists.
+No hooks, state, refs, publisher, selection intent or other registry are created.
+Original function bodies/order are preserved. Navigation, inspector framing,
+export, revision, draft and science owners remain separate.
+
+Canonical temporal ownership
+Same App selectionIntent and its wrapped setters; same socket/current workspace/
+actor/navigation generation/committed-draft/modal session refs. Capture remains
+per render for state/strand/tool/prepared note/annotation/range/view. Transient
+range updates retain exact-state updater semantics, intent deduplication and no
+durable writes. Final highlight/cursor/selection ordering remains exact. Pin ACK
+durability stays separate from current selection/tool/modal/focus presentation.
+Prepared annotation label, exact-state retention and declared source-version
+helpers are imported from their existing canonical modules, not copied.
+
+Authored tests (NOT EXECUTED)
+tests/workspace-annotation-commands.test.js: seven actual factory/mounted/source
+cases: local vs off-source feature selection/replay; transient range intent;
+final highlight/cursor/event order; stale pin ACK after tool intent; original
+annotation default/payload captures; actual mounted React wrapped setters and
+deduplication; App factory slot/canonical wrapper ownership.
+Existing pin-placement-owner-handlers/prepared-annotation source harnesses now
+read actual command bodies while retaining App wrapper/form wiring assertions.
+transition-intent-handlers and archive-download extraction end markers adjusted
+to their actual unchanged App boundaries. All prior assertions remain.
+
+Root verification: those five files plus working-target, selection-state,
+selection-publication-feasibility, workspace-history-editor-boundaries and
+relevant annotation/editor integration suites before full Node/build/browser.
+No runtime/tests/build/server/browser/network/process/scientific execution or
+commits performed here. Concurrent bookmark completion fix is separately owned;
+its state/inputs/revision module/test work was not touched. User PNGs untouched.
+
+Existing semantic observation, intentionally unchanged
+annotate awaits action then clears annotation input unconditionally; analogous
+to the separately reviewed bookmark completion risk, an old ACK could clear newer
+form text. Future owner/field-intent review must preserve durable annotation
+acceptance while gating only stale presentation; no fix mixed into extraction.
+
+Full refactor still incomplete
+Remaining App dock/lens/editor/scene assembly lifetimes and controller review;
+server workspace/events/import domains, persistence/broadcast/socket/shutdown
+ownership; actual consumer/facade migration, current architecture inventory and
+integrated full Node/build/frozen browser/artifact/resource/scientific/usability
+verification remain open. Existing census evidence is neither changed nor rerun.

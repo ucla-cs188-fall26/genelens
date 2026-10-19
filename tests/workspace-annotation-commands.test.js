@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import React,{act,useState} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {createWorkspaceAnnotationCommands} from '../src/workspace-annotation-commands.js';
+import {createSelectionIntent} from '../shared/selection-intent.js';
+
+function fixture(){
+ const calls=[],intent=createSelectionIntent(),values={range:{start:0,end:0},selected:null},state={genome:'custom',chrom:'x',start:100,end:104,sequence:'ACGT',sequenceRevision:{id:'r1'}},work={id:'A',state};
+ const input={historyIndex:null,state,work,user:{id:'u'},activeStrand:'+',interactionMode:'highlight',preparedNote:'Prepared',color:'#abc',range:{start:1,end:3},annotation:'Note',shownView:{span:36},socket:{current:{readyState:1,send:value=>calls.push(['cursor',JSON.parse(value)])}},workRef:{current:work},statusIdentity:{current:{userId:'u'}},committedDraftAcceptance:{current:{historyIndex:null}},loadGeneration:{current:1},selectionIntent:intent,captureModalSession:()=>1,isCurrentModalSession:value=>value===1,action:(...args)=>{calls.push(['action',...args]);return Promise.resolve({id:'saved'});}};
+ for(const name of ['setSelected','setPropertiesOpen','setRange','setEditSequence','setNoteEditor','setNotice','setNumericPinBoundary','setInteractionMode','setContextMenu','setLensOpen','setFocusToken','setAnnotation'])input[name]=value=>{calls.push([name,value]);const key=name==='setRange'?'range':name==='setSelected'?'selected':name;values[key]=typeof value==='function'?value(values[key]):value;};
+ for(const name of ['setSelected','setRange','setEditSequence','setNumericPinBoundary','setInteractionMode'])input[name]=intent.wrap(input[name]);
+ return {calls,values,input,intent,create:()=>createWorkspaceAnnotationCommands(input)};
+}
+
+test('actual feature commands preserve local-coordinate cursor, off-source inspection and replay guards',()=>{
+ const f=fixture(),commands=f.create();assert.equal(f.calls.length,0);const feature={chrom:'x',start:101,end:103,name:'Gene'};commands.selectFeature(feature);assert.deepEqual(f.values.range,{start:1,end:3});assert.equal(f.values.setEditSequence,'CG');assert.deepEqual(f.calls.find(c=>c[0]==='cursor'),['cursor',{type:'cursor',position:1}]);assert.deepEqual(f.calls.at(-1),['action','selection',{start:101,end:103,name:'Gene'}]);f.calls.length=0;commands.sceneSelectFeature({...feature,chrom:'elsewhere'});assert.equal(f.calls.some(c=>c[0]==='setRange'),false);assert.deepEqual(f.calls.at(-1),['setPropertiesOpen',false]);f.input.historyIndex=1;f.calls.length=0;f.create().selectFeature(feature);assert.deepEqual(f.calls,[]);
+});
+
+test('actual transient range command uses canonical selection intent and exact-state updater without durable writes',()=>{
+ const f=fixture(),commands=f.create();commands.selectRange({start:1,end:3},false);assert.deepEqual(f.values.range,{start:1,end:3});assert.equal(f.values.setEditSequence,'CG');assert.deepEqual(f.values.selected,{name:'Selected sequence',kind:'Selection',start:101,end:103});assert.equal(f.calls.some(c=>c[0]==='action'||c[0]==='cursor'),false);const count=f.calls.length;commands.selectRange({start:1,end:3},false);assert.equal(f.calls.length,count);f.input.setEditSequence('new draft');commands.selectRange({start:1,end:3},false);assert.ok(f.calls.length>count+1);
+});
+
+test('actual final highlight command preserves annotation then cursor then selection ordering and strand',()=>{
+ const f=fixture();f.create().selectRange({start:1,end:3});const durable=f.calls.filter(c=>c[0]==='action'||c[0]==='cursor');assert.deepEqual(durable,[['action','annotation',{kind:'highlight',start:1,end:3,label:'Highlight',strand:'+',color:'#abc'}],['cursor',{type:'cursor',position:1}],['action','selection',{kind:'interval',start:1,end:3,boundary:1,strand:'+',name:'Sequence range'}]]);assert.equal(f.calls.some(c=>c[0]==='setLensOpen'),false);f.input.historyIndex=0;f.calls.length=0;f.create().selectRange({start:0,end:1});assert.deepEqual(f.calls,[]);
+});
+
+test('actual pin command returns durable ACK but cannot replace newer tool/selection presentation',async()=>{
+ const prior=Object.getOwnPropertyDescriptor(globalThis,'document');Object.defineProperty(globalThis,'document',{configurable:true,value:{activeElement:{}}});try{const f=fixture();let release;f.input.action=(...args)=>{f.calls.push(['action',...args]);return new Promise(resolve=>release=resolve);};const commands=f.create(),pending=commands.placePin({offset:2});commands.chooseTool('orbit');assert.deepEqual(f.calls.slice(1).map(c=>c[0]),['setNumericPinBoundary','setInteractionMode','setContextMenu']);const before=f.calls.length;release({id:'durable'});assert.deepEqual(await pending,{id:'durable'});assert.equal(f.calls.length,before);assert.equal(f.calls[0][2].label,'Prepared');}finally{if(prior)Object.defineProperty(globalThis,'document',prior);else delete globalThis.document;}
+});
+
+test('actual annotation command preserves captured defaults and supplied payload while clearing original form after ACK',async()=>{
+ const f=fixture(),commands=f.create();f.input.annotation='new render';await commands.annotate();assert.deepEqual(f.calls,[['action','annotation',{start:1,end:3,label:'Note',color:'#abc'}],['setAnnotation','']]);f.calls.length=0;const payload={label:'explicit',start:0,end:1};await commands.annotate(payload);assert.equal(f.calls[0][2],payload);
+});
+
+test('mounted production range command uses the same wrapped React setters and canonical intent',async()=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const f=fixture(),canvas={width:20,height:20},root=createRoot(canvas);let live;
+ function Harness(){const [range,rawRange]=useState({start:0,end:0}),[selected,rawSelected]=useState(null),[text,rawText]=useState(''),[setters]=useState(()=>({setRange:f.intent.wrap(rawRange),setSelected:f.intent.wrap(rawSelected),setEditSequence:f.intent.wrap(rawText)}));const commands=createWorkspaceAnnotationCommands({...f.input,...setters});live={commands,range,selected,text};return null;}
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness)));const token=f.intent.capture();await act(async()=>live.commands.selectRange({start:1,end:3},false));assert.equal(f.intent.isCurrent(token),false);assert.deepEqual(live.range,{start:1,end:3});assert.equal(live.text,'CG');const selected=live.selected;await act(async()=>live.commands.selectRange({start:1,end:3},false));assert.equal(live.selected,selected);}finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+});
+
+test('App retains selection wrappers and initializes one domain factory after committed draft acceptance without hooks in factory',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),source=await readFile(new URL('../src/workspace-annotation-commands.js',import.meta.url),'utf8');assert.ok(app.indexOf('=useEditorDraftAcceptance(')<app.indexOf('=createWorkspaceAnnotationCommands('));assert.match(app,/setInteractionMode:intent.wrap\(rawSetInteractionMode\)/);assert.match(app,/setNumericPinBoundary:intent.wrap\(rawSetNumericPinBoundary\)/);assert.doesNotMatch(source,/useRef|useState|useEffect|useMemo|createSelectionIntent/);assert.doesNotMatch(app,/function (selectFeature|sceneSelectFeature|placePin|chooseTool|selectRange|annotate)\(/);
+});

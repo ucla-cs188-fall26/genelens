@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {preparedAnnotationLabel} from '../shared/prepared-annotation.js';
-const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),source=await readFile(new URL('../src/workspace-annotation-commands.js',import.meta.url),'utf8');
 const start=source.indexOf('  async function placePin('),end=source.indexOf('  function chooseTool(',start);assert.ok(start>=0&&end>start);
 function fixture(){
  const calls=[],intent=createSelectionIntent();let resolve,reject,currentModal={};
@@ -21,7 +21,7 @@ test('late placement never overwrites newer workspace, actor, navigation, modal 
 });
 test('new range, tool and numeric boundary intent invalidate before React state publication',async()=>{
  for(const kind of ['range','tool','boundary']){const f=fixture(),pending=f.place({offset:3});const set=f.intent.wrap(()=>{});set(kind==='range'?{start:10,end:12}:kind);f.resolve();await pending;assert.deepEqual(f.calls.map(c=>c[0]),['action'],kind);}
- assert.match(source,/setInteractionMode:intent.wrap\(rawSetInteractionMode\)/);assert.match(source,/setNumericPinBoundary:intent.wrap\(rawSetNumericPinBoundary\)/);
+ assert.match(app,/setInteractionMode:intent.wrap\(rawSetInteractionMode\)/);assert.match(app,/setNumericPinBoundary:intent.wrap\(rawSetNumericPinBoundary\)/);
 });
 test('different current focus prevents old placement selecting or opening an editor',async()=>{
  const f=fixture(),pending=f.place({offset:3});f.env.document.activeElement={isConnected:true};f.resolve();await pending;assert.deepEqual(f.calls.map(c=>c[0]),['action']);
