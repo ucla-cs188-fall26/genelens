@@ -1,0 +1,33 @@
+Annotation note transient error ownership review, 2026-10-19
+
+Confirmed source: AnchoredNoteEditor save catch previously required only mounted
+and same draftKey before setting Sync failed/calling submitted.onError. A pending
+old label save could therefore replace a newer text's Local only status, invoke
+App fail while same-ID readOnly/replay inspection is active, or revive an error
+after blocked ABA. Mounted lifetime was invalidated only by passive cleanup.
+
+Approved scoped source change: layout-mounted lifetime; render-current token
+covering draft owner, blocked state, saved label/anchor/coordinates; synchronous
+human input generation (including text ABA). Transient failure notification
+requires current editable presentation and exact original input generation.
+Original successful ACK/storage reconciliation, serialized save chain, operation
+payload and retained journal/draft semantics are not modified.
+
+Source files: src/AnchoredNoteEditor.jsx and
+tests/annotation-note-draft-mounted.test.js. Three authored top-level regression
+cases cover newer/ABA input, blocked ABA/remote label, current versus unmounted
+failures; existing successful ACK chain tests retained verbatim. All UNRUN.
+
+Open review point before final freeze: same-input readOnly ABA may retain old
+Syncing status after obsolete rejection is suppressed. Root asked to choose
+finite honest local-draft status without silently scheduling a fresh mutation or
+changing durable recovery ownership. No runtime or native verification claim.
+
+Root decision implemented: unchanged same-key input still retains actual local
+Sync failed/Retry state even after presentation retirement; only global onError
+requires exact editable presentation. Newer input generation/text is untouched.
+Existing conflict/readOnly overlays keep precedence. This prevents stale Syncing
+and prevents automatic replacement requests; blocked-ABA regression observes
+past the existing 750ms debounce (800ms observation, not a product deadline) and
+asserts one original request. Original explicit Retry path remains unchanged.
+Final source freeze; all authored regressions UNRUN.

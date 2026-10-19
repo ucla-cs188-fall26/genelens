@@ -5,9 +5,11 @@ import { annotationCoordinates } from './annotation-coordinates.js';
 export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,workspaceId='legacy',userId='legacy',readOnly=false,compact=false }) {
   const [text,setText]=useState(annotation.label||''),[status,setStatus]=useState('Saved'),[storageError,setStorageError]=useState(''),[legacyDraft,setLegacyDraft]=useState(null),[scopedUnknown,setScopedUnknown]=useState(null),[conflict,setConflict]=useState(false),[saving,setSaving]=useState(false),[saveEpoch,setSaveEpoch]=useState(0);
   const draftKey=`biolens:annotation-draft:${encodeURIComponent(userId)}:${encodeURIComponent(workspaceId)}:${annotation.id}`;
-  const legacyKey=`biolens:annotation-draft:${annotation.id}`,latest=useRef(null),inflight=useRef(null),mounted=useRef(true),acknowledged=useRef(annotation.label||''),loaded=useRef(null),failed=useRef(false),draft=useRef(null),needsReview=useRef(false),accepted=useRef(null),liveObserved=useRef(null);
+  const legacyKey=`biolens:annotation-draft:${annotation.id}`,latest=useRef(null),inflight=useRef(null),mounted=useRef(false),acknowledged=useRef(annotation.label||''),loaded=useRef(null),failed=useRef(false),draft=useRef(null),needsReview=useRef(false),accepted=useRef(null),liveObserved=useRef(null);
+  const presentation=useRef(null),inputGeneration=useRef(0),presentationKey=JSON.stringify([draftKey,readOnly,annotation.label,annotation.start,annotation.end,annotation.anchor]);
+  if(presentation.current?.key!==presentationKey)presentation.current={key:presentationKey};
   useLayoutEffect(()=>{latest.current={text,key:draftKey,id:annotation.id,onSave,onError,readOnly,label:annotation.label||'',identity:{workspaceId,userId,annotationId:annotation.id}};if(!readOnly)liveObserved.current={key:draftKey,label:annotation.label||''};},[text,draftKey,annotation.id,annotation.label,onSave,onError,readOnly,workspaceId,userId]);
-  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const storageFailure=error=>{if(mounted.current)setStorageError(`Local persistence unavailable: ${error.message}. Keep this editor open or copy its text before reload.`);};
   const markReview=value=>{needsReview.current=value;if(mounted.current)setConflict(value);};
   const baseline=current=>accepted.current?.key===current.key&&[accepted.current.previous,accepted.current.text].includes(current.label)?accepted.current.text:current.label;
@@ -58,7 +60,7 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,worksp
     if(record.baselineLabel!==baseline(current)&&current.text!==baseline(current)){markReview(true);return;}
     if(needsReview.current)return;
     if(current.text===baseline(current))return;
-    failed.current=false;const submitted={...current,baseline:record.baselineLabel};setStatus('Syncing');setSaving(true);
+    failed.current=false;const submitted={...current,baseline:record.baselineLabel,presentation:presentation.current,inputGeneration:inputGeneration.current};setStatus('Syncing');setSaving(true);
     const pending={key:submitted.key,text:submitted.text,baseline:submitted.baseline,promise:null,succeeded:false};inflight.current=pending;
     pending.promise=(async()=>{
       try{
@@ -73,12 +75,12 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,worksp
           else{accepted.current=null;markReview(true);setStatus('Local only');}
           setSaveEpoch(epoch=>epoch+1);
         }
-      }catch(error){if(mounted.current&&latest.current.key===submitted.key){failed.current=true;setStatus('Sync failed');submitted.onError?.(error.message);}}
+      }catch(error){if(mounted.current&&latest.current.key===submitted.key&&inputGeneration.current===submitted.inputGeneration&&latest.current.text===submitted.text){failed.current=true;setStatus('Sync failed');if(!latest.current.readOnly&&presentation.current===submitted.presentation)submitted.onError?.(error.message);}}
       finally{if(inflight.current===pending)inflight.current=null;if(mounted.current&&latest.current.key===submitted.key)setSaving(false);}
     })();
     return pending.promise;
   }
-  const change=value=>{failed.current=false;latest.current={...latest.current,text:value};setText(value);setStatus('Local only');persist(noteDraftRecord(latest.current.identity,value,draft.current?.baselineLabel??baseline(latest.current)));};
+  const change=value=>{inputGeneration.current++;failed.current=false;latest.current={...latest.current,text:value};setText(value);setStatus('Local only');persist(noteDraftRecord(latest.current.identity,value,draft.current?.baselineLabel??baseline(latest.current)));};
   const discard=()=>{const current=latest.current;if(current.readOnly||inflight.current)return;failed.current=false;accepted.current=null;acknowledged.current=current.label;latest.current={...current,text:current.label};setText(current.label);persist(noteDraftRecord(current.identity,current.label,current.label));markReview(false);setStatus('Saved');};
   useEffect(()=>{if(readOnly||text===acknowledged.current||status==='Sync failed'||conflict)return;const timer=setTimeout(()=>{void save();},750);return()=>clearTimeout(timer);},[text,draftKey,readOnly,saveEpoch,status,conflict]);
   return <section className={compact?'anchored-note-editor anchored-note-editor-compact':'anchored-note-editor'}>{!compact&&<header><strong>{annotationCoordinates(annotation)}</strong><button aria-label="Close annotation editor" onClick={()=>{void save();onClose();}}>×</button></header>}

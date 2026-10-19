@@ -13,10 +13,10 @@ const moduleSource=`import React,{useEffect,useLayoutEffect,useRef,useState} fro
 const {code}=await transform(moduleSource,{loader:'jsx',format:'esm'}),editor=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 
 async function mounted(run){
- const priorStorage=globalThis.localStorage,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,values=new Map(),calls=[],pending=[];let tree,deny=false,denyBackup=false,mount=0;
+ const priorStorage=globalThis.localStorage,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,values=new Map(),calls=[],pending=[],errors=[];let tree,deny=false,denyBackup=false,mount=0,unmounted=false;
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.localStorage={getItem:key=>{if(deny)throw Error('Storage blocked');return values.get(key)??null;},setItem:(key,value)=>{if(deny||denyBackup&&key.endsWith(':unreviewed-source'))throw Error('Storage blocked');values.set(key,String(value));},removeItem:key=>{if(deny)throw Error('Storage blocked');values.delete(key);}};
  const canvas={width:20,height:20},root=createRoot(canvas);editor.setup(value=>tree=value);
- let props={annotation:{id:'note',label:'Original',start:0,end:2},workspaceId:'A',userId:'u',onClose(){},onError(){},onSave:payload=>{calls.push(payload);return new Promise((resolve,reject)=>pending.push({resolve,reject}));}};
+ let props={annotation:{id:'note',label:'Original',start:0,end:2},workspaceId:'A',userId:'u',onClose(){},onError:message=>errors.push(message),onSave:payload=>{calls.push(payload);return new Promise((resolve,reject)=>pending.push({resolve,reject}));}};
  const find=predicate=>{function visit(node){if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of [node.props?.children].flat(Infinity)){const found=visit(child);if(found)return found;}return null;}return visit(tree);};
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(editor.AnchoredNoteEditor,{...props,key:mount})));};
  const input=()=>find(node=>node.props?.['aria-label']===(props.compact?`Rename annotation ${props.annotation.id}`:'Edit anchored annotation text'));
@@ -25,9 +25,31 @@ async function mounted(run){
  const status=()=>find(node=>node.props?.role==='status').props.children;
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
-  await run({values,calls,pending,render,input,type,blur,status,find,deny:value=>{deny=value;},denyBackup:value=>{denyBackup=value;},remount:async()=>{mount++;await render({});}});
- }finally{await act(async()=>root.unmount());if(priorStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=priorStorage;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
+  await run({values,calls,pending,errors,render,input,type,blur,status,find,unmount:async()=>{await act(async()=>root.unmount());unmounted=true;},deny:value=>{deny=value;},denyBackup:value=>{denyBackup=value;},remount:async()=>{mount++;await render({});}});
+ }finally{if(!unmounted)await act(async()=>root.unmount());if(priorStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=priorStorage;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 }
+
+test('note rejected save cannot overwrite newer input including text ABA',{timeout:30000},async()=>{
+ for(const aba of [false,true])await mounted(async f=>{
+  await f.type('Submitted');await f.blur();await f.type('Newer');if(aba)await f.type('Submitted');
+  await act(async()=>f.pending[0].reject(Error('Earlier save failed')));assert.deepEqual(f.errors,[]);assert.equal(f.status(),'Local only');assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).text,aba?'Submitted':'Newer');
+ });
+});
+
+test('note rejected save cannot notify after blocked ABA or canonical label change',{timeout:30000},async()=>{
+ for(const remote of [false,true])await mounted(async f=>{
+  await f.type('Submitted');await f.blur();
+  if(remote)await f.render({annotation:{id:'note',label:'Remote',start:0,end:2}});else{await f.render({readOnly:true});await f.render({readOnly:false});}
+  await act(async()=>f.pending[0].reject(Error('Obsolete save failed')));assert.deepEqual(f.errors,[]);assert.equal(f.input().props.value,'Submitted');assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).text,'Submitted');
+  if(!remote){assert.equal(f.status(),'Sync failed','Same unchanged local draft retains actionable failure after blocked ABA');assert.ok(f.find(node=>node.type==='button'&&node.props.children==='Retry annotation save'));await act(async()=>new Promise(resolve=>setTimeout(resolve,800)));assert.equal(f.calls.length,1,'No fresh automatic mutation after failed original request');}
+  else assert.match(f.status(),/Annotation changed remotely/,'Changed-baseline review still has precedence');
+ });
+});
+
+test('note current rejection remains actionable while unmounted rejection retains draft without notification',{timeout:30000},async()=>{
+ await mounted(async f=>{await f.type('Submitted');await f.blur();await act(async()=>f.pending[0].reject(Error('Current failure')));assert.deepEqual(f.errors,['Current failure']);assert.equal(f.status(),'Sync failed');});
+ await mounted(async f=>{await f.type('Submitted');await f.blur();await f.unmount();await act(async()=>f.pending[0].reject(Error('Late failure')));assert.deepEqual(f.errors,[]);assert.equal(JSON.parse(f.values.get('biolens:annotation-draft:u:A:note')).text,'Submitted');});
+});
 
 test('compact rename synchronizes untouched remote labels and never submits a focus-only blur',()=>mounted(async f=>{
  await f.render({compact:true});assert.equal(f.input().props.value,'Original');assert.equal(f.find(node=>node.type==='section').props.className,'anchored-note-editor anchored-note-editor-compact');
