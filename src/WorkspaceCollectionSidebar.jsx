@@ -1,0 +1,132 @@
+import React from 'react';
+import {Layers,X,Plus,FilePlus,Download,ArrowUpRight} from 'lucide-react';
+import WindowResize from './PersistedWindowResize.jsx';
+import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
+import EvidenceStatus from './EvidenceStatus.jsx';
+import {ActionStatusText} from './ActionStatus.js';
+import {TRACK_COLORS} from './SequenceTracks.jsx';
+
+export default function WorkspaceCollectionSidebar({open,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,onNew,onExport}) {
+  return (
+        <aside className={"sidebar " + (open ? "open" : "")}>
+          <WindowResize label="scene collection" resetKey={layout}/>
+          <div className="workspace-picker">
+            <span className="eyebrow">WORKSPACE</span>
+            <select
+              aria-label="Select workspace"
+              value={workspaceId}
+              onFocus={onRefreshList}
+              onChange={onWorkspaceChange}
+            >
+              {!workspaces.some((w) => w.id === workspaceId) && (
+                <option value={workspaceId}>{workspaceName}</option>
+              )}
+              {workspaces.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+            <div className="collection-status">
+              <span className={"status-dot " + (!online ? "offline" : "")} />
+              <ActionStatusText store={actionStatus} identity={statusIdentity} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} syncPaused={syncPaused}/>
+            </div>
+          </div>
+          <div className="panel-header"><h3><Layers size={14} /> Scene collection</h3><button aria-label="Close workspace controls" onClick={onClose}><X size={14} /></button></div>
+          <div className="sidebar-section">
+            <div className="sidebar-heading">
+              <span className="eyebrow">ORGANISM</span>
+            </div>
+            <select
+              aria-label="Select organism"
+              value={assembly}
+              onChange={(e) => onOrganismChange(e.target.value)}
+            >
+              {assembly === "custom" && (
+                <option value="custom">Custom DNA</option>
+              )}
+              {organisms.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name} · {o.assembly}
+                </option>
+              ))}
+            </select>
+            <small>
+              {organisms.find((o) => o.id === assembly)?.scientific ||
+                "User-created sequence"}
+            </small>
+          </div>
+          <ReferenceSequencePicker key={assembly} assembly={assembly} sequences={referenceSequences} disabled={referenceDisabled} onOpen={onReferenceOpen}/>
+          <div className="sidebar-section">
+            <div className="sidebar-heading">
+              <span className="eyebrow">ANNOTATION LAYERS</span>
+              <button aria-label="Add UCSC track" onClick={onBrowseTracks}>
+                <Plus size={15} />
+              </button>
+            </div>
+            {Object.entries(overlays).map(([key, enabled]) => {
+              const track = tracks.find((t) => t.id === key),
+                label =
+                  track?.label ||
+                  {
+                    genes: "Genes & transcripts",
+                    acetylation: "Histone acetylation",
+                    methylation: "Methylation probe locations",
+                    crispr: "CRISPR guide designs",
+                    conservation: "Conservation",
+                  }[key] ||
+                  key;
+              return (
+                <button
+                  key={key}
+                  className="layer-toggle"
+                  aria-pressed={enabled}
+                  onClick={() => onToggleOverlay(key, enabled)}
+                >
+                  <span
+                    className="layer-color"
+                    style={{
+                      background:
+                        TRACK_COLORS[track?.kind || key] || TRACK_COLORS.custom,
+                    }}
+                  />
+                  <span>{label}</span>
+                  <span className={"toggle " + (enabled ? "on" : "")} />
+                </button>
+              );
+            })}
+            <button className="text-button add-track" onClick={onBrowseTracks}>
+              <Plus size={13} /> Add UCSC data track
+            </button>
+            <small>
+              Track availability depends on the assembly and selected interval.
+            </small>
+          </div>
+          <div className="sidebar-bottom">
+            <EvidenceStatus key={evidenceKey} readOnly={evidenceReadOnly} tracks={evidenceTracks} onRetry={onEvidenceRetry} onCancel={onEvidenceCancel} onScale={onScale} onSharedScale={onSharedScale}/>
+            <button onClick={onNew}>
+              <FilePlus size={17} />
+              Create DNA from scratch
+            </button>
+            <button
+              onClick={onExport}
+            >
+              <Download size={17} />
+              Export workspace
+            </button>
+            <div className="source-note">
+              <span className="status-dot" />
+              Reference data provider: UCSC Genome Browser
+              <br />
+              <a
+                href="https://genome.ucsc.edu/goldenPath/help/api.html"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Data & coordinate reference <ArrowUpRight size={11} />
+              </a>
+            </div>
+          </div>
+        </aside>
+  );
+}

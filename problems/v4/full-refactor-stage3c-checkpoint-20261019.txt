@@ -1,0 +1,39 @@
+Stage 3C full collection sidebar and workspace header/notices — source ready
+
+Extracted entire existing collection/reference/evidence aside into controlled
+WorkspaceCollectionSidebar.jsx. Explicit workspace/assembly/status/overlay/track/
+evidence values and callbacks; no App/work object or opaque child-content wrapper.
+Canonical ActionStatusText store/identity/ref stays App-owned. Reference picker
+assembly key and EvidenceStatus workspace/history key remain on actual children.
+Closed aside stays mounted, resize arrangement context and DOM hosts unchanged.
+Workspace switch ordering, reference navigation, overlay dispatch and guarded
+scale callbacks remain App closures; rejected scale promises still propagate.
+
+WorkspaceHeaderNotices.jsx renders original title/breadcrumb/interval/revision
+and conditional error/notice/unresolved-resume sibling hosts via Fragment, with
+no DOM wrapper. App filters unresolved target by workspace, retains rename and
+dismiss callbacks and original formatSpan helper. Historical playback remains
+separate in App; it is not claimed extracted by this header checkpoint.
+
+Two evidence source-wiring tests now follow App callback provision plus actual
+sidebar forwarders/keys rather than removed direct EvidenceStatus JSX. Original
+permission/error assertions retained; canonical EvidenceStatus tests unchanged.
+New4 production-boundary tests inspect real transformed presenter elements,
+scope/keys/callbacks, read-only props, scale rejection, source disclosures, closed
+mounted behavior and title/notice conditions. Not executed by agent; not mounted
+lifecycle/browser evidence. Root review and scheduled focused/full tests/build
+and both-layout workspace/reference/evidence/focus browser coverage remain.
+
+No runtime/test/build/browser or commit by agent. Inspector changes separately
+owned. Stage 3 still incomplete: topbar/search, playback, drawers, viewport/dock,
+history/advanced editor, inspector and remaining dialogs listed in completion
+plan. Stage 4 controllers remain App-owned and source-mapped only.
+
+Root verification: complete presenters/App callback boundary and migrated tests
+read; independent Sol source review found no concrete extraction regression.
+node --test tests/workspace-sidebar-header-boundaries.test.js
+ tests/evidence-scale-permissions.test.js tests/evidence-scale-async-mounted.test.js
+Actual TERMINAL0,11PASS/0fail/skip/cancel,total244.6714ms. Root staged only4
+mechanical App hunks (imports and entire sidebar/header replacement), excluding
+all inspector semantic hunks. Full Node/build/native coverage of this new source
+remains pending. Older frozen28 does not certify these extracted components.

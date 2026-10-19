@@ -25,8 +25,7 @@ import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
-import {ActionStatusText,RecoveryInventory} from './ActionStatus.js';
-import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
+import {RecoveryInventory} from './ActionStatus.js';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import Modal from './WorkspaceModal.jsx';
 import SceneBoundary from './SceneBoundary.jsx';
@@ -86,13 +85,15 @@ import {
   complement,
   reverseComplement,
 } from "../shared/model.js";
-import SequenceTracks, { TRACK_COLORS } from "./SequenceTracks.jsx";
+import SequenceTracks from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import { StudioMenu, StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangement from './LayoutArrangement.jsx';
 import TutorialWindow from './TutorialWindow.jsx';
 import WorkspaceModebar from './WorkspaceModebar.jsx';
+import WorkspaceCollectionSidebar from './WorkspaceCollectionSidebar.jsx';
+import WorkspaceHeaderNotices from './WorkspaceHeaderNotices.jsx';
 import './tutorial.css';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
@@ -124,7 +125,6 @@ import { useEvidenceTracks } from './useEvidenceTracks.js';
 import {useSequenceGC} from './use-sequence-gc.js';
 import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
-import EvidenceStatus from './EvidenceStatus.jsx';
 import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
 import { proposalApplicability } from '../shared/analysis-binding.js';
@@ -1669,207 +1669,21 @@ export default function App() {
             onResults={automaticPublisher.publish} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
         </section>
-        <aside className={"sidebar " + (menuOpen ? "open" : "")}>
-          <WindowResize label="scene collection" resetKey={layout}/>
-          <div className="workspace-picker">
-            <span className="eyebrow">WORKSPACE</span>
-            <select
-              aria-label="Select workspace"
-              value={work.id}
-              onFocus={refreshList}
-              onChange={async (e) => {
-                setHistoryIndex(null);
-                accept(await api("/workspaces/" + e.target.value));
-                setStream(null);
-              }}
-            >
-              {!workspaces.some((w) => w.id === work.id) && (
-                <option value={work.id}>{work.state.name}</option>
-              )}
-              {workspaces.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
-            <div className="collection-status">
-              <span className={"status-dot " + (!online ? "offline" : "")} />
-              <ActionStatusText store={actionStatus} identity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirtyRef={viewDirty} online={online} syncPaused={syncPause.paused}/>
-            </div>
-          </div>
-          <div className="panel-header"><h3><Layers size={14} /> Scene collection</h3><button aria-label="Close workspace controls" onClick={() => setMenuOpen(false)}><X size={14} /></button></div>
-          <div className="sidebar-section">
-            <div className="sidebar-heading">
-              <span className="eyebrow">ORGANISM</span>
-            </div>
-            <select
-              aria-label="Select organism"
-              value={state.genome}
-              onChange={(e) => organismChange(e.target.value)}
-            >
-              {state.genome === "custom" && (
-                <option value="custom">Custom DNA</option>
-              )}
-              {organisms.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name} · {o.assembly}
-                </option>
-              ))}
-            </select>
-            <small>
-              {organisms.find((o) => o.id === state.genome)?.scientific ||
-                "User-created sequence"}
-            </small>
-          </div>
-          <ReferenceSequencePicker key={state.genome} assembly={state.genome}
-            sequences={chromosomeAssembly===state.genome?chromosomes:[]}
-            disabled={historyIndex!==null || state.genome==='custom'}
-            onOpen={async sequence => {try {await navigate({chrom:sequence.name,start:0,end:sequence.size});} catch(error) {fail(error.message);}}}/>
-          <div className="sidebar-section">
-            <div className="sidebar-heading">
-              <span className="eyebrow">ANNOTATION LAYERS</span>
-              <button aria-label="Add UCSC track" onClick={browseTracks}>
-                <Plus size={15} />
-              </button>
-            </div>
-            {Object.entries(state.overlays).map(([key, enabled]) => {
-              const track = state.tracks.find((t) => t.id === key),
-                label =
-                  track?.label ||
-                  {
-                    genes: "Genes & transcripts",
-                    acetylation: "Histone acetylation",
-                    methylation: "Methylation probe locations",
-                    crispr: "CRISPR guide designs",
-                    conservation: "Conservation",
-                  }[key] ||
-                  key;
-              return (
-                <button
-                  key={key}
-                  className="layer-toggle"
-                  aria-pressed={enabled}
-                  onClick={() =>
-                    action("overlay", { key, enabled: !enabled }).catch(
-                      () => {},
-                    )
-                  }
-                >
-                  <span
-                    className="layer-color"
-                    style={{
-                      background:
-                        TRACK_COLORS[track?.kind || key] || TRACK_COLORS.custom,
-                    }}
-                  />
-                  <span>{label}</span>
-                  <span className={"toggle " + (enabled ? "on" : "")} />
-                </button>
-              );
-            })}
-            <button className="text-button add-track" onClick={browseTracks}>
-              <Plus size={13} /> Add UCSC data track
-            </button>
-            <small>
-              Track availability depends on the assembly and selected interval.
-            </small>
-          </div>
-          <div className="sidebar-bottom">
-            <EvidenceStatus key={`${work.id}:${historyIndex??'live'}`} readOnly={viewerProject||historyIndex!==null} tracks={trackData.tracks||[]} onRetry={evidence.retry} onCancel={evidence.cancel} onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}/>
-            <button onClick={() => setModal("new")}>
-              <FilePlus size={17} />
-              Create DNA from scratch
-            </button>
-            <button
-              onClick={exportWorkspaceArchive}
-            >
-              <Download size={17} />
-              Export workspace
-            </button>
-            <div className="source-note">
-              <span className="status-dot" />
-              Reference data provider: UCSC Genome Browser
-              <br />
-              <a
-                href="https://genome.ucsc.edu/goldenPath/help/api.html"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Data & coordinate reference <ArrowUpRight size={11} />
-              </a>
-            </div>
-          </div>
-        </aside>
+        <WorkspaceCollectionSidebar open={menuOpen} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
+          onRefreshList={refreshList} onWorkspaceChange={async (e) => {setHistoryIndex(null);accept(await api("/workspaces/" + e.target.value));setStream(null);}}
+          online={online} actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} syncPaused={syncPause.paused}
+          onClose={()=>setMenuOpen(false)} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
+          referenceSequences={chromosomeAssembly===state.genome?chromosomes:[]} referenceDisabled={historyIndex!==null || state.genome==='custom'}
+          onReferenceOpen={async sequence => {try {await navigate({chrom:sequence.name,start:0,end:sequence.size});} catch(error) {fail(error.message);}}}
+          overlays={state.overlays} tracks={state.tracks} onBrowseTracks={browseTracks} onToggleOverlay={(key,enabled)=>action("overlay",{key,enabled:!enabled}).catch(()=>{})}
+          evidenceKey={`${work.id}:${historyIndex??'live'}`} evidenceReadOnly={viewerProject||historyIndex!==null} evidenceTracks={trackData.tracks||[]} onEvidenceRetry={evidence.retry} onEvidenceCancel={evidence.cancel}
+          onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}
+          onNew={()=>setModal("new")} onExport={exportWorkspaceArchive}/>
         <main className="main">
-          <div className="workspace-top viewport-title">
-            <div>
-              <div className="breadcrumb">
-                {organisms.find((o) => o.id === state.genome)?.name ||
-                  "Custom DNA"}{" "}
-                <ChevronRight size={12} /> {state.genome}{" "}
-                <ChevronRight size={12} /> {state.chrom}
-              </div>
-              <div className="workspace-title">
-                <h1>{state.name}</h1>
-                <button
-                  title="Rename workspace"
-                  onClick={() => {
-                    setNewName(state.name);
-                    setModal("rename");
-                  }}
-                >
-                  <Settings2 size={15} />
-                </button>
-                <span className="chip mint">
-                  {historyIndex !== null ? "REPLAY" : "LIVE WORKSPACE"}
-                </span>
-              </div>
-            </div>
-            <div className="region-summary">
-              <strong>
-                {state.chrom}:
-                {Math.max(
-                  1,
-                  Math.round(shownView.center - shownView.span / 2) + 1,
-                ).toLocaleString()}
-                –
-                {Math.round(
-                  shownView.center + shownView.span / 2,
-                ).toLocaleString()}
-              </strong>
-              <span>
-                {state.source} · {formatSpan(state.sequence.length)} open ·
-                revision {historyIndex ?? work.revision}
-              </span>
-            </div>
-          </div>
-          {error && (
-            <div className="toast error" role="alert">
-              <X size={15} />
-              {error}
-              <button aria-label="Dismiss error" onClick={() => setError("")}>
-                <X size={14} />
-              </button>
-            </div>
-          )}
-          {notice && (
-            <div className="toast notice" role="status">
-              <Check size={15} />
-              {notice}
-              <button aria-label="Dismiss notice" onClick={() => setNotice("")}>
-                <X size={14} />
-              </button>
-            </div>
-          )}
-          {unresolvedResume?.workspaceId===work?.id && (
-            <div className="toast notice resume-notice" role="status" aria-label="Unresolved previous target">
-              <details><summary>Previous target unresolved: {unresolvedResume.reason}</summary>
-                <p>Prior context is retained below. No old coordinates were applied. Draft recovery is separate.</p>
-                <pre style={{maxHeight:200,overflow:'auto',whiteSpace:'pre-wrap'}}>{JSON.stringify(unresolvedResume.priorContext,null,2)}</pre>
-              </details>
-              <button aria-label="Dismiss unresolved previous target" onClick={()=>setUnresolvedResume(null)}><X size={14}/></button>
-            </div>
-          )}
+          <WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal("rename");}}
+            replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
+            error={error} notice={notice} unresolvedResume={unresolvedResume?.workspaceId===work?.id?unresolvedResume:null}
+            onDismissError={()=>setError("")} onDismissNotice={()=>setNotice("")} onDismissResume={()=>setUnresolvedResume(null)}/>
           {historyIndex !== null && (
             <div className="replay-controls" role="region" aria-label="Historical playback">
               <span>Recorded {shownPanel} panel · Revision {historyIndex} of {work.revision}</span>

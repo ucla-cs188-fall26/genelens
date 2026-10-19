@@ -23,7 +23,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: viewer signal scales
 });
 test('shared App wiring gates viewer and replay callbacks independent of layout',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
- const invocation=app.match(/<EvidenceStatus[^\n]+/)[0];
- assert.match(invocation,/readOnly=\{viewerProject\|\|historyIndex!==null\}/);
+ const invocation=app.match(/<WorkspaceCollectionSidebar[\s\S]*?onNew=\{[^\n]+/)[0];
+ assert.match(invocation,/evidenceReadOnly=\{viewerProject\|\|historyIndex!==null\}/);
  assert.equal((invocation.match(/historyIndex===null&&!viewerProject\?/g)||[]).length,2);
+ const sidebar=await readFile(new URL('../src/WorkspaceCollectionSidebar.jsx',import.meta.url),'utf8');
+ assert.match(sidebar,/<EvidenceStatus key=\{evidenceKey\} readOnly=\{evidenceReadOnly\} tracks=\{evidenceTracks\} onRetry=\{onEvidenceRetry\} onCancel=\{onEvidenceCancel\} onScale=\{onScale\} onSharedScale=\{onSharedScale\}/);
 });

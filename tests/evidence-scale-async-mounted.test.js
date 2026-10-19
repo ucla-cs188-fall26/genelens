@@ -48,10 +48,12 @@ test('mounted scale callback retains inputs on rejection, prevents duplicate wor
 
 test('production App returns rejected scale promise instead of swallowing it',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
- const invocation=app.match(/<EvidenceStatus[^\n]+/)[0];
+ const invocation=app.match(/onScale=\{historyIndex===null[^\n]+/)[0];
  assert.doesNotMatch(invocation,/catch\(\(\)=>\{\}\)/);
  assert.match(invocation,/onScale=\{historyIndex===null&&!viewerProject\?/);
- assert.match(invocation,/key=\{`\$\{work\.id\}:\$\{historyIndex\?\?'live'\}`\}/);
+ assert.match(app,/evidenceKey=\{`\$\{work\.id\}:\$\{historyIndex\?\?'live'\}`\}/);
+ const sidebar=await readFile(new URL('../src/WorkspaceCollectionSidebar.jsx',import.meta.url),'utf8');
+ assert.match(sidebar,/<EvidenceStatus key=\{evidenceKey\}/);
 });
 
 test('mounted owner remount isolates late rejection; same-owner callback rerender completes pending request',async()=>{
