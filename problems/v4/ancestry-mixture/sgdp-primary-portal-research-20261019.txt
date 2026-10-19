@@ -1,0 +1,30 @@
+SGDP primary portal research - metadata/rights review, no acquisition authority
+2026-10-19. Remote browser research only; no local scientific process or download.
+
+Primary page actually opened:
+https://reichdata.hms.harvard.edu/pub/datasets/sgdp/
+Unlike the previously inaccessible directory, this page returned readable text.
+Page update history includes2024-10-03, while its headline update says2022.
+
+Source summary (sections A/AB/E/Z, not blanket clearance):
+The portal distinguishes279 publicly released genomes from21 requiring a signed
+letter, and separately describes44 added samples under controlled EGA access.
+It identifies hs37d5 alignment, public ENA accessions PRJEB9586/ERP010710,
+sample metadata and direct BAM pointers. Its2021 phased release is imputed
+against1000Genomes phase3; the older2016 phased release has a documented bug.
+Variant-only per-sample files omit nonvariant sites. Controlled access requires
+specific commitments; public and controlled sources must not be conflated.
+
+Root implications, not claims made by the portal:
+- Do not treat the headline's public wording as clearance for every linked file.
+- Missing variant-only records cannot be treated as observed homozygous reference.
+- Imputation against another cohort requires explicit leakage/dependency review;
+  it does not establish independent donor or independent validation evidence.
+- No new genotype transfer, signed-letter acceptance, collection-specific legal
+  conclusion, eligibility, donor adjudication, fit, seal or ancestry percentage.
+- Current279public labels/278retained anchors and780technical rows are separate
+  inventories. The portal does not resolve that representation discrepancy.
+
+The next source-only projection preserves original records and namespace/line
+provenance; an actual join still needs exact pins and reviewed field-pair scope.
+Existing runtime browser session93926 remains the exclusive local execution lane.

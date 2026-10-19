@@ -84,3 +84,15 @@ Partition8 subsequently18PASS0FAIL1.8min,TERMINALexit0. First8 aggregate
 AUT42 benchmark reported as passing its bounded browser case; this does not
 clear minimum physical GPU/presentation, dense real-provider or human gates.
 Root has not substituted proxy DOM/RAF timings for those original requirements.
+
+Partition9:23PASS0FAIL1.2min,TERMINALexit0. Partition10 reported24PASS0FAIL
+1.5min; its terminal cleanup not yet observed at this receipt. First9 completed
+aggregate187PASS1FAIL; first10 reported211PASS1FAIL. Same93926, no retry.
+
+Successor commits outside frozen run:122d720 selector; c82ec32 recorder+matrix;
+be15c28 sixteen prospective native cases+scope notes; c38e544 pure technical
+sidecar;6c12599 canonical camera callback ownership. All new runtime behavior/
+testfiles require fresh execution. Source review found additional prospective
+native fixture mistakes (range fill, actual history→playback surface handoff,
+legitimate history-panel view POST ordering); corrections underway without
+removing originalID/event/readOnly assertions or changing original capture.
