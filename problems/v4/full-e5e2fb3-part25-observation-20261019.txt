@@ -1,0 +1,22 @@
+Original immutable e5e2fb3 census partition25, 2026-10-19
+Capture D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1
+Same original39009; no retry/restart/frozen input changes.
+
+Report SHA256 0ECBBD4186E1C4FE9168C2943F52DFF2BC17FD8345B0759F12CB36BDDB4733A5
+startTime2026-10-19T12:53:18.874Z duration313552.49700000003ms
+expected20 unexpected2 skipped0 flaky0; original launcher terminal exit1.
+Two failures are working-return/analysis-frame/source-identity cases, both layouts.
+Unlike boot failures, both progressed through first selection/browse/working-frame
+assertions, then timed out120000ms filling Selection first base in SECOND choose
+call at line53. Both contexts lack malformed-session barrier.
+
+Source/retained-context diagnosis reviewed independently: helper always clicked
+the selection toggle; preserved active mode was thereby turned off on second call.
+Current fixture correction ensures pressed=true before filling, with every payload,
+downstream assertion/workload/timeout retained. Two helper cases authored UNRUN;
+no downstream analysis/gene/copy success inferred, no original attempt replaced.
+See transition-selection-toggle-fixture-review-20261019.txt.
+
+Original same launcher advanced partition26 pid23240/cases10/files3, confirmed live.
+Final full integrity/identity/traceCRC/pin/cleanup audit is outstanding. Newer source
+f8379e8 is not certified by older snapshot. Recorded receipt checked separately.

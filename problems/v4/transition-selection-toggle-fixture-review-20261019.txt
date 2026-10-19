@@ -1,0 +1,29 @@
+Original p25 transition selection fixture diagnosis — 2026-10-19
+Source-only. No production edits/runtime/rerun/commits.
+
+Root reports two original failures (both layouts), working-return/analysis-frame,
+second choose(9,10) waiting for Selection first base. Report SHA-256 supplied:
+0ECBBD4186E1C4FE9168C2943F52DFF2BC17FD8345B0759F12CB36BDDB4733A5.
+Subsequently independently read exact partition25/report.json transition suite
+and both retained error-context.md files under the supplied attempt1 directories.
+Both report actual timeout at choose's fill, invoked from the second choose(9,10)
+line 53. Both page snapshots show generic Select DNA, not Selecting DNA. Original
+120000ms timeout is retained; original reports/artifacts were not modified.
+
+Independent source evidence: e2e/v4-transition-intents.spec.js choose helper
+unconditionally clicked Select DNA in 3D on every invocation. StudioChrome.jsx
+select shelf entry explicitly invokes onMode(mode==='select'?'orbit':'select')
+and sets aria-pressed from mode==='select'. Working return preserves mode. Thus
+second invocation toggles selection off before filling its conditionally rendered
+inputs, matching reported generic Select DNA rather than Selecting DNA context.
+This is a fixture precondition defect, not evidence selection failed to persist.
+
+Minimal correction: inspect actual pressed attribute, click only if not already
+true, assert true before accessing fields. All existing selection payload checks,
+original timing thresholds, both layouts, and downstream analysis/source identity
+and copy assertions retained unchanged. No production behavior relaxed.
+
+Two authored UNRUN Node helper-contract cases execute the actual extracted native
+helper with a faithful toggling button, initially enabled and disabled. Zero new
+native cases (same original two native cases repaired). Original failures remain
+recorded; no test execution or successful runtime claim here.

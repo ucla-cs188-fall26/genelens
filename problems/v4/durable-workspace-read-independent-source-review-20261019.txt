@@ -34,6 +34,15 @@ harness-only bounds and finally release/await cleanup, preserving all assertions
 resource limits, fault scenarios and product acceptance thresholds. Owner will
 report corrected source freeze separately. This is not a production latency bug.
 
+Final follow-up: independently read owner's corrected 14-case source. Every case
+now has finite20s Node bound; held entry barriers have finite10s harness bound and
+race actual request rejection/early completion; all seven held cases release and
+settle cleanup in finally. Fixture tracks writer/load/auth tasks and refuses temp
+removal with active/queued resource ownership. Intentional uncertain-close test
+requires explicit real-close evidence before allowing its retained failed slot.
+Original production budgets/assertions unchanged. Harness concern addressed at
+SOURCE level; no tests executed and no new production blocker identified.
+
 Explicit open gates, not resolved by source inspection:
 14 new cases and existing writer/auth/ACK/conflict suites remain UNRUN here.
 Startup transient bytes/live parse/index allocations, large scientific archive
