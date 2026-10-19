@@ -53,7 +53,7 @@ const GOAL_STEPS={
 export function tutorialSteps(value) {
   const profile=normalizeTutorialProfile(value);
   const steps=[];
-  if(profile.level==='beginner')steps.push({id:'orientation',title:'Start with the 3D workspace',body:'Drag empty space to rotate, scroll to zoom, and use the labeled Studio / Immersive switch to change presentation. Workspace controls opens sources; Toggle sequence dock opens the conventional sequence surface. All advanced tools remain available.'});
+  if(profile.level==='beginner')steps.push({id:'orientation',title:'Start with the 3D workspace',body:'Choose Orbit molecule before dragging empty space to rotate. Scroll to zoom, and use the labeled Studio / Immersive switch to change presentation. Workspace controls opens sources; Toggle sequence dock opens the conventional sequence surface. All advanced tools remain available.'});
   for(const goal of profile.goals)GOAL_STEPS[goal].forEach(([title,body],index)=>steps.push({id:`${goal}-${index}`,goal,title,body}));
   if(profile.level!=='beginner')steps.push({id:'continuity',title:profile.level==='advanced'?'Verify scope and reproducibility':'Keep context while you work',body:'Both layouts share one working construct, selection and history. Inspect source revisions, result freshness and coverage beside each task. Layout changes are presentation actions; proposals require deliberate application.'});
   return steps;

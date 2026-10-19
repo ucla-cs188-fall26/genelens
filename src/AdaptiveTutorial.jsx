@@ -28,7 +28,7 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
       <fieldset disabled={pending}><legend>Your experience</legend>{TUTORIAL_LEVELS.map(level=><label key={level}><input type="radio" name="tutorial-level" checked={profile.level===level} onChange={()=>change({level})}/>{level[0].toUpperCase()+level.slice(1)}</label>)}</fieldset>
       <fieldset disabled={pending}><legend>What are you trying to accomplish?</legend>{TUTORIAL_GOALS.map(goal=><label key={goal.id}><input type="checkbox" checked={profile.goals.includes(goal.id)} onChange={event=>change({goals:event.target.checked?[...profile.goals,goal.id]:profile.goals.filter(id=>id!==goal.id)})}/>{goal.label}</label>)}</fieldset>
       <label>Workspace layout <select disabled={pending} value={profile.layout} onChange={event=>change({layout:event.target.value})}><option value="keep">Keep current layout ({currentLayout==='studio'?'Studio':'Immersive'})</option><option value="studio">Studio</option><option value="immersive">Immersive</option></select></label>
-      <p>These choices are remembered for your account on this device when browser storage is available.</p>
+      <p>Apply setup and start guide, Read guide without applying setup, or Skip tutorial saves your choices for your account on this device when browser storage is available. Choice edits and Reset tutorial choices are temporary until one of those actions; closing alone does not save them.</p>
       <button disabled={pending||!profile.goals.length} onClick={()=>setPhase('preview')}>Preview setup</button>
     </>}
     {phase==='preview'&&<>

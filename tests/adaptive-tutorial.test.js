@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TUTORIAL_GOALS,normalizeTutorialProfile,tutorialSetup,tutorialSteps,tutorialStorageKey,readTutorialProfile,saveTutorialProfile,mayOfferTutorial} from '../shared/adaptive-tutorial.js';
 import {assertLocalPresentationIdle} from '../src/use-layout-preferences.js';
+import {readFile} from 'node:fs/promises';
 
 test('tutorial profile rejects unknown goals and scientific fields and preserves explicit layouts',()=>{
   const profile=normalizeTutorialProfile({level:'advanced',goals:['edit','bogus','edit','variants'],layout:'studio',sample:'invented',tracks:['x'],sequence:'AAA'});
@@ -42,4 +43,14 @@ test('whole local setup is rejected before mutation during pointers, composition
     assert.equal(applied,false);
   }
   assert.doesNotThrow(()=>assertLocalPresentationIdle());
+});
+test('beginner orientation names the explicit orbit control without automatically selecting a tool',()=>{
+  const orientation=tutorialSteps({level:'beginner',goals:['annotate']}).find(step=>step.id==='orientation');
+  assert.match(orientation.body,/Choose Orbit molecule before dragging empty space to rotate/);
+  assert.equal('interactionMode'in tutorialSetup({level:'beginner',goals:['annotate']}),false);
+});
+test('configuration explains the existing save actions and temporary reset/choice edits',async()=>{
+  const source=await readFile(new URL('../src/AdaptiveTutorial.jsx',import.meta.url),'utf8');
+  assert.match(source,/Apply setup and start guide, Read guide without applying setup, or Skip tutorial saves your choices/);
+  assert.match(source,/Choice edits and Reset tutorial choices are temporary until one of those actions; closing alone does not save them/);
 });

@@ -16,3 +16,10 @@ source binding, same-event freshness or draft retention was changed.
 
 A new matching production build and focused original tutorial cases are required
 after the current census/audit resource hold ends. No old asset reuse claim.
+
+Follow-up root review: beginner camera instructions now explicitly require
+choosing Orbit molecule without changing the user's active tool automatically.
+Configuration explains existing preference save points and temporary reset edits.
+Reviewed both copy deltas and two added source/contract assertions. Combined
+node --test tests/adaptive-tutorial.test.js tests/genomic-keyboard-ownership.test.js
+root run:11PASS/0FAIL,149.3127ms. These copy/source tests are not browser proof.
