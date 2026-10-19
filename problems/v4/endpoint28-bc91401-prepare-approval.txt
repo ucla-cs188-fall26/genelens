@@ -1,0 +1,37 @@
+Prospective root approval: ONE successor preparation only, no browser GO
+
+Root read complete final launcher, pure validation script and new native cases;
+23pure profile checks PASS. Independent Sol source review found no new blocker.
+Final launcher rawSHA256 dc0ee74347b306ddc0e27ee976e56601b471cbc7d3ab6db9ef782902b2da4ae0.
+
+Source bc914012299fa5a5ab45937fbf23df5ef8e56070. Production/unit/config/package
+closure identical to full1248NodePASS3e3023d (git diff exit0); only browser/docs/
+verification scripts changed. This is source equivalence, not a newly executed
+full Node run at bc91401. Separate actual build83971 TERMINAL0,2404modules,9.50s;
+complete log D captures/bc91401-build.txt. Build uses its actual commit identity,
+so compiled filenames changed even with identical production source inputs.
+
+Actual entry assets/rawSHA256:
+index-CqJF3H5E.js 5d4ae66600c5b108b6b6d1733bd56388dc33137aed38c5d74cac938bc11615d9
+GenomeScene-DSFlLAX0.js 6f7db592de60e791ac1df80e9c39170147f4dbaad8a60a422be9fc43eb2d22dd
+import-worker-CXdI3Ih_.js baaf18c0eed7327d2518e7f0dde7ec48ee2801661f761afdb30810fb7ea1a41a
+An initial attempted read of old3e build filenames found those two files absent;
+no fallback old asset was accepted. Above pins come from actual new build paths.
+
+Approve after this document commit:
+& problems/v4/run-focused-regressions-frozen.ps1
+ -RuntimeCommit bc914012299fa5a5ab45937fbf23df5ef8e56070
+ -IndexAsset index-CqJF3H5E.js -SceneAsset GenomeScene-DSFlLAX0.js
+ -ImportWorkerAsset import-worker-CXdI3Ih_.js
+ -CaptureName focused-CqJF3H5E-bc91401-v1 -SelectionProfile endpoint28-v1
+ -PrepareOnly
+
+Exact fresh capture leaf absent on root check; runtime/test diff vs bc91401 empty.
+Expected actual full544/130 and selected28/eight files, all unique membership
+and per-file counts must be established by discovery, not assumed from source.
+EVERY committed source path and compiled path bound to immutable inventories.
+All original ACK/SwiftShader/all8OFF/retries0/traceON/viewport3114/deadlines stay.
+No old evidence overwrite or automatic retry. No competing runtime/data/build.
+After actual terminal preparation root must inspect manifests/plan/pins/cleanup
+and explicitly authorize a separate Prepared GO. Production remains held until
+actual LAUNCH, then source-only refactor/inspector implementation may proceed.
