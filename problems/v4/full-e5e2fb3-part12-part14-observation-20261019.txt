@@ -1,0 +1,19 @@
+Original frozen e5e2fb3 census partitions12-14, 2026-10-19
+
+Direct original report stats (no retries):
+12 expected0/unexpected4/skipped0/flaky0,duration87046.632ms.
+13 expected30/unexpected0/skipped0/flaky0,duration55355.701ms.
+14 expected8/unexpected0/skipped0/flaky0,duration16990.908000000003ms.
+
+All4 partition12 gesture-cancellation failure error-context.md artifacts contain
+exact boot alert "The browser session response is unavailable or malformed."
+The intended IME/composition/capture assertions were not reached in those cases.
+Passing partitions13/14 apply only to frozen e5e2fb3; later hooks/renderer/auth/
+custom-highlight source changes are not certified by these older results.
+
+Original exec39009 observed partition12 TERMINAL exit1, partition14 TERMINAL
+exit0 and partition15 LAUNCHED pid30624,cases42/files1, then live samples.
+The returned output chunk was truncated across partition13 launcher details;
+its report provides result counts but is not standalone cleanup/process proof.
+Do not infer final full-census integrity/trace/source-pin acceptance. Preserve
+original reports/traces/failures; no exclusions or deadline/assertion changes.
