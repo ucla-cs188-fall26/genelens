@@ -166,3 +166,15 @@ explicit integration coverage/serial commands after original lane terminal,
 followed by full Node/build/fresh successor native pins. Not executed.
 Keeper additive DRAFT spec revision17 source-reviewed; it preserves governing
 v4 and all external gates rather than claiming source-level acceptance.
+
+Partition18 now reports24PASS0FAIL1.9min; terminal cleanup not yet observed.
+Reported first18 total406PASS0FAIL, confirmed terminal first17 only at this point.
+Root source-read independent-sketch-inline-integration-review-20261019.txt and
+the four newly authored native edge-note cases (both layouts390x640/760x520),
+all successor tests UNRUN. Subsequent keeper review found individual edge bounds
+alone do not prevent later bottom recovery sibling from intercepting note Save.
+Approved single-scroll composition: note controls and status/recovery inside one
+bounded note editor when note exists, bottom recovery card only otherwise.
+Canonical normalized note position/viewport anchor remain unchanged.
+Existing modal Resume/Retry callbacks also require event-time verified session,
+current live editable owner and non-active retry state; no new controller/sender.

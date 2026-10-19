@@ -1,0 +1,102 @@
+Independent sketch/Inline integration and refactor assessment
+Date: 2026-10-19
+Scope: source review only. No tests, build, browser, server, network or commits.
+Current full browser census observes the earlier immutable 0ed5121 snapshot,
+not these dirty preparation/Inline changes. All new regression cases UNRUN.
+
+Reviewed source
+- src/InlineSequenceEditor.jsx annotation token, label persistence, annotate,
+  completion reconciliation and unknown-record controls.
+- src/use-sketch-preparation.js captured ownership and canonical field reads.
+- src/sketch-preparation-recovery.js claim/ACK/failure/reconcile/retention.
+- shared/sketch-preparation-draft.js validation, digest and proof matching.
+- shared/never-issued-operation.js private ticket and phase state.
+- src/prepared-annotation-submit.js and App's four producer callbacks.
+- src/workspace-transport.js queue, journal, request and error ordering.
+
+Findings resolved in the current authored source
+1. A latest-ref isCurrent callback could lend a retired adapter the new render's
+   authority during synchronous persistence reentrancy. The hook now captures
+   isCurrent with an explicit ownershipToken; Inline passes annotationToken.
+2. Viewport save request captured note rather than draftOverride, weakening
+   pending identity for a stroke. It now captures the actual submitted draft.
+3. Any tiny sampled movement could create a durable stroke before a browser-valid
+   double-click. Initial 4 CSS pixel drag slop now separates ordinary click jitter
+   from deliberate drawing; cancellation still retains original preparation.
+4. Disabled numeric points could not be keyboard-copied in replay/viewer context.
+   The field is readonly, its callback refuses mutation, and Create stays disabled.
+5. New callback guard test originally omitted its action dependency. Root caught
+   this source-fixture defect; the explicit action binding is now present.
+
+Current source invariants (not runtime certification)
+- InlineSequenceEditor annotationParts and annotationCurrent fence retained
+  callbacks across actor/workspace/source/range/strand/color/permission ABA;
+  labelRenderIntent independently fences changed text in the same source.
+- annotate checks saved DNA readiness before constructing a persisted claim.
+  A matching draft/generation is blocked by canonical functional claim, including
+  across two mounted surfaces. The callback does not recompute a retry revision.
+- Issued claims contain identifiers/digest/status only. The existing recovery
+  journal remains the sole request-payload and original-ID retry authority.
+- Generic API rejection cannot unlock a new ID. Only an opaque locally minted
+  ticket, still fresh and exact, plus a successful canonical journal inspection
+  can certify a never-issued failure. Journal-attempt/dispatch invalidate proof.
+- Late exact ACK can reconcile the original owner field even after presentation
+  retirement; clearing newer text/draft requires the same draftId/generation.
+  Inline separately owns transient label/message updates, not just storage ACK.
+- Unknown input stays untouched. Inline exposes bounded readonly raw preview and
+  explicit discard; discard does not cancel or remove submitted journal entries.
+- Old captured stroke cleanup can flush only its exact seeded unissued draft;
+  it cannot rebind to a new source or overwrite a newer field/claim.
+
+Important durable-intent boundary
+The pre-invocation App guard and queued transport have different duties. Old
+retained callbacks cannot begin a new action against a new working document.
+Once deliberately invoked, durable intent is not canceled merely by entering
+replay or moving the camera. The server annotation branch rejects project
+annotations at an old revision after edit/batch/load/restore; it does NOT map
+their points through edits. Reference anchors retain their existing exemption.
+409 leaves the original journal request for explicit recovery/review. Freeform
+viewport ink retains its original viewport anchor. Do not replace this with a
+blanket dequeue source/history cancellation or claim automatic coordinate mapping.
+
+Additional reviewed UI blockers and source repairs
+- Keeper demonstrated edge-note editor clipping: percentage left/top plus fixed
+  width/padding exceeded a narrow scene and overflow:hidden hid Save. Root
+  approved bounded border-box positioning, max-height and internal scrolling.
+  Overlay now clamps presentation only; stored normalized position/anchor remain
+  immutable. Added mounted style+payload case and four authored native cases
+  (both layouts at390x640 and760x520) with actual hit ownership/scene bounds,
+  real custom workspace APIs, original anchor and exactly-one note assertions.
+- Keeper demonstrated that Review original links opened a modal which excluded
+  queued or both-missing metadata claims. Refactor agent owns the existing-modal
+  inventory correction. App now supplies canonical events/current-owned retry
+  status and guarded Resume/Retry callbacks to EXISTING controllers only. This
+  is a discoverability repair, not a new request/retry owner.
+
+Independent result
+No additional source blocker found in the final reviewed Inline/shared seams
+beyond the independently identified UI issues recorded above.
+This is not evidence that the authored mounted/coupled tests pass, that browser
+pointer hit targets are unobstructed, or that storage/performance is acceptable.
+Root must run the integrated tests and native workflows before acceptance.
+
+Full-refactor assessment
+Prefer finishing the bounded architectural refactor, not a replacement rewrite:
+  payload construction -> captured command authority -> canonical transport
+  -> original request journal -> exact ACK evidence -> field reconciliation.
+Keep these owners single and explicit. The existing field store is the draft
+owner; the adapter must not become a second retry queue or request ledger.
+Presenters may be extracted mechanically, while mutation lifetime logic belongs
+in small command factories/hooks with actual caller coverage.
+
+Remaining gates / useful next work
+- Execute the authored schema/adapter/private proof/Inline/component/queue tests
+  together, then full Node/build, preserving original failures if found.
+- Native test storage denial, lost ACK, remount, both simultaneous surfaces,
+  ordinary click/double-click, source retirement and original recovery route.
+- Verify keyboard/focus/copy/status discovery in both layouts; no source review
+  proves physical pointer layering or actual browser caret continuity.
+- Keep representative local-storage size and full-ACK allocation/performance
+  gates open. Bounded schema output is not a measured latency claim.
+- Do not label the complete product refactor or AUT24 browser acceptance complete
+  merely because these source seams are consolidated.
