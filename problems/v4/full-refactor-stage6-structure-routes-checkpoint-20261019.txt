@@ -1,0 +1,31 @@
+Stage6 structure/AlphaFold route family extraction — SOURCE ONLY
+
+New server/structure-routes.js installs the exact fourteen contiguous original
+database/coordinates/evidence/correspondence/AF3-job/protein-search routes in
+the original order. server/index.js calls installer at the same location after
+computation-policy registration, before research artifacts. All original
+middleware identity/order, response status/defaults, validation, computation
+authorization/provider envelopes, polling reconciliation and scoped persistence
+remain unchanged. Cancellation keeps submitter-or-owner gates. Errors continue
+through original Express handling; no new catch/parser/auth/save lifecycle.
+
+Explicit services are injected; getDatabase:()=>db preserves LIVE database
+reads for serverwide protein search capacity. Original terminal-status counting
+is deliberately unchanged, including cancelled jobs counting toward that cap.
+No policy/service duplication, resources created or import-time registrations.
+Root auth extraction/imports and all other index code preserved.
+
+New tests/structure-routes-boundary.test.js seven authored actual installed
+handler cases: exact route/middleware order; lookup/list/default/structure
+persistence; computation envelope/execute/persist arguments; poll reconciliation
+and errors; cancellation gates/order; live serverwide capacity; index ordering.
+No tests/build/runtime/network/commits executed; frozen census remains untouched.
+
+Suggested root focused verification when lane permits:
+node --test tests/structure-routes-boundary.test.js tests/auth-routes-boundary.test.js
+Then full Node/build and appropriate scientific/native browser acceptance.
+
+Full refactor remains incomplete: remaining Stage3 scene/dock/lens; Stage4
+canonical controller families; Stage5 molecular/chromosome/assembly resources;
+Stage6 remaining workspace/event/recovery/research/training routes and server
+middleware/WebSocket/lifecycle; Stage7 migration/compatibility/full acceptance.

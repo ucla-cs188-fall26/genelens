@@ -2,6 +2,8 @@ import express from "express";
 import {apiNotFound} from './api-not-found.js';
 import {installGenomeReferenceRoutes} from './genome-reference-routes.js';
 import {installDesignToolRoutes} from './design-tool-routes.js';
+import {installAuthRoutes} from './auth-routes.js';
+import {installStructureRoutes} from './structure-routes.js';
 import {optimizationExecutionContext} from '../shared/optimization-source.js';
 import './runtime-lineage.js';
 import {executeSolver} from './local-solver-execution.js';
@@ -234,73 +236,7 @@ function data(w) {
   };
 }
 app.get("/api/health", (req, res) => res.json({ status: "ok", cache: stats }));
-app.get("/api/auth/me", (req, res) => {
-  const s = session(req);
-  res.json({ user: s ? publicUser(s.user) : null });
-});
-app.post("/api/auth/guest", limited, async (req, res) => {
-  let s = session(req);
-  if (s) return res.json({ user: publicUser(s.user) });
-  const u = createUser("Researcher " + (Object.keys(db.users).length + 1));
-  await issueSession(res, u);
-  res.json({ user: publicUser(u) });
-});
-app.post("/api/auth/register", limited, async (req, res) => {
-  const { email, password, name } = req.body;
-  if (
-    typeof email !== "string" ||
-    !/^\S+@\S+\.\S+$/.test(email) ||
-    email.length > 254 ||
-    typeof password !== "string" ||
-    password.length < 10 ||
-    password.length > 100 ||
-    typeof name !== "string" ||
-    !name.trim() ||
-    name.length > 60
-  )
-    return res.status(400).json({
-      error: "Use a valid email, name, and a password of 10–100 characters.",
-    });
-  const normalized = email.toLowerCase();
-  if (Object.values(db.users).some((u) => u.email === normalized))
-    return res
-      .status(409)
-      .json({ error: "An account with this email already exists." });
-  const s = session(req),
-    u = s?.user.guest ? s.user : createUser(name, false);
-  u.name = name;
-  u.guest = false;
-  u.email = normalized;
-  u.passwordHash = await bcrypt.hash(password, 12);
-  await issueSession(res, u);
-  res.json({ user: publicUser(u) });
-});
-app.post("/api/auth/login", limited, async (req, res) => {
-  const { email, password } = req.body;
-  const u = Object.values(db.users).find(
-    (u) => u.email === String(email).toLowerCase(),
-  );
-  if (
-    typeof password !== "string" ||
-    password.length > 100 ||
-    !u ||
-    !(await bcrypt.compare(password, u.passwordHash || ""))
-  )
-    return res.status(401).json({ error: "Email or password is incorrect." });
-  await issueSession(res, u);
-  res.json({ user: publicUser(u) });
-});
-app.post("/api/auth/logout", async (req, res) => {
-  const s = session(req);
-  if (s) {
-    delete db.sessions[s.token];
-    for (const peer of peers.values())
-      if (peer.token === s.token) peer.socket.close(4001, "Signed out");
-    await save({ auth: true });
-  }
-  res.clearCookie("biolens", { path: "/" });
-  res.json({ ok: true });
-});
+installAuthRoutes(app,{limited,session,publicUser,createUser,issueSession,getDatabase:()=>db,bcrypt,peers,save});
 app.get("/api/workspaces", authorize, (req, res) =>
   res.json(
     Object.values(db.workspaces)
@@ -613,52 +549,7 @@ const automaticPolicyService=createAutomaticPolicyService({getUser:id=>db.users[
   await recordModelEvent(w,user,'training',{...created,status:'loading'});return {...created,status:'loading'};
 }});
 installComputationPolicyRoutes(app, { authorize, workspace, persist: id => save({workspaceIds:[id]}),createAutomatic:(w,userId,body)=>automaticPolicyService.arm(w,userId,body) });
-app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConfig()));
-app.get("/api/alphafold/database/:accession", authorize, limited, async (req, res) =>
-  res.json(await lookupAlphaFold(req.params.accession)),
-);
-app.get('/api/alphafold/database/:accession/structure',authorize,limited,async(req,res)=>res.json(await lookupAlphaFoldCoordinates(req.params.accession,req.query.entryId)));
-app.get('/api/workspaces/:id/structure-evidence',authorize,(req,res)=>res.json(workspace(req).structureEvidence||[]));
-app.get('/api/workspaces/:id/structure-correspondences',authorize,(req,res)=>res.json(workspace(req).structureCorrespondences||[]));
-app.post('/api/workspaces/:id/structure-correspondences',authorize,limited,async(req,res)=>{const w=workspace(req);res.json(await recordStructureCorrespondence(w,req.body,()=>save({workspaceIds:[w.id]})));});
-app.post('/api/workspaces/:id/structure-evidence',authorize,limited,async(req,res)=>{
-  const w=workspace(req);res.json(await retrieveStructureEvidence(w,req.body,()=>save({workspaceIds:[w.id]})));
-});
-app.get("/api/workspaces/:id/alphafold/jobs", authorize, (req, res) =>
-  res.json(workspace(req).alphafoldJobs || []),
-);
-app.post("/api/workspaces/:id/alphafold/jobs", authorize, limited, async (req, res) => {
-  const w = workspace(req), persist = () => save({workspaceIds:[w.id]});
-  res.status(202).json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'alphafold3',provider:'configured-af3',input:{input:req.body.input,providerIdentity:alphaFoldConfig().providerIdentity},authorization:req.body.computation,persist,
-    execute:()=>submitAlphaFoldJob(w,req.body,req.auth.userId,persist)}));
-});
-app.get("/api/workspaces/:id/alphafold/jobs/:jobId", authorize, limited, async (req, res) => {
-  const w=workspace(req), job=await pollAlphaFoldJob(w,req.params.jobId,()=>save({workspaceIds:[w.id]}));
-  if(reconcileComputationJob(w,job)) await save({workspaceIds:[w.id]}); res.json(job);
-});
-app.post('/api/workspaces/:id/alphafold/jobs/:jobId/cancel',authorize,limited,async(req,res)=>{
-  const w=workspace(req),job=w.alphafoldJobs?.find(item=>item.id===req.params.jobId);
-  if(!job)return res.status(404).json({error:'AlphaFold job not found.'});
-  if(job.userId!==req.auth.userId&&w.owner!==req.auth.userId)return res.status(403).json({error:'Only the submitter or workspace owner can cancel this job.'});
-  const persist=async()=>{reconcileComputationJob(w,job);await save({workspaceIds:[w.id]});};
-  res.json(await cancelAlphaFoldJob(w,job.id,persist));
-});
-app.get("/api/workspaces/:id/alphafold/similarity", authorize, (req, res) =>
-  res.json(workspace(req).proteinSearchJobs || []),
-);
-app.post("/api/workspaces/:id/alphafold/similarity", authorize, limited, async (req, res) => {
-  const w = workspace(req);
-  const activeCount = Object.values(db.workspaces).reduce((count, item) =>
-    count + (item.proteinSearchJobs || []).filter(job => !["completed", "failed"].includes(job.status)).length, 0);
-  if (activeCount >= 30) return res.status(429).json({ error: "Thirty protein searches are already active on this server. Wait for existing jobs to finish." });
-  const persist=()=>save({workspaceIds:[w.id]});
-  res.status(202).json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'protein-similarity',provider:'embl-ebi-blastp',input:{sequence:req.body.sequence,email:req.body.email},authorization:req.body.computation,persist,
-    execute:()=>submitProteinSearch(w,req.body,req.auth.userId,persist)}));
-});
-app.get("/api/workspaces/:id/alphafold/similarity/:jobId", authorize, limited, async (req, res) => {
-  const w=workspace(req), job=await pollProteinSearch(w,req.params.jobId,()=>save({workspaceIds:[w.id]}));
-  if(reconcileComputationJob(w,job)) await save({workspaceIds:[w.id]}); res.json(job);
-});
+installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAlphaFold,lookupAlphaFoldCoordinates,recordStructureCorrespondence,retrieveStructureEvidence,dispatchComputation,submitAlphaFoldJob,pollAlphaFoldJob,reconcileComputationJob,save,cancelAlphaFoldJob,submitProteinSearch,pollProteinSearch,getDatabase:()=>db});
 app.get("/api/research/artifacts", authorize, async (req, res) =>
   res.json(await researchArtifacts()),
 );

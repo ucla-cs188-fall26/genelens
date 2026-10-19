@@ -1,0 +1,27 @@
+Stage 6 auth route extraction — source checkpoint, 2026-10-19
+
+Moved the five contiguous auth endpoints into server/auth-routes.js. Bootstrap
+still owns sessions, cookies, user creation, persistence and websocket peers.
+Registration remains after health and before authorized workspace routes.
+The injected getDatabase thunk preserves the store's live database binding.
+Middleware identity/order, response bodies, limits, bcrypt cost, guest reuse,
+logout token/peer scope and persist-before-cookie-clear ordering are unchanged.
+
+Auth boundary coverage authored: nine Node cases using installed handlers,
+including persistence rejection, live database replacement and middleware order.
+Fixture failure injection uses a mutable error captured by the original save
+function, rather than replacing a dependency after installer destructuring.
+Existing real HTTP cookie/controller tests have not been changed.
+
+Separately justified bug repair after faithful extraction: password hashing now
+precedes guest mutation/new-user creation. Hash rejection leaves the original
+guest and database unchanged. Email uniqueness is rechecked after asynchronous
+hashing before account mutation, so a competing registration cannot bypass the
+initial check. Two additional actual-handler tests cover these failure windows.
+This deliberately changes failure behavior; it is not described as extraction
+equivalence. Session issuance/persistence rollback is NOT claimed solved.
+
+Source-only: these edits and tests have NOT been executed or built. The immutable
+e5e2fb3 full browser census continues separately; no capture or retry changed.
+Independent review and subsequent Node/build/native verification remain required.
+This slice does not constitute completion of the full refactor or v4 goal.

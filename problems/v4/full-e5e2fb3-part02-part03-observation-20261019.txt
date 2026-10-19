@@ -1,0 +1,19 @@
+Original frozen e5e2fb3 census observations, 2026-10-19
+
+Authoritative report files read directly under:
+D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1/
+
+partition02/report.json: expected9, unexpected12, skipped0, flaky0;
+duration294668.608ms. Launcher observed TERMINAL exit1 and continued without retry.
+First chromosome popup case fails waiting for Reference chromosome atlas text;
+this is an initialization barrier, not proof of chromosome picking geometry.
+
+partition03/report.json: expected15, unexpected5, skipped0, flaky0;
+duration286741.639ms. Browser output identifies five replay.spec.js failures.
+Report availability is not itself launcher cleanup/terminal proof; session39009
+remains the authoritative process handle and must continue to be polled.
+
+The frozen capture predates source-only auth mock contract/session corrections.
+No report/capture edits, retries, exclusions, timeout increases or production
+auth validation weakening were performed. Current source-only changes cannot
+be credited as verified fixes for these failures. Full census still incomplete.
