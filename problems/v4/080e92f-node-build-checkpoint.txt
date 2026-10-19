@@ -1,0 +1,36 @@
+Root verification and preparation-only approval - 2026-10-19
+
+Source080e92f050bb9e1604f5f97888bab90e8738c6d5 includes Stage3D topbar,
+canonical inspector, filtered editor retention and shared modal focus repair.
+Earlier0b11b53 fullsuite session67832 TERMINAL1:1291PASS/1FAIL29775.6374ms,
+existing presentation data-URL test unresolved newrelative hook import. Retained:
+D:/BioLens-Verification-Archive/captures/modal-current-node-test.txt
+Presentation tests migrated to actual React hook-bearing component mounting,
+all four original tests/assertions retained. No production repair for this test
+context problem. Focus lifecycle is separately tested, not claimed from JSX refs.
+
+Full npm test session33659 TERMINAL0:1295PASS,0fail/skip/cancel,
+1287 top-level plus8nested,30328.37ms. Original public23770-marker case included.
+D:/BioLens-Verification-Archive/captures/modal-presentation-node-test-v2.txt
+Separate build session20615 TERMINAL0:2417modules,9.61s.
+D:/BioLens-Verification-Archive/captures/080e92f-build.txt
+index-RvlwdBPp.js SHA256
+2fed20a5a21b9ba71456c59993adb59ea727c984903d53a423482f85c9d0113e
+GenomeScene-Cls89pIh.js SHA256
+ed0060769021a90b20f41eb225e73ed4474b1d6fd0fefd0443ed7c364fcd50cb
+import-worker-CXdI3Ih_.js SHA256
+baaf18c0eed7327d2518e7f0dde7ec48ee2801661f761afdb30810fb7ea1a41a
+Tracked source/test/config closure diff against080e92f zero after terminalbuild.
+No untracked runtime/test source. Four user PNG changes preserved, unstaged.
+
+Actual metadata-only discovery session26189 TERMINAL0:550tests/133files.
+No browser/server launched by --list. Pure profile checks previously38PASS.
+Root approves PREPARE ONLY ui34-v1 using above exact assets/runtime and new
+capture focused-RvlwdBPp-080e92f-ui34-v1. All old original28 + inspector2 +
+filtered-editor2 +modal2 remain wholefile scope, retries0/unchangeddeadlines.
+The immutable prepared plan/source/dist/discovery must be independently reviewed
+and its actual SHA recorded BEFORE separate browser GO. No GO in this approval.
+Functional renderer remains SwiftShader, not nativeGPU performance acceptance.
+
+All prior failed attempts remain evidence. Full current550 browser census,
+performance/scientific/user-pilot and remaining fullrefactor gates remain open.
