@@ -1,0 +1,45 @@
+Backend durability acceptance expansion — authored source, UNRUN
+
+Authority: root requested expanded backend acceptance coverage after committed
+4874170. Existing focused69 files and production left unchanged. This is authored
+implementation-owner review/tests, NOT an independent review of my own code.
+
+New tests/workspace-durable-fault-http.test.js — four cases
+Actual loopback Express HTTP, ws handshake and canonical temporary persistence.
+Three apply-reviewed cases inject actual writer writeFile/sync/rename failures.
+Assert original500 failure, live two-event tentative edit, zero broadcasts, old
+committed GET/error/sync conflict=open/state/revision, actual disk reload old.
+Release failure, retry EXACT request, retain original edit/resolution IDs and
+receipt, persist once, restart matches edit and receipt. No fake save success.
+Fourth case actual A/B batch: A rename succeeds/B rename fails; HTTP/list and
+real reload expose A-new/B-old, later empty save retries retained scopes and
+committed B advances. Harness deadlines finite; writer/client/socket/read cleanup
+must finish before validated per-test temporary directory deletion.
+
+New tests/workspace-socket-handoff.test.js — four cases
+Actual installed production socket/service functions, deterministic EventEmitter
+raw transport and deferred ws callback leaves. Auth/token, descriptor or membership
+change AFTER observation/handleUpgrade invocation but BEFORE callback cannot
+register peers/send sync/install accepted listeners. Raw error DURING cold await
+aborts/destroys raw socket, prevents upgrade and cleans temporary listeners.
+These four are deterministic adapter tests, NOT native-network timing proof.
+
+Eight new cases UNRUN. No test/build/server/browser/network/scientific execution,
+commits or production changes performed by author. Root owns serialized execution.
+
+Coverage limits deliberately retained
+Not every one of nine error branches has an individual new actual HTTP case.
+These tests do not force an OS-level FileHandle.read to remain in kernel while a
+network disconnect occurs; a userland wrapper hold is not equivalent evidence.
+Actual raw error timing before/within/after upgrade, disconnect during genuine
+physical read and large-archive/RSS behavior remain acceptance requirements.
+Current exact kernel-I/O interruption is not deterministic via public promises
+alone; do not rename a wrapper-gate test to claim that proof. Existing bounded
+reader/lease tests plus HTTP abort tests establish narrower cleanup contracts.
+Client retry/journal/native coverage remains keeper's separate approved work.
+
+ROOT executed after source freeze:
+node --test tests/workspace-durable-fault-http.test.js
+tests/workspace-socket-handoff.test.js
+Actual8PASS0FAIL0skip/cancel/todo,405.3648ms,exit0. This supersedes authored UNRUN
+for these eight Node cases only; all coverage limitations above remain intact.
