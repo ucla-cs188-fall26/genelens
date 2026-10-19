@@ -1,0 +1,56 @@
+Root prospective stage review; no execution or acquisition result in this file.
+
+After full browser preparation76350 terminates, root may serialize ONE fresh
+PrepareOnly call of the already source-reviewed/offline-tested supervisor,
+followed by independently reviewed same-plan benign probes. Separate explicit
+probe invocations are required; neither is metadata network-acquisition GO.
+No production source changes, genotype reads, donor/kinship eligibility decisions,
+cohort/model fitting, licensing claims or scientific acceptance are authorized.
+
+Exact committed module closure1e51e745995d75391253bbd696e34db0cc434875:
+acquire-technical-crosswalk.mjs bytes8655
+c1102d52c2c2f452495b1df4e260579cbda3b5676ed348dcf35954004902ef62
+inspect-technical-crosswalk.mjs bytes4184
+9585871f858b5e06fc1c1ce27e78b131bb18afa35cab1801371325b28c589516
+run-technical-crosswalk-acquisition.mjs bytes1131
+fc81bf5f972e6625c8ec7062c45c596bb2f4b44730a08f4e236f078c03e11108
+All under problems/v4/ancestry-mixture; root rawgitblob matched each committed
+blob, not merely a line-ending-filtered match. Supervisor rawSHA256:
+a4ea45d53c0a5a49576f46531210ba6ed1b1038bf382038662714ca0cdaa94bc
+
+Trusted local host executables explicitly supplied:
+C:\Program Files\nodejs\node.exe (80511640bytes, version22.11.0;
+observedLastWriteUTC2024-10-29T09:47:40). Binary SHA hashing NOT performed.
+C:\Program Files\Git\cmd\git.exe (local archive only, no remote command).
+PrepareOnly performs bounded30s owned Git archive, exact3files,256KiB compressed/
+192KiB extracted maximum, exact rawpins and exclusive fresh fixed supervision
+capture. The separate fixed inner acquisition leaf must remain ABSENT.
+Observed both fixed leaves absent at this prospective check, not proof they
+remain absent at execution; supervisor must recheck. Outer writes<=1MiB,
+reserved failure allowance, combined future inner4MiB+outer1MiB<=5MiB unchanged.
+
+Root must inspect actual prepared plan SHA, archived pins and Git terminal
+result before issuing ProbeComplete. Preparation does not persist a separate
+Git ownership receipt and cannot certify that process lifecycle from its plan.
+Then inspect the benign Node probe's actually retained process
+identity/start/CIM/rawcommandline and cleanup before ProbeTimeout. Complete
+caller delay2s/outer3s, timeoutcaller delay3s/outer2s, same archived execution path.
+Failure/timeout evidence retained; no automatic retry, overwrite or unproven kill.
+Both passed same-plan no-network probe receipts required before considering a
+SEPARATE metadata acquisition GO. Local IO/physical cancellation not certified.
+
+Subsequent archive materialization correction (NO execution yet): the LF pins
+above describe canonical working source bytes, NOT the CRLF source bytes in an
+actual Git archive on this host. Root rehashed exact3 files in the fully pinned
+full-1e51e74-v1 snapshot; all also passed its2114source-pin review. For prospective
+archive execution, supply these ACTUAL archived rawpins instead of the LF pins:
+acquire-technical-crosswalk.mjs bytes8726
+ca342abfdb9a2725e31a8d51fbaa6736e8368099738b88dfaa14cba05ca300a7
+inspect-technical-crosswalk.mjs bytes4225
+031da7c71cb2b9a2f1a64882e41640dd2d55032f5a58fa8add02f326b6fe845d
+run-technical-crosswalk-acquisition.mjs bytes1143
+18275304108c013208d28a1a1fc7ba62734d715cf1e4e9b2f4e71e0b4849231d
+Same committed source revision, only archive materialized line endings differ.
+Supervisor must compare ZIP-extracted raw length/SHA to these prospective pins;
+unexpected differences fail closed, never normalize after the fact to pass.
+Root has not launched PrepareOnly, either benign probe, or acquisition.

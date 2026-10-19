@@ -1,0 +1,67 @@
+PRIMARY DOCUMENTATION RESEARCH ONLY — no file intake or scientific acceptance
+
+Important current-service correction, primary NCBI notice:
+https://ncbiinsights.ncbi.nlm.nih.gov/2023/05/04/remap-tool-to-retire/
+NCBI Staff's2023-05-04 notice states Remap becomes unavailable inNovember2023;
+it points to Comparative Genome Viewer (CGV). Old Remap API documentation and
+2014 download announcements therefore do NOT prove a usable current remapping
+service. Retirement does not by itself establish whether legacy FTP files survive.
+
+Requested legacy directory, still unverified by this web-only research:
+https://ftp.ncbi.nlm.nih.gov/pub/remap/Homo_sapiens/2.1/GCF_000001405.13_GRCh37/GCF_000001405.26_GRCh38/
+Direct web open returned Internal Error. No FILEMANIFEST, README, filenames,
+release dates, byte lengths, checksums, reciprocal product or alignment header
+was retrieved. No speculative filename constructed/downloaded. Historical official
+announcement only confirms past downloadable assembly alignments:
+https://ncbiinsights.ncbi.nlm.nih.gov/2014/01/16/ncbis-genome-remapping-service-assists-in-the-transition-to-the-new-human-genome-reference-assembly-grch38/
+
+Current authoritative provenance-discovery route, not accepted GRCh37→38 file:
+https://www.ncbi.nlm.nih.gov/cgv/cms/cgv/more_info/
+Reviewed official CGV help documents complete alignment data downloads, including
+nonchromosomal scaffolds. It distinguishes NCBI-generated same-species alignments
+from some imported UCSC/HPRC alignments, described per comparison. Consequently,
+an NCBI download hostname alone is not evidence that the actual selected product
+was independently generated or has independent redistribution rights. No actual
+human37/38 comparison/download endpoint or file was selected in this research.
+
+Official pipeline provenance, useful bounded next metadata target:
+https://www.ncbi.nlm.nih.gov/cgv/cm/cgv/alignment_info
+Documentation describes BLAST for same-species comparisons, merging common
+assembly components (explicit exampleGRCh37/38), and global reciprocal-best ranking.
+It separately describes LASTZ/chain processing and imported UCSC products for
+some cross-species comparisons. This is process documentation, NOT exact dataset
+provenance or licence for a particular surviving human alignment artifact. A future
+comparison-specific metadata/manifest review must bind actual accessions, pipeline
+origin and immutable files before independence can be assessed.
+
+Official parser semantics, already relevant but not a licence or mapping seal:
+https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/file-formats/annotation-files/about-ncbi-gff3/
+Genome-genome alignments use GFF3. Target includes accession.version and strand;
+Gap indels are relative to Target, with reverse orientation requiring reversed
+interpretation. M blocks can contain mismatches, so coordinate alignment alone
+does not verify allele/base identity. Reciprocity3 denotes reciprocal-best
+alignment, not biological donor independence or flawless one-to-one allele mapping.
+No parser/data/reciprocal/base validation was performed here.
+
+Rights caution grounded in actual NCBI policy, not hosting-based permission:
+https://www.ncbi.nlm.nih.gov/home/about/policies/
+Reviewed Copyright Status and Molecular Data Usage sections distinguish US
+government-created site information from protected contributed/licensed material.
+NCBI itself imposes no molecular-data reuse restrictions but explicitly notes
+possible submitter IP claims and lack of transferable rights from submitters.
+This general policy is not artifact-specific unrestricted/commercial permission.
+Missing exact alignment provenance/README/licence remains unresolved; no EULA,
+licence acceptance, commercial contact or legal clearance occurred.
+
+Next prospective step (NOT executed/authorized here): bounded metadata-only
+comparison/manifest/README discovery under separate root resource GO, retain exact
+URLs/accessions/headers/byte pins and unresolved rights statements, then separately
+review any alignment acquisition/parser/reciprocal/base gates. Do not contact
+providers or replace held UCSC mapping authority merely by changing download host.
+
+All62 candidate flags,11 SGDP-linked evidence components and4151 source records
+unchanged. Components are NOT proven donor duplicates; technical run/sample/
+library linkage and biological independence remain distinct missing gates. No
+large data/download, local dataset read, genotype/kinship/filter/cohort/model/seal,
+runtime/test/build/browser process or commit performed. Only primary web pages
+reviewed and this new research note authored; production freeze preserved.

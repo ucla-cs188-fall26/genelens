@@ -1,0 +1,29 @@
+Original full-1e51e74-v1 preparation76350 TERMINAL0:actual596cases/147files,
+27partitions,2114source17dist, no browser/server launched. Cleanup0listeners/
+0owned/environment restored. PlanSHA256:
+f6505a1f043af489437ea18f7b91336a4d489dd4f789d2fcbebcb53ccafecdbc
+
+Official preflight-only auditor TERMINAL2, FAIL: executing launcher rawSHA must
+equal required committed snapshot source pin. Independent reviewer confirmed
+all2114source/17dist pins,28manifest hashes,596unique ID/title/file/line identities
+and exact27whole-file packing/union passed; ONLY concrete blocker is launcher.
+Root prior rawgitblob equality check was INSUFFICIENT to avoid the line-ending
+trap; earlier checkpoint inference that it avoided that failure is contradicted.
+Original preflight retained:
+D:/BioLens-Verification-Archive/audits/full-1e51e74-v1/preflight.json
+
+Executing root launcher (LF) rawSHA256:
+8e950ccf1074bb2c438c34aa281d7291e7dacbecadd7f62491b639ddb25ae2f6
+Archive-materialized launcher (CRLF),30236bytes, rawSHA256:
+a97ee88b9d3b952feec4948c8f6ef6b4f9d2cf0fdca593d5b60da824421609ff
+Git's filtered blob identity matches6a60e42265c46201b0a6a4b2a36cb222dba3a920,
+but that normalized identity is not raw byte equality. No assertion/cap relaxed,
+no plan/source/history overwritten, and no v1 browserGO issued.
+
+Independent source review approved fresh preparation using the exact verified
+v1 archived launcher, unchanged. Root rechecked its rawSHA then started90613
+PrepareOnly capturefull-1e51e74-v2 with SAME runtime1e51e745995d75391253bbd696e34db0cc434875,
+assets index-CkBdBCCw.js/GenomeScene-DfZfdKyb.js/import-worker-CXdI3Ih_.js and
+prospective596/147. This should make executing/snapshot launcher rawpins equal;
+it is NOT accepted until actual new plan and independent official preflight PASS.
+Poll same90613. Source frozen; no browser/science/hardware/human acceptance.

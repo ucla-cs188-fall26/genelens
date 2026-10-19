@@ -5,6 +5,13 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Full1e51e74-v1 preparation TERMINAL0 actual596/147/27partitions, but official
+preflight TERMINAL2 FAIL executing-vs-archived launcher rawSHA. All2114source/
+17dist/discovery pins passed independent review; normalized Gitblob equality
+did NOT prove raw byte equality. No browserGO. Original failed preparation kept.
+Fresh v2 PrepareOnly90613 live, using verified archived launcher unchanged.
+See full-1e51e74-v1-preflight-failure-and-v2-preparation-20261019.txt.
+
 Current runtime1e51e74:FULL1862NodePASS/0FAIL/0skip/cancel/todo30911.7516ms,
 production build2471modules/10.95sPASS. See1e51e74-node-build-checkpoint-20261019.txt.
 Full census PrepareOnly76350 live for prospective596/147; actual discovery,
