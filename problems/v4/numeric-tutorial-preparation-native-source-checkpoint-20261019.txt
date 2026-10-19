@@ -85,3 +85,26 @@ disable Create/Discard, issue no POST and preserve saved DNA/events. Context
 always closes in finally. OS clipboard contents remain outside this assertion.
 Unsupported real editor-to-viewer transition remains a separate open route
 limitation, not 'covered' by this fixture. All twelve tests remain UNRUN.
+
+POST-COMMIT INDEPENDENT SOURCE REVIEW (be15c28; no execution)
+Root replaced inventory range.fill with native Home. Follow-up source read
+found App999 only mounts full history panel while live; on replay it unmounts
+and Historical playback header supplies the slider/Return to live. Numeric and
+inventory locators now follow that actual handoff rather than expect the old
+panel to survive. Original revision0/1 and readOnly assertions preserved.
+Further ordering issues reported root, pending coordinated correction: normal
+History activation issues a view POST, so numeric no-POST baseline must begin
+after its ACK; inventory must open/ACK history BEFORE lost annotation response,
+otherwise stale view revision can fetch authoritative annotation proof and
+invalidate its intended unknown-evidence fixture. No claim current source is
+ready to run until those causal fixture corrections are reviewed.
+
+ROOT-APPROVED ORDERING CORRECTIONS AUTHORED (still UNRUN): numeric first waits
+all changes saved, explicitly opens history, verifies saved panel=history,
+awaits UI all changes saved and slider=head. Only view/panel=history events are
+allowed in that setup delta. No-POST/unchanged replay baseline starts afterward.
+Inventory similarly opens/ACKs history before held annotation, so later Home
+does not issue a stale view request. Exact original-ID/one-annotation assertions
+remain. Initial concern about simultaneous duplicate sliders was corrected:
+actual App999 condition unmounts history panel on replay; header replaces it.
+No duplicate-current-control claim is retained as a product defect.

@@ -34,7 +34,10 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     Math.max(0, Math.floor(view.center - view.span)) >= state.start &&
     Math.ceil(view.center + view.span) <= state.end;
   useEffect(() => {
-    if (!work || historyIndex !== null || state.genome === "custom") return;
+    if (!work || historyIndex !== null || state.genome === "custom") {
+      setLoadingTiles(false);
+      return;
+    }
     if (
       !tilePlan ||
       viewportInsideLoaded
@@ -52,6 +55,7 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     const cached = tileCache.current.get(tilePlan.key);
     if (cached) { startTransition(() => setStream(cached)); setLoadingTiles(false); return; }
     const timer = setTimeout(async () => {
+      if(dead)return;
       setLoadingTiles(true);
       try {
         const { start, end, key } = tilePlan;
@@ -97,5 +101,6 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     state.start,
     state.end,
     historyIndex,
+    !!work,
   ]);
 }

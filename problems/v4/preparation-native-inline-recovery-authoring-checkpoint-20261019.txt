@@ -53,3 +53,20 @@ geometry, per-case execution budget, focus, clipboard-content delivery or browse
 storage/transport ordering. New tests must be discovered and run by root on a
 future snapshot; old frozen manifests/results remain unchanged. Existing current
 product Node/build results do not certify these native cases.
+Independent source fixture follow-up (UNRUN): history activation is an explicit
+saved view request, so inventory now opens history and awaits real saved
+panel=history plus UI all-changes-saved/head before held annotation issuance.
+Later native Home uses that existing panel; replay assertion follows actual
+Historical playback header because App unmounts the live history panel. This
+avoids accidental original-ACK revelation through stale post-loss view409.
+Allowed setup delta is only view/panel=history; original-ID/one-event and
+unknown/readOnly assertions are not relaxed. At760x620, actual lens/history
+panel hit reachability still requires native verification, not source proof.
+Inventory geometry follow-up (source-only, UNRUN): start1440x900; actual Resize
+version history control uses bounded32 Shift+Left and16 Shift+Up presses,
+asserts actual320x160 border box. Lens annotation button must own its center
+elementFromPoint and receive ordinary click. Only after original lostACK and
+recovery dialog open does viewport become760x620. Narrow assertions prove modal
+inventory/readonly copy/scroll/replay reachability, NOT narrow simultaneous
+lens/history coexistence. History slider scrolls normally before native Home;
+no new activatePanel mutation after lostACK, force click or direct style change.

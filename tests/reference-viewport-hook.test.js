@@ -52,3 +52,27 @@ test('reference metadata does not refetch on loaded contig or sequence-length ch
 test('App viewport hook retains metadata-plan-stream order and reference dependencies without new owner stores',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),call=app.indexOf('  useReferenceViewport('),socket=app.indexOf('  useWorkspaceSocket('),replay=app.indexOf('  useWorkspacePlayback(');assert.ok(socket<call&&call<replay);assert.match(app,/tileCache = useRef\(new Map\(\)\)/);assert.match(source,/state.genome==='custom'\?state.chrom:null,state.genome==='custom'\?state.sequence.length:null/);assert.match(source,/\[view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes\]/);assert.match(source,/tilePlan\?\.key,\s*viewportInsideLoaded,\s*state.genome,\s*state.chrom,\s*state.start,\s*state.end,\s*historyIndex,/);const forbidden=/\b(?:useRef|useState|useSyncExternalStore|userId)\b|work\?\.id/;for(const owner of ['useRef(','useState(','useSyncExternalStore(','userId','work?.id'])assert.match(owner,forbidden);assert.doesNotMatch(source,forbidden);assert.doesNotMatch(app,/const tilePlan = useMemo/);
 });
+
+test('ineligible reference viewport retires loading status and stale fetch cannot clear an eligible successor',{timeout:20000},async()=>{
+ for(const cause of ['replay','custom','missing-work']){
+  const old=deferred(),current=deferred(),responses=[old,current],f=await fixture({api:async url=>url.includes('/chromosomes')?[]:url.includes('tracks=true')?{tracks:[],warnings:[]}:responses.shift().promise});let oldPending,currentPending;
+  try{
+   await f.render();const originalState=f.props.state;({pending:oldPending}=await f.startTick());assert.equal(f.loading.at(-1),true);
+   await f.render(cause==='replay'?{historyIndex:1}:cause==='custom'?{state:{genome:'custom',chrom:'local',start:100,end:104,sequence:'ACGT'}}:{work:null});assert.equal(f.loading.at(-1),false);assert.equal(f.timers.size,0);
+   await f.render({work:{id:'B'},historyIndex:null,state:originalState});({pending:currentPending}=await f.startTick());assert.equal(f.loading.at(-1),true);const count=f.loading.length;
+   await act(async()=>{old.resolve({genome:'hg38',chrom:'chr1',sequence:'old',tracks:[]});await oldPending;});assert.equal(f.loading.length,count,'Retired fetch cannot clear the current loading status');assert.equal(f.loading.at(-1),true);assert.equal(f.streams.length,0);
+   await act(async()=>{current.resolve({genome:'hg38',chrom:'chr1',sequence:'current',tracks:[]});await currentPending;});assert.equal(f.loading.at(-1),false);assert.equal(f.streams.at(-1).sequence,'current');assert.equal(f.errors.length,0);
+  }finally{old.resolve({tracks:[]});current.resolve({tracks:[]});await Promise.allSettled([oldPending,currentPending].filter(Boolean));await f.close();}
+ }
+});
+
+test('already queued canceled tile timer cannot restart ineligible loading or interfere with successor',{timeout:20000},async()=>{
+ for(const cause of ['replay','custom','missing-work']){
+  const f=await fixture();try{
+   await f.render();const originalState=f.props.state,old=[...f.timers.values()][0].callback;
+   await f.render(cause==='replay'?{historyIndex:1}:cause==='custom'?{state:{genome:'custom',chrom:'local',start:100,end:104,sequence:'ACGT'}}:{work:null});const requests=f.requests.length,loading=f.loading.length;
+   await act(async()=>old());assert.equal(f.requests.length,requests);assert.equal(f.loading.length,loading);assert.equal(f.loading.at(-1),false);
+   await f.render({work:{id:'B'},historyIndex:null,state:originalState});const timer=[...f.timers.keys()][0],restoredRequests=f.requests.length;await act(async()=>old());assert.equal(f.timers.has(timer),true);assert.equal(f.loading.at(-1),false);assert.equal(f.requests.length,restoredRequests,'Retired callback issues no request; restoration metadata is legitimate');await f.tick();assert.equal(f.loading.at(-1),false);assert.equal(f.streams.at(-1).sequence,'ACGT');
+  }finally{await f.close();}
+ }
+});

@@ -1,0 +1,44 @@
+Reference tile loading-status retirement
+Date:2026-10-19. SOURCE ONLY, no runtime/test/build/browser/network/commit.
+
+Concrete causal defect (distinct from repaired loadingOverview)
+use-reference-viewport.js started loadingTiles=true inside the80ms tile timer.
+Switching to replay/custom/missing-work canceled the old effect (dead=true), so
+its finally correctly did not publish. But the next effect returned immediately
+without clearing the status. App scene-live renders loadingTiles as a spinner
+and Streaming region text; it could remain permanently busy without any request.
+Severity MEDIUM: wrong persistent progress/status, not a DNA-corruption claim.
+App sourceData explicitly chooses historical state in replay, so retained stream
+is NOT evidence of historical sequence contamination.
+
+Root-approved repair files
+- src/use-reference-viewport.js
+- tests/reference-viewport-hook.test.js
+- this checkpoint
+Ineligible effect now clears loadingTiles before return. Dependency on !!work
+detects work retirement/restoration even when source coordinates remain equal;
+same eligible A→B workspace with identical public tile still reuses the existing
+request exactly as the prior test requires. No workspace/actor data store added.
+All other dependency ordering,80ms debounce, cache and optional-track policy kept.
+
+One new mounted actual-hook test, three scenarios (UNRUN)
+Start held old fetch -> enter replay/custom/missing-work -> statusfalse/no timer.
+Return to eligible workspaceB -> held successor starts/status true -> old fetch
+settles without clearing successor status or publishing -> current fetch settles
+and publishes/status false. Finally releases and settles both promises before
+unmount. Existing test assertions were not removed or weakened.
+Prospective root command: node --test tests/reference-viewport-hook.test.js
+SOURCE FROZEN; root verification pending. No native/performance acceptance claim.
+
+Root review follow-up: a canceled80ms callback may already be queued. It now
+checks dead BEFORE setLoadingTiles(true) or api, so it cannot resurrect retired
+progress after the ineligible reset. A second new mounted callback test covers
+replay/custom/missing-work, no new API/loading update, preserved successor timer,
+and normal successor publication. Debounce80ms and original held-fetch test
+unchanged. Both new cases UNRUN; refrozen for root verification.
+
+Source fixture correction: returning custom→reference legitimately refetches
+chromosome metadata. The second retained-callback assertion now compares request
+count immediately before/after that callback, preserving zero obsolete requests
+without prohibiting the restoration metadata fetch. Initial ineligible no-request
+and successor publication assertions unchanged. No runtime executed.
