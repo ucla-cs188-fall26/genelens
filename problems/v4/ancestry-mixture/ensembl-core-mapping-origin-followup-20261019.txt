@@ -1,0 +1,84 @@
+PRIMARY DOC/CODE RESEARCH ONLY, no mapping API call/data upload/download,
+UCSCchainHEAD, EULAacceptance, localprocess/tests/scientific analysis or commits.
+
+SPECIFIC PROVENANCE ADVANCE, NOT JUST GENERAL POLICY
+Ensembl's coreteam author explicitly describes generating GRCh37-to-GRCh38
+assemblymapping using sharedcontigs then aligning remainingsequence with LASTZ.
+This is affirmative producer-origin evidence, not inferred from free APIaccess.
+https://www.ensembl.info/2014/03/11/grch38-assembly-mapping-updating-coordinates-in-the-new-human-genome/
+The primary Ensembl2015 paper describes assemblymapping retained in coreDB and
+available through Perl/REST; it separately says webAssemblyConverter moved to
+CrossMap. These interfaces must NOT be conflated.
+https://academic.oup.com/nar/article/43/D1/D662/2435328
+
+Current release116 source connects REST map endpoint to coreprojection:
+Map.pm fetches oldassembly slice then calls old_slice->project(targetcoordinate
+system,targetassembly) and returns projectedsegment original/mapped coordinates.
+It does not invoke a UCSCchainfile or CrossMap in this controllerpath.
+https://raw.githubusercontent.com/Ensembl/ensembl-rest/release/116/lib/EnsEMBL/REST/Controller/Map.pm
+Core AssemblyMapperAdaptor obtains mappingpath from CoordSystemAdaptor and
+builds ordinary/chained mappers from assemblytable relationships. It documents
+special '#'-separated mappingpath support for multiplepieces and chooses a
+shortestmappingpath. This is concrete sourcepath evidence, not certification
+that deployedrestserver uses identicalbranchcode/database release or that API
+projection enumerates every possible biological/localalignment alternative.
+https://raw.githubusercontent.com/Ensembl/ensembl/release/116/modules/Bio/EnsEMBL/DBSQL/AssemblyMapperAdaptor.pm
+The sourcecode Apache license covers code, NOT automatically allinputdata.
+
+Data-policy connection: Ensembl says projectgenerateddata availablewithout
+restriction, while thirdparty constraints remain user's responsibility. Combined
+with coreteam producerdescription, a nativecore-mapping resource is a more
+concrete legitimate candidate than previously unknown genericmap endpoint.
+https://jun2026.archive.ensembl.org/info/about/legal/disclaimer.html
+Still UNVERIFIED: actual released coreDB assemblymapping origin/version,
+whether historicalnativepipeline produced all current37/38relationships or
+thirdpartyrows subsequentlyincluded, exactmetadata/dumpchecksums/terms of those
+rows and immutabledeployment identity. Do not claim a current dataset cleared
+solely by2014post+2026controllercode. No source-specific clearance invented.
+
+NCBI CURRENT AVAILABILITY AUDIT
+Official historical announcements establish originalRemapservice and NCBI-
+generated assemblyalignments. This task found NO authoritative currentretirement
+notice and NO successfully accessible currentRemapendpoint/metadata manifest.
+Direct officialhomepage/docs/FTPmetadata attempts throughwebtool yielded
+inaccessible/internalerror, which proves neither retirement nor absence.
+https://www.ncbi.nlm.nih.gov/genome/tools/remap/
+https://www.ncbi.nlm.nih.gov/genome/tools/remap/docs/alignments
+https://ftp.ncbi.nlm.nih.gov/pub/remap/README
+Official old2014serviceannouncement, historical only:
+https://ncbiinsights.ncbi.nlm.nih.gov/2014/01/16/ncbis-genome-remapping-service-assists-in-the-transition-to-the-new-human-genome-reference-assembly-grch38/
+No exactCURRENTGRCh37/38alignment filename,size/checksum/version verified;
+NCBIretirementstatus explicitlyUNKNOWN. Do not interpret irrelevantsearchhits
+about neuralremapping/otherREMAPprojects as NCBIserviceevidence.
+
+NEXT SAFE DOCUMENT/METADATA PREREQUISITES
+1. Locate officialrelease-specific Ensemblcore mapping provenance metadata,
+   downloadable assembly/coord_system/seq_region tables and checksum manifest
+   without fetching actualtablemedia or mappingjobs. Establish exactrelease/
+   assemblyaccessions and source origin before choosing nativecoreadapter.
+2. Verify mappingpath semantics and alternative multiplicity for complete1bp
+   source coverage; require everyreturnedmapping considered, rejectgaps/multi/
+   nonreciprocal. If shortestpath abstraction hides requiredalternatives, do not
+   certify globaluniqueness without independent resourceevidence.
+3. Verify bothGRCh37 andGRCh38 exactreference sequence identity/accession and
+   positive-strandbase evidence under independently cappedstage. BaseAPI docs
+   alone aren't immutable fullreference checksum validation.
+4. Only a separately reviewed sourceadapter/resource/permissionplan may replace
+   chaininput with nativecore mapping. Keep original23770slots/order/alleles,
+   allfailedslotsmissing, reciprocalstrand/ref/complement/swap and allQC/KING/
+   donorpermission/newseal gates. No nearbyreplacement or modelselection.
+
+UCSCchainlicense hold remains; nobundle/usernoncommercialassumption/purchase/
+credentials/externaljob authorized. NativeEnsemblroute research is progress on
+produceridentity, not declaration that ancestrypercentages are scientifically
+accepted or fullmappingstage is complete.
+
+ROOT REVIEW 2026-10-19
+Reopened official Ensembl 2014 producer post and release/116 REST Map.pm.
+The post explicitly describes shared contigs plus LASTZ for remaining regions;
+the controller fetches the old-assembly slice and calls project for the target
+coordinate system/assembly, returning original and mapped segment coordinates.
+This confirms those two narrow source claims, not current deployed DB provenance
+or completeness of alternative mappings. Independent reviewer found the stated
+permission/scientific caveats consistent; that reviewer did not browse links.
+No current dataset approval, acquisition, mapping execution or gate change.
