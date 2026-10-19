@@ -1,0 +1,68 @@
+"""Pure audit-helper tests; no capture/data reads or result writes."""
+import importlib.util
+from pathlib import Path
+import sys
+import unittest
+
+# Importing a sibling source module must not create a .pyc artifact.
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location('ui34_audit', Path(__file__).with_name('audit-focused-ui34.py'))
+audit = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(audit)
+
+
+class AuditHelpers(unittest.TestCase):
+    def test_exact_profile(self):
+        self.assertEqual(len(audit.CASE_COUNTS), 11)
+        self.assertEqual(sum(audit.CASE_COUNTS.values()), 34)
+        self.assertEqual(audit.CASE_COUNTS['v4-annotation-interval-edit.spec.js'], 6)
+        for name in ['v4-annotation-inspection.spec.js', 'v4-annotation-filter-focus.spec.js', 'v4-modal-focus.spec.js']:
+            self.assertEqual(audit.CASE_COUNTS[name], 2)
+
+    def test_capture_leaf_validation(self):
+        self.assertEqual(audit.capture_name('focused-ui34-v1'), 'focused-ui34-v1')
+        for value in ['', '..', '../capture', 'capture..v2', 'D:/capture', 'a/b', 'a\\b', 'a' * 122]:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                audit.capture_name(value)
+
+    def test_inventory_paths(self):
+        self.assertEqual(audit.relative_name('src/App.jsx'), 'src/App.jsx')
+        for value in ['', '/root', '../secret', 'src/../secret', 'src//file', 'src/./file', 'C:file', 'src\\file']:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                audit.relative_name(value)
+
+    def test_duplicate_json_keys_rejected(self):
+        with self.assertRaises(ValueError):
+            audit.unique_object([('id', 1), ('id', 2)])
+
+    def test_identity_requires_all_metadata(self):
+        item = {'id': 'a', 'title': 'Studio case', 'file': 'test.spec.js', 'line': 2}
+        expected = audit.identities([item], 1)
+        audit.same_identities(expected, audit.identities([dict(item)], 1))
+        for key in ['title', 'file', 'line']:
+            changed = dict(item, **{key: 3 if key == 'line' else 'changed'})
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                audit.same_identities(expected, audit.identities([changed], 1))
+        with self.assertRaises(ValueError):
+            audit.identities([item, item], 2)
+        with self.assertRaises(ValueError):
+            audit.identities([dict(item, line=True)], 1)
+
+    def test_bounded_suite_walk(self):
+        leaf = {'id': 'a'}
+        self.assertEqual(audit.specs({'suites': [{'specs': [leaf]}]}), [leaf])
+        suite = {}
+        for _ in range(66):
+            suite = {'suites': [suite]}
+        with self.assertRaises(ValueError):
+            audit.specs(suite)
+
+    def test_read_budget_without_opening_files(self):
+        reader = audit.Audit(Path('not-a-real-capture'))
+        reader.consume(audit.BYTE_CAP)
+        with self.assertRaises(ValueError):
+            reader.consume(1)
+
+
+if __name__ == '__main__':
+    unittest.main()

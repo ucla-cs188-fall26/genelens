@@ -1,0 +1,117 @@
+Stage 3E scientific tool drawer and playback — SOURCE PLAN ONLY
+
+Scope reads current App after3e2e111 and original full refactor plan. No production
+or test edits, runtime checks, build, discovery or commit. Stages4-7 unchanged.
+Proposed cohesive extraction moves full scientific drawer + historical controls,
+not generic wrappers containing existing App JSX as opaque children.
+
+ScientificToolDrawer boundary
+
+Own unchanged div.tool-drawer hidden=!toolOpen, WindowResize tool panel (min320,
+max1000, anchoredRight, persisted width), Return to3D button and entire mutually
+exclusive four-panel Suspense trees. Preserve DOM position before browser-layout
+under existing arrangement/root captures. Hidden drawer remains mounted; branch
+switches retain original conditional unmount. No portal, wrapper, memo or effect.
+Module-scope lazy declarations for four canonical panel modules; no lazy call
+inside render, no new key on outer drawer. Scene GenomeScene lazy stays App.
+
+Explicit domain values supplied by App
+
+open, toolsWidth, shownPanel; workspaceId/workspaceRevision; replayRevision;
+readOnly=(historyIndex!==null), mutationsAllowed=!viewerProject (distinct!);
+replaySnapshot=historyPosition(work,historyIndex); keyedPanelIdentity preserving
+exact live-workId versus replaySnapshot.key expression; panelWorkspace domain
+object={...work,state:historyIndex===null?work.state:state}; panelState same selected
+state for research/optimization; selection=range; compatibleTranscript; imported
+source tracks=(selected panelState).tracks||[]; historyToken={eventCount:events.length,
+headEventId:last?.id??null}. These are existing panel contracts, not opaque App
+state. Preserve panel-specific differences: AlphaFold and Training keyed;
+Research/Optimization currently NOT keyed—do not add workspace/history keys.
+Research gets replayRevision/workspaceId/state; Optimization gets revision/token/
+selection/transcript/source tracks. StructureEnabled stays on AlphaFold only.
+
+Explicit guarded callbacks retained in App
+
+onClose: setPanel(explore), action(view,{panel:explore}).catch unchanged.
+onError=fail, onRecord=recordAnalysis, onFocus=focusAnalysisResult,
+onApplyProposal=applySequenceProposal, onCreateProposal=openSequenceProposal,
+onAnnotate=annotate.
+onCreateSequence: original setNewSequence(sequence),setNewName(name),setModal(new)
+order (identical AlphaFold/Training original closures can share this explicit
+App callback; do not move generated draft state into drawer).
+onInspectRun: reads workRef.current workspace identity AT CALLBACK TIME; same
+guard in Research/Optimization. Pass App callback, never replace with comparison
+against captured drawer workspaceId, which would accept stale completions.
+onPublishSimulation: create copy→accept→await action(load)→conditional await focus
+view→await refreshList→activatePanel(explore). App retains queue/workRef ownership.
+onShowGuides: chooses first usable same-contig finite guide/fallback, reports
+missing coordinates, rejects outside custom source, conditionally awaits loadRegion,
+then awaits view(center+11,span72,rotation0,sequence,camera:null), awaits CRISPR
+overlay and sets panel. Preserve captured state and ordering exactly; this is
+controller coupling, not a display-only recipe to reimplement in child.
+
+Reusable extraction versus controller work
+
+Drawer is JSX/component selection and dependency wiring. Submission, loadRegion,
+recovery, role checks, source freshness, recordAnalysis original-workspace behavior
+and job lifecycle remain existing canonical owners. Moving async handlers into
+drawer or normalizing all panel props would exceed this mechanical checkpoint.
+No new requests, caches, source copies, automatic training or compute policy.
+
+HistoricalPlaybackControls boundary
+
+App keeps historyIndex!==null conditional mount at current sibling location.
+Props: shownPanel, historyIndex, headRevision, playing, speed, readOnlyProject,
+onTogglePlaying, onRevisionChange(event), onSpeedChange(event), onRestore,
+onReturnLive and explicit named-version values/callbacks described below.
+Original range min0/maxwork.revision/valueindex; revision change stops playback
+before setting numeric index. Speed Number conversion unchanged. Restore invokes
+previewRestore with original disabled gate; Return live stops then clears index.
+No clock/timer/socket/replay() ownership moves. Preserve role region and labels.
+
+NamedVersionControls shared canonical presentation
+
+Current namedVersions() is rendered in playback and history panel. Extract one
+controlled module and replace BOTH callsites, not duplicate copies. Props: name,
+readOnly, bookmarks (work.state.versionBookmarks||[]), onNameChange(event),
+onSave and onSelectRevision(revision). App bookmarkName still one shared state;
+readOnly||!name.trim disable, maxLength120, bookmark key=id/label/revision unchanged.
+onSave original await action(bookmark,{label:trim,revision:historyIndex??head},true)
+then clear name and notice, same catch. onSelect stops playing before index. Do
+not change source of bookmarks to replayed state or model history position as a
+document revision: existing helper explicitly distinguishes those concepts.
+
+Proposed focused production tests
+
+New drawer-boundary test transforms actual module, replacing only four lazy panel
+leaves/icon/resize deps. Inspect hidden mounted host, resize props, original
+fallback text, each exact panel contract, live/replay keys and Research/Optimization
+absence of keys, readOnly versus mutationsAllowed combinations, callback identity
+and same-source selected-state/history token. Include true viewer live, owner
+replay and original-workspace late inspection guard with actual App callback.
+Test App-owned onShowGuides/onPublishSimulation bodies with controlled async
+dependencies for original sequence and source/permission guards; do not mock the
+production callback out and claim guard coverage. No API/submission in fixtures.
+
+New playback/named-version boundary test: actual production elements and handlers,
+precise labels/range/options, toggle/scrub/return order and restore disabled gate,
+name whitespace/readonly disable, key stability and save/select args. Both
+callsites use canonical component/store; mounted replay transition still needed.
+
+Likely existing regression coverage to retain unchanged
+
+tests/live-tool-permissions.test.js (actual panel direct mutation callbacks),
+history-position.test.js, historical-structure-mounted.test.js, training-history,
+job-history, provider-replay, analysis-binding, sequence-proposal, workspace-jobs,
+workspace-job-notifications, run-snapshot-inspection and visible-history-diff.
+Initial rg found no App direct JSX source extraction of four panel invocations;
+recheck all consumers before writing. Pure history/scientific tests are not proof
+of new presenter mounting/real job lifecycle. Browser requires both layouts,
+all four panels, live/viewer/replay, close/reopen hidden drawer, source/workspace
+switch while jobs complete, result inspection/focus, named versions and playback.
+
+After root approval: one drawer checkpoint then playback/named-version checkpoint
+if source size warrants separation, each exact source review + focused tests;
+root schedules full Node/build and source-pinned browser cases afterward.
+Other Stage3 remaining scope stays viewport chrome/dock/lens, history/advanced
+editor, inspector presentation and workflow dialogs. No Stage3 completion claim.

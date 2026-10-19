@@ -1,0 +1,52 @@
+Stage 3D menubar completeness/source review against 3e2e111 parent
+
+Read parent App (3e2e111^) and committed presenter/current App callback bindings.
+No runtime execution. This author-side independent second pass is not a review
+by a separate person/agent; root/Sol review remains separately recorded.
+
+Original studio-menubar has41 onClick source sites across6 StudioMenu children.
+Extraction has41 corresponding sites, using34 explicit named callback props.
+Repeated domain callbacks intentionally preserve exact arguments:
+ undo(false),undo(true); activatePanel(history) and activatePanel(mapped tool id);
+ setFollowing(peer.user.id); requestLayout(studio/immersive); chooseTool(pin,
+ highlight,text,draw,view-sketch). App supplies the original existing functions,
+while presenter closures supply precisely those arguments. No operation omitted.
+
+File original8 sites → onNew, onOpenControls, onImport, onCopy,
+onExportWorkspace, onExportFasta, onExportAnnotations, onExportVcf. Original new
+clears sequence before opening; copy awaits API then accept then refresh with
+same catch; all exports keep original history/source conversion/validation and
+error handling closures in App. FASTA live/history title maps original
+historyIndex===null to !replaying, with App replaying=historyIndex!==null.
+
+Edit original6 sites → onEditDNA, onUndo(false), onUndo(true), onConflicts,
+onAdvancedEditor, onActivatePanel(history). Conflict count is same open-status
+filter evaluated in App. Advanced retains panel activation before flag setting.
+
+View original16 sites → peer-follow, studio/immersive request, commands, arrange,
+frame, head-on reset, properties/dock/collection toggles, reverse complement,
+theme/motion toggle, conventional/immersive presets and feature list. Source
+site count includes one mapped peer template. Peer filter excludes current user;
+key remains connectionId||peer.user.id, data-follow-command remains. Label-only
+theme/motion/strand values and toggle calculations stay distinct; calculations
+remain original App closures. Conventional/immersive maintain setDockOpen before
+updateView and original dockHeight28 in immersive reset.
+
+Tools original2 sites → automatic context toggle and mapped tool activation.
+Exact allowed tool IDs unchanged:analysis/training/alphafold/research; key=id,
+Icon size14 and label unchanged. Annotate original7 sites → onSelect plus
+five chooseTool arguments plus onAnnotations. Only original first6 buttons have
+busy disable; manager access remains available. Help original2 → tutorial/hints.
+The total is8+6+16+2+7+2=41. No new permission or disabled gate added/removed.
+
+Header ancestry remains original header.topbar beneath root event/context owner;
+presenters introduce no DOM wrapper around menu/layout/search/account hosts.
+StudioMenu canonical implementation untouched, native dropdown behavior intact.
+Search original generation/composition handlers remain App closures; canonical
+source helper moved import only. Layout pending/error are original sibling spans
+through Fragment. Account dedupe/cap/key and auth-modal-before-mode order intact.
+
+Source issue corrected before importing: initial generated unreferenced menu had
+peer.userId typo; corrected actual committed code uses peer.user.id consistently.
+This source-only review finds no remaining callback/label/key/gate omission.
+Runtime/native focus/IME/browser equivalence remains separately to be verified.

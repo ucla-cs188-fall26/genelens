@@ -1,0 +1,40 @@
+Read-only successor ui34 audit — source ready, NOT executed
+
+New audit-focused-ui34.py leaves historical endpoint28 audit/evidence untouched.
+Required CLI:capture-name(single validated D capture leaf), runtime-commit40 and
+plan-sha64. Exact fixed ui34-v1 scope550/133 full,34 selected across11 whole files
+(original28 plus inspector/filter/modal2each). No root/capture data read performed
+by agent. Script emits stdout JSON only; no artifact/file/result writes, network,
+subprocess, process termination or port mutation. Optimization mode is rejected.
+
+Checks immutable plan hash/runtime/profile/settings; full source/dist rawSHA+bytes;
+full/selected manifest pins and actual550 unique IDs/133files; selected exact
+per-file scope plus ID/title/file/line equality among plan/discoveries/report;
+one project-test/one attempt/retry0 and report configured retries0; all34 unique
+trace paths precisely equal bounded original part1 tree; all ZIP members streamed
+to EOF for actual CRC verification, member/path/reparse/symlink rejection.
+
+Bounded controls:64MiB JSON,100000 traversal/ZIP/spec entries,64 nesting/path depth,
+256MiB compressed individual trace, aggregate2GiB expanded and accounted read
+budget (raw hashes/JSON/expanded contents plus conservative twice-compressed-file
+reservation). Budget is not OS I/O telemetry. Never extract ZIP member files.
+Any missing/malformed/changed evidence produces integrityFAIL/exit2; case failures
+and report errors retained in JSON after full integrity audit, exit1. Exit0 only
+if integrity/all34passed plus browser-phase cleanup record launcherExitCode0,
+port-listeners0/samplespositive and no browser-cleanup-error. Preparation cleanup
+failure remains disclosed independently, not misclassified as browser failure.
+Recorded ancestry limitation remains explicit; this audit does not kill anything
+or prove absence of every short-lived orphan/current external process.
+
+New test-audit-focused-ui34.py pure in-memory helper tests cover profile/paths,
+duplicate keys, exact metadata/identity, bounded suite walk and budget rejection.
+Import bytecode writes disabled. Neither audit nor helper tests have been run.
+Root must review complete source, validate syntax/helper tests, and separately
+authorize actual audit after the fresh capture; this document is not approval.
+
+Root read the complete new audit/helper source and historical audit comparison.
+Actual helper command .venv/Scripts/python.exe -I -S -B
+problems/v4/test-audit-focused-ui34.py completed TERMINAL0:seven tests PASS,
+0.001s. These exercise in-memory validation helpers only, NOT real capture
+integrity, source pins, ZIP traversal/CRC or browser results. No capture audit
+has run yet. Preparation session14400 remains live and must not be restarted.
