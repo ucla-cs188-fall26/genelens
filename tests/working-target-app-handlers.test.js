@@ -6,7 +6,7 @@ import {browsingState} from '../shared/browsing.js';
 import {captureWorkingTarget,advanceWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const extract=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
-const bodies=extract('  function accept(w) {','  async function refreshList()')+extract('  function previewNavigation(','  async function loadRegion(')+extract('  async function focusAnalysisResult(','  async function navigate(');
+const bodies=extract('  function accept(w) {','  async function refreshList()')+extract('  function previewNavigation(','  async function loadRegion(')+extract('  async function focusAnalysisResult(','  async function navigate(')+extract('  function frameWorkingDNA(','  function frameOpenedDNA()');
 function fixture(chosenRange={start:2,end:4}){
  const initial=initialState(),load={id:'load',type:'load',revision:1,userId:'u',payload:{genome:'hg38',chrom:'chrA',start:1000,sequence:'ACGTACGTACGT',source:'UCSC'}};
  let work={id:'work',owner:'u',initial,state:applyAction(initial,load),events:[load],revision:1},range={...chosenRange},selected={kind:'Selection',start:1000+range.start,end:1000+range.end},notice;const actions=[];
@@ -27,6 +27,8 @@ test('actual App capture→accepted remote edit→return navigation restores map
 test('actual App analysis local-frame path shares mapped cache restoration and own ACK does not double-map current caret',async()=>{
  const f=fixture(),h=f.handlers;h.previewNavigation(1,{genome:'hg38',chrom:'chrB',start:0,end:100},'browse');f.setRange({start:5,end:7});
  f.append('edit',{start:0,end:0,sequence:'AAA'},'u');assert.deepEqual(f.range,{start:5,end:7});
+ // Model the fresh rendered reference-browsing closure, not the old local A closure.
+ f.env.state.browsingReference=true;
  await h.focusAnalysisResult({}, {}, {});assert.deepEqual(f.range,{start:5,end:7});assert.equal(f.selected.start,1005);
 });
 test('actual App cache restore clears invalid target explicitly and refuses historical or different-account handoff',()=>{

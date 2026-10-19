@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
+import React, { useContext, useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
 import {useCommittedEvent} from './use-committed-event.js';
 import {evidenceLanePage} from '../shared/evidence-lane-pages.js';
 import {useAutomaticSceneGate} from './use-automatic-scene-gate.js';
@@ -8,7 +8,10 @@ import {primerPresentationColor} from '../shared/primer-pair-selection.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import { Canvas, useFrame, useThree, addAfterEffect } from "@react-three/fiber";
-import { Html as DreiHtml, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
+import {Html,HtmlPortalContext,PresentationBudgetContext} from './ScenePresentationContext.jsx';
+import {TranscriptParts,GeneSpanMarker} from './SceneTranscriptRenderers.jsx';
+import OverflowChoice from './SceneOverflowChoice.jsx';
 import Line from './StableLine.jsx';
 import {writeDirtyFloatComponent} from '../shared/dirty-float-attribute.js';
 import AtlasGeneBands from './AtlasGeneBands.jsx';
@@ -25,9 +28,9 @@ import { isSignalTrack, signalMaximum, normalizedSignal, signalScaleLabel } from
 import {createViewportEvidenceReader,createEvidenceSelectionReader,prioritizeEvidence as prioritizeSelected} from './evidence-projection-cache.js';
 import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
-import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
+import {geneExons} from "../shared/gene-annotation.js";
 import {mergeTranscriptDisplayRecords,transcriptSpanSegments} from '../shared/transcript-presentation.js';
-import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplaySegments,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
+import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 import SceneInteraction from "./SceneInteraction.jsx";
 import AnnotationIntervalHandles from './AnnotationIntervalHandles.jsx';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
@@ -39,7 +42,6 @@ import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
 import { localXAtCoordinate, annotationFragments, semanticDetail } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 import {createDemandFrameSampler} from '../shared/demand-frame-sampler.js';
-const PresentationBudgetContext=createContext(presentationBudgets.full);
 function RenderLoadGovernor({onTier}) {
   const {gl,get}=useThree(),load=useRef(initialRenderLoad()),sampler=useRef(null),activeUntil=useRef(performance.now()+2000);
   useLayoutEffect(()=>{
@@ -67,11 +69,6 @@ const BASE_GLYPHS="ACGTRYSWKMBDHVN";
 // Three's raycaster does not exclude invisible objects automatically.
 // Hidden precision targets must never occlude a visible evidence object.
 function visibleInstanceRaycast(raycaster,hits){if(this.visible)THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);}
-const HtmlPortalContext=createContext(null);
-function Html({style,...props}){
-  const portal=useContext(HtmlPortalContext);
-  return <DreiHtml zIndexRange={[8,0]} {...props} portal={portal} style={{pointerEvents:"auto",...style,fontSize:Math.max(12,typeof style?.fontSize==="number"?style.fontSize:12)}}/>;
-}
 function geneColor(name){
   let hash=2166136261;
   for(const letter of String(name))hash=Math.imul(hash^letter.charCodeAt(0),16777619);
@@ -80,14 +77,6 @@ function geneColor(name){
 function trackContextLabel(track){
   if(track.kind==="methylation"&&!isSignalTrack(track))return "Methylation sites/probes (not beta values)";
   return track.kind==="acetylation"?"Acetylation":track.kind==="genes"?"Gene annotations":track.kind;
-}
-function OverflowChoice({records,label,onSelect,onNavigate,recordLabel=record=>record.name||record.kind||"Record"}){
-  const [page,setPage]=useState(0),pageCount=Math.max(1,Math.ceil(records.length/100)),current=Math.min(page,pageCount-1);
-  return <label className="scene-user">{label}<select aria-label={`Focus ${label}`} value="" onChange={event=>{
-    const record=records[Number(event.target.value)];if(!record)return;
-    const feature={...record,start:record.recordStart??record.start,end:record.recordEnd??record.end};
-    onSelect(feature);if(event.ctrlKey)onNavigate?.((feature.start+feature.end)/2,Math.max(24,(feature.end-feature.start)*1.2));
-  }}><option value="">Choose record to focus</option>{records.slice(current*100,(current+1)*100).map((record,index)=><option key={index+current*100} value={index+current*100}>{recordLabel(record)} · {record.start+1}–{record.end}</option>)}</select>{pageCount>1&&<span><button disabled={current===0} aria-label="Previous overflow records" onClick={()=>setPage(current-1)}>Previous</button> {current+1}/{pageCount} <button disabled={current>=pageCount-1} aria-label="Next overflow records" onClick={()=>setPage(current+1)}>Next</button></span>}</label>;
 }
 function EvidenceLane({track,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
   const group=useRef(),gate=track[AUTOMATIC_PRESENTATION_GATE],label=useAutomaticDOMGate(gate),overflow=useAutomaticDOMGate(gate);
@@ -405,43 +394,6 @@ function TrackInstancesContent({ track, row, min, max, center, span, onSelect, o
     <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
     <meshStandardMaterial color={primerPresentationColor(track,colors[track.kind]||colors.custom)} transparent opacity={.88}/>
   </instancedMesh></group>;
-}
-function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,color,appearance}){
-  const mesh=useRef();
-  useLayoutEffect(()=>{
-    const transform=new THREE.Object3D();
-    for(const [index,part] of parts.entries()){
-      const left=Math.max(min,part.start),right=Math.min(max,part.end);
-      transform.position.set(((left+right)/2-center)/span*22,0,.05);
-      transform.scale.set(Math.max(.035,(right-left)/span*22),appearance==='coding'?.48:.2,.32);
-      transform.updateMatrix();mesh.current.setMatrixAt(index,transform.matrix);
-    }
-    mesh.current.count=parts.length;mesh.current.instanceMatrix.needsUpdate=true;mesh.current.computeBoundingSphere();
-  },[parts,min,max,center,span,appearance]);
-  return <instancedMesh ref={mesh} args={[undefined,undefined,128]} userData={{genomicTarget:'evidence'}}
-    onPointerOver={event=>{event.stopPropagation();const part=parts[event.instanceId];if(part)onHover(part);}} onPointerOut={()=>onHover(null)} onClick={event=>{event.stopPropagation();const part=parts[event.instanceId];if(part)onSelect(part,{world:event.point.toArray()});}}>
-    <boxGeometry args={[1,1,1]}/><meshStandardMaterial color={appearance==='utr'?'#bdddd4':color} wireframe={appearance==='unknown'} roughness={.4}/>
-  </instancedMesh>;
-}
-function TranscriptParts({gene,min,max,center,span,onSelect,onHover,color="#66dfb1"}){
-  const parts=useMemo(()=>transcriptDisplaySegments(gene).filter(part=>part.end>min&&part.start<max),[gene,min,max]);
-  const batches=useMemo(()=>{const groups={coding:[],utr:[],unknown:[]};for(const part of parts.slice(0,128))groups[part.segmentType==='CDS'||part.segmentType==='Stop codon'?'coding':part.segmentType.includes('UTR')?'utr':'unknown'].push(part);return Object.entries(groups).filter(([,parts])=>parts.length);},[parts]);
-  return <group>{batches.map(([appearance,records])=><TranscriptInstances key={appearance} parts={records} appearance={appearance} min={min} max={max} center={center} span={span} color={color} onSelect={onSelect} onHover={onHover}/>)}{parts.length>128&&<Html position={[0,-.6,.4]} center><OverflowChoice records={parts} label={`${parts.length} transcript parts · 128 displayed`} onSelect={onSelect}/></Html>}</group>;
-}
-function GeneSpanMarker(props){
-  const onSelect=useCommittedEvent(props.onSelect),onHover=useCommittedEvent(props.onHover);
-  return <MemoGeneSpanMarker {...props} onSelect={onSelect} onHover={onHover}/>;
-}
-const MemoGeneSpanMarker=React.memo(GeneSpanMarkerContent);
-function GeneSpanMarkerContent({gene,index,min,max,center,span,onSelect,onHover,strand="+"}){
-  const start=Math.max(min,gene.start),end=Math.min(max,gene.end),x=((start+end)/2-center)/span*22,y=2.65+index*.42;
-  return <group>
-    {transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max).map((segment,i)=><Line key={i} points={[[((Math.max(min,segment.start)-center)/span)*22,y,0],[((Math.min(max,segment.end)-center)/span)*22,y,0]]} color="#66dfb1" lineWidth={1}/>)}
-    <group position={[0,y,0]}><TranscriptParts gene={gene} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/></group>
-    <Html position={[x,y+.25,.4]} center><button onClick={()=>onSelect({...gene,kind:"genes"})} style={{fontSize:12,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
-      {gene.name} · {transcriptDisplayIdentity(gene)} {["+","-"].includes(gene.strand)?gene.strand===strand?"→":"←":""} · CDS thick / UTR thin · {geneWindowContext(gene,min,max)}
-    </button></Html>
-  </group>;
 }
 function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId }) {
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');

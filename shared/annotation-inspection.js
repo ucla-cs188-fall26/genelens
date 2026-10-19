@@ -4,6 +4,10 @@ import {annotationProjectPieces,joinAnnotationRanges} from './annotation-project
 export function markAnnotationInspection(record,workspaceId){
  return typeof workspaceId==='string'&&typeof record?.id==='string'?{...record,inspectionTarget:{type:'saved-annotation',workspaceId,annotationId:record.id}}:record;
 }
+export function annotationInspectionId(selection,workspaceId){
+ const target=selection?.inspectionTarget;
+ return target?.type==='saved-annotation'&&target.workspaceId===workspaceId&&typeof target.annotationId==='string'?target.annotationId:null;
+}
 const interval=(assembly,contig,start,end)=>typeof assembly==='string'&&assembly!=='custom'&&typeof contig==='string'&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>start?{assembly,contig,start,end}:null;
 function projectReferenceTarget(state,start,end,boundary,pieces){
  if(state.genome==='custom')return null;

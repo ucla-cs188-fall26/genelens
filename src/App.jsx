@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
 import {useModalSession} from './use-modal-session.js';
+import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
@@ -26,9 +27,7 @@ import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
-import {RecoveryInventory} from './ActionStatus.js';
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
-import Modal from './WorkspaceModal.jsx';
 import SceneBoundary from './SceneBoundary.jsx';
 import WorkspaceStatusbar from './WorkspaceStatusbar.jsx';
 import {historyPosition} from '../shared/history-position.js';
@@ -37,38 +36,23 @@ import {
   BrainCircuit,
   LineChart,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  Minus,
   Layers,
   MousePointer2,
-  GitBranch,
   History,
   Users,
   FlaskConical,
-  ArrowUpRight,
   Download,
-  Share2,
   Settings2,
-  RotateCcw,
   Play,
   Pause,
-  Square,
   Check,
   X,
-  Eye,
-  EyeOff,
   BookOpen,
   Menu,
   Loader2,
   Wifi,
   WifiOff,
-  FilePlus,
-  LogIn,
-  Save,
   Scissors,
-  Tag,
 } from "lucide-react";
 import { diffChars } from "diff";
 import { visibleHistoryDiff, historyComparisonTarget } from '../shared/visible-history-diff.js';
@@ -87,8 +71,10 @@ import {
 import SequenceTracks from "./SequenceTracks.jsx";
 import InlineSequenceEditor from "./InlineSequenceEditor.jsx";
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
-import { StudioToolShelf, StudioContextMenu } from "./StudioChrome.jsx";
-import LayoutArrangement from './LayoutArrangement.jsx';
+import { StudioContextMenu } from "./StudioChrome.jsx";
+import LayoutArrangementDialog from './LayoutArrangementDialog.jsx';
+import CommandPaletteDialog from './CommandPaletteDialog.jsx';
+import FeatureListDialog from './FeatureListDialog.jsx';
 import TutorialWindow from './TutorialWindow.jsx';
 import WorkspaceModebar from './WorkspaceModebar.jsx';
 import WorkspaceCollectionSidebar from './WorkspaceCollectionSidebar.jsx';
@@ -99,19 +85,29 @@ import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
 import WorkspaceHeaderActions from './WorkspaceHeaderActions.jsx';
 import ScientificToolDrawer from './ScientificToolDrawer.jsx';
 import HistoricalPlaybackControls from './HistoricalPlaybackControls.jsx';
-import NamedVersionControls from './NamedVersionControls.jsx';
+import WorkspaceHistoryPanel from './WorkspaceHistoryPanel.jsx';
+import AdvancedRangeEditor from './AdvancedRangeEditor.jsx';
+import {NewWorkspaceDialog,RenameWorkspaceDialog} from './WorkspaceCreationDialogs.jsx';
+import AccountDialog from './AccountDialog.jsx';
+import WorkspaceImportDialog from './WorkspaceImportDialog.jsx';
+import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
+import VersionRestoreDialog from './VersionRestoreDialog.jsx';
+import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
+import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
+import WorkspaceViewFooter from './WorkspaceViewFooter.jsx';
 import './tutorial.css';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
+import {resolveFeatureContext} from '../shared/feature-context.js';
 import {captureWorkingTarget,advanceWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
-import AnnotationInspection from './AnnotationInspection.jsx';
+import WorkspaceInspector from './WorkspaceInspector.jsx';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
-import { ExactTools, AnnotationManager, ImportPreview, FeatureList, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
+import { ExactTools, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
 import { parseImport } from "../shared/import-format.js";
 import { projectExportState, projectFastaExport } from '../shared/project-fasta.js';
 import {hasPendingWorkingDraft,sceneAnalyses} from '../shared/scene-analysis-state.js';
@@ -129,7 +125,8 @@ import { useLayoutPreferences } from './use-layout-preferences.js';
 import { readLocal, splitPresentation, dockVisibility } from '../shared/layout-preferences.js';
 import './v4.css';
 import { browsingState } from '../shared/browsing.js';
-import TrackCatalog from './TrackCatalog.jsx';
+import SourceCatalogDialog from './SourceCatalogDialog.jsx';
+import WorkspaceShareDialog from './WorkspaceShareDialog.jsx';
 import { useEvidenceTracks } from './useEvidenceTracks.js';
 import {useSequenceGC} from './use-sequence-gc.js';
 import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
@@ -143,7 +140,6 @@ import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
 import AnchoredSequenceLens from './AnchoredSequenceLens.jsx';
-import { withJoinedWorkspace } from '../shared/workspace-entry.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx"));
 const formatSpan = (n) =>
   n >= 1e9
@@ -161,6 +157,9 @@ export default function App() {
   const phaseRender=beginPhaseRender(globalThis.window,'App');
   useCommitDiagnostic('App');
   const systemReducedMotion = useReducedMotion();
+  const authController=useRef(null),authIdentity=useRef({phase:'pending',userId:null,modalWorkspaceId:null}),authFlight=useRef(null);
+  if(!authController.current)authController.current=createAuthSessionController(api);
+  const [authPhase,setAuthPhase]=useState('pending'),[authSessionError,setAuthSessionError]=useState(''),[authDocumentError,setAuthDocumentError]=useState('');
   const [user, setUser] = useState(null),
     [work, setWork] = useState(null),
     [navigationPreview, setNavigationPreview] = useState(null),
@@ -195,7 +194,7 @@ export default function App() {
     [hover, setHover] = useState(null),
     [peers, setPeers] = useState([]),
     [online, setOnline] = useState(false),
-    [modal, setModal, captureModalSession, isCurrentModalSession, invalidateModalOwner] = useModalSession(user?.id,work?.id),
+    [modal, setModal, captureModalSession, isCurrentModalSession, invalidateModalOwner] = useModalSession(user?.id,work?.id??authIdentity.current.modalWorkspaceId),
     [range, rawSetRange] = useState({ start: 0, end: 1 }),
     [editSequence, rawSetEditSequence] = useState(""),
     [annotation, setAnnotation] = useState(""),
@@ -238,7 +237,7 @@ export default function App() {
   // Matched priority comparisons improved frame budgets, not typing latency.
   const [automaticPublisher]=useState(()=>createAutomaticPublisher({setPresentation:setAutomaticResult,transition:startTransition,readContext:()=>automaticPublicationContext.current}));
   useLayoutEffect(()=>{if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'commit',publisher:automaticPublisher,result:automaticResult});},[automaticPublisher,automaticResult]);
-  statusIdentity.current={workspaceId:work?.id,userId:user?.id};
+  statusIdentity.current={workspaceId:work?.id,userId:authIdentity.current.phase==='verified'?authIdentity.current.userId:null};
   const syncIdentity=useMemo(()=>work?.id&&user?.id?{workspaceId:work.id,userId:user.id}:null,[work?.id,user?.id]);
   const readSyncPause=useMemo(()=>()=>syncPauseState(syncIdentity),[syncIdentity]);
   const syncPause=useSyncExternalStore(subscribeSyncPause,readSyncPause,readSyncPause);
@@ -289,6 +288,7 @@ export default function App() {
     viewDirty = useRef(false),
     tileCache = useRef(new Map()),
     loadGeneration = useRef(0),
+    workspaceListRequest = useRef(null),
     navigationPreviewRef = useRef(null);
   workRef.current = work;
   const inspectionDocument=useMemo(()=>work?(historyIndex===null?work.state:replay(work.initial,work.events,historyIndex)):initialState(),[work,historyIndex]);
@@ -316,7 +316,7 @@ export default function App() {
   // transient lens mount or viewing strand. It survives source changes for review.
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
   const viewerProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
-  const readOnlyProject = !!navigationPreview || viewerProject;
+  const readOnlyProject = authPhase!=='verified'||!!navigationPreview||viewerProject;
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
   useEffect(()=>{
     if(!localDraft)return;
@@ -508,7 +508,7 @@ export default function App() {
         }
       } catch (error) { fail(error.message); }
       if (!workRef.current || w.id !== workRef.current.id) {
-        invalidateModalOwner(user?.id,w.id);
+        invalidateModalOwner(statusIdentity.current?.userId,w.id);
         loadGeneration.current++;
         navigationPreviewRef.current = null;
         setNavigationPreview(null);
@@ -539,21 +539,36 @@ export default function App() {
       }
     }
   }
-  async function refreshList() {
-    try {
-      setWorkspaces(await api("/workspaces"));
-    } catch (e) {
-      fail(e.message);
+  async function fetchWorkspaceList(actor,{reportError=false}={}){
+    if(!actor||statusIdentity.current?.userId!==actor)return null;
+    const request={actor};workspaceListRequest.current=request;
+    const owns=()=>workspaceListRequest.current===request&&statusIdentity.current?.userId===actor;
+    try{
+      const list=await api('/workspaces');
+      if(!owns())return null;
+      setWorkspaces(list);return list;
+    }catch(error){
+      if(!owns())return null;
+      if(reportError){fail(error.message);return null;}
+      throw error;
     }
   }
+  async function refreshList() {
+    // React passes an onFocus event: it is deliberately not an owner argument.
+    return fetchWorkspaceList(user?.id,{reportError:true});
+  }
   async function recordAnalysis(type,payload,originId=work.id) {
+    if(!user?.id||statusIdentity.current?.userId!==user.id)throw new Error('The account changed. The completed result remains available for inspection.');
     if(historyIndex!==null)throw new Error('Replay cannot submit or record scientific computation.');
     if(originId===workRef.current?.id)return action(type,payload);
     const original=await api(`/workspaces/${originId}`);
+    if(statusIdentity.current?.userId!==user.id)throw new Error('The account changed. The completed result remains available for inspection.');
     if(user&&original.owner!==user.id&&original.roles?.[user.id]==='viewer')throw new Error('This project is read-only. The completed result remains available for inspection.');
     return api(`/workspaces/${originId}/events`,{id:crypto.randomUUID(),revision:original.revision,type,payload});
   }
   function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null) {
+    const originatingActor=user?.id;
+    if(!originatingActor||statusIdentity.current?.userId!==originatingActor)return Promise.reject(new Error('Verify the current browser session before changing a workspace.'));
     if (historyIndex !== null && type !== "restore" && !allowHistorical) {
       const message = "Return to live before changing this workspace.";
       fail(message);
@@ -597,6 +612,7 @@ export default function App() {
       .catch(() => {})
       .then(async () => {
         if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-dispatch');
+        if(statusIdentity.current?.userId!==originatingActor)throw new Error('Account switched. Retry the action from its original account.');
         if (navigationGeneration !== null && navigationGeneration !== loadGeneration.current ||
             presentationGeneration !== null && presentationGeneration !== loadGeneration.current) return;
         if (!workRef.current || workspaceId !== workRef.current.id)
@@ -656,7 +672,7 @@ export default function App() {
             recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-end');
           }
-          if (workRef.current?.id === workspaceId) {
+          if (workRef.current?.id === workspaceId&&statusIdentity.current?.userId===originatingActor) {
             if (r.workspace) {
               if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-workspace-begin');
               accept(r.workspace);
@@ -669,7 +685,10 @@ export default function App() {
                   if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-apply-begin');
                   accept({ ...current, state: applyAction(current.state, r.event), events: [...current.events, r.event], revision: r.revision, updatedAt: r.event.time });
                   if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-apply-end');
-                } else accept(await api(`/workspaces/${workspaceId}`));
+                } else {
+                  const refreshed=await api(`/workspaces/${workspaceId}`);
+                  if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===originatingActor)accept(refreshed);
+                }
               }
             }
           }
@@ -679,11 +698,13 @@ export default function App() {
             if (e.status === 409) recoveryJournal.update(recoveryRequest, { status: "conflict", error: e.message, ...(e.conflict ? { conflict: e.conflict } : {}) });
             else if (e.status && e.status < 500 && !retryableRecoveryError(e)) recoveryJournal.update(recoveryRequest,{status:'rejected',error:e.message});
           }
-          if (e.workspace && workRef.current?.id === workspaceId) accept(e.workspace);
-          if (e.conflict) setModal("conflicts");
+          const currentOwner=workRef.current?.id===workspaceId&&statusIdentity.current?.userId===originatingActor;
+          const currentPresentation=(type!=='view'||presentationGeneration===loadGeneration.current)&&(type!=='browse'||navigationGeneration===null||navigationGeneration===loadGeneration.current);
+          if (e.workspace && currentOwner) accept(e.workspace);
+          if (e.conflict && currentOwner && currentPresentation) setModal("conflicts");
           const retryOwner=recoveryRetry.current;
           if(dispatched&&recoveryRequest&&retryOwner?.workspaceId===workspaceId&&retryOwner.userId===user?.id)retryOwner.controller.notifyFailure(e);
-          fail(e.message);
+          if(currentOwner&&currentPresentation)fail(e.message);
           throw e;
         }
       }).finally(() => {releaseSubmittedAction();if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-decrement');setPendingActions(count => Math.max(0, count - 1));});
@@ -731,19 +752,27 @@ export default function App() {
     setRange(resolved.range);setSelected(resolved.selected);
   }
   async function loadRegion(genome, chrom, start, end, span = end - start) {
+    if(historyIndex!==null){setNotice('Return to the current revision before opening a sequence.');return;}
+    if(committedDraftAcceptance.current?.historyIndex!==null||statusIdentity.current?.userId!==user?.id)return;
+    const actor=user?.id;let owner=workRef.current?.id,generation=++loadGeneration.current;
+    const active=()=>generation===loadGeneration.current&&workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&committedDraftAcceptance.current?.historyIndex===null;
+    try{
     // Opening an editable reference is deliberate, but must not replace another construct.
-    if(workRef.current?.state.sequence.length){
+    if(workRef.current?.state.sequence.length||workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer'){
       const created=await api('/workspaces',{name:`${chrom}:${Math.round(start)+1}–${Math.round(end)} working construct`});
-      accept(created);await refreshList();
+      if(!active())return;
+      accept(created);
+      // This accepted, owned workspace handoff intentionally advances the same
+      // navigation intent once. No asynchronous gap may claim a newer intent.
+      owner=created.id;generation=loadGeneration.current;
+      await refreshList();if(!active())return;
     }
     clearTimeout(viewTimer.current);
     gestureSamples.current = [];
     viewDirty.current = false;
-    const generation = ++loadGeneration.current;
     const destinationView = { center: (start + end) / 2, span, sceneLevel: span >= 5e6 ? "chromosome" : "sequence", camera: null };
     previewNavigation(generation, { genome, chrom, start: Math.max(0, Math.round(start)), sequence: "", tracks: [], source: "UCSC", view: destinationView });
     setBusy("Streaming UCSC region");
-    try {
       const r = await api(
         "/region?" +
           new URLSearchParams({
@@ -754,9 +783,9 @@ export default function App() {
             tracks: "false",
           }),
       );
-      if (generation !== loadGeneration.current) return;
+      if (!active()) return;
       await action("load", { ...r, view: destinationView }, false, generation);
-      if (generation !== loadGeneration.current) return;
+      if (!active()) return;
       finishNavigation(generation);
       setStream(null);
       setSelected(null);
@@ -767,67 +796,134 @@ export default function App() {
         .then(async enriched => {
           for (const track of enriched.tracks) {
             const current = workRef.current;
-            if (generation !== loadGeneration.current || current?.id !== workspaceId || current.state.genome !== genome || current.state.chrom !== chrom || current.state.start !== r.start || current.state.sequence !== loadedSequence) return;
+            if (!active() || current?.id !== workspaceId || current.state.genome !== genome || current.state.chrom !== chrom || current.state.start !== r.start || current.state.sequence !== loadedSequence) return;
             await action("track", track);
           }
-          if (generation === loadGeneration.current && enriched.warnings?.length) setNotice("Some tracks unavailable: " + enriched.warnings.join(" · "));
-        }).catch(e => { if (generation === loadGeneration.current) fail(e.message); });
-      if (r.warnings.length)
+          if (active() && enriched.warnings?.length) setNotice("Some tracks unavailable: " + enriched.warnings.join(" · "));
+        }).catch(e => { if (active()) fail(e.message); });
+      if (r.warnings?.length)
         setNotice("Some tracks unavailable: " + r.warnings.join(" · "));
       return true;
     } catch (e) {
-      finishNavigation(generation, true);
-      fail(e.message);
+      if(active()){finishNavigation(generation, true);fail(e.message);}
     } finally {
-      if (generation === loadGeneration.current) setBusy("");
+      if (active()) setBusy("");
     }
+  }
+  function retireAuthWorkspace(handle,kind){
+    if(!authController.current.isCurrent(handle))return null;
+    if(handle.joined&&authFlight.current?.handle.token===handle.token)return authFlight.current;
+    const current=workRef.current,previous=authFlight.current;
+    const continuity=current?{workspace:current,actor:authIdentity.current.userId}:previous?.continuity;
+    const modalWorkspaceId=current?.id??authIdentity.current.modalWorkspaceId;
+    authIdentity.current={phase:'pending',userId:null,modalWorkspaceId};
+    ++loadGeneration.current;workspaceListRequest.current=null;
+    clearTimeout(viewTimer.current);gestureSamples.current=[];
+    navigationPreviewRef.current=null;setNavigationPreview(null);
+    socket.current?.close();recoveryRetry.current?.controller.stop();
+    workRef.current=null;statusIdentity.current={workspaceId:null,userId:null};
+    setWork(null);setWorkspaces([]);setPeers([]);setOnline(false);setPlaying(false);
+    setModal(value=>value);
+    const context={handle,kind,continuity,generation:loadGeneration.current,session:captureModalSession(),join:kind==='bootstrap'?new URLSearchParams(location.search).get('invite'):null};
+    authFlight.current=context;setAuthPhase('pending');setAuthSessionError('');setAuthDocumentError('');setBusy('Verifying browser session');
+    return context;
+  }
+  async function loadAuthenticatedWorkspace(me,context){
+    const actorCurrent=()=>authController.current.isCurrent(context.handle)&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===me.id;
+    const owns=()=>actorCurrent()&&context.generation===loadGeneration.current&&isCurrentModalSession(context.session);
+    let list;
+    try{
+      list=await fetchWorkspaceList(me.id);
+      if(!actorCurrent())return;
+      if(!context.allowFocus||!owns()){if(context.generation===loadGeneration.current)setBusy('');return;}
+      if(!list){setAuthDocumentError('Choose a verified workspace or retry workspace loading.');setBusy('');return;}
+      let prepared,restoreContinuity=false;
+      if(context.join){
+        prepared=await api('/join',{invite:context.join});
+        if(!owns())return;
+        history.replaceState(null,'',location.pathname);
+        // Successful membership is not contingent on a second list fetch.
+        fetchWorkspaceList(me.id).catch(()=>{});
+      }else if(context.continuity?.actor===me.id&&list.some(item=>item.id===context.continuity.workspace.id)){
+        const id=context.continuity.workspace.id;prepared=await api('/workspaces/'+id);
+        if(prepared?.id!==id)throw new Error('The recovered workspace identity does not match the verified account.');
+        restoreContinuity=true;
+      }else if(list.length){
+        const resume=readLocal(`biolens:resume:${me.id}`),id=list.some(item=>item.id===resume?.workspaceId)?resume.workspaceId:list[0].id;
+        prepared=await api('/workspaces/'+id);
+        if(prepared?.id!==id)throw new Error('The workspace identity does not match the verified account.');
+      }else{
+        if(!owns())return;
+        prepared=await api('/workspaces',{name:'HBB · Human reference demonstration'});
+        if(actorCurrent())fetchWorkspaceList(me.id).catch(()=>{});
+      }
+      if(!owns())return;
+      if(prepared.owner===me.id&&!prepared.state.sequence&&!prepared.events.length){
+        const loaded=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'load',payload:{demonstration:true}});
+        if(!owns())return;
+        prepared=loaded.workspace||await api('/workspaces/'+prepared.id);
+        if(!owns())return;
+        const demo=prepared.state,gene=demo.tracks.find(track=>track.kind==='genes')?.features[0],exon=gene&&geneExons(gene)[0];
+        const viewed=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'view',payload:{center:exon?exon.start+Math.min(36,(exon.end-exon.start)/2):demo.start+demo.sequence.length/2,span:72,sceneLevel:'sequence'}});
+        if(!owns())return;
+        prepared=viewed.workspace||await api('/workspaces/'+prepared.id);
+        if(!owns())return;
+      }
+      if(!owns())return;
+      if(restoreContinuity){
+        // Fresh server head includes pre-gate issued edits whose ACK was ignored.
+        // Same-owner accept reconciles it without resetting scoped draft/context.
+        workRef.current=context.continuity.workspace;
+      }else setHistoryIndex(null);
+      accept(prepared);authIdentity.current.modalWorkspaceId=null;
+      setAuthDocumentError('');setBusy('');
+    }catch(error){if(owns()){setAuthDocumentError(error.message);setBusy('');}}
+  }
+  async function finishAuthSession(handle,context,alive=()=>true){
+    const result=await handle.promise;
+    if(!alive()||!context||!authController.current.isCurrent(handle))return;
+    if(result.status==='unknown'){
+      authIdentity.current={...authIdentity.current,phase:'unknown',userId:null};statusIdentity.current={workspaceId:null,userId:null};
+      setAuthPhase('unknown');setAuthSessionError(result.error.message);setBusy('');return;
+    }
+    const owned=isCurrentModalSession(context.session)&&context.generation===loadGeneration.current,me=result.user;
+    authIdentity.current={...authIdentity.current,phase:'verified',userId:me?.id||null,user:me};
+    statusIdentity.current={workspaceId:null,userId:me?.id||null};
+    invalidateModalOwner(me?.id,authIdentity.current.modalWorkspaceId);
+    setUser(me?{...me,newSession:result.createdGuest}:null);setAuthPhase('verified');setAuthSessionError(result.mutationError?.message||'');
+    if(!me){setBusy('');return;}
+    if(owned&&!result.mutationError&&['login','register','logout'].includes(context.kind)){
+      setModal(null);
+      if(['login','register'].includes(context.kind))setAuth({name:'',email:'',password:''});
+    }
+    const loading={...context,session:captureModalSession(),allowFocus:owned};authFlight.current=loading;
+    setBusy('Opening verified workspace');await loadAuthenticatedWorkspace(me,loading);
+  }
+  async function runAccountMutation(kind,input){
+    const handle=authController.current.mutate(kind,input);
+    if(!handle.accepted){setAuthSessionError(handle.reason);return;}
+    const context=retireAuthWorkspace(handle,kind);await finishAuthSession(handle,context);
+  }
+  async function retrySessionCheck(){
+    const handle=authController.current.reconcile();
+    if(!handle.accepted){setAuthSessionError(handle.reason);return;}
+    const context=retireAuthWorkspace(handle,'reconcile');await finishAuthSession(handle,context);
+  }
+  async function retryWorkspaceLoading(){
+    const me=authIdentity.current.user,previous=authFlight.current;
+    if(!me||authIdentity.current.phase!=='verified'||!previous||!authController.current.isCurrent(previous.handle))return;
+    const context={...previous,generation:++loadGeneration.current,session:captureModalSession(),allowFocus:true};authFlight.current=context;
+    setAuthDocumentError('');setBusy('Opening verified workspace');await loadAuthenticatedWorkspace(me,context);
   }
   useEffect(() => {
     let dead = false;
     (async () => {
-      try {
-        const [{ user: u }, os] = await Promise.all([
-          api("/auth/me"),
-          api("/organisms"),
-        ]);
-        if (dead) return;
-        setOrganisms(os);
-        const me = u || (await api("/auth/guest", {})).user;
-        if (dead) return;
-        invalidateModalOwner(me.id,workRef.current?.id);
-        setUser({...me,newSession:!u});
-        let ws = await api("/workspaces"),
-          w;
-        const join = new URLSearchParams(location.search).get("invite");
-        if (join) {
-          w = await api("/join", { invite: join });
-          // The pre-join list cannot contain a newly granted workspace. Use the
-          // successful join response directly; a second list request must not
-          // turn successful entry into an apparent failure when offline.
-          ws = withJoinedWorkspace(ws,w);
-          history.replaceState(null, "", location.pathname);
-        } else if (ws.length) {
-          const last = readLocal(`biolens:resume:${me.id}`);
-          w = await api("/workspaces/" + (ws.some(item=>item.id===last?.workspaceId) ? last.workspaceId : ws[0].id));
-        }
-        else w = await api("/workspaces", { name: "HBB · Human reference demonstration" });
-        if (dead) return;
-        accept(w);
-        setWorkspaces(ws);
-        if (!w.state.sequence && !w.events.length) {
-          await action("load", { demonstration: true });
-          const demo = workRef.current.state;
-          const demoGene = demo.tracks.find(track => track.kind === "genes")?.features[0];
-          const firstExon = demoGene && geneExons(demoGene)[0];
-          await action("view", { center: firstExon ? firstExon.start + Math.min(36, (firstExon.end - firstExon.start) / 2) : demo.start + demo.sequence.length / 2, span: 72, sceneLevel: "sequence" });
-          await refreshList();
-        }
-        setBusy("");
-      } catch (e) {
-        fail(e.message);
-        setBusy("");
-      }
+      const handle=authController.current.bootstrap();
+      if(!handle.accepted)return;
+      const context=retireAuthWorkspace(handle,'bootstrap');
+      await finishAuthSession(handle,context,()=>!dead);
     })();
+    api('/organisms').then(value=>{if(!dead)setOrganisms(value);}).catch(error=>{if(!dead)fail(error.message);});
     return () => {
       dead = true;
     };
@@ -1073,12 +1169,37 @@ export default function App() {
   const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
   const trackData=useMemo(()=>projectOverviewTracks(data,{wideTrackView,matchingOverview,state}),[wideTrackView,matchingOverview,data,state.end]);
   const annotationAnchor = { genome: state.genome, chrom: state.chrom, sceneLevel, center: shownView.center, span: shownView.span };
-  function frameGene() {
+  async function openInspectedFeature(){
+    if(annotationInspection)return;
+    if(historyIndex!==null){setNotice('Return to the current revision before opening a sequence.');return;}
+    if(draftPending){setNotice('Apply or discard the current sequence draft before opening a feature sequence.');return;}
+    if(navigationPreviewRef.current){setNotice('Wait for the current navigation to finish before opening a feature sequence.');return;}
+    const context=resolveFeatureContext(selected,state);
+    if(context.status!=='available'){setNotice(context.reason);return;}
+    const {genome,chrom,start,end}=context;
+    if(end-start>100000){setNotice('Open a feature interval of at most 100,000 bases.');return;}
+    if(!context.external){
+      const working=workRef.current.state;
+      if(genome!==working.genome||chrom!==working.chrom||start<working.start||end>working.start+working.sequence.length){setNotice('This feature has no available local working sequence or declared external reference.');return;}
+      frameWorkingDNA({center:(start+end)/2,span:Math.max(12,end-start),sceneLevel:'sequence',geneView:false,camera:null},{restoreTarget:false});setDockOpen(true);return;
+    }
+    await loadRegion(genome,chrom,start,end,Math.max(12,end-start));
+  }
+  async function frameGene() {
+    if(historyIndex!==null){setNotice('Return to the current revision before navigating to a gene.');return;}
     const candidates = (trackData.tracks || []).filter(track => track.kind === "genes").flatMap(track => track.features || []);
     const chosen = selected?.kind?.toLowerCase().includes("gene") ? selected : candidates.find(gene => gene.start <= shownView.center && gene.end >= shownView.center) ||
       candidates.slice().sort((a, b) => Math.abs((a.start + a.end) / 2 - shownView.center) - Math.abs((b.start + b.end) / 2 - shownView.center))[0];
     if (!chosen) { setNotice("No annotated gene is loaded here. Search for a gene or open a gene annotation track first."); return; }
-    updateView({ center: (chosen.start + chosen.end) / 2, span: Math.max(72, (chosen.end - chosen.start) * 1.2), sceneLevel: "sequence", geneView: true, camera: null });
+    const context=resolveFeatureContext(chosen,state);
+    if(context.status!=='available'){setNotice(context.reason);return;}
+    const {genome,chrom,start,end}=context;
+    const patch={center:(start+end)/2,span:Math.max(72,(end-start)*1.2),sceneLevel:'sequence',geneView:true,camera:null};
+    if(genome!==state.genome||chrom!==state.chrom){
+      const owner=workRef.current?.id,actor=user?.id,generation=loadGeneration.current+1;
+      try{await navigate({...chosen,genome,chrom,start,end},{viewPatch:patch});}
+      catch(error){if(workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation)fail(error.message);}
+    }else updateView(patch);
   }
   function updateView(p) {
     if (historyIndex !== null) return;
@@ -1166,19 +1287,13 @@ export default function App() {
   }
   function showInspectedProject(){
     if(historyIndex!==null||annotationInspection?.status!=='active'||!annotationInspection.localTarget)return;
-    // Supersede pending reference navigation before restoring the local construct.
-    ++loadGeneration.current;clearTimeout(viewTimer.current);gestureSamples.current=[];
-    navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');
-    setLocalBrowse({workspaceId:work.id,location:null});setStream(null);
     const target=annotationInspection.localTarget;
     // Framing is not selection: a stable annotation may have disjoint covered
     // pieces after editing. Never select its intervening context as annotation.
     setLensOpen(false);
     // Use the canonical construct's view directly: updateView still closes
     // over the previously browsed chromosome until React commits this handoff.
-    const next={...work.state.view,center:(target.absoluteStart+target.absoluteEnd)/2,span:Math.max(36,(target.end-target.start)*1.3),sceneLevel:'sequence',geneView:false,camera:null};
-    viewRef.current=next;viewDirty.current=true;setView(next);
-    action('view',next).catch(error=>fail(error.message));
+    frameWorkingDNA({center:(target.absoluteStart+target.absoluteEnd)/2,span:Math.max(36,(target.end-target.start)*1.3),sceneLevel:'sequence',geneView:false,camera:null},{restoreTarget:false});
   }
   async function browseInspectedReference(){
     if(historyIndex!==null||annotationInspection?.status!=='active'||!annotationInspection.referenceTarget)return;
@@ -1190,17 +1305,67 @@ export default function App() {
     if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
   async function undo(redo = false) {
+    if(historyIndex!==null||readOnlyProject){setNotice('Return to an editable live project before undoing or redoing a change.');return;}
+    const workspaceId=workRef.current?.id,actor=user?.id,generation=loadGeneration.current;
+    const owns=()=>!!workspaceId&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===null;
+    const editable=()=>!navigationPreviewRef.current&&!(workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer');
     try {
+      if(!owns()||!editable())return;
       await queue.current.catch(() => {});
-      const result = await api(`/workspaces/${work.id}/undo`, { redo });
+      if(!owns()||!editable())return;
+      const result = await api(`/workspaces/${workspaceId}/undo`, { redo });
+      if(!owns())return;
       accept(result.workspace); setNotice(redo ? "Your change was redone." : "Your change was undone.");
-    } catch (error) { if (error.workspace) accept(error.workspace); fail(error.message); }
+    } catch (error) { if(owns()){if (error.workspace) accept(error.workspace); fail(error.message);} }
   }
   function previewRestore() {
     if (historyIndex === null || readOnlyProject) return;
+    const current=workRef.current;
+    if(current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
     setPlaying(false);
-    setRestorePreview({ revision: historyIndex, parentRevision: workRef.current.revision, target: state });
     setModal("restore-preview");
+    setRestorePreview({workspaceId:current.id,userId:user.id,workspaceName:current.state.name,session:captureModalSession(),revision:historyIndex,parentRevision:current.revision,target:state,
+      source:{genome:current.state.genome,chrom:current.state.chrom,length:current.state.sequence.length,annotations:current.state.annotations.length,sketches:current.state.freeformAnnotations?.length||0,sequenceUnchanged:current.state.sequence===state.sequence}});
+  }
+  function restorePreviewCurrent(preview=restorePreview){
+    const current=workRef.current;
+    return !!preview&&isCurrentModalSession(preview.session)&&current?.id===preview.workspaceId&&statusIdentity.current?.userId===preview.userId&&current.revision===preview.parentRevision&&!(current.owner!==preview.userId&&current.roles?.[preview.userId]==='viewer');
+  }
+  async function confirmVersionRestore(){
+    const preview=restorePreview;
+    if(!restorePreviewCurrent(preview)||preview.submitting)return;
+    // Consume the current confirmation synchronously. A second click from the
+    // old render cannot enqueue another restore, even before React commits.
+    setModal(value=>value);
+    const session=captureModalSession();
+    setRestorePreview({...preview,session,submitting:true});
+    const ownsCompletion=()=>isCurrentModalSession(session)&&workRef.current?.id===preview.workspaceId&&statusIdentity.current?.userId===preview.userId;
+    try{
+      await action('restore',{revision:preview.revision});
+      if(!ownsCompletion())return;
+      setHistoryIndex(null);setPlaying(false);setModal(null);setRestorePreview(null);setNotice('Version restored as a new revision.');
+    }catch{
+      if(ownsCompletion())setRestorePreview({...preview,session,submitting:false});
+    }
+  }
+  async function resolvePreservedConflict(conflict,resolution){
+    const workspaceId=work.id,actor=user?.id;
+    const owns=()=>workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor;
+    if(!owns())return;
+    try{
+      const current=workRef.current;
+      if(historyIndex!==null||committedDraftAcceptance.current?.historyIndex!==null||navigationPreviewRef.current||current.owner!==actor&&current.roles?.[actor]==='viewer')throw new Error('Return to an editable live project to resolve conflicts.');
+      if(current.revision!==work.revision)throw new Error('The project changed. Review the proposal and selected interval again before resolving it.');
+      const canonical=(current.conflicts||[]).find(item=>item.id===conflict.id&&item.status==='open');
+      if(!canonical)throw new Error('This proposal is no longer open in the reviewed workspace.');
+      if(!['keep-current','apply-reviewed'].includes(resolution))throw new Error('Choose a supported proposal resolution.');
+      const result=await api(`/workspaces/${workspaceId}/conflicts/${canonical.id}/resolve`,{revision:current.revision,resolution,payload:{start:range.start,end:range.end,sequence:canonical.payload.sequence}});
+      if(owns()&&result.workspace?.id===workspaceId)accept(result.workspace);
+    }catch(error){
+      if(!owns())return;
+      if(error.workspace?.id===workspaceId)accept(error.workspace);
+      fail(error.message);
+    }
   }
   async function saveNamedVersion() {
     try { await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true); setBookmarkName(""); setNotice("Named version saved."); } catch {}
@@ -1221,21 +1386,84 @@ export default function App() {
     const difference=proposal.difference;
     if(!difference||proposal.original.slice(0,difference.start)+difference.inserted+proposal.original.slice(difference.end)!==proposal.candidate)throw new Error('Proposal difference does not reconstruct its candidate.');
     if(proposal.candidate===proposal.original){setNotice('The candidate already matches the working DNA.');return;}
+    const actor=user?.id,owner=current.id,generation=loadGeneration.current;
     await editDNA({start:difference.start,end:difference.end,sequence:difference.inserted},{expectedSequence:proposal.original});
-    setNotice('Reviewed sequence proposal applied as one undoable edit.');
+    if(statusIdentity.current?.userId===actor&&workRef.current?.id===owner&&loadGeneration.current===generation)setNotice('Reviewed sequence proposal applied as one undoable edit.');
+  }
+  function captureDocumentIntent(){
+    const current=workRef.current,actor=user?.id;
+    if(!current||current.id!==work.id||!actor||statusIdentity.current?.userId!==actor)throw new Error('The account or workspace changed. Review this document action again.');
+    const preview=navigationPreviewRef.current;
+    if(preview?.workspaceId===current.id&&preview.generation===loadGeneration.current)finishNavigation(preview.generation,true);
+    ++loadGeneration.current;
+    clearTimeout(viewTimer.current);gestureSamples.current=[];
+    setModal(value=>value);
+    return {actor,workspaceId:current.id,generation:loadGeneration.current,session:captureModalSession()};
+  }
+  function documentActorCurrent(intent){return statusIdentity.current?.userId===intent.actor;}
+  function documentIntentCurrent(intent){return documentActorCurrent(intent)&&workRef.current?.id===intent.workspaceId&&loadGeneration.current===intent.generation&&isCurrentModalSession(intent.session);}
+  async function documentRequest(intent,url,payload){
+    // Issued writes remain durable. Never dispatch the next phase under a new
+    // browser account merely because an old creation workflow is still running.
+    if(!documentActorCurrent(intent))return null;
+    const result=await api(url,payload);
+    return documentActorCurrent(intent)?result:null;
+  }
+  async function refreshDocumentList(intent){
+    return fetchWorkspaceList(intent.actor);
+  }
+  async function prepareCreatedDocument(intent,{name,load,view,analysis}){
+    const created=await documentRequest(intent,'/workspaces',{name});
+    if(!created)return null;
+    if(typeof created.id!=='string')throw new Error('The created workspace has no valid identity.');
+    let prepared=created;
+    for(const [type,payload] of [['load',load],['view',view],['analysis',analysis]]){
+      if(!payload)continue;
+      const result=await documentRequest(intent,`/workspaces/${created.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type,payload});
+      if(!result)return null;
+      prepared=result.workspace||await documentRequest(intent,`/workspaces/${created.id}`);
+      if(!prepared)return null;
+      if(prepared.id!==created.id)throw new Error('The prepared document does not match the created workspace.');
+    }
+    return prepared;
+  }
+  async function finishDocumentCreation(intent,prepared,notice,{closeModal=true}={}){
+    // Keep completed background records discoverable even after focus changed.
+    let listUnavailable=false;
+    try{await refreshDocumentList(intent);}catch{listUnavailable=true;}
+    if(!prepared||!documentIntentCurrent(intent))return false;
+    setHistoryIndex(null);setPlaying(false);accept(prepared);
+    // accept's deliberate workspace handoff invalidates navigation/modal owners.
+    // Rebase only synchronously after this owned accept, never after an await.
+    intent.workspaceId=prepared.id;intent.generation=loadGeneration.current;intent.session=captureModalSession();
+    if(!documentIntentCurrent(intent))return false;
+    setActiveAnalysis(null);
+    if(closeModal)setModal(null);
+    setNotice(notice+(listUnavailable?' Workspace list refresh failed; the saved document is retained.':''));return true;
+  }
+  async function copyDocument(){
+    let intent;
+    try{intent=captureDocumentIntent();const prepared=await documentRequest(intent,`/workspaces/${intent.workspaceId}/copy`,{});await finishDocumentCreation(intent,prepared,'Copy saved in your workspaces.',{closeModal:false});}
+    catch(error){if(intent)await refreshDocumentList(intent).catch(()=>{});if(!intent||documentIntentCurrent(intent))fail(error.message);}
+  }
+  async function publishSimulation(payload){
+    let intent;
+    try{
+      if(historyIndex!==null)throw new Error('Return to live before creating a construct.');
+      const captured=structuredClone(payload);intent=captureDocumentIntent();
+      const prepared=await prepareCreatedDocument(intent,{name:captured.name,load:captured,view:captured.focus?{center:(captured.focus.start0+captured.focus.end0)/2,span:Math.max(72,captured.focus.end0-captured.focus.start0),sceneLevel:'sequence'}:null});
+      if(await finishDocumentCreation(intent,prepared,'Simulation saved in a separate construct.',{closeModal:false}))activatePanel('explore');
+    }catch(error){if(intent)await refreshDocumentList(intent).catch(()=>{});if(!intent||documentIntentCurrent(intent))fail(error.message);}
   }
   async function openSequenceProposal(sequence,name,manifest) {
     if(historyIndex!==null)throw new Error('Return to live before creating a construct.');
-    const originWorkspace=workRef.current?.id;
+    const captured=structuredClone({sequence,name,manifest});
     applyAction(initialState(),{id:'validate-proposal',type:'load',payload:{genome:'custom',chrom:'candidate',start:0,sequence}});
-    const created=await api('/workspaces',{name});
-    const loaded=await api(`/workspaces/${created.id}/events`,{id:crypto.randomUUID(),revision:created.revision,type:'load',payload:{genome:'custom',chrom:'candidate',start:0,sequence,source:`Sequence proposal from run ${manifest?.id||'unknown'}`}});
-    const prepared=loaded.workspace||await api(`/workspaces/${created.id}`);
-    const recorded=await api(`/workspaces/${created.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'analysis',payload:{kind:'sequence-proposal',input:{originWorkspace:manifest?.workspaceId,runId:manifest?.id},result:{sequence},manifest}});
-    if(workRef.current?.id!==originWorkspace){await refreshList();setNotice(`Candidate saved as ${name}; your current workspace was not changed.`);return;}
-    accept(recorded.workspace||await api(`/workspaces/${created.id}`));
-    setLocalBrowse({workspaceId:created.id,location:null});setActiveAnalysis(null);activatePanel('explore');
-    await refreshList();setNotice('Candidate opened in a separate construct; the original DNA is unchanged.');
+    const intent=captureDocumentIntent();
+    try{
+      const prepared=await prepareCreatedDocument(intent,{name:captured.name,load:{genome:'custom',chrom:'candidate',start:0,sequence:captured.sequence,source:`Sequence proposal from run ${captured.manifest?.id||'unknown'}`},analysis:{kind:'sequence-proposal',input:{originWorkspace:captured.manifest?.workspaceId,runId:captured.manifest?.id},result:{sequence:captured.sequence},manifest:captured.manifest}});
+      if(await finishDocumentCreation(intent,prepared,'Candidate opened in a separate construct; the original DNA is unchanged.',{closeModal:false}))activatePanel('explore');
+    }catch(error){await refreshDocumentList(intent).catch(()=>{});if(documentIntentCurrent(intent))throw error;}
   }
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
     if (historyIndex !== null) return;
@@ -1250,21 +1478,26 @@ export default function App() {
     setNumericPinBoundary(null);
     setInteractionMode(mode); setContextMenu(null);
   }
-  async function importData({ format, text, name, preview, context }) {
-    if (format === "project") { await verifyProjectArchive(preview.project); const result = await api("/workspaces/import", preview.project); accept(result); }
+  async function importData(input) {
+    const {format,text,name,preview,context}=structuredClone(input),intent=captureDocumentIntent();let prepared;
+    try{
+    if (format === "project") { await verifyProjectArchive(preview.project); prepared=await documentRequest(intent,"/workspaces/import", preview.project); }
     else if (format === "fasta") {
       for (const item of preview.sequences) {
-        const result = await api("/workspaces", { name: item.id || name }); accept(result);
-        await action("load", { genome: "custom", chrom: item.id, start: 0, sequence: item.sequence, source: "FASTA import", tracks: [] });
+        prepared=await prepareCreatedDocument(intent,{name:item.id||name,load:{genome:'custom',chrom:item.id,start:0,sequence:item.sequence,source:'FASTA import',tracks:[]}});
+        if(!prepared)return;
       }
     } else {
       if(user&&workRef.current?.owner!==user.id&&workRef.current?.roles?.[user.id]==='viewer')throw new Error('This project is read-only. Import intervals into your own copy.');
       if(!context||context.workspaceId!==workRef.current?.id||context.revision!==workRef.current.revision)throw new Error('Workspace changed. Preview this import again.');
-      const result = await api(`/workspaces/${context.workspaceId}/import-tracks`, { format, text, name, revision:context.revision, context });
-      if(workRef.current?.id===context.workspaceId)accept(result.workspace);
-      else {await refreshList();return;}
+      const result = await documentRequest(intent,`/workspaces/${context.workspaceId}/import-tracks`, { format, text, name, revision:context.revision, context });
+      if(!result)return;
+      if(documentActorCurrent(intent)&&workRef.current?.id===context.workspaceId)accept(result.workspace);
+      await refreshDocumentList(intent);
+      if(documentIntentCurrent(intent)){setModal(null);setNotice('Import saved with its coordinate convention and source.');}return;
     }
-    await refreshList(); if(context&&format!=='project'&&format!=='fasta'&&workRef.current?.id!==context.workspaceId)return; setModal(null); setNotice("Import saved with its coordinate convention and source.");
+    await finishDocumentCreation(intent,prepared,'Import saved with its coordinate convention and source.');
+    }catch(error){await refreshDocumentList(intent).catch(()=>{});if(documentIntentCurrent(intent))throw error;}
   }
   async function exportWorkspaceArchive() {
     try {
@@ -1338,14 +1571,7 @@ export default function App() {
     }
     if(plan.kind==='local-frame'){
       if(historyIndex!==null)setReplayView(previous=>({...state.view,...previous,...plan.view}));else{
-        // Returning from reference browsing is presentation only. Supersede
-        // queued browse/view destinations without loading or editing DNA.
-        ++loadGeneration.current;clearTimeout(viewTimer.current);gestureSamples.current=[];
-        navigationPreviewRef.current=null;setNavigationPreview(null);
-        setLocalBrowse({workspaceId:work.id,location:null});
-        restoreWorkingTarget();
-        const next={...work.state.view,...plan.view,panel:'explore'};viewRef.current=next;viewDirty.current=true;setView(next);
-        action('view',next).catch(error=>fail(error.message));
+        frameWorkingDNA({...plan.view,panel:'explore'});
         setPanel('explore');setMenuOpen(false);setContextMenu(null);return;
       }
     }else{
@@ -1356,7 +1582,8 @@ export default function App() {
     }
     if(historyIndex===null)activatePanel('explore');
   }
-  async function navigate(m,{preserveSelection=false}={}) {
+  async function navigate(m,{preserveSelection=false,viewPatch={}}={}) {
+    if(historyIndex!==null){setNotice('Return to the current revision before navigating.');return;}
     let destinationState=null;
     setMatches([]);
     setSearch("");
@@ -1368,7 +1595,7 @@ export default function App() {
       // Chromosome navigation needs metadata only, not a blocking DNA fetch.
       const generation = ++loadGeneration.current;
       const payload = { genome: m.genome||state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), end:Math.max(Math.floor(m.start)+1,Math.ceil(m.end)),
-        view: { center: (m.start + m.end) / 2, span: Math.max(72,m.end - m.start), sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera: null } };
+        view: { center: (m.start + m.end) / 2, span: Math.max(72,m.end - m.start), sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera: null,...viewPatch } };
       previewNavigation(generation, payload,'browse',preserveSelection);
       try {
         await action("browse", payload, false, generation);
@@ -1406,49 +1633,61 @@ export default function App() {
     } catch {}
   }
   async function newDocument() {
+    let intent;
     try {
       if(newSequencePreview.error)throw new Error(newSequencePreview.error);
-      for(const record of newSequencePreview.records){
-        const w = await api("/workspaces", { name: newSequencePreview.fasta?record.id:newName });
-        accept(w);
-        await action("load", {sequence:record.sequence,genome:'custom',chrom:record.id,start:0,source:newSequencePreview.fasta?'FASTA import':'Custom sequence'});
-        await action("view", {center:Math.max(36,record.sequence.length/2),span:Math.max(12,Math.min(72,record.sequence.length))});
+      const captured=structuredClone({preview:newSequencePreview,name:newName});intent=captureDocumentIntent();let prepared;
+      for(const record of captured.preview.records){
+        prepared=await prepareCreatedDocument(intent,{name:captured.preview.fasta?record.id:captured.name,load:{sequence:record.sequence,genome:'custom',chrom:record.id,start:0,source:captured.preview.fasta?'FASTA import':'Custom sequence'},view:{center:Math.max(36,record.sequence.length/2),span:Math.max(12,Math.min(72,record.sequence.length))}});
+        if(!prepared)return;
       }
-      setModal(null);
-      await refreshList();
+      await finishDocumentCreation(intent,prepared,'Created sequences saved in your workspaces.');
     } catch (e) {
-      fail(e.message);
+      if(intent)await refreshDocumentList(intent).catch(()=>{});
+      if(!intent||documentIntentCurrent(intent))fail(e.message);
     }
   }
   async function signIn(e) {
     e.preventDefault();
-    try {
-      const r = await api("/auth/" + authMode, auth);
-      invalidateModalOwner(r.user.id,workRef.current?.id);
-      setUser(r.user);
-      setModal(null);
-      setAuth({ name: "", email: "", password: "" });
-      const ws = await api("/workspaces");
-      setWorkspaces(ws);
-      if (authMode === "login") {
-        if (ws.length) accept(await api("/workspaces/" + ws[0].id));
-        else accept(await api("/workspaces", { name: "My genome workspace" }));
-      }
-      setNotice(
-        "Account saved. Your workspaces are available when you sign in.",
-      );
-    } catch (e) {
-      fail(e.message);
-    }
+    await runAccountMutation(authMode,auth);
   }
-  async function share() {
+  async function signOut(){await runAccountMutation('logout',{});}
+  function changeAuthField(field,value){
+    setModal(previous=>previous);
+    setAuth(previous=>({...previous,[field]:value}));
+  }
+  function changeAuthMode(mode){
+    setModal(previous=>previous);setAuthMode(mode);
+  }
+  async function changeWorkspace(event){
+    const target=event.target.value,actor=user?.id;
+    if(!actor||statusIdentity.current?.userId!==actor)return;
+    const generation=++loadGeneration.current;
+    // Invalidate invitation/modal completions at intent, not after the GET.
+    invalidateModalOwner(actor,target);
+    setHistoryIndex(null);
+    try{
+      const next=await api('/workspaces/'+target);
+      if(generation!==loadGeneration.current||statusIdentity.current?.userId!==actor)return;
+      if(next?.id!==target)throw new Error('The returned workspace does not match the requested workspace.');
+      accept(next);setStream(null);
+    }catch(error){if(generation===loadGeneration.current&&statusIdentity.current?.userId===actor)fail(error.message);}
+  }
+  async function share(replace=false) {
+    const current=workRef.current,actor=user?.id,generation=loadGeneration.current;
+    // The canonical modal intent invalidates an older invitation request even
+    // when neither request has opened a dialog yet.
+    setModal(value=>value);
+    const session=captureModalSession();
+    const isCurrent=()=>isCurrentModalSession(session)&&loadGeneration.current===generation&&workRef.current?.id===current?.id&&statusIdentity.current?.userId===actor;
     try {
-      if(workRef.current?.owner!==user?.id)throw new Error('Only the project owner can change invitations.');
-      const r = await api("/workspaces/" + work.id + "/invite", { role: inviteRole });
+      if(current?.owner!==actor)throw new Error('Only the project owner can change invitations.');
+      const r = await api("/workspaces/" + current.id + "/invite", { role: inviteRole });
+      if(!isCurrent())return;
       setInvite(location.origin + "/?invite=" + r.invite);
-      setModal("share");
+      if(replace!==true)setModal("share");
     } catch (e) {
-      fail(e.message);
+      if(isCurrent())fail(e.message);
     }
   }
   async function browseTracks() {
@@ -1480,11 +1719,22 @@ export default function App() {
     if (historyIndex === null || id !== "history")
       action("view", { panel: id }, true).catch(() => {});
   }
+  function frameWorkingDNA(patch,{restoreTarget=true}={}){
+    const current=workRef.current;
+    if(historyIndex!==null||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
+    const generation=++loadGeneration.current,actor=user?.id;clearTimeout(viewTimer.current);gestureSamples.current=[];
+    navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
+    if(restoreTarget&&state.browsingReference)restoreWorkingTarget();
+    setLocalBrowse({workspaceId:current.id,location:null});
+    const next={...current.state.view,...patch};
+    viewRef.current=next;viewDirty.current=true;setView(next);
+    action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor)fail(error.message);});
+  }
   function frameOpenedDNA() {
-    const working=workRef.current.state;
-    setLocalBrowse({workspaceId:work.id,location:null});
-    updateView({ center: working.start + working.sequence.length / 2, span: 72,
-      rotation: 0, sceneLevel: "sequence", geneView: false, camera: null });
+    const working=historyIndex===null?workRef.current.state:inspectionDocument;
+    const patch={center:working.start+working.sequence.length/2,span:72,rotation:0,sceneLevel:'sequence',geneView:false,camera:null};
+    if(historyIndex!==null){setReplayView(previous=>({...working.view,...previous,...patch}));return;}
+    frameWorkingDNA(patch);
   }
   function resetHeadOn() {
     updateView({camera:null,rotation:0});
@@ -1502,6 +1752,7 @@ export default function App() {
       // Shared modal owns keyboard interaction, even if focus was still on the
       // background during its opening commit. Native text undo remains native.
       if(modal){if(event.key==='Escape'){event.preventDefault();setModal(null);}return;}
+      if(!work||authIdentity.current.phase!=='verified')return;
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
       if (event.key === "Escape") {
         setAutomationOpen(false);
@@ -1523,7 +1774,7 @@ export default function App() {
     window.addEventListener("pointerdown", closePopups);
     window.addEventListener("keydown", shortcuts);
     return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
-  }, [toolOpen, historyIndex, work?.id, readOnlyProject, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal]);
+  }, [toolOpen, historyIndex, work?.id, user?.id, readOnlyProject, state.genome, state.chrom, state.browsingReference, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal]);
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
     return visibleHistoryDiff({work,sequence:historyTarget.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
@@ -1536,15 +1787,25 @@ export default function App() {
       return {records,fasta};
     }catch(error){return {records:[],error:error.message};}
   },[newSequence]);
+  const accountDialog=modal === "auth" && <AccountDialog guest={user?.guest??true} userName={user?.name||''} mode={authMode} name={auth.name} email={auth.email} password={auth.password}
+    pending={authPhase==='pending'} sessionUnknown={authPhase==='unknown'} sessionMessage={authPhase==='pending'?'Verifying browser session. Other account changes are paused.':authPhase==='unknown'?`Browser session unknown. Editing is paused. ${authSessionError}`:authSessionError}
+    onRetrySession={retrySessionCheck} onClose={()=>setModal(null)} onSignOut={signOut} onModeChange={changeAuthMode} onSubmit={signIn}
+    onNameChange={e=>changeAuthField('name',e.target.value)} onEmailChange={e=>changeAuthField('email',e.target.value)} onPasswordChange={e=>changeAuthField('password',e.target.value)}/>;
   if (!work)
     return endPhaseRender(phaseRender,(
       <div className="boot">
         <Dna size={42} />
         <h1>BioLens</h1>
-        <p>{busy || error || "Opening genome workspace…"}</p>
-        {error && (
-          <button onClick={() => location.reload()}>Retry connection</button>
-        )}
+        <p role="status" aria-label="Browser session status">{authPhase==='unknown'?'Browser session unknown. Editing is paused; the previous account request will not be repeated.':authPhase==='pending'?'Verifying browser session. Editing is paused.':!user?'No verified browser session.':authDocumentError||busy||'Session verified. Choose a workspace to continue.'}</p>
+        {(authSessionError||authDocumentError||error)&&<p role="alert">{authSessionError||authDocumentError||error}</p>}
+        <button onClick={()=>setModal('auth')}>Account</button>
+        {authPhase==='unknown'&&<button onClick={retrySessionCheck}>Retry session check</button>}
+        {authPhase==='verified'&&!user&&<button onClick={()=>runAccountMutation('guest',{})}>Continue as guest</button>}
+        {authPhase==='verified'&&user&&<>
+          <label>Verified workspace<select aria-label="Select verified workspace" value="" onChange={changeWorkspace}><option value="" disabled>Choose a workspace</option>{workspaces.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+          <button disabled={!!busy} onClick={retryWorkspaceLoading}>Retry workspace loading</button>
+        </>}
+        {accountDialog}
       </div>
     ));
   return endPhaseRender(phaseRender,(
@@ -1569,7 +1830,7 @@ export default function App() {
           onNew={() => { setNewSequence(""); setModal("new"); }}
           onOpenControls={() => setMenuOpen(true)}
           onImport={() => setModal("import")}
-          onCopy={async () => { try { accept(await api(`/workspaces/${work.id}/copy`, {})); await refreshList(); } catch(error) { fail(error.message); } }}
+          onCopy={copyDocument}
           onExportWorkspace={exportWorkspaceArchive}
           onExportFasta={() => download("sequence.fasta", projectFastaExport(work, historyIndex))}
           onExportAnnotations={() => { try { download("annotations.bed", exportAnnotationBed(projectExportState(work,historyIndex),work.id)); } catch(error) { fail(error.message); } }}
@@ -1624,7 +1885,7 @@ export default function App() {
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
         </section>
         <WorkspaceCollectionSidebar open={menuOpen} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
-          onRefreshList={refreshList} onWorkspaceChange={async (e) => {setHistoryIndex(null);accept(await api("/workspaces/" + e.target.value));setStream(null);}}
+          onRefreshList={refreshList} onWorkspaceChange={changeWorkspace}
           online={online} actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} syncPaused={syncPause.paused}
           onClose={()=>setMenuOpen(false)} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
           referenceSequences={chromosomeAssembly===state.genome?chromosomes:[]} referenceDisabled={historyIndex!==null || state.genome==='custom'}
@@ -1650,7 +1911,7 @@ export default function App() {
             selection={range} importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]} transcript={compatibleTranscript}
             onError={fail} onCreateSequence={(sequence,name)=>{setNewSequence(sequence);setNewName(name);setModal("new");}} onRecord={recordAnalysis}
             onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
-            onPublishSimulation={async payload => { const copy = await api("/workspaces", { name: payload.name }); accept(copy); await action("load", payload); if (payload.focus) await action("view", { center: (payload.focus.start0 + payload.focus.end0) / 2, span: Math.max(72, payload.focus.end0 - payload.focus.start0), sceneLevel: "sequence" }); await refreshList(); activatePanel("explore"); }}
+            onPublishSimulation={publishSimulation}
             onFocus={focusAnalysisResult} onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal} onAnnotate={annotate}
             onShowGuides={async (guides) => {
                   const g =
@@ -1691,75 +1952,10 @@ export default function App() {
             <div className="browser-layout">
               <div className="browser-main">
                 <section className="browser-card">
-                  <StudioToolShelf order={presentation.shelfOrder} density={presentation.shelfDensity} busy={!!busy || readOnlyProject} mode={interactionMode} onMode={chooseTool}
-                    onDock={() => setDockOpen(open => !open)} dockOpen={editorDockOpen}
-                    onLayers={() => setMenuOpen(open => !open)}
-                    onProperties={() => setPropertiesOpen(open => !open)} propertiesOpen={propertiesOpen}
-                    onHistory={() => activatePanel("history")} onFrame={frameOpenedDNA} />
-                  <div className="viewer-toolbar">
-                    <div className="viewer-tabs">
-                      <span className="active">
-                        <Dna size={16} />
-                        3D genome workspace
-                      </span>
-                      <span className="viewport-interaction-mode">{interactionMode === "select" ? "Selecting DNA · base snap" : interactionMode === "draw" ? "Free-form annotation" : "Object Mode"}</span>
-                      <button aria-pressed={tracksVisible} disabled={graphicsLost} title={graphicsLost?'Tracks remain available during graphics recovery.':undefined}
-                        onClick={toggleTracks}
-                      >
-                        {tracksVisible ? (
-                          <Eye size={15} />
-                        ) : (
-                          <EyeOff size={15} />
-                        )}
-                        2D tracks
-                      </button>
-                    </div>
-                    <div className="viewer-tools">
-                      <button
-                        aria-label="Pan left"
-                        disabled={historyIndex !== null}
-                        onClick={() =>
-                          updateView({ center: view.center - view.span * 0.3 })
-                        }
-                      >
-                        <ChevronLeft size={15} />
-                      </button>
-                      <button
-                        aria-label="Pan right"
-                        disabled={historyIndex !== null}
-                        onClick={() =>
-                          updateView({ center: view.center + view.span * 0.3 })
-                        }
-                      >
-                        <ChevronRight size={15} />
-                      </button>
-                      <span className="divider" />
-                      <button
-                        aria-label="Zoom out"
-                        disabled={historyIndex !== null}
-                        onClick={() => zoom(2)}
-                      >
-                        <Minus size={15} />
-                      </button>
-                      <span className="zoom-level">
-                        {formatSpan(shownView.span)}
-                      </span>
-                      <button
-                        aria-label="Zoom in"
-                        disabled={historyIndex !== null}
-                        onClick={() => zoom(0.5)}
-                      >
-                        <Plus size={15} />
-                      </button>
-                      <button
-                        title="Reset to head-on view (keep locus and zoom)"
-                        aria-label="Reset to head-on view"
-                        onClick={resetHeadOn}
-                      >
-                        <RotateCcw size={14} />
-                      </button>
-                    </div>
-                  </div>
+                  <WorkspaceViewportToolbar shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
+                    onDock={() => setDockOpen(open => !open)} dockOpen={editorDockOpen} onLayers={()=>setMenuOpen(open=>!open)} onProperties={()=>setPropertiesOpen(open=>!open)} propertiesOpen={propertiesOpen}
+                    onHistory={()=>activatePanel("history")} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={toggleTracks} navigationDisabled={historyIndex!==null}
+                    onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}/>
                   <div
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
@@ -1946,52 +2142,11 @@ export default function App() {
                     {(state.freeformAnnotations || []).slice(-6).map(ink => <button key={ink.id} aria-label={`Remove freeform annotation ${ink.id}`}
                       onClick={() => action("removeFreeformAnnotation", { id: ink.id }).catch(() => {})}>Remove {ink.label || "ink stroke"}</button>)}
                   </div>}
-                  <div className="view-footer">
-                    <div className="lod-switch">
-                      {[
-                        ["Bases", 72],
-                        ["Helix", 500],
-                        ["Gene", 20000],
-                        ["Chromosome", chromosomes.find(c => c.name === state.chrom)?.size || Math.max(12, state.sequence.length)],
-                        ["Genome", 300000000],
-                      ].map(([label, span]) => (
-                        <button
-                          key={label}
-                          className={
-                            (label === "Genome" && sceneLevel === "genome") ||
-                            (label === "Chromosome" && sceneLevel === "chromosome") ||
-                            (span === 72 && !shownView.geneView && sceneLevel === "sequence" && shownView.span <= 180) ||
-                            (span === 500 && !shownView.geneView && sceneLevel === "sequence" &&
-                              shownView.span > 180 &&
-                              shownView.span <= 3000) ||
-                            (label === "Gene" && !!shownView.geneView)
-                              ? "active"
-                              : ""
-                          }
-                          onClick={() => label === "Gene" ? frameGene() : updateView({ span, geneView: false,
-                            ...(sceneLevel !== "sequence" && !["Chromosome", "Genome"].includes(label) && state.sequence.length ? { center: state.start + state.sequence.length / 2 } : {}),
-                            ...(label === "Chromosome" ? { center: span / 2, sceneLevel: "chromosome" } : { sceneLevel: label === "Genome" ? "genome" : "sequence" }),
-                          })}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <label className="rotate-control">
-                      Rotation{" "}
-                      <input
-                        aria-label="Rotate DNA"
-                        type="range"
-                        min="-3.14"
-                        max="3.14"
-                        step=".03"
-                        value={shownView.rotation}
-                        onChange={(e) =>
-                          updateView({ rotation: Number(e.target.value) })
-                        }
-                      />
-                    </label>
-                  </div>
+                  <WorkspaceViewFooter chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||Math.max(12,state.sequence.length)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
+                    onDetail={(label,span)=>label==="Gene"?frameGene():updateView({span,geneView:false,
+                      ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
+                      ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
+                    })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>
                   <div className="studio-bottom-dock" hidden={!dockOpen} style={{ height: `${shownView.dockHeight || 28}%`, maxHeight: "50%" }}>
                     <div className="dock-header"><span><Scissors size={13} /> {editorDockOpen?(browsingOutsideProject?"REFERENCE BROWSER":"SEQUENCE EDITOR"):"2D TRACKS"}</span>
                       <label>Height <input aria-label="Conventional browser height" type="range" min="20" max="50" value={shownView.dockHeight || 28} onChange={e => updateView({ dockHeight: Number(e.target.value) })}/></label>
@@ -2032,28 +2187,14 @@ export default function App() {
                   )}
                 </section>
                 {shownPanel === "history" && historyIndex === null ? (
-                  <section className="history-panel">
-                    <WindowResize label="version history" minWidth={320} anchoredBottom resetKey={layout}/>
-                    <div className="panel-header">
-                      <div>
-                        <span className="eyebrow">EVERY CHANGE, CAPTURED</span>
-                        <h2>Version history & replay</h2>
-                      </div>
-                      <button
-                        onClick={() => {
+                  <WorkspaceHistoryPanel layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
+                    diffFrom={diffFrom} diff={diff} historyTargetIsDraft={historyTarget.isDraft} events={work.events} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
+                    onBookmarkNameChange={event=>setBookmarkName(event.target.value)} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}
+                    onReturnLive={() => {
                           setHistoryIndex(null);
                           setPlaying(false);
-                        }}
-                      >
-                        Return to live
-                      </button>
-                      <button aria-label="Close history panel" onClick={() => activatePanel("explore")}><X size={14} /></button>
-                    </div>
-                    <div className="replay-controls">
-                      <NamedVersionControls name={bookmarkName} readOnly={readOnlyProject} bookmarks={work.state.versionBookmarks||[]} onNameChange={event=>setBookmarkName(event.target.value)} onSave={saveNamedVersion} onSelectRevision={selectNamedVersion}/>
-                      <button
-                        className="primary"
-                        onClick={() => {
+                        }} onClose={() => activatePanel("explore")}
+                    onPlay={() => {
                           if (playing) setPlaying(false);
                           else {
                             if (
@@ -2063,156 +2204,19 @@ export default function App() {
                               setHistoryIndex(0);
                             setPlaying(true);
                           }
-                        }}
-                      >
-                        {playing ? <Pause size={15} /> : <Play size={15} />}{" "}
-                        {playing ? "Pause" : "Play replay"}
-                      </button>
-                      <button
-                        aria-label="Stop replay"
-                        onClick={() => {
+                        }} onStop={() => {
                           setPlaying(false);
                           setHistoryIndex(0);
-                        }}
-                      >
-                        <Square size={14} />
-                      </button>
-                      <select
-                        aria-label="Replay speed"
-                        value={speed}
-                        onChange={(e) => setSpeed(Number(e.target.value))}
-                      >
-                        <option value="1">1× real time</option>
-                        <option value="5">5×</option>
-                        <option value="20">20×</option>
-                        <option value="100">100×</option>
-                      </select>
-                      <span>
-                        Revision {historyIndex ?? work.revision} of{" "}
-                        {work.revision}
-                      </span>
-                    </div>
-                    <input
-                      className="timeline-slider"
-                      aria-label="History revision"
-                      type="range"
-                      min="0"
-                      max={work.revision}
-                      value={historyIndex ?? work.revision}
-                      onChange={(e) => {
+                        }} onRestore={previewRestore}
+                    onSelectEvent={revision=>{setHistoryIndex(revision);setPlaying(false);}}
+                    onSpeedChange={(e) => setSpeed(Number(e.target.value))} onRevisionChange={(e) => {
                         setHistoryIndex(Number(e.target.value));
                         setPlaying(false);
-                      }}
-                    />
-                    <div className="diff-toolbar">
-                      <h3>Sequence changes</h3>
-                      <label>
-                        Compare against revision{" "}
-                        <input
-                          aria-label="Diff base revision"
-                          type="number"
-                          min="0"
-                          max={work.revision}
-                          value={diffFrom}
-                          onChange={(e) => setDiffFrom(Number(e.target.value))}
-                        />
-                      </label>
-                      <button
-                        disabled={historyIndex === null || readOnlyProject}
-                        onClick={previewRestore}
-                      >
-                        Restore this version
-                      </button>
-                    </div>
-                    {historyIndex===null&&<p role="status">{historyTarget.isDraft?'Comparing intended local draft (not yet acknowledged)':'Comparing acknowledged working sequence'} against revision {Math.min(diffFrom,work.revision)}. This preview does not change saved history.</p>}
-                    <div className="diff-view">
-                      {diff.length ? (
-                        diff.map((p, i) => (
-                          <span
-                            key={i}
-                            className={
-                              p.added
-                                ? "diff-added"
-                                : p.removed
-                                  ? "diff-removed"
-                                  : ""
-                            }
-                          >
-                            {p.value}
-                          </span>
-                        ))
-                      ) : (
-                        <span>No sequence changes.</span>
-                      )}
-                    </div>
-                    <div className="history-events">
-                      {work.events
-                        .slice()
-                        .reverse()
-                        .map((e) => (
-                          <button
-                            className={
-                              historyIndex === e.revision ? "active" : ""
-                            }
-                            key={e.id}
-                            onClick={() => {
-                              setHistoryIndex(e.revision);
-                              setPlaying(false);
-                            }}
-                          >
-                            <span
-                              className="event-dot"
-                              style={{ background: e.color }}
-                            />
-                            <span>
-                              <strong>{e.userName}</strong>{" "}
-                              {{
-                                load: "opened a sequence",
-                                edit: "edited DNA",
-                                annotation: "added an annotation",
-                                removeAnnotation: "removed an annotation",
-                                overlay: "changed a layer",
-                                view: "changed the view",
-                                analysis: "ran an analysis",
-                                restore: "restored a version",
-                                rename: "renamed the workspace",
-                                track: "added a UCSC track",
-                                selection: "selected a range",
-                              }[e.type] || e.type}
-                              <small>
-                                {new Date(e.time).toLocaleString()} · revision{" "}
-                                {e.revision}
-                                {e.type === "edit" &&
-                                  ` · ${e.payload.end - e.payload.start} bases replaced by ${e.payload.sequence.length}`}
-                              </small>
-                            </span>
-                            <ChevronRight size={14} />
-                          </button>
-                        ))}
-                    </div>
-                  </section>
+                      }} onDiffFromChange={(e) => setDiffFrom(Number(e.target.value))}/>
                 ) : shownPanel === "edit" && advancedEditing ? (
-                  <section className="editor-panel">
-                    <WindowResize label="sequence editor" minWidth={320} anchoredBottom resetKey={layout}/>
-                    <div className="panel-header">
-                      <div>
-                        <span className="eyebrow">
-                          {shownPanel === "edit"
-                            ? "EDIT THE GENOME"
-                            : "YOUR WORKING SEQUENCE"}
-                        </span>
-                        <h2>
-                          {shownPanel === "edit"
-                            ? "Sequence editor"
-                            : "Sequence & annotations"}
-                        </h2>
-                      </div>
-                      <button aria-label="Close advanced editor" onClick={() => setAdvancedEditing(false)}><X size={14} /></button>
-                      <button
-                        aria-label="Export displayed sequence FASTA"
-                        title="Export the recorded sequence displayed in this editor, not an unsaved draft."
-                        disabled={!state.sequence.length}
-                        onClick={() =>
+                  <AdvancedRangeEditor layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
+                    replacementDNA={editSequence} annotationLabel={annotation} color={color} annotations={state.annotations} mutationDisabled={historyIndex!==null||readOnlyProject}
+                    onClose={() => setAdvancedEditing(false)} onExport={() =>
                           download(
                             "biolens-sequence.fasta",
                             ">" +
@@ -2230,357 +2234,27 @@ export default function App() {
                                 "\n",
                               ),
                             "text/plain",
-                          )
-                        }
-                      >
-                        <Download size={14} />
-                        FASTA
-                      </button>
-                    </div>
-                    <div className="sequence-preview">
-                      {state.sequence
-                        .slice(
-                          Math.max(0, range.start - 20),
-                          Math.min(state.sequence.length, range.end + 60),
-                        )
-                        .split("")
-                        .map((b, i) => {
-                          const index = Math.max(0, range.start - 20) + i;
-                          return (
-                            <button
-                              title={"Position " + (state.start + index + 1)}
-                              key={index}
-                              style={{ color: BASE_COLORS[b] }}
-                              className={
-                                index >= range.start && index < range.end
-                                  ? "selected"
-                                  : ""
-                              }
-                              onClick={() =>
-                                selectRange({ start: index, end: index + 1 })
-                              }
-                            >
-                              {b}
-                            </button>
-                          );
-                        })}
-                      {!state.sequence && (
-                        <p>
-                          Open a UCSC region or create your own sequence to
-                          start editing.
-                        </p>
-                      )}
-                    </div>
-                    <div className="editor-grid">
-                      <div>
-                        <div className="range-fields">
-                          <label>
-                            Start (local, 0-based)
-                            <input
-                              aria-label="Edit start"
-                              type="number"
-                              min="0"
-                              max={state.sequence.length}
-                              value={range.start}
-                              onChange={(e) =>
+                          )}
+                    onSelectRange={selectRange} onApplyEdit={applyEdit} onAnnotate={() => annotate()}
+                    onRemoveAnnotation={id=>action("removeAnnotation",{id}).catch(()=>{})}
+                    onStartChange={(e) =>
                                 setRange((r) => ({
                                   ...r,
                                   start: Number(e.target.value),
-                                }))
-                              }
-                            />
-                          </label>
-                          <label>
-                            End (exclusive)
-                            <input
-                              aria-label="Edit end"
-                              type="number"
-                              min="0"
-                              max={state.sequence.length}
-                              value={range.end}
-                              onChange={(e) =>
+                                }))} onEndChange={(e) =>
                                 setRange((r) => ({
                                   ...r,
                                   end: Number(e.target.value),
-                                }))
-                              }
-                            />
-                          </label>
-                        </div>
-                        <label className="field-label">
-                          Replacement / inserted sequence
-                        </label>
-                        <textarea
-                          aria-label="Replacement DNA"
-                          className="dna-input"
-                          placeholder="ACGT… (empty replacement deletes selection)"
-                          value={editSequence}
-                          onChange={(e) =>
-                            setEditSequence(e.target.value.toUpperCase())
-                          }
-                        />
-                        <div className="inline-actions">
-                          <button
-                            className="primary"
-                            onClick={() => applyEdit("replace")}
-                            disabled={historyIndex !== null || readOnlyProject}
-                          >
-                            <Save size={14} />
-                            Replace
-                          </button>
-                          <button
-                            onClick={() => applyEdit("insert")}
-                            disabled={historyIndex !== null || readOnlyProject}
-                          >
-                            <Plus size={14} />
-                            Insert
-                          </button>
-                          <button
-                            onClick={() => applyEdit("delete")}
-                            disabled={historyIndex !== null || readOnlyProject}
-                          >
-                            <Scissors size={14} />
-                            Delete
-                          </button>
-                        </div>
-                        <small>
-                          Edits apply to the open sequence and are saved with
-                          your identity and timestamp.
-                        </small>
-                      </div>
-                      <div className="annotation-form">
-                        <label className="field-label">
-                          Annotate selected range
-                        </label>
-                        <input
-                          aria-label="Annotation label"
-                          placeholder="e.g. Promoter candidate"
-                          value={annotation}
-                          onChange={(e) => setAnnotation(e.target.value)}
-                        />
-                        <div className="inline-actions">
-                          <input
-                            aria-label="Annotation color"
-                            type="color"
-                            value={color}
-                            onChange={(e) => setColor(e.target.value)}
-                          />
-                          <button
-                            onClick={() => annotate()}
-                            disabled={!annotation || historyIndex !== null || readOnlyProject}
-                          >
-                            <Tag size={14} />
-                            Add annotation
-                          </button>
-                        </div>
-                        <div className="annotation-list">
-                          {state.annotations.map((a) => (
-                            <div key={a.id}>
-                              <span
-                                className="layer-color"
-                                style={{ background: a.color }}
-                              />
-                              <button
-                                onClick={() =>
-                                  selectRange({ start: a.start, end: a.end })
-                                }
-                              >
-                                {a.label}{" "}
-                                <small>
-                                  {a.start}–{a.end}
-                                </small>
-                              </button>
-                              <button
-                                title="Remove annotation"
-                                disabled={historyIndex !== null || readOnlyProject}
-                                onClick={() =>
-                                  action("removeAnnotation", {
-                                    id: a.id,
-                                  }).catch(() => {})
-                                }
-                              >
-                                <X size={12} />
-                              </button>
-                            </div>
-                          ))}
-                          {!state.annotations.length && (
-                            <p>
-                              Your annotations appear in both the 2D and 3D
-                              views.
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </section>
+                                }))}
+                    onReplacementChange={(e) =>
+                            setEditSequence(e.target.value.toUpperCase())} onAnnotationChange={(e) => setAnnotation(e.target.value)} onColorChange={(e) => setColor(e.target.value)}/>
                 ) : null}
               </div>
-              <aside className={"inspector" + (propertiesOpen ? " open" : "") + (selected ? " has-selection" : "")}>
-                <WindowResize label="properties" maxWidth={600} anchoredRight persistedWidth={presentation.panelWidths?.inspector}/>
-                <div className="panel-header">
-                  <h3>
-                    <MousePointer2 size={15} />
-                    Inspector
-                  </h3>
-                  <span className="chip">
-                    {selected ? "SELECTED" : "EXPLORE"}
-                  </span>
-                  <button aria-label="Close inspector" onClick={() => setPropertiesOpen(false)}><X size={14} /></button>
-                </div>
-                {annotationInspection?<AnnotationInspection inspection={annotationInspection} isLive={historyIndex===null} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}/>:selected ? (
-                  <div className="inspection">
-                    <span className="eyebrow">{selected.kind}</span>
-                    <h2>{decode(selected.name || selected.label)}</h2>
-                    <p>
-                      {decode(
-                        selected.description ||
-                          "Genomic feature in the selected interval.",
-                      )}
-                    </p>
-                    <dl>
-                      <dt>Assembly</dt>
-                      <dd>{state.genome}</dd>
-                      <dt>Chromosome</dt>
-                      <dd>{state.chrom}</dd>
-                      <dt>Start</dt>
-                      <dd>{(selected.start + 1).toLocaleString()}</dd>
-                      <dt>End</dt>
-                      <dd>{selected.end.toLocaleString()}</dd>
-                      {selected.strand && (
-                        <>
-                          <dt>Strand</dt>
-                          <dd>{selected.strand}</dd>
-                        </>
-                      )}
-                    </dl>
-                    {selected.details && (
-                      <details open>
-                        <summary>UCSC feature details</summary>
-                        <div className="feature-details">
-                          {Object.entries(selected.details).map(([k, v]) => (
-                            <div key={k}>
-                              <span>{k}</span>
-                              <code style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:300,overflow:'auto'}}>{v!==null&&typeof v==='object'?JSON.stringify(v,null,2):String(v)}</code>
-                            </div>
-                          ))}
-                        </div>
-                      </details>
-                    )}
-                    <a
-                      className="button ucsc-link"
-                      href={
-                        selected.url ||
-                        `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${state.genome}&position=${state.chrom}:${selected.start + 1}-${selected.end}`
-                      }
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Open in UCSC
-                      <ArrowUpRight size={14} />
-                    </a>
-                    <button
-                      onClick={() => {
-                        if (selected.end - selected.start <= 100000)
-                          loadRegion(
-                            state.genome,
-                            state.chrom,
-                            selected.start,
-                            selected.end,
-                            Math.max(12, selected.end - selected.start),
-                          );
-                      }}
-                    >
-                      Open feature sequence
-                    </button>
-                  </div>
-                ) : (
-                  <div className="inspector-empty">
-                    <MousePointer2 size={28} />
-                    <h3>Follow your curiosity</h3>
-                    <p>
-                      Hover over a base or track for a quick look. Click a
-                      feature to inspect its coordinates and UCSC metadata.
-                    </p>
-                  </div>
-                )}
-                <div className="inspector-section">
-                  <span className="eyebrow">OPEN SEQUENCE</span>
-                  {(state.annotationLibrary || []).length > 0 && <details>
-                    <summary>Saved annotation regions ({state.annotationLibrary.length})</summary>
-                    <small>Retained across navigation. Reopening identical DNA at the same locus restores its annotations.</small>
-                    {state.annotationLibrary.map((region, index) => <div key={index} className="saved-annotation-region">
-                      <strong>{region.genome} · {region.chrom}:{region.start + 1}</strong>
-                      <small>{region.annotations.map(item => item.label).join(" · ") || "No active annotations"}</small>
-                    </div>)}
-                  </details>}
-                  <div className="stat-row">
-                    <span>Length</span>
-                    <strong>{state.sequence.length.toLocaleString()} bp</strong>
-                  </div>
-                  <div className="stat-row">
-                    <span>GC content (all positions)</span>
-                    <strong>
-                      {sequenceGCContent}
-                      %
-                    </strong>
-                  </div>
-                  <div className="stat-row">
-                    <span>Annotations</span>
-                    <strong>{state.annotations.length}</strong>
-                  </div>
-                  <div className="stat-row">
-                    <span>Data source</span>
-                    <strong>{state.source}</strong>
-                  </div>
-                </div>
-                <div className="inspector-section">
-                  <span className="eyebrow">COLLABORATORS</span>
-                  {[user, ...peers.map((p) => p.user)]
-                    .filter(
-                      (u, i, a) => a.findIndex((x) => x.id === u.id) === i,
-                    )
-                    .map((u) => (
-                      <div key={u.id} className="collaborator">
-                        <span
-                          style={{ background: u.color + "25", color: u.color }}
-                        >
-                          {u.name[0]}
-                        </span>
-                        <div>
-                          <strong>
-                            {u.name}
-                            {u.id === user.id ? " (you)" : ""}
-                          </strong>
-                          <small>
-                            {u.guest
-                              ? "Guest researcher"
-                              : "Signed-in researcher"}
-                          </small>
-                        </div>
-                        <span className="status-dot" />
-                      </div>
-                    ))}
-                  <small>
-                    Edits, annotations and view changes are recorded in the
-                    shared timeline.
-                  </small>
-                </div>
-                <div className="inspector-tip">
-                  <GitBranch size={18} />
-                  <strong>Every idea has a history.</strong>
-                  <p>
-                    Compare revisions, replay your work, or return to an earlier
-                    version.
-                  </p>
-                  <button
-                    className="text-button"
-                    onClick={() => setPanel("history")}
-                  >
-                    Explore version history
-                    <ChevronRight size={13} />
-                  </button>
-                </div>
-              </aside>
+              <WorkspaceInspector open={propertiesOpen} width={presentation.panelWidths?.inspector} selected={selected} annotationInspection={annotationInspection} isLive={historyIndex===null}
+                onClose={() => setPropertiesOpen(false)} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
+                onOpenFeature={openInspectedFeature} onHistory={() => setPanel("history")} decode={decode}
+                assembly={state.genome} chrom={state.chrom} annotationLibrary={state.annotationLibrary} sequenceLength={state.sequence.length} gcContent={sequenceGCContent}
+                annotationCount={state.annotations.length} source={state.source} user={user} peers={peers}/>
             </div>
         </main>
       </div>
@@ -2596,191 +2270,35 @@ export default function App() {
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
       {tutorialOpen&&user?.id&&work&&<TutorialWindow userId={user.id} currentLayout={layout} collapsed={tutorialCollapsed} modalOpen={modal} onToggle={()=>setTutorialCollapsed(value=>!value)} onClose={()=>setTutorialOpen(false)} onApply={applyTutorialSetup}/>}
-      {modal === 'commands' && <Modal title="Command palette" onClose={()=>setModal(null)}><div className="command-list">
-        <button onClick={()=>{setModal(null);openTutorial();}}>Personalized tutorial</button>
-        {['studio','immersive'].map(name=><button key={name} onClick={()=>{requestLayout(name);setModal(null);}}>Switch to {name==='studio'?'Studio':'Immersive'}</button>)}
-        <button onClick={()=>{setModal(null);document.querySelector('[aria-label="Search genome"]')?.focus();}}>Search genome</button>
-        <button onClick={()=>{setDockOpen(true);setModal(null);}}>Open conventional sequence browser</button>
-        <button onClick={()=>setModal('annotations')}>Manage annotations</button>
-      </div></Modal>}
-      {modal === "new" && (
-        <Modal title="Create a DNA sequence" onClose={() => setModal(null)}>
-          <p>
-            Start with a blank molecule or paste DNA / FASTA. Your original
-            reference work stays in its workspace.
-          </p>
-          <label className="field-label">Workspace name</label>
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} />
-          <label className="field-label">DNA sequence (optional)</label>
-          <textarea
-            className="dna-input tall"
-            aria-label="New DNA sequence"
-            value={newSequence}
-            onChange={(e) =>
-              setNewSequence(e.target.value)
-            }
-            placeholder="ACGTACGT…"
-          />
-          <div role="status">{newSequencePreview.error||`${newSequencePreview.records.length} separate record(s): ${newSequencePreview.records.map(record=>`${record.id} · ${record.sequence.length} bases`).join('; ')}. IUPAC symbols preserved; assembly and circularity unresolved.`}</div>
-          <button className="primary" onClick={newDocument} disabled={!!newSequencePreview.error}>
-            <FilePlus size={15} />
-            Create workspace
-          </button>
-        </Modal>
-      )}
-      {modal === "rename" && (
-        <Modal title="Rename workspace" onClose={() => setModal(null)}>
-          <input
-            aria-label="Workspace name"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-          />
-          <button
-            className="primary"
-            onClick={async () => {
+      {modal === 'commands' && <CommandPaletteDialog onClose={()=>setModal(null)} onTutorial={()=>{setModal(null);openTutorial();}}
+        onLayout={name=>{requestLayout(name);setModal(null);}} onSearch={()=>{setModal(null);document.querySelector('[aria-label="Search genome"]')?.focus();}}
+        onBrowser={()=>{setDockOpen(true);setModal(null);}} onAnnotations={()=>setModal('annotations')}/>}
+      {modal === "new" && <NewWorkspaceDialog name={newName} sequence={newSequence} preview={newSequencePreview} onNameChange={e=>setNewName(e.target.value)}
+        onSequenceChange={e=>setNewSequence(e.target.value)} onCreate={newDocument} onClose={()=>setModal(null)}/>}
+      {modal === "rename" && <RenameWorkspaceDialog name={newName} onNameChange={e=>setNewName(e.target.value)} onClose={()=>setModal(null)} onSave={async () => {
               const session=captureModalSession();
               await action("rename", { name: newName });
               if(isCurrentModalSession(session))setModal(null);
               refreshList();
-            }}
-          >
-            Save name
-          </button>
-        </Modal>
-      )}
-      {modal === "share" && (
-        <Modal
-          title="Collaborate on this genome"
-          onClose={() => setModal(null)}
-        >
-          <p>
-            Anyone with this invitation can join and edit this workspace. Each
-            participant gets a named cursor, and every change is attributed in
-            the timeline.
-          </p>
-          <label className="field-label">Workspace invitation</label>
-          <input readOnly aria-label="Invitation link" value={invite} />
-          <label>Invitation role <select aria-label="Invitation role" value={inviteRole} onChange={e => setInviteRole(e.target.value)}><option value="editor">Editor</option><option value="viewer">Viewer (read-only)</option></select></label>
-          <button disabled={work.owner!==user?.id} onClick={async () => { try { if(workRef.current?.owner!==user?.id)throw new Error('Only the project owner can change invitations.');const result = await api(`/workspaces/${workRef.current.id}/invite`, { role: inviteRole }); setInvite(location.origin + "/?invite=" + result.invite); } catch(error) { fail(error.message); } }}>Replace invitation with selected role</button>
-          <button
-            className="primary"
-            onClick={async () => {
+            }}/>}
+      {modal === "share" && <WorkspaceShareDialog invite={invite} role={inviteRole} replaceAllowed={work.owner===user?.id} onClose={()=>setModal(null)}
+        onRoleChange={e=>setInviteRole(e.target.value)} onReplace={()=>share(true)} onCopy={async () => {
               try {
                 await navigator.clipboard.writeText(invite);
                 setNotice("Invitation copied.");
               } catch {
                 setNotice("Select and copy the invitation link above.");
               }
-            }}
-          >
-            <Share2 size={15} />
-            Copy invitation
-          </button>
-          <small>
-            Creating a new invitation replaces the previous link. Existing
-            members keep access.
-          </small>
-        </Modal>
-      )}
-      {modal === "auth" && (
-        <Modal
-          title={user.guest ? "Save your research" : "Your account"}
-          onClose={() => setModal(null)}
-        >
-          {!user.guest && (
-            <>
-              <p>Signed in as {user.name}.</p>
-              <button
-                onClick={async () => {
-                  await api("/auth/logout", {});
-                  location.reload();
-                }}
-              >
-                Sign out
-              </button>
-            </>
-          )}
-          <div className="auth-tabs">
-            <button
-              className={authMode === "register" ? "active" : ""}
-              onClick={() => setAuthMode("register")}
-            >
-              Create account
-            </button>
-            <button
-              className={authMode === "login" ? "active" : ""}
-              onClick={() => setAuthMode("login")}
-            >
-              Sign in
-            </button>
-          </div>
-          <p>
-            {authMode === "register"
-              ? "Your guest workspace, edits and history will be saved to your account."
-              : "Open your saved sequences and version history."}
-          </p>
-          <form onSubmit={signIn}>
-            {authMode === "register" && (
-              <>
-                <label className="field-label">Name</label>
-                <input
-                  required
-                  aria-label="Your name"
-                  value={auth.name}
-                  onChange={(e) => setAuth({ ...auth, name: e.target.value })}
-                />
-              </>
-            )}
-            <label className="field-label">Email</label>
-            <input
-              type="email"
-              required
-              aria-label="Email"
-              value={auth.email}
-              onChange={(e) => setAuth({ ...auth, email: e.target.value })}
-            />
-            <label className="field-label">
-              Password (at least 10 characters)
-            </label>
-            <input
-              type="password"
-              minLength={10}
-              required
-              aria-label="Password"
-              value={auth.password}
-              onChange={(e) => setAuth({ ...auth, password: e.target.value })}
-            />
-            <button className="primary" type="submit">
-              <LogIn size={15} />
-              {authMode === "register" ? "Create account & save" : "Sign in"}
-            </button>
-          </form>
-        </Modal>
-      )}
-      {modal === "tracks" && (
-        <Modal title="UCSC track catalog" onClose={() => setModal(null)}>
-          <TrackCatalog key={work.id+':'+state.genome} workspaceId={work.id} genome={state.genome} enabledTracks={work.state.tracks} onAdd={payload=>{
+            }}/>}
+      {accountDialog}
+      {modal === "tracks" && <SourceCatalogDialog workspaceId={work.id} genome={state.genome} enabledTracks={work.state.tracks} onClose={()=>setModal(null)} onAdd={payload=>{
             if(workRef.current?.id!==work.id || browsingState(workRef.current.state).genome!==state.genome)return Promise.reject(new Error('The workspace or assembly changed. Reopen the source catalog for the intended context.'));
             return action('track',payload);
-          }}/>
-        </Modal>
-      )}
-      {modal === "restore-preview" && restorePreview && <Modal title="Preview version restoration" onClose={() => setModal(null)}>
-        <p>Restore revision {restorePreview.revision} as a new revision. Existing history and named versions will remain available.</p>
-        <dl><dt>Sequence and locus</dt><dd>{work.state.genome} {work.state.chrom}: {work.state.sequence.length.toLocaleString()} bases → {restorePreview.target.genome} {restorePreview.target.chrom}: {restorePreview.target.sequence.length.toLocaleString()} bases. {work.state.sequence === restorePreview.target.sequence ? "Sequence unchanged." : "Working DNA will change."}</dd>
-          <dt>Genomic annotations</dt><dd>{work.state.annotations.length} current → {restorePreview.target.annotations.length} in the selected version; text, anchors and status revert to that version.</dd>
-          <dt>View sketches</dt><dd>{work.state.freeformAnnotations?.length || 0} current → {restorePreview.target.freeformAnnotations?.length || 0} in the selected version.</dd>
-          <dt>Evidence and presentation</dt><dd>The selected version's saved tracks, view and analysis metadata will be restored. External analyses will not run again.</dd></dl>
-        <label>Restored DNA preview (first 1,000 bases)<textarea readOnly rows={4} value={restorePreview.target.sequence.slice(0, 1000)}/></label>
-        <button onClick={() => setModal(null)}>Cancel restoration</button>
-        <button disabled={readOnlyProject} onClick={async () => {
-          if (workRef.current.revision !== restorePreview.parentRevision) { fail("The project changed after this preview. Review the version again before restoring."); setModal(null); return; }
-          try { await action("restore", { revision: restorePreview.revision }); setHistoryIndex(null); setPlaying(false); setModal(null); setRestorePreview(null); setNotice("Version restored as a new revision."); } catch {}
-        }}>Confirm restoration</button>
-      </Modal>}
-      {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail}/></Modal>}
+          }}/>}
+      {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
+      {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
-      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
+      {modal === "annotations" && <AnnotationManagerDialog onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
         setSelected({...markAnnotationInspection(a,work.id),start,end,kind:"Annotation"});setPropertiesOpen(true);
         if(!reference){const target=resolveAnnotationInspection(markAnnotationInspection(a,work.id),{workspaceId:work.id,documentState:inspectionDocument});if(target?.status==='active'&&(target.boundary||target.fragments.length===1))setRange(target.boundary?{start:target.start,end:target.end}:target.fragments[0]);}
@@ -2791,25 +2309,15 @@ export default function App() {
           }else updateView({center:(start+end)/2,span:Math.max(36,(end-start)*1.3),sceneLevel:end-start>=5e6?"chromosome":"sequence"});
         }
         setModal(null);
-      }}/></Modal>}
-      {modal === 'layout-arrangement' && <Modal title={`Arrange ${layout} layout`} onClose={()=>setModal(null)}><LayoutArrangement layout={layout} presentation={presentation} onChange={setPresentation}/></Modal>}
-      {modal === "features" && <Modal title="Genomic evidence records" onClose={() => setModal(null)}><FeatureList data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }}/></Modal>}
-      {modal === "conflicts" && <Modal title="Preserved edit proposals" onClose={() => setModal(null)}>
-        <RecoveryInventory store={actionStatus} identity={statusIdentity.current}>{recoveryCount=><>
-        {recoveryCount > 0 && <button onClick={() => download("biolens-pending-operations.json", JSON.stringify(recoveryJournal.list({ workspaceId: work.id, userId: user.id }), null, 2))}>Export local pending operations</button>}
-        {recoveryCount > 0 && recoveryJournal.list({ workspaceId: work.id, userId: user.id }).filter(entry => entry.status === 'rejected' || entry.status === "conflict" && !(work.conflicts || []).some(conflict => conflict.operationId === entry.request.id)).map(entry => <article key={entry.key}>
-          <h3>Unapplied local {entry.request.type} proposal</h3><p>{entry.error}</p><pre>{JSON.stringify(entry.request.payload, null, 2)}</pre>
-          {entry.status==='rejected'&&<p>The server rejected this request. Automatic retries are stopped, including after reload. Correct the cause and create a new operation if needed; this exact proposal remains available for export or local archival.</p>}
-          <p>This operation was not applied. Export it before archiving if you want a portable copy. Archiving keeps a local copy and unblocks later queued operations.</p>
-          <button onClick={() => download("biolens-unapplied-proposal.json", JSON.stringify(entry, null, 2))}>Export proposal</button>
-          <button onClick={() => { try { recoveryJournal.archive(entry.request); setRecoveryCount(recoveryJournal.list({ workspaceId: work.id, userId: user.id }).length,{workspaceId:work.id,userId:user.id}); window.dispatchEvent(new Event("online")); } catch (error) { fail(error.message); } }}>Archive unapplied proposal locally</button>
-        </article>)}
-        </>}</RecoveryInventory>
-        {(work.conflicts || []).filter(c => c.status === "open").length === 0 && <p>No unresolved server proposals.</p>}
-        {(work.conflicts || []).filter(c => c.status === "open").map(c => <article key={c.id}><h3>{c.actorName} · revision {c.parentRevision}</h3><p>{c.reason}</p><pre>{JSON.stringify(c.payload, null, 2)}</pre><p>Current selected project interval: [{range.start}, {range.end}). Applying uses this reviewed interval.</p>
-          {["keep-current", "apply-reviewed"].map(resolution => <button key={resolution} disabled={readOnlyProject||historyIndex!==null} onClick={async () => { try { if(historyIndex!==null||navigationPreviewRef.current||user&&workRef.current.owner!==user.id&&workRef.current.roles?.[user.id]==='viewer')throw new Error('Return to an editable live project to resolve conflicts.');const result = await api(`/workspaces/${workRef.current.id}/conflicts/${c.id}/resolve`, { revision: workRef.current.revision, resolution, payload: { start: range.start, end: range.end, sequence: c.payload.sequence } }); accept(result.workspace); } catch(error) { fail(error.message); } }}>{resolution === "keep-current" ? "Keep current DNA" : "Apply proposal to selected interval"}</button>)}
-        </article>)}
-      </Modal>}
+      }}/>}
+      {modal === 'layout-arrangement' && <LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>setModal(null)}/>}
+      {modal === "features" && <FeatureListDialog data={trackData} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }} onClose={()=>setModal(null)}/>}
+      {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}
+        conflicts={work.conflicts||[]} range={range} readOnly={readOnlyProject||historyIndex!==null} onClose={()=>setModal(null)}
+        onExportAll={()=>download("biolens-pending-operations.json",JSON.stringify(recoveryJournal.list({workspaceId:work.id,userId:user.id}),null,2))}
+        onExportEntry={entry=>download("biolens-unapplied-proposal.json",JSON.stringify(entry,null,2))}
+        onArchive={entry=>{try{recoveryJournal.archive(entry.request);setRecoveryCount(recoveryJournal.list({workspaceId:work.id,userId:user.id}).length,{workspaceId:work.id,userId:user.id});window.dispatchEvent(new Event("online"));}catch(error){fail(error.message);}}}
+        onResolve={resolvePreservedConflict}/>}
     </div></WindowArrangementContext.Provider>
   ));
 }

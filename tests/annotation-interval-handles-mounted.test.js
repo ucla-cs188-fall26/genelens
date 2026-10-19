@@ -8,6 +8,7 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
+import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 
 const require=createRequire(import.meta.url),file=new URL('../src/AnnotationIntervalHandles.jsx',import.meta.url);
 extend({Group});
@@ -19,7 +20,7 @@ test('mounted annotation handles commit once, cancel safely, preserve press offs
  const originalWindow=globalThis.window,originalAct=globalThis.IS_REACT_ACT_ENVIRONMENT,listeners=new Map(),buttons=new Map(),updates=[];
  let state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'hg38',chrom:'chr1',start:100,sequence:'ACGTACGTACGT',source:'UCSC'}});
  state=applyAction(state,{id:'interval',type:'annotation',payload:{kind:'highlight',start:2,end:8,label:'Test'}});
- let props={state,view:{center:106,span:12},chromosomes:[{name:'chr1',size:1000000}],selectedFeature:state.annotations[0],workspaceId:'A',userId:'user-A',isLive:true,readOnly:false,strand:'+',onUpdateAnnotation:async payload=>updates.push(payload)};
+ let props={state,view:{center:106,span:12},chromosomes:[{name:'chr1',size:1000000}],selectedFeature:markAnnotationInspection(state.annotations[0],'A'),workspaceId:'A',userId:'user-A',isLive:true,readOnly:false,strand:'+',onUpdateAnnotation:async payload=>updates.push(payload)};
  const canvas={width:1000,height:1000,getBoundingClientRect:()=>({left:0,top:0,width:1000,height:1000})},camera=new PerspectiveCamera(36,1,.1,1000);camera.position.set(0,.5,20);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  const root=createRoot(canvas),target={captured:false,setPointerCapture(){this.captured=true;},hasPointerCapture(){return this.captured;},releasePointerCapture(){this.captured=false;}};
  const event=(coordinate,extra={})=>{const point=new Vector3((coordinate-106)/12*22*(props.strand==='-'?-1:1),2.8,.3).project(camera);return {pointerId:1,button:0,buttons:1,currentTarget:target,clientX:(point.x+1)*500,clientY:(1-point.y)*500,preventDefault(){},stopPropagation(){},...extra};};
@@ -42,7 +43,9 @@ test('mounted annotation handles commit once, cancel safely, preserve press offs
   await render({strand:'-'});await invoke('onPointerDown',event(102));await invoke('onPointerMove',event(104));await invoke('onPointerUp',event(104));assert.equal(updates.length,2);assert.equal(updates[1].anchor.start,4);
   await invoke('onPointerDown',event(102));await invoke('onPointerDown',event(110,{pointerId:2}));await invoke('onLostPointerCapture',event(110,{pointerId:2}));await invoke('onPointerCancel',event(110,{pointerId:2}));await invoke('onPointerMove',event(104));await invoke('onPointerUp',event(104));assert.equal(updates.length,3,'An additional contact cannot replace or cancel the retained gesture');assert.equal(updates[2].anchor.start,4);
   await invoke('onPointerDown',event(102));await invoke('onPointerMove',event(104));await render({workspaceId:'B'});await invoke('onPointerUp',event(104));assert.equal(updates.length,3,'A gesture cannot commit into another workspace');
-  intervalLeaf=null;await render({isLive:false});assert.equal(intervalLeaf,null,'Historical scene mounts no endpoint draft control');
+  intervalLeaf=null;await render({workspaceId:'A',selectedFeature:{...state.annotations[0],kind:'genes'}});assert.equal(intervalLeaf,null,'Ordinary source record with same id cannot edit saved annotation');
+  intervalLeaf=null;await render({selectedFeature:markAnnotationInspection(state.annotations[0],'B')});assert.equal(intervalLeaf,null,'Wrong workspace marker cannot edit saved annotation');
+  intervalLeaf=null;await render({selectedFeature:markAnnotationInspection(state.annotations[0],'A'),isLive:false});assert.equal(intervalLeaf,null,'Historical scene mounts no endpoint draft control');
   intervalLeaf=null;await render({isLive:true,readOnly:true});assert.equal(intervalLeaf,null,'Read-only snapshot mounts no endpoint draft control');
   intervalLeaf=null;await render({readOnly:false,userId:undefined});assert.equal(intervalLeaf,null,'No fabricated user identity for persisted endpoint drafts');
  }finally{await act(async()=>root.unmount());globalThis.window=originalWindow;if(originalAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=originalAct;}

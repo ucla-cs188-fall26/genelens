@@ -1,5 +1,7 @@
 import express from "express";
 import {apiNotFound} from './api-not-found.js';
+import {installGenomeReferenceRoutes} from './genome-reference-routes.js';
+import {installDesignToolRoutes} from './design-tool-routes.js';
 import {optimizationExecutionContext} from '../shared/optimization-source.js';
 import './runtime-lineage.js';
 import {executeSolver} from './local-solver-execution.js';
@@ -756,65 +758,8 @@ app.get(
     );
   },
 );
-app.get("/api/genome/:genome/chromosomes", async (req, res) =>
-  res.json(await chromosomes(req.params.genome)),
-);
-app.get('/api/demo',async(req,res)=>res.json(await demonstration()));
-app.get("/api/genome/:genome/chromosome-overview",async(req,res)=>
-  res.json(await chromosomeOverview(req.params.genome,req.query.chrom)),
-);
-app.get("/api/genome/:genome/tracks", async (req, res) =>
-  res.json(await catalog(req.params.genome, {hubUrl:req.query.hubUrl})),
-);
-app.get("/api/genome/:genome/schema", async (req,res) =>
-  res.json(await trackSchema(req.params.genome,req.query.id,{hubUrl:req.query.hubUrl})),
-);
-app.get("/api/genome/:genome/search", async (req, res) =>
-  res.json(await search(req.params.genome, req.query.q)),
-);
-app.get("/api/region", async (req, res) =>
-  res.json(
-    await region({ ...req.query, tracks: req.query.tracks !== "false" }),
-  ),
-);
-app.get("/api/track", async (req, res) => {
-  const { genome, chrom, id, kind } = req.query,
-    start = Number(req.query.start),
-    end = Number(req.query.end);
-  if (
-    !Number.isSafeInteger(start) ||
-    !Number.isSafeInteger(end) ||
-    start < 0 ||
-    end <= start ||
-    end > 5000000000
-  )
-    throw Object.assign(new Error("Track coordinates must be safe integers with 0 <= start < end <= 5,000,000,000."), {status:400});
-  res.json(await trackData(genome, chrom, start, end, id, kind, {hubUrl:req.query.hubUrl}));
-});
-app.post("/api/guides", authorize, (req, res) =>
-  res.json(
-    discoverGuides(
-      req.body.sequence,
-      req.body.offset,
-      req.body.target,
-      req.body.chrom,
-    ),
-  ),
-);
-app.post("/api/primers", authorize, (req, res) =>
-  res.json(primerCandidates(req.body)),
-);
-app.post("/api/optimize/:kind", authorize, limited, async (req, res) => {
-  const {computation,...input}=req.body;
-  if(!computation?.workspaceId){
-    if(computation?.trigger && computation.trigger!=='user') throw Object.assign(new Error('Policy computation requires an owning workspace.'),{status:400});
-    return res.json(await executeSolver(req.params.kind,input));
-  }
-  const contextReq=Object.create(req);contextReq.params={id:computation.workspaceId};
-  const w=workspace(contextReq);
-  const context=optimizationExecutionContext(w.state);
-  res.json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'optimization',provider:'local-optimizer',input:{kind:req.params.kind,input},context,invocation:computation.invocation,dispatchContext:context,authorization:computation,persist:()=>save({workspaceIds:[w.id]}),execute:()=>executeSolver(req.params.kind,input)}));
-});
+installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData});
+installDesignToolRoutes(app,{authorize,limited,discoverGuides,primerCandidates,executeSolver,workspace,optimizationExecutionContext,dispatchComputation,save});
 app.get('/api/ancestry/classifier', authorize, async (req,res) => {
   try { res.json(await ancestryClassifierMetadata()); }
   catch { res.status(503).json({status:'unavailable',message:'The validated local ancestry classifier bundle is unavailable. No ancestry estimate was made.'}); }

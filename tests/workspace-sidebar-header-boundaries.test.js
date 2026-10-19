@@ -66,7 +66,10 @@ test('production header/notices preserves sibling hosts, interval display and di
 
 test('App keeps workspace-switch order, reference navigation and source-scoped evidence guards',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
- assert.match(app,/onWorkspaceChange=\{async \(e\) => \{setHistoryIndex\(null\);accept\(await api\("\/workspaces\/" \+ e\.target\.value\)\);setStream\(null\);\}\}/);
+ assert.match(app,/onWorkspaceChange=\{changeWorkspace\}/);
+ const change=app.slice(app.indexOf('  async function changeWorkspace('),app.indexOf('  async function share('));
+ assert.ok(change.indexOf('setHistoryIndex(null)')<change.indexOf("await api('/workspaces/'+target)"));
+ assert.ok(change.indexOf('generation!==loadGeneration.current')<change.indexOf('accept(next);setStream(null)'));
  assert.match(app,/referenceSequences=\{chromosomeAssembly===state\.genome\?chromosomes:\[\]\} referenceDisabled=\{historyIndex!==null \|\| state\.genome==='custom'\}/);
  assert.match(app,/onReferenceOpen=\{async sequence => \{try \{await navigate\(\{chrom:sequence\.name,start:0,end:sequence\.size\}\);\} catch\(error\) \{fail\(error\.message\);\}\}\}/);
  assert.match(app,/unresolvedResume=\{unresolvedResume\?\.workspaceId===work\?\.id\?unresolvedResume:null\}/);

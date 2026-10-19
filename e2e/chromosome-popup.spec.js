@@ -45,7 +45,7 @@ async function insideScene(page,locator){
   return box;
 }
 
-test('hover follows chromosome bodies across the atlas and does not block the cursor',async({page})=>{
+test('hover follows chromosome bodies across the atlas and does not block the cursor',async({page},testInfo)=>{
   const {errors}=await fixture(page);
   for(const index of [0,10,23]){
     const height=3*chromosomes[index].size/chromosomes[0].size;
@@ -58,11 +58,11 @@ test('hover follows chromosome bodies across the atlas and does not block the cu
     expect(distanceToBox(p,box)).toBeLessThan(45);
     expect(await tooltip.evaluate(node=>getComputedStyle(node).pointerEvents)).toBe('none');
   }
-  await page.screenshot({path:'artifacts/chromosome-hover.png'});
+  await page.screenshot({path:testInfo.outputPath('chromosome-hover.png')});
   expect(errors).toEqual([]);
 });
 
-test('atlas click cards tether to the picked chromosome, including label clicks',async({page})=>{
+test('atlas click cards tether to the picked chromosome, including label clicks',async({page},testInfo)=>{
   const {work,errors}=await fixture(page),span=work.state.view.span;
   for(const index of [0,10]){
     const height=3*chromosomes[index].size/chromosomes[0].size;
@@ -87,7 +87,7 @@ test('atlas click cards tether to the picked chromosome, including label clicks'
   const cardBox=await insideScene(page,card);
   expect(distanceToBox({x:labelBox.x+labelBox.width/2,y:labelBox.y+labelBox.height/2},cardBox)).toBeLessThan(100);
   expect(work.state.view.span).toBe(span);expect(work.state.chrom).toBe('chr1');
-  await page.screenshot({path:'artifacts/chromosome-popup.png'});
+  await page.screenshot({path:testInfo.outputPath('chromosome-popup.png')});
   expect(errors).toEqual([]);
 });
 

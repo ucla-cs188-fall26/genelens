@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
+import {resolveFeatureContext} from '../shared/feature-context.js';
+const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+const extract=(start,end)=>{const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);};
+const bodies=extract('  async function changeWorkspace(','  async function browseTracks(')+extract('  function frameWorkingDNA(','  function resetHeadOn(')+extract('  async function frameGene(','  function updateView(')+extract('  async function navigate(','  async function organismChange(');
+function fixture(){
+ const calls=[],pending=[],session=createModalSession(modalOwnerKey('u','A'));
+ const work={id:'A',owner:'u',state:{start:900000,sequence:'ACGT',view:{center:900002,span:36}}};
+ const env={work,workRef:{current:work},user:{id:'u'},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,state:{genome:'hg38',chrom:'chrA',browsingReference:false},inspectionDocument:{start:50,sequence:'AAAAAA',view:{center:53}},loadGeneration:{current:4},viewTimer:{current:null},gestureSamples:{current:[1]},navigationPreviewRef:{current:{pending:true}},viewRef:{current:{center:1}},viewDirty:{current:false},inviteRole:'viewer',location:{origin:'http://example.test'},trackData:{tracks:[]},selected:null,shownView:{center:10},workingTargets:{current:new Map()},search:'sentinel'};
+ for(const name of ['setHistoryIndex','setStream','setInvite','setNotice','setMatches','setSearch','setNavigationPreview','setBusy','setLocalBrowse','setView','setReplayView','setSelected','updateView','restoreWorkingTarget','previewNavigation','finishNavigation','accept','fail'])env[name]=(...args)=>calls.push([name,...args]);
+ env.setModal=value=>{session.intent();calls.push(['setModal',value]);};env.captureModalSession=()=>session.capture();env.isCurrentModalSession=token=>session.isCurrent(token);env.invalidateModalOwner=(u,w)=>session.observeOwner(modalOwnerKey(u,w));
+ env.browsingState=state=>state;env.resolveFeatureContext=resolveFeatureContext;
+ env.api=(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}));env.action=(...args)=>{calls.push(['action',...args]);return Promise.resolve();};
+ const handlers=new Function('env',`with(env){${bodies};return {changeWorkspace,share,frameWorkingDNA,frameOpenedDNA,frameGene,navigate};}`)(env);
+ return {env,handlers,calls,pending};
+}
+test('actual workspace handler ignores reverse-order destination responses and stale failures/account results',async()=>{
+ const f=fixture(),b=f.handlers.changeWorkspace({target:{value:'B'}}),c=f.handlers.changeWorkspace({target:{value:'C'}});
+ f.pending[1].resolve({id:'C'});await c;f.pending[0].resolve({id:'B'});await b;
+ assert.deepEqual(f.calls.filter(x=>x[0]==='accept'),[['accept',{id:'C'}]]);
+ const old=f.handlers.changeWorkspace({target:{value:'D'}});f.env.statusIdentity.current.userId='other';f.pending[2].reject(Error('old error'));await old;
+ assert.equal(f.calls.some(x=>x[0]==='fail'),false);
+});
+test('actual Share and Replace suppress stale modal/account/workspace completions and preserve issued request identity',async()=>{
+ for(const mode of ['modal','workspace','account','new-share']){
+  const f=fixture(),first=f.handlers.share(mode==='workspace');assert.equal(f.pending[0].args[0],'/workspaces/A/invite');
+  if(mode==='modal')f.env.setModal('annotations');
+  if(mode==='workspace')f.handlers.changeWorkspace({target:{value:'B'}});
+  if(mode==='account')f.env.statusIdentity.current.userId='other';
+  if(mode==='new-share')f.handlers.share();
+  f.pending[0].resolve({invite:'oldA'});await first;assert.equal(f.calls.some(x=>x[0]==='setInvite'),false,mode);
+ }
+ const f=fixture(),p=f.handlers.share();f.pending[0].resolve({invite:'validA'});await p;
+ assert.deepEqual(f.calls.find(x=>x[0]==='setInvite'),['setInvite','http://example.test/?invite=validA']);assert.ok(f.calls.some(x=>x[0]==='setModal'&&x[1]==='share'));
+});
+test('actual working frame uses canonical A bounds, supersedes pending B and restores cache only on true handoff',()=>{
+ const f=fixture();f.handlers.frameOpenedDNA();assert.equal(f.env.viewRef.current.center,900002);assert.equal(f.env.loadGeneration.current,5);assert.equal(f.env.navigationPreviewRef.current,null);assert.equal(f.calls.some(x=>x[0]==='restoreWorkingTarget'),false);
+ f.env.state.browsingReference=true;f.handlers.frameOpenedDNA();assert.equal(f.calls.filter(x=>x[0]==='restoreWorkingTarget').length,1);
+ const events=f.calls.filter(x=>x[0]==='action');assert.ok(events.every(x=>x[1]==='view'));
+ f.env.historyIndex=2;const generation=f.env.loadGeneration.current;f.handlers.frameOpenedDNA();assert.equal(f.env.loadGeneration.current,generation);assert.equal(f.calls.filter(x=>x[0]==='action').length,events.length);assert.equal(f.calls.at(-1)[0],'setReplayView');
+});
+test('actual replay navigation exits before queue/cache/selection/preview/action mutation',async()=>{
+ const f=fixture();f.env.historyIndex=3;const before=structuredClone({generation:f.env.loadGeneration.current,view:f.env.viewRef.current,preview:f.env.navigationPreviewRef.current,gestures:f.env.gestureSamples.current});
+ await f.handlers.navigate({genome:'hg38',chrom:'chrB',start:1,end:2});
+ assert.deepEqual(f.calls.map(x=>x[0]),['setNotice']);assert.equal(f.pending.length,0);assert.deepEqual({generation:f.env.loadGeneration.current,view:f.env.viewRef.current,preview:f.env.navigationPreviewRef.current,gestures:f.env.gestureSamples.current},before);assert.equal(f.env.workingTargets.current.size,0);
+});
+test('actual explicit Gene frame navigates selected source B with gene view, same-locus stays local and replay stays historical',async()=>{
+ const f=fixture();f.env.selected={kind:'genes',genome:'hg19',chrom:'chrB',start:200,end:300};
+ await f.handlers.frameGene();const preview=f.calls.find(x=>x[0]==='previewNavigation');assert.equal(preview[2].genome,'hg19');assert.equal(preview[2].chrom,'chrB');assert.equal(preview[2].view.geneView,true);assert.equal(preview[2].view.center,250);
+ f.calls.length=0;f.env.selected={...f.env.selected,genome:'hg38',chrom:'chrA'};await f.handlers.frameGene();assert.equal(f.calls[0][0],'updateView');
+ f.calls.length=0;f.env.historyIndex=2;await f.handlers.frameGene();assert.deepEqual(f.calls.map(x=>x[0]),['setNotice']);
+});
+test('actual workspace handler rejects mismatched response identity',async()=>{
+ const f=fixture(),p=f.handlers.changeWorkspace({target:{value:'B'}});f.pending[0].resolve({id:'wrong'});await p;
+ assert.equal(f.calls.some(x=>x[0]==='accept'),false);assert.match(f.calls.find(x=>x[0]==='fail')[1],/does not match/);
+});
+test('actual valid Replace stays in current modal, stale invitation errors are ignored and nonowner never dispatches',async()=>{
+ const f=fixture(),p=f.handlers.share(true);f.pending[0].resolve({invite:'rotated'});await p;
+ assert.equal(f.calls.filter(x=>x[0]==='setInvite').length,1);assert.equal(f.calls.some(x=>x[0]==='setModal'&&x[1]==='share'),false);
+ const old=f.handlers.share();f.env.setModal('auth');f.pending[1].reject(Error('obsolete'));await old;assert.equal(f.calls.some(x=>x[0]==='fail'),false);
+ f.env.workRef.current={...f.env.workRef.current,owner:'other'};await f.handlers.share();assert.equal(f.pending.length,2);assert.match(f.calls.find(x=>x[0]==='fail')[1],/Only the project owner/);
+});
+test('actual canonical frame suppresses delayed view errors after newer navigation/account intent',async()=>{
+ for(const kind of ['navigation','account']){
+  const f=fixture();let reject;f.env.action=()=>new Promise((_,no)=>{reject=no;});f.handlers.frameOpenedDNA();
+  if(kind==='navigation')f.env.loadGeneration.current++;else f.env.statusIdentity.current.userId='other';
+  reject(Error('obsolete view'));await Promise.resolve();assert.equal(f.calls.some(x=>x[0]==='fail'),false);
+ }
+});
+test('actual Gene navigation cannot finish or replace selection after newer destination intent',async()=>{
+ const f=fixture();f.env.selected={kind:'genes',genome:'hg19',chrom:'chrB',start:200,end:300};let release;
+ f.env.action=()=>new Promise(resolve=>{release=resolve;});const p=f.handlers.frameGene();f.env.loadGeneration.current++;release();await p;
+ assert.equal(f.calls.some(x=>x[0]==='finishNavigation'||x[0]==='setSelected'),false);
+ f.calls.length=0;f.env.selected={kind:'genes',genome:'',chrom:'chrB',start:200,end:300};await f.handlers.frameGene();assert.deepEqual(f.calls.map(x=>x[0]),['setNotice']);
+});
+test('actual Gene outer catch cannot reannounce obsolete navigation failure',async()=>{
+ for(const mode of ['navigation','account','workspace']){
+  const f=fixture();f.env.selected={kind:'genes',genome:'hg19',chrom:'chrB',start:200,end:300};let reject;
+  f.env.action=()=>new Promise((_,no)=>{reject=no;});const pending=f.handlers.frameGene();
+  if(mode==='navigation')f.env.loadGeneration.current++;
+  if(mode==='account')f.env.statusIdentity.current.userId='other';
+  if(mode==='workspace')f.env.workRef.current={...f.env.workRef.current,id:'other'};
+  reject(Error('obsolete browse'));await pending;assert.equal(f.calls.some(x=>x[0]==='fail'),false,mode);
+ }
+});

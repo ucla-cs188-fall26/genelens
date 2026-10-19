@@ -16,7 +16,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: actual graphics loss
     const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;
   }
   const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json(),key=`biolens:draft:${work.id}:custom:graphics-recovery:0:+`;
-  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));},{user:user.id,id:work.id,layout});
+  // This workload starts with only the editor open. Independent tracks must
+  // not keep the physical dock visible after the editor is deliberately closed.
+  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true,tracksOpen:false},immersive:{dockOpen:true,tracksOpen:false}}}));},{user:user.id,id:work.id,layout});
   const errors=[],scientific=[],attempts=[];page.on('pageerror',error=>errors.push(error.message));
   page.on('request',request=>{if(request.method()==='POST'&&/\/optimize\/|\/research\/(rare|tissue|nanopore)$|\/train$|\/generate$|\/alphafold\/(jobs|similarity)$/.test(new URL(request.url()).pathname))scientific.push(request.url());});
   let release;const held=new Promise(resolve=>release=resolve);
@@ -29,6 +31,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: actual graphics loss
   try{
     mark('opening application');await page.goto('/');const canvas=page.locator('.scene canvas'),dock=page.locator('.studio-bottom-dock'),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
     await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
+    await expect(page.getByRole('button',{name:'2D tracks',exact:true})).toHaveAttribute('aria-pressed','false');
     mark('native edit');await expect(editor).toHaveValue(original);await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await editor.press('T');
     await expect(editor).toHaveValue(expected);await expect.poll(()=>attempts.length).toBe(1);
     mark('capture compact draft');const raw=await page.evaluate(key=>localStorage.getItem(key),key),decoded=decodeEditorDraftSync(raw);lastRecovery={status:decoded.status,sequence:decoded.draft?.sequence,operationIds:decoded.draft?.journal?.operations?.map(operation=>operation.id)};

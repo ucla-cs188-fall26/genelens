@@ -1,0 +1,191 @@
+import React from 'react';
+import {X,Download,Save,Plus,Scissors,Tag} from 'lucide-react';
+import WindowResize from './PersistedWindowResize.jsx';
+import {BASE_COLORS} from '../shared/model.js';
+
+export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,annotationLabel,color,annotations,mutationDisabled,onClose,onExport,onSelectRange,onApplyEdit,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange}) {
+  return (
+                  <section className="editor-panel">
+                    <WindowResize label="sequence editor" minWidth={320} anchoredBottom resetKey={layout}/>
+                    <div className="panel-header">
+                      <div>
+                        <span className="eyebrow">
+                          {shownPanel === "edit"
+                            ? "EDIT THE GENOME"
+                            : "YOUR WORKING SEQUENCE"}
+                        </span>
+                        <h2>
+                          {shownPanel === "edit"
+                            ? "Sequence editor"
+                            : "Sequence & annotations"}
+                        </h2>
+                      </div>
+                      <button aria-label="Close advanced editor" onClick={onClose}><X size={14} /></button>
+                      <button
+                        aria-label="Export displayed sequence FASTA"
+                        title="Export the recorded sequence displayed in this editor, not an unsaved draft."
+                        disabled={!sequence.length}
+                        onClick={onExport}
+                      >
+                        <Download size={14} />
+                        FASTA
+                      </button>
+                    </div>
+                    <div className="sequence-preview">
+                      {sequence
+                        .slice(
+                          Math.max(0, range.start - 20),
+                          Math.min(sequence.length, range.end + 60),
+                        )
+                        .split("")
+                        .map((b, i) => {
+                          const index = Math.max(0, range.start - 20) + i;
+                          return (
+                            <button
+                              title={"Position " + (start + index + 1)}
+                              key={index}
+                              style={{ color: BASE_COLORS[b] }}
+                              className={
+                                index >= range.start && index < range.end
+                                  ? "selected"
+                                  : ""
+                              }
+                              onClick={()=>onSelectRange({start:index,end:index+1})}
+                            >
+                              {b}
+                            </button>
+                          );
+                        })}
+                      {!sequence && (
+                        <p>
+                          Open a UCSC region or create your own sequence to
+                          start editing.
+                        </p>
+                      )}
+                    </div>
+                    <div className="editor-grid">
+                      <div>
+                        <div className="range-fields">
+                          <label>
+                            Start (local, 0-based)
+                            <input
+                              aria-label="Edit start"
+                              type="number"
+                              min="0"
+                              max={sequence.length}
+                              value={range.start}
+                              onChange={onStartChange}
+                            />
+                          </label>
+                          <label>
+                            End (exclusive)
+                            <input
+                              aria-label="Edit end"
+                              type="number"
+                              min="0"
+                              max={sequence.length}
+                              value={range.end}
+                              onChange={onEndChange}
+                            />
+                          </label>
+                        </div>
+                        <label className="field-label">
+                          Replacement / inserted sequence
+                        </label>
+                        <textarea
+                          aria-label="Replacement DNA"
+                          className="dna-input"
+                          placeholder="ACGT… (empty replacement deletes selection)"
+                          value={replacementDNA}
+                          onChange={onReplacementChange}
+                        />
+                        <div className="inline-actions">
+                          <button
+                            className="primary"
+                            onClick={()=>onApplyEdit("replace")}
+                            disabled={mutationDisabled}
+                          >
+                            <Save size={14} />
+                            Replace
+                          </button>
+                          <button
+                            onClick={()=>onApplyEdit("insert")}
+                            disabled={mutationDisabled}
+                          >
+                            <Plus size={14} />
+                            Insert
+                          </button>
+                          <button
+                            onClick={()=>onApplyEdit("delete")}
+                            disabled={mutationDisabled}
+                          >
+                            <Scissors size={14} />
+                            Delete
+                          </button>
+                        </div>
+                        <small>
+                          Edits apply to the open sequence and are saved with
+                          your identity and timestamp.
+                        </small>
+                      </div>
+                      <div className="annotation-form">
+                        <label className="field-label">
+                          Annotate selected range
+                        </label>
+                        <input
+                          aria-label="Annotation label"
+                          placeholder="e.g. Promoter candidate"
+                          value={annotationLabel}
+                          onChange={onAnnotationChange}
+                        />
+                        <div className="inline-actions">
+                          <input
+                            aria-label="Annotation color"
+                            type="color"
+                            value={color}
+                            onChange={onColorChange}
+                          />
+                          <button
+                            onClick={onAnnotate}
+                            disabled={!annotationLabel || mutationDisabled}
+                          >
+                            <Tag size={14} />
+                            Add annotation
+                          </button>
+                        </div>
+                        <div className="annotation-list">
+                          {annotations.map((a) => (
+                            <div key={a.id}>
+                              <span
+                                className="layer-color"
+                                style={{ background: a.color }}
+                              />
+                              <button
+                                onClick={()=>onSelectRange({start:a.start,end:a.end})}
+                              >
+                                {a.label}{" "}
+                                <small>
+                                  {a.start}–{a.end}
+                                </small>
+                              </button>
+                              <button
+                                title="Remove annotation"
+                                disabled={mutationDisabled}
+                                onClick={()=>onRemoveAnnotation(a.id)}
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          ))}
+                          {!annotations.length && (
+                            <p>
+                              Your annotations appear in both the 2D and 3D
+                              views.
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+  );
+}

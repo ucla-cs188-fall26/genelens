@@ -1,0 +1,35 @@
+Root coherent production checkpoint - browser verification still pending
+
+Bug owner explicitly froze App/controller/AccountDialog and existing tests before
+execution; new native/doc authoring excluded from this production checkpoint.
+Initial fullnpmtest89664 terminal1:1450total1448PASS2FAIL,28789.6421ms. Both
+failures were source-inspection migration omissions, not waived behaviors:
+automatic-policy-routes read server/index instead of moved design-tool-routes;
+rename-modal-session-handler expected old user closures and separate auth paths.
+Root migrated first read only; second verifies canonical verified actor before
+workRef/state adoption and unified verified session/modal invalidation before
+setUser, retaining stale rename lifetime behaviors. Focused4files31PASS302.0161ms.
+
+Fullnpmtest34510 TERMINAL0:1450PASS0FAIL/skip/cancel,1442top-level+8nested,
+28907.438ms. Production build98022 TERMINAL0:2444modules10.60s.
+index-EPnwy2aa.js rawSHA256
+00E7F667A159ACF1B07EE5EB3AB9223AF08FE5452E1BF8E2892F2FE1DF7004B8
+GenomeScene-BWLKUABb.js rawSHA256
+D6C09107AA43AAFD4586D7EBBC8C585310FC4B7839CF5DEADD130029DC5BE78C
+App rawSHA256210E297141BEB319777AFE256CA2FFF39C7B43A8250A163CF0271788C5076278.
+Complete staged App blob equals working git hash435633affcac5676c3a8fc1e068285160fe48876;
+no production worktree unstaged diff after complete-file staging. No partial-hunk
+App staging. Four existing dirty user PNGs excluded/preserved.
+
+Includes previously reviewed transition/creator/list/undo/inspection/restore/
+conflict guards; auth mutation singleflight and authoritative /me gate; Stage3F-M
+presenters; initial context/transcript renderer and reference/design routes;
+future screenshot output isolation and explicit independent editor/graph fixture
+setup. These tests/build do not certify browser semantics, scientific accuracy,
+native latency, human/device acceptance or all refactor responsibilities.
+
+Original full4584d24 census remains539expected15unexpected,integrityFAIL from
+23overwritten screenshot inputs despite complete original identity/CRC/recorded
+cleanup audit. New committed source/build requires matching immutable-input
+browser verification. Auth real-cookie/draft native tests are still being authored
+and are not covered by this Node/build result. Full v4 and refactor remain open.

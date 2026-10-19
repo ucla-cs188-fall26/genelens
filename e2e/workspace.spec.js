@@ -3,12 +3,15 @@ import { examples } from '../shared/examples.js';
 test("live UCSC browsing, molecular detail, edits, annotations, replay, collaboration and optimization", async ({
   page,
   browser,
-}) => {
+},testInfo) => {
   page.setDefaultTimeout(20000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Toggle sequence dock" }).click();
+  const tracksToggle=page.getByRole('button',{name:'2D tracks',exact:true});
+  if(await tracksToggle.getAttribute('aria-pressed')!=='true')await tracksToggle.click();
+  await expect(tracksToggle).toHaveAttribute('aria-pressed','true');
   await expect(
     page.getByText("Watson–Crick pairing", { exact: true }),
   ).toBeVisible();
@@ -24,7 +27,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
         ?.getParameter(0x0ba2)?.[2] > 0,
   );
   await page.screenshot({
-    path: "artifacts/genome-desktop.png",
+    path: testInfo.outputPath("genome-desktop.png"),
     fullPage: true,
   });
   const inspectedGene = page.locator('.track-feature[data-kind="genes"] [data-exon="true"]').last();
@@ -35,7 +38,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
     "UCSC feature details",
   );
   await page.screenshot({
-    path: "artifacts/gene-inspector.png",
+    path: testInfo.outputPath("gene-inspector.png"),
     fullPage: true,
   });
   await page.getByRole("button", { name: "Close inspector" }).click();
@@ -55,7 +58,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
     "WHOLE CHROMOSOME",
   );
   await page.waitForTimeout(800);
-  await page.screenshot({ path: "artifacts/chromosomes.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("chromosomes.png"), fullPage: true });
   await page.getByRole("button", { name: "Bases", exact: true }).click();
   await expect(page.locator(".zoom-level")).toContainText("72 bp");
   await page.getByRole("button", { name: "Toggle navigation" }).click();
@@ -113,7 +116,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await expect(p2.getByRole("status")).toContainText("Sequence edit saved");
   await expect(page.locator(".region-summary")).toContainText("revision");
   await page.screenshot({
-    path: "artifacts/collaboration.png",
+    path: testInfo.outputPath("collaboration.png"),
     fullPage: true,
   });
   await page.getByRole("button", { name: /^Version history/ }).click();
@@ -133,7 +136,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page.getByRole("button", { name: "Play replay" }).click();
   await expect(page.getByRole("region", { name: "Historical playback" })).toContainText("Revision");
   await page.getByRole("button", { name: "Pause", exact: true }).click();
-  await page.screenshot({ path: "artifacts/history.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("history.png"), fullPage: true });
   if (await page.getByRole("button", { name: "Dismiss notice" }).isVisible())
     await page.getByRole("button", { name: "Dismiss notice" }).click();
   await page.getByRole("button", { name: "Return to live" }).click();
@@ -151,7 +154,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
     .click();
   await expect(page.locator(".solver-status")).toContainText("Optimal");
   await expect(page.locator(".table-row:not(.header)")).toHaveCount(6);
-  await page.screenshot({ path: "artifacts/optimization.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("optimization.png"), fullPage: true });
   await page
     .getByRole("button", { name: "Motif detection", exact: true })
     .click();
@@ -187,7 +190,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({
-    path: "artifacts/genome-mobile.png",
+    path: testInfo.outputPath("genome-mobile.png"),
     fullPage: true,
   });
   await expect(page.locator(".app")).toBeVisible();

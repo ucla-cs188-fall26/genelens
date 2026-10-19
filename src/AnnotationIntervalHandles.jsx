@@ -4,10 +4,12 @@ import * as THREE from 'three';
 import {annotationIntervalBounds,annotationIntervalUpdate,draggedAnnotationInterval,annotationBoundaryDisplay,annotationCoordinateAtDisplay} from '../shared/annotation-interval-edit.js';
 import {localXAtCoordinate,coordinateAtLocalX,sequenceDragPlaneNormal} from './scene-targets.js';
 import AnnotationIntervalFields from './AnnotationIntervalFields.jsx';
+import {annotationInspectionId} from '../shared/annotation-inspection.js';
 
 export default function AnnotationIntervalHandles({state,view,chromosomes,selectedFeature,readOnly,workspaceId,userId,isLive=true,strand='+',onUpdateAnnotation,onAnnotationError,Html}){
  const camera=useThree(three=>three.camera),gl=useThree(three=>three.gl),drag=useRef(null),[preview,setPreview]=useState(null),[message,setMessage]=useState('');
- const annotation=state.annotations.find(item=>item.id===selectedFeature?.id&&['highlight','text'].includes(item.kind)&&item.end>item.start&&item.anchor?.kind!=='boundary'&&!item.hidden&&item.status!=='resolved');
+ const selectedAnnotationId=annotationInspectionId(selectedFeature,workspaceId);
+ const annotation=state.annotations.find(item=>item.id===selectedAnnotationId&&['highlight','text'].includes(item.kind)&&item.end>item.start&&item.anchor?.kind!=='boundary'&&!item.hidden&&item.status!=='resolved');
  const ownerKey=JSON.stringify([userId,workspaceId,isLive,state.genome,state.chrom,state.start,state.sequenceRevision?.id,readOnly,annotation?.id,annotation?.start,annotation?.end,annotation?.anchor?.domain,annotation?.anchor?.assembly,annotation?.anchor?.contig,annotation?.anchor?.strand]);
  const cancel=event=>{if(event?.pointerId!==undefined&&drag.current?.id!==event.pointerId)return;const active=drag.current;drag.current=null;setPreview(null);if(active?.target.hasPointerCapture(active.id))active.target.releasePointerCapture(active.id);};
  useEffect(()=>{const clear=()=>cancel(),escape=event=>{if(event.key==='Escape'&&drag.current){event.preventDefault();event.stopPropagation();cancel();}};window.addEventListener('blur',clear);window.addEventListener('biolens-renderer-failed',clear);window.addEventListener('keydown',escape);return()=>{window.removeEventListener('blur',clear);window.removeEventListener('biolens-renderer-failed',clear);window.removeEventListener('keydown',escape);const active=drag.current;drag.current=null;if(active?.target.hasPointerCapture(active.id))active.target.releasePointerCapture(active.id);};},[]);

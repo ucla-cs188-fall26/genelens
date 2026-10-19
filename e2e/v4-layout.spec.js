@@ -147,18 +147,18 @@ test('layout-specific panel widths and shelf arrangement survive reload without 
   await expect(rail.getByRole('button').nth(2)).toHaveAttribute('aria-label','Highlight interval');
   expect(work.events.length).toBe(before);expect(errors).toEqual([]);
 });
-test('existing user retains Studio; layout changes reuse canvas and create no document events',async({page})=>{
+test('existing user retains Studio; layout changes reuse canvas and create no document events',async({page},testInfo)=>{
   const {work,errors}=await fixture(page);
   await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','studio');
   await expect(switcher(page).getByRole('button',{name:'Studio',exact:true})).toHaveAttribute('aria-pressed','true');
-  await painted(page);await page.screenshot({path:'artifacts/v4-studio-desktop.png'});
+  await painted(page);await page.screenshot({path:testInfo.outputPath('v4-studio-desktop.png')});
   const canvas=await page.locator('.scene canvas').elementHandle();
   const before=work.events.length;
   await switcher(page).getByRole('button',{name:'Immersive',exact:true}).click();
   await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','immersive');
   await expect(switcher(page).getByRole('button',{name:'Immersive',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(switcher(page).getByRole('button',{name:'Studio',exact:true})).toHaveAttribute('aria-pressed','false');
-  await painted(page);await page.screenshot({path:'artifacts/v4-immersive-desktop.png'});
+  await painted(page);await page.screenshot({path:testInfo.outputPath('v4-immersive-desktop.png')});
   expect(await canvas.evaluate(node=>node===document.querySelector('.scene canvas'))).toBe(true);
   await switcher(page).getByRole('button',{name:'Studio',exact:true}).click();
   expect(work.events.length).toBe(before);
@@ -166,12 +166,12 @@ test('existing user retains Studio; layout changes reuse canvas and create no do
   await page.setViewportSize({width:390,height:844});
   await expect(switcher(page).getByRole('button',{name:'Studio',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(switcher(page).getByRole('button',{name:'Immersive',exact:true})).toBeVisible();
-  await painted(page);await page.screenshot({path:'artifacts/v4-studio-mobile.png'});
+  await painted(page);await page.screenshot({path:testInfo.outputPath('v4-studio-mobile.png')});
   await switcher(page).getByRole('button',{name:'Immersive',exact:true}).click();
   await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','immersive');
   await expect(switcher(page).getByRole('button',{name:'Immersive',exact:true})).toHaveAttribute('aria-pressed','true');
   await expect(switcher(page).getByRole('button',{name:'Studio',exact:true})).toHaveAttribute('aria-pressed','false');
-  await painted(page);await page.screenshot({path:'artifacts/v4-immersive-mobile.png'});
+  await painted(page);await page.screenshot({path:testInfo.outputPath('v4-immersive-mobile.png')});
 });
 test('new users start Immersive and explicit preference survives reload',async({page})=>{
   await fixture(page,{newUser:true});await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','immersive');

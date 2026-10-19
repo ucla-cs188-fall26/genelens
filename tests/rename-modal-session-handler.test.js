@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const rename=source.slice(source.indexOf('{modal === "rename"'),source.indexOf('{modal === "share"'));
-const body=rename.match(/onClick=\{async \(\) => \{([\s\S]*?)\n            \}\}/)?.[1];
+const body=rename.match(/onSave=\{async \(\) => \{([\s\S]*?)\n            \}\}/)?.[1];
 assert.ok(body,'Actual rename Save handler must be found');
 const make=new Function('captureModalSession','isCurrentModalSession','action','setModal','refreshList','newName','return async()=>{'+body+'};');
 function fixture(){
@@ -26,8 +26,14 @@ for(const scenario of ['different dialog','reopened rename','workspace owner','a
  const count=f.calls.length;f.finish();await pending;assert.deepEqual(f.calls.slice(count),[['refresh']]);
 });
 test('App ownership changes invalidate modal sessions before state setters',()=>{
- assert.match(source,/invalidateModalOwner\(user\?\.id,w\.id\);/);
- assert.match(source,/invalidateModalOwner\(me\.id,workRef\.current\?\.id\);\s*setUser/);
- assert.match(source,/invalidateModalOwner\(r\.user\.id,workRef\.current\?\.id\);\s*setUser/);
+ const accept=source.slice(source.indexOf('  function accept('),source.indexOf('  async function fetchWorkspaceList('));
+ const invalidation=accept.indexOf('invalidateModalOwner(statusIdentity.current?.userId,w.id);');
+ assert.ok(invalidation>=0,'Workspace adoption uses the canonical verified actor');
+ assert.ok(invalidation<accept.indexOf('workRef.current = w;'),'Invalidate old modal ownership before publishing the adopted workspace');
+ assert.ok(invalidation<accept.indexOf('setWork(w)'),'Invalidate before the workspace state setter');
+ const finish=source.slice(source.indexOf('  async function finishAuthSession('),source.indexOf('  async function runAccountMutation('));
+ assert.match(finish,/invalidateModalOwner\(me\?\.id,authIdentity.current.modalWorkspaceId\);\s*setUser/,'Both login and registration publish through the unified verified-session owner gate');
+ assert.match(finish,/const result=await handle.promise/);
+ assert.match(finish,/authController.current.isCurrent\(handle\)/);
  assert.doesNotMatch(source,/\[modal, setModal\] = useState/);
 });

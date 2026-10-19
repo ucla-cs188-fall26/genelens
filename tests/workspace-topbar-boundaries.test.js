@@ -71,6 +71,6 @@ test('App search keyboard/composition guards retain synchronous ref and epoch be
  for(const key of ['ArrowDown','ArrowUp']){const e=event(key);assert.deepEqual(run(e).calls,[['index',1]]);assert.equal(e.prevented,true);}
  const escape=event('Escape'),result=run(escape);assert.equal(result.epoch,8);assert.deepEqual(result.calls,[['matches',[]],['searching',false],['index',-1]]);assert.equal(escape.stopped,true);
  assert.match(app,/onCompositionStart=\{\(\)=>\{searchComposition\.current=true;setSearchComposing\(true\);\}\}/);assert.match(app,/onCompositionEnd=\{event=>\{searchComposition\.current=false;setSearchComposing\(false\);setSearch\(event\.currentTarget\.value\);\}\}/);
- assert.match(app,/onAdvancedEditor=\{\(\) => \{ activatePanel\("edit"\); setAdvancedEditing\(true\); \}\}/);assert.match(app,/onCopy=\{async \(\) => \{ try \{ accept\(await api\(`/);
+ assert.match(app,/onAdvancedEditor=\{\(\) => \{ activatePanel\("edit"\); setAdvancedEditing\(true\); \}\}/);assert.match(app,/onCopy=\{copyDocument\}/);
  assert.match(app,/onAccount=\{\(\)=>\{setModal\("auth"\);setAuthMode\(user\.guest\?"register":"login"\);\}\}/);
 });

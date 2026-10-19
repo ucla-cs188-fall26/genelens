@@ -24,7 +24,8 @@ async function mounted(run){
  const focus=async()=>act(async()=>row().props.onFocusCapture());
  const saved=async label=>render({state:{...props.state,annotations:[{...props.state.annotations[0],label}]}});
  const blur=async({inside=false,destination=null}={})=>act(async()=>row().props.onBlurCapture({currentTarget:{contains:target=>inside&&target===destination},relatedTarget:destination}));
- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({row,search,nodes,render,query,focus,saved,blur});}
+ const managerFocus=async inside=>act(async()=>tree.props.onFocusCapture({target:{closest:()=>inside?{}:null}}));
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({row,search,nodes,render,query,focus,saved,blur,managerFocus});}
  finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 }
 test('focused manager row retains stable child identity when accepted label no longer matches',()=>mounted(async f=>{
@@ -43,6 +44,17 @@ test('row descendant focus including conflict/retry controls retains row until d
 test('deliberate query changes release retention and apply the new filter',()=>mounted(async f=>{
  await f.query('Old unique');await f.focus();await f.saved('Different label');assert.ok(f.row());
  await f.query('Absent');assert.equal(f.row(),undefined);await f.query('Different');assert.ok(f.row());
+}));
+
+test('outside focus releases a filtered row even when a disappearing control delivered no blur',()=>mounted(async f=>{
+ await f.query('Old unique');await f.focus();await f.saved('Remote changed label');
+ const retained=f.row();assert.ok(retained);
+ // Descendant focus must not interrupt editing or discard conflict controls.
+ await f.managerFocus(true);assert.equal(f.row().key,retained.key);
+ // Model the missing-blur path explicitly, not a fabricated successful blur.
+ await f.managerFocus(false);assert.equal(f.row(),undefined);
+ assert.ok(f.nodes().some(n=>n.props?.role==='status'&&String(n.props.children).includes('Editing finished')));
+ await f.query('Remote changed');assert.ok(f.row());
 }));
 test('retention never transfers across account/workspace or removed annotation',()=>mounted(async f=>{
  await f.query('Old unique');await f.focus();await f.saved('Different label');

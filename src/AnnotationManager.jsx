@@ -31,8 +31,17 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
     setEditing(current=>current?.owner===owner&&current.id===a.id?null:current);
     if(!matches(a)){setFilterMessage('Editing finished. This annotation no longer matches the search.');restoreSearch(event.relatedTarget);}
   };
+  const focusOutsideRow=event=>{
+    if(event.target.closest?.('article'))return;
+    // A focused conflict control can disappear after discard. Do not depend
+    // exclusively on that removed control delivering a row blur: the next
+    // deliberate focus outside the row also ends its filter retention.
+    const active=allItems.find(a=>a.id===activeId);
+    setEditing(current=>current?.owner===owner?null:current);
+    if(active&&!matches(active))setFilterMessage('Editing finished. This annotation no longer matches the search.');
+  };
   const call = (type, payload) => readOnly?Promise.resolve(false):Promise.resolve(onAction(type, payload)).catch(onError);
-  return <section className="annotation-manager" aria-label="Project annotations">
+  return <section className="annotation-manager" aria-label="Project annotations" onFocusCapture={focusOutsideRow}>
     <input ref={search} aria-label="Search annotations" placeholder="Text, author, tag, status…" value={query} onChange={e => {setQuery(e.target.value);setEditing(null);setFilterMessage('Search updated; matching annotations are shown.');}}/>
     <label><input type="checkbox" checked={includeDeleted} onChange={e => setIncludeDeleted(e.target.checked)}/> Include deleted targets and notes</label>
     {items.length === 0 && <p>No matching annotations.</p>}

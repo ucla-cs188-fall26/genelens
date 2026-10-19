@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+const require=createRequire(import.meta.url);
+async function production(name){
+ let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
+ source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
+ .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
+ .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
+ .replace("import NamedVersionControls from './NamedVersionControls.jsx';",'const NamedVersionControls="test-bookmarks";')
+ .replace("from '../shared/model.js'",`from ${JSON.stringify(new URL('../shared/model.js',import.meta.url).href)}`);
+ const {code}=await transform(source,{loader:'jsx',format:'esm'});
+ return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
+}
+const History=await production('WorkspaceHistoryPanel'),Editor=await production('AdvancedRangeEditor');
+function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
+function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
+
+test('production full history panel retains DOM, diff disclosure, keyed reverse events and canonical bookmark inputs',()=>{
+ const events=[{id:'first',type:'load',revision:1,userName:'A',time:1000,color:'#123456'},{id:'second',type:'edit',revision:2,userName:'B',time:2000,color:'#abcdef',payload:{start:1,end:4,sequence:'TT'}}],before=structuredClone(events),bookmarks=[{id:'b',revision:1,label:'Saved'}],props={layout:'immersive',headRevision:2,historyIndex:null,playing:false,speed:5,readOnly:false,diffFrom:3,diff:[{removed:true,value:'AC'},{added:true,value:'TT'}],historyTargetIsDraft:true,events,bookmarkName:'Name',bookmarks,onBookmarkNameChange(){},onSaveBookmark(){},onSelectBookmark(){}};
+ const tree=History(props),all=nodes(tree);
+ assert.equal(tree.type,'section');assert.equal(tree.props.className,'history-panel');assert.deepEqual(all.find(n=>n.type==='test-resize').props,{label:'version history',minWidth:320,anchoredBottom:true,resetKey:'immersive'});
+ const named=all.find(n=>n.type==='test-bookmarks');assert.deepEqual(named.props,{name:'Name',readOnly:false,bookmarks,onNameChange:props.onBookmarkNameChange,onSave:props.onSaveBookmark,onSelectRevision:props.onSelectBookmark});
+ assert.deepEqual(all.filter(n=>n.props?.className==='diff-added'||n.props?.className==='diff-removed').map(n=>[n.key,n.props.className,n.props.children]),[['0','diff-removed','AC'],['1','diff-added','TT']]);
+ const list=all.find(n=>n.props?.className==='history-events');assert.deepEqual(list.props.children.map(n=>n.key),['second','first']);assert.deepEqual(events,before);assert.ok(text(list).includes('3 bases replaced by 2'));
+ const disclosure=all.find(n=>n.props?.role==='status');assert.ok(text(disclosure).includes('intended local draft (not yet acknowledged)'));assert.ok(text(disclosure).includes('against revision 2'));
+ assert.equal(all.find(n=>n.props?.['aria-label']==='History revision').props.value,2);assert.equal(all.find(n=>n.type==='button'&&text(n)==='Restore this version').props.disabled,true);
+});
+
+test('production history callbacks remain delegated with precise event revision and empty states',()=>{
+ const calls=[],callbacks=Object.fromEntries(['onReturnLive','onClose','onPlay','onStop','onRestore','onSpeedChange','onRevisionChange','onDiffFromChange'].map(name=>[name,()=>calls.push(name)])),props={layout:'studio',headRevision:5,historyIndex:2,playing:true,speed:20,readOnly:true,diffFrom:0,diff:[],historyTargetIsDraft:false,events:[{id:'event',revision:2,type:'unknown',time:1000,userName:'A'}],bookmarkName:'',bookmarks:[],...callbacks,onSelectEvent:revision=>calls.push(['event',revision])},all=nodes(History(props));
+ for(const [label,name] of [['Return to live','onReturnLive'],['Pause','onPlay'],['Restore this version','onRestore']])assert.equal(all.find(n=>n.type==='button'&&text(n).trim()===label).props.onClick,callbacks[name]);
+ assert.equal(all.find(n=>n.props?.['aria-label']==='Close history panel').props.onClick,callbacks.onClose);assert.equal(all.find(n=>n.props?.['aria-label']==='Stop replay').props.onClick,callbacks.onStop);
+ for(const [label,name] of [['Replay speed','onSpeedChange'],['History revision','onRevisionChange'],['Diff base revision','onDiffFromChange']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onChange,callbacks[name]);
+ const event=all.find(n=>n.key==='event');assert.equal(event.props.className,'active');event.props.onClick();assert.deepEqual(calls,[['event',2]]);assert.ok(text(event).includes('unknown'));assert.ok(all.some(n=>text(n)==='No sequence changes.'));assert.ok(!all.some(n=>n.props?.role==='status'));
+});
+
+test('production advanced editor retains controlled local fields, bounded preview and exact selection intents',()=>{
+ const calls=[],range={start:30,end:33},sequence='ACGT'.repeat(20),props={layout:'studio',shownPanel:'edit',sequence,sequenceName:'DNA',assembly:'custom',chrom:'construct',start:100,end:180,range,replacementDNA:'TT',annotationLabel:'Note',color:'#66dfb1',annotations:[{id:'note',start:2,end:5,label:'Saved',color:'#123456'}],mutationDisabled:false,onSelectRange:value=>calls.push(['range',value]),onApplyEdit:mode=>calls.push(['edit',mode]),onRemoveAnnotation:id=>calls.push(['remove',id])};
+ const all=nodes(Editor(props)),tree=Editor(props);
+ assert.equal(tree.type,'section');assert.equal(tree.props.className,'editor-panel');assert.deepEqual(all.find(n=>n.type==='test-resize').props,{label:'sequence editor',minWidth:320,anchoredBottom:true,resetKey:'studio'});
+ const preview=all.find(n=>n.props?.className==='sequence-preview'),bases=nodes(preview).filter(n=>n.type==='button');assert.equal(bases.length,70);assert.equal(bases[0].key,'10');assert.equal(bases[0].props.title,'Position 111');assert.deepEqual(bases.filter(n=>n.props.className==='selected').map(n=>n.key),['30','31','32']);bases[0].props.onClick();
+ assert.equal(all.find(n=>n.props?.['aria-label']==='Edit start').props.value,30);assert.equal(all.find(n=>n.props?.['aria-label']==='Edit end').props.value,33);assert.equal(all.find(n=>n.props?.['aria-label']==='Edit end').props.max,80);assert.equal(all.find(n=>n.props?.['aria-label']==='Replacement DNA').props.value,'TT');assert.equal(all.find(n=>n.props?.['aria-label']==='Annotation label').props.value,'Note');
+ for(const label of ['Replace','Insert','Delete'])all.find(n=>n.type==='button'&&text(n).trim()===label).props.onClick();
+ const row=all.find(n=>n.key==='note'),rowButtons=nodes(row).filter(n=>n.type==='button');rowButtons[0].props.onClick();rowButtons[1].props.onClick();
+ assert.deepEqual(calls,[['range',{start:10,end:11}],['edit','replace'],['edit','insert'],['edit','delete'],['range',{start:2,end:5}],['remove','note']]);
+});
+
+test('production advanced editor retains readonly mutation gates, empty content and callback identity',()=>{
+ const callbacks=Object.fromEntries(['onClose','onExport','onAnnotate','onStartChange','onEndChange','onReplacementChange','onAnnotationChange','onColorChange'].map(name=>[name,()=>{}])),props={layout:'immersive',shownPanel:'edit',sequence:'',sequenceName:'DNA',assembly:'custom',chrom:'c',start:0,end:0,range:{start:0,end:0},replacementDNA:'',annotationLabel:'',color:'#66dfb1',annotations:[],mutationDisabled:true,...callbacks},all=nodes(Editor(props));
+ assert.equal(all.find(n=>n.props?.['aria-label']==='Close advanced editor').props.onClick,callbacks.onClose);const exportButton=all.find(n=>n.props?.['aria-label']==='Export displayed sequence FASTA');assert.equal(exportButton.props.onClick,callbacks.onExport);assert.equal(exportButton.props.disabled,true);
+ for(const [label,name] of [['Edit start','onStartChange'],['Edit end','onEndChange'],['Replacement DNA','onReplacementChange'],['Annotation label','onAnnotationChange'],['Annotation color','onColorChange']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onChange,callbacks[name]);
+ for(const label of ['Replace','Insert','Delete','Add annotation'])assert.equal(all.find(n=>n.type==='button'&&text(n).trim()===label).props.disabled,true);
+ assert.equal(all.find(n=>n.type==='button'&&text(n).trim()==='Add annotation').props.onClick,callbacks.onAnnotate);assert.ok(text(Editor(props)).includes('Open a UCSC region or create your own sequence'));assert.ok(text(Editor(props)).includes('Your annotations appear in both the 2D and 3D'));
+});
+
+test('App history/editor callbacks preserve distinct playback orders, local field updates and recorded export',async()=>{
+ const app=(await readFile(new URL('../src/App.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
+ function expression(component,name){
+  const scope=app.indexOf('<'+component+' '),token=name+'={',position=app.indexOf(token,scope);assert.ok(scope>=0&&position>scope);
+  let depth=1,quote=null,index=position+token.length;
+  for(;index<app.length;index++){const char=app[index];if(quote){if(char==='\\'){index++;continue;}if(char===quote)quote=null;continue;}if(['"',"'",'`'].includes(char)){quote=char;continue;}if(char==='{')depth++;if(char==='}'&&!--depth)break;}
+  return app.slice(position+token.length,index);
+ }
+ const calls=[],environment={playing:false,historyIndex:null,work:{events:[{},{}]},setHistoryIndex:value=>calls.push(['index',value]),setPlaying:value=>calls.push(['playing',value]),setSpeed:value=>calls.push(['speed',value]),setDiffFrom:value=>calls.push(['diff',value])};
+ const handler=(component,name,env=environment)=>Function(...Object.keys(env),'return ('+expression(component,name)+');')(...Object.values(env));
+ handler('WorkspaceHistoryPanel','onReturnLive')();assert.deepEqual(calls,[['index',null],['playing',false]]);calls.length=0;
+ handler('WorkspaceHistoryPanel','onPlay')();assert.deepEqual(calls,[['index',0],['playing',true]]);calls.length=0;
+ handler('WorkspaceHistoryPanel','onStop')();assert.deepEqual(calls,[['playing',false],['index',0]]);calls.length=0;
+ handler('WorkspaceHistoryPanel','onRevisionChange')({target:{value:'7'}});assert.deepEqual(calls,[['index',7],['playing',false]]);calls.length=0;
+ handler('WorkspaceHistoryPanel','onSelectEvent')(3);assert.deepEqual(calls,[['index',3],['playing',false]]);calls.length=0;
+ handler('WorkspaceHistoryPanel','onSpeedChange')({target:{value:'20'}});handler('WorkspaceHistoryPanel','onDiffFromChange')({target:{value:'2'}});assert.deepEqual(calls,[['speed',20],['diff',2]]);
+ let selected={start:1,end:9},replacement='',annotation='',color='';
+ const editorEnvironment={setRange:update=>{selected=update(selected);},setEditSequence:value=>{replacement=value;},setAnnotation:value=>{annotation=value;},setColor:value=>{color=value;}};
+ handler('AdvancedRangeEditor','onStartChange',editorEnvironment)({target:{value:'3'}});assert.deepEqual(selected,{start:3,end:9});handler('AdvancedRangeEditor','onEndChange',editorEnvironment)({target:{value:'6'}});assert.deepEqual(selected,{start:3,end:6});
+ handler('AdvancedRangeEditor','onReplacementChange',editorEnvironment)({target:{value:'acgn'}});handler('AdvancedRangeEditor','onAnnotationChange',editorEnvironment)({target:{value:'Note'}});handler('AdvancedRangeEditor','onColorChange',editorEnvironment)({target:{value:'#112233'}});assert.deepEqual([replacement,annotation,color],['ACGN','Note','#112233']);
+ const downloads=[];handler('AdvancedRangeEditor','onExport',{state:{name:'Recorded',genome:'custom',chrom:'c',start:100,end:104,sequence:'ACGT'},download:(...args)=>downloads.push(args)})();assert.deepEqual(downloads,[['biolens-sequence.fasta','>Recorded custom c:101-104\nACGT','text/plain']]);
+ const removes=[];await handler('AdvancedRangeEditor','onRemoveAnnotation',{action:(...args)=>{removes.push(args);return Promise.reject(new Error('Retained original error policy'));}})('note');assert.deepEqual(removes,[['removeAnnotation',{id:'note'}]]);
+ assert.match(app,/shownPanel === "history" && historyIndex === null \? \(\s*<WorkspaceHistoryPanel/);assert.match(app,/shownPanel === "edit" && advancedEditing \? \(\s*<AdvancedRangeEditor/);assert.match(app,/mutationDisabled=\{historyIndex!==null\|\|readOnlyProject\}/);assert.match(app,/onSelectRange=\{selectRange\} onApplyEdit=\{applyEdit\}/);
+});

@@ -38,7 +38,7 @@ test("failed save retains native draft and replays the exact operation once afte
   await expect(await openEditor(page)).toHaveValue("TAACCGGTT");
 });
 
-test("worker parses import preview and preserves exact BED coordinates in a spatial layer", async ({ page }) => {
+test("worker parses import preview and preserves exact BED coordinates in a spatial layer", async ({ page },testInfo) => {
   const fixture = await openSynthetic(page);
   await page.locator(".studio-menu > summary").filter({ hasText: /^File$/ }).click();
   await page.getByRole("button", { name: "Import sequence, tracks or project", exact: true }).click();
@@ -52,7 +52,7 @@ test("worker parses import preview and preserves exact BED coordinates in a spat
   expect(imported.features[0]).toMatchObject({ start: 1, end: 4, name: "Synthetic interval" });
   expect(imported.features[0].anchor).toMatchObject({ assembly: "custom", contig: "synthetic", start0: 1, end0: 4 });
   await expect(page.locator(".studio-bottom-dock")).toBeHidden();
-  await page.screenshot({ path: "artifacts/spec2-imported-interval.png" });
+  await page.screenshot({ path: testInfo.outputPath("spec2-imported-interval.png") });
 });
 
 test("named versions survive a previewed non-destructive restore", async ({ page }) => {

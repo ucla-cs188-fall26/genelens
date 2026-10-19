@@ -52,7 +52,7 @@ for(const layout of ['Studio','Immersive'])for(const template of ['genomic','tra
  // Reject only the explicit edit save: the real worker still computes the draft.
  // A failed save must not resurrect the selected pre-edit candidate.
  await page.route(`**/api/workspaces/${work.id}/events`,async route=>{if(route.request().method()==='POST'&&route.request().postDataJSON()?.type==='edit')return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Intentional save outage'})});return route.continue();});
- await page.getByRole('button',{name:'Close automatic context',exact:true}).click();await page.getByRole('button',{name:'2D tracks',exact:true}).click();await expect(editor).toBeVisible();await editor.focus();await editor.press('Control+Home');await editor.press('Delete');await editor.press('T');
+ await page.getByRole('button',{name:'Close automatic context',exact:true}).click();await page.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();await expect(editor).toBeVisible();await expect(graph).toBeVisible();await editor.focus();await editor.press('Control+Home');await editor.press('Delete');await editor.press('T');
  await expect(page.locator('.scene').getByText(/^Selected pair ·/)).toHaveCount(0);await open();await expect(card).toBeHidden();await expect(graph.getByRole('group',{name:/Selected pair ·/})).toHaveCount(0);
  const saved=await(await page.request.get(`/api/workspaces/${work.id}`)).json();expect(saved.state.sequence).toBe(dna);expect(saved.events.filter(event=>event.type==='edit')).toHaveLength(0);
 });

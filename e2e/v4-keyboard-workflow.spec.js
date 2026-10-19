@@ -52,7 +52,11 @@ for(const layout of ['studio','immersive'])test(`${layout}: keyboard-only search
   await page.keyboard.type('Keyboard locus');await expect(page.getByRole('option').filter({hasText:'Keyboard locus'})).toBeVisible();
   await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await expect(search).toHaveValue('');
   expect((await read()).state.sequence).toBe(sequence);
-  await page.keyboard.press('Tab');await page.keyboard.press('n');await expect(page.locator('aside.inspector.open')).toBeVisible();
+  // Tab order includes the Search submit button, whose ordinary keys must not
+  // also operate the viewport. Reach neutral viewport chrome using keys only.
+  const viewport=page.getByLabel('3D genome viewport',{exact:true});
+  await tabTo(page,viewport);await expect(viewport).toBeFocused();
+  await page.keyboard.press('n');await expect(page.locator('aside.inspector.open')).toBeVisible();
   await page.keyboard.press('Escape');
   await menuAction(page,'Annotate','Pin between bases');
   const tools=page.getByRole('region',{name:'Exact genomic tools'});

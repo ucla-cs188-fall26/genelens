@@ -81,7 +81,7 @@ test('declared optimization source captures authoritative 100kb context and stay
 });
 
 test('optimization ledger contexts preserve full edited base maps, reference and canonical release aliases',async()=>{
- const source=readFileSync(new URL('../server/index.js',import.meta.url),'utf8');assert.match(source,/const context=optimizationExecutionContext\(w.state\);/);
+ const source=readFileSync(new URL('../server/design-tool-routes.js',import.meta.url),'utf8');assert.match(source,/const context=optimizationExecutionContext\(w.state\);/);
  const f=fixture();f.workspace.state=applyAction(initialState(),{id:'source',type:'load',payload:{genome:'custom',chrom:'synthetic',start:100,sequence:'ATGAAACCC',tracks:[]}});
  f.workspace.state=applyAction(f.workspace.state,{id:'insertion',type:'edit',payload:{start:3,end:3,sequence:'GGG'}});f.workspace.state.sourceManifest={release:'declared-release'};
  const captured=optimizationExecutionContext(f.workspace.state);assert.equal(captured.reference,'ATGAAACCC');assert.equal(captured.sequence,'ATGGGGAAACCC');assert.equal(captured.sourceVersion,'declared-release');assert.deepEqual(captured.sequenceRevision,f.workspace.state.sequenceRevision);assert.notEqual(captured.sequenceRevision,f.workspace.state.sequenceRevision);

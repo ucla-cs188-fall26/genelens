@@ -31,7 +31,7 @@ async function evidencePoint(page,name){
   return null;
 }
 
-test("drag sequence in orbit mode, type in its local lens, and undo without opening the dock",async({page})=>{
+test("drag sequence in orbit mode, type in its local lens, and undo without opening the dock",async({page},testInfo)=>{
   const f=await fixture(page),point=await center(page);
   const original=(await f.read()).state.sequence;
   await expect(page.locator(".studio-bottom-dock")).toBeHidden();
@@ -49,11 +49,11 @@ test("drag sequence in orbit mode, type in its local lens, and undo without open
   await lens.getByRole("button",{name:"Undo",exact:true}).click();
   await expect.poll(async()=> (await f.read()).state.sequence).toBe(original);
   await expect(page.locator(".save-state").locator("..")).toContainText("96 bp");
-  await page.screenshot({path:"artifacts/spec2-base-edit.png"});
+  await page.screenshot({path:testInfo.outputPath("spec2-base-edit.png")});
   expect(f.errors).toEqual([]);
 });
 
-test("pin numeric endpoints and mouse boundary preserve exact stable anchors",async({page})=>{
+test("pin numeric endpoints and mouse boundary preserve exact stable anchors",async({page},testInfo)=>{
   const f=await fixture(page);
   await page.getByRole("button",{name:"Pin between bases",exact:true}).first().click();
   const tools=page.getByRole("region",{name:"Exact genomic tools"});
@@ -73,7 +73,7 @@ test("pin numeric endpoints and mouse boundary preserve exact stable anchors",as
   await page.getByRole("button",{name:"Pin between bases",exact:true}).first().click();
   const p=await center(page);await page.mouse.move(p.x,p.y);
   await expect(page.locator(".scene-pin-preview")).toBeVisible();
-  await page.screenshot({path:"artifacts/spec2-snapped-pin.png"});
+  await page.screenshot({path:testInfo.outputPath("spec2-snapped-pin.png")});
   await page.mouse.click(p.x,p.y);
   await expect.poll(async()=> (await f.read()).state.annotations.length).toBe(3);
   const annotations=(await f.read()).state.annotations;
@@ -83,7 +83,7 @@ test("pin numeric endpoints and mouse boundary preserve exact stable anchors",as
   expect(f.errors).toEqual([]);
 });
 
-test("locus vector sketch persists through orbit and reload",async({page})=>{
+test("locus vector sketch persists through orbit and reload",async({page},testInfo)=>{
   const f=await fixture(page);
   await page.getByRole("button",{name:"Free-form annotation",exact:true}).click();
   const p=await center(page);
@@ -97,7 +97,7 @@ test("locus vector sketch persists through orbit and reload",async({page})=>{
   await expect(page.locator(".save-state")).toContainText("all changes saved");
   expect((await f.read()).state.annotations.find(a=>a.id===sketch.id).points).toEqual(sketch.points);
   await page.reload();await expect(page.getByRole("button",{name:"Locus sketch",exact:true})).toBeVisible();
-  await page.screenshot({path:"artifacts/spec2-locus-sketch.png"});
+  await page.screenshot({path:testInfo.outputPath("spec2-locus-sketch.png")});
   expect(f.errors).toEqual([]);
 });
 
@@ -114,7 +114,7 @@ test("reverse native lens inserts complete reverse complement at canonical bound
   expect(f.errors).toEqual([]);
 });
 
-test("theme, saved dock height and context loss retain conventional access",async({page})=>{
+test("theme, saved dock height and context loss retain conventional access",async({page},testInfo)=>{
   const f=await fixture(page);
   await menu(page,"View");await page.getByRole("button",{name:"Light theme",exact:true}).click();
   await expect(page.locator(".spec2-app")).toHaveAttribute("data-theme","light");
@@ -126,7 +126,7 @@ test("theme, saved dock height and context loss retain conventional access",asyn
   await page.reload();await expect(page.getByRole("slider",{name:"Conventional browser height"})).toHaveValue("40");
   await expect(page.locator(".spec2-app")).toHaveAttribute("data-theme","light");
   await expect(page.getByText(/36 bp window/)).toBeVisible();
-  await page.screenshot({path:"artifacts/spec2-conventional-light.png"});
+  await page.screenshot({path:testInfo.outputPath("spec2-conventional-light.png")});
   await page.locator(".scene canvas").evaluate(canvas=>canvas.dispatchEvent(new Event("webglcontextlost",{cancelable:true})));
   await expect(page.locator(".scene-fallback")).toBeVisible();
   await expect(page.locator(".studio-bottom-dock")).toBeVisible();
@@ -135,14 +135,14 @@ test("theme, saved dock height and context loss retain conventional access",asyn
   expect(f.errors).toEqual([]);
 });
 
-test("synthetic evidence record opens an anchored readable card without the dock",async({page})=>{
+test("synthetic evidence record opens an anchored readable card without the dock",async({page},testInfo)=>{
   const f=await fixture(page,"ACGT".repeat(24),[{id:"synthetic-signal",kind:"custom",type:"bigWig",label:"Synthetic negative signal",features:[{id:"negative-record",start:35,end:60,name:"Synthetic signed observation",value:-4,description:"Synthetic test value, not a biological observation"}]}]);
   const hit=await evidencePoint(page,"Synthetic signed observation");
   expect(hit,"Rendered negative signal must be selectable").toBeTruthy();
   await page.mouse.click(hit.x,hit.y);
   await expect(page.getByRole("article",{name:"Anchored feature details"})).toContainText("-4");
   await expect(page.locator(".studio-bottom-dock")).toBeHidden();
-  await page.screenshot({path:"artifacts/spec2-evidence-card.png"});
+  await page.screenshot({path:testInfo.outputPath("spec2-evidence-card.png")});
   const p=await center(page);
   await page.mouse.move(p.x-65,p.y);await page.mouse.down();await page.mouse.move(p.x+65,p.y,{steps:12});await page.mouse.up();
   await expect(page.getByRole("article",{name:"Anchored feature details"})).toBeHidden();
@@ -150,7 +150,7 @@ test("synthetic evidence record opens an anchored readable card without the dock
   expect(f.errors).toEqual([]);
 });
 
-test("overlapping records require explicit choice and three comparison pins form a bounded stack",async({page})=>{
+test("overlapping records require explicit choice and three comparison pins form a bounded stack",async({page},testInfo)=>{
   const f=await fixture(page,"ACGT".repeat(24),[{id:"synthetic-overlap",kind:"custom",type:"bigWig",label:"Synthetic overlap",features:["A","B","C"].map(name=>({id:`record-${name}`,name:`Synthetic record ${name}`,start:35,end:60,value:-4}))}]);
   const hit=await evidencePoint(page,"Synthetic record");expect(hit).toBeTruthy();
   for(const name of ["A","B","C"]){
@@ -167,7 +167,7 @@ test("overlapping records require explicit choice and three comparison pins form
   await expect(page.locator(".scene-comparison-stack")).toContainText("1 more pinned comparisons");
   await page.reload();await expect(page.getByText(/36 bp window/)).toBeVisible();
   await expect(page.getByRole("article",{name:"Pinned comparison details",exact:true})).toHaveCount(2);
-  await page.screenshot({path:"artifacts/spec2-comparison-cards.png"});
+  await page.screenshot({path:testInfo.outputPath("spec2-comparison-cards.png")});
   expect(f.errors).toEqual([]);
 });
 

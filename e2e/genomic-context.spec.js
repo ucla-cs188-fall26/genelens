@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("reference gene and epigenetic context remain visible without opening the 2D graph", async ({ page }) => {
+test("reference gene and epigenetic context remain visible without opening the 2D graph", async ({ page },testInfo) => {
   page.setDefaultTimeout(20000);
   await page.route("**/api/genome/*/chromosome-overview?*", route => route.fulfill({ json: {
     genome: "hg38", chrom: "chr11", size: 135086622,
@@ -19,7 +19,7 @@ test("reference gene and epigenetic context remain visible without opening the 2
   await page.getByRole("button", { name: "Gene", exact: true }).click();
   await expect(page.getByText(/Reference gene annotations · boxes: representative exons/)).toBeVisible();
   await expect(page.getByText(/HBB.*exons/).first()).toBeVisible();
-  await page.screenshot({ path: "artifacts/blender-gene-structure.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("blender-gene-structure.png"), fullPage: true });
   await page.getByRole("button", { name: "2D tracks", exact: true }).click();
   // Isoforms share a lane; the last painted exon is the actual hit-test target.
   const exon = page.locator('.sequence-svg [data-exon="true"]').last();
@@ -55,5 +55,5 @@ test("reference gene and epigenetic context remain visible without opening the 2
   await page.mouse.move(genePointer.x, genePointer.y);
   await expect(page.locator(".molecule-tooltip")).toContainText("HBB");
   await page.getByRole("button", { name: "2D tracks", exact: true }).click();
-  await page.screenshot({ path: "artifacts/blender-chromosome-context.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("blender-chromosome-context.png"), fullPage: true });
 });

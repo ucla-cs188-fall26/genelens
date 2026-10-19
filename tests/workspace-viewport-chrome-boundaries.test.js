@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+const require=createRequire(import.meta.url);
+async function production(name){let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';').replace("import {StudioToolShelf} from './StudioChrome.jsx';",'const StudioToolShelf="test-tool-shelf";');const {code}=await transform(source,{loader:'jsx',format:'esm'});return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;}
+const Toolbar=await production('WorkspaceViewportToolbar'),Footer=await production('WorkspaceViewFooter');
+function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
+function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
+
+test('production viewport toolbar preserves canonical shelf, sibling DOM and independent recovery/navigation gates',()=>{
+ const names=['onMode','onDock','onLayers','onProperties','onHistory','onFrame','onToggleTracks','onPanLeft','onPanRight','onResetHeadOn'],callbacks=Object.fromEntries(names.map(name=>[name,()=>{}])),zooms=[],props={shelfOrder:['select','orbit'],shelfDensity:'compact',busy:true,mode:'select',dockOpen:true,propertiesOpen:false,tracksVisible:true,graphicsLost:true,navigationDisabled:false,spanLabel:'72 bp',onZoom:value=>zooms.push(value),...callbacks},tree=Toolbar(props),all=nodes(tree);
+ assert.equal(tree.type,Symbol.for('react.fragment'));const [shelf,toolbar]=tree.props.children;assert.equal(shelf.type,'test-tool-shelf');assert.equal(toolbar.props.className,'viewer-toolbar');assert.deepEqual(shelf.props,{order:props.shelfOrder,density:'compact',busy:true,mode:'select',onMode:callbacks.onMode,onDock:callbacks.onDock,dockOpen:true,onLayers:callbacks.onLayers,onProperties:callbacks.onProperties,propertiesOpen:false,onHistory:callbacks.onHistory,onFrame:callbacks.onFrame});
+ const tracks=all.find(n=>n.type==='button'&&text(n)==='2D tracks');assert.equal(tracks.props['aria-pressed'],true);assert.equal(tracks.props.disabled,true);assert.equal(tracks.props.onClick,callbacks.onToggleTracks);assert.equal(tracks.props.title,'Tracks remain available during graphics recovery.');assert.ok(text(tree).includes('Selecting DNA · base snap'));assert.ok(text(tree).includes('72 bp'));
+ for(const [label,callback] of [['Pan left','onPanLeft'],['Pan right','onPanRight'],['Reset to head-on view','onResetHeadOn']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onClick,callbacks[callback]);
+ for(const label of ['Zoom out','Zoom in'])all.find(n=>n.props?.['aria-label']===label).props.onClick();assert.deepEqual(zooms,[2,.5]);
+ const replay=nodes(Toolbar({...props,navigationDisabled:true,graphicsLost:false,tracksVisible:false,mode:'draw'}));for(const label of ['Pan left','Pan right','Zoom out','Zoom in'])assert.equal(replay.find(n=>n.props?.['aria-label']===label).props.disabled,true);assert.equal(replay.find(n=>n.props?.['aria-label']==='Reset to head-on view').props.disabled,undefined);assert.equal(replay.find(n=>n.type==='button'&&text(n)==='2D tracks').props.disabled,false);assert.ok(text(Toolbar({...props,mode:'draw'})).includes('Free-form annotation'));
+});
+
+test('production view footer preserves detail targets, active states, keys and rotation callback',()=>{
+ const calls=[],rotation=()=>{},props={chromosomeSpan:8000,sceneLevel:'sequence',geneView:false,span:72,rotation:.3,onDetail:(...args)=>calls.push(args),onRotationChange:rotation},tree=Footer(props),all=nodes(tree),buttons=all.filter(n=>n.type==='button');assert.equal(tree.type,'div');assert.equal(tree.props.className,'view-footer');assert.deepEqual(buttons.map(n=>n.key),['Bases','Helix','Gene','Chromosome','Genome']);buttons.forEach(n=>n.props.onClick());assert.deepEqual(calls,[['Bases',72],['Helix',500],['Gene',20000],['Chromosome',8000],['Genome',300000000]]);assert.deepEqual(buttons.filter(n=>n.props.className==='active').map(text),['Bases']);
+ const input=all.find(n=>n.type==='input');assert.deepEqual(input.props,{'aria-label':'Rotate DNA',type:'range',min:'-3.14',max:'3.14',step:'.03',value:.3,onChange:rotation});
+ for(const [extra,expected] of [[{span:500},'Helix'],[{geneView:true},'Gene'],[{sceneLevel:'chromosome'},'Chromosome'],[{sceneLevel:'genome'},'Genome']]){const active=nodes(Footer({...props,...extra})).filter(n=>n.type==='button'&&n.props.className==='active');assert.deepEqual(active.map(text),[expected]);}
+});
+
+test('App viewport command callbacks retain original camera math, framing and source-independent tracks action',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+ function expression(component,name){const scope=app.indexOf('<'+component+' '),token=name+'={',position=app.indexOf(token,scope);assert.ok(scope>=0&&position>scope);let depth=1,quote=null,index=position+token.length;for(;index<app.length;index++){const char=app[index];if(quote){if(char==='\\'){index++;continue;}if(char===quote)quote=null;continue;}if(['"',"'",'`'].includes(char)){quote=char;continue;}if(char==='{')depth++;if(char==='}'&&!--depth)break;}return app.slice(position+token.length,index);}
+ const updates=[],updateView=value=>updates.push(value),view={center:100,span:20};for(const name of ['onPanLeft','onPanRight'])Function('updateView','view','return ('+expression('WorkspaceViewportToolbar',name)+');')(updateView,view)();assert.deepEqual(updates,[{center:94},{center:106}]);updates.length=0;
+ let genes=0;const detail=Function('frameGene','updateView','sceneLevel','state','return ('+expression('WorkspaceViewFooter','onDetail')+');')(()=>{genes++;},updateView,'genome',{start:1000,sequence:'ACGT'});detail('Gene',20000);assert.equal(genes,1);detail('Bases',72);detail('Chromosome',8000);detail('Genome',300000000);assert.deepEqual(updates,[{span:72,geneView:false,center:1002,sceneLevel:'sequence'},{span:8000,geneView:false,center:4000,sceneLevel:'chromosome'},{span:300000000,geneView:false,sceneLevel:'genome'}]);
+ assert.match(app,/onToggleTracks=\{toggleTracks\} navigationDisabled=\{historyIndex!==null\}/);assert.match(app,/onDock=\{\(\) => setDockOpen\(open => !open\)\} dockOpen=\{editorDockOpen\}/);assert.match(app,/ref=\{sceneElement\}/);assert.match(app,/className="studio-bottom-dock" hidden=\{!dockOpen\}/);
+});

@@ -88,6 +88,10 @@ test("historical panel, collaborator cursor and training state come from recorde
   await page.goto("/");
   await expect(page.getByLabel("History revision")).toBeVisible();
   await page.getByRole("button", { name: "Toggle sequence dock" }).click();
+  // Editor and tracks have distinct presentation owners. Explicitly open the
+  // graph whose historical cursor this test inspects, not just the editor.
+  await page.getByRole("button", { name: "2D tracks", exact: true }).click();
+  await expect(page.getByRole("button", { name: "2D tracks", exact: true })).toHaveAttribute('aria-pressed','true');
   await page.getByLabel("History revision").fill("1");
   await expect(page.locator(".sequence-svg")).toContainText(user.name);
   await expect(page.getByRole("region",{name:"Historical playback"})).toContainText("Recorded edit panel");
@@ -160,6 +164,8 @@ test("2D graph wheel zoom preserves the genomic coordinate under the pointer", a
     await route.fulfill({ json: { workspace: work, event } });
   });
   await page.goto("/");
+  await page.getByRole("button", { name: "2D tracks", exact: true }).click();
+  await expect(page.getByRole("button", { name: "2D tracks", exact: true })).toHaveAttribute('aria-pressed','true');
   await expect(page.locator(".sequence-svg")).toBeVisible();
   const before = { center: work.state.view.center, span: work.state.view.span };
   const fraction = .7;

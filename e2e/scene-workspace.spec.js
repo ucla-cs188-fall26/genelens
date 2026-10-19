@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("3D is the centerpiece, wheel is captured, and chromosome/genome levels are explicit", async ({ page }) => {
+test("3D is the centerpiece, wheel is captured, and chromosome/genome levels are explicit", async ({ page },testInfo) => {
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); console.error("Immersive browser error:", error.stack); });
   await page.goto("/");
@@ -44,20 +44,20 @@ test("3D is the centerpiece, wheel is captured, and chromosome/genome levels are
   await page.getByRole("button", { name: "Genome", exact: true }).click();
   await expect(page.locator(".scene-heading")).toContainText("GENOME OVERVIEW");
   await expect(page.locator(".scene").getByText(/Reference chromosome atlas/)).toBeVisible();
-  await page.screenshot({ path: "artifacts/blender-genome-desktop.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("blender-genome-desktop.png"), fullPage: true });
   await page.getByRole("button", { name: "Bases", exact: true }).click();
   await page.getByRole("button", { name: "AlphaFold", exact: true }).click();
   await expect(page.locator(".scene canvas")).toBeVisible();
   expect(await canvas.evaluate(element => element.isConnected)).toBe(true);
   await page.getByRole("button", { name: "Close tool panel", exact: true }).click();
   await expect(page.locator(".tool-drawer")).toBeHidden();
-  await page.screenshot({ path: "artifacts/blender-workspace-desktop.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("blender-workspace-desktop.png"), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".inspector")).toBeHidden();
   await expect(page.locator(".scene canvas")).toBeVisible();
   const mobileScene = await page.locator(".scene").boundingBox();
   expect(mobileScene.width).toBeGreaterThanOrEqual(390 * .85);
   expect(mobileScene.height).toBeGreaterThanOrEqual(844 * .75);
-  await page.screenshot({ path: "artifacts/blender-workspace-mobile.png", fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath("blender-workspace-mobile.png"), fullPage: true });
   expect(errors).toEqual([]);
 });

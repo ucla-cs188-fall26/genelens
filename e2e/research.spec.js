@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {researchExamples,researchProjects} from '../shared/research-examples.js';
 import {seedPopulationWorkspace,populationFixtureSequence} from './helpers/population-workspace.js';
-test('research prototypes run real Python models and expose benchmark artifacts',async({page})=>{
+test('research prototypes run real Python models and expose benchmark artifacts',async({page},testInfo)=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');
  await expect(page.locator('.save-state')).toContainText('all changes saved');
@@ -19,14 +19,14 @@ test('research prototypes run real Python models and expose benchmark artifacts'
   await expect(page.locator('.solver-status')).toBeVisible();
   await expect(page.locator('.research-metrics')).not.toBeEmpty();
   await expect(page.getByRole('button',{name:'Run research model',exact:true})).toBeEnabled();
-  await page.screenshot({path:'artifacts/research-'+kind+'.png',fullPage:true});
+  await page.screenshot({path:testInfo.outputPath('research-'+kind+'.png'),fullPage:true});
  }
  expect(errors).toEqual([]);
  const artifacts=await page.request.get('/api/research/artifacts');
  expect(artifacts.ok()).toBeTruthy();
  const files=await artifacts.json();expect(files.some(f=>f.name==='nanopore_benchmarks.csv')).toBeTruthy();
 });
-test('population CRISPR design renders selected guide Cas9 complexes',async({page})=>{
+test('population CRISPR design renders selected guide Cas9 complexes',async({page},testInfo)=>{
  const work=await seedPopulationWorkspace(page);
  await page.goto('/');
  await expect(page.locator('.save-state')).toContainText('all changes saved');
@@ -77,5 +77,5 @@ test('population CRISPR design renders selected guide Cas9 complexes',async({pag
  expect(actualComplex,'A rendered Cas9 complex must expose a matching sequence/PAM through actual raycasting').toBeTruthy();
  await page.mouse.click(complexPoint.x,complexPoint.y);
  await expect(page.getByRole('article',{name:'Anchored feature details',exact:true})).toContainText('CRISPR guide');
- await page.screenshot({path:'artifacts/population-crispr-3d.png',fullPage:true});
+ await page.screenshot({path:testInfo.outputPath('population-crispr-3d.png'),fullPage:true});
 });
