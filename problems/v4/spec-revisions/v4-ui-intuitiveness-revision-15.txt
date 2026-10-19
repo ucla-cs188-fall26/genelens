@@ -1,0 +1,135 @@
+BioLens v4 UI intuitiveness addendum, revision 15
+Date: 2026-10-19
+Scope: painted semantic gene controls, truthful loaded-record inspection,
+and scientifically honest interaction fixtures.
+Status: additive root-approved acceptance clarification from actual failures
+and source review; corresponding source authored. Current native proof pending.
+
+Preserve every original v4/inherited requirement and revisions01–14 except the
+explicitly clarified ambiguous-save retry language below. No weaker deadline,
+retry policy, dataset, performance threshold, accessibility, real hardware,
+scientific validation or human-pilot gate is introduced. This document is not
+full-refactor acceptance or authorization for new execution/data acquisition.
+
+Evidence ledger, not interchangeable green results
+- Root reports immutable interaction30-409a9b3-v1 native28PASS/2FAIL. A retained
+  failure was the actual role-based gene click: a sibling transparent hit rect
+  intercepted the foreground role group. Do not erase, force-click, relabel as
+  passed or let later tests retroactively certify this earlier snapshot.
+- Final57e416b root-reported fullNode1843PASS/0FAIL (30975.6466ms). Build24457 was
+  still running at this revision's authoring; no build result is inferred.
+  Native57e416b has NOT been executed/accepted at this checkpoint.
+- Mounted hook/actual JSX geometry and handler tests are narrower than native
+  SVG paint/hit testing, keyboard/AT behavior or performance. The reviewer made
+  no runtime/build/browser/network executions or commits for this revision.
+
+UI21: the accessible gene control must own its actual painted hit target.
+Source/evidence: SequenceTracks formerly placed a button role on an SVG group
+whose center could lie between a thin gene line and passive text, hitting the
+background. Expanding a transparent rect inside each group could cover another
+gene's exon; moving backgrounds to a separate first pass preserved exon paint
+priority but left a sibling intercepting the role-group click. These are actual
+interaction/semantic ownership failures, not permission to weaken the native
+locator, force a click or bypass visible targets.
+
+Required contract
+1. Each exact gene has one coherent, accurately named, focusable semantic
+   control on its painted hit region, with the original complete aria name,
+   source/title context, pointer selection and Enter/Space semantics. No
+   duplicate foreground tab stop or disconnected role-only proxy.
+2. ALL expanded background controls precede ALL visible feature/exon foreground
+   geometry in a row. A later gene's label hit area must never steal a precise
+   earlier gene exon. Specific exon handlers retain their exact source interval
+   and stopPropagation; ordinary gene/keyboard picks retain canonical identity.
+3. Long labels use a fixed, right-bounded, pointer-passive label box with
+   ellipsis; complete text stays accessible. The visible label box lies within
+   the painted hit region and logical row; no unbounded text bbox dead zone.
+4. The semantic center must land on that control, not the boundary of an exon
+   above it. Current authored geometry: 24-unit hit height, top=row+3,
+   center=row+15, bottom=row+27; exon bottom=row+14. This is a bounded current
+   implementation, not a prohibition on an equivalent verified future layout.
+   Adjacent rows and their controls must not overlap.
+5. Summary/non-gene controls, automatic-presentation gates, scientific geometry,
+   coordinate domains, source IDs and specific exon inspection remain intact.
+   Reuse ephemeral projections/callbacks, not a second selection/gate store.
+
+Acceptance: unchanged native role-based gene click succeeds in both layouts
+without force. Test long labels, zoom/right-edge clipping, own semantic center
+with/without exons, and two different genes where the later expanded target
+covers the earlier exon's location. The earlier actual exon must still win at
+its own location. Verify one semantic/tab control per exact gene, original
+keyboard payload, full name/title and no extra document mutation/navigation.
+
+UI22: loaded records are not synonymous with currently shown geometry.
+Root-approved policy: the evidence-record browser intentionally permits
+inspection of all LOADED retained records in the view, including hidden layers.
+Do not silently remove that access. Say 'Filter loaded evidence'; explain hidden
+layers remain loaded. Dialog title, existing props/API and selection authority
+remain unchanged.
+
+Per record distinguish canonical 'Layer shown'/'Layer hidden' from actual
+rendered completeness. Use the real overlays[kind/id] policy; do not invent
+track.enabled authority. Feed current canonical overlays even when reference
+stream data lacks them; standalone callers without policy say visibility
+unavailable, not shown. Caps, aggregation, missing coverage and units still obey
+AUT05–AUT07 and the original visible-layer legend requirements. This list is
+not a replacement legend or proof every loaded record is painted.
+
+Automatic projections additionally retain the EXISTING track/record ephemeral
+ownership gate. Subscribe/release the original capability; do not copy it into
+a competing store. Invalidated rows remain readable with source fields/context,
+but ordinary selection is disabled with a visible accessible reason. Recheck
+at event time so a retained pre-render handler cannot select an invalidated
+projection. Do not invent historical inspection/apply authority for stale data.
+Hidden ordinary retained records remain inspectable. Equal record IDs from
+different sources must keep distinct row identities and exact source selection.
+
+Acceptance: hide kind/source and verify loaded rows persist with truthful status;
+inspect them without changing layer visibility. Test missing policy, canonical
+reference-stream policy, source-qualified duplicate IDs, gate invalidation before
+React updates, stale readable context/disabled reason, and subscription cleanup.
+Real DOM/AT accessibility and original wider native gates remain outstanding.
+
+UI23: truthful scale names and scientifically truthful native fixtures.
+The saved sceneLevel='sequence' is a semantic family, not a button named
+'Sequence'. Bases and Helix describe its existing narrow sublevels. Root
+approved 'Sequence overview' for non-gene sequence spans>3000 with target100000,
+so the wide family has an accurate active/readable entry. Bases<=180,
+Helix>180..3000, Gene and broad families retain their contracts. Active-state
+predicates use semantic label identity, not equality with target span values:
+a custom chromosome of length72 or500 must not activate a second button.
+Keep wrapping layout and do not change biological navigation to satisfy a label.
+
+Native fixture claims must match actual legal source/model behavior. A fixture
+using SIMULATED/custom DNA or mocked public-source adapters is not a verified
+reference dataset or an executed scientific analysis. Respect server construct
+limits, identify bundled trusted demonstrations explicitly, and preserve real
+workspace/auth/event routes where claimed. Assert saved sceneLevel AND exact
+expected span, real source/provenance/coordinates, durable event/payload counts
+and unchanged original DNA. Do not replace failed scientific preconditions with
+state injection, invented identities or broader assertions. Screenshots go to
+testInfo.outputPath, never overwrite pinned/user PNG inputs.
+
+Clarification to revision14 UI20 failed-save retry language
+An action rejection can follow a committed or locally journaled annotation.
+'Not saved; fresh Save' is false and can duplicate an operation. Only explicitly
+identified synchronous preparation failure before submission permits a fresh
+Save. Unknown/submitted failures are unconfirmed, block fresh Save (including
+retained callbacks), and point to the original canonical recovery/Resume path.
+Dismiss/owner change does not claim that issued work was cancelled or that
+nothing was saved. Keep original journal ID/payload and issued-request durability;
+no new queue/automatic mutation is authorized. Existing same-ID lost-ACK/model
+regression does not alone prove real HTTP/filesystem durability. Ready direct
+release, pending explicit Save/Cancel, stale-owner protections and all earlier
+acceptance recipes remain otherwise unchanged.
+
+Related source checkpoints (not independent execution certificates)
+ sequence-track-hit-and-lod-readout-checkpoint-20261019.txt
+ loaded-evidence-browser-status-proposal-20261019.txt
+ cross-level-highlight-implementation-checkpoint-20261019.txt
+All pending native, scientific, hardware/performance and real-human gates remain.
+
+Subsequent root evidence update (does not rewrite the authoring-time ledger):
+Build24457 TERMINAL0,2471modules/10.09s; exact57e416b source/assets recorded in
+57e416b-node-build-checkpoint-20261019.txt. PrepareOnly33632 is live for a new
+frozen57e416b capture. No native57e execution or acceptance is claimed yet.
