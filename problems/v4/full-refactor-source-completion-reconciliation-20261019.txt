@@ -1,0 +1,72 @@
+Original full-refactor scope reconciliation — SOURCE COMPLETE / acceptance open
+
+Root chronology note: review below describes original refactor scope at8d123eb.
+Subsequent semantic backend integration4874170 extracts the upgrade adapter and
+wires committed HTTP/socket reads; focused69NodePASS, full/native pending. That
+does not retroactively change the original refactor's retained-owner contract.
+Client retries/highlight source remain in progress. DESIGN ONLY below is the
+historical status at review, not current backend status; see current matrix top.
+
+Read original full-refactor-plan-20261019.txt in full, Stage7 source checkpoint,
+ownership map, final source integration review, focused verification inventory,
+and current durable adapter integration plan. Read actual App/GenomeScene/index
+composition imports and retained implementation owners, five-export facade and
+current repository facade consumer search. No runtime execution or edits to
+production/tests/user PNGs/unrelated files were made by this review.
+
+Concrete current source evidence against original seven-stage contract
+1 Modal/graphics boundary canonical modules are imported by App; root composition
+  owns their placement. No additional modal/context system required.
+2 Five canonical tool modules exist, consumers import owners directly; current
+  src/shared/server/tests search finds WorkspaceTools only in explicit facade
+  contract tests. Five named compatibility exports remain unchanged deliberately.
+3 Controlled menubar/search/sidebar/dialog/history/science/status/sequence-surface
+  presenters are imported at composition root. Lens/dock retained slot/key/context
+  obligations are covered by existing authored boundary tests; native proof remains.
+4 App imports real transport/navigation/view/auth/creator/science/revision/
+  annotation/draft factories and recovery/resume/socket/bootstrap/keyboard/
+  playback/wheel/reference hooks. The mutable App refs/state remain sole owners.
+  Source completion does not imply callback races or scheduling are exhaustively
+  proven; actual full Node and native gates distinguish those claims.
+5 GenomeScene imports canonical context and chromosome/molecular families; their
+  evidence/transcript children share the same canonical context. Actual governor,
+  camera, controls and Canvas assembly remain in GenomeScene EXACTLY as original
+  plan requires. Extracting these retained owners now would expand scope.
+6 index imports all approved domain installers. It intentionally retains origin/
+  session/middleware order, one store, websocket/presence/broadcast/heartbeat,
+  restart and shutdown composition. Splitting these retained owners merely for
+  line count is neither required nor justified by the original maintainability aim.
+7 Internal tool consumers migrated and actual-owner source harnesses migrated.
+  Removing public compatibility exports is gated, NOT incomplete implementation:
+  internal zero-consumer evidence cannot establish absence of external contract.
+
+Result
+No concrete missing responsibility boundary or newly evidenced refactor defect
+was found in this final bounded review. All approved original source migrations
+are authored. No further cosmetic extraction is proposed. This is concrete source
+completion evidence, NOT full application/goal acceptance or new cycle/lint proof.
+Earlier comprehensive graph audit remains historical source evidence; current
+production build is the stronger executed dependency-resolution gate.
+
+Verification reconciliation (root supplied results, not run by this agent)
+Old map/inventory statements saying current full Node/build entirely pending are
+historical: root has now supplied full1760 PASS33.031s and production build2467
+modules10.28s, plus Windows lease focused19 PASS5.405s. Preserve original focused
+64/65 and full1736/1752 failures as retained earlier evidence, repaired afterward;
+do not rewrite historical checkpoints or attribute unrelated source fixes to
+mechanical equivalence. Root must retain exact pin/commands/results for acceptance.
+Fresh native baseline586/145 preparation and its actual terminal/browser/audit
+results are NOT established by these Node/build results. Native dirty caret/focus,
+layout/context identity, scene interaction/resource recovery, real HTTP/socket and
+independent scientific/hardware/usability requirements remain separate gates.
+
+Durable-read status is deliberately separate
+Committed reader/writer/Windows leases are implemented and root-tested. Adapter
+GET/list/error/socket integration, live+committed authorization, request aborts,
+latest committed cursor bounds and GET-only retry are still DESIGN ONLY in
+durable-workspace-adapter-integration-plan-20261019.txt. These change durability/
+availability/security policy and cannot be smuggled into a behavior-preserving
+refactor under broad permission. Root approval and scoped actual HTTP/socket/
+journal/native tests remain necessary before those semantic changes.
+
+No runtime/build/test/server/network/scientific execution or commits performed.

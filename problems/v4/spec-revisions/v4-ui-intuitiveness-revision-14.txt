@@ -1,0 +1,99 @@
+BioLens v4 UI intuitiveness addendum, revision 14 — DRAFT
+Date: 2026-10-19
+Scope: pending cross-level highlight Save/Cancel and saved-view unavailability.
+Status: root-approved interaction direction; NOT IMPLEMENTED; native unverified.
+
+Original v4/inherited requirements and revision13 remain intact. In particular,
+simultaneous primary highlight plus secondary camera/pan and wheel through all
+3D levels remains required. This draft clarifies release during pending source
+navigation; it does not claim the complete gesture requirement is implemented.
+No production/test edits, runtime execution or commits were made for this draft.
+
+Evidence baseline, not acceptance substitution
+Root reports 8d123eb current full Node1760 PASS/0FAIL (33031.3213ms), build2467
+modules (10.28s), discovery586 cases/145 files. Browser586 NOT executed. These
+results do not establish this unimplemented workflow, full refactor acceptance,
+scientific validity, native accessibility/performance or real human usability.
+
+UI20: deliberate finalization when highlight release outpaces compatible navigation
+App onReferenceHighlight dispatches action('annotation',prepareBroadHighlight(...)).
+It is a durable mutation, not merely selection. Root approved explicit Save/Cancel
+for release while compatible reference navigation remains pending, as recommended
+in cross-level-highlight-ui-decision-review-20261019.txt. This is a material new
+interaction choice, rather than another implementation of revision13 identity.
+
+Required workflow
+1. Starting the drag captures immutable biological anchor, source/domain/contig,
+   actor/workspace and source revision where applicable. Camera/LOD changes do not
+   reinterpret or re-pick that anchor. Endpoint may reproject from last pointer.
+2. Release with captured source compatible and ready preserves existing direct
+   success: exactly one annotation request, no additional confirmation requirement.
+3. Release while compatible atlasB -> browseB navigation is pending preserves the
+   original anchor and final endpoint as UNSAVED preview, releases pointer/camera
+   capture and states: waiting for B navigation; highlight not saved. Offer Cancel.
+4. Compatible B becoming ready changes preview to explicit Save highlight + Cancel.
+   Navigation completion itself NEVER submits an annotation. Save revalidates
+   canonical source, actor/workspace, permission, interval and current intent, then
+   dispatches once. Failed save remains reviewable/retryable through deliberate
+   action; do not automatically replay a mutation or silently change its interval.
+5. Navigation failure/unavailable read settles waiting with a specific reason and
+   cancel/restart option. No indefinite spinner, automatic wrong-source fallback,
+   unexpected deferred mutation or assertion that an unsaved interval was saved.
+6. Unrelated C navigation, source edit invalidating a project anchor, actor/workspace
+   switch, explicit tool change/Escape/cancel retire the gesture/preview with clear
+   scoped feedback where safe. Stale completion cannot revive it. Compatible
+   displayA -> captured referenceB is not itself an incompatible-source cancellation.
+
+Secondary input and focus
+Keep primary pointer ownership independent of secondary camera-plane pan and wheel;
+vertical camera motion does not alter anchor base identity. Wheel follows captured/
+hovered chromosome rather than unrelated selected chromosome. Reproject endpoint
+only after camera/LOD commits; preserve touch cancellation/drain semantics. Pending
+preview is not a modal trap: status/actions must be discoverable and keyboard-
+operable without stealing a newer connected focus destination. Escape and explicit
+Cancel must agree on unsaved/no-mutation meaning. Preserve prepared note/draft and
+ordinary inspect versus explicit navigation contracts from earlier revisions.
+
+Saved-view/source-status acceptance guidance (approved direction, implementation
+and exact server/resource design still subject to separate root review)
+- Authorized live workspace with no committed view, corrupt/unavailable saved view
+  or bounded generation-read race exhaustion returns retryable503 with no workspace
+  payload. Explain saved workspace temporarily unavailable, not deleted/notfound,
+  permission-denied or successful save. Actual unauthorized/notfound stays distinct.
+- Loading settles finitely. Explicit Retry reads the same target only; it cannot
+  force a save, repeat login/guest/registration, submit a highlight or select an
+  unrelated fallback workspace. No implicit unbounded UI or internal retry loops.
+- Missing error.workspace leaves canonical document, dirty draft, annotation/name
+  fields, selected inspection and local recovery journal intact. Verified account
+  identity remains verified when only document loading fails. Do not label previous
+  DNA as the unavailable destination or retire journals from uncommitted flags.
+- Success/error after cold read rechecks owner/source/navigation and membership.
+  Current actionable failures remain visible; stale failures cannot overwrite a
+  newer destination. Pending highlight status must distinguish waiting/read failure,
+  unsaved preview, saving, failed save and confirmed saved completion.
+- Reading is not persistence. Writer-derived committed views, resource budgets,
+  legacy compatibility and socket authorization remain canonical design gates;
+  this UI draft authorizes no new cache/store, forced write or scientific inference.
+
+Supplementary acceptance recipe — NOT EXECUTED
+Both layouts/all levels: hold primary drag with secondary pan+wheel across LOD;
+verify same source anchor and exact single annotation on ready direct release.
+Hold compatible B navigation through release: no annotation before or after browse
+ACK until explicit Save; then one B interval, original DNA untouched. Cancel before
+ACK/after ready, fail navigation, change to C, edit source, switch actor/workspace,
+Escape/lost capture and touch drain; no stale revival/duplicate mutation. Assert
+actual server payload/event counts plus visible status and keyboard/focus behavior,
+not only selection geometry or invoked handlers. Include nonzero custom origin,
+reference chromosome bounds, strand and original source provenance.
+For503: failed first persistence and repeated read-generation races must settle,
+retain real draft/journal, permit same-target GET-only recovery, and never implicitly
+save. Current success and current failure remain usable. Original deadlines,
+datasets/performance thresholds, outputPath artifact isolation, complete current
+browser audit and separate scientific/hardware/accessibility/human gates remain.
+
+Related source-design records
+cross-level-highlight-gesture-design-20261019.txt
+cross-level-highlight-ui-decision-review-20261019.txt
+durable-workspace-read-ui-acceptance-review-20261019.txt
+durable-workspace-bounded-read-design-source-review-20261019.txt
+No successful execution or implementation claim is derived from these proposals.
