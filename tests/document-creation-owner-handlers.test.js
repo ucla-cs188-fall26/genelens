@@ -6,7 +6,8 @@ import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 function extract(start,end){const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);}
 const creationSource=await readFile(new URL('../src/workspace-creation.js',import.meta.url),'utf8');
-const bodies=extract('  async function fetchWorkspaceList(','  async function recordAnalysis(')+extract('  async function applySequenceProposal(','  const {documentInputIntent,')+creationSource.slice(creationSource.indexOf('  function beginDocumentSubmission('),creationSource.indexOf('  return {beginDocumentSubmission,'))+extract('  function scientificToolError(','  async function placePin(');
+const scienceSource=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8');
+const bodies=extract('  async function fetchWorkspaceList(','  const {retireAuthWorkspace,')+scienceSource.slice(scienceSource.indexOf('  async function applySequenceProposal('),scienceSource.indexOf('  function scientificToolError('))+creationSource.slice(creationSource.indexOf('  function beginDocumentSubmission('),creationSource.indexOf('  return {beginDocumentSubmission,'))+scienceSource.slice(scienceSource.indexOf('  function scientificToolError('),scienceSource.indexOf('  async function focusAnalysisResult('));
 function fixture(){
  const calls=[],requests=[],db=new Map(),session=createModalSession(modalOwnerKey('u','A'));let serial=0;
  const make=(id,sequence='ACGT')=>({id,owner:'u',revision:1,events:[],state:applyAction(initialState(),{id:'load-'+id,type:'load',payload:{genome:'custom',chrom:id,start:0,sequence,source:'SIMULATED'}})});db.set('A',make('A'));db.set('B',make('B','GGGG'));

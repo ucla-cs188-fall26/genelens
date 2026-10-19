@@ -1,0 +1,36 @@
+Stage4 scientific result/proposal policy owner — SOURCE ONLY checkpoint
+
+New workspace-science.js pure per-render factory owns recordAnalysis,
+applySequenceProposal, scientificToolError, focusAnalysisResult and unchanged
+onInspectRun/onShowGuides bodies as named delegates. This establishes result
+provenance/recording/inspection/mutation policy boundary, not a new job service.
+Canonical result/proposal/snapshot helpers imported; existing transport/nav/frame/
+editDNA callbacks and snapshot/ref/status owners explicitly injected. No state,
+queue, current-context proxy, scientific execution or changed authority policy.
+
+App initializes at former applySequenceProposal position after original editDNA;
+all direct/indirect consumers remain later JSX/callbacks. Bootstrap/auth/creator
+do not eagerly read science methods. Canonical editDNA/committed draft acceptance
+and automatic publisher hooks remain App-owned for next draft safety checkpoint.
+Issued job original-workspace recording, role/actor recheck, source proposal
+validation, postACK notices, snapshot-only vs live/replay focus, guide ordering
+and error/modal ownership preserve original bodies exactly.
+
+New workspace-science-factory.test.js EIGHT authored actual factory cases with
+real proposal/result/snapshot helpers: inert/current-vs-origin recording; replay/
+actor/viewer gates; reviewed diff/editDNA; stale completion notices; live/replay/
+snapshot focus; reference/inspection/error source guards; guide display order;
+App initialization/draft boundary. Existing actual-body/import guards migrated
+across auth, creation, working target, scientific error/playback, list and factory
+boundary tests with original assertions retained. No tests/build/runtime/commits.
+
+Suggested root focused verification when exclusive runtime lane permits:
+node --test tests/workspace-science-factory.test.js tests/workspace-scientific-playback-boundaries.test.js tests/scientific-error-owner-handlers.test.js tests/document-creation-owner-handlers.test.js tests/auth-app-handlers.test.js tests/working-target-app-handlers.test.js tests/workspace-list-owner-handlers.test.js tests/workspace-auth-transition-factory.test.js tests/workspace-creation-factory.test.js
+Then current full Node/build, fresh frozen scientific/proposal/history/source/
+modal/draft/native browser and independent artifact audit. Old baseline not current.
+
+Remaining FULL refactor: Stage3 dock/lens/scene presentation; Stage4 draft and
+annotation mutation +bootstrap/socket lifecycles; Stage5 assembly/resource review;
+Stage6 workspace/events/conflicts/imports/middleware/WebSocket/lifecycle; Stage7
+compatibility/consumer migration/docs and all integrated/scientific/native gates.
+No full-refactor completion claim from extracted modules or authored test counts.

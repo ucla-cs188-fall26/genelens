@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=source.indexOf('  async function fetchWorkspaceList('),end=source.indexOf('  async function recordAnalysis(',start);assert.ok(start>=0&&end>start);const body=source.slice(start,end);
+const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=source.indexOf('  async function fetchWorkspaceList('),end=source.indexOf('  const {retireAuthWorkspace,',start);assert.ok(start>=0&&end>start);const body=source.slice(start,end);
 function fixture(){
  const pending=[],published=[],errors=[],env={user:{id:'u'},statusIdentity:{current:{userId:'u'}},workspaceListRequest:{current:null},api:path=>new Promise((resolve,reject)=>pending.push({path,resolve,reject})),setWorkspaces:list=>published.push(list),fail:message=>errors.push(message)};
  const handlers=Function('env',`with(env){${body};return {fetchWorkspaceList,refreshList};}`)(env);return {env,handlers,pending,published,errors};

@@ -8,8 +8,9 @@ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const extract=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
 const transport=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
 const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
+const science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8');
 const navExtract=(start,end)=>navigation.slice(navigation.indexOf(start),navigation.indexOf(end,navigation.indexOf(start)));
-const bodies=transport.slice(transport.indexOf('  function accept(w) {'),transport.indexOf('  function action('))+extract('  async function fetchWorkspaceList(','  async function refreshList()')+navExtract('  function previewNavigation(','  async function loadRegion(')+extract('  async function focusAnalysisResult(','  async function applyEdit(')+navExtract('  function frameWorkingDNA(','  function frameOpenedDNA()');
+const bodies=transport.slice(transport.indexOf('  function accept(w) {'),transport.indexOf('  function action('))+extract('  async function fetchWorkspaceList(','  async function refreshList()')+navExtract('  function previewNavigation(','  async function loadRegion(')+science.slice(science.indexOf('  async function focusAnalysisResult('),science.indexOf('  function inspectRun('))+navExtract('  function frameWorkingDNA(','  function frameOpenedDNA()');
 function fixture(chosenRange={start:2,end:4}){
  const initial=initialState(),load={id:'load',type:'load',revision:1,userId:'u',payload:{genome:'hg38',chrom:'chrA',start:1000,sequence:'ACGTACGTACGT',source:'UCSC'}};
  let work={id:'work',owner:'u',initial,state:applyAction(initial,load),events:[load],revision:1},range={...chosenRange},selected={kind:'Selection',start:1000+range.start,end:1000+range.end},notice;const actions=[];

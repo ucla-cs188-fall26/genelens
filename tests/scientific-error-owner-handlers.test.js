@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
-const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),research=await readFile(new URL('../src/ResearchPanel.jsx',import.meta.url),'utf8'),optimization=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8');
+const app=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8'),research=await readFile(new URL('../src/ResearchPanel.jsx',import.meta.url),'utf8'),optimization=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8');
 function body(source,start,end){const first=source.indexOf(start),last=source.indexOf(end,first);assert.ok(first>=0&&last>first);return source.slice(first,last);}
 function boundary(){const session=createModalSession(modalOwnerKey('u','A')),errors=[],env={user:{id:'u'},work:{id:'A'},statusIdentity:{current:{userId:'u'}},workRef:{current:{id:'A'}},isCurrentModalSession:token=>session.isCurrent(token),fail:message=>errors.push(message)};
- const onError=Function('env',`with(env){${body(app,'  function scientificToolError(','  async function placePin(')};return scientificToolError;}`)(env);return {env,session,errors,onError};}
+ const onError=Function('env',`with(env){${body(app,'  function scientificToolError(','  async function focusAnalysisResult(')};return scientificToolError;}`)(env);return {env,session,errors,onError};}
 
 test('actual scientific error callback preserves current errors and excludes stale actor/workspace/optional presentation token',()=>{
  const f=boundary(),token=f.session.capture();f.onError('current',token);f.onError('current unscoped');f.session.intent();f.onError('obsolete source',token);f.env.workRef.current={id:'B'};f.onError('old A');f.env.workRef.current={id:'A'};f.env.statusIdentity.current={userId:null};f.onError('auth gate');f.env.statusIdentity.current={userId:'v'};f.onError('other actor');assert.deepEqual(f.errors,['current','current unscoped']);

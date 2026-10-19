@@ -7,7 +7,7 @@ import {initialState,applyAction} from '../shared/model.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 function extract(start,end){const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);}
 const authSource=await readFile(new URL('../src/workspace-auth-transitions.js',import.meta.url),'utf8');
-const bodies=extract('  async function fetchWorkspaceList(','  async function recordAnalysis(')+authSource.slice(authSource.indexOf('  function retireAuthWorkspace('),authSource.indexOf('  return {retireAuthWorkspace,'))+extract('  async function signIn(','  async function share(');
+const bodies=extract('  async function fetchWorkspaceList(','  const {retireAuthWorkspace,')+authSource.slice(authSource.indexOf('  function retireAuthWorkspace('),authSource.indexOf('  return {retireAuthWorkspace,'))+extract('  async function signIn(','  async function share(');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(){
  const guest={id:'u',name:'Guest',guest:true},account={id:'v',name:'Other account',guest:false},calls=[],requests=[],session=createModalSession(modalOwnerKey('u','A')),db=new Map();let cookie=guest;
@@ -62,7 +62,7 @@ test('actual old verified workspace GET cannot publish after a newer serialized 
  const f=fixture(),gate=f.hold(path=>path==='/workspaces/A'),first=f.handlers.runAccountMutation('register',f.env.auth);await tick();assert.equal(gate.ready(),true);await f.handlers.runAccountMutation('login',{});assert.equal(f.env.user.id,'v');assert.equal(f.env.workRef.current.id,'B');gate.release();await first;assert.deepEqual(f.calls.filter(x=>x[0]==='accept').map(x=>x[1]),['B']);assert.equal(f.env.workRef.current.id,'B');
 });
 test('actual action and background result entry reject unverified actor before private view or HTTP paths',async()=>{
- const transport=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8'),actionBody=transport.slice(transport.indexOf('  function action('),transport.indexOf('  return {accept,action};')),recordBody=extract('  async function recordAnalysis(','  const {retireAuthWorkspace,'),user={id:'u'},statusIdentity={current:{userId:null}};
+ const transport=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8'),science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8'),actionBody=transport.slice(transport.indexOf('  function action('),transport.indexOf('  return {accept,action};')),recordBody=science.slice(science.indexOf('  async function recordAnalysis('),science.indexOf('  async function applySequenceProposal(')),user={id:'u'},statusIdentity={current:{userId:null}};
  const action=Function('user','statusIdentity',actionBody+';return action;')(user,statusIdentity);await assert.rejects(action('view',{center:100}),/Verify the current browser session/);
  const record=Function('user','statusIdentity',recordBody+';return recordAnalysis;')(user,statusIdentity);await assert.rejects(record('analysis',{},'A'),/account changed/);
 });

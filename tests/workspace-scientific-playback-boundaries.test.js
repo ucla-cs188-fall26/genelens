@@ -17,6 +17,7 @@ async function production(name){
 }
 const Drawer=await production('ScientificToolDrawer'),Playback=await production('HistoricalPlaybackControls'),Versions=await production('NamedVersionControls');
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+const science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8');
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 function attribute(name){
@@ -28,7 +29,7 @@ function attribute(name){
  }
  return app.slice(position+token.length,index);
 }
-function callback(name,environment){return Function(...Object.keys(environment),`return (${attribute(name)});`)(...Object.values(environment));}
+function callback(name,environment){const expression=attribute(name);if(expression==='inspectRun'||expression==='showGuides'){const start=science.indexOf(expression==='inspectRun'?'  function inspectRun(':'  async function showGuides('),end=science.indexOf(expression==='inspectRun'?'  async function showGuides(':'  return {recordAnalysis,',start);assert.ok(start>=0&&end>start);return Function(...Object.keys(environment),science.slice(start,end)+`;return ${expression};`)(...Object.values(environment));}return Function(...Object.keys(environment),`return (${expression});`)(...Object.values(environment));}
 
 test('production scientific drawer keeps hidden host, panel-specific keys/props and permissions',()=>{
  const onError=()=>{},onClose=()=>{},panelState={sequence:'ACGT'},panelWorkspace={id:'w',state:panelState},snapshot={key:'historical',revision:3},historyToken={eventCount:7,headEventId:'last'};

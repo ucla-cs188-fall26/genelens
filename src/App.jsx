@@ -22,6 +22,7 @@ import {useViewportWheel} from './use-viewport-wheel.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
+import {createWorkspaceScience} from './workspace-science.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -31,8 +32,6 @@ import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {createAutomaticPublisher,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
 import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
 import {selectedPrimerTracks} from '../shared/primer-pair-selection.js';
-import {resolveResultNavigation} from '../shared/result-navigation.js';
-import {createRunSnapshotInspection} from '../shared/run-snapshot-inspection.js';
 import RunSnapshotInspection from './RunSnapshotInspection.jsx';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
@@ -137,7 +136,6 @@ import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
 import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
-import { proposalApplicability } from '../shared/analysis-binding.js';
 import {retainExactSelectionState} from '../shared/selection-state.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
@@ -433,15 +431,6 @@ export default function App() {
     // React passes an onFocus event: it is deliberately not an owner argument.
     return fetchWorkspaceList(user?.id,{reportError:true});
   }
-  async function recordAnalysis(type,payload,originId=work.id) {
-    if(!user?.id||statusIdentity.current?.userId!==user.id)throw new Error('The account changed. The completed result remains available for inspection.');
-    if(historyIndex!==null)throw new Error('Replay cannot submit or record scientific computation.');
-    if(originId===workRef.current?.id)return action(type,payload);
-    const original=await api(`/workspaces/${originId}`);
-    if(statusIdentity.current?.userId!==user.id)throw new Error('The account changed. The completed result remains available for inspection.');
-    if(user&&original.owner!==user.id&&original.roles?.[user.id]==='viewer')throw new Error('This project is read-only. The completed result remains available for inspection.');
-    return api(`/workspaces/${originId}/events`,{id:crypto.randomUUID(),revision:original.revision,type,payload});
-  }
   const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth});
   useEffect(() => {
     let dead = false;
@@ -709,22 +698,8 @@ export default function App() {
     if(retry&&recoveryRetry.current?.workspaceId===work.id&&recoveryRetry.current.userId===user?.id&&!['permanent','conflict'].includes(recoveryRetry.current.controller.state().status))recoveryRetry.current.controller.start({status:'saved'});
     return action("edit", payload, false, null, operationId);
   }
-  async function applySequenceProposal(proposal) {
-    const current=workRef.current;
-    if(historyIndex!==null||readOnlyProject||draftPending||actionStatus.getSnapshot().pending||!current||current.id!==work.id||proposal.workspaceId&&proposal.workspaceId!==current.id)throw new Error('Finish the active draft and return to the original live working construct before applying a proposal.');
-    const applicability=proposalApplicability({source:proposal.source},current.state);
-    if(!proposal.canApply||!applicability.applicable||proposal.original!==current.state.sequence)throw new Error(applicability.reason||'Proposal input no longer matches the working construct.');
-    const difference=proposal.difference;
-    if(!difference||proposal.original.slice(0,difference.start)+difference.inserted+proposal.original.slice(difference.end)!==proposal.candidate)throw new Error('Proposal difference does not reconstruct its candidate.');
-    if(proposal.candidate===proposal.original){setNotice('The candidate already matches the working DNA.');return;}
-    const actor=user?.id,owner=current.id,generation=loadGeneration.current;
-    await editDNA({start:difference.start,end:difference.end,sequence:difference.inserted},{expectedSequence:proposal.original});
-    if(statusIdentity.current?.userId===actor&&workRef.current?.id===owner&&loadGeneration.current===generation)setNotice('Reviewed sequence proposal applied as one undoable edit.');
-  }
+  const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
-  function scientificToolError(message,session){
-    if(statusIdentity.current?.userId===user?.id&&workRef.current?.id===work?.id&&(!session||isCurrentModalSession(session)))fail(message);
-  }
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
     if (historyIndex !== null) return;
     const workspaceId=workRef.current?.id,actor=user?.id;
@@ -810,27 +785,6 @@ export default function App() {
     } finally {
       if(epoch===searchEpoch.current)setSearching(false);
     }
-  }
-  async function focusAnalysisResult(target,run,result){
-    const plan=resolveResultNavigation({target,run,state:historyIndex===null?work.state:state,workspaceId:work.id,historyIndex,draftPending});
-    if(plan.kind==='unavailable')return fail(plan.reason);
-    if(plan.kind==='source-snapshot'){
-      const inspection=createRunSnapshotInspection({manifest:run,result},target,work.id);
-      if(inspection.status!=='available')return fail(inspection.reason);
-      setRunSnapshotInspection({workspaceId:work.id,inspection});return;
-    }
-    if(plan.kind==='local-frame'){
-      if(historyIndex!==null)setReplayView(previous=>({...state.view,...previous,...plan.view}));else{
-        frameWorkingDNA({...plan.view,panel:'explore'});
-        setPanel('explore');setMenuOpen(false);setContextMenu(null);return;
-      }
-    }else{
-      const originWorkspace=work.id,navigationGeneration=loadGeneration.current+1;
-      try{await navigate({genome:plan.assembly,chrom:plan.contig,start:plan.start,end:plan.end,name:'Result source context',details:{runId:run?.id,intervals:plan.intervals,unmappedBases:plan.unmappedBases,interpretation:plan.reason||'Explicit supplied reference anchor'}});}catch(error){return fail(error.message);}
-      if(workRef.current?.id!==originWorkspace||loadGeneration.current!==navigationGeneration)return;
-      if(plan.reason)setNotice(`${plan.reason} ${plan.intervals.length} mapped intervals; ${plan.unmappedBases} unmapped bases omitted.`);
-    }
-    if(historyIndex===null)activatePanel('explore');
   }
   async function applyEdit(mode) {
     if (state.selection?.kind === "interval-set") return fail("Choose one contiguous interval before editing DNA.");
@@ -1060,45 +1014,10 @@ export default function App() {
             workspaceId={work.id} workspaceRevision={work.revision} replayRevision={historyIndex} historyToken={{eventCount:work.events.length,headEventId:work.events.at(-1)?.id??null}}
             selection={range} importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]} transcript={compatibleTranscript}
             onError={scientificToolError} onCreateSequence={(sequence,name)=>{setNewSequence(sequence);setNewName(name);setModal("new");}} onRecord={recordAnalysis}
-            onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
+            onInspectRun={inspectRun}
             onPublishSimulation={publishSimulation} onInputIntent={documentInputIntent}
             onFocus={focusAnalysisResult} onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal} onAnnotate={annotate}
-            onShowGuides={async (guides) => {
-                  const g =
-                    guides.find(
-                      (g) =>
-                        Number.isFinite(g.position) &&
-                        (!g.chrom || g.chrom === state.chrom),
-                    ) || guides[0];
-                  if (!g || !Number.isFinite(g.position))
-                    return fail(
-                      "Selected guides need genomic positions to display them.",
-                    );
-                  if (
-                    (g.chrom && g.chrom !== state.chrom) ||
-                    g.position < state.start ||
-                    g.position + 23 > state.end
-                  ) {
-                    if (state.genome === "custom")
-                      return fail("This guide is outside the custom sequence.");
-                    await loadRegion(
-                      state.genome,
-                      g.chrom || state.chrom,
-                      Math.max(0, g.position - 30),
-                      g.position + 100,
-                      72,
-                    );
-                  }
-                  await action("view", {
-                    center: g.position + 11,
-                    span: 72,
-                    rotation: 0,
-                    sceneLevel: "sequence",
-                    camera: null,
-                  });
-                  await action("overlay", { key: "crispr", enabled: true });
-                  setPanel("explore");
-                }}/>
+            onShowGuides={showGuides}/>
             <div className="browser-layout">
               <div className="browser-main">
                 <section className="browser-card">
