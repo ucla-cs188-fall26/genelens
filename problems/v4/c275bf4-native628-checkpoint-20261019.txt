@@ -97,3 +97,11 @@ exact pkbf@5503 click selector inoriginal1-trace.trace; repeatedviewer-toolbar
 pointerinterception, not a provider response wait. Root approved source-only
 shared-toolbar-flow metadata/status/details composition, coordinatedAppseam;
 original tests/assertions/deadlines remain unchanged and outcome stillFAIL.
+
+Root later read original partition11..15 report.json independently:
+11:23PASS0FAIL (91.196s),12:23PASS0FAIL (57.454s),
+13:30PASS0FAIL (54.213s),14:8PASS0FAIL (16.250s),
+15:42PASS0FAIL (86.050s), all report.errors empty and skip/flaky zero.
+First15 total339PASS1FAIL. Same session78125 confirms partition16 LIVE
+pid26376 ownershipSamples29. Original run/finalcleanup/exact trace audit pending;
+no inference about later partitions or successor sources from these results.
