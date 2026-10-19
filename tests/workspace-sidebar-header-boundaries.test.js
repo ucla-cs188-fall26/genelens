@@ -79,7 +79,7 @@ test('App keeps workspace-switch order, reference navigation and source-scoped e
  assert.match(reader,/loadGeneration\.current===options\.generation/);
  assert.ok(reader.indexOf("if(!current())return {status:'obsolete'}")<reader.indexOf('if(options.apply)options.apply('));
  assert.match(app,/referenceSequences=\{chromosomeAssembly===state\.genome\?chromosomes:\[\]\} referenceDisabled=\{historyIndex!==null \|\| state\.genome==='custom'\}/);
- assert.match(app,/onReferenceOpen=\{async sequence => \{try \{await navigate\(\{chrom:sequence\.name,start:0,end:sequence\.size\}\);\} catch\(error\) \{fail\(error\.message\);\}\}\}/);
+ assert.match(app,/onReferenceOpen=\{openReferenceChromosome\}/);const openStart=app.indexOf('  async function openReferenceChromosome('),openEnd=app.indexOf('  function retryChromosomeMetadata(',openStart);assert.ok(openStart>=0&&openEnd>openStart);const openBody=app.slice(openStart,openEnd);assert.match(openBody,/ownsChromosomeDescriptor\(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken\)/);assert.match(openBody,/navigate\(\{chrom:sequence.name,start:0,end:sequence.size\}\)/);assert.match(openBody,/committedDraftAcceptance.current\?\.historyIndex===historyIndex\)fail\(error.message\)/);
  assert.match(app,/unresolvedResume=\{unresolvedResume\?\.workspaceId===work\?\.id\?unresolvedResume:null\}/);
  assert.match(app,/onRename=\{\(\)=>\{setNewName\(state\.name\);setModal\("rename"\);\}\}/);
 });

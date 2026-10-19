@@ -1,29 +1,35 @@
 import {useEffect,useMemo,startTransition} from 'react';
 import {api} from './api.js';
 import {referenceTile} from '../shared/sequence-navigation.js';
+import {validChromosomeMetadata} from '../shared/chromosome-metadata.js';
 
-export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail}){
+export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope}){
   useEffect(() => {
     if (!state.genome || state.genome === "custom") {
       setChromosomeAssembly(state.genome);
       setChromosomes([
         { name: state.chrom, size: state.sequence.length },
       ]);
+      setMetadataStatus({assembly:state.genome,status:'ready',error:null});
       return;
     }
     let dead = false;
+    const token=metadataOwnerToken;
+    const owns=()=>!dead&&(!readMetadataScope||readMetadataScope()?.assembly===state.genome&&readMetadataScope()?.epoch===metadataRetryEpoch&&readMetadataScope()?.token===token);
+    setMetadataStatus({assembly:state.genome,status:'pending',error:null});
     api("/genome/" + state.genome + "/chromosomes")
       .then((cs) => {
         if (!Array.isArray(cs)) throw new Error("Chromosome metadata must be a list.");
-        if (!dead) {setChromosomes(cs);setChromosomeAssembly(state.genome);}
+        if(!validChromosomeMetadata(cs))throw Error('Chromosome metadata contains invalid names or sizes.');
+        if (owns()) {setChromosomes(cs);setChromosomeAssembly(state.genome);setMetadataStatus({assembly:state.genome,status:cs.length?'ready':'unavailable',error:cs.length?null:'No reference chromosome sizes are available.'});}
       })
       .catch((e) => {
-        if (!dead) fail(e.message);
+        if (owns()) {setMetadataStatus({assembly:state.genome,status:'failed',error:e.message});fail(e.message);}
       });
     return () => {
       dead = true;
     };
-  }, [state.genome,state.genome==='custom'?state.chrom:null,state.genome==='custom'?state.sequence.length:null]);
+  }, [state.genome,state.genome==='custom'?state.chrom:null,state.genome==='custom'?state.sequence.length:null,metadataRetryEpoch,metadataOwnerToken]);
   const tilePlan = useMemo(() => {
     if (view.span > 100000 || sceneLevel !== "sequence") return null;
     const chr = chromosomes.find(c => c.name === state.chrom);

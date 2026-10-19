@@ -12,6 +12,7 @@ import {ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
 import {sceneChromosomeLayout} from '../shared/scene-chromosome-layout.js';
 import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import {atlasGeneDensity} from '../shared/atlas-gene-density.js';
+import {matchingChromosomeMetadata} from '../shared/chromosome-metadata.js';
 
 function ReferenceHighlightMarks({state,chrom,size,length,vertical=false,position=[0,0,.85],onSelect,onFocusRecord,workspaceId}) {
   const records=broadHighlightMarks(state,chrom,size);
@@ -40,11 +41,13 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
     onHover(null);
     onChromosome(chromosome);
   };
-  const {candidates,primary,displayed:cs,maximum,rows}=sceneChromosomeLayout(state,chromosomes),columns=8;
+  const currentChromosomes=matchingChromosomeMetadata(state,chromosomes,highlightChromosomeAssembly);
+  const {candidates,primary,displayed:cs,maximum,rows}=sceneChromosomeLayout(state,currentChromosomes),columns=8;
   const providerAtlasGenes=useAtlasGenes(state.genome,cs),workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const atlasGenes=workingOverview?{[state.chrom]:{overview:workingOverview,status:'ready'}}:providerAtlasGenes;
   return (
     <group>
+      {state.genome!=='custom'&&!cs.length&&<Html center><span>Chromosome metadata unavailable for {state.genome}. Reference chromosome controls are unavailable.</span></Html>}
       {cs.map((c, i) => {
         const x = ((i % columns) - 3.5) * 2.8,
           y = ((rows-1)/2-Math.floor(i / columns)) * 4.5,
@@ -152,8 +155,10 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
   const workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const project=state.genome==='custom';
   if(project&&!state.sequence.length)return <group><Html center>Empty working construct · add DNA before highlighting bases</Html></group>;
-  const size = project?state.sequence.length:chromosomes.find(c => c.name === state.chrom)?.size || Math.max(state.start + state.sequence.length, 1);
-  const highlightSize=project?size:chromosomes.find(c=>c.name===state.chrom)?.size;
+  const currentChromosomes=matchingChromosomeMetadata(state,chromosomes,highlightChromosomeAssembly);
+  const size = project?state.sequence.length:currentChromosomes.find(c => c.name === state.chrom)?.size;
+  if(!size)return <group><Html center><span>Chromosome metadata unavailable for {state.genome} {state.chrom}. Reference chromosome controls are unavailable.</span></Html></group>;
+  const highlightSize=size;
   const origin=project?state.start:0;
   const locus = project?size/2:state.sequence.length ? state.start + state.sequence.length / 2 : view.center;
   const marker = THREE.MathUtils.clamp(locus / size, 0, 1) * 22 - 11;

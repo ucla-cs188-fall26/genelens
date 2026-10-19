@@ -7,6 +7,11 @@ import {transform} from 'esbuild';
 const require=createRequire(import.meta.url);
 async function production(name){let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';').replace("import {StudioToolShelf} from './StudioChrome.jsx';",'const StudioToolShelf="test-tool-shelf";');const {code}=await transform(source,{loader:'jsx',format:'esm'});return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;}
 const Toolbar=await production('WorkspaceViewportToolbar'),Footer=await production('WorkspaceViewFooter');
+
+test('unknown reference size disables only chromosome framing and retained handler is inert; known/custom extents still work',()=>{
+ for(const size of [null,undefined,0,NaN]){const calls=[],buttons=nodes(Footer({chromosomeSpan:size,sceneLevel:'sequence',span:72,onDetail:(...args)=>calls.push(args)})).filter(node=>node.type==='button');const chromosome=buttons.find(node=>node.key==='Chromosome'),genome=buttons.find(node=>node.key==='Genome');assert.equal(chromosome.props.disabled,true);chromosome.props.onClick();assert.deepEqual(calls,[]);assert.equal(genome.props.disabled,false);genome.props.onClick();assert.deepEqual(calls,[['Genome',300000000]]);}
+ for(const size of [248956422,120]){const calls=[],chromosome=nodes(Footer({chromosomeSpan:size,sceneLevel:'sequence',span:72,onDetail:(...args)=>calls.push(args)})).find(node=>node.type==='button'&&node.key==='Chromosome');assert.equal(chromosome.props.disabled,false);chromosome.props.onClick();assert.deepEqual(calls,[['Chromosome',size]]);}
+});
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 

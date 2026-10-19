@@ -17,9 +17,16 @@ function nodes(node){if(!node||typeof node!=='object')return [];return [node,...
 const state=()=>({genome:'hg38',chrom:'chr2',start:100,sequence:'ACGT',annotations:[]});
 
 test('passive highlight descriptors require actual matching assembly metadata and never synthesize reference extent',()=>{
- const current=state(),props={state:current,chromosomes:[{name:'chr2',size:2000}],workspaceId:'w',interactionMode:'highlight',view:{center:102},highlightChromosomeAssembly:'hg19'},tree=ChromosomeOverview(props),surface=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ReferenceHighlightSurface');assert.ok(surface);assert.equal(nodes(surface.type(surface.props)).find(n=>n.type==='mesh').props.userData.highlightSurface,null);
+ const current=state(),props={state:current,chromosomes:[{name:'chr2',size:2000}],workspaceId:'w',interactionMode:'highlight',view:{center:102},highlightChromosomeAssembly:'hg19'},tree=ChromosomeOverview(props);assert.equal(nodes(tree).some(n=>n.type==='mesh'),false);assert.ok(nodes(tree).some(n=>n.type==='span'&&String(n.props.children).includes('Chromosome metadata unavailable')));
  const known=nodes(ChromosomeOverview({...props,highlightChromosomeAssembly:'hg38'})).find(n=>typeof n.type==='function'&&n.type.name==='ReferenceHighlightSurface'),descriptor=nodes(known.type(known.props)).find(n=>n.type==='mesh').props.userData.highlightSurface;assert.equal(descriptor.context.genome,'hg38');assert.equal(descriptor.size,2000);
+ assert.equal(nodes(known.type({...known.props,metadataAssembly:'hg19'})).find(n=>n.type==='mesh').props.userData.highlightSurface,null,'Passive validator remains fail-closed independently of rod availability');
  assert.equal(nodes(ChromosomeOverview({...props,chromosomes:[],highlightChromosomeAssembly:'hg38'})).some(n=>typeof n.type==='function'&&n.type.name==='ReferenceHighlightSurface'),false);
+});
+
+test('stale assembly sizes render neither atlas rods nor horizontal clickable fallback extent',()=>{
+ const props={state:state(),chromosomes:[{name:'chr2',size:2000}],highlightChromosomeAssembly:'hg19',view:{center:102},onHover(){}};
+ for(const tree of [Chromosomes(props),ChromosomeOverview(props)]){assert.equal(nodes(tree).filter(node=>node.type==='mesh'||node.type==='instancedMesh').length,0);assert.equal(nodes(tree).some(node=>node.props?.onWheel||node.props?.onClick),false);}
+ const current=Chromosomes({...props,highlightChromosomeAssembly:'hg38'});assert.equal(nodes(current).some(node=>node.props?.onWheel),true);
 });
 
 test('production atlas keeps sorted primary keys, ordinary inspection, ctrl opening and hovered wheel ownership',()=>{

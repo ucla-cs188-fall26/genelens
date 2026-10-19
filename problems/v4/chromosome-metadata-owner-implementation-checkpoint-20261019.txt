@@ -1,0 +1,85 @@
+Cross-assembly chromosome metadata authority repair
+Date:2026-10-19. SOURCE FROZEN; all new cases UNRUN. No runtime, tests,
+build, browser, server, network, dependency or commit commands by this agent.
+Frozen native610/df69a6a session93926 observes older code, not this repair.
+
+Concrete causal defect
+useReferenceViewport retained prior assembly chromosome sizes while a new
+assembly GET awaited/failed. App passed raw records to GenomeScene and camera
+consumers. Reference sceneChromosomeLayout and ChromosomeOverview interpreted
+those old sizes as the current assembly; Ctrl/wheel onChromosome used current
+genome with old c.size. Horizontal overview also invented a whole-chromosome
+extent from the loaded window when metadata was absent. Atlas genes could then
+reject genuine current overview sizes against obsolete chromosome descriptors.
+Severity HIGH scientific display/coordinate-navigation fidelity; not a DNA edit.
+
+Production files (5)
+1 NEW shared/chromosome-metadata.js
+  Exact assembly matcher; current custom DNA extent remains local/independent.
+  Validates positive safe sizes/nonempty names; duplicate exact names reject
+  entire ambiguous list, with case preserved and no arbitrary catalog cap/drop.
+  Descriptor authority requires actual member object and committed assembly token.
+2 src/App.jsx
+  Raw metadata state separated from one memoized matching public projection used
+  by scene, view commands, tile planning, reference catalog and footer. App owns
+  metadata status/retry epoch, not another chromosome store. Scope authority
+  published ONLY by layout effect, retired at layout cleanup. Assembly token
+  explicitly threaded as metadata effect dependency (not untracked memo authority).
+  Retry synchronous pending claim is current-token/epoch guarded, GET-only.
+  Old Ctrl/picker descriptors fail after assembly ABA even if cached records same.
+  Catalog keeps ALL records, including alt/scaffolds: ReferenceSequencePicker
+  filters by category without cloning; no membership against primary-rod subset.
+  Named openReferenceChromosome preserves actual destination/size and guards
+  late errors by workspace/actor/actual navigation generation/exact history.
+  Assembly-qualified status distinguishes pending/failed/unavailable; known
+  same-assembly sizes stay usable during refresh and copy says so. Retry visible.
+3 src/use-reference-viewport.js
+  Existing metadata effect owns one GET/dead cancellation; receives App status,
+  retry epoch and committed scope reader/token. Late obsolete result/error cannot
+  publish after current commit. No extra hook store. Successful empty list honest
+  unavailable; invalid/duplicate list failure explicit. Existing public same-
+  assembly tile reuse, debounce80ms, loading retirement and caches unchanged.
+4 src/SceneChromosomeRenderers.jsx
+  Shared matcher protects both atlas/horizontal consumers. No stale rods or
+  clickable invented loaded-window fallback; explicit unavailable HTML instead.
+  Passive highlight validation independently remains fail-closed. Custom
+  geometry, project origin, annotations and source evidence behavior unchanged.
+5 src/WorkspaceViewFooter.jsx
+  Unknown reference chromosome span is null; only Chromosome framing disabled,
+  with retained handler also inert. Genome and sequence controls remain available;
+  current reference/custom actual extents retain original behavior.
+
+Tests (6 files;46 total cases;10 new cases; all UNRUN)
+- NEW tests/chromosome-metadata-ownership.test.js (6 new): matcher/catalog,
+  duplicate/malformed sizes, hg38→hg19→hg38 descriptor ABA, actual catalog handler
+  current/stale rejection, actual retry event latch/epoch/token and layout wiring.
+- tests/reference-viewport-hook.test.js (12 total;2 new): actual mounted metadata
+  delayed failure→explicit GET retry→success, obsolete token failure suppression
+  and token-only effect restart. Fixture publishes synthetic scope by actual
+  layout effect; it does not claim whole-App speculative-render certification.
+- tests/scene-chromosome-boundary.test.js (12 total;1 new): stale assemblies have
+  neither atlas/horizontal meshes nor click/wheel callbacks; correct assembly
+  positive. Prior passive validator null assertion retained via actual component
+  and independent private surface call; new absence assertion strengthens geometry.
+- tests/custom-chromosome-layout.test.js (6): existing actual reference callback
+  fixture now supplies actual helper+exact descriptor/token; all prior rejection
+  and custom framing assertions unchanged.
+- tests/workspace-sidebar-header-boundaries.test.js (4): migration follows named
+  catalog handler and asserts original navigate payload plus new authority/error
+  guard; all prior sidebar/access/reset semantics retained.
+- tests/workspace-viewport-chrome-boundaries.test.js (6 total;1 new): actual footer
+  disabled/inert unknown size, Genome positive, known/custom chromosome positive.
+
+Prospective focused command (root executes only)
+node --test tests/chromosome-metadata-ownership.test.js tests/reference-viewport-hook.test.js tests/scene-chromosome-boundary.test.js tests/custom-chromosome-layout.test.js tests/workspace-sidebar-header-boundaries.test.js tests/workspace-viewport-chrome-boundaries.test.js
+
+Separate UI keeper ownership
+e2e/v4-chromosome-metadata-ownership.spec.js (2 authored native cases) and its
+checkpoint belong keeper. Reviewer identified hg19 defaultChrom=chr1 fixture
+constraint and informed keeper to compare new stale navigation after pointer
+input rather than forbid legitimate initial chr1 browse. No edits to that file.
+
+Open gates
+No runtime correctness/performance/native acceptance claim. Real browser metadata
+loading/failure/retry/pointer hit geometry, integrated Node/build, full census,
+human/hardware/scientific gates remain pending. No old captures/manifests changed.

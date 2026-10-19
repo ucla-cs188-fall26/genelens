@@ -19,6 +19,7 @@ import SavedWorkspaceReadStatus from './SavedWorkspaceReadStatus.jsx';
 import {createWorkspaceNavigation} from './workspace-navigation.js';
 import {createWorkspaceViewCommands} from './workspace-view-commands.js';
 import {useReferenceViewport} from './use-reference-viewport.js';
+import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
 import {useWorkspacePlayback} from './use-workspace-playback.js';
 import {useViewportWheel} from './use-viewport-wheel.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
@@ -167,8 +168,10 @@ export default function App() {
     [following, setFollowing] = useState(null),
     [workspaces, setWorkspaces] = useState([]),
     [organisms, setOrganisms] = useState([]),
-    [chromosomes, setChromosomes] = useState([]),
+    [rawChromosomes, setChromosomes] = useState([]),
     [chromosomeAssembly, setChromosomeAssembly] = useState(null),
+    [chromosomeMetadataStatus,setChromosomeMetadataStatus]=useState(null),
+    [chromosomeMetadataRetry,setChromosomeMetadataRetry]=useState(0),
     [view, setView] = useState(initialState().view),
     [stream, setStream] = useState(null),
     [panel, setPanel] = useState("explore"),
@@ -297,6 +300,22 @@ export default function App() {
         : initialState(),
     [work, historyIndex, navigationPreview, localBrowse,inspectionDocument],
   );
+  const chromosomes=useMemo(()=>matchingChromosomeMetadata(state,rawChromosomes,chromosomeAssembly),[state.genome,state.chrom,state.sequence.length,rawChromosomes,chromosomeAssembly]);
+  const chromosomeMetadataToken=useMemo(()=>({}),[state.genome]);
+  const chromosomeMetadataScope=useRef(null);
+  const currentChromosomeMetadataStatus=chromosomeMetadataStatus?.assembly===state.genome?chromosomeMetadataStatus:{assembly:state.genome,status:'pending',error:null};
+  useLayoutEffect(()=>{const scope={assembly:state.genome,records:chromosomes,epoch:chromosomeMetadataRetry,token:chromosomeMetadataToken,pending:currentChromosomeMetadataStatus.status==='pending'};chromosomeMetadataScope.current=scope;return()=>{if(chromosomeMetadataScope.current===scope)chromosomeMetadataScope.current=null;};},[state.genome,chromosomes,chromosomeMetadataRetry,chromosomeMetadataToken,currentChromosomeMetadataStatus.status]);
+  async function openReferenceChromosome(sequence){
+    if(!ownsChromosomeDescriptor(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken))return;
+    const workspaceId=work?.id,actor=user?.id;let generation=loadGeneration.current;
+    try{const pending=navigate({chrom:sequence.name,start:0,end:sequence.size});generation=loadGeneration.current;await pending;}
+    catch(error){if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
+  }
+  function retryChromosomeMetadata(){
+    const current=chromosomeMetadataScope.current;
+    if(state.genome==='custom'||current?.assembly!==state.genome||current.token!==chromosomeMetadataToken||current.epoch!==chromosomeMetadataRetry||current.pending)return;
+    current.pending=true;setChromosomeMetadataStatus({assembly:state.genome,status:'pending',error:null});setChromosomeMetadataRetry(value=>value+1);
+  }
   const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex});
   const {accept,action}=createWorkspaceTransport({user,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace});
   const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
@@ -430,7 +449,7 @@ export default function App() {
   const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery});
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail});
   useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration});
-  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail});
+  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
   useWorkspacePlayback({playing,work,historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
   useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame});
   const sourceData = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
@@ -746,7 +765,7 @@ export default function App() {
           online={online} actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} syncPaused={syncPause.paused}
           onClose={()=>setMenuOpen(false)} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
           referenceSequences={chromosomeAssembly===state.genome?chromosomes:[]} referenceDisabled={historyIndex!==null || state.genome==='custom'}
-          onReferenceOpen={async sequence => {try {await navigate({chrom:sequence.name,start:0,end:sequence.size});} catch(error) {fail(error.message);}}}
+          onReferenceOpen={openReferenceChromosome}
           overlays={state.overlays} tracks={state.tracks} onBrowseTracks={browseTracks} onToggleOverlay={(key,enabled)=>action("overlay",{key,enabled:!enabled}).catch(()=>{})}
           evidenceKey={`${work.id}:${historyIndex??'live'}`} evidenceReadOnly={viewerProject||historyIndex!==null} evidenceTracks={trackData.tracks||[]} onEvidenceRetry={evidence.retry} onEvidenceCancel={evidence.cancel}
           onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}
@@ -825,6 +844,7 @@ export default function App() {
                         )}
                       </span>
                     </div>
+                    {state.genome!=='custom'&&currentChromosomeMetadataStatus.status!=='ready'&&<div role="status" aria-label="Chromosome metadata" style={{position:'absolute',top:48,left:8,maxWidth:'calc(100% - 16px)',maxHeight:'25%',overflow:'auto',zIndex:4,background:'#23262ef2',padding:6}}><span>{currentChromosomeMetadataStatus.status==='pending'?(chromosomes.length?`Refreshing chromosome metadata for ${state.genome}; last verified sizes remain available.`:`Loading chromosome metadata for ${state.genome}.`):(chromosomes.length?`Chromosome metadata refresh unavailable for ${state.genome}; last verified sizes remain available.`:`Chromosome metadata unavailable for ${state.genome}.`)}{!chromosomes.length&&' Reference chromosome controls are unavailable.'}{currentChromosomeMetadataStatus.error&&' '+currentChromosomeMetadataStatus.error}</span><button type="button" disabled={currentChromosomeMetadataStatus.status==='pending'} onClick={retryChromosomeMetadata}>Retry chromosome metadata</button></div>}
                     <SceneBoundary onKeep={()=>setDockOpen(true)} onFailure={() => { setGraphicsLost(true);window.dispatchEvent(new Event('biolens-renderer-failed')); }} onRetry={()=>{if(activeDockDraft()||localDraft?.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);setGraphicsLost(false);}}>
                       <Suspense
                         fallback={
@@ -915,6 +935,7 @@ export default function App() {
                               if(historyIndex!==null)setReplayView(previous=>({...working.view,...previous,...patch}));else frameWorkingDNA(patch);
                               return;
                             }
+                            if(!ownsChromosomeDescriptor(c,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken))return;
                             const workspaceId=work.id,actor=user?.id;let generation=loadGeneration.current;
                             try {const pending=navigate({chrom:c.name,start:0,end:c.size});generation=loadGeneration.current;await pending;}catch(error){if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
                           }}
@@ -974,7 +995,7 @@ export default function App() {
                     <ViewportInkList annotations={state.freeformAnnotations||[]} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} readOnly={readOnlyProject||historyIndex!==null}
                       onRemove={id=>{const current=workRef.current,actor=statusIdentity.current?.userId;if(current?.id!==work.id||actor!==user?.id)return;if(!canDispatchWorkspaceRecovery())throw Error('Return to the live, editable workspace and finish navigation before removing saved viewport ink.');return action('removeFreeformAnnotation',{id});}} onError={fail}/>
                   </div>}
-                  <WorkspaceViewFooter chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||Math.max(12,state.sequence.length)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
+                  <WorkspaceViewFooter chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||(state.genome==='custom'?Math.max(12,state.sequence.length):null)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
                     onDetail={(label,span)=>label==="Gene"?frameGene():updateView({span,geneView:false,
                       ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
                       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
