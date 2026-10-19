@@ -1,0 +1,54 @@
+Stage7 source consumer migration / ownership audit — SOURCE FREEZE
+
+Source changes
+- App's last executable WorkspaceTools facade import migrated to canonical
+  ExactTools and AnchoredNoteEditor named imports. All other real tool consumers
+  already import direct modules. Compatibility facade five named reexports stay
+  unchanged: internal zero-consumer count is not proof of no external contract.
+- Removed 14 now-unused App named bindings from prior extractions: eleven lucide
+  icons, complement, analysisCurrency and recordDiagnosticTrigger. Canonical
+  implementations remain imported by actual owner modules. No CSS/side-effect
+  import, public symbol, dynamic import/worker URL or module facade was deleted.
+- commit-diagnostic actual bracket cases now read workspace-transport, retaining
+  all five original parameter/body/success/throw/label assertions unchanged.
+- acknowledged-local-draft passive ACK harness now reads workspace-editor-
+  controller; exact synchronous ACK publication harness reads workspace-transport.
+  Captured/newer-draft, call-count, batching and old-response assertions unchanged.
+- annotation-inspection-integration's tracks invocation assertion follows actual
+  WorkspaceSequenceSurfaces owner with its renamed explicit props, plus added App
+  controlled state/workspace/onSelectFeature wiring checks. Producer/provenance/
+  marker-count assertions are untouched.
+- workspace-tools-boundaries adds direct-consumer contract test; all prior five
+  facade export and implementation/coordinate formatter assertions retained.
+
+Source audit basis (no tests executed)
+rg across src/shared/server/e2e/tests for WorkspaceTools: no executable consumer
+remaining, only facade compatibility test/source checks. Read explicit App-source
+harnesses for actual remaining callbacks and migrated controller source owners:
+auth/creation/list/working-target/navigation; inspection frame/browse/ordinary
+feature; transition/workspace/share/catalog/search; layout/evidence/dock/viewport;
+draft/diagnostic/annotation/revision and per-stage module boundary tests. Three
+additional stale-owner assertions found and faithfully migrated above. A static
+named/default import occurrence scan identified only removed unused App symbols;
+remaining import bindings have source uses. This is source evidence, not AST lint,
+full test execution or claim that every runtime edge case is verified.
+
+Architecture map
+full-refactor-stage7-ownership-map-20261019.txt records original Stages1–7 actual
+modules, one canonical state/ref/store/context ownership, intentionally retained
+App/GenomeScene/server assembly glue, compatibility contract and final gates.
+No arbitrary remaining-function/line-count target was invented. All originally
+approved responsibility boundaries are SOURCE AUTHORED; source migration is not
+full goal completion or current integrated acceptance.
+
+Verification handoff
+Root should run these four changed test files with relevant facade/module/draft/
+diagnostic/inspection tests, then all current Node tests and production build.
+Current full immutable browser census/integrity+coverage+cleanup audit and separate
+native caret/editor draft/layout/scene resource/HTTP role/persistence/restart/
+scientific/hardware/usability gates remain required. New direct-consumer test is
+authored but UNEXECUTED. No timeouts, workloads, assertions, scientific thresholds,
+browser selection or prior failures changed to accommodate the refactor.
+No execution/build/browser/server/network/process/scientific jobs or commits by
+implementation agent. User PNGs/capture evidence and concurrent server ACK-prefix
+semantic fixes remain separate and untouched. Full refactor not yet verified done.

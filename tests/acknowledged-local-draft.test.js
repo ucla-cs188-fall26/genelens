@@ -33,7 +33,7 @@ test('cleanup requires exact owner/locus/content and does not erase newer equal-
  const unresolved={...recovered,sequence:'AAAA'};assert.equal(acknowledgedLocalDraft(unresolved,work),unresolved);
 });
 test('actual App passive cleanup reuses only the exact captured draft acknowledgment',()=>{
- const source=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8').replaceAll('\r','');
+ const source=readFileSync(new URL('../src/workspace-editor-controller.js',import.meta.url),'utf8').replaceAll('\r','');
  const begin=source.indexOf('  useEffect(()=>{\n    if(!localDraft)return;'),ending='  },[work?.id,work?.state.sequence,work?.state.sequenceRevision?.id,localDraft]);',end=source.indexOf(ending,begin);assert.ok(begin>=0&&end>begin);
  const install=new Function('useEffect','scope',`with(scope){${source.slice(begin,end+ending.length)}}`);
  function cleanup(captured,previous,workspace=work){let calls=0,result=previous,updates=0;install(effect=>effect(),{localDraft:captured,work:workspace,globalThis,recordDiagnosticTrigger(){},acknowledgedLocalDraft(value,owner){calls++;return acknowledgedLocalDraft(value,owner);},setLocalDraft(update){updates++;result=update(previous);}});return {calls,result,updates};}
@@ -45,7 +45,7 @@ test('actual App passive cleanup reuses only the exact captured draft acknowledg
 });
 test('actual App publication lines batch acknowledged cleanup without a second passive render',async()=>{
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const source=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+ const source=readFileSync(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
  const snippet='workRef.current = w;\n      setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));\n      setWork(w);';assert.ok(source.replaceAll('\r','').includes(snippet));
  const publish=new Function('w','workRef','setLocalDraft','setWork','acknowledgedLocalDraft',snippet);
  let accept,setDraft,observed=[];const initial={...work,revision:1,state:{...work.state,sequence:'ACGT'}},ref={current:initial};

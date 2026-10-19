@@ -24,13 +24,13 @@ test('both collectors count once and collector failure cannot interrupt the othe
 });
 
 test('actual production brackets preserve successful values and propagate throws without a false end',()=>{
- const editor=readFileSync(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8'),app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+ const editor=readFileSync(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8'),transport=readFileSync(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
  const cases=[
   {source:editor,begin:'editor-prepare-begin',end:'editor-prepare-end',parameters:['state','analysisDraft','canonicalPayload','crypto','prepareAnalysisDraft','canonical','canonicalAuthoritative'],args:call=>[{}, {current:{}},{},{randomUUID:()=> 'id'},call,{expected:'A',next:'T'},'A'],tail:'return draft;'},
-  {source:app,begin:'action-journal-begin',end:'action-journal-end',parameters:['type','recoveryJournal','recoveryRequest','setRecoveryCount','workspaceId','user','operationId','request'],args:call=>['edit',{enqueue:()=>{call();return {request:{revision:4}};},list:()=>[]},{},()=>{},'w',{id:'u'},'operation',{}],tail:''},
-  {source:app,begin:'ack-apply-begin',end:'ack-apply-end',parameters:['type','accept','current','applyAction','r'],args:call=>['edit',value=>value,{state:{},events:[]},call,{event:{time:1},revision:2}],tail:''},
-  {source:app,begin:'ack-workspace-begin',end:'ack-workspace-end',parameters:['type','accept','r'],args:call=>['edit',call,{workspace:{state:{sequence:'ACGT'}}}],tail:''},
-  {source:app,begin:'ack-recovery-begin',end:'ack-recovery-end',parameters:['type','recoveryJournal','recoveryRequest','setRecoveryCount','workspaceId','user'],args:call=>['edit',{remove:call,list:()=>[]},{},()=>{},'w',{id:'u'}],tail:''}
+  {source:transport,begin:'action-journal-begin',end:'action-journal-end',parameters:['type','recoveryJournal','recoveryRequest','setRecoveryCount','workspaceId','user','operationId','request'],args:call=>['edit',{enqueue:()=>{call();return {request:{revision:4}};},list:()=>[]},{},()=>{},'w',{id:'u'},'operation',{}],tail:''},
+  {source:transport,begin:'ack-apply-begin',end:'ack-apply-end',parameters:['type','accept','current','applyAction','r'],args:call=>['edit',value=>value,{state:{},events:[]},call,{event:{time:1},revision:2}],tail:''},
+  {source:transport,begin:'ack-workspace-begin',end:'ack-workspace-end',parameters:['type','accept','r'],args:call=>['edit',call,{workspace:{state:{sequence:'ACGT'}}}],tail:''},
+  {source:transport,begin:'ack-recovery-begin',end:'ack-recovery-end',parameters:['type','recoveryJournal','recoveryRequest','setRecoveryCount','workspaceId','user'],args:call=>['edit',{remove:call,list:()=>[]},{},()=>{},'w',{id:'u'}],tail:''}
  ];
  for(const item of cases){
   const lines=item.source.split(/\r?\n/),start=lines.findIndex(line=>line.includes(`'${item.begin}'`)),end=lines.findIndex(line=>line.includes(`'${item.end}'`));assert.ok(start>=0&&end>start);

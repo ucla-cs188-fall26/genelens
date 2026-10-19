@@ -1,0 +1,143 @@
+Current architecture / original full-refactor source migration map
+19 October 2026 — source complete for approved boundaries; verification PENDING
+
+Scope and authority
+This maps full-refactor-plan-20261019.txt, not a new UI/schema/scientific rewrite.
+Root controls all runtime verification/commits. Later authored tests do NOT imply
+current Node/build/browser PASS. Immutable original census39009 remains separate
+evidence against its frozen source, including all recorded failures.
+
+App composition and sole mutable ownership
+src/App.jsx remains the composition root: one work/user/history/presentation/
+selection/range/draft state set; canonical refs for work/status, action queue,
+navigation generation, modal sessions, draft acceptance, selection intents,
+creation claims, automatic publisher/context, socket and viewport timers/cache.
+Extracted pure factories receive exact render captures plus those same refs.
+Hooks are invoked at their original positions; no giant latest-context proxy,
+parallel state/store/cache, callback registry or new dependency-based memoization.
+
+Presentation (original Stages1/2/3)
+- WorkspaceModal / SceneBoundary: original modal focus/resize/context and graphics
+  fallback component identities. WindowArrangementContext still one canonical
+  PersistedWindowResize export; composition/provider ancestry stays App-owned.
+- WorkspaceMenubar, GenomeSearch, WorkspaceLayoutSwitch, WorkspaceHeaderActions,
+  WorkspaceHeaderNotices, WorkspaceCollectionSidebar, WorkspaceModebar,
+  WorkspaceViewportToolbar, WorkspaceViewFooter, WorkspaceStatusbar: controlled
+  markup; App owns navigation/permission/controller callbacks and guard closures.
+- TutorialWindow/AdaptiveTutorial: controlled visibility/setup; no new overlay or
+  modal registration/lifetime. App retains tutorial presentation choice handlers.
+- ScientificToolDrawer, HistoricalPlaybackControls, NamedVersionControls,
+  WorkspaceHistoryPanel, AdvancedRangeEditor, WorkspaceInspector: explicit domain
+  props; App/controller modules own mutation/inspection/historical authority.
+- WorkspaceCreationDialogs, AccountDialog, WorkspaceShareDialog,
+  SourceCatalogDialog, CommandPaletteDialog, FeatureListDialog,
+  LayoutArrangementDialog, WorkspaceImportDialog, AnnotationManagerDialog,
+  VersionRestoreDialog, RecoveryConflictDialog: original conditionals, canonical
+  Modal/focus owners, keys, subscribed status and fresh recovery inventory reads.
+- WorkspaceSequenceSurfaces: lens remains original conditional/scene child slot;
+  dock remains unconditional original div/hidden editor surface. Original work/
+  strand editor keys, anchor/context inheritance, draft nodes, reference readonly
+  and bulk-preview barriers remain; no Canvas/layout providers moved.
+- WorkspaceTools five real owners: AnchoredNoteEditor, ExactTools,
+  AnnotationManager, ImportPreview, FeatureList. annotation-coordinates helper is
+  canonical. App and domain dialogs now import actual owners directly.
+
+Public compatibility contract
+src/WorkspaceTools.jsx remains five unchanged named reexports. Repository source
+search found only its explicit compatibility tests after final App direct-import
+migration; no executable src/shared/server/e2e consumer imports facade. Retaining
+it is intentional: internal consumer inventory is NOT proof no external contract
+exists, and final verification has not authorized deleting it. No API removal.
+
+Controllers/lifecycles (original Stage4)
+- workspace-transport: accept/action share canonical workRef, queue/submitted
+  identity, recovery journal, working targets and view publication. Synchronous
+  retention/ACK cleanup/compact response/rebase semantics remain canonical.
+- workspace-navigation: preview/finish/restore target/load/navigate/organism/frame
+  command SCC. Later committed draft reader remains deferred, not early-read.
+- workspace-view-commands: view/zoom/reset/pan/pinch commands; gesture ownership
+  and timing retained, with separately disclosed custom-origin/pinch repairs.
+- use-reference-viewport: original reference metadata/tile-plan/stream ownership;
+  custom contig/length dependencies intentionally repaired in a separate batch.
+  Same six-entry cache, dead flags and optional enrichment behavior.
+- use-workspace-playback, use-viewport-wheel, use-workspace-keyboard: original
+  elapsed/RAF/listener/timer/IME/native-control/priority branches and hook order.
+- use-workspace-recovery / use-workspace-resume: journal retry/status authority,
+  one canonical recovery ref and original saved-session position lifecycle.
+- workspace-auth-transitions / use-workspace-session-lifecycle: canonical auth
+  controller and cookie-verification phases, bootstrap subscriber lifecycle,
+  canonical socket/reconnect/member/event/followed-camera ownership. Separately
+  reviewed semantic actor/socket fixes are disclosed in their own checkpoints.
+- workspace-creation: one synchronous submission claim per mounted App, input
+  intent/actor/navigation/modal guards; durable creation and UI focus separately
+  owned. Lazy new-sequence preview resolution stays original try-entry point.
+- workspace-science: analysis/proposal/error/result focus/run inspection/guides;
+  canonical applicability/history/source/ACK services remain single owners.
+- workspace-editor-controller: early passive ACK cleanup, later committed layout
+  acceptance ref/memo, still-later automatic context layout, paired edit commands.
+  Same ref identity returned; publisher remains App's one original instance.
+- workspace-revision-commands: queued undo, captured version preview/modal claim,
+  guarded restore/conflict, bookmark/playback commands. No duplicate state/queue.
+- workspace-annotation-commands: feature/range selection, cursor/annotation/pin/
+  tool flow and canonical wrapped selection intent. Durable ACK separated from
+  latest modal/selection/focus ownership; manual form intent fix separately logged.
+
+Intentionally retained App assembly adapters
+Layout/tutorial preference handlers, notice/scroll effects, source overview
+display effect, canonical list refresh, inspector framing/open/browse adapters,
+archive capture/download, search composition/debounce, auth form adapters,
+workspace selector/share/catalog/stream UI handlers and panel activation remain
+explicit App glue across existing services. They are not additional independent
+state/controllers. Moving every remaining function is not an original-plan
+requirement; their source/behavior tests and temporal guards still must pass.
+
+Renderer/resource ownership (original Stage5)
+- GenomeScene retains governor, camera framing, controls/gesture assembly, grid,
+  Canvas/resource/provider composition and selected-record/anchor assembly as
+  explicitly required by original plan. No arbitrary extra mandatory split.
+- ScenePresentationContext owns one HtmlPortalContext/PresentationBudgetContext
+  and unchanged Html wrapper. No duplicate context identity/store across modules.
+- SceneTranscriptRenderers, SceneEvidenceRenderers, SceneChromosomeRenderers,
+  SceneMolecularRenderers own cohesive renderer families with original hooks,
+  committed event delegates, memo/instance/raycast/resource/disposal lifecycles.
+- SceneOverflowChoice and scene-gene-color retain shared pure presentation helpers.
+  Canonical data projection and automatic DOM/scene gates remain original owners.
+
+Server registration/lifecycle (original Stage6)
+- index remains bootstrap/composition root: runtime lineage; init/restart job
+  reconciliation; origin/body/security middleware ordering; session/authorization;
+  canonical DB/newWorkspace/summary/data, peers/broadcast/presence; shared model
+  event recorder/policy service; websocket/heartbeat/static/error/shutdown owners.
+  store.js delegates to the one workspace-persistence FIFO/atomic writer for
+  persistence/auth transactions. No second database or durability store.
+- auth-routes + auth-session-service: HTTP account/session workflows through
+  canonical service/persistence dependencies and live DB getter.
+- genome-reference-routes / design-tool-routes: existing public reference/design
+  registrations at original sites with existing service functions.
+- structure-routes / model-routes / research-routes: provider/job/research domain
+  installers; original dispatch/cancel/reconcile/policy/recorder ownership.
+- workspace-mutation-routes: events/undo and separate reviewed-conflict installer
+  preserve original registrations around imports/research. Separately authored
+  e0e276f conflict receipts and save-before-publication repair are UNVERIFIED;
+  global live-head read isolation and newer ACK-prefix work remain separate.
+- workspace-document-routes: collection/list/create/get/invite/join plus separate
+  track/archive import/copy installer. Live DB getter only at original read sites;
+  original archive validation/hash/history/supplement/inert job contracts retained.
+
+Stage7 faithful source harness migration
+Explicit App/source-boundary audit followed actual function/JSX/hook owners rather
+than deleting assertions: prior per-stage harnesses plus final diagnostic brackets
+to workspace-transport; passive ACK to workspace-editor-controller; synchronous
+ACK publication to workspace-transport; tracks annotation integration to actual
+surface owner plus explicit App controlled wiring. Original loop/body/exception/
+order assertions preserved; no timeout/threshold/scientific assertion relaxation.
+Source audit is not exhaustive dynamic proof; full current Node suite is required.
+
+Acceptance still outstanding (do not mark full goal achieved)
+Root/independent source review and focused tests for later unexecuted slices;
+current complete Node suite; production build; full current frozen browser census
+and independent integrity/coverage/cleanup/artifact audit; layout/modal/native
+caret/draft identity, scene resource/graphics recovery, HTTP role/persistence/
+restart/idempotency continuity; scientific/native/hardware/usability gates.
+Compatibility facade deletion, if ever desired, remains gated by contract proof
+and actual verification, not internal zero-consumer count or file-size metrics.

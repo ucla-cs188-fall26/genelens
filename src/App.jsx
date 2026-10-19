@@ -31,7 +31,6 @@ import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
-import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {createAutomaticPublisher,projectOverviewTracks,captureAutomaticEvidence} from '../shared/automatic-presentation.js';
 import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
 import {selectedPrimerTracks} from '../shared/primer-pair-selection.js';
@@ -48,22 +47,11 @@ import {
   Dna,
   BrainCircuit,
   LineChart,
-  ChevronDown,
-  Layers,
-  MousePointer2,
   History,
-  Users,
   FlaskConical,
-  Download,
-  Settings2,
-  Play,
-  Pause,
-  Check,
   BookOpen,
   Menu,
   Loader2,
-  Wifi,
-  WifiOff,
   Scissors,
 } from "lucide-react";
 import { diffChars } from "diff";
@@ -74,7 +62,6 @@ import {
   replay,
   applyAction,
   BASE_COLORS,
-  complement,
 } from "../shared/model.js";
 import {WorkspaceSequenceLens,WorkspaceSequenceDock} from './WorkspaceSequenceSurfaces.jsx';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
@@ -112,7 +99,8 @@ import NumericSketchTools from './NumericSketchTools.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
-import { ExactTools, AnchoredNoteEditor } from "./WorkspaceTools.jsx";
+import {ExactTools} from './ExactTools.jsx';
+import {AnchoredNoteEditor} from './AnchoredNoteEditor.jsx';
 import { parseImport } from "../shared/import-format.js";
 import { projectExportState, projectFastaExport } from '../shared/project-fasta.js';
 import {hasPendingWorkingDraft,sceneAnalyses} from '../shared/scene-analysis-state.js';
@@ -133,7 +121,6 @@ import { useEvidenceTracks } from './useEvidenceTracks.js';
 import {useSequenceGC} from './use-sequence-gc.js';
 import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
-import { analysisCurrency } from '../shared/analysis-run.js';
 import { locationPreview } from '../shared/location-preview.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';

@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { annotationCoordinates } from '../src/annotation-coordinates.js';
 
+test('internal tool consumers import canonical implementations while public compatibility facade stays intact',async()=>{
+  const consumers={
+    'App.jsx':['ExactTools','AnchoredNoteEditor'],
+    'AnnotationManager.jsx':['AnchoredNoteEditor'],
+    'AnnotationManagerDialog.jsx':['AnnotationManager'],
+    'WorkspaceImportDialog.jsx':['ImportPreview'],
+    'FeatureListDialog.jsx':['FeatureList'],
+  };
+  for(const [file,names]of Object.entries(consumers)){
+    const source=await readFile(new URL('../src/'+file,import.meta.url),'utf8');
+    assert.doesNotMatch(source,/from ['"]\.\/WorkspaceTools\.jsx['"]/);
+    for(const name of names)assert.match(source,new RegExp('import \\{\\s*'+name+'\\s*\\} from [\'"]\\./'+name+'\\.jsx[\'"]'));
+  }
+});
+
 test('workspace tools compatibility facade preserves all five named exports', async () => {
   const source = await readFile(new URL('../src/WorkspaceTools.jsx', import.meta.url), 'utf8');
   const expected = ['AnchoredNoteEditor', 'ExactTools', 'AnnotationManager', 'ImportPreview', 'FeatureList'];
