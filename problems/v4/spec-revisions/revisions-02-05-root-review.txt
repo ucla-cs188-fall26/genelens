@@ -1,0 +1,25 @@
+Root review of UI revisions02-05 (2026-10-19)
+
+Read all four complete addenda. Cross-checked current App selected-state writes,
+inspector assembly/coordinate/outgoing actions, manager filter and compact saved
+note autosave, and extracted shared modal versus global shortcut ordering.
+These are accepted clarification/repair targets, NOT implemented or browser-
+verified behavior. Original v4 and its scientific/performance/human gates stand.
+
+Repair groups queued after the current immutable verification checkpoint:
+1. Resolve inspector from stable annotation identity; reconcile update/remove/
+   undo and actual reference identity, and render/navigation-handle boundaries
+   explicitly (revisions02/03). Preserve draft and working-construct identity.
+2. Preserve active rename editor across saved-field filter changes, then provide
+   a stable announced continuation after deliberate finish (revision04).
+3. Shared modal focus entry/containment/return and background shortcut ownership
+   (revision05), respecting explicit child destinations and modal replacements.
+
+Do not combine these semantic repairs invisibly with mechanical refactor stages.
+Require focused tests plus actual two-layout browser checks. Source review is not
+a substitute for native focus/caret or human-pilot outcomes. The reference-render
+offset suspicion was correctly rejected by model reachability checks; do not
+create an implementation task for that false positive.
+
+Prepared-note repair source review found no blocking regression; its numeric/
+canvas parity and draft continuity still require the current focused run.

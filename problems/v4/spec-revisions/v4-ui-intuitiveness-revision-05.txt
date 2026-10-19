@@ -1,0 +1,69 @@
+BioLens v4 UI intuitiveness addendum, revision 05
+Date: 2026-10-19
+Scope: shared modal focus ownership and background shortcuts.
+Status: source-only findings; native-browser verification and repair pending.
+
+The immutable original v4 specification and all original scientific,
+performance, accessibility and human-usability gates remain required.
+No production change, browser result or human pilot is claimed here.
+
+UI07: shared modal declares modality without implementing keyboard ownership
+WorkspaceModal.jsx5-29 renders a role=dialog aria-modal=true section with a
+Close button, children and resize controls. It has no initial focus effect,
+Tab/focus containment, prior-focus capture or close-time focus restoration.
+App.jsx1572 opens Project annotations using setModal only, and its child
+AnnotationManager has no autofocus. App2925 makes the tutorial inert while a
+modal exists, but the main workspace is not made inert by this shared shell.
+Source therefore establishes missing keyboard ownership mechanisms; actual
+browser focus entry, traversal and close destinations still require observation.
+
+UI08: background construct undo remains available inside the shared modal
+App.jsx1458-1478 shortcut handler exempts RunSnapshotInspection but not modal.
+After excluding text inputs, Ctrl/Meta+Z invokes construct undo at1471 before
+the broader keyboardControlOwnsEvent check at1472. A key event on a shared
+modal button therefore reaches this undo branch. This is a source-derived
+handler path, not a claim that any user or browser test actually changed DNA.
+
+Proposed clarifying contract
+UI07-R1: opening a modal establishes a useful focus target within it. Tab and
+Shift+Tab remain in the active modal, and background controls do not become
+keyboard destinations while that modal owns interaction.
+UI07-R2: ordinary dismissal returns focus to the connected opener or a useful
+stable replacement. Explicit child actions that choose a new destination take
+precedence, such as Edit annotation text or Search genome. A modal-to-modal
+transition transfers focus to the new modal and retains a logical final return
+destination; cleanup must not steal focus back to an obsolete opener.
+UI08-R1: shared modal ownership suspends background construct undo/redo and
+scene shortcuts unless a modal explicitly provides a relevant document action.
+Preserve native text undo and ordinary control activation inside the modal.
+Escape dismisses the active modal predictably without unrelated scene changes.
+Do not broaden this requirement into a prohibition on deliberate modal actions.
+
+Existing implementation reference, not completed shared-shell behavior
+RunSnapshotInspection.jsx15-27 captures prior focus, focuses its Close button,
+contains focusin, restores connected prior focus and wraps Tab. Its backdrop
+keydown stops propagation and owns Escape. This is an existing local pattern
+to evaluate for reuse; it is not evidence the shared WorkspaceModal is fixed.
+An implementation must also account for child-selected destinations and
+modal transitions, rather than copying unconditional restoration blindly.
+
+Required verification after root permits execution
+Both layouts, native DOM: open Project annotations with keyboard and pointer;
+verify useful entry, forward/backward traversal including resize controls, and
+ordinary Close/Escape/backdrop return. Verify background construct Ctrl/Meta+Z
+does nothing while a modal button is focused, and native text undo still works.
+Exercise command palette -> annotations, Edit annotation text, Search genome,
+tutorial opening, layout switching and removed opener fallback. Verify active
+text/caret/draft continuity and no unwanted document/scene action. All pending.
+
+Related source review checkpoint
+Prepared-note repair reviewed scope/controlled-field wiring, shared label
+fallback, explicit discard and retained text after placement. No blocking
+regression introduced by that repair was found in this source review. Numeric
+placement supplies the explicit text and scene placement uses the same prepared
+text fallback; no placement acknowledgment clears it. Native-browser acceptance
+remains pending and adjacent open inspector/filter/modal findings are not fixed.
+
+Next review slice
+Trace modal replacement versus unmount and explicit child focus destinations;
+report concrete integration constraints without inventing duplicate defects.

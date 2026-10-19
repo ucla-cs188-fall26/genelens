@@ -1,0 +1,62 @@
+BioLens v4 UI intuitiveness addendum, revision 03
+Date: 2026-10-19
+Scope: boundary annotation inspection semantics.
+Status: source-confirmed finding; implementation and runtime checks pending.
+
+The original v4 specification and all original acceptance gates remain intact.
+This clarifies AUT11/AC11 and shared typed-selection behavior. Source review
+does not replace browser verification or the required real usability pilot.
+
+UI05: a selected boundary pin is rendered as an inverted base interval
+shared/coordinate-model.js createAnchor (lines 36-43) deliberately assigns
+start=end=boundary for a boundary target. shared/model.js annotation creation
+(lines 195-206) stores these same endpoints. SceneAnnotations.jsx line 20
+selects equal absolute endpoints state.start+annotation.start/end. Manager
+onFocus App.jsx lines 3112-3115 does the same for a project annotation.
+The inspector unconditionally prints Start=selected.start+1 and End=selected.end
+(App.jsx lines 2759-2762). Thus boundary105 with project origin0 reads Start106,
+End105 rather than Between105 and106. At origin1000 it reads1106–1105.
+The default UCSC URL likewise uses start+1/end (line2787), and Open feature
+sequence passes the empty start=end interval to loadRegion (2797-2803).
+The source does not establish what that downstream service does with an empty
+interval; only the empty request and invalid displayed interval are claimed.
+ExactTools and annotationCoordinates already present boundary semantics
+explicitly, so inspector semantics disagree with the placement/manager paths.
+
+Proposed clarifying contract
+UI05-R1: recognize anchor.kind=boundary in inspection. Show an exact boundary
+and its coordinate domain, or the adjacent bases, instead of formatting it
+as a nonempty inclusive interval. Handle before-first and after-final boundaries
+explicitly, including nonzero working-origin and negative displayed strand.
+UI05-R2: outgoing navigation from a boundary uses a deliberate valid surrounding
+interval while preserving the exact boundary target, or visibly explains why
+that action is unavailable. Do not emit an inverted reference position or
+silently relabel the boundary as a selected base interval.
+UI05-R3: this presentation change must not change pin coordinates, saved anchor
+identity, working sequence, selection meaning or operation/history counts.
+
+Required verification after root permits execution
+Both layouts: inspect pins at0,105,and sequence.length, with origin0 and a
+nonzero source origin, on both displayed strands. Compare exact tool, manager
+and inspector readouts. Verify outgoing navigation is valid and preserves the
+saved boundary identity. Include a custom working construct whose coordinates
+have no appropriate external reference mapping. No runtime checks ran here.
+
+Related source-review conclusions, without additional proposed defects
+Reference annotation rendering: model.js annotationAnchor permits reference
+anchors only for highlight. SceneAnnotations excludes highlight, so its
+unconditional state.start offset is not evidence of a reachable reference
+annotation defect. Highlights use scene-targets.js annotationFragments51-65,
+which checks assembly/contig and projects reference intervals; broad marks in
+GenomeScene.jsx679-693 also check reference identity. Revision02's inspector
+identity finding remains separate and valid.
+Deleted-target restore: coordinate-model.js mapAnnotation preserves tombstone
+identity/sourceAnchor. model.js234-243 requires an explicit replacement anchor
+and restores the same id with updated start/end. WorkspaceTools.jsx173 supplies
+the current range explicitly. App does not reconcile selected's old snapshot;
+that established selection continuity gap is already covered by revision02.
+
+Next review slice
+Manager rename search/filter continuity and focus when a live autosave removes
+its matching row; annotation inspection distinctions for hidden/resolved states.
+Continue source-only while the root verification checkpoint is frozen.

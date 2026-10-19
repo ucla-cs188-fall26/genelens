@@ -1,0 +1,60 @@
+BioLens v4 UI intuitiveness addendum, revision 04
+Date: 2026-10-19
+Scope: filtered annotation rename editor continuity.
+Status: source-confirmed lifecycle finding; native-browser verification pending.
+
+Original specs/v4/biolens-automation-and-layout-spec-v4.txt and every original
+scientific, performance, accessibility and human-usability gate remain intact.
+This addendum does not satisfy or weaken them. No production change is made.
+
+UI06: rename autosave can remove the focused editor from its filtered list
+WorkspaceTools.jsx163 derives matching rows from saved annotation fields,
+including a.label. Line169 renders only those rows. The compact rename field
+uses AnchoredNoteEditor, whose line92 schedules save after750ms even while the
+field stays focused. Its save submits updateAnnotation with the edited label
+(line73). Once the accepted workspace supplies the new label, a rename that
+no longer matches the query removes the article and its editor. Neither
+AnnotationManager nor WorkspaceModal.jsx5-29 retains the active editing row
+or transfers the interrupted editing context to another surface.
+
+Concrete source-derived scenario: search a unique old annotation label, focus
+its Rename annotation field, replace it with an unrelated label and pause long
+enough for autosave and acceptance. The new saved label fails the old query,
+so the focused field is unmounted while the user may still intend to type.
+Exact native focus destination and caret behavior require browser observation;
+they are not claimed here. change at line90 persists text locally before save.
+This finding does NOT establish draft loss or failed server persistence.
+An explicit Resolve/Delete action removing a row is a different user action
+and is not evidence of this mid-input autosave defect.
+
+Proposed clarifying contract
+UI06-R1: an accepted rename must not interrupt an active rename solely because
+the new saved label stops matching the current search. Preserve a reachable
+editing surface, text, caret/selection and scoped draft through acknowledgment.
+Retaining the active row until editing ends is one possible implementation.
+UI06-R2: after deliberate editing completion, reapply filtering predictably;
+if the row disappears, provide a concise accessible explanation and a stable
+keyboard continuation point. Do not manufacture an annotation operation just
+to preserve focus or disable the existing save/recovery guarantees.
+UI06-R3: remote accepted label changes and searches involving other mutable
+fields must not destroy an active local rename draft. Continue using the
+existing scoped baseline/conflict handling rather than silently overwriting it.
+
+Required verification after root permits execution
+Both layouts, native DOM: search a unique label, rename it out of the query,
+wait for accepted autosave while focused, and continue typing. Assert continuity
+of the same logical editor, text and caret and no unintended scene command.
+Finish editing and verify the documented filtering/focus behavior. Repeat with
+an accepted remote label change and a locally divergent draft; verify explicit
+conflict review and retained scoped text. Include clearing/changing the query
+deliberately and closing/reopening the manager. Browser results remain pending.
+
+Related conclusion
+Hidden/resolved inspector status is already within revision02's current-state
+invariant. Manager exposes status and Hide/Show; scene omits hidden/resolved;
+the snapshot inspector does not display either state. No separate defect or
+additional duplicate requirement is proposed here.
+
+Next review slice
+Modal focus entry, containment and return; inspect source wiring before any
+runtime claims. Production remains frozen for the root verification checkpoint.

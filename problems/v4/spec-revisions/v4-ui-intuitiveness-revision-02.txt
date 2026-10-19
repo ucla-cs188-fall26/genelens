@@ -1,0 +1,64 @@
+BioLens v4 UI intuitiveness addendum, revision 02
+Date: 2026-10-19
+Scope: selected annotation inspector identity and continuity.
+Status: source-confirmed findings; implementation and runtime validation pending.
+
+The original specs/v4/biolens-automation-and-layout-spec-v4.txt is unchanged.
+This clarification supports AC35 and AC37 and does not replace any original
+scientific, accessibility, performance or real human usability acceptance gate.
+No human pilot or browser result is claimed.
+
+UI03: inspector retains a detached annotation snapshot after document changes
+App.jsx AnnotationManager onFocus (currently lines 3112-3114) copies the full
+annotation into selected. Inspector lines 2746-2803 render that copied label,
+start and end and use its coordinates for Open in UCSC/Open feature sequence.
+accept (lines 470-525) clears selected for load/restore and workspace changes,
+but does not reconcile annotation updates or removals. undo (1147-1151) accepts
+the resulting workspace without reconciling the selected annotation either.
+SceneAnnotations.jsx lines 20 and 26-29 likewise select an annotation snapshot.
+Repro implied by source: inspect an annotation, reopen Project annotations,
+rename or reanchor that same annotation, then close the manager. The inspector
+still uses the old snapshot. Deleting the selected annotation similarly leaves
+its old inspector content and coordinate actions available. These are source
+deductions; browser behavior remains to be verified.
+
+UI04: reference annotation inspection substitutes the displayed locus identity
+Manager onFocus supports anchor.domain=reference and takes coordinates from
+the reference anchor. Its ordinary Inspect path does not navigate. Its Ctrl-click
+path explicitly handles a different assembly or contig, establishing that this
+cross-locus case is supported. Inspector lines 2757-2760 nevertheless show
+state.genome/state.chrom, while its default UCSC URL and Open feature sequence
+also use state.genome/state.chrom (2787 and 2799-2800). The selected annotation's
+anchor assembly/contig are not consulted. Inspecting a reference annotation
+from B while displaying A can therefore label B's coordinates as A and open A.
+
+Proposed clarifying contract
+UI03-R1: an inspected saved annotation follows its stable workspace/annotation
+identity. Accepted rename, coordinate or relevant status changes and undo/redo
+refresh its current inspector content without requiring the user to reselect.
+UI03-R2: removal must visibly retire the live selection, or explicitly identify
+it as a deleted annotation with actions appropriate to that state. Never present
+the detached pre-delete snapshot as the current live annotation. Restoration
+must not silently resurrect stale coordinates or discard a recoverable note
+draft. Hidden/resolved annotations may remain inspectable if status is explicit.
+UI04-R1: inspector assembly, contig, coordinate domain and outgoing navigation
+actions derive from the inspected annotation's actual identity. A reference
+annotation from B inspected while A is displayed must identify and open B.
+Working-construct coordinates must remain distinguishable from reference
+coordinates; opening a reference annotation cannot mutate the working construct.
+These requirements are behavior contracts, not a prescribed state refactor.
+
+Required verification after root permits execution
+In both layouts inspect an annotation, rename/reanchor it through the manager,
+then close the manager; verify current label, coordinates and outgoing actions.
+Delete, undo, redo and restore it; verify explicit selection state and preserved
+scoped saved-note draft. Repeat with a remote accepted update/removal.
+Inspect a reference annotation on another contig and another assembly without
+changing the displayed locus; verify inspector identity and both outgoing
+navigation destinations. Verify construct identity and DNA remain unchanged.
+Source review alone does not satisfy these checks or any original v4 gate.
+
+Next review slice
+Manager filters during rename autosave and annotation focus/selection semantics
+for boundaries, reference intervals and deleted-target restoration. Coordinate
+with the independent queue/server review; avoid persistence-path duplication.
