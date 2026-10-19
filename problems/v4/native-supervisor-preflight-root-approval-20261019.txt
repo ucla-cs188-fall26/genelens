@@ -1,0 +1,21 @@
+Prospective root approval: ONE benign native supervisor exercise
+
+Root fully reviewed harness/child/supervisor/pure fixtures in prior root review.
+Original census+audit and later fullNode/build/metadata are all observed terminal.
+No runtime lane is active; source reviewers instructed not to launch jobs.
+Fixed D captures/native-phase-supervisor-preflight-v1 was absent on recheck.
+Supervisor actual rawSHA rechecked f5927447aebac53734dfd229f08ee5f28fbbc3f16a457e99e5041be94ebc70b0.
+Only explicit preflight authority changes; no diagnostic capture authority.
+
+After this approval commit, execute exactly once:
+.venv/Scripts/python.exe -B problems/v4/native-phase-supervisor-preflight.py --preflight-once
+Outer45s owned supervisor, separate up-to5s cleanup; original clean5s and
+intentional timeout6s inner cases, preflight-owned sentinel and stable held
+process/creation identities. Exclusive/fsynced fixed receipts,1MB actual budget.
+No browser/server/network/scientific/data/model work, no process-name kills,
+no overwrite/retry/resume/deletion. Retain partials and actual terminal evidence.
+
+Root observes outer elapsed and actual handle. Any failure needs diagnosis,
+not implicit rerun. Success only proves these benign ownership/deadline cases,
+not strict latency, physical presentation or native browser capture acceptance.
+Restore default-denied authority after this one attempt.

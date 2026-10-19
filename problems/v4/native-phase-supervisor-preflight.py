@@ -13,7 +13,7 @@ import time
 
 HERE=pathlib.Path(__file__).resolve().parent
 DEST=pathlib.Path('D:/BioLens-Verification-Archive/captures/native-phase-supervisor-preflight-v1')
-PREFLIGHT_APPROVAL=None
+PREFLIGHT_APPROVAL='one-benign-supervisor-preflight-not-browser'
 SUPERVISOR_SHA256='f5927447aebac53734dfd229f08ee5f28fbbc3f16a457e99e5041be94ebc70b0'
 MAX_BYTES=1_000_000
 ROLES=('clean','timeout-parent','descendant','sentinel')
