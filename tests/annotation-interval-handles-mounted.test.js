@@ -52,6 +52,11 @@ test('mounted annotation handles commit once, cancel safely, preserve press offs
   const oldRelease=button().onPointerUp,beforeCleanup=updates.length;let earlyRelease;
   beforeRetirement=()=>{assert.equal(target.captured,true,'Child layout probe runs before parent retirement');earlyRelease=oldRelease(event(104));};
   await render({strand:'+'});await earlyRelease;assert.equal(updates.length,beforeCleanup,'Old release cannot dispatch before parent layout/passive cleanup');await render({strand:'-'});
+  let rejectEarlier,pendingEarlier;await render({onUpdateAnnotation:()=>new Promise((resolve,reject)=>{rejectEarlier=reject;})});
+  await invoke('onPointerDown',event(102));await invoke('onPointerMove',event(104));await act(async()=>{pendingEarlier=button().onPointerUp(event(104));});
+  await invoke('onPointerDown',event(102));await invoke('onPointerMove',event(105));
+  await act(async()=>{rejectEarlier(new Error('Earlier same-source gesture failed'));await pendingEarlier;});assert.equal(errors.length,0,'Earlier request cannot overwrite newer same-source gesture');assert.equal(target.captured,true);await invoke('onPointerCancel',event(105));
+  await render({onUpdateAnnotation:async payload=>updates.push(payload)});
   for(const transition of [{workspaceId:'B'},{userId:'user-B'},{isLive:false},{state:{...state,start:101}},{strand:'+'}]){
    let reject,pending;const before={...props};
    await render({onUpdateAnnotation:payload=>{updates.push(payload);return new Promise((resolve,no)=>{reject=no;});}});

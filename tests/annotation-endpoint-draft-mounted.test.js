@@ -26,6 +26,21 @@ async function mounted(run,twins=false){
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({render,input,type,submit,click,find,calls,pending,values,errors,captured});}
  finally{await act(async()=>root.unmount());if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
 }
+
+test('numeric endpoint rejected save retains draft but cannot publish error after replay/readOnly ABA',{timeout:30000},async()=>{
+ for(const field of ['isLive','readOnly'])await mounted(async f=>{
+  await f.type('First','22');await f.submit();assert.equal(f.calls.length,1);
+  await f.render({[field]:field==='isLive'?false:true});await f.render({[field]:field==='isLive'?true:false});
+  await act(async()=>f.pending[0].reject(Error('Earlier live save failed')));
+  assert.deepEqual(f.errors,[]);assert.equal(f.input('First').props.value,'22','Original actionable endpoint draft remains');
+  await f.submit();assert.equal(f.calls.length,2);await act(async()=>f.pending[1].reject(Error('Current failure')));assert.deepEqual(f.errors,['Current failure']);
+ });
+});
+
+test('numeric endpoint rejected save cannot surface over changed canonical sequence baseline',{timeout:30000},()=>mounted(async f=>{
+ await f.type('First','22');await f.submit();await f.render({state:{genome:'custom',chrom:'a',start:0,sequence:'A'.repeat(100),sequenceRevision:{id:'r2'}}});
+ await act(async()=>f.pending[0].reject(Error('Old revision failed')));assert.deepEqual(f.errors,[]);assert.equal(f.input('First').props.value,'22');assert.ok(f.find(n=>n.props?.role==='status'&&typeof n.props.children==='string'&&n.props.children.includes('Saved endpoints or sequence context changed')));
+}));
 test('numeric endpoint draft preserves unsaved strings across remote reanchor and explicit discard writes no event',()=>mounted(async f=>{
  await f.type('First','22');await f.render({annotation:{id:'a',kind:'highlight',start:40,end:50}});
  assert.equal(f.input('First').props.value,'22');assert.equal(f.input('Last').props.value,'30');await f.submit();assert.equal(f.calls.length,0);

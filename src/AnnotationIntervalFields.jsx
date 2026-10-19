@@ -8,13 +8,16 @@ export default function AnnotationIntervalFields({annotation,state,chromosomes,o
  const [stored,setStored]=useWorkspaceField(owner,'annotation-endpoints:'+annotation.id,'input',null),draftStatus=useToolDraftStatus(owner);
  const [sharedBusy,setSharedBusy]=useWorkspaceField(owner,'annotation-endpoints:'+annotation.id,'busy',false);
  const [message,setMessage]=useState(''),[saving,setSaving]=useState(false);
- const mounted=useRef(false),latest=useRef(null),pending=useRef(null),accepted=useRef(null);
+ const mounted=useRef(false),latest=useRef(null),pending=useRef(null),accepted=useRef(null),presentation=useRef(null);
  const baseline=endpointBaseline(annotation,state),parsed=readEndpointDraft(stored),draft=parsed.record;
  const first=draft?.first??String(annotation.start+1),last=draft?.last??String(annotation.end);
  const conflict=!!draft&&!sameEndpointBaseline(draft.baseline,baseline),blocked=readOnly||!isLive,busy=saving||sharedBusy;
+ const presentationKey=JSON.stringify([identity,blocked,baseline]);
+ if(presentation.current?.key!==presentationKey)presentation.current={key:presentationKey};
+ const presentationOwner=presentation.current;
  let bounds,error;try{bounds=annotationIntervalBounds(annotation,state,chromosomes);}catch(cause){error=cause.message;}
  useLayoutEffect(()=>{latest.current={identity,annotation,state,chromosomes,onSave,onError,blocked,isLive,stored,setStored,baseline,sharedBusy,setSharedBusy};});
- useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  useEffect(()=>{setMessage('');setSaving(false);accepted.current=null;},[identity]);
  useEffect(()=>{
   const ack=accepted.current;
@@ -39,14 +42,14 @@ export default function AnnotationIntervalFields({annotation,state,chromosomes,o
   if(payload.anchor.start===current.annotation.start&&payload.anchor.end===current.annotation.end){current.setStored(null);setMessage('Endpoints already saved.');return;}
   let claimed=false;current.setSharedBusy(previous=>{if(previous)return previous;claimed=true;return true;});if(!claimed)return;
   current.sharedBusy=true;
-  const token={identity:current.identity,record,expectedBaseline:{...current.baseline,start:payload.anchor.start,end:payload.anchor.end}};pending.current=token;setSaving(true);setMessage('');
+  const token={identity:current.identity,record,presentationOwner,expectedBaseline:{...current.baseline,start:payload.anchor.start,end:payload.anchor.end}};pending.current=token;setSaving(true);setMessage('');
   try{
    await current.onSave(payload);
    if(mounted.current&&latest.current.identity===token.identity){accepted.current=token;const now=latest.current;
     if(!now.blocked&&now.stored===record&&sameEndpointBaseline(now.baseline,token.expectedBaseline)){now.setStored(null);accepted.current=null;}
     if(!now.blocked)setMessage(now.stored!==record?'Update accepted; newer endpoint draft retained':sameEndpointBaseline(now.baseline,token.expectedBaseline)?'Endpoints saved':'Update accepted; current context changed, draft retained for review');
    }
-  }catch(cause){if(mounted.current&&latest.current.identity===token.identity){setMessage(cause.message);latest.current.onError?.(cause.message);}}
+  }catch(cause){if(mounted.current&&latest.current.identity===token.identity&&!latest.current.blocked&&presentation.current===token.presentationOwner){setMessage(cause.message);latest.current.onError?.(cause.message);}}
   finally{current.setSharedBusy(false);if(pending.current===token)pending.current=null;if(mounted.current&&latest.current.identity===token.identity)setSaving(false);}
  }
  return <form aria-label={`Edit interval ${annotation.id}`} onSubmit={save} onPointerDown={event=>event.stopPropagation()}>

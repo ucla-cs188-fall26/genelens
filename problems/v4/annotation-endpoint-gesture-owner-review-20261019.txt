@@ -39,3 +39,23 @@ layout cleanup, listeners removed by passive cleanup. The mounted test now uses
 an actual child layout-unmount probe before child passive cleanup: retained down
 must not reacquire capture, and the held rejection is triggered there. Existing
 current failure and post-rejection assertions remain. Still UNRUN.
+
+Follow-up after d0c37a6 (separate approved scope, source only):
+Handle request error delivery additionally requires its original gesture generation.
+A second same-source drag now owns the visible status even while the earlier
+durable update is pending. Original request/transport error retention is untouched.
+Mounted regression holds first release, starts second drag, rejects first and
+asserts no stale error and intact second pointer capture.
+
+Numeric AnnotationIntervalFields previously used only owner ID for async error
+delivery. AnnotationManager remains mounted when replay/readOnly changes, so an
+old live save could invoke App fail over historical inspection; source baseline
+changes had the same problem. New render-current presentation token includes
+blocked state and endpoint baseline, with ABA invalidation. Failure notification
+requires this token and current editable state; original endpoint draft, shared
+busy release, and durable ACK reconciliation are unchanged. Mounted lifetime is
+layout-owned. Two new tests cover live/readOnly ABA with preserved retry/current
+error, and changed sequence baseline retaining conflict draft. New files in this
+follow-up: src/AnnotationIntervalFields.jsx and existing
+tests/annotation-endpoint-draft-mounted.test.js (+2 top-level cases).
+All follow-up cases UNRUN; no runtime launched.
