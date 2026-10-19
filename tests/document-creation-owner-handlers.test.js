@@ -12,6 +12,7 @@ function fixture(){
  const env={work:db.get('A'),workRef:{current:db.get('A')},user:{id:'u'},statusIdentity:{current:{userId:'u'}},historyIndex:null,readOnlyProject:false,draftPending:false,actionStatus:{getSnapshot:()=>({pending:0})},loadGeneration:{current:4},navigationPreviewRef:{current:null},viewTimer:{current:null},gestureSamples:{current:[]},modal:'new',newName:'Captured name',newSequencePreview:{records:[{id:'one',sequence:'ACGT'},{id:'two',sequence:'TTAA'}],fasta:true},applyAction,initialState,proposalApplicability:()=>({applicable:true})};
  const clone=value=>structuredClone(value);
  env.workspaceListRequest={current:null};
+ env.documentSubmissionRef={current:null};env.setDocumentSubmission=value=>{env.documentSubmission=value;};
  env.api=async(url,payload)=>{
   const actor=env.statusIdentity.current.userId;requests.push({url,payload:clone(payload),actor});await env.gate?.(url,payload);
   if(env.errorAt?.(url,payload))throw Error('phase failed');
@@ -31,7 +32,7 @@ function fixture(){
  env.accept=w=>{calls.push(['accept',w.id]);if(env.workRef.current.id!==w.id){env.loadGeneration.current++;session.observeOwner(modalOwnerKey(env.user.id,w.id));}env.work=env.workRef.current=w;};
  for(const name of ['setHistoryIndex','setPlaying','setActiveAnalysis','setNotice','setWorkspaces','activatePanel','finishNavigation','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.verifyProjectArchive=async archive=>{calls.push(['verify',clone(archive)]);await env.verifyGate?.();};env.editDNA=async()=>{};
- const handlers=Function('env',`with(env){${bodies};return {newDocument,importData,copyDocument,publishSimulation,openSequenceProposal,applySequenceProposal,captureDocumentIntent};}`)(env);
+ const handlers=Function('env',`with(env){${bodies};return {newDocument,importData,copyDocument,publishSimulation,openSequenceProposal,applySequenceProposal,captureDocumentIntent,documentInputIntent};}`)(env);
  function hold(predicate){let release,held=false;const gate=new Promise(resolve=>{release=resolve;});env.gate=(...args)=>{if(!held&&predicate(...args)){held=true;return gate;}};return {release,ready:()=>held};}
  function chooseB(){env.loadGeneration.current++;env.work=env.workRef.current=db.get('B');session.observeOwner(modalOwnerKey('u','B'));}
  return {env,calls,requests,db,handlers,hold,chooseB};
@@ -76,4 +77,28 @@ test('actual creation retires only current owned preview through existing rollba
 });
 test('actual proposal apply success notice cannot overwrite a newer document intent',async()=>{
  const f=fixture();let release;f.env.editDNA=()=>new Promise(resolve=>{release=resolve;});const p=f.handlers.applySequenceProposal({workspaceId:'A',canApply:true,source:{},original:'ACGT',candidate:'TCGT',difference:{start:0,end:1,inserted:'T'}});await tick();f.chooseB();release();await p;assert.equal(f.calls.some(x=>x[0]==='setNotice'),false);
+});
+
+test('same-presentation synchronous creation claim blocks doubled New and Copy without superseding the first bulk',async()=>{
+ for(const kind of ['newDocument','copyDocument']){const f=fixture(),gate=f.hold(url=>url==='/workspaces'||url.endsWith('/copy'));const first=f.handlers[kind]();await tick();const generation=f.env.loadGeneration.current;await f.handlers[kind]();assert.equal(f.env.loadGeneration.current,generation);assert.equal(f.requests.filter(r=>r.url==='/workspaces'&&r.payload||r.url.endsWith('/copy')).length,1);gate.release();await first;assert.equal(f.env.documentSubmissionRef.current,null);assert.equal(f.env.workRef.current.id,kind==='newDocument'?'created-2':'created-1');}
+});
+
+test('pending field edit keeps claim blocked but excludes old bulk success from closing or focusing newer input',async()=>{
+ const f=fixture(),gate=f.hold(url=>url==='/workspaces'),first=f.handlers.newDocument();await tick();f.handlers.documentInputIntent();f.env.newName='Newer name';f.env.newSequencePreview={records:[{id:'newer',sequence:'GGGG'}],fasta:false};await f.handlers.copyDocument();assert.equal(f.requests.length,1);assert.ok(f.calls.some(x=>x[0]==='setNotice'&&/already in progress/.test(x[1])));gate.release();await first;assert.equal(f.env.modal,'new');assert.equal(f.env.newName,'Newer name');assert.equal(f.env.workRef.current.id,'A');assert.deepEqual([...f.db.values()].filter(w=>w.id.startsWith('created-')).map(w=>w.state.sequence),['ACGT','TTAA']);assert.equal(f.env.documentSubmissionRef.current,null);
+});
+
+test('explicit new modal allows independent claim and old finally cannot unlock it',async()=>{
+ const f=fixture();let releaseOld,releaseNew;const oldGate=new Promise(resolve=>{releaseOld=resolve;}),newGate=new Promise(resolve=>{releaseNew=resolve;});let issued=0;f.env.gate=url=>{if(url==='/workspaces'){const index=++issued;if(index===1)return oldGate;if(index===2)return newGate;}};
+ const old=f.handlers.newDocument();await tick();f.env.setModal(null);f.env.setModal('new');f.env.newSequencePreview={records:[{id:'later',sequence:'GGGG'}],fasta:false};const later=f.handlers.newDocument();await tick();const claim=f.env.documentSubmissionRef.current;assert.equal(issued,2);releaseOld();await old;assert.equal(f.env.documentSubmissionRef.current,claim);assert.equal(issued,3);await f.handlers.newDocument();assert.equal(issued,3);releaseNew();await later;assert.equal(f.env.documentSubmissionRef.current,null);assert.equal(f.env.workRef.current.state.sequence,'GGGG');assert.equal([...f.db.values()].filter(w=>w.id.startsWith('created-')).length,3);
+});
+
+test('actual import same-turn claim runs one captured bulk and release after partial failure permits deliberate retry',async()=>{
+ const f=fixture(),gate=f.hold(url=>url==='/workspaces'),input={format:'fasta',text:'>one\nACGT',name:'Input',preview:{sequences:[{id:'one',sequence:'ACGT'},{id:'two',sequence:'TTAA'}]}};const first=f.handlers.importData(input);await tick();await f.handlers.importData(input);assert.equal(f.requests.length,1);gate.release();await first;assert.equal([...f.db.values()].filter(w=>w.id.startsWith('created-')).length,2);
+ const failed=fixture();failed.env.errorAt=(url,payload)=>payload?.type==='load';await failed.handlers.newDocument();assert.equal(failed.env.documentSubmissionRef.current,null);failed.env.errorAt=null;await failed.handlers.copyDocument();assert.equal(failed.env.workRef.current.id,'created-2');
+});
+
+test('explicit panel intent invalidates pending creation presentation before invoking existing panel/view handlers',async()=>{
+ const f=fixture(),gate=f.hold(url=>url==='/workspaces'),pending=f.handlers.newDocument();await tick();
+ const start=source.indexOf('  function activatePanel('),end=source.indexOf('  function frameWorkingDNA(',start);assert.ok(start>=0&&end>start);const effects=[];Object.assign(f.env,{setPanel:id=>effects.push(['panel',id]),setMenuOpen:value=>effects.push(['menu',value]),setContextMenu:value=>effects.push(['context',value]),setDockOpen:value=>effects.push(['dock',value]),action:async(...args)=>effects.push(['action',...args])});
+ const activate=Function('env',`with(env){${source.slice(start,end)};return activatePanel;}`)(f.env);activate('edit');await tick();assert.equal(f.env.isCurrentModalSession(f.env.documentSubmissionRef.current.session),false);assert.deepEqual(effects,[['panel','edit'],['menu',false],['context',null],['dock',true],['action','view',{panel:'edit'},true]]);gate.release();await pending;assert.equal(f.env.workRef.current.id,'A');assert.equal(f.env.modal,'new');
 });

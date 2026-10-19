@@ -9,10 +9,23 @@ Newest source e5e2fb3:full1452Node testsPASS,2444module build9.99s,
 index-D8TruVUA/GenomeScene-C39UPEEr/import-worker-CXdI3Ih_. Includes committed
 auth/session/ownership guards and refactor slices, plus new real-cookie/draft
 Node tests. Four auth native cases are source-reviewed, NOT executed. Actual
-full discovery572cases140files. PrepareOnly session69585 is confirmed LIVE for
-full-D8TruVUA-e5e2fb3-v1; no browser GO/LAUNCH yet. Source remains frozen until
-prepared plan review/actual launch. See e5e2fb3-node-build-full-prepare-approval.txt.
+full discovery572cases140files. PrepareOnly69585 terminated0; independent
+preflight-only audit passed all1822pins and exact discovery/packing/cleanup.
+Prepared GO launched original session39009; partition4 is confirmed LIVE pid3560.
+Partitions1/2/3 ended exit1 without retry:5/17,9/12,15/5 pass/fail respectively,
+zero skipped/flaky in their original reports. This is NOT a green census.
+The snapshot remains immutable; later source edits cannot repair its results.
+See e5e2fb3-node-build-full-prepare-approval.txt, full-e5e2fb3-launch-observed-
+20261019.txt and full-e5e2fb3-part02-part03-observation-20261019.txt.
 No full refactor/scientific/performance/human/device acceptance inferred.
+
+Newer source checkpoint ae836d0, pushed: auth and14 structure/AlphaFold routes
+extracted with explicit service injection/live database getters. Separate auth
+bug repair hashes before mutating a guest/creating an account and rechecks email
+uniqueness after hashing. Independent source review clean;16 authored handler
+tests NOT executed, no matching build/native acceptance. Further dirty producer,
+pin-placement, recovery/evidence and browser-fixture repairs likewise remain
+source-only;1452 baseline cannot certify these newer deltas.
 
 Historical preceding verified checkpoint (not newest production):
 2026-10-19 current production runtime4584d24: full1327 Node tests PASS, build

@@ -1,20 +1,17 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import React,{act} from 'react';import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';
-const require=createRequire(import.meta.url),source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
-// Normalize only line endings; execute the exact production recovery effect and
-// its dependency array, not a duplicate implementation or source-only assertion.
-const normalized=source.replace(/\r\n/g,'\n'),offset=normalized.indexOf('  useEffect(() => {\n    if (!work?.id || !user?.id)');
-assert.ok(offset>=0);
-const effect=normalized.slice(offset,normalized.indexOf('  const shownPanel =',offset));
+const require=createRequire(import.meta.url),source=await readFile(new URL('../src/use-workspace-recovery.js',import.meta.url),'utf8');
+// Execute the production hook with only its transport/browser leaves replaced.
+const hook=source.replace(/^import .*;\r?\n/gm,'').replace(/\n  useEffect\(/,'\n  const {window,navigator,recoveryJournal,isSyncPaused,api}=environment;\n  const createRecoveryRetryController=options=>actualController({...options,setTimer:environment.setTimer,clearTimer:environment.clearTimer});\n  useEffect(');
 const moduleSource=`import React,{useEffect,useRef} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import {createRecoveryRetryController as actualController} from ${JSON.stringify(new URL('../shared/recovery-retry-controller.js',import.meta.url).href)};
 let environment;export function setup(value){environment=value;}
+${hook}
 export function Harness(props){const {work,user,online,syncPause,historyIndex,readOnlyProject}=props;
- const {window,navigator,recoveryJournal,setRecoveryCount,setRecoveryRetryStatus,isSyncPaused,api,accept,fail}=environment;
- const createRecoveryRetryController=options=>actualController({...options,setTimer:environment.setTimer,clearTimer:environment.clearTimer});
+ const {setRecoveryCount,setRecoveryRetryStatus,accept,fail}=environment;
  const workRef=useRef(work),statusIdentity=useRef({userId:user.id}),recoveryRetry=useRef(null);workRef.current=work;environment.current=recoveryRetry;
- ${effect}
+ useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice:()=>{},fail});
  return null;}`;
 const {Harness,setup}=await import('data:text/javascript;base64,'+Buffer.from(moduleSource).toString('base64'));
 test('actual App recovery effect preserves exhausted budget through collaboration socket close/reopen',async()=>{

@@ -47,7 +47,8 @@ test('actual App placement body reads prepared note and never clears next text o
   const body=source.slice(start+signature.length,end).trim().replace(/\}$/,'');
   const calls=[];let release;
   const action=async(type,payload)=>{calls.push([type,payload]);await new Promise(resolve=>release=resolve);return {id:'placed'};};
-  const invoke=Function('activeStrand','historyIndex','interactionMode','preparedNote','preparedAnnotationLabel','color','action','setNoteEditor','setRange','setNotice',`return async({offset,strand=activeStrand,label,color:pinColor,presentation,openEditor=true})=>{${body}}`)('+',null,'pin','Prepared',preparedAnnotationLabel,'#abc',action,()=>{},()=>{},()=>{});
+  const env={activeStrand:'+',historyIndex:null,interactionMode:'pin',preparedNote:'Prepared',preparedAnnotationLabel,color:'#abc',action,setNoteEditor:()=>{},setRange:()=>{},setNotice:()=>{},work:{id:'A'},workRef:{current:{id:'A'}},user:{id:'u'},statusIdentity:{current:{userId:'u'}},committedDraftAcceptance:{current:{historyIndex:null}},loadGeneration:{current:0},selectionIntent:{capture:()=>0,isCurrent:()=>true},captureModalSession:()=>0,isCurrentModalSession:()=>true,document:{activeElement:{}}};
+  const invoke=Function('env',`with(env){return async({offset,strand=activeStrand,label,color:pinColor,presentation,openEditor=true})=>{${body}}}`)(env);
   const pending=invoke({offset:3});assert.equal(calls[0][1].label,'Prepared');
   assert.equal(calls[0][1].strand,'+');assert.equal(calls[0][1].boundary,3);
   assert.ok(!body.includes('setPreparedNote'),'Placement acknowledgment must not clear later prepared text.');

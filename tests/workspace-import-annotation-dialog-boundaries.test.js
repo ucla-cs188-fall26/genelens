@@ -18,7 +18,7 @@ const Import=await production('WorkspaceImportDialog'),Manager=await production(
 
 test('production import dialog retains canonical staging identity, immutable reference and callbacks',()=>{
  const state={genome:'hg38',chrom:'chr2'},referenceState={genome:'hg38',chrom:'chr1',reference:'ACGT'},chromosomes=[{name:'chr1',size:100}],onImport=()=>{},onError=()=>{},onClose=()=>{},props={state,referenceState,chromosomes,workspaceId:'work',revision:7,onImport,onError,onClose},tree=Import(props);
- assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,'Import into BioLens');assert.equal(tree.props.onClose,onClose);assert.equal(tree.key,null);const preview=tree.props.children;assert.equal(preview.type,'test-import-preview');assert.equal(preview.key,null);assert.deepEqual(preview.props,{state,referenceState,chromosomes,workspaceId:'work',revision:7,onImport,onError});
+ assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,'Import into BioLens');assert.equal(tree.props.onClose,onClose);assert.equal(tree.key,null);const preview=[tree.props.children].flat().find(child=>child?.type==='test-import-preview');assert.equal(preview.type,'test-import-preview');assert.equal(preview.key,null);assert.deepEqual(preview.props,{state,referenceState,chromosomes,workspaceId:'work',revision:7,pending:false,onInputIntent:undefined,onImport,onError});
 });
 
 test('production annotation manager dialog retains independent owner/live/readonly contracts and callbacks',()=>{

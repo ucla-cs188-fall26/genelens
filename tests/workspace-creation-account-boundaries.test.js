@@ -32,6 +32,11 @@ test('production rename dialog delegates the guarded App save callback without l
  assert.equal(tree.type,'test-canonical-modal');assert.equal(tree.props.title,'Rename workspace');assert.equal(tree.props.onClose,close);assert.equal(all.find(n=>n.type==='input').props.value,'Working name');assert.equal(all.find(n=>n.type==='input').props.onChange,change);assert.equal(all.find(n=>n.type==='button').props.onClick,save);assert.equal(text(all.find(n=>n.type==='button')),'Save name');
 });
 
+test('pending creation presentation disables only submission while retaining editable captured input and close',()=>{
+ const name=()=>{},sequence=()=>{},close=()=>{},tree=NewDialog({name:'Newer input',sequence:'ACGT',preview:{records:[{id:'one',sequence:'ACGT'}]},pending:true,pendingLabel:'Creating sequences',onNameChange:name,onSequenceChange:sequence,onCreate:()=>{},onClose:close}),all=nodes(tree);
+ assert.equal(tree.props.onClose,close);assert.equal(all.find(n=>n.type==='button').props.disabled,true);assert.equal(all.find(n=>n.type==='input').props.onChange,name);assert.equal(all.find(n=>n.type==='input').props.disabled,undefined);assert.equal(all.find(n=>n.type==='textarea').props.onChange,sequence);assert.ok(all.some(n=>n.props?.role==='status'&&text(n).includes('Closing does not cancel')));
+});
+
 test('production account dialog preserves controlled register/login forms, mode choices and native validation',()=>{
  const calls=[],close=()=>{},signout=()=>{},submit=()=>{},name=()=>{},email=()=>{},password=()=>{},base={userName:'Researcher',name:'Draft person',email:'draft@example.test',password:'retained password',onClose:close,onSignOut:signout,onSubmit:submit,onNameChange:name,onEmailChange:email,onPasswordChange:password,onModeChange:mode=>calls.push(mode)};
  for(const guest of [true,false])for(const mode of ['register','login']){

@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
 import {useModalSession} from './use-modal-session.js';
+import {useWorkspaceRecovery} from './use-workspace-recovery.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
@@ -120,7 +121,7 @@ import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
 import * as recoveryJournal from "./recovery-journal.js";
 import {syncPauseState,setSyncPaused,subscribeSyncPause,isSyncPaused} from './sync-pause.js';
-import {createRecoveryRetryController,retryableRecoveryError} from '../shared/recovery-retry-controller.js';
+import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import { useLayoutPreferences } from './use-layout-preferences.js';
 import { readLocal, splitPresentation, dockVisibility } from '../shared/layout-preferences.js';
 import './v4.css';
@@ -157,6 +158,7 @@ export default function App() {
   const phaseRender=beginPhaseRender(globalThis.window,'App');
   useCommitDiagnostic('App');
   const systemReducedMotion = useReducedMotion();
+  const documentSubmissionRef=useRef(null),[documentSubmission,setDocumentSubmission]=useState(null);
   const authController=useRef(null),authIdentity=useRef({phase:'pending',userId:null,modalWorkspaceId:null}),authFlight=useRef(null);
   if(!authController.current)authController.current=createAuthSessionController(api);
   const [authPhase,setAuthPhase]=useState('pending'),[authSessionError,setAuthSessionError]=useState(''),[authDocumentError,setAuthDocumentError]=useState('');
@@ -211,7 +213,7 @@ export default function App() {
     [speed, setSpeed] = useState(1),
     [diffFrom, setDiffFrom] = useState(0),
     [loadingTiles, setLoadingTiles] = useState(false),
-    [interactionMode, setInteractionMode] = useState("orbit"),
+    [interactionMode, rawSetInteractionMode] = useState("orbit"),
     [advancedEditing, setAdvancedEditing] = useState(false),
     [contextMenu, setContextMenu] = useState(null),
     [chromosomeOverview, setChromosomeOverview] = useState(null),
@@ -219,7 +221,7 @@ export default function App() {
     [lensOpen, setLensOpen] = useState(false),
     [focusToken, setFocusToken] = useState(0),
     [pinPreview, setPinPreview] = useState(null),
-    [numericPinBoundary, setNumericPinBoundary] = useState(null),
+    [numericPinBoundary, rawSetNumericPinBoundary] = useState(null),
     [noteEditor, setNoteEditor] = useState(null),
     [graphicsLost, setGraphicsLost] = useState(false),
     [bookmarkName, setBookmarkName] = useState(""),
@@ -228,9 +230,9 @@ export default function App() {
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const [selectionIntent]=useState(()=>{
     const intent=createSelectionIntent();
-    return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrap(rawSetSelected),setEditSequence:intent.wrap(rawSetEditSequence)};
+    return {...intent,setRange:intent.wrap(rawSetRange),setSelected:intent.wrap(rawSetSelected),setEditSequence:intent.wrap(rawSetEditSequence),setInteractionMode:intent.wrap(rawSetInteractionMode),setNumericPinBoundary:intent.wrap(rawSetNumericPinBoundary)};
   });
-  const {setRange,setSelected,setEditSequence}=selectionIntent;
+  const {setRange,setSelected,setEditSequence,setInteractionMode,setNumericPinBoundary}=selectionIntent;
   const statusIdentity=useRef(null);
   const automaticPublicationContext=useRef(null);
   // Ready result rendering is interruptible; source invalidation stays urgent.
@@ -372,49 +374,7 @@ export default function App() {
     },300);
     return()=>{clearTimeout(timer);if(searchEpoch.current===epoch)searchEpoch.current++;};
   },[search,searchComposing,state.genome,chromosomes,chromosomeAssembly]);
-  useEffect(() => {
-    if (!work?.id || !user?.id) {setRecoveryCount(0,statusIdentity.current);return;}
-    const identity = { workspaceId: work.id, userId: user.id };
-    let cancelled = false;
-    const canRun=()=>!cancelled&&historyIndex===null&&!readOnlyProject&&navigator.onLine&&!isSyncPaused(identity)&&workRef.current?.id===identity.workspaceId&&statusIdentity.current?.userId===identity.userId;
-    const recover = async () => {
-      try {
-        setRecoveryCount(recoveryJournal.list(identity).length,identity);
-        if (!canRun()) return {status:'paused'};
-        const replayOptions={ ...identity, shouldContinue:canRun, send: async request => {
-          const response = await api(`/workspaces/${request.workspaceId}/events`, { id: request.id, revision: request.revision, type: request.type, payload: request.payload });
-          // Pausing cancels future dispatch, not an already-sent acknowledgment.
-          if (workRef.current?.id === request.workspaceId && statusIdentity.current?.userId === identity.userId && response.workspace?.revision >= workRef.current.revision) accept(response.workspace);
-          return response;
-        }};
-        let result=await recoveryJournal.replay(replayOptions);
-        // A previous effect may have stopped the shared in-flight drain. Its
-        // successful acknowledgments stand; a new live owner can drain the rest.
-        if(result.status==='paused'&&canRun())result=await recoveryJournal.replay(replayOptions);
-        if (!cancelled) {
-          setRecoveryCount(recoveryJournal.list(identity).length,identity);
-          if (result.status === "conflict") {
-            // A 409 records an authoritative conflict but carries no successful
-            // edit acknowledgment. Refresh that workspace's review inventory.
-            const refreshed=await api(`/workspaces/${identity.workspaceId}`);
-            if(!cancelled&&workRef.current?.id===identity.workspaceId&&refreshed.revision>=workRef.current.revision)accept(refreshed);
-            if(!cancelled&&workRef.current?.id===identity.workspaceId)setNotice("Recovered operations need conflict review. The original proposals remain saved locally.");
-          }
-        }
-        return result;
-      } catch(error) { if (!cancelled) fail(error.message);return {status:'pending',retryable:false,error:error.message}; }
-    };
-    const controller=createRecoveryRetryController({run:recover,canRun,onState:state=>{if(!cancelled)setRecoveryRetryStatus({...identity,...state});}});
-    recoveryRetry.current={...identity,controller};
-    setRecoveryRetryStatus({...identity,...controller.state()});
-    const activate=()=>{controller.stop();const checkpoint=controller.state();recover().then(result=>{if(!cancelled&&controller.state()===checkpoint)controller.start(result);});};
-    const suspend=()=>controller.stop();
-    activate();window.addEventListener('online',activate);window.addEventListener('offline',suspend);
-    return()=>{cancelled=true;controller.dispose();if(recoveryRetry.current?.controller===controller)recoveryRetry.current=null;window.removeEventListener('online',activate);window.removeEventListener('offline',suspend);};
-  // Collaboration socket churn is not a network reconnection and must not
-  // replenish the bounded HTTP-save retry budget. Window online/offline events
-  // above handle actual connectivity transitions independently.
-  }, [work?.id, user?.id, syncPause.paused, historyIndex===null, readOnlyProject]);
+  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail});
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const draftPending = hasPendingWorkingDraft(localDraft,work);
@@ -1390,6 +1350,31 @@ export default function App() {
     await editDNA({start:difference.start,end:difference.end,sequence:difference.inserted},{expectedSequence:proposal.original});
     if(statusIdentity.current?.userId===actor&&workRef.current?.id===owner&&loadGeneration.current===generation)setNotice('Reviewed sequence proposal applied as one undoable edit.');
   }
+  function beginDocumentSubmission(label){
+    const previous=documentSubmissionRef.current;
+    if(previous&&previous.actor===statusIdentity.current?.userId&&previous.workspaceId===workRef.current?.id&&previous.generation===loadGeneration.current&&isCurrentModalSession(previous.session)){
+      setNotice(`${previous.label} is already in progress. Closing this panel does not cancel saved records.`);return null;
+    }
+    // Claim before captureDocumentIntent consumes the canonical modal token.
+    const claim={label,actor:statusIdentity.current?.userId,workspaceId:workRef.current?.id,generation:loadGeneration.current,session:captureModalSession()};
+    documentSubmissionRef.current=claim;setDocumentSubmission(claim);
+    try{const intent=captureDocumentIntent();Object.assign(claim,intent);intent.submission=claim;return intent;}
+    catch(error){releaseDocumentSubmission({submission:claim});throw error;}
+  }
+  function releaseDocumentSubmission(intent){
+    if(intent?.submission&&documentSubmissionRef.current===intent.submission){documentSubmissionRef.current=null;setDocumentSubmission(null);}
+  }
+  function documentInputIntent(){
+    const claim=documentSubmissionRef.current,owned=claim&&claim.actor===statusIdentity.current?.userId&&claim.workspaceId===workRef.current?.id&&claim.generation===loadGeneration.current&&isCurrentModalSession(claim.session);
+    setModal(value=>value);
+    // Keep the current surface blocked, but do not rebase the captured workflow:
+    // older success must not close/clear/focus newer controlled input.
+    if(owned){claim.session=captureModalSession();setDocumentSubmission({...claim});}
+    return captureModalSession();
+  }
+  function scientificToolError(message,session){
+    if(statusIdentity.current?.userId===user?.id&&workRef.current?.id===work?.id&&(!session||isCurrentModalSession(session)))fail(message);
+  }
   function captureDocumentIntent(){
     const current=workRef.current,actor=user?.id;
     if(!current||current.id!==work.id||!actor||statusIdentity.current?.userId!==actor)throw new Error('The account or workspace changed. Review this document action again.');
@@ -1443,43 +1428,57 @@ export default function App() {
   }
   async function copyDocument(){
     let intent;
-    try{intent=captureDocumentIntent();const prepared=await documentRequest(intent,`/workspaces/${intent.workspaceId}/copy`,{});await finishDocumentCreation(intent,prepared,'Copy saved in your workspaces.',{closeModal:false});}
+    try{intent=beginDocumentSubmission('Copying document');if(!intent)return;const prepared=await documentRequest(intent,`/workspaces/${intent.workspaceId}/copy`,{});await finishDocumentCreation(intent,prepared,'Copy saved in your workspaces.',{closeModal:false});}
     catch(error){if(intent)await refreshDocumentList(intent).catch(()=>{});if(!intent||documentIntentCurrent(intent))fail(error.message);}
+    finally{releaseDocumentSubmission(intent);}
   }
   async function publishSimulation(payload){
     let intent;
     try{
       if(historyIndex!==null)throw new Error('Return to live before creating a construct.');
-      const captured=structuredClone(payload);intent=captureDocumentIntent();
+      const captured=structuredClone(payload);intent=beginDocumentSubmission('Creating simulation');if(!intent)return;
       const prepared=await prepareCreatedDocument(intent,{name:captured.name,load:captured,view:captured.focus?{center:(captured.focus.start0+captured.focus.end0)/2,span:Math.max(72,captured.focus.end0-captured.focus.start0),sceneLevel:'sequence'}:null});
       if(await finishDocumentCreation(intent,prepared,'Simulation saved in a separate construct.',{closeModal:false}))activatePanel('explore');
     }catch(error){if(intent)await refreshDocumentList(intent).catch(()=>{});if(!intent||documentIntentCurrent(intent))fail(error.message);}
+    finally{releaseDocumentSubmission(intent);}
   }
   async function openSequenceProposal(sequence,name,manifest) {
     if(historyIndex!==null)throw new Error('Return to live before creating a construct.');
     const captured=structuredClone({sequence,name,manifest});
     applyAction(initialState(),{id:'validate-proposal',type:'load',payload:{genome:'custom',chrom:'candidate',start:0,sequence}});
-    const intent=captureDocumentIntent();
+    const intent=beginDocumentSubmission('Creating proposal');if(!intent)return;
     try{
       const prepared=await prepareCreatedDocument(intent,{name:captured.name,load:{genome:'custom',chrom:'candidate',start:0,sequence:captured.sequence,source:`Sequence proposal from run ${captured.manifest?.id||'unknown'}`},analysis:{kind:'sequence-proposal',input:{originWorkspace:captured.manifest?.workspaceId,runId:captured.manifest?.id},result:{sequence:captured.sequence},manifest:captured.manifest}});
       if(await finishDocumentCreation(intent,prepared,'Candidate opened in a separate construct; the original DNA is unchanged.',{closeModal:false}))activatePanel('explore');
     }catch(error){await refreshDocumentList(intent).catch(()=>{});if(documentIntentCurrent(intent))throw error;}
+    finally{releaseDocumentSubmission(intent);}
   }
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
     if (historyIndex !== null) return;
-    const event = await action("annotation", { kind: interactionMode === "text" ? "text" : "pin", anchor: { kind: "boundary", boundary: offset }, start: offset, end: offset, boundary: offset, strand,
-      label: preparedAnnotationLabel(label,preparedNote,offset), color: pinColor || color, presentation });
+    const workspaceId=workRef.current?.id,actor=user?.id;
+    if(!workspaceId||workspaceId!==work.id||!actor||statusIdentity.current?.userId!==actor||committedDraftAcceptance.current.historyIndex!==null)return;
+    const selection=selectionIntent.capture(),generation=loadGeneration.current,session=captureModalSession(),focus=document.activeElement;
+    const ownsPresentation=()=>workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&isCurrentModalSession(session)&&selectionIntent.isCurrent(selection)&&committedDraftAcceptance.current.historyIndex===null;
+    let event;
+    try{
+      event = await action("annotation", { kind: interactionMode === "text" ? "text" : "pin", anchor: { kind: "boundary", boundary: offset }, start: offset, end: offset, boundary: offset, strand,
+        label: preparedAnnotationLabel(label,preparedNote,offset), color: pinColor || color, presentation });
+    }catch(error){if(ownsPresentation())throw error;return;}
+    // The original annotation stays durable; a newer selection/tool/modal or
+    // connected focus destination owns presentation, even before React commits.
+    if(!ownsPresentation()||document.activeElement!==focus)return event;
     // Numeric placements already have an editable note field. A late save must
     // not open an autofocus editor and steal the user's next boundary entry.
     if (openEditor) setNoteEditor(event.id);
     setRange({ start: offset, end: offset }); setNotice(`Pin saved at boundary ${offset}.`);
+    return event;
   }
   function chooseTool(mode) {
     setNumericPinBoundary(null);
     setInteractionMode(mode); setContextMenu(null);
   }
   async function importData(input) {
-    const {format,text,name,preview,context}=structuredClone(input),intent=captureDocumentIntent();let prepared;
+    const {format,text,name,preview,context}=structuredClone(input),intent=beginDocumentSubmission('Importing data');if(!intent)return;let prepared;
     try{
     if (format === "project") { await verifyProjectArchive(preview.project); prepared=await documentRequest(intent,"/workspaces/import", preview.project); }
     else if (format === "fasta") {
@@ -1498,6 +1497,7 @@ export default function App() {
     }
     await finishDocumentCreation(intent,prepared,'Import saved with its coordinate convention and source.');
     }catch(error){await refreshDocumentList(intent).catch(()=>{});if(documentIntentCurrent(intent))throw error;}
+    finally{releaseDocumentSubmission(intent);}
   }
   async function exportWorkspaceArchive() {
     try {
@@ -1636,7 +1636,7 @@ export default function App() {
     let intent;
     try {
       if(newSequencePreview.error)throw new Error(newSequencePreview.error);
-      const captured=structuredClone({preview:newSequencePreview,name:newName});intent=captureDocumentIntent();let prepared;
+      const captured=structuredClone({preview:newSequencePreview,name:newName});intent=beginDocumentSubmission('Creating sequences');if(!intent)return;let prepared;
       for(const record of captured.preview.records){
         prepared=await prepareCreatedDocument(intent,{name:captured.preview.fasta?record.id:captured.name,load:{sequence:record.sequence,genome:'custom',chrom:record.id,start:0,source:captured.preview.fasta?'FASTA import':'Custom sequence'},view:{center:Math.max(36,record.sequence.length/2),span:Math.max(12,Math.min(72,record.sequence.length))}});
         if(!prepared)return;
@@ -1646,6 +1646,7 @@ export default function App() {
       if(intent)await refreshDocumentList(intent).catch(()=>{});
       if(!intent||documentIntentCurrent(intent))fail(e.message);
     }
+    finally{releaseDocumentSubmission(intent);}
   }
   async function signIn(e) {
     e.preventDefault();
@@ -1708,6 +1709,7 @@ export default function App() {
     ["history", History, "Version history"],
   ];
   function activatePanel(id) {
+    if(documentSubmissionRef.current)setModal(value=>value);
     setPanel(id);
     setMenuOpen(false);
     setContextMenu(null);
@@ -1787,6 +1789,7 @@ export default function App() {
       return {records,fasta};
     }catch(error){return {records:[],error:error.message};}
   },[newSequence]);
+  const documentCreationPending=!!documentSubmission&&documentSubmission.actor===statusIdentity.current?.userId&&documentSubmission.workspaceId===workRef.current?.id&&documentSubmission.generation===loadGeneration.current&&isCurrentModalSession(documentSubmission.session);
   const accountDialog=modal === "auth" && <AccountDialog guest={user?.guest??true} userName={user?.name||''} mode={authMode} name={auth.name} email={auth.email} password={auth.password}
     pending={authPhase==='pending'} sessionUnknown={authPhase==='unknown'} sessionMessage={authPhase==='pending'?'Verifying browser session. Other account changes are paused.':authPhase==='unknown'?`Browser session unknown. Editing is paused. ${authSessionError}`:authSessionError}
     onRetrySession={retrySessionCheck} onClose={()=>setModal(null)} onSignOut={signOut} onModeChange={changeAuthMode} onSubmit={signIn}
@@ -1899,6 +1902,7 @@ export default function App() {
             replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
             error={error} notice={notice} unresolvedResume={unresolvedResume?.workspaceId===work?.id?unresolvedResume:null}
             onDismissError={()=>setError("")} onDismissNotice={()=>setNotice("")} onDismissResume={()=>setUnresolvedResume(null)}/>
+          {documentCreationPending&&<div className="toast notice" role="status" aria-label="Document creation status">{documentSubmission.label} in progress. Closing or changing views does not cancel records already being saved.</div>}
           {historyIndex !== null && <HistoricalPlaybackControls shownPanel={shownPanel} historyIndex={historyIndex} headRevision={work.revision} playing={playing} speed={speed} readOnly={readOnlyProject}
             onTogglePlaying={()=>setPlaying(value=>!value)} onRevisionChange={e=>{setPlaying(false);setHistoryIndex(Number(e.target.value));}} onSpeedChange={e=>setSpeed(Number(e.target.value))}
             onRestore={previewRestore} onReturnLive={()=>{setPlaying(false);setHistoryIndex(null);}} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
@@ -1909,9 +1913,9 @@ export default function App() {
             mutationsAllowed={!viewerProject} readOnly={historyIndex!==null} panelWorkspace={{...work,state:historyIndex===null?work.state:state}} panelState={historyIndex===null?work.state:state}
             workspaceId={work.id} workspaceRevision={work.revision} replayRevision={historyIndex} historyToken={{eventCount:work.events.length,headEventId:work.events.at(-1)?.id??null}}
             selection={range} importedSourceTracks={(historyIndex===null?work.state:state).tracks||[]} transcript={compatibleTranscript}
-            onError={fail} onCreateSequence={(sequence,name)=>{setNewSequence(sequence);setNewName(name);setModal("new");}} onRecord={recordAnalysis}
+            onError={scientificToolError} onCreateSequence={(sequence,name)=>{setNewSequence(sequence);setNewName(name);setModal("new");}} onRecord={recordAnalysis}
             onInspectRun={(manifest,result)=>{if(manifest?.workspaceId===workRef.current?.id)setActiveAnalysis({manifest,result});}}
-            onPublishSimulation={publishSimulation}
+            onPublishSimulation={publishSimulation} onInputIntent={documentInputIntent}
             onFocus={focusAnalysisResult} onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal} onAnnotate={annotate}
             onShowGuides={async (guides) => {
                   const g =
@@ -2273,8 +2277,8 @@ export default function App() {
       {modal === 'commands' && <CommandPaletteDialog onClose={()=>setModal(null)} onTutorial={()=>{setModal(null);openTutorial();}}
         onLayout={name=>{requestLayout(name);setModal(null);}} onSearch={()=>{setModal(null);document.querySelector('[aria-label="Search genome"]')?.focus();}}
         onBrowser={()=>{setDockOpen(true);setModal(null);}} onAnnotations={()=>setModal('annotations')}/>}
-      {modal === "new" && <NewWorkspaceDialog name={newName} sequence={newSequence} preview={newSequencePreview} onNameChange={e=>setNewName(e.target.value)}
-        onSequenceChange={e=>setNewSequence(e.target.value)} onCreate={newDocument} onClose={()=>setModal(null)}/>}
+      {modal === "new" && <NewWorkspaceDialog name={newName} sequence={newSequence} preview={newSequencePreview} pending={documentCreationPending} pendingLabel={documentSubmission?.label} onNameChange={e=>{documentInputIntent();setNewName(e.target.value);}}
+        onSequenceChange={e=>{documentInputIntent();setNewSequence(e.target.value);}} onCreate={newDocument} onClose={()=>setModal(null)}/>}
       {modal === "rename" && <RenameWorkspaceDialog name={newName} onNameChange={e=>setNewName(e.target.value)} onClose={()=>setModal(null)} onSave={async () => {
               const session=captureModalSession();
               await action("rename", { name: newName });
@@ -2296,7 +2300,7 @@ export default function App() {
             return action('track',payload);
           }}/>}
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
-      {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
+      {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
       {modal === "annotations" && <AnnotationManagerDialog onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;

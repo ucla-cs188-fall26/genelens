@@ -69,3 +69,18 @@ test('mounted large-source staging bounds DOM only and retains complete worker, 
   await act(async()=>content().props.onChange({target:{value:'>small\nACGT\n'}}));assert.equal(content().props.readOnly,false);assert.equal(content().props.value,'>small\nACGT\n');
  }finally{await act(async()=>root.unmount());URL.createObjectURL=priorCreate;URL.revokeObjectURL=priorRevoke;if(priorDocument===undefined)delete globalThis.document;else globalThis.document=priorDocument;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 });
+
+test('mounted import staging claims synchronously before React saving render and reports input intent without replacing captured source',async()=>{
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT,canvas={width:20,height:20},root=createRoot(canvas);let tree,release,submitted,intents=0,calls=0;
+ setup(value=>tree=value,()=>{});
+ const find=predicate=>{function visit(node){if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of [node.props?.children].flat(Infinity)){const found=visit(child);if(found)return found;}return null;}return visit(tree);};
+ const button=label=>find(n=>n.type==='button'&&n.props.children===label),props={state:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGT'},referenceState:null,chromosomes:[],workspaceId:'claim-import',revision:1,onInputIntent:()=>{intents++;},onError:message=>assert.fail(message),onImport:value=>{calls++;submitted=value;return new Promise(resolve=>{release=resolve;});}};
+ try{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(ImportPreview,props)));
+  await act(async()=>find(n=>n.props?.['aria-label']==='Import content').props.onChange({target:{value:'>one\nACGT\n'}}));await act(async()=>button('Preview import').props.onClick());assert.equal(intents,1);
+  const submit=button('Import previewed data').props.onClick;let first;await act(async()=>{first=submit();void submit();});assert.equal(calls,1);assert.equal(button('Import previewed data').props.disabled,true);assert.equal(submitted.text,'>one\nACGT\n');
+  await act(async()=>{release();await first;});assert.equal(button('Import previewed data').props.disabled,false);
+  await act(async()=>find(n=>n.props?.['aria-label']==='Import name').props.onChange({target:{value:'New input'}}));assert.equal(intents,2);assert.equal(submitted.name,'Imported data');
+  await act(async()=>button('Preview import').props.onClick());await act(async()=>root.render(React.createElement(ImportPreview,{...props,pending:true})));assert.equal(button('Import previewed data').props.disabled,true);await act(async()=>button('Import previewed data').props.onClick());assert.equal(calls,1);
+ }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+});

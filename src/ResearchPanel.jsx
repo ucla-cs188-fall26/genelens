@@ -71,7 +71,7 @@ function LinePlot({ rows, xKey, yKey, label }) {
 }
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
-export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onFocus, onInspectRun, readOnly = false,mutationsAllowed=true,replayRevision=null }) {
+export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onInputIntent, onFocus, onInspectRun, readOnly = false,mutationsAllowed=true,replayRevision=null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const [authorization, setAuthorization] = useState({trigger:'user'});
@@ -107,6 +107,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
     if(!canSubmit())return;
     let manifest=null,completed=null,dispatched=false;
     try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
+    const presentation=onInputIntent?.();
     setBusy(true);
     setResult(null);
     setRunManifest(null);
@@ -137,7 +138,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
         setResult(recovered.output||null);
         if(recovered.status==='completed'&&recovered.output&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(recovered,recovered.output);
       }
-      onError(e.message);
+      if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onError(e.message,presentation);
     } finally {
       setBusy(false);
       setCancelPending(false);
@@ -178,6 +179,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             className={kind === id ? "active" : ""}
             onClick={() => {
               if(id===kind)return;
+              onInputIntent?.();
               importJson.invalidate();setKind(id);
             }}
           >
@@ -197,7 +199,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
           <div className="panel-header">
             <h3>{researchProjects.find((p) => p[0] === kind)[1]}</h3>
             <button
-              disabled={readOnly} onClick={() => {if(readOnly)return;importJson.invalidate();setInput(JSON.stringify(researchExamples[kind], null, 2));}}
+              disabled={readOnly} onClick={() => {if(readOnly)return;onInputIntent?.();importJson.invalidate();setInput(JSON.stringify(researchExamples[kind], null, 2));}}
             >
               Reset example
             </button>
@@ -211,7 +213,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
                 accept=".json"
                 hidden
                 disabled={readOnly}
-                onChange={importJson}
+                onChange={event=>{onInputIntent?.();return importJson(event);}}
               />
             </label>
             <button onClick={() => download(kind + "-input.json", input)}>
@@ -227,7 +229,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             className="json-editor"
             spellCheck="false"
             value={input}
-            onChange={(e) => {importJson.invalidate();setInput(e.target.value);}}
+            onChange={(e) => {onInputIntent?.();importJson.invalidate();setInput(e.target.value);}}
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onAuthorization={setAuthorization} onError={onError}/>
@@ -319,7 +321,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
                 <h3>Synthetic nanopore timeline</h3><p>{result.limitations}</p>
                 {onPublishSimulation&&<button disabled={currency!=='current'} onClick={()=>publishSimulation()}>Open synthetic experiment in 3D</button>}
                 {!!result.reads?.length&&<>
-                  <label>Read timeline · {readIndex+1}/{result.reads.length}<input aria-label="Simulation read timeline" type="range" min="0" max={result.reads.length-1} value={readIndex} onChange={event=>setReadIndex(Number(event.target.value))}/></label>
+                  <label>Read timeline · {readIndex+1}/{result.reads.length}<input aria-label="Simulation read timeline" type="range" min="0" max={result.reads.length-1} value={readIndex} onChange={event=>{onInputIntent?.();setReadIndex(Number(event.target.value));}}/></label>
                   <p>Time {format(result.reads[readIndex]?.time)} s · {result.reads[readIndex]?.accepted?'accepted':'rejected'}</p>
                   <h4>Information available at the decision</h4><pre>{JSON.stringify(result.reads[readIndex]?.decision||{status:'Decision observations unavailable in this older result'},null,2)}</pre>
                   {onPublishSimulation&&<button disabled={currency!=='current'} onClick={()=>publishSimulation({readIndex})}>Show this read and prior reads in 3D</button>}
@@ -427,7 +429,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
         )}
       </section>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="research" readOnly={readOnly} onError={onError} onRestore={async record=>{const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;importJson.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{input:JSON.stringify(manifest.inputs,null,2),result:record.output,runManifest:manifest});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="research" readOnly={readOnly} onError={onError} onRestore={async record=>{onInputIntent?.();const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;importJson.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{input:JSON.stringify(manifest.inputs,null,2),result:record.output,runManifest:manifest});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
         <h3>Saved research runs</h3>
         {(state.researchRuns || [])
           .slice()
@@ -436,6 +438,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
             <button
               key={r.id}
               onClick={() => {
+                onInputIntent?.();
                 importJson.invalidate();
                 if(readOnly){setKind(r.kind);setWorkspaceToolFields(workspaceId,panelScope,r.kind,{historicalId:r.id});onInspectRun?.(r.manifest||null,r.result);return;}
                 setWorkspaceToolFields(workspaceId,panelScope,r.kind,{input:JSON.stringify(r.input,null,2),result:r.result,runManifest:r.manifest||null});setKind(r.kind);

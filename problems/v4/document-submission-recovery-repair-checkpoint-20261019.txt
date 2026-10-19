@@ -1,0 +1,93 @@
+Source repair checkpoint — 2026-10-19
+
+Root authorized implementation after actual census39009 LAUNCH. No test, build,
+browser, network or scientific process was executed by this agent. Frozen572
+browser census uses its archived source; current edits are not its runtime.
+
+Duplicate creator source:
+App owns one current presentation claim ref and mirrored UI state, not a registry
+or persistent task store. beginDocumentSubmission synchronously excludes ANY
+creation in same canonical actor/workspace/navigation/modal presentation. It
+claims BEFORE captureDocumentIntent, then rebases claim after that function's
+deliberate modal-token consumption. Every producer (New, Import, Copy, Simulation,
+Proposal) releases in finally only if ref still points at its own claim.
+
+New input consumes modal intent. Only the claim alias is rebased; captured async
+workflow intent remains old, so eventual success cannot focus/close/clear newer
+input. New dialog inputs stay editable while Create is disabled. Import staging
+reports name/text/file/format/assembly/clear intent; local synchronous savingRef
+also excludes same-turn double handler even before React saving render. Canonical
+pending prop prevents current-presentation cross-producer submissions. Pending
+dialog and viewport status explain closing is not cancellation.
+
+Explicit close/reopen/new modal or new navigation permits independent workflow;
+explicit panel action consumes modal intent while a creation is pending before
+running original panel/view actions. No unrelated permanent panel behavior was
+changed. Old finally cannot unlock new claim. Existing captured bulk loops,
+explicit created-ID requests, actor-before-next-phase checks, partial progress,
+list refresh and no-rollback semantics remain. No cookie/auth mutex is reused.
+
+Recovery source:
+Refactor's src/use-workspace-recovery.js baseline was already mechanically frozen.
+Behavior changes are separate: local currentOwner checks live canonical actor and
+workspace plus effect cleanup before transient failure or post-GET accept/notice.
+Conflict inventory GET requires canRun BEFORE dispatch. Successful issued replay
+ACK path remains unchanged: pause stops future dispatch but not valid same-owner
+ACK reconciliation. Conflict/proposal journal data is not discarded or altered.
+
+Verification SOURCES (not yet execution results):
+- tests/document-creation-owner-handlers.test.js:5 added actual App-body cases:
+  duplicate New/Copy, input alias preserves bulk+draft, explicit new modal and
+  pointer-equal release, import double/partial retry, explicit panel intent.
+  Existing9 cases retained; environment gets actual claim ref/state setter.
+- tests/workspace-recovery-hook.test.js:3 added actual mounted-hook cases:
+  retirement before cleanup blocks error/new GET, late inventory actor/workspace
+  and rejection, pause preserves saved proposal with no new inventory request.
+  Existing5 retained. Default mock GET corrected to actual bare workspace shape;
+  POST events remains {workspace}. Original conflict accept assertion retained.
+- tests/import-preview-baseline-mounted.test.js:1 added actual component case:
+  captured handler twice same act dispatches once, disabled saving/pending and
+  staging input intent; source captured at submission is unchanged.
+- tests/workspace-creation-account-boundaries.test.js:1 added presenter case for
+  pending submit disabled but controlled new input and Close remain available.
+- tests/workspace-import-annotation-dialog-boundaries.test.js:existing assertion
+  migrated to locate actual preview child beside new status; keeps type/key,
+  immutable reference identity and every original callback/prop assertion, adds
+  pending:false and optional input callback expectations.
+- tests/workspace-scientific-playback-boundaries.test.js:existing isolated actual
+  publish handler now stubs begin/release claim seam instead of old capture seam;
+  all original preparation/sequence/focus/source assertions retained.
+- e2e/v4-document-submission-claim.spec.js:2 new real browser cases (one/layout),
+  real local server/custom SIMULATED DNA, held actual POSTs. Doubled Create starts
+  one bulk; typed newer input remains blocked; deliberate close/reopen permits
+  independent workflow. Old bulk completion does not close/unlock new dialog;
+  all three intended sequences and untouched original are checked via real API.
+
+Additional root-approved producer seams:
+ScientificToolDrawer forwards explicit onInputIntent only to ResearchPanel and
+OptimizationPanel. Research human tool/input/reset/file/read-timeline/saved-run
+choices invoke it. Optimization human tool/input/reset/file/relink/open-sequence
+and saved-run choices invoke it. No automatic result/status/layout callback was
+made an input event. SequenceProposal itself has no editable candidate field:
+it displays immutable prepared output. Deliberate selecting a different saved
+run or editing its upstream JSON is the relevant newer proposal source intent.
+Original submitted candidate/manifest remains cloned and immutable.
+tests/document-producer-input-intents.test.js adds2 actual production-handler
+cases for JSON input ordering and simulation read timeline/proposal immutability;
+scientific drawer existing forwarding assertions now also assert this callback.
+
+Follow-up independent review found permitted human Run also changes producer
+intent. Root approved adding callback before either panel clears result/starts
+asynchronous work, after permission/unresolved checks. One extra actual Run
+prefix regression covers both panels and rejected branches; no execution.
+
+Source-approved independent follow-up adds scientific error presentation guard:
+App canonical actor/workspace plus optional current token, obtained only after
+permitted Run consumes its human input intent. Existing tool guard suppresses
+different-tool catch. Failed manifest/recording state is not discarded. New
+tests/scientific-error-owner-handlers.test.js adds2 actual callback/full Run cases.
+
+This scoped authored delta15 Node/2 native. Earlier agent delta58 Node/14 native
+therefore cumulative73 Node/16 native; not full repository census. Root-owned
+tests/refactor cases are separate. New native cases are not covered by running
+archived572 census and need later discovery/frozen execution. No passing claims.

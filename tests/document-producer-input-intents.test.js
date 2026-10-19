@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const research=await readFile(new URL('../src/ResearchPanel.jsx',import.meta.url),'utf8'),optimization=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8'),proposal=await readFile(new URL('../src/SequenceProposal.jsx',import.meta.url),'utf8');
+function attribute(source,marker,name){const anchor=source.indexOf(marker),start=source.indexOf(name+'={',anchor);assert.ok(anchor>=0&&start>anchor);let depth=1,quote=null,i=start+name.length+2;const first=i;for(;i<source.length;i++){const c=source[i];if(quote){if(c==='\\'){i++;continue;}if(c===quote)quote=null;continue;}if(['"',"'",'`'].includes(c)){quote=c;continue;}if(c==='{')depth++;if(c==='}'&&!--depth)break;}assert.equal(depth,0);return source.slice(first,i);}
+function callback(expression,env){return Function(...Object.keys(env),`return (${expression});`)(...Object.values(env));}
+
+test('actual proposal/simulation source JSON input handlers consume user intent before changing controlled draft',()=>{
+ for(const [source,marker] of [[research,'id="research-input"'],[optimization,'id="solver-input"']]){
+  const calls=[],env={onInputIntent:()=>calls.push(['intent']),importJson:{invalidate:()=>calls.push(['invalidate'])},classifierChoice:{current:0},setInput:value=>calls.push(['input',value]),binding:{edit:value=>calls.push(['input',value])}};
+  const edit=callback(attribute(source,marker,'onChange'),env);edit({target:{value:'new deliberate JSON'}});assert.deepEqual(calls,[['intent'],['invalidate'],['input','new deliberate JSON']]);
+  assert.ok(!/onInputIntent/.test(source.slice(source.indexOf('  async function run()'),source.indexOf('  async function run()')+100)),'Async solver completion is not a human-input callback');
+ }
+});
+
+test('actual simulation read choice signals deliberate intent while proposal itself remains immutable review',()=>{
+ const calls=[],change=callback(attribute(research,'aria-label="Simulation read timeline"','onChange'),{onInputIntent:()=>calls.push(['intent']),setReadIndex:value=>calls.push(['read',value])});change({target:{value:'3'}});assert.deepEqual(calls,[['intent'],['read',3]]);
+ assert.doesNotMatch(proposal,/<(?:input|textarea)\b/,'Proposal is immutable prepared comparison, not an editable candidate field');assert.match(proposal,/onCreate\(proposal\.candidate,/);assert.match(proposal,/prepareSequenceProposal\(manifest,result,state\)/);
+ // Saved run selection is a human replacement of the prepared proposal source;
+ // source/manifest completion paths do not invoke this intent callback.
+ assert.match(optimization,/key=\{a\.id\}[\s\S]*?onClick=\{\(\) => \{\s*onInputIntent\?\.\(\);/);
+});
+
+test('actual permitted human Run consumes newer producer intent before asynchronous computation starts',async()=>{
+ for(const source of [research,optimization]){
+  const start=source.indexOf('  async function run()'),end=source.indexOf('    setBusy(true);',start);assert.ok(start>=0&&end>start);const prefix=source.slice(start,end)+'\n}';
+  const calls=[],env={mutationBlocked:false,busy:false,binding:{preparing:false},kind:'codon',capturePermission:()=>()=>true,runManifest:null,input:'{}',unresolvedRunBlocksSubmission:()=>false,onInputIntent:()=>calls.push('intent')};
+  const run=Function('env',`with(env){${prefix};return run;}`)(env);await run();assert.deepEqual(calls,['intent']);
+  env.mutationBlocked=true;await run();assert.deepEqual(calls,['intent']);env.mutationBlocked=false;env.unresolvedRunBlocksSubmission=()=>true;await run();assert.deepEqual(calls,['intent']);
+ }
+});
