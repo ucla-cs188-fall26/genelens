@@ -1,0 +1,14 @@
+Original frozen e5e2fb3 census partition10, 2026-10-19
+
+Original browser output:18 passed,6 failed. Original exec39009 observed
+partition10 TERMINAL exit1 then partition11 LAUNCHED pid27828,cases22/files9.
+Failed names are six v4-continuity cases. Preserve original report and failure
+artifacts, no retries/exclusions/deadline/assertion changes or capture mutations.
+Passing draft-hash fallback and other cases only apply to the frozen source,
+not newer ownership/auth/refactor changes. Full census and integrity audit open.
+
+Direct report stats: expected18, unexpected6, skipped0, flaky0,
+duration196827.176ms. All6 failure error-context.md files contain exact boot
+alert "The browser session response is unavailable or malformed." Intended
+post-session continuity assertions remain unreached, not certified by fixture
+corrections/new source. Original failures remain retained.
