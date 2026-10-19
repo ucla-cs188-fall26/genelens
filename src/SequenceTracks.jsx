@@ -195,6 +195,15 @@ function SequenceTracks({
         )}
         {rows.map((t, row) => {
           const { signal, visible, displayed, overflow } = projectedTracks.get(t.id);
+          const featureViews=displayed.map(f=>{
+            const fx=x(Math.max(min,f.start)),fw=Math.max(2,x(Math.min(max,f.end))-fx);
+            const description=t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description;
+            return {feature:f,fx,fw,geneHitWidth:Math.min(right-fx,Math.max(fw,fw>65?240:fw)),
+              select:()=>onSelect({...f,kind:t.kind,track:t.id,url:t.url,description}),
+              keyboardSelect:()=>onSelect({...f,kind:t.kind,track:t.id,url:t.url}),
+              hover:()=>onHover({...f,kind:t.kind,track:t.id,description}),
+              unhover:()=>onHover(null)};
+          });
           return (
           <GatedTrackRow key={t.id} track={t}>
             {signal&&<text x={left} y={top+row*rowHeight+26} fill="#8dabb9" fontSize="10">{signalScaleLabel(t,maxima.get(t.id))} · {t.units||'units not supplied'} · baseline 0</text>}
@@ -208,31 +217,25 @@ function SequenceTracks({
               y2={top + row * rowHeight + (signal?12:18)}
               stroke="#22323c"
             />
-            {displayed
-              .map((f, i) => {
-                const fx = x(Math.max(min, f.start)),
-                  fw = Math.max(2, x(Math.min(max, f.end)) - fx),
-                  value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
+            {t.kind==='genes'&&featureViews.filter(({feature})=>feature.geometry!=='summary').map(({feature:f,fx,geneHitWidth,select,hover,unhover},i)=><rect key={`gene-hit:${f.id||i}`} data-gene-hit-target="true" data-feature-id={f.id} x={fx} y={top+row*rowHeight+2} width={geneHitWidth} height={24} fill="transparent" pointerEvents="all" onClick={select} onPointerOver={hover} onPointerOut={unhover}/>)}
+            {featureViews
+              .map(({feature:f,fx,fw,geneHitWidth,select,keyboardSelect,hover,unhover}, i) => {
+                const value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
                   y = top + row * rowHeight;
                 const exons=t.kind==="genes"&&f.geometry!=='summary'?geneExons(f).filter(exon=>exon.end>min&&exon.start<max):[];
+                const geneLabel=t.kind==='genes'?`${f.name} · ${geneWindowContext(f,min,max)}`:null;
                 return (
                   <g
                     key={f.id||i}
                     className="track-feature"
                     role="button" tabIndex="0" aria-label={`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}${signal?`, value ${f.value??'unavailable'}`:''}`}
-                    onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();onSelect({...f,kind:t.kind,track:t.id,url:t.url});}}}
+                    onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect();}}}
                     data-kind={t.kind}
-                    onPointerOver={() =>
-                      onHover({ ...f, kind: t.kind, track: t.id,
-                        description: t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description })
-                    }
-                    onPointerOut={() => onHover(null)}
-                    onClick={() =>
-                      onSelect({ ...f, kind: t.kind, track: t.id, url: t.url,
-                        description: t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description })
-                    }
+                    onPointerOver={hover}
+                    onPointerOut={unhover}
+                    onClick={select}
                   >
-                    <title>{`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${f.start+1}–${f.end}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}`}</title>
+                    <title>{`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${f.start+1}–${f.end}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${geneLabel?` · ${geneLabel}`:''}`}</title>
                     {f.geometry==='summary'?<rect x={fx} y={y+2} width={fw} height={14} fill={TRACK_COLORS[t.kind]||TRACK_COLORS.custom} opacity={.25+.65*Math.min(1,Math.log2(f.details.aggregation.count+1)/8)}><title>{f.name}; observed coverage {f.details.aggregation.coveredBases} bases</title></rect>:t.kind==="genes"?<>
                       <line x1={fx} x2={Math.min(right,fx+fw)} y1={y+9} y2={y+9} stroke={TRACK_COLORS.genes} strokeWidth="2"/>
                       {exons.slice(0,128).map(exon=>{
@@ -242,7 +245,7 @@ function SequenceTracks({
                           onPointerOver={event=>{event.stopPropagation();onHover(feature);}} onClick={event=>{event.stopPropagation();onSelect({...feature,url:t.url});}}/>;
                       })}
                       {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
-                      {fw>65&&<text x={fx+3} y={y+24} fill="#a4dbbe" fontSize="10" pointerEvents="none">{f.name} · {geneWindowContext(f,min,max)}</text>}
+                      {fw>65&&<foreignObject data-gene-label-viewport="true" x={fx+3} y={y+14} width={Math.max(0,geneHitWidth-3)} height={12} pointerEvents="none"><div xmlns="http://www.w3.org/1999/xhtml" style={{color:'#a4dbbe',fontSize:10,lineHeight:'12px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'}}>{geneLabel}</div></foreignObject>}
                     </>:value===null?<path d={`M ${fx} ${y+8} l 4 8 m -4 0 l 4 -8`} stroke="#82929e"><title>Missing value — unavailable</title></path>:<rect
                       x={fx}
                       y={signal?y+12-Math.max(0,value)*10:y+2}

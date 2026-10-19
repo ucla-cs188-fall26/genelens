@@ -1,0 +1,21 @@
+Integrated successor root verification, 2026-10-19
+
+Final two-pass gene-hit/footer focused11PASS244.569ms. Root full Node session39193
+TERMINAL0:1837PASS0FAIL0skip/cancel/todo,29912.002ms. Report:
+D:/BioLens-Verification-Archive/node/replay-gene-integrated2.spec.txt.
+Original1835-case1824PASS11FAIL report remains unchanged; all original cases
+retained and actual canonical ownership fixture bindings supplied. Two subsequent
+cases cover cross-gene foreground priority and numeric target-span collisions.
+
+Independent full source reviews by refactor and bug reviewers found no blocker
+in the row-wide backgrounds-first implementation. Shared feature callbacks and
+GatedTrackRow authority remain; foreground exon handlers, original keyboard
+payloads and source identity retained. Bounded passive label boxes avoid dead
+role centers without allowing later expanded backgrounds to steal visible exons.
+Sequence overview names wide sequence presentation; label-based footer guards
+prevent a custom chromosome span72/500 from activating an unrelated detail button.
+
+This full Node result includes replay ownership, label propagation and complete
+gene-hit/footer changes. Production build and fresh frozen native successor are
+still pending. Original native30 is18PASS12FAIL with integrityPASS, not acceptance.
+All scientific/native/resource/hardware/human release gates remain open.

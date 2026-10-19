@@ -1,0 +1,57 @@
+SOURCE FREEZE — authored changes, runtime verification pending
+
+Evidence: original interaction30-27a8461-v1 native failures are retained.
+Observed-gene Ctrl navigation reached saved sceneLevel='sequence', but the
+fixture expected a nonexistent 'Sequence' footer label. Horizontal Ctrl frames
+1000 bp; atlas custom Ctrl frames the actual 200-bp construct. Both correctly
+use the existing Helix sublevel (>180 and <=3000 bp).
+
+The cross-level 100000-bp working-source handoff exposed a real separate UI
+gap: no active footer label for non-gene sequence spans >3000. Root approved
+Sequence overview (target100000) without altering DNA, zoom, navigation or
+model state to fit a fixture. Bases/Helix thresholds and other families remain.
+Shared CSS already wraps .lod-switch; source test retains that contract, not
+a claim of native mobile layout verification.
+
+Transition failure: the gene role button existed, but native clicks hit the
+SVG background in the unpainted space between the gene line and passive label.
+SequenceTracks now paints a transparent pointer target over the biological
+interval plus a bounded 240-unit label region when a label is shown, capped at
+the right track boundary, within its existing 27-unit row and before exon
+rectangles. ALL exact-gene background targets are now rendered in a first pass
+before ALL feature foreground groups within the same GatedTrackRow. This is
+essential: merely placing each target before its own exon allowed a later gene
+background to cover an earlier gene exon. Ephemeral projections share pointer
+callbacks; no second selection/state/gate authority is introduced. Backgrounds
+have no role or tab stop; original foreground roles/keyboard remain. The visible
+label is a fixed-size noninteractive foreignObject with
+HTML nowrap/ellipsis, not an unbounded SVG text child. Both label box and HTML
+child are pointer-passive. The complete name/context remain in the title and
+the complete name remains in the original accessible role label. Exon handlers
+and stopPropagation are unchanged. The unchanged native transition click is
+still required to verify actual browser hit testing; source geometry is not
+represented as native proof.
+
+Files:
+ src/SequenceTracks.jsx
+ src/WorkspaceViewFooter.jsx
+ tests/sequence-tracks-gene-hit-target.test.js (3 new mounted-hook/actual JSX
+   cases, each covers 36/100/300-bp views and right-edge clipping, long name,
+   fixed passive label containment, unchanged role/title and exon specificity;
+   third case forces a later expanded hit region over an earlier exon and checks
+   global paint order, shared callbacks, keyboard roles and exact exon identity)
+ tests/workspace-viewport-chrome-boundaries.test.js (existing assertions retained,
+   explicit new target/boundary coverage; CSS wrapping and custom chromosome
+   spans72/500 collision cases. Bases/Helix use label identity, not equal target
+   span values that could accidentally activate the Chromosome button too.)
+ e2e/v4-custom-observed-gene-regions.spec.js (2 cases; exact spans and label)
+ e2e/v4-cross-level-highlight.spec.js (2 project cases gain exact span/semantic
+   level plus truthful new label; all four original cases retained)
+
+Focused command for root's exclusive execution lane:
+ node --test tests/sequence-tracks-gene-hit-target.test.js tests/workspace-viewport-chrome-boundaries.test.js tests/sequence-tracks-annotation-visibility.test.js
+
+Mounted tests execute production SequenceTracks hooks and capture actual JSX;
+they validate geometry and existing handlers, not native SVG pointer targeting.
+No tests, build, browser, server, discovery or commits executed by author.
+No original capture evidence or native interaction assertions weakened.
