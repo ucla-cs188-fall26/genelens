@@ -1,0 +1,18 @@
+Lower-only projection output ceiling — SOURCE ONLY, UNRUN
+
+project_technical_targets gains keyword-only output_limit default8MiB unchanged.
+Strict nonbool int, greater than16KiB diagnostic reserve and <=canonical8MiB.
+Every existing per-record/final publication bound uses the lower provided value.
+No source/authority/hash/census/provenance/output schema change. Identical default
+and explicitdefault serialized outputs asserted, along with successful smaller
+ceiling, lowcap failure, bool/float/raise/reserve/negative rejection.
+
+Seven synthetic projection methods total, not executed by source author.
+Owned projector/test and this checkpoint only; sidecar/helper/entry untouched.
+The existing per-record encode temporary precedes its size check: this patch
+does NOT certify before-allocation accounting or17MiB entry feasibility. No new
+budget callback, object-input bypass, actual input read, parser/entry, field-pair
+authority, scientific claims, network or runtime execution.
+
+Root-serialized proposed check, UNRUN:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-project-technical-targets.py

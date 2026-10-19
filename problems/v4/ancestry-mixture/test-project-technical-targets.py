@@ -90,5 +90,19 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(indexed['public-anchor-representation']['referencedSgdpLine'], 2)
         self.assertEqual(indexed['sgdp-original']['sourceLine'], 2)
 
+    def test_lower_only_output_ceiling_preserves_default_and_rejects_invalid_limits(self):
+        document = self.fixture();raw = m.encode(document)
+        authority = {'evidenceMode': 'SIMULATED', 'graph': {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}, 'counts': dict(zip(m.NAMESPACES, [1, 2, 1, 1, 1]))}
+        default = m.project_technical_targets(raw, authority)
+        explicit = m.project_technical_targets(raw, authority, output_limit=m.OUTPUT_LIMIT)
+        self.assertEqual(m.encode(default), m.encode(explicit))
+        smaller = m.project_technical_targets(raw, authority, output_limit=65536)
+        self.assertEqual(m.encode(default), m.encode(smaller))
+        with self.assertRaisesRegex(ValueError, 'output cap'):
+            m.project_technical_targets(raw, authority, output_limit=m.RESERVE+1)
+        for invalid in [True, False, m.RESERVE, 0, -1, 65536.0, m.OUTPUT_LIMIT+1]:
+            with self.subTest(limit=invalid), self.assertRaises(ValueError):
+                m.project_technical_targets(raw, authority, output_limit=invalid)
+
 
 if __name__ == '__main__': unittest.main()

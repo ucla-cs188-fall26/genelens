@@ -1,0 +1,91 @@
+DESIGN ONLY — incremental graph resource path, feasibility NOT proven
+
+Corrected arithmetic (root request initial wording overstated cap crossing):
+694804 stored +2*7664562 decoded +1701532 inspection =17725460B.
+17MiB=17825792B, leaving100332B BEFORE temporary allowance rounding, sources,
+authority, markers, projection or serialization. Current helper therefore does
+not establish an end-to-end17MiB path, but these three terms alone do not exceed it.
+
+Potential alternative, NOT implemented/approved for actual inputs
+Replace full decoded bytearray destination with a new bounded incremental JSON
+parser consuming zlib output directly. Do not change the existing tested helper
+or silently reinterpret its conservative reservations. No old worker imports.
+Stored byte identity verified before decoding; every output chunk updates exact
+decoded SHA/length while feeding parser. No full decoded bytes or text buffer,
+and no later full graph reserialization for the projector's current bytes API.
+Requires separately reviewed pure projector object-input seam whose validated
+graph provenance is exact original decoded digest/length, not a new serialization.
+
+Precharge rules
+One cumulative17MiB requested-byte budget, no refunds. Charge fixed stored bytes
+before acquisition; each zlib output request allowance BEFORE calling decompress;
+all marker/source/authority/inspection reads plus EOF probes before reads. Never
+request a64KiB output block merely to discover only1KiB remains: allowance=min(
+chunkSize, exactDecodedLength-produced+1); even EOF excess probe charged.
+Repeated compressed chunks producing no output still charge their requested
+allowance; a runtime count ledger must fail before crossing cap. A prospective
+upper bound must include ceil(stored/chunkSize) iterations plus unconsumed-tail
+iterations and final probe, not assume allowances sum exactly decoded size.
+Prevent zero-progress loops; EOF requires no unused/trailing/concatenated bytes,
+CRC valid, exact decoded length/hash, parser complete. zlib input-tail/internal
+allocations documented separately; requested-byte accounting is NOT strict RSS.
+
+Parser contract requiring independent source review and synthetic tests
+Explicit streaming stack depth64, total node ceiling consistent with original
+250000 graph JSON nodes, object key count bounded by source caps. Duplicate keys
+rejected when object inserts; no last-key-wins. Grammar accepts only JSON strings,
+arrays, objects, true/false/null, finite legal numbers; reject NaN/Infinity,
+leading plus/zeros, incomplete exponents, unescaped controls, BOM/NUL, comments,
+invalid literals and any nonwhitespace after final root. Whole capture is
+ensure_ascii JSON by original encoder; reject unexpected nonASCII bytes unless a
+separate strict incrementalUTF8 implementation is reviewed. ASCII string escape
+state persists across chunks; exact escapes, four hexadecimal digits, paired
+UTF16 surrogate handling, invalid/lone surrogates rejected (assess compatibility
+with actual source contract before deciding strict rejection is viable).
+Do not buffer an entire token in encoded bytes and silently omit that duplicate
+from accounting. Build bounded Python decoded string/number values directly;
+Python object/string allocations and parser stack are bounded logically but not
+counted as raw-byte I/O or certified RSS. If policy requires counting those
+allocations too, this design has not shown17MiB feasibility. Token length bound
+must be explicitly agreed from retained source contract; a new arbitrary small
+limit can cause a legitimate capture to fail, never truncate/normalize it.
+Numbers need bounded digit/exponent state and finite conversion; no enormous int
+allocation first. Preserve exact graph integer/string data, no .DG transforms.
+
+Validation and temporal ownership
+After stored SHA and before parse, only input structure is provisional. After
+complete gzip/hash/parser EOF, validate graph schema2/false science/technical
+authority and per-namespace all-record census before projection. Hash/source
+pin failure discards provisional result logically but does not refund budget.
+No output publication or scientific field-pair comparison before full integrity.
+Parsed object seam must not allow arbitrary forged caller booleans to bypass
+source verification; keep parser→validator→projector synchronous inside one
+reviewed entry, no opaque proof reconstructed from JSON or persisted state.
+
+Projection and serialization cannot be hand-waved away
+Known once-decoded terms:694804+7664562+1701532=10060898B.
+Remaining7764894B is an upper limit BEFORE rounding/source/authority/markers.
+Current projector8MiB output is too large to reserve automatically. Require a
+lower-only output ceiling/cumulative callback checked before EACH record append.
+Current sidecar takes exact target bytes. Straightforward safe compatibility path
+serializes projection to bounded destination then converts to immutable bytes;
+BOTH buffers must be charged, plus every temporary encoder chunk. Conservative
+available projection ceiling is thus less than half remaining budget, not7.7MiB.
+Need bounded incremental canonical encoder: per-record/string chunks precharged
+before allocation, exact SHA accumulated, no json.dumps of entire graph/target
+before checking. A full projected object is not free RSS; retain that limitation.
+Alternative object-based sidecar seam avoids retained serialized destination but
+requires source-reviewed canonical streaming hash/length verification over exact
+same object and no mutation between validation/comparison; not approved here.
+No early 'fits' claim based on estimated average record sizes. Full11428 records
+must fit chosen conservative bound or entry fails with evidence; no dropped rows,
+larger cap, reused credit or compressed-output accounting substitution.
+
+Before any implementation/GO
+Prove worst-case upper bounds for token/encoder chunk requests, compressed-input
+rounding, all fixed sources/markers, projection destination/copy and serializer
+temporaries; or explicitly report no proven current-budget path. Source-only
+simulation fixtures can establish accounting behavior but not actual retained
+projection size. Root still must approve real field pairs, source closure, exact
+inputs, fixed fresh output and separate supervised invocation. No implementation,
+dataset reads, network, joins or donor/rights/cohort/model acceptance in this plan.

@@ -36,7 +36,9 @@ def decode(raw):
     return json.loads(raw.decode('utf-8'), object_pairs_hook=pairs, parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite JSON')))
 
 
-def project_technical_targets(raw, authority=ACTUAL_AUTHORITY):
+def project_technical_targets(raw, authority=ACTUAL_AUTHORITY, *, output_limit=OUTPUT_LIMIT):
+    if type(output_limit) is not int or not RESERVE < output_limit <= OUTPUT_LIMIT:
+        raise ValueError('Lower-only output ceiling above diagnostic reserve required')
     if not isinstance(authority, dict) or set(authority) != {'evidenceMode', 'graph', 'counts'} or authority['evidenceMode'] not in ('SIMULATED', 'ROOT_REVIEWED_METADATA'):
         raise ValueError('Explicit projection authority required')
     pin, counts = authority['graph'], authority['counts']
@@ -74,7 +76,7 @@ def project_technical_targets(raw, authority=ACTUAL_AUTHORITY):
             raise ValueError('Literal field bounds')
         record = {'namespace': namespace, 'sourcePointer': '/sourceInventories/'+pointer, 'fields': fields, **provenance}
         cost = len(encode(record))+1
-        if used+cost > OUTPUT_LIMIT-RESERVE: raise ValueError('Projection output cap')
+        if used+cost > output_limit-RESERVE: raise ValueError('Projection output cap')
         used += cost
         output['records'].append(record)
         actual[namespace] += 1
@@ -117,5 +119,5 @@ def project_technical_targets(raw, authority=ACTUAL_AUTHORITY):
         append('public-anchor-representation', 'sgdpRepresentationEdges/'+str(index), {'anchorId': anchor_id, 'metadataId': literal(row.get('metadataId'))}, sourceLine=None, referencedSgdpLine=row['sgdpLine'], provenance='representation-reference-to-sgdp-not-anchor-file-line')
     if actual != counts: raise ValueError('Complete per-namespace census mismatch')
     output['counts'] = actual
-    if len(encode(output)) > OUTPUT_LIMIT-RESERVE: raise ValueError('Final output cap')
+    if len(encode(output)) > output_limit-RESERVE: raise ValueError('Final output cap')
     return output

@@ -1,0 +1,37 @@
+Original628 native run - partial receipt, NOT final acceptance
+
+Runtime c275bf426bcf17170e3b0e121597461e8757ba3b;2045NodePASS and clean
+2484-module build documented in c275bf4-node-build-checkpoint-20261019.txt.
+Capture D:/BioLens-Verification-Archive/captures/full-c275bf4-v1.
+Plan edcd659008d04dfa8d2915864465a85b6f7d5550665778c3ccda2ae2b7e023d7.
+Actual628cases/157files/28whole-file partitions,2259source/17compiled pins.
+PrepareOnly7665 terminal0/cleanup0/environmentrestored. Independent preflight
+terminal0 preparationIntegrityPASS,allDiscoveryAndPartitionsPASS,
+sourcePinViolations empty. Preflight JSON SHA256
+1c26d037941f13fd17670d59037b1aa8c55d4a5f5f04b7dfad7f3d5908f0f341.
+
+Root separate exact-plan Prepared GO session78125 confirmed actual launch:
+execution-started.json UTC2026-10-19T18:41:54.7855499Z,
+singleOriginalAttempt true,same runtime/plan28partitions.
+Actual first process29992 parent10508 command independently inspected; fixed
+5spec files, --retries=0 --trace=on original defaults/unchanged deadlines.
+SwiftShader1440x1000/all8diagnosticsOFF/defaultACK/freshdata perpartition.
+
+Partition1 terminal0:22PASS0FAIL54.2s; exact cleanup receipt remainingOwned0,
+remainingPortListeners0. Includes actual chromosome navigation cases. One case
+reported175ms Ctrl-click to shell while save held, not generic minhardware proof.
+Partition2 launched39952/21cases10files; later/final outcomes and trace audit
+remain pending. Never restart/retry/relabel on an observation timeout.
+
+Only AFTER actual marker/process observation root released source authoring:
+- keeper owns safe motif batch/controller/strictmetadata/schema/Appdrawer and
+  opt-in annotation callback/recovery inventory seam, canonical journal only;
+- bug reviewer owns optional private editor codec validated-prefix reuse/storage
+  integration and equivalence tests, no changed persistence/recovery caps;
+- refactor agent lower-only pure projector output ceiling, no actual join.
+These successor changes are outside c275 and UNRUN. No agent runtime/build/
+network/dependency/capturewrite/commit authority. Root runtime lane remains serial.
+
+Original df69a6a606PASS4FAIL and audit functionalfalse remain preserved; this
+new run cannot relabel those failures. All whole-v4 gates remain active; native
+cases/source fixtures are not real provider/scientific/hardware/human acceptance.
