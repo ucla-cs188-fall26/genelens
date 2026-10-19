@@ -11,13 +11,18 @@ auth/session/ownership guards and refactor slices, plus new real-cookie/draft
 Node tests. Four auth native cases are source-reviewed, NOT executed. Actual
 full discovery572cases140files. PrepareOnly69585 terminated0; independent
 preflight-only audit passed all1822pins and exact discovery/packing/cleanup.
-Prepared GO launched original session39009; partition11 confirmed LIVE pid27828.
+Prepared GO launched original session39009; partition15 confirmed LIVE pid30624.
 Original orchestrator remains live; no retry or restart was performed.
 Partitions1/2/3/4 ended exit1 without retry:5/17,9/12,15/5,6/14 pass/fail.
 Partitions5/6/9 ended exit0 with24/24,20/20,23/23 passing respectively.
 Partitions7/8/10 ended exit1 with12/8,4/12,18/6 pass/fail respectively; all26
 failure contexts across those three partitions stopped at malformed-session gate,
 zero skipped/flaky in their original reports. This is NOT a green census.
+Partitions11/12 ended exit1 with10/12 and0/4 pass/fail respectively; their16
+failure contexts contain the malformed-session gate. Partition13 report records
+30PASS/0FAIL (report alone is not independent cleanup proof); partition14 ended
+exit0 with8PASS/0FAIL. Partition15 is still live. All reports observed so far
+have zero skipped/flaky; later partitions and the final integrity audit remain.
 The snapshot remains immutable; later source edits cannot repair its results.
 See e5e2fb3-node-build-full-prepare-approval.txt, full-e5e2fb3-launch-observed-
 20261019.txt and full-e5e2fb3-part02-part03-observation-20261019.txt.
@@ -52,7 +57,11 @@ Newer source-reviewed navigation/view/viewport extractions retain canonical
 owners and original lifetimes. Custom broad highlights now use project anchors,
 actual contig/local rod extent and stable-fragment mark projection;9Node+4native
 cases authored, plus7viewport cases, all UNEXECUTED. Nonzero-origin popup-without-
-world-anchor/custom camera and metadata concerns remain separate open work.
+world-anchor placement and custom Ctrl/wheel working-source framing were repaired
+in pushed d825e3a, with5 authored Node cases UNEXECUTED. Custom pan/pinch origin
+clamps and stale custom metadata remain separate open work. N4 playback/wheel
+and N5 keyboard lifecycle extractions are also source-reviewed in d825e3a;
+their14 mounted cases are UNEXECUTED. Full refactor completion is not implied.
 Reciprocal marker/TBI cost algorithms have14 authored fixtures, no accepted
 chain/reference authority or bounded dataset runners. UCSC chain acquisition
 is on permission hold; a nonblocking intended-use question is pending. No
