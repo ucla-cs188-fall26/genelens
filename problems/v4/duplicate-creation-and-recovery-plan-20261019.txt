@@ -1,0 +1,107 @@
+Source-only repair plan — 2026-10-19
+No production/test edits or runtime execution; frozen census preparation owns
+the runtime. Auth baseline root reports1452 Node PASS/build; auth native4 remain
+pending. This document is a proposal, not a verified implementation.
+
+1. Duplicate durable document creation
+
+Confirmed source: App captureDocumentIntent around1393 always consumes canonical
+modal intent and advances navigation generation. newDocument around1635, copy
+around1444, importData around1481 have no synchronous submission claim. An extra
+same-turn invocation can create another durable document/bulk. ImportPreview
+sets React saving state only inside its async click handler; two captured click
+handlers can both enter before the next render. A disabled button is useful UI,
+not sufficient atomic exclusion. This is duplicate-record correctness, separate
+from the already implemented latest-focus/actor/durable-result protections.
+
+Bounded implementation proposal:
+- One App ephemeral ref pointing to the currently presented submission claim,
+  plus React status mirroring it for visible pending. Claim objects are captured
+  by each workflow; no durable task store or globally serialized cookie ledger.
+- Claim synchronously BEFORE captureDocumentIntent and before any await/HTTP.
+  Scope claim to canonical actor/workspace/modal-session and action surface.
+  A second submission from that same live presentation is ignored with a useful
+  pending status. Do not call captureDocumentIntent for the rejected duplicate:
+  it would supersede the first workflow's navigation/session ownership.
+- captureDocumentIntent intentionally consumes the modal token. Immediately
+  rebase the accepted claim's presentation token to intent.session, synchronously
+  after capture. Without this, the second click appears to be a fresh session.
+- Clone/validate submitted inputs before awaits exactly as current code does.
+  Invalid validation releases only its own claim; no HTTP is dispatched.
+- New-sequence name/content edits must consume canonical modal intent. Import
+  staging changes (name/text/file/format/assembly/clear) must report a synchronous
+  input-intent callback to App before replacing input. When the active claim
+  belongs to that still-open surface, rebase ONLY claim's presentation alias to
+  the new canonical token so it remains blocked until pending completes. Do NOT
+  rebase the workflow's document intent: newer input must prevent its old close,
+  clear, notice, and focus. Input remains visible/retained; no old success wipes
+  it. Existing import controls disable while saving, but callback also protects
+  captured same-turn events and eventual enabled edits.
+- Deliberate Close/Reopen or another modal opening is a NEW presentation intent.
+  Policy: may explicitly submit a new independent workflow while old authorized
+  work finishes in background; old result cannot close/focus/clear new modal.
+  One ref can now point at the new claim; older claim is retained only by its
+  local async workflow. Old finally clears ref/status only if ref===old claim.
+  No indefinite global busy, no accidental release of a newer submission.
+- Nonmodal Copy/Simulation/Proposal share corresponding same-presentation claim
+  semantics and visible status on their action; explicit new navigation/panel
+  intent may start a new workflow. Cross-action duplicate policy should block
+  only identical producer surface, not unexpectedly suppress unrelated work.
+- Entire captured bulk loop stays authorized: no cancellation because user
+  closed/edited modal or selected B. Existing actor guard stops NEW dispatch after
+  cookie owner changes; issued writes remain durable. No rollback/delete. Keep
+  final/partial canonical list refresh and original ID-targeted phase ordering.
+- Pending status is local presentation progress ('Creating N sequences…', importing
+  or copying); closing does not claim cancellation. Failure retry is possible
+  after release; partial records remain discoverable and are not silently retried.
+
+Coverage boundaries:
+Actual App bodies: doubled same-turn new/create/copy/import dispatch exactly one
+workflow; bulk retains every captured record and ordering; clone unaffected by
+new edits; intentional capture-token rebase; edit/new-session excludes old UI
+clear/focus; old finally cannot unlock newer claim; actorchange stops subsequent
+phases; failure unlocks with partial list discovery. Mounted ImportPreview must
+exercise its actual double handler + input-intent callback, not just static JSX.
+Both-layout native: hold first actual workspacePOST, invoke double activation,
+assert actual created IDs/count, edit or reopen, release, verify retained original
+input/new presentation and all bulk records. Preserve all existing creator tests.
+
+2. Recovery conflict refresh owner gap
+
+Source-confirmed asymmetry App recovery effect around389–407:
+- canRun checks workspace and statusIdentity user before dispatch;
+- successful replay send ACK checks workspace AND current actor before accept;
+- conflict branch starts fresh GET after checking only !cancelled, then accepts
+  by !cancelled/workspace/revision and posts notice by !cancelled/workspace;
+- catch calls fail when only !cancelled.
+
+Reachable stale-error window: auth retirement synchronously sets statusIdentity
+actor null and workRef null before React effect cleanup flips cancelled. An old
+replay rejection queued in that interval still calls global fail. No speculative
+same-ID actor assumption is needed for the error leak. Conflict GET can also be
+started under a changed cookie between old replay completion and cleanup. If a
+same-workspace owner is reestablished before delayed old refresh returns, its
+workspace-only accept lacks the actor proof used by successful send. This latter
+takeover is source-reachable but not native-reproduced; do not call it runtime
+verified or an extraction regression.
+
+Minimal repair: capture effect identity already exists. Reuse one local
+currentOwner predicate (!cancelled, canonical actor, canonical workspace). Before
+starting conflict inventory GET additionally require canRun (no new read under
+paused/historical/read-only/offline owner); after awaited GET gate accept/notice
+with currentOwner and existing revision monotonicity. Gate transient catch fail
+with currentOwner; preserve returned retry outcome and journal conflict/proposal
+durability. Do not change successful issued ACK handling or durable journal ACK
+semantics merely because a pause/navigation happened. Retry controller/status
+updates already carry identity; audit cancellation/identity filters rather than
+inventing another store.
+
+Actual-effect regression plan: extract/mount canonical production recovery
+effect with deferred replay and GET. Retire status actor synchronously BEFORE
+cleanup, then settle rejection: no global fail. Resolve conflict after retirement:
+no new HTTP; start owned conflict GET then change actor/workspace before result:
+no accept/notice/fail. Current owned conflict still refreshes monotonic head and
+shows original saved-proposals notice. Successful already-issued ACK under same
+actor/workspace still reconciles when pause arrives. All proposal journal records
+remain unchanged. These cases should accompany Stage4 extraction's exact source
+baseline, not be silently folded into its mechanical refactor.

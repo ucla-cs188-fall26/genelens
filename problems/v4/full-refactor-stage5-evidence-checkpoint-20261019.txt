@@ -1,0 +1,32 @@
+Stage5 evidence renderer family — source checkpoint, not runtime acceptance
+
+Moved complete EvidenceLanes family (screen control positioning/frame hook,
+page/pinned state, collapsed labels/options, lane labels/overflow) together with
+TrackInstances and memo content into src/SceneEvidenceRenderers.jsx. Palette
+moves once with its only consumers. Direct canonical helpers/contexts/gates are
+imported, no GenomeScene cycle, duplicate store or new GPU singleton. Existing
+Html and OverflowChoice modules remain canonical. GenomeScene keeps projection
+readers and scene assembly and imports EvidenceLanes; signalMaximum and delayed
+hover automaticGateCurrent remain scene-owned.
+
+All moved component bodies unchanged except exported entrypoint declarations.
+Ref/memo/committed event identity, selected candidate raycasts, automatic gate
+raycast/DOM guards, instance matrices/material/geometry disposal, screen panel
+placement, useFrame lifetimes, keys, conditional mounts, paging/pinning and
+Ctrl-only OverflowChoice navigation preserved. No App or recovery hook edits.
+
+New scene-evidence-boundary.test.js three authored production cases: paging/
+selection priority/key/callback identity; pin/reset/control event isolation;
+canonical import/gate/resource assembly seam. Migrated source boundaries in
+base-pairs-component, evidence-render-isolation and track-instances-selection
+without changing existing assertions. No tests/build/runtime/commits executed.
+
+Suggested root focused verification once runtime lane permits:
+node --test tests/scene-evidence-boundary.test.js tests/base-pairs-component.test.js tests/evidence-render-isolation.test.js tests/track-instances-selection.test.js tests/automatic-scene-gate.test.js tests/evidence-lane-pages.test.js tests/shared-signal-scale.test.js
+Then full Node/build and appropriate frozen evidence/native browser gates.
+
+Full refactor remains open: Stage3 scene/dock/lens presentation; Stage4 remaining
+canonical controllers/effects; Stage5 molecule/base-pair resources, chromosome
+renderers and scene assembly; Stage6 server domain/lifecycle families; Stage7
+compatibility migration/cleanup and full acceptance. Source split alone does
+not verify renderer behavior or resource lifetime under native GPU workloads.

@@ -25,3 +25,14 @@ run yet. Independent source review requested. Need next matching-source Node/
 build and real held-server-ACK numeric/canvas cases in both layouts, alongside
 prepared-text/failed-save/discard regressions. Source correctness is not native
 focus/caret or complete feature acceptance proof.
+
+Subsequent native SOURCE authored (still UNRUN):
+e2e/v4-pin-placement-ownership.spec.js four cases, two/layout. Each holds real
+annotation response AFTER route.fetch has saved it; finally releases held route.
+Numeric case changes tool/selects a newer exact interval and checks range remains
+after original ACK. Canvas case uses existing read-only projection diagnostic,
+unobstructed real pointer click, then focuses connected Search genome input and
+checks no late note editor/focus theft. Exactly one original annotation, unchanged
+DNA/noedit asserted. No App injection/deadline relaxation/ambiguous .first fallback.
+These cases do not independently cover B/replay or bare tool-only without range;
+those have authored body fixtures, not native proof. Independent review requested.
