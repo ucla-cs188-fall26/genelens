@@ -5,6 +5,41 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+2026-10-18 runtime a210787: personalized skill/task tutorial is implemented,
+manual Help/command-palette entry, nonmodal/collapsible, previewed local-only
+setup, account/device choices, pointer/composition barriers and retained draft
+dock. Full1178 Node tests PASS, zero failed/skipped/cancelled (35930.5853ms),
+build19.21s index-CvATat4X / GenomeScene-iukW2_mW / import-worker-CXdI3Ih_.
+Two-layout actual-browser tutorial verification is pending; no usability-pilot
+claim. See personalized-tutorial-checkpoint-20261018.txt.
+
+Full frozen ebed5ed original534/126 census completed all534 single attempts:
+523PASS/11FAIL, no retries/skips/missing/duplicates. Owner full CRC audit reports
+534 ZIPs/49208 entries/zero invalid; root inspected the summary, not a second
+full534 CRC pass. Nine failures were disclosure/timing fixture-state issues;
+test-only corrections preserve all original assertions and remain browser
+unverified on current runtime. Two large physical archive failures were genuine
+30-second import-worker timeouts. Runtime6abe36a reduces exact UTF8 preflight
+allocation and duplicate verified-ancestor reconstruction without relaxing any
+limits/checks. One exact17,876,951-byte Node successor diagnostic preserves
+identical SHA and measured5.35s vs7.53s combined parse/verify; this is NOT browser
+timeout acceptance or controlled causal performance evidence. Original large
+browser cases still require actual verification. No full-green current census.
+
+Actual full Q1 source QC86c6114 completed all3868371 pairs,2782samples,23770
+markers,5845unknown pairs in75.68099550000625s through final validation. Root
+independently hashed all four exact output artifacts. See ancestry-mixture/
+q1-qc-actual-checkpoint-20261018.txt for scope, hashes and initial archive-test
+overlap disclosure. Independent closure proof plan was separately authored and
+prospectively anchored (322bce31...), but actual proof has not executed. Cohort
+seal, TRAIN frequencies/LD, CAL and final TEST remain unexecuted; no validated
+ancestry percentages, genotype truth or reference-purity claim.
+
+Strict native latency still fails the original <50ms conservative gate; real
+AF3 backend/GPU inference, physical/minimum-device/IME/AT certification and the
+eight-real-user pilot remain open. Older passing or finite-session checks below
+do not establish these requirements. Full v4 completion is NOT established.
+
 Production380793a avoids hidden optional analysis DOM while retaining controllers,
 immediate invalidation and bounded workspace/layout-owned display preferences.
 Full1162/1162 Node passes29,684.4802ms; matchingbuild8.38s assetsCXZD8gBM/BDfZqSnJ.
