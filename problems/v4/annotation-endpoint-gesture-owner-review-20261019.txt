@@ -1,0 +1,41 @@
+Independent source review: annotation endpoint gesture ownership
+Date: 2026-10-19
+
+Confirmed source cause (not a native reproduction):
+AnnotationIntervalHandles previously compared the captured drag.ownerKey against
+the same render's captured ownerKey. A retained handler therefore remained valid
+after another committed context, and could cancel a new same-pointer gesture.
+The passive retirement dependency list also omitted working origin/anchor/strand.
+After an already-issued update rejected, its catch unconditionally called App's
+onAnnotationError={fail}, even after workspace/actor/replay/selection changes.
+App wires onUpdateAnnotation directly to action('updateAnnotation', payload).
+Transport durability/recovery is independent of this component's transient error.
+
+Scoped repair:
+src/AnnotationIntervalHandles.jsx uses a render-current identity token, replaced
+on source/actor/workspace/permission/annotation/strand changes (including ABA).
+View-only motion does not retire a drag. Layout retirement releases old capture.
+Retained down/move/up/cancel callbacks cannot start, finish, or cancel another
+owner. Global blur/Escape and renderer-failure cancellation remain current.
+Issued update payload/transport/recovery remains unchanged; only obsolete local
+error/status delivery is suppressed. Current failures still call the same error
+callback. Unmount invalidates pending presentation authority.
+
+Regression source:
+tests/annotation-interval-handles-mounted.test.js retains all original assertions,
+adds bounded test timeout, retained ABA handlers versus new same-pointer gesture,
+and held rejected original updates across workspace/user/live/source-origin/
+strand transitions, plus a current-owner rejection assertion.
+Case-count delta: zero top-level cases (existing actual mounted case expanded).
+Proposed focused command: node --test tests/annotation-interval-handles-mounted.test.js
+
+Status: source authored only, UNRUN. No browser/runtime/tests launched by this
+agent during the active root census. No native/raycast acceptance claim.
+
+Root review refinement: mounted lifetime now starts/ends in layout setup/cleanup,
+not passive listener cleanup. Passive setup cannot revive an unmounted owner;
+retained global callbacks also check the layout lifetime. Capture is released by
+layout cleanup, listeners removed by passive cleanup. The mounted test now uses
+an actual child layout-unmount probe before child passive cleanup: retained down
+must not reacquire capture, and the held rejection is triggered there. Existing
+current failure and post-rejection assertions remain. Still UNRUN.
