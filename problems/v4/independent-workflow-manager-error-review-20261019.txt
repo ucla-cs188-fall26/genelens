@@ -1,0 +1,83 @@
+Independent workflow/intuition review — 2026-10-19, SOURCE ONLY
+
+Authority read: specs/v4/biolens-automation-and-layout-spec-v4.txt principles,
+LAY04/06/08, AUT02/03/20/23/24 and AC38; acceptance-matrix-current.txt top and
+cross-cutting gates. Root/ancestor AGENTS.md absent in checked workspace parents.
+No tests/build/browser/server/network/data reads/commits/capture writes by author.
+Existing frozen browser outcomes remain historical, not current-source proof.
+
+CONFIRMED SOURCE FINDING, MEDIUM: manager transient errors cross owner boundary
+-------------------------------------------------------------------------
+Before repair AnnotationManager.jsx:43 called
+ Promise.resolve(onAction(type,payload)).catch(onError)
+for Delete/Resolve/Hide/Reanchor/Restore/Color. App.jsx:1141 forwards global fail
+through AnnotationManagerDialog. workspace-transport.js:218-231 intentionally
+reconciles retained failure/journal, suppresses stale global UI, then rethrows.
+Repro: issue A Delete, hold request failure, switch to B/account, release failure.
+Manager's outer catch bypassed transport's owner gate and showed A's
+error over B. This is a transient presentation error, not evidence of a B DNA
+write. Old rejected operation/journal remains authoritative and must not vanish.
+
+Root-approved bounded repair, SOURCE FROZEN / UNRUN
+------------------------------------------------
+src/AnnotationManager.jsx layout-commits opaque actor/workspace/live/readOnly/
+source/context owner; A-B-A cannot reauthorize old handlers. Existing canonical
+App readMotifAnnotationContext is forwarded through Dialog as generic readContext
+with exactly one App prop addition, no new owner/store/transport policy. Per-call
+current scope includes canonical work/actor/generation/exact history/modal intent/
+source/capability, including same-turn ref retirement before React cleanup.
+Only current command's rejection reports globally; newer command/query/filter
+intent prevents stale transient errors. Stale retained commands cannot issue to
+a newly current workspace. Current errors remain actionable. No action payload,
+ID, durable journal/reconciliation or retries changed; no server cancellation.
+This guards only the manager's redundant outer delivery. Canonical transport may
+still deliberately report a current-owner durable failure during replay/source
+presentation changes; that journal/error policy is unchanged, not claimed fixed
+or suppressed by the mounted callback-isolation tests.
+
+Child audit: AnchoredNoteEditor already guards mounted/key/input generation/
+presentation before global error, while retaining failed local text; interval
+fields guard mounted identity/presentation/pending. Their onError now additionally
+passes parent canonical scope guard, not manager's per-command serial (which
+would incorrectly suppress unrelated still-current child errors). Child save
+callbacks, recovery, baseline, ACK and local draft logic are unchanged.
+
+NEW tests/annotation-manager-error-ownership.test.js five mounted cases:
+ current errors/new command/query supersession; held workspace/account ABA;
+ canonical same-turn replay/source/navigation/modal/role retirement; child error
+ forwarding/current raw rejection preserved; unmount retained handlers inert.
+Real manager hooks and JSX handlers execute; child editor internals are isolated
+and separately covered by their existing suites. No native DOM/hit/caret claim.
+Existing annotation-manager-filter-focus-mounted/permission tests only gain
+faithful useLayoutEffect/useMemo hook imports needed by actual extracted body;
+all original assertions remain. New cases finite10s harness deadlock bounds.
+
+Root suggested focus, NOT run by author:
+node --test tests/annotation-manager-error-ownership.test.js tests/annotation-manager-filter-focus-mounted.test.js tests/annotation-manager-permission.test.js tests/annotation-note-draft-mounted.test.js tests/annotation-endpoint-draft-mounted.test.js
+Verify existing note test filename in discovery if changed; no skips intended.
+
+Other bounded review observations, NOT new unproved bug claims
+------------------------------------------------------------
+GenomeSearch suggestions expose source+chromosome+interval; receive-only path
+does not itself navigate. Existing navigation source ownership/pending gates
+remain essential; no provider/native result was exercised here.
+Current adaptive tutorial has explicit pretrained goal and Tools > Inverse
+design lab > Pretrained model playground path, explains no training prerequisite,
+server/weight/runtime limits and no generation from tutorial setup. Therefore
+the earlier missing pretrained tutorial discoverability is not re-reported.
+TrainingPanel still separates deliberate pretrained run and Train a model. This
+source check does not prove first-model loading, hardware or actual LLM quality.
+Motif batching/metadata toolbar independent review found no additional causal
+blocker; source guards do not substitute for pending native UI/recovery tests.
+Broader physical interaction/AT/IME/hardware/performance/participant/scientific
+gates remain OPEN. No meaningless spec version bump or whole-app rewrite added.
+
+Exact owned files: AnnotationManager.jsx; AnnotationManagerDialog.jsx; App.jsx
+one reader prop only; new error-ownership test; two existing test import lines;
+this checkpoint. Concurrent browser-layout CSS variable App hunk belongs to
+refactor agent and was neither edited nor reverted by this author.
+
+Root reviewed complete production diffs, all five new mounted test sources,
+both existing harness import-only diffs and this checkpoint. Source ownership
+and preserved durable-error boundary are coherent; no concrete source blocker
+found. This remains UNRUN, not a native/transport/end-to-end acceptance claim.

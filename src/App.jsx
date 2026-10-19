@@ -799,7 +799,7 @@ export default function App() {
             onFocus={focusAnalysisResult} onApplyProposal={applySequenceProposal} onCreateProposal={openSequenceProposal} onAnnotate={annotate}
             annotationUserId={user.id} readAnnotationContext={readMotifAnnotationContext} readAnnotationEvidence={readSketchSubmissionEvidence} onOpenAnnotationRecovery={openSketchRecovery}
             onShowGuides={showGuides}/>
-            <div className="browser-layout">
+            <div className="browser-layout" style={{'--sequence-dock-height':`${Number.isFinite(shownView.dockHeight||28)&&(shownView.dockHeight||28)>0?Math.min(50,shownView.dockHeight||28):50}%`}}>
               <div className="browser-main">
                 <section className="browser-card">
                   <WorkspaceViewportToolbar shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
@@ -1138,7 +1138,7 @@ export default function App() {
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
       {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
-      {modal === "annotations" && <AnnotationManagerDialog onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
+      {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
         setSelected({...markAnnotationInspection(a,work.id),start,end,kind:"Annotation"});setPropertiesOpen(true);
         if(!reference){const target=resolveAnnotationInspection(markAnnotationInspection(a,work.id),{workspaceId:work.id,documentState:inspectionDocument});if(target?.status==='active'&&(target.boundary||target.fragments.length===1))setRange(target.boundary?{start:target.start,end:target.end}:target.fragments[0]);}

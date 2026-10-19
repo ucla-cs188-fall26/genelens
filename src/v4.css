@@ -81,7 +81,39 @@
 .chromosome-metadata-badge { max-width:150px; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
 .chromosome-metadata-full-message { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .chromosome-metadata-details { white-space:pre-wrap; overflow-wrap:anywhere; max-height:45dvh; overflow:auto; }
+
+/* Exact tools and the conventional dock share one viewport geometry. Reserve
+   the visible dock's actual height, not a higher z-index over its close button. */
+.studio-app.spec2-app .browser-layout { --sequence-dock-bottom:37px; --exact-tools-top:140px; --sequence-dock-reserved-height:var(--sequence-dock-height,28%); }
+.studio-app.spec2-app .browser-card:has(> .studio-bottom-dock:not([hidden])) > .exact-tools {
+ box-sizing:border-box; top:var(--exact-tools-top); bottom:calc(var(--sequence-dock-reserved-height) + var(--sequence-dock-bottom) + 12px);
+ height:auto; max-height:none; overflow:auto; min-height:0;
+}
+@media(max-width:1100px) {
+ .studio-app.spec2-app .browser-layout { --exact-tools-top:100px; }
+ .studio-app.spec2-app.has-properties:has(.exact-tools):has(.browser-card > .studio-bottom-dock:not([hidden])) .browser-layout {
+  --above-dock-midpoint:calc((100% - var(--sequence-dock-reserved-height) - var(--sequence-dock-bottom,37px) - 12px + var(--exact-tools-top,100px)) / 2);
+ }
+ .studio-app.spec2-app.has-properties .browser-card:has(> .studio-bottom-dock:not([hidden])) > .exact-tools {
+  bottom:calc(100% - var(--above-dock-midpoint) + 8px);
+ }
+ .studio-app.spec2-app.has-properties:has(.exact-tools):has(.browser-card > .studio-bottom-dock:not([hidden])) .browser-layout > .inspector.open {
+  top:calc(var(--above-dock-midpoint) + 8px); bottom:calc(var(--sequence-dock-reserved-height) + var(--sequence-dock-bottom,37px) + 12px);
+  height:auto; max-height:none; overflow:auto; min-height:0;
+ }
+}
+@media(max-width:1100px) and (max-height:760px) {
+ /* Two 64px scrollports (44px control +20px focus room), a 16px divider
+    and12px dock separation:160px. Desired dock height stays persisted. */
+ .studio-app.spec2-app.has-properties:has(.exact-tools):has(.browser-card > .studio-bottom-dock:not([hidden])) .browser-layout {
+  --sequence-dock-reserved-height:min(var(--sequence-dock-height,28%),max(64px,calc(100% - var(--exact-tools-top) - var(--sequence-dock-bottom) - 160px)));
+ }
+ .studio-app.spec2-app.has-properties:has(.exact-tools) .browser-card > .studio-bottom-dock:not([hidden]) {
+  max-height:var(--sequence-dock-reserved-height)!important;
+ }
+}
 @media(max-width:760px) {
+ .studio-app.spec2-app .browser-layout { --sequence-dock-bottom:102px; --exact-tools-top:110px; }
  .studio-app.spec2-app .chromosome-metadata-status button { min-height:28px; flex-shrink:0; }
  .chromosome-metadata-badge { max-width:80px; }
 }

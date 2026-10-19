@@ -1,0 +1,45 @@
+Exact tools/dock coexistence — SOURCE ONLY, UNRUN
+
+Original c275 partition16 terminal20PASS2FAIL: both inline original-operation
+native cases fail FIRST Close sequence dock atline10:74, not reopening Toggle.
+Studio trace zcoc@1881, Immersive xout@156 independently inspected: exact-tools
+fieldset intercepts dock-close center repeatedly. Screenshot right tool overlays
+dock header. Original ACK/duplicate/newlabel assertions passed before close;
+resume/reload/newannotation assertions remain UNREACHED. Evidence untouched.
+
+Bounded layout repair: existing browser-layout common ancestor gets one desired
+dock-height reservation scalar. Finite positive heights cap50 like actual dock;
+zero/NaN use original||28 fallback; negative/infinite invalid CSSheight auto cases
+reserve conservative50 without changing persisted/rendered desired expression.
+Existing visible dock :has guard; hidden dock has no reservation. Exact tools
+stay mounted/scrollable above actual dock plus12px gap, originalz untouched.
+Dock bottom37px desktop/102px mobile from original CSS, exacttool top140/100/110.
+At narrow inspector+tools+dock, above-dock region splits into two scrollports.
+Midpoint subtracts12px dockgap BEFORE averaging; when available reservation is
+160px, both panes receive66px after16px divider, not the former72/60 imbalance.
+At short+narrow allthree, rendered dock max-height shares SAME lower reservation:
+leave two64px scrollports (44px control+20px focus),16px divider,12px dockgap,
+4px conservative slack=160px. Desired20..50 height persists unchanged. Scoped
+max-height override affects rendered cap only, not DOM/key/input/recovery owners.
+Very small containers below total chrome+three64px regions remain geometric
+limits; no claim of arbitrary tiny viewport usability or full native acceptance.
+
+Owned v4.css composition; one App browser-layout style scalar coordinated with
+other App owners; tests/exact-tools-dock-layout.test.js3 authored cases, including
+arithmetic evaluated from actual CSS midpoint at three container geometries;
+e2e/v4-exact-tools-dock-coexistence.spec.js8 cases bothlayouts at1440x900,
+760x900,760x640,390x640 with desired20/50 dock. Unforced center hit-tests actual
+tools/inspector/close controls, rectangle nonoverlap, retained label and actual
+close/reopen, no annotation submission. Existing failing original spec unchanged.
+
+Root-serialized proposed checks, UNRUN:
+node --test tests/exact-tools-dock-layout.test.js tests/exact-tools-inspector-layout.test.js
+Native original inline-preparation spec plus new coexistence spec; then full
+Node/build and bothlayout native verification. No runtime/commit by author.
+
+Root reviewed combined App scalar/manager prop, CSS, native eight-case source,
+source geometry checks and original fixture. Root found initial midpoint omitted
+the12px dock gap before averaging, producing72/60 rather than two>=64px ports;
+author corrected it and added arithmetic source regression (three authored Node
+cases total). Final source inspected. No tests/native/build run yet; no original
+failed assertion/deadline modified. Extreme tiny-container limits remain open.

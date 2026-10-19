@@ -9,7 +9,7 @@ import {transform} from 'esbuild';
 const require=createRequire(import.meta.url),file=new URL('../src/AnnotationManager.jsx',import.meta.url);
 const source=await readFile(file,'utf8');
 const body=source.slice(source.indexOf('export function AnnotationManager(')).replace('return <section className="annotation-manager"','capture(<section className="annotation-manager"').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
-const {code}=await transform(`import React,{useEffect,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields='interval-fields';const AnchoredNoteEditor='note-editor';${body}`,{loader:'jsx',format:'esm'});
+const {code}=await transform(`import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields='interval-fields';const AnchoredNoteEditor='note-editor';${body}`,{loader:'jsx',format:'esm'});
 const production=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 // Mount the actual manager hooks/row handlers. Child editor semantics are tested
 // separately; this does not claim native DOM focus/caret or autosave evidence.
