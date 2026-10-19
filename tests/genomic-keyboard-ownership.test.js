@@ -7,7 +7,7 @@ import {keyboardControlOwnsEvent,keyboardTextOwnsEvent,KEYBOARD_CONTROL_SELECTOR
 // branches intact. These are event-body regressions, NOT mounted React/real DOM
 // tests: closest() is mocked. Selector matching awaits the authored browser case.
 const scene=(await readFile(new URL('../src/SceneInteraction.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
-const app=(await readFile(new URL('../src/App.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
+const app=(await readFile(new URL('../src/use-workspace-keyboard.js',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
 function bodyBetween(source,start,end){const at=source.indexOf(start);assert.ok(at>=0,start);const stop=source.indexOf(end,at);assert.ok(stop>at,end);return source.slice(at+start.length,stop);}
 const sceneBody=bodyBetween(scene,'    const key=event=>{','    };\n    canvas.addEventListener');
 const appBody=bodyBetween(app,'    const shortcuts = event => {','    };\n    window.addEventListener("pointerdown", closePopups)');

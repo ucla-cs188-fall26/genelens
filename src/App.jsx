@@ -17,6 +17,9 @@ import {createWorkspaceTransport} from './workspace-transport.js';
 import {createWorkspaceNavigation} from './workspace-navigation.js';
 import {createWorkspaceViewCommands} from './workspace-view-commands.js';
 import {useReferenceViewport} from './use-reference-viewport.js';
+import {useWorkspacePlayback} from './use-workspace-playback.js';
+import {useViewportWheel} from './use-viewport-wheel.js';
+import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -68,7 +71,6 @@ import {
   initialState,
   replay,
   applyAction,
-  gestureView,
   BASE_COLORS,
   complement,
   reverseComplement,
@@ -101,7 +103,6 @@ import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
 import WorkspaceViewFooter from './WorkspaceViewFooter.jsx';
 import './tutorial.css';
-import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
@@ -616,65 +617,8 @@ export default function App() {
     };
   }, [work?.id, user?.id]);
   useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail});
-  useEffect(() => setReplayView(null), [historyIndex]);
-  useEffect(() => {
-    if (!playing || !work) return;
-    const index = historyIndex ?? 0;
-    if (index >= work.events.length) {
-      setPlaying(false);
-      return;
-    }
-    const delay =
-      index === 0
-        ? 0
-        : Math.max(
-            1,
-            (work.events[index].time - work.events[index - 1].time) / speed,
-          );
-    const nextEvent = work.events[index];
-    const samples = nextEvent.type === "view" ? nextEvent.payload.samples : null;
-    const gestureDuration = samples?.length ? samples.at(-1).time - samples[0].time : 0;
-    const visibleDuration = Math.min(gestureDuration / speed, delay);
-    const started = performance.now();
-    const resumedElapsed = replayClock.current.index === index ? replayClock.current.elapsed / speed : 0;
-    replayClock.current = { index, elapsed: resumedElapsed * speed };
-    let frame;
-    if (samples?.length) {
-      const animate = () => {
-        const elapsed = performance.now() - started + resumedElapsed;
-        if (elapsed >= delay - visibleDuration)
-          setReplayView(gestureView(samples,
-            visibleDuration > 0 ? Math.min(1,(elapsed - delay + visibleDuration)/visibleDuration)*gestureDuration : gestureDuration,
-            state.view));
-        if (elapsed < delay) frame = requestAnimationFrame(animate);
-      };
-      frame = requestAnimationFrame(animate);
-    }
-    playTimer.current = setTimeout(() => {
-      setReplayView(null);
-      setHistoryIndex(index + 1);
-    }, Math.max(0, delay - resumedElapsed));
-    return () => {
-      replayClock.current = { index, elapsed: Math.min(delay, performance.now() - started + resumedElapsed) * speed };
-      clearTimeout(playTimer.current); cancelAnimationFrame(frame);
-    };
-  }, [playing, historyIndex, speed, work?.events.length]);
-  useEffect(() => () => { clearTimeout(viewTimer.current); cancelAnimationFrame(viewFrame.current); }, []);
-  zoomHandler.current = (factor,anchor) => zoom(factor,anchor);
-  useEffect(() => {
-    const element = sceneElement.current;
-    if (!element) return;
-    const wheel = event => {
-      event.preventDefault();
-      event.stopPropagation();
-      // The atlas wheel pick already opened the chromosome under the pointer.
-      if (event.biolensChromosomeZoom) return;
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1);
-      zoomHandler.current(Math.exp(Math.max(-250, Math.min(250, delta)) * 0.0018),event.biolensZoomCoordinate);
-    };
-    element.addEventListener("wheel", wheel, { passive: false });
-    return () => element.removeEventListener("wheel", wheel);
-  }, [work?.id]);
+  useWorkspacePlayback({playing,work,historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
+  useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame});
   const sourceData = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
   const transcriptSource = automaticResult?.source;
   const compatibleTranscript = work && !draftPending && historyIndex === null && automaticResult?.owner === work.id && transcriptSource?.domain === 'project' && transcriptSource.sequence === work.state.sequence && transcriptSource.revision === (work.state.sequenceRevision?.id || 'initial') && transcriptSource.start === work.state.start && transcriptSource.genome === work.state.genome && transcriptSource.chrom === work.state.chrom ? automaticResult.transcript : null;
@@ -1218,42 +1162,7 @@ export default function App() {
     if (historyIndex === null || id !== "history")
       action("view", { panel: id }, true).catch(() => {});
   }
-  useEffect(() => {
-    const closePopups = event => {
-      if (!event.target.closest(".viewport-context-menu")) setContextMenu(null);
-      document.querySelectorAll(".studio-menu[open]").forEach(menu => {
-        if (!menu.contains(event.target)) menu.open = false;
-      });
-    };
-    const shortcuts = event => {
-      if(runSnapshotInspection?.workspaceId===work?.id)return;
-      if(event.isComposing||event.keyCode===229||event.defaultPrevented)return;
-      // Shared modal owns keyboard interaction, even if focus was still on the
-      // background during its opening commit. Native text undo remains native.
-      if(modal){if(event.key==='Escape'){event.preventDefault();setModal(null);}return;}
-      if(!work||authIdentity.current.phase!=='verified')return;
-      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
-      if (event.key === "Escape") {
-        setAutomationOpen(false);
-        setContextMenu(null); setMenuOpen(false); setPropertiesOpen(false); setModal(null); setAdvancedEditing(false);
-        setLensOpen(false); setInteractionMode("orbit"); setNoteEditor(null);
-        document.querySelectorAll(".studio-menu[open]").forEach(menu => { menu.open = false; });
-        if (toolOpen) activatePanel("explore");
-        return;
-      }
-      if (keyboardTextOwnsEvent(event.target)) return;
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && historyIndex === null && !readOnlyProject) { event.preventDefault(); undo(event.shiftKey); return; }
-      if (keyboardControlOwnsEvent(event.target)) return;
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === "F3") { event.preventDefault(); document.querySelector('[aria-label="Search genome"]')?.focus(); }
-      if (event.key.toLowerCase() === "n") { event.preventDefault(); setPropertiesOpen(open => !open); }
-      if (event.key === "Home" && historyIndex === null) { event.preventDefault(); frameOpenedDNA(); }
-      if (event.key.toLowerCase() === "f" && historyIndex === null) { event.preventDefault(); updateView({ center: state.start + (range.start + range.end) / 2, span: Math.max(36, (range.end - range.start) * 1.4), sceneLevel: "sequence" }); }
-    };
-    window.addEventListener("pointerdown", closePopups);
-    window.addEventListener("keydown", shortcuts);
-    return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
-  }, [toolOpen, historyIndex, work?.id, user?.id, readOnlyProject, state.genome, state.chrom, state.browsingReference, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal]);
+  useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,updateView});
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
     return visibleHistoryDiff({work,sequence:historyTarget.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
@@ -1546,7 +1455,17 @@ export default function App() {
                           onSelect={sceneSelectFeature}
                           onHover={setHover}
                           peers={shownPeers}
-                          onChromosome={async c => { try { await navigate({ chrom: c.name, start: 0, end: c.size }); } catch(error) { fail(error.message); } }}
+                          onChromosome={async c => {
+                            if(state.genome==='custom'){
+                              if(workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id||historyIndex!==committedDraftAcceptance.current?.historyIndex)return;
+                              const working=historyIndex===null?workRef.current.state:inspectionDocument;
+                              if(working?.genome!=='custom'||c.name!==working.chrom)return;
+                              const patch={center:working.start+working.sequence.length/2,span:Math.max(72,working.sequence.length),sceneLevel:working.sequence.length>=5e6?'chromosome':'sequence',geneView:false,camera:null};
+                              if(historyIndex!==null)setReplayView(previous=>({...working.view,...previous,...patch}));else frameWorkingDNA(patch);
+                              return;
+                            }
+                            try { await navigate({ chrom: c.name, start: 0, end: c.size }); } catch(error) { fail(error.message); }
+                          }}
                         />
                       </Suspense>
                     </SceneBoundary>

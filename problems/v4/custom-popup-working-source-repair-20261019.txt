@@ -1,0 +1,17 @@
+Custom popup and working-source inspection repair — 2026-10-19
+
+SOURCE ONLY. No tests, build, browser, network, or runtime jobs executed by this agent. The active archived census predates this change and cannot verify it.
+
+Confirmed source defect: renderer normalized custom rods to actual working contig/length, while GenomeScene no-world-anchor popup placement independently used stale reference-shaped metadata. Annotation-manager focus and resumed selection could therefore place the card at the wrong rod or center. Custom atlas hover/selection also reported 0..length, and App onChromosome unconditionally navigated that interval as reference DNA.
+
+Repair:
+- shared/scene-chromosome-layout.js provides one displayed layout for renderer and popup projection. Custom absolute selected coordinates subtract source origin before local projection. Reference ordering/placement remains unchanged.
+- SceneChromosomeRenderers and GenomeScene share that geometry. Atlas and chromosome-overview hover report actual absolute working extent and explicit working/project rather than reference wording.
+- App onChromosome custom branch uses canonical live working state through frameWorkingDNA or raw historical state through setReplayView. Workspace/actor/live-history guards precede it. It does not issue reference navigation. Reference branch remains unchanged.
+- Review refinement: the history guard compares the exact committed history index, not merely live/replay parity. An old replay-revision callback cannot replace a newer replay view; the actual callback fixture retains an existing view and asserts no frame/replay/browse invocation for that same-phase stale revision.
+
+Authored regression delta: five Node cases, zero native cases. Four new tests/custom-chromosome-layout.test.js cases cover shared layout, projection, actual manager selection/resumed GenomeScene effect, and actual App custom live/replay/reference callback. One added scene-chromosome-boundary.test.js case invokes production atlas/overview hover, ordinary selection, and Ctrl opening. Existing assertions retained. These cases are UNRUN; helper/callback execution is authored coverage, not native DOM/camera proof.
+
+Files: shared/scene-chromosome-layout.js; src/SceneChromosomeRenderers.jsx; src/GenomeScene.jsx; App.jsx onChromosome hunk only; tests/custom-chromosome-layout.test.js; tests/scene-chromosome-boundary.test.js; this report.
+
+Separate known issues NOT repaired here: generic updateView/pinch custom nonzero-origin bounds still use reference-shaped metadata; custom metadata effect can retain name sequence/old length across same-assembly workspace changes. Shared geometry bypasses that metadata only for rods and popup placement. No general camera/dropdown correctness claim, no change to project DNA, annotations, source identity, reference validation, or provider data.

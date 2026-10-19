@@ -17,6 +17,7 @@ import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
 import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
+import {broadSceneFeaturePosition} from '../shared/scene-chromosome-layout.js';
 import { localXAtCoordinate } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 import {createDemandFrameSampler} from '../shared/demand-frame-sampler.js';
@@ -102,17 +103,7 @@ export default function GenomeScene(props) {
   const delayedHover=useCallback(feature=>{clearTimeout(hoverTimer.current);if(!feature)props.onHover?.(null);else hoverTimer.current=setTimeout(()=>{if(automaticGateCurrent(feature[AUTOMATIC_PRESENTATION_GATE]))props.onHover?.(feature);},300);},[props.onHover]);
   useLayoutEffect(()=>()=>clearTimeout(hoverTimer.current),[]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
-  const broadFeaturePosition=feature=>{
-    const chrom=feature.chrom||feature.anchor?.contig||props.state.chrom;
-    if(level==="genome"){
-      const primary=props.chromosomes.filter(item=>!item.name.includes("_"));
-      const cs=[...(primary.length?primary:props.chromosomes)].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,32);
-      const index=cs.findIndex(item=>item.name===chrom);
-      if(index>=0)return [((index%8)-3.5)*2.8,((Math.ceil(cs.length/8)-1)/2-Math.floor(index/8))*4.5,0];
-    }
-    const size=props.chromosomes.find(item=>item.name===chrom)?.size;
-    return [size?((feature.start+feature.end)/2/size)*22-11:0,0,.5];
-  };
+  const broadFeaturePosition=feature=>broadSceneFeaturePosition(feature,props.state,props.chromosomes,level);
   useLayoutEffect(()=>{setRecord(null);setCandidates(previous=>previous.length?[]:previous);},[props.state.genome,props.state.chrom,props.state.start]);
   useLayoutEffect(()=>{setComparisons(props.view.pinnedCards||[]);},[props.view.pinnedCards]);
   useLayoutEffect(()=>{

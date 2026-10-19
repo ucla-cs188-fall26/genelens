@@ -1,0 +1,30 @@
+Stage4 N4 playback + native wheel lifecycle — SOURCE ONLY checkpoint
+
+New use-workspace-playback.js owns original replay reset then playback effect,
+same dependency arrays and App playTimer/replayClock. New use-viewport-wheel.js
+owns original unmount-only live view timer/RAF cleanup, exact render-time
+zoomHandler assignment, then wheel effect with equivalent workspaceId scalar.
+App calls both sequentially at original block position after viewport and before
+sourceData/committed-draft layouts. No extra hooks/state/current delegates,
+fresh callback dependencies or lifecycle/resource movement across neighbors.
+
+Playback elapsed/speed/gesture interpolation and timer/frame cleanup unchanged.
+Wheel passivefalse/normalization/atlas handled marker/explicit anchor and old
+element listener identity preserved; latest zoom still published during render,
+not effect. Original missing-element and work-id-only dependency behavior retained.
+
+New workspace-navigation-lifecycles.test.js SEVEN authored mounted real-hook cases:
+elapsed/speed interpolation; original callback/workspace capture; pause/end/first
+event; wheel normalization/current zoom; dependency/cleanup ref ownership;
+missing host; App exact effect/render order. Existing N1/N2/N3 source guards now
+read actual wheel/playback boundary, original assertions retained.
+No tests/build/runtime/network/commits executed; frozen census untouched.
+
+Suggested root focused verification when exclusive lane permits:
+node --test tests/workspace-navigation-lifecycles.test.js tests/workspace-view-commands.test.js tests/workspace-navigation-factory.test.js tests/reference-viewport-hook.test.js
+Then current full Node/build and fresh frozen playback/wheel/gesture/draft
+native browser gates plus audit. Older baseline does not verify this batch.
+
+N5 keyboard/popup lifecycle remains. Full Stage3 dock/lens, Stage4 auth/creator/
+scientific/draft owners, Stage5 assembly review, Stage6 server ownership and
+Stage7 migration/compatibility/full acceptance remain open; no completion claim.

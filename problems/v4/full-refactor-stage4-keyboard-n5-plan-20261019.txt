@@ -1,0 +1,84 @@
+Stage4 N5 global keyboard/popup lifecycle — SOURCE ONLY proposal; production HOLD
+
+Move exactly the current single effect containing closePopups and shortcuts to
+useWorkspaceKeyboard. Call at SAME position after activatePanel and before
+historyTarget useMemo, not adjacent to the earlier wheel hook. No function or
+hook order changes across draft layout effects or document submission hooks.
+
+Explicit controlled API:
+{toolOpen,historyIndex,work,user,readOnlyProject,state,range,
+ runSnapshotInspection,modal,authIdentity,
+ setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,
+ setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,
+ activatePanel,undo,frameOpenedDNA,updateView}
+
+Import existing keyboardControlOwnsEvent/keyboardTextOwnsEvent from canonical
+shared keyboard-ownership module. No shortcut registry, local state/ref, new
+context, useCallback, latest-delegate wrapper, or separate event listener owner.
+Keep exact single useEffect dependency array (including order):
+[toolOpen, historyIndex, work?.id, user?.id, readOnlyProject, state.genome,
+ state.chrom, state.browsingReference, state.start, state.sequence.length,
+ range.start, range.end,runSnapshotInspection,modal]
+
+Capture semantics: work/user/state/range/modal/run inspection and callback
+closures captured only at original dependency-changing render. authIdentity is
+same LIVE ref, read on event. Do not add fresh callbacks/auth phase to dependency
+array or convert all reads to newest render. Original stable controlled setters
+(especially setModal and selection-intent interaction setter) must pass unchanged.
+
+Initialization/hoisting: activatePanel remains original App function declaration
+immediately above hook, with synchronous pending document-submission session
+consumption and command ordering. undo remains original hoisted function above.
+frameOpenedDNA comes from early N1 factory, updateView from N2 after readOnly;
+all are already initialized before N5 call. No deferred getter needed. Ref and
+state declarations remain original position. Passing existing callbacks does not
+authorize moving their body/controller ownership into this lifecycle hook.
+
+Exact keyboard priority/behavior to preserve
+
+1 active run source snapshot disables all shortcuts (original optional-ID check).
+2 composing/isComposing,229 and defaultPrevented return without side effects.
+3 modal consumes ALL global shortcuts even when opening focus is background;
+  only Escape preventDefault+canonical modal close; native text undo untouched.
+4 no work or authIdentity.current.phase not verified blocks remaining actions.
+5 Ctrl/Meta+K opens commands BEFORE text/control ownership test, as original.
+6 Escape closes automation/context/menu/properties/modal/advanced/lens/note,
+  sets controlled orbit, closes native details .open, optionally activate explore.
+7 keyboardTextOwnsEvent protects native typing/selection/undo on inputs/contentedit.
+8 Ctrl/Meta+Z only live editable; calls undo(shiftKey); then control ownership.
+9 keyboardControlOwnsEvent protects ordinary controls/tutorial/ExactTools; generic
+  modifiers return; F3 focuses search; N toggles properties functionally; Home
+  live frame; F live exact range focal view math.
+No precedence swaps or generic shortcut remapping during mechanical extraction.
+
+Popup behavior stays same pointerdown effect closure: context menu stays open if
+target.closest viewport-context-menu; every open native studio-menu outside target
+sets .open=false, inside stays open. Original target assumptions/error behavior
+are not silently hardened. Single pointerdown and keydown listeners registered
+on window in original order, removed with exact same function identity in cleanup.
+
+Regression authoring after root approval
+
+Mounted actual production hook with controlled fake window/document event leaves,
+real canonical keyboard ownership helpers. Assert listener ownership/cleanup and
+dependency-equivalent callback rerender does not replace captured callbacks;
+each relevant scalar/modal/inspection change rebinds once. Verify LIVE auth-ref
+change blocks already installed shortcut without rerender. Test run snapshot,
+IME229/isComposing/defaultprevented, modal background focus, text native undo,
+control ownership, Cmd/CtrlK precedence, undo/redo live+readonly/replay gates,
+Escape exact close order/native details, F3/N/Home/F exact callbacks/math and
+pointerdown native popup containment. No actual browser/hardware claims.
+
+Migrate genomic-keyboard-ownership.test.js actual App-handler body source read
+to actual new hook, preserving every existing assertion and SceneInteraction
+parity coverage. Document-creation actual activatePanel source harness currently
+ends at next useEffect; change boundary to historyTarget (same original body,
+no assertions dropped). Inspect any new source guards for actual ownership.
+Root runs focused keyboard/modal/document/selection cases, then current full
+Node/build and frozen keyboard/focus/native-control/dirty-draft browser plus audit.
+
+N1-N5 source extraction is NOT full completion. Stage3 dock/lens; Stage4
+auth/creator/scientific/draft owner work; Stage5 assembly/lifecycle review; Stage6
+remaining workspace/events/conflicts/imports/middleware/WebSocket/lifecycle;
+Stage7 consumer migration/compatibility/docs/current integrated acceptance remain.
+No production edits/tests/build/runtime/network/commits performed for this plan.

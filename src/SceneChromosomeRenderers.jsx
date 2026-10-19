@@ -9,6 +9,7 @@ import {geneColor} from './scene-gene-color.js';
 import {broadHighlightContext,broadHighlightMarks} from '../shared/broad-highlight.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
+import {sceneChromosomeLayout} from '../shared/scene-chromosome-layout.js';
 
 function ReferenceHighlightMarks({state,chrom,size,length,vertical=false,position=[0,0,.85],onSelect,onFocusRecord,workspaceId}) {
   const records=broadHighlightMarks(state,chrom,size);
@@ -58,12 +59,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
     onHover(null);
     onChromosome(chromosome);
   };
-  const candidates=state.genome==='custom'?(state.sequence.length?[{name:state.chrom,size:state.sequence.length}]:[]):chromosomes;
-  const primary=candidates.filter(chromosome=>!chromosome.name.includes("_"));
-  const available=primary.length?primary:candidates;
-  const cs = [...available].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0, 32),
-    maximum = Math.max(...cs.map((c) => c.size), 1);
-  const columns=8, rows=Math.ceil(cs.length/columns);
+  const {candidates,primary,displayed:cs,maximum,rows}=sceneChromosomeLayout(state,chromosomes),columns=8;
   const atlasGenes=useAtlasGenes(state.genome,cs);
   return (
     <group>
@@ -73,7 +69,8 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
           height = (3 * c.size) / maximum,
           radius = Math.min(.24,height/2),
           selected = c.name === state.chrom;
-        const choose=event=>{event.stopPropagation();onHover(null);if(event.ctrlKey)onChromosome(c);else onSelect?.({kind:"Chromosome",name:c.name,genome:state.genome,chrom:c.name,start:0,end:c.size},{world:event.point?.toArray()||[x,y-2.05,0]});};
+        const origin=state.genome==='custom'?state.start:0;
+        const choose=event=>{event.stopPropagation();onHover(null);if(event.ctrlKey)onChromosome(c);else onSelect?.({kind:"Chromosome",name:c.name,genome:state.genome,chrom:c.name,start:origin,end:origin+c.size,...(state.genome==='custom'?{description:'Working construct · local project extent, not a reference chromosome'}:{})},{world:event.point?.toArray()||[x,y-2.05,0]});};
         return (
           <group
             key={c.name}
@@ -83,9 +80,9 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
               onHover({
                 kind: "Chromosome",
                 name: c.name,
-                description: `${c.size.toLocaleString()} base pairs · ${state.genome}. One reference chromosome; length-scaled schematic, not a homologous pair or measured folding.`,
-                start: 0,
-                end: c.size,
+                description: state.genome==='custom'?`${c.size.toLocaleString()} base pairs · Working construct [${origin}, ${origin+c.size}) · local project extent, not a reference chromosome or measured folding.`:`${c.size.toLocaleString()} base pairs · ${state.genome}. One reference chromosome; length-scaled schematic, not a homologous pair or measured folding.`,
+                start: origin,
+                end: origin+c.size,
               });}}
             onPointerOut={() => onHover(null)}
             onClick={choose}
@@ -162,8 +159,8 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
       const center=(project?state.start:0)+THREE.MathUtils.clamp((local.y+11)/22,0,1)*size;
       if(event.ctrlKey)onNavigate?.(Math.round(center),Math.min(size,100000));
       else onSelect?.({kind:"Chromosome region",name:state.chrom,start:Math.floor(center),end:Math.min((project?state.start:0)+size,Math.floor(center)+1)},{world:event.point.toArray()});
-    }} onPointerOver={() => onHover({ kind: "Chromosome", name: state.chrom, start: 0, end: size,
-      description: `${size.toLocaleString()} base pairs. Schematic coordinate overview, not measured chromosome conformation. Ctrl-click to explore a region.` })}
+    }} onPointerOver={() => onHover({ kind: "Chromosome", name: state.chrom, start: project?state.start:0, end: (project?state.start:0)+size,
+      description: project?`${size.toLocaleString()} base pairs · Working construct [${state.start}, ${state.start+size}) · local project extent, not a reference chromosome or measured folding.`:`${size.toLocaleString()} base pairs. Schematic coordinate overview, not measured chromosome conformation. Ctrl-click to explore a region.` })}
       onPointerOut={() => onHover(null)}>
       <capsuleGeometry args={[.44,21.12,8,20]} />
       <meshStandardMaterial color="#8bbeb3" roughness={.35} metalness={.18} />

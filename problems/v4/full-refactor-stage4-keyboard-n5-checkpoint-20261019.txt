@@ -1,0 +1,32 @@
+Stage4 N5 global keyboard/popup lifecycle — SOURCE ONLY checkpoint
+
+New use-workspace-keyboard.js moves exact single effect to hook called at same
+afteractivatePanel/beforehistoryTarget location. All fourteen dependencies/order,
+render callback capture and live authIdentity ref read unchanged. Canonical
+shared keyboard ownership helpers imported; no shortcut registry/state/ref/
+delegate/memoization, new guards or precedence changes. Original controlled
+modal/selection setters and existing undo/frame/view commands passed unchanged.
+
+All nine shortcut priority phases, native IME229/composition/default ownership,
+modal/background focus, text undo/control ownership, Escape ordered close and
+native details mutation, Ctrl/MetaK, undo/redo, F3/N/Home/F and pointer containment
+unchanged. Listener registration/cleanup identity remains one owner.
+
+New workspace-keyboard-hook.test.js SEVEN authored mounted production-hook cases:
+lifecycle/capture/live auth; snapshot/IME/modal; native controls/palette/undo;
+Escape order; focus/toggle/frame math; popup containment; App exactdeps/order.
+genomic-keyboard-ownership actual handler now read from new module; all original
+assertions/SceneInteraction parity preserved. Document creation activatePanel
+source boundary ends at new hook call (rather than including hook up to planned
+historyTarget), so exact original function executes without invoking React hook;
+all old assertions preserved. No tests/build/runtime/network/commits executed.
+
+Suggested root focused verification once exclusive runtime lane permits:
+node --test tests/workspace-keyboard-hook.test.js tests/genomic-keyboard-ownership.test.js tests/document-creation-owner-handlers.test.js tests/modal-focus-owner.test.js tests/workspace-navigation-lifecycles.test.js
+Then current full Node/build and frozen native keyboard/focus/control/dirty-draft
+browser acceptance plus audit. Older baseline does not verify authored batches.
+
+N1-N5 are NOT full refactor completion. Remaining Stage3 dock/lens presentation,
+Stage4 auth/creator/scientific/draft owners, Stage5 assembly lifecycle review,
+Stage6 server domains/middleware/WebSocket/lifecycle, Stage7 compatibility/
+consumer migration/docs/full integrated and separate scientific/native gates.
