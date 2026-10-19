@@ -194,3 +194,102 @@ New original-operation modal source read found duplicate ACK ambiguity and neste
 claim-by-fullhistory scans; root requested exact-one indexed evidence checks to
 match canonical adapter semantics and keep history scanning once per inventory.
 That successor remains under source-only repair, all its tests UNRUN.
+
+Original partition19:24PASS0FAIL51.0s,TERMINALexit0; first19 total430PASS0FAIL.
+Partition20 launched/live pid39680,24cases9files, same original session27717.
+Source-read updated original-operation inventory now indexes events/journal IDs
+once, skips no-claim history scans, and requires unique matching proof. Tests
+still under authorship/unrun. Final native edge fixture uses real server commit
+then simulated503; root flagged live collaboration can legitimately deliver exact
+ACK and clear preparation before HTTP failure. Fixture must explicitly isolate
+that channel when asserting unconfirmed UI, not call correct reconciliation a
+bug. Author is adjusting controlled socket availability; no collaboration
+acceptance claim follows from that HTTP-only failure fixture.
+
+Original partition20:24PASS0FAIL1.5min,TERMINALexit0; first20 total454PASS0FAIL.
+Partition21 launched pid52952,23cases8files. Same original session27717.
+Root source-read final four edge cases: observed unavailable WebSocket channel,
+browser read acknowledgments withheld, first actual server commit then503,
+later retry IDs checked against original without another server mutation. Scope
+explicitly HTTP lost-outcome reachability, not collaboration/recovery success.
+New modal inventory tests source-read (three at that point), UNRUN. Root found
+parent modal's old raw journal read can still throw before new child renders its
+unavailable-storage warning; assigned fail-closed visible error handling and
+positive-count unreadable-journal regression. No deletion or unknown-claim escape.
+
+Root source-reviewed final original-operation recovery files and all five new
+inventory/callback/subscription cases plus preserved three modal cases and new
+unreadable-journal case. Parent now catches failed proposal inventory reads
+inside subscribed callback, retains metadata child, warns unavailable/absence
+unproven, and hides unusable export control. Source freeze reported; all nine
+focused cases UNRUN. Keeper requested final independent source review of this
+destination and single-scroll note composition. Original browser session27717
+still live; no concurrent runtime verification started.
+
+Same original27717 receipts:
+partition21:23PASS0FAIL1.7min,TERMINALexit0;
+partition22:24PASS0FAIL3.5min,TERMINALexit0;
+partition23:6PASS0FAIL22.5s,TERMINALexit0.
+First23 total507PASS0FAIL. Partition24 launched pid52248,46cases1file.
+Longer partition22 was repeatedly verified live on SAME handle; no restart,
+timeout extension, retry or altered case set. Final integrity/cleanup pending.
+
+Final source reviews: unknown-operation reference now labeled readonly textarea
+for keyboard copying, exact metadata/no autofocus/no mutation handlers asserted.
+Core modal and single-scroll note repairs structurally reviewed by keeper; all
+successor tests remain UNRUN. Keeper continues source-only tutorial/personalization
+review rather than inventing user-pilot/runtime acceptance.
+
+ORIGINAL FULL BROWSER RUN TERMINAL: session27717 exit0, no retries/restarts.
+partition24:46PASS0FAIL2.0min,TERMINALexit0 (tool-parity, not tutorial);
+partition25:19PASS0FAIL49.3s,TERMINALexit0;
+partition26:24PASS0FAIL1.3min,TERMINALexit0;
+partition27:10PASS0FAIL1.1min,TERMINALexit0.
+All27 partitions:606PASS0FAIL,151files, same immutable0ed5121/plan42b50b57.
+Original cleanup remainingPortListeners0/remainingOwned0; ENVIRONMENT RESTORED.
+These native results do NOT cover dirty successor preparation/modal/tutorial/
+motif-count source, minimum hardware, physical input, participants or real AF3.
+
+Root launched read-only exact-metered final trace audit in fresh directory
+D:/BioLens-Verification-Archive/audits/full-0ed5121-v1,
+session50096 live. Same original606/151/sourcepins/plan and unchanged resource
+caps. No integrity verdict yet; no new tests/build running concurrently.
+Root source-reviewed appended annotation tutorial guidance/two new tests and
+motif capped/null count display-only helper/two new tests, all UNRUN. Their
+required focused files were added to successor verification inventory.
+
+Final audit session50096 TERMINALexit0: integrityPASS,functionalPassedtrue,
+cleanupRecordedtrue,launcherPassedtrue,allPartitionsLaunchedtrue,failures0,
+reportErrors0,2175source/17distpinsPASS,606cases/151files/27partitions,
+allTraceCRCsPASS/fullIdentityAndAttemptsPASS. Expanded3429914495B;
+accountedReadBudget7068587330B under unchanged4GiB/8GiB caps. stderr0B.
+audit-exact-metered-v1.json SHA256
+E2C4DD16E5E3E6A3AD763A7BD8FD0280CB4F8271B9738FCCD3FBE5EFBB285267.
+
+SUCCESSOR focus1 actual:128tests,123PASS0FAIL5CANCELLED,exit1,1736.1979ms.
+Preserved D:/BioLens-Verification-Archive/node/preparation-successor-integration1.
+Root/author diagnosed test self-deadlock at explicit Save original stroke:
+async act awaited pending save before fixture could release its held response.
+Test-only void invocation now matches existing submitNumeric dispatch pattern;
+all geometry/source/one-operation assertions and deadlines retained.
+Focus2 fresh directory preparation-successor-integration2:128PASS0FAIL0cancel/
+skip/todo,exit0,683.4027ms. First result retained, not retroactively green.
+Offline technical crosswalk inspector seven cases PASS0FAIL0cancel,exit0,
+100.5963ms, separate technical-crosswalk-inspector-v1 report. Actual metadata
+inspection remains NOT_EXECUTED; fake parser tests are not source-row acceptance.
+Root started serial full npm.cmd test in fresh preparation-successor-full1;
+no build/new browser/scientific job runs concurrently. Full result pending.
+
+SUCCESSOR FULL1 actual TERMINALexit1:2001tests,1986PASS15FAIL0cancel/skip/todo,
+27662.3046ms. Original full.tap.txt/full.stderr.txt retained in
+D:/BioLens-Verification-Archive/node/preparation-successor-full1.
+Observed failures are source-extraction harness dependency/correspondence gaps:
+app-action-permission(10) and transport-replay-error-ownership(2) lack actual
+new private ticket helper bindings; auth-app-handlers(1) partial action now
+requires workRef/helpers; commit-diagnostic(1) extracted production bracket
+requires actual journal-attempt helper; document-creation-owner-handlers(1)
+old slice now includes adjacent prepared-submit construction. Assigned two
+source-only agent migrations using real dependencies/precise function bounds,
+preserving permission/replay/ACK/diagnostic/creation assertions. This diagnosis
+is not a passing rerun or proof no production issue remains. Build/implementation
+commit/successor native acceptance remain pending; no tests run concurrently.

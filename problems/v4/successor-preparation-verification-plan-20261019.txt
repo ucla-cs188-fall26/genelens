@@ -21,8 +21,15 @@ Focused existing/new Node files (discover final modal additions separately):
  tests/workspace-field-notifications.test.js
  tests/tool-field-scope.test.js
  tests/recovery-conflict-dialog-boundary.test.js
+ tests/original-operation-recovery.test.js
  tests/recovery-journal.test.js
  tests/recovery-rejected.test.js
+ tests/adaptive-tutorial.test.js
+ tests/tutorial-actual-control-labels.test.js
+ tests/tutorial-presentation-barrier-mounted.test.js
+ tests/motif-count-disclosure.test.js
+ tests/motif-scanner.test.js
+ tests/automatic-presentation-mounted.test.js
 
 Do not substitute source-authored test counts for actual results. Repair test
 fixture correspondence without weakening production ownership or data-safety
@@ -52,6 +59,9 @@ Required actual behaviors, not merely helper-level green:
    the recorded note; recovery destination lists queued IDs and unknown outcome.
  - Merely opening recovery does not send; explicit Resume/Retry reuses canonical
    existing controls and respects live/role/session/retry capability.
+ - Recovery destination requires unique exact acknowledgment/request evidence,
+   indexes history once, and remains usable if canonical journal reads throw.
+   Unreadable storage is visibly unavailable, never inferred as no pending work.
 
 After successful integrated tests/build, commit explicit reviewed files only.
 Fresh browser plan must pin that successor runtime and compiled assets, include
