@@ -64,8 +64,8 @@ test('React callback ref gate handles late portal-like mount, replacement and re
 test('production delayed hover callback rejects a previously queued automatic feature without clearing another hover',async()=>{
  const source=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8'),line=source.split('\n').find(line=>line.includes('const delayedHover=useCallback('));assert.ok(line);
  const timers=new Map(),calls=[],hoverTimer={current:null};let serial=0;
- const create=new Function('useCallback','clearTimeout','setTimeout','hoverTimer','props','automaticGateCurrent','AUTOMATIC_PRESENTATION_GATE',line+'\nreturn delayedHover;');
- const hover=create(fn=>fn,id=>timers.delete(id),fn=>{timers.set(++serial,fn);return serial;},hoverTimer,{onHover:feature=>calls.push(feature)},automaticGateCurrent,G);
+ const create=new Function('useCallback','clearTimeout','setTimeout','hoverTimer','props','automaticGateCurrent','AUTOMATIC_PRESENTATION_GATE','hoverOwnerRef','hoverOwner',line+'\nreturn delayedHover;');
+ const owner={},hover=create(fn=>fn,id=>timers.delete(id),fn=>{timers.set(++serial,fn);return serial;},hoverTimer,{onHover:feature=>calls.push(feature)},automaticGateCurrent,G,{current:owner},owner);
  const f=fixture(),gate=f.read(f.projection,f.result).tracks[0][G],old={id:'old',[G]:gate};
  hover(old);const queued=timers.get(hoverTimer.current);f.publisher.publish(null,'pending');queued();assert.deepEqual(calls,[]);
  const measured={id:'measured'};hover(measured);timers.get(hoverTimer.current)();assert.deepEqual(calls,[measured]);queued();assert.deepEqual(calls,[measured]);

@@ -1,0 +1,45 @@
+Independent user-workflow hover review/repair — 2026-10-19
+Baseline read:8d123eb Node1760PASS/build checkpoint and current acceptance matrix.
+Source inference/repair only; no runtime/tests/build/browser/server/network/commit.
+Known broad-cross-level and durable adapter unfinished scopes not duplicated.
+
+MEDIUM source defect1: GenomeScene delayedHover schedules ordinary base/gene
+feature300ms later; only unmount cleanup cleared timer. Same mounted workspace,
+actor/locus/source/replay changes reset local feature cards, but did not retire
+queued hover. automaticGateCurrent(undefined) deliberately permits ordinary
+records. App uses stable setHover and current chromosome fallback for tooltip.
+Hover A then switch source inside300ms could publish old feature into new context.
+
+Repair uses existing timer plus ephemeral owner identity derived from canonical
+scene workspace/user/genome/chrom/start/sequenceRevision/isLive props. A synchronous
+render owner ref invalidates old closures even before cancellation; fresh identity
+on key changes defeats ABA return. Layout retirement clears timer/current tooltip.
+Timer equality also rejects old same-owner callbacks after a newer hover or leave.
+Current300ms delay and automatic scientific presentation gates remain unchanged.
+No new biological/workspace store or provider path added.
+
+MEDIUM source defect2: atlas Chromosomes hover record omitted genome/chrom even
+though name was hovered descriptor c.name. SceneTooltip uses feature.chrom then
+current selected chromosome fallback. Hover chr2 while selected chr1 thus gave
+chr2 heading but chr1:1–chr2Length coordinates. Producer now explicitly includes
+actual state.genome and hovered c.name; selected identity and navigation unchanged.
+
+Authored tests UNRUN: tests/scene-hover-ownership.test.js two mounted actual hook
+block cases (fake300ms timers, workspace/user/assembly/chrom/start/revision/live
+changes, ABA, unmount, same-owner supersession/current hover/automatic gate).
+tests/chromosome-hover-identity.test.js one actual producer→tooltip presentation
+case, selectedA/hoveredB. Tooltip hooks substituted only for JSX label evaluation;
+no native popup placement claim. Existing automatic-scene-gate.test.js fixture
+supplies new owner refs while retaining its original gate assertions.
+Total new Node3/native0. No original threshold/assertion removed or relaxed.
+
+Frozen production: src/GenomeScene.jsx hover block only and
+src/SceneChromosomeRenderers.jsx two hover identity fields only.
+Full cross-level gesture, committed read adapters and new native acceptance
+remain open and are not claimed fixed or verified by this source repair.
+
+Root verification after source freeze:
+node --test tests/scene-hover-ownership.test.js
+  tests/chromosome-hover-identity.test.js tests/automatic-scene-gate.test.js
+Actual exit0,9PASS0FAIL0skip/cancel/todo,209.7652ms. This supersedes the
+authored-UNRUN status for these Node cases only; native/browser remains unrun.

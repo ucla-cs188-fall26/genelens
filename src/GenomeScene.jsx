@@ -100,8 +100,12 @@ export default function GenomeScene(props) {
   const cameraGesture=useRef(false), recentering=useRef(false);
   const htmlPortal=useRef();
   const hoverTimer=useRef();
-  const delayedHover=useCallback(feature=>{clearTimeout(hoverTimer.current);if(!feature)props.onHover?.(null);else hoverTimer.current=setTimeout(()=>{if(automaticGateCurrent(feature[AUTOMATIC_PRESENTATION_GATE]))props.onHover?.(feature);},300);},[props.onHover]);
-  useLayoutEffect(()=>()=>clearTimeout(hoverTimer.current),[]);
+  const hoverOwnerRef=useRef(null);
+  const hoverOwnerKey=JSON.stringify([props.workspaceId,props.userId,props.state.genome,props.state.chrom,props.state.start,props.state.sequenceRevision?.id,props.isLive]);
+  if(hoverOwnerRef.current?.key!==hoverOwnerKey)hoverOwnerRef.current={key:hoverOwnerKey};
+  const hoverOwner=hoverOwnerRef.current;
+  const delayedHover=useCallback(feature=>{if(hoverOwnerRef.current!==hoverOwner)return;clearTimeout(hoverTimer.current);hoverTimer.current=null;if(!feature)props.onHover?.(null);else{const timer=setTimeout(()=>{if(hoverOwnerRef.current!==hoverOwner||hoverTimer.current!==timer)return;hoverTimer.current=null;if(automaticGateCurrent(feature[AUTOMATIC_PRESENTATION_GATE]))props.onHover?.(feature);},300);hoverTimer.current=timer;}},[props.onHover,hoverOwner]);
+  useLayoutEffect(()=>{hoverOwnerRef.current=hoverOwner;props.onHover?.(null);return()=>{clearTimeout(hoverTimer.current);hoverTimer.current=null;if(hoverOwnerRef.current===hoverOwner)hoverOwnerRef.current=null;};},[hoverOwner]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
   const broadFeaturePosition=feature=>broadSceneFeaturePosition(feature,props.state,props.chromosomes,level);
   useLayoutEffect(()=>{setRecord(null);setCandidates(previous=>previous.length?[]:previous);},[props.state.genome,props.state.chrom,props.state.start]);

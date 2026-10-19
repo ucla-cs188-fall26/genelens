@@ -83,6 +83,8 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
               onHover({
                 kind: "Chromosome",
                 name: c.name,
+                genome: state.genome,
+                chrom: c.name,
                 description: state.genome==='custom'?`${c.size.toLocaleString()} base pairs · Working construct [${origin}, ${origin+c.size}) · local project extent, not a reference chromosome or measured folding.`:`${c.size.toLocaleString()} base pairs · ${state.genome}. One reference chromosome; length-scaled schematic, not a homologous pair or measured folding.`,
                 start: origin,
                 end: origin+c.size,
