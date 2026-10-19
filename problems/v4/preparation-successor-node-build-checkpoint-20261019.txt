@@ -61,3 +61,35 @@ recovery and all inherited requirements. Full v4 physical input/accessibility,
 real-provider, minimum-hardware, real-participant pilot, AF3 and scientific/data
 gates remain open. Historical agent SOURCE ONLY checkpoints are preserved as
 authorship-time records; this root receipt supplies later executed evidence.
+
+SOURCE COMMIT df69a6a061f08c2d1abd5ce1fea65e3546eb7dac pushed to origin.
+Reviewed explicit50-file commit; unrelated four screenshots, transition-intent
+checkpoint and preexisting untracked proposals preserved and unstaged.
+Committed-source Build2 PASS:2482modules,9.71s, directory
+D:/BioLens-Verification-Archive/node/preparation-successor-build2-df69a6a.
+Actual buildLineage read:revisiondf69a6a061f08c2d1abd5ce1fea65e3546eb7dac,
+sourceDirtyfalse,397application source files,sourceTreeSha256
+3f3f4c4ca0f3a5c0a19f350ac0f664fd01ebf5a93ed2b8e4ff2bc5ddf8f81bef.
+Build2 stdout SHA256
+6BA49D710F8726DBBC64348F61A89D41E0CE49C7A60D2BB2276A6EAAD291B43A.
+index-gPSc9lnK.js SHA256
+C992A9242163620DE34E9BC9E3F46947675C0D1206182670D3A1EFF77F55FF9C;
+GenomeScene-CKKFP4Ql.js SHA256
+877328762FF10DE9D73501A9A6A6D57D89966D72215ADE3A9FB21C73B8BBFA99.
+
+Fresh full-df69a6a-v1 PrepareOnly launched under root session36869 with root
+predeclared610cases/152files (prior606 plus four new edge/quota/lost-outcome
+cases). Archived original launcher rawSHA verifiedA97EE88B9D3B952FEEC4948C8F6EF6B4F9D2CF0FDCA593D5B60DA824421609FF.
+No browser GO yet. Prepare/plan pins/discovery/cleanup must pass and root review
+exact plan before one original execution. All newer native acceptance pending.
+
+PrepareOnly session36869 TERMINALexit0:610cases/152files/27partitions,
+2210committed source paths/17compiled paths. Cleanup listeners0/owned0 and
+environment restored. Root reviewed exact plan SHA256
+35c0cfa7bb81e3750d90ec85e463a8590849bf2178521483693785be5328e7bc.
+Runtime/entry assets/launcher identity exact; all8diagnosticsOFF, originaldefault
+ACK, SwiftShader,1440x1000,retries0,tracesON,unchanged deadlines,ordinal wholefile
+packing and fresh per-part data/temp unchanged. New edge4cases are partition27.
+Root read-only preflight PASS,49238918B accounted, all2210/17pins and discovery/
+partition packing verified. D:/BioLens-Verification-Archive/audits/full-df69a6a-v1-preflight/preflight.json.
+Preflight explicitly browser/traces NOT_EXECUTED; no browser GO issued yet.

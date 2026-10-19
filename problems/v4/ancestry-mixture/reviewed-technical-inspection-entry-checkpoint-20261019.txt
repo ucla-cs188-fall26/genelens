@@ -1,0 +1,32 @@
+REVIEWED TECHNICAL INSPECTION ENTRY - SOURCE AUTHORED, UNRUN
+
+Root already reviewed actual acquired raw lines1..23 and separately committed
+exact immutable byte/SHA/header/preamble authority. Seven pure inspector tests
+passed. This entry adds fixed local bounded reads and a derived stdout receipt;
+it does not acquire data or rewrite any original capture/proposal/authority.
+
+Files: inspect-reviewed-technical-capture.mjs and its test.mjs. Explicit single
+--inspect-reviewed-metadata flag is required for CLI execution. Fixed raw artifact
+and reviewed authority only; no arbitrary path/network/filter/model options.
+Opened handles are stat-checked as regular files, size-bounded before allocation,
+read only up to their initial size plus one growth sentinel, and stat-checked
+again. Inspector verifies exact raw SHA,22literal preamble lines/header23 and
+strict columns/rows/output limits. Final wrapper receipt retains the unchanged
+4MiB output cap. It includes input SHA and actual entry/inspector/authority pins.
+Claims remain technical metadata only; donor identity, independence, permission,
+eligibility, candidate filtering, genotypes, kinship, seals and model fit are not
+established. No physical I/O cancellation/adversarial-filesystem certification.
+
+Two authored tests (UNRUN): callable import without invoking positive inspection;
+missing/wrong/additional CLI authority flags reject with no stdout. These do not
+prove actual positive source-row acceptance. Root must run tests in exclusive
+runtime lane, commit source, then issue separate positive inspection into a fresh
+derived report location and inspect its result. Original acquisition unchanged.
+
+At authorship, browser PrepareOnly session36869 is live for full-df69a6a-v1;
+no tests/inspection/network run concurrently. The new entry is outside that
+immutable runtime commit and is not evidence from the browser capture.
+
+Later root execution: both entry guard tests PASS0FAIL0cancel/skip/todo,
+259.4983ms, report D:/BioLens-Verification-Archive/node/technical-crosswalk-entry-v1.
+Positive actual inspection remains NOT_EXECUTED at this source commit.
