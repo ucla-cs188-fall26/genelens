@@ -189,6 +189,36 @@ class ResourceAdapterTests(unittest.TestCase):
         with self.assertRaises(ValueError): p.project_technical_targets(raw, resource_codec=codec(), output_limit=65536)
         with self.assertRaises(ValueError): j.join_technical_source_lines(b'{}', b'{}', resource_codec=codec())
 
+    def test_direct_decode_helpers_poison_postprecharge_syntax_duplicate_utf8_failures(self):
+        for decode in [p.decode, j.bounded_json]:
+            for raw in [b'{"x":}', b'{"x":1,"x":2}', b'"\xff"']:
+                value = codec()
+                with self.subTest(helper=decode.__name__, raw=raw), self.assertRaises((ValueError, UnicodeError)):
+                    decode(raw, resource_codec=value)
+                self.assertTrue(value.budget.failed)
+                # Complete raw/text reservations stand, including failed parse.
+                charged = value.budget.used
+                self.assertGreaterEqual(charged, 2*len(raw))
+                with self.assertRaises(ValueError): value.precharge_utf8('', 1)
+                self.assertEqual(value.budget.used, charged)
+
+    def test_direct_encode_helpers_poison_serializer_failure_without_refunds(self):
+        document = {'SIMULATED': 'unchanged data'}
+        expected = p.encode(document)
+        for encode in [p.encode, j.encode]:
+            value = codec()
+            with patch.object(p.json, 'dumps', side_effect=RuntimeError('post-reservation encoder failure')) as dumps:
+                with self.subTest(helper=encode.__module__), self.assertRaisesRegex(RuntimeError, 'post-reservation'):
+                    encode(document, resource_codec=value)
+                self.assertEqual(dumps.call_count, 1)
+            self.assertTrue(value.budget.failed)
+            self.assertEqual(value.budget.used, 2*len(expected))
+            charged = value.budget.used
+            with self.assertRaises(ValueError): encode(document, resource_codec=value)
+            self.assertEqual(value.budget.used, charged)
+            # Legacy no-codec path retains its output and no poisoned shared state.
+            self.assertEqual(encode(document), expected)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,75 @@
+DESIGN ONLY: NEW-profile gzip/immutable conversion seam
+No executable changes, imports/execution, actual reads, entry or authority.
+
+Minimal ownership proposal
+Extend existing standard-json-resource-v2.py ResourceCodec with one method
+decode_single_gzip(stored,stored_pin,decoded_pin). Add dedicated synthetic tests
+in test-standard-json-v2-gzip.py and checkpoint. No changes to old
+technical-candidate-boundaries.py/17MiB RequestedByteBudget/defaults/tests.
+Same canonical ResourceCodec/budget identity via existing fixed-sibling factory,
+not a second independently imported budget class or newly shared mutable store.
+Add hashlib/zlib stdlib dependencies to that module's future pinned source closure.
+No filesystem/CLI/network/parser execution in the decompression method.
+
+Method contract
+Only immutable bytes stored input, exact pins {bytes:intnonbool,sha256:64hex}.
+Stored ceiling4MiB, decoded ceiling8MiB unchanged from original graph artifact
+contracts; lower exact pins enforced. Canonical budget candidate-standard-json-v2
+128MiB total/36MiB secondary, lower-only existing constructor. Old17MiB API is
+never accepted/upgraded/reset or silently replaced. Method executed via existing
+ResourceCodec._guard so ANY validation/hash/zlib/allocation failure poisons same
+budget; no refunds, no result on failure and subsequent calls refuse.
+
+Before-call accounting (all cumulative, not RSS)
+1 Reserve len(stored) before hash/use; reject mismatch/exact stored byte length.
+   Reserve64 logicalASCII bytes BEFORE each stored/decoded hexdigest call.
+   hashlib internal state is excluded runtime overhead, not an uncharged explicit
+   caller buffer. Do not call digest() then hex() creating unchecked copies.
+2 Reserve exact decodedLength BEFORE bytearray(decodedLength), one destination.
+3 Feed bounded memoryview slices, not copied full compressed buffers. For EACH
+   decompress(pending,max_length=A), BEFORE call reserve A output bytes plus
+   TWO times len(pending) for conservative possible unconsumed_tail/unused_data
+   buffers. Both tail caps are input-size upper bounds independent of compression.
+   Charge temporary output and tail allowances to secondary36MiB AND total128MiB.
+   Even when zlib produces less/zero output, allowances remain charged.
+   A=min(65536,decodedLength-produced+1), including excess probe. Never call with
+   zero max_length (which means unbounded in zlib). No unbounded flush().
+4 Copy verified chunk into preallocated destination only if length<=remaining;
+   slicing destination assignment does not build a full new decoded buffer.
+   Hash chunk while original temporary exists; do not aggregate chunk list.
+   Charge repeated tail bounds every call even if previous tail memory is freed.
+5 After EOF/CRC/exact decodedSHA+length checks, reserve decodedLength BEFORE
+   bytes(destination). Return exact immutable bytes only; bytearray and immutable
+   copy BOTH remain charged. No parser or projection sees provisional destination.
+6 Further ResourceCodec JSON parse reserves immutable input/text again as its
+   existing API mandates. Do not introduce preverified-input bypass or subtract
+   gzip reservations. Encoder/projection/source reads retain their own charges.
+
+Integrity and termination
+One gzip member only with wbits16+MAX_WBITS. Reject wrong header/CRC, truncation,
+missing EOF, unused trailing data, concatenated second member, bytes after EOF,
+decoded excess (bomb) and wrong final digest/length. Empty decoded member valid
+only exact empty pin. Track compressed consumption and decoded progress; if both
+unchanged with !EOF, reject no-progress rather than loop. zlib error becomes
+explicit failure preserving cause; budget stays poisoned. Count/length comparisons
+are exact, no precision tolerance or cap increase. Release local references on
+exit without claiming physical cancellation or memory erasure.
+
+Prospective arithmetic, NOT a full-corpus fit certificate
+For known decoded7664562B, destination+temporary allowances+immutable output
+already charge roughly23MiB plus rounding, stored694804 and conservative tail
+allowances (data-dependent BEFORE-call charged). JSON parse adds own decoded
+input/text reservations. Secondary36MiB competes with ALL other codec secondary
+work. This new named128 profile permits considering the explicit copies; it does
+not prove full11428 target projection/sidecar serialization fits total/secondary.
+Need actual source-pinned fixtures/budget receipts and separately reviewed entry
+to establish end-to-end bounds. Do not claim RSS/allocator/zlib-state limits.
+
+Required synthetic tests before root review/run
+Exact nonempty+empty roundtrip immutable bytes; CRC/truncate/trailing/concat,
+stored/decoded identity/bomb rejection; malformed pins and oldbudget refusal;
+spy/budget assertions proving alloutput+2pending reservations precede zlib calls;
+tail-heavy bounded multistep stream; no-progress injected decompressor failure;
+immutable conversion reservation fails before copy; everyfailure poisons same
+budget, no refunds; canonical factory identity shared with JSON parser; old17
+helper untouched. No actual graph/inspection/field pairs/entry or execution GO.

@@ -1,0 +1,42 @@
+Independent adapter review / direct-helper failure repair — SOURCE FROZEN
+2026-10-19. No runtime/tests/data/network/build/commits; no actual metadata GO.
+
+Reviewed fddfef0 helper/facade, projector, sidecar, nine adapter test sources and
+standard-json-resource-v2-adapter-source-checkpoint-20261019.txt. Main wrappers
+retain original hash/schema/census/provenance/group/false-science validation and
+poison on failures. Source scan found no new parser-grammar or source-pin bypass.
+String UTF8, tab join, strip, pointer/ordinal/hash and repeated serialization
+precharges are present; physical Python objects/internal workspaces remain
+expressly outside logical byte ledger, not certified RSS or actual path fit.
+
+Concrete LOW integration hazard: direct public projector.decode/sidecar.
+bounded_json precharged then original UTF8/json.loads could throw syntax/duplicate/
+UTF8 outside codec.fail. Likewise direct encode could throw after precharge via
+stdlib serialization. Top-level main wrappers covered this, but future final
+serialization/direct helper use could continue using an unpoisoned budget after
+failed stage, violating the terminal-failure profile. Not a demonstrated current
+main-wrapper scientific validation bug and no actual entry is enabled.
+
+Root-approved fix ONLY adapters/tests: direct public encode/decode/bounded_json
+now catch post/precharge failures, call SAME resource_codec.fail when supplied,
+and rethrow the exact exception. Legacy resource_codec=None behavior/settings/
+single standard parse/output unchanged. No changes to canonical helper (refactor
+agent concurrently owns new gzip method), original17 helper, graph/inspection
+validators, schema/census/provenance or scientific authority.
+
+test-standard-json-resource-v2-adapters.py adds TWO synthetic methods (now11):
+both direct parsers reject malformed syntax/duplicate keys/invalidUTF8 after
+reservations, retain charged bytes, poison and refuse subsequent work; both
+direct encoders receive controlled post-precharge stdlib failure exactly once,
+retain both full reservations, poison/rethrow and refuse reuse. Legacy output
+afterward unchanged. Existing nine source assertions remain untouched.
+
+Root-only proposed check, NOT executed by author:
+python -B problems/v4/ancestry-mixture/test-standard-json-resource-v2-adapters.py
+Current whole code/data accounting/gzip/entry/supervisor/physical RSS/scientific
+gates stay OPEN; no source finding is actual-dataset or model-validity evidence.
+
+Root reviewed both full adapter diffs, two new test methods and this checkpoint.
+Same exceptions rethrow after terminal shared-budget poisoning; no legacy parse
+settings or scientific validation change found. Source-only integration; all
+eleven adapter methods remain UNRUN pending serialized verification.

@@ -36,46 +36,52 @@ def _codec(value):
 
 
 def bounded_json(raw, limit=INPUT_LIMIT, resource_codec=None):
-    if resource_codec: resource_codec.precharge_decode(raw, min(limit, 8*1024*1024))
-    if not isinstance(raw, bytes) or len(raw) > limit:
-        raise ValueError('Input byte limit/type')
-    # Bound nesting before the JSON decoder allocates its recursive structure.
-    depth = 0
-    quoted = escaped = False
-    for byte in raw:
-        if quoted:
-            if escaped:
-                escaped = False
-            elif byte == 92:
-                escaped = True
+    try:
+        if resource_codec: resource_codec.precharge_decode(raw, min(limit, 8*1024*1024))
+        if not isinstance(raw, bytes) or len(raw) > limit:
+            raise ValueError('Input byte limit/type')
+        # Bound nesting before the JSON decoder allocates its recursive structure.
+        depth = 0
+        quoted = escaped = False
+        for byte in raw:
+            if quoted:
+                if escaped:
+                    escaped = False
+                elif byte == 92:
+                    escaped = True
+                elif byte == 34:
+                    quoted = False
             elif byte == 34:
-                quoted = False
-        elif byte == 34:
-            quoted = True
-        elif byte in (91, 123):
-            depth += 1
-            if depth > 64:
-                raise ValueError('JSON depth limit')
-        elif byte in (93, 125):
-            depth -= 1
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result:
-                raise ValueError('Duplicate JSON key')
-            result[key] = value
-        return result
-    hooks = {'parse_int': resource_codec.parse_int, 'parse_float': resource_codec.parse_float} if resource_codec else {}
-    return json.loads(raw.decode('utf-8'), object_pairs_hook=pairs,
-                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite JSON')), **hooks)
-
+                quoted = True
+            elif byte in (91, 123):
+                depth += 1
+                if depth > 64:
+                    raise ValueError('JSON depth limit')
+            elif byte in (93, 125):
+                depth -= 1
+        def pairs(items):
+            result = {}
+            for key, value in items:
+                if key in result:
+                    raise ValueError('Duplicate JSON key')
+                result[key] = value
+            return result
+        hooks = {'parse_int': resource_codec.parse_int, 'parse_float': resource_codec.parse_float} if resource_codec else {}
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=pairs,
+                          parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite JSON')), **hooks)
+    except Exception:
+        if resource_codec: resource_codec.fail()
+        raise
 
 def encode(value, resource_codec=None):
-    size = resource_codec.precharge_json(value) if resource_codec else None
-    raw = json.dumps(value, ensure_ascii=True, separators=(',', ':'), allow_nan=False, sort_keys=True).encode('ascii')
-    if size is not None and len(raw) != size: raise ValueError('JSON size walk mismatch')
-    return raw
-
+    try:
+        size = resource_codec.precharge_json(value) if resource_codec else None
+        raw = json.dumps(value, ensure_ascii=True, separators=(',', ':'), allow_nan=False, sort_keys=True).encode('ascii')
+        if size is not None and len(raw) != size: raise ValueError('JSON size walk mismatch')
+        return raw
+    except Exception:
+        if resource_codec: resource_codec.fail()
+        raise
 
 def utf8(value, resource_codec=None):
     if resource_codec: resource_codec.precharge_utf8(value, 16384)

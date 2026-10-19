@@ -12,6 +12,9 @@ import math
 import importlib.util
 from pathlib import Path
 import sys
+import hashlib
+import re
+import zlib
 
 PROFILE = 'candidate-standard-json-v2'
 TOTAL_LIMIT = 128 * 1024 * 1024
@@ -21,6 +24,7 @@ OUTPUT_LIMIT = 4 * 1024 * 1024
 DEPTH_LIMIT = 64
 NUMERIC_LIMIT = 4096
 _INTEGER_LIMIT = 10 ** NUMERIC_LIMIT
+_immutable_gzip_bytes = bytes
 
 
 class LogicalBufferBudget:
@@ -304,6 +308,63 @@ class ResourceCodec:
 
     def precharge_json(self, value, output_limit=OUTPUT_LIMIT):
         return _precharge_json(value, self.budget, output_limit=output_limit)
+
+    def decode_single_gzip(self, stored, stored_pin, decoded_pin):
+        """Exact single-member decode under this NEW-profile canonical budget.
+
+        Explicit destinations, immutable copy, requested outputs and conservative
+        input-tail upper bounds are cumulative, not Python/zlib physical RSS.
+        No JSON parser receives provisional bytes before all integrity checks.
+        """
+        def decode():
+            for pin, maximum in ((stored_pin, 4*1024*1024), (decoded_pin, INPUT_LIMIT)):
+                if type(pin) is not dict or set(pin) != {'bytes', 'sha256'} or type(pin['bytes']) is not int or not 0 <= pin['bytes'] <= maximum or type(pin['sha256']) is not str or not re.fullmatch('[a-f0-9]{64}', pin['sha256']):
+                    raise ValueError('Exact bounded gzip pins required')
+            if type(stored) is not bytes or len(stored) != stored_pin['bytes']:
+                raise ValueError('Exact immutable stored bytes required')
+            self.budget.reserve(len(stored))
+            self.budget.reserve(64, secondary=True)
+            if hashlib.sha256(stored).hexdigest() != stored_pin['sha256']:
+                raise ValueError('Stored gzip SHA256 mismatch')
+            length = decoded_pin['bytes']
+            self.budget.reserve(length)
+            destination = bytearray(length)
+            digest = hashlib.sha256()
+            decoder = zlib.decompressobj(16+zlib.MAX_WBITS)
+            source = memoryview(stored)
+            cursor = offset = 0
+            while cursor < len(source):
+                pending = source[cursor:cursor+65536]
+                cursor += len(pending)
+                while pending:
+                    previous_pending = len(pending)
+                    allowance = min(65536, length-offset+1)
+                    # zlib can create BOTH unconsumed_tail and unused_data.
+                    # Reserve each up to the entire supplied pending input.
+                    self.budget.reserve(allowance+2*previous_pending, secondary=True)
+                    chunk = decoder.decompress(pending, allowance)
+                    pending = decoder.unconsumed_tail
+                    if len(chunk) > length-offset:
+                        raise ValueError('Decoded gzip exceeds exact length')
+                    destination[offset:offset+len(chunk)] = chunk
+                    offset += len(chunk)
+                    digest.update(chunk)
+                    if decoder.eof:
+                        if decoder.unused_data or pending or cursor != len(source):
+                            raise ValueError('Trailing or concatenated gzip member')
+                        break
+                    if pending and len(pending) >= previous_pending and not chunk:
+                        raise ValueError('Gzip decoder made no progress')
+                if decoder.eof:
+                    break
+            if not decoder.eof or offset != length:
+                raise ValueError('Gzip EOF or decoded length mismatch')
+            self.budget.reserve(64, secondary=True)
+            if digest.hexdigest() != decoded_pin['sha256']:
+                raise ValueError('Decoded gzip SHA256 mismatch')
+            self.budget.reserve(length)
+            return _immutable_gzip_bytes(destination)
+        return self._guard(decode)
 
     def precharge_decode(self, raw, input_limit=INPUT_LIMIT, node_limit=None):
         def charge():

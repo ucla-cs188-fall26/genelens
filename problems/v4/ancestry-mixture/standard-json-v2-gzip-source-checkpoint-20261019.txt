@@ -1,0 +1,39 @@
+NEW canonical ResourceCodec gzip seam — SOURCE ONLY, six synthetic methods UNRUN
+
+Owned standard-json-resource-v2.py method/imports, new test-standard-json-v2-gzip.py,
+this checkpoint. Same candidate-standard-json-v2 canonical128MiB total/36MiB
+secondary budget, lower-only existing constructors. Old17MiB helper/defaults/
+tests untouched. No entry, actual data read, field-pair authority, CLI/network.
+
+Exact stored4MiB/decoded8MiB pin ceilings, immutable stored bytes, SHA/CRC/EOF/
+singlemember/length checks before immutable decoded return. Stored input and
+64-byte ASCII hashes charged before use; exact bytearray destination before
+allocation; EACH decompress maxoutput+2*pendinginput upperbounds charged secondary
+ANDtotal before call, including final excess probe. Bounded memoryview slices,
+no unbounded flush/chunk list/full unchecked decoded concatenation. Final bytes
+conversion charged before copy. Any failure poisons same budget, no refunds.
+No-progress rejects only pending data with neither input nor output progress;
+consumed chunk awaiting future compressed input is legitimate.
+
+Tests: actual synthetic gzip nonempty/empty/multichunk immutable roundtrip,
+canonical codec JSON reuse charges, CRC/truncate/trailing/concat/hash/bomb/type/
+pin/lowerbudget rejection, pre-zlib reservation observer, pre-copy refusal and
+injected no-progress/future-input branch. Injected fake decoder branch is NOT
+CRC correctness evidence; separate real gzip cases cover integrity.
+
+Explicit byte buffers/logical text accounting, not Python allocator/zlib internal
+state/physical RSS or cancellation certification. Conservative tail allowances
+can exhaust secondary budget even if actual returned tails are smaller; do not
+discount or retry under raised caps. Full11428-record projection+JSON+sidecar fit
+remains UNPROVEN. Existing parser call must reserve its own input/text again.
+
+Proposed root-serialized checks, not run by author:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-standard-json-v2-gzip.py
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-standard-json-resource-v2.py
+Root separately reviews source closure and any future entry/actual invocation.
+
+Root read complete design/method diff, all six synthetic test sources and this
+checkpoint. Independent bug reviewer separately inspected method/tests and found
+no concrete source blocker. No executable entry or actual data GO introduced.
+All six remain UNRUN; actual repeated-tail and full-pipeline budget feasibility
+must be observed, not inferred from this source approval.
