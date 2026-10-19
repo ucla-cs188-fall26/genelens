@@ -26,8 +26,9 @@ E7AE29BA6433999D21EE67447E578A354349EF3C42A81043037CED8615C43FCA;
 worktree SHA256 A81BE19FF441DB234366E482D307CBC27D04E51CA3F35152333549DDB581B477.
 Root compared complete strings: equal after CRLF/LF normalization only.
 Separate Prepared GO issued with exact reviewed plan hash via archived launcher;
-session89001 currently live in source-pin preflight. No terminal or browser
-results yet. Observe same handle; never restart/overwrite this original attempt.
+session89001 passed source-pin preflight and printed LAUNCH. Browser LIVE
+pid31816 repeatedly observed through ownership sample62. No terminal results
+yet. Observe same handle; never restart/overwrite this original attempt.
 
 Independent follow-up reviews (read-only; not yet fixed or tested):
 1. Saved annotation card can retain an old label after canonical rename. Scene

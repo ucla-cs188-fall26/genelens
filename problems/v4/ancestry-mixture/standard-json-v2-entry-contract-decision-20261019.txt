@@ -1,0 +1,48 @@
+Root source-contract decision, NOT actual metadata-entry authority or GO
+
+The existing pure codec/adapter/gzip suites have actually passed50 synthetic
+methods in post-c275-pure-focus1. Corpus fit and actual comparison remain open.
+Approve source implementation of the following NEWprofile prerequisites, not
+use of the unchanged old17MiB helper with the new ledger.
+
+Bootstrap: one monotonic preledger with exact same lower-only128MiB total and
+36MiB secondary ceilings. A future externally pinned launcher must reserve the
+initial bootstrap source-read/compile allowance before interpreting it; no
+claim that interpreter source startup is free. Bootstrap reserves each fixed
+source read+EOF probe, retained byte copy and logical decode/compile allowance
+BEFORE requesting it, verifies exact bytes/hash/regular nonreparse identity,
+then executes only retained verified bytes. No authority-selected source path.
+Install the canonical resource module under its existing fixed cache name so
+adapters do not reread it. Handoff instantiates exactly one canonical budget,
+transfers both exact cumulative counters before exposure, then permanently
+retires the preledger API. Failed handoff is terminal; no reset/refund/fallback.
+Trusted Python/stdlib parser/compile internal allocation and RSS remain excluded
+explicitly, not claimed within requested logical-buffer accounting.
+
+Failure publication: finite immutable JSON-byte templates prepared and charged
+while the canonical ledger is healthy, BEFORE input work. Fixed codes only:
+authority, source, input, graph, inspection, projection, join, output, internal.
+Each template states profile, status:'failed', stage, scientificAcceptance:false,
+and incomplete:true; no dynamic exception strings, payload or donor claims.
+Catalog buffers/encoding and one16KiB failure-write allowance are cumulative
+ledger charges. Reserve16KiB INSIDE the4MiB aggregate output cap irrevocably;
+successful sidecar/markers may consume at most4MiB-16KiB. Only one selected
+catalog byte object may be sent through the failure-only precharged writer.
+The poisoned path performs no new JSON serialization, ledger reset/reservation,
+replacement buffer creation, arbitrary write or retry. Partial writes consume
+the whole requested allowance and do not establish a complete failure receipt.
+No inner failure marker if bootstrap/handoff/templates/output ownership were
+not established; bounded fixed outer supervisor diagnostics retain that failure.
+Failure selection never authorizes completion or overwriting existing evidence.
+
+Next source work: implement a narrowly scoped pure accounting/catalog seam and
+synthetic tests, then root review. Actual filesystem reader/exclusive writer/
+bootstrap integration still needs before-open/path/fd/ancestor identity checks,
+exact fixed source closure/interpreter pins, all11428records/780rows/five exact
+literal pairs, every repeated adapter/serialization charge, bounded30s owned
+supervisor and fresh output authority. No new executable default/CLI/ACTUAL_GO.
+Exact catalog-byte identity and poisoned-writer behavior must be tested before
+integration. Lower caps fail closed, never auto-increase to fit actual data.
+
+No genotype intake, donor equivalence, permission/eligibility/cohort closure,
+ancestry fit/calibration/seal acceptance or full-v4 completion follows.
