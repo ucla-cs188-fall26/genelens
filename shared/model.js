@@ -2,6 +2,7 @@ import { IUPAC_COMPLEMENT, createAnchor, createReferenceAnchor, sequenceRevision
 import { normalizeAnnotationProvenance } from './annotation-provenance.js';
 import { browseLocation } from './browsing.js';
 import { isImportedTrack } from './import-source-context.js';
+import { inspectionSelectionContext } from './selection-source-context.js';
 export { displayedEdit, createAnchor, projectReferenceInterval } from './coordinate-model.js';
 export const BASE_COLORS = {
   A: "#66dfb1",
@@ -299,6 +300,7 @@ export function applyAction(state, action) {
       delete s.overlays[p.id];
       break;
     case "selection": {
+      const sourceContext=inspectionSelectionContext(p);
       if (p.kind === 'interval-set') {
         if (!Array.isArray(p.intervals) || p.intervals.length < 1 || p.intervals.length > 100) throw new Error('Choose 1–100 exact disjoint intervals.');
         const intervals = p.intervals.map(interval => createAnchor(s, { ...interval, kind: 'interval', strand: p.strand || '+' })).sort((left, right) => left.start - right.start);
@@ -311,6 +313,7 @@ export function applyAction(state, action) {
         start: p.start,
         end: p.end,
         name: String(p.name || "").slice(0, 200),
+        ...(sourceContext?{sourceContext}:{}),
       };
       break;
     }
@@ -482,6 +485,8 @@ export function mapSelectionAfterEdit(selection, stateBefore, event, nextRevisio
     return result;
   }
   if (event.type !== 'edit') return structuredClone(selection);
+  const inspectionContext=inspectionSelectionContext(selection);
+  if(inspectionContext)return {...structuredClone(selection),sourceContext:inspectionContext};
   const revision = nextRevision || reviseSequence(stateBefore, event.payload, event.id || `${sequenceRevision(stateBefore).id}:edit`);
   if (selection.kind === 'interval-set') {
     const intervals = selection.intervals.map(interval => mapSelectionAfterEdit(interval, stateBefore, event, revision)).filter(Boolean);

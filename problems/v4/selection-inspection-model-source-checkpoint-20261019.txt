@@ -1,0 +1,39 @@
+Selection inspection provenance model seam, 2026-10-19
+
+Confirmed source issue: legacy selection stored only start/end/name, dropping
+explicit reference context emitted by reference-only SVG inspection. On working
+edit, a legacy interval numerically inside the construct is transformed as a
+working target even when it belongs to another assembly/source. Out-of-bounds
+legacy interval is already returned null by mapSelectionAfterEdit's bounds guard;
+the earlier preliminary suggestion that this case throws was incorrect.
+
+Approved repair files:
+shared/selection-source-context.js (new bounded pure validator/normalizer)
+shared/model.js (selection persistence and inspection-only edit preservation)
+shared/import-format.js (same schema validation for current archive selection
+and nested historical selection events, no other format/dataset changes)
+tests/selection-inspection-context.test.js (4 authored cases, UNRUN)
+
+Contract: exact sourceContext keys inspectionOnly/domain/genome/chrom/start/end/
+sourceVersion; inspectionOnly:true; supported domain reference/project; bounded
+nonempty no-control text; safe positive-length interval <=5e9 matching enclosing
+legacy payload endpoints; null or bounded string sourceVersion. Typed project
+anchors cannot carry inspection context. Unknown keys/false flag reject. Only
+this validated explicit inspection context bypasses project-coordinate edit
+mapping, retaining its source unchanged. Existing typed/contextless legacy
+selection mapping, load clearing, and restore semantics unchanged.
+
+Root-approved compatibility migration: exact known old domain:reference shape
+without inspectionOnly (previous Reference interval emitter) is accepted and
+normalized to inspectionOnly:true by applyAction and subsequent edit mapping.
+No missing-flag project context, explicit false, or inferred foreign identity is
+accepted. Archive validation accepts this old shape; subsequent model edit
+normalizes it. Tests cover oldevent replay/import/edit, explicit foreign/current
+reference/custom inspection, correct working DNA, unchanged local mappings,
+restore/load, inert archive plus subsequent edit, and invalid action/archive
+context. No arbitrary metadata ingestion or new biological inference.
+
+Focused command for root: node --test tests/selection-inspection-context.test.js
+No runtime executed by agent. UI composition owned separately by UI keeper;
+reported mapped working selection event endpoint and imported identity concerns
+for that author to address before combined freeze.

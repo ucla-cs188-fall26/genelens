@@ -8,6 +8,7 @@ import {validateCompactVcfStructure} from './vcf-archive-validation.js';
 import {isLargeProjectArchive,assertArchiveBounds,validateArchiveSupplements,ARCHIVE_LIMITS} from './archive-format.js';
 import {archiveWorkspaceProjection,archiveCurrentSectionsProjection,CATALOG_ARCHIVE_SCHEMA} from './archive-catalog.js';
 import {preflightArchiveAncestor} from './archive-ancestors.js';
+import {inspectionSelectionContext} from './selection-source-context.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','vcf','project'];
 export const PROJECT_EVENT_TYPES = new Set(['browse','bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
@@ -55,6 +56,7 @@ export function validateProjectBundle(bundle){
   }
   if(state.selection){
     if(typeof state.selection!=='object'||Array.isArray(state.selection))fail('Invalid project selection.');
+    inspectionSelectionContext(state.selection);
     if(state.selection.kind)applyAction(hydrated,{type:'selection',payload:state.selection});
     else if(!Number.isSafeInteger(state.selection.start)||!Number.isSafeInteger(state.selection.end)||state.selection.start<0||state.selection.end<state.selection.start)fail('Invalid project selection.');
   }
@@ -76,7 +78,7 @@ export function validateProjectBundle(bundle){
   if(!Array.isArray(events)||events.length>10000)fail('Project history exceeds 10,000 operations.');
   if((state.versionBookmarks||[]).some(bookmark=>bookmark.revision>events.length))fail('Version bookmark targets unavailable project history.');
   const ids=new Set();
-  const validateOperation=(event,depth=0)=>{if(!event||!PROJECT_EVENT_TYPES.has(event.type)||!event.payload||typeof event.payload!=='object'||Array.isArray(event.payload)||depth>2)fail('Invalid or unsupported project history operation.');if(event.type==='batch'){if(!Array.isArray(event.payload.actions)||!event.payload.actions.length||event.payload.actions.length>1000)fail('Invalid project transaction.');for(const action of event.payload.actions)validateOperation(action,depth+1);}};
+  const validateOperation=(event,depth=0)=>{if(!event||!PROJECT_EVENT_TYPES.has(event.type)||!event.payload||typeof event.payload!=='object'||Array.isArray(event.payload)||depth>2)fail('Invalid or unsupported project history operation.');if(event.type==='selection')inspectionSelectionContext(event.payload);if(event.type==='batch'){if(!Array.isArray(event.payload.actions)||!event.payload.actions.length||event.payload.actions.length>1000)fail('Invalid project transaction.');for(const action of event.payload.actions)validateOperation(action,depth+1);}};
   for(const event of events){validateOperation(event);if(typeof event.id!=='string'||!event.id||ids.has(event.id))fail('Invalid or duplicate history operation identity.');ids.add(event.id);}
   const initial=projected.initial;
   if(initial)validateProjectBundle({state:initial});
