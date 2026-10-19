@@ -1,0 +1,37 @@
+Pure technical source-line sidecar source freeze — UNRUN
+
+Owned join-technical-source-lines.py and test-join-technical-source-lines.py.
+Nine synthetic test methods authored; no execution, actual join, graph decoding,
+filesystem/network entry or field-pair approval. Default authority remains None.
+
+Explicit SIMULATED and ROOT_REVIEWED_METADATA branches retain candidate-only
+semantics. Reviewed branch consumes the actual inspection wrapper contract,
+exact source identity/pins/header/preamble/counts and false scientific claims.
+The synthetic reviewed-wrapper fixture uses the actual21 column names, but all
+source/hash/record data remain simulated, not actual correspondence authority.
+
+Authority validation now charges total traversed nodes<=4096 and exact encoded
+bytes<=16384 before final canonical serialization. Each occurrence in a shared
+DAG is charged; cycles are rejected using active ancestors. Keys, strings,
+containers, integer magnitudes and depth are bounded. Canonical sorted-key JSON
+SHA256 identifies the complete policy including field pairs and exact pins.
+No large uncharged authority traversal or unbounded integer serialization.
+
+Output explicitly reports NO_REVIEWED_FIELD_PAIRS versus proposed comparison,
+inspectedRowCount/targetRecordCount/pairCount, schema version, authority digest,
+and PINNED_RECEIPT_ONLY_NOT_RAW_ROW_REVALIDATION provenance. Missing/duplicate
+matches remain unmatched/ambiguous, never approved donor or graph edges.
+Layout/header and physical row/preamble line numbers reject bool/float values.
+Identical raw rows stay distinct physical source lines within their one group.
+
+Existing17MiB aggregate input, inspection4MiB/target projection8MiB, output4MiB
+minus16KiB diagnostic reserve,100k links,8pairs,5000rows,20000targets and depth64
+remain. These are bounded-byte/work contracts, not strict RSS certification.
+Original graph,62flags/11linkedcomponents/4151sources remain unmodified.
+
+Root-serialized proposed check, NOT run by author:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-join-technical-source-lines.py
+
+Actual metadata-only join still requires separately reviewed specific field pairs,
+fresh retained artifact verification and explicit execution authority. No donor,
+cohort, permission, seal, genotype or ancestry-percentage acceptance follows.
