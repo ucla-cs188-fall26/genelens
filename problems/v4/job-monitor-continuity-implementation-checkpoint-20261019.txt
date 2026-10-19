@@ -1,0 +1,53 @@
+AUT23 / AC23 SEMANTIC COMPLETION — SOURCE ONLY, UNRUN
+
+Concrete gap: suspend marked every cached monitor stopped, but resume cleared
+only the global flag. App refreshed only its current workspace; previously
+monitored jobs elsewhere never resumed after replay. Separately, malformed
+computation-policies responses silently replaced active recorded runs with [],
+which could stop monitoring and erase visible identities.
+
+Root approved monitor continuation, strict runs validation and necessary account
+binding. Canonical service now remembers only actual pending/timer entries at
+suspension; resumes them once if still the same retained entry and not user
+paused/failure-exhausted. Dormant terminal workspaces are not fetched. During
+replay no polls start. Existing IDs are reconciled by GET, never resubmitted.
+
+Actor binding resets entries/timers/resume candidates at committed layout effect
+using App's actual user.id. Same-actor workspace changes retain monitors. Late
+reads and already-queued timer callbacks check exact entry identity, preventing
+actor A/B/A resurrection. Reset notifies existing subscribers so React can read
+fresh entries. No second job ledger or application-global permanent disposal.
+In-flight GETs are not physically cancelled; retired outputs cannot publish or
+schedule. Existing server authorization remains required for every GET.
+
+The existing explicit pause storage key remains workspace-scoped for backward
+compatibility; account change retires service state, but this intentional local
+device preference may remain paused on a shared workspace for another account.
+Changing key/migration semantics is not silently included here.
+
+Invalid computation runs now fail the same atomic publication guard as the three
+other lists. Prior complete snapshots survive; existing five-failure bounded
+retry remains; a valid {runs:[]} legitimately clears the ledger.
+
+Files: src/workspace-jobs.js; src/use-workspace-jobs.js; App one hook scalar;
+tests/workspace-jobs.test.js legitimate mock shapes only, assertions retained;
+new workspace-job-continuity.test.js (6), workspace-job-lifecycle-hook.test.js (2).
+New coverage: multimonitor replay continuation, repeated resume, explicit stop,
+terminal dormancy, canceled queued callbacks, disposal, held retired responses,
+malformed runs bounded retries/valid empty, mounted account A/B/A status subscriber
+retirement plus actual App scalar/lifecycle ordering. All eight cases UNRUN.
+
+Independent review follow-up: exact entry identity alone did not prevent a
+retained canceled callback from clearing a replacement timer on the SAME entry.
+Each scheduling now owns an opaque token; every cancellation invalidates it
+before unscheduling, and callback checks it before clearing or dispatching.
+Regression invokes old stop/resume callback and verifies current timer survives.
+Atomic record guards also reject null/primitive/array/malformed identity or
+nonstring-status members before publication. Unknown provider status strings
+and legacy model metadata with absent status remain valid; no status whitelist.
+Matrix covers all four lists without finally-time status dereference failures.
+
+Root recommended focused command:
+node --test tests/workspace-jobs.test.js tests/workspace-job-continuity.test.js tests/workspace-job-lifecycle-hook.test.js tests/workspace-job-notifications.test.js tests/resource-snapshot.test.js
+Then current-source full Node/build and actual native workflow gates. No runtime,
+network, scientific execution, commit or frozen capture modification performed.

@@ -99,6 +99,7 @@ import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
+import ViewportInkList from './ViewportInkList.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
@@ -314,7 +315,7 @@ export default function App() {
   const viewerProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   const readOnlyProject = authPhase!=='verified'||!!navigationPreview||viewerProject;
   const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
-  useWorkspaceJobLifecycle(work?.id,historyIndex!==null);
+  useWorkspaceJobLifecycle(work?.id,historyIndex!==null,user?.id);
   useAcknowledgedEditorDraft({localDraft,work,setLocalDraft});
   useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
   useEffect(()=>{
@@ -961,8 +962,8 @@ export default function App() {
                     <small>Viewport notes, not genomic coordinates. Bound to this region and zoom.</small>
                     <label>Color <input aria-label="Free-form annotation color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
                     <button onClick={() => setInteractionMode("orbit")}>Done</button>
-                    {(state.freeformAnnotations || []).slice(-6).map(ink => <button key={ink.id} aria-label={`Remove freeform annotation ${ink.id}`}
-                      onClick={() => action("removeFreeformAnnotation", { id: ink.id }).catch(() => {})}>Remove {ink.label || "ink stroke"}</button>)}
+                    <ViewportInkList annotations={state.freeformAnnotations||[]} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} readOnly={readOnlyProject||historyIndex!==null}
+                      onRemove={id=>{const current=workRef.current,actor=statusIdentity.current?.userId;if(current?.id!==work.id||actor!==user?.id)return;if(!canDispatchWorkspaceRecovery())throw Error('Return to the live, editable workspace and finish navigation before removing saved viewport ink.');return action('removeFreeformAnnotation',{id});}} onError={fail}/>
                   </div>}
                   <WorkspaceViewFooter chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||Math.max(12,state.sequence.length)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
                     onDetail={(label,span)=>label==="Gene"?frameGene():updateView({span,geneView:false,

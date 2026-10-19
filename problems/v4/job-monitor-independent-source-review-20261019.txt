@@ -1,0 +1,28 @@
+Independent job-monitor source review, 2026-10-19
+Reviewed frozen workspace-jobs.js/use-workspace-jobs.js continuity slice.
+No execution, runtime claims, or production edits by reviewer.
+
+Finding 1 (moderate): canceled scheduled callback retains same entry authority.
+Both timer callbacks clear e.timer then check entries.get(id)===e/stopped flags.
+stop(a) cancels old timer but resumeWorkspace(a) reuses the same e and clears
+stopped. A retained old callback can now clear the newer timer handle and poll.
+Exact entry identity protects account replacement, not same-entry timer ABA.
+Proposed repair: per-schedule token authority, invalidated on all cancellation;
+callback checks token before clearing handle or dispatching. Regression captures
+old function, stop/resumes, fires old function after a newer timer exists, asserts
+no extra HTTP and new timer remains authoritative, then current timer still polls.
+
+Finding 2 (moderate): array-only malformed-list guard accepts null records.
+Array.isArray([null]) succeeds; invalid lists are published before finally calls
+hasActiveJobs, whose active(job)/run.status dereferences null. That can both
+replace previous valid identities and reject the monitor outside its try/catch.
+Proposed repair: validate list record shape/status before atomic publication;
+malformed response preserves old lists, records bounded retry error. Regression
+uses valid prior job then runs=[null] or jobs=[null], asserts no uncaught monitor
+failure and unchanged retained identities. No biological eligibility inference.
+
+Positive source observations (not runtime acceptance): actor bind clears old map
+and timers; old pending responses cannot publish/schedule into a replacement
+entry. Suspend candidates retain pending/timer work, resume excludes explicit
+user pause/failure cap, and no new scientific submissions are introduced.
+Both findings reported to root and source author; author owns implementation.

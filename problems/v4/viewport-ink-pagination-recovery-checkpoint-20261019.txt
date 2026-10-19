@@ -1,0 +1,47 @@
+SOURCE FROZEN — NEW DELTA UNRUN
+Confirmed recoverability gap: App recent slice(-6) exposed only newest six saved
+view marks; AnnotationManager manages separate locus annotations; overlay Remove
+controls exist only on labeled viewport notes. An older unlabeled stroke had no
+independent removal path without deleting newer marks. Model legally stores200.
+
+Read actual freeformAnnotation/removeFreeformAnnotation model semantics before
+implementation. NEW ViewportInkList paginates6 newest-first with count, older/
+newer controls, full saved ID and viewport anchor context. These are clearly
+view-bound ink, not genomic intervals. Original removal action/payload remains;
+no bulk delete, inferred genomic anchor, new document/draft store or sketch
+gesture changes. Existing parent src/v4.css:28 bounds .annotation-help with
+max-height:calc(100% - 110px), overflow:auto and border-box/min-width:0;
+src/v4.css:35-41 preserves narrow viewport width and a smaller max-height.
+The saved list remains inside that bounded scrolling parent; no new CSS needed.
+
+Page reset/clamp handles owner/history/permission transitions and removal; one
+render-current ephemeral owner token blocks retained callbacks/ABA/unmount and
+checks current IDs. Existing App canonical canDispatchWorkspaceRecovery checks
+live/role/owned navigation preview, after captured workspace/actor guard. A
+current refusal is descriptive, not a fake successful removal; stale other-owner
+callbacks cannot target another document/actor. Issued original writes/journals
+are not cancelled or discarded. Pending drawing draft/history controller and
+AnnotationOverlay remain untouched.
+
+Files: NEW src/ViewportInkList.jsx; App one import and replacement of recent6
+button slice with presenter/canonical guard; NEW tests/viewport-ink-list.test.js
+(5 actual mounted hook/JSX +actual App capability/model cases); NEW
+e2e/v4-viewport-ink-recovery.spec.js (2 realAPI/native layout cases).
+
+Tests cover independent oldest-of7 removal preserving newer6, complete200 ID
+access newest-first/page<=6, page clamp, workspace/account/history/permission ABA
+and unmount retained callbacks, current/stale error delivery, actual canonical
+App capability refusing sameworkspace pending navigation. Native authored cases
+use real guest/workspace/event/GET ACK flow (explicit compact:true, exact ACK
+event/revision and stored event identity verified by subsequent real GET),
+clearly SIMULATED custom DNA and
+saved viewport marks, unforced page/removal action, exact remaining IDs/one
+removal event/unchanged DNA/no locus annotation. outputPath screenshots only.
+
+Suggested root exclusive-lane command:
+ node --test tests/viewport-ink-list.test.js tests/freeform-annotations.test.js
+
+New2nativecases require actual prospective discovery after commit/build; no
+frozen full2898/capture/manifest changes or retroactive certification. No tests,
+browser, build, discovery, network or commits executed by author. All native,
+hardware/performance/scientific/human/full-v4 gates remain OPEN.
