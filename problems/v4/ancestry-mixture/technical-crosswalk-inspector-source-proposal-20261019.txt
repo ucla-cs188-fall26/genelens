@@ -1,0 +1,28 @@
+SOURCE ONLY, no actual intake authority and no scientific acceptance
+
+Pure inspector inspect-technical-crosswalk.mjs accepts explicitly passed bytes,
+not paths/URLs. No CLI, filesystem acquisition or network code exists. Actual
+authority remains null. A prospective root-reviewed authority must pin exact
+IGSR repository/path, immutable40hex commit, raw byte length/SHA256 and exact
+complete TSV header. SIMULATED fixtures are labelled and never real authority.
+The ROOT_REVIEWED_METADATA label is only caller provenance, not proof of approval;
+root must independently review pins and issue resource GO before actual intake.
+
+Approved prospective caps: raw1MiB,5000 data rows,64 columns,16KiB per line,
+aggregate output4MiB. Strict UTF8/digest/byte length/header uniqueness/required
+column/row shape and unresolved required tokens reject without truncation.
+All original raw fields, row numbers, duplicate rows and file-path columns
+remain represented; exact sampleId/sampleName/experimentId/libraryName grouping
+is technical evidence only. Every distinct run remains, not a donor canonicalizer.
+Input is bounded before decoding; row-output tally prevents pathological repeated
+header-key allocation continuing beyond output budget; final full output is also
+checked. No actual bytes or authority pins have been fetched or accepted.
+
+Offline authored tests (3 UNRUN): immutable digest/length/header/source binding,
+all-row duplicate preservation with distinct libraries/runs, malformed schema,
+UTF8 and raw/line resource failure. Command for root only:
+node --test problems/v4/ancestry-mixture/inspect-technical-crosswalk.test.mjs
+
+No app/source eligibility/model/cohort/GT/kinship/seal/licence changes. All62
+candidates/all4151 sources remain untouched. Technical grouping does not prove
+identical reads, biological donor identity/independence, rights or permissions.

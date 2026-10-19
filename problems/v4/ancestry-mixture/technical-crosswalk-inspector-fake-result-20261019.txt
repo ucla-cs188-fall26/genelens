@@ -1,0 +1,17 @@
+Root offline verification, no actual metadata intake, 2026-10-19
+
+Root read complete inspector/test/proposal and independently reviewed its bounds.
+Initial4fakecasesPASS84.4811ms. TextDecoder ignoreBOM:true preserves the BOM so
+the explicit reject works; fourth case verifies BOM and independent row, column
+and aggregate output ceilings. Original3 authored cases/assertions retained.
+Independent refactor review found aliasing of shared input bytes could break
+hash/decode identity. Root changed to a private Buffer.from(bytes) snapshot,
+then reran all4fakecases:4PASS0FAIL0skip/cancel/todo88.6089ms, terminal0.
+Report D:/BioLens-Verification-Archive/node/technical-crosswalk-fake2.spec.txt.
+
+No actual source bytes were ingested; actual authority remains null. Bounds are
+not a measured RSS guarantee. Complete source rows/duplicates/raw fields remain
+represented; grouping is exact technical metadata evidence only. No donor,
+independence, eligibility, genotype, permission or calibrated ancestry claims.
+Separate network acquisition proposal/runner is being authored and must receive
+root source/resource review before execution; it cannot approve its own data.
