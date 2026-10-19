@@ -1,0 +1,33 @@
+ONE actual bounded metadata interpretation completed
+
+Prospective approval commit2f9f9a8. Root exact command returned TERMINAL0;
+PowerShell outer stopwatch2.1663302s, below original30s supervisor bound.
+All4151rows validated with4151unique explicit source IDs; original four source
+files/hash/tree checked unchanged before/after. Requested reads10238708bytes
+within combined16777216limit. No network/genotypes/index/model/CAL/TEST run.
+Authority reset to None after this single run; output remains exclusive/no retry.
+
+D:/BioLens-Verification-Archive/gnomad-sample-metadata-nested-v1 exact3files:
+completed.json88bytes
+2704a2f0a4d394c194d579adac8d9f007d0ff8d876b6da6ea6a8b933b259d82d
+failure-or-incomplete.json575bytes (original start marker, completion exists)
+f97219a62e047a939c3afd33a052e094aa0459361a694e3e69a09be21649ba5f
+interpretation.json68627bytes
+7b4100134da7e846bfd342f81e0567574acfa20293fb860c70dbc9cb402e5204
+Root independently hashed all three files and inspected summary/candidate counts.
+
+Source projects: HGDP948;1000Genomes3202;synthetic truth1. Declared HGDP Native
+population-label candidates62, all source high_quality=true. Retain ALL62;
+source related=false49 is not BioLens independence/eligibility. Population
+total/source-related-false: Colombian7/3,Surui8/7,Maya21/18,Karitiana12/10,Pima14/11.
+No row dropped because of flags. Pima14 is this actual metadata inventory,
+not silently replaced by literature's13 or historical curated-list counts.
+Technical metadata example identifies sequencing source/library, not canonical
+cross-study donor aliases. Source QC flags do not replace frozen KING closure.
+
+This makes public-reference expansion research actionable, NOT scientifically
+accepted. Need predeclared full expanded donor universe/source permissions,
+canonical cross-study identities, build/allele/callability checks, independent
+QC/graph closure and new fixed split before TRAIN/CAL/TEST. Original rejected
+v1 Native10TRAIN/9CAL/1TEST stays unchanged; no transfer/seed/threshold/minimum
+change, expanded genotype acquisition or successful percentages claim approved.
