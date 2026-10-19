@@ -1,0 +1,35 @@
+Root focused checks after original census terminal - bounded evidence only
+
+All commands below terminal0, no failures/skips/cancellations.
+1. node --test tests/genome-reference-routes.test.js tests/design-tool-routes.test.js
+11PASS,93.3919ms. Pure route registration/handler contracts; no real HTTP proof.
+2. .venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-resolve-public-object-metadata.py
+14PASS,0.008s. Fake transport/process handles only. Separate actual metadata
+request evidence is object-metadata-actual-result-20261019.txt.
+3. node --test with these18files:93PASS,361.9984ms:
+conflict-resolution-owner-handlers,document-creation-owner-handlers,feature-context,
+recovery-conflict-dialog-boundary,scene-presentation-context,transition-intent-handlers,
+undo-owner-handlers,version-restore-dialog-boundary,version-restore-preview-handlers,
+workspace-creation-account-boundaries,workspace-history-editor-boundaries,
+workspace-import-annotation-dialog-boundaries,workspace-inspector-boundary,
+workspace-list-owner-handlers,workspace-share-catalog-boundaries,
+workspace-utility-dialog-boundaries,workspace-viewport-chrome-boundaries,
+annotation-manager-filter-focus-mounted (all tests/<name>.test.js).
+These include actual controller-body fixtures and mounted/presenter boundaries,
+not native browser proof. Auth integration was still pending; these results do
+not certify the subsequent auth implementation or entire current application.
+
+4. node --test tests/scene-transcript-boundary.test.js
+tests/evidence-render-isolation.test.js tests/track-instances-selection.test.js
+tests/e2e-screenshot-output-policy.test.js
+Initial12PASS365.7922ms included React act warning. Agent wrapped actual paging
+state update in awaited act without dropping assertions. Root repeated identical
+four-file command:12PASS339.0512ms, no act warning. Scene lifecycle/semantic gates
+and28 screenshot output callsites covered at these test boundaries only.
+
+Post-check source rawSHA256 (not whole-run immutable source manifest):
+App.jsx73A601B56482CC5891D67EC954D36ABEAFF4BC382DA96A91887E70F15C24370C
+GenomeScene.jsxB05D1C65A22D6A55072931591FA1EF7E7273D358D9A4BE8B302737C5DEA8B4E7
+Agents are still implementing auth; full source freeze, full Node/build and a
+matching-source browser census remain mandatory. Original539/15 browser report
+accounting and integrityFAIL are not replaced by these focused passing checks.
