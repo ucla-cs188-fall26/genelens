@@ -1051,7 +1051,7 @@ export default function App() {
                             setEditSequence(e.target.value.toUpperCase())} onAnnotationChange={changeAnnotation} onColorChange={(e) => setColor(e.target.value)}/>
                 ) : null}
               </div>
-              <WorkspaceInspector open={propertiesOpen} width={presentation.panelWidths?.inspector} selected={selected} annotationInspection={annotationInspection} isLive={historyIndex===null}
+              <WorkspaceInspector open={propertiesOpen} width={presentation.panelWidths?.inspector} selected={selected} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
                 onClose={() => setPropertiesOpen(false)} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
                 onOpenFeature={openInspectedFeature} onHistory={() => setPanel("history")} decode={decode}
                 assembly={state.genome} chrom={state.chrom} annotationLibrary={state.annotationLibrary} sequenceLength={state.sequence.length} gcContent={sequenceGCContent}

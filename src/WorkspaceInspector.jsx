@@ -4,8 +4,8 @@ import WindowResize from './PersistedWindowResize.jsx';
 import AnnotationInspection from './AnnotationInspection.jsx';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 
-export default function WorkspaceInspector({open,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers}) {
-  const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom});
+export default function WorkspaceInspector({open,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers}) {
+  const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom,tracks});
   return (
               <aside className={"inspector" + (open ? " open" : "") + (selected ? " has-selection" : "")}>
                 <WindowResize label="properties" maxWidth={600} anchoredRight persistedWidth={width}/>

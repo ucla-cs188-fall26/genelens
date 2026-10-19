@@ -4,8 +4,15 @@ export function resolveFeatureContext(feature,current){
  if(!feature)return {status:'unavailable',reason:'No feature is selected.'};
  const reference=feature.anchor?.domain==='reference'?feature.anchor:null;
  const declared=(keys,fallback)=>{const key=keys.find(key=>Object.hasOwn(feature,key));return key?feature[key]:fallback;};
- const genome=reference?reference.assembly:declared(['genome','assembly'],current?.genome);
- const chrom=reference?reference.contig:declared(['chrom','contig'],current?.chrom);
+ const tracks=typeof feature.track==='string'&&feature.track.length?(current?.tracks||[]).filter(track=>track.id===feature.track):[];
+ const fallback=(keys,currentValue)=>{
+  if(tracks.length>1)return {ambiguous:true};
+  const track=tracks[0],values=keys.map(read=>read(track)).filter(value=>value!==undefined);
+  return new Set(values).size>1?{ambiguous:true}:values.length?values[0]:currentValue;
+ };
+ const genome=reference?reference.assembly:declared(['genome','assembly'],fallback([t=>t?.genome,t=>t?.assembly,t=>t?.scope?.assembly,t=>t?.sourceScope?.assembly],current?.genome));
+ const chrom=reference?reference.contig:declared(['chrom','contig'],fallback([t=>t?.chrom,t=>t?.contig,t=>t?.scope?.contig,t=>t?.sourceScope?.contig],current?.chrom));
+ if(genome?.ambiguous||chrom?.ambiguous)return {status:'unavailable',reason:'This feature has ambiguous source track identity.'};
  const start=reference?reference.start:feature.start,end=reference?reference.end:feature.end;
  if(![genome,chrom].every(value=>typeof value==='string'&&value.length>0))return {status:'unavailable',reason:'This feature has no usable reference identity.'};
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||end>5e9)return {status:'unavailable',reason:'This feature has no usable genomic interval.'};

@@ -1,19 +1,28 @@
 import {preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import {retainExactSelectionState} from '../shared/selection-state.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {featureWorkingRange,featureInspectionContext} from '../shared/feature-working-range.js';
 
 export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation}){
   const formGeneration=annotationFormIntent.current,formSelection=selectionIntent.capture(),formSession=captureModalSession();
+  const featureGeneration=loadGeneration.current;
+  const featureSource=workRef.current?.state;
+  const featureViewer=work?.owner!==user?.id&&work?.roles?.[user?.id]==='viewer';
   function selectFeature(f) {
-    if (historyIndex !== null) return;
-    const referenceInspection=f.domain==='reference'&&f.kind==='Reference interval';
+    const current=workRef.current?.state;
+    if(!f||!work||!current||!featureSource)return false;
+    if(f.track){
+      const previousTrack=(featureSource.tracks||[]).find(track=>track.id===f.track),currentTrack=(current.tracks||[]).find(track=>track.id===f.track);
+      const previousVersion=previousTrack?declaredSourceVersion(previousTrack):null,currentVersion=currentTrack?declaredSourceVersion(currentTrack):null;
+      if((previousVersion!==null||currentVersion!==null)&&previousVersion!==currentVersion)return false;
+    }
+    const currentViewer=workRef.current?.owner!==user?.id&&workRef.current?.roles?.[user?.id]==='viewer';
+    if (historyIndex !== null||committedDraftAcceptance.current?.historyIndex!==null||currentViewer!==featureViewer||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id||loadGeneration.current!==featureGeneration||current?.genome!==featureSource?.genome||current?.chrom!==featureSource?.chrom||current?.start!==featureSource?.start||current?.sequence!==featureSource?.sequence||current?.sequenceRevision?.id!==featureSource?.sequenceRevision?.id||declaredSourceVersion(current)!==declaredSourceVersion(featureSource)) return false;
     setSelected(f);
     setPropertiesOpen(true);
-    if (!referenceInspection&&(!f.chrom||f.chrom===state.chrom) && (!f.anchor?.contig||f.anchor.contig===state.chrom) && f.start >= state.start && f.end <= state.end) {
-      const r = {
-        start: Math.max(0, f.start - state.start),
-        end: Math.min(state.sequence.length, f.end - state.start),
-      };
+    const ownsSource=workRef.current?.id===work.id&&statusIdentity.current?.userId===user?.id&&committedDraftAcceptance.current?.historyIndex===null&&current?.genome===state.genome&&current?.chrom===state.chrom&&current?.start===state.start&&current?.sequence===state.sequence&&current?.sequenceRevision?.id===state.sequenceRevision?.id;
+    const r=ownsSource?featureWorkingRange(f,{workspaceId:work.id,state:current}):null;
+    if (r) {
       setRange(r);
       setEditSequence(state.sequence.slice(r.start, r.end));
       socket.current?.readyState === 1 &&
@@ -21,15 +30,18 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
           JSON.stringify({ type: "cursor", position: r.start }),
         );
     }
+    const inspectionContext=!r?featureInspectionContext(f,{workspaceId:work.id,state,documentState:current}):null;
+    if(!r&&(inspectionContext?.status!=='available'||inspectionContext.end<inspectionContext.start||inspectionContext.end===inspectionContext.start&&!inspectionContext.boundary))return true;
     action("selection", {
-      start: f.start,
-      end: f.end,
+      start: r?r.start+current.start:inspectionContext.start,
+      end: r?r.end+current.start:inspectionContext.end,
       name: f.name || f.label,
-      ...(referenceInspection?{sourceContext:{domain:'reference',genome:f.genome,chrom:f.chrom,start:f.start,end:f.end,sourceVersion:f.sourceVersion??null}}:{}),
+      ...(!r?{sourceContext:{domain:inspectionContext.domain,genome:inspectionContext.genome,chrom:inspectionContext.chrom,start:inspectionContext.start,end:inspectionContext.end,sourceVersion:f.sourceVersion??null,inspectionOnly:true}}:{}),
     }).catch(() => {});
+    return true;
   }
   function sceneSelectFeature(feature) {
-    selectFeature(feature);
+    if(selectFeature(feature)===false)return;
     setPropertiesOpen(false);
   }
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {

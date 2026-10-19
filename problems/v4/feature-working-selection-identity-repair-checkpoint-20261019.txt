@@ -1,0 +1,62 @@
+SOURCE REVIEW / AUTHORED REGRESSIONS ONLY — UNRUN
+
+Confirmed: ordinary selected records passed from SequenceTracks preserve explicit
+genome/anchor identity, but selectFeature previously bound working editor/range
+by chromosome plus numeric overlap only. UI14's inspector/open/Gene identity
+repair did not repair this generic editor synchronization path.
+
+Canonical shared/feature-context.js now resolves absent feature identity from
+unambiguous current source-track declarations before displayed-state fallback.
+Explicit feature/reference-anchor precedence is unchanged; ambiguous fallback
+is unavailable. WorkspaceInspector gets optional tracks via the actual App
+mount, so its canonical resolver sees the same track context as Gene/open.
+No original source-record declarations are rewritten.
+
+New shared/feature-working-range.js composes canonical feature context, saved
+annotation inspection, imported-track projection, reference interval projection
+and contiguous range joining. No new selection/document store or App API.
+Foreign/unresolved/disjoint/unmapped records remain readable in the inspector;
+they do not overwrite the previous working range/text or send a project cursor.
+Marked saved annotations resolve against the actual current saved record; one
+exact project fragment/boundary binds. Imported displayed fragments revalidate
+against current canonical track projection, identity/source version and fragment
+coordinates. Ordinary declared reference intervals map through actual working
+segments, never numeric-overlap inference. Explicit Reference interval remains
+inspection-only. Compatible legacy local records remain supported.
+Custom broad gene renderer enrichment is revalidated against the same canonical
+customGeneOverview projection on selection, including its fragment ID, track,
+sourceIdentity/sourceRecordId, exact bounds and original anchor/segments. Added
+genome/chrom fields must equal that canonical projection. This is event-time
+revalidation, not a new per-frame projection/store; performance gates stay open.
+
+Command callbacks capture existing canonical generation and working-source
+identity, actor/workspace/history/permission posture. Inspection ownership is
+separate from working binding: current displayed reference B can be inspected
+while working A remains unchanged. Stale scene callbacks cannot close properties
+after rejection. Safe local selection events use canonical working absolute
+endpoints; inspection events use resolved source endpoints plus bounded explicit
+inspectionOnly sourceContext. Contradictory/unavailable identities show the record
+but do not fabricate a durable selection event.
+
+Backend sourceContext validation/storage/edit behavior is separately owned by
+independent_bug_review. Correction to initial investigation: out-of-bounds legacy
+selection mapping returns null, not an exception. The real backend problem was
+discarded provenance and same-number foreign coordinates rebased as project DNA,
+or nonlocal inspection lost. Do not repeat the superseded exception claim.
+
+Files: shared/feature-context.js; NEW shared/feature-working-range.js;
+src/workspace-annotation-commands.js; src/WorkspaceInspector.jsx; src/App.jsx
+(only optional tracks prop binding);
+NEW tests/feature-working-range.test.js (14 command/helper/model cases, including
+an explicitly synthetic reference-boundary compatibility fixture: present-day
+annotation creation supports reference interval highlights, not reference pins);
+tests/sequence-tracks-drag-ownership.test.js expected explicit inspectionOnly flag
+added with all original assertions retained. Backend files are separate.
+
+Suggested root exclusive-lane verification:
+ node --test tests/feature-working-range.test.js tests/workspace-annotation-commands.test.js tests/sequence-tracks-drag-ownership.test.js
+Also include backend owner's dedicated model/import tests when frozen.
+
+No tests, build, browser, network or commits performed by author. Native
+acceptance, original full-v4 and scientific/human/hardware/performance gates
+remain OPEN. Frozen full census inputs/manifests/artifacts untouched.
