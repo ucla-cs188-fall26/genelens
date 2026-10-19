@@ -1,0 +1,36 @@
+Primary-source reuse research, observed2026-10-19; no dataset acquisition/GO
+
+https://www.internationalgenome.org/IGSR_disclaimer/
+Current page says original1000Genomes data are no longer embargoed following
+final publication, with normal citation expected. It separately warns that rights
+and restrictions vary within/between IGSR collections and over time; accompanying
+reuse statements must be checked. This does not clear every dataset hosted there.
+Page states updated2026-01-15.
+
+https://www.ebi.ac.uk/about/terms-of-use/
+Current page states revision2026-10-14. EMBL-EBI generally adds no restriction
+beyond original owners' terms; attribution and specific resource agreements still
+matter. Third-party rights remain users' responsibility, and EGA human-data access
+can require formal agreements. Public hosting is not a universal permissions grant.
+This is a source summary, not legal advice or a collection-specific clearance.
+
+https://www.internationalgenome.org/data/
+The official data page directs users to reuse statements and attribution, and
+warns FTP is rate-limited; it recommends local downloads rather than remote range
+queries against that service. Do not design aggressive remote FTP probing from
+this information. No genotype transfer was initiated in this review.
+
+https://reichdata.hms.harvard.edu/pub/datasets/sgdp/
+Reopened primary SGDP portal: it distinguishes279 public raw-data samples from
+signed-letter/controlled samples, including the21 plus44 described separately.
+The portal's mixed headline and exposed metadata do not establish individual
+eligibility. Its2021 phased release depends on1000GenomesPhase3 imputation, so
+cross-source validation must account for dependency rather than count it as
+independent evidence. Existing SGDP primary research receipt remains applicable.
+
+Consequence for current work: original1000Genomes no-embargo statement is useful
+positive evidence within its stated scope; SGDP/mixed gnomAD/other collections
+still need exact source/sample/consent/reuse provenance. No donor equivalence,
+independence, cohort inclusion, redistribution/training authorization, genotype
+QC or scientific seal is inferred merely from these web pages. No private data,
+emails, signed agreements, credentials or external compute were submitted.
