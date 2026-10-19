@@ -1,0 +1,190 @@
+Durable workspace read boundary — SOURCE DESIGN ONLY, requires root approval
+No production/test edits, execution, new store, schema or runtime evidence here.
+
+1. Concrete source evidence / failure schedule
+server/workspace-persistence.js synchronously serializes live DB scope heads in
+drain, then awaits atomicWrite for each file; mutation routes modify the same live
+workspaces before awaiting save. Rejected saves preserve these mutations in memory
+and retryScopes. This is intentional current retry semantics, not rollback.
+
+ACK-prefix now snapshots successful response/event packets before save and gates
+publication after save, but does not change global reads:
+- server/workspace-document-routes list maps live db.workspaces/summary;
+  GET /workspaces/:id returns data(workspace(req)).
+- server/index.js upgrade handler sends sync workspace:data(w) immediately.
+- workspace-mutation-routes exposes data(w) in persisted overlap-conflict response,
+  stale annotation/load/restore/track response, trusted demo/provider head-race
+  response, undo catch and reviewed-conflict stale-head response.
+- workspace-document-routes exposes data(w) in track-import head-race responses.
+  Global index error middleware itself returns only error text (no workspace DTO).
+
+Client readers: auth/session load, creation/open workspace, workspace selector,
+navigation and socket gap GET; socket sync; transport/revision error.workspace
+acceptance and recovery refresh. All converge on createWorkspaceTransport.accept.
+accept calls recoveryJournal.acknowledgeResolutions before setWork. That helper
+removes conflict journal records from resolved flags + actor/operationId alone.
+The passive ACK draft helper also retires visible local draft from exact event IDs.
+
+Source-proven bad interleaving (not runtime reproduction): durable revision N has
+open conflict/local conflict journal. Resolve changes live head N+2/resolved, save
+pauses/fails. No success ACK/broadcast occurs after recent repair. A GET, new socket
+sync or unrelated 409 still sends live N+2/resolved. Client accepts it, deletes the
+conflict journal; restart reloads N/open. Loss of local recovery is possible without
+an acknowledged resolution. Ordinary unsaved edits can also appear authoritative
+and clear presentation drafts; do not claim editor storage loss without its own test.
+
+2. Desired invariant
+Every unsolicited workspace head (GET/list/sync/error DTO) represents a head known
+to the existing persistence writer's successful durability boundary, never a mutable
+in-flight/failed head. Own-operation successful ACK remains its detached conservative
+snapshot guarded by its own save barrier. A later actually persisted prefix may be
+read even if another request's waiter failed; disk truth, not waiter success, decides.
+No change to canonical live mutation DB, event ordering, retryScopes or concurrency.
+
+3. Recommended correction for root review: derive committed views IN existing writer
+Extend createWorkspacePersistence, not another persistence store/service/queue.
+Expose readCommittedWorkspace(id) (detached snapshot or absent), plus a committed
+ID enumeration or summaries API. Internal derived committed map stores the EXACT
+JSON string already used by the existing writer after successful atomic rename.
+It accepts no mutations and is rebuilt only from loaded existing files or successful
+writes. It is not a second independently writable source of truth or database.
+This derived cache/API addition still requires root design approval before coding.
+For collection performance, retain SMALL committed list metadata (id, name,
+revision, updatedAt, owner and member IDs) captured in the same synchronous scope
+generation, published with the same successful rename. Lists must NOT JSON.parse
+every scientific workspace merely to sort/filter its summary. Reuse the canonical
+summary projection via an injected pure descriptor or shared canonical helper;
+do not create a second divergent DTO definition. Metadata is a derived view tied
+to exact persisted generation, not a separately mutated collection database.
+
+Writer rules (critical)
+- load: establish committed strings from resolved legacy baseline + overriding
+  valid shards, before returning live DB. Do not treat later in-memory startup
+  changes as committed until their existing save succeeds.
+- capture phase: retain scope ID with existing [file,text] writes; beforeWorkspaceSave
+  and JSON.stringify still run synchronously at the original point, once per scope.
+- publish committed string immediately AFTER each successful atomicWrite return,
+  BEFORE resolving captured save waiters. Publish per scope, not only after whole
+  batch: if A rename succeeds and B fails, A really changed on disk and must advance.
+- failed scope retains its previous committed string; a newly created workspace
+  whose first write failed has no committed view. Never publish at enqueue/capture,
+  before rename, in catch/finally, or merely because live revision advanced.
+- preserve retryScopes exactly, including partial success and later generations;
+  no rollback of live state, failed event IDs, conflict receipts or provider jobs.
+- auth transaction barrier/order and committed users/sessions remain unchanged.
+  Existing directory/fsync contract is not upgraded or overclaimed by this design.
+- reads cannot invoke save, drain, provider work, schema migration or replay retries.
+  Return detached parse/copy; never expose cache/live mutable object to callers.
+
+Loaded history indexes/snapshots: store.init currently derives these after load.
+If public DTO compatibility needs derived index fields, derive them on the detached
+read using the SAME canonical indexWorkspaceHistory helper at that persisted event
+prefix; never copy speculative live metadata. Tests must pin legacy compatibility.
+
+4. Explicit producer split (do NOT globally replace data(w))
+Keep current data(w) as the canonical public DTO projection, including auth-committed
+public users, invite omission and role shape. Own-operation captureWorkspaceAck(w,
+data) still snapshots LIVE operation prefix BEFORE save, as recently repaired.
+Add explicit committedReadData(id,actor) = canonical data(detached committed view),
+with membership checks on both current authorized live object AND committed view.
+Do not make ACK helpers read old committed state and misacknowledge the new operation.
+
+- list: enumerate committed IDs/views, filter committed membership and current
+  authorization, map summaries from committed state, keep original sort/shape.
+  Do not show failed creations, tentative rename/revision or uncommitted join.
+- GET: retain session + current workspace(req) authorization, then committed view
+  membership; return committed DTO. Existing authorized live-but-never-committed
+  workspace should return explicit retryable 503 without workspace payload (root
+  decision on exact message/status), not silently return live head or force-save.
+- socket upgrade/sync: authorize session/origin/current membership AND committed
+  membership before handshake. Send committed DTO captured at that check. Keep
+  one existing peer registry/listeners; recheck ownership if any async fallback
+  is introduced. No socket/peer on a missing committed view. Existing cursor bounds
+  must be reviewed against committed sequence, not speculative w.state length.
+- all workspace-bearing error replies: committed DTO or omit workspace if no
+  committed view; never substitute the failed live object. Keep original error/
+  status/permission behavior except explicit unavailable-view handling.
+- persisted overlap-conflict error: conflict detail must come from the committed
+  snapshot too, not a live conflict object that can change during awaited save.
+  A successfully saved conflict remains discoverable without claiming edit success.
+- successful create/join/import/copy/undo/events/conflict ACKs and explicit event
+  broadcasts retain ACK-prefix snapshots/own event revision/save barriers.
+- generic error middleware currently no workspace payload: leave that safe behavior.
+- audit domain routes returning job/evidence data separately: they do not currently
+  pass full workspace heads to accept, but must not acquire a live-workspace fallback.
+
+5. Client recovery boundary / compatibility
+Server durable-read boundary is the core fix: merely checking a revision number or
+resolution event in the client cannot prove disk persistence of an unsaved snapshot.
+No global trust flag that old paths can omit and default to true. No eager removal
+of conflict journal on a GET with tentative resolved flags.
+Optional defense-in-depth: corroborate new resolutionReceipt against matching
+conflictResolution/edit events and actor/request before journal retirement; legacy
+already-durable resolved conflicts require explicit backwards-compatible policy.
+Do not change journal retirement semantics during server fix without root approval.
+At minimum test actual accept + acknowledgeResolutions against durable vs failed
+reads; exact journal operation IDs must remain until true committed resolution.
+
+6. Performance/resource tradeoff (must be measured, not assumed)
+Reuse the exact serialized write string: no extra full-workspace stringify or
+structuredClone on each write, no per-event full DTO for compact ACKs. Read decode
+occurs only on full workspace/list/sync/error paths; no reference tile/pan APIs or
+provider queries added. Keep detached DTO only for request lifetime.
+Collection lists use the small committed metadata above: no O(total scientific
+payload bytes) decode per sidebar refresh. Member IDs are copied at capture and
+remain tied to committed membership, not aliased to live mutable arrays.
+Retaining one serialized head per workspace adds live memory roughly proportional
+to durable JSON, including scientific supplements. This is an explicit tradeoff,
+not a free optimization. Before approval root must choose resource budget or a
+bounded read-through variant whose cold reads use existing files/legacy baseline;
+do not silently invent unbounded second parsed workspace copies. A cold async read
+variant must pin committed generation and retry if file renamed meanwhile; socket
+auth/session must recheck after await. No unreviewed cache caps/perf thresholds.
+The simple raw-string design is smallest correctness seam; bounded cold-read design
+is additional scope if required, not permission for a new persistence store.
+
+Rejected alternatives
+- await save on every GET: turns observation into persistence of prior failed work,
+  changes retry/authority semantics and adds write pressure; capture AFTER await
+  still leaks later unsaved mutations. Not the desired default correction.
+- global data(w) clone or capture-before-response: detaches unsaved truth, not durable.
+- live revision watermark only: cannot reconstruct members/jobs/non-event conflict
+  flags or full scientific state; revision identity alone is not durability evidence.
+- route-level transaction locks/rollback/new stores: broad behavioral/perf redesign,
+  conflicts with existing canonical concurrent mutation/retryScopes contract.
+
+7. Required regression tests before acceptance (source plan; none executed)
+Actual createWorkspacePersistence with fault-injected real temp shard I/O + reload:
+P1 loaded legacy+shard views; returned view mutation never alters cache/live DB.
+P2 paused rename: live N+1 remains invisible to read until rename returns; failed
+   write keeps N committed after GET and real reload. Retried scope then exposes N+1.
+P3 A/B partial batch success advances only A, keeps B old, rejects original waiters,
+   preserves retryScopes; subsequent retry/generation succeeds without lost scope.
+P4 same-workspace later mutation while first write paused: read exposes exactly
+   captured persisted prefix, not later live head; auth barrier remains ordered.
+P5 first-create/join/invite/rename and non-revision metadata changes, no committed
+   membership bypass; list/detail/sync do not force-save pending/failed objects.
+
+Installed handlers + actual HTTP/websocket + recovery/journal where practical:
+R1 GET and fresh socket sync while resolve paused/failed return N/open; actual
+   accept/recoveryJournal keeps local conflict entry. Restart same. Exact retry
+   saves receipt once; committed N+2/resolved then retires correct entry only.
+R2 unrelated stale annotation/import/load/undo error during same pause contains
+   committed N/open or no DTO; never later unsaved resolved/conflict details.
+R3 successful own ACK stays exact operation prefix despite concurrent later work,
+   while a GET may legitimately return newer actually persisted prefix; duplicate
+   socket broadcasts, actor/connection guards and revision protocol still valid.
+R4 auth/current+committed membership and live-DB replacement; cold-read generation/
+   session races if bounded async variant selected. Legacy DTO/index/role shape.
+R5 large archive/scientific supplements remain exact/hash-valid, compact path never
+   clones full workspace, cache resource budget measured under realistic projects.
+Existing workspace-persistence/auth-transaction-persistence/conflict-resolution-
+durability/workspace-ack-prefix/server/recovery-journal/transport/session suites
+must remain intact and expand at actual owner boundaries, not model-only mocks.
+Full Node/build/current frozen browser/resource/scientific gates remain required.
+
+8. Approval/implementation boundary
+Root must approve writer committed-view API/cache/resource policy and unavailable
+view response contract BEFORE production edits. This is a semantic durability
+correction beyond completed mechanical refactor, not evidence full goal is done.
+No tests/build/server/browser/network/process/scientific runs or commits here.
