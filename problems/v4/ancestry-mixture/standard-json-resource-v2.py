@@ -1,4 +1,6 @@
-"""Pure candidate-standard-json-v2 logical buffer accounting; no I/O or GO.
+"""Candidate-standard-json-v2 accounting; no data I/O, runtime entry or GO.
+
+The optional canonical factory reads only its fixed sibling Python source.
 
 Explicit caller buffers and UTF8/ASCII logical text lengths are cumulative, not
 RSS: Python object/Unicode backing storage, encoder/zlib internal allocations,
@@ -7,6 +9,9 @@ must remain caller-owned and unmodified throughout these synchronous calls.
 """
 import json
 import math
+import importlib.util
+from pathlib import Path
+import sys
 
 PROFILE = 'candidate-standard-json-v2'
 TOTAL_LIMIT = 128 * 1024 * 1024
@@ -180,7 +185,7 @@ def _integer_text(value):
     return ('-' if negative else '') + str(chunks[-1]) + ''.join(str(part).zfill(9) for part in reversed(chunks[:-1]))
 
 
-def encode_json(value, budget, *, output_limit=OUTPUT_LIMIT, node_limit=INPUT_LIMIT):
+def _precharge_json(value, budget, *, output_limit=OUTPUT_LIMIT, node_limit=INPUT_LIMIT):
     """Size-walk plain JSON before full dumps/ASCII buffers; no object copy.
 
     String escaping size is exact. Integer digit estimation is an upper bound,
@@ -248,6 +253,15 @@ def encode_json(value, budget, *, output_limit=OUTPUT_LIMIT, node_limit=INPUT_LI
             raise ValueError('JSON output limit')
         budget.reserve(size)  # complete ensure_ascii JSON text
         budget.reserve(size)  # final ASCII bytes; both charged BEFORE dumps
+        return size
+    except Exception:
+        budget.failed = True
+        raise
+
+
+def encode_json(value, budget, *, output_limit=OUTPUT_LIMIT, node_limit=INPUT_LIMIT):
+    size = _precharge_json(value, budget, output_limit=output_limit, node_limit=node_limit)
+    try:
         text = json.dumps(value, ensure_ascii=True, allow_nan=False, sort_keys=True, separators=(',', ':'))
         if len(text) != size:
             raise ValueError('JSON size walk mismatch')
@@ -255,3 +269,111 @@ def encode_json(value, budget, *, output_limit=OUTPUT_LIMIT, node_limit=INPUT_LI
     except Exception:
         budget.failed = True
         raise
+
+
+def _utf8_size(value, limit):
+    if type(value) is not str or type(limit) is not int or limit < 0:
+        raise ValueError('Bounded builtin UTF8 string required')
+    size = 0
+    for character in value:
+        code = ord(character)
+        if 0xD800 <= code <= 0xDFFF:
+            raise ValueError('Strict UTF8 surrogate')
+        size += 1 if code < 128 else 2 if code < 2048 else 3 if code < 65536 else 4
+        if size > limit:
+            raise ValueError('UTF8 output limit')
+    return size
+
+
+class ResourceCodec:
+    """Reservation-only facade. Caller stdlib operations remain authoritative."""
+    def __init__(self, budget):
+        _budget(budget)
+        self.budget = budget
+
+    def fail(self):
+        self.budget.failed = True
+
+    def _guard(self, operation):
+        _budget(self.budget)
+        try:
+            return operation()
+        except Exception:
+            self.fail()
+            raise
+
+    def precharge_json(self, value, output_limit=OUTPUT_LIMIT):
+        return _precharge_json(value, self.budget, output_limit=output_limit)
+
+    def precharge_decode(self, raw, input_limit=INPUT_LIMIT, node_limit=None):
+        def charge():
+            _lower_limit(input_limit, INPUT_LIMIT)
+            if type(raw) is not bytes or len(raw) > input_limit:
+                raise ValueError('Bounded immutable JSON bytes required')
+            ceiling = len(raw) if node_limit is None else node_limit
+            _lower_limit(ceiling, len(raw))
+            self.budget.reserve(len(raw))
+            _preflight(raw, ceiling)
+            self.budget.reserve(len(raw))
+        return self._guard(charge)
+
+    def parse_int(self, token):
+        return self._guard(lambda: _parse_int(token, self.budget))
+
+    def parse_float(self, token):
+        def parse():
+            if len(token) > NUMERIC_LIMIT:
+                raise ValueError('Numeric token limit')
+            self.budget.reserve(len(token), secondary=True)
+            return _parse_float(token)
+        return self._guard(parse)
+
+    def precharge_utf8(self, value, limit):
+        def charge():
+            size = _utf8_size(value, limit)
+            self.budget.reserve(size)
+            return size
+        return self._guard(charge)
+
+    def precharge_join(self, values, separator, limit):
+        def charge():
+            if type(values) not in (list, tuple):
+                raise ValueError('Bounded original join values required')
+            size = _utf8_size(separator, limit) * max(0, len(values)-1)
+            if size > limit:
+                raise ValueError('Join output limit')
+            for value in values:
+                size += _utf8_size(value, limit-size)
+            self.budget.reserve(size)
+            return size
+        return self._guard(charge)
+
+    def precharge_strip(self, value):
+        return self.precharge_utf8(value, INPUT_LIMIT)
+
+    def reserve_ascii(self, count):
+        return self._guard(lambda: self.budget.reserve(count, secondary=True))
+
+
+def canonical_resource_module():
+    """Fixed sibling/cache identity; future execution still requires source pins."""
+    path = Path(__file__).resolve()
+    name = '_biolens_standard_json_resource_v2'
+    module = sys.modules.get(name)
+    if module is None:
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        try:
+            exec(compile(spec.loader.get_source(name), str(path), 'exec'), module.__dict__)
+        except Exception:
+            sys.modules.pop(name, None)
+            raise
+    if Path(module.__file__).resolve() != path:
+        raise ValueError('Canonical resource source origin mismatch')
+    return module
+
+
+def create_resource_codec(budget=None):
+    module = canonical_resource_module()
+    return module.ResourceCodec(module.LogicalBufferBudget(module.PROFILE) if budget is None else budget)

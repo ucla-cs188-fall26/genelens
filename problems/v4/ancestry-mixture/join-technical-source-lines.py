@@ -1,7 +1,13 @@
-"""Pure pinned technical correspondence sidecar; no I/O or graph mutation."""
+"""Pinned technical correspondence; no data I/O, worker imports or graph mutation.
+
+The optional resource seam reads only fixed-sibling accounting source.
+"""
 import hashlib
 import json
 import re
+import importlib.util
+from pathlib import Path
+import sys
 
 ACTUAL_AUTHORITY = None
 INPUT_LIMIT = 17 * 1024 * 1024
@@ -10,7 +16,27 @@ FAILURE_RESERVE = 16384
 LINK_LIMIT = 100000
 
 
-def bounded_json(raw, limit=INPUT_LIMIT):
+def _codec(value):
+    if value is None: return None
+    path = Path(__file__).resolve().with_name('standard-json-resource-v2.py')
+    name = '_biolens_standard_json_resource_v2'
+    module = sys.modules.get(name)
+    if module is None:
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        try: exec(compile(spec.loader.get_source(name), str(path), 'exec'), module.__dict__)
+        except Exception:
+            sys.modules.pop(name, None)
+            raise
+    if Path(module.__file__).resolve() != path or type(value) is not module.ResourceCodec or type(value.budget) is not module.LogicalBufferBudget:
+        raise ValueError('Canonical fixed-sibling resource codec required')
+    module._budget(value.budget)
+    return value
+
+
+def bounded_json(raw, limit=INPUT_LIMIT, resource_codec=None):
+    if resource_codec: resource_codec.precharge_decode(raw, min(limit, 8*1024*1024))
     if not isinstance(raw, bytes) or len(raw) > limit:
         raise ValueError('Input byte limit/type')
     # Bound nesting before the JSON decoder allocates its recursive structure.
@@ -39,15 +65,56 @@ def bounded_json(raw, limit=INPUT_LIMIT):
                 raise ValueError('Duplicate JSON key')
             result[key] = value
         return result
+    hooks = {'parse_int': resource_codec.parse_int, 'parse_float': resource_codec.parse_float} if resource_codec else {}
     return json.loads(raw.decode('utf-8'), object_pairs_hook=pairs,
-                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite JSON')))
+                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite JSON')), **hooks)
 
 
-def encode(value):
-    return json.dumps(value, ensure_ascii=True, separators=(',', ':'), allow_nan=False, sort_keys=True).encode('ascii')
+def encode(value, resource_codec=None):
+    size = resource_codec.precharge_json(value) if resource_codec else None
+    raw = json.dumps(value, ensure_ascii=True, separators=(',', ':'), allow_nan=False, sort_keys=True).encode('ascii')
+    if size is not None and len(raw) != size: raise ValueError('JSON size walk mismatch')
+    return raw
 
 
-def validate_authority(value):
+def utf8(value, resource_codec=None):
+    if resource_codec: resource_codec.precharge_utf8(value, 16384)
+    return value.encode('utf-8')
+
+
+def joined(values, resource_codec=None):
+    if resource_codec: resource_codec.precharge_join(values, '\t', 16384)
+    return '\t'.join(values)
+
+
+def stripped(value, resource_codec=None):
+    if resource_codec: resource_codec.precharge_strip(value)
+    return value.strip()
+
+
+def sha(raw, resource_codec=None):
+    if resource_codec: resource_codec.reserve_ascii(64)
+    return hashlib.sha256(raw).hexdigest()
+
+
+def source_ordinal(pointer, resource_codec=None):
+    if resource_codec:
+        # rsplit can copy both pieces; reserve their combined logical bytes.
+        resource_codec.precharge_utf8(pointer, 8*1024*1024)
+    token = pointer.rsplit('/', 1)[1]
+    return resource_codec.parse_int(token) if resource_codec else int(token)
+
+
+def validate_authority(value, *, resource_codec=None):
+    codec = _codec(resource_codec)
+    try:
+        return _validate_authority(value, codec)
+    except Exception:
+        if codec: codec.fail()
+        raise
+
+
+def _validate_authority(value, resource_codec):
     if not isinstance(value, dict) or value.get('evidenceMode') not in ('SIMULATED', 'ROOT_REVIEWED_METADATA'):
         raise ValueError('Explicit reviewed authority required')
     allowed = {'evidenceMode', 'fieldPairs', 'inspection', 'targets', 'reviewedInspection'}
@@ -68,7 +135,7 @@ def validate_authority(value):
         if isinstance(item, str):
             if len(item) > 4096:
                 raise ValueError('Authority string bound')
-            charge(len(encode(item)))
+            charge(len(encode(item, resource_codec)))
         elif isinstance(item, dict):
             if len(item) > 64 or any(not isinstance(key, str) or len(key) > 128 for key in item):
                 raise ValueError('Authority object bound')
@@ -93,9 +160,9 @@ def validate_authority(value):
         else:
             if type(item) is int and abs(item) > 17*1024*1024:
                 raise ValueError('Authority integer bound')
-            charge(len(encode(item)))
+            charge(len(encode(item, resource_codec)))
     visit(value)
-    if len(encode(value)) > 16384:
+    if len(encode(value, resource_codec)) > 16384:
         raise ValueError('Authority byte bound')
     for name in ('inspection', 'targets'):
         pin = value.get(name)
@@ -103,14 +170,24 @@ def validate_authority(value):
             raise ValueError('Strict byte pin schema')
 
 
-def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AUTHORITY):
+def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AUTHORITY, *, resource_codec=None):
+    codec = _codec(resource_codec)
+    try:
+        if codec and len(targets_raw) > 4*1024*1024: raise ValueError('NEW projection byte ceiling <=4MiB')
+        return _join_technical_source_lines(inspection_raw, targets_raw, authority, resource_codec=codec)
+    except Exception:
+        if codec: codec.fail()
+        raise
+
+
+def _join_technical_source_lines(inspection_raw, targets_raw, authority, *, resource_codec):
     """Return a bounded sidecar from exact-pinned bytes, not approved identity edges.
 
     targets is a standalone reviewed projection, NOT a graph accepted implicitly.
     Each target retains a namespace, source pointer, physical line and literal
     fields. Production projection/graph decoding requires separate authority.
     """
-    validate_authority(authority)
+    validate_authority(authority, resource_codec=resource_codec)
     pairs = authority.get('fieldPairs')
     if not isinstance(pairs, list) or not 0 <= len(pairs) <= 8:
         raise ValueError('Field pair limit')
@@ -118,10 +195,10 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
         raise ValueError('Aggregate input reservation')
     for name, raw in [('inspection', inspection_raw), ('targets', targets_raw)]:
         pin = authority.get(name)
-        if not isinstance(pin, dict) or pin.get('bytes') != len(raw) or pin.get('sha256') != hashlib.sha256(raw).hexdigest():
+        if not isinstance(pin, dict) or pin.get('bytes') != len(raw) or pin.get('sha256') != sha(raw, resource_codec):
             raise ValueError('Exact source pin mismatch')
-    inspection = bounded_json(inspection_raw)
-    targets = bounded_json(targets_raw)
+    inspection = bounded_json(inspection_raw, resource_codec=resource_codec)
+    targets = bounded_json(targets_raw, resource_codec=resource_codec)
     if authority['evidenceMode'] == 'ROOT_REVIEWED_METADATA':
         expected = authority.get('reviewedInspection')
         if not isinstance(expected, dict) or set(expected) != {'input', 'sourcePins', 'source', 'header', 'preamble', 'rowCount', 'groupCount'}:
@@ -160,7 +237,7 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
         if not isinstance(layout, dict) or layout.get('format') != 'igsr-sequence-index-preamble-v1' or type(layout.get('headerLine')) is not int or layout.get('headerLine') != 23 or header[0] != '#ENA_FILE_PATH' or len(layout.get('preamble', [])) != 22:
             raise ValueError('Reviewed layout required')
         for number, line in enumerate(layout['preamble'], 1):
-            if not isinstance(line, dict) or type(line.get('sourceLine')) is not int or line.get('sourceLine') != number or not isinstance(line.get('rawLine'), str) or not line['rawLine'].startswith('##') or len(line['rawLine'].encode('utf-8')) > 16384:
+            if not isinstance(line, dict) or type(line.get('sourceLine')) is not int or line.get('sourceLine') != number or not isinstance(line.get('rawLine'), str) or not line['rawLine'].startswith('##') or len(utf8(line['rawLine'], resource_codec)) > 16384:
                 raise ValueError('Preamble provenance')
         first_line = 24
     row_lines = {}
@@ -168,9 +245,9 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
         if not isinstance(row, dict) or type(row.get('sourceLine')) is not int or row.get('sourceLine') != first_line + index:
             raise ValueError('Exact contiguous original line provenance')
         values = row.get('values')
-        if not isinstance(values, list) or len(values) != len(header) or any(not isinstance(value, str) for value in values) or row.get('fields') != dict(zip(header, values)) or len('\t'.join(values).encode('utf-8')) > 16384:
+        if not isinstance(values, list) or len(values) != len(header) or any(not isinstance(value, str) for value in values) or row.get('fields') != dict(zip(header, values)) or len(utf8(joined(values, resource_codec), resource_codec)) > 16384:
             raise ValueError('Literal fields/values mismatch')
-        if any(not row['fields'][field] or row['fields'][field] != row['fields'][field].strip() for field in required):
+        if any(not row['fields'][field] or row['fields'][field] != stripped(row['fields'][field], resource_codec) for field in required):
             raise ValueError('Unresolved required field')
         row_lines[row['sourceLine']] = row
     groups = inspection.get('technicalGroups')
@@ -227,7 +304,7 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
     keys = set()
     actual_counts = dict.fromkeys(namespaces, 0)
     for record in records:
-        if not isinstance(record, dict) or not isinstance(record.get('namespace'), str) or not record['namespace'] or not isinstance(record.get('sourcePointer'), str) or not record['sourcePointer'] or not isinstance(record.get('fields'), dict) or len(record['fields']) > 64 or any(not isinstance(k, str) or not isinstance(v, str) or len(v.encode('utf-8')) > 16384 for k, v in record['fields'].items()):
+        if not isinstance(record, dict) or not isinstance(record.get('namespace'), str) or not record['namespace'] or not isinstance(record.get('sourcePointer'), str) or not record['sourcePointer'] or not isinstance(record.get('fields'), dict) or len(record['fields']) > 64 or any(not isinstance(k, str) or not isinstance(v, str) or len(utf8(v, resource_codec)) > 16384 for k, v in record['fields'].items()):
             raise ValueError('Target literal provenance')
         common = {'namespace', 'sourcePointer', 'sourceLine', 'fields'}
         if typed:
@@ -247,12 +324,12 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
             if locator:
                 if record['sourceLine'] is not None or type(record[locator]) is not int or record[locator] < (9 if locator == 'sourceColumn' else 1):
                     raise ValueError('Nonphysical locator must remain explicit')
-                ordinal = int(record['sourcePointer'].rsplit('/', 1)[1])
+                ordinal = source_ordinal(record['sourcePointer'], resource_codec)
                 if locator in ('sourceColumn', 'rowOrdinal') and record[locator] != ordinal + (9 if locator == 'sourceColumn' else 1):
                     raise ValueError('Column/ordinal pointer mismatch')
             elif type(record['sourceLine']) is not int or record['sourceLine'] < 1:
                 raise ValueError('Physical locator type')
-            if namespace == 'sgdp-original' and record['sourceLine'] != int(record['sourcePointer'].rsplit('/', 1)[1])+2:
+            if namespace == 'sgdp-original' and record['sourceLine'] != source_ordinal(record['sourcePointer'], resource_codec)+2:
                 raise ValueError('SGDP physical line mismatch')
             actual_counts[namespace] += 1
         elif set(record) != common or type(record.get('sourceLine')) is not int or record['sourceLine'] < 1:
@@ -263,10 +340,10 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
         keys.add(key)
     if typed and actual_counts != targets['counts']:
         raise ValueError('Per-namespace census mismatch')
-    result = {'schema': 'biolens-technical-source-line-sidecar/1', 'kind': 'proposed-technical-correspondence-only', 'comparisonStatus': 'NO_REVIEWED_FIELD_PAIRS' if not pairs else 'PROPOSED_TECHNICAL_COMPARISONS', 'inspectedRowCount': len(rows), 'targetRecordCount': len(records), 'pairCount': len(pairs), 'authoritySha256': hashlib.sha256(encode(authority)).hexdigest(), 'provenance': 'PINNED_RECEIPT_ONLY_NOT_RAW_ROW_REVALIDATION', 'sourcePins': {name: dict(authority[name]) for name in ['inspection', 'targets']}, 'rows': [], 'claims': {key: False for key in ['donorIdentity', 'independence', 'eligibility', 'permission', 'candidateFiltering', 'genotypes', 'modelFit', 'sealApproved', 'graphMutation']}}
+    result = {'schema': 'biolens-technical-source-line-sidecar/1', 'kind': 'proposed-technical-correspondence-only', 'comparisonStatus': 'NO_REVIEWED_FIELD_PAIRS' if not pairs else 'PROPOSED_TECHNICAL_COMPARISONS', 'inspectedRowCount': len(rows), 'targetRecordCount': len(records), 'pairCount': len(pairs), 'authoritySha256': sha(encode(authority, resource_codec), resource_codec), 'provenance': 'PINNED_RECEIPT_ONLY_NOT_RAW_ROW_REVALIDATION', 'sourcePins': {name: dict(authority[name]) for name in ['inspection', 'targets']}, 'rows': [], 'claims': {key: False for key in ['donorIdentity', 'independence', 'eligibility', 'permission', 'candidateFiltering', 'genotypes', 'modelFit', 'sealApproved', 'graphMutation']}}
     if typed: result['targetProjectionLineage'] = lineage
     # Charge every encoded row before retaining it. No giant cross-product list.
-    used = len(encode(result))
+    used = len(encode(result, resource_codec))
     links = 0
     pair_keys = set()
     for pair in pairs:
@@ -287,7 +364,7 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
             if links + len(matches) > LINK_LIMIT:
                 raise ValueError('Candidate link limit; no truncation')
             item = {'sourceLine': row['sourceLine'], 'fieldPair': dict(pair), 'literal': value, 'status': 'unmatched' if not matches else 'unique-literal-candidate' if len(matches) == 1 else 'ambiguous-many', 'targets': []}
-            cost = len(encode(item)) + 1
+            cost = len(encode(item, resource_codec)) + 1
             if used + cost > OUTPUT_LIMIT - FAILURE_RESERVE:
                 raise ValueError('Output reservation')
             used += cost
@@ -297,7 +374,7 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
                     for key in ('provenance', 'sourceColumn', 'rowOrdinal', 'referencedSgdpLine'):
                         if key in match: pointer[key] = match[key]
                 pointer.update(field=pair['targetField'], literal=value)
-                cost = len(encode(pointer)) + 1
+                cost = len(encode(pointer, resource_codec)) + 1
                 if used + cost > OUTPUT_LIMIT - FAILURE_RESERVE:
                     raise ValueError('Output reservation')
                 used += cost
@@ -305,6 +382,6 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
             links += len(matches)
             result['rows'].append(item)
     result['candidateLinks'] = links
-    if len(encode(result)) > OUTPUT_LIMIT - FAILURE_RESERVE:
+    if len(encode(result, resource_codec)) > OUTPUT_LIMIT - FAILURE_RESERVE:
         raise ValueError('Final output limit')
     return result

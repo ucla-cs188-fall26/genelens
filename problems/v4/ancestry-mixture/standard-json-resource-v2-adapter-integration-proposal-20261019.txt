@@ -1,0 +1,188 @@
+SOURCE PROPOSAL ONLY: optional technical adapter accounting seam
+2026-10-19. No edits to runtime helpers/adapters, data reads, execution or GO.
+
+Scope / unchanged defaults
+-------------------------
+Proposed files, ONLY after root approves exact seam:
+ standard-json-resource-v2.py: canonical codec facade and bounded UTF8/join helpers
+ project-technical-targets.py: optional keyword-only resource_codec=None
+ join-technical-source-lines.py: optional keyword-only resource_codec=None;
+   thread same facade into validate_authority without dropping any validation
+ NEW synthetic integration test and checkpoint.
+No old17MiB helper/API/default authority change. Old encode/decode public helpers
+retain existing defaults. No actual entry/CLI/filesystem/data acquisition or
+worker imports. Existing graph hash/source schema/science flags/all11428 census,
+typed provenance/inspection contract/group partition/field-pair validation,
+unmatched+ambiguous rows and final output caps still run, no verified-object flag.
+
+Canonical API proposal / unresolved type-loading choice
+------------------------------------------------------
+resource_codec is a canonical helper-created instance tied to ONE explicit
+LogicalBufferBudget(PROFILE), never a JSON document or arbitrary callback map.
+Both adapters receive the SAME instance/budget; entry reads, gzip allocations,
+projection copies, serializer and writer will later require separate accounting
+coverage. No silent discount for buffers a reader already charged: decode helper
+still charges passed input reservation plus text as currently documented. Repeated
+encode/final-check/entry serialization calls charge again with no refunds.
+
+Two feasible seam shapes for root choice:
+A. Reservation-only facade precharge_json_encode/precharge_json_decode/
+   precharge_utf8/precharge_join; original local json.dumps/loads/encode remain
+   the grammar/output authority, preserving full validator bodies. Thread
+   canonical bounded parse_int/parse_float hooks into loads for NEW-profile
+   numeric4096/finite semantics; duplicate-key hooks remain original.
+B. Canonical facade encode/decode/encode_utf8/join_text executes reviewed stdlib
+   helpers and returns actual bytes/object/text, but all subsequent original
+   source/schema/census/provenance/field checks still run unchanged. No caller
+   'already verified/parsed' object-input API and no raw digest skipped.
+Prefer A for narrowly separating resource accounting from scientific validation;
+B avoids duplicating the stdlib settings/charge sequence if canonical type is
+strict. Neither permits a forged no-op decoder/resource flag in actual entry.
+
+Because committed helper filename contains hyphens, ordinary Python import naming
+requires an explicit reviewed solution. Suggested lazy fixed-sibling source load
+only for enabled seam, cached under one fixed private Python module name, then
+exact facade class/budget type checks. Both adapters must resolve that SAME
+canonical module identity (not execute separate copies with incompatible classes).
+This is normal source import caching, not a new scientific evidence store or
+resource authority registry. Source loader itself must enter future source-closure
+pins; no paths from input authority/untrusted strings. Root should approve loader
+or choose equivalent conventional module arrangement before implementation.
+
+Full explicit allocation-callsite inventory
+------------------------------------------
+project-technical-targets.py:
+ - decode(raw): raw.decode('utf-8') full logical text; json.loads standard parse
+   with depth/duplicate/nonfinite and NEW-profile numeric/node preflight.
+ - output construction: encode(authority) before SHA (small but charged).
+ - used=len(encode(output)): initial entire-envelope JSON text+ASCII bytes.
+ - literal(value): each literal UTF8 validation allocation, repeated occurrences
+   count again even when same immutable string object.
+ - append fields: every field value's UTF8 validation encode (not just ID fields).
+ - append cost=len(encode(record))+1: per-record temporary text+bytes, INCLUDING
+   first record rejected by output cap; precharge before serialization.
+ - final len(encode(output)): full repeated text+bytes; cannot skip finalcheck.
+ - future caller publication encoding is ANOTHER full charge, not free reuse.
+
+join-technical-source-lines.py:
+ - validate_authority.visit: encode each string key/value, scalar/int/bool/null,
+   then full authority encode for16KiB check; existing node/depth/key limits stay.
+ - exact input SHA consumes original bytes without an explicit full data copy;
+   hashlib internal workspace excluded from logical buffer claim, not RSS proof.
+ - bounded_json(inspection_raw), bounded_json(targets_raw): TWO input/text parses;
+   duplicate/depth/nonfinite plus NEW-profile numeric/node guards.
+ - preamble rawLine.encode('utf8') for every source line.
+ - len('\t'.join(values).encode('utf8')): TWO explicit allocations: joined row
+   logical UTF8 text then encoded bytes. Charging encode alone misses join text.
+ - required-field strip(): potentially allocates trimmed text before comparison;
+   must cover too, or optional NEW-profile equality-only whitespace-boundary
+   check equivalent to Python strip() without allocating the trimmed string.
+   Do not silently alter Unicode whitespace semantics or required-field errors.
+ - per target record: every retained field value UTF8 encode, repeated even if
+   projection previously charged equivalent literal validation.
+ - result authoritySha256=sha256(encode(authority)): full authority again.
+ - used=len(encode(result)): initial result envelope.
+ - cost=len(encode(item))+1 per inspection-row/pair and encode(pointer)+1 per
+   literal candidate link: charge every temporary, including first rejected item.
+ - final len(encode(result)): repeated complete text+bytes; preserve finalcheck.
+ - future entry serialization/publication: separate full text+bytes charge again.
+ - .hexdigest(): bounded64ASCII result perhash; should reserve explicitly if
+   profile includes all caller-produced buffers, with fixed small secondary pool.
+ - Regex/stdlib parser/JSON encoder internal scratch, lists/dicts/tuples/index
+   objects/iteration/key sorting are physical object overhead, explicitly NOT
+   covered/certified by logical buffer ledger. Structural/depth/cell/node caps
+   bound workload, not measured resident memory.
+
+NEW UTF8/join/strip helpers
+--------------------------
+encode_utf8(value,limit) first checks builtin string and walks codepoints without
+allocating bytes:1/2/3/4 UTF8 bytes per codepoint; lone surrogates fail strict.
+Fail before allocation if>limit; reserve exact counted output, then .encode and
+assert exact length. No arbitrary normalization, bytearray copy or uncharged
+size probe. Existing16KiB identifier/row semantics remain, not a new field cap.
+join_text(values,'\t',limit) counts exact UTF8 joined size across all values and
+separators without building whole row; precharge logical joined text BEFORE join,
+then separately encode_utf8 charge. Validate all original values/row cardinality.
+strip equality can check first/last character .isspace() for nonempty strings to
+preserve x==x.strip() semantics without copying; empty remains original false.
+If not changed, reserve the bounded original string's UTF8 logical size BEFORE
+calling strip(), charging the potential full trimmed result conservatively.
+
+Limits / honest failure behavior
+-------------------------------
+Explicit NEW codec enables <=4MiB projection; caller must pass output_limit<=4MiB
+instead of silently using legacy8MiB default. New join profile rejects target
+projection bytes>4MiB; default sidecar still retains existing8MiB input allowance.
+Each actual allocation uses one shared128MiB budget; optional36MiB secondary
+pool remains separately capped. Resource failure before append/serialization is
+terminal, never partial-success/truncation/filtering/new budget/reused credits.
+All11428 records must fit chosen prospective cap or fail with retained evidence.
+No claim cap fits actual inputs, bounds Python RSS, or meets hardware gates.
+
+Required synthetic integration coverage before actual entry proposal
+-------------------------------------------------------------------
+Default vs explicit legacy output byte equality; NEW-codec output byte equality
+on full simulated typed inventories/inspection wrappers/field pairs; original
+malformed/source/hash/claim/count/physical-null locator/group/collision failures
+unchanged. Shared budget must show every repeated encode/decode/UTF8/join/scalar
+call charged; small-budget failures occur BEFORE mocked dumps/encode/join and
+before first overflowing append. NonASCII/surrogate/Unicode whitespace cases,
+numeric4096/nonfinite/depth/node bounds, unknown/fake codec rejected, same budget
+across projector->sidecar, no refund after failure, no authority without explicit
+ACTUAL_AUTHORITY, no old-worker import. Full synthetic records retained/unmatched
+and ambiguous outcomes unchanged; input objects/bytes unchanged.
+
+Remaining outside this proposal: acquisition/read precharges, gzip newprofile
+compatibility, exact immutable bytes conversion, final writer/partial-failure
+budget, fresh source pins and30s supervisor. No actual input read/entry/GO, no
+scientific identity/independence/eligibility/rights/model/cohort/seal acceptance.
+
+Root-requested precise reservation-only choice (proposal, not approval)
+--------------------------------------------------------------------
+Choose A, not arbitrary injectable encode/decode callbacks. Extend canonical
+helper with ResourceCodec(budget) exposing:
+ precharge_json(value,output_limit)->exact size: reuse existing bounded walk;
+   charge scalar temporaries and full JSON text+ASCII buffers BEFORE caller dumps.
+ precharge_decode(raw,input_limit,node_limit=None)->None: validate immutable raw,
+   lower caps, reserve input, execute existing lexical structural/numeric4096
+   preflight, then reserve logical UTF8 text BEFORE caller .decode/loads.
+ parse_int(token): existing bounded9digit conversion with secondary precharge.
+ parse_float(token): existing4096/finite float conversion (reject1e999).
+ precharge_utf8(value,limit)->exact UTF8 byte size; BEFORE .encode.
+ precharge_join(values,separator,limit)->exact logical UTF8 joined size; BEFORE
+   join, with original row validation/cardinality intact.
+ precharge_strip(value)->None: reserve potential full logical UTF8 trimmed text
+   BEFORE existing strip(). No Unicode whitespace reinterpretation required.
+ reserve_ascii(count)->None: fixed hash64-char outputs if included in ledger.
+ fail()->None: poison shared budget on parser/validator/serialization failure;
+   no fallback or budget reset after any failed stage.
+Default caller signatures remain usable with resource_codec=None. Opt-in facade
+does not parse a graph or bless source objects; all original validators still run.
+
+Concrete bounded_json/decode wiring: precharge_decode first, then original
+raw.decode('utf-8') (strict), then original json.loads with original duplicate
+object_pairs_hook and parse_constant rejection AND ONLY in opt-in mode add
+parse_int=codec.parse_int, parse_float=codec.parse_float. Exactly ONE loads parse,
+not a preliminary helper parse plus old parse. Thus original default parse_float
+cannot silently admit1e999 under the new profile. UTF8, numeric4096, finite,
+duplicate, depth64 and structural ceilings all apply before/during the single
+standard-library parse. Invalid syntax is still rejected by json, not scanner.
+Parse-hook numeric allocations remain secondary-charged; all thrown errors poison
+the budget through the opt-in wrapper without changing default behavior.
+
+Concrete encode wiring: local encode(value,resource_codec=None) calls canonical
+precharge_json when enabled, then its unchanged json.dumps(...ensure_ascii=True,
+allow_nan=False,sort_keys=True,separators=(',',':')).encode('ascii'); check returned
+length against exact preflight count. All callsites pass SAME facade explicitly,
+including validate_authority recursive scalar encodes, not a module-global patch.
+Typed UTF8/join/strip helpers similarly precharge then execute ORIGINAL operation.
+
+Canonical class loader: lazy fixed sibling standard-json-resource-v2.py under one
+fixed private sys.modules import-cache key, only when seam explicitly enabled;
+verify cached source origin matches that exact sibling and require exact
+ResourceCodec class and canonical budget type. Both adapters share that module
+identity. Caller creates facade through the same fixed module factory; no
+input-controlled path, worker import, global json monkeypatch or forged verified
+flag. This is NOT protection against a malicious Python caller able to alter
+sys.modules/classes/process memory; actual future execution relies on separately
+pinned immutable source closure and trusted entry, which still has no GO.

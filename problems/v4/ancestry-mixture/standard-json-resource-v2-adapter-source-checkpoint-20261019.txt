@@ -1,0 +1,63 @@
+Reservation-only technical adapter seam — SOURCE ONLY / ALL NEW TESTS UNRUN
+2026-10-19. Root approved proposal choice A, not actual data/entry execution.
+
+Changed files:
+ standard-json-resource-v2.py
+ project-technical-targets.py
+ join-technical-source-lines.py
+New: test-standard-json-resource-v2-adapters.py (9 synthetic cases).
+
+ResourceCodec is tied to one exact canonical LogicalBufferBudget type/profile.
+Both adapter loaders resolve only their fixed sibling under the same private
+sys.modules key, verify its source origin and exact codec/budget types. Factory
+create_resource_codec() resolves that same module. Source is compiled/executed
+through importlib's source reader without writing pyc; no worker/data loader,
+input-selected path, parser monkeypatch or separate evidence authority exists.
+Future entry must separately pin this source closure; Python process memory is
+not an adversarial sandbox and source caching is not scientific verification.
+
+The optional keyword resource_codec=None preserves legacy defaults and output
+serialization. Enabled projection requires caller-explicit output_limit<=4MiB;
+enabled join rejects >4MiB projection input. Legacy8MiB allowance is unchanged.
+Original graph pins, all-record census, scientific false flags, namespaces,
+physical/null provenance, groups, field pairs, unmatched/ambiguous outcomes,
+link caps, reserve and final repeated output checks remain in place.
+
+Each adapter's public main wrapper poisons the supplied shared budget on any
+failed validation/parser/serialization stage. Reservation-only decode runs
+structural/numeric preflight, reserves immutable input and logical UTF8 text,
+then the ORIGINAL local duplicate-key/depth/nonfinite parser executes ONCE,
+with opt-in bounded integer/finite float hooks. No parsed/preverified bypass.
+
+Every original full/scalar JSON serialization is precharged (scalar temporaries
+plus JSON logical text and ASCII bytes), including first rejected output row and
+final complete serialization. UTF8 field/literal validation, tab-join logical
+text then UTF8 bytes, strip potential full result, hash64 outputs, source ordinal
+formatting/pointer concatenation and provenance split/numeric conversion are
+reserved before their explicit allocations. Repeated calls pay again; no refunds.
+Structural Python objects, parser/encoder scratch and physical RSS are NOT
+certified by this logical ledger. No limit was raised.
+
+Authored synthetic coverage: exact default/opt-in bytes and shared projector->
+join budget; all five namespaces and input immutability; canonical identity/fake
+codec refusal; one original loads parse and repeated charging; failure before
+dumps and poisoned no-refund budget; nonASCII/surrogate/join/strip/hash/scalar;
+numeric4096/nonfinite/duplicate/depth/node bounds; original schema/science/census/
+provenance/group/Unicode whitespace failures; retained ambiguous/unmatched rows;
+explicit NEW cap and no default authority. ALL 9 CASES UNRUN.
+
+Root-owned prospective focused command (not executed by author):
+ python problems/v4/ancestry-mixture/test-standard-json-resource-v2-adapters.py
+Also rerun existing helper/projector/join tests unchanged before any acceptance.
+No actual entry/CLI/data reads/acquisition/network/helper execution/test/build/
+commit by author. Reader/gzip/publication/writer reservations, immutable pins,
+supervisor/performance/hardware and scientific/license/identity/eligibility/
+model/cohort/seal gates remain separate and OPEN. This seam grants NO actual GO.
+
+Root source review: read complete proposal, helper diff and existing scalar/
+decode/size-walk definitions, both adapter diffs (projector wrapper separately),
+all nine synthetic test sources and this checkpoint. Fixed-sibling module source
+reading is now explicitly disclosed rather than inaccurately claiming no I/O.
+Defaults remain unchanged; actual payloads/entry/authority are not enabled.
+No concrete source blocker found. Whitespace diff check passed. All new tests
+remain UNRUN while the original browser capture exclusively owns runtime checks.
