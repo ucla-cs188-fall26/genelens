@@ -1,0 +1,55 @@
+Compact evidence disclosure placement — SOURCE FIX / TESTS UNRUN
+2026-10-19. Approved bounded successor after actual repairs60-cc2883e-v1 failures.
+
+Actual retained evidence, viewed/read before proposal:
+part1/v4-evidence-legend-details-b2c20-le-with-one-retained-source/test-failed-1.png
+Studio390: first summary.click, line9:407,120s timeout; call log names view-footer
+Chromosome button as pointer interceptor. Full legend assertions were not reached.
+Immersive390 original:
+part1/v4-evidence-legend-details-14426-le-with-one-retained-source/test-failed-1.png
+Bounded trace read (no extraction/modification) confirms call ocfe@274, first
+summary Click at line9:407;1-trace.trace log436769.646 names same Chromosome
+footer interception. test.trace18201B/1-trace574110B/0-trace22114B were bounded
+read-only members. This is independently traced, not an inference from Studio.
+Both original failures/capture/deadlines remain preserved.
+
+Cause in actual frozen placeControls: panelHeight=min(node.offsetHeight,height),
+candidateHeight=min(panelHeight,remaining). A closed compact one-summary panel
+is shorter than44px. Every candidate then failed unconditional candidateHeight
+<44, including valid positions below footer; fallback placed it below toolbar,
+under the LOD footer. Footer was ALREADY in obstacle selector, so another selector
+or arbitrary top offset would not address the rejecting predicate.
+
+Source changed ONLY src/SceneEvidenceRenderers.jsx placement eligibility and
+scoped summary style in src/v4.css. Positive finite actual panel dimensions
+required; zero/nonfinite layout hides control until a valid layout is measured,
+without asserting a valid position. requiredHeight=min(44,panelHeight) permits
+the actual compact height; candidate must remain finite/positive and meet that
+height. Existing obstacle algorithm/page/pin/full legend/gates unchanged.
+Disclosure summary gets an actual scoped44px hit target (no font shrink or
+pointer pass-through). No provider/source validation/scene data/DNA changes.
+Existing no-fit fallback policy is not promoted to universal collision proof;
+the confirmed compact-height rejection is the scope of this repair.
+
+NEW tests/evidence-controls-placement.test.js3 authored cases UNRUN:
+ actual extracted production placeControls callback with35px closed panel and
+ visible footer chooses position below it, not fallback;
+ zero/NaN/Infinity panel dimensions fail closed then positive measurements recover;
+ scoped44px summary CSS target without font shrink.
+e2e/v4-evidence-legend-details.spec.js existing4 cases (including BOTH390layouts)
+now assert actual summary44px/center elementFromPoint ownership and browser vs
+footer disjoint bounds BEFORE unchanged first unforced click. All count/unit/
+scale/baseline/gaps/partial coverage/wrapping/state assertions and original
+deadlines are retained. No forced click/selector weakening/time increase.
+
+Root-owned prospective command, NOT executed here:
+node --test tests/evidence-controls-placement.test.js tests/evidence-legend.test.js tests/scene-evidence-boundary.test.js
+No runtime/build/network/commit or capture edit by author. Current frozen browser
+does not include successor. Source/pure tests cannot prove real DOM geometry,
+physical touch/AT or participant success. Full-v4/hardware/science gates OPEN.
+Source frozen after this bounded change; further findings report-only.
+
+Root source review preserved the native disclosure marker: summary stays
+display:list-item with padding/min-height44 rather than flex (which removes
+the native disclosure affordance). Added explicit marker-layout assertion.
+All successor tests still UNRUN at this source-review amendment.

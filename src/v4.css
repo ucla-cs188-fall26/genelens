@@ -6,7 +6,7 @@
 .studio-app.spec2-app > .first-use-hints > button { align-self:center; min-height:44px; flex-shrink:0; white-space:normal; }
 .scene-evidence-spatial-title { display:inline-block; max-width:min(180px,calc(100vw - 100px)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .scene-evidence-browser,.scene-evidence-legend { box-sizing:border-box; min-width:0; overflow-wrap:anywhere; }
-.scene-evidence-details > summary { cursor:pointer; white-space:normal; }
+.scene-evidence-details > summary { cursor:pointer; white-space:normal; min-height:44px; box-sizing:border-box; display:list-item; padding:12px 0; }
 .scene-evidence-legend p { margin:4px 0 10px; white-space:normal; }
 .studio-app button.atlas-chromosome-label { display:inline-flex; flex-direction:column; gap:0; box-sizing:border-box; width:clamp(20px,calc((100vw - 120px)/10),96px); min-width:0; padding:3px 2px; white-space:normal; line-height:1.25; }
 .atlas-chromosome-label > :is(strong,span) { max-width:100%; overflow-wrap:anywhere; }
