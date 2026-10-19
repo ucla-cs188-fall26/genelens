@@ -1,0 +1,94 @@
+Transition intent repair checkpoint, 2026-10-19
+
+Source authored after root's actual full-census LAUNCH release. No tests, build,
+browser, scientific jobs, network requests, or commits executed by this agent.
+This is implementation/source review status, not a verified runtime result.
+
+Production scope:
+src/App.jsx: named latest-intent changeWorkspace, response id validation, stale
+actor/generation result/error rejection; Share/Replace canonical modal session
+and captured workspace/actor/navigation intent; one frameWorkingDNA canonical
+working-view handoff, true-reference-only cache restoration, annotation opt-out,
+historical Home frame through raw replay view only; Gene identity-aware explicit
+navigation with payload viewPatch; shared navigate replay prohibition before all
+preview/search/queue/cache mutations; Home shortcut fresh browsing/user deps.
+shared/annotation-inspection.js + src/AnnotationIntervalHandles.jsx: exported
+strict saved annotation marker/workspace discriminator, no id-membership edit.
+
+Tests authored/migrated:
+tests/transition-intent-handlers.test.js: 9 new actual-production-handler cases;
+deferred workspace GET, invitation, view and Gene races; real canonical modal
+session helper, not a copied session algorithm. The frame error fixture replaces
+action with a deferred rejection: it proves helper error ownership, not generic
+action queue error ownership. Root subsequently approved the explicit eighth
+subfix below; the distinction and original discovery are preserved here.
+tests/annotation-interval-handles-mounted.test.js: preserve original mounted drag,
+cancel, owner and readOnly assertions; mark actual note and add ordinary same-id
+and wrong-workspace selection exclusions. Reset owner before snapshot assertions.
+tests/annotation-inspection-frame-handler.test.js: includes actual shared frame
+body and captured owner; annotation framing must not restore older cache.
+tests/working-target-app-handlers.test.js: includes actual shared helper, models
+fresh reference-browsing closure explicitly in old analysis-return case; all
+original mapped-target and own-ACK assertions retained.
+tests/workspace-sidebar-header-boundaries.test.js: named handler binding and
+ordering assertions replace obsolete literal vulnerable inline callback check;
+all other caller and presentation assertions retained.
+
+Native source: e2e/v4-transition-intents.spec.js, FOUR NEW cases (two per layout):
+1 reverse-order real workspace GET completion, then replay search refusal with
+exact server event/DNA/browse equality; custom SIMULATED documents avoid provider
+metadata dependencies.
+2 real loaded working document + recorded explicitly SIMULATED motif result
+(no solver dispatch), true reference return, fresh numeric selection, saved-run
+Focus match, ordinary 2D saved synthetic source gene selection and explicit Gene destination.
+Ordinary UI controls and real server event mutations; source search/region data
+are explicitly SIMULATED adapters, not an assertion of biological evidence.
+No direct App state injection. Original e2e cases unchanged.
+
+Root should independently review/execute focused Node files plus existing
+annotation-inspection-browse/endpoint/keyboard and coordinate-model regressions,
+then native fixture discovery and actual execution when runtime lane is free.
+Current full census is frozen on its original source; these four native cases
+are not part of that running manifest and require a separately recorded profile.
+Do not claim all seven bugs runtime-verified before these checks occur.
+
+Explicit eighth subfix, root approved during implementation:
+Generic action catch captures invocation actor, preserves all retained journal
+updates and retry/controller behavior, gates transient fail/conflict-modal by
+current workspace/actor, and additionally gates view/browse by their captured
+presentation/navigation generation. Durable edit failure remains visible after
+camera navigation. Error workspace canonical reconciliation requires actor and
+workspace but not presentation generation; no server truth suppressed merely
+because camera intent changed. Success reconciliation logic unchanged.
+tests/app-action-permission.test.js preserves existing assertions and supplies
+canonical statusIdentity; one new actual action-body deferred error case loops
+workspace/account/stale view/stale browse/current durable conflict. Verifies
+retained conflict journal, error workspace acceptance, modal/fail visibility and
+submitted identity release. This case has not been executed by this agent.
+Total new Node cases: 11 (10 transition + 1 action loop); native delta: 4.
+
+Source freeze handoff: App handlers/dependencies and shared discriminator/handles
+are ready for independent root review; presenter extraction may touch only its
+history/editor JSX/imports. Four original user PNGs and unrelated server/scene
+refactor changes are not this agent's work and must not be included as my edits.
+
+Root pre-execution fixture correction preserved:
+Original new native setup incorrectly tried to create an arbitrary track using
+the catalog-add event; root identified that custom catalog validation rejects it
+before UI exercise. Setup now accepts initialTracks in the valid initial load,
+and records the simulated analysis afterward; no catalog track command remains.
+Track source is explicitly SIMULATED, not User import/importDataset. Actual
+useEvidenceTracks local saved-source branch keeps features filtered by viewport
+and anchor.contig (absent here), preserving feature.genome/chrom; SequenceTracks
+ordinary pick spreads those fields. This intentionally synthetic source record
+exercises explicit off-locus identity, not a real catalog gene or a bypass of
+imported dataset identity validation. Both search flows now await an actual
+suggestion and deliberately click it; no Enter-then-click race remains.
+No execution occurred for either original or corrected new fixture source.
+
+Independent UI review also found new Gene outer catch would reannounce an
+obsolete rejection despite the generic action gate. It now captures actor,
+workspace and expected navigation generation before awaiting and checks all
+three before fail. Added actual deferred rejected-Gene handler case looping
+new navigation/account/workspace intent; the original stale-success case remains.
+This is source-authored and awaits root execution, not a claimed pass.

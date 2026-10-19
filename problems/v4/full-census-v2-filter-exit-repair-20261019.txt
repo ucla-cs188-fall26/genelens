@@ -1,0 +1,30 @@
+Actual partition05 filter-row exit failures and source repair
+
+Original partition05 report closed:22PASS2FAIL,24cases/8files. Both failures
+v4-annotation-filter-focus.spec.js line40: after conflict discard and search
+click, row count stayed1 instead of0 for20seconds. Original input/caret/save,
+conflict controls, discard and remote-label assertions before40 were reached
+and passed. This is later than old UI34 dialog disappearance; new backdrop/key/
+compact fixes did not make the entire original case pass. Old and new failures
+remain retained; no retries or assertion changes.
+
+Root inspected actual closed report and current manager source. Retention only
+ended on row blur/query change, not outside focus itself. Discard can remove its
+own focused conflict control; an absent row-blur event would leave activeId
+retained even after search gains focus. This is a source-supported explanation,
+not a claim that native pointer/focus events were independently extracted from
+trace yet. Full trace CRC/integrity audit remains after terminal census.
+
+Root source repair: manager section focus capture ignores descendants within
+articles, preserving stable editor identity while typing/retrying/discarding.
+Deliberate focus outside all articles clears owner-scoped retention and gives
+the existing no-longer-matches message. It does not depend on query mutation,
+request acknowledgment or a removed control delivering blur. No focus stealing,
+new draft store, autosave/debounce/conflict change or native test weakening.
+
+One new mounted actual manager hook/handler test explicitly omits row blur,
+retains the row for descendant focus then releases for outside focus and can
+find it again with the new query. All original mounted/native assertions kept.
+No tests/build/browser executed for this new repair. Frozen4584d24 census cannot
+certify it. Root must execute mounted manager + permission + note/conflict tests
+and BOTH unchanged original native filter cases on the matching next build.

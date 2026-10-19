@@ -1,0 +1,31 @@
+Stage3G complete inspector presentation — SOURCE FREEZE, unexecuted
+
+Extracted entire inspector aside into WorkspaceInspector with explicit domain
+values/callbacks; no opaque App/work state, wrapper or new hook. App still owns
+canonical annotationInspection resolver/document identity and both guarded frame/
+browse controllers unchanged. Existing AnnotationInspection remains canonical
+saved-note presenter, receives same resolved object/isLive/callbacks and overrides
+ordinary selected-feature fallback. No copied note lookup/state or fabricated
+annotation coordinates/URLs. Ordinary feature markup/URL fallback/details and
+original <=100000 load guard remain original distinct behavior App callback.
+
+Preserved aside open/has-selection classes, resize/context/width, selected/empty
+conditions, saved-region/stat display, collaborator unique ID keys and history
+tip behavior. Explicit Unicode-aware source read; original text retained. Removed
+only now-unused App AnnotationInspection/GitBranch/ArrowUpRight presentation
+imports. Reviewer transition fixes and source controllers preserved.
+
+New tests/workspace-inspector-boundary.test.js has4 real production-boundary tests
+with leaf icon/resize/canonical-inspection substitutions:host/closed mounted/stats/
+library/collaborators, canonical saved identity delegation in live/replay, ordinary
+feature details/URLs/callback, actual App length-guard callback +resolver/controller
+wiring. Not executed and not native/mounted lifecycle evidence. No production
+runtime/tests/build/browser or commits by agent; exclusive frozen census ongoing
+uses earlier snapshot and cannot certify this extraction.
+
+Root focused files:new inspector boundary plus annotation-inspection.test.js,
+annotation-inspection-view-mounted.test.js, annotation-inspection-integration.test.js,
+annotation-inspection-frame-handler.test.js,annotation-inspection-browse-handler.test.js.
+Full Node/build and source-pinned both-layout saved/ordinary/reference/boundary/
+rename/delete/undo/frame/browse browser coverage remain root-controlled.
+Stage3 still has viewport/dock/lens and workflow dialogs; stages4-7 not complete.

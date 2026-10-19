@@ -1,0 +1,30 @@
+Initial Stage6 reference-route seam - source only, NOT verified completion
+
+Root moved exactly eight contiguous public GET routes from server/index.js to
+installGenomeReferenceRoutes in server/genome-reference-routes.js. Explicit
+existing dependencies:chromosomes,demonstration,chromosomeOverview,catalog,
+trackSchema,search,region,trackData. Import has no registration/startup effect.
+Bootstrap invokes once in the original location, after model artifact download
+and immediately before guides. Organisms/health remain at original earlier
+positions; existing workspace routes keep their original service imports.
+
+No middleware/authentication/body parsing/persistence/ACK/websocket/listen/error
+handler change. Same request query forwarding, safe integer bound5e9, literal
+tracks !== 'false' policy, async service/error behavior and response bodies.
+Independent UI reviewer compared all removed HEAD bodies against extracted
+source and found only indentation differences; provider identity unchanged.
+
+Six new authored tests use actual install function and registration recorder:
+eight ordered two-argument GET handlers; exact dependency arguments/results;
+query preservation/literal tracks behavior; invalid integer bounds before
+provider access and valid maximum; original rejection propagation; single
+bootstrap call at the original boundary. Existing real HTTP evidence-routes
+integration remains unchanged and required, including workspace auth/import
+and hub schema/identity behavior. Recorder tests are not HTTP proof.
+
+No tests/build/server/browser execution for this delta. Exclusive full-census
+86707 is running frozen4584d24, not this later extraction. Root must verify
+new tests + existing HTTP integrations + full Node/build and matching browser
+before acceptance/commit. This initial independent source seam does not claim
+complete Stage6, reorder the remaining Stage3/4 requirements, or authorize
+unrelated route/domain/transport rewrites. User PNGs remain untouched.

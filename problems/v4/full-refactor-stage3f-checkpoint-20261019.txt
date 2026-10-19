@@ -1,0 +1,40 @@
+Stage3F complete history/advanced editor presentation — SOURCE FREEZE
+
+Root released after actual full-census LAUNCH; reviewer first completed seven
+transition/annotation fixes, then explicitly handed off App. New HistoryPanel
+and AdvancedRangeEditor modules authored without App mutation during that period.
+Independent Sol reviewer caught initial UTF8-as-ANSI decoding/mojibake in new
+unimported modules. Corrected ×/·/…/– before import or any runtime execution;
+explicit UTF8 source read now canonical and Sol verified exact original text.
+
+WorkspaceHistoryPanel preserves original complete section/resize/header/replay/
+diff/keyed reversed-copy events. AdvancedRangeEditor preserves original section/
+resize/control/preview/annotation layout, bounded slice and keys, input values,
+BASE_COLORS and mutation gates. No state/hooks/wrappers/memo/lazy changes.
+App keeps original conditional ternary, canonical derived diff/history state,
+controlled fields, bookmarks and all controllers. Distinct original playback
+orders retained:history ReturnLive/scrub/event set index before stop; history
+Stop stops before index0. onPlay original null/end reset and playing toggle stay.
+Advanced local numeric functional setters/uppercasing/FASTA recorded export and
+annotation callbacks stay App-owned. Unused duplicated sequence-name/locus props
+omitted because export closure remains App. Other reviewer/viewport hunks preserved.
+
+tests/workspace-history-editor-boundaries.test.js has5 actual production-boundary
+tests (real transformed presenters, leaf resize/icon/bookmark substitution;
+canonical model colors). Covers section/resize/keys/diff/draft disclosure/events
+without mutation, delegation, preview/selection, controlled readonly/empty states,
+actual App callback bodies/order/recorded export and conditional/permission wiring.
+No tests/runtime/build/browser executed by agent; no commits. Element tests are
+not mounted/native focus/lifecycle evidence. Frozen full browser uses prior source
+and cannot certify this extraction or concurrent reviewer fixes.
+
+Root suggested focused files:
+ tests/workspace-history-editor-boundaries.test.js
+ tests/workspace-scientific-playback-boundaries.test.js
+ tests/history-position.test.js tests/visible-history-diff.test.js
+ tests/acknowledged-local-draft.test.js tests/app-action-permission.test.js
+ tests/sequence-proposal.test.js
+Root controls execution after exclusive census, full source/staged App comparison,
+full Node/build and source-pinned both-layout history/playback/editor checks.
+Full Stage3 still needs inspector, viewport/dock/lens and domain workflow dialogs;
+Stage4 controllers, Stage5 families, Stage6 routes and Stage7 cleanup remain open.

@@ -120,3 +120,27 @@ frames its center with geneView, same-locus gene avoids unnecessary navigation,
 later navigation intent wins, and ordinary gene picking still does not zoom.
 Source-confirmed, not an executed native reproduction. No production edits or
 runtime jobs have been performed for any of these six pending repairs.
+
+HIGH G, root-approved seventh scope after independent source confirmation:
+Replay GenomeSearch navigation mutates state before historical action rejection.
+App searchGenome calls navigate for an enabled suggestion; GenomeSearch also
+receives onNavigate={navigate}. navigate (~1359) clears search/view queues and
+calls previewNavigation BEFORE awaiting action('browse'). previewNavigation
+(~693) captures the historical selected/range against live workRef DNA into the
+workingTargets cache, installs a live preview/viewRef and clears the historical
+selection/lens/stream. action's historical write rejection happens too late.
+Failed finish cannot restore selection because restoreWorkingTarget prohibits
+replay. No accepted DNA event is necessary for this corruption of UI/cache.
+
+Bounded repair: an early historical navigation prohibition in navigate before
+ANY queue, generation, search, preview, cache or selection mutation. Return an
+explicit notice to return to the current revision before navigating; do not
+throw an unhandled rejection from suggestion click and do not implicitly leave
+history. Search may remain usable to inspect suggestions, with action explaining
+why navigation is unavailable. Guard the shared actual navigation entry, not
+only one search presentation, so Enter, suggestion and organism callers obey it.
+Regression runs actual handler in replay with sentinel selection, cache, view
+refs, stream, pending queue and generation; assert all retained, no preview/API/
+document event, and explicit notice. Live original paths remain unchanged.
+This is source-confirmed independently, not executed native evidence. Seven
+scopes remain held until the parent's actual browser launch release.

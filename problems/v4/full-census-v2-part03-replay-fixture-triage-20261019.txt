@@ -1,0 +1,25 @@
+Original full census partition03 failures - retained, not rerun
+
+Original session86707 partition03 helper43592 completed exit1:18PASS2FAIL,
+20cases/6files. Orchestrator continues remaining original partitions unchanged.
+Root read original closed report.json (not trace CRC yet):
+- replay.spec.js71 historical panel/cursor/training failed at92 waiting for
+  .sequence-svg containing Recorded scientist. Graph element absent20seconds.
+- replay.spec.js154 2D graph wheel anchor failed at163 waiting for graph visible.
+  Graph element absent20seconds. Later original assertions were NOT reached.
+
+Source explanation: tracks/editor repair intentionally separated explicit
+2D tracks visibility from Toggle sequence dock. First fixture only opened the
+sequence editor; second assumed graph default-visible. Neither expressed the
+user's explicit graph-opening intent. Defaults correctly keep 3D central and
+do not automatically open tracks. Dense-record replay fixture had legacy opened
+dock preference, so it is a separate path and passed in original partition03.
+
+Root changes ONLY fixture setup: use actual 2D tracks button and assert its
+aria-pressed=true before original graph checks. Historical test retains original
+sequence-dock click; wheel test still exercises original native graph wheel,
+preventDefault/page-scroll/exact genomic anchor and unchanged event assertions.
+No production, budgets, timeouts, retries, workload or original assertions
+relaxed. Current source-only fixture corrections remain UNEXECUTED. The frozen
+4584d24 census is immutable and keeps its original two failures/report/traces.
+Do not count source explanation as trace/native proof or current passing rerun.

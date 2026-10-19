@@ -1,0 +1,28 @@
+Stage5 initial singleton context seam - authored, NOT runtime verified
+
+Root extracted only PresentationBudgetContext,HtmlPortalContext and unchanged
+Html wrapper to src/ScenePresentationContext.jsx. GenomeScene consumes the same
+singleton exports; existing providers remain in their original scene positions.
+No renderer family, scene owner, budget value, camera/control, sampling or GPU
+resource lifecycle moved. This is a prerequisite seam, NOT completed Stage5.
+
+Independent UI reviewer source comparison found exact Html body/precedence kept:
+caller zIndexRange overrides default; context portal overrides caller; style
+pointerEvents may override default; numeric font floor12 and string fallback12
+unchanged. Default budget is the original shared full-budget object. New context
+module imports no assembly/family and introduces no import cycle.
+
+Existing actual Fiber BasePairs test now takes its needed constants/raycast
+helper through the geneColor boundary instead of removed HtmlPortalContext;
+explicit valid-boundary assertions added. Original behavior assertions retained.
+New scene-presentation-context.test.js authors three checks: real React SSR
+context/default/provider identity and actual Html wrapper with only Drei leaf
+substitution; exact scene import/provider singleton wiring. They do NOT prove
+actual DOM portal/Canvas/GPU lifecycle. Source search found no other production-
+source consumers relying on moved context/Html definitions.
+
+No tests, builds, transforms or browser checks executed for this delta. Current
+original full-census86707 runs immutable4584d24 and cannot certify this later
+source. Root will run focused context/BasePairs/scene suites, full Node/build
+and matching browser regression after the exclusive runtime lane is free.
+Working edits stay uncommitted until root verification; unrelated PNGs preserved.
