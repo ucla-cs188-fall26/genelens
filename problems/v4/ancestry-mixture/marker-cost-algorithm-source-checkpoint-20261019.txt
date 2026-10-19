@@ -1,0 +1,63 @@
+SOURCE ALGORITHMS ONLY, NO ACTUAL DATA/RUNTIME AUTHORITY
+New reciprocal-marker-harmonization-v1.py, chr22-tbi-cost-v1.py and synthetic
+test-marker-harmonization-and-cost.py. No imports/tests/actualmarker mapping,
+indexcost analysis, data/network/genotypedownloads/processes/commits executed.
+
+Primary niche semantics consulted through web tool before authoring:
+https://genome.ucsc.edu/goldenPath/help/chain.html
+https://samtools.github.io/hts-specs/tabix.pdf
+https://raw.githubusercontent.com/samtools/htslib/develop/hts.c
+UCSC chain coordinates0basedhalfopen; negative query position conversion uses
+qSize-queryPosition-1 perbase. Preserve ttarget+ strand strictsubset and query
++/-; blocksize/dt/dq/endpoints validated, all chainsenumerated (not scorepicked).
+OfficialHTSlib uses overlapping bins and loweroffset checks; planner uses
+conservative candidates with linear lowerbound only, not claimed byte-identical
+to HTSlib's additionally optimized binloff/maxoff algorithm. Endpointphysical
+span includes wholeupperbound64KiB block; estimates not actualnetworkcosts.
+
+StageA: frozen23770denominator, one output peroriginalslot, duplicate/malformed/
+unsupported/unmapped/nonreciprocal/reference-mismatch remainmissing. Explicit
+contigaliasmap only, no stringprefixheuristic. Intervalindex reduces repeated
+fullchain scan; fullyunique reciprocal+orientation and bothreferencebases before
+mappedstatus, complement+dosageswap explicit. Supplied referencebase dictionaries
+are algorithmparameters, NOT accepted sourceauthority; current require_authority
+unconditionally fails. No datasetCLI or actual arbitrarydictionary run approved.
+
+StageB: bounded strict littleendianTBI structuralparser for ALREADY accepted
+BGZFbytes; does not itself inflate/open/accept retainedindexfiles. Pseudobin
+countpair excluded, ordinaryoffset bounds and countcaps, chr22required. Query
+reg2bins, lowerbound, max100000markerchunklinks; globaldedup+overlapunion sorted,
+no distantgapcoalescing, markertochunktounion linksretained, physicalrequestcount
+atdeclared1MiB cap computed. Binarysearchunion assignment avoids100k²mapping.
+No noindexcandidate treatedhomREF; no genotype/textrecord parsed.
+
+Eight combinedsyntheticcases authored for positive/negative reciprocal,
+palindromicreferenceproof/complement/swap, gap/missing/multiple/no substitution,
+chainendpoints/denominator, repeatedchunkunion,16kb boundary, linearfilter/
+pseudobin exclusion/linkcap and EOFclipping/offsetbounds. UNEXECUTED.
+
+RESOURCE/AUTHORITY IMPORTANT
+These are source algorithm modules, not completed executable evidence stages.
+Neither module has datasetIO/runner/supervisor; CLI fails before anyIO because
+chain/ref/acceptedmapping authorities are absent. Prospective30s/16MiBclosed
+helperreadbudget/4MiBaggregateoutput runner remains to author ONLY once exact
+source input resourceplan/pins and acceptedbase evidence are available. This
+does NOT claim those safeguards already implemented by purefunctions. Chain
+source cap16MiB/100kblocks may reject real products; no capincrease inferred.
+Actualchainmetadata acquisition and referencebase retrieval separateapproval.
+Laterfullfakecoverage needs all23770scalefixture, reversegap/ambiguity/sourceN,
+indexmalformation/linkunionpermutation and framedIO/supervisor/outputmarkers.
+Original all62candidate/QC/crosscohortKING/permissions/newseal gates preserved.
+
+Independent source-review follow-up, UNEXECUTED:
+Chain ID now strict ASCII unsigned64decimal, numeric uniqueness (01 and1 cannot
+evade duplicateIDcheck), preserving originaltext in blockprovenance. This is a
+declared strict boundednumeric subset, not claimed allpossibleproducerIDs.
+Added fixture invalidtext/negative/unicode/uint64overflow and maximumacceptedID.
+Added actual synthesizedbinaryTBIparse calls: validVCFconfig/chr22/ordinary
+offsets+linear entries; pseudobin FIRSToffsetpair validated while SECOND huge
+uint64counts staycounts; badconfig/names/truncation/trailing/duplicate/forbidden
+bins/oversize/optional8Btail and oversizedordinary/pseudooffset refusals.
+Added multiblocknegativechain dt/dqgap, exactreciprocal and multiplereturnmapping
+refusal; physicalrange splittingcount and disjointgapnotmerged.14 combined
+sourcefixturecases now authored, no testexecution/imports/actualanalysis.

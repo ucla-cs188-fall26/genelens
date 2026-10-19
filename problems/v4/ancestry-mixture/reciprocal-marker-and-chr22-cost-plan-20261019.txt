@@ -1,0 +1,130 @@
+SOURCE PLAN BEFORE CODING -- no marker mapping/indexcost execution authorized.
+No actual joins, marker census, genotype/indexmedia acquisition, scientific
+analysis, tests/processes/builds or commits performed by this author.
+
+READ SOURCE/EVIDENCE
+ancestry-reference/inspect-reference.py; validate-classifier.py header;
+ancestry-mixture/extraction-protocol-v1.txt; bcf-marker.py relevant source;
+sgdp-semantic-source-pins-v1.json; local-header-index-root-go and actualresult;
+original GRCH37.sites FIRST3lines only. Do NOT reuse old64fingerprint slot
+replacement policy for this23770feature extraction. No marker substitutions.
+
+KNOWN INPUT PINS
+Original frozen peddy sourcecommit1d340cd3e87623c8c58b4a82b18f33ba532101aa.
+D:/BioLens-Verification-Archive/ancestry-reference-1d340cd3/GRCH37.sites,
+372425bytes; rootacceptance rawfileSHA256
+d2abfc35d67d4955159d0c4ed067b54861651ababb0f4efa43977594f9ba297d.
+Exact23770slot denominator. Rows CHROM:POS:REF:ALT, observedfirst3:
+1:69761:A:T;1:878314:G:C;1:900397:C:T. Original encoding0homREF/1het/2homALT/
+3missing; POS1based. Preserve raw original ID and ordinal, not just rsID/position.
+Original q1rootacceptance anchorSHA
+2f45772e77b11f4690a3afa58194f16cf0c63892ec55adc08258a0c887926ba0.
+Retained chr22 compressedTBI41840bytes rawSHA
+db6231c43135b597998d1b97985c4199ff5003e1ffb518fcca6a10f8dd0220e1,
+under gnomad-chr22-range-pilot-v2/stored-range-1.bin. V2manifestSHA
+9a0a40c987f375cbcedb66ea035af1e9a415102f5a3019e257da20ec64969506.
+Pinned VCF objectsize59465212964 generation1635563729614310;
+TBIgeneration1635563729351334; chr22 structural inspectionSHA
+a3acd6322404a97784dc5f2c4e457ac719e94e9b9e0d40ead035075025dfed26.
+Inspection's2284ordinarybins/chunks and3102linear entries prove structure,
+NOT how many marker-target ranges/bytes will be required.
+
+MISSING AUTHORITY -- FAIL CLOSED, NOT INVENTED PINS
+No accepted reciprocal hg19ToHg38/hg38ToHg19 chain bytes or chainmetadataSHA,
+neither build referencebase-access product/FASTA hashes nor accepted position/
+allele mapping ledger exists in this task's evidence. Existing GRCH38 peddy
+marker files are not proof of1:1same23770GRCH37slots. Chain names/buildlabels
+alone are not assembly-equivalence proof (hg19/GRCh37 decoys/contig aliases).
+Require independently pinned sourceURL/hash/size/referenceversion, exact chr1..
+chr22 alias policy, and forward/reverse chain direction semantics before GO.
+Official metadata/listing research links already retained in compact route
+review; future acquisition requires its own bounded sourceapproval/GO.
+
+TWO SEPARATE SOURCE STAGES
+A. reciprocal-marker-harmonization-v1: same23770 outputrows preserving every
+   originalslot, status/reason, mapped coordinate/strand, forward+reverse chain
+   IDs and exact referencebase evidence with source pointers. No genotypes.
+B. chr22-tbi-cost-v1: local index+ACCEPTED stageAledger only, compressedspan
+   upperbound and markertoindexevidence. No VCF bytes or network request.
+Separate fixed freshDleaves, immutablefailurehistory, no implicitstagechainGO.
+
+STAGE A COORDINATE/ALLELE CONTRACT
+Parse exact fourfield original SNV rows, unique originalslot identity, explicit
+REF/ALTACGT and REF!=ALT. Retain unsupported/malformed slots as failedstatus;
+do not shrink denominator. Convert source1basedPOS to0based interval[p-1,p).
+Chain parser must enumerate ALL mappings including secondary/overlapping
+chains, not choose maximumscore/firstresult. Accept only one full1bp mapping
+and one reverse full1bp mapping returning EXACT originalinterval/chromosome;
+bothchainstrand relations must composeidentity. Any gap/split/multiplemapping/
+crosscontig/unreviewedalias stays missingwithreason. Explicit perchain t/q
+coordinate and reverse-strand convention verified by synthetic negativechain
+fixtures; never infer direction solely from filename or treat qStart as an
+unconditionallyforwardcoordinate. Record source/destination interval and1based
+VCFposition separately to prevent offbyone.
+Referencealleles: verify originalREF equals pinnedGRCh37base. Transform both
+originalREF/ALT by complement only when chainorientationnegative. Destination
+GRCh38base must equal transformedREF or transformedALT. If latter, require
+explicit dosageinvert2-d for validbiallelicdiploidcalls and retain swapflag;
+if neither, incompatible/missing. Negativecomplement+swap documented separately.
+PalindromicA/T,C/G is not guessed from frequencies; chain+bothreferencebase
+evidence required, otherwise ambiguousmissing. Chainmappedalternatecontigs/
+referenceN/unsupportedalleles cannot pass. No genotype-dependent mapping,
+frequencylookup, feature replacement or borrowed nearby marker.
+This is allele-aware coordinate compatibility, not evidence that a VCFrecord
+exists or carries calleddiploidgenotypes/quality at the mapped locus.
+
+STAGE B TBI QUERY/UNION CONTRACT
+Only stageArows acceptedmappedchr22 enter targetqueries; everyother23770slot
+remains in censuswith mappingmissing/notchr22 status. Exactchr22 vs22 alias
+policy comes from stageA and pinnedTBI name, not stringstripheuristics.
+Decode same retainedTBI with originalBGZF CRC/ISIZE/EOF/caps, preserve ordinary
+bins/chunk virtualoffsets+linearindex in bounded localparser; existing inspector
+summary alone cannot reconstruct chunkspans. Pseudobin37450 firstpair offsets,
+secondpair counts NEVERquerychunks. Ordinarybins0..37448; bounds<=VCFfilesize.
+For1bp target[p,p+1) use documented reg2bins hierarchy, pertargetlinear lower
+bound at p>>14 and retain every overlappingcandidate chunk with end>lowerbound.
+Any optimization must be proven equivalent to unoptimizedcandidatequery on
+syntheticindexes; no recordabsence/callability claim from indexalone.
+Convert eachselectedvirtualchunk to conservative physicalinterval:
+startcompressed=begin>>16, stopcompressed=min(filesize,(end>>16)+65536).
+Even endwithinblock0 conservatively includesendpointblock; labelcost upperbound,
+not exactuniquebytes for an eventual smarterframingplan. Deduplicate/union ALL
+overlappingspans globally, retaining complete marker->chunk->unioninterval
+relation. Never multiply samechunkcost by marker count; do not silentlymerge
+nonoverlappinggaps. Clip endpointbound, check unsignedoverflow/order and output
+sorteddisjoint halfopenspans; bytes=sum(stop-start), requestcount=unions.
+Transportmaylater splitunions at reviewedmaxrequestsizes, changingrequestcount
+but notuniquebytes; calculate BOTHlogicalunioncount and physicalcappedcount.
+No unknownchunks discarded to fitbudget. Source marker/genotypeabsence remains
+unknown; coststage may explicitly report noindexcandidate rather than homREF.
+
+RESOURCE/CAPS PROPOSAL (NOT ACTUALGO)
+Each local stage:30s exactchildsupervisor, rawrequestedreads16MiBcombined
+including anypinnedhelperclosure, preopenreservation/exactsourceSHA,4MiBaggregate
+outputs includingmarkers; no network/shell/descendants. OriginalTBIdecompression
+<=2MiB,1024BGZFmembers,65536/member, refs100/bins80000/chunks100000/
+linear100000. Costledger23770rows; max100000targetchunklinks, failnottruncate.
+Pinnedchains mayexceed16MiBcompressed/inflatedcap: FIRSTobtainmetadata-size
+resourceplan, do notpretendlargechainsfit or silentlyraiselimits. A suitable
+separatechaindecoderstage with prospectively reviewedresourcecaps mayproduce
+boundedacceptedmappingledger; stageB remainslocal16MiB. Nochainacquisition
+implicitlyapproved by thisplan. Everyhelperdependency requires closedrawpin/
+retainedexecution, notsingleimportfilepin with hiddenFSloaderreads.
+
+PURE FIXTURES BEFORE GO
+Positive/negative/fullreverse strand, exactreferenceandcomplement+dosageswap;
+palindromicwithoutchainreferenceproof; reciprocalfailure/multiplechain/gap/
+sourceN/destinationN/duplicatealias, originalslotorder23770preserved. TBIbin
+boundaries at16kb/128kb/1Mb etc; linearlowerboundequivalence; pseudocountnot
+virtualoffset; duplicatechunks/overlapglobalunion/no-gapmerge; endpointsameblock,
+withinblock0/EOFclip; overflow/malformedoffset; missingcontig; markernoindex
+status notREF; combinedlink/output/readcaps; deterministicunionpermutation;
+allsource/helperpins, exactsupervisorhandle. Allfixtures needseparate rootrun.
+
+DOWNSTREAM GATES UNCHANGED
+All62modernNativecandidates preserved with originalsourceIDs/flags. Nooutcome
+selection, noGTimputation/variantabsenceasreference. RawcalledGT+declaredQC/
+sitefilter/allele validation, sourcealiaspermissions, fullcrosscohortKING and
+independentgraphclosure precede newfixedv2seal. Original10TRAIN/9CAL/1TEST
+failedseal immutable, seed/minima/tiesunchanged. No fitting/CAL/TEST/percentages
+or acceptedscientificpanelclaim follows from mapping or transportcostestimate.
