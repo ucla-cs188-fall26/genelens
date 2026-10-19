@@ -1,0 +1,19 @@
+Original frozen interaction30 attempt, partial observation / fixture repair
+
+Original capture interaction30-27a8461-v1 remains live under root59152; do not
+reinterpret these observations as final totals or restart the attempt.
+Two cross-level custom cases fail in fixture load before native gestures:
+actual API rejects300000 bases. shared/model.js dna explicitly caps100000.
+The reference cases use the existing real bundled demonstration instead.
+
+Root successor-source change only: ACGT.repeat75000 -> repeat25000, maximum
+legal100000-base custom construct. Origin1000, full gesture sequence, exact
+coordinates, immutable anchor, exactlyone annotation, zero browse and unchanged
+DNA assertions remain unchanged. Independent refactor source review VALID.
+No product cap/deadline/assertion relaxed; corrected native cases remain UNRUN.
+Original failures/screenshots/traces remain immutable in their frozen capture.
+
+Additional existing custom-broad cases reached actual annotation placement but
+failed the unchanged inspector label assertion (expected Highlight, got Annotation).
+UI reviewer is investigating product label propagation separately; no passing
+result is inferred and no assertion is removed.

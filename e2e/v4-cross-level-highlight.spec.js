@@ -6,7 +6,10 @@ async function projected(canvas,world){
 }
 async function fixture(page,layout,reference=false){
  const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBeTruthy();const {user}=await auth.json(),created=await page.request.post('/api/workspaces',{data:{name:`Continuous highlight ${layout}`}});expect(created.ok()).toBeTruthy();let work=await created.json();
- let sequence='ACGT'.repeat(75000),origin=1000,chrom='FASTA|continuous',genome='custom';
+ // Use the maximum legal working construct; the real load route rejects larger
+ // fixtures before any native gesture can run. Preserve the nonzero origin and
+ // all cross-level, camera, immutable-anchor and exactly-once assertions below.
+ let sequence='ACGT'.repeat(25000),origin=1000,chrom='FASTA|continuous',genome='custom';
  const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json();
  const command=async(type,payload)=>{const current=await read(),response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:current.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;};
  if(reference){await command('load',{demonstration:true});expect(work.state.sourceManifest?.kind||work.state.manifest?.kind).toBe('bundled-reference-demonstration');expect(work.state.genome).toBe('hg38');({sequence,start:origin,chrom,genome}=work.state);expect(chrom).toBe('chr11');}
