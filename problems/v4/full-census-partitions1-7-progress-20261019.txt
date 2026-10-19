@@ -43,3 +43,28 @@ d0c37a6 endpoint gesture/current-owner and layout-unmount failure-delivery repai
 Root additionally requested layout-unmount invalidation rather than waiting for
 passive cleanup; the authored test probes before child passive unmount. No new
 source is retroactively included in immutable runtime1e51e74.
+
+Further original receipts: partition9:23pass/0fail,1.2min,TERMINALexit0;
+partition10:24pass/0fail,1.5min,TERMINALexit0. Partial first10 total209pass/1fail.
+Partition11 launched pid16100,23cases/9files, confirmed live via same2898 handle.
+No final trace audit or successor runtime certification has occurred.
+
+cf01a15 adds same-source gesture-generation and numeric editable-presentation
+failure ownership; two authored numeric cases remain UNRUN.
+166ca20 note failure delivery preserves actual unchanged draft failure/Retry
+without stale global errors or overwriting newer input; three new cases UNRUN.
+Root review required keeping explicit recovery and prohibiting an automatic new
+mutation after an unchanged rejected draft passes through readOnly/replay ABA.
+
+Further original receipts: partition11:23pass/0fail,1.6min,TERMINALexit0;
+partition12:21pass/0fail,1.0min,TERMINALexit0. Partial first12 total253pass/1fail.
+Partition13 launched pid20844,30cases/1wholefile, confirmed live session2898.
+Part12 includes all six authored exact-tools/inspector nonocclusion cases across
+both layouts at1440/760/390px. These original native cases reported passing;
+trace integrity and later source acceptance remain separate unclosed gates.
+
+Independent source review of successor job monitoring found canceled-timer
+same-entry ABA and null record acceptance hazards; fixes/tests are in progress.
+Root also caught successor viewport-ink native fixture requesting noncompact ACK
+while asserting compact fields. Fixture must use actual compact:true contract,
+retain event/revision/GET assertions; no native execution or passing claim yet.
