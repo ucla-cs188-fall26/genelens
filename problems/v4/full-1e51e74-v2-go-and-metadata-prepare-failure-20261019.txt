@@ -30,3 +30,13 @@ outer supervision-v2 is a separately prospective capture, not a retry/resume of
 v1. NO actual new metadata stage is approved by this diagnosis checkpoint.
 
 Full v4 and inherited scientific, human, hardware and native gates remain OPEN.
+
+Subsequent authoritative process observation: full LAUNCH occurred, original
+596cases/147files/27partitions, runtime1e51e74. Execution marker UTC
+2026-10-19T15:22:59.6249030Z, same reviewed planSHA. Partition1 launched PID17152,
+22cases/5files and confirmed live by session2898. Source guard is released for
+successor edits only; no frozen snapshot/input may be changed. No partition or
+full functional/trace acceptance yet. Poll same2898; all original partitions must
+finish, including failures, without retry/cherry-picking or reduced deadlines.
+Root intuition review now authoring bounded successor tutorial discoverability/
+cancellation/lifecycle guidance; those edits are not covered by this frozen run.

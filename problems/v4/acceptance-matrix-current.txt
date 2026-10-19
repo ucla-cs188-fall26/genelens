@@ -5,6 +5,11 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Full1e51e74-v2 LAUNCH observed UTC2026-10-19T15:22:59.6249030Z for all596/147,
+27original partitions. Session2898 confirmed live partition1pid17152/22cases.
+No full native result yet. Frozen snapshot unchanged; successor tutorial/source
+tooling changes remain unverified and cannot borrow this run's future evidence.
+
 Full1e51e74-v2 preparation actual596/147/27partitions/2114source17dist, official
 and independent preflight PASS, rawlauncherpins equal. Root separatePreparedGO
 session2898 LIVE revalidating beforeLAUNCH. No browser/native acceptance yet.

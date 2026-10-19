@@ -1,0 +1,63 @@
+SOURCE-ONLY TUTORIAL REVIEW — production held during full prepared2898 rehash
+No runtime, browser, scientific execution, dataset acquisition or commits.
+No new numbered revision: these are bounded existing-task guidance repairs,
+not permission to expand scientific capabilities or relax full-v4 gates.
+
+Priority1: annotation cancellation copy now omits an important submission boundary.
+shared/adaptive-tutorial.js46 Place a note says 'Escape cancels a placement.'
+Current SceneInteraction explicitly distinguishes unsaved waiting preview from
+issued/unconfirmed annotation: Escape/dismiss after Save cannot cancel a request
+that may already be committed or retained in the canonical recovery journal.
+Revision15 clarified this; current guide should not imply a durable cancellation.
+Proposed bounded copy: before submission, Escape/Cancel retires the unsaved
+placement; release during navigation waits for explicit Save; an unconfirmed
+submitted request may still complete, so use existing recovery/Resume rather
+than submit another copy. Do not change mutation/cancellation implementation.
+Tests: tutorial annotate text explicitly distinguishes unsaved/submitted and
+canonical recovery; retain no auto actions/local-only tutorial setup tests.
+
+Priority2: pretrained chat exists without training but has no task-choice route.
+shared/adaptive-tutorial.js TUTORIAL_GOALS contains explore/annotate/edit/variants/
+design/proteins/research; research steps direct Research prototypes. None names
+the user's existing pretrained-chat task or the actual Inverse design lab entry.
+src/App.jsx600 names that accessible nav; TrainingPanel153–172 contains
+Pretrained model playground · no training required, Pretrained mode, Pretrained
+model prompt, Run pretrained model; it separately states first-use downloads,
+CPU/CUDA/five-minute limits and not a DNA design validator.
+IMPORTANT: no tutorial currently tells users to train the bundled model first.
+This is a missing discoverability route, not an implemented training prerequisite
+or a claim that model/scientific runtime is available/validated.
+Proposed bounded goal 'Use pretrained chat without training' with exact existing
+control path and limitations, deliberate Run only; no automatic downloads/run,
+training, parameter changes or new model. Alternatively add the exact path to
+the existing research guide if root avoids a new choice. Tests all experience
+levels produce the route, setup stays strictly local and existing goals remain.
+
+Priority3: annotation lifecycle and view recovery controls exist but are absent
+from the related guide. Annotate ends after placement; AnnotationManager46–57
+has Include deleted targets and notes, Delete, Restore/Restore at current
+selection. CommandPaletteDialog10 names Manage annotations. The tutorial should
+teach that exact path, deletion vs resolving/hiding, and explicit restore target
+review without claiming Escape undoes a saved annotation. Free-form removal is
+separate; do not imply AnnotationManager lists every ink sketch.
+Explore orientation does not name Reset to head-on view (keep locus/zoom) versus
+Frame opened DNA (return to opened working construct) or explicit Chromosome/
+Genome/Sequence overview levels. Actual controls are WorkspaceViewportToolbar24,
+StudioChrome27 and WorkspaceViewFooter. Add one compact navigation/recovery step
+with exact labels; do not claim these actions restore the same camera/locus.
+Tests exact labels exist in real components and goal copy distinguishes reset
+pose, working-DNA frame, and level-only overview; no auto navigation/setup writes.
+
+No established new panel-hiding bug in tutorial itself: TutorialWindow is a
+nonmodal window and inert during modal ownership; ExactTools/Inspector UI27
+source now reserves disjoint slots. New native coexistence cases remain unrun
+at this review, so tutorial wording must not pretend that layout is accepted.
+The guide correctly states advancing marks reading progress only, retains all
+advanced tools, and carries ancestry confidence/percentages and protein/design
+limitations. Preserve those good boundaries and original source provenance.
+
+Suggested future scoped files after root release:
+ shared/adaptive-tutorial.js copy/goal only, tests/adaptive-tutorial.test.js
+ and an actual-label source contract; existing native tutorial assertions retained.
+No production/e2e/test edits authored for this source review. Full-v4, native,
+hardware/performance, scientific and human acceptance all remain OPEN.
