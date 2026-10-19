@@ -1,0 +1,122 @@
+Independent transition review — source only
+2026-10-19. Production/e2e source frozen pending root actual browser launch.
+No fixes, tests, builds, network/data jobs or commits by this reviewer.
+
+HIGH A: workspace selector lets a stale response override newer user intent.
+App WorkspaceCollectionSidebar onWorkspaceChange (~1627) awaits GET then calls
+accept unconditionally. accept intentionally accepts a different workspace id,
+and increments loadGeneration only AFTER acceptance. Select slow B then fast C:
+C becomes active, later B response switches back to B, clears current selection/
+lens and resets view. No request-id/actor validation in this callback. Account
+change while pending similarly leaves request tied to previous actor only at
+submission; current UI ownership isn't checked before displaying its response.
+
+Smallest planned repair after release: extract named App workspace-change handler,
+capture target/current user and increment EXISTING loadGeneration synchronously
+at request intent. Before accept verify that generation and latest current actor
+still match; stale success/error has no current UI effect. Don't introduce another
+workspace/selection store or parallel counter when existing navigation generation
+already arbitrates deliberate destinations. Keep old workspace intact on failed
+new request, fail only still-current errors. Test actual handler with two deferred
+GETs B/C resolved reverse order, stale actor/other navigation, no stale error;
+latest accepted target and unchanged DNA/selection history are authoritative.
+
+HIGH B: analysis local-frame restores old cache over a newer local selection.
+App focusAnalysisResult local-frame (~1346) unconditionally calls
+restoreWorkingTarget. Repro: A select[2,4], browse B, return A (cache persists),
+choose NEW [8,10] on A, then frame a locally valid analysis result. Old cached
+[2,4] replaces latest local selection even though no reference handoff happened.
+The accepted-edit cache mapping fix doesn't track later local selection intent;
+this is a distinct freshness problem, not a repeat of remote edit mapping.
+
+Smallest planned repair: capture whether the current visible source is actually
+reference browsing before clearing preview/localBrowse; restore cached construct
+target ONLY for that handoff. Already-local framing preserves current local
+range/selected state. Test actual handler twice: true B→A restores mapped target;
+already-A fresh [8,10] survives frame with old cached [2,4]. Test harness must
+model actual fresh rendered browse state, not manually call preview while keeping
+an old A state closure (the original fixture did the latter). Preserve real-model
+edit mapping/undo/ownership/disjoint invariants unchanged.
+
+MEDIUM/HIGH C: annotation resize handles still infer ownership from id alone.
+AnnotationIntervalHandles.jsx~10 uses state.annotations.find(item.id===
+selectedFeature.id), without saved-annotation marker/type/workspace discriminator.
+The inspector fixed same-id collisions, but handles did not. A valid ordinary
+gene/evidence record with the same id as a saved annotation unexpectedly exposes
+that annotation's editable handles and numeric fields. Actual random UUID
+collision is NOT claimed; legal imported/source IDs and annotation event IDs can
+be deliberately equal, so source control flow is reachable with valid fixtures.
+
+Smallest planned repair: require the explicit saved-annotation inspection marker
+with matching current workspace/id before choosing a saved annotation. Reuse
+annotation-inspection discriminator helper, not label/kind/id-membership guess.
+Mark actual note fixture in existing handles test; add real mounted no-handles
+for ordinary same id/wrong owner and handles retained for actual marked note.
+Keep snapshot readOnly/live guards and all original drag/cancel/owner assertions.
+
+HIGH D: async Share response can expose an invitation from the wrong workspace.
+share() awaits invitation request then unconditionally setInvite and setModal
+share. Starting Share on A, choosing B or another modal while pending, then A
+response arrives can display A invitation in B context or replace newer modal.
+This is independent of completed Rename modal-session guard. Invitation grants
+access, so artifact provenance matters. Root approved this as a fourth repair
+after the frozen capture launch. Reuse canonical modal session/owner checks and
+request generation/account/workspace intent before exposing the response. A new
+Share intent must invalidate an older Share request even when no modal has opened
+yet. Workspace navigation intent must invalidate pending display immediately,
+not only after a different workspace response commits. Ignore stale success/error
+in current UI; never pretend an already issued server invitation can be rolled
+back. The deliberate invitation rotation remains accepted on its original server
+workspace. Apply equivalent ownership to Replace invitation while share modal is
+open, so a late A rotation cannot overwrite B's displayed invitation.
+Tests should defer actual production Share/Replace callbacks, choose another
+workspace/account/modal or start a newer Share, resolve out of order and assert
+no stale invitation/modal takeover. Current authorized Share still displays its
+actual original workspace invite; stale server side effects are not hidden.
+
+All findings are source-confirmed paths, not newly executed browser reproductions.
+Root approved planning for A/B/C/D; source edits remain held until actual launch.
+
+HIGH E, root-approved fifth scope: Frame opened DNA returns via stale B bounds.
+App frameOpenedDNA (~1483) reads working DNA center but first calls
+setLocalBrowse(null), then updateView closes over precommit browsed B chromosome
+metadata. A large A center beyond short B gets clamped to B. It also doesn't
+supersede loadGeneration/navigationPreview; pending B completion can override
+the explicit return/frame. This is the same proven stale-closure pattern already
+fixed for annotation-specific local frame, now reachable via ordinary Home/frame.
+
+Planned coherent repair, not a new view owner/store:
+One App live canonical working-frame helper uses current workRef.state.view and
+direct viewRef/setView/action view; increments existing loadGeneration, cancels
+old preview/timer/gesture/busy/stream and clears local browse. Reuse it from Frame
+opened DNA, annotation local-frame and analysis local-frame rather than another
+slightly divergent return path. Cache restore occurs ONLY if actual reference
+browsing handoff is happening and caller permits it; already-local framing keeps
+fresh local selection. Annotation frame opts out of replacing its newly inspected
+marker/range with an older cache. Historical Frame opened DNA should frame raw
+historical sequence via replayView only, or explicitly require live; it must not
+read live DNA as the historical target or mutate hidden live browsing state.
+Actual handler regression should cover A large coordinate/B short bound, pending
+B completion superseded, mapped cache only on real handoff, fresh A selection
+unchanged, historical view remains historical and unchanged live DNA/events.
+No production changes or runtime jobs for this fifth scope yet.
+
+HIGH F, root-approved sixth scope: explicit Gene framing drops locus identity.
+App frameGene (~1076) preferentially chooses selected gene and passes only its
+numeric interval into updateView. AtlasGeneBands ordinary selection deliberately
+retains the current view while tagging the picked gene with overview.chrom and
+overview.genome. Thus selecting a chromosome B atlas gene while displaying A,
+then pressing the explicit Gene action, frames B coordinates on A. Ordinary
+selection should remain non-navigating; the explicit framing action is wrong.
+
+Repair must resolve the actual selected gene identity and navigate when its
+reference assembly/chromosome differs, with owner/latest-intent protection.
+Do not reuse a stale current-locus updateView closure after navigation finishes.
+Current-locus track candidates can use their actual track/current context; an
+explicit incompatible or malformed selected locus must not silently become A.
+Historical framing must remain historical rather than changing hidden live DNA.
+Actual production-handler tests: selected B gene with display A requests B and
+frames its center with geneView, same-locus gene avoids unnecessary navigation,
+later navigation intent wins, and ordinary gene picking still does not zoom.
+Source-confirmed, not an executed native reproduction. No production edits or
+runtime jobs have been performed for any of these six pending repairs.
