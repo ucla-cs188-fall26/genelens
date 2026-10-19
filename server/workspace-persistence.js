@@ -1,6 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import {byteDigest,strictJSONText,indexLegacyWorkspaceRanges} from './workspace-json-bytes.js';
+import {committedWorkspaceMetadata} from './workspace-summary.js';
+import {createCommittedWorkspaceReader} from './workspace-committed-reader.js';
 
 const filename = id => `${createHash('sha256').update(id).digest('hex')}.json`;
 function freezeDetached(value,seen=new WeakSet()){
@@ -17,16 +20,24 @@ function authSnapshot(value){
 }
 
 /** Legacy data is an immutable baseline; atomic shards supersede it on restart. */
-export function createWorkspacePersistence({ directory, getDatabase, beforeWorkspaceSave = () => {}, io = fs }) {
+export function createWorkspacePersistence({ directory, getDatabase, beforeWorkspaceSave = () => {}, io = fs, readOptions = {} }) {
   const shards = path.join(directory, 'workspace-shards');
   const authFile = path.join(directory, 'auth.json');
   let pending = [], writing = false;
   const retryScopes = new Set();
+  const committed=new Map();let generation=0,physicalDirectory=path.resolve(directory);
+  const reader=createCommittedWorkspaceReader({io,getDescriptor:id=>committed.get(id),limits:readOptions.limits,runtime:readOptions.runtime});
 
   async function load() {
     await io.mkdir(shards, { recursive: true });
+    physicalDirectory=await io.realpath(directory);
     let database = { users: {}, sessions: {}, workspaces: {} };
-    try { database = JSON.parse(await io.readFile(path.join(directory, 'workspaces.json'), 'utf8')); }
+    const loaded=new Map();
+    try {
+      const raw=await io.readFile(path.join(directory,'workspaces.json')),bytes=Buffer.isBuffer(raw)?raw:Buffer.from(raw);
+      database=JSON.parse(strictJSONText(bytes));
+      for(const [id,range]of indexLegacyWorkspaceRanges(bytes,database))loaded.set(id,{kind:'legacy-range',path:path.join(physicalDirectory,'workspaces.json'),...range});
+    }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
     try {
       const auth = JSON.parse(await io.readFile(authFile, 'utf8'));
@@ -34,10 +45,17 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
     for (const name of await io.readdir(shards)) {
       if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
-      const workspace = JSON.parse(await io.readFile(path.join(shards, name), 'utf8'));
+      const raw=await io.readFile(path.join(shards,name)),bytes=Buffer.isBuffer(raw)?raw:Buffer.from(raw),workspace=JSON.parse(strictJSONText(bytes));
       if (typeof workspace.id !== 'string' || filename(workspace.id) !== name) throw new Error(`Invalid workspace shard: ${name}`);
       database.workspaces[workspace.id] = workspace;
+      loaded.set(workspace.id,{kind:'shard',path:path.join(physicalDirectory,'workspace-shards',name),offset:0,length:bytes.length,digest:byteDigest(bytes)});
     }
+    // Replace only after the whole canonical load validates successfully.
+    const entries=[...loaded].map(([id,source])=>{
+      if(database.workspaces[id]?.id!==id)throw new Error('Invalid loaded workspace identity: '+id);
+      return [id,{...source,...committedWorkspaceMetadata(database.workspaces[id])}];
+    });
+    committed.clear();for(const [id,source]of entries)committed.set(id,Object.freeze({...source,generation:++generation}));
     return database;
   }
 
@@ -79,13 +97,18 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
         // Capture all data synchronously before any disk I/O; later saves must wait
         // for their own generation even when they mutate the same workspace.
         const writes = [...scopes].map(scope => {
-          if (scope === null) return [authFile, JSON.stringify({ users: database.users, sessions: database.sessions })];
+          if (scope === null) return [authFile, JSON.stringify({ users: database.users, sessions: database.sessions }),null,null];
           const workspace = database.workspaces[scope];
           if (!workspace) throw new Error(`Cannot persist missing workspace: ${scope}`);
           beforeWorkspaceSave(workspace);
-          return [path.join(shards, filename(scope)), JSON.stringify(workspace)];
+          const text=JSON.stringify(workspace),metadata=committedWorkspaceMetadata(workspace);
+          if(workspace.id!==scope)throw new Error('Workspace identity does not match persistence scope: '+scope);
+          return [path.join(shards,filename(scope)),text,scope,Object.freeze({kind:'shard',path:path.join(physicalDirectory,'workspace-shards',filename(scope)),offset:0,length:Buffer.byteLength(text),digest:byteDigest(text),...metadata})];
         });
-        for (const [file, text] of writes) await atomicWrite(file, text);
+        for (const [file,text,scope,descriptor] of writes){
+          await atomicWrite(file,text);
+          if(scope!==null)committed.set(scope,Object.freeze({...descriptor,generation:++generation}));
+        }
         captured.forEach(entry => entry.resolve());
       } catch (error) {
         scopes.forEach(scope => retryScopes.add(scope));
@@ -106,5 +129,5 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
     const promise=new Promise((resolve,reject)=>pending.push({kind:'auth',stage,resolve,reject}));
     if(!writing){writing=true;setImmediate(drain);}return promise;
   }
-  return { load, save, transactAuth };
+  return {load,save,transactAuth,getCommittedDescriptor:id=>committed.get(id),listCommittedDescriptors:()=>[...committed.values()],readCommittedWorkspace:reader.read,committedReadStats:reader.stats};
 }

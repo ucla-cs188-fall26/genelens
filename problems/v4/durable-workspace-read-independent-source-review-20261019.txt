@@ -1,0 +1,46 @@
+Independent first committed-reader/writer slice review — 2026-10-19
+SOURCE ONLY. No tests, processes, builds, browser, server, filesystem fixtures or
+network execution. No shared production edits. Review is not runtime acceptance.
+
+Read full root implementation approval and bounded v2 design, owner checkpoint,
+server/workspace-json-bytes.js, workspace-committed-reader.js,
+workspace-summary.js, workspace-persistence.js, and all 14 authored test cases.
+
+No concrete production correctness blocker identified in this bounded slice.
+Observed invariants:
+- Startup byte index scans the exact strictly decoded/JSON.parse-validated bytes,
+  honors escaped/duplicate root and workspace keys with final-key semantics, and
+  verifies final key sets against parsed tables. Workspace payloads are skipped
+  iteratively; actual workspace ID is checked before descriptor establishment.
+- Read-through selects only indexed bytes, hashes them, validates UTF-8 and JSON
+  structure before parsing, and refuses mismatched content/identity. Descriptor
+  identity is checked after asynchronous reads and again after handle close.
+- Canonical writer captures digest/metadata synchronously with serialized text;
+  successful scope rename publishes its own frozen generation before resolution.
+  A later failing scope does not erase an earlier successful descriptor. Original
+  retryScopes/auth transaction queue ordering and mutable workspace owner remain.
+- Parsed read objects are detached, descriptor metadata is immutable primitive
+  summaries plus frozen detached member IDs; no full-head cache/live DTO fallback.
+- Admission/deadline/race bounds are finite. Expired active reads retain their
+  slot until actual cleanup. Uncertain close deliberately retains slot+handle and
+  reports cleanupFailures; this is fail-closed degradation, not proven OS cleanup.
+
+Concrete test-harness issue reported to owning agent/root before final review:
+Several held-read/rename tests await an entry barrier without a finite Node/test
+or barrier deadline; some assertions precede an unconditional release rather
+than a finally release. A regression before reaching the barrier can hang the
+suite, or an assertion can leave writer/handle cleanup pending. Requested finite
+harness-only bounds and finally release/await cleanup, preserving all assertions,
+resource limits, fault scenarios and product acceptance thresholds. Owner will
+report corrected source freeze separately. This is not a production latency bug.
+
+Explicit open gates, not resolved by source inspection:
+14 new cases and existing writer/auth/ACK/conflict suites remain UNRUN here.
+Startup transient bytes/live parse/index allocations, large scientific archive
+parse/RSS/latency, Windows rename/file identity behavior, uncertain-close recovery
+policy, and valid over-budget project UX require root validation/review.
+Store/routes/index/socket integration is intentionally absent. Current+committed
+membership/session checks must be supplied by reviewed adapters; isCurrent alone
+is an injected synchronous ownership predicate, not authentication. No claim of
+global GET/sync/error-response durability isolation, directory fsync/power-loss
+safety, or complete v4 persistence acceptance follows from this first slice.

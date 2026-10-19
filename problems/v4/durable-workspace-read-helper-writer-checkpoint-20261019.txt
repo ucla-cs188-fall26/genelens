@@ -1,0 +1,107 @@
+Durable read first slice — SOURCE FROZEN, all authored tests UNRUN
+
+Approval read completely:
+durable-workspace-read-root-implementation-approval-20261019.txt.
+No route/index/store/socket integration or runtime execution in this slice.
+
+Exact production files
+server/workspace-json-bytes.js (new): approved constants/lower-only test overrides,
+fatal UTF-8, bounded JSON structural validation and exact startup legacy byte index.
+server/workspace-committed-reader.js (new): async digest/generation-pinned range/
+shard reads with approved resource admission, finite race attempts/deadline,
+detached parse, actor callback rechecks, regular/realpath/handle identity checks.
+server/workspace-summary.js (new): one reusable canonical summary projection plus
+immutable small member/sequenceLength metadata (no workspace payload reference).
+server/workspace-persistence.js: canonical descriptor establishment/publication/API.
+
+Canonical writer invariants
+Existing live DB, mutation save queue/coalescing, auth transaction order and
+retryScopes are unchanged. Exact serialized write bytes are hashed and small
+metadata captured synchronously after original beforeWorkspaceSave. Descriptor
+published AFTER EACH successful scope rename, before successful waiters resolve;
+partial-batch success advances only successful scope. Failed writes retain old
+descriptor while live mutations remain available for original retry semantics.
+No additional mutation store, full-head/parsed cache or implicit reader saves.
+
+Read API (currently factory-only, not exported through store or used by routes)
+getCommittedDescriptor(id), listCommittedDescriptors(),
+readCommittedWorkspace(id,{signal,isCurrent}), committedReadStats().
+Ready result {status:'ready',workspace,descriptor}; unavailable has internal reason
+only. Future route layer maps this to root-approved503/no workspace and rechecks
+current+committed authorization. Descriptor values are frozen identity/generation/
+digest/path/offset/length/summary/memberIds/sequenceLength records, not workspace DB.
+
+Approved bounds implemented
+128MiB selected raw value,64KiB reads,2 active+8 waiting,5s end-to-end response
+deadline,3 total generation attempts,depth128/4million structural nodes/fatal UTF8
+before parse. Unit options can ONLY lower approved ceilings, never raise them.
+No per-read full legacy file/DB scan. Startup indexes SAME JSON.parse-validated
+bytes by lexical string/escape-aware token spans with exact duplicate/escaped-key
+last-key-wins semantics. Payload strings/objects are not decoded/copied by indexer.
+Startup over-budget workspace payloads remain indexed; reads unavailable instead
+of omitting legacy data. Structural startup JSON validity still canonical parse.
+Loaded shard overrides legacy. Byte buffers exist only during current load/read/
+write scope; no full serialized baseline/head retained after operation completes.
+
+Logical deadline may settle before a blocked OS read returns: active slot/handle
+stays owned until actual finally close. Read API cannot cancel an in-flight
+FileHandle.read kernel call safely; no slot reuse over the bound. If close reports
+uncertain failure, handle remains referenced and slot fails closed; stats record
+cleanupFailures. No forced/broad cleanup or background retry loop is invented.
+This policy needs root review/diagnostic handoff; caller availability degrades
+instead of leaking unbounded handles. Final ready check repeats after close await.
+
+Actual temp-FS/fault/race/resource test source
+tests/workspace-committed-read.test.js:14 authored cases, ZERO executed here:
+1 UTF8/duplicate+escaped JSON index + malformed/budget checks;
+2 descriptor/summary/detachment/no-full-head fields;
+3 shard override/load-derived metadata not falsely committed;
+4 paused/failing save + actual disk reload + retryScopes;
+5 per-scope partial batch failure + actual reload/retry;
+6 first shard rename before descriptor publication preserves old legacy view;
+7 same-shard rename/publication race finite unavailable + later success;
+8 external higher/corrupt/truncated/wrong-ID/symlink source refusal;
+9 explicit read budget/absent outcomes;
+10 deterministic deadline/admission/blocked-I/O cleanup slot behavior;
+11 actor/request authority change during await;
+12 auth transaction order + exact durable member/sequence metadata;
+13 descriptor generation changes across read await discard/retry;
+14 queued abort and uncertain-close fail-closed resource slot.
+Test timers/gates are deterministic; no source tests or fixture processes run by
+author. Existing workspace-persistence/auth-transaction/ACK-prefix/conflict suites
+must remain intact and execute under root authority with this new file.
+
+Open integration/resource/compatibility gates
+Root independent source review +14 new/all existing persistence tests; complete
+current Node/build checkpoint after original census/audit. Future reviewed slice:
+wire store API/canonical index projection+shared summary, explicit GET/list/error/
+socket committed reads, current+committed membership, async upgrade/session checks,
+latest committed sequenceLength cursor bounds, approved503 GET-only retry UI and
+journal/draft retention tests. Own-operation ACK helpers must stay live-prefix
+captures before save, separate from unsolicited committed reads.
+Current public index summary is intentionally NOT rewired yet (no index edits
+authorized this slice); next integration must use the new shared projection, not
+leave divergent definitions. Existing beforeWorkspaceSave remains canonical index
+owner; root's live data(w) index normalization work is compatible/idempotent.
+Startup/RSS/large scientific archive decode/hashing latency and OS filesystem
+semantics are unmeasured release gates. Raw read cap does not bound whole RSS.
+Strict load rejects malformed UTF8/invalid table identity/invalid metadata rather
+than publishing partial committed descriptors; legacy compatibility tests required.
+No full durability correction or refactor acceptance is claimed complete.
+
+No tests/build/browser/server/network/process/scientific runs or commits performed.
+No user PNGs, routes/index/store/socket or concurrent bug-agent view fixes touched.
+
+Test-harness-only final review repair (production remains frozen)
+All14 cases now have finite20s Node deadlines. New harness-only10s bounded waits
+race held-barrier entry against the actual request rejection/early settlement.
+All7 held-I/O tests release gates in finally and await every issued writer/read
+request plus actual read cleanup before temporary directory removal. Deadline
+case also observes explicit close signal; generation-save await is bounded.
+Fixture tracks canonical save/auth/load promises without replacing their behavior.
+Cleanup refuses rm while a writer/load is unsettled or a read handle remains;
+only the deliberate close-after-real-close injection supplies observed already-
+closed evidence for its intentionally retained fail-closed resource slot.
+No product deadline, budget, retry count, assertions or workload relaxed. Same14
+tests remain UNRUN. Changed only tests/workspace-committed-read.test.js and this
+checkpoint after production freeze, as requested by root/independent reviewer.
