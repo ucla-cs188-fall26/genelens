@@ -1,0 +1,35 @@
+HTTP request-policy extraction — SOURCE AUTHORING ONLY
+
+Whole-app assessment: the original responsibility refactor already separated
+domain presenters, canonical controllers, scene render families, route installers,
+durable reader/writer and scientific event recording. App/GenomeScene composition
+and canonical refs are intentional owners, not automatic extraction targets.
+Rewriting those during active annotation/native fixes adds lifetime/capture risk
+without demonstrated benefit. Full source decomposition is not full validation.
+
+Selected coherent boundary: origin admission, security/cache headers, rate
+admission and session-cookie policy formerly inline in server composition.
+New createHttpRequestPolicy makes clock/environment dependencies explicit and
+allows exact security boundary tests without launching the server. index retains
+canonical rates Map, committed-auth service, socket/server lifecycle and middleware
+ordering. No new queue/cache/auth state or alternate permission implementation.
+
+Preserved semantics: absent origin allowed; exact old dynamic public/local origin
+list; nosniff/referrer headers before origin rejection; cache no-store only /api/;
+IP+path key and30-request/strict >60000ms rollover arithmetic; original rate entry
+identity; explicit async cookie function called only by existing committed-auth
+owner, dynamic COOKIE_SECURE and all cookie flags/maxAge unchanged. Errors and
+next behavior preserved. Parser/security/auth registration positions unchanged.
+
+Owned server/http-request-policy.js, bounded server/index.js import/policy block,
+tests/http-request-policy.test.js (five source-authored tests), this checkpoint.
+No UI/scientific/capture/dependency edits. No runtime or commit by author.
+
+Root-serialized proposed checks, UNRUN:
+node --test tests/http-request-policy.test.js tests/auth-routes-boundary.test.js tests/workspace-request-access.test.js
+Then integrated Node/build and relevant HTTP/socket/auth native regression.
+Check actual existing request-access filename before command if renamed.
+
+Remaining acceptance: independently compare moved bodies and dynamic timing,
+execute authored tests, full integration and native suite. No claim of full-app
+behavioral completion, security certification or scientific authority is made.

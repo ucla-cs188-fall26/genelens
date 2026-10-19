@@ -1,4 +1,5 @@
 import express from "express";
+import {createHttpRequestPolicy} from './http-request-policy.js';
 import {apiNotFound} from './api-not-found.js';
 import {installGenomeReferenceRoutes} from './genome-reference-routes.js';
 import {installDesignToolRoutes} from './design-tool-routes.js';
@@ -80,52 +81,10 @@ app.disable("x-powered-by");
 // Larger bodies are authorized and parsed only on the project-import endpoint.
 app.use(projectImportBody(authorize));
 app.use(express.json({ limit: "12mb" }));
-const allowedOrigin = (origin) =>
-  !origin ||
-  [
-    process.env.PUBLIC_ORIGIN,
-    `http://localhost:${port}`,
-    `http://127.0.0.1:${port}`,
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-  ]
-    .filter(Boolean)
-    .includes(origin);
-app.use((req, res, next) => {
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "same-origin");
-  if (!allowedOrigin(req.headers.origin))
-    return res.status(403).json({ error: "Origin not allowed." });
-  if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
-  next();
-});
+const {allowedOrigin,securityHeaders,limited,issueSession}=createHttpRequestPolicy({port,rates,readEnvironment:()=>process.env,now:()=>Date.now()});
+app.use(securityHeaders);
 function publicUser(u) {
   return { id: u.id, name: u.name, color: u.color, guest: u.guest };
-}
-function limited(req, res, next) {
-  const k = req.ip + ":" + req.path,
-    n = rates.get(k) || { time: Date.now(), count: 0 };
-  if (Date.now() - n.time > 60000) {
-    n.time = Date.now();
-    n.count = 0;
-  }
-  n.count++;
-  rates.set(k, n);
-  if (n.count > 30)
-    return res
-      .status(429)
-      .json({ error: "Too many requests. Try again shortly." });
-  next();
-}
-async function issueSession(res, token) {
-  // Called only after the shared persistence barrier publishes committed auth.
-  res.cookie("biolens", token, {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.COOKIE_SECURE === "1",
-    maxAge: 30 * 86400000,
-    path: "/",
-  });
 }
 function newWorkspace(u, name = "Untitled genome") {
   const id = crypto.randomUUID(),

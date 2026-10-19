@@ -41,3 +41,9 @@ expiring the FIRST request before it settled. Root changed capture to `.value`;
 the later explicit old() invocation and all assertions remain. Production helper
 unchanged. Second attempt exit0:50 PASS/0 FAIL/cancel/skip/todo,222.6826ms.
 Both attempts remain recorded; this is not a browser acceptance result.
+
+HTTP policy extraction reviewed against moved original bodies by root.
+node --test tests/http-request-policy.test.js tests/auth-routes-boundary.test.js tests/workspace-request-access.test.js
+Exit0:19 PASS/0 FAIL/cancel/skip/todo,94.4274ms. Five newly authored policy
+cases included. Integrated server/socket/native behavior remains unverified on
+this successor until full checks; preserved policy is not security certification.
