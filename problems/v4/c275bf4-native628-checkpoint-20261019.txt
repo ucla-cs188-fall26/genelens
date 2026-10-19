@@ -90,3 +90,10 @@ failure and afterWheel checks reached; successful retry/chr2 navigation not
 established. No retry/forceclick/deadline increase. Separate successor fixpending.
 Partition9 terminal0:23PASS0FAIL1.2min. First9 total189PASS1FAIL. Partition10
 launched19472/24cases7files. Full/finalcleanup/CRC audit remain pending.
+
+Same original78125:partition10 terminal0:24PASS0FAIL1.5min. First10 totals
+213PASS1FAIL. Partition11 launched12168/23cases9files. Failurediagnosis confirmed
+exact pkbf@5503 click selector inoriginal1-trace.trace; repeatedviewer-toolbar
+pointerinterception, not a provider response wait. Root approved source-only
+shared-toolbar-flow metadata/status/details composition, coordinatedAppseam;
+original tests/assertions/deadlines remain unchanged and outcome stillFAIL.
