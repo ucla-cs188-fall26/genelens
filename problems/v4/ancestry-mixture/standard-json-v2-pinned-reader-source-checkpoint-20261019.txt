@@ -1,0 +1,29 @@
+Pinned reader prerequisite — SOURCE ONLY, seven synthetic methods UNRUN
+
+New standard-json-v2-pinned-reader.py +test-standard-json-v2-pinned-reader.py.
+No CLI/default authority/source loader/network/subprocess/actual payload reads.
+Canonical codec must already be present exact cache/type/path; same budget used.
+Caller supplies fixed absolute path/exact length SHA pin <=8MiB. Root-to-leaf
+ancestor lstat ordinarydirectory/nonreparse and regular file exactlen beforeopen.
+Reserve N+1 BEFORE os.open; one bounded os.read(fd,N+1) returns original immutable
+bytes (no chunklist/join/copy), short/extra fails without retry. HashASCII64 charged
+before hexdigest. Separate own-path/own-fd ctime-inclusive identity comparisons;
+cross-method only dev/ino/size/mtime and common explicit birthtime, avoiding known
+Windows path/fd ctime semantic mismatch. Ancestors rechecked afterread.
+
+All failures poison same ledger and keep charges. Descriptor always closeattempt;
+cleanup failure preserves original exception plus fixed uncertainty note rather
+than replacing causal error/claiming clean. Successfulread closeerror stillfails.
+Trusted observer(stage) exists for synthetic race injection only, not an
+authority-selected callback. File identities are observations, not hostileFS
+sandbox, physical cancellation, uniquehardlink proof or diskdurability certificate.
+
+Synthetic tests use tempfiles and mocks ONLY when root laterexecutes: exactempty/
+nonempty, beforeopenbudgetrefusal, hash/short/extra/growth, crossctime mismatch
+allowed but ownctime/ancestorchange reject, reparse/path/pin rejection, FDcleanup
+and causalcleanupfailure. No filesystem/test commands run by author.
+
+Root-serialized proposed check, UNRUN:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-standard-json-v2-pinned-reader.py
+Executable bootstrap/exclusivewriter/all11428records/780rows/fivepairs corpusfit,
+fixed sourceclosure and actual metadata-only GO remain separate OPEN gates.
