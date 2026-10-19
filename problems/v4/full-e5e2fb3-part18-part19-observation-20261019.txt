@@ -1,0 +1,26 @@
+Original e5e2fb3 full census: partitions18/19, 2026-10-19
+Capture D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1
+Same original orchestrator39009; no retries, restart or snapshot changes.
+
+partition18/report.json
+SHA256 9DF3FBCF79F8CD06E485495CB638084DB4825A69B84BCF5FBFF9F787175F38B4
+startTime2026-10-19T12:02:41.460Z duration117923.082ms
+expected24 unexpected0 skipped0 flaky0. Original launcher printed terminal exit0.
+
+partition19/report.json
+SHA256 3D1EECBC7AD04139DD83BE9E7483FB941F22D23052E5793434D719D05225FDCA
+startTime2026-10-19T12:04:59.888Z duration133921.537ms
+expected18 unexpected4 skipped0 flaky0. Original launcher printed terminal exit1.
+All4 retained error-context.md files contain exact text:
+The browser session response is unavailable or malformed.
+These pretrained durability cases did not reach lost-ACK/request-ID/exact-export
+or historical result publication assertions. Do not interpret the boot failures
+as observed pretrained model durability defects or successful coverage.
+Current source fixture corrections remain separate, not rerun frozen attempts.
+
+Same launcher subsequently printed partition20 launched pid50508/cases24/files9
+and live heartbeat. Remaining original partitions and final independent full
+case/attempt/trace/pin/resource/cleanup audit remain outstanding. Report identity
+and launcher terminal lines here alone are not that final independent audit.
+Source after e5e2fb3, including97a6032 socket/revision repair, remains UNVERIFIED
+by this run. No scientific, performance, real-device or full-v4 acceptance claim.
