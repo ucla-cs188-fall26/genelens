@@ -26,8 +26,9 @@ export function originalOperationInventory(identity,records,entries,events){
  return {queued,unknown};
 }
 
-export function OriginalOperationRecoveryView({queued,unknown,storageStatus,journalError,unrecognizedPreparation=false,unrecognizedRaw,readOnly=false,syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportEntry}){
+export function OriginalOperationRecoveryView({queued,unknown,storageStatus,journalError,unrecognizedPreparation=false,unrecognizedRaw,unrecognizedPreparations=[],readOnly=false,syncPaused=false,recoveryRetryStatus,onResumeExisting,onRetryExisting,onExportEntry}){
  const active=['waiting','retrying'].includes(recoveryRetryStatus?.status);
+ const hasUnrecognized=unrecognizedPreparation||unrecognizedPreparations.length>0;
  return <section aria-label="Original save operations">
   <h3>Original save operations</h3>
   {queued.length>0&&<><p>These original requests are retained locally. Delivery or acknowledgment is pending; they may already have reached the server. Recovery keeps their exact IDs rather than creating replacements.</p>
@@ -38,9 +39,10 @@ export function OriginalOperationRecoveryView({queued,unknown,storageStatus,jour
   </>}
   {unknown.map(item=><article key={item.kind+':'+item.operationId}><h4>Outcome unknown · {item.operationId}</h4><p>Original type: {item.type} · preparation: {item.kind}.</p><p>No unique matching canonical acknowledgment or recoverable journal request is currently available. Missing or ambiguous evidence is not proof that this request was never issued. It may still complete; do not create a replacement or discard its original reference to bypass this uncertainty.</p><textarea aria-label={'Original operation reference '+item.operationId} readOnly rows={8} value={JSON.stringify({workspaceId:item.workspaceId,userId:item.userId,operationId:item.operationId,type:item.type,payloadDigest:item.payloadDigest,...(item.kind==='motif-match-batch'?{batchId:item.batchId,runId:item.runId,itemKey:item.key}:{})},null,2)}/><p>Retain this reference for reconciliation with the saved workspace or server. There is no request body here to retry, and viewing this record sends nothing.</p></article>)}
   {journalError&&<p role="status">Local original request inventory is unavailable: {journalError}. Existing references were not removed and absence has not been established.</p>}
-  {unrecognizedPreparation&&<p role="status">Original requests cannot be fully inventoried because unrecognized local preparation is retained. Its contents are not evidence of an empty inventory.</p>}
+  {hasUnrecognized&&<p role="status">Original requests cannot be fully inventoried because unrecognized local preparation is retained. Its contents are not evidence of an empty inventory.</p>}
   {unrecognizedPreparation&&<section aria-label="Unrecognized motif preparation recovery"><p>Unrecognized local motif preparation retained. Its contents do not establish which requests were issued. Copy for review in Optimization studio; existing journal operations were not removed.</p><textarea aria-label="Unrecognized motif annotation preparation" readOnly value={JSON.stringify(unrecognizedRaw)}/></section>}
-  {!journalError&&!unrecognizedPreparation&&!queued.length&&!unknown.length&&<p>No queued original requests or outcome-unknown preparation references for this account and workspace.</p>}
+  {unrecognizedPreparations.map(item=><section key={item.kind} aria-label={`Unrecognized ${item.label} preparation recovery`}><p>Unrecognized local {item.label} preparation retained. Its contents do not establish which requests were issued. Copy for review; existing journal operations were not removed. Issued requests may still complete.</p><textarea aria-label={`Unrecognized ${item.label} preparation`} readOnly value={JSON.stringify(item.raw)}/></section>)}
+  {!journalError&&!hasUnrecognized&&!queued.length&&!unknown.length&&<p>No queued original requests or outcome-unknown preparation references for this account and workspace.</p>}
   <small role="status">{storageStatus.message}</small>
  </section>;
 }
@@ -56,5 +58,6 @@ export default function OriginalOperationRecovery({identity={},readLocalEntries=
  // Field metadata is only a reference; neither it nor this view sends requests.
  let entries=[],journalError='';try{entries=readLocalEntries();if(!Array.isArray(entries))throw Error('Invalid local journal inventory');}catch(error){entries=[];journalError=error.message;}
  const inventory=originalOperationInventory({workspaceId,userId},[['numeric-points',numeric],['viewport-note',viewport],['inline-highlight',inline],['motif-match-batch',motif]],entries,events),motifParsed=readMotifPreparation(motif,{workspaceId,userId});
- return <OriginalOperationRecoveryView {...props} {...inventory} storageStatus={storageStatus} journalError={journalError} unrecognizedPreparation={motifParsed.status==='unknown'} unrecognizedRaw={motifParsed.raw}/>;
+ const unrecognizedPreparations=[['numeric-points','numeric sketch',numeric],['viewport-note','viewport',viewport],['inline-highlight','highlight',inline]].flatMap(([kind,label,value])=>readSketchPreparation(value,{workspaceId,userId},kind).status==='unknown'?[{kind,label,raw:value}]:[]);
+ return <OriginalOperationRecoveryView {...props} {...inventory} storageStatus={storageStatus} journalError={journalError} unrecognizedPreparation={motifParsed.status==='unknown'} unrecognizedRaw={motifParsed.raw} unrecognizedPreparations={unrecognizedPreparations}/>;
 }

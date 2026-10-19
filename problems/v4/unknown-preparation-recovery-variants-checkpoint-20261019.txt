@@ -1,0 +1,43 @@
+Unknown preparation variants in original recovery — SOURCE FIX / TESTS UNRUN
+2026-10-19. Root released this bounded successor only after immutable cc2883e
+repairs60 browser LAUNCH. That run cannot certify later source. No runtime,
+tests/build/network or commit performed by this author.
+
+Confirmed source contradiction: OriginalOperationRecovery subscribed to numeric,
+viewport, inline and motif fields, but only unknown motif schema suppressed the
+empty-inventory assertion. Unknown other fields were ignored by the validated
+reference inventory, so the modal could falsely claim no queued/unknown original
+references while a component truthfully retained unrecognized preparation.
+This is source evidence, not a screenshot/participant result for that exact state.
+
+Only changed src/OriginalOperationRecovery.jsx and its existing test file.
+Existing actor/workspace field subscriptions/keys and original inventory event/
+journal proofs remain unchanged. A derived numeric/viewport/inline list uses the
+canonical readSketchPreparation status; known/absent is not unknown. General
+uncertainty and empty suppression now include all variants. Each additional
+unknown value is read-only raw-copyable with warning: content cannot establish
+issuance; existing journal untouched and issued operations may still complete.
+No new store/request queue/retry/discard/send/focus authority. Existing motif
+unrecognizedPreparation/unrecognizedRaw props, section, textarea aria label and
+all canonical original-operation actions/selectors are preserved.
+
+Six NEW mounted actual-field-store cases authored UNRUN in
+tests/original-operation-recovery.test.js:
+ - zero-journal unknown numeric, viewport, inline separately (3);
+ - all four known empty preparations truthfully permit empty state (1);
+ - mixed unknown numeric +known inline queued/missing originals; no original
+   dropped/invented and readonly existing send controls remain guarded (1);
+ - actor and workspace subscriptions isolate original raw, including retained
+   old-store notifications and return to original owner (1).
+Existing mounted zero-journal motif case and ALL prior assertions are unchanged.
+Cases verify no automatic send, no buttons inside unknown raw sections, no
+autofocus/change handler, exact copy and uncertainty clearing only after actual
+field becomes absent. Scope is hook/subscription/presentation source behavior,
+not native clipboard/AT/physical touch or end-to-end durability proof.
+
+Prospective root command, NOT executed by author:
+node --test tests/original-operation-recovery.test.js
+Root should include original recovery dialog/preparation suites and successor
+integrated Node/build/native scope before accepting. No new spec revision is
+needed: this enforces existing uncertainty/recovery requirements. All full-v4,
+human/hardware/science/license gates remain OPEN. Source frozen after this change.
