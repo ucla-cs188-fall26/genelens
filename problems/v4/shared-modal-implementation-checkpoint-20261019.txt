@@ -74,6 +74,14 @@ TERMINAL0,28PASS,zero fail/skip/cancel,206.4228ms. Nine pure owner cases now;
 new Node delta ELEVEN, browser delta still TWO. Native browser, fullsuite/build
 and assistive-technology acceptance are not implied by this focused result.
 
+Root read presentation migration; all original assertions preserved, actual
+hook-bearing component mounted under React with JSX host capture. Focus behavior
+is NOT claimed from null host refs in presentation capture. Separate owner/hook
+tests retain actual fake-document lifecycle coverage. Actual focused command:
+node --test tests/workspace-presentation-boundaries.test.js
+tests/modal-focus-owner.test.js tests/modal-focus-mounted.test.js
+TERMINAL0,14PASS,zero fail/skip/cancel,212.2159ms. Fullsuite rerun still required.
+
 Retained root focused result: original27 TERMINAL1,26PASS1FAIL215.8028ms.
 Replacement-lineage test expected original opener but got fallback: acquire
 accepted document.body as a merely visible replacement opener, masking inherited
@@ -83,3 +91,15 @@ not disabled, focus method), separate from sequential Tab eligibility. This
 preserves legitimate tabindex=-1 programmatic opener returns without adding such
 controls to the Tab cycle. Release chooses inherited root when direct opener is
 unusable. No execution by implementation agent; updated source frozen for root.
+
+Root full-suite migration failure retained: npm test on0b11 session67832
+TERMINAL1,1291PASS1FAIL29775.6374ms. workspace-presentation-boundaries.test.js
+imported hook-bearing Modal through a dataURL without mapping its new relative
+hook import, and had previously directly invoked the now-hook-bearing component.
+The existing FOUR tests and original DOM/child/caller/resize/scene assertions
+remain; the two modal cases now actually mount the production component/hooks
+under React with a fake document and captured JSX. Actual host refs intentionally
+remain null in this presentation capture, so it claims no focus lifecycle proof;
+the separate actual mounted hook test supplies refs and exercises that lifecycle.
+Relative hook import resolves to the real source. SceneBoundary tests unchanged.
+No production changes and no execution by implementation agent for migration.
