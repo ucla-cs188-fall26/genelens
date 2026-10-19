@@ -1,0 +1,39 @@
+Root verification checkpoint - 2026-10-19
+
+Runtime source: 249bb207b43d48155d1f8b362b8e9edf94ff094f
+Includes canonical saved-annotation inspection and Stage3B/3C presentation moves.
+
+Full npm test, session54015, TERMINAL0:
+1274 tests PASS, 0 fail/cancel/skip, 1266 top-level plus eight nested.
+Duration 30751.2203ms. Full output:
+D:/BioLens-Verification-Archive/captures/249bb20-node-test.txt
+Original all23770 public-marker VCF/partition/recognition/preparation case PASS.
+No timeout/marker/assertion reduction. Earlier failed attempts remain evidence.
+
+Separate npm run build, session42539, TERMINAL0:
+2411 modules, 9.51s. Full output:
+D:/BioLens-Verification-Archive/captures/249bb20-build.txt
+index-B1IQjVk1.js SHA256
+63b29db01ebc5d786b63fcd59e32c4f3a3f2de3f07514705c7c61067e4b44a01
+GenomeScene-CZVIMoZx.js SHA256
+cf4d21acf8d89538b3e827a39de139b86d04015732c0e117d1a90a7c85e4f41d
+import-worker-CXdI3Ih_.js SHA256
+baaf18c0eed7327d2518e7f0dde7ec48ee2801661f761afdb30810fb7ea1a41a
+
+Tracked production/test/package/config closure diff versus249bb20 was zero
+after terminal build. Refactor agent had added an untracked, UNIMPORTED
+src/WorkspaceMenubar.jsx during source freeze; it was not referenced by App or
+part of this commit/build module graph. This is disclosed, not treated as a
+fully clean runtime-source inventory eligible for the frozen browser launcher.
+All agents held further source writes until both runtime handles were terminal.
+
+Focused inspector/export/coordinate/model suite had already passed43 tests,
+243.3042ms, zero fail/cancel/skip. Earlier42-case41PASS/1FAIL attempt retained in
+inspector checkpoint; invalid new interior-insert expectation was corrected to
+the established model contract, not by changing affinity behavior.
+
+No new native browser run on249bb20. New inspector two-layout cases remain
+unexecuted. Prior frozen28bc91401 26PASS/2FAIL and selector-only repair remain
+distinct evidence; neither verifies this source. Full v4 completion is unproven.
+Source work released afterward for Stage3D, revision04 and revision05. Subsequent
+changes require their own verification, not attribution to this checkpoint.
