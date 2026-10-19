@@ -1,0 +1,26 @@
+First-use help / automatic record-card coexistence: SOURCE ONLY, UNRUN.
+
+Reviewer identified original c275 partition02 screenshot
+genomic-context-reference--a0d54-ithout-opening-the-2D-graph/
+blender-chromosome-context.png. Root independently viewed it: first-use help
+overlays the lower selected HBB record card. Current scenePopupObstacles list
+omits first-use-hints despite it being visible positioned chrome. This is visual
+evidence of an omission, not a failed native case or provider/data-integrity bug.
+
+Root added first-use-hints to the existing shared obstacle selector. Existing
+root isolation, visible-client-rect filtering, clipping, placement algorithm,
+manual placement policy and card projection ownership are unchanged. Dismissed
+help does not reserve space. No new layout store or z-index escalation.
+
+tests/scene-popup.test.js adds one selector-aware visibility/clipping case.
+e2e/chromosome-popup.spec.js retains original fixture defaults/assertions and
+adds optional hints/layout fixture settings plus two prospective native cases:
+both layouts ordinary chr17 label inspection while help visible; disjoint card
+and help rectangles; both close/dismiss controls pass center hit checks; dismiss
+help without losing selection; close card; no chromosome open/zoom. SIMULATED
+reference fixture is not live-provider/scientific proof. All new cases UNRUN.
+
+Prospective root serial check: node --test tests/scene-popup.test.js
+tests/scene-popup-projection-lifetime.test.js, then original+new popup native
+cases in fresh successor snapshot. Original c275 source/evidence not relabeled.
+Physical AT/touch/participant usability and tiny-view geometry remain separate.

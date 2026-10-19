@@ -3,8 +3,8 @@ import {PerspectiveCamera,Vector3,MathUtils} from 'three';
 import {initialState,applyAction,replay} from '../shared/model.js';
 
 const chromosomes=Array.from({length:24},(_,i)=>({name:`chr${i<22?i+1:i===22?'X':'Y'}`,size:250000000-i*4000000}));
-async function fixture(page,level='genome'){
-  await page.addInitScript(()=>localStorage.setItem('biolens:hints-dismissed','1'));
+async function fixture(page,level='genome',{hints=false,layout}={}){
+  await page.addInitScript(({hints,layout})=>{if(hints)localStorage.removeItem('biolens:hints-dismissed');else localStorage.setItem('biolens:hints-dismissed','1');if(layout)localStorage.setItem('biolens:layout:popup-user',JSON.stringify({layout}));},{hints,layout});
   const user={id:'popup-user',name:'Popup tester',color:'#66dfb1',guest:false};
   const initial={...initialState(),genome:'hg38',chrom:'chr1',start:1000,end:1120,sequence:'A'.repeat(120),reference:'A'.repeat(120),source:'UCSC'};
   initial.view={...initial.view,center:125000000,span:level==='genome'?500000000:250000000,sceneLevel:level,camera:null,dockOpen:false};
@@ -102,4 +102,26 @@ test('chromosome rod cards stay by the picked locus and above the open sequence 
   expect(box.y+box.height).toBeLessThanOrEqual(dock.y-5);
   expect(distanceToBox(p,box)).toBeLessThan(120);
   expect(errors).toEqual([]);
+});
+
+for(const layout of ['studio','immersive'])test(`${layout}: automatic atlas card placement avoids visible first-use help`,async({page})=>{
+ const {work,errors}=await fixture(page,'genome',{hints:true,layout}),span=work.state.view.span;
+ await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);
+ const help=page.locator('.first-use-hints');await expect(help).toBeVisible();
+ await page.getByRole('button',{name:'Select chr17',exact:true}).click();
+ const card=page.getByRole('article',{name:'Anchored feature details',exact:true});
+ await expect(card.locator('header strong')).toHaveText('chr17');
+ await expect.poll(async()=>{const a=await card.boundingBox(),b=await help.boundingBox();return !!a&&!!b&&(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y);}).toBe(true);
+ for(const button of [card.getByRole('button',{name:'Close feature card',exact:true}),help.getByRole('button',{name:'Got it',exact:true})])expect(await button.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
+ await help.getByRole('button',{name:'Got it',exact:true}).click();await expect(help).toHaveCount(0);
+ await expect(card.locator('header strong')).toHaveText('chr17');await card.getByRole('button',{name:'Close feature card',exact:true}).click();
+ expect(work.state.view.span).toBe(span);expect(work.state.chrom).toBe('chr1');expect(errors).toEqual([]);
+});
+
+for(const layout of ['studio','immersive'])for(const width of [1440,760,390])test(`${layout}: ${width}px atlas labels have distinct native hit areas and touch-readable full inspection`,async({page},testInfo)=>{
+ await page.setViewportSize({width,height:900});const {work,errors}=await fixture(page),before={chrom:work.state.chrom,span:work.state.view.span};await page.getByRole('button',{name:layout==='studio'?'Studio':'Immersive',exact:true}).click();const labels=page.locator('button.atlas-chromosome-label');await expect(labels).toHaveCount(24);
+ const boxes=await labels.evaluateAll(elements=>elements.map(element=>{const b=element.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,name:element.getAttribute('aria-label'),description:element.getAttribute('aria-description'),direction:getComputedStyle(element).flexDirection};}));
+ for(const box of boxes){expect(box.direction).toBe('column');expect(box.description).toMatch(/base pairs · (Loading genes|Genes unavailable|(?:Partial · )?\d+ gene regions)/);expect(box.width).toBeGreaterThan(0);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width);}
+ for(let i=0;i<boxes.length;i++)for(let k=i+1;k<boxes.length;k++){const a=boxes[i],b=boxes[k];expect(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y,`${a.name} intersects ${b.name}`).toBeTruthy();}
+ const label=page.getByRole('button',{name:'Select chr18',exact:true});await expect(label).toBeVisible();expect(await label.evaluate(element=>{const b=element.getBoundingClientRect();return element.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));})).toBe(true);const description=await label.getAttribute('aria-description');await label.click();const card=page.getByRole('article',{name:'Anchored feature details'});await expect(card.locator('header strong')).toHaveText('chr18');await expect(card).toContainText(description);expect(work.state.chrom).toBe(before.chrom);expect(work.state.view.span).toBe(before.span);if(width<=600){await expect(label.locator('.atlas-chromosome-size')).toBeHidden();await expect(label.locator('.atlas-chromosome-status')).toBeHidden();}else{await expect(label.locator('.atlas-chromosome-size')).toBeVisible();await expect(label.locator('.atlas-chromosome-status')).toBeVisible();}expect(errors).toEqual([]);await page.screenshot({path:testInfo.outputPath(`atlas-labels-${layout}-${width}.png`)});
 });

@@ -36,3 +36,15 @@ test('explicit embedded scene root excludes all background chrome but retains it
  assert.deepEqual(scenePopupObstacles(scene,bounds),[{left:294,top:94,width:112,height:62}]);
  assert.deepEqual(calls,['isolated:.studio-bottom-dock','isolated:.inspector','isolated:obstacles']);
 });
+
+test('visible first-use hints join canonical obstacles and dismissed hints do not reserve space',()=>{
+ const rect={left:100,top:100,right:900,bottom:700,width:800,height:600};
+ const hint=element({left:160,top:450,right:460,bottom:650,width:300,height:200});
+ let visible=true,selector;
+ const root={querySelectorAll:value=>{selector=value;return value.split(',').includes('.first-use-hints')?[{...hint,getClientRects:()=>visible?[hint.getBoundingClientRect()]:[]}]:[];}};
+ const scene={closest:value=>value==='[data-scene-popup-root]'?null:root};
+ const bounds={rect,left:60,top:40,right:788,bottom:560};
+ assert.deepEqual(scenePopupObstacles(scene,bounds),[{left:60,top:344,width:306,height:212}]);
+ assert.ok(selector.split(',').includes('.first-use-hints'));
+ visible=false;assert.deepEqual(scenePopupObstacles(scene,bounds),[]);
+});
