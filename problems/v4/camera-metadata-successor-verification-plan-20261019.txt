@@ -1,8 +1,8 @@
-Camera/metadata successor verification plan - NOT EXECUTED
+Camera/metadata successor verification plan - PARTIALLY EXECUTED
 
-The current original df69a6a browser run remains session93926, not this source.
-Wait for its authoritative terminal result, cleanup and independent trace audit;
-never restart on observation timeout or overwrite its original failure/capture.
+The original df69a6a browser run session93926 is terminal606PASS4FAIL;
+cleanup zero owned processes/listeners. Final independent audit integrity PASS,
+functionalPassed false. Never overwrite its original failure/capture.
 Existing2001 Node PASS/clean build and earlier606 native PASS apply only to
 their pinned snapshots. Subsequent source commits are not verification results.
 
@@ -11,7 +11,8 @@ metadata owner, inspect every final diff, discover exact test files and use
 fresh bounded D-drive report/temp paths. No parallel runtime/scientific probes.
 Preserve four unrelated screenshots, transition checkpoint and unknown files.
 
-Focused source-reviewed commands (actual results still required):
+Focused source-reviewed commands (some overlapping groups now executed; see
+refactor-bug-review-verification-20261019.txt for exact commands/results):
 node --test tests/workspace-model-events.test.js tests/workspace-ack-prefix.test.js tests/model-routes-boundary.test.js tests/research-routes-boundary.test.js tests/workspace-view-commands.test.js tests/reference-viewport-hook.test.js
 node --test tests/chromosome-metadata-ownership.test.js tests/reference-viewport-hook.test.js tests/scene-chromosome-boundary.test.js tests/custom-chromosome-layout.test.js tests/workspace-sidebar-header-boundaries.test.js tests/workspace-viewport-chrome-boundaries.test.js
 node --test tests/chromosome-metadata-request.test.js tests/reference-viewport-hook.test.js
@@ -31,7 +32,10 @@ e2e/v4-original-operation-recovery-inventory.spec.js
 e2e/v4-numeric-preparation-recovery.spec.js
 e2e/v4-tutorial-original-recovery.spec.js
 e2e/v4-chromosome-metadata-ownership.spec.js
-These contain prospective19 cases; actual discovery, identities and execution
+e2e/workspace.spec.js
+e2e/v4-viewport-note-edge-preparation.spec.js
+Previous prospective19 count excludes the two newly listed failure specs;
+actual discovery, identities and execution
 must be checked rather than inferred from authored loops. Preserve original
 retry0/deadlines/default ACK/diagnostics settings and functional/integrity split.
 
