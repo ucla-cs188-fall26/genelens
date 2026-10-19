@@ -1,0 +1,59 @@
+Original large physical archive browser verification selection
+
+Discovery-only (no server/browser/build) at 6abe36a selected exactly TWO original
+tests from e2e/v4-structure-observation-archive.spec.js, line 93:
+58e9d4a5993f1641374e-bd8d47396b85dbebde91
+  studio: coherent large archive imports reloads and reexports both exact
+  structure observations and all public genotype calls
+58e9d4a5993f1641374e-dd39553fc8714af9c16d
+  immersive: same original title and workload
+
+Actual JSON discovery manifest is preserved at
+D:/BioLens-Verification-Archive/archive-import-diagnosis-86c6114-v1/
+large-archive-selected-discovery-6abe36a.json.
+This current-root discovery is NOT the future frozen-build launch manifest.
+
+Exact Playwright selection command, to execute ONLY inside the final frozen
+snapshot with fresh evidence/output folders and the environment below:
+npx playwright test e2e/v4-structure-observation-archive.spec.js --grep "coherent large archive imports reloads and reexports both exact structure observations and all public genotype calls" --retries=0 --trace=on --reporter=line,json --output="D:/BioLens-Verification-Archive/captures/CHOSEN-NEW-CAPTURE/part1"
+
+Run this same file and identical grep with --list --reporter=json first and
+verify the exact two IDs above (no missing/extra/duplicate IDs). Preserve the
+actual full-suite discovery alongside selected discovery. After execution, the
+report must contain both IDs, each with exactly one attempt and no retry/skip;
+retain failures, screenshots and full ZIP traces. Never select only the easier
+layout, use a smaller archive, or substitute a Node-only check for these cases.
+
+Existing reusable isolated production harnesses:
+problems/v4/run-catalog-structure-frozen.ps1 (focused source archive and discovery)
+problems/v4/run-full-ebed5ed-frozen.ps1 (owned-process cleanup/full manifest IDs)
+Their historical hardcoded commits and assets MUST NOT be reused unchanged.
+Adapt the focused launcher after tutorial integration is committed and built:
+1. Freeze exact full HEAD, choose an absent D capture folder, git archive that
+   HEAD into snapshot, and copy only the matching fresh dist; junction node_modules.
+2. Verify current source bytes against the frozen commit (git-archive CRLF can
+   differ from working source EOL; compare Git canonical bytes or record both).
+   Record source hashes and exact index/GenomeScene/import-worker asset names
+   and raw SHA-256; root and snapshot compiled bytes must match exactly.
+3. Snapshot HEAD and build source must match final integrated commit. Historical
+   import-worker-Bavnvj-n is stale for the newly optimized production modules.
+4. Use isolated port3114 only if clear; BIOLENS_E2E_PRODUCTION=1,
+   BIOLENS_E2E_PORT=3114, fresh BIOLENS_DATA/TEMP/TMP, existing local Python.
+   ACK/benchmark/nativeGPU overrides unset (original functional SwiftShader).
+   All eight diagnostic flags OFF, retries0, traceON. Restore prior env finally.
+5. Preserve original test.setTimeout(180000), expect20s, worker30s, physical
+   32MB bound, 3000 residues per observation, two coordinate maps/observations,
+   all23770 original public genotype calls and every scientific equality check.
+   No prewarm, readiness alteration, workload reordering or arbitrary sleeps.
+6. Run selected discovery from snapshot after source/build checks; actual full
+   suite count may change with tutorial tests, so discover current scope rather
+   than falsely asserting an old fixed534 count. Require exact original two IDs.
+7. Run exact original command above once. Capture authoritative process handle,
+   poll SAME handle through terminal, then clean only owned descendants/port and
+   restore env. Independently check both original ZIP traces' full CRC and report
+   manifests. No implicit retry after failure.
+
+This is focused acceptance for the TWO formerly failed physical archive paths,
+not a claim that the whole current browser suite or v4 specification is complete.
+No server, browser, build or frozen successor launch was performed while preparing
+this selection; final integrated source/build identity is intentionally pending.

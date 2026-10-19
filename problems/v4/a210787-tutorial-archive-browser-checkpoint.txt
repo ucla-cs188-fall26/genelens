@@ -1,0 +1,36 @@
+Frozen a210787 tutorial/archive browser checkpoint, 2026-10-18
+
+Matching assets index-CvATat4X / GenomeScene-iukW2_mW /
+import-worker-CXdI3Ih_. Exact source Git blobs and root/snapshot asset SHA256
+verified by launcher. Actual full discovery536cases; exact selected6 IDs.
+Actual session96683 terminal1, original single attempts/retries0/traceON,
+default ACK, functional SwiftShader, all eight diagnostics OFF, isolated3114.
+Original test/expect/worker deadlines and scientific workloads unchanged.
+An initial HEAD preflight refusal launched no browser; explicit subsequent
+authorization allowed the original a210787 snapshot despite docs-only HEAD
+changes, with exact production/test source diff guard.
+
+Result4PASS/2FAIL, report duration455740.198ms:
+both personalized tutorial cases PASS6786/2966ms;
+both historical structure observation/viewer cases PASS9733/19636ms;
+both original large physical archive cases timedOut192772/204151ms,
+including teardown beyond the unchanged180000ms test body deadline.
+Late assertions during teardown do not reclassify either timeout as a pass.
+
+Owner audit reports exact6 IDs/no missing/extra/duplicates, one attempt each,
+zero report errors; all6 ZIPs fully CRC-read,800entries,zero invalid. Root read
+report stats and the audit receipt, not an independent second full CRC pass.
+Capture D:/BioLens-Verification-Archive/captures/a210787-tutorial-archive-v1
+Audit independent-report-crc-audit.json. Owned3114 listeners0/env restored.
+
+Trace-first diagnosis distinguishes stages: Studio final physical import stalls
+before Preview import click dispatch; Immersive successfully previews/imports
+and reexports, then exhausts overall deadline during final archive verification.
+Exact timestamps/payload identity are being recorded by owner; no common
+30-second worker timeout or proven exclusive CPU cause is inferred here.
+Node speedup did not establish browser acceptance. All failures retained.
+
+This frozen guide passes core personalization and draft-preservation cases.
+Later27a826a modal layering/shared-scale source changes and their expanded
+browser assertions are NOT covered by this capture. Original nine corrected
+full-census fixtures and current whole536 census remain unverified.

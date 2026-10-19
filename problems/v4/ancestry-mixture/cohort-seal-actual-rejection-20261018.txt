@@ -1,0 +1,26 @@
+Original cohort seal actual rejection, 2026-10-18
+
+Under prospectively frozen b920c6e authority, ONE --seal-only invocation
+terminated1 in root-observed0.5580969s. The unchanged pure whole-component
+assignment rejected: Insufficient independent basis components; no
+repartition/TEST borrowing. This is a scientific/data sufficiency failure,
+not an accepted partition, transient tool failure or permission blocker.
+
+Root inspected exact two-file failed output tree at
+D:/BioLens-Verification-Archive/ancestry-mixture-cohort-seal-v1:
+stage-start.json175B SHAea40eca1db9ab864e281d5ca2bcb2f24459f139f8a44eb0c682d7ed0297f7307
+seal-rejected.json135B SHA229e086538053e4bf48ec6f28681b4241c909d8b8621e4598e1ad3d1dbf06e26
+There is no cohort-seal.json. The start receipt binds original root plan
+857d4c31cbf2425d5a82598f415565944b668a9bffe347b23e8f0056d1401ff3,
+child17528 and parent run nonce0e08c92e3323a60d5d850a251b1aa05f.
+
+No retry, altered seed, repartition, quota pruning, TEST borrowing, changed
+relatedness/coverage thresholds or basis narrowing is authorized. No TRAIN
+genotype/panel/frequency/LD/model/CAL/TEST stage executed. The prospective
+TRAIN draft remains unapproved. No ancestry percentages or accuracy claim.
+
+Next safe work: separately reviewed, bounded metadata-only diagnostic of the
+unchanged failed assignment and exact source component/exclusion shortage,
+plus primary-source research for additional openly usable reference samples.
+New source identity/permissions/overlap and relatedness must be assessed before
+any prospectively authorized dataset expansion. Current evidence stays intact.
