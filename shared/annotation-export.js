@@ -1,4 +1,5 @@
-import {sliceSegments,sequenceRevision} from './coordinate-model.js';
+import {sequenceRevision} from './coordinate-model.js';
+import {annotationProjectPieces} from './annotation-projection.js';
 /** BED reference rows require complete reference mapping; otherwise identify a project contig. */
 export function exportAnnotationBed(state,projectId='working-copy'){
   const revision=sequenceRevision(state),projectContig=`project-${String(projectId).replace(/[^\w.-]/g,'_')}`;
@@ -13,12 +14,7 @@ export function exportAnnotationBed(state,projectId='working-copy'){
       lines.push([anchor.contig,anchor.start,anchor.end,safe(annotation.label||annotation.id||'annotation'),0,anchor.strand||'+'].join('\t'));
       continue;
     }
-    let local=0;
-    const anchored=annotation.anchor?.segments;
-    const pieces=anchored?revision.segments.flatMap(segment=>{const origin=local;local+=segment.length;return anchored.filter(anchor=>anchor.id===segment.id).flatMap(anchor=>{
-      const a=Math.max(anchor.offset,segment.offset),b=Math.min(anchor.offset+anchor.length,segment.offset+segment.length);
-      return b>a?[{...segment,length:b-a,referenceStart:segment.referenceStart==null?null:segment.referenceStart+a-segment.offset,projectStart:origin+a-segment.offset}]:[];
-    });}):sliceSegments(revision.segments,annotation.start,annotation.end).map(piece=>{const result={...piece,projectStart:annotation.start+local};local+=piece.length;return result;});
+    const pieces=annotationProjectPieces(annotation,state);
     const mapped=state.genome!=='custom'&&pieces.length&&pieces.every(piece=>Number.isSafeInteger(piece.referenceStart)&&piece.referenceStart>=0&&piece.orientation!== '-');
     const ranges=pieces.map(piece=>({start:mapped?piece.referenceStart:piece.projectStart,end:(mapped?piece.referenceStart:piece.projectStart)+piece.length}));
     // Adjacent source pieces can be one BED interval; deletion gaps remain explicit.

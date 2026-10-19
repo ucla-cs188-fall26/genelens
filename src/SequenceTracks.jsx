@@ -7,6 +7,7 @@ import { evidenceCoverageLabel } from '../shared/evidence.js';
 import {primerPresentationColor} from '../shared/primer-pair-selection.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
+import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
@@ -20,6 +21,7 @@ export const TRACK_COLORS = {
   custom: "#b4bece",
 };
 function SequenceTracks({
+  workspaceId,
   state,
   view,
   data,
@@ -292,7 +294,7 @@ function SequenceTracks({
               key={`${a.id}:${a.fragmentIndex}`}
               onClick={() =>
                 onSelect({
-                  ...a,
+                  ...markAnnotationInspection(a,workspaceId),
                   name: a.label,
                   kind: "Annotation",
                   start: a.start + state.start,

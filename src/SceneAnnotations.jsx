@@ -7,8 +7,9 @@ import { scenePopupBounds,scenePopupObstacles } from "./scene-popup.js";
 import { placeContextCards, interactionEnvelope } from '../shared/adaptive-presentation.js';
 import {placedCard,normalizedCardPosition} from '../shared/layout-preferences.js';
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
+import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 
-export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly}){
+export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly}){
   const {camera}=useThree();
   const min=view.center-view.span/2,max=view.center+view.span/2;
   return <group>{(state.annotations||[]).filter(a=>!a.hidden&&a.status!=="resolved"&&a.kind!=="highlight"&&["pin","text","locus-sketch"].includes(a.kind)).filter(a=>{
@@ -17,7 +18,7 @@ export function SceneAnnotations({state,view,Html,onSelect,strand="+",onAnnotati
   }).slice(0,50).map(annotation=>{
     const offset=annotation.boundary??((annotation.start??annotation.anchor?.start??0)+(annotation.end??annotation.anchor?.end??annotation.start??0))/2;
     const x=localXAtCoordinate(state.start+offset,view)*(strand==="-"?-1:1),color=annotation.color||annotation.style?.color||"#f6bd60";
-    const select=()=>onSelect({...annotation,kind:annotation.kind==="pin"?"Boundary pin":"Locus annotation",name:annotation.label||annotation.kind,start:state.start+(annotation.start??annotation.boundary??offset),end:state.start+(annotation.end??annotation.boundary??offset)});
+    const select=()=>onSelect({...markAnnotationInspection(annotation,workspaceId),kind:annotation.kind==="pin"?"Boundary pin":"Locus annotation",name:annotation.label||annotation.kind,start:state.start+(annotation.start??annotation.boundary??offset),end:state.start+(annotation.end??annotation.boundary??offset)});
     if(annotation.kind==="locus-sketch")return <group key={annotation.id} position={[x,annotation.plane?.origin?.[1]||0,annotation.plane?.origin?.[2]||0]} quaternion={annotation.presentation?.quaternion||annotation.plane?.quaternion||[0,0,0,1]}>
       {annotation.points?.length>1&&<Line points={annotation.points.map(p=>[p[0],p[1],.02])} color={color} lineWidth={annotation.style?.width||2} onClick={event=>{event.stopPropagation();select();}}/>}
       <Line points={[[0,0,0],[0,-.5,0]]} color={color} dashed dashSize={.1} gapSize={.07}/>

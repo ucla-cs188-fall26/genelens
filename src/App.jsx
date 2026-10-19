@@ -97,6 +97,8 @@ import WorkspaceHeaderNotices from './WorkspaceHeaderNotices.jsx';
 import './tutorial.css';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
+import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
+import AnnotationInspection from './AnnotationInspection.jsx';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
@@ -286,17 +288,19 @@ export default function App() {
     loadGeneration = useRef(0),
     navigationPreviewRef = useRef(null);
   workRef.current = work;
+  const inspectionDocument=useMemo(()=>work?(historyIndex===null?work.state:replay(work.initial,work.events,historyIndex)):initialState(),[work,historyIndex]);
   const state = useMemo(
     () =>
       work
         ? historyIndex === null
           ? browsingState(navigationPreview?.workspaceId === work.id ? navigationPreview.state : {...work.state,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation})
-          : replay(work.initial, work.events, historyIndex)
+          : inspectionDocument
         : initialState(),
-    [work, historyIndex, navigationPreview, localBrowse],
+    [work, historyIndex, navigationPreview, localBrowse,inspectionDocument],
   );
   const sequenceGCContent=useSequenceGC(state.sequence,{owner:work?.id,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:declaredSourceVersion(state),reference:state.reference,historyIndex,domain:state.browsingReference?'reference':'project',revision:state.sequenceRevision});
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
+  const annotationInspection=useMemo(()=>work?resolveAnnotationInspection(selected,{workspaceId:work.id,documentState:inspectionDocument}):null,[selected,work,inspectionDocument]);
   const activeStrand = shownView.strand || "+";
   // Unplaced annotation text belongs to this account, construct locus and tool,
   // not to the transient ExactTools mount or a placement acknowledgment.
@@ -680,7 +684,7 @@ export default function App() {
     queue.current = promise;
     return promise;
   }
-  function previewNavigation(generation, payload, type='load') {
+  function previewNavigation(generation, payload, type='load', preserveSelection=false) {
     if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,{selected,range});
     const preview = { generation, workspaceId: workRef.current.id,
       state: applyAction(workRef.current.state, { type, payload }) };
@@ -689,12 +693,12 @@ export default function App() {
     viewRef.current = preview.state.view;
     setView(preview.state.view);
     setStream(null);
-    setSelected(null);
+    if(!preserveSelection)setSelected(null);
     setHover(null);
     setLensOpen(false);
     if(type!=='browse')setRange({ start: 0, end: 0 });
   }
-  function finishNavigation(generation, failed = false, localState=null) {
+  function finishNavigation(generation, failed = false, localState=null,preserveSelection=false) {
     if (generation !== loadGeneration.current) return;
     navigationPreviewRef.current = null;
     setNavigationPreview(null);
@@ -702,7 +706,7 @@ export default function App() {
     const destination=localState||workRef.current.state;
     if(!failed)setLocalBrowse({workspaceId:workRef.current.id,location:destination.browseLocation||null});
     const priorTarget=workingTargets.current.get(workRef.current.id);
-    if(priorTarget&&!browsingState(destination).browsingReference){setRange(priorTarget.range);setSelected(priorTarget.selected);}
+    if(!preserveSelection&&priorTarget&&!browsingState(destination).browsingReference){setRange(priorTarget.range);setSelected(priorTarget.selected);}
     if (failed || !viewDirty.current) {
       viewRef.current = destination.view;
       setView(destination.view);
@@ -1142,6 +1146,27 @@ export default function App() {
       else updateView({center:(start+end)/2,span:Math.max(24,(end-start)*1.2),sceneLevel:end-start>=5e6?'chromosome':'sequence',geneView:false,camera:null});
     }catch(error){fail(error.message);}
   }
+  function showInspectedProject(){
+    if(historyIndex!==null||annotationInspection?.status!=='active'||!annotationInspection.localTarget)return;
+    // Supersede pending reference navigation before restoring the local construct.
+    ++loadGeneration.current;clearTimeout(viewTimer.current);gestureSamples.current=[];
+    navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');
+    setLocalBrowse({workspaceId:work.id,location:null});setStream(null);
+    const target=annotationInspection.localTarget;
+    // Framing is not selection: a stable annotation may have disjoint covered
+    // pieces after editing. Never select its intervening context as annotation.
+    setLensOpen(false);
+    // Use the canonical construct's view directly: updateView still closes
+    // over the previously browsed chromosome until React commits this handoff.
+    const next={...work.state.view,center:(target.absoluteStart+target.absoluteEnd)/2,span:Math.max(36,(target.end-target.start)*1.3),sceneLevel:'sequence',geneView:false,camera:null};
+    viewRef.current=next;viewDirty.current=true;setView(next);
+    action('view',next).catch(error=>fail(error.message));
+  }
+  async function browseInspectedReference(){
+    if(historyIndex!==null||annotationInspection?.status!=='active'||!annotationInspection.referenceTarget)return;
+    const target=annotationInspection.referenceTarget;
+    try{await navigate({genome:target.assembly,chrom:target.contig,start:target.start,end:target.end},{preserveSelection:true});}catch(error){fail(error.message);}
+  }
   function openLens() {
     setLensOpen(true); setFocusToken(value => value + 1);
     if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
@@ -1318,7 +1343,7 @@ export default function App() {
     }
     if(historyIndex===null)activatePanel('explore');
   }
-  async function navigate(m) {
+  async function navigate(m,{preserveSelection=false}={}) {
     let destinationState=null;
     setMatches([]);
     setSearch("");
@@ -1331,20 +1356,20 @@ export default function App() {
       const generation = ++loadGeneration.current;
       const payload = { genome: m.genome||state.genome, chrom: m.chrom, start: Math.max(0, Math.floor(m.start)), end:Math.max(Math.floor(m.start)+1,Math.ceil(m.end)),
         view: { center: (m.start + m.end) / 2, span: Math.max(72,m.end - m.start), sceneLevel: m.end - m.start >= 5e6 ? "chromosome" : "sequence", camera: null } };
-      previewNavigation(generation, payload,'browse');
+      previewNavigation(generation, payload,'browse',preserveSelection);
       try {
         await action("browse", payload, false, generation);
         if (generation !== loadGeneration.current) return;
         const current=workRef.current,viewer=!!user&&current.owner!==user.id&&current.roles?.[user.id]==='viewer';
         destinationState=viewer?applyAction(current.state,{type:'browse',payload}):current.state;
-        finishNavigation(generation,false,viewer?destinationState:null);
+        finishNavigation(generation,false,viewer?destinationState:null,preserveSelection);
       } catch (error) {
-        finishNavigation(generation, true);
+        finishNavigation(generation, true,null,preserveSelection);
         throw error;
       }
     }
     const current=workRef.current;
-    if(browsingState(destinationState||current.state).browsingReference||!workingTargets.current.has(current.id))setSelected({ ...m, kind: "Search result" });
+    if(!preserveSelection&&(browsingState(destinationState||current.state).browsingReference||!workingTargets.current.has(current.id)))setSelected({ ...m, kind: "Search result" });
   }
   async function organismChange(id) {
     const o = organisms.find((o) => o.id === id);
@@ -2136,7 +2161,7 @@ export default function App() {
                     acknowledgedEvents={work.events} acknowledgedRevision={work.revision} onRange={r => selectRange(r,false)} onEdit={editDNA}
                     onAnnotate={payload => action("annotation", payload)} onError={fail} />}
                   {(state.view.sequence2d||graphicsLost) && <SequenceTracks
-                    state={state} view={shownView} data={trackData} onSelect={selectFeature}
+                    workspaceId={work.id} state={state} view={shownView} data={trackData} onSelect={selectFeature}
                     onHover={setHover} onRange={selectRange} onZoom={zoom} selectedRange={range} peers={shownPeers} />}
                   </div>
                   {stream && !dockOpen && (
@@ -2544,7 +2569,7 @@ export default function App() {
                   </span>
                   <button aria-label="Close inspector" onClick={() => setPropertiesOpen(false)}><X size={14} /></button>
                 </div>
-                {selected ? (
+                {annotationInspection?<AnnotationInspection inspection={annotationInspection} isLive={historyIndex===null} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}/>:selected ? (
                   <div className="inspection">
                     <span className="eyebrow">{selected.kind}</span>
                     <h2>{decode(selected.name || selected.label)}</h2>
@@ -2898,8 +2923,8 @@ export default function App() {
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
       {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
-        setSelected({...a,start,end,kind:"Annotation"});setPropertiesOpen(true);
-        if(!reference)setRange({start:a.start,end:a.end});
+        setSelected({...markAnnotationInspection(a,work.id),start,end,kind:"Annotation"});setPropertiesOpen(true);
+        if(!reference){const target=resolveAnnotationInspection(markAnnotationInspection(a,work.id),{workspaceId:work.id,documentState:inspectionDocument});if(target?.status==='active'&&(target.boundary||target.fragments.length===1))setRange(target.boundary?{start:target.start,end:target.end}:target.fragments[0]);}
         if(zoom){
           if(reference&&(a.anchor.assembly!==state.genome||a.anchor.contig!==state.chrom)){
             if(a.anchor.assembly!==state.genome)fail("Switch to the annotation's assembly before focusing it.");

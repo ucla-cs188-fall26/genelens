@@ -1,0 +1,110 @@
+Annotation inspector semantic repair checkpoint — 2026-10-19
+
+Source authored after actual frozen28 browser launch71061, runtimebc91401.
+No tests/build/browser/network/data or other runtime jobs executed by this agent.
+No commits. Frozen current source ready for root review, not verification claimed.
+
+New shared/annotation-inspection.js:
+Explicit saved-annotation marker includes workspace/id; ordinary feature with
+same id is not rebound. Resolves latest annotation or explicit deleted/missing
+target from canonical document. Reference assembly/contig/start/end come from
+saved anchor, not displayed locus or fragment. Project exact local target remains
+useful without a reference map; complete contiguous forward reference mapping
+can expose UCSC/browse. Inserted/mixed/discontiguous/ambiguous mapping cannot
+invent a reference interval. Boundary is explicit, not an inverted base interval;
+reference context uses a separate valid left-adjacent base (first base at zero).
+coordinate-model and annotation-export rules/source are unchanged.
+
+App integration:
+Canonical inspectionDocument memo is raw work.state live, raw replay historical;
+existing historical state reuses that same raw snapshot (no duplicate replay).
+Browse-projected state remains separate. Annotation inspector memo doesn't mutate
+general selected state. Old feature inspector remains for unmarked records.
+New AnnotationInspection view shows domain/local coordinates/status/anchored
+strand and explicit unavailable reasons; deleted target has no live actions.
+Show in working construct uses local view/range, supersedes older navigation
+generation/preview, and doesn't fetch/rewrite DNA. Browse reference interval
+uses actual anchor genome/contig through existing browse, preserving the marked
+annotation selection only if that navigation generation/owner still wins.
+Historical live navigation buttons disabled; callback also checks historyIndex.
+External UCSC may inspect historical reference identity without a document write.
+
+Producer-only marker changes:
+Manager onFocus, GeneStructure/Molecule annotation boxes, ReferenceHighlightMarks
+with propagated workspaceId through Chromosomes/ChromosomeOverview,
+SceneAnnotations pin/text/sketch, SequenceTracks annotation row. Ordinary genes,
+source tracks, automatic/search/temporary reference selection paths unchanged.
+Scene render endpoints/fragments still render normally; resolver uses canonical
+annotation identity rather than copied render fragment endpoints.
+
+Authored cases (NOT executed):
+tests/annotation-inspection.test.js: EIGHT pure cases (including table loops).
+tests/annotation-inspection-integration.test.js: ONE source-wiring case. This
+asserts source contracts, not actual rendered producer behavior.
+tests/annotation-inspection-view-mounted.test.js: ONE actual panel mounted JSX
+capture case, not native DOM proof.
+e2e/v4-annotation-inspection.spec.js: TWO actual browser layout cases authored
+for rename/delete/restore, boundary readout, canonical cross-assembly UCSC link,
+actual browse event payload and preserved working DNA/reference anchor.
+Total declared new Node delta TEN; browser delta TWO. Broader cases in design
+(real undo/redo, remote reanchor/browser replay, producer native picks) still
+need appropriate verification rather than treating this focused delta as all.
+
+Mechanical Stage3B refactor hunks are separately owned; don't combine its
+TutorialWindow/modebar changes into this semantic repair attribution.
+
+Root-requested hardening before verification (no execution by this agent):
+- Extracted exact BED anchor-segment intersection code to shared/
+  annotation-projection.js; BED calls that helper with otherwise unchanged output
+  logic. Inspector uses the SAME surviving anchored pieces, not bounding slices.
+  Displays actual covered project fragments/base count and explicitly labels
+  bounding context/gaps. A source insertion excluded by the original stable anchor
+  does not become annotated or destroy the valid original reference interval.
+  Deletion source gaps still disable a single reference target. Local framing
+  does NOT change range/pretend disjoint context is selected; manager only adopts
+  exact one-fragment/boundary selection, not gap-spanning bounding range.
+- Missing/malformed document/mapping produces unavailable rather than throwing.
+- Canonical local-frame handler now assigns work.state.view/viewRef/setView and
+  records a view directly, never old browsed B's updateView chromosome clamp.
+- Added opt-in preserveSelection to existing preview/finish/navigate path, used
+  only by inspector reference browsing. It leaves current canonical selection
+  untouched throughout, including after await: no captured old record restored,
+  so newer ordinary selection/dismissal wins naturally. Defaults unchanged.
+- New actual App handler-body tests exercise canonical A large coordinate versus
+  B prior view, generation supersession/DNA preservation/historical guard, and
+  actual preview/finish/navigate+browse functions with new user selection/dismissal,
+  failure and owner-generation supersession during deferred acknowledgement.
+- Added three pure cases: real model load→annotation→insert and delete compare
+  canonical fragments and exported source identity, plus malformed documents.
+Final authored new Node delta: SEVENTEEN (11 pure +1 wiring +1 mounted panel +2
+frame handler +2 browse handler). Browser delta TWO. None executed by this agent.
+
+Root-focused execution retained original failure: 42 cases TERMINAL1,
+41 PASS / 1 FAIL, 225.3066ms. The new model interior-insertion test incorrectly
+expected excluded inserted bases; established coordinate-model affinity includes
+interior inserts (existing explicit affinity test passed). Production affinity
+and coordinate-model were NOT changed. Corrected new fixture now expects covered
+project [2,10), eight bases, no single reference interval and project-contig BED.
+Added a distinct real-model unequal replacement [4,6)→TTT case: surviving anchor
+pieces [2,4),[7,9), four bases, source BED chr1:102–104 and106–108. This is the
+actual disjoint replacement behavior requiring shared canonical projection.
+Earlier checkpoint statement that pure interior insertion is excluded is
+retracted; it is neither the contract nor a production change. Deletion source
+gaps and unequal replacement remain separate cases. Original failure preserved.
+Browser source now requires actual requested data-layout and ready canvas, and
+polls authoritative server browseLocation acknowledgement before final DNA checks.
+Current new Node delta EIGHTEEN; browser delta TWO. No execution by this agent.
+
+Root verification after correction: same focused command plus unequal-replacement
+case completed TERMINAL0, 43 tests PASS, zero fail/skip/cancel, 243.3042ms.
+Command: node --test tests/annotation-inspection.test.js
+tests/annotation-inspection-integration.test.js
+tests/annotation-inspection-view-mounted.test.js
+tests/annotation-inspection-frame-handler.test.js
+tests/annotation-inspection-browse-handler.test.js tests/annotation-export.test.js
+tests/coordinate-model.test.js tests/model.test.js
+Root read canonical resolver/projection, export extraction, full App and producer
+diffs, panel, browser source and integration assertions. Independent Sol source
+review confirmed late-selection preservation and unchanged default navigation.
+This focused result is not full Node/build or native browser acceptance. The two
+new browser cases remain unexecuted; earlier frozen28 did not contain this code.

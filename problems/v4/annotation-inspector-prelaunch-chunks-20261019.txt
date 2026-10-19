@@ -1,0 +1,55 @@
+Inspector repair prelaunch chunk map — source only, no edits/runtime
+
+Ready implementation chunks after root actual frozen28 launch confirmation:
+1. shared/annotation-inspection.js: explicit marker constructor; document-state
+   stable-id resolver; validated annotation coordinate view model and useful
+   project/reference/boundary capabilities. Same-id external record untouched.
+2. App: memo documentState = live work.state or raw replay, separately from
+   existing browsingState projection; resolver result used ONLY inspector JSX,
+   not a replacement of general selected consumed by selection/scene/editor.
+   Manager onFocus adds marker before overwriting kind/endpoints. External
+   feature inspector retains its original path. SequenceTracks gets workspaceId.
+3. Scene annotation-only marker integration:
+   GeneStructure and Molecule receive workspaceId already through root props
+   spread but destructured signatures must retain it. Mark their annotation
+   box callbacks; ordinary gene/transcript/source branches stay unchanged.
+   ReferenceHighlightMarks needs workspaceId signature and caller propagation
+   through Chromosomes and ChromosomeOverview (root spreads props there).
+   SceneAnnotations adds workspaceId to signature and marks local pin/text/sketch.
+   SequenceTracks adds workspaceId to signature and marks only annotation row.
+   Picked render fragments keep visual endpoints but marker points to canonical
+   saved annotation. Do not derive canonical identity from renderKey/fragmentIndex.
+4. Pure helper tests plus mounted producer wiring/collision tests; browser source
+   two layouts verifies stable annotation rename/removal and reference/boundary
+   readouts/navigation without altering source construct or draft state.
+
+Useful navigation already available, don't disable everything:
+- Project action: return to local working construct via localBrowse=null, frame
+  exact mapped project interval/boundary in current workspace, set local range;
+  do NOT call loadRegion or refetch UCSC to inspect edited project DNA.
+- Reference action: navigate({genome:anchor.assembly,chrom:anchor.contig,start,end})
+  supports explicit genome (current navigate already uses m.genome||state.genome).
+  It records browse navigation, not replacement working DNA. Cross-assembly is
+  therefore supportable rather than universally disabled. Retain history guards.
+- Existing loadRegion creates a new construct when working sequence exists;
+  that is different from non-destructive inspection. Label any deliberately
+  exposed new editable construct operation clearly; don't silently use it for
+  the annotation inspector's ordinary Open/frame action.
+- External UCSC remains enabled for valid actual reference mapping; custom,
+  inserted/unmapped or discontiguous mappings show an explicit unavailable
+  reason, retaining useful local project frame action.
+- Boundary navigation uses bounded nonempty contextual interval, preserving
+  separate exact boundary target. For project boundaries, local view works even
+  when there is no unique reference mapping. No empty reference load request.
+
+Planned test partition
+Pure helper: owner/type/collision, canonical doc vs browsed locus, rename/delete/
+restore/replay, reference other assembly/contig, pin0/interior/final with nonzero
+origin/bothstrand, inserted/unmapped/mixed/gapped interval mapping, invalidbounds.
+Mounted source: actual annotation-only producers emit explicit marker and actual
+workspace; ordinary feature does not gain it; inspector uses resolved current
+document and disables only unsupported outgoing reference actions.
+Browser: two layouts, remote changes while selected, delete/undo/restore state,
+canonical reference URL/request and project-local action preserving DNA/id/drafts.
+All new tests will be authored only after implementation release; none executed
+or produced by this prelaunch note. Original revision02/03 acceptance preserved.

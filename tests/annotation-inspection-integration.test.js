@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+test('annotation inspector integration uses raw document provenance and explicit annotation producers',async()=>{
+ const read=name=>readFile(new URL('../src/'+name,import.meta.url),'utf8');
+ const app=await read('App.jsx');
+ assert.match(app,/inspectionDocument=useMemo\(\(\)=>work\?\(historyIndex===null\?work.state:replay\(work.initial,work.events,historyIndex\)\)/);
+ assert.match(app,/documentState:inspectionDocument/);assert.match(app,/markAnnotationInspection\(a,work.id\)/);
+ assert.match(app,/workspaceId=\{work.id\} state=\{state\} view=\{shownView\} data=\{trackData\} onSelect=\{selectFeature\}/);
+ const scene=await read('SceneAnnotations.jsx'),tracks=await read('SequenceTracks.jsx'),genome=await read('GenomeScene.jsx');
+ assert.match(scene,/markAnnotationInspection\(annotation,workspaceId\)/);assert.match(tracks,/markAnnotationInspection\(a,workspaceId\)/);
+ assert.equal((genome.match(/markAnnotationInspection\(/g)||[]).length,3);
+ assert.equal((genome.match(/<ReferenceHighlightMarks workspaceId=\{workspaceId\}/g)||[]).length,2);
+ // Temporary reference selection remains an ordinary local feature, not saved.
+ assert.match(app,/setSelected\(\{kind:"Reference selection"/);
+});
