@@ -1,0 +1,24 @@
+TEST-ONLY disclosure phase correction; original full failure retained
+
+Frozenfull29968 ebed5ed/K3LppCt part18 Studio transcript case failed original
+v4-primer-pair-selection.spec.js line45 waiting for exact selectpair button.
+Trace:
+D:/BioLens-Verification-Archive/captures/v4-full-K3LppCt-ebed5ed/part18/
+v4-primer-pair-selection-S-1b1b7-e-the-exact-analysis-target/trace.zip
+
+Actual evidence (monotonic trace milliseconds): initial60728.286 snapshot pair
+transcript-primer:tx:0:45 details closed, transcript interval[0,60); initial
+selection opened it. Snapshot62622.904 beforelengthchange shows samepair open.
+Primerlength16 fill62625.591; recomputed snapshot62853.733 retains exactsameID
+and Select primer pair transcript-primer:tx:0:45 button in OPENdetails, with
+recomputed interval[0,61). Ready assertion62949.14 and oldpairclear checks pass.
+Unconditional summaryclick63058.405 closes that persisted-open candidate;
+63187.34 exactbutton wait cannot see its accessible descendant. This is not
+evidence of a missing/reordered candidate or altered biological thresholds.
+
+Correct helper opens native details only if closed and assertsopen. Applied to
+both original and recomputed transcript selection paths. Exact candidateID,
+target/coordinate/selection assertions, unchangedworker-count checks, graph/3D
+ray criteria, parameterinvalidation, intentionalfailedsave and alltimeouts remain.
+No production changes, arbitrarywaits, retries, relaxedlocators or fabricated
+results. Original failedtrace preserved; correction not browser-executed yet.

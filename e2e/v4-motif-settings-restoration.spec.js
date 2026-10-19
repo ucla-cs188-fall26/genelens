@@ -17,7 +17,10 @@ async function fixture(page,layout,bank){
 async function exportedOriginal(page,recovery){const event=page.waitForEvent('download');await recovery.getByRole('button',{name:'Export original automatic settings',exact:true}).click();const download=await event;return fs.readFile(await download.path(),'utf8');}
 async function quarantined(page,context,f,expected){
   const recovery=context.getByRole('region',{name:'Saved motif collection recovery',exact:true});await expect(recovery.getByRole('alert')).toContainText(expected);await expect(context.getByRole('region',{name:'Active motif collection provenance',exact:true})).toHaveCount(0);
-  await context.locator('summary').filter({hasText:'Individual analysis refresh controls'}).click();const layer=context.locator('fieldset').filter({has:page.locator('legend').filter({hasText:/^motifs$/})});await expect(layer.getByRole('status')).toHaveText('failed');expect(await page.evaluate(()=>window.restoredMotifResults)).toEqual([]);expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(f.raw);expect(await exportedOriginal(page,recovery)).toBe(f.raw);return recovery;
+  const refreshSummary=context.locator('summary').filter({hasText:'Individual analysis refresh controls'}),refreshDetails=refreshSummary.locator('..');
+  if(!await refreshDetails.evaluate(node=>node.open))await refreshSummary.click();
+  await expect(refreshDetails).toHaveJSProperty('open',true);
+  const layer=context.locator('fieldset').filter({has:page.locator('legend').filter({hasText:/^motifs$/})});await expect(layer.getByRole('status')).toHaveText('failed');expect(await page.evaluate(()=>window.restoredMotifResults)).toEqual([]);expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(f.raw);expect(await exportedOriginal(page,recovery)).toBe(f.raw);return recovery;
 }
 for(const layout of ['Studio','Immersive']){
   test(`${layout}: malformed saved profile versions stay quarantined without bundled fallback until explicit collection choice`,async({page})=>{

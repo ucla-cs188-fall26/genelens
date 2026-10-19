@@ -1,0 +1,32 @@
+TEST-ONLY native disclosure correction, original failures preserved
+
+Frozenfull29968 ebed5ed/K3LppCt part17 Studio and Immersive malformed saved-profile
+tests failed waiting for motifs status after the helper closed a restored-open
+Individual analysis refresh controls disclosure. Relevant original trace paths:
+D:/BioLens-Verification-Archive/captures/v4-full-K3LppCt-ebed5ed/part17/
+v4-motif-settings-restorat-5dc6a--explicit-collection-choice/trace.zip
+v4-motif-settings-restorat-bb3ee--explicit-collection-choice/trace.zip
+
+Studio trace: first native disclosure closed, firstclick3676.821 opens and motifs
+failed assertion3728.494 passes; reload3961.68 restores DETAILS open="" with
+motifs failed visible in snapshot. Helper click5280.972 closes it;5341.55 status
+assertion cannot find accessible descendant. Immersive: firstclick33124.808,
+failed assertion33198.615; reload33486.672 restores open;34423.688 closes it and
+34780.361 failed assertion becomes inaccessible. No worker fallback or recovery
+byte defect is established by these inaccessible-control failures.
+
+Correction uses native details.open: click summary only when closed, then assert
+open=true. No style forcing, preferences rewriting, sleeps/retries or deadline
+extensions. All original malformed version/PFM alerts, exact recovery bytes,
+exports, no result/fallback, explicit collection choice, replacement version and
+scores, recovery discard, unchanged DNA/no scientificPOST assertions remain.
+The frozen ongoing census is unchanged; no corrected browser execution claimed.
+
+Specific read-only helper audit:
+e2e/v4-variants.spec.js lines60/66 opens refresh controls, reloads, then
+unconditionally clicks the same persisted disclosure before Resume transcripts.
+This has the same source-level vulnerability; its actual trace must be inspected
+before correction. v4-automatic.spec.js refresh helper already uses native
+open-if-closed +assertopen. Other one-time initial import disclosure clicks in
+v4-motif-import-validation/v4-latest-motif-file-choice are not automatically
+classified as the same bug without a proven repeated/reloaded-open invocation.

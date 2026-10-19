@@ -1,0 +1,21 @@
+Frozen full534 Studio variant failure: test-only correction, no new capture
+
+Original evidence trace:
+D:/BioLens-Verification-Archive/captures/v4-full-K3LppCt-ebed5ed/part23/v4-variants-Studio-real-VC-c15ca-reload-without-DNA-mutation/trace.zip
+Initial controls snapshot dnvb@1854 timestamp47307.567 has closed DETAILS.
+Initial fixture summary click dnvb@1908 timestamp48326.675 opens it before Pause.
+After reload snapshot dnvb@1918 timestamp49108.123 has attributes{open:''} and
+Resume transcripts present in DOM. Unconditional summary click dnvb@1924 starts
+49134.679 and closes it. Resume click dnvb@1926 starts49177.726 then fails at
+165112.75 when original120000ms test deadline expires; control is inaccessible
+inside native closed details. This corroborates existing persisted disclosure
+behavior, not a scientific-state loss or evidence of automatic transcript replay.
+
+Correction only e2e/v4-variants.spec.js shared two-layout case: initial and reload
+controls click only if details.open is false; assert native open before actions.
+Exact four unphased alternatives, phased/mismatch/FILTER/quality/provenance,
+sample retention, paused no-results, explicit Resume, source DNA/reference,
+zero edit events, no scientific jobs and page-errors assertions remain intact.
+No wait, timeout, retry, production preference or source-model change; delta0 cases.
+Studio original failure is retained. No claim of a corrected browser pass or
+unavailable later Immersive trace evidence is made here.
