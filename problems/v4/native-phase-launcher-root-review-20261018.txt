@@ -1,0 +1,25 @@
+Root source review; no execution approval
+
+Read complete native-phase-authority.py, native-phase-plan.py,
+native-phase-windows-job.py, run-native-phase-frozen.py and eight pure tests,
+plus source-review handoff. Checked actual attachment names/fields against the
+original event-timing, input-phase and timeline helpers. Root independently ran
+.venv/Scripts/python.exe -B problems/v4/test-native-phase-launcher.py:
+8PASS/0FAIL,0.017s. This did not launch any child/browser/Job Object or read data.
+
+All five preparation/capture/build/manifest authorities remain None. No actual
+plan, build inventory, output leaf or preparation/capture is approved here.
+Later production keyboard/tutorial changes require a new matching verified
+build; old fb65e12 dist must not be relabeled current. Complete source/dist
+inventory and original native workload equality checks remain required.
+
+The native Windows supervisor is unexercised. Separate benign clean-exit and
+timeout-with-descendant preflight must be reviewed and approved after the full
+census/audit hold ends, before capture approval. No broad process killing.
+360s is supervised capture only; cleanup has a separate5s polling limit, and
+OS/fsync/validation overhead is not falsely included in that360s guarantee.
+
+Missing whole-directory quota/full installed-dependency digest and platform
+preflight are explicit limitations, not certified safeguards. An eventual
+instrumented diagnostic cannot establish strict quiet latency acceptance,
+minimum-hardware presentation or exclusive CPU attribution.
