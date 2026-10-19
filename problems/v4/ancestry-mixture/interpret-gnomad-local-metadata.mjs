@@ -13,7 +13,7 @@ export const EXPECTED={rawBytes:3409856,rawSha256:'d5c212dd6534fbaf6deb1110cc70a
 export const LIMITS={raw:16*1024*1024,inflate:64*1024*1024,json:2*1024*1024,wallClockMs:30000};
 // Root must explicitly replace null after source review/GO. CLI flags alone do
 // not authorize filesystem reads, output creation, or a worker process.
-export const INTERPRETATION_AUTHORITY=null;
+export const INTERPRETATION_AUTHORITY={kind:'root-approved-local-metadata',output:OUTPUT_DIRECTORY,sourceSha256:EXPECTED.rawSha256};
 export function assertInterpretationAuthority(authority=INTERPRETATION_AUTHORITY){if(authority?.kind!=='root-approved-local-metadata'||authority?.output!==OUTPUT_DIRECTORY||authority?.sourceSha256!==EXPECTED.rawSha256)throw Error('Approval None: local metadata interpretation is not authorized.');}
 const ORIGINAL_FILES=['completed.json','failure-or-incomplete.json','metadata-research-summary.json','source.sample_meta.tsv.bgz'];
 export const ORIGINAL_HASHES={

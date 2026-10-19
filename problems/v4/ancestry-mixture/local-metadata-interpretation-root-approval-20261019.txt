@@ -1,0 +1,26 @@
+Prospective root approval: ONE local official metadata interpretation
+
+Full frozen census23633 and audit96082 are observed TERMINAL1 (531/5); integrity
+passed, owned3114 cleanup/env restoration complete. Later rootNode69320/build32960
+are TERMINAL0. No other runtime/benchmark/scientific lane is active. Reviewers
+are source-only. Original failed ancestry cohort remains unchanged/rejected.
+
+Root read complete parser and supervisor/worker, reviewed six pure fixtures,
+and rechecked parser rawSHA b9d024617e24db88cc190a611dbfc0c5936a34d5325b98365895d272e9ec5a24.
+Preapproval interpreter rawSHA ee7ebf74e00260635d97b7fdd84a0853e6625107c8c01c2c6525eaafd76a4800.
+Only authority declaration is changed to the explicit scoped object; original
+source/raw/inflate/parser/four-file pins, all4151-row checks and caps remain.
+
+Approved command exactly once after this approval is committed:
+node problems/v4/ancestry-mixture/interpret-gnomad-local-metadata.mjs --interpret-approved --output-dir D:\BioLens-Verification-Archive\gnomad-sample-metadata-nested-v1
+Target was absent in root read-only preflight. Fixed new leaf, exclusive/fsynced
+outputs, no overwrite/retry. Original four-file source tree stays unchanged.
+Requested reads combined16MiB (S+1 before opens), inflate64MiB, JSON2MiB,
+whole30s supervisor; original output/ancestors reject reparse paths.
+
+No network/genotype/index download, donor selection, new cohort seal, model fit,
+TRAIN/CAL/TEST access or ancestry-percent claim is approved. Source population
+labels/quality/relationship flags are metadata, not independent donor eligibility.
+Retain any failure/partial outputs, actual process terminal and observed elapsed;
+no implicit retry if malformed schema/clock/identity checks reject the stage.
+Inspect actual receipts before planning any separately approved next data stage.
