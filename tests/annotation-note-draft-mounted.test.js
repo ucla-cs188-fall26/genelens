@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/AnchoredNoteEditor.jsx',import.meta.url),'utf8');
-const body=source.slice(source.indexOf('export function AnchoredNoteEditor(')).replace('return <section className="anchored-note-editor">','capture(<section className="anchored-note-editor">').replace('</section>;\n}', '</section>);return null;\n}').replace('</section>;\r\n}', '</section>);return null;\r\n}');
+const body=source.slice(source.indexOf('export function AnchoredNoteEditor(')).replace('return <section','capture(<section').replace('</section>;\n}', '</section>);return null;\n}').replace('</section>;\r\n}', '</section>);return null;\r\n}');
 const moduleSource=`import React,{useEffect,useLayoutEffect,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};import {noteDraftRecord,readNoteDraft} from ${JSON.stringify(new URL('../shared/annotation-note-draft.js',import.meta.url).href)};const annotationCoordinates=()=>'';let capture;export function setup(fn){capture=fn;}\n${body}`;
 const {code}=await transform(moduleSource,{loader:'jsx',format:'esm'}),editor=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 
@@ -30,7 +30,7 @@ async function mounted(run){
 }
 
 test('compact rename synchronizes untouched remote labels and never submits a focus-only blur',()=>mounted(async f=>{
- await f.render({compact:true});assert.equal(f.input().props.value,'Original');
+ await f.render({compact:true});assert.equal(f.input().props.value,'Original');assert.equal(f.find(node=>node.type==='section').props.className,'anchored-note-editor anchored-note-editor-compact');
  await f.render({annotation:{id:'note',label:'Remote label',start:0,end:2}});
  assert.equal(f.input().props.value,'Remote label');await f.blur();assert.equal(f.calls.length,0);
 }));

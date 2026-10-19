@@ -1,0 +1,74 @@
+UI34 native failures repair checkpoint — 2026-10-19
+
+Original UI34 retained: process52230 TERMINAL1,30PASS4FAIL194499.082ms.
+Root independent audit all34 trace CRC/source/manifests PASS:2241entries,
+65854655expanded bytes; cleanup138samples/port0. Functional failures remain.
+This agent executed NO browser/tests/build/data jobs and made NO commits.
+
+Both original rename failures independently read (bounded closed artifacts):
+part1/v4-annotation-rename-confl-30f36-ains-conflicting-local-text/trace.zip
+part1/v4-annotation-rename-confl-c64d7-ains-conflicting-local-text/trace.zip
+under captures/focused-RvlwdBPp-080e92f-ui34-v1 on the D verification archive.
+test.trace errors at original line24 show two actual DOM inputs for SAME saved
+annotation id: Original and Remote clean. No .first/nth workaround introduced.
+Small original response JSONs from 0-trace.network show revision2 EXACTLY ONE
+Original annotation, revision3 EXACTLY ONE Remote clean annotation for each
+case; browser initial GET likewise has one annotation. Server duplicate records
+are not supported by this evidence.
+
+Specific source cause identified: sibling AnchoredNoteEditor and
+AnnotationIntervalFields in each manager article both had identical React key
+JSON([userId,workspaceId,annotationId]). Duplicate sibling reconciliation keys
+can orphan old editor DOM during updates; retained old/new inputs agree with it.
+Root authorized distinct note:/endpoints: PRESENTATION key namespaces. This
+changes no persistence identity, external annotation id, event or author scope.
+Actual production manager harness now asserts both exact namespaced keys and
+their inequality. Native original strict uniqueness/value/conflict assertions
+remain and must prove the fix on rerun, not be called passed from source alone.
+
+Two filter failures: see filter-modal-native-failure-diagnosis-20261019.txt for
+exact retained click/DOM evidence. Added modal-backdrop-intent.js requires a
+complete primary pointer gesture originating AND ending on backdrop. A pointer
+beginning inside cannot dismiss after blur-induced dialog resize/retargeting.
+Cancel/extra contact/mismatched release/keyboard synthetic click don't dismiss.
+Normal touch implicit capture loss after completed pointer-up is allowed.
+Close/Escape remain ordinary existing callbacks; shared focus behavior unchanged.
+
+Compact presentation repair: AnchoredNoteEditor compact mode now adds explicit
+anchored-note-editor-compact class; spec2.css restores static normal flow, normal
+width/height/overflow, input box sizing. Floating full note editor class remains
+unchanged. Existing note/draft/retry/owner machinery is reused unchanged.
+
+Exact test files ready for root verification (NONE run by this agent):
+tests/modal-backdrop-intent.test.js (THREE NEW pure gesture cases)
+tests/workspace-presentation-boundaries.test.js (original FOUR tests; mapped new
+relative import, backdrop identity assertion deliberately becomes guarded
+delegation, original close-button identity/children/resize/scene assertions
+preserved; real inside-origin no-dismiss and genuine outside-dismiss invoked)
+tests/annotation-manager-permission.test.js (existing TWO; unique sibling keys)
+tests/annotation-note-draft-mounted.test.js (existing assertions preserved;
+capture supports class expression and compact modifier checked)
+tests/modal-focus-owner.test.js (existing EIGHT)
+tests/modal-focus-mounted.test.js (existing ONE)
+tests/genomic-keyboard-ownership.test.js (existing FIVE)
+
+Native files:
+e2e/v4-annotation-filter-focus.spec.js EXACT ORIGINAL TWO UNCHANGED cases, same
+search.click/caret/focus/conflict assertions/deadlines. Must rerun actual failure.
+e2e/v4-annotation-rename-conflict.spec.js same original TWO cases, all existing
+assertions unchanged; strengthened exact input count1, actual layout/ready and
+compact input rectangle contained in dialog (no first/nth selector).
+e2e/v4-modal-focus.spec.js same original TWO, adds genuine outside pointer click
+dismissal and return focus alongside existing ordinary Close/Escape/child tests.
+Browser case delta ZERO. Node delta THREE. Production/test source frozen for root.
+
+Root read all production/helper/test/native diffs and this checkpoint. Existing
+owner suite has NINE cases (root previously added negative-tabindex return case),
+not the earlier count eight. Actual command node --test
+tests/modal-backdrop-intent.test.js tests/workspace-presentation-boundaries.test.js
+tests/annotation-manager-permission.test.js
+tests/annotation-manager-filter-focus-mounted.test.js
+tests/annotation-note-draft-mounted.test.js tests/modal-focus-owner.test.js
+tests/modal-focus-mounted.test.js completed TERMINAL0,44PASS,zero fail/skip/cancel,
+1930.1455ms. Original failed UI34 remains unchanged evidence; these focused checks
+are not native verification of the four failures. Fullsuite/build/rerun pending.

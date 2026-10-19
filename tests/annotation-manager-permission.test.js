@@ -45,7 +45,10 @@ test('real manager forwards endpoint draft ownership, independent live provenanc
    const child=interval(tree);assert.ok(child,'Interval fixture must instantiate the actual manager interval leaf');
    assert.equal(child.props.workspaceId,'workspace-A');assert.equal(child.props.userId,'user-A');
    assert.equal(child.props.annotation,annotation);assert.equal(child.props.readOnly,flags.readOnly);assert.equal(child.props.isLive,flags.isLive);
-   assert.equal(child.key,JSON.stringify(['user-A','workspace-A','interval-a']));
+   assert.equal(child.key,'endpoints:'+JSON.stringify(['user-A','workspace-A','interval-a']));
+   const article=tree.props.children.flat(Infinity).find(node=>node?.type==='article');
+   const note=article.props.children.flat(Infinity).find(node=>node?.type==='test-anchored-note-editor');
+   assert.equal(note.key,'note:'+JSON.stringify(['user-A','workspace-A','interval-a']));assert.notEqual(note.key,child.key,'Sibling editor presentation keys must be unique without changing persistence identity');
   }
  }finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });

@@ -13,14 +13,18 @@ for(const layout of ['studio','immersive'])test(`${layout}: mounted annotation r
  const id=work.state.annotations[0].id;
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
  await page.goto('/');
+ await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();
  await page.getByRole('button',{name:'Search and manage annotations',exact:true}).click();
  const manager=page.getByRole('region',{name:'Project annotations',exact:true});
  const row=manager.locator('article').filter({has:page.getByLabel(`Rename annotation ${id}`,{exact:true})});
  const input=row.getByLabel(`Rename annotation ${id}`,{exact:true});
  const readLabel=async()=>{const current=await(await page.request.get(`/api/workspaces/${work.id}`)).json();return current.state.annotations.find(a=>a.id===id).label;};
+ await expect(input).toHaveCount(1);
+ const inputBox=await input.boundingBox(),dialogBox=await page.getByRole('dialog',{name:'Project annotations',exact:true}).boundingBox();expect(inputBox).not.toBeNull();expect(dialogBox).not.toBeNull();expect(inputBox.x).toBeGreaterThanOrEqual(dialogBox.x);expect(inputBox.y).toBeGreaterThanOrEqual(dialogBox.y);expect(inputBox.x+inputBox.width).toBeLessThanOrEqual(dialogBox.x+dialogBox.width);expect(inputBox.y+inputBox.height).toBeLessThanOrEqual(dialogBox.y+dialogBox.height);
  await expect(input).toHaveValue('Original');
  await command('updateAnnotation',{id,label:'Remote clean'});
+ await expect(input).toHaveCount(1);
  await expect(input).toHaveValue('Remote clean');
  let renameRequests=0;page.on('request',request=>{if(request.method()==='POST'&&request.url().endsWith(`/workspaces/${work.id}/events`)){const body=request.postDataJSON();if(body.type==='updateAnnotation')renameRequests++;}});
  await input.focus();await manager.getByLabel('Search annotations',{exact:true}).focus();

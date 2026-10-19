@@ -19,6 +19,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: shared modals own fo
  const filter=dialog.getByLabel('Search annotations',{exact:true});await filter.fill('native undo');await filter.press('End');await page.keyboard.type('X');await page.keyboard.press('Control+z');await expect(filter).toHaveValue('native undo');await filter.fill('');
  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(search).toBeFocused();
  await palette();await page.getByRole('button',{name:'Search genome',exact:true}).click();await expect(search).toBeFocused();await expect(page.getByRole('dialog')).toHaveCount(0);
+ await palette();await page.locator('.modal-backdrop').click({position:{x:5,y:5}});await expect(page.getByRole('dialog')).toHaveCount(0);await expect(search).toBeFocused();
  await palette();await page.getByRole('button',{name:'Manage annotations',exact:true}).click();
  const row=dialog.locator('article').filter({has:page.getByLabel(`Rename annotation ${annotation}`,{exact:true})});await row.getByRole('button',{name:'Edit annotation text',exact:true}).click();
  await expect(page.getByLabel('Edit anchored annotation text',{exact:true})).toBeFocused();await page.getByRole('button',{name:'Close annotation editor',exact:true}).click();

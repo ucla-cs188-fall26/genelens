@@ -23,6 +23,7 @@ const Modal=await loadProduction('WorkspaceModal',[
   ['import { X } from "lucide-react";','const X="test-icon";'],
   ["import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";'],
   ["from './use-modal-focus.js'",`from ${JSON.stringify(new URL('../src/use-modal-focus.js',import.meta.url).href)}`],
+  ["from './modal-backdrop-intent.js'",`from ${JSON.stringify(new URL('../src/modal-backdrop-intent.js',import.meta.url).href)}`],
 ]);
 
 // Actual production component/hooks mount under React. JSX host nodes are
@@ -44,7 +45,7 @@ test('production modal keeps dialog DOM, children and resize contract unchanged'
   const child={marker:'unchanged-child'},close=()=>{};
   await mountedModal({title:'Import into BioLens',onClose:close,children:child},backdrop=>{
   assert.equal(backdrop.type,'div');assert.equal(backdrop.props.className,'modal-backdrop');
-  assert.equal(backdrop.props.onClick,close);
+  assert.equal(typeof backdrop.props.onClick,'function');assert.notEqual(backdrop.props.onClick,close,'Backdrop delegates only a complete deliberate outside pointer gesture');
   const section=backdrop.props.children;
   assert.equal(section.type,'section');assert.equal(section.props.role,'dialog');
   assert.equal(section.props['aria-modal'],'true');assert.equal(section.props['aria-label'],'Import into BioLens');
@@ -64,7 +65,9 @@ test('production modal only stops inner propagation; close handlers preserve cal
   backdrop.props.children.props.onClick({stopPropagation(){stopped++;}});
   assert.equal(stopped,1);assert.equal(closed,0);
   backdrop.props.children.props.children[0].props.children[1].props.onClick();
-  backdrop.props.onClick();assert.equal(closed,2);
+  const outside={pointerId:1,button:0,isPrimary:true,target:backdrop,currentTarget:backdrop,detail:1};
+  backdrop.props.onPointerDownCapture({...outside,target:backdrop.props.children});backdrop.props.onPointerUpCapture(outside);backdrop.props.onClick(outside);assert.equal(closed,1,'Inside-origin retargeted click must not dismiss');
+  backdrop.props.onPointerDownCapture(outside);backdrop.props.onPointerUpCapture(outside);backdrop.props.onClick(outside);assert.equal(closed,2);
   });
 });
 
