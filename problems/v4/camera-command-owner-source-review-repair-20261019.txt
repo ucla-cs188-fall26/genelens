@@ -60,3 +60,14 @@ any canonical owner/generation/source/event change. Current exact committed
 history is fenced; workspace/source ABA has explicit generation/prefix proof.
 Native gestures/raycast, timing, ownership races and integrated full suite await
 root execution. Frozen prior captures and authored preparation e2e untouched.
+Independent coverage refinement — SOURCE ONLY / ONE NEW UNRUN CASE
+tests/workspace-view-commands.test.js now derives historical H and distinct
+head A using actual initialState/applyAction load events. It bypasses the old
+fixture.create adapter (which replaces canonical work.state with display state).
+Actual factory receives work/workRef.state=head A and state/shownView=historical
+H with committed history1. Fresh pinchView and pinchChromosome produce only
+local replay poses using H geometry; canonical head identity/DNA, live view,
+gesture samples, timers and frames remain untouched, no action/navigation.
+After committed history changes to0, retained pinch/update callbacks are inert.
+One test authored, no production changes or runtime execution. Root must run
+the existing camera suite; this is not native replay/camera acceptance.

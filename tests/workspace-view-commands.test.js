@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {initialState,applyAction} from '../shared/model.js';
 const source=await readFile(new URL('../src/workspace-view-commands.js',import.meta.url),'utf8');
 const isolated=source.replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  function updateView(p) {','  const {requestAnimationFrame,setTimeout,clearTimeout,now}=environment;\n  function updateView(p) {').replace('Date.now()','now()');
 const {createWorkspaceViewCommands,setup}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
@@ -89,4 +90,16 @@ test('fresh viewer can browse local camera while canonical working source remain
 
 test('restored identical source cannot revive an old camera timer after source event ABA',()=>{
  const f=fixture(),commands=f.create();commands.updateView({center:130});const old=[...f.timers.values()][0].callback,samples=[{time:800,center:100,span:60}];f.input.workRef.current={...f.input.workRef.current,revision:2,events:[{id:'edit',type:'edit'},{id:'restore',type:'restore'}]};f.input.gestureSamples.current=samples;old();commands.updateView({center:150});assert.equal(f.input.gestureSamples.current,samples);assert.equal(f.calls.length,0);
+});
+
+test('fresh historical camera commands use displayed historical geometry without replacing the distinct canonical head',async()=>{
+ const f=fixture(),load={id:'historical-load',revision:1,userId:'u',type:'load',payload:{genome:'custom',chrom:'historical-H',start:1000,sequence:'ACGT'.repeat(50),source:'SIMULATED',tracks:[]}},replacement={id:'head-load',revision:2,userId:'u',type:'load',payload:{genome:'custom',chrom:'current-A',start:9000,sequence:'T'.repeat(80),source:'SIMULATED',tracks:[]}};
+ const historical=applyAction(initialState(),load),head=applyAction(historical,replacement),work={id:'A',owner:'u',revision:2,events:[load,replacement],state:head};
+ f.input.workRef.current=work;f.input.committedDraftAcceptance.current={historyIndex:1};const shownView={...historical.view,center:1100,span:100,sceneLevel:'chromosome',camera:{position:[2,3,4]}},liveView=f.input.viewRef.current,samples=f.input.gestureSamples.current;
+ // Bypass fixture.create: App supplies work.state=head while state is replay.
+ const commands=createWorkspaceViewCommands({...f.input,work,state:historical,shownView,historyIndex:1});
+ commands.pinchView({center:1090,span:60});assert.equal(f.calls.length,1);assert.deepEqual(f.calls[0],['replay',{...shownView,center:1090,span:60,sceneLevel:'sequence'}]);
+ await commands.pinchChromosome({name:'historical-H',size:200},150);assert.equal(f.calls.length,2);assert.equal(f.calls[1][0],'replay');assert.equal(f.calls[1][1].center,1100);assert.equal(f.calls[1][1].span,200);assert.equal(f.calls[1][1].sceneLevel,'sequence');
+ assert.equal(f.input.workRef.current,work);assert.equal(work.state,head);assert.equal(head.chrom,'current-A');assert.equal(historical.chrom,'historical-H');assert.notEqual(head.sequence,historical.sequence);assert.equal(f.input.viewRef.current,liveView);assert.equal(f.input.gestureSamples.current,samples);assert.equal(f.timers.size,0);assert.equal(f.frames.size,0);assert.equal(f.calls.some(call=>['action','navigate','presentation','view','error'].includes(call[0])),false);
+ const prior=f.calls.length;f.input.committedDraftAcceptance.current={historyIndex:0};commands.pinchView({center:1050,span:30});await commands.pinchChromosome({name:'historical-H',size:200},40);commands.updateView({center:1050,dockOpen:true});assert.equal(f.calls.length,prior);assert.equal(f.input.workRef.current,work);assert.equal(f.input.viewRef.current,liveView);assert.equal(f.input.gestureSamples.current,samples);
 });

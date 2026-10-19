@@ -96,3 +96,22 @@ testfiles require fresh execution. Source review found additional prospective
 native fixture mistakes (range fill, actual history→playback surface handoff,
 legitimate history-panel view POST ordering); corrections underway without
 removing originalID/event/readOnly assertions or changing original capture.
+
+Later original93926 receipts: partition10 TERMINALexit0; partition11:23PASS
+0FAIL1.5min TERMINALexit0; partition12:23PASS0FAIL56.1s TERMINALexit0.
+First12 aggregate257PASS1FAIL. Partition13 launched pid15392,30cases/1file,
+same original session confirmed live. Later partitions/final audit still pending.
+
+Successor6bd3475 source includes loadingTiles retirement and queued-dead-timer
+entry guard, two actual mounted-hook regression cases UNRUN. Native fixtures
+now follow actual history→playback mounting and allow only explicit setup view
+ACK before held annotation; narrow inventory setup uses native window resize,
+not forced lens clicks. Their assertions remain UNRUN. Root source review also
+found/corrected a fixture count expectation that disallowed legitimate restored
+chromosome metadata fetch; stale timer itself must still issue no request.
+
+Pure projection9a56005 preserves all source namespaces with recorded physical
+metadata lines versus explicit VCFcolumns/baseordinals/SGDPreferences;6synthetic
+methods UNRUN. Typed sidecar integration preserves exact provenance without
+making null lines look physical;12synthetic methods UNRUN. No real graph read,
+field-pair authority, technical join, donor/rights/cohort/fit/seal acceptance.
