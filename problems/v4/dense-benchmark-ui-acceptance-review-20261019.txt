@@ -1,0 +1,46 @@
+Dense fixture UI acceptance guidance, source review only
+Original specs unchanged; no generation, tests, benchmark or browser execution.
+
+specs/spec2.txt487 explicitly distinguishes chromosome overview,100kb/100000
+source-feature locus/three expanded layers, and base editor with1000 project
+annotations of which <=50 are visible. Proposed two visible annotations at the
+base view are valid;1000 visible at locus scale does not violate that base-view
+clause. Record actual broad annotation geometry cost instead of deleting rows.
+
+Fixture generators preserve exact raw identities, coincident rows, missing
+signals and declared simulated status. Three layer counts sum to100000 and use
+supported signal/interval renderer families. This tests dense evidence rather
+than gene-transcript semantics: no gene source or chromosome overview fixture is
+authored here. The proposal explicitly leaves provider/runner work pending.
+Those omissions are unfinished benchmark coverage, not established UI defects.
+
+Before a runtime acceptance claim, freeze a deterministic provider/assembly,
+overview records and production delivery adapter. Assert all three lane labels,
+source versions, original totals, summaries and selected original records. Merely
+calling evidenceLanePage on three definitions does not prove three usable lanes
+are expanded in the actual scene. Select a coincident record and an aggregated
+overflow record by trusted UI and recover the intended exact source identity.
+Keep SIMULATED visible after selection, pan/zoom, history and export.
+
+denseAnnotationAt returns simple unanchored fixture objects. The runtime loader
+must materialize valid canonical project anchors through supported model paths
+or an explicitly validated initial snapshot; do not silently rely on legacy
+fragment fallback as proof that edit remapping/history work. Verify1000 ids and
+actual exact visible counts before/after a trusted edit, undo and historical seek.
+No hidden/resolved suppression may be used to lower the benchmark workload.
+
+Trusted input driver must achieve and record actual target view/strand rather
+than directly assigning helper targets to state. The600 nominal steps include
+some full-locus views with no pan travel; overall schedule must demonstrate both
+real pan and zoom, nonblank evidence, scheduling lateness and full600000ms active
+duration. Prove distinct production tile/resolution traversal exceeds fixed
+cache capacity before treating the schedule as eviction evidence. Provider and
+geometry release must be attributable to actual identities; elapsed duration or
+an unchanged global mesh count alone does not establish release.
+
+Loading/edit/history and warm/cold usable-demo conditions remain independent
+scenarios with original thresholds. Minimum device, photon/presented-frame and
+human usability gates cannot be inferred from synthetic fixture correctness.
+
+No new UI defect or numbered specification revision is established by this
+review. Provider/overview/runner omissions remain explicit source prerequisites.

@@ -1,0 +1,38 @@
+Root Node/build checkpoint, 2026-10-19
+
+Verified source 3e3023d9c05ed56056780a1c4d58a8ddd378ca45.
+Full npm test session58103 TERMINAL0. Actual1248tests PASS,0fail/skip/cancel;
+1240top-level plus nested tests. Duration28273.5591ms. Complete output retained:
+D:/BioLens-Verification-Archive/captures/3e3023d-node-test.txt.
+Original23770public-marker full VCF/import/archive/classifier case PASS in this
+full run11792.65ms; unchanged30s inference deadline/markers/assertions. This is
+current full-suite proof, not an explanation or erasure of the older fc2441c
+full-suite classifier timeout and its separate isolated diagnostic pass.
+
+Separate npm run build session55858 TERMINAL0,2404modules,9.45s. Complete log:
+D:/BioLens-Verification-Archive/captures/3e3023d-build.txt.
+Entry assets/rawSHA256:
+index-MbR7cCdu.js
+c3a2760e639465038aefb7dbc1a35ea0f363997b05ed7f2ebcaa2b004af36152
+GenomeScene-bDuZ6fK1.js
+7b2e8c8ad495d5832235e317b9d69e975b08ba10e85e778d1114d7599a5dc59c
+import-worker-CXdI3Ih_.js
+baaf18c0eed7327d2518e7f0dde7ec48ee2801661f761afdb30810fb7ea1a41a
+Root checked runtime/test source diff against3e3023d after both runs: empty.
+All17compiled paths still need successor preparation binding before browser GO.
+Four pre-existing dirty user PNGs were neither staged nor overwritten.
+
+This covers Stage2 tool extraction, Stage3A statusbar extraction, resolved2D
+default visibility and final numeric endpoint draft/owner/shared-pending repair.
+No current-build browser claim: earlier focused16PASS source=f8c2c30 predates
+these source changes; its outer cleanup failure remains recorded. New endpoint
+both-layout browser2 are authored, not executed. Full original browser census,
+research HTTP/download, modal focus/filter/inspector corrections, native latency,
+dense ten-minute pan/zoom, scientific mixture validation and human pilot remain
+distinct unfinished work. Full refactor stages3B onward remain incomplete.
+
+Next browser selection must use a NEW capture/plan and full discovery540/129
+(expected after adding two endpoint cases; actual discovery must confirm), not
+reuse/overwrite the old538/128 frozen plan or call that earlier run a retry.
+Keep original16 + new endpoint2 original deadlines/assertions, then separately
+verify scene/manager numeric continuity and real2D/3D visibility lifecycle.

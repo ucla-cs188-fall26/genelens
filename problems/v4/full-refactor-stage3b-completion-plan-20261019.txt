@@ -1,0 +1,147 @@
+Stage 3B and complete Stage 3 presentation scope — source-only plan
+
+Root requested this plan while Node/build source freeze is pending. No production
+edits or runtime execution. Statusbar Stage 3A is committed and root verified;
+that checkpoint does not mean all presentation responsibility has moved.
+
+Next approved-candidate pair: TutorialWindow and WorkspaceModebar
+
+TutorialWindow props: userId, currentLayout, collapsed, modalOpen, onToggle,
+onClose, onApply. App retains tutorialOpen/user/work mounting condition, all
+state and applyTutorialSetup/openTutorial callbacks. Extract only existing aside,
+header and content div. Aside stays at the same sibling slot after context menu,
+before dialogs, beneath WindowArrangementContext and App capture handlers.
+Preserve aria-label Tutorial window, inert/aria-hidden true-or-undefined modal
+gating, aria-expanded, aria-controls and content ID. Keep div hidden=collapsed;
+do not conditionally unmount AdaptiveTutorial when minimized. Its existing key
+remains userId. No new ref, wrapper, useEffect, memo, portal or outer key. Close
+header and inner tutorial both use the caller's close callback. Parent open
+behavior still requests animation-frame focus to the header button; extraction
+must retain that exact selector and focus destination. No modal repair mixed in.
+
+Tests: transform actual production module with only AdaptiveTutorial leaf stub;
+assert aside/header/div ancestry and order, constant content ID, actual child key
+and props, hidden versus mounted content under collapsed states, inert and
+aria-hidden values under modal states, and caller callbacks by identity. Existing
+both-layout tutorial native keyboard tests verify no accidental pin/shortcut,
+minimize/reopen, modal overlap and destination focus on resulting build. Element
+inspection is not mounted lifecycle/focus evidence.
+
+WorkspaceModebar props: nav entries, shownPanel, projectName, onActivatePanel.
+Keep top-level div.studio-modebar and exact span/nav/span children. Import Dna in
+the extracted module; nav entries already supply Icon component values. Map keys
+remain id; aria-label and active class stay unchanged. Focus-capture handler's
+event.currentTarget is NAV and its parentElement is still the modebar strip.
+Retain button.closest, both getBoundingClientRect reads and signed scrollLeft
+adjustment branches unchanged. Do not wrap nav in another element or move focus
+handler to component root. App still owns activatePanel and all shared view saves.
+No refs or state move. Keep immediately after topbar and before app-body inside
+same arrangement provider/root capture event ancestry.
+
+Tests: actual production element inspection with Dna stub; assert root/nav
+ancestry, keys, active classes, accessible labels and icon props. Invoke actual
+onClick for every nav entry and assert caller ID/order. Invoke actual focus
+handler with unchanged fake event DOM methods: no button, left overflow, right
+overflow and already-visible button; assert exact scroll deltas. Browser both
+layouts must additionally check real focus scrolling and panel activation.
+
+Remaining presentation scope required to genuinely complete Stage 3
+
+1. WorkspaceTopbar: brand, menus, layout switch, controlled search and account/
+share avatars. Search should be a dedicated controlled GenomeSearch component,
+not an opaque giant prop bag. Explicit search value/results/index/composing/
+searching inputs; App-owned submit/change/composition/key/blur/navigation
+callbacks preserve searchEpoch/searchComposition semantics. Keep query selectors,
+combobox/option IDs, index keys, type=button results, source disclosures and menu
+DOM structure. Menu commands receive App-owned callbacks for exports, undo,
+layout, tutorial, tools, annotations and focus destinations. Preserve callback
+ordering; do not replace live guards with presentation snapshots. Render can
+remain ordinary/nonmemoized to avoid inventing stale closure contracts.
+
+2. WorkspaceCollectionSidebar: full workspace picker, status subscription,
+organism/reference picker, overlay toggles, evidence status and source/footer
+controls. Explicit work ID/name/list, assembly/organism/reference sequences,
+status store/identity/ref, overlay/track data, evidence tracks, readonly/history,
+resize/reset values and guarded callbacks. Preserve ReferenceSequencePicker
+key=assembly and EvidenceStatus key=workspace:history-or-live. App retains API
+workspace switch/accept, navigation and track-scale writes. No extra aside wrapper.
+
+3. WorkspaceHeaderNotices: breadcrumb/title/revision/visible interval plus error,
+notice and unresolved-resume banners. Values/readouts computed at render exactly
+as before; App supplies rename and dismiss callbacks. Preserve per-banner mount
+conditions/role and retained JSON context. HistoricalPlaybackControls receives
+current index/head/playing/speed/bookmarks and App callbacks; no replay clock or
+timer ownership moves. Existing namedVersions() JSX should become one controlled
+NamedVersionControls implementation shared with history, not two replacements.
+
+4. ScientificToolDrawer: unchanged hidden mounted drawer, resize, close callback
+and existing conditional AlphaFold/Research/Training/Optimization/Suspense trees.
+Explicit render data and domain callbacks per panel (could split four presenters)
+rather than passing App wholesale. Preserve live/history keys and replaySnapshot,
+readOnly/mutationsAllowed distinction, transcript compatibility, imported source,
+history token, original-workspace recording and publication callbacks. Keep all
+live workRef checks/async submission logic App-owned until Stage 4.
+
+5. WorkspaceViewportChrome: title/toolbar/tool shelf, view footer, hover/selection
+presentation, locus/view sketch controls and first-use hints. Keep Canvas/scene
+assembly a deliberate separate slot owned by App until Stage 5; passing children
+is acceptable only for this declared composition slot, not as a way to claim the
+existing whole App JSX is extracted. sceneElement ref remains on exact host DOM;
+no new wrappers. Preserve SceneBoundary reset/retry and Canvas Suspense ownership,
+overlay work key, captured annotationAnchor and event propagation. Sketch vector
+resource/rendering implementation remains its existing dedicated component.
+
+6. SequenceDock/Lens presentation: exact hidden mounted dock, lens conditional,
+resize/header, reference preview, stream opening controls, InlineSequenceEditor
+and SequenceTracks slots. Preserve lens/dock work-and-strand keys, bulk-preview
+close barrier, committed draft callback, retained origin and anchor publication.
+App owns drafts/store/selection and live editing actions. Avoid remounting editors
+on camera/layout or transferring callbacks into passive effects. Tool controls
+(note editor, ExactTools) retain account/workspace/annotation keys and scopes.
+
+7. WorkspaceHistoryPanel and AdvancedRangeEditor: retain original conditional
+mounting and controls, event IDs/revision keys, diff display and named versions.
+All range, replacement text, annotation name/color and draft values remain owned
+by existing App/tool stores. Supply explicit callbacks for edits/select/annotate/
+restore/bookmark; do not rebuild edit semantics in a presentation module.
+
+8. WorkspaceInspector: full selected/empty/readouts/library/collaborators/tip
+presentation. First independently land reviewed stable annotation identity and
+typed boundary/source-locus fixes (UI revisions 02/03), then freeze that behavior
+for extraction. No mechanical refactor should silently preserve a known wrong
+reference URL as a new contract or mix its repair into a component move. Preserve
+resize context, details keys, collaborator ID keys and conditional selected body.
+Inputs are resolved inspection model + metadata and explicit callbacks, not a
+second copied annotation lookup/state owner.
+
+9. All dialogs: command palette, new/rename/share/auth, track catalog, restore
+preview, import, annotations, layout arrangement, feature list and conflicts.
+Keep each original App mount condition, source-scope keys and explicit values/
+callbacks; group files by coherent workflow rather than one giant replacement
+AppDialogs containing every controller. RunSnapshotInspection stays its existing
+module. Shared WorkspaceModal owns common focus behavior only after the separate
+reviewed modal repair; command-to-modal/tutorial/search destination ordering and
+note-editor focus must be preserved. Conflict/recovery inventory continues to
+subscribe canonical store and use App-owned guarded resolution/archive callbacks.
+
+Stage 3 completion definition
+
+App's render should compose named presentation boundaries with explicit data and
+domain callbacks. It may still own controllers, current derived state, context
+provider, root capture handlers and declared scene composition until later stages.
+Leaving substantial menus/dialogs/sidebar/dock/inspector or advanced/history JSX
+inline is not Stage 3 complete. Moving unchanged JSX into children of a wrapper
+without moving its responsibility is also not completion. Avoid any AppState
+mega-object/context that hides dependency ownership or creates duplicate state.
+
+Implementation/checkpoint order
+
+Tutorial+modebar; controlled simple dialogs and header/notices; collection sidebar;
+tool drawer/panel presenters; history/advanced editor; dock/lens+viewport chrome;
+inspector after independent semantic fixes; remaining guarded workflow dialogs
+and topbar/search after full event/closure map. Root may reorder for bug overlap.
+Each small stage needs source review + focused production-boundary tests before
+next production stage, then source-pinned full Node/build and both-layout browser
+coverage. Tests must follow actual implementation modules; do not delete or
+weaken assertions tied to moved source. No layout, lifetime, scientific, network,
+timeout, retry or durable-write behavior changes hidden in presentation commits.
