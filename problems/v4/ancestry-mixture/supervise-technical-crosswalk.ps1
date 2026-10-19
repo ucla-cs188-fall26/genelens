@@ -9,7 +9,7 @@ param(
  [string]$ExpectedPlanSha256
 )
 $ErrorActionPreference='Stop'
-$Capture='D:\BioLens-Verification-Archive\technical-crosswalk-supervision-v1'
+$Capture='D:\BioLens-Verification-Archive\technical-crosswalk-supervision-v2'
 $Inner='D:\BioLens-Verification-Archive\technical-crosswalk-acquisition-v1'
 $Relative=@('problems/v4/ancestry-mixture/acquire-technical-crosswalk.mjs','problems/v4/ancestry-mixture/inspect-technical-crosswalk.mjs','problems/v4/ancestry-mixture/run-technical-crosswalk-acquisition.mjs')
 $Utf8=New-Object System.Text.UTF8Encoding($false,$true)
@@ -25,7 +25,24 @@ function Node-Identity([string]$Path){$item=Get-Item -LiteralPath $Path -Force;i
 function Assert-Pins($Pins){if(@($Pins).Count -ne 3){throw 'Exactly three source pins required'};foreach($relative in $Relative){$found=@($Pins|Where-Object {$_.path -ceq $relative});if($found.Count -ne 1 -or $found[0].sha256 -cnotmatch '^[0-9a-f]{64}$' -or $found[0].bytes -lt 1 -or $found[0].bytes -gt 65536 -or [double]$found[0].bytes -ne [long]$found[0].bytes){throw 'Invalid exact source pin'}}}
 function Read-SourcePinsJson([string]$Json){if($Json.Length -gt 8192){throw 'Pin JSON cap failed'};$value=ConvertFrom-Json -InputObject $Json;Assert-Pins $value;return ,$value}
 function Assert-ZipEntries($Entries){$files=@();$names=@{};$total=0L;foreach($entry in $Entries){$name=$entry.FullName;if($names.ContainsKey($name.ToLowerInvariant())){throw 'Duplicate ZIP entry'};$names[$name.ToLowerInvariant()]=$true;if($name.Contains('\') -or $name.StartsWith('/') -or $name -match '(^|/)\.\.(/|$)' -or $name.Contains(':')){throw 'ZIP traversal rejected'};$mode=($entry.ExternalAttributes -shr 16) -band 61440;if($name.EndsWith('/')){if(-not @($Relative|Where-Object {$_.StartsWith($name,[StringComparison]::Ordinal)}).Count -or $entry.Length -ne 0 -or $mode -notin @(0,16384)){throw 'Unexpected ZIP directory'};continue};if($name -cnotin $Relative -or $mode -notin @(0,32768) -or $entry.Length -lt 1 -or $entry.Length -gt 65536){throw 'Extra/nonregular/oversize ZIP file'};$files+=,$entry;$total+=$entry.Length};if($files.Count -ne 3 -or $total -gt 196608){throw 'ZIP file census/expanded bound failed'};return ,$files}
-function Observe-Child($Process,[string]$Executable,[string]$Arguments){$Process.Refresh();$start=$Process.StartTime.ToUniversalTime().ToString('o');$record=Get-CimInstance Win32_Process -Filter "ProcessId = $($Process.Id)" -OperationTimeoutSec 2;if(-not $record){if($Process.HasExited){return [pscustomobject]@{pid=$Process.Id;startUtc=$start;creation=$null;parent=$PID;exe=$Executable;command=$Arguments;alreadyTerminal=$true}};throw 'Owned child disappeared before identity capture'};$expected=@(('"'+$Executable+'" '+$Arguments),($Executable+' '+$Arguments));if($record.ParentProcessId -ne $PID -or $record.ExecutablePath -ine $Executable -or $record.CommandLine -cnotin $expected){throw 'Child parent/exe/command identity mismatch'};[pscustomobject]@{pid=$Process.Id;startUtc=$start;creation=$record.CreationDate.ToUniversalTime().ToString('o');parent=$record.ParentProcessId;exe=$record.ExecutablePath;command=$record.CommandLine}}
+function Observe-Child($Process,[string]$Executable,[string]$Arguments){
+ $Process.Refresh();$start=$null;$startFailure=$null
+ try{$start=$Process.StartTime.ToUniversalTime().ToString('o')}catch{$startFailure=$_.Exception.Message}
+ $record=$null;$cimFailure=$null
+ try{$record=Get-CimInstance Win32_Process -Filter "ProcessId = $($Process.Id)" -OperationTimeoutSec 2}catch{$cimFailure=$_.Exception.Message}
+ if($Process.HasExited -and (-not $record -or $startFailure -or $cimFailure)){return [pscustomobject]@{pid=$Process.Id;startUtc=$start;creation=$null;parent=$null;exe=$null;command=$null;alreadyTerminal=$true;identityObserved=$false;exitCode=$Process.ExitCode;startFailure=$startFailure;cimFailure=$cimFailure}}
+ if($startFailure -or $cimFailure -or -not $record){throw ('Live child identity unavailable: '+$startFailure+' '+$cimFailure)}
+ $expected=@(('"'+$Executable+'" '+$Arguments),($Executable+' '+$Arguments));if($record.ParentProcessId -ne $PID -or $record.ExecutablePath -ine $Executable -or $record.CommandLine -cnotin $expected){throw 'Child parent/exe/command identity mismatch'}
+ [pscustomobject]@{pid=$Process.Id;startUtc=$start;creation=$record.CreationDate.ToUniversalTime().ToString('o');parent=$record.ParentProcessId;exe=$record.ExecutablePath;command=$record.CommandLine;identityObserved=$true}
+}
+function Failure-Bytes($Original,$Owned,$AttemptList,[long]$Bytes){
+ $message=[string]$Original.Exception.Message
+ do{$value=@{status='FAILED';error=$message;errorType=$Original.Exception.GetType().FullName;errorId=$Original.FullyQualifiedErrorId;attemptedBytes=$Bytes;attempts=$AttemptList.ToArray();child=$Owned;scientificAcceptance=$false;physicalIOCancellationCertified=$false};$encoded=Json-Bytes $value;if($encoded.Length -le 32768){return ,$encoded};$message=$message.Substring(0,[int]($message.Length/2))}while($message.Length)
+ throw 'Failure diagnostic exceeds fixed reserved cap'
+}
+function Failure-Stderr($Original,$Marker){$text='Original failure: '+$Original.Exception.Message+'; failure-marker error: '+$Marker.Exception.Message;if($text.Length -gt 1024){$text=$text.Substring(0,1024)};return $text}
+function Close-OwnedResources($Resources){$failures=New-Object 'System.Collections.Generic.List[string]';foreach($resource in $Resources){if($null -ne $resource){try{$resource.Dispose()}catch{$message=[string]$_.Exception.Message;if($message.Length -gt 512){$message=$message.Substring(0,512)};$failures.Add($message)}}};return ,$failures.ToArray()}
+function Apply-DisposalFailures($Result,$Failures){if($Failures.Count -and $Result){$Result.cleanupUncertain=$true;$message=$Result.cleanupFailure+'; disposal: '+($Failures -join '; ');if($message.Length -gt 4096){$message=$message.Substring(0,4096)};$Result.cleanupFailure=$message;if(-not $Result.failure){$Result.failure='Owned resource disposal failed';$Result.failureStage='dispose'}}}
 function Assert-SameChild($Before,$After){foreach($key in @('pid','startUtc','creation','parent','exe','command')){if($Before.$key -cne $After.$key){throw 'Child identity changed; refusing kill'}}}
 function Set-OwnedEnvironment($Info){
  # Child-only changes. Never log inherited values, credentials or user settings.
@@ -39,6 +56,11 @@ function Stop-ProvenChild($Process,$Identity,[string]$Executable,[string]$Argume
  Assert-SameChild $Identity $current
  $Process.Kill()
  if(-not $Process.WaitForExit(3000)){throw 'Owned child cleanup uncertain'}
+}
+function Resolve-OwnedCleanup($Process,$Identity,[string]$Executable,[string]$Arguments,$OwnedPid){
+ $uncertain=$true;$failure=$null;$exit=$null
+ try{if($OwnedPid){Stop-ProvenChild $Process $Identity $Executable $Arguments;if($Process.HasExited){$exit=$Process.ExitCode;$uncertain=$false};if(@(Get-CimInstance Win32_Process -Filter "ParentProcessId = $OwnedPid" -OperationTimeoutSec 2).Count){$uncertain=$true;$failure='Unexpected descendants remain; no broad kill performed'}}else{$uncertain=$false}}catch{$uncertain=$true;$failure=$_.Exception.Message}
+ return [pscustomobject]@{exitCode=$exit;cleanupUncertain=$uncertain;cleanupFailure=$failure}
 }
 function Assert-PreparedInventory(){
  $expected=@('prepare-stderr.log','snapshot.zip','prepared-plan.json')+@($Relative|ForEach-Object {'source/'+$_})
@@ -81,25 +103,26 @@ function Verify-Inner($Pins){
 function Run-Owned([string]$Executable,[string]$Arguments,[string]$WorkingDirectory,[int]$Seconds,[int]$StdoutCap=65536){
  $info=New-Object Diagnostics.ProcessStartInfo;$info.FileName=$Executable;$info.Arguments=$Arguments;$info.WorkingDirectory=$WorkingDirectory;$info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
  Set-OwnedEnvironment $info
- $process=New-Object Diagnostics.Process;$process.StartInfo=$info;$watch=[Diagnostics.Stopwatch]::StartNew();$reason=$null;$identity=$null;$ownedPid=$null
+ $process=New-Object Diagnostics.Process;$process.StartInfo=$info;$watch=[Diagnostics.Stopwatch]::StartNew();$reason=$null;$identity=$null;$ownedPid=$null;$stage='start';$result=$null
  $buffers=@((New-Object byte[] 4096),(New-Object byte[] 4096));$streams=@();$tasks=@();$closed=@($false,$false);$logs=@((New-Object IO.MemoryStream),(New-Object IO.MemoryStream))
  try{
   if(-not $process.Start()){throw 'Owned process failed to start'}
   $ownedPid=$process.Id
-  $identity=Observe-Child $process $Executable $Arguments
+  $stage='drain-setup'
   $streams=@($process.StandardOutput.BaseStream,$process.StandardError.BaseStream);$tasks=@($streams[0].ReadAsync($buffers[0],0,4096),$streams[1].ReadAsync($buffers[1],0,4096))
+  $stage='identity';$identity=Observe-Child $process $Executable $Arguments;$stage='drain'
   while(-not $process.HasExited -or -not ($closed[0] -and $closed[1])){
    for($i=0;$i -lt 2;$i++){if(-not $closed[$i] -and $tasks[$i].IsCompleted){$n=$tasks[$i].GetAwaiter().GetResult();if($n -eq 0){$closed[$i]=$true}else{$cap=65536;if($i -eq 0){$cap=$StdoutCap};if($logs[$i].Length+$n -gt $cap){$reason='Bounded output overflow';break};$logs[$i].Write($buffers[$i],0,$n);$tasks[$i]=$streams[$i].ReadAsync($buffers[$i],0,4096)}}}
    if($reason -or $watch.Elapsed.TotalSeconds -ge $Seconds){if(-not $reason){$reason='Owned outer deadline exceeded'};Stop-ProvenChild $process $identity $Executable $Arguments;break}
    Start-Sleep -Milliseconds 20
   }
   if(@(Get-CimInstance Win32_Process -Filter "ParentProcessId = $($process.Id)" -OperationTimeoutSec 2).Count){throw 'Unexpected child descendants; cleanup uncertain'}
-  [pscustomobject]@{exitCode=$process.ExitCode;failure=$reason;identity=$identity;elapsedMs=$watch.ElapsedMilliseconds;stdout=$logs[0].ToArray();stderr=$logs[1].ToArray();cleanupUncertain=$false;physicalIOCancellationCertified=$false}
+  $result=[pscustomobject]@{exitCode=$process.ExitCode;failure=$reason;failureStage=$stage;identity=$identity;observedPid=$ownedPid;elapsedMs=$watch.ElapsedMilliseconds;stdout=$logs[0].ToArray();stderr=$logs[1].ToArray();cleanupUncertain=$false;cleanupFailure=$null;physicalIOCancellationCertified=$false}
  }catch{
-  $failure=$_.Exception.Message;$uncertain=$true;$cleanupFailure=$null;$exit=$null
-  try{if($ownedPid){Stop-ProvenChild $process $identity $Executable $Arguments;if($process.HasExited){$exit=$process.ExitCode;$uncertain=$false};if(@(Get-CimInstance Win32_Process -Filter "ParentProcessId = $ownedPid" -OperationTimeoutSec 2).Count){$uncertain=$true;$cleanupFailure='Unexpected descendants remain; no broad kill performed'}}else{$uncertain=$false}}catch{$cleanupFailure=$_.Exception.Message}
-  [pscustomobject]@{exitCode=$exit;failure=$failure;identity=$identity;observedPid=$ownedPid;elapsedMs=$watch.ElapsedMilliseconds;stdout=$logs[0].ToArray();stderr=$logs[1].ToArray();cleanupUncertain=$uncertain;cleanupFailure=$cleanupFailure;physicalIOCancellationCertified=$false}
- }finally{foreach($stream in $logs){$stream.Dispose()};$process.Dispose()}
+  $failure=$_.Exception.Message;$cleanup=Resolve-OwnedCleanup $process $identity $Executable $Arguments $ownedPid
+  $result=[pscustomobject]@{exitCode=$cleanup.exitCode;failure=$failure;failureStage=$stage;identity=$identity;observedPid=$ownedPid;elapsedMs=$watch.ElapsedMilliseconds;stdout=$logs[0].ToArray();stderr=$logs[1].ToArray();cleanupUncertain=$cleanup.cleanupUncertain;cleanupFailure=$cleanup.cleanupFailure;physicalIOCancellationCertified=$false}
+ }finally{$disposeFailures=Close-OwnedResources (@($streams)+@($logs)+@($process));Apply-DisposalFailures $result $disposeFailures}
+ return $result
 }
 
 # Explicit mode selection is mandatory. No function above launches a process.
@@ -169,6 +192,7 @@ try{
   Write-Output 'CHILD_TERMINAL_UNREVIEWED: separate root pin/header/inspection GO required'
  }
 }catch{
- if($captureOwned){try{$message=[string]$_.Exception.Message;do{$failure=Json-Bytes @{status='FAILED';error=$message;attemptedBytes=$AttemptedBytes;attempts=@($Attempts);childIdentity=$script:OwnedResult.identity;observedPid=$script:OwnedResult.observedPid;cleanupUncertain=$script:OwnedResult.cleanupUncertain;scientificAcceptance=$false;physicalIOCancellationCertified=$false};if($failure.Length -le 32768){break};$message=$message.Substring(0,[int]($message.Length/2))}while($message.Length);Write-Artifact 'FAILED.json' $failure 32768 0}catch{Write-Error 'Failure record/cleanup uncertain; retain capture for root review'}}
- throw
+ $originalError=$_
+ if($captureOwned){try{$owned=$script:OwnedResult;if($owned){$owned=$owned|Select-Object exitCode,failure,failureStage,identity,observedPid,elapsedMs,cleanupUncertain,cleanupFailure};$failure=Failure-Bytes $originalError $owned $Attempts $AttemptedBytes;Write-Artifact 'FAILED.json' $failure 32768 0}catch{$markerError=$_;$diagnostic=Failure-Stderr $originalError $markerError;[Console]::Error.WriteLine($diagnostic)}}
+ throw $originalError
 }

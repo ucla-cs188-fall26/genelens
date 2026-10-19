@@ -1,0 +1,45 @@
+PARTIAL ORIGINAL FULL-CENSUS OBSERVATION — NOT ACCEPTANCE
+
+Capture: D:/BioLens-Verification-Archive/captures/full-1e51e74-v2
+Runtime: 1e51e745995d75391253bbd696e34db0cc434875
+Plan SHA256: a99217cd1b7b3201b102b945dfdecdd088b8925555b678319f4559362855f86c
+Root exec session2898 remains the single original launcher; no restart/retry.
+Discovery:596cases/147files/27whole-file partitions. Frozen source unchanged.
+
+Observed launcher terminal receipts:
+partition1:22pass/0fail, exit0
+partition2:20pass/1fail, exit1
+partition3:20pass/0fail, exit0
+partition4:20pass/0fail, exit0
+partition5:24pass/0fail, exit0,2.4min
+partition6:20pass/0fail, exit0,1.1min
+partition7:20pass/0fail, exit0,1.4min
+Partial total:146pass/1fail. Remaining original partitions must continue.
+
+Partition2 held-highlight preview failure and source-only successor fixture repair
+are recorded in helix-highlight-semantic-preview-fixture-repair-20261019.txt.
+Later gesture/save assertions were unreached in that original case. Successor is
+not certified by this frozen run. All trace ZIP/CRC/source-manifest/report audits
+remain pending until the original full run becomes terminal. These observations
+are launcher output, not an integrity-certified full-suite result.
+
+Concurrent source-only work: restart-job recovery service extraction and five
+authored tests; independent annotation endpoint ownership bug investigation;
+shared canonical custom-gene context/loading repair. New source is not included
+in frozen1e51e74 and requires separate Node/build/native verification. Metadata
+supervisor v2 repair remains unrun; failed metadata v1 artifacts are preserved.
+No scientific, minimum-hardware, physical-input or human-pilot gate is closed.
+
+Subsequent original-launcher observation: partition8 reported16pass/0fail,
+1.8min and TERMINAL exit0; partition9 launched pid22476,23cases/5files.
+First8partial total162pass/1fail. Benchmark output is an attributed local/mock
+measurement, not real-server/minimum-hardware acceptance. Final audit pending.
+
+Successor source reviewed and pushed, explicitly UNRUN:
+be9f244 startup remote-job recovery extraction +5 regression cases;
+d0c37a6 endpoint gesture/current-owner and layout-unmount failure-delivery repair;
+99348e2 canonical shared custom-gene projection/context and retired loading repair
++3 regression cases. Endpoint existing mounted case expanded, not replaced.
+Root additionally requested layout-unmount invalidation rather than waiting for
+passive cleanup; the authored test probes before child passive unmount. No new
+source is retroactively included in immutable runtime1e51e74.

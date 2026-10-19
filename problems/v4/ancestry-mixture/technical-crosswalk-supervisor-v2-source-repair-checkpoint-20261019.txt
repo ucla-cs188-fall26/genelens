@@ -1,0 +1,35 @@
+SOURCE-ONLY REPAIR; NO PROCESS PROOF OR ACQUISITION AUTHORITY
+
+Root approved a fresh fixed outer leaf technical-crosswalk-supervision-v2.
+Failed v1 and its two empty files are preserved; inner acquisition-v1 unchanged.
+
+Observed evidence supplied by root: second explicit PrepareOnly failed before
+plan publication, with zero-byte archive/stderr and masked original exception.
+Source diagnosis is not proof of the initial runtime cause.
+
+Run-Owned now starts bounded pipe reads before fragile StartTime/CIM observation.
+A terminal original Process handle may produce an explicitly unobserved identity
+receipt with exit code and observation failures; no parent/executable/command is
+invented. Such a receipt never grants kill authority. Live observation failures
+remain failed/uncertain. Pending pipe streams are disposed in finally; physical
+I/O cancellation is not certified and the original thresholds are unchanged.
+
+Failure artifacts use Generic.List.ToArray rather than PowerShell's problematic
+array subexpression conversion. Original ErrorRecord is captured before nested
+marker construction, child stage/cause/cleanup are retained independently, and
+marker failure prints bounded stderr before rethrowing the original record.
+Partial attempts remain charged; no overwritten evidence or relaxed limits.
+
+Authored pure AST-extracted helper tests: fast-terminal missing StartTime/CIM,
+live identity refusal/no kill, exact two-attempt JSON shape and retained cause/
+cleanup data, plus guards for fallback and drain ordering. These are UNRUN.
+Existing offline tests and new failure.offline.test.ps1 require root-serialized
+execution. Actual benign Git/Node complete/timeout probes remain separate gates.
+No network authorization, metadata acceptance, or scientific authority follows.
+
+Follow-up own-source audit found and repaired two additional exception hazards:
+each owned resource is independently disposed even if another Dispose throws;
+the original Run-Owned failure remains primary and bounded disposal diagnostics
+force cleanupUncertain. Any terminal descendant-query exception also forces
+cleanupUncertain rather than retaining a prior false value. Pure three-resource
+throw/continue checks were authored, UNRUN. No broader cleanup/kill authority added.
