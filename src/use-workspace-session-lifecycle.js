@@ -18,25 +18,31 @@ export function useWorkspaceBootstrap({authController,retireAuthWorkspace,finish
   }, []);
 }
 
-export function useWorkspaceSocket({work,user,socket,workRef,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail}){
+export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail}){
   useEffect(() => {
     if (!work?.id || !user) return;
     let stopped = false,
-      retry;
+      retry,effectSocket;
+    const actor=user.id,workspaceId=work.id;
+    const ownsSession=()=>!stopped&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor;
+    const ownsSocket=ws=>ownsSession()&&socket.current===ws&&effectSocket===ws;
     function connect() {
+      if(!ownsSession()||effectSocket&&socket.current!==effectSocket)return;
       const ws = new WebSocket(
         `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/socket?workspace=${work.id}`,
       );
       socket.current = ws;
-      ws.onopen = () => setOnline(true);
+      effectSocket=ws;
+      setOnline(false);
+      ws.onopen = () => {if(ownsSocket(ws))setOnline(true);};
       ws.onmessage = (e) => {
-        if (stopped || workRef.current?.id !== work.id) return;
+        if (!ownsSocket(ws)) return;
         try {
           const m = JSON.parse(e.data);
-          if (m.type === "sync") accept(m.workspace);
+          if (m.type === "sync") {if(m.workspace?.id!==workspaceId)throw new Error('Socket workspace does not match its connection.');accept(m.workspace);}
           if (m.type === "presence") setPeers(m.peers);
           if (m.type === "members")
-            setWork((w) => ({ ...w, members: m.members }));
+            setWork((w) => ownsSocket(ws)&&w?.id===workspaceId?({ ...w, members: m.members }):w);
           if (m.type === "event") {
             const w = workRef.current;
             if (!w || w.id !== work.id) return;
@@ -56,24 +62,26 @@ export function useWorkspaceSocket({work,user,socket,workRef,followingRef,viewRe
               }
             } else if (m.revision > w.revision)
               api("/workspaces/" + work.id)
-                .then(accept)
-                .catch((e) => fail(e.message));
+                .then(value=>{if(!ownsSocket(ws))return;if(value?.id!==workspaceId)throw new Error('Workspace refresh does not match its connection.');accept(value);})
+                .catch((e) => {if(ownsSocket(ws))fail(e.message);});
           }
         } catch (err) {
-          fail(err.message);
+          if(ownsSocket(ws))fail(err.message);
         }
       };
       ws.onclose = () => {
+        if(!ownsSocket(ws))return;
         setOnline(false);
-        if (!stopped) retry = setTimeout(connect, 1500);
+        clearTimeout(retry);retry = setTimeout(connect, 1500);
       };
     }
     connect();
     return () => {
       stopped = true;
       clearTimeout(retry);
-      socket.current?.close();
-      setPeers([]);
+      const ws=effectSocket;
+      if(socket.current===ws){socket.current=null;setPeers([]);}
+      ws?.close();
     };
   }, [work?.id, user?.id]);
 }

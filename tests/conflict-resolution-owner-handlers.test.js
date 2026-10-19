@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
-const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+const source=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8');
 const start=source.indexOf('  async function resolvePreservedConflict('),end=source.indexOf('  async function saveNamedVersion(',start);
 assert.ok(start>=0&&end>start);
 function fixture(){

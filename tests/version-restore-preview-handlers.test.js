@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 
-const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+const source=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8');
 const start=source.indexOf('  function previewRestore('),end=source.indexOf('  async function saveNamedVersion(',start);
 assert.ok(start>=0&&end>start);
 const body=source.slice(start,end);
@@ -77,7 +77,7 @@ test('current failed restore keeps a retryable preview; stale failure cannot rep
 });
 
 test('actual restore dialog uses captured source readouts and current-owner confirmation guard',async()=>{
-  const dialog=source.slice(source.indexOf('{modal === "restore-preview"'),source.indexOf('{modal === "import"',source.indexOf('{modal === "restore-preview"')));
+  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),dialog=app.slice(app.indexOf('{modal === "restore-preview"'),app.indexOf('{modal === "import"',app.indexOf('{modal === "restore-preview"')));
   const presenter=await readFile(new URL('../src/VersionRestoreDialog.jsx',import.meta.url),'utf8');
   assert.match(dialog,/onConfirm=\{confirmVersionRestore\}/);
   assert.match(dialog,/preview=\{restorePreview\} current=\{restorePreviewCurrent\(\)\} readOnly=\{readOnlyProject\}/);

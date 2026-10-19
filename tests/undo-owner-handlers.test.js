@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=source.indexOf('  async function undo('),end=source.indexOf('  function previewRestore(',start);assert.ok(start>=0&&end>start);const body=source.slice(start,end);
+const source=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8'),start=source.indexOf('  async function undo('),end=source.indexOf('  function previewRestore(',start);assert.ok(start>=0&&end>start);const body=source.slice(start,end);
 function fixture(){
  const calls=[],pending=[],env={historyIndex:null,readOnlyProject:false,user:{id:'u'},work:{id:'A'},workRef:{current:{id:'A',owner:'u',roles:{}}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:4},committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},queue:{current:Promise.resolve()},api:(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}))};
  for(const name of ['accept','setNotice','fail'])env[name]=(...args)=>calls.push([name,...args]);

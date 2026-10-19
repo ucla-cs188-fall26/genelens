@@ -1,0 +1,54 @@
+Stage 4 revision/proposal command owner — SOURCE FREEZE, execution pending
+
+src/workspace-revision-commands.js now exports a fresh per-render factory for
+the original contiguous seven functions undo, previewRestore,
+restorePreviewCurrent, confirmVersionRestore, resolvePreservedConflict,
+saveNamedVersion and selectNamedVersion. App initializes it at the original undo
+position after draft-acceptance hooks and openLens, before draft/science/creator
+factories. All original function bodies and ordering remain unchanged.
+
+Explicit factory inputs distinguish render-captured work/user/history/target/
+range/bookmark/restorePreview snapshots from the same canonical App work/status/
+loadGeneration/navigation/committedDraftAcceptance refs and action queue. No new
+state, refs, proxy context, parallel queues or memoization were introduced.
+Undo retains queue wait plus pre/postawait actor/work/generation/live checks.
+Restore retains captured preview, synchronous modal-session consumption, current
+revision/permission checks and completion gates. Conflict resolution still reads
+the canonical open proposal, reviewed head/interval, and owner-gates response.
+Bookmark and playback commands retain exact original call order and captures.
+
+Authored tests, NOT EXECUTED
+tests/workspace-revision-commands.test.js: six direct production factory/source
+cases (inert initialization/render capture; actual restore preview rerender and
+duplicate-click session consumption; queued undo actor interruption; stale restore
+completion; canonical conflict payload/stale actor response; App ownership slot).
+Existing actual-body harness assertions migrated faithfully to the new owner:
+undo-owner-handlers, version-restore-preview-handlers,
+conflict-resolution-owner-handlers (tests/*.test.js). Restore final dialog wiring
+still reads actual App, not the extracted controller. Recovery conflict dialog
+boundary and scientific/playback bookmark source assertions follow real owners.
+
+Root verification recommendation: the six named files above, plus modal-session,
+workspace-editor-controller, workspace-science-factory and existing restoration/
+recovery integration tests, then full Node/build and immutable browser gates.
+No runtime/tests/build/browser/server/network/process/scientific work or commits
+were performed by the implementation agent. Concurrent socket semantic fix owns
+only its hook module/tests and explicit App statusIdentity argument; it is not
+part of this mechanical controller boundary. User PNGs remain untouched.
+
+Separate pre-existing semantic follow-up identified by root (not changed here):
+saveNamedVersion unconditionally setBookmarkName('')/setNotice after awaiting
+action. A late successful save can clear a newer controlled bookmarkName or
+publish a notice after actor/workspace/location changes. Future fix must preserve
+the durable bookmark ACK independently from presentation, capture actor/workspace
+and the actual controlled field intent, and gate only obsolete completion effects.
+Actual field ownership: App useState bookmarkName/setBookmarkName is shared by
+HistoricalPlaybackControls and WorkspaceHistoryPanel, both passing through to
+NamedVersionControls; both onBookmarkNameChange callbacks set this same state.
+No canonical field-intent ref currently distinguishes type-away/type-back edits.
+Mechanical extraction retains this original body; it is not an acceptance claim.
+
+Full refactor remains incomplete: annotation/selection command family and App
+presentation lifecycles, scene assembly lifecycle/resource review, remaining
+workspace/events/import server domains and persistence/broadcast/shutdown owners,
+actual consumer/facade migration and integrated acceptance gates remain open.
