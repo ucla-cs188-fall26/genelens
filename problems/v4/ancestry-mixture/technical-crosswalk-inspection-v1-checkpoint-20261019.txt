@@ -1,0 +1,44 @@
+ACTUAL REVIEWED TECHNICAL METADATA INSPECTION - NOT DONOR ADJUDICATION
+2026-10-19
+
+Root entry source committed atc27b5187e189ba6112b7ceacfbf68e3f4600bc9c;
+actual invocation used explicit --inspect-reviewed-metadata, after original
+PrepareOnly session36869 terminated/cleaned and before new browser GO.
+No concurrent runtime, network acquisition or genotype/model work.
+
+Actual entry TERMINALexit0. Derived receipt:
+D:/BioLens-Verification-Archive/technical-crosswalk-inspection-v1/inspection.json
+SHA2569BE068019D8C03C77B34B6528A3658F4123C0585CD6424B92DF471E58C8335A2.
+Receipt1701532B; stderr0B, under unchanged4MiB final output limit.
+Status INSPECTED_TECHNICAL_METADATA_ONLY. Original acquisition/proposal/authority
+files remain unchanged. Input426432B SHA256
+cb113ef51012fe3a8af8274ad3f8993bccbb058c9c79efc508ef51bc08e9dac5,
+IGSR repository commit03615ef6e1919a126e976f2be8e4ab62d47527f0,
+data_collections/simons_diversity_data/simons_diversity_wgs.sequence.index.
+
+All780 data rows accepted under strict technical parser; original source lines
+24through803, exact21-column header23 after22literal reviewed metadata lines.
+279 technical groups keyed by SAMPLE_ID,SAMPLE_NAME,EXPERIMENT_ID,LIBRARY_NAME.
+These are NOT279 proven donors, independent people or eligible panel members.
+All duplicate source rows/technical runs retained, no candidate filter applied.
+
+Actual receipt source pins (different from old acquisition inspector pin):
+ inspector5347B e23056d1b15158c62de3a5f569a7ed63b42ba203b10c106cb676a1904a0e964c
+ entry3726B bed2941aa2c1f36001b2a8cdfce24904d1a2e0e4f1369d1110f9e370581b58d4
+ authority2685B 215038dbfd922b45322401686bc563c8db5c6813992d83999e521e926f190efd.
+Original raw pin, strict preamble/header, required fields and unchanged input/
+row/column/line/output bounds passed. Seven parser tests and two entry guard
+tests passed separately before actual invocation. No physical I/O cancellation
+or adversarial concurrent-filesystem certification claimed.
+
+Result donorIdentity,independence,identicalReads,eligibility,permission,
+candidateFiltering,genotypes,modelFit all FALSE. No kinship/cohort/seal/model
+change. Existing62candidateflags/11SGDP-linkedcomponents/4151sources unchanged;
+components are not proven duplicated biological donors. The prior rejected seal
+and population/mixture calibration/data-rights gates remain unresolved.
+
+Useful next work: bounded source-line joins to existing identifier evidence may
+propose TECHNICAL links for separate review. Do not promote exact run/library
+correspondence to biological donor equivalence or training eligibility. Review
+collection-specific permissions independently before any new genotype intake or
+redistribution. No inference of ancestry percentages follows from this receipt.

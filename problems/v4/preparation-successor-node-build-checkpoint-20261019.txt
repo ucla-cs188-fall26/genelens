@@ -93,3 +93,9 @@ packing and fresh per-part data/temp unchanged. New edge4cases are partition27.
 Root read-only preflight PASS,49238918B accounted, all2210/17pins and discovery/
 partition packing verified. D:/BioLens-Verification-Archive/audits/full-df69a6a-v1-preflight/preflight.json.
 Preflight explicitly browser/traces NOT_EXECUTED; no browser GO issued yet.
+
+Root later issued separate Prepared GO with exact same plan35c0cfa7... and
+runtime/assets/610cases/152files, original unchanged settings. Session93926 live
+in final source verification; no execution-start marker observed yet. Never
+restart this handle merely on observation timeout. No other runtime checks while
+this original run is live. Metadata inspection completed before this GO.
