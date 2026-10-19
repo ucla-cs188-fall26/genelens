@@ -2,6 +2,12 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+Newest2026-10-19 checkpoint:e5e2fb3 full1452NodePASS/build2444modules9.99s,
+assetsD8TruVUA/C39UPEEr. New full572/140 preparation69585 confirmedLIVE, no
+browserGO/LAUNCH yet. Native auth4source-reviewed but not executed. Local-only
+header/index inspection validated complete4151source-ID header/chr22TBI, not
+donors/genotypes or ancestry percentages. Acceptance matrix records exact scope;
+earlier chronological running/prelaunch statements do not supersede this entry.
 2026-10-19 latest authoritative checkpoint: runtime4584d24 has1327passing Node
 tests and2424module build9.16s. Its original full554/135 census TERMINAL1:
 539expected15unexpected; diagnostic audit confirms554attempt identities/trace

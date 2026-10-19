@@ -5,6 +5,16 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Newest source e5e2fb3:full1452Node testsPASS,2444module build9.99s,
+index-D8TruVUA/GenomeScene-C39UPEEr/import-worker-CXdI3Ih_. Includes committed
+auth/session/ownership guards and refactor slices, plus new real-cookie/draft
+Node tests. Four auth native cases are source-reviewed, NOT executed. Actual
+full discovery572cases140files. PrepareOnly session69585 is confirmed LIVE for
+full-D8TruVUA-e5e2fb3-v1; no browser GO/LAUNCH yet. Source remains frozen until
+prepared plan review/actual launch. See e5e2fb3-node-build-full-prepare-approval.txt.
+No full refactor/scientific/performance/human/device acceptance inferred.
+
+Historical preceding verified checkpoint (not newest production):
 2026-10-19 current production runtime4584d24: full1327 Node tests PASS, build
 2424modules/9.16s (index-D02Xevgs,GenomeScene-Di5crw5e,worker-CXdI3Ih_).
 Includes corrected complete Stage3E extraction, tracks/editor ownership,
@@ -53,6 +63,13 @@ This is transport-only proof; no genotype/index parsing, aliases,
 relatedness/newseal/fitting or validated ancestry percentage claim. See ancestry-
 mixture/object-metadata-actual-result-20261019.txt and chr22-stored-range-v1-failure-
 20261019.txt. The rejected original mixture seal remains rejected.
+
+Actual local-only header/index inspection now terminal0:complete chr22 TBI and
+complete4151source-ID VCF header found within retained prefix;606incomplete final
+stored bytes explicitly reported.9synthetic inspector testsPASS. No variant
+records parsed, source IDs not donor identity/independence proof. See ancestry-
+mixture/local-header-index-actual-result-20261019.txt. Identifier reconciliation
+source plan is pending; original seal and all scientific gates remain unchanged.
 
 All original acceptance gates remain: strict native Studio latency still misses
 50ms; dense100k fixture has8 integrity tests, not browser/resource/ten-minute
