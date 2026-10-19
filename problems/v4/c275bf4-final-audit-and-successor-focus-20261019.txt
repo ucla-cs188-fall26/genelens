@@ -57,3 +57,16 @@ or a real AF3 endpoint. No actual metadata entry/GO/dataset read occurred here.
 Next: measured short-window rail/note fix source review/focus, full integrated
 Node/clean build, fresh immutable native focus then complete regression census.
 Preserve all first failures. Full-v4 physical/human/scientific gates stay OPEN.
+
+FIRST SUCCESSOR FULL NODE, preserved initial failure
+Source3c2d3f9deb26249535ebed386c9ee5ee4c4a0b19,447discovered testfiles.
+Session82667 terminal1:2104PASS1FAIL0skip/cancel/todo;2105total nested cases,
+2097top-level;29745.299ms. Report
+D:/BioLens-Verification-Archive/node/post-c275-full1-3c2d3f9/stdout.tap.txt
+SHA1880C0D1800E5883CDD4CEA1AA14F1F379A3BD2CD7B5D581C576893EA44EE521.
+Failure: workspace-import-annotation-dialog-boundaries.test.js exact forwarded
+props lacked the newly added readContext prop (actual undefined). Production
+forwarding is intentional ownership guard, not removed to satisfy fixture.
+Root added a real readContext callback to the exact shared callback fixture;
+existing exact deep equality now verifies it is forwarded unchanged for live/
+readonly/replay combinations. No old assertions/skips changed. Full rerun pending.

@@ -22,7 +22,7 @@ test('production import dialog retains canonical staging identity, immutable ref
 });
 
 test('production annotation manager dialog retains independent owner/live/readonly contracts and callbacks',()=>{
- const onClose=()=>{},callbacks=Object.fromEntries(['onAction','onEditNote','onError','onFocus'].map(name=>[name,()=>{}])),state={annotations:[]},range={start:2,end:4},chromosomes=[];
+ const onClose=()=>{},callbacks=Object.fromEntries(['onAction','onEditNote','onError','onFocus','readContext'].map(name=>[name,()=>{}])),state={annotations:[]},range={start:2,end:4},chromosomes=[];
  for(const [isLive,readOnly] of [[true,false],[true,true],[false,true]]){
   const tree=Manager({workspaceId:'work',userId:'u',isLive,state,range,chromosomes,readOnly,onClose,...callbacks});assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,'Project annotations');assert.equal(tree.props.onClose,onClose);assert.equal(tree.key,null);assert.equal(tree.props.children.key,null);assert.equal(tree.props.children.type,'test-annotation-manager');assert.deepEqual(tree.props.children.props,{workspaceId:'work',userId:'u',isLive,state,range,chromosomes,readOnly,...callbacks});
  }
