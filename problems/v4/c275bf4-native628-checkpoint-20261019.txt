@@ -72,3 +72,12 @@ and are expected negative validation, not calibrated ancestry acceptance.
 Successor native prefix2 source reviewed/committed b5cafe6, UNRUN/outside628.
 Motifbatch source review also requires unknownschema-notempty recovery state and
 safe explicit completed-reference cleanup, without erasing unresolved originals.
+
+Same original78125:partition7 terminal0:20PASS0FAIL1.3min;first7 total147PASS0FAIL.
+Partition8 launched6748/20cases6files, confirmed LIVE ownership samples42;
+no terminal result yet. It includes dense benchmark and new metadata ownership
+cases; do not infer their final results from progress lines or console summaries.
+Original process is not restarted on observation timeout. Full/final audit pending.
+Root committed explicit NEW standard-JSON resource SOURCE profile3182910 and
+current primary IGSR reuse research e6f9e1b; no actualmetadatajoin/genotyperead/
+scientificacceptance or datasetpermission gate granted by these source changes.
