@@ -1,0 +1,47 @@
+Editor prefix recovery native successor — SOURCE FROZEN, UNRUN
+2026-10-19. NEW e2e/v4-editor-prefix-recovery.spec.js, two cases Studio/Immersive.
+No existing quiet40/proxy/native test or production code changed.
+
+Coverage gap: v4-compact-recovery already covers two pending edits that both
+succeed, plus separately a one-operation failure/reload. This successor combines
+three trusted native base edits, actual first server commit with held HTTP ACK,
+remaining suffix outage, reload reconstruction and explicit same-ID Retry sync.
+
+Fixture uses actual guest/workspace/custom load/view APIs, SIMULATED96bp source at
+nonzero origin900000. First edit route.fetch genuinely commits original event,
+then holds response. Native T replacement followed by separate G/C insertions
+creates three outstanding exact journal operations; actual stored compact body
+is decoded using production decoder, not fabricated cache counters or fake data.
+Real API GET bypasses browser routing to prove only first edit committed while
+all three local operations are retained. Release first ACK; next request gets503
+before server dispatch. Reload restores exact intended DNA/full journal IDs.
+Only actual trusted Retry sync button intent opens suffix event dispatch. Final
+real GET requires exactly three edit events, exact original IDs/order/actor,
+exact final DNA, unchanged locus/source/annotations/viewport ink, cleared draft.
+
+Alternate ACK controls are EXPLICIT: browser WebSockets disconnected throughout,
+and browser workspace snapshot GETs return503 only while first committed ACK is
+held. After release normal GETs resume for truthful reload/current saved state.
+Receipt counts blocked paths, original firstcommit ID/ACK release, each request
+ID/payload/revision and trusted retry observations. No collaboration availability,
+cache-hit instrumentation, minimum-hardware or latency/performance acceptance.
+Automatic original-ID recovery attempts during outage are permitted but cannot
+reach server before trusted retry. No alternate/new logical IDs are fabricated.
+
+No sleeps, forced clicks, custom test timeout, changed production deadline,
+scientific provider mocking, journal injection or hidden input hooks. InitScript
+sets ordinary test layout/resume hints and observes trusted Retry click only.
+Gate release occurs in finally; artifacts use testInfo.attach, no user PNG paths.
+
+Suggested ROOT-only execution after source review and exclusive runtime release:
+npx playwright test e2e/v4-editor-prefix-recovery.spec.js
+Author executed no runtime/tests/build/network/commits or capture writes.
+These two source-authored cases do not validate frozen c275 browser or supersede
+any original native/performance failure. Production codec8356da3 remains UNRUN.
+
+Root read complete new native source, this checkpoint, and compared actual
+InlineSequenceEditor journal retention/recovery paths and existing compact native
+cases. No concrete source blocker found. Root commits authoring only; neither
+case was discovered/executed yet and neither belongs to frozen628 current run.
+Full successor discovery must determine updated census after all new source is
+frozen; do not add authored cases to current run's actual pass count.
