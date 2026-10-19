@@ -1,0 +1,25 @@
+Independent Q1 QC proof source review, 2026-10-18
+
+Root read verify-q1-qc-closure.py, run-independent-qc-proof.py,
+q1-qc-proof-root-authority.py, generate-q1-qc-proof-plan.py and their
+synthetic tests. Root ran closure tests 8/8 PASS (0.026s) and metadata
+generator tests 5/5 PASS (0.022s). No actual proof or plan generation yet.
+
+The proof independently reconstructs the full canonical pair census,
+source-qualified identity, sample call counts, metadata-derived bridges,
+exclusions and final concern-component closure. It does not call the
+producer's consumer or copy its component partition. All excluded samples
+remain graph nodes. Unknown pair coefficients are not treated as zero.
+This is NOT independent recomputation of KING coefficients, source-call
+truth, or ancestry accuracy. Fit approval remains explicitly false.
+
+The separate root proof authority remains None. A source-pinned metadata
+author can create only the exact new plan after bounded source hashing;
+it cannot execute a proof or fit. Its prospective limits are 180 MiB
+requested snapshot reads, 2 MB exclusive metadata output, 300 seconds,
+six child-scoped numerical thread settings of one. Actual proof likewise
+has a separate explicit invocation, fixed output and a 300-second child
+watchdog, and original combined 512 MiB derived-artifact bound.
+
+The source QC output and all original failures are retained. No protocol,
+coverage, relatedness, split, calibration or test gates have been relaxed.
