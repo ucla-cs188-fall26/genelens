@@ -1,4 +1,4 @@
-V4 current acceptance matrix — 2026-10-13
+V4 current acceptance matrix — 2026-10-19
 Authority: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4–12.
 This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
@@ -20,21 +20,39 @@ newer source has not yet passed matching native tests. Tutorial2, interval6,
 inspector2, modal2, endpoint6, retry4, exactscene4 and snapshot4 passed on080e92f.
 Seeui34-080e92f-actual.txt and ui34-modal-rename-repair-checkpoint-20261019.txt.
 
-Current full554case/135file census: fresh full-D02Xevgs-4584d24-v2 preparation
-completed TERMINAL0, independently verified1707 source/dist pins,26manifest
-pins and25whole-file partition identity union. Explicit Prepared GO approved
-in full-census-v2-prepared-go-20261019.txt; orchestrator86707 is in final
-prelaunch verification at this checkpoint, NOT observed LAUNCH or terminal.
-Rejected v1 preparation retained because executing/snapshot raw launcher bytes
-differed only in line endings. v2 uses exact immutable archived launcher and
-preserves strict raw identity checks. No all-green or completion claim.
+Full554case/135file census full-D02Xevgs-4584d24-v2 TERMINAL1: all25 original
+partitions attempted once;539expected15unexpected0flaky0skipped. Independent
+diagnostic audit terminal2 confirms exact full identity/attempt union,554unique
+trace ZIP CRCs and recorded cleanup, but overall integrityFAIL:23pinned screenshot
+inputs overwritten by hardcoded test output paths. All code/dist pins unchanged.
+Do not exempt changed images or call this all-green. See full-census-v2-terminal-
+integrity-failure-20261019.txt and full-census-v2-bounded-diagnostic-audit-20261019.txt.
+Original source/plan/results retained. Future28 screenshot writers now target
+testInfo.outputPath; policy test passes. Fresh immutable-input browser proof
+remains mandatory. Rejected v1 preflight is a separate retained earlier failure.
 
-New source-confirmed bugs pending fixes: workspace-response ordering, fresh
-local selection overwritten by cached target, ordinary same-id feature binding
-annotation handles, stale Share invitation UI, and explicit working-DNA/Gene
-framing identity. See independent-transition-review-20261019.txt and UI revision08.
-Full refactor remains stages3-7 incomplete; Stage3F and scene/server source plans
-do not constitute implementation. User PNG modifications remain preserved.
+Transition/working-target/annotation-handle/Share/framing/load ownership repairs,
+ordinary feature source identity, creator/list/undo guards and restore/conflict
+controllers are implemented in source. Root18-file focused check93PASS; scene/
+renderer/screenshot check12PASS; pure reference/design routes11PASS. These are
+not native browser or full application certification. Auth singleflight and
+authoritative /me gate integration is being tested:9pure controller casesPASS,
+actual handler/real-cookie native cases still pending. Full refactor stages3-7
+remain incomplete despite Stage3F-M presenters, initial context/transcript family
+and reference/design route slices. Full current-source Node/build not yet passed.
+User PNG modifications remain preserved. See post-census-focused-verification-
+20261019.txt and named refactor checkpoints; later auth changes need revalidation.
+
+Actual public metadata resolution found97objects including24hgdp_tgp VCF/index
+pairs (22autosomal), generations/sizes independently retained. Fourteen resolver
+fake testsPASS. Chr22 transport pilot v1 failed closed before body read because
+media ETag had exact metadata token but no double quotes;8range safety testsPASS.
+Separate v2 transport pilot now terminal0:two exact206 responses,65536VCF and
+41840TBI stored bytes retained, independently checked hashes.11v2fake testsPASS.
+This is transport-only proof; no genotype/index parsing, aliases,
+relatedness/newseal/fitting or validated ancestry percentage claim. See ancestry-
+mixture/object-metadata-actual-result-20261019.txt and chr22-stored-range-v1-failure-
+20261019.txt. The rejected original mixture seal remains rejected.
 
 All original acceptance gates remain: strict native Studio latency still misses
 50ms; dense100k fixture has8 integrity tests, not browser/resource/ten-minute

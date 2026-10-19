@@ -21,6 +21,8 @@ class Response(io.BytesIO):
         self.headers = Message()
         for key, value in {'Content-Range': f"bytes 0-{pin['length']-1}/{pin['size']}",
                            'Content-Length': str(pin['length']), 'x-goog-generation': pin['generation'],
+                           'x-goog-stored-content-length': pin['size'],
+                           'x-goog-stored-content-encoding': 'identity',
                            'ETag': '"' + pin['etag'] + '"'}.items():
             self.headers[key] = value
     def geturl(self):
@@ -48,6 +50,8 @@ class ProbeTests(unittest.TestCase):
                    lambda r: setattr(r, 'url', 'https://example.org/')]
         for key, value in [('Content-Range', 'bytes 0-9/10'), ('Content-Length', '1'),
                            ('x-goog-generation', '123'), ('ETag', '"wrong"'),
+                           ('x-goog-stored-content-length', '123'),
+                           ('x-goog-stored-content-encoding', 'gzip'),
                            ('Content-Encoding', 'gzip')]:
             changes.append(lambda r, k=key, v=value: (r.headers.__delitem__(k), r.headers.__setitem__(k, v)))
         for change in changes:
@@ -76,6 +80,39 @@ class ProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Short|Overlong'):
                 p.collect(lambda pin: response)
             self.assertGreater(response.reads, 0)
+
+    def test_exact_bare_and_once_quoted_etag_only(self):
+        pin = p.PINS[0]
+        for token in (pin['etag'], '"' + pin['etag'] + '"'):
+            response = Response(pin)
+            response.headers.replace_header('ETag', token)
+            p.validate_headers(pin, response.status, response.url, list(response.headers.raw_items()))
+            self.assertEqual(response.reads, 0)
+        for token in ('W/"' + pin['etag'] + '"', ' ' + pin['etag'], pin['etag'] + ' ',
+                      '"' + pin['etag'], pin['etag'] + '"', '""' + pin['etag'] + '""',
+                      pin['etag'].lower(), '"different"'):
+            response = Response(pin)
+            response.headers.replace_header('ETag', token)
+            with self.assertRaisesRegex(ValueError, 'ETag'):
+                p.collect(lambda ignored: response)
+            self.assertEqual(response.reads, 0)
+
+    def test_stored_representation_headers_required_unique_and_exact(self):
+        for key in ('x-goog-stored-content-length', 'x-goog-stored-content-encoding'):
+            for mode in ('missing', 'duplicate', 'whitespace'):
+                response = Response(p.PINS[0])
+                if mode == 'missing':
+                    del response.headers[key]
+                elif mode == 'duplicate':
+                    response.headers[key] = response.headers[key]
+                else:
+                    response.headers.replace_header(key, response.headers[key] + ' ')
+                with self.assertRaises(ValueError):
+                    p.collect(lambda ignored: response)
+                self.assertEqual(response.reads, 0)
+
+    def test_v2_exclusive_output_cannot_reuse_v1_capture(self):
+        self.assertEqual(p.OUTPUT.name, 'gnomad-chr22-range-pilot-v2')
 
     def test_shared_budget_not_reset_per_request(self):
         responses = []

@@ -1,0 +1,25 @@
+Actual v2 bounded transport pilot terminal0 - not scientific acceptance
+
+Root explicitGO invocation completed terminal0 in1.100s. Fresh output:
+D:/BioLens-Verification-Archive/gnomad-chr22-range-pilot-v2
+completed.json complete/scientificAcceptancefalse. Both actual responses206;
+prebody exactrange/length/independentgeneration/etag and storedrepresentation
+headers accepted under strictv2 rules. Exactly two stored bodies retained:
+VCF65536bytes,generation1635563729614310,rawSHA256
+54909c744a16b16e56d40bdb5dd737544c95d5d118ac120d268d6b20dfc33c45
+TBI41840bytes,generation1635563729351334,rawSHA256
+db6231c43135b597998d1b97985c4199ff5003e1ffb518fcca6a10f8dd0220e1
+Root independently checked both actual sizes and rawhash against manifest.
+Manifest rawSHA2569A0A40C987F375CBCEDB66EA035AF1E9A415102F5A3019E257DA20EC64969506.
+
+No decompression, VCF/header/genotype/index parsing or marker extraction occurred.
+Successful107376body bytes are transport proof only, not the59GBchromosome.
+No full object fallback, pagination/retry or failed-v1 output replacement.
+V1ETag-format failure remains retained, sourcegit7e74cae. V2source exact raw
+pin and caps are in chr22-stored-range-v2-root-go-20261019.txt;11fake testsPASS.
+
+Next independent source design must authorize bounded decoding/index/header
+validation separately before any sample aliases/marker genotype intake. Full
+cross-source donor mapping/permission/QC/relatedness/build/strand/allele/newsplit
+seal and untouched TRAIN/CAL/TEST guards remain required. Original modern-Native
+seal still rejected; no validated ancestry percentage or fitting authority.

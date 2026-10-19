@@ -1,0 +1,26 @@
+V2 SOURCE ONLY -- no imports/tests/network/process executions by author.
+
+Existing pilot filename now contains separately versioned v2 behavior/output.
+Original v1 source retained at git7e74cae and actual failed Dv1 capture untouched.
+Read root chr22-stored-range-v1-failure-20261019.txt: actual first media response
+passed206/range/length/generation but returned the exact metadata ETag token
+without double quotes. Original strict quoted-only check failed before body;
+no TBI request/bin/completed manifest. That failure remains authoritative.
+
+V2 accepts ONLY exact metadata token or that exact token surrounded by ONE
+double-quote pair. No strip, case-fold, whitespace trim, weak-validator removal
+or generic quote normalization. Duplicate ETag still rejected. Adds REQUIRED,
+unique x-goog-stored-content-length matching each object's independently pinned
+full size and x-goog-stored-content-encoding exactlyidentity before any read.
+Retains absent-or-identity Content-Encoding requirement separately.
+
+Output ONLY fresh D:/BioLens-Verification-Archive/gnomad-chr22-range-pilot-v2.
+Manifest explicitly identifies v2 policy and retained prior failed v1 attempt.
+All other original caps, raw/semantic pins, exact206/prebody barriers, two
+request ranges, supervisor and no-parse scientific authority remain unchanged.
+No authority enlargement or automatic retry/fallback. Source authoring is notGO.
+
+Fake fixtures updated with stored headers. Added exact bare/quoted acceptance,
+weak/unbalanced/doublequoted/whitespace/case/changed-token rejection, missing/
+duplicate/nonexact stored headers and v2 exclusive output path checks. Existing
+fake body/budget/supervisor/pin barriers retained. New tests NOT executed.

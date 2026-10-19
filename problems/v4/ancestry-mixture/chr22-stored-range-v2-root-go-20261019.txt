@@ -1,0 +1,17 @@
+Root GO v2 - same two bounded ranges, strict observed ETag representation
+
+Root reviewed full original source, actualv1headers/failure, completev2diff and
+11fake tests. Actual fake suite terminal0:11PASS,0.003s. V2 exacttoken bare or
+onepairedquotes accepts observed header representation without accepting any
+other identity. Required stored full length/identity encoding are added barriers.
+V1git7e74cae and failed capture remain unchanged; new fixed v2 leaf absent.
+V2rawSHA256 A55F7D4859945BD802302FE9E4EB500647BBA4D2104526D2D6CC2A6B69E372D3.
+
+Approve one invocation of current v2 source:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/probe-chr22-stored-range.py --stored-range-pilot
+
+Original exacttwo object/generation pins, ranges,107376successful body bytes,
+128KiB accounting,8192parsedheaders/response,30s exactchildsupervisor and all
+no-redirect/proxy/auth/wholeobject-fallback constraints retained. No parser,
+decompression/scientific intake, alias/KING/newseal/fitting/CAL/TEST authority.
+No automatic retry; preserve failed/incomplete v2 if any barrier fails.

@@ -1,4 +1,7 @@
-"""Source proposal: two immutable-version stored-byte reads, no decoding."""
+"""V2 source proposal: strict bare/quoted ETag and stored representation pins.
+
+V1 source remains in git7e74cae; its failed capture is never reused.
+"""
 import hashlib
 import importlib.util
 import json
@@ -13,7 +16,7 @@ SPEC = importlib.util.spec_from_file_location('object_resolver', Path(__file__).
 R = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(R)
 EVIDENCE = Path('D:/BioLens-Verification-Archive/gnomad-object-metadata-v1')
-OUTPUT = Path('D:/BioLens-Verification-Archive/gnomad-chr22-range-pilot-v1')
+OUTPUT = Path('D:/BioLens-Verification-Archive/gnomad-chr22-range-pilot-v2')
 MANIFEST_SHA = '506803163a9eeed60e095a1b3457f0667aa687e1f835724eb5f167b455300928'
 LIST_SHA = 'c75767bc109ae2781a49da9946521fbcf129fc861182327aaee8b4d4cbf316fa'
 BUDGET = 128 * 1024
@@ -84,8 +87,12 @@ def validate_headers(pin, status, url, headers):
         raise ValueError('Content-Length mismatch.')
     if single(headers, 'x-goog-generation') != pin['generation']:
         raise ValueError('Generation mismatch.')
-    if single(headers, 'ETag') != '"' + pin['etag'] + '"':
+    if single(headers, 'ETag') not in (pin['etag'], '"' + pin['etag'] + '"'):
         raise ValueError('ETag mismatch.')
+    if single(headers, 'x-goog-stored-content-length') != pin['size']:
+        raise ValueError('Stored object length mismatch.')
+    if single(headers, 'x-goog-stored-content-encoding') != 'identity':
+        raise ValueError('Stored object encoding mismatch.')
     if single(headers, 'Content-Encoding', False) not in (None, 'identity'):
         raise ValueError('Unexpected content encoding.')
 
@@ -152,7 +159,9 @@ def worker():
             R.write_new(OUTPUT / f'stored-range-{index}.bin', result.pop('raw'))
         R.write_new(OUTPUT / 'manifest.json', R.json_bytes({'ranges': results, 'metadataManifestSha256': MANIFEST_SHA,
                     'listingSha256': LIST_SHA, 'genotypesDecoded': False, 'indexParsed': False,
-                    'sealApproved': False, 'fitApproved': False}))
+                    'sealApproved': False, 'fitApproved': False, 'transportProtocol': 'chr22-stored-range-v2',
+                    'etagPolicy': 'exact metadata token bare or exactly one double-quote pair',
+                    'priorAttempt': 'gnomad-chr22-range-pilot-v1 retained failed ETag representation check'}))
         R.write_new(OUTPUT / 'completed.json', R.json_bytes({'status': 'complete', 'scientificAcceptance': False}))
     except Exception as error:
         R.write_new(OUTPUT / 'failed.json', R.json_bytes({'status': 'failed', 'error': str(error)}))
