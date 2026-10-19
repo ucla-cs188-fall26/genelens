@@ -11,11 +11,12 @@ auth/session/ownership guards and refactor slices, plus new real-cookie/draft
 Node tests. Four auth native cases are source-reviewed, NOT executed. Actual
 full discovery572cases140files. PrepareOnly69585 terminated0; independent
 preflight-only audit passed all1822pins and exact discovery/packing/cleanup.
-Prepared GO launched original session39009; partition7 TERMINAL exit1 and
-partition8 LAUNCHED pid21024. Original orchestrator remains live.
+Prepared GO launched original session39009; partition11 confirmed LIVE pid27828.
+Original orchestrator remains live; no retry or restart was performed.
 Partitions1/2/3/4 ended exit1 without retry:5/17,9/12,15/5,6/14 pass/fail.
-Partitions5/6 ended exit0 with24/24 and20/20 passing respectively; partition7
-reported12PASS/8FAIL, all8 failure contexts stopped at malformed-session gate,
+Partitions5/6/9 ended exit0 with24/24,20/20,23/23 passing respectively.
+Partitions7/8/10 ended exit1 with12/8,4/12,18/6 pass/fail respectively; all26
+failure contexts across those three partitions stopped at malformed-session gate,
 zero skipped/flaky in their original reports. This is NOT a green census.
 The snapshot remains immutable; later source edits cannot repair its results.
 See e5e2fb3-node-build-full-prepare-approval.txt, full-e5e2fb3-launch-observed-
@@ -39,13 +40,23 @@ Node/build/native verification of these deltas remains pending. Identifier
 diagnostic source retained, but no actual retained-ID join or new scientific gate
 passed. Model/research route source work is newer still and not verified.
 
-Source through3df7ea1 is pushed. Model/research installers and session-resume
+Source throughf330da0 is pushed. Model/research installers and session-resume
 hook source reviewed independently;14 handler and6 mounted resume tests authored,
 NOT executed. Auth staged-persistence, coupled accept/action factory and ancestry
 evidence-graph v2 are source-reviewed and committed, NOT runtime-verified. Added
 8 auth persistence,9 transport factory and19 graph fixtures; none establishes
 execution success, actual retained-data graph fit or scientific approval. No source-only review or
 commit is a substitute for the required full Node/build/frozen-browser proof.
+
+Newer source-reviewed navigation/view/viewport extractions retain canonical
+owners and original lifetimes. Custom broad highlights now use project anchors,
+actual contig/local rod extent and stable-fragment mark projection;9Node+4native
+cases authored, plus7viewport cases, all UNEXECUTED. Nonzero-origin popup-without-
+world-anchor/custom camera and metadata concerns remain separate open work.
+Reciprocal marker/TBI cost algorithms have14 authored fixtures, no accepted
+chain/reference authority or bounded dataset runners. UCSC chain acquisition
+is on permission hold; a nonblocking intended-use question is pending. No
+data download, new cohort seal, ancestry percentages or scientific gate passed.
 
 Historical preceding verified checkpoint (not newest production):
 2026-10-19 current production runtime4584d24: full1327 Node tests PASS, build
