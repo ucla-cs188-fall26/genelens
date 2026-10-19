@@ -233,7 +233,7 @@ def join_technical_source_lines(inspection_raw, targets_raw, authority=ACTUAL_AU
         if typed:
             namespace = record['namespace']
             forms = {
-                'vcf-source': ('sourceColumn', 'vcf-header-column-not-physical-line', r'/sourceInventories/inventory/[0-9]+'),
+                'vcf-source': ('sourceColumn', 'vcf-header-zero-based-column-not-physical-line', r'/sourceInventories/inventory/[0-9]+'),
                 'base-panel': ('rowOrdinal', 'retained-row-order-not-physical-line', r'/sourceInventories/basePanelRows/[0-9]+'),
                 'public-anchor-representation': ('referencedSgdpLine', 'representation-reference-to-sgdp-not-anchor-file-line', r'/sourceInventories/sgdpRepresentationEdges/[0-9]+'),
                 'sample-metadata': (None, 'recorded-metadata-physical-line', r'/sourceInventories/(?:inventory/[0-9]+/metadata|metadataOnlyRows/[0-9]+)'),

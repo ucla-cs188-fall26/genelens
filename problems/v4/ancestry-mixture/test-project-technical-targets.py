@@ -31,6 +31,7 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(graph, original)
         records = result['records']
         self.assertEqual(records[0]['sourceColumn'], 9);self.assertIsNone(records[0]['sourceLine'])
+        self.assertEqual(records[0]['provenance'], 'vcf-header-zero-based-column-not-physical-line', 'first sample index9 follows nine fixed VCF fields; not one-based column10')
         self.assertEqual(records[1]['sourceLine'], 7);self.assertEqual(records[2]['sourceLine'], 8)
         self.assertIsNone(records[3]['sourceLine']);self.assertEqual(records[3]['rowOrdinal'], 1)
         self.assertEqual(records[4]['fields']['Sample_ID(Aliases)'], 'a;b')

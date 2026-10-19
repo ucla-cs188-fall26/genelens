@@ -10,8 +10,11 @@ all-record census. Graph schema2/empty technical authority/false science guards.
 ALL source VCF, both metadata locations, base panel, SGDP and individual anchor
 representation records projected under distinct namespaces. All pointers prefix
 /sourceInventories. Physical metadataLine retained; SGDP physical lines index+2.
-VCF sourceColumn explicit and sourceLine null. Base rowOrdinal is NOT physical
-line. Anchor referencedSgdpLine explicitly references SGDP, NOT anchor-file line.
+VCF sourceColumn explicit and sourceLine null. Base rowOrdinal is NOT a physical line.
+VCF sourceColumn retains original zero-based index9 for first sample after nine
+fixed fields; tag explicitly vcf-header-zero-based-column-not-physical-line.
+No renumbering to10 or physical header line inference is performed.
+Anchor referencedSgdpLine explicitly references SGDP, NOT anchor-file line.
 Aliases and .DG cells remain literal opaque strings. Empty original panel cells
 are retained. No62-selection/filtering, identity merge or field-pair authority.
 

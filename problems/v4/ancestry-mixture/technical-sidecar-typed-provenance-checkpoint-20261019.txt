@@ -7,8 +7,10 @@ reads/joins, file/network access, CLI or field-pair approval.
 
 Only explicit biolens-technical-target-projection/1 accepts nullable sourceLine.
 Exact namespace/record keys/provenance tags and pointer forms required. VCF has
-column9+ordinal; base has rowOrdinal; anchor has referencedSgdpLine explicitly
-not an anchor-file line. Metadata/SGDP positive physical lines remain strict ints;
+column9+ordinal; base has rowOrdinal; anchor referencedSgdpLine is not an anchor-file line.
+VCF tag explicitly says zero-based-column: first sample index9 after nine fixed
+fields, unchanged from original reconciliation. Not one-based column10.
+Metadata/SGDP positive physical lines remain strict ints;
 SGDP pointer ordinal+2 checked. Unknown schema, mixed tags, bool locators, forged
 physical lines, duplicate pointers, mismatched counts/pins/claims reject.
 Legacy unversioned simulated fixtures retain positive-line-only exact schema and

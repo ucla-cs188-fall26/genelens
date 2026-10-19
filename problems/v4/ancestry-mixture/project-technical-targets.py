@@ -89,7 +89,7 @@ def project_technical_targets(raw, authority=ACTUAL_AUTHORITY):
             raise ValueError('Original VCF column provenance')
         identity = literal(row.get('sourceSampleId'))
         unique(vcf_ids, identity, 'VCF source ID')
-        append('vcf-source', 'inventory/'+str(index), {'sourceSampleId': identity}, sourceLine=None, sourceColumn=row['vcfColumn'], provenance='vcf-header-column-not-physical-line')
+        append('vcf-source', 'inventory/'+str(index), {'sourceSampleId': identity}, sourceLine=None, sourceColumn=row['vcfColumn'], provenance='vcf-header-zero-based-column-not-physical-line')
         if row.get('metadata') is not None:
             if not isinstance(row['metadata'], dict) or row['metadata'].get('sourceSampleId') != row['sourceSampleId']: raise ValueError('Metadata concordance')
             metadata(row['metadata'], 'inventory/'+str(index)+'/metadata')

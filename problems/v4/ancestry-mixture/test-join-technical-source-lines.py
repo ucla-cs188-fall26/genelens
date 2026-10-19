@@ -161,6 +161,7 @@ class JoinTests(unittest.TestCase):
         self.assertEqual(result['targetProjectionLineage']['counts'], targets['counts'])
         matches = {row['targets'][0]['namespace']: row['targets'][0] for row in result['rows']}
         self.assertIsNone(matches['vcf-source']['sourceLine']);self.assertEqual(matches['vcf-source']['sourceColumn'], 9)
+        self.assertEqual(matches['vcf-source']['provenance'], 'vcf-header-zero-based-column-not-physical-line', 'first sample is zero-based index9 after nine fixed fields')
         self.assertIsNone(matches['base-panel']['sourceLine']);self.assertEqual(matches['base-panel']['rowOrdinal'], 1)
         self.assertIsNone(matches['public-anchor-representation']['sourceLine']);self.assertEqual(matches['public-anchor-representation']['referencedSgdpLine'], 2)
         self.assertEqual(matches['sample-metadata']['sourceLine'], 4);self.assertEqual(matches['sgdp-original']['sourceLine'], 2)

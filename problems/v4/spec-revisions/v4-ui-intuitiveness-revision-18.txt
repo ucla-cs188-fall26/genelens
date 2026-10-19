@@ -1,0 +1,86 @@
+BioLens v4 UI intuitiveness revision18 — ADDITIVE SOURCE CONTRACT / UNVERIFIED
+2026-10-19. UI32: chromosome metadata belongs to an exact assembly and lifetime.
+
+Preserve original specs/v4/biolens-automation-and-layout-spec-v4.txt and all
+revisions01–17/addenda. This clarifies existing AUT04–07 evidence identity,
+coverage/status and recovery requirements plus LAY07 equivalent task access.
+No new scientific capability, source license or reduced acceptance gate.
+No runtime or user-pilot evidence authored here. Physical touch, assistive
+technology/IME, minimum-device latency/frame/resource, human task-completion,
+scientific and licensing gates remain OPEN exactly as previously required.
+
+CONFIRMED SOURCE DEFECT, NOT MERELY A STYLING PREFERENCE
+Before bd3fbbc, useReferenceViewport retained old chromosome records while a
+new assembly GET was pending/failed. App passed those sizes to scene/camera
+consumers under the new state.genome. Atlas rods and Ctrl/wheel could therefore
+combine old c.size with current genome. Horizontal overview invented a whole-
+chromosome extent from the small loaded window when metadata was unavailable.
+This was misleading coordinate/navigation authority, not demonstrated DNA loss.
+
+DERIVED USER-VISIBLE CONTRACT (implemented source; verification pending)
+
+1 Exact authority and retirement.
+Reference chromosome sizes must match displayed assembly. A name/numeric size
+match alone cannot prove assembly or restore a retired descriptor after assembly
+ABA. Old rod/catalog/highlight/navigation callbacks cannot act as new-assembly
+controls. Current metadata is shared across scene, footer, camera/tile bounds
+and reference picker, not independent conflicting chromosome stores.
+
+2 Honest pending/failure/empty display.
+When no matching metadata exists, no old rods, invented loaded-window full rod
+or guessed Chromosome framing. Show assembly-qualified loading versus failed /
+unavailable status and useful reason. A successful empty list is unavailable
+metadata, not proof of no chromosomes or missing biology. Do not leave a silent
+empty atlas or label failed work as indefinitely loading. Existing working DNA,
+annotations and current source identity stay accessible and unchanged.
+
+3 Explicit bounded retry.
+Retry chromosome metadata is a current-owner/assembly GET-only request with
+pending duplicate exclusion. Reading/retrying sizes does not load/create DNA,
+submit analysis or save annotations. Obsolete responses/errors cannot replace
+new metadata/status, including commit/lifetime changes. Current failure retains
+an actionable retry rather than requiring assembly toggling or page reload.
+
+4 Known same-assembly refresh is not wholesale unavailability.
+Already-known current assembly sizes remain usable during refresh; status must
+say so. Do not disable legitimate same-assembly browsing because an optional
+refresh is pending. This is distinct from crossing to another assembly with no
+matching sizes. Preserve existing source/version/coverage limitations.
+
+5 Noncore sequence and custom DNA semantics.
+Full valid descriptor inventory remains accessible in reference catalog,
+including alternate sequences/scaffolds; primary atlas rod filtering must not
+silently remove their navigation authority. Duplicate exact names or malformed
+sizes are ambiguous, not guessed mappings. Custom working geometry uses actual
+local contig/length/origin, independent of unavailable reference metadata. An
+empty custom construct remains observed empty, not a fabricated reference rod.
+
+6 Unknown footer size and unaffected controls.
+Unknown reference size disables only Chromosome framing, including retained
+callback invocation. Genome and sequence modes remain available; known current
+reference/custom sizes retain valid controls. Do not invent a small chromosome
+from the opened window merely to keep the button enabled. Preserve ordinary
+inspection versus explicit Ctrl/wheel navigation and original source anchors.
+
+SOURCE AND COVERAGE RECORD (not acceptance)
+Root production commit bd3fbbc: shared/chromosome-metadata.js, App projection /
+status/retry authority, use-reference-viewport, SceneChromosomeRenderers and
+WorkspaceViewFooter. Source checkpoint chromosome-metadata-owner-implementation-
+checkpoint-20261019.txt lists46 focused cases across6 files,10 new, all UNRUN at
+that checkpoint. This document does not promote authored assertions to results.
+
+Root native-source commit e0a6ae0: e2e/v4-chromosome-metadata-ownership.spec.js,
+two layouts, deterministic disclosed metadata/unknown-base browsing adapters.
+Actual supported organism UI, old-label absence, wheel-specific no new browse,
+failed status/GET retry, current chr2 exact bounds and workingA preservation.
+Initial hg19 defaultchr1 browse is legitimate and not evidence of old metadata;
+whole-chromosome navigation intentionally need not fetch base DNA. Any fetched
+fixture sequence must match declared extent; oversized requests are refused.
+
+Remaining proof gaps: both new native cases UNRUN; exact GPU/retained callback
+coverage differs from DOM label/native-pointer outcome; current integrated
+Node/build, sameassembly refresh, alternate catalog navigation, assembly ABA,
+viewer/replay, narrow/physical-touch/hardware matrices remain bounded by their
+actual future reports. Old610 frozen df69a6a run cannot verify bd3fbbc/e0a6ae0.
+No remote provider availability, complete genome coverage or biology validation
+is established by deterministic SIMULATED adapters. Full v4 remains OPEN.
