@@ -1,0 +1,38 @@
+Peer heartbeat boundary extraction — SOURCE AUTHORING ONLY, UNRUN
+
+No repo AGENTS.md found in source discovery. Existing App/scene/controllers,
+presenters, route and persistence boundaries already implement the original
+refactor responsibility plan. SceneInteraction remains tightly coupled around
+capture/pinch/highlight state; pulling its effects apart during active native
+repairs would increase stale-ref/cleanup risk, not demonstrated maintainability.
+Broad rewrite is not warranted merely because large files remain.
+
+Selected coherent remaining boundary: peer/session liveness +rate expiry schedule
+from server composition to startWorkspacePeerHeartbeat. Explicit canonical peers,
+rates, live database getter, clock and scheduler dependencies make it directly
+testable without server/process/timer launches. index initializes at same point
+after socket installation, before API fallback/static middleware. Same20s timer,
+unref exactly once, same handle returned. No new loop/store/retry/shutdown owner.
+Server signal handlers and shutdown ordering unchanged; no disposal API added
+or heartbeat cancellation silently inserted into existing shutdown behavior.
+
+Preserved perpeer ordering: missing session OR expires<now OR !alive terminates;
+otherwise alive=false BEFORE ping; same live Map iteration/removal ownership.
+Strict rate cutoff >120000, after all peer checks. Socket exception propagation
+unchanged (no new catch/retry/cleanup that masks original behavior). Dynamic db
+getter invoked at original reference sites, no stale captured sessions object.
+
+Owned server/workspace-peer-heartbeat.js; index import+heartbeat block only;
+tests/workspace-peer-heartbeat.test.js six cases; this checkpoint. Existing dirty
+UI/motif/scientific/user PNGs preserved. No runtime/tests/build/network/commit.
+
+Root-serialized proposed check, UNRUN:
+node --test tests/workspace-peer-heartbeat.test.js tests/workspace-socket-handoff.test.js
+Existing socket-test filename source-verified. Then
+integrated Node/build and relevant auth/socket lifetime regression. Source review
+does not certify native/resource/security/full-goal behavioral completion.
+
+Root independently read the complete new module, six authored tests and exact
+server/index.js diff. No concrete behavioral difference found in this boundary;
+diff whitespace check passed. Runtime remains UNRUN while original c275 browser
+owns verification. This commit is source integration, not test acceptance.

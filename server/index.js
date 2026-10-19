@@ -1,5 +1,6 @@
 import express from "express";
 import {createHttpRequestPolicy} from './http-request-policy.js';
+import {startWorkspacePeerHeartbeat} from './workspace-peer-heartbeat.js';
 import {apiNotFound} from './api-not-found.js';
 import {installGenomeReferenceRoutes} from './genome-reference-routes.js';
 import {installDesignToolRoutes} from './design-tool-routes.js';
@@ -166,22 +167,7 @@ app.get('/api/ancestry/classifier', authorize, async (req,res) => {
   catch { res.status(503).json({status:'unavailable',message:'The validated local ancestry classifier bundle is unavailable. No ancestry estimate was made.'}); }
 });
 installWorkspaceSocket(server,{wss,session,getDatabase:()=>db,getDescriptor:getCommittedDescriptor,durableReads,allowedOrigin,peers,broadcast,presence,randomUUID:()=>crypto.randomUUID()});
-const heartbeat = setInterval(() => {
-  for (const p of peers.values()) {
-    if (
-      !db.sessions[p.token] ||
-      db.sessions[p.token].expires < Date.now() ||
-      !p.alive
-    ) {
-      p.socket.terminate();
-      continue;
-    }
-    p.alive = false;
-    p.socket.ping();
-  }
-  for (const [k, v] of rates) if (Date.now() - v.time > 120000) rates.delete(k);
-}, 20000);
-heartbeat.unref();
+const heartbeat=startWorkspacePeerHeartbeat({peers,rates,getDatabase:()=>db,now:()=>Date.now(),schedule:setInterval});
 app.use(apiNotFound);
 const dist = path.resolve("dist");
 try {
