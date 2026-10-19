@@ -1,0 +1,24 @@
+Source-only root review while full536 functional census remains live.
+Root read complete interpretation supervisor/worker and six pure test sources,
+independently6/6PASS176.0289ms. No actual whole-table interpretation executed.
+
+Review corrections now present: real null authority rejects before source IO,
+output creation or spawning; all four original files have explicit SHA pins
+and reparse checks, not raw file alone; a combined16MiB requested-read budget
+reservesS+1 before opening each file, including bounded parser bytes. The worker
+imports verified parser bytes, not a second uncapped/unverified module read.
+Original four-file hashes/tree are checked before/after. Original artifacts
+stay unchanged; any output uses a separate fixed new D leaf, fsynced exclusive
+JSON capped2MiB, strictUTF8, source-pinned raw/inflate and whole30s supervisor.
+
+All4151 explicit unique source IDs and all rows must validate; malformed rows
+are not silently skipped. Counts preserve exact project/population and strict
+source quality/relatedness flags. All declared HGDP Native candidate rows are
+kept regardless of source QC flags. Opaque technical/relationship metadata is
+not a donor identity bridge or BioLens independence certificate. No genotype,
+network, marker/callability/lift, accepted cohort/model/CAL/TEST processing.
+
+INTERPRETATION_AUTHORITY remains null. CLI wording alone does not authorize the
+stage. A future actual run requires separate explicit root approval after the
+live census and its audit are terminal. No resource-hold exception is implied.
+The original v1 failed cohort seal/10-9-1 allocation is retained unchanged.
