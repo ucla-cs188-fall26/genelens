@@ -1,0 +1,99 @@
+Working construct target repair checkpoint — 2026-10-19
+
+Source authored after root release following a6b45fa verification. No tests,
+build, browser, network/data jobs or commits by implementation agent.
+
+Production boundary:
+shared/working-target.js retains existing workingTargets cache, not a new
+selection store. Capture includes actual account/workspace, document revision,
+prefix event id, sequence revision and canonical project anchor for local range.
+No historical DNA snapshot retained in cache. Incremental accepted-workspace
+updates map each cached revision exactly once through real edit/batch semantics,
+including accepted own operations. This does not re-map current local caret on
+own optimistic/accepted acknowledgement. Repeated same revision is a no-op.
+When returning to an inactive workspace, verified prefix permits raw replay to
+recover original authoring state; changed prefix/identity is explicitly invalid.
+
+Load/restore and deleted/replaced targets become unavailable with explanation.
+Undo/redo represented by real inverse edit/batch events map normally; unavailable
+deleted targets require a new deliberate selection rather than guessed recovery.
+Resolve checks actual surviving project coverage using canonical shared anchor
+projection: unequal replacement can yield disjoint pieces, which cannot become
+an editable bounding interval. Interior insertion remains included by existing
+affinity; source deletion gaps may join contiguously in project space and remain
+editable. Coordinate-model affinity/export behavior unchanged.
+
+Selected records distinct from typed local range:
+Only explicit generic Selection display endpoints map as project-local choice
+(absolute display origin converted by existing mapSelectionAfterEdit legacy API).
+Ordinary gene/evidence reference record provenance/coordinates remain immutable;
+arbitrary matching ids never become annotations. Literal Base pair preview is
+cleared after edit rather than retain stale base labels. Marked annotation uses
+stable canonical annotation id on restore, with project offsets or actual saved
+reference assembly/contig/endpoints, never project-origin offset on reference.
+
+App changes:
+previewNavigation captures canonical target; accept advances matching cache from
+the authoritative previous/next document before existing local-range logic.
+finishNavigation and focusAnalysisResult BOTH call one restoreWorkingTarget
+handler. That resolves latest cache/owner or resets range to empty boundary,
+clears stale selection/lens and shows explicit unavailable reason. It never
+creates an edit/selection event from guessed coordinates. Existing committed
+draft live context + status owner refs prevent late live-era closure restoring
+into historical view or a different account. UI keeper's concurrent modal owner
+invalidation in accept workspace-change branch is preserved.
+
+New tests authored, unexecuted:
+tests/working-target.test.js SEVEN real-model pure cases: own/remote insertion
+nonzero origin, unchanged reference evidence, marked project/reference identity,
+batch/inverse undo/redo, deletion/load/restore invalidation, inactive prefix replay
+and wrong user, disjoint unequal replacement versus interior insertion/deletion.
+tests/working-target-app-handlers.test.js FOUR actual production handler-body
+cases: capture/accept/return mapped range+duplicate ACK; analysis-frame+own caret;
+explicit invalid reset/history/account guard; disjoint range reset/no write.
+Existing tests/annotation-inspection-browse-handler.test.js preserves both prior
+assertions; its actual preview handler compiler now receives real new capture
+helper dependency. No other existing acceptance assertion changed.
+e2e/v4-working-target-return.spec.js TWO layout cases: actual ready/layout,
+exact numeric project selection, reference B search/browse, separate guest editor
+joins owner's invitation and inserts at A0, A return shows first6/last7; canonical
+working DNA/source identity and original chosen bases checked. Synthetic browser
+region/chromosome metadata adapters avoid external genomes for this fixture.
+Node delta ELEVEN; browser delta TWO. All unexecuted by this agent.
+
+Exact owned files for root review:
+shared/working-target.js
+src/App.jsx — import/cache capture+accept+restore/focusAnalysisResult only
+tests/working-target.test.js
+tests/working-target-app-handlers.test.js
+tests/annotation-inspection-browse-handler.test.js (dependency migration only)
+e2e/v4-working-target-return.spec.js
+this checkpoint. Concurrent modal-session/refactor hunks are not owned here.
+
+Root final review includes complete shared helper/App diff, real-model tests,
+actual handler fixtures, old inspector dependency migration and corrected native
+source. Root actual small model probe origin100/capture2..10/replacement4..6->TTT
+returned unavailable/disjoint with no editable range, preserving canonical
+surviving anchor pieces. This is not browser proof.
+Actual combined command node --test tests/working-target.test.js
+tests/working-target-app-handlers.test.js
+tests/annotation-inspection-browse-handler.test.js
+tests/annotation-inspection-frame-handler.test.js tests/modal-session.test.js
+tests/modal-session-mounted.test.js tests/rename-modal-session-handler.test.js
+tests/coordinate-model.test.js tests/model.test.js
+TERMINAL0:45PASS,zero fail/skip/cancel,197.3998ms. Native fixture search adapter
+correction changed no production/helper/Node assertions. No native rerun yet.
+
+Precommit fixture correction from root source review (not a runtime failure):
+Production intentionally bypasses custom/chromosomes endpoint, so the first
+native fixture's custom metadata route was dormant and could not supply local
+coordinate previews. Removed that route; retained server-required custom identity
+for simulated DNA. Native fixture now intercepts ACTUAL browser endpoint
+/api/genome/custom/search?q=... and returns explicitly labeled SIMULATED synthetic
+coordinate suggestions, not falsely declared hg38/reference DNA. Ordinary user
+search submit/option click still runs the production navigate path. The fixture
+asserts SIMULATED suggestion text and records/asserts actual search adapter calls
+for both B and A. Region response is also explicitly synthetic/intercepted; no
+external provider dependency. Guest peer/server edit and first6/last7/DNA checks
+remain unchanged. No JS navigation bypass or relaxed acceptance assertion.
+No execution by implementation agent; updated fixture source frozen for root.

@@ -1,0 +1,53 @@
+Delayed rename modal completion repair — SOURCE ONLY
+No runtime/tests/build/browser or commit run by this agent. Root review pending.
+
+shared/modal-session.js stores only opaque lifetime token and owner key, never
+a second modal value. src/use-modal-session.js owns the sole React modal state.
+Its canonical setModal forwards string/functional updates directly to React and
+invalidates token synchronously before scheduling the state update, including
+same-name reopen. Existing caller/API shapes are unchanged. Hook observes owner
+on render and invalidates on unmount. App accept's workspace-change branch and
+both setUser paths synchronously invalidate owner before state commit, covering
+the intent/commit window. Those owner calls must survive adjacent working-target
+repair hunks owned by the independent bug agent.
+
+Only Rename workspace Save completion is guarded: capture before awaiting the
+existing rename action, close only when that exact token is still current.
+Acknowledged rename and refreshList behavior are unchanged. Different dialog,
+closed/reopened rename, workspace/account change and unmount cannot reuse old
+session. No string-only modal comparison or delayed-effect token invalidation.
+
+Authored checks, NOT executed:
+tests/modal-session.test.js:2 pure token/owner cases.
+tests/modal-session-mounted.test.js:1 actual hook case, functional setter and
+stable canonical setter, synchronous invalidation, owner transition and unmount.
+tests/rename-modal-session-handler.test.js:6 actual App handler/wiring cases,
+accepted current close and4 delayed stale-session scenarios, synchronous owner
+callsite checks. These do not establish native focus or network acceptance.
+Existing e2e/v4-modal-focus.spec.js remains2layout cases with all original
+assertions, now also holding real server rename responses and checking that
+intervening Project annotations and reopened Rename sessions remain open after
+original acknowledgment. Two real rename events, unchanged DNA and completed
+save state are asserted; no fake workspace response or timeout changes.
+
+Separate scope explicitly NOT repaired: asynchronous newDocument/import/auth/
+restore completion modal closing; same-session input changed after Save; stale
+errors/recovery notifications. They need separate owner/intent review rather
+than claiming this bounded rename completion guard fixes every async modal.
+Original spec/performance/scientific/human-validation gates unchanged.
+
+Root read complete helper/hook, actual App modal/owner/Save diffs, all new tests
+and strengthened native source. Actual node --test tests/modal-session.test.js
+tests/modal-session-mounted.test.js tests/rename-modal-session-handler.test.js
+tests/modal-focus-owner.test.js tests/modal-focus-mounted.test.js
+tests/genomic-keyboard-ownership.test.js completed TERMINAL0:24PASS,zero
+fail/skip/cancel,184.1569ms. This is focused uncommitted integrated working-tree
+verification only. App also contains separately owned working-target changes,
+so full App will be reviewed/staged together after that repair freezes; no
+zero-context selective function-boundary index patching. Native guard unexecuted.
+
+Root subsequently reviewed final coordinated App with working-target repair and
+reran combined selection/session/inspector/coordinate/model suite:45PASS,
+197.3998ms,zero fail/skip/cancel. Both repairs are staged as the COMPLETE reviewed
+App together; canonical setter and synchronous owner invalidation remain intact.
+Native two-layout delayed-response assertions remain unexecuted.

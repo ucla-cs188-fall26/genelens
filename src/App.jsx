@@ -10,6 +10,7 @@ import React, {
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
+import {useModalSession} from './use-modal-session.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
@@ -103,6 +104,7 @@ import './tutorial.css';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
+import {captureWorkingTarget,advanceWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
 import AnnotationInspection from './AnnotationInspection.jsx';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
@@ -193,7 +195,7 @@ export default function App() {
     [hover, setHover] = useState(null),
     [peers, setPeers] = useState([]),
     [online, setOnline] = useState(false),
-    [modal, setModal] = useState(null),
+    [modal, setModal, captureModalSession, isCurrentModalSession, invalidateModalOwner] = useModalSession(user?.id,work?.id),
     [range, rawSetRange] = useState({ start: 0, end: 1 }),
     [editSequence, rawSetEditSequence] = useState(""),
     [annotation, setAnnotation] = useState(""),
@@ -481,6 +483,8 @@ export default function App() {
       w.id !== workRef.current.id ||
       w.revision >= workRef.current.revision
     ) {
+      const cachedTarget=workingTargets.current.get(w.id);
+      if(cachedTarget)workingTargets.current.set(w.id,advanceWorkingTarget(cachedTarget,sameWorkspace?workRef.current:null,w));
       if (sameWorkspace && user && w.revision > workRef.current.revision) {
         const previous = workRef.current;
         const changes = w.events.slice(previous.revision);
@@ -504,6 +508,7 @@ export default function App() {
         }
       } catch (error) { fail(error.message); }
       if (!workRef.current || w.id !== workRef.current.id) {
+        invalidateModalOwner(user?.id,w.id);
         loadGeneration.current++;
         navigationPreviewRef.current = null;
         setNavigationPreview(null);
@@ -686,7 +691,7 @@ export default function App() {
     return promise;
   }
   function previewNavigation(generation, payload, type='load', preserveSelection=false) {
-    if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,{selected,range});
+    if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range));
     const preview = { generation, workspaceId: workRef.current.id,
       state: applyAction(workRef.current.state, { type, payload }) };
     navigationPreviewRef.current = preview;
@@ -707,12 +712,23 @@ export default function App() {
     const destination=localState||workRef.current.state;
     if(!failed)setLocalBrowse({workspaceId:workRef.current.id,location:destination.browseLocation||null});
     const priorTarget=workingTargets.current.get(workRef.current.id);
-    if(!preserveSelection&&priorTarget&&!browsingState(destination).browsingReference){setRange(priorTarget.range);setSelected(priorTarget.selected);}
+    if(!preserveSelection&&priorTarget&&!browsingState(destination).browsingReference)restoreWorkingTarget();
     if (failed || !viewDirty.current) {
       viewRef.current = destination.view;
       setView(destination.view);
     } else action("view", viewRef.current).catch(() => {});
     setBusy("");
+  }
+  function restoreWorkingTarget(){
+    const current=workRef.current;
+    // Deferred navigation may still hold a live-era closure after the user
+    // enters replay or changes account. Existing committed owner context wins.
+    if(!current||committedDraftAcceptance.current?.historyIndex!==null||statusIdentity.current?.workspaceId!==current.id)return;
+    const resolved=resolveWorkingTarget(workingTargets.current.get(current.id),current,statusIdentity.current?.userId);
+    if(resolved.status==='absent')return;
+    workingTargets.current.set(current.id,resolved);
+    if(resolved.status!=='available'){setRange({start:0,end:0});setSelected(null);setLensOpen(false);setNotice(resolved.reason);return;}
+    setRange(resolved.range);setSelected(resolved.selected);
   }
   async function loadRegion(genome, chrom, start, end, span = end - start) {
     // Opening an editable reference is deliberate, but must not replace another construct.
@@ -778,6 +794,7 @@ export default function App() {
         setOrganisms(os);
         const me = u || (await api("/auth/guest", {})).user;
         if (dead) return;
+        invalidateModalOwner(me.id,workRef.current?.id);
         setUser({...me,newSession:!u});
         let ws = await api("/workspaces"),
           w;
@@ -1326,7 +1343,7 @@ export default function App() {
         ++loadGeneration.current;clearTimeout(viewTimer.current);gestureSamples.current=[];
         navigationPreviewRef.current=null;setNavigationPreview(null);
         setLocalBrowse({workspaceId:work.id,location:null});
-        const priorTarget=workingTargets.current.get(work.id);if(priorTarget){setRange(priorTarget.range);setSelected(priorTarget.selected);}
+        restoreWorkingTarget();
         const next={...work.state.view,...plan.view,panel:'explore'};viewRef.current=next;viewDirty.current=true;setView(next);
         action('view',next).catch(error=>fail(error.message));
         setPanel('explore');setMenuOpen(false);setContextMenu(null);return;
@@ -1407,6 +1424,7 @@ export default function App() {
     e.preventDefault();
     try {
       const r = await api("/auth/" + authMode, auth);
+      invalidateModalOwner(r.user.id,workRef.current?.id);
       setUser(r.user);
       setModal(null);
       setAuth({ name: "", email: "", password: "" });
@@ -2620,8 +2638,9 @@ export default function App() {
           <button
             className="primary"
             onClick={async () => {
+              const session=captureModalSession();
               await action("rename", { name: newName });
-              setModal(null);
+              if(isCurrentModalSession(session))setModal(null);
               refreshList();
             }}
           >

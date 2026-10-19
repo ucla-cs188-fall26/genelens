@@ -4,11 +4,13 @@ import {readFile} from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {browsingState} from '../shared/browsing.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
+import {captureWorkingTarget} from '../shared/working-target.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const extract=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
 const bodies=extract('  function previewNavigation(','  async function loadRegion(')+extract('  async function browseInspectedReference(){','  function openLens(')+extract('  async function navigate(','  async function organismChange(');
 const names=['historyIndex','annotationInspection','state','work','workRef','user','selected','range','workingTargets','setMatches','setSearch','loadGeneration','navigationPreviewRef','setNavigationPreview','viewRef','setView','setStream','setSelected','setHover','setLensOpen','setRange','viewDirty','setLocalBrowse','setBusy','viewTimer','gestureSamples','action','applyAction','browsingState','fail'];
-const make=new Function(...names,bodies+';return browseInspectedReference;');
+const compile=new Function('captureWorkingTarget',...names,bodies+';return browseInspectedReference;');
+const make=(...args)=>compile(captureWorkingTarget,...args);
 test('actual inspector browse/navigation handlers preserve newer ordinary selection or dismissal while awaiting durable browse',async()=>{
  for(const replacement of [{id:'ordinary',kind:'Gene'},null]){
   const state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'construct',start:100,sequence:'ACGT',source:'SIMULATED'}}),work={id:'work',owner:'u',state,events:[],revision:0};

@@ -26,5 +26,24 @@ for(const layout of ['studio','immersive'])test(`${layout}: shared modals own fo
  await palette();await page.getByRole('button',{name:'Personalized tutorial',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>!!document.activeElement?.closest('.tutorial-window'))).toBe(true);
  await page.getByRole('button',{name:'Close tutorial window',exact:true}).click();
+ // Hold real rename responses, not synthetic workspace state. The original
+ // acknowledgement must not close a different or newly reopened modal session.
+ const releases=[],renameRequests=[],pattern=`**/api/workspaces/${work.id}/events`;
+ await page.route(pattern,async route=>{
+  const body=route.request().method()==='POST'?route.request().postDataJSON():null;
+  if(body?.type!=='rename'){await route.continue();return;}
+  renameRequests.push(body);const response=await route.fetch();await new Promise(resolve=>releases.push(resolve));await route.fulfill({response});
+ });
+ const rename=page.getByRole('dialog',{name:'Rename workspace',exact:true});
+ try{
+  await page.getByTitle('Rename workspace',{exact:true}).click();await rename.getByLabel('Workspace name',{exact:true}).fill('First delayed rename');await rename.getByRole('button',{name:'Save name',exact:true}).click();await expect.poll(()=>releases.length).toBe(1);
+  await rename.getByRole('button',{name:'Close dialog',exact:true}).click();await palette();await page.getByRole('button',{name:'Manage annotations',exact:true}).click();
+  releases[0]();await expect(page.locator('.save-state')).toContainText('all changes saved');await expect(dialog).toBeVisible();await expect(close).toBeFocused();await close.click();
+  await page.getByTitle('Rename workspace',{exact:true}).click();await rename.getByLabel('Workspace name',{exact:true}).fill('Second delayed rename');await rename.getByRole('button',{name:'Save name',exact:true}).click();await expect.poll(()=>releases.length).toBe(2);
+  await rename.getByRole('button',{name:'Close dialog',exact:true}).click();await page.getByTitle('Rename workspace',{exact:true}).click();
+  const reopenedName=await rename.getByLabel('Workspace name',{exact:true}).inputValue();releases[1]();await expect(page.locator('.save-state')).toContainText('all changes saved');
+  await expect(rename).toBeVisible();await expect(rename.getByLabel('Workspace name',{exact:true})).toHaveValue(reopenedName);await rename.getByRole('button',{name:'Close dialog',exact:true}).click();expect(renameRequests).toHaveLength(2);
+  const current=await(await page.request.get(`/api/workspaces/${work.id}`)).json();expect(current.events.filter(event=>event.type==='rename')).toHaveLength(2);
+ }finally{for(const release of releases)release();await page.unroute(pattern);}
  expect((await(await page.request.get(`/api/workspaces/${work.id}`)).json()).state.sequence).toBe(dna);
 });
