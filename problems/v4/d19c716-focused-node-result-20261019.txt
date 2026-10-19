@@ -1,0 +1,21 @@
+Focused current source d19c716, original run TERMINAL1;64PASS/1FAIL.
+Duration3499.409ms,65tests/0cancelled/skipped/todo; ten complete test files.
+Reporter artifact D:/BioLens-Verification-Archive/node/d19c716-focused1/node.spec.txt
+SHA256196FBFFE954A0B6897B0D1A074671F2D9053291E1B1131588FAC1DAE05683863.
+Command node --test --test-reporter=spec --test-reporter-destination=<above>
+tests/workspace-committed-read.test.js tests/workspace-ack-prefix.test.js
+tests/workspace-ack-history-prefix.test.js tests/conflict-resolution-durability.test.js
+tests/auth-transaction-persistence.test.js tests/workspace-persistence.test.js
+tests/workspace-session-lifecycle.test.js tests/reference-highlight-handoff.test.js
+tests/inline-annotation-ownership-mounted.test.js tests/transition-selection-helper.test.js
+
+One failure:descriptor generation changing across a read await, reader test13
+line95. Actual Windows EPERM(-4048) atomic rename tmp->shard while held read owns
+open destination FileHandle. Canonical atomicWrite line67/drain109. This exposes
+platform writer/reader coordination risk, not a passing fake-inode race. Original
+failure retained, no test omission or platform skip approved. Production correction
+requires reviewed design and actual regression execution before route integration.
+Other13new reader tests pass. Auth staged persistence/conflict actual restart,
+ACK-prefix/history/socket, inline draft and reference handoff/helper cases passed
+their focused Node scope. These are not native/resource/full-suite acceptance.
+Full current Node run is separate; full1452baseline remains older e5e2fb3 only.

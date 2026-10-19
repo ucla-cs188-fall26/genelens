@@ -90,7 +90,7 @@ test('pending field edit keeps claim blocked but excludes old bulk success from 
 });
 
 test('explicit new modal allows independent claim and old finally cannot unlock it',async()=>{
- const f=fixture();let releaseOld,releaseNew;const oldGate=new Promise(resolve=>{releaseOld=resolve;}),newGate=new Promise(resolve=>{releaseNew=resolve;});let issued=0;f.env.gate=url=>{if(url==='/workspaces'){const index=++issued;if(index===1)return oldGate;if(index===2)return newGate;}};
+ const f=fixture();let releaseOld,releaseNew;const oldGate=new Promise(resolve=>{releaseOld=resolve;}),newGate=new Promise(resolve=>{releaseNew=resolve;});let issued=0;f.env.gate=(url,payload)=>{if(url==='/workspaces'&&payload){const index=++issued;if(index===1)return oldGate;if(index===2)return newGate;}};
  const old=f.handlers.newDocument();await tick();f.env.setModal(null);f.env.setModal('new');f.env.newSequencePreview={records:[{id:'later',sequence:'GGGG'}],fasta:false};const later=f.handlers.newDocument();await tick();const claim=f.env.documentSubmissionRef.current;assert.equal(issued,2);releaseOld();await old;assert.equal(f.env.documentSubmissionRef.current,claim);assert.equal(issued,3);await f.handlers.newDocument();assert.equal(issued,3);releaseNew();await later;assert.equal(f.env.documentSubmissionRef.current,null);assert.equal(f.env.workRef.current.state.sequence,'GGGG');assert.equal([...f.db.values()].filter(w=>w.id.startsWith('created-')).length,3);
 });
 

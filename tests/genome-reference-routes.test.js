@@ -53,7 +53,9 @@ test('bootstrap invokes reference registration once at original route position',
   const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8');
   const call='installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData});';
   const position=source.indexOf(call);assert.ok(position>=0);assert.equal(source.indexOf(call,position+1),-1);
-  const preceding=source.lastIndexOf('checkpointDirectory(w.id, model.id)',position),following=source.indexOf('installDesignToolRoutes(app,',position);
+  const preceding=source.lastIndexOf('installModelRoutes(app,',position),following=source.indexOf('installDesignToolRoutes(app,',position);
   assert.ok(preceding>=0&&following>position);
+  assert.match(source.slice(preceding,position),/checkpointDirectory/);
+  assert.match(await readFile(new URL('../server/model-routes.js',import.meta.url),'utf8'),/checkpointDirectory\(w.id, model.id\)/);
   assert.doesNotMatch(source,/app\.get\("\/api\/genome\/:genome\//);
 });

@@ -1,0 +1,22 @@
+Nine root-owned fullNode fixture/source migrations; SOURCE ONLY / UNRUN.
+Independent UI reviewer read all diffs; scientific/role/ownership payload checks,
+workloads and timing thresholds retained. No production edits in these nine files.
+
+Creator claim counter now counts create POST payloads, not completed bulk GET lists;
+same duplicate/independent-modal/three-record assertions retained. Genome order
+assertion follows actual model installer and separately verifies checkpoint route
+owner/dependency, preserving original position/uniqueness. Structure viewer check
+reads actual extracted route and bootstrap dependency, retaining real authorization
+function role/404/403 checks. Mutation bootstrap import now names canonical indexer.
+Optimization run/restore fixtures bind added input-intent callback and assert once;
+same executed inputs, source links, recovered manifests and placement checks remain.
+Viewport forbidden-owner matcher uses token boundaries (useReferenceViewport is
+not useRef); positive checks confirm all truly forbidden tokens still rejected.
+Scientific error markup assertion reads App, not factory containing handler body;
+actual error/actor/workspace/modal tests unchanged. Editor harness now executes
+actual App changeAnnotation/setColor callbacks with canonical input-generation ref;
+original field/export/remove assertions plus generation count2 remain.
+
+Three additional presentation fixture corrections are documented separately in
+presentation-fixture-failure-source-triage-20261019.txt. These source reviews do
+not replace failed original d19c716 results or subsequent full execution.

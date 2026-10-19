@@ -1,0 +1,36 @@
+Original immutable e5e2fb3 full census: TERMINAL FAILURE, integrity PASS.
+
+Original orchestrator39009 terminated exit1 after all26 partitions, no retries.
+Final receipt remainingOwned0/remainingPortListeners0; environment restored.
+Reports:333PASS/239FAIL/0skipped/0flaky across572 cases140files. Partition26
+9PASS/1FAIL, report SHA B634AF563CCAACBFB8A916BCF3D666251AB95F65F2842F823E1A3C75AC6D878E,
+start2026-10-19T12:59:02.198Z duration89855.629ms. Its failure was missing
+Account saved toast after actual successful verified registration, not boot.
+Read-only independent review confirmed /auth/register200 then /auth/me200 same
+registered identity in retained trace. Feedback repair pending; native assertion
+retained. Partition25 two failures are selection-toggle fixture defect as separately
+documented; partition17 one is guest identity-reconciliation fixture. All235 other
+retained failure contexts have exact malformed-session boot message. Intended
+downstream assertions in those235 cases were not reached.
+
+Independent terminal audit71799 terminated exit1 using prospective pinned snapshot
+auditor SHA6646C2530C8D7275BE0ED7FF40C0EBA59934A86F4A6AC4BF9FE09B1550EA638F.
+No diagnostic override/cap increase. Full stdout retained:
+D:/BioLens-Verification-Archive/audits/full-D8TruVUA-e5e2fb3-terminal-v1/audit.json
+SHA256 C0842863CAE3B184FF3A5AD9FFFA4EEF15E0630204175F8946049B2DF59F0579
+stderr.txt0bytes. Original capture full-D8TruVUA-e5e2fb3-v1 unchanged.
+Runtimee5e2fb373002d4e82514a6d5feb4ca8fe1f4a66d;
+planSHAa957e1d561f7001b39091b9758ee02cba3df2ebe67557e1f17a0eb75981a6d36.
+
+Audit integrity PASS:1805source+17dist pins/zero violations; full discovery/grouping
+PASS,26launched,572exact case+attempt identities,572unique traces/all ZIP CRCsPASS.
+Recorded perpartition/finalcleanupPASS. Functional false; launcherPassed false
+because original failing tests/helper exit statuses retained. No reportErrors.
+36030filesystem+ZIPentries,34358ZIPmembers,2225465713expanded bytes,
+5499463209accounted-read bytes, all within fixed prospectivecaps. Periodic ancestry
+receipts do not prove absence of every short-lived orphan; audit killed nothing.
+
+This is trustworthy FAILED functional evidence, not a green full-suite result.
+Newer source/refactor/semantic repairs need current Node/build/fresh immutable
+browser proof; no scientific/hardware/native/human acceptance inferred. Original
+runtime lane now free; current focused/fullNode verification follows separately.

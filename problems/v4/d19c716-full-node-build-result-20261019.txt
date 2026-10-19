@@ -1,0 +1,32 @@
+Current source d19c716 original full Node run12095 TERMINAL1.
+Command node --test --test-reporter=spec --test-reporter-destination=<below> tests/*.test.js
+D:/BioLens-Verification-Archive/node/d19c716-full1/node.spec.txt
+SHA25696DDEA0BBEDDC0C4B0C9EA679E7249AD8F40B7E529122D9528DA139FBEBAC2E6
+1752tests/1736PASS/16FAIL/0cancelled/skipped/todo,31492.2718ms.
+All failures retained, not omitted/retried in this original command.
+
+Failed source files/cases:
+auth-routes-boundary:1 login canonical ID fixture;
+document-creation-owner-handlers:1 create counter includes GET refresh;
+genome-reference-routes:1 moved model-route order assertion;
+optimization-invocation-recovery:1 missing onInputIntent harness binding;
+optimization-source:1 missing onInputIntent harness binding;
+reference-viewport-hook:1 useRef substring falsely matches useReferenceViewport;
+scientific-error-owner-handlers:1 App markup asserted in extracted factory;
+structure-inspection-callback:1 moved route source asserted in bootstrap;
+workspace-committed-read:1 real Windows open-read atomic replacement EPERM;
+workspace-history-editor-boundaries:1 missing canonical changeAnnotation binding;
+workspace-mutation-routes:1 exact import assertion predates added canonical indexer;
+workspace-navigation-lifecycles:3 fake setters return number as effect cleanup;
+workspace-science-factory:1 executed motif input omits required original DNA;
+workspace-sequence-surfaces:1 adapter stringifies absent React keys as null key.
+Source corrections require separate actual verification; no green result inferred.
+The Windows failure is an actual platform coordination risk, not fixture-only.
+
+Same frozen code production build63978 TERMINAL0:2467modules,9.92s.
+index-i7NEDASt.js SHA9FAB5E8FD4D6B229D300C2733F4F91F6A1D76FCCBDA7C0C0EEF3547166A6EA05
+GenomeScene-DR2nMNPT.js SHA426EC06B0E861200541D6E4F6AA6738451B0E54A644458B5A840CF3E3FB3C39B
+import-worker-CXdI3Ih_.js SHABAAF18C0EED7327D2518E7F0DDE7EC48EE2801661F761AFDB30810FB7EA1A41A
+Build resolves browser/worker imports; it does not certify server/behavior/native
+or later auth notice/Windows fixes. Latest fully PASSING fullNode remains older
+e5e2fb3/1452; this newer full attempt is failed and must stay labeled accordingly.

@@ -1,0 +1,28 @@
+Presentation fixture failure triage — SOURCE FIXES ONLY, 2026-10-19
+Original full Node d19c716-full1 evidence retained: 1736 PASS / 16 FAIL, root run.
+Only root-authorized bounded node.spec.txt failure excerpts were read. No tests,
+build, browser, process jobs or commits performed by this reviewer.
+
+Assigned fixes (three test files only; production unchanged)
+1. workspace-navigation-lifecycles playback3 TypeError o is not a function:
+   production reset effect returns setReplayView(null), whose real React setter
+   returns undefined. Fake calls.push spy instead returned a positive number,
+   interpreted as an invalid effect cleanup. Setter spies now record inside void
+   block bodies, including rerender replacement callbacks. All timer/interpolation/
+   dependency/cleanup assertions unchanged. No production effect rewritten for fake.
+2. workspace-sequence-surfaces mounted identity failure:
+   adapter passed key:node.key even when null. React.createElement converts an
+   explicit null key to string 'null', giving originally unkeyed sibling Host
+   proxies duplicate keys. Adapter now omits key when original key is null and
+   retains actual nonnull editor keys. Original hierarchy/null children and all
+   strict editor identity/mount/unmount/context assertions retained. This is a
+   source-established adapter defect, not proof native editor never remounts.
+3. workspace-science-factory original snapshot failure:
+   createAnalysisRun input contained only pattern; immutable snapshot requires
+   run.inputs.sequence === retained source.sequence, and motif adapter validates
+   that executed input. Fixture now supplies actual f.input.state.sequence to
+   canonical run constructor; no validation/assertion weakened or helper mocked.
+   Existing completed result hit CC at offsets2..4 matches AACCGGTT source.
+
+All source fixes UNRUN. Root must execute assigned files and complete current
+full Node/build/native gates. Original failures remain failures until actual rerun.

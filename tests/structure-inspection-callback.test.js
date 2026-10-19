@@ -13,7 +13,7 @@ test('actual inspection callback captures A before await and stores original que
 });
 test('actual correspondence route uses workspace authorization which rejects invited viewer POST',async()=>{
  const server=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),body=server.slice(server.indexOf('function workspace(req) {'),server.indexOf('async function issueSession'));
- assert.match(server,/app\.post\('\/api\/workspaces\/:id\/structure-correspondences',authorize,limited,async\(req,res\)=>\{const w=workspace\(req\)/);
+ const routes=await readFile(new URL('../server/structure-routes.js',import.meta.url),'utf8');assert.match(routes,/app\.post\('\/api\/workspaces\/:id\/structure-correspondences',authorize,limited,async\(req,res\)=>\{const w=workspace\(req\)/);assert.match(server,/installStructureRoutes\(app,\{authorize,limited,workspace,/);
  const work={id:'owned',owner:'owner',members:['owner','viewer'],roles:{viewer:'viewer'}},workspace=Function('db',body+';return workspace;')({workspaces:{owned:work}}),req={params:{id:'owned'},auth:{userId:'viewer'},path:'/api/workspaces/owned/structure-correspondences',method:'POST'};
  assert.throws(()=>workspace(req),error=>error.status===403);assert.equal(workspace({...req,method:'GET'}),work);assert.equal(workspace({...req,auth:{userId:'owner'}}),work);assert.throws(()=>workspace({...req,auth:{userId:'stranger'}}),error=>error.status===404);
 });

@@ -7,9 +7,9 @@ function body(source,start,end){const first=source.indexOf(start),last=source.in
 function boundary(){const session=createModalSession(modalOwnerKey('u','A')),errors=[],env={user:{id:'u'},work:{id:'A'},statusIdentity:{current:{userId:'u'}},workRef:{current:{id:'A'}},isCurrentModalSession:token=>session.isCurrent(token),fail:message=>errors.push(message)};
  const onError=Function('env',`with(env){${body(app,'  function scientificToolError(','  async function focusAnalysisResult(')};return scientificToolError;}`)(env);return {env,session,errors,onError};}
 
-test('actual scientific error callback preserves current errors and excludes stale actor/workspace/optional presentation token',()=>{
+test('actual scientific error callback preserves current errors and excludes stale actor/workspace/optional presentation token',async()=>{
  const f=boundary(),token=f.session.capture();f.onError('current',token);f.onError('current unscoped');f.session.intent();f.onError('obsolete source',token);f.env.workRef.current={id:'B'};f.onError('old A');f.env.workRef.current={id:'A'};f.env.statusIdentity.current={userId:null};f.onError('auth gate');f.env.statusIdentity.current={userId:'v'};f.onError('other actor');assert.deepEqual(f.errors,['current','current unscoped']);
- assert.match(app,/onError=\{scientificToolError\} onCreateSequence=/);
+ const composition=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');assert.match(composition,/onError=\{scientificToolError\} onCreateSequence=/);
 });
 
 test('actual deferred research/optimization run catches preserve current failure but cannot surface under newer owner/input/tool',async()=>{
