@@ -1,0 +1,19 @@
+Root GO: one metadata-only endpoint resolution, not genotype/scientific authority
+
+Root fully read resolver and fake test source and reviewed fixed endpoint/control,
+exclusive output, no redirect/proxy/auth/media/pagination, shared1MiB semantic
+header+body cap and exact-owned-child30s supervisor. Original full browser census
+has terminated; no overlapping browser runtime. Pure fake suite root execution
+terminal0:14testsPASS,0.008s. These tests do not prove network or OS timing.
+
+Approved one invocation:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/resolve-public-object-metadata.py --metadata-only
+
+Resolver rawSHA256 A049DE8ED6484E029B5F175FFC53F28F1AAF5A8C050F11CCA8B3F5C1F322EBD7
+Tests rawSHA256195F663D7B23F97D5A11DE437612445C0F4F2E8BB14C9924A6F208EE5C051C09
+Fresh fixed D:/BioLens-Verification-Archive/gnomad-object-metadata-v1 absent at
+preflight. At most two fixed public metadata-JSON requests, listing max100, no
+pagination. Preserve terminal failure/incomplete output; no retry/overwrite.
+Generation/size information does not authorize media access or establish donor
+aliases, biological independence, permissions, usable marker matrix or new seal.
+No TRAIN/CAL/TEST computation approved. No actual outcome claimed by this GO.

@@ -14,8 +14,11 @@ bootstrap position. Existing reference-route wiring test follows the new next
 registrar without dropping its preceding model-artifact/order checks. No API or
 scientific changes, queue/lifecycle movement or error-boundary replacement.
 
-No tests/build/HTTP executed: original full census still owns runtime and cannot
-certify this source. Required matching-source boundary/full Node checks and real
+Initial checkpoint had no tests/build/HTTP executed. After original full census
+terminated, root ran node --test tests/genome-reference-routes.test.js
+tests/design-tool-routes.test.js: terminal0,11PASS0FAIL/skip/cancel,93.3919ms.
+This covers pure handler/registration boundaries, not real HTTP or full bootstrap.
+Required matching-source full Node checks and real
 HTTP design-tool authorization/policy regression coverage remain open. This is
 only one Stage6 slice; workspace/session/job/model/structure domains still need
 their separate extraction and verification. Full refactor/v4 not complete.

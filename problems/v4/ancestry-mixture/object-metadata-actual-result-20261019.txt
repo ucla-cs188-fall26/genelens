@@ -1,0 +1,36 @@
+Actual bounded metadata acquisition - endpoint existence resolved, not genotypes
+
+Root approved invocation completed terminal0 in0.983s. Exact output leaf:
+D:/BioLens-Verification-Archive/gnomad-object-metadata-v1
+completed.json statuscomplete, scientificAcceptancefalse. No retries, media,
+indexes, headerblocks, genotypes or automatic pagination requested. Both fixed
+public JSON API requests returned200. Actual response bodies1153+114924=116077
+bytes. Recorded parsed headers/manifest are separate retained evidence.
+
+Root rehashed response0:
+E92A95ACEAD0234C4F231BB253D89F0CE2A943BA967105AE56F4EE7D814B35C2
+response1:
+C75767BC109AE2781A49DA9946521FBCF129FC861182327AAEE8B4D4CBF316FA
+manifest:
+506803163A9EEED60E095A1B3457F0667AA687E1F835724EB5F167B455300928
+Raw response hashes match manifest capture SHA fields. Control object metadata
+matches known successful name:gnomad.genomes.v3.1.2.hgdp_1kg_subset_sample_meta.tsv.bgz,
+size3409856, generation1635563729238236, in release/3.1.2/vcf/genomes/.
+
+Complete first page:97objects, no nextPageToken, no pagination followed. Actual
+hgdp_tgp chromosome VCF objects24 with24 matching TBI names, no missing index;
+22autosomal pairs plusX/Y. This resolves previously unknown exact public object
+existence and independent generation/size inventory, not index contents/readability
+or transport Range compliance. Examples:
+chr1 VCF280193031160bytes generation1635563729554581
+chr22 VCF59465212964bytes generation1635563729614310
+These are large genotype-containing VCFs, not the separate sites-only objects
+also in this listing. Do not confuse metadata existence with a usable panel.
+
+Next separate authority/design must prove stored-representation generation-pinned
+exact206 Range/Content-Range/byte-count rejection before any bounded index/header
+media intake. Complete marker/build/strand/genotype/QC, donor aliases across sources,
+permission review, full KING closure and independently valid new split seal remain
+required. Current modern-Native fixed seal remains rejected; no fit/CAL/TEST or
+ancestry percentage certification. The resolver's fourteen fake safety tests pass,
+but do not prove physical timing limits on every OS or any scientific outcome.
