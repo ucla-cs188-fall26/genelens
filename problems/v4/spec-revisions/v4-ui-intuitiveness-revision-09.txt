@@ -1,0 +1,59 @@
+BioLens v4 UI intuitiveness addendum, revision 09
+Date: 2026-10-19
+Scope: rejected search navigation must not mutate replay inspection or live targets.
+Status: source-confirmed control-flow finding; native reproduction pending.
+
+All original v4 requirements and scientific, performance, accessibility and
+real human usability gates remain unchanged. No production/e2e edits, runtime
+jobs or commits were made for this review. This is not browser certification.
+
+UI13: search navigation performs live presentation/target changes before the
+historical-write guard rejects the operation.
+
+Evidence in current src/App.jsx and src/GenomeSearch.jsx:
+- App1604-1613 always renders GenomeSearch without a replay-disabled contract.
+  Suggestion click calls onNavigate(m); searchGenome1315 also calls navigate
+  for the keyboard-selected suggestion. Search suggestions can be populated
+  during replay by the ordinary search effect361-373.
+- navigate1360 onwards has no initial replay check. Before awaiting action it
+  clears matches/search, cancels queued view saves, clears gesture samples,
+  increments loadGeneration, and invokes previewNavigation.
+- previewNavigation692-706 captures selected/range against LIVE workRef.current
+  into workingTargets when the displayed historical state is not reference
+  browsing. It also installs a live preview/view, clears stream and selected,
+  clears hover and closes the selection lens.
+- Only afterward action557-561 rejects browse because historyIndex is non-null.
+  finishNavigation clears preview and assigns the live document view. Its
+  restoreWorkingTarget path cannot recover replay inspection: that helper
+  explicitly returns while committed historyIndex is non-null (726).
+
+Reachable source scenario: inspect a historical feature with a nonempty
+historical base selection, then search and activate an ordinary gene/location
+suggestion. The rejected browse clears the historical inspector selection.
+If historical selection offsets also fit the current live sequence, the cache
+can record those historical offsets as a current-live anchor; rejection does
+not restore the prior live cache. This remains possible without any successful
+server mutation. The historical shownView itself still uses replayView or the
+historical state's view; do not misreport the temporary live viewRef assignment
+as proven historical viewport movement or persisted DNA alteration.
+
+Required contract:
+1. A replay-incompatible navigation intent must be rejected before changes to
+   canonical live view refs, pending view saves, navigation generation/preview,
+   working-target cache, selected inspector record, range, stream or lens.
+2. Search may remain available for discovery if desired, but unavailable
+   navigation must explain Return to live and preserve the inspected history.
+   Do not silently leave replay, create a live target from historical offsets,
+   or weaken the action layer's existing historical-write guard.
+3. Any permitted replay-only framing must use the historical document and its
+   replay view, not the live navigation/working-target path.
+
+Focused regression acceptance (not executed): invoke actual App navigation
+from both suggestion click and keyboard activation with history active and
+distinct live/historical selections. Assert no browse event dispatch, unchanged
+historical inspector/range/lens, unchanged live working-target/cache/view-save
+ownership and generation, and an explicit explanation. Cover historical
+reference and project/custom contexts. Native checks should verify connected
+inspection and search focus in both layouts, then Return to live still restores
+the original valid live target. Existing live search/navigation must continue
+to work. These tests supplement, not replace, all original acceptance gates.

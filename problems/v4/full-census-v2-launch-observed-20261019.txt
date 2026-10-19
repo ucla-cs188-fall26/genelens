@@ -1,0 +1,19 @@
+Actual browser launch observed, not terminal acceptance
+
+Original Prepared orchestrator86707 emitted:
+LAUNCH original full=554/135 partitions=25 runtime=4584d2463ba2effd94c178b779325fae61e76177
+PARTITION 1 LAUNCHED pid=35020 cases=22 files=5
+
+The final root-source/plan/source/dist/manifests/settings recheck barrier passed
+before this output. Root released production/e2e source freeze only after seeing
+actual LAUNCH. The immutable frozen snapshot remains the runtime being tested;
+subsequent bug fixes/refactor are outside this census's certification scope.
+Original session86707 remains the authoritative ongoing handle. Poll it; never
+restart because a poll is quiet or times out. No terminal/pass inference here.
+Root keeps browser/build/test lane exclusive while this runtime is active.
+
+Independent reviewer now owns App/annotation-handle fixes for seven confirmed
+transition bugs. Refactor agent may create History/AdvancedRange presenter files
+but must wait for reviewer App handoff before integrating them. UI reviewer checks
+semantic changes independently. No agent runtime/test/build executions or commits;
+root reviews and serializes verification/commits. User PNGs remain untouched.
