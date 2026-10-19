@@ -31,3 +31,14 @@ synthetic-only evidence. It is NOT biological donor equivalence, technical-libra
 duplicate clearance, genotype QC, kinship, accepted allele/build mapping, ancestry
 percentages, calibration validation, native UI or release acceptance. No network,
 new dataset, chain license acceptance, variant read, CAL/TEST fit or new seal.
+
+Additional bounded read-only diagnostic (same verifier, no worker rerun), exit0
+0.537s: actual62 candidate source labels Surui8/Pima14/Maya21/Karitiana12/
+Colombian7. All62 metadata highQuality=true; related=false49,true13; none missing
+from header.62 candidate evidence components,11 contain an SGDPrecord. This is
+NOT11 confirmed duplicate donors: candidate cross-field/namespace edges remain
+unadjudicated, and absence of a link is NOT independent-donor proof. No candidate
+was removed/reclassified, no genotype eligible set or cohort split was generated.
+Next biological acceptance needs authoritative identity/alias resolution and
+cross-source genotype/kinship evidence, not choosing a representative from each
+component or using metadata related flags as a complete family/duplicate screen.

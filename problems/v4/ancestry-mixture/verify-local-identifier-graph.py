@@ -51,6 +51,20 @@ for key in ('canonicalDonorsChosen','relatednessClosureProved','sealApproved','f
     if graph[key] is not False: raise ValueError('Unauthorized scientific acceptance.')
 if graph['helperClosurePins']!=m.CLOSURE_PINS or graph['rawReadBudget']['limit']!=m.RAW_LIMIT:
     raise ValueError('Helper/budget contract mismatch.')
+inventory=graph['sourceInventories']
+candidates=[row for row in inventory['inventory'] if row['candidate']]
+candidate_nodes={i for i,n in enumerate(graph['nodes']) if n[0]=='vcf' and 'candidate' in n[4]}
+candidate_components=[c for c in graph['components'] if candidate_nodes.intersection(c['nodes'])]
+diagnostics={
+    'populationLabels':dict(Counter((row.get('metadata') or {}).get('population') for row in candidates)),
+    'highQualityFlags':dict(Counter(str((row.get('metadata') or {}).get('highQuality')) for row in candidates)),
+    'relatedFlags':dict(Counter(str((row.get('metadata') or {}).get('related')) for row in candidates)),
+    'candidateMissingHeader':len(inventory['candidateMissingHeader']),
+    'candidateEvidenceComponents':len(candidate_components),
+    'candidateComponentsWithSgdpRecord':sum(any(graph['nodes'][i][0]=='sgdp' for i in c['nodes']) for c in candidate_components),
+    'donorOverlapOrEligibilityInferred':False,
+}
 print(json.dumps({'integrity':'PASS','recordKinds':dict(counts),'edges':len(edges),'components':len(graph['components']),
     'candidateFlags':62,'sgdpPublicLabels':sum(n[0]=='sgdp' and 'public-source-label' in n[4] for n in graph['nodes']),
-    'storage':complete['storage'],'rawReadBudget':graph['rawReadBudget'],'scientificAcceptance':False},indent=2))
+    'storage':complete['storage'],'rawReadBudget':graph['rawReadBudget'],
+    'candidateSourceDiagnostics':diagnostics,'scientificAcceptance':False},indent=2))
