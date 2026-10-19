@@ -5,6 +5,16 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Original interaction30 on27a8461 is TERMINAL:18PASS12FAIL,30 original attempts,
+integrityPASS for2061source17assetpins/identities/traceCRCs, recorded cleanup
+listeners0 and environment restored. See interaction30-27a8461-terminal-and-
+successor-checkpoint-20261019.txt. Do not restart or reinterpret failed cases.
+Successor replay repair committeddf36379:35 focusedPASS after faithful canonical
+reader fixture migration; label repair72a9bb9:22 combinedfocusedPASS. Last full
+successor Node1835cases1824PASS11FAIL is retained; those harness repairs now pass
+focus, but full rerun/build/native successor remain pending. Gene hit-area repair
+is being completed for cross-gene foreground priority, not yet accepted natively.
+
 Current runtime27a8461: FULL1821NodePASS, zero failures/skips/cancellations/todo,
 32291.2708ms. Production build2471modules/10.24s PASS. Exact report/asset hashes:
 integrated-final-node-build-checkpoint-20261019.txt. Committed durable reads,
