@@ -1,0 +1,42 @@
+Lossless graph storage repair — synthetic verification only
+
+Original failed19-case result remains recorded in identifier-graph-fixture-failure.
+The original uncompressed4MiB encode rejection is now an explicit regression:
+we do NOT increase its cap or remove records/flags/edges/provenance to pass it.
+
+Root implementation decision: introduce explicit evidence-graph.json.gz storage,
+not silently gzip a .json file. Same graph schema and all record contents remain
+unchanged. Completed marker identifies artifact, gzip/ascii-json encoding, stored
+and decoded exact lengths and SHA256s. Streaming JSON/gzip encoder retains only
+nonempty compressed chunks; original aggregate4MiB publications and16KiB failure
+reserve remain enforced before writes. Additional fixed8MiB decoded-JSON limit
+protects the new consumer; exceeding either ceiling fails, never truncates.
+Bounded decoder verifies metadata, compressed size/hash, decoded length/hash,
+single gzip EOF/no concatenated or trailing payload before JSON interpretation.
+Existing uncompressed encode remains for its explicit compatibility/failure test.
+Source search found no implemented external graph artifact consumer to migrate.
+
+Root actual command after final source change:
+.venv/Scripts/python.exe -B
+  problems/v4/ancestry-mixture/test-identifier-evidence-graph-v2.py
+20PASS0FAIL,1.149s,exit0. New test covers deterministic roundtrip, unknown encoding,
+size/digest mismatch, truncation/trailing/concatenation and encode ceilings.
+Original full-census assertions retained: all4151VCF,4151metadata,2504base,
+344SGDP,278anchor records,62candidates and every edge/component; exact decoded
+object AND source inventories equal original in-memory values. All budget-marker
+accounting assertions retained with actual storage metadata added.
+
+Separate same-fixture in-memory size inspection, without changing any limits:
+decoded7235931 bytes SHA8e272848c6fa91cfa5b667eb141c5f8c6c2f6cee5c9b0ebe535c1b28a635de09
+stored521138 bytes SHAd64f03f296b91145ec88223ec16675552aab52fe407ba565e4d3a415e3d2e84c
+unittest result0failures0errors. No file publication or retained-dataset execution.
+
+No real input/helper closure stage, donor identity adjudication, kinship analysis,
+cohort seal, CAL/TEST fitting, ancestry percentages, native UI or release acceptance
+is established by these synthetic tests. Worker with real inputs remains UNRUN.
+
+Independent source review by refactor_implementation: no blocker. Artifact caps
+are NOT a strict RSS guarantee (iterencode may allocate one large source string
+before checking its encoded size). Deterministic bytes are verified within the
+same runtime, not guaranteed across zlib versions. No implemented external artifact
+consumer was found. Reviewer performed no execution and did not author this fix.

@@ -5,6 +5,20 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current committed delta4874170: durable HTTP list/detail/error and deferred
+WebSocket sync now read writer-owned committed views, not tentative live heads.
+Root focused69NodePASS/0FAIL/0skip/cancel/todo5443.5109ms across11files. See
+durable-workspace-backend-adapter-checkpoint-20261019.txt. Full integrated Node/
+build and fresh native browser proof still pending; client same-target GET retry
+and cross-level gesture source are in progress, not yet accepted.
+Hover repairs a606956: focused9PASS; stale source callbacks retired and hovered
+chromosome tooltip identity explicit. Native proof pending.
+Ancestry marker/index synthetic14PASS; graph synthetic20PASS after lossless
+explicit gzip artifact fix preserving original4MiB output cap and complete graph.
+Original graph19-case failure retained; real input worker/donor adjudication/
+kinship/cohort/calibrated ancestry/native/resource/hardware/human gates OPEN.
+These focused results do not replace the last full baseline or old browser census.
+
 NEW executed baseline8d123eb:FULL1760NodePASS/0FAIL/0skip/cancel/todo,
 33031.3213ms; build2467modules/10.28s, index-C7lnFSTG/GenomeScene-Aj9ySjCi.
 Windows physical-handle coordination focused19PASS includes original real-file

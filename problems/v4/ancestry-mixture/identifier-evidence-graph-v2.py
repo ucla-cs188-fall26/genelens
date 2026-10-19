@@ -9,6 +9,7 @@ import sys
 import stat
 import types
 import builtins
+import zlib
 
 HERE=Path(__file__).parent
 HELPER=HERE/'reconcile-retained-source-identifiers.py'
@@ -24,6 +25,9 @@ OUTPUT=Path('D:/BioLens-Verification-Archive/gnomad-source-id-evidence-graph-v2'
 EDGE_LIMIT=100000
 OUTPUT_LIMIT=4*1024*1024
 FAILURE_RESERVE=16384
+# Separate fixed decoded JSON ceiling; compressed publications still share the
+# original aggregate4MiB output budget. No records are omitted to fit either.
+DECODED_LIMIT=8*1024*1024
 TECHNICAL_FIELD_AUTHORITY={}  # No source/schema authorization for library/accession IDs yet.
 
 
@@ -254,6 +258,51 @@ def encode(result,helper):
     return raw
 
 
+def encode_compressed(result):
+    """Lossless bounded gzip storage, not a changed graph or scientific result."""
+    compressor=zlib.compressobj(wbits=31)
+    chunks=[]; stored=decoded=0; digest=hashlib.sha256()
+    def retain(raw):
+        nonlocal stored
+        if not raw: return
+        stored+=len(raw)
+        if stored>OUTPUT_LIMIT-FAILURE_RESERVE:
+            raise ValueError('4MiB complete compressed graph cap; no records dropped.')
+        chunks.append(raw)
+    encoder=json.JSONEncoder(separators=(',',':'),ensure_ascii=True)
+    for token in encoder.iterencode(result):
+        raw=token.encode('ascii'); decoded+=len(raw)
+        if decoded>DECODED_LIMIT: raise ValueError('8MiB decoded graph cap; no records dropped.')
+        digest.update(raw); retain(compressor.compress(raw))
+    decoded+=1
+    if decoded>DECODED_LIMIT: raise ValueError('8MiB decoded graph cap; no records dropped.')
+    digest.update(b'\n'); retain(compressor.compress(b'\n')); retain(compressor.flush())
+    raw=b''.join(chunks)
+    return raw,{'encoding':'gzip','decodedEncoding':'ascii-json','decodedBytes':decoded,
+                'decodedSha256':digest.hexdigest(),'storedBytes':len(raw),
+                'storedSha256':hashlib.sha256(raw).hexdigest()}
+
+
+def decode_compressed(raw,metadata):
+    """Bounded integrity-checked consumer for the explicit gzip artifact contract."""
+    if metadata.get('encoding')!='gzip' or metadata.get('decodedEncoding')!='ascii-json':
+        raise ValueError('Unknown graph encoding.')
+    if len(raw)>OUTPUT_LIMIT-FAILURE_RESERVE or metadata.get('storedBytes')!=len(raw):
+        raise ValueError('Compressed graph length/cap.')
+    expected=metadata.get('decodedBytes')
+    if type(expected) is not int or not 0<expected<=DECODED_LIMIT:
+        raise ValueError('Decoded graph length/cap.')
+    if hashlib.sha256(raw).hexdigest()!=metadata.get('storedSha256'):
+        raise ValueError('Compressed graph digest.')
+    decoder=zlib.decompressobj(wbits=31)
+    decoded=decoder.decompress(raw,expected+1)
+    if len(decoded)!=expected or not decoder.eof or decoder.unconsumed_tail or decoder.unused_data:
+        raise ValueError('Decoded graph length/EOF/trailing data.')
+    if hashlib.sha256(decoded).hexdigest()!=metadata.get('decodedSha256'):
+        raise ValueError('Decoded graph digest.')
+    return json.loads(decoded.decode('ascii'))
+
+
 class OutputBudget:
     def __init__(self,write,limit=OUTPUT_LIMIT):
         self.write=write
@@ -297,12 +346,13 @@ def worker():
         result['helperClosurePins']=CLOSURE_PINS
         result['rawReadBudget']={'limit':RAW_LIMIT,'helperRequestedBytes':helper_reserved,
             'datasetRequestedBytes':sum(len(value)+1 for value in raw.values())}
-        graph_raw=encode(result,helper)
-        complete_raw=helper.I.P.R.json_bytes({'status':'complete','scientificAcceptance':False})
+        graph_raw,storage=encode_compressed(result)
+        complete_raw=helper.I.P.R.json_bytes({'status':'complete','scientificAcceptance':False,
+            'artifact':'evidence-graph.json.gz','storage':storage})
         # Reserve both successful publications before writing the graph.
         if output.reserved+len(graph_raw)+len(complete_raw)>OUTPUT_LIMIT-FAILURE_RESERVE:
             raise ValueError('Aggregate4MiB graph plus marker budget before write.')
-        output.publish('evidence-graph.json',graph_raw)
+        output.publish('evidence-graph.json.gz',graph_raw)
         output.publish('completed.json',complete_raw)
     except Exception as error:
         message=str(error)

@@ -23,6 +23,25 @@ def fixture():
 
 
 class GraphTests(unittest.TestCase):
+    def test_compressed_storage_roundtrip_and_integrity_limits(self):
+        result=m.graph(fixture())
+        raw,metadata=m.encode_compressed(result)
+        self.assertEqual(m.decode_compressed(raw,metadata),result)
+        self.assertEqual(m.encode_compressed(result),(raw,metadata))
+        for key,value in [('encoding','unknown'),('storedBytes',0),('decodedBytes',m.DECODED_LIMIT+1),
+                          ('storedSha256','0'*64),('decodedSha256','0'*64)]:
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                m.decode_compressed(raw,{**metadata,key:value})
+        import hashlib
+        for invalid in (raw[:-1],raw+b'junk',raw+raw):
+            with self.assertRaises((ValueError,m.zlib.error)):
+                m.decode_compressed(invalid,{**metadata,'storedBytes':len(invalid),
+                    'storedSha256':hashlib.sha256(invalid).hexdigest()})
+        with patch.object(m,'DECODED_LIMIT',10),self.assertRaisesRegex(ValueError,'decoded graph cap'):
+            m.encode_compressed(result)
+        with patch.object(m,'OUTPUT_LIMIT',m.FAILURE_RESERVE+1),self.assertRaisesRegex(ValueError,'compressed graph cap'):
+            m.encode_compressed(result)
+
     def test_every_record_edge_component_preserved_without_merges(self):
         result=m.graph(fixture())
         self.assertEqual(result['recordNodes'],4)
@@ -262,15 +281,21 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(sum(len(c['nodes']) for c in result['components']),len(result['nodes']))
         self.assertEqual(sum(len(c['edges']) for c in result['components']),len(result['edges']))
         self.assertIs(result['sourceInventories'],data)
-        raw=m.encode(result,None)
+        # The original uncompressed publication failed its real4MiB gate. Keep
+        # that failure covered; explicit gzip storage must preserve the EXACT
+        # same graph/source inventories while fitting the unchanged output cap.
+        with self.assertRaisesRegex(ValueError,'4MiB'):
+            m.encode(result,None)
+        raw,storage=m.encode_compressed(result)
         marker_bytes=lambda value:(json.dumps(value,indent=2)+'\n').encode('utf-8')
         markers=[marker_bytes({'status':'incomplete'}),
-                 marker_bytes({'status':'complete','scientificAcceptance':False})]
+                 marker_bytes({'status':'complete','scientificAcceptance':False,
+                    'artifact':'evidence-graph.json.gz','storage':storage})]
         self.assertLessEqual(len(marker_bytes({'status':'failed','error':'\0'*1024,
                                                'errorTruncated':True})),m.FAILURE_RESERVE)
         self.assertLessEqual(len(raw)+sum(map(len,markers))+m.FAILURE_RESERVE,m.OUTPUT_LIMIT)
-        self.assertEqual(json.loads(raw)['sourceInventories'],data)
-        self.assertEqual(json.loads(raw),result)
+        self.assertEqual(m.decode_compressed(raw,storage)['sourceInventories'],data)
+        self.assertEqual(m.decode_compressed(raw,storage),result)
 
 
 if __name__=='__main__': unittest.main()
