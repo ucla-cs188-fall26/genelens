@@ -37,3 +37,44 @@ pinned GitHub directory returned cache miss; official SGDP FTP directory was
 inaccessible through that tool. These are failed retrieval observations only,
 not proof of absence or collection-specific permission. No rights gate cleared.
 No new acquisition/genotypes/model fitting/ancestry percentages inferred.
+
+Same original93926 further receipts: partition2:21PASS0FAIL57.7s,TERMINALexit0;
+partition3 reports19PASS1FAIL1.5min, terminal cleanup not yet observed.
+Reported first3 total62PASS1FAIL. First failure scene-selection.spec.js:44:
+generic '.inline-annotation-controls small' now matches both new scoped-storage
+status and actual '7 bases highlighted' readout, producing strict locator error.
+The actual native drag produced7 bases; this failed case did not reach its later
+annotation save/assertions. Root read exact report error (original report90513B).
+Source fixture successor targets visible exact numeric highlighted readout,
+preserving actual mesh raycast/drag/count/native selection/annotation assertions,
+deadlines and no-force discipline. UNRUN, outside frozen610. Original failure
+retained; no retry/restart, no retroactive pass or full functional acceptance.
+
+New native6 numeric/tutorial files source-read. Main coverage gaps still include
+numeric replay/viewer copy/refusal and unknown discard alongside an issued claim.
+Pure technical adapter first draft source-read and returned for revision: it
+must support actual reviewed receipt shape, not a SIMULATED-only substitute.
+Default actual authority stays absent; no actual field-pair approval/join/run.
+
+Same original93926 further observed terminals: partition3 exit1 retained;
+partition4:20PASS0FAIL57.4s exit0; partition5:24PASS0FAIL2.2min exit0;
+partition6:20PASS0FAIL1.0min exit0. First6 aggregate126PASS1FAIL.
+Partition7 launched pid52096,20cases/6files; session93926 confirmed live by
+same-handle polling. Remaining partitions and final integrity remain pending.
+
+Root source-read independent helper and four inline/recovery inventory cases:
+real commit held ACK, unavailable alternate ACK paths, original-ID resume,
+newer label retention and explicit missing-journal compatibility fixture. Also
+read expanded numeric replay, actual issued unknown-discard and tutorial cases.
+All successor cases remain UNRUN, outside frozen610. Viewer compatibility
+fixture explicitly cannot prove an organic editor-to-viewer role transition.
+
+User requested separate broader refactor implementation and independent bug
+review. Both existing agents reactivated source-only. Approved server canonical
+model-event recorder extraction with explicit dependencies and unchanged ACK/
+save/broadcast order. Independent review found potential stale view-timer cross-
+workspace authority/sample consumption; approved bounded owner/generation fix
+and retained-callback tests. Neither proposed change is browser-certified.
+
+Partition7 subsequently20PASS0FAIL1.3min,TERMINALexit0. First7 aggregate
+146PASS1FAIL. Partition8 launched pid45568,18cases/5files; same93926 live.

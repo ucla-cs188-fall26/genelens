@@ -13,7 +13,7 @@ test("drag actual 3D base meshes to highlight DNA and annotate the selected rang
   const canvas=page.locator(".scene canvas"), bounds=await canvas.boundingBox();
   const dock=await page.locator('.studio-bottom-dock').boundingBox();
   const safeCenterY=bounds.y+bounds.height/2-(dock?.height||0)/2;
-  const highlighted=page.locator(".inline-annotation-controls small");
+  const highlighted=page.locator(".inline-annotation-controls small:visible").filter({hasText:/^\d+ bases highlighted$/});
   const works=await (await page.request.get('/api/workspaces')).json();
   const opened=await (await page.request.get(`/api/workspaces/${works[0].id}`)).json();
   const editableStart=opened.state.start+1,editableEnd=opened.state.start+opened.state.sequence.length;
