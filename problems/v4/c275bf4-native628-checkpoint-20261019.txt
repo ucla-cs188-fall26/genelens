@@ -113,3 +113,12 @@ in c275bf4-inline-dock-original-failure-20261019.txt: FIRST Close sequence dock
 click blocked by exact-tools fieldset, not later Toggle or recovery assertions.
 Immersive detailed cause still under review. Partition17 launched10296 with
 24cases5files; finalrun/cleanup/exact trace audit remain pending. No reruns.
+
+Root separately parsed partition11 original AUT42_EVENT_TIMING receipt:
+40/40 observed interactions, four groups of10, no missing/censored/unsupported.
+Observed p95ms Studio keyboard32/dock24, Immersive keyboard24/dock16, each
+reported strict50ms threshold met in this finite native benchmark. Chromium
+156.0.8078.4,1440x1000,DPR1,20reportedcores/16GB, SwiftShader Vulkan softwareGPU.
+This is evidence for this fixture/protocol/runtime only, not minimum physical
+hardware/provider/network/real-server-ACK or whole-v4 performance certification.
+Historical a38 native56ms failure remains a separate preserved observation.
