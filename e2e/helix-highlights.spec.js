@@ -37,16 +37,22 @@ test('gene-level drag highlights without changing scale or leaving gene view',as
 });
 test('held highlight supports wheel zoom and right-button panning before a single commit',async({page})=>{
   const f=await fixture(page),x=f.box.x+f.box.width/2,y=f.box.y+f.box.height/2;
+  const preview=page.getByRole('region',{name:'Highlight status',exact:true});
+  async function activePreview(anchor){
+    await expect(preview).toBeVisible();await expect(preview.getByRole('status')).toHaveText('Highlighting — hold right button to pan; wheel to zoom. Not saved yet.');
+    const coordinates=preview.getByText(/^custom · helixTest:[\d,]+–[\d,]+ · \d+ bp · Working construct$/);await expect(coordinates).toBeVisible();
+    const match=(await coordinates.textContent()).match(/^custom · helixTest:([\d,]+)–([\d,]+) · (\d+) bp · Working construct$/);expect(match).toBeTruthy();const start=Number(match[1].replaceAll(',','')),end=Number(match[2].replaceAll(',','')),length=Number(match[3]);expect(start).toBeGreaterThanOrEqual(1);expect(end).toBeLessThanOrEqual(12000);expect(length).toBeGreaterThan(1);expect(end-start+1).toBe(length);if(anchor!==undefined)expect([start,end]).toContain(anchor);return {start,end,length};
+  }
   await page.getByRole('button',{name:'Highlight interval',exact:true}).first().click();
   await page.mouse.move(x-160,y);await page.mouse.down();await page.mouse.move(x+160,y,{steps:12});
-  await expect(page.getByText(/^Region: helixTest:/)).toBeVisible();
+  const originalPreview=await activePreview();
   for(let i=0;i<3;i++){await page.mouse.wheel(0,500);await page.waitForTimeout(130);}
   await expect.poll(async()=> (await f.read()).state.view.span).toBeGreaterThan(1500);
-  await expect(page.getByText(/^Region: helixTest:/)).toBeVisible();
+  await activePreview(originalPreview.start);
   await page.mouse.down({button:'right'});
   await page.mouse.move(x-220,y,{steps:16});
   await page.mouse.up({button:'right'});
-  await expect(page.getByText(/^Region: helixTest:/)).toBeVisible();
+  await activePreview(originalPreview.start);
   await expect.poll(async()=> (await f.read()).state.view.center).toBeGreaterThan(6200);
   expect((await f.read()).state.annotations).toHaveLength(0);
   await page.mouse.move(x+240,y,{steps:16});await page.mouse.up();

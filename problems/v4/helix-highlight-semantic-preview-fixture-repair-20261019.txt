@@ -1,0 +1,17 @@
+Original full census part2:20PASS/1FAIL, heldhighlight testline42 expected legacy
+Region:helixTest label. Actual retained error context shows canonical named region
+Highlight status, active Highlighting / Not saved yet reason and actual project
+custom/helixTest readout5,937..6,064,128bp,Workingconstruct. This establishes preview
+presence only, NOT downstream zoom/rightpan/save/escape acceptance.
+
+Source-only correction replaces exactly3 legacyRegion assertions with actual
+named semantic region and exact active-not-saved status. Strict readout regex
+requires custom,helixTest,explicit1-basedcoordinates,length andWorkingconstruct.
+Parsed bounds must be1..12000 and inclusiveend-start+1 must equal statedbp,>1.
+After wheel and rightpan the original biologicalanchor must remain an interval
+endpoint. Coordinates are validated semantically, not hardcoded to one captured
+camera/pixel geometry; the actual128bp original failure remains evidence, not a
+fabricated universal camera expectation. Original native gestures, unforcedinput,
+viewspan>1500,center>6200,zeroannotationswhileheld,onefinalcommit,>500bpfinalspan,
+12000bounds,Escape/noextracommit and all deadlines unchanged. No production edit,
+runtime/rerun/commit by agent. Original capture untouched; corrected case UNRUN.

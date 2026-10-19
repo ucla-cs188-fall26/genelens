@@ -1,0 +1,34 @@
+SOURCE FROZEN — NEW DELTA UNRUN
+Root explicitly released after actual full-census2898 LAUNCH. Its frozen full
+snapshot is immutable and cannot certify this later tutorial source change.
+
+shared/adaptive-tutorial.js adds pretrained goal at end of existing goals; version
+stays1 and original7goal identifiers remain valid. Existing goal step IDs remain:
+explore appends scale/pose/frame guidance; annotate appends highlight finalization/
+recovery and saved-note lifecycle. Existing annotate placement copy now specifies
+Escape only cancels an unsaved placement, not an issued save.
+
+New path: Tools > Inverse design lab > Pretrained model playground; no training
+required, explicit mode/prompt/Run only. Server/CPU/CUDA, first-use public weights
+download/cache, one job/five-minute limit, small LM not DNA validator stated.
+Guide/setup does not train/run/download or change scientific preferences. Existing
+purely local tutorialSetup contract unchanged; no model/runtime/backend changes.
+
+Annotation: ready direct release vs pending explicit Save, unconfirmed original
+request recovery rather than second copy, actual Annotate/Command palette manager
+paths, Delete/Include deleted/Restore explicit target review, view-ink removal
+separate. Explore distinguishes exact camera-pose reset keeping locus/zoom from
+Frame opened DNA returning working construct, and actual overview controls.
+
+Files: shared/adaptive-tutorial.js; tests/adaptive-tutorial.test.js adds3 cases;
+NEW tests/tutorial-actual-control-labels.test.js3 actual-control source contracts.
+Old native tutorial assertions/deadlines and runtime components untouched.
+Tests cover actual v1 stored-profile restore/user isolation/new goal persistence,
+all-level new goal and local-only setup, original step IDs, cancellation/recovery,
+actual navigation/playground/manager labels. No scientific/native execution proof.
+
+Suggested root exclusive-lane command:
+ node --test tests/adaptive-tutorial.test.js tests/tutorial-actual-control-labels.test.js
+
+No tests, build, browser, discovery, server, network or commits run by author.
+All full-v4/native/hardware/performance/scientific/human gates remain OPEN.

@@ -54,3 +54,17 @@ test('configuration explains the existing save actions and temporary reset/choic
   assert.match(source,/Apply setup and start guide, Read guide without applying setup, or Skip tutorial saves your choices/);
   assert.match(source,/Choice edits and Reset tutorial choices are temporary until one of those actions; closing alone does not save them/);
 });
+
+test('version-one saved profiles and original seven goal step identities remain valid after additive guidance',()=>{
+ const original=['explore','annotate','edit','variants','design','proteins','research'],counts={explore:2,annotate:2,edit:3,variants:2,design:2,proteins:2,research:2};
+ const profile=normalizeTutorialProfile({version:1,level:'advanced',goals:original,layout:'keep',status:'completed'});assert.equal(profile.version,1);assert.deepEqual(profile.goals,original);assert.equal(profile.status,'completed');for(const goal of original){const ids=tutorialSteps({level:'advanced',goals:[goal]}).filter(step=>step.goal===goal).map(step=>step.id);assert.deepEqual(ids.slice(0,counts[goal]),Array.from({length:counts[goal]},(_,index)=>`${goal}-${index}`));}assert.ok(TUTORIAL_GOALS.some(goal=>goal.id==='pretrained'));
+ const saved=new Map([[tutorialStorageKey('existing-user'),JSON.stringify(profile)]]),storage={getItem:key=>saved.get(key)??null,setItem:(key,value)=>saved.set(key,value)};assert.deepEqual(readTutorialProfile(storage,'existing-user'),{profile,error:null});assert.equal(saveTutorialProfile(storage,'new-user',{...profile,goals:['pretrained']}).saved,true);assert.deepEqual(readTutorialProfile(storage,'new-user').profile.goals,['pretrained']);assert.deepEqual(readTutorialProfile(storage,'existing-user').profile.goals,original);
+});
+
+test('pretrained chat goal is explicit, server-scoped and strictly nonexecuting at every experience level',()=>{
+ for(const level of ['beginner','intermediate','advanced']){const steps=tutorialSteps({level,goals:['pretrained']}),body=steps.map(step=>step.body).join(' ');assert.match(body,/Inverse design lab/);assert.match(body,/No training is required/);assert.match(body,/Run pretrained model/);assert.match(body,/server/);assert.match(body,/public Hugging Face weights/);assert.match(body,/otherwise CPU/);assert.match(body,/five-minute limit/);assert.match(body,/not DNA design validators/);assert.match(body,/does not train, run, download weights or change scientific preferences/);assert.deepEqual(tutorialSetup({level,goals:['pretrained']}),{layout:null,panel:'explore',dockOpen:false,menuOpen:false,automationOpen:false,hintOpen:level==='beginner'});}
+});
+
+test('annotation guide distinguishes unsaved cancellation, pending Save and unconfirmed original-operation recovery',()=>{
+ const body=tutorialSteps({goals:['annotate'],level:'intermediate'}).map(step=>step.body).join(' ');assert.match(body,/Escape cancels an unsaved placement, not an issued save/);assert.match(body,/navigation completion alone never saves/);assert.match(body,/unconfirmed.*may still complete or be retained locally/);assert.match(body,/do not place a second copy/);assert.match(body,/Manage annotations/);assert.match(body,/Include deleted targets and notes/);assert.match(body,/Restore at current selection/);assert.match(body,/separate Remove freeform annotation controls/);
+});

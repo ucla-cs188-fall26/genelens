@@ -1,0 +1,29 @@
+Original full-census session2898 remains LIVE; frozen runtime1e51e74 unchanged.
+Partition1 TERMINAL0:22PASS/0FAIL,57.7s.
+Partition2 TERMINAL1:20PASS/1FAIL,1.3min.
+Partition3 TERMINAL0:20PASS/0FAIL,1.6min.
+Thus first63 original cases report62PASS/1FAIL; full596 and all-trace integrity
+remain pending. Partition4 launched PID21712,20cases/5files. No retries/skips/
+changed deadlines, interruption or editing frozen inputs. These partial reports
+do not certify the remaining cases, native hardware, human or science gates.
+
+Only failure in first3parts: helix-highlights.spec.js38 heldhighlight line42
+expects obsolete Region:helixTest label. Actual original error context contains
+canonical Highlight status region, active Not saved yet reason and
+custom/helixTest5,937..6,064/128bp/Workingconstruct readout. Later wheel/rightpan/
+singlecommit/Escape steps were UNREACHED, not accepted by seeing the preview.
+Agent authored successor-only fixture using semantic region/exact active state,
+strict source/coordinate/length/bounds and stable biological anchor checks.
+Every original native gesture/view/save/cancel assertion and deadline retained.
+Root reviewed exact diff; corrected native case is UNRUN. Original failure kept.
+
+Root also read entire successor tutorial source and all new/old tests/control
+contracts. Additive pretrained no-training path, accurate unsaved/issued recovery,
+saved-note lifecycle and reset-pose vs working-frame guidance preserve oldv1
+profiles, goal step IDs and unchanged local-only setup. No automatic model job,
+weights download, parameter choice or scientific setting. New6tutorial tests
+are authored but UNRUN while exclusive native verification lane is active.
+The1862Node/build green belongs to prior runtime1e51e74, not these later changes.
+
+Source changes may be committed as authored work, never reported verified until
+actual root tests/build and appropriate native successor evidence are obtained.
