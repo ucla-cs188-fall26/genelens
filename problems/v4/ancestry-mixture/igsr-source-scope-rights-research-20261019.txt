@@ -1,0 +1,50 @@
+PRIMARY-SOURCE RESEARCH ONLY, 2026-10-19
+
+No candidate filtering, donor equivalence, genotype acquisition, kinship, model
+fitting, new seal, calibrated ancestry percentages or rights clearance follows.
+
+1. IGSR's own paper defines its samples as original donor material and says its
+sample identifiers map one-to-one to donors. It separately explains that sample
+and population overlap can cross projects and that similar population names need
+not imply shared samples. Therefore an eventual exact IGSR sample identity is
+useful evidence, but SGDP technical sample/run/library fields alone are not a
+justified replacement for the candidate crosswalk, provenance and relationship
+checks. The existing eleven linked evidence components remain unresolved as
+biological donor units; they are not eleven proven duplicate donors.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6943028/
+DOI10.1093/nar/gkz836, published2019-10-04, article samples/populations sections.
+
+2. The current IGSR disclaimer says ownership/restrictions differ across and
+within data collections and may change. Its general 1000 Genomes no-embargo
+statement is not permission to assume every hosted SGDP artifact or derived
+commercial redistribution is cleared. Collection-specific reuse statements and
+appropriate citations must be reviewed. No legal determination made here.
+https://www.internationalgenome.org/IGSR_disclaimer/
+Page says updated2026-01-15; browser read2026-10-19.
+
+3. The official data-access page recommends local downloads and warns that its
+FTP service is rate-limited and should not be used for remote range-query access.
+This constrains any FUTURE IGSR-hosted artifact strategy; it does not grant
+authority to download full genomes, consume new storage or use another provider
+without its own terms. Our successful bounded GitHub metadata GETs were not
+remote genotype/FASTQ range queries. The website's download guidance does not
+invalidate or certify previously acquired different-provider artifacts.
+https://www.internationalgenome.org/data/
+
+4. The official SGDP collection is a relevant discovery destination. Browser
+search metadata exposes collection/sample overlap, but opening the portal yields
+only its dynamic loading shell. Treat that as discovery, not a frozen accepted
+crosswalk. No scraped current collection counts promoted to panel invariants.
+https://www.internationalgenome.org/data-portal/data-collection/SGDP/
+
+Attempted collection-specific README access through the browser tool failed
+(cache miss / inaccessible). Consequently its actual current contents were NOT
+reviewed, no filename/content/rights assertion is certified, and no failed fetch
+is treated as proof of absence. The technical index already acquired under the
+bounded two-GET process remains separately pinned and UNREVIEWED for intake.
+
+Next justified work: test the explicit preamble-aware metadata inspector, review
+an exact root authority for the retained raw426432B index, preserve every source
+line and then compare explicit technical identifiers without filtering or donor
+inference. Any new source acquisition requires fresh bounded authority and policy
+review, not reuse of the completed acquisition directory or guessed metadata.

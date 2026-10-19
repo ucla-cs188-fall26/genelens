@@ -45,3 +45,48 @@ check and marker: agents now implement later sketch-preparation/AUT24 recovery
 against agreed shared field-store/journal protocol. These future source changes
 are not covered by this immutable current browser run and remain separately
 unverified. No package/dependency/dist/capture mutation authorized to agents.
+
+Original session27717 receipts: partition1:22PASS0FAIL54.8s,TERMINALexit0;
+partition2:21PASS0FAIL57.1s,TERMINALexit0. First43 cases passed, no full verdict.
+The helix held-highlight semantic fixture successor is included in partition2;
+original1e51e74 failed result remains retained separately, not retroactively green.
+Partition3 launched/live pid45252,20cases6files, same original run/no retry.
+Part2 performance log explicitly uses SwiftShader/animation-callback timings,
+not presented GPU FPS/minimum-hardware/100kb cold-provider qualification.
+
+Further source audit found InlineSequenceEditor annotation button lacks its own
+pending/stableID creation guard: repeated pending click and lostACK fresh retry
+can generate a second highlight while original journal request remains queued.
+Agent repair is now scoped to SAME metadata-claim protocol, exact actor/working
+target and canonical journal authority. This is not yet implemented/verified and
+is not evidence from the older frozen606-case runtime. No duplicated store or
+mutation payload ledger is approved. DNA editing/journal contracts stay separate.
+
+Further same original27717 receipts:
+partition3:20PASS0FAIL1.5min,TERMINALexit0;
+partition4:20PASS0FAIL56.7s,TERMINALexit0;
+partition5:24PASS0FAIL2.2min,TERMINALexit0;
+partition6:20PASS0FAIL1.0min,TERMINALexit0;
+partition7:20PASS0FAIL1.3min,TERMINALexit0;
+partition8:18PASS0FAIL1.8min,TERMINALexit0;
+partition9:23PASS0FAIL1.1min,TERMINALexit0;
+partition10:24PASS0FAIL1.5min,TERMINALexit0.
+First10 total212PASS0FAIL. Partition11 reports23PASS0FAIL1.5min; launcher terminal
+cleanup not yet observed at this checkpoint. No full-run/integrity acceptance.
+Actual B reference browse/A canonical editor preservation native cases both
+passed within partition8, distinct from earlier hidden-retained-source-only
+coverage. These are synthetic provider UI identity fixtures, not public genomic
+data validation. Unchanged all-layers hardware/provider/user-pilot gates remain.
+
+Later source review corrected/flagged additional preparation integration gaps:
+already-identical setDraft 'unchanged' is successful without extra notifications;
+opaque actor/live/source ABA fences and private label mirror isolation; canonical
+ACK received in replay must reconcile original label on return; full freehand
+geometry retained on pre-issue failure/cancel instead of a dummy first-point note;
+ordinary one-point click must not block the next gesture; same-turn parent workRef
+switch before React rerender must not dispatch A's payload to B. These successors
+are under source-only implementation/review, not runtime-certified by this run.
+Private ephemeral fresh-operation ticket design is approved for locally proven
+never-issued failures only; no API boolean/missing-journal-after-reload inference,
+no duplicate retry/request ledger. All issued/possibly issued requests remain
+owned by the canonical original-ID journal and existing server deduplication.
