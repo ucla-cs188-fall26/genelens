@@ -1,0 +1,95 @@
+Stages 5/6 source seams — read-only review while production freeze held
+
+No implementation, runtime or test execution. Does not replace remaining Stage3
+and Stage4 work. Reviewed current GenomeScene.jsx and server/index.js source.
+
+Stage5 actual renderer dependency graph
+
+Scene assembly owns Canvas/demand frameloop, lost/interactiveReady, renderTier,
+Html portal, controls/camera gesture/recentering refs, record/candidate/pinned-card
+state, delayed hover and placement identity. Preserve this canonical owner; do
+not duplicate providers inside renderer-family files or move Canvas into each.
+
+Extract shared ScenePresentationContext first: the ONE PresentationBudgetContext
+and HtmlPortalContext plus canonical Html wrapper. Both contexts are module-level
+singletons shared by all families and assembly. Html must retain portal ref,
+zIndexRange[8,0], pointer events and minimum font size. Import cycles are avoided
+by context module importing no scene families/assembly. Keep budgets unchanged.
+
+Evidence family:EvidenceLane/Lanes +collapsed labels/options +OverflowChoice +
+TrackInstances/Content memo boundary. Own existing lane pin/page state, bounds/
+obstacle measurement and per-frame control placement. Automatic scene/DOM gates,
+guarded raycast and source identities must remain SAME objects across boundaries.
+Shared colors/trackContextLabel and visibleInstanceRaycast become canonical small
+utility module only when two families need them; no copied defaults or new caches.
+OverflowChoice also used outside lanes; map consumers before changing imports.
+
+Transcript/gene family:TranscriptInstances/Parts, GeneSpanMarker memo wrapper,
+GeneStructure; canonical transcript projection/cache readers and semantic caps
+remain. It depends on EvidenceLanes, shared Html/budget, annotation fragments and
+stable inspection identity. Do not move projection readers into per-record child
+renders or reset selected/pinned state on camera movement.
+
+Molecule/BasePairs family:BasePairs owns CanvasTexture atlas, PlaneGeometry and
+ShaderMaterial memo lifetime +layout-effect disposal. Preserve INSTANCE_CAPACITY384,
+BASE_GLYPHS, dirty instance attributes, visible instance raycast and selected
+interval math. Molecule owns geometry/sample/track/guide projection and retains
+shared EvidenceLanes and gene markers. Resource creation/disposal must move as
+whole hook-owning component bodies; never export singleton GPU objects or have
+parent and child both dispose them. No sampling/batching/performance changes.
+
+Broad genome family:ReferenceHighlightMarks/Surface, Chromosomes,
+ChromosomeGeneBands/Overview; preserve exact marker ownership and annotation
+source IDs (reviewer currently repairing), target/highlight propagation, atlas
+genes and chromosome location mapping. Its namespace must not convert reference
+coordinates into project offsets or silently frame on ordinary clicks.
+
+Camera/environment:CameraFraming,StudioGrid,RenderLoadGovernor. Grid BufferGeometry
+layout cleanup stays component-owned. Governor sampler/visibility/context-loss
+listeners/reset/afterEffect must clean up once. Camera snapshot attachment and
+OrbitControls gesture ownership remain assembly coordinated; map current saved
+camera and cleanup references before extracting. No duplicated frame sampler.
+
+Only after each family source review/production-boundary tests and source-pinned
+both-layout all-level camera/selection/resource checks should compatibility exports
+be removed. Source-inspection tests must follow actual moved bodies, not vanish.
+Full final acceptance includes disposal/evicted-tile behavior and original dense/
+native timing gates; a reduced GenomeScene line count is not Stage5 completion.
+
+Stage6 actual server registration ordering
+
+Bootstrap retains app/server/wss/db/peers/rates, session/authorize/limited/workspace,
+cookie/session user projection and lifecycle. projectImportBody(authorize) MUST
+precede generic express.json12mb; importing an endpoint module must not register
+a route earlier at module side effect. Pass app and explicit dependencies into
+install functions invoked in original order.
+
+Candidate registration domains in current route order:
+ health/auth; workspace list/create/read/invite/join; workspace document events/
+ undo/import/copy/research/conflict; organisms; computation policy installation;
+ structure/AlphaFold/protein jobs; research artifact/download/solve;
+ model/training/generation; genome/reference/evidence; guide/primer/optimization/
+ ancestry. Existing installComputationPolicyRoutes already establishes dependency
+injection style; reuse it rather than introducing a second routing framework.
+
+Workspace events and conflict resolution retain canonical broadcast/data/save/
+revision/idempotence logic. Do not move broadcast after save or save after ACK
+under a refactor. recordModelEvent is shared by explicit/automatic job completion;
+automaticPolicyService creation and server.listen recovery must use SAME function
+and workspace identities after domain extraction. Keep reservation and durable
+activation/reconcile semantics; no new queue or process runner.
+
+Websocket upgrade/presence/heartbeat domain may become one registration helper
+after HTTP domains stabilize, but session/origin/member checks, captured workspace,
+initial sync→presence order, cursor50ms bounds and heartbeat20s cleanup remain.
+Server lifecycle still owns signal drain and listener startup exactly once.
+
+apiNotFound precedes static fallback; express.static+SPA splat precede final error
+handler. Keep this sequence and API error status semantics after every install.
+Exporting createApp/test factory is a separate design checkpoint, not permission
+to start a server from module imports or duplicate route installation in tests.
+
+Verification requires ordered registration recorder plus actual HTTP authorization,
+role/persistence/restart/large import/idempotent job/cancel/recovery and socket
+tests; primary source implementations remain untouched until root approves Stage6.
+Do not add unrelated schema/API/queue optimizations during route extraction.

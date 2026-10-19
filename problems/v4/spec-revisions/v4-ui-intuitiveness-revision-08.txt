@@ -1,0 +1,61 @@
+BioLens v4 UI intuitiveness addendum, revision 08
+Date: 2026-10-19
+Scope: explicit working-DNA return and selected-gene framing identity.
+Status: source-confirmed navigation findings; native reproduction pending.
+
+Original v4 specification and every original scientific, performance,
+accessibility and real human usability gate remain intact. This does not
+replace the separate current full-browser census or any original threshold.
+No production/test edits, runtime jobs or commits were made for this review.
+
+UI11: explicit Return to opened DNA uses the previously browsed locus bounds
+App.jsx frameOpenedDNA (currently1483-1488) reads canonical working start/length,
+requests localBrowse=null, then calls updateView in the same render closure.
+updateView1083-1101 obtains chromosome bounds from state.chrom, which still
+describes browsed reference B until React commits. An A target beyond B's size
+is therefore clamped against B before the displayed state returns to A.
+Illustrative source fixture: A origin900000 and midpoint900002, B size50, span72;
+the shared clamp can replace900002 with36. This is a numerical source deduction,
+not an observed human chromosome/browser result. The function also does not
+supersede loadGeneration or clear navigationPreview, so a pending B completion
+can still replace the user's explicit return. It is invoked by shelf Frame
+opened DNA, Home, context frame and the reference preview Return to opened DNA.
+The inspector's separate canonical frame repair does not change this function.
+
+UI12: Gene framing ignores the selected gene's chromosome/assembly identity
+AtlasGeneBands.jsx normal gene click emits kind=genes plus overview.chrom/genome
+while intentionally leaving the displayed chromosome unchanged. This inspection
+behavior is covered by existing atlas gene tests. App frameGene1076-1081 chooses
+any selected kind containing gene, then calls updateView with its numerical
+start/end but never checks/navigates chosen.chrom or chosen.genome. The visible
+Gene level button invokes it (currently1971). Thus inspect a chrB atlas gene
+while displaying chrA, then press Gene: it frames B's numbers in A's identity.
+This concerns the explicit Gene action, not ordinary inspection, which may
+legitimately leave the current view unchanged.
+
+Proposed clarifying contract
+UI11-R1: explicit return frames the canonical opened construct using its own
+identity/bounds and supersedes obsolete pending reference navigation before
+presentation changes. Preserve DNA, draft, current valid target and layout.
+Do not route canonical A framing through a stale B clamping closure.
+UI12-R1: explicit selected-gene framing uses that gene's declared identity and
+interval. Navigate deliberately to B, or state why unavailable; never reuse B
+numbers inside A. Ordinary inspection still does not imply navigation. If no
+selected gene exists, the existing current-locus candidate policy may remain.
+UI11/UI12-R2: replay cannot mutate the live workspace through these actions;
+unsupported/missing identity has an explicit reason rather than a guessed locus.
+Reuse existing navigation/canonical-view owners, without a parallel scene state.
+
+Required verification after root releases the frozen execution lane
+Both layouts: open A with a midpoint beyond a short B contig's bounds, browse B,
+then use explicit return; verify A identity/center, preserved DNA/draft/target and
+no replacement load. Repeat while B browse acknowledgment is delayed and complete
+B last. Select an off-chromosome atlas gene, verify ordinary inspection leaves A,
+then Gene navigates/frames B with its actual interval. Include same-locus gene,
+cross-assembly reason/navigation and replay guards. All native checks pending.
+
+Related reported issues reviewed separately, without duplicate revision IDs
+Workspace selector response ordering, analysis-local-frame stale cached target
+restoration and raw-id annotation handle binding were independently confirmed
+in current source and sent to root. They are not asserted repaired here and do
+not provide runtime evidence for UI11/UI12.
