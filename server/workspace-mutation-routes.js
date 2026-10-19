@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import {applyAction,replay,transformEdit,dna,inverseAction,prepareUndo} from '../shared/model.js';
 import {trackSettings} from './track-settings.js';
 import {evidenceSourceIdentity,sameEvidenceSource} from '../shared/evidence-source-identity.js';
+import {captureWorkspaceAck,captureEventAck} from './workspace-ack.js';
 
 export function installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration}){
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
@@ -17,8 +18,9 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   if (existing) {
     // The original request may have mutated memory but failed its disk write.
     // An idempotent retry acknowledges the event only after durable persistence.
+    const ack=captureEventAck(w,existing,req.body.compact===true,data);
     await save({ workspaceIds: [w.id] });
-    return res.json(req.body.compact === true ? { event: existing, revision: w.revision } : { event: existing, workspace: data(w) });
+    return res.json(ack);
   }
   let p = { ...(payload || {}) };
   delete p.restoreAnnotations;
@@ -156,9 +158,10 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   w.events.push(event);
   w.revision++;
   w.updatedAt = event.time;
+  const ack=captureEventAck(w,event,req.body.compact===true,data),packet={type:'event',event:structuredClone(event),revision:event.revision};
   await save({ workspaceIds: [w.id] });
-  broadcast(w.id, { type: "event", event, revision: w.revision });
-  res.json(req.body.compact === true ? { event, revision: w.revision } : { event, workspace: data(w) });
+  broadcast(w.id,packet);
+  res.json(ack);
 });
 app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
   const w = workspace(req);
@@ -168,8 +171,9 @@ app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
       color: req.auth.user.color, time: Date.now(), revision: w.revision + 1 };
     event.inverse = inverseAction(w.state, event);
     w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
-    await save({ workspaceIds: [w.id] }); broadcast(w.id, { type: "event", event, revision: w.revision });
-    res.json({ event, workspace: data(w) });
+    const ack=captureEventAck(w,event,false,data),packet={type:'event',event:structuredClone(event),revision:event.revision};
+    await save({ workspaceIds: [w.id] }); broadcast(w.id,packet);
+    res.json(ack);
   } catch (error) { res.status(409).json({ error: error.message, workspace: data(w) }); }
 });
 }
@@ -188,9 +192,10 @@ app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (
     const matches=conflict.status==='resolved'&&receipt?.schema===1&&Number.isSafeInteger(receipt.requestRevision)&&receipt.actor===req.auth.userId&&receipt.resolution===req.body.resolution&&receipt.requestRevision===req.body.revision&&conflict.resolvedBy===receipt.actor&&conflict.resolution===receipt.resolution&&resolution?.type==='conflictResolution'&&resolution.userId===receipt.actor&&resolution.payload?.id===conflict.id&&resolution.payload?.resolution===receipt.resolution&&resolution.payload?.parentRevision===conflict.parentRevision&&resolution.revision===receipt.requestRevision+(reviewed?2:1)&&
       (reviewed?edit?.type==='edit'&&edit.userId===receipt.actor&&edit.revision===receipt.requestRevision+1&&edit.payload?.conflictId===conflict.id&&edit.payload?.start===reviewed.start&&edit.payload?.end===reviewed.end&&edit.payload?.sequence===reviewedSequence:receipt.editEventId===null);
     if(!matches)throw new Error('Conflict is unavailable or already resolved with a different request.');
+    const ack={workspace:captureWorkspaceAck(w,data)},packets=(edit?[edit,resolution]:[resolution]).map(event=>({type:'event',event:structuredClone(event),revision:event.revision}));
     await save({workspaceIds:[w.id]});
-    for(const event of edit?[edit,resolution]:[resolution])broadcast(w.id,{type:'event',event,revision:event.revision});
-    return res.json({workspace:data(w)});
+    for(const packet of packets)broadcast(w.id,packet);
+    return res.json(ack);
   }
   if (req.body.revision !== w.revision) return res.status(409).json({ error: "Project changed. Review the conflict again.", workspace: data(w) });
   let nextState=structuredClone(w.state);const events=[];
@@ -204,8 +209,9 @@ app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (
   nextState=applyAction(nextState,resolution);events.push(resolution);
   const resolved={...conflict,status:'resolved',resolution:req.body.resolution,resolvedBy:req.auth.userId,resolvedAt:resolution.time,resolutionReceipt:{schema:1,actor:req.auth.userId,requestRevision:req.body.revision,resolution:req.body.resolution,editEventId:events.length===2?events[0].id:null,resolutionEventId:resolution.id}};
   w.state=nextState;w.events=[...w.events,...events];w.conflicts=w.conflicts.map(item=>item===conflict?resolved:item);w.revision=resolution.revision;w.updatedAt=resolution.time;
+  const ack={workspace:captureWorkspaceAck(w,data)},packets=events.map(event=>({type:'event',event:structuredClone(event),revision:event.revision}));
   await save({ workspaceIds: [w.id] });
-  for(const event of events)broadcast(w.id,{type:'event',event,revision:event.revision});
-  res.json({ workspace: data(w) });
+  for(const packet of packets)broadcast(w.id,packet);
+  res.json(ack);
 });
 }

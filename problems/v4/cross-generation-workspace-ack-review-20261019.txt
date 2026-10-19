@@ -1,0 +1,31 @@
+Cross-generation workspace ACK/broadcast diagnosis — 2026-10-19
+
+READ-ONLY SOURCE REVIEW. No production/test edits, execution, runtime/build/browser/server/network/commit. Scope approval required before repair. Head includes scoped conflict receipt repaire0e276f; global mutable GET/socket staging remains open.
+
+Confirmed source ordering:
+1. workspace-persistence.drain captures workspace JSON synchronously before the first IO await. Later queued saves must wait for their own capture/generation.
+2. workspace-mutation-routes /events applies eventA revision1 to live w, awaits save1, then broadcasts {event:eventA,revision:w.revision} and compact ACK {event:eventA,revision:w.revision} or full {workspace:data(w)}. Undo does same top-level revision and mutable full response. data(w) is a shallow spread, not a generation-frozen projection.
+3. RequestB from another authorized collaborator may append eventB revision2 while save1 IO is held. Save2 queues separately. Release save1 only, hold save2: durable shard is1; live w.revision is2. A's success/broadcast declares2 though its writer barrier covered1. This is a concrete mismatch between existing per-save generation contract and route publication, independent of whether generic GET is intended to expose tentative memory.
+
+Client consequences proven by control flow, not runtime execution:
+- workspace-transport compact ACK sees event.revision1 != response.revision2 and falls back to GET. GET returns live2 while save2 is held.
+- useWorkspaceSocket at head0 sees top revision2 gap and fetches GET live2. Its current actor/socket ownership gates are correct but do not prove persistence generation.
+- If save2 fails then process restarts from durable1, transport.accept rejects same-workspace snapshot1 because current client revision2 is higher. Client can retain phantom head2 until reload/owner reset, ignore real server event2, or later apply a canonical event3 on wrong head2. This is reachable stale scientific/view state, not proof every operation is lost.
+- Stronger no-failure divergence: client C at head1 (via initial socket sync/GET during save1 wait before B append, and head1 later durably commits) receives eventA.revision1 mislabeled m.revision2. Socket applies any event where m.revision=current+1, without verifying event.revision equals m.revision or existing ID. It can apply A twice as revision2; actual B2 packet later ignored. Both disk writes can succeed yet C differs from canonical A+B state.
+
+Recovery limits:
+A's own event1 journal removal on its ACK remains justified: save1 persisted event1. Do not claim A's ACK automatically removes B's pending journal; B's own HTTP operation remains pending/fails and its journal is separate. accept also acknowledges resolved conflict flags; accepting an unpersisted live higher head can remove a local conflict-recovery entry before its resolution is durable (server original conflict payload may still remain in old shard). This is recovery-state correctness risk, not blanket irreversible DNA loss.
+
+Prospective authored regression plan (no code yet):
+- Real route handlers over canonical persistence with temporary IO, hold sync for generation1; after capture invoke disjoint collaborator B at revision1; hold generation2 separately. Confirm A top-level broadcast/compact/full response generation versus event revision and actual restarted shard before releasing B. Use valid full model events and authorization identities, not impossible same-client queue concurrency.
+- Mount actual socket hook with client at head1, deliver observed eventA/top2 packet, compare DNA/events to actual model A+B after B packet. Preserve original IDs and distinct edits so duplicate A cannot accidentally equal B.
+- Real HTTP boundary optionally two authenticated collaborators with shared workspace, same held writer; current clients' actual compact fallback GET path and journal identity. Do not interpret fake API returning arbitrary revision as proof of server generation race.
+- Fail generation2 after A ACK, reload actual disk head1, test actual transport.accept behavior for lower authoritative sync and later revision2/3; no automatic rollback invention.
+- Exercise existing-ID retry, undo, new scoped conflict response, import-track/full workspace responses: broadcasts in new conflict route already use original event.revision, but data(w) response can still include newer unsaved head during its await. Inventory before claiming all routes fixed.
+
+Possible bounded scopes for root decision:
+A. Correct event route/undo broadcast revision to event.revision; client guard event.revision===message.revision and known ID before applying avoids mislabeled duplicate application. This alone does NOT isolate full ACK/GET snapshots.
+B. Freeze projected ACK prefix before save (deep enough: events array and conflict records cannot stay shared), return original event revision for compact. Given append-only event history and no rollback, writer captures at least that prefix and save success proves its inclusion even if later state supersedes it. All full-ACK mutation callsites need coherent policy; no shallow data(w) snapshot claim.
+C. Extend canonical writer to return captured committed snapshots/receipts per save, routes project that receipt rather than mutable live database. Avoid new independent durability store and preserve same FIFO/tmp writer. Serialization/parse/memory cost of full snapshots must be assessed, especially existing ACK latency gate. GET/socket sync committed-head isolation remains broader explicit decision.
+
+No selected repair yet, no transaction rewrite. Do not conflate correct operation identity/ACK prefix with globally committed read isolation or directory-fsync/power-loss guarantees. Existing original20s operation/ACK latency assertions remain unchanged.

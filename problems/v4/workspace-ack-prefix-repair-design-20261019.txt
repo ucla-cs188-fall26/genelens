@@ -1,0 +1,22 @@
+Conservative workspace ACK prefix design — 2026-10-19
+
+PLAN ONLY pending exact scope approval. No production/test edits/execution. Complements cross-generation-workspace-ack-review-20261019.txt; no global transactional read-isolation claim.
+
+All event producers inspected:
+- workspace-mutation-routes new event and undo currently broadcast w.revision after save, wrong under concurrent live advance.
+- workspace-document-routes import-tracks same bug.
+- server/index recordModelEvent same bug.
+- scoped conflict resolution loops and pretrained-run already broadcast event.revision, retain.
+- membership/presence packets are not genomic event revisions; membership success data still mutable across save and needs its own captured DTO, presence remains live ephemeral state.
+
+Proposed shared dependency: server/workspace-ack.js pure captureWorkspaceAck(workspace,data) returns structuredClone(data(workspace)), preserving canonical DTO public member objects, roles, scientific fields and absence of secret invite. No independent committed store or writer change. Deep copy is required: events array is pushed in place and shallow data(w) is insufficient. Capture synchronously immediately after own publish BEFORE save await; writer capture is at least this append-only history prefix, so save success proves prefix inclusion even if later writer capture includes more. Return conservative own head, not mutable future live head.
+
+New and existing-ID compact event ACKs use cloned original event and revision=event.revision, no full DTO clone. Full event ACKs pair immutable event with captured workspace DTO. Existing-ID retry can return conservative captured current head in full DTO (its following save persists that prefix), but compact returns original event revision. Undo and conflict exact/new successful responses follow same capture-before-save rule. Broadcast all events using original event.revision.
+
+Proposed document success scope for root decision: create, join, import-tracks, project import, copy capture successful full DTO before await; join membership broadcast from that DTO, not future member list. Invite returns captured own token instead of future live token. Generic GET/list/presence intentionally remain live, as do error workspace payloads; no durable read guarantee inferred from these.
+
+Client socket defense: before sequential apply, require safe positive outer revision and event.revision===outer revision; reject protocol mismatch without applying or inducing misleading gap-refresh from invalid packet. Ignore already-applied operation IDs. Preserve valid new-ID sequential, gap refresh and following behavior, exact actor/socket gates. Existing synthetic gap/sequential test events missing revision must be migrated to actual contract; gap event ID must be distinct rather than already-applied sequential ID. Add mismatch/duplicate tests, not weakening production to invalid fixture.
+
+Files: new pure helper; mutation-routes; document-routes; index only recordModelEvent revision; use-workspace-session-lifecycle socket message; relevant existing tests plus new actual canonical writer generation tests. Coordinate server refactor agent before index/document edits.
+
+Coverage: actual held writer snapshot1 then concurrent collaborator mutation2, release1 while hold2, compact revision1/event1 and full workspace1 unchanged, broadcasts1; existing-ID retry snapshot and later writer barrier; real undo/conflict/import success snapshots preserve fields; actual socket cannot duplicate A at clienthead1 from outer2/event1 or known ID, valid sequential/gap/follow still works. DTO capture tests scientific nested members/roles/history arrays stay detached. Preserve original persistence/ACK timing thresholds. No timing claim; full-copy allocation/performance gate stays open until authorized runtime profiling.

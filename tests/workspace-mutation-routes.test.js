@@ -28,7 +28,7 @@ test('actual idempotent compact retry waits for durable save before acknowledgin
 });
 
 test('actual edit handler derives inverse, persists before broadcast and emits original compact/full shapes',async()=>{
- for(const compact of [true,false]){const f=fixture(),h=f.invoke('/events',request({compact}));await h.run();assert.equal(f.w.state.sequence,'ATGT');assert.equal(f.w.revision,1);assert.ok(f.w.events[0].inverse);assert.deepEqual(f.calls.filter(c=>['save','broadcast','json'].includes(c[0])).map(c=>c[0]),['save','broadcast','json']);assert.equal(h.res.body.event,f.w.events[0]);if(compact)assert.deepEqual(Object.keys(h.res.body).sort(),['event','revision']);else assert.equal(h.res.body.workspace.id,'A');}
+ for(const compact of [true,false]){const f=fixture(),h=f.invoke('/events',request({compact}));await h.run();assert.equal(f.w.state.sequence,'ATGT');assert.equal(f.w.revision,1);assert.ok(f.w.events[0].inverse);assert.deepEqual(f.calls.filter(c=>['save','broadcast','json'].includes(c[0])).map(c=>c[0]),['save','broadcast','json']);assert.deepEqual(h.res.body.event,f.w.events[0]);assert.notEqual(h.res.body.event,f.w.events[0],'ACK event must be detached across save');if(compact)assert.deepEqual(Object.keys(h.res.body).sort(),['event','revision']);else assert.equal(h.res.body.workspace.id,'A');}
 });
 
 test('actual stale edit rebases disjoint changes and persists overlapping conflict without broadcasting a replacement',async()=>{

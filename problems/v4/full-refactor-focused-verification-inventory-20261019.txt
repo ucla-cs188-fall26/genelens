@@ -1,0 +1,185 @@
+Focused verification inventory — read-only source audit, 19 October 2026
+
+Reference scope
+Baseline e5e2fb3 is root's last stated 1452-Node/build checkpoint.
+Committed source inspected: f88ba228f00cb2639eb8fa396f393b0f22525e5c.
+git diff --name-only e5e2fb3..f88ba22 -- tests identifies 73 changed top-level
+.test.js files, all present. This is a source file inventory, NOT executed test
+count, coverage proof or passing result. No runtime/test/build was invoked.
+
+package.json entrypaths
+npm test = node --test tests/*.test.js (all 73 committed changed paths below
+match this top-level entry; no extra nested test runner needed).
+npm run build = vite build. npm run test:e2e = playwright test.
+The latter runtime lanes remain root-owned after original census39009 terminal
+and audit. Do not run any of these during original capture from this inventory.
+
+Source dependency check
+Checked 104 literal relative import occurrences in the 73 changed files using
+source text + Test-Path only; none missing. A first broader text scan also saw
+quoted import-replacement templates such as './ScenePresentationContext.jsx';
+those are deliberate production-source rewrite strings, not test-relative imports.
+Dynamic esbuild/data-URL transformations, generated Function parameter bindings,
+bare-package resolution and import side effects are NOT validated by path existence.
+They require actual Node execution/build. No production/test source changed here.
+
+Priority A: canonical mutation/authority/draft/ACK owners
+Run complete files, not selected cases/grep. Order below is triage priority, not
+permission for omission, retries, assertion edits or full-suite substitution.
+tests/workspace-ack-prefix.test.js
+tests/workspace-mutation-routes.test.js
+tests/workspace-document-routes.test.js
+tests/conflict-resolution-durability.test.js
+tests/auth-transaction-persistence.test.js
+tests/auth-http-cookie-controller.test.js
+tests/auth-routes-boundary.test.js
+tests/workspace-transport-factory.test.js
+tests/app-action-permission.test.js
+tests/workspace-editor-controller.test.js
+tests/acknowledged-local-draft.test.js
+tests/workspace-recovery-hook.test.js
+tests/recovery-effect-lifetime.test.js
+tests/workspace-auth-transition-factory.test.js
+tests/auth-app-handlers.test.js
+tests/workspace-creation-factory.test.js
+tests/document-creation-owner-handlers.test.js
+tests/workspace-revision-commands.test.js
+tests/undo-owner-handlers.test.js
+tests/version-restore-preview-handlers.test.js
+tests/conflict-resolution-owner-handlers.test.js
+tests/workspace-annotation-commands.test.js
+tests/pin-placement-owner-handlers.test.js
+
+Priority B: all remaining newer committed refactor/semantic/source-harness files
+This is exactly the committed baseline diff, excluding Priority A duplicates:
+tests/annotation-inspection-browse-handler.test.js
+tests/annotation-inspection-frame-handler.test.js
+tests/annotation-inspection-integration.test.js
+tests/archive-combined-science.test.js
+tests/archive-download.test.js
+tests/base-pairs-component.test.js
+tests/broad-highlight-model.test.js
+tests/broad-highlight-surface-mounted.test.js
+tests/commit-diagnostic.test.js
+tests/custom-chromosome-layout.test.js
+tests/custom-gene-overview.test.js
+tests/custom-gene-renderers-mounted.test.js
+tests/document-producer-input-intents.test.js
+tests/e2e-auth-fixture-contract.test.js
+tests/evidence-render-isolation.test.js
+tests/feature-context.test.js
+tests/genomic-keyboard-ownership.test.js
+tests/import-preview-baseline-mounted.test.js
+tests/layout-auth-fixture-state.test.js
+tests/model-routes-boundary.test.js
+tests/molecule-geometry-inputs.test.js
+tests/prepared-annotation.test.js
+tests/recovery-conflict-dialog-boundary.test.js
+tests/reference-viewport-hook.test.js
+tests/rename-modal-session-handler.test.js
+tests/research-routes-boundary.test.js
+tests/scene-chromosome-boundary.test.js
+tests/scene-evidence-boundary.test.js
+tests/scene-molecular-boundary.test.js
+tests/scene-pinch-lifecycle.test.js
+tests/scene-transcript-boundary.test.js
+tests/scientific-error-owner-handlers.test.js
+tests/structure-routes-boundary.test.js
+tests/track-instances-selection.test.js
+tests/tracks-presentation.test.js
+tests/transition-intent-handlers.test.js
+tests/working-target-app-handlers.test.js
+tests/workspace-creation-account-boundaries.test.js
+tests/workspace-import-annotation-dialog-boundaries.test.js
+tests/workspace-keyboard-hook.test.js
+tests/workspace-list-owner-handlers.test.js
+tests/workspace-navigation-factory.test.js
+tests/workspace-navigation-lifecycles.test.js
+tests/workspace-resume-hook.test.js
+tests/workspace-science-factory.test.js
+tests/workspace-scientific-playback-boundaries.test.js
+tests/workspace-sequence-surfaces.test.js
+tests/workspace-session-lifecycle.test.js
+tests/workspace-tools-boundaries.test.js
+tests/workspace-view-commands.test.js
+tests/workspace-viewport-chrome-boundaries.test.js
+
+Priority C: retained existing cross-boundary/integration/resource suites
+Existing actual paths checked; these are not substitutes for full npm test.
+tests/workspace-persistence.test.js
+tests/server.test.js
+tests/import-source-routes.test.js
+tests/project-archive-routes.test.js
+tests/project-import-body.test.js
+tests/editor-draft-publication.test.js
+tests/editor-paused-sync-mounted.test.js
+tests/editor-draft-recovery.test.js
+tests/editor-draft-storage.test.js
+tests/auth-session-controller.test.js
+tests/modal-session-mounted.test.js
+tests/modal-focus-mounted.test.js
+tests/layout-focus-mounted.test.js
+tests/layout-setter-identity-mounted.test.js
+tests/tracks-presentation-mounted.test.js
+tests/sequence-tracks-annotation-visibility.test.js
+tests/scene-presentation-context.test.js
+tests/model.test.js
+tests/recovery-journal.test.js
+tests/recovery-retry-controller.test.js
+
+New uncommitted source/semantic overlay observed during audit
+tests/workspace-ack-prefix.test.js exists and is included in Priority A, but was
+untracked at f88ba22 source audit. Bug agent currently owns it plus pending edits to
+workspace-document-routes, workspace-mutation-routes and workspace-session-lifecycle
+tests and their production owners. Root must use agent's FINAL freeze/commit before
+claiming inventory closed. Other pending server/index/pretrained-run changes also
+require their owner's actual targeted tests; full npm test must include all current
+test entries after integration. Do not infer that 73 is the final suite/census size.
+No pending semantic files were edited by this source audit.
+
+Caller/coverage assessment and limits
+1 Server installed-handler fixtures prove original route/middleware identity and
+  body contracts, not real middleware authorization by themselves. server.test,
+  auth-http-cookie-controller, import-source-routes, project-archive-routes and
+  project-import-body cover actual HTTP/process/body/cookie paths. Their process/
+  filesystem/network-loopback work must run only under root's free runtime lane.
+2 auth-transaction-persistence, workspace-persistence and conflict-resolution-
+  durability use actual temporary-store reload/fault paths; prefer these over
+  same-object memory mocks for disk/rollback/retry assertions. New ACK-prefix
+  deferred-save tests must be read at their final freeze: a handler's captured
+  DTO must denote its exact event prefix, not later in-memory state. No current
+  test execution or restart result is claimed here.
+3 Transport/factory body harnesses + actual factory tests complement each other.
+  Dynamic Function extraction alone does not validate a real App lifecycle, hook
+  dependencies or React scheduling. Actual editor/recovery/session hooks and
+  mounted suspended/ACK/elapsed/listener cases are in Priority A/B; run all.
+4 Session mounted hook tests use fake WebSocket/fetch leaves. Actual server.test
+  wire sync/presence/event protocol and browser stale-owner/reconnect/session UI
+  are still needed, especially socket actor/current-connection semantics.
+5 WorkspaceSequenceSurfaces mounted test adapts native host/leaf output and proves
+  draft/focus identity PROXY/context and original key rules only. Native text
+  selection/caret/focus, dirty-dock layout switches, lens anchor positioning,
+  graphics fallback and annotation endpoints need browser tests on current build.
+6 Renderer boundary suites mount real renderer hooks/resource code with controlled
+  Html/useFrame/transport leaves. They are not GPU/context-loss/device performance
+  proofs. Full frozen browser/resource/geometry/disposal/raycast/popup/tool parity
+  remains a separate gate, with existing hardware/native acceptance unchanged.
+7 Compatibility facade tests preserve five public export names and internal direct
+  imports. External-contract absence cannot be inferred; keep facade. Production
+  build resolves all actual JSX/dependency/worker entrypaths without test rewrites.
+8 Archive-combined-science retains exact large scientific supplement/hash/history
+  assertions. It is not inference/performance/hardware acceptance; do not shrink
+  data, workloads or thresholds to accommodate the refactor.
+9 Source-owned guard migrations retained assertions. Node tests may expose stale
+  marker cuts, missing harness parameters or React act lifecycle warnings; those
+  are failures to diagnose faithfully, not permission to drop cases/guards.
+10 This audit adds NO architecture target/extraction. Original retained App/
+  GenomeScene/server assembly owners remain as documented in Stage7 ownership map.
+
+Required final gate, after source integration and original runtime terminal/audit
+Root executes full current npm test and production build; retains exact command,
+source pin, counts, all failures and terminal status. Then current complete frozen
+browser scope with artifact/integrity/coverage/cleanup audit, and independent
+scientific/native/resource/usability checks. Existing failed original capture
+evidence remains untouched; no rerun or retry is implied. Refactor source authored
+does not mean full goal achieved.

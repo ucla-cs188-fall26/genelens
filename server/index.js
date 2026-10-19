@@ -268,8 +268,9 @@ async function recordModelEvent(w, user, type, payload) {
   w.events.push(event);
   w.revision++;
   w.updatedAt = event.time;
+  const packet={type:'event',event:structuredClone(event),revision:event.revision};
   await save({ workspaceIds: [w.id] });
-  broadcast(w.id, { type: "event", event, revision: w.revision });
+  broadcast(w.id,packet);
 }
 installModelRoutes(app,{authorize,limited,workspace,progress,reconcileComputationJob,save,cancelTraining,recordModelEvent,dispatchComputation,startTraining,runPretrainedRecorded,broadcast,generate,checkpointDirectory});
 installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData});

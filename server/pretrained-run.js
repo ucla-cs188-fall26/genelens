@@ -25,6 +25,7 @@ export async function runPretrainedRecorded({workspace,user,body,persist,broadca
     workspace.state=applyAction(workspace.state,event);workspace.events.push(event);workspace.revision++;workspace.updatedAt=event.time;
   }
   // Also retry persistence when a previous event save was unacknowledged.
-  await persist();broadcast({type:'event',event,revision:event.revision});
+  const packet={type:'event',event:structuredClone(event),revision:event.revision};
+  await persist();broadcast(packet);
   return result;
 }

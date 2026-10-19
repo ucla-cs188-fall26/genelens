@@ -46,6 +46,8 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
           if (m.type === "event") {
             const w = workRef.current;
             if (!w || w.id !== work.id) return;
+            if(!Number.isSafeInteger(m.revision)||m.revision<1||m.event?.revision!==m.revision||typeof m.event?.id!=='string')throw new Error('Workspace event revision does not match its message.');
+            if(w.events.some(event=>event.id===m.event.id))return;
             if (m.revision === w.revision + 1) {
               const next = {
                 ...w,

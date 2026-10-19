@@ -5,6 +5,7 @@ import {validateProjectBundle} from '../shared/import-format.js';
 import {archiveWorkspaceProjection} from '../shared/archive-catalog.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
 import {archiveSupplement} from '../shared/archive-format.js';
+import {captureWorkspaceAck} from './workspace-ack.js';
 
 export function installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,newWorkspace,summary,data,publicUser,broadcast,getDatabase}){
 app.get("/api/workspaces", authorize, (req, res) =>
@@ -21,8 +22,9 @@ app.post("/api/workspaces", authorize, async (req, res) => {
       ? req.body.name.trim().slice(0, 120)
       : "Untitled genome";
   const w = newWorkspace(req.auth.user, name || "Untitled genome");
+  const ack=captureWorkspaceAck(w,data);
   await save({ workspaceIds: [w.id] });
-  res.status(201).json(data(w));
+  res.status(201).json(ack);
 });
 app.get("/api/workspaces/:id", authorize, (req, res) =>
   res.json(data(workspace(req))),
@@ -35,8 +37,9 @@ app.post("/api/workspaces/:id/invite", authorize, async (req, res) => {
       .json({ error: "Only the owner can create invitations." });
   w.invite = crypto.randomBytes(24).toString("hex");
   w.inviteRole = req.body.role === "viewer" ? "viewer" : "editor";
+  const invite=w.invite;
   await save({ workspaceIds: [w.id] });
-  res.json({ invite: w.invite });
+  res.json({ invite });
 });
 app.post("/api/join", authorize, limited, async (req, res) => {
   const w = Object.values(getDatabase().workspaces).find(
@@ -47,12 +50,13 @@ app.post("/api/join", authorize, limited, async (req, res) => {
       .status(404)
       .json({ error: "Invitation is invalid or was replaced." });
   if (!w.members.includes(req.auth.userId)) { w.members.push(req.auth.userId); w.roles = { ...(w.roles || {}), [req.auth.userId]: w.inviteRole || "editor" }; }
+  const ack=captureWorkspaceAck(w,data),members=structuredClone(w.members.map(id=>publicUser(getDatabase().users[id])));
   await save({ workspaceIds: [w.id] });
   broadcast(w.id, {
     type: "members",
-    members: w.members.map((id) => publicUser(getDatabase().users[id])),
+    members,
   });
-  res.json(data(w));
+  res.json(ack);
 });
 }
 
@@ -66,7 +70,8 @@ app.post("/api/workspaces/:id/import-tracks", authorize, async (req, res) => {
   const event = { id: crypto.randomUUID(), type: "batch", payload: {actions:prepared.tracks.map(track=>({type:'track',payload:track}))}, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
   event.inverse = inverseAction(w.state,event);
   w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
-  await save({ workspaceIds: [w.id] }); broadcast(w.id, { type: "event", event, revision: w.revision }); res.json({ workspace: data(w) });
+  const ack={workspace:captureWorkspaceAck(w,data)},packet={type:'event',event:structuredClone(event),revision:event.revision};
+  await save({ workspaceIds: [w.id] }); broadcast(w.id,packet); res.json(ack);
 });
 app.post("/api/workspaces/import", authorize, async (req, res) => {
   const bundle = validateProjectBundle(req.body), source = archiveWorkspaceProjection(bundle);
@@ -93,11 +98,12 @@ app.post("/api/workspaces/import", authorize, async (req, res) => {
   if (bundle.archive) w.archivedSnapshots = structuredClone(bundle.archive);
   const structures=archiveSupplement(bundle,'structureEvidence');
   if(Array.isArray(structures)&&structures.length<=32&&Buffer.byteLength(JSON.stringify(structures))<=8_000_000)w.structureEvidence=structuredClone(structures);
-  await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
+  const ack=captureWorkspaceAck(w,data);
+  await save({ workspaceIds: [w.id] }); res.status(201).json(ack);
 });
 app.post("/api/workspaces/:id/copy", authorize, async (req, res) => {
   const source = workspace(req), w = newWorkspace(req.auth.user, `${source.state.name} · my copy`);
   w.initial = { ...structuredClone(source.state), name: w.state.name, versionBookmarks: [] }; w.state = structuredClone(w.initial);
-  w.parentProject = { id: source.id, revision: source.revision }; await save({ workspaceIds: [w.id] }); res.status(201).json(data(w));
+  w.parentProject = { id: source.id, revision: source.revision };const ack=captureWorkspaceAck(w,data);await save({ workspaceIds: [w.id] });res.status(201).json(ack);
 });
 }

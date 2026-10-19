@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useWorkspaceBootstrap,useWorkspaceSocket} from '../src/use-workspace-session-lifecycle.js';
-import {initialState} from '../shared/model.js';
+import {initialState,applyAction} from '../shared/model.js';
 
 const workspace=(id='A')=>({id,revision:0,events:[],state:initialState()});
 async function fixture({bootstrap=false,fetcher}={}){
@@ -34,7 +34,7 @@ test('actual socket retains one canonical connection on same IDs and cleans/reco
 });
 
 test('actual socket handles sync, presence, member updater and sequential follow view before revision gap fetch',async()=>{
- const f=await fixture();try{await f.render();const ws=f.sockets[0];ws.message({type:'sync',workspace:{...workspace(),name:'synced'}});assert.equal(f.calls.at(-1)[1].name,'synced');ws.message({type:'presence',peers:['peer']});assert.deepEqual(f.calls.at(-1),['peers',['peer']]);ws.message({type:'members',members:['member']});assert.deepEqual(f.calls.at(-1)[1]({id:'A'}),{id:'A',members:['member']});const event={id:'e1',type:'view',userId:'peer',time:123,payload:{center:20,span:40,untrusted:'omit'}};ws.message({type:'event',revision:1,event});const accepted=f.calls.find(c=>c[0]==='accept'&&c[1].revision===1)[1];assert.notEqual(accepted.events[0],event,'wire payload is parsed, not the caller object');assert.deepEqual(accepted.events,[event]);assert.equal(accepted.updatedAt,123);assert.deepEqual(f.viewRef.current,{center:20,span:40});await act(async()=>{ws.message({type:'event',revision:4,event});});assert.ok(f.calls.some(c=>c[0]==='fetch'&&c[1]==='/api/workspaces/A'));}finally{await f.close();}
+ const f=await fixture();try{await f.render();const ws=f.sockets[0];ws.message({type:'sync',workspace:{...workspace(),name:'synced'}});assert.equal(f.calls.at(-1)[1].name,'synced');ws.message({type:'presence',peers:['peer']});assert.deepEqual(f.calls.at(-1),['peers',['peer']]);ws.message({type:'members',members:['member']});assert.deepEqual(f.calls.at(-1)[1]({id:'A'}),{id:'A',members:['member']});const event={id:'e1',revision:1,type:'view',userId:'peer',time:123,payload:{center:20,span:40,untrusted:'omit'}};ws.message({type:'event',revision:1,event});const accepted=f.calls.find(c=>c[0]==='accept'&&c[1].revision===1)[1];assert.notEqual(accepted.events[0],event,'wire payload is parsed, not the caller object');assert.deepEqual(accepted.events,[event]);assert.equal(accepted.updatedAt,123);assert.deepEqual(f.viewRef.current,{center:20,span:40});await act(async()=>{ws.message({type:'event',revision:4,event:{...event,id:'gap4',revision:4}});});assert.ok(f.calls.some(c=>c[0]==='fetch'&&c[1]==='/api/workspaces/A'));}finally{await f.close();}
 });
 
 test('actual socket stopped/current-work guards reject late messages and cleanup clears pending reconnect',async()=>{
@@ -47,11 +47,11 @@ test('App preserves bootstrap then socket registration before viewport and canon
 
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 test('actual socket gap refresh cannot accept or report error after canonical workspace or actor changes before passive cleanup',async()=>{
- for(const owner of ['workspace','actor'])for(const rejected of [false,true]){const gate=deferred(),f=await fixture({fetcher:()=>gate.promise});try{await f.render();const ws=f.sockets[0];ws.message({type:'event',revision:4,event:{id:'gap'}});assert.ok(f.calls.some(call=>call[0]==='fetch'));if(owner==='workspace')f.workRef.current=workspace('B');else f.statusIdentity.current={userId:'new-actor'};const before=f.calls.length;await act(async()=>{if(rejected)gate.reject(Error('Old A failed'));else gate.resolve({...workspace(),revision:4});});assert.equal(f.calls.slice(before).some(call=>['accept','fail'].includes(call[0])),false);assert.equal(f.workRef.current.id,owner==='workspace'?'B':'A');}finally{await f.close();}}
+ for(const owner of ['workspace','actor'])for(const rejected of [false,true]){const gate=deferred(),f=await fixture({fetcher:()=>gate.promise});try{await f.render();const ws=f.sockets[0];ws.message({type:'event',revision:4,event:{id:'gap',revision:4}});assert.ok(f.calls.some(call=>call[0]==='fetch'));if(owner==='workspace')f.workRef.current=workspace('B');else f.statusIdentity.current={userId:'new-actor'};const before=f.calls.length;await act(async()=>{if(rejected)gate.reject(Error('Old A failed'));else gate.resolve({...workspace(),revision:4});});assert.equal(f.calls.slice(before).some(call=>['accept','fail'].includes(call[0])),false);assert.equal(f.workRef.current.id,owner==='workspace'?'B':'A');}finally{await f.close();}}
 });
 
 test('actual current socket gap accepts full workspace but rejects wrong response identity and keeps useful failures',async()=>{
- for(const mode of ['current','wrong','error']){const gate=deferred(),f=await fixture({fetcher:()=>gate.promise});try{await f.render();f.sockets[0].message({type:'event',revision:4,event:{id:'gap'}});await act(async()=>{if(mode==='error')gate.reject(Error('Current refresh failed'));else gate.resolve({...workspace(mode==='wrong'?'B':'A'),revision:4});});if(mode==='current'){assert.equal(f.workRef.current.id,'A');assert.equal(f.workRef.current.revision,4);}else{assert.equal(f.calls.some(call=>call[0]==='accept'),false);assert.match(f.calls.find(call=>call[0]==='fail')[1],mode==='wrong'?/does not match/:/Current refresh failed/);}}finally{await f.close();}}
+ for(const mode of ['current','wrong','error']){const gate=deferred(),f=await fixture({fetcher:()=>gate.promise});try{await f.render();f.sockets[0].message({type:'event',revision:4,event:{id:'gap',revision:4}});await act(async()=>{if(mode==='error')gate.reject(Error('Current refresh failed'));else gate.resolve({...workspace(mode==='wrong'?'B':'A'),revision:4});});if(mode==='current'){assert.equal(f.workRef.current.id,'A');assert.equal(f.workRef.current.revision,4);}else{assert.equal(f.calls.some(call=>call[0]==='accept'),false);assert.match(f.calls.find(call=>call[0]==='fail')[1],mode==='wrong'?/does not match/:/Current refresh failed/);}}finally{await f.close();}}
 });
 
 test('actual current handshake starts offline and obsolete socket callbacks cannot replace new connection status',async()=>{
@@ -68,4 +68,12 @@ test('actual cleanup closes captured socket only and never clears or closes a ne
 
 test('actual delayed member updater and invalid sync obey canonical socket ownership',async()=>{
  const f=await fixture();try{await f.render();const ws=f.sockets[0];ws.message({type:'members',members:['old']});const updater=f.calls.at(-1)[1];f.workRef.current=workspace('B');const current={id:'B',members:['new']};assert.equal(updater(current),current);f.workRef.current=workspace();ws.message({type:'sync',workspace:workspace('wrong')});assert.equal(f.calls.some(call=>call[0]==='accept'),false);assert.match(f.calls.at(-1)[1],/does not match/);}finally{await f.close();}
+});
+
+test('actual socket rejects cross-generation envelope and duplicate IDs without double-applying distinct DNA edits',async()=>{
+ const f=await fixture();try{const loaded=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'x',start:0,sequence:'ACGT'}}),first={id:'first',type:'edit',revision:1,userId:'peer',time:1,payload:{start:0,end:0,sequence:'AA'}},second={id:'second',type:'edit',revision:2,userId:'peer',time:2,payload:{start:6,end:6,sequence:'CC'}};f.workRef.current={...workspace(),state:applyAction(loaded,first),events:[first],revision:1};await f.render();const ws=f.sockets[0];ws.message({type:'event',revision:2,event:first});assert.equal(f.workRef.current.revision,1);assert.equal(f.workRef.current.state.sequence,'AAACGT');assert.match(f.calls.at(-1)[1],/revision does not match/);const before=f.calls.length;ws.message({type:'event',revision:2,event:{...first,revision:2}});assert.equal(f.calls.length,before);assert.equal(f.workRef.current.events.length,1);ws.message({type:'event',revision:2,event:second});assert.equal(f.workRef.current.revision,2);assert.equal(f.workRef.current.state.sequence,'AAACGTCC');assert.deepEqual(f.workRef.current.events.map(event=>event.id),['first','second']);assert.equal(f.calls.some(call=>call[0]==='fetch'),false);}finally{await f.close();}
+});
+
+test('actual socket rejects missing or noncanonical event revision before apply or gap fetch',async()=>{
+ const f=await fixture();try{await f.render();const ws=f.sockets[0];for(const event of [{id:'missing',type:'view',payload:{center:10}},{id:'mismatch',revision:3,type:'view',payload:{center:10}}])ws.message({type:'event',revision:1,event});assert.equal(f.calls.filter(call=>call[0]==='fail').length,2);assert.equal(f.calls.some(call=>call[0]==='accept'||call[0]==='fetch'),false);}finally{await f.close();}
 });
