@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {referenceTile} from '../shared/sequence-navigation.js';
+const require=createRequire(import.meta.url),source=await readFile(new URL('../src/use-reference-viewport.js',import.meta.url),'utf8');
+const isolated=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace("import {api} from './api.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  useEffect(() => {','  const {api,setTimeout,clearTimeout}=environment;\n  useEffect(() => {');
+const {useReferenceViewport,setup}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
+const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
+const keyFor=(center,span=72)=>{const {start,end}=referenceTile(center,span,1000000);return `hg38:chr1:${start}:${end}`;};
+async function fixture(options={}){const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const canvas={width:20,height:20},root=createRoot(canvas),timers=new Map(),requests=[],streams=[],loading=[],errors=[],chromosomes=[],assemblies=[];let id=0;
+ const environment={setTimeout:(callback,delay)=>{timers.set(++id,{callback,delay});return id;},clearTimeout:key=>timers.delete(key),api:async url=>{requests.push(url);if(options.api)return options.api(url);if(url.includes('/chromosomes'))return [{name:'chr1',size:1000000}];const query=new URL(url,'http://fixture').searchParams,start=Number(query.get('start')),end=Number(query.get('end'));return {genome:'hg38',chrom:query.get('chrom'),start,end,sequence:'ACGT',tracks:query.get('tracks')==='true'?[{id:'optional'}]:[],warnings:[]};}};
+ setup(environment);let props={work:{id:'A'},state:{genome:'hg38',chrom:'chr1',start:0,end:12,sequence:'ACGTACGTACGT'},view:{center:5000,span:72},sceneLevel:'sequence',chromosomes:[{name:'chr1',size:1000000}],historyIndex:null,tileCache:{current:new Map()},setChromosomeAssembly:value=>assemblies.push(value),setChromosomes:value=>chromosomes.push(value),setStream:value=>streams.push(value),setLoadingTiles:value=>loading.push(value),fail:value=>errors.push(value)};function Harness(input){useReferenceViewport(input);return null;}await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});return {timers,requests,streams,loading,errors,chromosomes,assemblies,get props(){return props;},async render(patch={}){props={...props,...patch};await act(async()=>root.render(React.createElement(Harness,props)));},async startTick(){assert.equal(timers.size,1);const [key,timer]=timers.entries().next().value;timers.delete(key);assert.equal(timer.delay,80);let pending;await act(async()=>{pending=timer.callback();});return {pending};},async tick(){assert.equal(timers.size,1);const [key,timer]=timers.entries().next().value;timers.delete(key);assert.equal(timer.delay,80);await act(async()=>timer.callback());},async close(){await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}};}
+
+test('production viewport keeps80ms sequence-first publication before optional tracks and callback capture',async()=>{
+ const optional=deferred(),f=await fixture({api:async url=>url.includes('/chromosomes')?[]:url.includes('tracks=true')?optional.promise:{genome:'hg38',chrom:'chr1',start:4608,end:5120,sequence:'AAAA',tracks:[]}});try{await f.render();assert.equal(f.requests.length,1);assert.equal(f.timers.size,1);const timer=[...f.timers.keys()][0];await f.render({fail:()=>assert.fail('fresh callback must not replace owner capture'),work:{id:'B'}});assert.equal([...f.timers.keys()][0],timer);await f.tick();assert.equal(f.requests.length,3);assert.equal(f.streams.length,1);assert.equal(f.streams[0].sequence,'AAAA');assert.deepEqual(f.streams[0].tracks,[]);await act(async()=>optional.resolve({tracks:[{id:'genes'}],warnings:['partial']}));assert.equal(f.streams.length,2);assert.equal(f.streams[1].sequence,'AAAA');assert.deepEqual(f.streams[1].tracks,[{id:'genes'}]);assert.deepEqual(f.streams[1].warnings,['partial']);assert.equal(f.loading.at(-1),false);
+ }finally{await f.close();assert.equal(f.timers.size,0);}
+});
+
+test('production viewport cancels delayed/inflight sequence publication and does not issue optional requests for obsolete tile',async()=>{
+ const response=deferred(),f=await fixture({api:async url=>url.includes('/chromosomes')?[]:response.promise});try{await f.render();const first=[...f.timers.keys()][0];await f.render({view:{center:15000,span:72}});assert.equal(f.timers.has(first),false);const {pending}=await f.startTick();await f.render({historyIndex:2});await act(async()=>{response.resolve({sequence:'late',tracks:[]});await pending;});assert.equal(f.streams.length,0);assert.equal(f.requests.filter(url=>url.includes('tracks=true')).length,0);assert.equal(f.props.tileCache.current.size,0);
+ }finally{await f.close();}
+});
+
+test('production viewport preserves late optional cache enrichment but suppresses old React publication and stale error',async()=>{
+ const optional=deferred(),f=await fixture({api:async url=>url.includes('/chromosomes')?[]:url.includes('tracks=true')?optional.promise:{genome:'hg38',chrom:'chr1',sequence:'base',tracks:[]}});try{await f.render();await f.tick();const count=f.streams.length,key=keyFor(5000);await f.render({view:{center:15000,span:72}});await act(async()=>optional.resolve({tracks:[{id:'late-cached'}],warnings:[]}));assert.equal(f.streams.length,count);assert.deepEqual(f.props.tileCache.current.get(key).tracks,[{id:'late-cached'}]);assert.equal(f.errors.length,0);
+ }finally{await f.close();}
+});
+
+test('production viewport retains cache identity, six-entry insertion eviction and immediate cached publication',async()=>{
+ const f=await fixture();try{for(let i=0;i<7;i++){await f.render({view:{center:5000+i*10000,span:72}});await f.tick();}assert.equal(f.props.tileCache.current.size,6);assert.equal(f.props.tileCache.current.has(keyFor(5000)),false);assert.equal(f.props.tileCache.current.has(keyFor(15000)),true);const requests=f.requests.length,cached=f.props.tileCache.current.get(keyFor(15000));await f.render({view:{center:15000,span:72}});assert.equal(f.timers.size,0);assert.equal(f.requests.length,requests);assert.equal(f.streams.at(-1),cached);assert.equal(f.loading.at(-1),false);
+ }finally{await f.close();}
+});
+
+test('production viewport preserves custom/replay/missing-work guards and original metadata dependency',async()=>{
+ const custom=await fixture();try{await custom.render({state:{genome:'custom',chrom:'sequence',start:0,end:4,sequence:'ACGT'}});assert.deepEqual(custom.chromosomes,[[{name:'sequence',size:4}]]);assert.deepEqual(custom.assemblies,['custom']);assert.equal(custom.requests.length,0);assert.equal(custom.timers.size,0);await custom.render({state:{...custom.props.state,end:8,sequence:'ACGTACGT'}});assert.equal(custom.chromosomes.length,1,'same genome length change does not restart original metadata dependency');}finally{await custom.close();}
+ for(const patch of [{work:null},{historyIndex:1},{sceneLevel:'chromosome'},{view:{center:5000,span:100001}},{state:{genome:'hg38',chrom:'chr1',start:0,end:20000,sequence:'AAAA'}}]){const f=await fixture();try{await f.render(patch);assert.equal(f.timers.size,0);assert.equal(f.requests.filter(url=>url.startsWith('/region?')).length,0);}finally{await f.close();}}
+});
+
+test('production viewport keeps metadata validation errors and current request failure handling',async()=>{
+ const metadata=await fixture({api:async()=>({not:'a list'})});try{await metadata.render({historyIndex:1});assert.deepEqual(metadata.errors,['Chromosome metadata must be a list.']);}finally{await metadata.close();}
+ const request=await fixture({api:async url=>{if(url.includes('/chromosomes'))return [];throw Error('reference unavailable');}});try{await request.render();await request.tick();assert.deepEqual(request.errors,['reference unavailable']);assert.equal(request.loading.at(-1),false);}finally{await request.close();}
+});
+
+test('App viewport hook retains metadata-plan-stream order and exact original dependencies without new owner stores',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),call=app.indexOf('  useReferenceViewport('),socket=app.indexOf('const ws = new WebSocket('),replay=app.indexOf('  useEffect(() => setReplayView(null)');assert.ok(socket<call&&call<replay);assert.match(app,/tileCache = useRef\(new Map\(\)\)/);assert.match(source,/\}, \[state.genome\]\)/);assert.match(source,/\[view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes\]/);assert.match(source,/tilePlan\?\.key,\s*viewportInsideLoaded,\s*state.genome,\s*state.chrom,\s*state.start,\s*state.end,\s*historyIndex,/);assert.doesNotMatch(source,/useRef|useState|useSyncExternalStore|work\?\.id|userId/);assert.doesNotMatch(app,/const tilePlan = useMemo/);
+});

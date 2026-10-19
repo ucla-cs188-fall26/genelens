@@ -1,0 +1,71 @@
+Custom broad-highlight source repair — 2026-10-19
+No runtime/tests/build/server/browser/network executions or commits by this agent.
+Current archived census39009 does not exercise these later authored sources.
+
+Confirmed source failure:
+ReferenceHighlightSurface was mounted for custom DNA but App always created
+anchor domain=reference, assembly=custom. createReferenceAnchor deliberately
+rejects custom. ReferenceHighlightMarks also skipped every custom project note.
+Custom users could neither save broad highlights nor see earlier project marks.
+
+Owned changes (no N1/N2/N3 controller edits):
+NEW shared/broad-highlight.js captures pointerdown coordinate domain, workspace,
+actual contig, geometry size; project additionally source origin, sequenceRevision
+and declared source version. Custom rod geometry is LOCAL[0,sequence.length),
+not fake reference coordinates. Save validates exact project source ownership and
+uses existing createAnchor to retain canonical stable segments. Real reference
+targets use UNCHANGED strict createReferenceAnchor; reference custom remains
+invalid. Clip only to actual source bounds; reject empty/stale source gestures.
+No working DNA mutation or reference identity inference.
+
+Marks reuse annotationProjectPieces, same canonical anchored intersections used
+by BED and inspector. Custom marks follow current local project positions including
+inserted bases/reversed source orientation; replacement/deletion disjoint pieces
+remain separate. Actual reference mappings use referenceStart, not double-added
+state.start; inserted/unknown/reversed reference placements are not invented.
+Mark inspection retains stable saved-annotation marker plus absolute display
+coordinates for current project origin. Export/model behavior is unchanged.
+
+SceneChromosomeRenderers custom atlas normalizes its one actual working construct
+name/length rather than stale hardcoded 'sequence' chromosome metadata. Overview
+uses local geometry, displays captured nonzero-origin preview coordinates and
+passes source provenance. Surface snapshots context at pointerdown, clears on
+source/owner changes, and requires same context at release. Ordinary camera
+presentation rerenders do not clear an active drag. Existing Escape/windowblur/
+pointercapture cleanup remains. Empty custom construct avoids zero-size geometry.
+App change ONLY helper import and onReferenceHighlight callback using helper;
+existing action permissions/ACK/owner machinery still controls dispatch.
+
+Authored verification source (not run):
+NEW tests/broad-highlight-model.test.js5 cases: real model custom nonzero-origin
+and FASTA pipe ID, stable project anchor/no DNA mutation, clipping; actual unequal
+replacement disjoint pieces vs BED; established interior insertion affinity
+includes inserted bases; reversed project source local and unknown ref placement;
+real reference/loaded-project origin mapping; changed owner/revision/sourceVersion
+reject; actual App callback dispatch/model persistence and stale guard.
+Existing tests/scene-chromosome-boundary.test.js adds2 actual production presenter
+cases: normalized custom atlas with real mark click/inspection identity, overview
+local length despite stale metadata, empty construct protection. Prior assertions
+are retained.
+NEW tests/broad-highlight-surface-mounted.test.js2 actual component/hook cases:
+snapped local drag retains context across ordinary rerender; revision/owner/Escape
+cancel releases capture without save. JSX capture substitutes DOM/GL leaves,
+not browser proof.
+NEW e2e/v4-custom-broad-highlights.spec.js4 native sources (both layouts, both
+genome/chromosome levels) use REAL server custom SIMULATED DNA at origin1000 and
+actual pipe-containing contig. Demand-only existing camera snapshot projects
+world pointer locations; no App/camera state injected. Exact snapped project
+coordinates, saved stable segments, visible mark at other level AFTER reload,
+ordinary mark click does not frame, one annotation event and unchanged DNA.
+No deadlines/assertions weakened; no screenshot output introduced.
+
+Scoped authored delta9 Node/4 native, previous cumulative82 Node/16 native =>
+cumulative91 Node/20 native, NOT repository/full census. No passing claims.
+
+Explicit separate known limitations, not silently mixed into refactor:
+N2 generic view clamp/pinch still assumes chromosome origin0 and can misframe a
+custom construct with nonzero start. N3 custom chromosome metadata still derives
+hardcoded sequence/old length and its effect deps omit same-assembly document
+changes. This repair's rod geometry/preview/project anchors do NOT depend on that
+stale metadata, but dropdown/general camera policy is NOT claimed repaired.
+No claim to add all imported custom gene/signal visualization to broad rods.

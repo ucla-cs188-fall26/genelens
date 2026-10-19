@@ -6,30 +6,20 @@ import Line from './StableLine.jsx';
 import AtlasGeneBands from './AtlasGeneBands.jsx';
 import {useAtlasGenes} from './use-atlas-genes.js';
 import {geneColor} from './scene-gene-color.js';
-import {sequenceRevision} from '../shared/coordinate-model.js';
-import {annotationFragments} from './scene-targets.js';
+import {broadHighlightContext,broadHighlightMarks} from '../shared/broad-highlight.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {ATLAS_PINCH_DEPTH} from '../shared/genomic-pinch.js';
 
 function ReferenceHighlightMarks({state,chrom,size,length,vertical=false,position=[0,0,.85],onSelect,onFocusRecord,workspaceId}) {
-  const records=state.annotations.filter(annotation=>(!annotation.kind||annotation.kind==="highlight")&&!annotation.hidden&&annotation.status!=="resolved").flatMap(annotation=>{
-    if(annotation.anchor?.domain==="reference")return annotation.anchor.assembly===state.genome&&annotation.anchor.contig===chrom?[{annotation,...annotation.anchor}]:[];
-    if(state.genome==="custom"||state.chrom!==chrom)return [];
-    const fragments=annotationFragments(annotation,state);let cursor=0;
-    return sequenceRevision(state).segments.flatMap(segment=>{
-      const origin=cursor;cursor+=segment.length;
-      if(segment.referenceStart==null)return [];
-      return fragments.flatMap(fragment=>{const left=Math.max(origin,fragment.start),right=Math.min(cursor,fragment.end);return right>left?[{annotation,start:segment.referenceStart+left-origin,end:segment.referenceStart+right-origin}]:[];});
-    });
-  });
-  return <group position={position}>{records.map(({annotation,start:from,end:to},index)=>{
+  const records=broadHighlightMarks(state,chrom,size);
+  return <group position={position}>{records.map(({annotation,start:from,end:to,absoluteStart,absoluteEnd},index)=>{
     const start=Math.max(0,Math.min(size,from)),end=Math.max(start,Math.min(size,to));
     if(end<=start)return null;
     const center=((start+end)/2/size-.5)*length,width=Math.max(.025,(end-start)/size*length);
-    return <mesh key={`${annotation.id}:${index}`} position={vertical?[0,-center,0]:[center,0,0]} onClick={event=>{event.stopPropagation();const record={...markAnnotationInspection(annotation,workspaceId),genome:state.genome,chrom,start,end,kind:"Annotation"};if(event.ctrlKey)onFocusRecord?.(record);else onSelect?.(record,{world:event.point.toArray()});}}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color={annotation.color||"#f3b776"} transparent opacity={.7}/></mesh>;
+    return <mesh key={`${annotation.id}:${index}`} position={vertical?[0,-center,0]:[center,0,0]} onClick={event=>{event.stopPropagation();const record={...markAnnotationInspection(annotation,workspaceId),genome:state.genome,chrom,start:absoluteStart,end:absoluteEnd,kind:"Annotation"};if(event.ctrlKey)onFocusRecord?.(record);else onSelect?.(record,{world:event.point.toArray()});}}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color={annotation.color||"#f3b776"} transparent opacity={.7}/></mesh>;
   })}</group>;
 }
-function ReferenceHighlightSurface({genome,chrom,size,length,vertical=false,position=[0,0,.9],onReferenceHighlight}) {
+function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,vertical=false,position=[0,0,.9],onReferenceHighlight}) {
   const {gl}=useThree();
   const mesh=useRef(),gesture=useRef(null),[preview,setPreview]=useState(null);
   const coordinate=event=>{
@@ -39,6 +29,8 @@ function ReferenceHighlightSurface({genome,chrom,size,length,vertical=false,posi
     return Math.max(0,Math.min(size-1,Math.floor(((vertical?-point.y:point.x)/length+.5)*size)));
   };
   const clear=()=>{const current=gesture.current;gesture.current=null;setPreview(null);if(current?.target.hasPointerCapture?.(current.id))current.target.releasePointerCapture(current.id);};
+  const context=broadHighlightContext(state,chrom,size,workspaceId),sourceKey=JSON.stringify(context);
+  useLayoutEffect(()=>{clear();},[sourceKey]);
   useLayoutEffect(()=>{
     const key=event=>{if(!event.isComposing&&event.keyCode!==229&&!event.defaultPrevented&&event.key==="Escape")clear();};
     const lost=event=>{if(gesture.current?.id===event.pointerId)clear();};
@@ -49,13 +41,13 @@ function ReferenceHighlightSurface({genome,chrom,size,length,vertical=false,posi
   const start=preview?Math.min(preview.anchor,preview.focus):0,end=preview?Math.max(preview.anchor,preview.focus)+1:0;
   const center=((start+end)/2/size-.5)*length,width=Math.max(.025,(end-start)/size*length);
   return <group position={position}>
-    <mesh ref={mesh} onPointerDown={event=>{if(event.button!==0||event.ctrlKey)return;event.stopPropagation();const at=coordinate(event);if(at===null)return;gesture.current={anchor:at,focus:at,target:event.target,id:event.pointerId};event.target.setPointerCapture(event.pointerId);setPreview({anchor:at,focus:at});}}
+    <mesh ref={mesh} onPointerDown={event=>{if(event.button!==0||event.ctrlKey||!context)return;event.stopPropagation();const at=coordinate(event);if(at===null)return;gesture.current={anchor:at,focus:at,context,target:event.target,id:event.pointerId};event.target.setPointerCapture(event.pointerId);setPreview({anchor:at,focus:at});}}
       onPointerMove={event=>{if(!gesture.current)return;event.stopPropagation();const at=coordinate(event);if(at!==null){gesture.current.focus=at;setPreview({anchor:gesture.current.anchor,focus:at});}}}
-      onPointerUp={event=>{if(event.button!==0||!gesture.current)return;event.stopPropagation();const {anchor,focus}=gesture.current;clear();onReferenceHighlight?.({genome,chrom,start:Math.min(anchor,focus),end:Math.max(anchor,focus)+1});}}
+      onPointerUp={event=>{if(event.button!==0||!gesture.current)return;event.stopPropagation();const {anchor,focus,context:captured}=gesture.current;clear();if(JSON.stringify(captured)===sourceKey)onReferenceHighlight?.({context:captured,start:Math.min(anchor,focus),end:Math.max(anchor,focus)+1});}}
       onPointerCancel={clear} onClick={event=>{if(!event.ctrlKey)event.stopPropagation();}}>
       <planeGeometry args={vertical?[1,length]:[length,1.1]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} side={THREE.DoubleSide}/>
     </mesh>
-    {preview&&<><mesh position={vertical?[0,-center,.03]:[center,0,.03]} raycast={()=>null}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color="#ffe58a" transparent opacity={.65} depthTest={false}/></mesh><Html position={[0,vertical?-length/2-.5:1,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",color:"#ffe58a",background:"#252a30",padding:5}}>{chrom}:{(start+1).toLocaleString()}–{end.toLocaleString()} · {(end-start).toLocaleString()} bp</Html></>}
+    {preview&&<><mesh position={vertical?[0,-center,.03]:[center,0,.03]} raycast={()=>null}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color="#ffe58a" transparent opacity={.65} depthTest={false}/></mesh><Html position={[0,vertical?-length/2-.5:1,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",color:"#ffe58a",background:"#252a30",padding:5}}>{chrom}:{(start+(context?.start||0)+1).toLocaleString()}–{(end+(context?.start||0)).toLocaleString()} · {(end-start).toLocaleString()} bp{context?.domain==='project'?' · Working construct':''}</Html></>}
   </group>;
 }
 export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect,onFocusRecord,interactionMode,readOnly,onReferenceHighlight,workspaceId }) {
@@ -66,8 +58,9 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
     onHover(null);
     onChromosome(chromosome);
   };
-  const primary=chromosomes.filter(chromosome=>!chromosome.name.includes("_"));
-  const available=primary.length?primary:chromosomes;
+  const candidates=state.genome==='custom'?(state.sequence.length?[{name:state.chrom,size:state.sequence.length}]:[]):chromosomes;
+  const primary=candidates.filter(chromosome=>!chromosome.name.includes("_"));
+  const available=primary.length?primary:candidates;
   const cs = [...available].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0, 32),
     maximum = Math.max(...cs.map((c) => c.size), 1);
   const columns=8, rows=Math.ceil(cs.length/columns);
@@ -113,7 +106,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
               <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
             </mesh>
             <ReferenceHighlightMarks workspaceId={workspaceId} state={state} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,.85]} onSelect={onSelect} onFocusRecord={onFocusRecord}/>
-            {interactionMode==="highlight"&&!readOnly&&<ReferenceHighlightSurface genome={state.genome} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,1]} onReferenceHighlight={onReferenceHighlight}/>}
+            {interactionMode==="highlight"&&!readOnly&&c.size>0&&<ReferenceHighlightSurface state={state} workspaceId={workspaceId} genome={state.genome} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,1]} onReferenceHighlight={onReferenceHighlight}/>}
             <Html position={[0, -2.05, 0]} center style={{ color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center", whiteSpace:"nowrap" }}>
               <button aria-label={`Select ${c.name}`} title="Click to inspect; Ctrl-click or scroll in to open chromosome" onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer",padding:"3px 7px"}}><strong>{c.name.replace("chr", "")}</strong><br/><span style={{fontSize:12,opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><br/><span style={{fontSize:10,opacity:.8}}>{atlasGenes[c.name]?.status==='ready'?`${atlasGenes[c.name].overview.truncated?'Partial · ':''}${atlasGenes[c.name].overview.genes.length} gene regions`:atlasGenes[c.name]?.status==='unavailable'?'Genes unavailable':state.genome==='custom'?'No reference genes':'Loading genes'}</span></button>
             </Html>
@@ -122,10 +115,10 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
       })}
       <Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} style={{pointerEvents:"none"}}>
         <div style={{position:"absolute",bottom:58,left:0,width:"100%",padding:"0 10px",boxSizing:"border-box",textAlign:"center",color:"#a5b0bb",fontSize:12}}>
-        Reference chromosome atlas · lengths scaled to bp · not physical folding
+        {state.genome==='custom'?'Working construct atlas · local project coordinates, not a reference chromosome':'Reference chromosome atlas · lengths scaled to bp · not physical folding'}
         <br/>Side markers: observed gene coverage summaries · exact bands: gene spans
         <br/><span style={{display:"block",textAlign:"center",marginTop:5,fontSize:12,opacity:.85}}>
-          {cs.length} of {chromosomes.length} reference sequences shown{primary.length&&primary.length<chromosomes.length?" · underscore-named sequences omitted":""} · Click to inspect · Ctrl-click to open
+          {cs.length} of {candidates.length} {state.genome==='custom'?'working constructs':'reference sequences'} shown{primary.length&&primary.length<candidates.length?" · underscore-named sequences omitted":""} · Click to inspect · Ctrl-click to open
         </span>
         </div>
       </Html>
@@ -155,8 +148,10 @@ export function ChromosomeGeneBands({ overview,onNavigate,onHover,onSelect }){
   </instancedMesh>;
 }
 export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSelect,onFocusRecord, chromosomeOverview,interactionMode,readOnly,onReferenceHighlight,workspaceId }) {
-  const size = chromosomes.find(c => c.name === state.chrom)?.size || Math.max(state.start + state.sequence.length, 1);
-  const locus = state.sequence.length ? state.start + state.sequence.length / 2 : view.center;
+  const project=state.genome==='custom';
+  if(project&&!state.sequence.length)return <group><Html center>Empty working construct · add DNA before highlighting bases</Html></group>;
+  const size = project?state.sequence.length:chromosomes.find(c => c.name === state.chrom)?.size || Math.max(state.start + state.sequence.length, 1);
+  const locus = project?size/2:state.sequence.length ? state.start + state.sequence.length / 2 : view.center;
   const marker = THREE.MathUtils.clamp(locus / size, 0, 1) * 22 - 11;
   const overview=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom?chromosomeOverview:null;
   return <group>
@@ -164,9 +159,9 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
       event.stopPropagation();
       onHover(null);
       const local=event.object.worldToLocal(event.point.clone());
-      const center=THREE.MathUtils.clamp((local.y+11)/22,0,1)*size;
+      const center=(project?state.start:0)+THREE.MathUtils.clamp((local.y+11)/22,0,1)*size;
       if(event.ctrlKey)onNavigate?.(Math.round(center),Math.min(size,100000));
-      else onSelect?.({kind:"Chromosome region",name:state.chrom,start:Math.floor(center),end:Math.min(size,Math.floor(center)+1)},{world:event.point.toArray()});
+      else onSelect?.({kind:"Chromosome region",name:state.chrom,start:Math.floor(center),end:Math.min((project?state.start:0)+size,Math.floor(center)+1)},{world:event.point.toArray()});
     }} onPointerOver={() => onHover({ kind: "Chromosome", name: state.chrom, start: 0, end: size,
       description: `${size.toLocaleString()} base pairs. Schematic coordinate overview, not measured chromosome conformation. Ctrl-click to explore a region.` })}
       onPointerOut={() => onHover(null)}>
@@ -174,7 +169,7 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
       <meshStandardMaterial color="#8bbeb3" roughness={.35} metalness={.18} />
     </mesh>
     <ReferenceHighlightMarks workspaceId={workspaceId} state={state} chrom={state.chrom} size={size} length={22} onSelect={onSelect} onFocusRecord={onFocusRecord}/>
-    {interactionMode==="highlight"&&!readOnly&&<ReferenceHighlightSurface genome={state.genome} chrom={state.chrom} size={size} length={22} onReferenceHighlight={onReferenceHighlight}/>}
+    {interactionMode==="highlight"&&!readOnly&&size>0&&<ReferenceHighlightSurface state={state} workspaceId={workspaceId} genome={state.genome} chrom={state.chrom} size={size} length={22} onReferenceHighlight={onReferenceHighlight}/>}
     {overview?.genes?.length>0&&<ChromosomeGeneBands overview={overview} onNavigate={onNavigate} onHover={onHover} onSelect={onSelect}/>}
     {(overview?.representativeLabels||overview?.genes||[]).filter((_,index)=>index%Math.max(1,Math.ceil((overview.representativeLabels||overview.genes).length/6))===0).slice(0,6).map(gene=>{
       const x=((gene.start+gene.end)/2)/size*22-11;

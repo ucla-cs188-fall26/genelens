@@ -16,6 +16,8 @@ import {useWorkspaceResume} from './use-workspace-resume.js';
 import {createWorkspaceTransport} from './workspace-transport.js';
 import {createWorkspaceNavigation} from './workspace-navigation.js';
 import {createWorkspaceViewCommands} from './workspace-view-commands.js';
+import {useReferenceViewport} from './use-reference-viewport.js';
+import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
@@ -115,7 +117,7 @@ import { projectExportState, projectFastaExport } from '../shared/project-fasta.
 import {hasPendingWorkingDraft,sceneAnalyses} from '../shared/scene-analysis-state.js';
 import { createProjectArchive, verifyProjectArchive } from "../shared/project-archive.js";
 import {serializeProjectArchive} from "../shared/archive-download.js";
-import { referenceTile, referenceExcerpt } from "../shared/sequence-navigation.js";
+import { referenceExcerpt } from "../shared/sequence-navigation.js";
 import { geneExons } from "../shared/gene-annotation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
@@ -613,101 +615,7 @@ export default function App() {
       setPeers([]);
     };
   }, [work?.id, user?.id]);
-  useEffect(() => {
-    if (!state.genome || state.genome === "custom") {
-      setChromosomeAssembly(state.genome);
-      setChromosomes([
-        { name: "sequence", size: Math.max(1, state.sequence.length) },
-      ]);
-      return;
-    }
-    let dead = false;
-    api("/genome/" + state.genome + "/chromosomes")
-      .then((cs) => {
-        if (!Array.isArray(cs)) throw new Error("Chromosome metadata must be a list.");
-        if (!dead) {setChromosomes(cs);setChromosomeAssembly(state.genome);}
-      })
-      .catch((e) => {
-        if (!dead) fail(e.message);
-      });
-    return () => {
-      dead = true;
-    };
-  }, [state.genome]);
-  const tilePlan = useMemo(() => {
-    if (view.span > 100000 || sceneLevel !== "sequence") return null;
-    const chr = chromosomes.find(c => c.name === state.chrom);
-    const { start, end } = referenceTile(view.center, view.span, chr?.size);
-    return { start, end, key: `${state.genome}:${state.chrom}:${start}:${end}` };
-  }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes]);
-  const viewportInsideLoaded = !!state.sequence &&
-    Math.max(0, Math.floor(view.center - view.span)) >= state.start &&
-    Math.ceil(view.center + view.span) <= state.end;
-  useEffect(() => {
-    if (!work || historyIndex !== null || state.genome === "custom") return;
-    if (
-      !tilePlan ||
-      viewportInsideLoaded
-    ) {
-      setStream(null);
-      setLoadingTiles(false);
-      return;
-    }
-    let dead = false;
-    const cacheTile = (key, value) => {
-      if (!tileCache.current.has(key) && tileCache.current.size >= 6)
-        tileCache.current.delete(tileCache.current.keys().next().value);
-      tileCache.current.set(key, value);
-    };
-    const cached = tileCache.current.get(tilePlan.key);
-    if (cached) { startTransition(() => setStream(cached)); setLoadingTiles(false); return; }
-    const timer = setTimeout(async () => {
-      setLoadingTiles(true);
-      try {
-        const { start, end, key } = tilePlan;
-        const r = await api(
-          "/region?" +
-            new URLSearchParams({
-              genome: state.genome,
-              chrom: state.chrom,
-              start,
-              end,
-              tracks: "false",
-            }),
-        );
-        if (!dead) {
-          cacheTile(key, r);
-          startTransition(() => setStream(r));
-          setLoadingTiles(false);
-          // Sequence arrives before optional overlay requests; late responses
-          // remain scoped to this tile by the effect's cancellation flag.
-          api("/region?" + new URLSearchParams({
-            genome: state.genome, chrom: state.chrom, start, end, tracks: "true",
-          })).then((withTracks) => {
-            const enriched = { ...r, tracks: withTracks.tracks, warnings: withTracks.warnings };
-            cacheTile(key, enriched);
-            if (!dead) startTransition(() => setStream(enriched));
-          }).catch((e) => { if (!dead) fail(e.message); });
-        }
-      } catch (e) {
-        if (!dead) fail(e.message);
-      } finally {
-        if (!dead) setLoadingTiles(false);
-      }
-    }, 80);
-    return () => {
-      dead = true;
-      clearTimeout(timer);
-    };
-  }, [
-    tilePlan?.key,
-    viewportInsideLoaded,
-    state.genome,
-    state.chrom,
-    state.start,
-    state.end,
-    historyIndex,
-  ]);
+  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail});
   useEffect(() => setReplayView(null), [historyIndex]);
   useEffect(() => {
     if (!playing || !work) return;
@@ -1622,10 +1530,10 @@ export default function App() {
                           onContextLost={() => { setGraphicsLost(true);window.dispatchEvent(new Event('biolens-renderer-failed')); }}
                           onContextRestored={() => {if(activeDockDraft()||localDraft?.owner===work?.id&&localDraft.sequence!==work?.state.sequence)setKeepDraftDock(true);setGraphicsLost(false);}}
                           onRequestExact={coordinate => { updateView({ center: coordinate, span: 36, sceneLevel: "sequence", geneView: false }); setLensOpen(coordinate>=state.start&&coordinate<state.start+state.sequence.length); }}
-                          onReferenceHighlight={({genome,chrom,start,end}) => action("annotation", {
-                            kind:"highlight", label:"Highlight", color, strand:activeStrand,
-                            anchor:{domain:"reference",kind:"interval",assembly:genome,contig:chrom,start,end},
-                          }).catch(() => {})}
+                          onReferenceHighlight={target => {
+                            try{return action("annotation",prepareBroadHighlight(target,workRef.current?.state,workRef.current?.id,{color,strand:activeStrand})).catch(() => {});}
+                            catch(error){fail(error.message);}
+                          }}
                           selectedRange={range}
                           onRange={(r, final) => selectRange(r, final)}
                           onCameraChange={camera => updateView({ camera })}

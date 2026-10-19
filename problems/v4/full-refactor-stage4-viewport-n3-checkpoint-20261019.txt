@@ -1,0 +1,31 @@
+Stage4 N3 reference viewport lifecycle — SOURCE ONLY checkpoint
+
+New use-reference-viewport.js moves exact contiguous metadata effect, tilePlan
+useMemo/computation and stream effect into one hook at original position after
+socket effect before replay reset. Original internal hook order and dependency
+arrays unchanged, no additional work/account/callback/sequence-length keys.
+Canonical App chromosomes/assembly/stream/loading state and tileCache ref stay
+owners; explicit inputs/setters, no returned state or duplicate services/cache.
+
+Exact80ms fetch, six-entry insertion eviction, cached transition publication,
+sequence-before-optional-track requests, dead-flag cleanup and error capture
+preserved. Existing late optional response still writes cache before checking
+dead for React publication; deliberately not mixed with a freshness bug fix.
+App referenceExcerpt/sourceData consumers and all other view lifecycle untouched.
+
+New reference-viewport-hook.test.js SEVEN authored mounted production-hook cases:
+sequence-first/delay/capture; canceled timer/inflight sequence; late optional
+cache/no publication; cache6/cached identity; custom/replay/work/metadata deps;
+metadata/current request errors; App hook position/dependency/store ownership.
+Existing navigation factory source guard now reads actual viewport hook for its
+unchanged tilePlan assertion. No tests/build/runtime/network/commits executed.
+
+Suggested root focused verification once exclusive runtime lane permits:
+node --test tests/reference-viewport-hook.test.js tests/workspace-navigation-factory.test.js tests/workspace-view-commands.test.js tests/sequence-navigation.test.js
+Then current full Node/build and fresh frozen streaming/reference/working-draft/
+source-switch browser gates and audit. Older baseline does not verify this batch.
+
+N4 native wheel/timer cleanup/playback lifecycle and N5 keyboard/popup remain
+pending. Full Stage3 dock/lens, Stage4 auth/creator/scientific/draft, Stage5 scene
+assembly review, Stage6 remaining server ownership and Stage7 compatibility/
+migration/full acceptance remain open; source module count is not completion.
