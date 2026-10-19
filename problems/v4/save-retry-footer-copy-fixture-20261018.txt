@@ -1,0 +1,18 @@
+Current frozen fb65e12 full census found both-layout failures in the exhausted
+save retry case at its first status text assertion. The actual footer names its
+real Retry pending saves button, corrected in a210787. The fixture still expected
+the old misleading Retry sync sentence, although it later deliberately clicks
+the actual footer Retry pending saves button. The separate dock Retry sync
+button remains real and unchanged; its original visibility checks stay intact.
+
+Root inspected the full fixture and current matching production sentence. Only
+the exact status expected string is corrected here. No production code, retry
+budget, wait/timeout, request identity, outage, sequence/event check, later
+manual retry action or assertion is removed or relaxed. Same four test cases,
+no discovery additions/deletions. Syntax check is not browser verification.
+
+Original full-census failures remain retained. The original three automatic
+retries and retained exhausted draft appeared in the reported trace, but later
+original successful recovery/fifth-request assertions were not reached in those
+failed attempts. They remain UNVERIFIED until a later actual original-scope run.
+The current immutable full536 census continues without a retry or source change.

@@ -43,7 +43,7 @@ for(const layout of ['studio','immersive']){
 
  test(`${layout}: automatic save retries exhaust their budget and explicit retry preserves the original request`,async({page})=>{
   let reject=true;const f=await setup(page,layout,()=>reject);
-  await expect(f.footer.getByRole('status')).toHaveText('Automatic save retries exhausted; draft retained. Use Retry sync to try again.');
+  await expect(f.footer.getByRole('status')).toHaveText('Automatic save retries exhausted; draft retained. Use Retry pending saves to try again.');
   expect(f.attempts).toHaveLength(4);sameOriginalRequest(f.attempts);
   const before=await f.read();expect(before.state.sequence).toBe(f.sequence);expect(before.events.filter(event=>event.type==='edit')).toHaveLength(0);
   await expect(f.editor).toHaveValue(f.expected);
