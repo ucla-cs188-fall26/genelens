@@ -37,3 +37,11 @@ Focused command for root: node --test tests/selection-inspection-context.test.js
 No runtime executed by agent. UI composition owned separately by UI keeper;
 reported mapped working selection event endpoint and imported identity concerns
 for that author to address before combined freeze.
+
+Follow-up root-approved boundary support after e8a94a2: explicit
+inspectionOnly:true context may preserve start===end (exact source boundary),
+without inventing a neighboring base or typed working anchor. Known old missing-
+flag reference interval migration still requires positive length. All other
+identity/envelope/cap validations remain. Added one authored model/replay/edit/
+archive-import boundary case, including rejection of old noflag boundary and
+typed-anchor combination. Total dedicated cases now 5, all UNRUN by agent.

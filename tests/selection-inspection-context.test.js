@@ -40,6 +40,16 @@ test('known old reference-context events migrate explicitly without inferring fo
  const unsupported=structuredClone(old);unsupported.payload.sourceContext.domain='project';assert.throws(()=>applyAction(loaded(),unsupported),/inspection selection/);
 });
 
+test('explicit inspection boundary preserves exact zero-length position across model replay edit and import',()=>{
+ const event=inspection();event.payload.end=event.payload.start;event.payload.sourceContext.end=event.payload.start;
+ const selected=applyAction(loaded(),event),edited=applyAction(selected,edit);
+ assert.equal(edited.sequence,'GGACGTACGTACGT');assert.equal(edited.selection.start,1002);assert.equal(edited.selection.end,1002);assert.deepEqual(edited.selection,selected.selection);
+ assert.deepEqual(replay(initialState(),[load,event,edit]).selection,selected.selection);
+ const imported=validateProjectBundle({state:selected,events:[event]}).state;assert.deepEqual(applyAction(imported,edit).selection,selected.selection);
+ const legacy=structuredClone(event);delete legacy.payload.sourceContext.inspectionOnly;assert.throws(()=>applyAction(loaded(),legacy),/inspection selection/,'Old reference interval migration cannot invent boundary intent');
+ assert.throws(()=>applyAction(loaded(),{...event,payload:{...event.payload,kind:'boundary'}}),/inspection selection/,'Inspection is not a typed working anchor');
+});
+
 test('inspection source metadata rejects malformed, oversized, contradictory and typed-anchor payloads',()=>{
  const valid=inspection().payload;
  const invalid=[{inspectionOnly:false},{domain:'unknown'},{genome:''},{chrom:'x\n'},{start:1003},{end:1002},{end:6e9},{sourceVersion:{}},{sourceVersion:'X'.repeat(1025)},{arbitrary:{large:'not allowed'}}];
