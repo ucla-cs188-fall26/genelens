@@ -90,3 +90,22 @@ Private ephemeral fresh-operation ticket design is approved for locally proven
 never-issued failures only; no API boolean/missing-journal-after-reload inference,
 no duplicate retry/request ledger. All issued/possibly issued requests remain
 owned by the canonical original-ID journal and existing server deduplication.
+
+Continuation receipts from SAME original session27717:
+partition11 TERMINALexit0 confirmed (23PASS previously reported);
+partition12:23PASS0FAIL56.2s,TERMINALexit0;
+partition13:30PASS0FAIL52.2s,TERMINALexit0;
+partition14:8PASS0FAIL16.0s,TERMINALexit0.
+First14 total296PASS0FAIL. Partition15 launched pid17672,42cases1file;
+same handle remains live, no retry/restart. Final functional/integrity verdict
+remains pending. New dirty preparation/inline/dispatch-ticket source is NOT
+included in this immutable runtime and has not yet run its tests.
+
+Root source-reviewed the opaque never-issued module and transport ticket diff:
+private WeakMap proof, exact operation/actor/workspace/type, fresh-ticket and
+successful canonical journal read prerequisites, irreversible journal-attempt
+barrier before enqueue, dispatch barrier before HTTP. Copied/API/JSON failures
+cannot unlock a claim. Four authored tests remain UNRUN. Root also requested
+explicit review of queued prepared creation when history/source changes between
+App invocation and dequeue; existing server coordinate transforms are not by
+themselves proof that current prepared-context ownership is preserved.
