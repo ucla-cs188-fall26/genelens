@@ -1,0 +1,55 @@
+SOURCE AUTHORED / RUNTIME UNRUN
+Root released this production slice only after actual frozen57e416b LAUNCH44518.
+The frozen capture cannot certify these later edits.
+
+Finding: GenomeScene selected synchronization depends only selectedFeature;
+recordLocation reused any captured broad-world point on every later broad LOD.
+An unchanged selected object or pinned snapshot could tether an atlas card to
+the old chromosome geometry. Screen cardPositions is separate and must not reset.
+
+Repair keeps the original record/comparisons/hooks owners and selected effect
+dependencies. One ref records display projection provenance beside the existing
+world/biological anchor refs. Provenance uses actual level/source extent/revision,
+sequence track rows/gene layout, or canonical sorted chromosome display geometry;
+camera/layout screen changes alone do not invalidate an otherwise valid pick.
+No second card/selection store or broad selected-effect rerun is introduced.
+Projection provenance is a per-mounted-scene UUID plus monotonically advanced
+geometry generation, not a content-equality cache key: any geometry transition
+retires old world captures permanently, including LOD/source ABA roundtrips.
+Serialized pins from another mount cannot regain an old world capture merely
+because geometry happens to match. Same-level camera/layout retains lifetime.
+
+At render, compatible same-level world points remain exact. A different level
+or biological geometry projects the stored biological coordinate through actual
+broad layout or current sequence transform, rather than carrying old y/z into a
+new family. Reverse sequence picks acquire biological coordinate once. Pins
+capture the current projected location/provenance and original anchor coordinate.
+Legacy pins without provenance ignore unqualified old xyz and reproject safely.
+Local presentation preference metadata can carry provenance; legacy/server
+snapshots lacking it use safe fallback without schema/authority changes.
+
+Explicitly closed/pinned cards are not reopened by level/layout changes. Manual
+screen placements and placement keys are untouched. Existing pinned foreign
+assembly/contig anchorAvailable=false remains unchanged, with original source
+identity retained; no fake source conversion or navigation. Candidate choice
+uses the canonical selection handler so a newly chosen record does not inherit
+an unrelated candidate's biological anchor.
+
+Files: src/GenomeScene.jsx; NEW tests/scene-popup-projection-lifetime.test.js
+(6 actual mounted extracted controller/card-expression cases); existing
+tests/custom-chromosome-layout.test.js receives the newly used opaque ref/token
+in its original effect-only harness, with all old assertions retained.
+
+Suggested root focused command:
+ node --test tests/scene-popup-projection-lifetime.test.js tests/custom-chromosome-layout.test.js tests/scene-hover-ownership.test.js
+
+Coverage: unchanged feature object LOD roundtrip; same-level explicit world point
+across camera/layout; correct sequence reprojection; pin/close no reopen; manual
+placement independence; pinned foreign context unavailable; reverse pick through
+zoom/pin; legacy pin and changed custom source extent. Tests execute actual
+controller hooks; sixth explicitly retains original selected ABA assertion and
+adds pinned ABA/fresh-mount serialized provenance rejection. Tests execute actual
+controller hooks and actual card consumer expressions, not native portal/leader
+pixels or new scientific validity. No runtime/build/browser/network or commit
+performed by author. All original native/accessibility/hardware/science/human
+acceptance gates remain open.

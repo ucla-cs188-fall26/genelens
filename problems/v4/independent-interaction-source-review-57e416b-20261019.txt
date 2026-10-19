@@ -1,0 +1,56 @@
+Independent SOURCE review, runtime57e416b, no execution/native acceptance
+Production held pending root frozen capture launch. No source fixes authored.
+
+HIGH: 2D base drag can commit against changed working source
+src/SequenceTracks.jsx60,97..125: anchor useRef stores only numeric projectoffset;
+pointer move/up use current render state/view and current onRange. No workspace,
+source revision, biological identity, committed history or pointer owner attached
+to anchor; no prop-change retirement. App969 WorkspaceSequenceDock is unkeyed;
+WorkspaceSequenceSurfaces.jsx46 SequenceTracks is unkeyed (only inline editors
+have workspace keys). Root mounted component persists across accepted source and
+workspace changes while tracks remain visible.
+App976 routes onRange directly to selectRange. workspace-annotation-commands57..86
+guards captured history but final persist branch has no original drag provenance.
+selectionIntent.submit contextual ownership is used ONLY for nonfinal preview.
+Final highlight calls action(annotation) with range under CURRENT accepted head;
+server transformation cannot reconstruct biological anchor from an older drag.
+Concrete sequence: press base2, collaborator inserts2bases at0, React accepts and
+maps current selection, continue/release SVG drag. Old anchor2 survives while
+current point()/onRange now belong to changed sequence; durable highlight starts
+at2 instead of original base's mapped4. Workspace switch via keyboard while held
+can likewise use old offset in new document. This is a source-confirmed causal
+path, not an executed native reproduction or evidence of existing data damage.
+Suggested bounded fix: capture source owner+pointer at down; retire/cancel on
+externally incompatible workspace/actor/history/source revision. Preserve viewport
+zoom continuity for same source, not remount-on-view. Actual component handlers
+through actual annotation commands/model must prove zero wrong-source final
+events after remote edit/load/workspace/replay; current compatible drag still
+saves exactly once. 3D cross-level gesture continuity remains separate.
+
+MEDIUM: feature popup retains previous LOD coordinate system
+GenomeScene.jsx115..125 computes recordPosition on selectedFeature effect only;
+deps exactly [props.selectedFeature]. selectFeature126 captures optional world
+point without captured scene-level/layout descriptor. recordLocation134 returns
+stored position whenever current level is nonsequence. Source feature selection
+does not change when ordinary wheel/footer changes chromosome/genome level, so
+horizontal chromosome world coordinates are reused in genome atlas (or sequence
+coordinates reused in broad layout). Primary183 and pinned184 cards consume it.
+SceneAnnotations.jsx36..85 projects position and leader independently of persisted
+manual placement. cardPlacementKey in layout-preferences2 is biological/source
+identity and intentionally not LOD-specific. Thus broadening selectedFeature
+effect dependencies indiscriminately could reset clicked anchor/manual semantics.
+Suggested minimal design: record world-anchor provenance (capture level/layout),
+derive current biological projection when coordinate system/layout changes, keep
+same-level explicit clicked point only while compatible. Keep persisted manual
+card positions untouched; recompute leader anchor separately. Pinned comparisons
+need analogous level provenance or conservative legacy reprojection; foreign
+anchors remain unavailable rather than relocated onto current chromosome.
+Regression: mount same selectedFeature object across sequence/chromosome/genome
+and back, with/without explicit world click, same-level camera motion, custom
+nonzeroorigin and real chromosome ordering; check actual card position props,
+leader biological anchor and persisted placement unchanged. Repeat pinned and
+legacy pinned records. Native DOM/camera positioning still needs separate run.
+
+No runtime/test/build/browser/network/scientific command or commit performed.
+No metadata supervisor files touched. Source review cannot certify actual hit
+testing, hardware latency, rendering correctness or current native acceptance.

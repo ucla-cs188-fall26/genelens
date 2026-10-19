@@ -1,4 +1,4 @@
-import React, { useRef, useMemo,useEffect } from "react";
+import React, { useRef, useMemo,useEffect,useLayoutEffect,useState } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
 import { isSignalTrack, projectSignal, projectIntervals, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
@@ -8,6 +8,7 @@ import {primerPresentationColor} from '../shared/primer-pair-selection.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
@@ -22,6 +23,11 @@ export const TRACK_COLORS = {
 };
 function SequenceTracks({
   workspaceId,
+  userId,
+  historyIndex=null,
+  readOnly=false,
+  interactionMode='inspect',
+  strand='+',
   state,
   view,
   data,
@@ -59,6 +65,31 @@ function SequenceTracks({
     right = 980,
     w = right - left,
     x = (p) => left + ((p - min) / view.span) * w;
+  // A drag is owned by the biological source, not by its screen coordinates.
+  // Replace the token synchronously on render so retained callbacks and ABA
+  // transitions cannot revive an offset captured from another document/revision.
+  const ownerRef=useRef(null);
+  const [dragNotice,setDragNotice]=useState('');
+  const context=[workspaceId,userId,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,declaredSourceVersion(state),historyIndex,readOnly,strand,interactionMode,!!state.browsingReference,data?.genome,data?.chrom,data?.start,data?.sequence,declaredSourceVersion(data||{})];
+  if(!ownerRef.current||context.some((value,index)=>!Object.is(value,ownerRef.current.context[index])))ownerRef.current={context};
+  const owner=ownerRef.current;
+  const retire=(pointerId,expectedOwner)=>{
+    const drag=anchor.current;
+    if(!drag||pointerId!==undefined&&drag.pointerId!==pointerId||expectedOwner&&drag.owner!==expectedOwner)return;
+    anchor.current=null;
+    if(drag.element.hasPointerCapture?.(drag.pointerId))drag.element.releasePointerCapture(drag.pointerId);
+  };
+  useLayoutEffect(()=>{
+    ownerRef.current=owner;
+    if(anchor.current&&anchor.current.owner!==owner){retire();setDragNotice('Selection source changed; drag cancelled. No highlight placed.');}
+    return()=>{if(anchor.current?.owner===owner&&ownerRef.current!==owner)setDragNotice('Selection source changed; drag cancelled. No highlight placed.');retire(undefined,owner);if(ownerRef.current===owner)ownerRef.current=null;};
+  },[owner]);
+  useEffect(()=>{
+    const blur=()=>retire();
+    if(typeof window==='undefined')return;
+    window.addEventListener('blur',blur);
+    return()=>{window.removeEventListener('blur',blur);retire();};
+  },[]);
   const maxima = useMemo(() => new Map((data?.tracks || []).map((track) =>
     [track.id, signalMaximum(track.features, track)])),[data?.tracks]);
   // Hover/selection/presence changes do not change genomic projections. Keep
@@ -79,46 +110,58 @@ function SequenceTracks({
     height = top + (rows.length + 2) * rowHeight;
   const point = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    return Math.max(
-      0,
-      Math.min(
-        state.sequence.length,
-        Math.floor(
+    return Math.floor(
           min +
             ((((e.clientX - rect.left) / rect.width) * width - left) / w) *
-              view.span -
-            state.start,
-        ),
-      ),
-    );
+              view.span,
+        );
   };
+  const workingAt=p=>!state.browsingReference&&p>=state.start&&p<state.start+state.sequence.length;
+  const referenceAt=p=>data?.genome!=='custom'&&[data?.genome,data?.chrom].every(value=>typeof value==='string'&&/^[\w.-]{1,80}$/.test(value))&&data.genome===state.genome&&data.chrom===state.chrom&&Number.isSafeInteger(data.start)&&data.start>=0&&typeof data.sequence==='string'&&p>=data.start&&p<data.start+data.sequence.length;
+  const sourceAt=p=>workingAt(p)?'project':referenceAt(p)?'reference':null;
+  const baseAt=p=>workingAt(p)?state.sequence[p-state.start]:(data?.sequence?.[p-data.start]||'N');
+  const workingVisible=!state.browsingReference&&state.sequence.length&&Math.max(min,state.start)<Math.min(max,state.start+state.sequence.length);
+  const referenceFlanks=[Math.ceil(min),Math.ceil(max)-1].some(p=>referenceAt(p)&&!workingAt(p));
   const publishRange = (event, final = false) => {
-    if (anchor.current === null || !state.sequence.length) return;
-    const end = Math.min(state.sequence.length - 1, point(event));
-    onRange({ start: Math.min(anchor.current, end), end: Math.max(anchor.current, end) + 1 }, final);
+    const drag=anchor.current;
+    if(!drag||drag.pointerId!==event.pointerId)return;
+    if(ownerRef.current!==owner)return;
+    if(drag.owner!==owner){retire(event.pointerId);return;}
+    const endpoint=point(event),start=Math.min(drag.coordinate,endpoint),end=Math.max(drag.coordinate,endpoint)+1;
+    const crossesWorking=drag.domain==='reference'&&!state.browsingReference&&state.sequence.length&&start<state.start+state.sequence.length&&end>state.start;
+    if(sourceAt(endpoint)!==drag.domain||crossesWorking){setDragNotice('Selection crosses working DNA and reference boundaries; no highlight placed. Select within one source.');return;}
+    if(drag.domain==='reference'){
+      setDragNotice('Reference interval inspection only — no highlight placed.');
+      if(final)onSelect({kind:'Reference interval',domain:'reference',name:'Reference interval (inspection only)',genome:data.genome,chrom:data.chrom,start,end,source:data.source,sourceVersion:declaredSourceVersion(data),description:'Read-only reference interval inspection. Working DNA and annotations are unchanged.'});
+      return;
+    }
+    setDragNotice(readOnly||historyIndex!==null?'Read-only sequence selection — no highlight placed.':'');
+    onRange({ start: start-state.start, end: end-state.start }, final&&!readOnly&&historyIndex===null&&!state.browsingReference);
   };
   return (
     <div className="track-scroll" ref={scroll}>
+      {dragNotice&&<div role="status" className="track-drag-status">{dragNotice}</div>}
       <svg
         className="sequence-svg"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label="DNA sequence and UCSC annotation tracks"
         onPointerDown={(e) => {
-          if (e.button === 0 && e.target.dataset.base && state.sequence.length) {
+          const coordinate=point(e),domain=sourceAt(coordinate);
+          if (ownerRef.current===owner&&!anchor.current&&e.button === 0 && e.target.dataset.base && domain) {
             e.preventDefault();
-            anchor.current = Math.min(state.sequence.length - 1, point(e));
+            anchor.current = {coordinate,domain,pointerId:e.pointerId,owner,element:e.currentTarget};
             e.currentTarget.setPointerCapture(e.pointerId);
             publishRange(e);
           }
         }}
         onPointerMove={(e) => publishRange(e)}
-        onPointerCancel={() => { anchor.current = null; }}
+        onPointerCancel={e => {if(ownerRef.current===owner)retire(e.pointerId,owner);}}
+        onLostPointerCapture={e => {if(ownerRef.current===owner)retire(e.pointerId,owner);}}
         onPointerUp={(e) => {
-          if (anchor.current !== null) {
+          if (ownerRef.current===owner&&anchor.current?.pointerId===e.pointerId) {
             publishRange(e, true);
-            anchor.current = null;
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+            retire(e.pointerId);
           }
         }}
       >
@@ -148,7 +191,7 @@ function SequenceTracks({
           );
         })}
         <text x="14" y="45" className="svg-label">
-          {sequenceLabel || (baseVisible ? (data?.genome==="custom"||(data===state&&state.sequence!==state.reference)?"Working DNA":"Reference DNA") : "Sequence interval")}
+          {sequenceLabel || (baseVisible ? (workingVisible?(referenceFlanks?'Working DNA + reference flanks (inspection only outside)':'Working DNA'):(referenceFlanks?'Reference DNA (inspection only)':'Sequence outside loaded DNA')) : "Sequence interval")}
         </text>
         {(state.selection?.kind === "interval-set" ? state.selection.intervals : [selectedRange]).filter(r => r?.end > r?.start && r.end + state.start > min && r.start + state.start < max).map((r, index) =>
           <rect key={index} x={Math.max(left, x(r.start + state.start))} y="32"
@@ -157,7 +200,7 @@ function SequenceTracks({
         {baseVisible ? (
           Array.from({ length: Math.ceil(view.span) }, (_, i) => {
             const p = Math.ceil(min) + i,
-              b = data?.sequence?.[p - data.start] || "N";
+              b = baseAt(p);
             return (
               <text
                 data-base="true"

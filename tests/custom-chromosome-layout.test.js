@@ -25,7 +25,7 @@ test('actual manager selection and resumed selection effect place custom annotat
  const begin=scene.indexOf('    const feature=props.selectedFeature;'),end=scene.indexOf('  },[props.selectedFeature]);',begin);assert.ok(begin>=0&&end>begin);assert.match(scene,/const broadFeaturePosition=feature=>broadSceneFeaturePosition\(feature,props.state,props.chromosomes,level\)/);
  for(const feature of [selected,JSON.parse(JSON.stringify(selected))])for(const level of ['genome','chromosome']){
   const props={selectedFeature:feature,state:current,chromosomes:[{name:'sequence',size:90000}],data:{tracks:[]},view:{center:110,span:20}},recordPosition={current:null},recordAnchorCoordinate={current:null};
-  const environment={props,level,record:null,recordPosition,recordAnchorCoordinate,setRecord:record=>assert.equal(record,feature),setCandidates(){},broadFeaturePosition:record=>broadSceneFeaturePosition(record,props.state,props.chromosomes,level)};
+  const environment={props,level,record:null,recordPosition,recordAnchorCoordinate,recordProjectionContext:{current:null},projectionContext:'actual-effect-harness-display',setRecord:record=>assert.equal(record,feature),setCandidates(){},broadFeaturePosition:record=>broadSceneFeaturePosition(record,props.state,props.chromosomes,level)};
   Function('env',`with(env){return (()=>{${scene.slice(begin,end)}})();}`)(environment);assert.deepEqual(recordPosition.current,level==='genome'?[-9.799999999999999,.75,.85]:[-5.5,0,.85]);assert.equal(recordAnchorCoordinate.current,105);
  }
 });

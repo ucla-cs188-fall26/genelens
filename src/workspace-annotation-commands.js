@@ -6,9 +6,10 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
   const formGeneration=annotationFormIntent.current,formSelection=selectionIntent.capture(),formSession=captureModalSession();
   function selectFeature(f) {
     if (historyIndex !== null) return;
+    const referenceInspection=f.domain==='reference'&&f.kind==='Reference interval';
     setSelected(f);
     setPropertiesOpen(true);
-    if ((!f.chrom||f.chrom===state.chrom) && (!f.anchor?.contig||f.anchor.contig===state.chrom) && f.start >= state.start && f.end <= state.end) {
+    if (!referenceInspection&&(!f.chrom||f.chrom===state.chrom) && (!f.anchor?.contig||f.anchor.contig===state.chrom) && f.start >= state.start && f.end <= state.end) {
       const r = {
         start: Math.max(0, f.start - state.start),
         end: Math.min(state.sequence.length, f.end - state.start),
@@ -24,6 +25,7 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
       start: f.start,
       end: f.end,
       name: f.name || f.label,
+      ...(referenceInspection?{sourceContext:{domain:'reference',genome:f.genome,chrom:f.chrom,start:f.start,end:f.end,sourceVersion:f.sourceVersion??null}}:{}),
     }).catch(() => {});
   }
   function sceneSelectFeature(feature) {

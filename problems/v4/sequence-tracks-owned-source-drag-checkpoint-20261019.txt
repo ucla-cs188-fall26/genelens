@@ -1,0 +1,39 @@
+SOURCE implementation freeze, no runtime/test/native acceptance
+
+Root released after frozen57e416b browser LAUNCH. Source fixes owned here:
+SequenceTracks.jsx captures exact pointerID and synchronous source-owner token
+(workspace,actor,genome/chrom/start,working sequence/revision/declared version,
+history,readonly,strand,tool,browsing and displayed sequence identity/version).
+View/selection-only changes preserve source owner; source/owner changes retire,
+including ABA. Retained old callbacks cannot retire a new same-ID pointer. Cancel,
+lost capture, window blur and unmount never dispatch final durable action.
+
+WorkspaceSequenceSurfaces/App wire explicit actor/history/permissions/tool/strand;
+sync-paused is NOT treated as permission. RunSnapshotInspection explicitly marks
+readonly and original identity/history; local readonly inspection remains usable.
+
+Adjacent root-approved displayed-source repair: working bases are painted from
+canonical working DNA inside its actual extent even when a streamed tile overlaps;
+only outside uses streamed reference. Project selection cannot clamp across the
+boundary into working DNA. Crossing release shows refusal. A validated reference-
+only drag emits absolute source-specific onSelect inspection, never local onRange.
+That actual selectFeature may record ONE non-DNA selection event; explicit narrow
+Reference interval/domainreference branch records sourceContext in event payload
+and never applies working range/editor text. Legacy model projection still keeps
+its existing absolute selection representation; no typedprojectanchor invented.
+Ordinary feature/gene clicks unchanged. Mixed/reference labels disclose scope.
+
+New tests/sequence-tracks-drag-ownership.test.js:11 authored UNRUN cases using real
+mounted SequenceTracks SVG callbacks -> actual annotation commands -> model.
+Compatible exactlyone annotation; remote insertion/load retirement; owner/history/
+permissions/strand/tool ABA; view-only/wrongpointer; cancel/lostcapture/blur; readonly;
+retained callbacks; working-vs-stream bases; absolute reference inspection with
+onlyselection event and noeditorrange; crossing refusal; displayed-source change.
+These invoke real handlers, NOT native hit testing/camera/hardware proof.
+Root command: node --test tests/sequence-tracks-drag-ownership.test.js
+Also run existing gene-hit/presenter/snapshot/selection tests for integration.
+
+Exact production files: src/SequenceTracks.jsx,WorkspaceSequenceSurfaces.jsx,
+App.jsx (dock props only),RunSnapshotInspection.jsx,workspace-annotation-commands.js
+(explicit referenceinspection only). No GenomeScene/popup/metadata supervisor
+overlap, no runtime/process/network/commit by this agent.

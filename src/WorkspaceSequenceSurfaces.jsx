@@ -16,7 +16,7 @@ export function WorkspaceSequenceLens({state,range,workspaceId,acknowledgedEvent
                     </AnchoredSequenceLens>);
 }
 
-export function WorkspaceSequenceDock({state,range,workspaceId,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,dockOpen,editorDockOpen,tracksVisible,graphicsLost,shownView,advancedEditing,stream,canOpenStream,navigationPending,sceneLevel,browsingOutsideProject,hasWorkingSequence,visibleReference,trackData,peers,onDockHeightChange,onToggleAdvanced,onCloseEditor,onHideTracks,onOpenStream,onFrameOpenedDNA,onSelectFeature,onHover,onRange,onZoom}){
+export function WorkspaceSequenceDock({state,range,workspaceId,userId,interactionMode,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,dockOpen,editorDockOpen,tracksVisible,graphicsLost,shownView,advancedEditing,stream,canOpenStream,navigationPending,sceneLevel,browsingOutsideProject,hasWorkingSequence,visibleReference,trackData,peers,onDockHeightChange,onToggleAdvanced,onCloseEditor,onHideTracks,onOpenStream,onFrameOpenedDNA,onSelectFeature,onHover,onRange,onZoom}){
   return (<div className="studio-bottom-dock" hidden={!dockOpen} style={{ height: `${shownView.dockHeight || 28}%`, maxHeight: "50%" }}>
                     <div className="dock-header"><span><Scissors size={13} /> {editorDockOpen?(browsingOutsideProject?"REFERENCE BROWSER":"SEQUENCE EDITOR"):"2D TRACKS"}</span>
                       <label>Height <input aria-label="Conventional browser height" type="range" min="20" max="50" value={shownView.dockHeight || 28} onChange={onDockHeightChange}/></label>
@@ -44,7 +44,7 @@ export function WorkspaceSequenceDock({state,range,workspaceId,acknowledgedEvent
                     onAnnotate={onAnnotate} onError={onError} />}
                   </div>
                   {tracksVisible && <SequenceTracks
-                    workspaceId={workspaceId} state={state} view={shownView} data={trackData} onSelect={onSelectFeature}
+                    workspaceId={workspaceId} userId={userId} historyIndex={historyIndex} readOnly={historyIndex!==null||readOnlyProject||state.browsingReference} interactionMode={interactionMode} strand={activeStrand} state={state} view={shownView} data={trackData} onSelect={onSelectFeature}
                     onHover={onHover} onRange={onRange} onZoom={onZoom} selectedRange={range} peers={peers} />}
                   </div>);
 }

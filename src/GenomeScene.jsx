@@ -17,7 +17,7 @@ import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {cardPlacementKey} from '../shared/layout-preferences.js';
 import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
-import {broadSceneFeaturePosition} from '../shared/scene-chromosome-layout.js';
+import {broadSceneFeaturePosition,sceneChromosomeLayout} from '../shared/scene-chromosome-layout.js';
 import { localXAtCoordinate } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 import {createDemandFrameSampler} from '../shared/demand-frame-sampler.js';
@@ -96,6 +96,8 @@ export default function GenomeScene(props) {
   const [comparisons,setComparisons]=useState(()=>props.view.pinnedCards||[]);
   const recordPosition=useRef(null);
   const recordAnchorCoordinate=useRef(null);
+  const recordProjectionContext=useRef(null);
+  const projectionLifetime=useRef(null);
   const controls=useRef();
   const cameraGesture=useRef(false), recentering=useRef(false);
   const htmlPortal=useRef();
@@ -108,6 +110,15 @@ export default function GenomeScene(props) {
   useLayoutEffect(()=>{hoverOwnerRef.current=hoverOwner;props.onHover?.(null);return()=>{clearTimeout(hoverTimer.current);hoverTimer.current=null;if(hoverOwnerRef.current===hoverOwner)hoverOwnerRef.current=null;};},[hoverOwner]);
   const level = props.sceneLevel || (props.view.span >= 5000000 ? "genome" : "sequence");
   const broadFeaturePosition=feature=>broadSceneFeaturePosition(feature,props.state,props.chromosomes,level);
+  // World points belong to a particular biological display geometry, not to
+  // the card's independent screen placement or camera pose.
+  const projectionGeometry=JSON.stringify([level,props.state.genome,props.state.chrom,props.state.start,props.state.sequence.length,props.state.sequenceRevision?.id,
+    level==='sequence'?[!!props.geneView,(props.data?.tracks||[]).filter(track=>props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).map(track=>track.id)]:sceneChromosomeLayout(props.state,props.chromosomes).displayed.map(chrom=>[chrom.name,chrom.size])]);
+  if(!projectionLifetime.current)projectionLifetime.current={instance:globalThis.crypto.randomUUID(),geometry:projectionGeometry,generation:0};
+  else if(projectionLifetime.current.geometry!==projectionGeometry){projectionLifetime.current.geometry=projectionGeometry;projectionLifetime.current.generation++;}
+  // A return to equal geometry is a new lifetime, not permission to revive an
+  // old picked point. Serialized pins from another mount also cannot match.
+  const projectionContext=JSON.stringify([projectionLifetime.current.instance,projectionLifetime.current.generation]);
   useLayoutEffect(()=>{setRecord(null);setCandidates(previous=>previous.length?[]:previous);},[props.state.genome,props.state.chrom,props.state.start]);
   useLayoutEffect(()=>{setComparisons(props.view.pinnedCards||[]);},[props.view.pinnedCards]);
   useLayoutEffect(()=>{
@@ -121,17 +132,23 @@ export default function GenomeScene(props) {
       const row=(props.data?.tracks||[]).filter(track=>props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).findIndex(track=>track.id===feature.track);
       recordPosition.current=level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),row<0?0:props.geneView?-1.65-row*.72:-3-row*.8,0];
       recordAnchorCoordinate.current=(feature.start+feature.end)/2;
+      recordProjectionContext.current=projectionContext;
     }
   },[props.selectedFeature]);
-  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||(level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0]);recordAnchorCoordinate.current=anchor?.world&&level==='sequence'?props.view.center+anchor.world[0]*(props.strand==='-'?-1:1)*props.view.span/22:(feature.start+feature.end)/2;props.onSelect?.(feature);};
+  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||(level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0]);recordAnchorCoordinate.current=anchor?.world&&level==='sequence'?props.view.center+anchor.world[0]*(props.strand==='-'?-1:1)*props.view.span/22:(feature.start+feature.end)/2;recordProjectionContext.current=projectionContext;props.onSelect?.(feature);};
   const changeComparisons=next=>{setComparisons(next);props.onPinnedCardsChange?.(next);};
   const pinRecord=feature=>{
     const assembly=feature.anchor?.assembly||feature.genome||props.state.genome,chrom=feature.anchor?.contig||feature.chrom||props.state.chrom;
     const key=[assembly,chrom,feature.id||feature.name,feature.track,feature.start,feature.end].join(":");
-    const snapshot={key,record:feature,position:recordPosition.current,anchorCoordinate:recordAnchorCoordinate.current,assembly,chrom};
+    const snapshot={key,record:feature,position:recordLocation(feature,recordPosition.current,recordAnchorCoordinate.current,recordProjectionContext.current),anchorCoordinate:recordAnchorCoordinate.current,projectionContext,assembly,chrom};
     changeComparisons([...comparisons.filter(item=>item.key!==key),snapshot].slice(-10));setRecord(null);setCandidates([]);
   };
-  const recordLocation=(feature,position,anchorCoordinate)=>level!=="sequence"&&position?position:[localXAtCoordinate(Number.isFinite(anchorCoordinate)?anchorCoordinate:(feature.start+feature.end)/2,props.view)*(props.strand==="-"?-1:1),position?.[1]||0,position?.[2]||0];
+  const recordLocation=(feature,position,anchorCoordinate,capturedProjection)=>{
+    const coordinate=Number.isFinite(anchorCoordinate)?anchorCoordinate:(feature.start+feature.end)/2,compatible=capturedProjection===projectionContext;
+    if(level!=='sequence')return compatible&&position?position:broadFeaturePosition({...feature,start:coordinate,end:coordinate});
+    const row=(props.data?.tracks||[]).filter(track=>props.state.overlays[track.kind]!==false&&props.state.overlays[track.id]!==false).findIndex(track=>track.id===feature.track);
+    return [localXAtCoordinate(coordinate,props.view)*(props.strand==='-'?-1:1),compatible?(position?.[1]||0):row<0?0:props.geneView?-1.65-row*.72:-3-row*.8,compatible?(position?.[2]||0):0];
+  };
   return endPhaseRender(phaseRender,lost ? (
     <div className="scene-fallback">
       <p>3D context unavailable. Your working sequence and draft remain available in the conventional editor.</p>
@@ -180,8 +197,8 @@ export default function GenomeScene(props) {
       <SceneInteraction {...props} sceneLevel={level} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly||props.interactionMode==='highlight'}/>
       {level==='sequence'&&<AnnotationIntervalHandles {...props} Html={Html}/>}
       {level==="sequence"&&<SceneAnnotations {...props} Html={Html} onSelect={selectFeature}/>}
-      {record&&<SceneRecordCard {...cardPlacementProps(record)} protectSequence={level==='sequence'&&!props.geneView} record={record} position={recordLocation(record,recordPosition.current,recordAnchorCoordinate.current)} Html={Html} candidates={candidates} onChoose={feature=>{setRecord(feature);setCandidates([]);props.onSelect?.(feature);}} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={props.onFocusRecord} onInspect={props.onInspect||props.onSelect}/>}
-      {comparisons.slice(0,2).map((item,index)=><SceneRecordCard {...cardPlacementProps(item.record,{genome:item.assembly,chrom:item.chrom})} protectSequence={level==='sequence'&&!props.geneView} key={item.key} record={item.record} position={recordLocation(item.record,item.position,item.anchorCoordinate)} Html={Html} pinned cardIndex={index+1} anchorAvailable={item.assembly===props.state.genome&&item.chrom===props.state.chrom} anchorLabel={`${item.assembly} ${item.chrom}`} onClose={()=>changeComparisons(comparisons.filter(other=>other.key!==item.key))} onFrame={feature=>props.onFocusRecord?.({...feature,genome:item.assembly,chrom:item.chrom})} onInspect={props.onInspect||props.onSelect}/>)}
+      {record&&<SceneRecordCard {...cardPlacementProps(record)} protectSequence={level==='sequence'&&!props.geneView} record={record} position={recordLocation(record,recordPosition.current,recordAnchorCoordinate.current,recordProjectionContext.current)} Html={Html} candidates={candidates} onChoose={feature=>selectFeature(feature)} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={props.onFocusRecord} onInspect={props.onInspect||props.onSelect}/>}
+      {comparisons.slice(0,2).map((item,index)=><SceneRecordCard {...cardPlacementProps(item.record,{genome:item.assembly,chrom:item.chrom})} protectSequence={level==='sequence'&&!props.geneView} key={item.key} record={item.record} position={recordLocation(item.record,item.position,item.anchorCoordinate,item.projectionContext)} Html={Html} pinned cardIndex={index+1} anchorAvailable={item.assembly===props.state.genome&&item.chrom===props.state.chrom} anchorLabel={`${item.assembly} ${item.chrom}`} onClose={()=>changeComparisons(comparisons.filter(other=>other.key!==item.key))} onFrame={feature=>props.onFocusRecord?.({...feature,genome:item.assembly,chrom:item.chrom})} onInspect={props.onInspect||props.onSelect}/>)}
       {comparisons.length>2&&<Html fullscreen style={{pointerEvents:"none"}}><details className="scene-comparison-stack" style={{position:"absolute",right:16,bottom:64,pointerEvents:"auto",background:"var(--panel-surface,#252a30)",padding:10}}><summary>{comparisons.length-2} more pinned comparisons</summary>{comparisons.slice(2).map(item=><button key={item.key} onClick={()=>changeComparisons([item,...comparisons.filter(other=>other.key!==item.key)])}>{item.record.name||item.record.kind}</button>)}</details></Html>}
       <OrbitControls
         key={level}
