@@ -1,0 +1,51 @@
+Next full-refactor scope review — source-only proposal
+
+Current extracted renderer families do not complete responsibility ownership.
+Stage3 scene/dock/lens/editor lifetimes remain App-owned presentation. Stage4
+only recovery effect is extracted; session resume, auth/creator, transport+accept
+SCC, navigation/view and scientific/draft publication ownership remain coupled.
+Stage5 scene assembly/governor/camera/grid remain canonical GenomeScene owners;
+the original plan explicitly allows retaining those owners, but import/resource
+and interaction lifecycle verification must still finish. Stage6 extracted
+reference/design/auth/structure installers leave workspace/events/conflicts/
+imports, research, training/model routes, sockets and middleware lifecycle.
+Stage7 compatibility migration, final architecture docs, full Node/build/frozen
+browser/audit/native gates remain; module or line counts are not acceptance.
+
+Recommended next bounded Stage6 implementation after root scope approval:
+new server/model-routes.js installModelRoutes registers SIX contiguous routes
+currently beginning models GET and ending models/:modelId/:file GET, in place
+between canonical recordModelEvent declaration and genome reference installer.
+
+Dependency API:
+{authorize,limited,workspace,progress,reconcileComputationJob,save,
+ cancelTraining,recordModelEvent,dispatchComputation,startTraining,
+ runPretrainedRecorded,broadcast,generate,checkpointDirectory}
+Import only node:path for original path.join expression. Do not import index.
+
+Keep recordModelEvent in index and inject SAME function: automatic policy
+training/generation callbacks already use it. It owns event identity, revision,
+state apply, scoped save and broadcast; duplicating or moving into route-local
+closure would conceal shared canonical ownership. No creation-time services,
+new computation manager, state snapshots or asynchronous dispatcher wrappers.
+
+Preserve models progress reconciliation/save, cancellation submitter/owner and
+terminal-status behavior; training/generation provider authorization envelopes;
+captured generation input clone; initial loading event and completion/progress
+callbacks; pretrained adapter's existing recorded/persist/broadcast contract;
+artifact allowlist and path construction; exact route/middleware order.
+
+Authored regression scope after approval: actual recorder installation order/
+middleware identity, models reconciliation conditional save, cancellation
+404/403/terminal and cloned callback, training dispatch/input/202+loading/
+completion/progress persistence, pretrained dependency identity, generation
+missing-model/error/input clone+recording, all artifact allowlist paths and404,
+installer position/source unique call. Preserve existing runtime HTTP suites.
+
+Following coherent research domain: four artifact/general-research routes plus
+two workspace research/cancel routes via separately positioned installers, using
+same existing service/dispatcher owners. Do not reorder around conflicts or
+policy initialization merely to achieve one physical contiguous installer call.
+
+No production edits/tests/build/runtime/network/commits performed for this plan.
+Current immutable full census evidence is unchanged; root controls execution.

@@ -1,0 +1,29 @@
+Stage6 model/training route family — source checkpoint only
+
+New server/model-routes.js installs unchanged six contiguous model list/cancel,
+training/pretrained generation/generation and artifact download routes at their
+original index position after recordModelEvent, before genome routes. Injected
+canonical recordModelEvent stays index-owned and shared with automatic policy
+callbacks. Same services/queues/dispatch providers/authorization/save/broadcast
+owners; no duplicate manager, state, subscription or lifecycle.
+
+Preserved middleware order, progress reconciliation, cancellation submitter/
+owner/terminal gates, cloned cancel callback, loading/completion/progress event
+timing, generation input clone, artifact allowlist/status/path and error flow.
+New module imports node:path for unchanged join; no index import cycle.
+
+New tests/model-routes-boundary.test.js EIGHT authored installed-handler cases:
+exact routes/middleware; progress/reconcile/save; cancel gates+cloned recorder;
+training authorization/loading/completion/progress; pretrained adapters/save/
+broadcast; generation input snapshot/record/error; artifact allowlist/status;
+same canonical recorder + index registration position. No existing assertions
+changed. No tests/runtime/build/network/commits executed; census unchanged.
+
+Suggested root focused verification once exclusive runtime lane permits:
+node --test tests/model-routes-boundary.test.js tests/structure-routes-boundary.test.js tests/auth-routes-boundary.test.js
+Then full Node/build and existing HTTP/scientific/native acceptance gates.
+
+Full refactor remains open: remaining Stage3 scene/dock/lens presentation,
+Stage4 session/nav/auth/creator/action/scientific controllers, Stage5 assembly
+resource/interaction review, Stage6 workspace/research/events/imports/conflicts/
+middleware/WebSocket/lifecycle, Stage7 migration/compatibility/full acceptance.

@@ -40,5 +40,5 @@ test('installed protein-search cap reads live database across all workspaces wit
 });
 
 test('index keeps structure registration between computation policies and research artifact routes',async()=>{
- const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),before=source.indexOf('installComputationPolicyRoutes(app,'),seam=source.indexOf('installStructureRoutes(app,'),after=source.indexOf('app.get("/api/research/artifacts"');assert.ok(before>=0&&before<seam&&seam<after);assert.match(source.slice(seam,after),/getDatabase:\(\)=>db/);assert.equal((source.match(/installStructureRoutes\(app,/g)||[]).length,1);
+ const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),before=source.indexOf('installComputationPolicyRoutes(app,'),seam=source.indexOf('installStructureRoutes(app,'),after=source.indexOf('installResearchArtifactRoutes(app,');assert.ok(before>=0&&before<seam&&seam<after);assert.match(source.slice(seam,after),/getDatabase:\(\)=>db/);assert.equal((source.match(/installStructureRoutes\(app,/g)||[]).length,1);
 });

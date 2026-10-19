@@ -1,0 +1,32 @@
+Stage6 research route family — source checkpoint only
+
+New server/research-routes.js contains two explicit installers preserving original
+separated registration positions: workspace cancel/research TWO routes after
+copy before conflicts; artifact inventory/file/set and general research FOUR
+routes after structure before recordModelEvent. No route reordering across
+conflicts/policy initialization; canonical runResearch remains shared with
+automatic policy. Existing service/cancellation/lifecycle owners unchanged.
+
+All handler bodies unchanged; explicit injected auth/limited/workspace/services/
+dispatcher/save dependencies. Cancellation intentionally keeps no limited
+middleware. Workspace dispatch preserves authorization spread + original runId
+override, input vs full body distinctions, scoped persist and execution context.
+Artifact sendFile paths still validated solely by canonical artifactPath.
+No new service/state/queue or altered HTTP status/error handling.
+
+New tests/research-routes-boundary.test.js SIX authored actual installed-handler
+cases: exact route/middleware order, cancel args/errors, workspace dispatch/
+requestId/persist, artifact validation paths/errors, full-body general research,
+index positions/shared automatic owner. Existing structure boundary test now
+follows actual artifact installer position; original order assertion preserved.
+No tests/build/runtime/network/commits executed; frozen census unchanged.
+
+Suggested root focused verification when exclusive lane permits:
+node --test tests/research-routes-boundary.test.js tests/model-routes-boundary.test.js tests/structure-routes-boundary.test.js tests/research-artifact-catalog.test.js
+Then full Node/build and existing HTTP/research/scientific acceptance gates.
+
+Full refactor remains open: Stage3 scene/dock/lens, Stage4 canonical controllers/
+effects, Stage5 assembly/resource/interaction final review, Stage6 workspace/
+events/conflicts/imports and middleware/WebSocket/lifecycle, Stage7 compatibility
+migration/cleanup/full regression/native acceptance. Source extraction is not
+completion or evidence that native/scientific workflows have passed.
