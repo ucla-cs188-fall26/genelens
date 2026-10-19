@@ -1,8 +1,9 @@
-export async function api(url, body) {
+export async function api(url, body, options = {}) {
   const r = await fetch("/api" + url, {
     method: body === undefined ? "GET" : "POST",
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
+    ...(options.signal ? {signal:options.signal} : {}),
   });
   const j = await r.json();
   if (!r.ok) {

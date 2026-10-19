@@ -9,6 +9,10 @@ export function broadHighlightContext(state,chrom,size,workspaceId){
  if(project&&(chrom!==state.chrom||size!==state.sequence.length))return null;
  return {workspaceId,domain:project?'project':'reference',genome:state.genome,chrom,size,...(project?{start:state.start,sequenceRevision:sequenceRevision(state).id,sourceVersion:JSON.stringify(declaredSourceVersion(state))}:{})};
 }
+export function workingHighlightContext(state,workspaceId){
+ if(!state||!workspaceId||!state.sequence?.length)return null;
+ return {workspaceId,domain:'project',scope:'working',genome:state.genome,chrom:state.chrom,size:state.sequence.length,start:state.start,sequenceRevision:sequenceRevision(state).id,sourceVersion:JSON.stringify(declaredSourceVersion(state))};
+}
 /** A working-copy offset may escape to reference only with proven affine placement. */
 export function sequenceHighlightContext(state,size,workspaceId,startsInReference){
  const context=broadHighlightContext(state,state.chrom,size,workspaceId);
@@ -28,7 +32,7 @@ export function prepareBroadHighlight(target,state,workspaceId,{color,strand='+'
  if(!Number.isSafeInteger(target.start)||!Number.isSafeInteger(target.end)||target.end<=target.start)throw new Error('Choose a nonempty base interval.');
  let anchor;
  if(source.domain==='project'){
-  const current=broadHighlightContext(state,state.chrom,state.sequence.length,workspaceId);
+  const current=source.scope==='working'?workingHighlightContext(state,workspaceId):broadHighlightContext(state,state.chrom,state.sequence.length,workspaceId);
   if(!current||JSON.stringify(current)!==JSON.stringify(source))throw new Error('The working construct changed. Draw the region again.');
   const start=Math.max(0,target.start),end=Math.min(state.sequence.length,target.end);
   if(end<=start)throw new Error('The highlight is outside the working construct.');

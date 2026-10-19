@@ -1,0 +1,86 @@
+Client saved-read integration — SOURCE FREEZE for root review, 2026-10-19
+All changes UNRUN. No tests/build/browser/network/server/jobs or commits executed.
+This implements approved section6 caller semantics; finite wire deadline remains
+an explicit following root-proposed slice, NOT claimed complete below.
+
+Production files
+NEW src/use-workspace-saved-read.js, src/SavedWorkspaceReadStatus.jsx.
+Changed src/App.jsx, workspace-transport.js, use-workspace-recovery.js,
+use-workspace-session-lifecycle.js, workspace-auth-transitions.js.
+Highlight scene props/status/imports belong to other agent and are preserved.
+
+One hook-owned ephemeral read request/issue, no document cache/save queue/timer.
+Established read uses canonical work/actor/navigation/history plus latest request;
+socket adds exact connection predicate. Wrong target rejected. Current errors keep
+HTTP status/message; no DTO does not erase current document/draft/range/journal.
+Nonmodal status + explicit Retry saved workspace, no autofocus/editor disable or
+global busy. Retry dispatches one same-target GET and is same-turn singleflight.
+Replay/owner/navigation/unmount retirement clears stale status; late old reads do
+not clear newer issue. Explicit workspace-choice claim dominates background old-A
+ACK/socket/conflict inventory reads while pending OR failed; no second queue.
+
+Successful POST + compact gap-read503 now returns original durable event, retains
+successful journal retirement, and does not notify save failure/resend/rethrow.
+Original POST409/503 save policy and journal conflicts remain separate. Recovery
+conflict inventory read failure preserves original conflict result/count/notice,
+not pending retryable:false. Same-owner read acceptance suppresses existing online
+save-replay wakeup via optional accept second argument readOnlyRefresh; ordinary
+ACK acceptance behavior is retained.
+
+Root-approved explicit destination retry policy (local reversible preference)
+Valid explicit Retry adopting another destination (or auth with no active document)
+calls App pauseReadRetryRecovery BEFORE accept through EXISTING setSyncPaused owner.
+It visibly explains saved workspace opened, syncing paused, use Resume syncing to
+send local operations. Existing memory-only/durable preference and error surface,
+Resume control and canonical recovery guard remain. No new pause/barrier store;
+no automatic unpause. Ordinary initial open retains normal automatic recovery.
+Established same-workspace refresh does not introduce a new pause. Thus this is
+not falsely described as a purely server-side GET change: deliberate local safety
+preference prevents target-journal POST on the resulting recovery-hook mount.
+
+Auth pins exact readTargetId before GET in existing authFlight. Verified session
+survives document503. Retry path reads exact pinned ID only; it cannot repeat
+auth/join/create/demo events. No known ID: refresh choices and require explicit
+selection, never repeat failed creation or choose unrelated fallback. Successful
+continuity read restores old workRef only for canonical fresh-head accept. Retry
+claim blocks same-turn duplicate clicks. Selector keeps old history/document until
+valid destination success and retains same-target retry after failure.
+
+Tests: 17 new authored cases, all UNRUN
+NEW tests/workspace-saved-read.test.js (6 pure/mounted actual hook/status cases).
+workspace-transport-factory.test.js +3 actual transport cases: durable gapACK503,
+missing409 DTO journal retention, readonly accept no online while ordinary ACK does.
+workspace-recovery-hook.test.js +2 actual hook cases: conflict inventory503 and
+canonical actual App pause + preexisting actual journal + mount/no send then Resume.
+workspace-session-lifecycle.test.js +1 actual socket GET-only retry/status case.
+workspace-auth-transition-factory.test.js +4 actual factory cases: pinned503,
+continuity retry, no-target/no join, failed creation/no repeat. Existing no-target
+list-error tests now explicitly require choice instead of auto first-workspace.
+transition-intent-handlers.test.js +1 actual selector retry/pause-before-accept case.
+auth-app-handlers.test.js/transition fixtures bind actual saved-read controller;
+original ordering/role/actor/scientific assertions remain, with intentional approved
+explicit-choice adjustment after initial list failure (not a weakened expectation).
+
+Known OPEN requirement before full6 acceptance
+Generic api GET has no wire timeout/abort, so backend's5s bound alone cannot ensure
+finite reading status for stalled network/response bodies. Root proposed next slice:
+owned20s observation deadline + backward-compatible api third options.signal,
+late completion suppression for established reads AND auth target reads, without
+cancelling any mutation or implicit retries. NOT implemented/verified in this freeze.
+Root execution lane is free; run focused current callers before further features,
+then full current Node/build/native/browser/resource and original scientific gates.
+
+Root actual focused verification and scoped repair (later same day)
+Root ran14files119cases:117PASS2FAIL, no skips/cancels/todos (361.8944ms TAP;
+repeat spec366.3402ms same failures). Neither failure is normalized to PASS here.
+1. Ordinary selector accept spy saw an extra readOnlyRefresh:false argument.
+   Preserve original ordinary accept(next) call shape; only explicit retry passes
+   readOnlyRefresh:true. Existing ordinary assertion and retry assertion retained.
+2. Preexisting-journal pause/Resume test storage fake lacked browser length/key,
+   so real journal enumeration could not see queued entries. Complete Storage fake
+   added, and both hook AND actual journal now use SAME canonical sync-pause exports,
+   not independent test pause instances. Assertions remain no send while paused,
+   original entry retained, one exact original-ID POST after explicit Resume,
+   journal empty afterward. Product recovery guards were not relaxed.
+Those two repairs SOURCE RE-FROZEN / UNRUN; root must rerun actual files/suite.
+Root separately owns api.js/saved-workspace-request deadline utility and integration.

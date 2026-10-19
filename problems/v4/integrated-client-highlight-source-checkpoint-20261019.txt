@@ -1,0 +1,41 @@
+Integrated source checkpoint — focused green, final full verification PENDING
+
+Includes source-complete cross-level controller/strict App handoff/passive picks,
+pending explicit Save/Cancel, owned20s navigation confirmation and conservative
+unconfirmed save/recovery handling; saved-read owner/status/GET-only retries,
+destination priority, canonical sync pause on explicit destination retry; fixed20s
+detail GET utility for established/auth target reads and optional API signal.
+Original refs/stores/queues remain owners. Shared App blob committed together,
+not piecemeal staging that could omit another agent's verified integration.
+
+Executed narrower evidence:
+Client original119=117PASS2FAIL (both retained), scoped repairs plus utility/caller
+cases now124PASS367.3854ms. Highlight initial34=32PASS2FAIL; repaired34=33PASS1FAIL;
+fixture render/touch repair and horizontalpan35PASS451.036ms; ambiguity repair
+37PASS440.9293ms. Latest37 report:
+D:/BioLens-Verification-Archive/node/highlight-unconfirmed1/node.spec.txt
+Keeper/refactor independent source reviews clean for final client/deadline/status.
+
+Full integrated first run1819=1817PASS2FAIL/0skip/cancel/todo36549.3498ms:
+D:/BioLens-Verification-Archive/node/integrated-client-highlight1/node.spec.txt
+SHA2F5E230B1E7D6DD45CBF47C4CD948307224A188BE9878305A367C4CBFB35FCA7
+Two source-harness migrations: action permission harness now binds ACTUAL saved
+reader dependency and keeps stale actor/workspace await assertions; sidebar source
+contract now asserts approved history-reset-on-owned-success order and canonical
+reader guards, instead of obsolete reset-before-GET behavior. Focused15PASS154.9378ms.
+
+Second full run1819=1818PASS1FAIL/0skip/cancel/todo34429.4404ms:
+D:/BioLens-Verification-Archive/node/integrated-client-highlight2/node.spec.txt
+SHA447B17C0697C774188EDED2D2DDAC1990A8FCA266791777C530A5DD9D229978F
+Actual deadline-classification race: writer-wait wake at5s could exit loop before
+abort timer callback; reason falsely race, not deadline. Fix compares elapsed now
+with unchanged request.deadline at loop exit; do not raise timer/attempt caps or
+accept race as equivalent in test. Added deterministic exact/after-boundary cases
+before abort callback. Original real5s assertion unchanged. Reader/lease suite
+21PASS0FAIL5309.1531ms after fix. Full rerun required, not counted green yet.
+
+Build before this last server-only fix:2471modules10.44s, terminal0. Must rebuild
+the final committed source for exact native artifact provenance. Native four new
+cases corrected to trusted bundled reference demo; ALL native cases remain UNRUN.
+No current590/146 discovery or focused30/browser audit acceptance claimed.
+Original biological/hardware/resource/accessibility/human gates remain OPEN.

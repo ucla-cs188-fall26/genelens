@@ -1,0 +1,144 @@
+Cross-level highlight implementation — SOURCE FREEZE, 2026-10-19
+Not runtime/native acceptance. No tests/build/browser/server/network/process or
+scientific execution and no commits by author. Root owns verification.
+
+Read full original gesture design, UI decision review, root implementation
+approval and revision14 DRAFT. This implements the full approved interaction
+direction, not a preview-only replacement. Final acceptance remains OPEN.
+
+Wired production consumers
+SceneInteraction remains mounted and owns highlight primary capture at sequence,
+chromosome and atlas. ReferenceHighlightSurface now exposes passive biological
+pick descriptors, no secondary gesture/capture store. Gesture retains biological
+anchor and source, handles simultaneous right-button vertical camera-plane pan
+and wheel, reprojects endpoint after committed camera/view/LOD changes. Wheel
+opens captured atlas chromosome, not unrelated selected chromosome. Normal
+selection/onReferenceRange and existing touch pinch cancellation/drain remain.
+GenomeScene enables the single controller for Highlight across rendering LOD.
+
+App passes lazy existing canonical workspace/actor/history/role/navigation refs,
+strict onCommitHighlight (unlike legacy swallowed-error callback), and owned
+captured-chromosome navigation. No auth/transport/recovery/server controller edits.
+Custom origin is converted once; actual assembly-tagged metadata bounds reference
+picks. Missing/mismatched reference metadata provides no invented descriptor.
+Reference-backed local sequence highlights retain project coordinates; proven
+affine crossing may use immutable reference context. Edited/unmapped crossdomain
+endpoints fail explicitly rather than fabricate a contiguous reference interval.
+
+Ready release issues exactly one annotation through actual App action/model path.
+Compatible navigation-pending release freezes unsaved interval/context and releases
+pointer capture. Navigation ACK only enables explicit Save highlight/Cancel; never
+auto-submits. Save synchronously claims snapshot, validates canonical source/owner/
+permission/context and preserves captured color/strand. Failed Save remains explicit
+retry, no automatic replay. Cancel/source/tool/account/workspace/replay/permission/
+unrelated-navigation retirement cannot revive old work. Issued Save is not rolled
+back or described as cancelled durable mutation when view changes.
+
+Root-approved20s presentation confirmation watchdog: finite unconfirmed/not-saved
+status with Cancel/restart, no network/camera/browse cancellation or rollback and
+no changed product ACK/performance threshold. Timed-out snapshot never becomes
+ready after late ACK; owned timers clear on settlement/retirement/unmount. New
+gesture cannot be affected by a retained old timer callback.
+
+Exact production files
+src/SceneInteraction.jsx
+src/SceneChromosomeRenderers.jsx
+src/GenomeScene.jsx (controller enabled across highlight LOD)
+src/App.jsx (GenomeScene props only, preserve keeper concurrent saved-read hunks)
+shared/broad-highlight.js (canonical working-context validation)
+shared/highlight-gesture.js (new pure domain/ownership/interval mapping helpers)
+
+Authored/migrated tests ALL UNRUN
+tests/cross-level-highlight-controller.test.js:7 NEW Node cases, actual mounted
+native-event controller + extracted actual App read/commit/nav callbacks +model.
+Coverage ready/right-pan/wheel/LOD/strand, off-selectedB pending release+explicit
+Save, cancel/failure, canonical owner/source/replay/permission/newnav retirement,
+failed save+same-turn duplicate guard, Escape/touch drain, exact20s fake-clock
+boundary+lateACK+retained timer/newgesture. Finite60s test harness bounds only.
+tests/helpers/highlight-controller.js: shared mounted fixture (no case itself).
+tests/scene-chromosome-boundary.test.js:1 NEW metadata proof case; old capture
+cleanup assertions moved to actual single controller, imports/resources retained.
+tests/broad-highlight-surface-mounted.test.js:original2 cases migrated to actual
+single owner (rerender/source/workspace/Escape, same original interval/source).
+tests/reference-highlight-handoff.test.js:original3 cases retained; failclosed
+edited/unknown source assertions now inspect explicit unsaved status, no wrong
+annotation/DNA/source/payload checks removed. Pristine absolute conversion kept.
+Existing broad-highlight-model and pinch tests remain required unchanged.
+New Node delta8, no removed cases.
+
+e2e/v4-cross-level-highlight.spec.js:4 NEW native cases (two both-layout flows).
+Actual guest/workspace/events; custom nonzero-origin300kb working source; left
+drag+right pan+wheel chromosome→atlas→sequence, source anchor/readout/payload/count/
+DNA invariants. Reference test SIMULATED public metadata/region adapters only;
+real browse route.fetch commits then held response, frozen release/no-auto-save
+before/after ACK, explicit Save referenceB in originalA project, Escape no second
+annotation. Snapshot diagnostics are read-only, projected picks require repeated
+stable canvas/viewport+elementFromPoint readiness. Artifacts outputPath only.
+Original native thresholds untouched. Native cases unexecuted/unproven.
+
+Recommended focused verification command (ROOT ONLY)
+node --test tests/cross-level-highlight-controller.test.js
+tests/broad-highlight-surface-mounted.test.js tests/reference-highlight-handoff.test.js
+tests/scene-chromosome-boundary.test.js tests/broad-highlight-model.test.js
+tests/reference-highlight.test.js tests/scene-pinch-lifecycle.test.js
+Then full current Node/build and new+original native cases with complete audit.
+Root/keeper source review still required; no claim all behavior works from authored
+test source or previous baseline. Performance/accessibility/native scientific and
+full persistence adapter/refactor gates remain separate and open.
+
+First actual root focused run retained (not overwritten):34cases32PASS2FAIL,
+482.5163ms, D:/BioLens-Verification-Archive/node/highlight-initial1/node.spec.txt.
+Primary fixture fault: synthetic Pointer constructor assigned Event.bubbles getter
+from native touch cleanup options, throwing during release/unmount; subsequent
+clock case saw window undefined from contaminated cleanup. Corrected constructor
+passes bubbles/cancelable through super and assigns writable fields only. Fixture
+now tracks/settles issued promises before unmount and restores browser globals in
+nested finally, bounded5s harness cleanup; doubleSave calls inside React act.
+Touch/drain/20s/lateACK/noannotation assertions preserved. Corrected sources UNRUN.
+
+Native setup root found and correction: simulated hg38 load is correctly rejected
+by actual server. Reference native fixture now uses trusted bundled demonstration
+load, explicitly requires verified bundled manifest+hg38/chr11, derives actual
+sequence/origin/contig, and preserves original demonstration DNA while annotating
+chr2. No server policy/upstream DNA dependency weakened. Browser-only public source
+adapters use declared hg38 chromosome sizes; no arbitrary provider track injection.
+
+Second root focused run retained:34cases33PASS1FAIL436.6037ms, report
+D:/BioLens-Verification-Archive/node/highlight-repaired1/node.spec.txt.
+Remaining new-gesture assertion diagnosed as fixture render ordering: mocked
+navigate updated plain closure scene state after Interaction props were constructed
+but before Surface rendered. Consistent committed snapshot now flushes settled
+navigation microtask before constructing both children. Original assertion kept.
+Root clarified horizontal right pan required: broad camera-plane x/y; sequence x
+canonical onGenomicPan, vertical camera only. Original biological anchor unchanged.
+Added one horizontal-only sequence case and broad camera x assertion, native
+diagonal motion. New Node delta now9 (8controller+1metadata), native delta4.
+
+Root explicitly granted exclusive bounded focused runtime lease. Author executed
+ONLY node --test --test-reporter=spec --test-reporter-destination=
+D:/BioLens-Verification-Archive/node/highlight-agent-pan1/node.spec.txt with the
+seven focused files listed above. TERMINAL0:35PASS0FAIL/skip/cancel/todo,
+451.036ms. Report has no act/async cleanup warnings. No live session; lease
+explicitly returned to root. No fullsuite/build/browser/scientific execution.
+
+New independent keeper finding remains REQUIRED before acceptance: failed Save
+cannot blindly create another annotation operation when original action is retained
+in canonical recovery journal (network/5xx/syncPaused). Ambiguous original could
+recover later, duplicating fresh Save. Root scope/repair pending;35 passing cases
+do not establish this untested durability invariant. Production/test freeze retained.
+
+Root-approved follow-up source repair supersedes earlier generic fresh-Save text:
+App marks ONLY synchronous prepareBroadHighlight failure highlightNotSubmitted.
+Any action rejection is conservatively unconfirmed (may already be saved/retained).
+Controller removes fresh Save and rejects even retained old Save callbacks; explicit
+preview dismissal cannot retract/delete original request and says it may complete.
+Existing canonical recovery/journal remains authority, no transport changes/new ID.
+Only definitely unsubmitted preparation failures allow safe deliberate fresh Save.
+Current source adds2 Node cases (new total delta11; focused expected37), UNRUN:
+actual App prepare failure marker+owned retry; actual action function +real journal
+enqueue/replay with simulated server committing original annotation before lost ACK,
+retained ID/no fresh action/dismissal preserves journal/exact-ID recovery one record.
+tests/helpers/retained-highlight-action.js is the additional source helper. Original
+generic-failure case now checks conservative unconfirmed/no fresh Save plus original
+same-turn duplicate/DNA/count checks. Parent owns next focused execution;35PASS above
+predates this required repair and is not acceptance of the new durability cases.

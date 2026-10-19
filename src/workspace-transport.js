@@ -10,8 +10,9 @@ import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 
 // Pure per-render closure construction. All mutable owners are supplied by App.
-export function createWorkspaceTransport({user,historyIndex,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail}){
+export function createWorkspaceTransport({user,historyIndex,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace}){
   function accept(w) {
+    const readOnlyRefresh=arguments[1]?.readOnlyRefresh===true;
     const sameWorkspace = workRef.current?.id === w.id;
     if (
       !workRef.current ||
@@ -39,7 +40,7 @@ export function createWorkspaceTransport({user,historyIndex,browsingReference,wo
       try {
         if (recoveryJournal.acknowledgeResolutions(w, user?.id)) {
           setRecoveryCount(recoveryJournal.list({ workspaceId: w.id, userId: user.id }).length,{workspaceId:w.id,userId:user.id});
-          window.dispatchEvent(new Event("online"));
+          if(!readOnlyRefresh)window.dispatchEvent(new Event("online"));
         }
       } catch (error) { fail(error.message); }
       if (!workRef.current || w.id !== workRef.current.id) {
@@ -112,6 +113,7 @@ export function createWorkspaceTransport({user,historyIndex,browsingReference,wo
       originatingRevision = workRef.current?.revision,
       originatingStart = workRef.current?.state.start,
       capturedPayload = structuredClone(payload);
+    const readGeneration=loadGeneration.current;
     const presentationGeneration = type === "view" ? loadGeneration.current : null;
     const releaseSubmittedAction=submittedActions.current.register(id);
     if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-increment');
@@ -194,8 +196,11 @@ export function createWorkspaceTransport({user,historyIndex,browsingReference,wo
                   accept({ ...current, state: applyAction(current.state, r.event), events: [...current.events, r.event], revision: r.revision, updatedAt: r.event.time });
                   if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-apply-end');
                 } else {
-                  const refreshed=await api(`/workspaces/${workspaceId}`);
-                  if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===originatingActor)accept(refreshed);
+                  if(readSavedWorkspace)await readSavedWorkspace({workspaceId,userId:originatingActor,generation:readGeneration,reason:'ack-gap'});
+                  else {
+                    const refreshed=await api(`/workspaces/${workspaceId}`);
+                    if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===originatingActor)accept(refreshed);
+                  }
                 }
               }
             }

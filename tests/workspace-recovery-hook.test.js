@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -6,6 +7,7 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import * as actualJournal from '../src/recovery-journal.js';
+import {setSyncPaused,isSyncPaused} from '../src/sync-pause.js';
 import {initialState,applyAction} from '../shared/model.js';
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/use-workspace-recovery.js',import.meta.url),'utf8');
 const hook=source.replace(/^import .*;\r?\n/gm,'').replace(/\n  useEffect\(/,'\n const {window,navigator,recoveryJournal,isSyncPaused,api,createRecoveryRetryController}=environment;\n  useEffect(');
@@ -31,6 +33,19 @@ test('production hook keeps render capture and one lifecycle until exact scalar 
  f.replay=async args=>{await args.send({workspaceId:'A',id:'stable',revision:1,type:'edit',payload:{sequence:'T'}});return {status:'saved'};};await act(async()=>f.listeners.get('online')());assert.equal(f.accepted.length,1);assert.notEqual(f.props.accept,oldAccepted);
  f.replay=async()=>({status:'saved'});for(const patch of [{syncPaused:true},{isLive:false},{readOnlyProject:true},{workspaceId:'B'},{userId:'v'}]){const prior=f.controllers.at(-1),count=f.controllers.length;await f.render(patch);assert.equal(prior.disposed,true);assert.equal(f.controllers.length,count+1);assert.equal(f.listeners.size,2);}
  }finally{await f.close();assert.equal(f.listeners.size,0);assert.equal(f.props.recoveryRetry.current,null);assert.ok(f.controllers.every(c=>c.disposed));}
+});
+
+test('actual recovery conflict inventory503 retains conflict result and explicit saved read never replays events',async()=>{
+ let replays=0;const f=await fixture({replay:async()=>{replays++;return {status:'conflict'};}}),statuses=[],reads=[],generation={current:1};let available=false;
+ const reader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:f.props.workRef,statusIdentity:f.props.statusIdentity,loadGeneration:generation,readAccept:()=>f.props.accept,setStatus:value=>statuses.push(value),request:async url=>{reads.push(url);if(!available)throw Object.assign(Error('Saved inventory unavailable'),{status:503});return {id:'A',revision:2};}});
+ try{await f.render({readSavedWorkspace:reader.readSavedWorkspace,loadGeneration:generation});assert.equal(f.controllers[0].starts[0].status,'conflict');assert.equal(replays,1);assert.equal(f.errors.length,0);assert.equal(f.accepted.length,0);assert.equal(statuses.at(-1).status,'unavailable');assert.match(f.notices.at(-1),/original proposals remain saved locally/);assert.equal(f.counts.at(-1)[0],1);available=true;await reader.retrySavedWorkspace();assert.equal(replays,1);assert.equal(f.accepted.length,1);assert.deepEqual(reads,['/workspaces/A','/workspaces/A']);assert.equal(f.requests.length,0);
+ }finally{await f.close();}
+});
+
+test('explicit destination read retry uses existing pause authority before mounted recovery can send its preexisting journal; Resume remains explicit',async()=>{
+ const priorStorage=globalThis.localStorage,values=new Map();globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index]??null,getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)};const identity={workspaceId:'B',userId:'u'},state=applyAction(initialState(),{id:'load-B',type:'load',payload:{genome:'custom',chrom:'B',start:0,sequence:'ACGT'}}),original={id:'B',owner:'u',roles:{u:'owner'},members:['u'],conflicts:[],initial:state,state,events:[],revision:0},event={id:'retained-B-edit',revision:1,type:'edit',payload:{start:1,end:2,sequence:'T'},userId:'u',time:1},ack={...original,state:applyAction(state,event),events:[event],revision:1};let f;
+ try{actualJournal.enqueue({...identity,id:event.id,revision:0,type:event.type,payload:event.payload});const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),begin=app.indexOf('  function pauseReadRetryRecovery('),end=app.indexOf('  const {retireAuthWorkspace,',begin),notices=[];assert.ok(begin>=0&&end>begin);const pause=Function('statusIdentity','setSyncPaused','setNotice',`${app.slice(begin,end)};return pauseReadRetryRecovery;`)({current:{userId:'u'}},setSyncPaused,value=>notices.push(value));pause(identity);assert.equal(isSyncPaused(identity),true);assert.match(notices[0],/Resume syncing/);f=await fixture({api:async()=>({workspace:ack,event})});f.environment.isSyncPaused=isSyncPaused;f.environment.recoveryJournal=actualJournal;await f.render({workspaceId:'B',workRef:{current:original},statusIdentity:{current:identity},syncPaused:true});assert.equal(f.requests.length,0);assert.equal(actualJournal.list(identity).length,1);setSyncPaused(identity,false);await f.render({syncPaused:false});assert.equal(f.requests.length,1);assert.equal(f.requests[0][0],'/workspaces/B/events');assert.equal(f.requests[0][1].id,event.id);assert.deepEqual(actualJournal.list(identity),[]);
+ }finally{if(f)await f.close();setSyncPaused(identity,false);if(priorStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=priorStorage;}
 });
 
 test('production hook gates future sends using captured policy and live owner/network/pause refs',async()=>{

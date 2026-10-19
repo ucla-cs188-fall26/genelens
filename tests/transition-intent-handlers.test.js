@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
+import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const extract=(start,end)=>{const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);};
 const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
@@ -15,7 +16,9 @@ function fixture(){
  for(const name of ['setHistoryIndex','setStream','setInvite','setNotice','setMatches','setSearch','setNavigationPreview','setBusy','setLocalBrowse','setView','setReplayView','setSelected','updateView','restoreWorkingTarget','previewNavigation','finishNavigation','accept','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.setModal=value=>{session.intent();calls.push(['setModal',value]);};env.captureModalSession=()=>session.capture();env.isCurrentModalSession=token=>session.isCurrent(token);env.invalidateModalOwner=(u,w)=>session.observeOwner(modalOwnerKey(u,w));
  env.browsingState=state=>state;env.resolveFeatureContext=resolveFeatureContext;
+ env.pauseReadRetryRecovery=identity=>calls.push(['sync-pause',identity,true]);
  env.api=(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}));env.action=(...args)=>{calls.push(['action',...args]);return Promise.resolve();};
+ env.savedReader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:env.workRef,statusIdentity:env.statusIdentity,loadGeneration:env.loadGeneration,readAccept:()=>env.accept,setStatus(){},request:(...args)=>env.api(...args)});env.readSavedWorkspace=env.savedReader.readSavedWorkspace;
  const handlers=new Function('env',`with(env){${bodies};return {changeWorkspace,share,frameWorkingDNA,frameOpenedDNA,frameGene,navigate};}`)(env);
  return {env,handlers,calls,pending};
 }
@@ -25,6 +28,10 @@ test('actual workspace handler ignores reverse-order destination responses and s
  assert.deepEqual(f.calls.filter(x=>x[0]==='accept'),[['accept',{id:'C'}]]);
  const old=f.handlers.changeWorkspace({target:{value:'D'}});f.env.statusIdentity.current.userId='other';f.pending[2].reject(Error('old error'));await old;
  assert.equal(f.calls.some(x=>x[0]==='fail'),false);
+});
+
+test('actual destination503 keeps current inspection then explicit one-GET retry pauses exact target before adoption',async()=>{
+ const f=fixture();f.env.historyIndex=2;const pending=f.handlers.changeWorkspace({target:{value:'B'}});f.pending[0].reject(Object.assign(Error('Saved B unavailable'),{status:503}));await pending;assert.equal(f.env.workRef.current.id,'A');assert.equal(f.calls.some(c=>c[0]==='setHistoryIndex'),false);const retry=f.env.savedReader.retrySavedWorkspace();assert.deepEqual(f.pending[1].args,['/workspaces/B']);f.pending[1].resolve({id:'B'});await retry;const paused=f.calls.findIndex(c=>c[0]==='sync-pause'),accepted=f.calls.findIndex(c=>c[0]==='accept');assert.ok(paused>=0&&paused<accepted);assert.deepEqual(f.calls[paused],['sync-pause',{workspaceId:'B',userId:'u'},true]);assert.deepEqual(f.calls[accepted][2],{readOnlyRefresh:true});assert.equal(f.pending.length,2);
 });
 test('actual Share and Replace suppress stale modal/account/workspace completions and preserve issued request identity',async()=>{
  for(const mode of ['modal','workspace','account','new-share']){

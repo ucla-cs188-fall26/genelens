@@ -4,7 +4,7 @@ import * as recoveryJournal from './recovery-journal.js';
 import {isSyncPaused} from './sync-pause.js';
 import {createRecoveryRetryController} from '../shared/recovery-retry-controller.js';
 
-export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,canDispatch=()=>true,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail}){
+export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,canDispatch=()=>true,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration}){
   useEffect(() => {
     if (!workspaceId || !userId) {setRecoveryCount(0,statusIdentity.current);return;}
     const identity = { workspaceId, userId };
@@ -30,9 +30,13 @@ export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,
           if (result.status === "conflict"&&canRun()) {
             // A 409 records an authoritative conflict but carries no successful
             // edit acknowledgment. Refresh that workspace's review inventory.
-            const refreshed=await api(`/workspaces/${identity.workspaceId}`);
-            if(currentOwner()&&refreshed.revision>=workRef.current.revision)accept(refreshed);
-            if(currentOwner())setNotice("Recovered operations need conflict review. The original proposals remain saved locally.");
+            const readGeneration=loadGeneration?.current;
+            if(readSavedWorkspace)await readSavedWorkspace({...identity,generation:readGeneration,isCurrent:currentOwner,reason:'conflict-inventory'});
+            else {
+              const refreshed=await api(`/workspaces/${identity.workspaceId}`);
+              if(currentOwner()&&refreshed.revision>=workRef.current.revision)accept(refreshed);
+            }
+            if(currentOwner()&&(!loadGeneration||loadGeneration.current===readGeneration))setNotice("Recovered operations need conflict review. The original proposals remain saved locally.");
           }
         }
         return result;

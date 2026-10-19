@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
@@ -25,6 +26,8 @@ function fixture(){
   throw Error('Unexpected request '+path);
  };
  env.authController.current=createAuthSessionController(env.api);
+ env.readWorkspace=path=>env.api(path);
+ env.setSyncPaused=(identity,paused)=>calls.push(['sync-pause',identity,paused]);
  env.setModal=value=>{session.intent();env.modal=typeof value==='function'?value(env.modal):value;calls.push(['modal',env.modal]);};env.captureModalSession=()=>session.capture();env.isCurrentModalSession=token=>session.isCurrent(token);env.invalidateModalOwner=(u,w)=>session.observeOwner(modalOwnerKey(u,w));
  env.setWork=value=>{env.work=value;calls.push(['work',value?.id??null]);session.observeOwner(modalOwnerKey(env.user?.id,value?.id??env.authIdentity.current.modalWorkspaceId));};
  env.setUser=value=>{env.user=value;calls.push(['user',value?.id??null]);session.observeOwner(modalOwnerKey(value?.id,env.workRef.current?.id??env.authIdentity.current.modalWorkspaceId));};
@@ -32,6 +35,7 @@ function fixture(){
  for(const [name,key] of [['setAuthPhase','authPhase'],['setBusy','busy'],['setAuthSessionError','sessionError'],['setAuthDocumentError','documentError'],['setWorkspaces','workspaces']])env[name]=value=>{env[key]=value;calls.push([name,value]);};
  for(const name of ['setNavigationPreview','setPeers','setOnline','setPlaying','setHistoryIndex','setStream','setNotice','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.accept=w=>{const same=env.workRef.current?.id===w.id;calls.push(['accept',w.id,w.revision,same]);if(!same){env.loadGeneration.current++;env.invalidateModalOwner(env.statusIdentity.current.userId,w.id);}env.workRef.current=w;env.setWork(w);env.statusIdentity.current.workspaceId=w.id;};
+ env.readSavedWorkspace=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:env.workRef,statusIdentity:env.statusIdentity,loadGeneration:env.loadGeneration,readAccept:()=>env.accept,setStatus(){},request:(...args)=>env.api(...args)}).readSavedWorkspace;
  const handlers=Function('env',`with(env){${bodies};return {retireAuthWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading,changeAuthField,changeAuthMode,changeWorkspace,signIn,signOut};}`)(env);
  function hold(predicate){let release,held=false;const gate=new Promise(resolve=>{release=resolve;});env.gate=(...args)=>{if(!held&&predicate(...args)){held=true;return gate;}};return {release,ready:()=>held};}
  return {env,calls,requests,db,handlers,hold};
@@ -56,7 +60,7 @@ test('actual UNKNOWN gates document and account mutation then GET-only retry rec
  f.env.meError=false;await f.handlers.retrySessionCheck();assert.equal(f.env.authPhase,'verified');assert.equal(f.env.user.id,'u');assert.equal(f.env.workRef.current.id,'A');assert.equal(f.requests.filter(r=>r.path==='/auth/register').length,1);assert.equal(f.requests.filter(r=>r.path==='/auth/me').length,2);assert.equal(f.env.auth.email,'original@example.test','GET recovery must not clear the prior author draft as a claimed auth success');
 });
 test('actual known-session workspace failure retries document loading, not auth or cookie mutation',async()=>{
- const f=fixture();f.env.listError=true;await f.handlers.runAccountMutation('register',f.env.auth);assert.equal(f.env.authPhase,'verified');assert.equal(f.env.workRef.current,null);assert.match(f.env.documentError,/catalog unavailable/);f.env.listError=false;await f.handlers.retryWorkspaceLoading();assert.equal(f.env.workRef.current.id,'A');assert.equal(f.requests.filter(r=>r.path==='/auth/register').length,1);assert.equal(f.requests.filter(r=>r.path==='/auth/me').length,1);
+ const f=fixture();f.env.listError=true;await f.handlers.runAccountMutation('register',f.env.auth);assert.equal(f.env.authPhase,'verified');assert.equal(f.env.workRef.current,null);assert.match(f.env.documentError,/catalog unavailable/);f.env.listError=false;await f.handlers.retryWorkspaceLoading();assert.equal(f.env.workRef.current,null,'list retry without target must not fall back or create');await f.handlers.changeWorkspace({target:{value:'A'}});assert.equal(f.env.workRef.current.id,'A');assert.equal(f.requests.filter(r=>r.path==='/auth/register').length,1);assert.equal(f.requests.filter(r=>r.path==='/auth/me').length,1);
 });
 test('actual old verified workspace GET cannot publish after a newer serialized account mutation',async()=>{
  const f=fixture(),gate=f.hold(path=>path==='/workspaces/A'),first=f.handlers.runAccountMutation('register',f.env.auth);await tick();assert.equal(gate.ready(),true);await f.handlers.runAccountMutation('login',{});assert.equal(f.env.user.id,'v');assert.equal(f.env.workRef.current.id,'B');gate.release();await first;assert.deepEqual(f.calls.filter(x=>x[0]==='accept').map(x=>x[1]),['B']);assert.equal(f.env.workRef.current.id,'B');

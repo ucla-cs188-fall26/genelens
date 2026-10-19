@@ -18,7 +18,7 @@ export function useWorkspaceBootstrap({authController,retireAuthWorkspace,finish
   }, []);
 }
 
-export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail}){
+export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration}){
   useEffect(() => {
     if (!work?.id || !user) return;
     let stopped = false,
@@ -62,10 +62,13 @@ export function useWorkspaceSocket({work,user,socket,workRef,statusIdentity,foll
                 const remote=m.event.type==='view'?m.event.payload:m.event.type==='browse'?m.event.payload.view:null;
                 if(remote){const cameraPatch=Object.fromEntries(Object.entries(remote).filter(([key])=>['center','span','camera','rotation','sceneLevel','geneView','strand'].includes(key)));viewRef.current={...viewRef.current,...cameraPatch};setView(viewRef.current);}
               }
-            } else if (m.revision > w.revision)
+            } else if (m.revision > w.revision) {
+              if(readSavedWorkspace)void readSavedWorkspace({workspaceId,userId:actor,generation:loadGeneration.current,isCurrent:()=>ownsSocket(ws),reason:'socket-gap'});
+              else
               api("/workspaces/" + work.id)
                 .then(value=>{if(!ownsSocket(ws))return;if(value?.id!==workspaceId)throw new Error('Workspace refresh does not match its connection.');accept(value);})
                 .catch((e) => {if(ownsSocket(ws))fail(e.message);});
+            }
           }
         } catch (err) {
           if(ownsSocket(ws))fail(err.message);

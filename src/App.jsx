@@ -14,6 +14,8 @@ import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
 import {useWorkspaceResume} from './use-workspace-resume.js';
 import {createWorkspaceTransport} from './workspace-transport.js';
+import {useWorkspaceSavedRead} from './use-workspace-saved-read.js';
+import SavedWorkspaceReadStatus from './SavedWorkspaceReadStatus.jsx';
 import {createWorkspaceNavigation} from './workspace-navigation.js';
 import {createWorkspaceViewCommands} from './workspace-view-commands.js';
 import {useReferenceViewport} from './use-reference-viewport.js';
@@ -291,7 +293,8 @@ export default function App() {
         : initialState(),
     [work, historyIndex, navigationPreview, localBrowse,inspectionDocument],
   );
-  const {accept,action}=createWorkspaceTransport({user,historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail});
+  const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex});
+  const {accept,action}=createWorkspaceTransport({user,historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace});
   const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
   const sequenceGCContent=useSequenceGC(state.sequence,{owner:work?.id,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:declaredSourceVersion(state),reference:state.reference,historyIndex,domain:state.browsingReference?'reference':'project',revision:state.sequenceRevision});
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
@@ -334,7 +337,7 @@ export default function App() {
     const current=workRef.current,actor=statusIdentity.current?.userId;
     return !!current&&!!actor&&committedDraftAcceptance.current?.historyIndex===null&&navigationPreviewRef.current?.workspaceId!==current.id&&(current.owner===actor||current.roles?.[actor]!=='viewer');
   }
-  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail});
+  useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration});
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const draftPending = hasPendingWorkingDraft(localDraft,work);
@@ -414,9 +417,14 @@ export default function App() {
     // React passes an onFocus event: it is deliberately not an owner argument.
     return fetchWorkspaceList(user?.id,{reportError:true});
   }
-  const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice});
+  function pauseReadRetryRecovery(identity){
+    if(identity.userId!==statusIdentity.current?.userId)throw new Error('The account changed before opening the saved workspace.');
+    setSyncPaused(identity,true);
+    setNotice('Saved workspace opened. Syncing is paused so reading does not resend local operations. Use Resume syncing to send them.');
+  }
+  const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery});
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail});
-  useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail});
+  useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration});
   useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail});
   useWorkspacePlayback({playing,work,historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
   useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame});
@@ -557,13 +565,8 @@ export default function App() {
     const generation=++loadGeneration.current;
     // Invalidate invitation/modal completions at intent, not after the GET.
     invalidateModalOwner(actor,target);
-    setHistoryIndex(null);
-    try{
-      const next=await api('/workspaces/'+target);
-      if(generation!==loadGeneration.current||statusIdentity.current?.userId!==actor)return;
-      if(next?.id!==target)throw new Error('The returned workspace does not match the requested workspace.');
-      accept(next);setStream(null);
-    }catch(error){if(generation===loadGeneration.current&&statusIdentity.current?.userId===actor)fail(error.message);}
+    const result=await readSavedWorkspace({workspaceId:target,ownerWorkspaceId:workRef.current?.id,userId:actor,generation,reason:'workspace-choice',apply:(next,{explicitReadRetry})=>{if(explicitReadRetry&&workRef.current?.id!==next.id)pauseReadRetryRecovery({workspaceId:next.id,userId:actor});setHistoryIndex(null);if(explicitReadRetry)accept(next,{readOnlyRefresh:true});else accept(next);setStream(null);}});
+    if(result.status==='unavailable'&&generation===loadGeneration.current&&statusIdentity.current?.userId===actor)fail(result.error.message);
   }
   async function share(replace=false) {
     const current=workRef.current,actor=user?.id,generation=loadGeneration.current;
@@ -644,6 +647,7 @@ export default function App() {
           <label>Verified workspace<select aria-label="Select verified workspace" value="" onChange={changeWorkspace}><option value="" disabled>Choose a workspace</option>{workspaces.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <button disabled={!!busy} onClick={retryWorkspaceLoading}>Retry workspace loading</button>
         </>}
+        <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
         {accountDialog}
       </div>
     ));
@@ -714,6 +718,7 @@ export default function App() {
         <WorkspaceHeaderActions user={user} peers={peers} onShare={share} onAccount={()=>{setModal("auth");setAuthMode(user.guest?"register":"login");}}/>
       </header>
       <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel}/>
+      <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
@@ -827,6 +832,7 @@ export default function App() {
                           chromosomeOverview={matchingOverview}
                           geneView={!!shownView.geneView}
                           chromosomes={chromosomes}
+                          highlightChromosomeAssembly={chromosomeAssembly}
                           sceneLevel={sceneLevel}
                           interactionMode={interactionMode}
                           strand={activeStrand}
@@ -857,6 +863,15 @@ export default function App() {
                           onReferenceHighlight={target => {
                             try{return action("annotation",prepareBroadHighlight(target,workRef.current?.state,workRef.current?.id,{color,strand:activeStrand})).catch(() => {});}
                             catch(error){fail(error.message);}
+                          }}
+                          readHighlightOwner={()=>{const current=workRef.current,actor=statusIdentity.current?.userId,preview=navigationPreviewRef.current;return {workspaceId:current?.id,userId:actor,isLive:committedDraftAcceptance.current?.historyIndex===null,canEdit:!!actor&&!!current&&(current.owner===actor||current.roles?.[actor]!=='viewer'),state:current?.state,generation:loadGeneration.current,navigation:preview?.workspaceId===current?.id?browsingState(preview.state):null};}}
+                          onCommitHighlight={target=>{let payload;try{payload=prepareBroadHighlight(target,workRef.current?.state,workRef.current?.id,{color:target.color||color,strand:target.strand||activeStrand});}catch(error){error.highlightNotSubmitted=true;throw error;}return action('annotation',payload);}}
+                          onHighlightNavigate={({context,anchor})=>{
+                            if(workRef.current?.id!==context.workspaceId||statusIdentity.current?.userId!==user?.id||committedDraftAcceptance.current?.historyIndex!==null)throw Error('The highlight owner changed.');
+                            const span=Math.max(12,Math.min(context.size,100000));
+                            if(context.domain==='project')return frameWorkingDNA({center:context.start+anchor,span,sceneLevel:'sequence',camera:null},{restoreTarget:false});
+                            const start=Math.max(0,Math.min(context.size-span,Math.floor(anchor-span/2)));
+                            return navigate({genome:context.genome,chrom:context.chrom,start,end:start+span},{preserveSelection:true});
                           }}
                           selectedRange={range}
                           onRange={(r, final) => selectRange(r, final)}

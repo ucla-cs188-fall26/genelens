@@ -1,0 +1,47 @@
+import {test,expect} from '@playwright/test';
+
+async function projected(canvas,world){
+ let previous,stable=0,result;
+ await expect.poll(async()=>{const sample=await canvas.evaluate((node,point)=>{const detail={point};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const p=detail.snapshot?.projected,b=node.getBoundingClientRect();if(!p)return null;const x=b.x+(p[0]+1)*b.width/2,y=b.y+(1-p[1])*b.height/2,hit=document.elementFromPoint(x,y);return {x,y,ready:p.every(Number.isFinite)&&p[2]>=-1&&p[2]<=1&&x>b.left&&x<b.right&&y>b.top&&y<b.bottom&&x>0&&x<innerWidth&&y>0&&y<innerHeight&&(hit===node||node.contains(hit))};},world);if(!sample?.ready){stable=0;return false;}stable=previous&&Math.hypot(previous.x-sample.x,previous.y-sample.y)<=1?stable+1:1;previous=sample;result=sample;return stable>=3;}).toBe(true);return result;
+}
+async function fixture(page,layout,reference=false){
+ const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBeTruthy();const {user}=await auth.json(),created=await page.request.post('/api/workspaces',{data:{name:`Continuous highlight ${layout}`}});expect(created.ok()).toBeTruthy();let work=await created.json();
+ let sequence='ACGT'.repeat(75000),origin=1000,chrom='FASTA|continuous',genome='custom';
+ const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json();
+ const command=async(type,payload)=>{const current=await read(),response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:current.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;};
+ if(reference){await command('load',{demonstration:true});expect(work.state.sourceManifest?.kind||work.state.manifest?.kind).toBe('bundled-reference-demonstration');expect(work.state.genome).toBe('hg38');({sequence,start:origin,chrom,genome}=work.state);expect(chrom).toBe('chr11');}
+ else await command('load',{genome,chrom,start:origin,sequence,source:'SIMULATED',tracks:[]});
+ await command('view',{center:origin+sequence.length/2,span:8000000,sceneLevel:reference?'genome':'chromosome',camera:null,dockOpen:false});
+ if(reference){
+  // Clearly SIMULATED public-source adapters; actual workspace/event routes stay real.
+  const sizes={chr11:135086622,chr2:242193529};
+  await page.route('**/api/genome/hg38/chromosomes',route=>route.fulfill({json:Object.entries(sizes).map(([name,size])=>({name,size}))}));
+  await page.route('**/api/genome/hg38/chromosome-overview?**',route=>{const chrom=new URL(route.request().url()).searchParams.get('chrom');return route.fulfill({json:{genome:'hg38',chrom,size:sizes[chrom],genes:[],bins:[],truncated:false,source:'SIMULATED'}});});
+  await page.route('**/api/region?**',route=>{const q=new URL(route.request().url()).searchParams,start=Number(q.get('start')),end=Number(q.get('end'));return route.fulfill({json:{genome:q.get('genome'),chrom:q.get('chrom'),start,end,sequence:'A'.repeat(Math.min(100000,end-start)),source:'SIMULATED',tracks:[],warnings:[]}});});
+ }
+ await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');if(reference)await expect(page.getByRole('button',{name:'Select chr2',exact:true})).toBeVisible();await page.getByRole('button',{name:'Highlight interval',exact:true}).click();return {work,sequence,origin,chrom,read,canvas,status:page.getByRole('region',{name:'Highlight status'})};
+}
+async function shownInterval(status){const text=await status.innerText(),match=text.match(/:([\d,]+)–([\d,]+) ·/);expect(match,text).not.toBeNull();return [Number(match[1].replaceAll(',',''))-1,Number(match[2].replaceAll(',',''))];}
+for(const layout of ['studio','immersive']){
+ test(`${layout}: native left highlight plus right camera and wheel retains project anchor through chromosome atlas sequence`,async({page},testInfo)=>{
+  const f=await fixture(page,layout),from=await projected(f.canvas,[-6,0,.9]),to=await projected(f.canvas,[2,0,.9]);let primary=false,secondary=false;
+  try{await page.mouse.move(from.x,from.y);await page.mouse.down();primary=true;await expect(f.status).toContainText('Highlighting');const anchor=(await shownInterval(f.status))[0]-f.origin;await page.mouse.move(to.x,to.y,{steps:8});const cameraBefore=await f.canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return detail.snapshot.position;});
+   await page.mouse.down({button:'right'});secondary=true;await page.mouse.move(to.x+20,to.y+25,{steps:5});await page.mouse.up({button:'right'});secondary=false;
+   await expect.poll(()=>f.canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return detail.snapshot.position;})).not.toEqual(cameraBefore);expect((await f.read()).state.annotations).toHaveLength(0);
+   await page.mouse.wheel(0,1200);await expect(page.locator('.lod-switch button.active')).toHaveText('Genome');await page.mouse.wheel(0,-1200);await expect(page.locator('.lod-switch button.active')).toHaveText('Sequence');
+   const bounds=await f.canvas.boundingBox();await page.mouse.move(bounds.x+bounds.width*.6,bounds.y+bounds.height*.5,{steps:8});await expect(f.status).toContainText('Highlighting');const expected=await shownInterval(f.status);await page.mouse.up();primary=false;
+   await expect.poll(async()=>(await f.read()).state.annotations.length).toBe(1);const saved=await f.read(),annotation=saved.state.annotations[0];expect(annotation.anchor).toMatchObject({domain:'project',assembly:'custom',contig:f.chrom});expect([annotation.start,annotation.end]).toEqual(expected.map(value=>value-f.origin));expect([annotation.start,annotation.end-1]).toContain(anchor);expect(saved.state.sequence).toBe(f.sequence);expect(saved.events.filter(event=>event.type==='annotation')).toHaveLength(1);expect(saved.events.filter(event=>event.type==='browse')).toHaveLength(0);await f.canvas.screenshot({path:testInfo.outputPath('continuous-project-highlight.png')});
+  }finally{if(secondary)await page.mouse.up({button:'right'});if(primary)await page.mouse.up();}
+ });
+ test(`${layout}: real browse ACK during released reference highlight requires explicit Save and Cancel never submits`,async({page},testInfo)=>{
+  const f=await fixture(page,layout,true);let release;const gate=new Promise(resolve=>{release=resolve;});let browseIssued=false;
+  await page.route(`**/api/workspaces/${f.work.id}/events`,async route=>{if(route.request().method()==='POST'&&route.request().postDataJSON().type==='browse'){browseIssued=true;const response=await route.fetch();await gate;await route.fulfill({response});}else await route.continue();});
+  const from=await projected(f.canvas,[-9.8,.75,1]),to=await projected(f.canvas,[-9.8,-.65,1]);let primary=false;
+  try{await page.mouse.move(from.x,from.y);await page.mouse.down();primary=true;await expect(f.status).toContainText('chr2:');const originalAnchor=(await shownInterval(f.status))[0];await page.mouse.move(to.x,to.y,{steps:8});await page.mouse.wheel(0,-1200);await expect.poll(()=>browseIssued).toBe(true);await page.mouse.up();primary=false;
+   await expect(f.status).toContainText('Waiting for chr2 navigation');const frozen=await shownInterval(f.status);expect((await f.read()).state.annotations).toHaveLength(0);
+   const acknowledged=page.waitForResponse(response=>response.request().method()==='POST'&&response.url().endsWith(`/workspaces/${f.work.id}/events`)&&response.request().postDataJSON().type==='browse');release();await(await acknowledged).finished();await expect(f.status.getByRole('button',{name:'Save highlight',exact:true})).toBeVisible();expect((await f.read()).state.annotations).toHaveLength(0);expect(await shownInterval(f.status)).toEqual(frozen);
+   await f.status.getByRole('button',{name:'Save highlight',exact:true}).click();await expect.poll(async()=>(await f.read()).state.annotations.length).toBe(1);let saved=await f.read();expect(saved.state.annotations[0].anchor).toMatchObject({domain:'reference',assembly:'hg38',contig:'chr2',start:frozen[0],end:frozen[1]});expect([frozen[0],frozen[1]-1]).toContain(originalAnchor);expect(saved.state.sequence).toBe(f.sequence);expect(saved.state.chrom).toBe(f.chrom);
+   const start=await projected(f.canvas,[-4,0,0]),end=await projected(f.canvas,[4,0,0]);await page.mouse.move(start.x,start.y);await page.mouse.down();primary=true;await page.mouse.move(end.x,end.y);await page.keyboard.press('Escape');await page.mouse.up();primary=false;await expect(f.status).toContainText('cancelled');saved=await f.read();expect(saved.events.filter(event=>event.type==='annotation')).toHaveLength(1);expect(saved.state.sequence).toBe(f.sequence);await f.canvas.screenshot({path:testInfo.outputPath('released-reference-highlight.png')});
+  }finally{release();if(primary)await page.mouse.up();}
+ });
+}

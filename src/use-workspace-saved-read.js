@@ -1,0 +1,55 @@
+import {useEffect,useRef,useState} from 'react';
+import {readSavedWorkspaceRequest} from './saved-workspace-request.js';
+
+// Presentation ownership only: no document cache, save queue or retry timer.
+export function createSavedWorkspaceReader({owner,workRef,statusIdentity,authIdentity,loadGeneration,readAccept,readHistory=()=>null,setStatus,request=readSavedWorkspaceRequest}){
+  const baseCurrent=options=>owner.current.alive&&statusIdentity.current?.userId===options.userId&&(!authIdentity||authIdentity.current.phase==='verified')&&workRef.current?.id===options.ownerWorkspaceId&&loadGeneration.current===options.generation&&readHistory()===options.historyIndex;
+  async function readSavedWorkspace(input){
+    const options={historyIndex:readHistory(),...input,ownerWorkspaceId:Object.hasOwn(input,'ownerWorkspaceId')?input.ownerWorkspaceId:input.workspaceId};
+    const destination=owner.current.request?.options?.reason==='workspace-choice'?owner.current.request.options:owner.current.issue?.reason==='workspace-choice'?owner.current.issue:null;
+    if(options.reason!=='workspace-choice'&&destination&&baseCurrent(destination))return {status:'obsolete'};
+    const token={options,pending:true};
+    const current=()=>owner.current.request===token&&baseCurrent(options)&&(!options.isCurrent||options.isCurrent());
+    if(!baseCurrent(options)||options.isCurrent&&!options.isCurrent())return {status:'obsolete'};
+    owner.current.request=token;owner.current.issue=null;setStatus({status:'reading',workspaceId:options.workspaceId});
+    try{
+      const workspace=await request('/workspaces/'+options.workspaceId);
+      if(!current())return {status:'obsolete'};
+      if(workspace?.id!==options.workspaceId)throw new Error('The saved workspace does not match the requested workspace.');
+      if(options.apply)options.apply(workspace,{explicitReadRetry:options.explicitReadRetry===true});
+      else if(workspace.revision>=workRef.current.revision)readAccept()(workspace);
+      // Applying an explicit destination may synchronously change owner/generation.
+      if(owner.current.request===token){owner.current.request=null;owner.current.issue=null;setStatus(null);}
+      return {status:'available',workspace};
+    }catch(error){
+      if(!current())return {status:'obsolete'};
+      // Retry is a new read, not continuation of an obsolete socket instance.
+      owner.current.issue={...options,isCurrent:undefined};
+      setStatus({status:'unavailable',workspaceId:options.workspaceId,message:error.message,httpStatus:error.status});
+      return {status:'unavailable',error};
+    }finally{
+      token.pending=false;
+      if(owner.current.request===token&&!current()){owner.current.request=null;owner.current.issue=null;if(owner.current.alive)setStatus(null);}
+    }
+  }
+  function retrySavedWorkspace(){
+    if(owner.current.request?.pending)return Promise.resolve({status:'reading'});
+    const issue=owner.current.issue;
+    if(!issue||!baseCurrent(issue))return Promise.resolve({status:'obsolete'});
+    return readSavedWorkspace({...issue,explicitReadRetry:true});
+  }
+  return {readSavedWorkspace,retrySavedWorkspace};
+}
+
+export function useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept,readHistory,workspaceId,userId,historyIndex=null}){
+  const owner=useRef({alive:true,request:null,issue:null}),[savedReadStatus,setStatus]=useState(null);
+  const generation=loadGeneration.current;
+  useEffect(()=>{owner.current.alive=true;return()=>{owner.current.alive=false;owner.current.request=null;owner.current.issue=null;};},[]);
+  useEffect(()=>{
+    const options=owner.current.request?.options||owner.current.issue;
+    if(options&&(options.userId!==statusIdentity.current?.userId||options.ownerWorkspaceId!==workRef.current?.id||options.generation!==loadGeneration.current||options.historyIndex!==historyIndex)){
+      owner.current.request=null;owner.current.issue=null;setStatus(null);
+    }
+  },[workspaceId,userId,generation,historyIndex]);
+  return {...createSavedWorkspaceReader({owner,workRef,statusIdentity,authIdentity,loadGeneration,readAccept,readHistory,setStatus}),savedReadStatus};
+}

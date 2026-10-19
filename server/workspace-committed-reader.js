@@ -71,7 +71,7 @@ export function createCommittedWorkspaceReader({io,leases,getDescriptor,limits:o
       if(result.reason!=='race')return result;
       if(count<limits.maxAttempts&&current(request))await yieldTurn();
     }
-    return unavailable(request.aborted?'deadline':'race');
+    return unavailable(request.aborted||now()>=request.deadline?'deadline':'race');
   }
   function start(request){
     active++;request.active=true;

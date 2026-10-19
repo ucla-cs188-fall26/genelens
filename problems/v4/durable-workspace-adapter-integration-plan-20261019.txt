@@ -1,0 +1,225 @@
+Durable read adapters — SOURCE DESIGN ONLY, root approval before implementation
+
+Root chronology note: design below is preserved as prospective authority. Backend
+integration4874170 is implemented/focused69PASS; expanded backend8PASS in73fc357.
+Client section6 and bounded detailGET utility are now source-authored and focused
+124PASS; see integrated-client-highlight-source-checkpoint-20261019.txt for exact
+full-run failures/repairs still requiring final rerun. No native/full acceptance
+is implied by historical DESIGN ONLY or by this source-status update.
+
+Verified baseline supplied by root: Windows focused19 PASS; full1760 PASS;
+build2467 modules10.28s. No commands/tests/runtime run for this design. Current
+production/test source is frozen for fresh native586/145 preparation.
+
+1. Canonical exports/projection
+store.js exports bound getCommittedDescriptor/listCommittedDescriptors/
+readCommittedWorkspace from its SAME persistence instance. No new writer/store.
+index summary delegates to workspaceSummary (existing approved shared projection).
+Keep data(w) canonical indexWorkspaceHistory normalization for own-prefix ACKs.
+For committed DTOs invoke data on the detached successfully verified read result,
+never index/mutate live DB merely to answer GET. Loaded legacy descriptors can
+predate derived history initialization: normalization is derived compatibility
+metadata on detached read only, not evidence of a new durable edit/snapshot.
+Public member profile objects remain current publicUser projections; membership,
+roles, conflict flags, document/revision/evidence come from committed bytes.
+Missing current profile cannot throw or leak private profile: explicit safe public
+projection/omission policy must be tested against existing missing-user behavior.
+
+2. Shared request-bound durable observation adapter
+Introduce one service injected into collection/mutation/import/conflict installers
+and upgrade adapter, not globals copied per installer. It receives session(req),
+live DB getter, persistence reader/descriptor getter and data projection.
+Capture token AND actor, request target, initial live object. NEVER trust stale
+req.auth after await: call session(req) again and compare token+actor; require live
+target membership and descriptor.memberIds before acquisition and immediately
+before response. Live object replacement may be retried through stable descriptor
+observation, but cannot authorize via captured old object. No socket can authorize
+by committed membership alone after live revocation, or live-only pending join.
+Unauthorized/expired session remains401; live inaccessible/missing target404.
+Authorized live target lacking committed member/view returns approved503, not
+membership details. Committed member plus missing live permission never leaks DTO.
+Use reader isCurrent callback for all these checks, and final descriptor identity
+check synchronously with response construction; no await between final guard/send.
+
+HTTP cancellation: create AbortController before cold read; attach req.aborted
+and res.close while response not writableFinished. Do NOT use req.close as abort
+(normal completed IncomingMessage may close before response). Remove listeners
+in finally, abort on genuine disconnect, never send after destroyed/finished res.
+Reader owns actual slot/physical-handle cleanup even after caller settles early.
+
+3. List/detail and unavailable contract
+GET /workspaces uses small descriptors ONLY, intersect current live and committed
+membership, original summary shape/order, no per-item cold reads/parse/save.
+GET /workspaces/:id uses request-bound adapter. 503 body is exactly readable
+saved-workspace-not-yet-available error, optional Retry-After:1, no workspace or
+conflict payload, no implicit save/fallback/retry loop. Lists exclude uncommitted
+creates and unsaved names/membership; live authorized detail can explicitly503.
+
+4. Every currently located workspace-bearing error
+workspace-mutation-routes: edit overlap409; annotation sequence-change409;
+generic stale revision409; demonstration-loading race409; UCSC-loading race409;
+undo catch409. workspace-document-routes: both import-tracks race409 branches.
+workspace-conflict installer: stale review409. Replace ONLY supplemental live
+workspace/conflict payloads with async durable observations or omission. Preserve
+original error/status even when observation unavailable; never override409 with
+503. Denied postawait auth must omit all supplementary workspace/conflict data.
+Overlap persisted save success is NOT license to return captured mutable conflict:
+lookup conflict ID in SAME committed DTO; attach only matching committed record,
+never independently read live resolved flags. Failed save paths/global errors
+remain scalar error only. Audit all server producers for workspace/conflict fields
+again immediately before freeze (not just data(w) textual call sites).
+Own success ACK captureWorkspaceAck/captureEventAck and packet snapshots remain
+unchanged; this adapter must not replace them with an older committed view.
+
+5. Deferred raw upgrade and committed cursor bounds
+Keep URL/origin/session initial rejection before cold acquisition. Before await,
+attach temporary raw socket error and close listeners, AbortController and destroy
+check; no peer, ws registration, sync or presence before durable ready result.
+The error listener handles all raw errors during await; close aborts read. After
+await recheck session(req) token+actor, origin, live+committed membership, socket
+destroyed/readable/writable, descriptor identity. Unavailable writes bounded HTTP
+503 then closes raw socket; unauthorized401. Do not destroy before bytes flush
+if socket.end can finish normally; retain error protection through raw close or
+handoff to ws. Never handleUpgrade twice or allow continuation after raw close.
+On successful upgrade install original ws pong/message/close handlers and single
+peer, send committed sync THEN original presence. All registration/send operations
+are synchronous with final descriptor guard; ws API callback handoff timing must
+be covered by actual network tests, not assumed from a recorder harness.
+On every cursor message re-resolve current session/live membership AND latest
+committed descriptor/memberIds; require current token/user and committed length.
+Reject/terminate unauthorized connection; unavailable descriptor means ignore
+cursor, not live length fallback. Original50ms throttle/heartbeat20s unchanged.
+Sequence length is latest persisted descriptor.sequenceLength, not handshake
+snapshot or mutable captured w.state.sequence.length. No full cold read per cursor.
+
+6. Exact proposed CLIENT integration — SOURCE DESIGN, root approval still required
+
+6a. One local read-presentation owner, not another document/retry store
+Add src/use-workspace-saved-read.js, called unconditionally in App before transport
+factory initialization. App supplies existing workRef/statusIdentity/loadGeneration,
+authIdentity and a lazy accept reader (accept is initialized later). It owns only
+one ephemeral current read issue plus request identity, not workspace data, journal,
+save queue, auth controller or navigation generation. Return explicit callbacks:
+readSavedWorkspace({workspaceId,userId,generation,reason}) and retrySavedWorkspace(),
+plus savedReadStatus. Currentness requires verified actor, same canonical workspace
+and captured loadGeneration, and latest read request identity before/after await.
+No mutation of generation merely to retry a read. Bind accepted response ID exactly
+to target; reuse canonical accept only for a nonolder valid response. Do not reset
+selection/range/lens/camera on retry. A stale result/error/finally cannot clear a
+newer issue or busy state. Cleanup retires publication on unmount.
+
+This established-document callback never opens another workspace. Separate cold
+open/selector/auth owners retain their existing destination guards; do not force
+them through a helper requiring workRef.current.id already equals destination.
+No hidden retries: one GET per explicit attempt, no timers/online signals, no
+events/undo/auth/creation/provider requests. Existing backend bounded read attempts
+are separate from the client request count. Avoid a persistent automatic observer.
+
+6b. Minimal discoverable UI
+App renders one nonmodal inline status/action near existing save/recovery status:
+"Saved workspace refresh unavailable. Current document and local changes retained."
+with Retry saved workspace. During that GET show "Reading saved workspace..." and
+disable only that retry button. On503 settle back to actionable unavailable state;
+on current other failure retain specific error (401/404 not relabeled503). No
+global busy spinner or editor disable solely because refresh unavailable. Keep
+existing save state separate: an acknowledged save can be successful while its
+later refresh is unavailable. Clear matching issue only on successful matching
+read or explicit actor/workspace/navigation retirement, not arbitrary rerenders.
+Use role=status/alert appropriately without autofocus or replacing focused fields.
+No parallel modal/draft store, fallback workspace or implicit persistence action.
+
+6c. Exact transport distinction: acknowledged write versus failed observation
+workspace-transport.js action currently removes recoveryRequest after successful
+POST before compact gap GET. That GET is inside the outer mutation try/catch; a
+GET503 currently falls into notifyFailure/fail/rethrow even though POST succeeded.
+Change ONLY this post-success gap-read path to invoke readSavedWorkspace with the
+captured owner/generation. Its unavailable result publishes read status but does
+NOT rethrow as failed write, re-enqueue the acknowledged operation, call
+notifyFailure, undo journal removal or suppress return r.event. Thus owned note/
+pin callbacks may finish their already-durable save while refresh is separately
+unavailable. No fabricated local application of a gapped event; keep current
+document until saved head can be read. Existing sequential compact ACK apply and
+full own-prefix ACK handling remain unchanged.
+
+The original POST409/POST503 paths remain mutation failures with existing conflict,
+pending journal and bounded save retry policies. Missing e.workspace MUST NOT call
+accept/acknowledgeResolutions or clear draft/selection/journal. Missing e.conflict
+does not erase the original409 conflict entry. Do not route explicit read retry
+through action(), recovery controller.start(), online event or old POST replay.
+
+6d. Recovery and socket observation owners
+use-workspace-recovery.js result.status==='conflict' performs a GET solely to load
+review inventory after journal replay. If this refresh503s, retain the original
+conflict result/journal/count and useful conflict-review notice; publish owned read
+unavailability via the established read callback, without converting conflict into
+pending retryable:false or restarting event replay. Already-issued successful
+replay ACK acceptance/retirement and actual save retry behavior stay unchanged.
+Socket gap GET uses the same saved-read status publication but preserves stricter
+ownsSocket(ws) predicate before apply/error. Expose an optional isCurrent predicate
+to the local read callback for this caller; it supplements, never replaces, actor/
+workspace/generation checks. A replaced connection cannot publish old errors.
+Explicit user retry need not reuse a dead socket: it reads current same workspace
+under current established-document owner. It must not manufacture online handshake
+success, reconnect the socket, send cursor or replay journal entries.
+
+6e. Auth/bootstrap503 and explicit destination open
+workspace-auth-transitions.js must record exact selected target ID BEFORE its GET
+in authFlight context (same owner object, no second target store). A GET503 catches
+into authDocumentError and settles busy, leaving verified session intact. No catch
+fallback/create/demo load. Existing retryWorkspaceLoading currently calls the whole
+list/choose/create pipeline: replace unavailable-target retry branch with ONE GET
+of context.readTargetId, reusing fresh actor/controller/generation/session guards
+and same-account continuity restoration only after successful read. Do not rerun
+/join, /auth/*, /workspaces POST or demonstration events on this read-only retry.
+Normal first bootstrap empty-list creation remains its existing deliberate path,
+but after receiving a created workspace ID record it before any follow-up GET.
+If initial failed creation returns no target ID, retain error and offer list refresh/
+explicit workspace choice; never infer an ID or silently repeat creation as Retry.
+The account gate must keep separate Retry session check and Retry workspace loading.
+
+App changeWorkspace and other cold open owners: catch503 must keep previous
+canonical work/draft/range and settle their own busy. Pin failed destination ID in
+their existing owned request context and expose explicit same-target read retry,
+not retryWorkspaceLoading's bootstrap list fallback. A newer selector/navigation/
+account intent retires it. Do not label previous DNA as requested destination.
+Owner-specific loading flags are not cleared by another operation's finally.
+
+6f. Required actual caller regressions before approval/acceptance
+- Actual action POST successful compact gap -> GET503: original event returned,
+  journal removed exactly once for that successful ID, no notifyFailure/resend,
+  current DNA/draft/range retained; retry makes exactly one GET, no POST. Concurrent
+  later request/actor/nav wins; current failures remain actionable.
+- Actual POST409 lacking workspace/conflict still preserves conflict journal;
+  original save retry tests remain intact, not changed into GET retries.
+- Actual recovery replay conflict + inventory GET503 retains conflict status/count/
+  original IDs and local proposal; explicit GET retry never calls replay/send.
+- Actual socket gap/read error/replacement tests preserve connection guard/status;
+  retry neither claims online nor emits events.
+- Auth/bootstrap list->target GET503 and continuity GET503: verified actor retained,
+  exact same-target one-GET retry; no fallback new workspace/demo/join/auth mutation.
+  Test empty list after a prior target was pinned, created-ID follow-up read failure,
+  and initial failed creation without ID. Current ordinary bootstrap remains valid.
+- Mounted status retry keeps typed DNA/annotation/bookmark fields, selection/focus
+  and journal; failed destination selector retains original document identity,
+  retires retry on newer intent and finite settles busy in both layouts.
+All proposed client code/tests UNIMPLEMENTED here. Backend adapter implementation
+approval does not automatically approve this client owner/API/UI seam.
+
+7. Authored regression requirements for integration approval
+Actual temporary canonical writer + actual HTTP routes (not live DTO mocks):
+paused/failed mutation, failed first create, failed join, partialA/B, failed resolve
+keep-current/apply-reviewed, sameID durable retry; GET/list/errors expose only
+saved prefixes; restart matches; exact original operationIDs/retryScopes retained.
+Actor logout/token replacement/live removal/committed-only membership revocation
+while cold open/read blocked; no DTO despite old req.auth; HTTP abort finite
+cleanup and no second send. Detached history/public-member projection compatible.
+Actual ws upgrade through network: raw close/error before/within/after read,
+unauthorized and503 statuses, zero premature peers/sync/presence, one accepted
+peer, authorization after blocked read, latest persisted cursor bounds after
+live shrink/grow and successful later saves; listener/handle cleanup on all paths.
+Client actual transport/recovery and mounted retry: missing409 workspace/conflict
+and503 preserve current doc, typed draft, dirty selection and journal; same-target
+GET-only explicit retry settles, stale actor/location results cannot publish.
+Own compact/full ACK-prefix tests continue unchanged. Lists assert zero full reads.
+All tests finite harness barriers/finally releases. Full Node/build plus current
+native/browser/resource/archive gates remain required; no acceptance claimed here.

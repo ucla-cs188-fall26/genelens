@@ -177,7 +177,7 @@ export default function GenomeScene(props) {
         <Molecule {...props} onHover={delayedHover} onSelect={selectFeature} />
       )}
       </group>
-      <SceneInteraction {...props} sceneLevel={level} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly}/>
+      <SceneInteraction {...props} sceneLevel={level} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly||props.interactionMode==='highlight'}/>
       {level==='sequence'&&<AnnotationIntervalHandles {...props} Html={Html}/>}
       {level==="sequence"&&<SceneAnnotations {...props} Html={Html} onSelect={selectFeature}/>}
       {record&&<SceneRecordCard {...cardPlacementProps(record)} protectSequence={level==='sequence'&&!props.geneView} record={record} position={recordLocation(record,recordPosition.current,recordAnchorCoordinate.current)} Html={Html} candidates={candidates} onChoose={feature=>{setRecord(feature);setCandidates([]);props.onSelect?.(feature);}} onPin={pinRecord} onClose={()=>{setRecord(null);setCandidates([]);}} onFrame={props.onFocusRecord} onInspect={props.onInspect||props.onSelect}/>}

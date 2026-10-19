@@ -1,9 +1,10 @@
 import {api} from './api.js';
+import {readSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {readLocal} from '../shared/layout-preferences.js';
 import {geneExons} from '../shared/gene-annotation.js';
 
 // Per-render callbacks with canonical shared auth/session/transport owners.
-export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice}){
+export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery,readWorkspace=readSavedWorkspaceRequest}){
   function retireAuthWorkspace(handle,kind){
     if(!authController.current.isCurrent(handle))return null;
     if(handle.joined&&authFlight.current?.handle.token===handle.token)return authFlight.current;
@@ -27,6 +28,16 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
     const owns=()=>actorCurrent()&&context.generation===loadGeneration.current&&isCurrentModalSession(context.session);
     let list;
     try{
+      if(context.readOnlyRetry){
+        if(!context.readTargetId){await fetchWorkspaceList(me.id);if(owns()){setAuthDocumentError('Choose a verified workspace. Retrying a read does not create a document.');setBusy('');}return;}
+        const prepared=await readWorkspace('/workspaces/'+context.readTargetId);
+        if(!owns())return;
+        if(prepared?.id!==context.readTargetId)throw new Error('The saved workspace does not match the requested workspace.');
+        if(workRef.current?.id!==prepared.id)pauseReadRetryRecovery({workspaceId:prepared.id,userId:me.id});
+        if(context.continuity?.actor===me.id&&context.continuity.workspace.id===prepared.id)workRef.current=context.continuity.workspace;
+        else setHistoryIndex(null);
+        accept(prepared,{readOnlyRefresh:true});authIdentity.current.modalWorkspaceId=null;setAuthDocumentError('');setBusy('');return;
+      }
       list=await fetchWorkspaceList(me.id);
       if(!actorCurrent())return;
       if(!context.allowFocus||!owns()){if(context.generation===loadGeneration.current)setBusy('');return;}
@@ -34,33 +45,36 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
       let prepared,restoreContinuity=false;
       if(context.join){
         prepared=await api('/join',{invite:context.join});
+        context.readTargetId=prepared?.id;
         if(!owns())return;
         history.replaceState(null,'',location.pathname);
         // Successful membership is not contingent on a second list fetch.
         fetchWorkspaceList(me.id).catch(()=>{});
       }else if(context.continuity?.actor===me.id&&list.some(item=>item.id===context.continuity.workspace.id)){
-        const id=context.continuity.workspace.id;prepared=await api('/workspaces/'+id);
+        const id=context.continuity.workspace.id;context.readTargetId=id;prepared=await readWorkspace('/workspaces/'+id);
         if(prepared?.id!==id)throw new Error('The recovered workspace identity does not match the verified account.');
         restoreContinuity=true;
       }else if(list.length){
         const resume=readLocal(`biolens:resume:${me.id}`),id=list.some(item=>item.id===resume?.workspaceId)?resume.workspaceId:list[0].id;
-        prepared=await api('/workspaces/'+id);
+        context.readTargetId=id;
+        prepared=await readWorkspace('/workspaces/'+id);
         if(prepared?.id!==id)throw new Error('The workspace identity does not match the verified account.');
       }else{
         if(!owns())return;
         prepared=await api('/workspaces',{name:'HBB · Human reference demonstration'});
+        context.readTargetId=prepared?.id;
         if(actorCurrent())fetchWorkspaceList(me.id).catch(()=>{});
       }
       if(!owns())return;
       if(prepared.owner===me.id&&!prepared.state.sequence&&!prepared.events.length){
         const loaded=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'load',payload:{demonstration:true}});
         if(!owns())return;
-        prepared=loaded.workspace||await api('/workspaces/'+prepared.id);
+        prepared=loaded.workspace||await readWorkspace('/workspaces/'+prepared.id);
         if(!owns())return;
         const demo=prepared.state,gene=demo.tracks.find(track=>track.kind==='genes')?.features[0],exon=gene&&geneExons(gene)[0];
         const viewed=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'view',payload:{center:exon?exon.start+Math.min(36,(exon.end-exon.start)/2):demo.start+demo.sequence.length/2,span:72,sceneLevel:'sequence'}});
         if(!owns())return;
-        prepared=viewed.workspace||await api('/workspaces/'+prepared.id);
+        prepared=viewed.workspace||await readWorkspace('/workspaces/'+prepared.id);
         if(!owns())return;
       }
       if(!owns())return;
@@ -106,9 +120,9 @@ export function createWorkspaceAuthTransitions({authController,authFlight,authId
   }
   async function retryWorkspaceLoading(){
     const me=authIdentity.current.user,previous=authFlight.current;
-    if(!me||authIdentity.current.phase!=='verified'||!previous||!authController.current.isCurrent(previous.handle))return;
-    const context={...previous,generation:++loadGeneration.current,session:captureModalSession(),allowFocus:true};authFlight.current=context;
-    setAuthDocumentError('');setBusy('Opening verified workspace');await loadAuthenticatedWorkspace(me,context);
+    if(!me||authIdentity.current.phase!=='verified'||!previous||previous.readRetryPending||!authController.current.isCurrent(previous.handle))return;
+    const context={...previous,generation:++loadGeneration.current,session:captureModalSession(),allowFocus:true,readOnlyRetry:true,readRetryPending:true};authFlight.current=context;
+    setAuthDocumentError('');setBusy('Reading saved workspace');try{await loadAuthenticatedWorkspace(me,context);}finally{context.readRetryPending=false;}
   }
   return {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading};
 }

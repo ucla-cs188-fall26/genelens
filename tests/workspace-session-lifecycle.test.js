@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import React,{act} from 'react';
@@ -46,6 +47,11 @@ test('App preserves bootstrap then socket registration before viewport and canon
 });
 
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
+test('actual socket gap unavailable read exposes GET-only retry without online handshake or event replay',async()=>{
+ const f=await fixture(),reads=[],statuses=[],generation={current:1};let available=false;const reader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:f.workRef,statusIdentity:f.statusIdentity,loadGeneration:generation,readAccept:()=>f.props.accept,setStatus:value=>statuses.push(value),request:async url=>{reads.push(url);if(!available)throw Object.assign(Error('Saved head unavailable'),{status:503});return {...workspace(),revision:4};}});
+ try{await f.render({readSavedWorkspace:reader.readSavedWorkspace,loadGeneration:generation});await act(async()=>f.sockets[0].message({type:'event',revision:4,event:{id:'gap',revision:4}}));assert.equal(statuses.at(-1).status,'unavailable');assert.equal(f.calls.some(c=>c[0]==='accept'),false);const online=f.calls.filter(c=>c[0]==='online').length;available=true;await reader.retrySavedWorkspace();assert.equal(f.workRef.current.revision,4);assert.equal(f.calls.filter(c=>c[0]==='online').length,online);assert.equal(f.sockets.length,1);assert.deepEqual(reads,['/workspaces/A','/workspaces/A']);assert.equal(f.calls.filter(c=>c[0]==='fetch').length,0);
+ }finally{await f.close();}
+});
 test('actual socket gap refresh cannot accept or report error after canonical workspace or actor changes before passive cleanup',async()=>{
  for(const owner of ['workspace','actor'])for(const rejected of [false,true]){const gate=deferred(),f=await fixture({fetcher:()=>gate.promise});try{await f.render();const ws=f.sockets[0];ws.message({type:'event',revision:4,event:{id:'gap',revision:4}});assert.ok(f.calls.some(call=>call[0]==='fetch'));if(owner==='workspace')f.workRef.current=workspace('B');else f.statusIdentity.current={userId:'new-actor'};const before=f.calls.length;await act(async()=>{if(rejected)gate.reject(Error('Old A failed'));else gate.resolve({...workspace(),revision:4});});assert.equal(f.calls.slice(before).some(call=>['accept','fail'].includes(call[0])),false);assert.equal(f.workRef.current.id,owner==='workspace'?'B':'A');}finally{await f.close();}}
 });

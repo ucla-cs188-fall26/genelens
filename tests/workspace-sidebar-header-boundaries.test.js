@@ -68,8 +68,16 @@ test('App keeps workspace-switch order, reference navigation and source-scoped e
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
  assert.match(app,/onWorkspaceChange=\{changeWorkspace\}/);
  const change=app.slice(app.indexOf('  async function changeWorkspace('),app.indexOf('  async function share('));
- assert.ok(change.indexOf('setHistoryIndex(null)')<change.indexOf("await api('/workspaces/'+target)"));
- assert.ok(change.indexOf('generation!==loadGeneration.current')<change.indexOf('accept(next);setStream(null)'));
+ // A failed destination read retains the old inspection. Reset only inside the
+ // owned successful read callback; the canonical reader supplies await guards.
+ const read=change.indexOf('await readSavedWorkspace('),apply=change.indexOf('apply:'),reset=change.indexOf('setHistoryIndex(null)');
+ assert.ok(read>=0&&read<apply&&apply<reset&&reset<change.indexOf('accept(next)'));
+ assert.ok(change.indexOf('++loadGeneration.current')<read);
+ const reader=await readFile(new URL('../src/use-workspace-saved-read.js',import.meta.url),'utf8');
+ assert.match(reader,/statusIdentity\.current\?\.userId===options\.userId/);
+ assert.match(reader,/workRef\.current\?\.id===options\.ownerWorkspaceId/);
+ assert.match(reader,/loadGeneration\.current===options\.generation/);
+ assert.ok(reader.indexOf("if(!current())return {status:'obsolete'}")<reader.indexOf('if(options.apply)options.apply('));
  assert.match(app,/referenceSequences=\{chromosomeAssembly===state\.genome\?chromosomes:\[\]\} referenceDisabled=\{historyIndex!==null \|\| state\.genome==='custom'\}/);
  assert.match(app,/onReferenceOpen=\{async sequence => \{try \{await navigate\(\{chrom:sequence\.name,start:0,end:sequence\.size\}\);\} catch\(error\) \{fail\(error\.message\);\}\}\}/);
  assert.match(app,/unresolvedResume=\{unresolvedResume\?\.workspaceId===work\?\.id\?unresolvedResume:null\}/);

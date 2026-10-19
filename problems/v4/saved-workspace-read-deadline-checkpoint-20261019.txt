@@ -1,0 +1,48 @@
+Finite saved-workspace GET utility — consumer integration still pending
+
+Root source: api third options.signal preserves old calls' fetch shape; new
+saved-workspace-request utility accepts ONLY workspace detail paths and always
+passes undefined body (GET). Fixed20s observation deadline, lower-only test
+override, own AbortController, Promise.race bounds even uncooperative promises,
+settled guard/clearTimer prevent retained callback abort after success. No save
+deadline/ACK threshold or backend5s reader limit changed, no automatic retries,
+no mutation cancellation or replacement workspace/cache introduced.
+
+Root node --test tests/saved-workspace-request.test.js:
+Initial2PASS1FAIL: test accidentally invoked a timer while trying to retain it,
+so its purported successful request timed out. Corrected fixture to retain the
+callback without invocation; product implementation unchanged. Rerun3PASS0FAIL,
+72.2903ms,exit0. Tests keep no-POST/no-retry/abort/finite-return/late-success,
+settled-retained-timer, original401 error identity, API compatibility, exact
+GET detail-only paths and fixed deadline assertions. Fake clock, not real20s wait.
+
+This utility is NOT yet wired into established/auth target reads. Independent
+source review requested; caller integration and caller regressions must precede
+any claim that every UI read is finite. Current client119-case run separately
+117PASS2FAIL; keeper is repairing its original-argument-shape and Resume test.
+
+ROOT later integration/results (supersede pending statements above):
+Independent review found detail-path regex allowed dot segments/encoded paths.
+Restricted ID to existing safe alphabet[A-Za-z0-9_-],1..128; zero-fetch rejection
+cases for literal/encoded dots, encoded slash and backslash added. No endpoint
+normalization can redirect the utility outside saved-workspace detail paths.
+Keeper repaired both client failures: preserve ordinary accept callshape; complete
+Storage length/key enumeration and canonical same pause authority in Resume case.
+Combined original119+utility3 =122PASS356.6181ms.
+
+Utility now wired in working source as established-reader default and auth factory
+default readWorkspace dependency. Only target/detail GETs including post-demo-ACK
+fallback reads use it; auth/join/create/demo mutations and list APIs unchanged.
+Source-extracted auth harnesses explicitly inject their existing API as detailread
+dependency, preserving original requests/status/owner assertions.
+Two additional actual-caller fake-clock cases: established read settles finite,
+retains current document and ignores late result; authenticated target timeout
+keeps verified identity/current document/pinned ID, settles busy, ignores late
+result and explicit retry sends only same-target GET, no extra list or mutation.
+Latest15-file focused run124PASS0FAIL0skip/cancel/todo367.3854ms,exit0.
+Command is original14-file client focused suite plus saved-workspace-request.test.js.
+
+Caller integration is not yet committed (shared App highlight edits still being
+finished). Full current Node/build/native remain pending. Auth initial catalog
+and ordinary unrelated API operations are not claimed wire-timeout-bounded by this
+detail-only utility. No existing mutation timeout/cancellation policy changed.
