@@ -85,7 +85,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await page.getByLabel("Edit end").fill("6");
   await page.getByLabel("Replacement DNA").fill("AAA");
   await page.getByRole("button", { name: "Replace", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Sequence edit saved");
+  await expect(page.locator('.toast.notice[role="status"]').filter({has:page.getByRole('button',{name:'Dismiss notice',exact:true})})).toContainText("Sequence edit saved");
   await page.getByLabel("Annotation label").fill("Candidate regulatory site");
   await page
     .getByRole("button", { name: "Add annotation", exact: true })

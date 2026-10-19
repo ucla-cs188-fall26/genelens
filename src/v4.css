@@ -29,6 +29,9 @@
 .studio-app .annotation-help > * { min-width:0; flex-shrink:0; }
 .studio-app .annotation-help :is(input,select,textarea,button) { min-width:0; max-width:100%; box-sizing:border-box; }
 .studio-app .annotation-help button { white-space:normal; }
+/* The active note editor is the preparation surface. Its sibling drawing
+   settings must not cover Save/Discard across the isolated scene boundary. */
+.studio-app .browser-card:has(.freeform-note-editor) .annotation-help--viewport { display:none; }
 @media(min-width:1001px) {
   .studio-app.has-properties .annotation-help { right:calc(min(var(--inspector-width,290px),calc(100% - 70px)) + 28px); }
 }

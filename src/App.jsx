@@ -987,7 +987,7 @@ export default function App() {
                     <label>Color <input aria-label="Locus sketch color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
                     <NumericSketchTools workspaceId={work.id} userId={user.id} historyIndex={historyIndex} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} state={state} view={shownView} range={range} strand={activeStrand} shape={sketchShape} color={color} readOnly={historyIndex!==null||readOnlyProject||!!busy} onCreate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation('annotation',locusSketchAnnotationPayload(payload,activeStrand),operationId,issueTicket)} onError={fail}/>
                     <button onClick={() => setModal("annotations")}>Erase or manage strokes</button><button onClick={() => chooseTool("orbit")}>Done</button></div>}
-                  {interactionMode === "view-sketch" && <div className="annotation-help">
+                  {interactionMode === "view-sketch" && <div className="annotation-help annotation-help--viewport">
                     <strong>FREE-FORM PEN</strong><span>Draw anywhere · double-click to type a note · no base snapping</span>
                     <small>Viewport notes, not genomic coordinates. Bound to this region and zoom.</small>
                     <label>Color <input aria-label="Free-form annotation color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>

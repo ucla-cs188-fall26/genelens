@@ -1,0 +1,62 @@
+Original native edge-note failure diagnosis
+Date:2026-10-19. Read-only original evidence, no runtime/browser/capture mutations.
+Original full610 terminal606PASS4FAIL, no retries, cleanup0 (root supplied).
+
+Evidence read
+D:/BioLens-Verification-Archive/captures/full-df69a6a-v1/partition27/report.json
+Exact failed attempt folders:
+- v4-viewport-note-edge-prep-05943-without-changing-its-anchor (studio390x640)
+- v4-viewport-note-edge-prep-c0c43-without-changing-its-anchor (immersive760x520)
+Both retained error-context.md and test-failed-1.png read. Trace ZIP entries
+listed read-only (no extraction/modification); screenshot+report provide cause.
+
+Actual failure stage
+Both errors hitOwns at test21:261, caller22:147 = INITIAL Save note hit predicate,
+before the first Save click and before any annotation event. Bounds assertions
+at line20 had passed. The20s predicate was false, not a strict locator error.
+Do NOT claim quota-save/lostACK/original recovery downstream behavior was reached.
+
+Real application defect, not fixture ordering
+Both screenshots show expanded FREE-FORM PEN settings (Color, Done, ink list)
+covering the typed-note editor's Save area. The scene still contains the note
+caption/input/button in accessibility snapshot; it is not absent or offscreen.
+The long simulated quota warning appears because typing attempts local field
+persistence before Save; that is expected and does not mean a request was issued.
+
+Exact source cause
+styles.css .scene: isolation:isolate; position:relative; overflow:hidden.
+AnnotationOverlay is inside that scene, own canvas overlay z3. Its note is
+bounded correctly but cannot outrank higher sibling stacking context.
+studio.css261 .studio-app .annotation-help: position:absolute, z-index17,
+expanded column/settings. v4.css40 <=760 uses left50/right8/full available width.
+The tool-help panel is outside the isolated scene; a note child z-index bump
+alone cannot fix this ancestor relationship. Prior same-note status consolidation
+does not solve the separate tool-help sibling obstruction.
+
+Repair proposal sent root, pending decision
+Prefer legitimate context-aware contraction of expanded viewport help while the
+typed-note editor owns preparation. Keep note anchor/normalized position/data
+and original hit assertions/deadlines, no force click/test-closing help. Alternate
+shared-parent portal/layer composition is larger and must preserve field lifetime.
+No production change made at this diagnosis checkpoint; native successors UNRUN.
+
+Root-approved bounded repair, SOURCE FROZEN (new work, not original evidence)
+- App.jsx tags only view-sketch expanded helper annotation-help--viewport.
+- v4.css contracts only that helper while actual .freeform-note-editor exists
+  in the same .browser-card, using DOM :has rather than duplicated parent draft
+  state. No global mode rail/menu/genomic tool controls hidden, no portal or
+  ancestor z-index workaround. No stroke/no-note contraction.
+- AnnotationOverlay caption explains settings return after Save/Discard and mode
+  switching retains preparation. Original note anchor/position/lifetime untouched.
+- tests/sketch-completion-ownership.test.js adds actual mounted semantic lifetime:
+  create note, retained mode switch, Discard, Escape, verified Save remove editor;
+  interrupted stroke has no note-editor marker. No save on cancel/discard.
+- NEW tests/viewport-note-help-composition.test.js asserts narrow source CSS/App
+  contract and unrelated tool classes retained. Original native4 file unchanged:
+  original hit assertions/deadlines/unforced native input all preserved.
+
+Prospective root focused command:
+node --test tests/sketch-completion-ownership.test.js tests/viewport-note-help-composition.test.js
+17 cases in these files (16+1),2 new; all new work UNRUN. Actual CSS hit geometry
+must be verified by the unchanged native4 successor; Node is not browser proof.
+Original failure reports/screenshots/traces were not altered.

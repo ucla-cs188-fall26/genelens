@@ -1,0 +1,43 @@
+Root verification checkpoint, 2026-10-19
+
+User requested separate refactor implementation and independent bug review.
+Both agents reactivated, source-only; root owns runtime verification/commits.
+Refactor lane approved bounded HTTP admission policy extraction, not a blind
+whole-app rewrite. Bug lane reviewing camera/metadata/annotation ownership.
+
+Original frozen df69a6a browser run remains terminal 606 PASS / 4 FAIL.
+All 610 cases / 152 files / 27 partitions launched, zero remaining owned
+processes and port listeners. No original retry or retroactive relabeling.
+Exact-metered final audit integrity PASS, functionalPassed false;
+fullIdentityAndAttempts PASS, allTraceCRCs PASS, cleanupRecorded true.
+Audit JSON SHA256:
+572B07627A877F6D1E1D19FE7704AD6C900979651763763EB73BE4B2746F23DE
+Audit expanded bytes3424761588, accounted read budget7067410572.
+The audit wrapper returned0 but child ExitCode was not reliably observed;
+JSON functional failure is authoritative, not the wrapper code.
+
+Root executed serially in current worktree (not a frozen browser successor):
+node --test tests/sketch-completion-ownership.test.js tests/viewport-note-help-composition.test.js
+Exit0, 17 PASS, 0 FAIL/cancel/skip/todo, duration459.3723ms.
+Includes new mounted editor lifetime and narrow help contraction source check.
+This is not native browser geometry proof; original four edge cases UNRUN
+on the successor. Original workspace status locator correction also UNRUN.
+
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-project-technical-targets.py
+Exit0, 6 tests, 0.003s, OK.
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-join-technical-source-lines.py
+Exit0, 12 tests, 0.041s, OK.
+Pure synthetic tests only. No actual metadata/graph join, genotype reads,
+donor determination, rights clearance, training or scientific acceptance.
+
+No full successor Node/build/native acceptance claimed here. Existing unrelated
+artifacts and dirty/untracked source remain preserved.
+
+Additional root focused invocation:
+node --test tests/chromosome-metadata-request.test.js tests/chromosome-metadata-ownership.test.js tests/reference-viewport-hook.test.js tests/workspace-view-commands.test.js tests/workspace-model-events.test.js
+First attempt exit1:49 PASS/1 FAIL,217.4877ms. Newly authored retained-deadline
+test mistakenly invoked `.next().value()` when capturing the old callback,
+expiring the FIRST request before it settled. Root changed capture to `.value`;
+the later explicit old() invocation and all assertions remain. Production helper
+unchanged. Second attempt exit0:50 PASS/0 FAIL/cancel/skip/todo,222.6826ms.
+Both attempts remain recorded; this is not a browser acceptance result.

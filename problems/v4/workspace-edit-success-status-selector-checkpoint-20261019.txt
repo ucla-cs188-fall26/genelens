@@ -1,0 +1,21 @@
+Workspace edit-success status selector repair — SOURCE ONLY / UNRUN
+
+Closed original610 evidence read-only:
+D:/BioLens-Verification-Archive/captures/full-df69a6a-v1/partition27/report.json
+workspace.spec.js first test, frozen source line88. Error is strict locator
+ambiguity: getByRole(status) resolves canonical toast notice (still prior
+'Created sequences saved in...' at observation) plus tool-draft storage small.
+Stack points precisely to expected 'Sequence edit saved' assertion. This does
+NOT establish edit completion or later annotation/collaboration/optimization
+assertions passing; strict ambiguity prevented that message assertion.
+
+Only e2e/workspace.spec.js changed: scope status assertion to canonical
+.toast.notice[role=status] that owns exact Dismiss notice button, matching
+WorkspaceHeaderNotices55ff. It still waits for the unchanged expected Sequence
+edit saved substring produced by workspace-editor-controller52. Does not use
+first(), remove the message assertion, suppress other status, or alter deadlines.
+All later saved annotation/replay/collaboration/account/reload checks unchanged.
+
+No production edit, runtime, trace traversal, capture mutation or rerun by author.
+Original606PASS4FAIL610 evidence remains immutable; successor verification/root
+audit is separate. No full-v4 or saved-edit acceptance inferred from this fix.
