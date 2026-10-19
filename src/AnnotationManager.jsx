@@ -1,17 +1,44 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import AnnotationIntervalFields from './AnnotationIntervalFields.jsx';
 import { AnchoredNoteEditor } from './AnchoredNoteEditor.jsx';
 import { annotationCoordinates } from './annotation-coordinates.js';
 
 export function AnnotationManager({ state, range, onAction, onFocus, onError,chromosomes=[],readOnly=false,isLive=true,onEditNote,workspaceId='legacy',userId='legacy' }) {
   const [query, setQuery] = useState(""), [includeDeleted, setIncludeDeleted] = useState(false);
-  const items = [...state.annotations, ...(includeDeleted ? state.deletedAnnotations || [] : [])].filter(a => `${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${annotationCoordinates(a)} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase()));
+  const [editing,setEditing]=useState(null),[filterMessage,setFilterMessage]=useState('');
+  const search=useRef(null),owner=JSON.stringify([userId,workspaceId]);
+  const allItems=[...state.annotations, ...(includeDeleted ? state.deletedAnnotations || [] : [])];
+  const matches=a=>`${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${annotationCoordinates(a)} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase());
+  const activeId=editing?.owner===owner?editing.id:null;
+  const items=allItems.filter(a=>matches(a)||a.id===activeId);
+  const hasDestination=node=>!!node?.isConnected&&typeof node.focus==='function'&&(typeof document==='undefined'||node!==document.body)&&!node.disabled&&!node.matches?.(':disabled')&&!node.closest?.('[hidden],[inert]')&&(typeof node.getClientRects!=='function'||node.getClientRects().length>0);
+  const restoreSearch=destination=>queueMicrotask(()=>{
+    // A deliberate, connected destination wins. Do not steal focus from a
+    // modal handoff or an editor that mounted after the row disappeared.
+    if(hasDestination(destination))return;
+    const current=typeof document==='undefined'?null:document.activeElement;
+    if(current&&current!==document.body&&hasDestination(current))return;
+    if(hasDestination(search.current))search.current.focus();
+  });
+  useEffect(()=>{
+    if(editing&&(editing.owner!==owner||!allItems.some(a=>a.id===editing.id))){
+      setEditing(null);setFilterMessage(editing.owner===owner?'The edited annotation is no longer available in this list.':'');
+      if(editing.owner===owner)restoreSearch(null);
+    }
+  },[owner,editing,state.annotations,state.deletedAnnotations,includeDeleted]);
+  const leaveRow=(event,a)=>{
+    if(event.currentTarget.contains(event.relatedTarget))return;
+    setEditing(current=>current?.owner===owner&&current.id===a.id?null:current);
+    if(!matches(a)){setFilterMessage('Editing finished. This annotation no longer matches the search.');restoreSearch(event.relatedTarget);}
+  };
   const call = (type, payload) => readOnly?Promise.resolve(false):Promise.resolve(onAction(type, payload)).catch(onError);
   return <section className="annotation-manager" aria-label="Project annotations">
-    <input aria-label="Search annotations" placeholder="Text, author, tag, status…" value={query} onChange={e => setQuery(e.target.value)}/>
+    <input ref={search} aria-label="Search annotations" placeholder="Text, author, tag, status…" value={query} onChange={e => {setQuery(e.target.value);setEditing(null);setFilterMessage('Search updated; matching annotations are shown.');}}/>
     <label><input type="checkbox" checked={includeDeleted} onChange={e => setIncludeDeleted(e.target.checked)}/> Include deleted targets and notes</label>
     {items.length === 0 && <p>No matching annotations.</p>}
-    {items.map(a => <article key={a.id}><button title="Inspect annotation; Ctrl-click to frame" onClick={event => onFocus(a,{zoom:event.ctrlKey})}>{a.label || a.kind || "Annotation"}</button><small>{annotationCoordinates(a)} · {a.status || "open"} · {a.mappingStatus || "anchored"} · {a.author}</small>
+    {filterMessage&&<p role="status">{filterMessage}</p>}
+    {items.map(a => <article key={a.id} onFocusCapture={()=>{setEditing({owner,id:a.id});setFilterMessage('');}} onBlurCapture={event=>leaveRow(event,a)}><button title="Inspect annotation; Ctrl-click to frame" onClick={event => onFocus(a,{zoom:event.ctrlKey})}>{a.label || a.kind || "Annotation"}</button><small>{annotationCoordinates(a)} · {a.status || "open"} · {a.mappingStatus || "anchored"} · {a.author}</small>
+      {a.id===activeId&&!matches(a)&&<p role="status">Editing annotation — no longer matches the search. It stays here until you leave this row or change the search.</p>}
       <AnchoredNoteEditor key={JSON.stringify([userId,workspaceId,a.id])} compact annotation={a} workspaceId={workspaceId} userId={userId} readOnly={readOnly||(state.deletedAnnotations||[]).some(item=>item.id===a.id)} onSave={payload=>onAction('updateAnnotation',payload)} onError={onError}/>
       {onEditNote&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<button disabled={readOnly} onClick={()=>{if(!readOnly)onEditNote(a.id);}}>Edit annotation text</button>}
       {['highlight','text'].includes(a.kind)&&a.end>a.start&&a.anchor?.kind!=='boundary'&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<AnnotationIntervalFields key={JSON.stringify([userId,workspaceId,a.id])} workspaceId={workspaceId} userId={userId} isLive={isLive} annotation={a} state={state} chromosomes={chromosomes} readOnly={readOnly} onSave={payload=>onAction('updateAnnotation',payload)} onError={onError}/>}

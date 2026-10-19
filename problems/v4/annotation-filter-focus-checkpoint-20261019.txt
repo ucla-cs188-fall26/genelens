@@ -1,0 +1,38 @@
+Revision04 filtered editor retention implementation, source checkpoint only
+No tests/build/browser/commit run by this agent. Root verification pending.
+
+AnnotationManager retains one account/workspace/id row while article descendants
+own focus. Rows keep original keys and canonical AnchoredNoteEditor type/props;
+no second text store, debounce or saved-note conflict change. A retained row
+outside the query says so explicitly. Internal relatedTarget focus preserves it
+through retry/review/discard controls. Deliberate row exit/query edit reapplies
+filter and announces it; an existing connected destination wins over search
+fallback. Removed notes/owner changes release retention without transplanting it.
+
+New focused mounted source tests exercise actual manager hooks/handlers with
+leaf editors stubbed: accepted saved-label mismatch and stable key/type, internal
+focus vs exit, query changes, owner/removal, connected destination vs search
+fallback. Existing permission transform now imports added useEffect/useRef.
+Mounted tests do not establish native DOM/caret/child conflict behavior.
+
+New e2e/v4-annotation-filter-focus.spec.js has2cases,one per actual asserted
+layout. Real750ms autosave changes label outside query while same input and
+noncollapsed caret remain, continued typing saves, deliberate exit filters row.
+An explicit held400 pre-server rejection plus real API accepted external rename
+creates deterministic dirty conflict without changing debounce. Discard control
+focus retains row; discard adopts saved text, exit/reopen remains usable. Counted
+committed updates are2deliberate successful renames+1external rename; rejected
+draft and filtering/discard produce no extra update. No scientific execution.
+
+Remaining original gates include native execution, real usability pilot, modal
+ownership integration and all unchanged v4 validation. No completion claim.
+
+Root read final production diff, mounted cases, permission-harness migration,
+both-layout native source and this checkpoint. First manager/filter/inspector
+focused run ninePASS215.9992ms; nonexistent annotation-coordinates.test.js in
+that invocation supplied no coverage. Root located actual consumers and ran:
+node --test tests/annotation-manager-filter-focus-mounted.test.js
+tests/annotation-manager-permission.test.js tests/annotation-note-draft-mounted.test.js
+TERMINAL0,27PASS,zero fail/skip/cancel,1880.8921ms. This includes existing real
+note-draft/replay/conflict behavior rather than only leaf-stub focus cases.
+Native cases remain UNEXECUTED; no same-DOM-node/caret runtime claim yet.

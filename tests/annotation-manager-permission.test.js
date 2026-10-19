@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/AnnotationManager.jsx',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('export function AnnotationManager(')).replace('return <section className="annotation-manager"','capture(<section className="annotation-manager"').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
-const {code}=await transform(`import React,{useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields='test-annotation-interval-fields';const AnchoredNoteEditor='test-anchored-note-editor';${body}`,{loader:'jsx',format:'esm'});
+const {code}=await transform(`import React,{useEffect,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields='test-annotation-interval-fields';const AnchoredNoteEditor='test-anchored-note-editor';${body}`,{loader:'jsx',format:'esm'});
 const production=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 test('mounted read-only manager blocks all mutation callbacks while retaining inspection and deleted-target search',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
