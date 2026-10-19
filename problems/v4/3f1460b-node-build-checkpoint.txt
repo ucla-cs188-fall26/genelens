@@ -1,0 +1,28 @@
+Verified current-source Node/build checkpoint
+
+Runtime3f1460bea35f8f8dffd21e9944473b3a78286460, production/test closure clean;
+four user-modified PNGs and unrelated untracked files preserved/not staged.
+Single execution lane after full fb65e12 census+CRC audit terminal.
+
+Root actual npm test session69320 TERMINAL0:
+1215tests PASS,0fail/skip/cancel,28953.4372ms. Top-level cases1207; nested
+cases account for total1215. Not a claim of1215 browser/clinical tests.
+Root separate npm run build session32960 TERMINAL0, Vite9.35s.
+Lazy assets include ResearchPanel-Cskpz-pm and automatic worker-CGH8shVf.
+
+Raw compiled SHA256:
+index-umvUFLQV.js
+1f9eab31a52898cfd0b5a6df7f6b1d1a5e5227dd24c0b3d5ce04c0b94f437f3b
+GenomeScene-DBjdi_hT.js
+e97f7a17fbbe1500f7e16595be7ed41536783a8f835695f5abe26171c1e2b788
+import-worker-CXdI3Ih_.js
+baaf18c0eed7327d2518e7f0dde7ec48ee2801661f761afdb30810fb7ea1a41a
+These three pins do not substitute for a full dist inventory before freezing
+the forthcoming browser/native capture. No browser was launched by this build.
+
+Pending original focused cases: retry4, failed-draft snapshot4, tutorial2,
+exact scene targets4 (actual discovery must confirm count/IDs before launch).
+New annotation/research-artifact/source changes are not certified by oldfb65
+531PASS/5FAIL census. The fifth collaboration latency issue remains separate.
+No strict native/RAF, ancestry mixture, human pilot or live AF3 gate passes
+from this Node/build evidence.
