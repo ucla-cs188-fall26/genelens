@@ -1,0 +1,55 @@
+OPT-IN FULL TRACE READ REFACTOR — SOURCE ONLY, UNRUN
+
+Original full census 592 passes / four failures and cleanup zero remain retained.
+Original conservative audit failed global 8GiB accounted-read cap in partition27;
+its saved audit SHA6393E6CEB5533A46F19FCB8A21E3F91610A9BCAAFEF1799B809DE8304EDCC55F
+and all evidence are unchanged. No retry or passing audit is claimed.
+
+New explicit --exact-metered-traces mode acquires one compressed archive at a
+time under original256MiB limit, hashes every acquired byte, and validates ZIP
+through seekable memoryview-backed reads charged BEFORE every returned byte,
+including repeated central-directory/header/member reads. Expanded member bytes
+remain charged independently. No separate container reread for its SHA in this
+mode. Common member traversal preserves CRC-to-EOF, duplicate/member-type/path/
+encryption/entry and prospective/actual expansion checks. Default conservative
+2xcontainer reserve plus separate digest mode remains unchanged.
+
+All original caps remain: global8GiB accounted,4GiB expanded,partition2GiB,
+individualZIP256MiB,entries100000,JSON64MiB/depth64. Metering changes actual read
+strategy, not budget or acceptance/census/failed-case scope. New receipt explicitly
+identifies method and byte-accounting semantics. No capture or result writes.
+
+Memory: one <=256MiB bytearray acquisition,64KiB acquisition/hash chunks;
+memoryview avoids a second full BytesIO copy, but ZipFile/read returned bytes and
+central-directory metadata allocate additional bounded memory. This is NOT a
+physical zero-copy or peak-RSS certification. A worst-case container read may
+temporarily copy up to another256MiB plus ZIP metadata/expanded64KiB chunks.
+FD+safe-path dev/inode/size/mtime/ctime verified before/after acquisition and
+again after ZIP validation. Exact bounded EOF probe detects growth. No fulltrace
+collection cache, temporary artifact or uncharged buffer-byte read introduced.
+
+New six synthetic test cases: repeated seek accounting/denial-before-copy, exact
+SHA/container+expanded counters, unchanged conservative mode, corrupt member CRC,
+global/partition/prospective caps, mutation during parsing. All UNRUN.
+Root recommended: python -B problems/v4/test-audit-full-census.py then
+python -B problems/v4/test-audit-full-census-metered.py (no real evidence reads).
+Real audit requires separate root authority and distinct output, retaining both
+the original failed audit and all four functional failures regardless integrity.
+
+Root actual synthetic/probe follow-up: first new-suite attempt exposed Windows
+path.stat ctime=birthtime versus fd fstat ctime=mtime; paired12-read probe showed
+dev/inode/size/mtime/explicitbirthtime matching. A subsequent six-case pass did
+not negate that real failure. Correction cross-compares semantically common
+dev/inode/size/mtime/explicitbirthtime only, then retains path ctime against its
+OWN original path baseline and fd ctime against its OWN opened fd baseline, after
+acquisition and after ZIP validation. No timestamp precision tolerance added.
+Two additional deterministic cases cover stable different ctime semantics, fd
+ctime mutation and path-only ctime mutation. New total eight synthetic cases;
+latest corrections UNRUN. Explicit original probe is synthetic-local only.
+
+Root serialized final synthetic verification: original audit suite10PASS plus
+exact-metered suite8PASS, exit0; no real capture acceptance inferred. Root read
+complete auditor/new tests and reviewed shared member traversal unchanged.
+Next real execution must pin this committed auditor SHA and write a NEW audit
+receipt, never overwrite original conservative failed audit. Functional failures
+remain four regardless any later integrity outcome.

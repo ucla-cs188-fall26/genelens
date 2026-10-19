@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import hashlib
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -19,6 +20,46 @@ GLOBAL_READ_CAP = 8 * 1024**3
 GLOBAL_EXPANDED_CAP = 4 * 1024**3
 JSON_CAP = 64 * 1024**2
 ENTRY_CAP = 100000
+TRACE_CAP = 256 * 1024**2
+
+
+class MeteredArchiveBuffer(io.RawIOBase):
+    """One acquired archive; charge every returned container byte, including seeks."""
+    def __init__(self, data, consume):
+        super().__init__()
+        self.view = memoryview(data)
+        self.position = 0
+        self.consume = consume
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.position
+
+    def seek(self, offset, whence=0):
+        position = offset if whence == 0 else self.position + offset if whence == 1 else len(self.view) + offset if whence == 2 else -1
+        require(position >= 0, 'Invalid archive seek')
+        self.position = position
+        return position
+
+    def read(self, size=-1):
+        require(not self.closed, 'Archive buffer is closed')
+        count = max(0, len(self.view) - self.position)
+        if size is not None and size >= 0:
+            count = min(count, size)
+        self.consume(count)  # Before copying/returning any bytes, even repeated reads.
+        result = self.view[self.position:self.position + count].tobytes()
+        self.position += count
+        return result
+
+    def close(self):
+        if not self.closed:
+            self.view.release()
+        super().close()
 
 
 def require(condition, message):
@@ -66,7 +107,7 @@ def validate_json_depth(value):
 
 
 class Audit:
-    def __init__(self, root):
+    def __init__(self, root, exact_metered_traces=False):
         self.root = Path(os.path.abspath(root))
         self.read_bytes = 0
         self.expanded_bytes = 0
@@ -75,6 +116,7 @@ class Audit:
         self.partition_active = False
         self.part_read_bytes = 0
         self.part_expanded_bytes = 0
+        self.exact_metered_traces = exact_metered_traces
 
     def safe(self, path, directory=False):
         path = Path(os.path.abspath(path))
@@ -168,37 +210,84 @@ class Audit:
 
     def crc(self, path):
         path = self.safe(path)
-        require(path.stat().st_size <= 256 * 1024**2, 'Trace archive compressed size cap exceeded')
+        require(path.stat().st_size <= TRACE_CAP, 'Trace archive compressed size cap exceeded')
         # Conservatively reserve two archive lengths for ZIP container reads
         # (central directory/end records plus compressed member traversal).
         # The budget below is accounted content/reservation, not OS I/O telemetry.
         self.consume(2 * path.stat().st_size)
         with zipfile.ZipFile(path) as archive:
-            members = archive.infolist()
-            self.zip_entries += len(members)
-            require(self.zip_entries + self.traversal_entries <= ENTRY_CAP, 'Aggregate traversal/ZIP entry cap exceeded')
-            names = [member.filename for member in members]
-            require(len(names) == len(set(names)), 'Duplicate ZIP member names')
-            prospective = sum(member.file_size for member in members)
-            require(self.expanded_bytes + prospective <= GLOBAL_EXPANDED_CAP
-                    and self.part_expanded_bytes + prospective <= PARTITION_CAP, 'Prospective expansion cap exceeded')
-            self.can_read(prospective)
-            for member in members:
-                relative_name(member.filename.rstrip('/'))
-                mode = member.external_attr >> 16
-                require(stat.S_IFMT(mode) in (0, stat.S_IFREG, stat.S_IFDIR), 'ZIP symlink/special member rejected')
-                require(not member.flag_bits & 1, 'Encrypted ZIP entry rejected')
-                count = 0
-                with archive.open(member) as stream:
-                    while block := stream.read(65536):
-                        count += len(block)
-                        self.consume(len(block))
-                        self.expanded_bytes += len(block)
-                        self.part_expanded_bytes += len(block)
-                        require(count <= member.file_size and self.expanded_bytes <= GLOBAL_EXPANDED_CAP
-                                and self.part_expanded_bytes <= PARTITION_CAP, 'Actual ZIP expansion cap exceeded')
-                require(count == member.file_size, 'ZIP member size mismatch')
-                # ZipExtFile verifies each member CRC on complete EOF traversal.
+            self.validate_members(archive)
+
+    def validate_members(self, archive):
+        members = archive.infolist()
+        self.zip_entries += len(members)
+        require(self.zip_entries + self.traversal_entries <= ENTRY_CAP, 'Aggregate traversal/ZIP entry cap exceeded')
+        names = [member.filename for member in members]
+        require(len(names) == len(set(names)), 'Duplicate ZIP member names')
+        prospective = sum(member.file_size for member in members)
+        require(self.expanded_bytes + prospective <= GLOBAL_EXPANDED_CAP
+                and self.part_expanded_bytes + prospective <= PARTITION_CAP, 'Prospective expansion cap exceeded')
+        self.can_read(prospective)
+        for member in members:
+            relative_name(member.filename.rstrip('/'))
+            mode = member.external_attr >> 16
+            require(stat.S_IFMT(mode) in (0, stat.S_IFREG, stat.S_IFDIR), 'ZIP symlink/special member rejected')
+            require(not member.flag_bits & 1, 'Encrypted ZIP entry rejected')
+            count = 0
+            with archive.open(member) as stream:
+                while block := stream.read(65536):
+                    count += len(block)
+                    self.consume(len(block))
+                    self.expanded_bytes += len(block)
+                    self.part_expanded_bytes += len(block)
+                    require(count <= member.file_size and self.expanded_bytes <= GLOBAL_EXPANDED_CAP
+                            and self.part_expanded_bytes <= PARTITION_CAP, 'Actual ZIP expansion cap exceeded')
+            require(count == member.file_size, 'ZIP member size mismatch')
+            # ZipExtFile verifies each member CRC on complete EOF traversal.
+
+    def exact_trace(self, path):
+        path = self.safe(path)
+        before = path.stat()
+        size = before.st_size
+        require(size <= TRACE_CAP, 'Trace archive compressed size cap exceeded')
+        self.can_read(size + 1)  # Includes a bounded growth/EOF probe.
+        # Windows path.stat and fstat can report different ctime semantics.
+        # Cross-method comparison uses only common fields; EACH method keeps
+        # its own full timestamp baseline, with no tolerance or dropped guard.
+        common = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                               getattr(info, 'st_birthtime_ns', None))
+        identity = lambda info: (*common(info), info.st_ctime_ns)
+        data = bytearray(size)  # One compressed acquisition, never a trace collection cache.
+        checksum = hashlib.sha256()
+        with path.open('rb', buffering=0) as source:
+            opened = os.fstat(source.fileno())
+            require(common(opened) == common(before),
+                    f'Trace changed before acquisition: path={identity(before)!r}; fd={identity(opened)!r}')
+            view = memoryview(data)
+            count = 0
+            try:
+                while count < size:
+                    length = min(65536, size - count)
+                    self.can_read(length)
+                    acquired = source.readinto(view[count:count + length])
+                    require(acquired > 0, 'Trace shrank during acquisition')
+                    self.consume(acquired)
+                    checksum.update(view[count:count + acquired])
+                    count += acquired
+            finally:
+                view.release()
+            self.can_read(1)
+            extra = source.read(1)
+            self.consume(len(extra))
+            require(not extra, 'Trace grew during acquisition')
+            require(identity(os.fstat(source.fileno())) == identity(opened)
+                    and identity(self.safe(path).stat()) == identity(before), 'Trace changed during acquisition')
+            with MeteredArchiveBuffer(data, self.consume) as buffer:
+                with zipfile.ZipFile(buffer) as archive:
+                    self.validate_members(archive)
+            require(identity(os.fstat(source.fileno())) == identity(opened)
+                    and identity(self.safe(path).stat()) == identity(before), 'Trace changed during validation')
+        return {'bytes': size, 'sha256': checksum.hexdigest()}
 
 
 def specs(root):
@@ -313,13 +402,16 @@ def preparation_cleanup_status(record):
     return exact_zero(record['launcherExitCode']) and exact_zero(record['remainingPortListeners']) and record['samples'] >= 2 and not record['remainingOwned']
 
 
-def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False, preflight_only=False):
+def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False, preflight_only=False, exact_metered_traces=False):
     require(not (diagnose_pins and preflight_only), 'Preparation cannot diagnose away a failed source pin')
     require(integer(expected_cases, 1) and expected_cases <= ENTRY_CAP
             and integer(expected_files, 1) and expected_files <= 10000, 'Invalid predeclared census')
     require(re.fullmatch(r'[0-9a-f]{40}', runtime_commit) is not None, 'Invalid runtime commit')
     require(re.fullmatch(r'[0-9a-f]{64}', plan_sha) is not None, 'Invalid plan hash')
-    audit = Audit(CAPTURE_BASE / capture_name(capture))
+    audit = Audit(CAPTURE_BASE / capture_name(capture), exact_metered_traces=exact_metered_traces)
+    progress['traceReadMethod'] = 'exact-metered-buffer-v1' if exact_metered_traces else 'conservative-reservation-v1'
+    progress['readBudgetSemantics'] = ('Compressed acquisition + every returned seekable-buffer byte + expanded member bytes; unchanged caps.'
+                                     if exact_metered_traces else 'Two compressed archive lengths reserved for CRC container reads + separate digest + expanded bytes.')
     require(audit.digest(audit.root / 'plan.json') == plan_sha, 'Root-reviewed plan hash mismatch')
     plan = audit.load('plan.json')
     require(plan['profile'] == 'full-census-v1' and plan['runtimeCommit'] == runtime_commit, 'Runtime/profile mismatch')
@@ -452,8 +544,11 @@ def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_fi
         all_traces.update(traces)
         trace_receipts = []
         for path in traces:
-            audit.crc(path)
-            trace_receipts.append({'path': str(path.relative_to(audit.root)), 'bytes': path.stat().st_size, 'sha256': audit.digest(path)})
+            if audit.exact_metered_traces:
+                trace_receipts.append({'path': str(path.relative_to(audit.root)), **audit.exact_trace(path)})
+            else:
+                audit.crc(path)
+                trace_receipts.append({'path': str(path.relative_to(audit.root)), 'bytes': path.stat().st_size, 'sha256': audit.digest(path)})
         cleanup = audit.load(folder + '/owned-process-observations.json')
         clean = cleanup_status(cleanup, number) and not audit.exists(folder + '/browser-cleanup-error.json')
         require(cleanup['launcherExitCode'] == terminal['launcherExitCode']
@@ -497,6 +592,8 @@ def main():
     parser.add_argument('--plan-sha', required=True)
     parser.add_argument('--expected-cases', required=True, type=positive)
     parser.add_argument('--expected-files', required=True, type=positive)
+    parser.add_argument('--exact-metered-traces', action='store_true',
+                        help='Opt in to one bounded compressed acquisition/SHA and exactly metered seekable-buffer ZIP/CRC reads, with all existing budgets unchanged.')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--diagnose-after-pin-failure', action='store_true',
                         help='Continue collecting bounded report/trace diagnostics after source-pin mismatches; integrity remains FAIL and exit is nonzero.')
@@ -506,7 +603,7 @@ def main():
     progress = {'integrity': 'FAIL', 'functionalPassed': False, 'cleanupRecorded': False, 'launcherPassed': False,
                 'allPartitionsLaunched': False, 'failures': [], 'reportErrors': [], 'partitions': []}
     try:
-        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure, args.preflight_only)
+        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure, args.preflight_only, args.exact_metered_traces)
     except Exception as error:
         progress.update({'integrity': 'FAIL', 'errorType': type(error).__name__, 'error': str(error)})
         code = 2
