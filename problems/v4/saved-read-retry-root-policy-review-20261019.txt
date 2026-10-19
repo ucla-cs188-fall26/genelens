@@ -1,0 +1,37 @@
+Client saved-read independent review / root policy — implementation in progress
+
+Root read current actual reader/status, transport, recovery, socket/auth factories
+and App wiring. Refactor agent independently found two concrete source blockers;
+root confirmed both and approved fixes. No client acceptance is claimed here.
+
+1. Read-only acceptance must suppress the normal resolution-ACK online wakeup.
+   Merely doing that is insufficient for a destination retry: adopting B causes
+   recovery hook activation for B and can replay its existing journal. A GET-only
+   retry cannot silently become a POST through that effect.
+   ROOT CHOICE: reuse EXISTING per-actor/workspace sync-pause authority, no new
+   store/barrier/job. After valid CURRENT explicit retry response and BEFORE
+   adoption/mount of a destination, pause syncing for that exact destination.
+   State visibly that reading opened saved data but delivery remains paused;
+   existing explicit Resume syncing grants subsequent replay authority. Preserve
+   memory-only/localstorage-failure and existing sync-error reporting. Never
+   unpause automatically. Ordinary initial open retains existing recovery behavior.
+   Established same-workspace refresh suppresses online but adds no new pause.
+   This is an intentional reversible local sync-preference adjustment, not a
+   claim that every effect of retry is merely a server GET.
+
+2. One read owner without intent priority lets A socket/recovery/ACK gap refresh
+   replace pending B selector request after generation has already advanced.
+   ROOT RULE: pending or failed explicit workspace-choice destination wins over
+   background reads of the still-displayed old workspace. Ignore background
+   publication without clearing B request/issue/status; no second queue/store.
+   A newer explicit choice/navigation/account intent keeps its normal authority.
+
+Required regressions: preexisting target journal +held destination503/retry;
+valid explicit retry adopts target with sync paused and no automatic POST, then
+deliberate Resume may replay original IDs. Held B choice followed by A socket/
+ACK/recovery gap cannot lose B intent. Retain exact actor/workspace/generation/
+history/socket guards, current failures and no wrong-ID/downgrade adoption.
+
+Node hook field-identity proxies do not establish native textarea caret/focus.
+Full client tests, integrated Node/build and both-layout browser/native outcomes
+remain unverified. Keeper owns fixes/tests; root serializes execution after freeze.
