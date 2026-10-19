@@ -1,0 +1,185 @@
+Inherited v2 research / dense-fixture source audit, 2026-10-19
+
+Read-only audit; sole mutation is this report. No tests, build, browser, network,
+genotype processing, trace scan or large artifact scan. Root's current resource
+hold remains intact. Findings are source/artifact existence and named historical
+execution evidence, not a new execution or universal scientific certification.
+
+Scope authority
+V4 introduction explicitly supplements v3 and broader v2 research requirements;
+unchanged coordinate/data/accessibility/research requirements continue. Read
+specs/spec2.txt sections13-15 and18, v4 sections11-12, and original
+problems/nanopore.txt, rare.txt and joint.txt deliverable clauses. V2 sections
+14.4-14.7 explicitly retain U2-U4 subject to corrections. No need to import all
+of specs/specs.txt or silently promote optional future features into mandatory
+release work. Optimizer family inventory below uses v2's explicit15-family table.
+
+Requirements versus optional work
+Mandatory: modular CPU-capable research package, seeded generators, separate
+simulation/optimization logic, stated probability/objective/constraint semantics,
+requested baseline comparisons and sweeps, configs/tests/setup/formulations,
+executed measured results/figures/CSV/limitations, versioned web result handoff,
+immutable input/model/source provenance and explicit simulation labels.
+Optional/later: real Nanopore hardware/FASTQ/BAM/minimap2/NanoSim realism;
+open-world discovery is not implied by a finite-hypothesis claim; simultaneous
+SV inference requires a joint model IF claimed. Rare advanced dynamic methods
+and fairness are staged/optional in the source; implemented heuristics must not
+be called exact dynamic programming. V2 elevates a small GTEx-compatible CSV
+route to required even though original joint.txt lists importer as optional.
+Later indexed BAM/CRAM/contact adapters remain a staged capability program, not
+proof that every unsupported type is a defect. No clinical efficacy gate is
+invented; clinical validity must not be claimed from synthetic experiments.
+
+Research deliverable map
+COMMON: research/pyproject.toml + src/biolens_research/{experiments,api,solver}.py
+provide modular package, unified CLI, Python>=3.12 and shared solver adapter.
+README gives install/tests/runner commands; tests directory has70 historical
+clean-environment test evidence. Runtime/build pins DO exist separately:
+problems/v4/research-constraints-py313-win64.txt,
+research-build-constraints-py313-win64.txt and research-environment-pinning.txt.
+The pyproject lower bounds alone are not the full reproducibility story. Named
+checkpoint records clean CPython3.13.14 install and70PASS, not cross-platform
+bitwise solver equivalence. No package absence or missing pin defect found.
+
+NANOPORE: nanopore.py contains Genome, Hypothesis, Config, Molecule, BayesianSV,
+simulate/web_run; nanopore_experiments.py owns scenarios/sweeps/output. Tests
+test_nanopore.py and test_nanopore_calibration.py; configs/nanopore.json and
+nanopore_calibration.json; docs/nanopore.md and nanopore-calibration.md provide
+derivation, assumptions and limitations. Seven requested policies are described
+and benchmarked: sequence_all/random/target_intervals/breakpoint/coverage/
+sitewise/sv_information. Synthetic genome transformations cover deletion,
+inversion, duplication, insertion and intrachromosomal relocation translocation;
+not reciprocal two-chromosome rearrangement. Prefix-conditioned length and
+separate truth/evaluator semantics are explicit. Main results contain manifest,
+benchmarks/summary/posteriors/read/trace/coverage CSVs and requested figures.
+Docs describe1008 main runs; separate actual calibration checkpoint40671f7
+records4200 fixed-deadline trials,42 score rows,840 reliability rows and19 files
+under results/calibration-v4-40671f7. Read that checkpoint; did not recheck CSVs
+or recompute results. Proper-score/reliability limitations are explicit. No
+missing core engine or baseline established. ResearchPanel has synthetic
+timeline, read slider and deliberate hypothesis focus, not only opaque JSON.
+
+RARE: rare.py, rare_models.py, rare_evidence.py separate seeded simulation,
+formulations and persistent cumulative-evidence logic; rare_experiments.py is
+runner; configs/rare_benchmark.json and rare_scale.json; tests test_rare*.py;
+docs/rare.md gives equations/assumptions. Policies cover seven distinct source
+baselines plus static/multiperiod MILP and approximate dynamic/fair/robust modes.
+greedy and benefit_per_hour alias is explicitly acknowledged, not independent
+algorithm evidence. Corrected current-model experiment is ALREADY EXECUTED:
+problems/v4/rare-results-f6877fd.txt records three terminal0 jobs,93 baseline/
+sweep rows,15 warm starts and fairness12months in results/rare-v4-f6877fd.
+Small manifest read confirms cumulative-evidence-review-v2, source hashes,
+libraries/Python/platform/config. There are CSVs/manifests/figures and separately
+reviewed plotting outputs; do not ask to rerun merely because docs/rare.md's
+intro still says they have NOT been regenerated. That statement is stale.
+Real shortcomings of measured solves (failed months, fairness zero service,
+large gaps) are disclosed, not missing implementation or proof of inferiority.
+100000case/60month row is generation only, not optimization scalability proof.
+
+TISSUE: tissue.py provides synthetic_expression, import_expression,
+import_gtex_gct, optimize_exact, optimize_milp, baseline, pareto,
+simulate_success/web_run; tissue_experiments.py owns experiments; test_tissue.py;
+configs/tissue.json; data has explicitly synthetic expression and two patient
+examples. docs/tissue.md declares million reads, Poisson/NB/sigmoid assumptions,
+splicing/ASE distinctions, independence, one-time collection/prep costs,
+parallel max-turnaround, hard constraints vs weighted penalties and exact/MILP
+approximation bounds. Eight required baselines are named and mapped. Results
+include720row manifest, cohort/sensitivity/robustness/Pareto CSVs, example JSON,
+comparison/sweep/Pareto PNG and PDF. Small manifest confirms seed42/cohort4/
+replicates300/720rows. No fresh execution or source hash equivalence certified
+by this audit. No missing core delivery artifact established.
+
+OPTIMIZER CATALOG: v2 section14.3 explicitly lists15 intent families; v4 AC35
+requires every REGISTERED optimization/research tool parity, plus AF lookup,
+similarity, AF3, design training/generation, historical runs and exports. Current
+acceptance matrix maps17registered optimization+3research tools to parity;
+owner is executing46case matrix in frozen census. This audit has NOT established
+every underlying optimizer scientific model is correct merely from presence or
+parity. Reuse full census and existing per-engine tests/evidence; no invented
+universal global optimality or arbitrary-size solve gate.
+
+CONCRETE IMPLEMENTATION GAP: versioned research artifacts not reachable in UI
+server/research.js: researchArtifacts() reads ONLY top-level regular files from
+research/results. artifactPath(name) allows a single safe filename only.
+src/ResearchPanel.jsx filters those names by kind prefix and displays generic
+'Generated by the reproducible experiment runners' artifact copy, without
+artifact model/source/version or legacy applicability labels. Therefore nested
+corrected rare-v4-f6877fd and calibration-v4-40671f7 cannot be listed/downloaded
+through this browser feature, while legacy top-level rare CSVs/figures can.
+The current-model run contract is better than the artifact-browser handoff.
+This directly weakens v2 sections14.1/14.7 and v4 AUT27 reproducibility and
+versioned-results access. These files are present; the missing work is safe
+versioned discovery/routing/labeling, NOT running experiments from scratch.
+
+Proposed fix (seek root assignment before production edits): an explicit
+allowlisted artifact-set catalog identifies module, set ID, model/source,
+manifest and legacy/current status; return safe encoded URLs and metadata.
+Permit only declared artifact filenames under approved sets, maintain path/
+reparse/symlink containment and reject traversal. Retain historical outputs;
+do not broadly recurse and serve arbitrary untrusted files. UI distinguishes
+current synthetic experiments from historical/legacy sets and links manifest.
+Unit/route rejection tests and both-layout handoff/download browser proof follow
+after resource hold. No numerical result regeneration needed for this fix.
+
+CONCRETE DOCUMENTATION GAP: docs/rare.md intro claims corrected model results
+have not been regenerated; named completed checkpoint and nested manifest
+contradict it. Update with current set link and limited measured conclusions,
+retain historical numbers explicitly as historical. README currently sends full
+benchmark commands to shared research/results and warns to choose another path;
+prefer a new explicit output leaf in examples rather than overwriting records.
+The latter is a safety/usability improvement, not a new scientific gate.
+
+Dense/latency evidence map (v2 section13.1 inherited, v4 AC42/43)
+Explicit original workloads: chromosome overview;100kb with100000 source
+features aggregated by view;three expanded evidence layers;1000project
+annotations with<=50visible; loading/dragging/editing/history and recorded
+geometry/label budgets. Also explicit TEN MINUTES sustained PAN AND ZOOM with
+evicted tile/geometry release. This duration is in the spec, not an invented
+all-day gate. Controlled initial usable demo target2s warm/4s cold uses50Mbps/
+40ms network. Minimum supported tier must be identified from measurements.
+
+Current e2e/v4-browser-benchmark.spec.js actual source fixture is100kb,
+400genes/2000signals/two named source tracks/five selected JASPAR profiles;
+state has no seeded1000 project annotations. v4-event-timing.spec.js scope
+explicitly agrees and says minimumDeviceCertification:false. These meaningful
+protocol/proxy/native timings do NOT cover the inherited dense workload.
+Search of e2e and problems/spec2 benchmark source found no100000source-feature/
+1000annotation10minute pan+zoom fixture or controlled2s/4s demo gate. This is
+a missing benchmark implementation/evidence gap, not proof rendering fails at
+that density. Existing mixed20minute80cycles uses fixed96bp, not sustained pan+
+zoom; live-resource test traverses capacity and checks eviction but has a
+different workload. Longer elapsed time alone does not satisfy pan/zoom scope.
+Do not add100000features to the original latency test then compare its numbers
+to old identical-workload captures. Add a separate named inherited fixture and
+budget manifest, preserving the original diagnostic workload for attribution.
+
+Proposed benchmark work: deterministic source fixture and raw-record IDs/hash,
+1000 anchored annotations (exact visibility<=50), three expanded evidence
+layers, declared overview/locus/base phases and geometry/label budgets; explicit
+loading/dragging/edit/history assertions, separate ten-minute pan/zoom resource
+schedule with fixed expected request/eviction/geometry observations. CPU-heavy
+source authoring can be split from runner/manifest review, but actual execution
+must wait for census/audit and not compete with latency or ancestry jobs. Keep
+physical presented-frame limitations explicit. Define/freeze supported minimum
+hardware from actual measurements, not assumed RTX/SwiftShader equivalence.
+Controlled network demo-load capture is another distinct missing proof item.
+
+Priorities / parallelization
+1. Root can assign versioned artifact handoff implementation to one agent with
+exclusive server/research.js + ResearchPanel benchmark-section ownership;
+coordinate with UI agent before touching that file. Its source work is safe
+during hold; route/browser tests deferred as instructed.
+2. Separate agent can author inherited dense-fixture design/tests in new files,
+without running them or changing original performance thresholds/workload.
+3. Small rare docs correction can proceed independently once artifact set
+contract is chosen; no experiment needed to prove already completed run.
+4. Actual browser/build/benchmark/scientific execution stays one scheduled lane
+after original census+CRC terminal. Existing engines need scientific follow-up
+only where explicit numerical/capability claim lacks proof, not wholesale rebuild.
+
+Remaining scope limits
+This audit maps required research deliverable families and high-impact dense
+fixtures. It does not independently validate mathematical correctness of every
+source line, image contents, large CSV completeness, live-provider access or
+all v2 UI/accessibility clauses. Findings above distinguish confirmed source
+omission, stale documentation and missing performance evidence explicitly.

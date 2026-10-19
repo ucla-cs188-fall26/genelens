@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pythonRuntime, trackPython, stopPython } from "./python.js";
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
+import {RESEARCH_ARTIFACT_SETS,researchArtifactEntry,researchArtifactUrl} from '../shared/research-artifact-catalog.js';
 let active = 0;
 const runningJobs=new Map();
 export async function cancelResearch(workspaceId,runId){
@@ -89,21 +90,38 @@ export async function runResearch(kind, payload, context={}) {
     if(context.runId)runningJobs.delete(context.runId);
   }
 }
-export async function researchArtifacts() {
-  const root = path.resolve("research/results");
-  try {
-    return (await fs.readdir(root, { withFileTypes: true }))
-      .filter((f) => f.isFile() && /\.(png|pdf|svg|csv|json|md)$/.test(f.name))
-      .map((f) => ({
-        name: f.name,
-        url: "/api/research/artifacts/" + encodeURIComponent(f.name),
-      }));
-  } catch {
-    return [];
+async function requirePlainPath(target,regularFile=false){
+  const absolute=path.resolve(target),parsed=path.parse(absolute);
+  let current=parsed.root;
+  const parts=absolute.slice(parsed.root.length).split(path.sep).filter(Boolean);
+  for(let index=0;index<=parts.length;index++){
+    if(index)current=path.join(current,parts[index-1]);
+    const stat=await fs.lstat(current);
+    // Windows directory junctions are symbolic links to Node. realpath also
+    // rejects redirection exposed by a filesystem's other reparse mechanisms.
+    if(stat.isSymbolicLink()||path.relative(current,await fs.realpath(current))!=='')throw Error('Redirected research artifact paths are not allowed.');
+    const leaf=index===parts.length;
+    if((leaf&&regularFile)?!stat.isFile():!stat.isDirectory())throw Error('Invalid research artifact file type.');
   }
 }
-export function artifactPath(name) {
-  if (!/^[\w.-]+\.(png|pdf|svg|csv|json|md)$/.test(name) || name.includes(".."))
-    throw new Error("Invalid artifact filename.");
-  return path.resolve("research/results", name);
+export async function artifactPath(name,setId=null,rootDirectory=path.resolve('research/results')) {
+  const set=setId?researchArtifactEntry(setId,name).set:RESEARCH_ARTIFACT_SETS.find(item=>!item.directory&&item.files.includes(name));
+  if(!set)throw Error('Unknown published research artifact.');
+  const root=path.resolve(rootDirectory),target=path.resolve(root,set.directory,name),relative=path.relative(root,target);
+  if(!relative||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))throw Error('Invalid research artifact path.');
+  await requirePlainPath(target,true);
+  return target;
+}
+export async function researchArtifacts(rootDirectory=path.resolve('research/results')) {
+  const files=[];
+  for(const set of RESEARCH_ARTIFACT_SETS){
+    const available=[];
+    for(const name of set.files){
+      try{await artifactPath(name,set.id,rootDirectory);available.push(name);}
+      catch(error){if(error.code!=='ENOENT')throw error;}
+    }
+    const manifestUrl=available.includes(set.manifest)?researchArtifactUrl(set,set.manifest):null;
+    for(const name of available)files.push({name,url:researchArtifactUrl(set,name),setId:set.id,module:set.module,label:set.label,status:set.status,modelVersion:set.modelVersion,source:set.source,valueKind:'simulated',limitations:set.limitations,manifestUrl});
+  }
+  return files;
 }

@@ -1,0 +1,18 @@
+Root reviewed complete six-set catalog, artifact resolver/listing, both HTTP
+route deltas, ResearchPanel grouping/figure deltas, rare documentation and four
+focused tests. Explicit fixed files only; no recursive publication. Legacy
+published root URLs remain, corrected-model snapshots are not relabeled live
+engine validation, and simulations/limitations/source/manifest are visible.
+
+Root independently ran node --test tests/research-artifact-catalog.test.js:
+4PASS/0FAIL,279.8932ms. Includes actual generated Windows junction rejection,
+redirected-ancestor/final-type rejection and traversal/cross-set failures.
+Root added absolute parent/prefix/plain-directory checks before recursive
+fixture cleanup; only generated temporary leaves/known links were removed.
+No real numerical results were changed or regenerated.
+
+This is source/filesystem proof, not actual HTTP auth/download or rendered
+two-layout evidence. Matching new build and focused route/browser verification
+remain required. Original census covers older fb65e12, not this later change.
+Rare executed-run claims are scoped to retained f6877fd checkpoint, including
+failed months, time-limited incumbents and fairness limitations.

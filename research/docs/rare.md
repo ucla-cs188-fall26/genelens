@@ -4,11 +4,20 @@ This is a research prototype using **SIMULATED** cases and genetic evidence. It 
 
 ## Current model change and historical artifacts
 
-The current engine is `cumulative-evidence-review-v2`. Existing checked-in rare
-benchmark CSVs/figures and the measured comparisons below were generated with the
-legacy independent-per-attempt opportunity model. They have NOT been regenerated
-for this correction and are not current-model performance or benefit evidence.
-New result metrics include `model_version`; artifacts without it are legacy.
+The current engine is `cumulative-evidence-review-v2`. Corrected experiments were
+executed under scientific source `f6877fd`; their immutable output set is
+[`results/rare-v4-f6877fd`](../results/rare-v4-f6877fd/rare_manifest.json).
+It contains 93 baseline/sensitivity rows, 15 warm-start comparisons and a
+12-month fairness audit. See the detailed [execution and limitations checkpoint](../../problems/v4/rare-results-f6877fd.txt).
+These synthetic experiments retain failed months, time-limited incumbents and
+large gaps; ten fairness months selected zero reviews. They establish neither
+clinical validity nor general superiority or optimality. The scale experiment
+measures data generation, not 100,000-case optimization.
+
+The top-level historical CSVs/figures and numerical comparisons below use the
+legacy independent-per-attempt opportunity model; they are preserved as legacy,
+not evidence for the corrected model. New result metrics include `model_version`;
+artifacts without it are legacy. Browser artifact groups distinguish these sets.
 
 Probability trajectories now describe cumulative evidence-enabled diagnosability.
 Each case has one persistent latent threshold. A completed unsuccessful review at

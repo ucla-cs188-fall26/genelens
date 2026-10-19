@@ -660,8 +660,11 @@ app.get("/api/workspaces/:id/alphafold/similarity/:jobId", authorize, limited, a
 app.get("/api/research/artifacts", authorize, async (req, res) =>
   res.json(await researchArtifacts()),
 );
-app.get("/api/research/artifacts/:file", authorize, (req, res) =>
-  res.sendFile(artifactPath(req.params.file)),
+app.get("/api/research/artifacts/:file", authorize, async (req, res) =>
+  res.sendFile(await artifactPath(req.params.file)),
+);
+app.get("/api/research/artifact-sets/:set/:file", authorize, async (req, res) =>
+  res.sendFile(await artifactPath(req.params.file,req.params.set)),
 );
 app.post("/api/research/:kind", authorize, limited, async (req, res) =>
   res.json(await runResearch(req.params.kind, req.body)),

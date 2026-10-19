@@ -1,0 +1,46 @@
+Research artifact handoff implementation; root review pending
+
+Static publication inventory declares six sets: reviewed corrected rare plots,
+corrected rare numerical outputs, nanopore calibration, legacy rare and
+historical nanopore/tissue reference outputs. Each filename is explicitly
+enumerated; compound names are generated only from fixed literal condition/
+policy lists, never filesystem/user discovery. No recursive directory browsing.
+
+GET /api/research/artifacts remains a flat compatibility response of available
+published files, now carrying set/module/label/status/model/source/simulated/
+limitations/manifest metadata. Original published root-file URLs are retained.
+GET /api/research/artifact-sets/:set/:file serves only a declared file in its
+fixed set directory. Arbitrary previously discoverable root files are no longer
+served merely because their extension matches. No numerical artifact is changed.
+Each listing/download checks path containment and all ancestors/final file with
+lstat+realpath, rejecting symbolic links/junctions/redirected ancestors and
+nonregular files. Missing published files are omitted with manifest unavailable
+when needed; unexpected/unsafe paths fail closed, not silently treated absent.
+This is a static on-disk publication trust model, not a race-free file-serving
+sandbox against a simultaneous malicious filesystem administrator.
+
+UI groups by experiment snapshot and displays model/source/simulation/limitations
+and manifest links. Figures use URL identity to avoid duplicate legacy/current
+filename keys. 'Current engine' applicability is NOT inferred from a dated set;
+corrected-model snapshot and historical/legacy status remain explicit. Reviewed
+rare charts are available separately from original corrected-run figures.
+Compatibility mock files lacking metadata remain explicitly unversioned.
+
+research/docs/rare.md now describes the already executed f6877fd corrected runs,
+links their manifest and retained execution checkpoint, discloses failed months,
+large gaps/zero-service fairness, and keeps old top-level numerical conclusions
+explicitly legacy. No results regenerated and no clinical/superiority claim.
+
+Focused evidence: node --test tests/research-artifact-catalog.test.js
+4PASS/0FAIL/0SKIP,319.0907ms latest run. Catalog inventory/unique filenames/
+metadata/manifest selection, legacy URL compatibility, unknown/traversal/cross-
+set rejection, actual Windows junction+redirected-ancestor rejection and final
+directory rejection. Fixtures use generated temporary leaves and remove only
+their known link/leaves afterward; no real research outputs read or modified.
+node --check server/research.js and server/index.js exit0. No HTTP server,
+browser, build, full Node suite, benchmark or scientific stage launched.
+
+PENDING: root full source review, actual API route/auth/download tests, matching
+production build and both-layout browser artifact-group/download verification.
+These source/filesystem tests do not establish DOM/native activation, live HTTP
+headers or complete v2 research acceptance. Census/CRC hold remains respected.
