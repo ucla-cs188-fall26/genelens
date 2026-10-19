@@ -1,0 +1,73 @@
+Source-only focused browser verification plan
+
+Preparation is not yet authorized or performed. No actual discovery, source/data
+hashing, build, server or browser was executed while drafting this launcher.
+Current candidate runtime is fc2441c09a6cb40139f386d8f172acf946361ec8;
+the root's next verified full Node/build result must determine the final frozen
+runtime and asset parameters. The older 3f1460b asset names are not defaults.
+
+Launcher: problems/v4/run-focused-regressions-frozen.ps1
+Required root-provided parameters:
+RuntimeCommit: exact 40-character commit used for the verified build.
+IndexAsset, SceneAsset, ImportWorkerAsset: exact compiled JS basenames.
+CaptureName: a new single-directory name under D:/BioLens-Verification-Archive/captures.
+Exactly one mode: PrepareOnly or Prepared. Neither mode is implicit; Prepared
+is the separately authorized actual GO, not a retry or automatic follow-up.
+Latest root-reported verified build source is
+f8c2c3022365b097a4739b089e7692cdf4aabc77, with index-ClRuUBLX.js,
+GenomeScene-BRnWurHD.js and import-worker-CXdI3Ih_.js. These are not silently
+activated defaults; root still must review and explicitly authorize preparation.
+Root's full Node result includes a retained classifier timeout; its later isolated
+pass is not a retroactive full-green result or certification from this selection.
+
+Complete selected original files:
+v4-automatic-save-retry.spec.js (four original cases)
+v4-run-snapshot-inspection.spec.js (four original cases)
+v4-adaptive-tutorial.spec.js (two original cases)
+v4-exact-scene-targets.spec.js (four original cases)
+v4-annotation-rename-conflict.spec.js (two new rename-conflict cases)
+Total intended selection is 16. During authorized preparation, actual full and
+selected manifests must prove full 538 cases/128 files and selected 16 unique
+IDs, per-file counts and exact membership. These numbers are intended scope
+checks, not claims that discovery or runtime behavior has already passed.
+
+The prepared source closure checks EVERY committed file against its Git blob,
+recording file bytes and raw SHA-256. The full dist inventory records every
+compiled path, byte count and SHA-256, including lazy assets, CSS and WASM. Root
+and frozen-snapshot inventories must have identical path sets and bytes. The
+prepared plan retains these inventories, actual manifest hashes and selected IDs;
+separate GO revalidates them without overwriting preparation evidence.
+
+Actual GO settings remain unchanged: default ACK, SwiftShader, all eight
+diagnostics off, retries zero, trace on, viewport 1440x1000, original test/expect/
+worker deadlines, original scientific assertions and isolated port 3114. Owned
+process cleanup and prior environment restoration occur finally; no broad kill,
+recursive cleanup or implicit retry is used. Four dirty user PNGs are untouched.
+Inherited BIOLENS_MIXED_* overrides are cleared and restored too. Untracked files
+in the runtime/test scope are rejected. Capture/dist ancestor paths and every
+explicit dist-traversal step reject reparse points before descent/copy; the
+intentional snapshot/node_modules junction is separate and never inventoried.
+
+Actual browser launch uses a hidden asynchronously observed helper, with complete
+stdout/stderr retained on D and its real exit code preserved. Live ancestry is
+sampled about once a second. Cleanup records/rechecks creation, parent, command
+and executable identities, never PID alone or command-substring ownership. It
+will not kill a reused or unproven process. Periodic sampling cannot prove absence
+of every possible very short-lived double-forked orphan; that limitation and any
+remaining port listener are explicitly recorded, not hidden by a broad kill.
+Finally restores the environment even if owned-process cleanup fails.
+
+Python preparation records only executable/version through a stdlib-only
+-I -S -B probe, bounded to 10 seconds. It imports no sklearn/NumPy/scientific
+runtime and certifies none. A timeout with unprovable process identity is a failed
+prerequisite requiring root inspection, not permission to kill an unrelated PID.
+
+After actual terminal, independently compare report IDs/attempts with selected
+discovery, retain every failure, require no retries/skips/report errors for a green
+claim, and fully CRC-check all 16 traces with their raw SHA-256 identities.
+Functional test PASS still does not certify separate performance/model gates.
+
+The fifth workspace.spec.js collaborator ACK latency remains a separate diagnostic.
+This plan does not silently rerun it, remove its saved-notice assertion or raise
+its 20-second expectation. Research artifact HTTP/browser coverage also remains
+separate; no extra case was added to this authorized selection.

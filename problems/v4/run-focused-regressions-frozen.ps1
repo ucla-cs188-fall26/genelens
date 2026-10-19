@@ -1,0 +1,254 @@
+param(
+ [Parameter(Mandatory=$true)][string]$RuntimeCommit,
+ [Parameter(Mandatory=$true)][string]$IndexAsset,
+ [Parameter(Mandatory=$true)][string]$SceneAsset,
+ [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
+ [Parameter(Mandatory=$true)][string]$CaptureName,
+ [switch]$PrepareOnly,
+ [switch]$Prepared
+)
+$ErrorActionPreference='Stop'
+if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
+if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
+if($CaptureName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$' -or $CaptureName.Contains('..')){throw 'CaptureName must be a new single directory name.'}
+foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if($asset -notmatch '^[a-zA-Z0-9_-]+\.js$'){throw 'Exact compiled asset basenames are required.'}}
+$repo='C:\Safe Room\Code\BioLens Example'
+$capture=Join-Path 'D:\BioLens-Verification-Archive\captures' $CaptureName
+$snapshot=Join-Path $capture 'snapshot'
+$caseCounts=[ordered]@{
+ 'v4-automatic-save-retry.spec.js'=4
+ 'v4-run-snapshot-inspection.spec.js'=4
+ 'v4-adaptive-tutorial.spec.js'=2
+ 'v4-exact-scene-targets.spec.js'=4
+ 'v4-annotation-rename-conflict.spec.js'=2
+}
+$caseFiles=@($caseCounts.Keys|ForEach-Object {'e2e/'+$_})
+$runtimeScope=@('src','shared','server','public','e2e','package.json','package-lock.json','vite.config.js','playwright.config.js')
+function Assert-RootSource{
+ & git -C $repo diff --quiet $RuntimeCommit -- @runtimeScope
+ if($LASTEXITCODE){throw 'Root runtime/test source differs from the verified build source.'}
+ $untracked=@(& git -C $repo ls-files --others --exclude-standard -- @runtimeScope)
+ if($LASTEXITCODE -or $untracked.Count){throw 'Untracked runtime/test files are outside the verified source closure.'}
+}
+function Assert-SafeAncestors([string]$path){
+ $cursor=[IO.Path]::GetFullPath($path)
+ while($cursor){
+  if(Test-Path -LiteralPath $cursor){
+   $item=Get-Item -LiteralPath $cursor -Force
+   if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Reparse path is not allowed in this capture/dist tree: $cursor"}
+  }
+  $parent=[IO.Path]::GetDirectoryName($cursor)
+  if(!$parent -or $parent -eq $cursor){break};$cursor=$parent
+ }
+}
+function Safe-Files([string]$directory){
+ Assert-SafeAncestors $directory
+ $rootItem=Get-Item -LiteralPath $directory -Force
+ if(!$rootItem.PSIsContainer){throw 'Inventory root is not a directory.'}
+ $pending=[Collections.Generic.Stack[string]]::new();$pending.Push($rootItem.FullName)
+ while($pending.Count){
+  $current=$pending.Pop();Assert-SafeAncestors $current
+  foreach($item in (Get-ChildItem -LiteralPath $current -Force)){
+   if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Reparse inventory entry rejected before descent: $($item.FullName)"}
+   if($item.PSIsContainer){$pending.Push($item.FullName)}else{$item}
+  }
+ }
+}
+Assert-RootSource
+Assert-SafeAncestors $capture
+Assert-SafeAncestors (Join-Path $repo 'dist')
+if(Get-NetTCPConnection -LocalPort 3114 -State Listen -ErrorAction SilentlyContinue){throw 'Isolated port occupied.'}
+if($PrepareOnly){
+ if(Test-Path -LiteralPath $capture){throw 'Capture exists; never overwrite.'}
+ New-Item -ItemType Directory -Path $capture,$snapshot,(Join-Path $capture 'temp'),(Join-Path $capture 'data')|Out-Null
+ & git -C $repo archive --format=tar "--output=$(Join-Path $capture 'runtime.tar')" $RuntimeCommit
+ if($LASTEXITCODE){throw 'Git archive failed.'}
+ & tar -xf (Join-Path $capture 'runtime.tar') -C $snapshot
+ if($LASTEXITCODE){throw 'Git archive extraction failed.'}
+ # Explicit safe traversal precedes every descent/copy. Never recursively follow
+ # an unexpected junction; node_modules is the one separately created junction.
+ $rootDistPath=(Get-Item -LiteralPath (Join-Path $repo 'dist')).FullName.TrimEnd('\')
+ $copyFiles=@(Safe-Files $rootDistPath)
+ $destinationDist=Join-Path $snapshot 'dist';Assert-SafeAncestors $destinationDist
+ New-Item -ItemType Directory -Path $destinationDist|Out-Null
+ foreach($item in $copyFiles){
+  Assert-SafeAncestors $item.FullName
+  $relative=$item.FullName.Substring($rootDistPath.Length+1)
+  $destination=Join-Path $destinationDist $relative;Assert-SafeAncestors $destination
+  $parent=[IO.Path]::GetDirectoryName($destination)
+  if(!(Test-Path -LiteralPath $parent)){New-Item -ItemType Directory -Path $parent -Force|Out-Null}
+  Assert-SafeAncestors $parent
+  Copy-Item -LiteralPath $item.FullName -Destination $destination
+ }
+ New-Item -ItemType Junction -Path (Join-Path $snapshot 'node_modules') -Target (Join-Path $repo 'node_modules')|Out-Null
+}elseif(!(Test-Path -LiteralPath (Join-Path $capture 'plan.json'))){throw 'Prepared plan does not exist.'}
+Assert-SafeAncestors $snapshot
+Assert-SafeAncestors (Join-Path $snapshot 'dist')
+
+function Dist-Inventory([string]$directory){
+ Assert-SafeAncestors $directory
+ $resolved=(Get-Item -LiteralPath $directory -Force).FullName.TrimEnd('\')
+ $inventory=[ordered]@{}
+ foreach($item in (Safe-Files $resolved|Sort-Object FullName)){
+  $relative=$item.FullName.Substring($resolved.Length+1).Replace('\','/')
+  $inventory[$relative]=@{bytes=$item.Length;sha256=(Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash}
+ }
+ return $inventory
+}
+function Assert-Inventory($actual,$expected){
+ $actualKeys=@($actual.Keys);$expectedKeys=@($expected.PSObject.Properties.Name)
+ if(@(Compare-Object $actualKeys $expectedKeys).Count){throw 'Compiled inventory paths changed.'}
+ foreach($key in $actualKeys){if($actual[$key].bytes -ne $expected.$key.bytes -or $actual[$key].sha256 -ne $expected.$key.sha256){throw "Compiled inventory bytes changed: $key"}}
+}
+function Collect-Specs($suite){foreach($spec in $suite.specs){$spec};foreach($child in $suite.suites){Collect-Specs $child}}
+
+$names=@('TEMP','TMP','BIOLENS_DATA','BIOLENS_PYTHON','BIOLENS_ACK_MODE','BIOLENS_E2E_ACK_MODE','BIOLENS_BENCHMARK_STRAND','BIOLENS_E2E_PRODUCTION','BIOLENS_E2E_PORT','PLAYWRIGHT_JSON_OUTPUT_FILE','BIOLENS_NATIVE_GPU','BIOLENS_CPU_PROFILE','BIOLENS_TIMELINE_TRACE','BIOLENS_COMMIT_TRACE','BIOLENS_LONG_FRAME_TRACE','BIOLENS_COMPOSITOR_TRACE','BIOLENS_COMPOSITOR_EXPLICIT','BIOLENS_PHASE_TRACE','BIOLENS_PHASE_TIMELINE')
+$names=@(($names+@([Environment]::GetEnvironmentVariables('Process').Keys|Where-Object {$_ -like 'BIOLENS_MIXED_*'}))|Select-Object -Unique)
+$prior=@{};foreach($name in $names){$prior[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
+$ownedProcesses=@{}
+$ownershipSamples=0
+$scriptProcess=Get-CimInstance Win32_Process -Filter "ProcessId=$PID"
+function Process-Record($process){
+ return @{id=[int]$process.ProcessId;parent=[int]$process.ParentProcessId;created=$process.CreationDate.ToUniversalTime().ToString('o');command=$process.CommandLine;executable=$process.ExecutablePath}
+}
+function Same-Process($process,$record){
+ if(!$process -or !$process.CreationDate){return $false};$current=Process-Record $process
+ return $current.id -eq $record.id -and $current.parent -eq $record.parent -and $current.created -eq $record.created -and $current.command -ceq $record.command -and $current.executable -ceq $record.executable
+}
+function Remember-OwnedProcesses{
+ $script:ownershipSamples++
+ $processes=@(Get-CimInstance Win32_Process);$changed=$true
+ while($changed){
+  $changed=$false
+  foreach($process in $processes){
+   if($process.ProcessId -eq $PID -or $ownedProcesses.ContainsKey([int]$process.ProcessId)){continue}
+   $parentRecord=if($process.ParentProcessId -eq $PID){Process-Record $scriptProcess}else{$ownedProcesses[[int]$process.ParentProcessId]}
+   if(!$parentRecord){continue}
+   $parent=@($processes|Where-Object ProcessId -eq $process.ParentProcessId)[0]
+   if(!(Same-Process $parent $parentRecord) -or $process.CreationDate -lt $parent.CreationDate){continue}
+   $ownedProcesses[[int]$process.ProcessId]=Process-Record $process;$changed=$true
+  }
+ }
+}
+$result=0
+$browser=$null
+Push-Location $snapshot
+try{
+ foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$null,'Process')}
+ $env:TEMP=Join-Path $capture 'temp';$env:TMP=$env:TEMP;$env:BIOLENS_DATA=Join-Path $capture 'data';$env:BIOLENS_PYTHON=Join-Path $repo '.venv/Scripts/python.exe';$env:BIOLENS_E2E_PRODUCTION='1';$env:BIOLENS_E2E_PORT='3114'
+ $rootDist=Dist-Inventory (Join-Path $repo 'dist');$frozenDist=Dist-Inventory (Join-Path $snapshot 'dist')
+ $frozenDistObject=$frozenDist|ConvertTo-Json -Depth 5|ConvertFrom-Json
+ Assert-Inventory $rootDist $frozenDistObject
+ foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if(!$frozenDist.Contains('assets/'+$asset)){throw "Expected entry asset missing: $asset"}}
+ # Every committed path is checked, including indirect Python/model/data inputs.
+ # Dirty user PNGs are not copied from the working tree or modified.
+ $sources=[ordered]@{}
+ foreach($file in @(& git -C $repo ls-tree -r --name-only $RuntimeCommit)){
+  Assert-SafeAncestors (Join-Path $snapshot $file)
+  $expected=(& git -C $repo rev-parse "${RuntimeCommit}:$file").Trim()
+  $actual=(& git -C $repo hash-object "--path=$file" (Join-Path $snapshot $file)).Trim()
+  if($LASTEXITCODE -or $actual -ne $expected){throw "Frozen committed closure differs: $file"}
+  $item=Get-Item -LiteralPath (Join-Path $snapshot $file)
+  $sources[$file]=@{bytes=$item.Length;gitBlob=$actual;sha256=(Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash}
+ }
+ if($PrepareOnly){
+  # Metadata only: importing scientific packages here would not verify any of
+  # these 16 browser cases or resolve the retained full-suite classifier timeout.
+  $probeInfo=[Diagnostics.ProcessStartInfo]::new()
+  $probeInfo.FileName=$env:BIOLENS_PYTHON
+  $probeInfo.Arguments='-I -S -B -c "import sys; print(sys.executable); print(sys.version)"'
+  $probeInfo.UseShellExecute=$false;$probeInfo.CreateNoWindow=$true
+  $probeInfo.RedirectStandardOutput=$true;$probeInfo.RedirectStandardError=$true
+  $probe=[Diagnostics.Process]::Start($probeInfo)
+  $probeProcess=Get-CimInstance Win32_Process -Filter "ProcessId=$($probe.Id)" -ErrorAction SilentlyContinue
+  $probeRecord=if($probeProcess){Process-Record $probeProcess}else{$null}
+  Remember-OwnedProcesses
+  try{
+   if(!$probe.WaitForExit(10000)){
+    # Process object/start-time identity, not a broad PID kill. A mismatch is a
+    # failed prerequisite requiring root intervention, never permission to kill.
+    $current=Get-CimInstance Win32_Process -Filter "ProcessId=$($probe.Id)" -ErrorAction SilentlyContinue
+    if($probeRecord -and (Same-Process $current $probeRecord)){$probe.Kill();[void]$probe.WaitForExit(1000)}
+    throw 'Stdlib Python metadata probe exceeded 10 seconds; no browser launch. If identity could not be proven, root must inspect the retained child.'
+   }
+   $probeText=$probe.StandardOutput.ReadToEnd();$probeError=$probe.StandardError.ReadToEnd()
+   if($probe.ExitCode -ne 0 -or $probeText.Length -gt 4096 -or $probeError.Length -gt 4096){throw 'Stdlib Python metadata probe failed.'}
+   @{executable=$env:BIOLENS_PYTHON;output=$probeText;stderr=$probeError;timeoutMs=10000;scientificRuntimeCertified=$false}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $capture 'python-stdlib-metadata.json') -Encoding UTF8
+   Write-Output 'Python stdlib metadata recorded; scientific runtime is NOT certified.'
+  }finally{$probe.Dispose()}
+ }
+ $fullPath=Join-Path $capture 'full-discovery.json';$selectedPath=Join-Path $capture 'selected-discovery.json'
+ if($PrepareOnly){
+  foreach($path in @($fullPath,$selectedPath)){if(Test-Path -LiteralPath $path){throw 'Discovery evidence already exists.'}}
+  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$fullPath;& npx playwright test --list --reporter=json|Out-Null
+  if($LASTEXITCODE){throw 'Full actual discovery failed.'}
+  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$selectedPath;& npx playwright test @caseFiles --list --reporter=json|Out-Null
+  if($LASTEXITCODE){throw 'Selected actual discovery failed.'}
+ }
+ $full=@(Collect-Specs (Get-Content -LiteralPath $fullPath -Raw|ConvertFrom-Json))
+ $selected=@(Collect-Specs (Get-Content -LiteralPath $selectedPath -Raw|ConvertFrom-Json))
+ if($full.Count -ne 538 -or @($full|Group-Object file).Count -ne 128 -or @($full|Group-Object id|Where-Object Count -ne 1).Count){throw 'Actual full discovery does not match reviewed 538/128 scope.'}
+ if($selected.Count -ne 16 -or @($selected|Group-Object id|Where-Object Count -ne 1).Count -or @($selected|Where-Object {$_.id -notin $full.id}).Count){throw 'Actual selected case identities do not match 16 original cases.'}
+ foreach($file in $caseCounts.Keys){if(@($selected|Where-Object file -eq $file).Count -ne $caseCounts[$file]){throw "Actual file selection mismatch: $file"}}
+ $manifestHashes=@{full=(Get-FileHash -LiteralPath $fullPath -Algorithm SHA256).Hash;selected=(Get-FileHash -LiteralPath $selectedPath -Algorithm SHA256).Hash}
+ if($PrepareOnly){
+  $plan=@{runtimeCommit=$RuntimeCommit;entryAssets=@($IndexAsset,$SceneAsset,$ImportWorkerAsset);sources=$sources;dist=$frozenDist;manifests=$manifestHashes;fullCases=$full.Count;fullFiles=@($full|Group-Object file).Count;selected=@($selected|Select-Object id,title,file,line);caseFiles=$caseFiles;settings=@{ack='original default';renderer='SwiftShader';diagnostics='all8OFF';retries=0;trace='on';port=3114;viewport=@(1440,1000);deadlines='original unchanged'}}
+  if(Test-Path -LiteralPath (Join-Path $capture 'plan.json')){throw 'Plan already exists.'}
+  $plan|ConvertTo-Json -Depth 9|Set-Content -LiteralPath (Join-Path $capture 'plan.json') -Encoding UTF8
+  Write-Output "PREPARED ONLY runtime=$RuntimeCommit full=$($full.Count)/128 selected=16 committedPaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."
+  return
+ }
+ $plan=Get-Content -LiteralPath (Join-Path $capture 'plan.json') -Raw|ConvertFrom-Json
+ if($plan.runtimeCommit -ne $RuntimeCommit -or $plan.selected.Count -ne 16 -or @($plan.sources.PSObject.Properties).Count -ne $sources.Count){throw 'Prepared plan identity changed.'}
+ if(@(Compare-Object $plan.entryAssets @($IndexAsset,$SceneAsset,$ImportWorkerAsset)).Count){throw 'Prepared entry assets changed.'}
+ Assert-Inventory $frozenDist $plan.dist
+ foreach($file in $sources.Keys){if($plan.sources.$file.gitBlob -ne $sources[$file].gitBlob -or $plan.sources.$file.sha256 -ne $sources[$file].sha256 -or $plan.sources.$file.bytes -ne $sources[$file].bytes){throw "Prepared committed closure changed: $file"}}
+ foreach($key in $manifestHashes.Keys){if($plan.manifests.$key -ne $manifestHashes[$key]){throw 'Prepared actual discovery changed.'}}
+ if(@(Compare-Object @($plan.selected|ForEach-Object id) @($selected|ForEach-Object id)).Count){throw 'Prepared selected IDs changed.'}
+ Assert-RootSource
+ if(Get-NetTCPConnection -LocalPort 3114 -State Listen -ErrorAction SilentlyContinue){throw 'Isolated port occupied before launch.'}
+ $env:PLAYWRIGHT_JSON_OUTPUT_FILE=Join-Path $capture 'report.json'
+ if((Test-Path -LiteralPath $env:PLAYWRIGHT_JSON_OUTPUT_FILE)-or(Test-Path -LiteralPath (Join-Path $capture 'part1'))){throw 'Original attempt evidence exists; no overwrite/retry.'}
+ Write-Output "LAUNCH original16 runtime=$RuntimeCommit capture=$capture"
+ $stdoutPath=Join-Path $capture 'browser-stdout.log';$stderrPath=Join-Path $capture 'browser-stderr.log'
+ foreach($path in @($stdoutPath,$stderrPath)){if(Test-Path -LiteralPath $path){throw 'Original process log exists; no overwrite/retry.'}}
+ # Only fixed case names and a validated single capture-directory name enter
+ # this command. Windows helper windows remain hidden. Both streams stay on D.
+ $command='npx playwright test '+($caseFiles -join ' ')+' --retries=0 --trace=on --reporter=line,json --output='+(Join-Path $capture 'part1')
+ $browser=Start-Process -FilePath $env:ComSpec -ArgumentList @('/d','/s','/c',('"'+$command+'"')) -WorkingDirectory $snapshot -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath -PassThru
+ $browserHandle=$browser.Handle
+ Remember-OwnedProcesses
+ $lastHeartbeat=[DateTime]::UtcNow
+ while(!$browser.WaitForExit(1000)){
+  Remember-OwnedProcesses
+  if(([DateTime]::UtcNow-$lastHeartbeat).TotalSeconds -ge 15){Write-Output "BROWSER LIVE pid=$($browser.Id) ownershipSamples=$ownershipSamples";$lastHeartbeat=[DateTime]::UtcNow}
+ }
+ $browser.WaitForExit()
+ Remember-OwnedProcesses
+ if($null -eq $browser.ExitCode){throw 'Browser process exit code unavailable; cannot claim a completed run.'}
+ $result=[int]$browser.ExitCode
+ Get-Content -LiteralPath $stdoutPath -Tail 60
+ Get-Content -LiteralPath $stderrPath -Tail 60
+ Write-Output "BROWSER TERMINAL exit=$result"
+}finally{
+ try{
+  Remember-OwnedProcesses
+  foreach($record in $ownedProcesses.Values){
+   $current=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.id)" -ErrorAction SilentlyContinue
+   if(Same-Process $current $record){Stop-Process -Id $record.id -ErrorAction SilentlyContinue}
+   elseif($current){Write-Warning "Skipped process $($record.id): creation/parent/command identity no longer matches."}
+  }
+  $remainingListeners=@(Get-NetTCPConnection -LocalPort 3114 -State Listen -ErrorAction SilentlyContinue).Count
+  Write-Output "CLEANUP remainingPortListeners=$remainingListeners"
+  if($remainingListeners){$result=1;Write-Warning 'A listener remains; no unproven/reused process will be killed.'}
+  if($Prepared){
+   @{samples=$ownershipSamples;tracked=@($ownedProcesses.Values);remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $capture 'owned-process-observations.json') -Encoding UTF8
+  }
+ }catch{$result=1;Write-Warning 'Owned cleanup could not be fully proven. No broad process kill will be attempted.'}
+ finally{
+  if($browser){$browser.Dispose()}
+  Pop-Location;foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}
+  Write-Output 'ENVIRONMENT RESTORED'
+ }
+}
+exit $result

@@ -1,0 +1,31 @@
+Prospective root approval: preparation/discovery ONLY, no browser GO
+
+Root read complete final run-focused-regressions-frozen.ps1 and source plan.
+PowerShell parse check passed. Raw launcherSHA
+0e1a7af7369a6f69cc146b9cd7ab277d54dd8841df498db01941036bf27c4bb1.
+Safety corrections: untracked runtime rejection, per-descent reparse checks,
+complete source/dist binding, original settings, live process ancestry sampling
+and creation/parent/command/executable recheck, guaranteed environment restore.
+Periodic sampling cannot prove all short-lived orphans absent; no broad kills.
+Stdlib metadata probe is bounded10s, not scientific-runtime certification.
+
+Runtime f8c2c3022365b097a4739b089e7692cdf4aabc77. Actual build13358 TERMINAL0,
+21.99s, retained D captures/f8c2c30-build.txt. Product/test closure equalsfc2441c.
+Full Node1222PASS/1classifier30stimeout retained. Same original single case
+isolated diagnostic PASS6854.5089ms, not full-suite replacement or proven cause.
+No full-green claim is required or made for this limited functional selection.
+
+Approve ONE PrepareOnly invocation after this approval is committed:
+-RuntimeCommit f8c2c3022365b097a4739b089e7692cdf4aabc77
+-IndexAsset index-ClRuUBLX.js -SceneAsset GenomeScene-BRnWurHD.js
+-ImportWorkerAsset import-worker-CXdI3Ih_.js
+-CaptureName focused-ClRuUBLX-f8c2c30-v1 -PrepareOnly
+Fresh D capture leaf was absent on root check; runtime-scope diff empty.
+Archive immutable source; inventory EVERY committed file and EVERY dist path;
+actual full538/128 discovery and original selected16 identities/counts required.
+Selection: retry4/snapshot4/tutorial2/exact-scene4/new rename2. No retries/skips,
+changed assertions/deadlines/workloads or actual server/browser at preparation.
+
+Root must inspect actual terminal preparation/plan/manifests and bind its SHA
+before a separate browser GO. Preserve any rejected preparation; no overwrite
+or automatic retry. Source-only reviewers may continue; no competing runtime.
