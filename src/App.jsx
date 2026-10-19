@@ -13,6 +13,7 @@ import {useReducedMotion} from './use-reduced-motion.js';
 import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
 import {useWorkspaceResume} from './use-workspace-resume.js';
+import {createWorkspaceTransport} from './workspace-transport.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,recordPhasePublication} from '../shared/phase-diagnostic.js';
@@ -63,8 +64,6 @@ import {
   initialState,
   replay,
   applyAction,
-  transformEdit,
-  mapSelectionAfterEdit,
   gestureView,
   BASE_COLORS,
   complement,
@@ -102,7 +101,7 @@ import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
-import {captureWorkingTarget,advanceWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
+import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
@@ -115,14 +114,12 @@ import { projectExportState, projectFastaExport } from '../shared/project-fasta.
 import {hasPendingWorkingDraft,sceneAnalyses} from '../shared/scene-analysis-state.js';
 import { createProjectArchive, verifyProjectArchive } from "../shared/project-archive.js";
 import {serializeProjectArchive} from "../shared/archive-download.js";
-import { viewAcknowledged } from "../shared/presentation-sync.js";
 import { referenceTile, referenceExcerpt } from "../shared/sequence-navigation.js";
 import { geneExons } from "../shared/gene-annotation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
 import * as recoveryJournal from "./recovery-journal.js";
 import {syncPauseState,setSyncPaused,subscribeSyncPause,isSyncPaused} from './sync-pause.js';
-import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import { useLayoutPreferences } from './use-layout-preferences.js';
 import { readLocal, splitPresentation, dockVisibility } from '../shared/layout-preferences.js';
 import './v4.css';
@@ -303,6 +300,7 @@ export default function App() {
         : initialState(),
     [work, historyIndex, navigationPreview, localBrowse,inspectionDocument],
   );
+  const {accept,action}=createWorkspaceTransport({user,historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail});
   const sequenceGCContent=useSequenceGC(state.sequence,{owner:work?.id,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:declaredSourceVersion(state),reference:state.reference,historyIndex,domain:state.browsingReference?'reference':'project',revision:state.sequenceRevision});
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const annotationInspection=useMemo(()=>work?resolveAnnotationInspection(selected,{workspaceId:work.id,documentState:inspectionDocument}):null,[selected,work,inspectionDocument]);
@@ -411,69 +409,6 @@ export default function App() {
     setError(message);
     setTimeout(() => setError(""), 12000);
   }
-  function accept(w) {
-    const sameWorkspace = workRef.current?.id === w.id;
-    if (
-      !workRef.current ||
-      w.id !== workRef.current.id ||
-      w.revision >= workRef.current.revision
-    ) {
-      const cachedTarget=workingTargets.current.get(w.id);
-      if(cachedTarget)workingTargets.current.set(w.id,advanceWorkingTarget(cachedTarget,sameWorkspace?workRef.current:null,w));
-      if (sameWorkspace && user && w.revision > workRef.current.revision) {
-        const previous = workRef.current;
-        const changes = w.events.slice(previous.revision);
-        if (changes.some(event => ["load", "restore"].includes(event.type))) {
-          setRange({ start: 0, end: Math.min(1, w.state.sequence.length) }); setLensOpen(false); setSelected(null);
-        } else if (changes.some(event => event.userId !== user.id && ["edit", "batch"].includes(event.type))) {
-          setRange(current => {
-            let before = previous.state, mapped = { kind: current.start === current.end ? "boundary" : "interval", ...current, boundary: current.start, strand: before.view.strand || "+" };
-            for (const event of changes) {
-              if (event.userId !== user.id) mapped = mapped && mapSelectionAfterEdit(mapped, before, event);
-              before = applyAction(before, event);
-            }
-            return mapped && Number.isInteger(mapped.start) ? { start: mapped.start, end: mapped.end } : { start: 0, end: 0 };
-          });
-        }
-      }
-      try {
-        if (recoveryJournal.acknowledgeResolutions(w, user?.id)) {
-          setRecoveryCount(recoveryJournal.list({ workspaceId: w.id, userId: user.id }).length,{workspaceId:w.id,userId:user.id});
-          window.dispatchEvent(new Event("online"));
-        }
-      } catch (error) { fail(error.message); }
-      if (!workRef.current || w.id !== workRef.current.id) {
-        invalidateModalOwner(statusIdentity.current?.userId,w.id);
-        loadGeneration.current++;
-        navigationPreviewRef.current = null;
-        setNavigationPreview(null);
-        setLocalBrowse({workspaceId:w.id,location:w.state.browseLocation||null});
-        setFollowing(null);
-        setStream(null);
-        clearTimeout(viewTimer.current);
-        gestureSamples.current = [];
-        viewDirty.current = false;
-        setPanel(w.state.view.panel || "explore");
-        setSelected(null);
-        setHover(null);
-        setPropertiesOpen(false);
-        setLensOpen(false);
-        setAdvancedEditing(false);
-        setContextMenu(null);
-        setInteractionMode("orbit");
-      }
-      workRef.current = w;
-      setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));
-      setWork(w);
-      if (viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
-      const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
-      const appliesPresentation = !sameWorkspace || ["view", "browse", "load", "restore"].includes(w.events.at(-1)?.type);
-      if (appliesPresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
-        viewRef.current = w.state.view;
-        setView(w.state.view);
-      }
-    }
-  }
   async function fetchWorkspaceList(actor,{reportError=false}={}){
     if(!actor||statusIdentity.current?.userId!==actor)return null;
     const request={actor};workspaceListRequest.current=request;
@@ -500,151 +435,6 @@ export default function App() {
     if(statusIdentity.current?.userId!==user.id)throw new Error('The account changed. The completed result remains available for inspection.');
     if(user&&original.owner!==user.id&&original.roles?.[user.id]==='viewer')throw new Error('This project is read-only. The completed result remains available for inspection.');
     return api(`/workspaces/${originId}/events`,{id:crypto.randomUUID(),revision:original.revision,type,payload});
-  }
-  function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null) {
-    const originatingActor=user?.id;
-    if(!originatingActor||statusIdentity.current?.userId!==originatingActor)return Promise.reject(new Error('Verify the current browser session before changing a workspace.'));
-    if (historyIndex !== null && type !== "restore" && !allowHistorical) {
-      const message = "Return to live before changing this workspace.";
-      fail(message);
-      return Promise.reject(new Error(message));
-    }
-    const currentWorkspace=workRef.current,viewer=!!user&&currentWorkspace?.owner!==user.id&&currentWorkspace?.roles?.[user.id]==='viewer';
-    if(viewer){
-      if(type==='view'){
-        const [local,shared]=splitPresentation(payload);if(Object.keys(local).length)setPresentation(local);
-        viewDirty.current=false;viewRef.current={...viewRef.current,...shared};setView(viewRef.current);return Promise.resolve({type,payload});
-      }
-      if(type==='browse'){
-        if(historyIndex!==null)return Promise.reject(new Error('Return to live before browsing another locus.'));
-        if(navigationGeneration!==null&&navigationGeneration!==loadGeneration.current)return Promise.resolve();
-        const localState=applyAction(currentWorkspace.state,{type,payload});setLocalBrowse({workspaceId:currentWorkspace.id,location:localState.browseLocation});viewRef.current=localState.view;setView(localState.view);return Promise.resolve({type,payload});
-      }
-      return Promise.reject(new Error('This project is read-only. Create your own copy to edit.'));
-    }
-    if(state.browsingReference&&(['edit','batch'].includes(type)||type==='annotation'&&payload.anchor?.domain!=='reference'))return Promise.reject(new Error('Open this reference region as a working construct before editing or annotating project bases.'));
-    if (navigationPreviewRef.current && ["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "selection", "batch", "track", "removeTrack", "restore"].includes(type)) {
-      return Promise.reject(new Error("Wait for chromosome navigation to finish before changing its DNA or annotations."));
-    }
-    // Preserve a gesture before a later edit or panel/navigation action enters
-    // the queue, so its recorded path cannot appear after that later action.
-    if (!payload?.samples && gestureSamples.current.length) {
-      clearTimeout(viewTimer.current);
-      const samples = gestureSamples.current;
-      gestureSamples.current = [];
-      action("view", { ...viewRef.current, samples }, allowHistorical).catch(() => {});
-    }
-    const id = operationId || crypto.randomUUID(),
-      workspaceId = workRef.current?.id,
-      originatingRevision = workRef.current?.revision,
-      originatingStart = workRef.current?.state.start,
-      capturedPayload = structuredClone(payload);
-    const presentationGeneration = type === "view" ? loadGeneration.current : null;
-    const releaseSubmittedAction=submittedActions.current.register(id);
-    if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-increment');
-    setPendingActions(count => count + 1);
-    const promise = queue.current
-      .catch(() => {})
-      .then(async () => {
-        if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-dispatch');
-        if(statusIdentity.current?.userId!==originatingActor)throw new Error('Account switched. Retry the action from its original account.');
-        if (navigationGeneration !== null && navigationGeneration !== loadGeneration.current ||
-            presentationGeneration !== null && presentationGeneration !== loadGeneration.current) return;
-        if (!workRef.current || workspaceId !== workRef.current.id)
-          throw new Error("Workspace switched. Retry the action.");
-        if(user&&workRef.current.owner!==user.id&&workRef.current.roles?.[user.id]==='viewer')return action(type,capturedPayload,allowHistorical,navigationGeneration,id);
-        let recoveryRequest,dispatched=false;
-        try {
-          const later = workRef.current.events.slice(originatingRevision);
-          // Coordinate edits retain their original revision: the server transforms
-          // them through both our queued edits and collaborator edits exactly once.
-          // Metadata actions can advance over our own harmless queued view events.
-          const revision = !["edit", "annotation", "selection"].includes(type) &&
-            later.every((event) => submittedActions.current.has(event.id) &&
-              (navigationGeneration !== null || !["edit", "load", "restore"].includes(event.type)))
-            ? workRef.current.revision : originatingRevision;
-          let outgoingPayload = capturedPayload;
-          if (type === "selection" && later.length) {
-            if (capturedPayload.kind === "interval-set") {
-              outgoingPayload = { ...capturedPayload, intervals: capturedPayload.intervals.map(interval => {
-                const mapped = transformEdit({ ...interval, sequence: "" }, later);
-                return { start: mapped.start, end: mapped.end };
-              }) };
-            } else {
-            const transformed = transformEdit({
-              start: capturedPayload.kind ? capturedPayload.start : capturedPayload.start - originatingStart,
-              end: capturedPayload.kind ? capturedPayload.end : capturedPayload.end - originatingStart,
-              sequence: "",
-            }, later);
-            outgoingPayload = { ...capturedPayload,
-              start: transformed.start + (capturedPayload.kind ? 0 : workRef.current.state.start),
-              end: transformed.end + (capturedPayload.kind ? 0 : workRef.current.state.start),
-              ...(capturedPayload.kind === "boundary" ? { boundary: transformed.start } : {}) };
-            }
-          }
-          const request = {
-            revision,
-            type,
-            payload: JSON.parse(JSON.stringify(outgoingPayload)),
-            id,
-            compact: true,
-          };
-          if (["edit", "annotation", "updateAnnotation", "removeAnnotation", "restoreAnnotation", "freeformAnnotation", "removeFreeformAnnotation", "rename"].includes(type) && user?.id) {
-            recoveryRequest = { ...request, workspaceId, userId: user.id };
-            if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-begin');
-            const retained=recoveryJournal.enqueue(recoveryRequest,{reuseOriginalRequest:type==='edit'&&operationId!==null});
-            // History/panel events can advance the document after a failed edit.
-            // Its stable ID still denotes the exact original parent and payload.
-            request.revision=retained.request.revision;recoveryRequest=retained.request;
-            setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
-            if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-end');
-          }
-          if(recoveryRequest&&isSyncPaused({workspaceId,userId:user.id}))throw Object.assign(new Error('Syncing paused. The operation is retained locally; resume syncing to send it.'),{syncPaused:true});
-          dispatched=true;
-          const r = await api("/workspaces/" + workspaceId + "/events", request);
-          if (recoveryRequest) {
-            if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');
-            recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});
-            if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-end');
-          }
-          if (workRef.current?.id === workspaceId&&statusIdentity.current?.userId===originatingActor) {
-            if (r.workspace) {
-              if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-workspace-begin');
-              accept(r.workspace);
-              if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-workspace-end');
-            }
-            else {
-              const current = workRef.current;
-              if (r.revision > current.revision) {
-                if (r.event?.revision === current.revision + 1 && r.revision === r.event.revision) {
-                  if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-apply-begin');
-                  accept({ ...current, state: applyAction(current.state, r.event), events: [...current.events, r.event], revision: r.revision, updatedAt: r.event.time });
-                  if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-apply-end');
-                } else {
-                  const refreshed=await api(`/workspaces/${workspaceId}`);
-                  if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===originatingActor)accept(refreshed);
-                }
-              }
-            }
-          }
-          return r.event;
-        } catch (e) {
-          if (recoveryRequest) {
-            if (e.status === 409) recoveryJournal.update(recoveryRequest, { status: "conflict", error: e.message, ...(e.conflict ? { conflict: e.conflict } : {}) });
-            else if (e.status && e.status < 500 && !retryableRecoveryError(e)) recoveryJournal.update(recoveryRequest,{status:'rejected',error:e.message});
-          }
-          const currentOwner=workRef.current?.id===workspaceId&&statusIdentity.current?.userId===originatingActor;
-          const currentPresentation=(type!=='view'||presentationGeneration===loadGeneration.current)&&(type!=='browse'||navigationGeneration===null||navigationGeneration===loadGeneration.current);
-          if (e.workspace && currentOwner) accept(e.workspace);
-          if (e.conflict && currentOwner && currentPresentation) setModal("conflicts");
-          const retryOwner=recoveryRetry.current;
-          if(dispatched&&recoveryRequest&&retryOwner?.workspaceId===workspaceId&&retryOwner.userId===user?.id)retryOwner.controller.notifyFailure(e);
-          if(currentOwner&&currentPresentation)fail(e.message);
-          throw e;
-        }
-      }).finally(() => {releaseSubmittedAction();if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-pending-decrement');setPendingActions(count => Math.max(0, count - 1));});
-    queue.current = promise;
-    return promise;
   }
   function previewNavigation(generation, payload, type='load', preserveSelection=false) {
     if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range));

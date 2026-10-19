@@ -61,7 +61,7 @@ test('actual old verified workspace GET cannot publish after a newer serialized 
  const f=fixture(),gate=f.hold(path=>path==='/workspaces/A'),first=f.handlers.runAccountMutation('register',f.env.auth);await tick();assert.equal(gate.ready(),true);await f.handlers.runAccountMutation('login',{});assert.equal(f.env.user.id,'v');assert.equal(f.env.workRef.current.id,'B');gate.release();await first;assert.deepEqual(f.calls.filter(x=>x[0]==='accept').map(x=>x[1]),['B']);assert.equal(f.env.workRef.current.id,'B');
 });
 test('actual action and background result entry reject unverified actor before private view or HTTP paths',async()=>{
- const actionBody=extract('  function action(','  function previewNavigation('),recordBody=extract('  async function recordAnalysis(','  function action('),user={id:'u'},statusIdentity={current:{userId:null}};
+ const transport=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8'),actionBody=transport.slice(transport.indexOf('  function action('),transport.indexOf('  return {accept,action};')),recordBody=extract('  async function recordAnalysis(','  function previewNavigation('),user={id:'u'},statusIdentity={current:{userId:null}};
  const action=Function('user','statusIdentity',actionBody+';return action;')(user,statusIdentity);await assert.rejects(action('view',{center:100}),/Verify the current browser session/);
  const record=Function('user','statusIdentity',recordBody+';return recordAnalysis;')(user,statusIdentity);await assert.rejects(record('analysis',{},'A'),/account changed/);
 });

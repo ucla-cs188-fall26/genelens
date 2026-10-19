@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {applyAction} from '../shared/model.js';
 import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
-const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),body=source.slice(source.indexOf('  function action('),source.indexOf('  function previewNavigation('));
+const source=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8'),body=source.slice(source.indexOf('  function action('),source.indexOf('  return {accept,action};'));
 function harness({viewer=true,historyIndex=null,owner='owner',roles,gate=Promise.resolve(),successful=false,collaborator=false,failure=false}={}){
  const effects=[],workRef={current:{id:'w',owner,roles:roles??{u:viewer?'viewer':'editor'},revision:0,events:[],state:{genome:'hg38',chrom:'chr1',start:0,sequence:'ACGT',reference:'ACGT',view:{center:2,span:12},annotations:[],tracks:[]}}};
  const queue={current:gate},viewRef={current:{center:2,span:12}},viewDirty={current:false},loadGeneration={current:0};
@@ -26,7 +26,7 @@ function harness({viewer=true,historyIndex=null,owner='owner',roles,gate=Promise
   bindings.setModal=value=>effects.push(['modal',value]);bindings.accept=value=>effects.push(['accept',value]);
   bindings.api=()=>new Promise((resolve,reject)=>{effects.push(['HTTP']);rejectRequest=reject;resolveRequest=resolve;});
  }
- const action=Function(...Object.keys(bindings),`${body};return action;`)(...Object.values(bindings));return {action,effects,workRef,tracker:bindings.submittedActions.current,loadGeneration,bindings,reject:error=>rejectRequest(error),resolve:value=>resolveRequest(value)};
+ bindings.browsingReference=bindings.state.browsingReference;const action=Function(...Object.keys(bindings),`${body};return action;`)(...Object.values(bindings));return {action,effects,workRef,tracker:bindings.submittedActions.current,loadGeneration,bindings,reject:error=>rejectRequest(error),resolve:value=>resolveRequest(value)};
 }
 test('actual App action rejects viewer mutations before journal, dispatch and queue; private view/browse preserve construct',async()=>{
  const f=harness(),original=structuredClone(f.workRef.current.state);

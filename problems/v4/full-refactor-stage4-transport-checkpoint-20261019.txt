@@ -1,0 +1,36 @@
+Stage4 coupled workspace transport/accept factory — SOURCE ONLY checkpoint
+
+New src/workspace-transport.js contains unchanged original accept/action bodies
+together in pure createWorkspaceTransport. Only state.browsingReference becomes
+explicit scalar browsingReference. Fresh factory each App render captures same
+render user/history/callbacks; same canonical work/status/navigation/view/queue/
+submitted/retry refs and controlled setters passed explicitly. No new state,
+queue/service/latest-context ref, hook, memoization or callback dependency change.
+
+Factory is initialized after derived state BEFORE recovery reads accept; original
+hoisted function bodies are removed. No hook/effect moved. Initialization inert.
+Original recursive gesture/viewer action calls stay same coupled closure; actor/
+owner/generation entry/send/ACK gates, payload/revision capture, journal enqueue/
+retry IDs, compact/full ACK and gap refresh, accept draft reconciliation/workRef
+publication/modal invalidation/dirty camera and finally cleanup unchanged.
+
+Migrated four existing actual-body harnesses (app-action-permission, auth-app-
+handlers, rename-modal-session-handler, working-target-app-handlers) to actual
+production module boundaries. Existing assertions retained. New
+workspace-transport-factory.test.js NINE authored actual factory cases include
+real pending/status stores, shared queue across renders, original payload/parent,
+gesture ordering, stale guards/finally, durable issued ACK actor change, viewer
+downgrade, compact/gap ownership, remote edit/draft/camera reconciliation,
+workspace/modal reset and canonical App initialization. No tests executed here.
+
+Suggested root focused verification when exclusive runtime lane permits:
+node --test tests/workspace-transport-factory.test.js tests/app-action-permission.test.js tests/auth-app-handlers.test.js tests/rename-modal-session-handler.test.js tests/working-target-app-handlers.test.js tests/workspace-recovery-hook.test.js tests/workspace-resume-hook.test.js tests/acknowledged-local-draft.test.js
+Then full Node/build and fresh frozen collaboration/offline/account/navigation/
+selection/draft browser gates plus audit. Current baseline predates this batch;
+authored tests/source review are not passing runtime acceptance claims.
+
+No runtime/build/network/commits or captured-evidence changes. Remaining full
+refactor includes Stage3 dock/lens, Stage4 full navigation/view/auth/creator/
+scientific/draft owners, Stage5 assembly lifecycle review, Stage6 workspace/
+events/conflicts/imports and middleware/WebSocket/lifecycle, Stage7 migration/
+compatibility cleanup and final integrated verification. No full-navigation move.

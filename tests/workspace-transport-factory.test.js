@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {initialState,applyAction} from '../shared/model.js';
+import {createActionStatus} from '../shared/action-status.js';
+import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
+const source=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
+const isolated=source.replace("import {api} from './api.js';",'').replace("import * as recoveryJournal from './recovery-journal.js';",'').replace("import {isSyncPaused} from './sync-pause.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  function accept(w) {','  const {api,recoveryJournal,isSyncPaused}=environment;\n  function accept(w) {');
+const {createWorkspaceTransport,setup}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
+const deferred=()=>{let resolve;const promise=new Promise(done=>resolve=done);return {promise,resolve};};
+function fixture({gate=Promise.resolve(),api:customApi}={}){
+ const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'sequence',start:0,sequence:'ACGTACGTACGT',tracks:[]}}),work={id:'A',owner:'owner',roles:{u:'editor'},initial:state,state,revision:0,events:[]},events=[],requests=[],retained=[],removed=[];
+ let range={start:2,end:4},draft=null;
+ const refs={workRef:{current:work},statusIdentity:{current:{workspaceId:'A',userId:'u'}},workingTargets:{current:new Map()},loadGeneration:{current:0},navigationPreviewRef:{current:null},viewTimer:{current:null},gestureSamples:{current:[]},viewDirty:{current:false},viewRef:{current:state.view},submittedActions:{current:createPendingActionIdentities()},queue:{current:gate},recoveryRetry:{current:null}},status=createActionStatus(()=>refs.statusIdentity.current);
+ const environment={isSyncPaused:()=>false,recoveryJournal:{acknowledgeResolutions:()=>false,list:()=>retained,enqueue:request=>{retained.push(request);return {request};},remove:request=>removed.push(request),update:(...args)=>events.push(['journal-update',...args])},api:async(url,request)=>{requests.push({url,request});if(customApi)return customApi(url,request,refs);const current=refs.workRef.current,event={...request,userId:'u',revision:current.revision+1,time:1},next={...current,state:applyAction(current.state,event),events:[...current.events,event],revision:event.revision};return {workspace:next,event};}};
+ setup(environment);const input={user:{id:'u'},historyIndex:null,browsingReference:false,...refs,setPendingActions:status.setPending,setRecoveryCount:status.setRecovery,fail:message=>events.push(['error',message])};for(const name of ['invalidateModalOwner','setLensOpen','setSelected','setNavigationPreview','setLocalBrowse','setFollowing','setStream','setPanel','setHover','setPropertiesOpen','setAdvancedEditing','setContextMenu','setInteractionMode','setView','setPresentation','setModal'])input[name]=(...args)=>events.push([name,...args]);input.setRange=value=>{range=typeof value==='function'?value(range):value;events.push(['setRange',range]);};input.setLocalDraft=value=>{draft=typeof value==='function'?value(draft):value;events.push(['setLocalDraft',draft]);};input.setWork=value=>{assert.equal(refs.workRef.current,value,'canonical workRef publishes before React workspace');events.push(['setWork',value]);};
+ return {input,refs,status,events,requests,retained,removed,get range(){return range;},get draft(){return draft;},set draft(value){draft=value;},create:patch=>createWorkspaceTransport({...input,...patch})};
+}
+
+test('real factory is inert and fresh render closures share queue while preserving captured payload and parent revision',async()=>{
+ const gate=deferred(),f=fixture({gate:gate.promise}),first=f.create(),second=f.create();assert.notEqual(first.action,second.action);assert.notEqual(first.accept,second.accept);assert.equal(f.requests.length,0);assert.equal(f.status.getSnapshot().pending,0);const payload={start:0,end:1,sequence:'T'},a=first.action('edit',payload),b=second.action('edit',{start:2,end:3,sequence:'G'});payload.sequence='C';assert.equal(f.status.getSnapshot().pending,2);assert.equal(f.refs.submittedActions.current.pending,2);gate.resolve();await Promise.all([a,b]);assert.deepEqual(f.requests.map(r=>r.request.revision),[0,0]);assert.equal(f.requests[0].request.payload.sequence,'T');assert.equal(f.refs.workRef.current.revision,2);assert.equal(f.status.getSnapshot().pending,0);assert.equal(f.refs.submittedActions.current.pending,0);assert.equal(f.removed.length,2);
+});
+
+test('real factory queues gesture before edit on same queue and retains exact source registration cleanup',async()=>{
+ const f=fixture();f.refs.gestureSamples.current=[{center:2,span:72}];const transport=f.create();await transport.action('edit',{start:0,end:1,sequence:'T'});assert.deepEqual(f.requests.map(r=>r.request.type),['view','edit']);assert.deepEqual(f.requests[0].request.payload.samples,[{center:2,span:72}]);assert.deepEqual(f.refs.gestureSamples.current,[]);assert.equal(f.refs.submittedActions.current.pending,0);assert.equal(f.status.getSnapshot().pending,0);
+});
+
+test('real factory guards captured actor/workspace/generations before dispatch and finally releases every registration',async()=>{
+ for(const mode of ['actor','workspace','generation']){const gate=deferred(),f=fixture({gate:gate.promise}),transport=f.create(),pending=transport.action('edit',{start:0,end:1,sequence:'T'},false,0);const handled=mode==='generation'?pending:assert.rejects(pending,/Account switched|Workspace switched/);if(mode==='actor')f.refs.statusIdentity.current.userId='other';else if(mode==='workspace')f.refs.workRef.current={...f.refs.workRef.current,id:'B'};else f.refs.loadGeneration.current++;gate.resolve();await handled;assert.equal(f.requests.length,0);assert.equal(f.retained.length,0);assert.equal(f.status.getSnapshot().pending,0);assert.equal(f.refs.submittedActions.current.pending,0);}
+});
+
+test('real factory removes durable issued journal ACK without adopting UI under a switched actor',async()=>{
+ const response=deferred(),f=fixture({api:()=>response.promise}),transport=f.create(),pending=transport.action('edit',{start:0,end:1,sequence:'T'});for(let tick=0;tick<10&&!f.requests.length;tick++)await Promise.resolve();assert.equal(f.requests.length,1);f.refs.statusIdentity.current.userId='other';response.resolve({workspace:{...f.refs.workRef.current,revision:1},event:{id:'issued'}});await pending;assert.equal(f.removed.length,1);assert.equal(f.events.some(e=>e[0]==='setWork'),false);assert.equal(f.status.getSnapshot().pending,0);
+});
+
+test('real factory queued role downgrade preserves local viewer handling with no private transport',async()=>{
+ const gate=deferred(),f=fixture({gate:gate.promise}),transport=f.create(),pending=transport.action('view',{center:8,span:42});f.refs.workRef.current.roles.u='viewer';gate.resolve();await pending;assert.equal(f.requests.length,0);assert.equal(f.retained.length,0);assert.equal(f.refs.viewRef.current.center,8);assert.equal(f.events.some(e=>e[0]==='setView'),true);assert.equal(f.status.getSnapshot().pending,0);assert.equal(f.refs.submittedActions.current.pending,0);
+});
+
+test('real factory reconciles contiguous compact ACK and fetches gaps without bypassing ownership checks',async()=>{
+ for(const gap of [false,true]){const f=fixture({api:async(url,request,refs)=>request?{revision:gap?3:1,event:{...request,userId:'u',revision:gap?3:1,time:1}}:{...refs.workRef.current,revision:3}}),transport=f.create();await transport.action('view',{center:8});assert.equal(f.refs.workRef.current.revision,gap?3:1);assert.equal(f.requests.length,gap?2:1);if(!gap)assert.equal(f.refs.workRef.current.state.view.center,8);else assert.equal(f.requests[1].url,'/workspaces/A');assert.equal(f.status.getSnapshot().pending,0);}
+ const refreshed=deferred(),f=fixture({api:async(url,request)=>request?{revision:3,event:{revision:3}}:refreshed.promise}),transport=f.create(),pending=transport.action('view',{center:8});for(let tick=0;tick<20&&f.requests.length<2;tick++)await Promise.resolve();assert.equal(f.requests.length,2);f.refs.statusIdentity.current.userId='other';refreshed.resolve({...f.refs.workRef.current,revision:3});await pending;assert.equal(f.refs.workRef.current.revision,0);assert.equal(f.status.getSnapshot().pending,0);
+});
+
+test('real accept maps remote edits, acknowledges exact draft and preserves dirty local camera',()=>{
+ const f=fixture(),transport=f.create(),before=f.refs.workRef.current,event={id:'remote',type:'edit',payload:{start:0,end:0,sequence:'AAA'},userId:'other',revision:1},next={...before,state:applyAction(before.state,event),events:[event],revision:1};f.draft={owner:'A',operationId:'remote',sequence:'retained until matching event'};f.refs.viewDirty.current=true;f.refs.viewRef.current={center:999,span:42};transport.accept(next);assert.deepEqual(f.range,{start:5,end:7});assert.equal(f.draft,null);assert.equal(f.refs.workRef.current,next);assert.equal(f.refs.viewRef.current.center,999);assert.equal(f.events.some(e=>e[0]==='setView'),false);
+});
+
+test('real accept workspace adoption invalidates modal intent and resets navigation before publication',()=>{
+ const f=fixture(),transport=f.create();f.refs.navigationPreviewRef.current={generation:0};f.refs.gestureSamples.current=[{}];const next={...f.refs.workRef.current,id:'B'};transport.accept(next);assert.equal(f.refs.loadGeneration.current,1);assert.equal(f.refs.navigationPreviewRef.current,null);assert.deepEqual(f.refs.gestureSamples.current,[]);const invalidation=f.events.findIndex(e=>e[0]==='invalidateModalOwner'),publication=f.events.findIndex(e=>e[0]==='setWork');assert.ok(invalidation>=0&&invalidation<publication);assert.deepEqual(f.events[invalidation],['invalidateModalOwner','u','B']);assert.equal(f.refs.workRef.current,next);
+});
+
+test('App constructs transport after derived source before recovery with canonical refs and no memo/effect replacement',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),call=app.indexOf('  const {accept,action}=createWorkspaceTransport(');assert.ok(call>app.indexOf('  const state = useMemo('));assert.ok(call<app.indexOf('  useWorkspaceRecovery('));assert.match(app,/browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration/);assert.doesNotMatch(app,/function (accept|action)\(/);assert.doesNotMatch(source,/useMemo|useCallback|useRef|useEffect|useState/);assert.match(source,/function accept\(w\)/);assert.match(source,/function action\(type, payload/);
+});

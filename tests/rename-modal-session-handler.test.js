@@ -25,8 +25,8 @@ for(const scenario of ['different dialog','reopened rename','workspace owner','a
  else f.session.observeOwner(modalOwnerKey(scenario==='account owner'?'other':'u',scenario==='workspace owner'?'other':'w'));
  const count=f.calls.length;f.finish();await pending;assert.deepEqual(f.calls.slice(count),[['refresh']]);
 });
-test('App ownership changes invalidate modal sessions before state setters',()=>{
- const accept=source.slice(source.indexOf('  function accept('),source.indexOf('  async function fetchWorkspaceList('));
+test('App ownership changes invalidate modal sessions before state setters',async()=>{
+ const transport=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8'),accept=transport.slice(transport.indexOf('  function accept('),transport.indexOf('  function action('));
  const invalidation=accept.indexOf('invalidateModalOwner(statusIdentity.current?.userId,w.id);');
  assert.ok(invalidation>=0,'Workspace adoption uses the canonical verified actor');
  assert.ok(invalidation<accept.indexOf('workRef.current = w;'),'Invalidate old modal ownership before publishing the adopted workspace');
