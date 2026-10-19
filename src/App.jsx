@@ -20,6 +20,7 @@ import {useReferenceViewport} from './use-reference-viewport.js';
 import {useWorkspacePlayback} from './use-workspace-playback.js';
 import {useViewportWheel} from './use-viewport-wheel.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
+import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -119,13 +120,12 @@ import {hasPendingWorkingDraft,sceneAnalyses} from '../shared/scene-analysis-sta
 import { createProjectArchive, verifyProjectArchive } from "../shared/project-archive.js";
 import {serializeProjectArchive} from "../shared/archive-download.js";
 import { referenceExcerpt } from "../shared/sequence-navigation.js";
-import { geneExons } from "../shared/gene-annotation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
 import * as recoveryJournal from "./recovery-journal.js";
 import {syncPauseState,setSyncPaused,subscribeSyncPause,isSyncPaused} from './sync-pause.js';
 import { useLayoutPreferences } from './use-layout-preferences.js';
-import { readLocal, dockVisibility } from '../shared/layout-preferences.js';
+import { dockVisibility } from '../shared/layout-preferences.js';
 import './v4.css';
 import { browsingState } from '../shared/browsing.js';
 import SourceCatalogDialog from './SourceCatalogDialog.jsx';
@@ -441,111 +441,7 @@ export default function App() {
     if(user&&original.owner!==user.id&&original.roles?.[user.id]==='viewer')throw new Error('This project is read-only. The completed result remains available for inspection.');
     return api(`/workspaces/${originId}/events`,{id:crypto.randomUUID(),revision:original.revision,type,payload});
   }
-  function retireAuthWorkspace(handle,kind){
-    if(!authController.current.isCurrent(handle))return null;
-    if(handle.joined&&authFlight.current?.handle.token===handle.token)return authFlight.current;
-    const current=workRef.current,previous=authFlight.current;
-    const continuity=current?{workspace:current,actor:authIdentity.current.userId}:previous?.continuity;
-    const modalWorkspaceId=current?.id??authIdentity.current.modalWorkspaceId;
-    authIdentity.current={phase:'pending',userId:null,modalWorkspaceId};
-    ++loadGeneration.current;workspaceListRequest.current=null;
-    clearTimeout(viewTimer.current);gestureSamples.current=[];
-    navigationPreviewRef.current=null;setNavigationPreview(null);
-    socket.current?.close();recoveryRetry.current?.controller.stop();
-    workRef.current=null;statusIdentity.current={workspaceId:null,userId:null};
-    setWork(null);setWorkspaces([]);setPeers([]);setOnline(false);setPlaying(false);
-    setModal(value=>value);
-    const context={handle,kind,continuity,generation:loadGeneration.current,session:captureModalSession(),join:kind==='bootstrap'?new URLSearchParams(location.search).get('invite'):null};
-    authFlight.current=context;setAuthPhase('pending');setAuthSessionError('');setAuthDocumentError('');setBusy('Verifying browser session');
-    return context;
-  }
-  async function loadAuthenticatedWorkspace(me,context){
-    const actorCurrent=()=>authController.current.isCurrent(context.handle)&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===me.id;
-    const owns=()=>actorCurrent()&&context.generation===loadGeneration.current&&isCurrentModalSession(context.session);
-    let list;
-    try{
-      list=await fetchWorkspaceList(me.id);
-      if(!actorCurrent())return;
-      if(!context.allowFocus||!owns()){if(context.generation===loadGeneration.current)setBusy('');return;}
-      if(!list){setAuthDocumentError('Choose a verified workspace or retry workspace loading.');setBusy('');return;}
-      let prepared,restoreContinuity=false;
-      if(context.join){
-        prepared=await api('/join',{invite:context.join});
-        if(!owns())return;
-        history.replaceState(null,'',location.pathname);
-        // Successful membership is not contingent on a second list fetch.
-        fetchWorkspaceList(me.id).catch(()=>{});
-      }else if(context.continuity?.actor===me.id&&list.some(item=>item.id===context.continuity.workspace.id)){
-        const id=context.continuity.workspace.id;prepared=await api('/workspaces/'+id);
-        if(prepared?.id!==id)throw new Error('The recovered workspace identity does not match the verified account.');
-        restoreContinuity=true;
-      }else if(list.length){
-        const resume=readLocal(`biolens:resume:${me.id}`),id=list.some(item=>item.id===resume?.workspaceId)?resume.workspaceId:list[0].id;
-        prepared=await api('/workspaces/'+id);
-        if(prepared?.id!==id)throw new Error('The workspace identity does not match the verified account.');
-      }else{
-        if(!owns())return;
-        prepared=await api('/workspaces',{name:'HBB · Human reference demonstration'});
-        if(actorCurrent())fetchWorkspaceList(me.id).catch(()=>{});
-      }
-      if(!owns())return;
-      if(prepared.owner===me.id&&!prepared.state.sequence&&!prepared.events.length){
-        const loaded=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'load',payload:{demonstration:true}});
-        if(!owns())return;
-        prepared=loaded.workspace||await api('/workspaces/'+prepared.id);
-        if(!owns())return;
-        const demo=prepared.state,gene=demo.tracks.find(track=>track.kind==='genes')?.features[0],exon=gene&&geneExons(gene)[0];
-        const viewed=await api(`/workspaces/${prepared.id}/events`,{id:crypto.randomUUID(),revision:prepared.revision,type:'view',payload:{center:exon?exon.start+Math.min(36,(exon.end-exon.start)/2):demo.start+demo.sequence.length/2,span:72,sceneLevel:'sequence'}});
-        if(!owns())return;
-        prepared=viewed.workspace||await api('/workspaces/'+prepared.id);
-        if(!owns())return;
-      }
-      if(!owns())return;
-      if(restoreContinuity){
-        // Fresh server head includes pre-gate issued edits whose ACK was ignored.
-        // Same-owner accept reconciles it without resetting scoped draft/context.
-        workRef.current=context.continuity.workspace;
-      }else setHistoryIndex(null);
-      accept(prepared);authIdentity.current.modalWorkspaceId=null;
-      setAuthDocumentError('');setBusy('');
-    }catch(error){if(owns()){setAuthDocumentError(error.message);setBusy('');}}
-  }
-  async function finishAuthSession(handle,context,alive=()=>true){
-    const result=await handle.promise;
-    if(!alive()||!context||!authController.current.isCurrent(handle))return;
-    if(result.status==='unknown'){
-      authIdentity.current={...authIdentity.current,phase:'unknown',userId:null};statusIdentity.current={workspaceId:null,userId:null};
-      setAuthPhase('unknown');setAuthSessionError(result.error.message);setBusy('');return;
-    }
-    const owned=isCurrentModalSession(context.session)&&context.generation===loadGeneration.current,me=result.user;
-    authIdentity.current={...authIdentity.current,phase:'verified',userId:me?.id||null,user:me};
-    statusIdentity.current={workspaceId:null,userId:me?.id||null};
-    invalidateModalOwner(me?.id,authIdentity.current.modalWorkspaceId);
-    setUser(me?{...me,newSession:result.createdGuest}:null);setAuthPhase('verified');setAuthSessionError(result.mutationError?.message||'');
-    if(!me){setBusy('');return;}
-    if(owned&&!result.mutationError&&['login','register','logout'].includes(context.kind)){
-      setModal(null);
-      if(['login','register'].includes(context.kind))setAuth({name:'',email:'',password:''});
-    }
-    const loading={...context,session:captureModalSession(),allowFocus:owned};authFlight.current=loading;
-    setBusy('Opening verified workspace');await loadAuthenticatedWorkspace(me,loading);
-  }
-  async function runAccountMutation(kind,input){
-    const handle=authController.current.mutate(kind,input);
-    if(!handle.accepted){setAuthSessionError(handle.reason);return;}
-    const context=retireAuthWorkspace(handle,kind);await finishAuthSession(handle,context);
-  }
-  async function retrySessionCheck(){
-    const handle=authController.current.reconcile();
-    if(!handle.accepted){setAuthSessionError(handle.reason);return;}
-    const context=retireAuthWorkspace(handle,'reconcile');await finishAuthSession(handle,context);
-  }
-  async function retryWorkspaceLoading(){
-    const me=authIdentity.current.user,previous=authFlight.current;
-    if(!me||authIdentity.current.phase!=='verified'||!previous||!authController.current.isCurrent(previous.handle))return;
-    const context={...previous,generation:++loadGeneration.current,session:captureModalSession(),allowFocus:true};authFlight.current=context;
-    setAuthDocumentError('');setBusy('Opening verified workspace');await loadAuthenticatedWorkspace(me,context);
-  }
+  const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth});
   useEffect(() => {
     let dead = false;
     (async () => {

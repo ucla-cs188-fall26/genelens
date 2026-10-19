@@ -31,7 +31,7 @@ test('App ownership changes invalidate modal sessions before state setters',asyn
  assert.ok(invalidation>=0,'Workspace adoption uses the canonical verified actor');
  assert.ok(invalidation<accept.indexOf('workRef.current = w;'),'Invalidate old modal ownership before publishing the adopted workspace');
  assert.ok(invalidation<accept.indexOf('setWork(w)'),'Invalidate before the workspace state setter');
- const finish=source.slice(source.indexOf('  async function finishAuthSession('),source.indexOf('  async function runAccountMutation('));
+ const authSource=await readFile(new URL('../src/workspace-auth-transitions.js',import.meta.url),'utf8'),finish=authSource.slice(authSource.indexOf('  async function finishAuthSession('),authSource.indexOf('  async function runAccountMutation('));
  assert.match(finish,/invalidateModalOwner\(me\?\.id,authIdentity.current.modalWorkspaceId\);\s*setUser/,'Both login and registration publish through the unified verified-session owner gate');
  assert.match(finish,/const result=await handle.promise/);
  assert.match(finish,/authController.current.isCurrent\(handle\)/);

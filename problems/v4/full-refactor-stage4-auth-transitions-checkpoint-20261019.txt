@@ -1,0 +1,33 @@
+Stage4 auth workspace-transition controller — SOURCE ONLY checkpoint
+
+New workspace-auth-transitions.js pure per-render factory moves exact six coupled
+retire/load/finish/mutate/session-retry/document-retry functions. App initializes
+at original controller location before bootstrap effect, after recordAnalysis.
+Canonical authController/authIdentity/authFlight and modal/list/navigation/view/
+recovery/socket/status/work refs stay single App owners; explicit original
+callbacks/setters injected. Bootstrap effect/dependencies/order unchanged. No new
+cookie/session queue/controller/state, effect, delegation or freshness policy.
+
+Exact synchronous retirement, actor verification, modal ownership and intentional
+same-account continuity handoff through authoritative fetch+accept preserved.
+Issued mutation durability remains distinct from workspace-focus authority.
+Existing API, readLocal and geneExons helpers canonical. Server auth untouched.
+
+New workspace-auth-transition-factory.test.js SEVEN authored real factory cases
+using ACTUAL shared auth-session controller and modal tokens: inert construction;
+sync retirement then account handoff; same-account registration continuity;
+modal supersession/no focus theft; unknown vs document retry; concurrent cookie
+mutation serialization; App bootstrap/owner boundary. Existing auth-app-handlers
+and rename-modal-session-handler source harnesses read actual moved bodies,
+original assertions retained. No tests/build/runtime/network/commits executed.
+
+Suggested root focused verification once exclusive runtime lane permits:
+node --test tests/workspace-auth-transition-factory.test.js tests/auth-app-handlers.test.js tests/rename-modal-session-handler.test.js tests/auth-session-controller.test.js tests/auth-gate-draft-retention.test.js
+Then current full Node/build and fresh frozen auth/account/cookie/dirtydraft/
+modal/workspace/collaboration browser gates plus independent audit.
+
+Full refactor remains incomplete: Stage3 dock/lens/scene presentation, Stage4
+creator/scientific/draft controllers and remaining socket/bootstrap ownership,
+Stage5 scene assembly/resource review, Stage6 workspace/event/conflict/import/
+middleware/WebSocket/lifecycle, Stage7 compatibility/consumer migration/docs and
+full integrated/scientific/native acceptance. Source splitting is not completion.
