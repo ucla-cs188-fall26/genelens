@@ -1,0 +1,52 @@
+BioLens v4 UI intuitiveness addendum, revision 06
+Date: 2026-10-19
+Scope: resolved annotation default visibility across 2D and 3D.
+Status: source-confirmed mismatch; policy decision, repair and browser checks pending.
+
+The original v4 specification is unchanged. All original acceptance thresholds,
+including scientific, performance, accessibility and real human usability gates,
+remain required. No runtime result or implementation is claimed by this file.
+
+UI09: resolved annotations have different unlabelled default visibility
+SequenceTracks.jsx284-334 renders Your annotations after filtering only !a.hidden
+and viewport overlap. Its rendered rect/text uses a.color and a.label, without
+a resolved-state label or styling. No resolved-visibility control appears in
+SequenceTracks or its App.jsx2335-2337 invocation. In contrast, SceneAnnotations
+line14 excludes status=resolved for pin/text/sketch, and GenomeScene.jsx180,
+619-620 and679 exclude it for sequence/gene and chromosome/reference highlights.
+The same nonhidden resolved interval can therefore remain a normal-looking 2D
+annotation while disappearing from the 3D representation of that locus.
+AnnotationManager169 does show status and offers Reopen at174; that management
+surface is intentionally distinct from default spatial/track visibility.
+
+This establishes a default presentation mismatch, not a rule that every resolved
+annotation must always be hidden. The 2D row has no explicit indication that its
+different behavior is an intentional resolved-annotation inspection policy.
+Use a nonempty interval fixture to avoid conflating this with pin/boundary
+projection behavior. Existing e2e/annotation-lifecycle.spec.js checks persisted
+Hide/Show/Resolve/Reopen status, not this rendering parity.
+
+Proposed clarifying contract
+UI09-R1: choose and document a shared default policy for resolved annotations
+across 2D/3D and both layouts. Either omit resolved annotations by default, or
+make their resolved state explicit wherever shown. An intentional surface
+override must be visible and understandable rather than an incidental filter
+difference. This addendum leaves the policy choice open for root review.
+UI09-R2: hidden remains distinct from resolved; resolving must not mutate hidden,
+delete the note, discard local drafts or remove the ability to inspect/reopen it
+through the manager. Default representation and management availability need
+not use the same filters.
+UI09-R3: reopen restores the selected policy's live representation consistently,
+without creating duplicate annotations or annotation-history operations.
+
+Verification required after root permits execution
+Both layouts: show the same nonhidden interval in 2D and 3D, Resolve it and
+verify the chosen documented visibility/status behavior, then Reopen it. Repeat
+Hide/Show separately and inspect the manager. Include project and reference
+intervals at the same visible locus. Assert unchanged id/anchor/text, exactly
+the deliberate status operations, and no draft loss. All browser checks pending.
+
+Next review slice
+Trace actual prepared methylation probe records before treating the 2D keyboard
+versus pointer description difference as a user-facing semantic defect. No new
+probe defect is declared by this addendum.

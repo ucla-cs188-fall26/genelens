@@ -1,0 +1,56 @@
+BioLens v4 UI intuitiveness addendum, revision 07
+Date: 2026-10-19
+Scope: unsaved numeric annotation interval endpoints during accepted updates.
+Status: independently source-confirmed local input replacement; native-browser
+reproduction and implementation pending.
+
+Original v4 requirements and every original scientific, performance,
+accessibility and real human usability gate remain intact. This addendum does
+not weaken or satisfy those gates. No production or runtime change is claimed.
+
+UI10: incoming endpoints replace an unsaved numeric interval draft
+src/AnnotationIntervalFields.jsx5 initializes local start/end from the saved
+annotation, and11-12 store typed numeric input only in component state. Its
+effect at6 unconditionally sets both fields from annotation.start/end and
+clears message whenever annotation.id/start/end changes. There is no dirty
+flag, authoring baseline, conflict review or alternate retained endpoint draft.
+Thus editing First base or Last base without submitting, then receiving an
+accepted same-id endpoint update, replaces the locally typed values with the
+accepted endpoints. This replacement follows directly from the effect/state
+assignments. Native browser focus, caret and timing have not been reproduced.
+No server rejection, saved annotation loss or committed DNA loss is claimed.
+
+Reachable accepted changes include collaborator updateAnnotation/reanchor
+(shared/model.js updateAnnotation anchor branch) and project endpoint remapping
+after DNA edits (shared/coordinate-model.js mapAnnotation). Manager mounts the
+numeric fields for live interval highlights/text at WorkspaceTools.jsx172.
+Existing numeric tests validate coordinate bounds/model changes; handle mounted
+tests stub AnnotationIntervalFields. These do not verify dirty field behavior.
+
+Proposed clarifying contract
+UI10-R1: clean numeric fields follow accepted endpoints. Dirty same-annotation
+fields retain the user's typed endpoint pair when the accepted baseline changes,
+and visibly distinguish that draft from current saved endpoints.
+UI10-R2: an outdated endpoint draft requires explicit review/revalidation against
+the current coordinate domain, bounds and revision before application. Preserve
+the current accepted interval and local proposal until deliberate apply/discard;
+never silently overwrite an intervening anchor or submit an automatic mutation.
+UI10-R3: explicit discard adopts current saved endpoints without a document
+operation. Annotation/workspace/account switches never transplant a dirty pair
+onto another owner. Deletion/read-only inspection must not implicitly apply it.
+Persistence across unmount/reload is a separate design choice; this finding does
+not establish or impose a new cross-session persistence implementation.
+
+Required verification after root permits execution
+Mounted and native both-layout checks: edit one numeric field without save,
+accept a same-id remote endpoint change, verify both proposed and current values
+are available and no mutation occurred. Repeat with project edit-induced remap,
+clean fields, dirty values that become invalid, save failure, explicit discard,
+read-only transition and different annotation/workspace identity. Verify reviewed
+application validates current identity/bounds and produces one deliberate update.
+No runtime tests were run for this review.
+
+Next review slice
+Tracks-button acceptance: distinguish optional 2D tracks from native editor dock
+visibility. Preserve the user's request for an explicit tracks button without
+making tracks a permanently displayed bottom panel. No production change here.

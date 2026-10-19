@@ -1,0 +1,106 @@
+Numeric annotation endpoint draft repair design — SOURCE ONLY
+2026-10-19. No production edits, runtime jobs, or approval to change frozen source.
+
+Canonical reuse
+Use src/use-workspace-field.js useWorkspaceField + useToolDraftStatus and its
+existing shared/workspace-field-store.js persistence/error/eviction behavior.
+Do NOT serialize numeric endpoints into the annotation TEXT draft record or
+introduce a second localStorage journal implementation. Match the established
+annotation editor baseline/conflict/read-only/late-ack semantics, not its text
+schema. Keep shared/annotation-interval-edit.js the authoritative bounds and
+payload constructor; do not duplicate its coordinate or projection rules.
+
+Ownership/integration
+AnnotationManager already receives userId/workspaceId after fc2441c; pass them
+to AnnotationIntervalFields and key its mounted owner by [userId,workspaceId,
+annotation.id]. Hook owner JSON.stringify([userId,workspaceId]); panel
+'annotation-endpoints:'+annotation.id; field 'input'. Never use a label or
+endpoints as key: either would discard the exact prepared draft being protected.
+No separate App integration needed. Do not migrate an unowned legacy numeric
+draft automatically; there currently is no durable endpoint draft format.
+
+Record
+Use a versioned numeric-draft envelope within the existing field store:
+{version:1,first:string,last:string,baseline:{domain,assembly,contig,start,end,
+sequenceRevision},dirty:true}. Preserve strings exactly, including empty and
+temporarily invalid values. Runtime validate envelope before using it; malformed
+stored value must remain recoverable/reviewable rather than become an endpoint
+request. The existing store validates only typeof object, not this record schema.
+Unknown record must not silently be overwritten on mount.
+Project baseline uses current sequenceRevision(state).id as well as annotation
+anchor identity/endpoints: a same-length sequence edit may change intended locus
+semantics even if numeric endpoints remain equal. Reference baseline uses its
+immutable assembly/contig/domain/endpoints; changing displayed working sequence
+alone must not pretend the reference interval moved.
+Initial null record means no prepared draft. Derive clean display from current
+annotation synchronously, not an effect that overwrites draft values. Only typing,
+explicit review/discard, and matching live acknowledgement may update the record.
+
+Conflict rules
+Dirty record with a different current baseline shows both saved and proposed
+endpoints and disables ordinary Save. Explicit Apply reviewed endpoint draft
+captures/revalidates current domain/bounds and submits the unchanged proposed
+numbers against the current authoring baseline. Explicit Discard adopts saved
+endpoints without a document operation. No automatic coordinate transformation,
+repartition, endpoint coercion, or original sequence/anchor mutation on conflict.
+Unchanged clean field focus/blur must never write an event. Keep existing explicit
+Save interval endpoints UX; do not add a numeric autosave timer accidentally.
+
+Submission/late safety
+Use a synchronous pending ref plus mounted/latest-owner refs, not React saving
+alone, to block duplicate submit. Snapshot owner, id, proposed strings, baseline
+and callbacks. Success clears/reconciles only that same submitted record and
+only if the actual live accepted endpoints match; a newer draft survives. A
+response for A cannot clear B or show errors/status in B. Failure retains exact
+draft strings and shows retry. Read-only is checked at callback execution, not
+only JSX disabled. Historical inspection must not acknowledge/clear a live draft
+merely because historical endpoints happen to match it. During replay retain
+the live record read-only; never overwrite its baseline from historical props.
+Root should decide whether to add explicit readOnlyReason/live boolean to avoid
+conflating viewer permissions and replay when reconciling accepted live state.
+Current generic readOnly alone does not identify authoritative live ACK context.
+
+Dependencies/test consumers
+- src/AnnotationIntervalFields.jsx: implementation and optional helper import.
+- src/WorkspaceTools.jsx: pass owner + live/replay provenance as required, preserving
+  existing accessible First/Last/Save labels and manager lifecycle API.
+- Root App integration only if new live-snapshot flag is needed beyond readOnly;
+  coordinate with Stage1 refactor owner before changing App.
+- tests/annotation-interval-edit.test.js: pure coordinate rules remain unchanged.
+- tests/annotation-interval-handles-mounted.test.js: stubs interval fields; it
+  does not prove numeric form behavior. Preserve handle coverage.
+- tests/annotation-manager-permission.test.js: add owner/live prop assertions on
+  the nested interval editor; its stub alone does not prove child guards.
+- Add focused real-hook mounted form tests using the existing source-transform/
+  React-fiber capture pattern, actual scoped field store and fake storage. Cover
+  clean remote sync, unsaved local+remote conflict, current review/discard, invalid
+  strings, failed save/retry, duplicate submission, remote own-ACK vs unrelated
+  update, newer draft, owner switch, unmount, stale read-only callback, recovery
+  remount, blocked storage, malformed envelope and replay matching draft.
+- Extend/add browser source with exactly two layout cases for actual numeric DOM
+  preservation on remote reanchor; retain all original coordinate/bounds checks.
+  Browser execution and build require a separately released runtime checkpoint.
+
+Root scope decision received
+Explicit isLive provenance is approved, distinct from readOnly permissions.
+Unknown envelope is shown as read-only raw JSON suitable for manual copying,
+with deliberate discard; never overwritten merely by mounting the component.
+Implementation owner: independent bug reviewer, AnnotationIntervalFields and
+new pure numeric helper/tests only. Refactor owner handles manager split and
+prop integration, coordinated separately. Production edits are on hold until
+root confirms the frozen capture has actually LAUNCHED, not merely prepared.
+No implementation code or tests have been authored/executed for this design.
+
+Planned state transitions
+null record: clean field values derive from current annotation each render.
+valid dirty record + identical baseline: ordinary explicit Save enabled if valid.
+valid dirty record + different baseline: retain strings, show review/discard.
+unknown record: read-only raw recovery; all normal mutation controls disabled
+until deliberate discard (while editable/live) removes only that scoped value.
+readOnly OR !isLive: no field mutation, discard, review, save or ACK clearing.
+submit: snapshot envelope/owner/proposed endpoint pair; synchronous pending ref.
+success: remember accepted pair, but clear only when current LIVE annotation
+matches it and scoped record still denotes that exact submission. A newer or
+foreign draft is never cleared by a successful old request. Failed request
+keeps record and retry status; late callbacks cannot affect another owner.
+incoming unrelated live coordinate change: conflict, not an implicit rebase.

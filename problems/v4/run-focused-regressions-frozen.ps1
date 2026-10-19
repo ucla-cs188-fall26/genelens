@@ -8,6 +8,9 @@ param(
  [switch]$Prepared
 )
 $ErrorActionPreference='Stop'
+# Script-local only: CIM cmdlet progress tries to query a console buffer even
+# under redirected pipes, which can throw after a successful browser process.
+$ProgressPreference='SilentlyContinue'
 if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
 if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
 if($CaptureName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$' -or $CaptureName.Contains('..')){throw 'CaptureName must be a new single directory name.'}

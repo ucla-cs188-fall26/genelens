@@ -282,7 +282,7 @@ function SequenceTracks({
           Your annotations
         </text>
         {state.annotations
-          .filter(a => !a.hidden)
+          .filter(a => !a.hidden && a.status !== 'resolved')
           .flatMap(a => annotationFragments(a,state).map((fragment,index) => ({...a,...fragment,fragmentIndex:index,annotationStart:a.start,annotationEnd:a.end})))
           .filter(
             (a) => a.end + state.start > min && a.start + state.start < max,

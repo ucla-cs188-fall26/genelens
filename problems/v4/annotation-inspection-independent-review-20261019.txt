@@ -1,0 +1,80 @@
+Independent annotation identity/coordinate review — 2026-10-19
+
+SOURCE ONLY. No production changes or runtime jobs. Reviewed revision02/03 and
+revision06, current App inspector/manager focus, AnnotationIntervalFields and
+shared/annotation-interval-edit. Coordinated with Sol UI keeper: the new endpoint
+draft finding below is not duplicated by its revisions02-06.
+
+Existing confirmed requirements still pending (not new duplicate bugs):
+- Revision02 stable-id continuity: App manager focus still snapshots {...a}
+  into selected; inspector still renders selected directly rather than resolving
+  its current annotation identity. Accepted rename/reanchor/removal can detach it.
+- Revision02 reference identity: inspector still displays state.genome/chrom,
+  and default UCSC/open sequence actions use that displayed locus rather than
+  inspected reference anchor assembly/contig. Cross-contig inspection is reachable.
+- Revision03 boundaries: inspector still formats selected.start+1/end and passes
+  equal pin endpoints to loadRegion. This is not a meaningful nonempty interval.
+
+Minimal coherent repair boundary for those findings:
+Create a pure annotation inspection resolver taking workspace, actual visible
+document snapshot, stable annotation id, and explicit live/deleted status. Derive
+current name/anchor/state from that source, not a mutation of detached selected.
+Retain ordinary feature inspection as a separate selection type. Resolve against
+historical snapshot during replay, not work.state's live annotation. Missing id
+must retire actions or show explicit deleted status, never a stale live target.
+Coordinate/domain projection should return distinct project interval, reference
+interval and boundary representations plus a validated navigation capability.
+Unknown/custom reference mappings must not invent UCSC destinations. Boundary
+context navigation is separate from the exact saved target. Navigation cannot
+rewrite the working construct or annotation just to make the inspector work.
+
+NEW HIGH: unsaved interval endpoint edits are erased by accepted remote changes.
+src/AnnotationIntervalFields.jsx lines5-6 initializes local start/end, then an
+effect unconditionally sets both from annotation.start/end and clears message
+whenever id/start/end changes. There is no dirty flag or authoring baseline.
+
+Concrete control-flow reproduction:
+1. Open manager interval endpoints, saved [20,30), displayed first21/last30.
+2. Type a new First base value (e.g.22) but do not press Save interval endpoints.
+3. Collaborator accepts reanchor to [40,50), or another accepted sequence edit
+   maps the annotation to changed endpoints while the row remains mounted.
+4. Effect replaces local first22 with41 and last30 with50 and clears any status.
+   The user's prepared numeric edit is lost without review or recovery.
+An own pending save plus a newer local edit cannot be typed through disabled
+fields; that does not protect the ordinary unsaved-local/remote-update path.
+This is adjacent to but distinct from the fixed uncontrolled rename bug.
+
+Additional asynchronous safety gap in that same small component:
+save closure awaits onSave then always sets message and finally saving=false,
+without mount/owner/request identity checks. A reused component with a different
+annotation id can receive an old operation's status or late error callback.
+The production manager keys rows by annotation id, so cross-id reuse is not
+claimed as a demonstrated reachable production bug there. Workspace changes
+and modal lifetime need explicit keyed ownership or latest-owner guards rather
+than relying on React ignoring unmounted state. Exact current integration
+verification is needed before broadening this claim.
+
+Proposed small repair (NOT implemented/authorized by this report):
+- Track baseline endpoint pair and dirty local numeric strings. Adopt remote
+  endpoints only while clean; retain dirty strings on remote change and require
+  explicit review/apply or discard to saved endpoints, showing both versions.
+- Do not silently transform intended numeric coordinates through sequence edits;
+  require re-review of coordinate domain/revision and current bounds.
+- Reuse existing scoped tool-field persistence if durable endpoint preparation
+  is required; do not introduce a parallel annotation text journal for numbers.
+- Snapshot owner/id/request at submit; disable duplicate submits synchronously,
+  protect late status/error after owner change/unmount and current read-only.
+- Preserve valid bounds, reference assembly/contig and nonempty interval rules
+  from shared/annotation-interval-edit.js. Do not weaken revision conflicts.
+
+Required tests after assigned implementation:
+Pure mounted cases for clean remote sync, dirty remote conflict preservation,
+explicit discard/apply, invalid numeric strings, save failure/retry, read-only
+transition, stale callbacks and owner changes; both-layout real DOM remote
+reanchor plus unsaved numeric edit case. Assert exact id/anchor, document event
+counts and no mutation on mere field focus, inspection or conflict discovery.
+
+Priorities: wrong-reference outgoing navigation and stale live inspector actions
+first (existing02); unsaved numeric edit loss next (new finding); boundary display
+and valid context actions together (existing03). Source review is not browser
+proof and does not complete these requirements or original v4 acceptance gates.

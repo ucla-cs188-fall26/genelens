@@ -1,0 +1,68 @@
+Independent collaboration queue/persistence review — 2026-10-19
+
+Source-only follow-up to workspace-census-fb65e12-diagnosis.txt. No runtime,
+browser, network, instrumentation, production edit, or rerun performed.
+
+Confirmed mechanics, NOT attribution of the observed 26-second delay:
+1. App.action registers all view and document actions on one queue.current.
+   A later edit cannot dispatch until an earlier view response resolves. This
+   preserves existing total-order replay and gesture ordering. Removing view
+   persistence or skipping the queue is not a semantics-preserving fix.
+2. server/index.js /events awaits save before response, including idempotent
+   retries. server/workspace-persistence.js uses a SINGLE writing/drain queue
+   for auth and every workspace. Its captured batch snapshots every selected
+   scope synchronously, then awaits each atomic file write sequentially.
+3. Each atomic write awaits open, writeFile, sync, close, rename. A save can wait
+   behind earlier unrelated-workspace/auth writes; captured requests resolve
+   only after ALL files in their batch finish. Thus cross-workspace head-of-line
+   blocking is possible even when this workspace's own file is small.
+4. indexWorkspaceHistory may structuredClone a full state at revision multiples
+   of 50 before stringify. These synchronous steps can also block server work.
+   The failed view's reported revision 6 does not establish that this snapshot
+   path ran for its own workspace. Unrelated scopes must not be assumed absent.
+
+The retained browser trace alone cannot distinguish queue admission, another
+workspace, stringify, storage operation, event-loop starvation, transport, or
+browser response delivery. fsync is NOT proven to be the bottleneck. No claim
+that changing global persistence would fix the original failure is justified.
+
+Bounded diagnostic proposal (requires root approval before source changes/run):
+- Reuse the ORIGINAL workspace collaboration test, workflow, 20-second success
+  assertion, operation IDs, payloads, full ordering, and durable acknowledgement.
+  Do not retry the test or increase any original deadline for acceptance.
+- Explicit opt-in diagnostic sink, disabled by default. Aggregate only operation
+  ID/type/revision and monotonic phase timestamps/durations; no sequence, tokens,
+  labels, patient identifiers, or broad request payload logging. A root-created
+  isolated fixture permits exact operation-ID correlation.
+- Client phases: capture/enqueue, prior queue released, dispatch, fetch response
+  available, JSON decoded, workspace accepted, saved-notice set. Existing edit
+  diagnostics partly cover this; add view correlation rather than use wall-clock
+  subtraction across uncalibrated browser/controller/server clocks.
+- Server phases: handler entry, validation complete, save enqueued, batch start,
+  synchronous capture/index/stringify begin/end per scope, open/write/sync/close/
+  rename begin/end per file, batch resolved, response JSON issued. Include batch
+  and parent generation IDs and count/byte size, not serialized content. Save
+  callers outside /events need batch IDs so unrelated-scope wait is visible.
+- Measure server event-loop-delay histogram only over this bounded diagnostic,
+  not as a substitute for individual operation timings. A long awaited sync
+  wall interval alone remains compatible with process descheduling.
+- Hard whole-run supervisor and output byte caps must be declared prospectively;
+  truncated/dropped/missing phase pairs invalidate attribution, not become zero.
+  Require exactly-once event identity and immutable retained original failure.
+- Diagnose from within-clock durations and ID-linked ordering. If response wait
+  is long but server phases are short, investigate transport/client scheduling
+  separately; do not charge missing time to persistence.
+- Pure fake-IO fixture may demonstrate unrelated-scope blocking and validate
+  phase nesting, but cannot certify native disk performance or satisfy the
+  original collaboration acceptance test.
+
+Possible optimization AFTER evidence, not authorized implementation:
+Per-scope write lanes could reduce unrelated-workspace blocking, but must preserve
+same-workspace generation order, fixed temporary-file exclusivity, auth semantics,
+retryScopes durability, and resolution only after each caller's required scopes
+are durable. A parallel write Promise.all without these invariants is unsafe.
+Do not roll back in-memory events naively after a failed write: later requests
+may already reference those revisions. Keep stable retry IDs and original data.
+
+This review establishes a plausible global-queue risk and actionable diagnostic
+boundaries, not a newly reproduced performance bug or a completed fix.

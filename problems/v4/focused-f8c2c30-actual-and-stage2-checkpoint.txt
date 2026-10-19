@@ -1,0 +1,47 @@
+Actual original focused capture and successor source checkpoint, 2026-10-19
+
+Frozen runtime f8c2c3022365b097a4739b089e7692cdf4aabc77, index-ClRuUBLX.js,
+GenomeScene-BRnWurHD.js/import-worker-CXdI3Ih_.js. Snapshot plan SHA
+2fdb1e89ead08a2454976ffcf6f2c0451b017c8f86b96e3d9765c4acd2d9d914.
+Actual Prepared session87238: browser TERMINAL0, outer launcher TERMINAL1.
+16 original single attempts PASS, no skipped/retried/flaky/report errors.
+Report start2026-10-19T07:44:53.174Z, duration84308.134ms. This is selected
+functional coverage, not a full census, new refactor browser proof or performance
+and scientific certification. The historical full Node classifier timeout and
+workspace collaboration latency failure remain independently open.
+
+Read-only audit-focused-f8c2c30.py actual TERMINAL0,1.0772002s. Exact selected
+identity/attempt audit PASS; full CRC of all16ZIPs PASS,1051entries,35579265
+expanded bytes. Script prints each trace rawSHA and bytes; all evidence remains
+under D:/BioLens-Verification-Archive/captures/focused-ClRuUBLX-f8c2c30-v1.
+Report rawSHA843016d27b238c182aa2eb4700114d455c04d501af770ee40e7934ad68260ee5.
+
+Cleanup is NOT certified by the launcher. Retained cleanup-error.json shows
+Get-NetTCPConnection line241 failed in PowerShell progress rendering attempting
+GetConsoleScreenBufferInfo on a closed pipe, after the identity-checked stop
+loop. Root separately queried3114: no listener. Original ownership observations
+were not written because the listener check threw. This cannot establish absence
+of every orphan; no broad kill/retry performed. Environment restoration emitted.
+Preparation81607 similarly TERMINAL1 after writing verified plan (earlier doc).
+Prospective launcher fix disables script-local ProgressPreference; this does not
+retroactively turn either original outer result green or authorize a retry.
+
+Stage2 mechanical refactor44d7069 independently source-reviewed: all5 bodies
+unchanged; actual5tool named modules, compatibility facade, canonical formatter,
+unchanged worker module/URL,4source-transform consumers migrated. Root ran
+node --test tests/workspace-tools-boundaries.test.js
+ tests/annotation-manager-permission.test.js tests/annotation-note-draft-mounted.test.js
+ tests/exact-tools-keyboard-ownership.test.js tests/import-preview-baseline-mounted.test.js
+ tests/sequence-tracks-annotation-visibility.test.js
+Actual TERMINAL0,31PASS/0fail/skip/cancel,duration3406.5609ms. This includes
+mounted actual component bodies and SSR markup, not native browser focus proof.
+Build/full Node/current-refactor browser validation remains pending.
+
+SequenceTracks resolved visibility repair (separate from mechanical extraction):
+omit status=resolved in presentation, matching existing3D paths; legacy missing
+status remains visible. Hidden independent, manager/Reopen/export untouched.
+3new tests passed: real SSR open/legacy/hidden/resolved+provider evidence,
+reference contig isolation/Reopen/Hide, BED retention/no state mutation.
+Both-layout real3D/2D lifecycle proof remains pending. Revisions06/07 are source
+requirements/evidence, not claims all UI bugs fixed. Numeric endpoint draft
+repair and later refactor stages remain in progress and unverified.
