@@ -177,21 +177,35 @@ app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
 export function installWorkspaceConflictRoutes(app,{authorize,workspace,save,data,broadcast}){
 app.post("/api/workspaces/:id/conflicts/:conflictId/resolve", authorize, async (req, res) => {
   const w = workspace(req), conflict = w.conflicts?.find(c => c.id === req.params.conflictId);
-  if (!conflict || conflict.status !== "open") throw new Error("Conflict is unavailable or already resolved.");
-  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Project changed. Review the conflict again.", workspace: data(w) });
+  if (!conflict) throw new Error("Conflict is unavailable or already resolved.");
   if (!["keep-current", "apply-reviewed"].includes(req.body.resolution)) throw new Error("Choose an explicit conflict resolution.");
-  if (req.body.resolution === "apply-reviewed") {
-    const p = req.body.payload;
-    if (!p || !Number.isInteger(p.start) || !Number.isInteger(p.end)) throw new Error("Specify the reviewed current interval.");
-    const event = { id: crypto.randomUUID(), type: "edit", payload: { start: p.start, end: p.end, sequence: dna(p.sequence, true), conflictId: conflict.id },
-      userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
-    event.inverse = inverseAction(w.state, event); w.state = applyAction(w.state, event); w.events.push(event); w.revision++;
-    broadcast(w.id, { type: "event", event, revision: w.revision });
+  const reviewed=req.body.resolution==='apply-reviewed'?req.body.payload:null;
+  if(reviewed&&(!Number.isInteger(reviewed.start)||!Number.isInteger(reviewed.end)))throw new Error('Specify the reviewed current interval.');
+  if(req.body.resolution==='apply-reviewed'&&!reviewed)throw new Error('Specify the reviewed current interval.');
+  const reviewedSequence=reviewed?dna(reviewed.sequence,true):null;
+  if(conflict.status!=='open'){
+    const receipt=conflict.resolutionReceipt,resolution=w.events.find(event=>event.id===receipt?.resolutionEventId),edit=receipt?.editEventId?w.events.find(event=>event.id===receipt.editEventId):null;
+    const matches=conflict.status==='resolved'&&receipt?.schema===1&&Number.isSafeInteger(receipt.requestRevision)&&receipt.actor===req.auth.userId&&receipt.resolution===req.body.resolution&&receipt.requestRevision===req.body.revision&&conflict.resolvedBy===receipt.actor&&conflict.resolution===receipt.resolution&&resolution?.type==='conflictResolution'&&resolution.userId===receipt.actor&&resolution.payload?.id===conflict.id&&resolution.payload?.resolution===receipt.resolution&&resolution.payload?.parentRevision===conflict.parentRevision&&resolution.revision===receipt.requestRevision+(reviewed?2:1)&&
+      (reviewed?edit?.type==='edit'&&edit.userId===receipt.actor&&edit.revision===receipt.requestRevision+1&&edit.payload?.conflictId===conflict.id&&edit.payload?.start===reviewed.start&&edit.payload?.end===reviewed.end&&edit.payload?.sequence===reviewedSequence:receipt.editEventId===null);
+    if(!matches)throw new Error('Conflict is unavailable or already resolved with a different request.');
+    await save({workspaceIds:[w.id]});
+    for(const event of edit?[edit,resolution]:[resolution])broadcast(w.id,{type:'event',event,revision:event.revision});
+    return res.json({workspace:data(w)});
   }
-  conflict.status = "resolved"; conflict.resolution = req.body.resolution; conflict.resolvedBy = req.auth.userId; conflict.resolvedAt = Date.now();
-  const resolution = { id: crypto.randomUUID(), type: "conflictResolution", payload: { id: conflict.id, resolution: req.body.resolution, parentRevision: conflict.parentRevision }, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
-  w.state = applyAction(w.state, resolution); w.events.push(resolution); w.revision++;
-  broadcast(w.id, { type: "event", event: resolution, revision: w.revision });
-  await save({ workspaceIds: [w.id] }); res.json({ workspace: data(w) });
+  if (req.body.revision !== w.revision) return res.status(409).json({ error: "Project changed. Review the conflict again.", workspace: data(w) });
+  let nextState=structuredClone(w.state);const events=[];
+  if (req.body.resolution === "apply-reviewed") {
+    const p = reviewed;
+    const event = { id: crypto.randomUUID(), type: "edit", payload: { start: p.start, end: p.end, sequence: reviewedSequence, conflictId: conflict.id },
+      userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + 1 };
+    event.inverse = inverseAction(nextState, event);nextState=applyAction(nextState,event);events.push(event);
+  }
+  const resolution = { id: crypto.randomUUID(), type: "conflictResolution", payload: { id: conflict.id, resolution: req.body.resolution, parentRevision: conflict.parentRevision }, userId: req.auth.userId, userName: req.auth.user.name, time: Date.now(), revision: w.revision + events.length + 1 };
+  nextState=applyAction(nextState,resolution);events.push(resolution);
+  const resolved={...conflict,status:'resolved',resolution:req.body.resolution,resolvedBy:req.auth.userId,resolvedAt:resolution.time,resolutionReceipt:{schema:1,actor:req.auth.userId,requestRevision:req.body.revision,resolution:req.body.resolution,editEventId:events.length===2?events[0].id:null,resolutionEventId:resolution.id}};
+  w.state=nextState;w.events=[...w.events,...events];w.conflicts=w.conflicts.map(item=>item===conflict?resolved:item);w.revision=resolution.revision;w.updatedAt=resolution.time;
+  await save({ workspaceIds: [w.id] });
+  for(const event of events)broadcast(w.id,{type:'event',event,revision:event.revision});
+  res.json({ workspace: data(w) });
 });
 }

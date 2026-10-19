@@ -1,0 +1,25 @@
+Conflict resolution durability diagnosis/design — 2026-10-19
+
+SOURCE ONLY, no tests/runtime/build/browser/network or production edits. Pending root design approval. Target server/workspace-mutation-routes.js installWorkspaceConflictRoutes; coordinate server document installer extraction separately.
+
+Verified control flow:
+- Route lines179-180 requires open conflict before any retry handling.
+- apply-reviewed changes live w.state/events/revision and broadcasts edit at188-189.
+- Conflict status/resolver/time change live at191, resolution event appended/applied at192-193 and broadcast194.
+- Only then save195 awaited. Generic middleware returns error status400 unless error.status set; no success ACK.
+- Same request then sees resolved status and throws before save. No event-ID retry equivalent despite existing /events existing-ID branch explicitly awaiting persistence before acknowledging.
+
+Actual persistence implications, bounded claims:
+workspace-persistence atomicWrite writes temporary, file sync, closes, rename. Write/sync/rename failure keeps previous committed shard when rename not completed; live database mutations remain (no rollback). Failed generic scopes enter retryScopes. A later generic save can capture latest live workspace and commit previously failed conflict resolution even if requested for another scope; it does not automatically retry without a later save. Restart before successful later persistence reloads old open conflict/old DNA from shard/baseline, despite peers already seeing resolution events. Successful later save may make it durable; do not assert loss inevitable or fsync root cause. No directory-fsync/power-loss guarantee.
+
+Potential recovery consequence: clients receive pre-durable broadcasts and accept resolution events. accept invokes recoveryJournal.acknowledgeResolutions based on workspace.conflicts resolved flags; ordinary event next workspace spreads prior open conflict metadata, so broadcast alone does not necessarily clear conflict journal immediately. Later live GET/sync includes resolved flags and can clear it before disk durability. This is a real publication-policy risk, but do not claim every broadcast immediately deletes journal.
+
+Proposed minimal behavior repair:
+1. Prepare both edit/resolution state transitions and inverse/event payloads on detached local values synchronously, validating all before mutating live workspace. Publish once only after stage validation, no await between validation and local publish. Avoid half-applied live edit on malformed resolution metadata.
+2. Await same canonical save writer before broadcasting either event/returning success. Original event IDs/revisions retained.
+3. Exact authorized retry of already-resolved intent must re-await save and reuse stored original events, not apply reviewed edit again. Match original resolver, resolution choice, original requested revision and normalized reviewed start/end/sequence against existing event proof (or explicit metadata persisted on same conflict). Reject different intent/actor/payload. Subsequent workspace revisions do not prevent retry acknowledgment of its original resolution, but save current head durably first.
+4. No rollback of live changes after failed write: concurrent later events may depend on them. Reuse retryScopes/queue; no independent persistence store or changed auth/authorization.
+
+Limit explicitly OPEN: generic GET/socket sync exposes live state before persistence, as existing /events routes do. Moving this route's broadcasts after save plus exact retry repair prevents its direct premature event publication and dead-end retry, but is NOT universal staged transactional workspace publication. Achieving that would require broader canonical persistence/mutation barrier design, not a hidden local rollback/map.
+
+Required regressions after approval (authored only while census runs): held save has no broadcast/HTTP success; injected save failure publishes none, original memory events retained, same exact retry then save succeeds without duplicate edit/events/IDs; mismatched actor/resolution/payload/revision rejected; stage validation failure leaves original workspace unchanged; true filesystem write/sync/rename failure/restart old committed snapshot, later same writer retry durable new snapshot; unrelated later generic save respects existing retryScopes; actor access still authorize/workspace. No threshold relaxation or new execution until root lane release.
