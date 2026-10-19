@@ -28,6 +28,21 @@ for(const layout of ['studio','immersive'])test(`${layout}: personalized tutoria
   await expect(guide).toContainText('Sequence dock: open');
   await guide.getByRole('button',{name:'Apply setup and start guide',exact:true}).click();
   await expect(guide).toContainText('Resolve the editing target');
+  await page.getByText('File',{exact:true}).click();
+  await page.getByRole('button',{name:'Import sequence, tracks or project',exact:true}).click();
+  const importDialog=page.getByRole('dialog',{name:'Import into BioLens',exact:true});
+  await expect(importDialog).toBeVisible();
+  await expect(page.locator('.tutorial-window')).toHaveAttribute('inert','');
+  await expect(page.locator('.tutorial-window')).toHaveAttribute('aria-hidden','true');
+  const overlap=await page.evaluate(()=>{
+    const guide=document.querySelector('.tutorial-window').getBoundingClientRect(),modal=document.querySelector('.modal-backdrop').getBoundingClientRect();
+    const x=(Math.max(guide.left,modal.left)+Math.min(guide.right,modal.right))/2,y=(Math.max(guide.top,modal.top)+Math.min(guide.bottom,modal.bottom))/2;
+    return !!document.elementFromPoint(x,y)?.closest('.modal-backdrop');
+  });expect(overlap).toBe(true);
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(()=>!!document.activeElement?.closest('.tutorial-window'))).toBe(false);
+  await importDialog.getByRole('button',{name:'Close dialog',exact:true}).click();
+  await expect(guide).toBeVisible();await expect(guide).toContainText('Resolve the editing target');
   await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
   await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Minimize tutorial',exact:true}).click();

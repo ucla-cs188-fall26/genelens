@@ -26,19 +26,32 @@ export function ScaleControl({track,onScale,readOnly=false}){
     <small>Zero remains the baseline. Values beyond the locked range are clipped visually, not changed.</small>
   </fieldset>;
 }
-function SharedScaleControl({group,onSharedScale}){
+export function SharedScaleControl({group,onSharedScale}){
   const [selected,setSelected]=useState([]),[minimum,setMinimum]=useState('-1'),[maximum,setMaximum]=useState('1'),[error,setError]=useState('');
+  const [pending,setPending]=useState(false);
+  const inFlight=useRef(false),mounted=useRef(true),authority=useRef(null);
+  useLayoutEffect(()=>{authority.current=onSharedScale;},[onSharedScale]);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const chosen=group.tracks.filter(track=>selected.includes(track.id));
   const locks=JSON.stringify(chosen.map(track=>track.scaleLock??null));
   useEffect(()=>{if(chosen.length&&chosen.every(track=>JSON.stringify(track.scaleLock??null)===JSON.stringify(chosen[0].scaleLock??null))){setMinimum(chosen[0].scaleLock?.[0]??-1);setMaximum(chosen[0].scaleLock?.[1]??1);}},[locks]);
-  function apply(scale){try{validateSharedSignalScale(chosen,scale);setError('');Promise.resolve(onSharedScale(chosen,scale)).catch(error=>setError(error.message));}catch(error){setError(error.message);}}
+  async function apply(scale){
+    if(inFlight.current||typeof authority.current!=='function')return;
+    // Capture exactly the chosen input before an async save can update tracks.
+    const snapshot=chosen.map(track=>({...track})),scaleSnapshot=scale===null?null:[...scale];
+    try{validateSharedSignalScale(snapshot,scaleSnapshot);}catch(failure){setError(failure?.message||String(failure));return;}
+    inFlight.current=true;setPending(true);setError('');
+    try{await authority.current(snapshot,scaleSnapshot);}catch(failure){if(mounted.current)setError(failure?.message||String(failure));}
+    finally{inFlight.current=false;if(mounted.current)setPending(false);}
+  }
   return <fieldset><legend>Shared signal scale · {group.units}</legend>
     <p>Select comparable tracks explicitly. Matching units enable a shared axis, not a claim that assays or normalization are equivalent.</p>
-    {group.tracks.map(track=><label key={track.id}><input type="checkbox" checked={selected.includes(track.id)} onChange={event=>setSelected(previous=>event.target.checked?[...previous,track.id]:previous.filter(id=>id!==track.id))}/>{track.label||track.id}</label>)}
-    <label>Shared minimum <input type="number" value={minimum} onChange={event=>setMinimum(event.target.value)}/></label>
-    <label>Shared maximum <input type="number" value={maximum} onChange={event=>setMaximum(event.target.value)}/></label>
-    <button disabled={chosen.length<2||minimum===''||maximum===''} onClick={()=>apply([Number(minimum),Number(maximum)])}>Lock selected tracks together</button>
-    <button disabled={chosen.length<2} onClick={()=>apply(null)}>Reset selected tracks to automatic</button>
+    {group.tracks.map(track=><label key={track.id}><input disabled={pending} type="checkbox" checked={selected.includes(track.id)} onChange={event=>setSelected(previous=>event.target.checked?[...previous,track.id]:previous.filter(id=>id!==track.id))}/>{track.label||track.id}</label>)}
+    <label>Shared minimum <input disabled={pending} type="number" value={minimum} onChange={event=>setMinimum(event.target.value)}/></label>
+    <label>Shared maximum <input disabled={pending} type="number" value={maximum} onChange={event=>setMaximum(event.target.value)}/></label>
+    <button disabled={pending||chosen.length<2||minimum===''||maximum===''} onClick={()=>apply([Number(minimum),Number(maximum)])}>Lock selected tracks together</button>
+    <button disabled={pending||chosen.length<2} onClick={()=>apply(null)}>Reset selected tracks to automatic</button>
+    {pending&&<p role="status">Saving shared signal scales…</p>}
     {error&&<p role="alert">{error}</p>}
   </fieldset>;
 }

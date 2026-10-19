@@ -1,0 +1,22 @@
+Sol reviewer found two concrete gaps after the a210787 frozen browser launch.
+Root read the exact follow-up source/tests and ran 12 focused tests PASS
+(499.5186ms), plus tutorial browser syntax check. No full build/browser proof
+on these changes yet; the running immutable a210787 capture cannot prove them.
+
+The tutorial's old z-index80 exceeded modal backdrop50. It now uses40 and the
+App makes the still-mounted guide inert/aria-hidden during a modal, preserving
+its step/profile while preventing clicks or keyboard focus above the dialog.
+Both-layout browser cases now explicitly check actual import-dialog overlap,
+hit-testing and Tab isolation, then restoration of the same guide step.
+
+SharedScaleControl lacked individual scale controls' async duplicate guard.
+It now snapshots selected tracks/range, synchronously guards submissions,
+disables selection/range/actions pending, reports saving/error state and ignores
+late unmounted-owner results. Latest committed callback authority controls new
+requests. Existing workspace/history keys already supplied owner isolation.
+Mounted production-hook tests exercise duplicate/reset attempts, mutation of
+the caller's range, retained rejected drafts, retry and late-owner rejection;
+source assertions cover disabled DOM markup, not a browser actionability claim.
+
+No scientific values, source compatibility, scaling units or archive limits
+changed. The original large-archive Studio180s browser failure remains a failure.

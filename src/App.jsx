@@ -2954,7 +2954,7 @@ export default function App() {
         onAnnotate={() => { setDockOpen(true); setTimeout(() => document.querySelector('[aria-label="Name highlighted DNA annotation"]')?.focus(), 0); }}
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
-      {tutorialOpen&&user?.id&&work&&<aside className="tutorial-window" aria-label="Tutorial window">
+      {tutorialOpen&&user?.id&&work&&<aside className="tutorial-window" aria-label="Tutorial window" inert={modal?true:undefined} aria-hidden={modal?true:undefined}>
         <header><strong>BioLens guide</strong><button aria-expanded={!tutorialCollapsed} aria-controls="biolens-tutorial-content" onClick={()=>setTutorialCollapsed(value=>!value)}>{tutorialCollapsed?'Expand tutorial':'Minimize tutorial'}</button><button aria-label="Close tutorial window" onClick={()=>setTutorialOpen(false)}>×</button></header>
         <div id="biolens-tutorial-content" hidden={tutorialCollapsed}><AdaptiveTutorial key={user.id} userId={user.id} currentLayout={layout} onApply={applyTutorialSetup} onClose={()=>setTutorialOpen(false)}/></div>
       </aside>}
