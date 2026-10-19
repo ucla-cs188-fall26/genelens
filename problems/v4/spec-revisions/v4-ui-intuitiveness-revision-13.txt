@@ -1,0 +1,93 @@
+BioLens v4 UI intuitiveness addendum, revision 13
+Date: 2026-10-19
+Scope: truthful custom broad-view evidence and asynchronous session continuity.
+Status: source-established findings; corresponding repairs authored/reviewed,
+not independently runtime/native verified by this reviewer.
+
+All original v4/inherited requirements and scientific, performance, accessibility
+and real human usability gates remain intact. This addendum does not authorize
+new datasets, scientific inference or execution. No tests/build/browser/network
+or commits were performed for this review. Current immutable browser captures
+cannot certify later source fixes merely because they share a task or branch.
+
+Relationship to prior revisions
+Revision08 requires canonical opened-DNA identity and explicit Gene navigation;
+revision09 separates historical inspection from live navigation; revision10
+requires truthful selected-record provenance and ordinary non-navigating picks;
+revision12 protects newer intent from placement acknowledgments. Those remain
+applicable. The concrete broad-view evidence/cap/occlusion cases below are new
+derived acceptance, not replacement versions of those contracts.
+
+UI17: custom coordinate surfaces must agree at actual nonzero source origin.
+Source evidence: workspace-view-commands previously clamped using zero-based
+chromosome metadata; reference viewport metadata used synthetic 'sequence' and
+did not refresh custom length/contig changes. SceneInteraction chromosome pinch
+captured size/2 even when the working construct began at a nonzero origin.
+ChromosomeOverview ticks used zero..length while hover/picks used origin+local;
+an exact positive-end ordinary pick could produce an empty [end,end) record.
+The horizontal Ctrl callback also delegated historical framing to updateView,
+which rejects replay, rather than a historical local view.
+Required: actual custom contig/length/origin govern pan, zoom, pinch, ruler,
+popup and explicit framing. Atlas pinch local offsets acquire origin once;
+sequence/chromosome view coordinates are absolute. At the endpoint inspect the
+last valid base, not a fabricated empty feature. Empty constructs remain safe
+and never request reference DNA. Historical framing stays local to the exact
+committed history index, actor and workspace; stale historical callbacks lose.
+Keep ordinary inspection distinct from explicit Ctrl/framing navigation.
+
+UI18: observed custom gene evidence must remain truthful across display caps.
+Source evidence: custom broad views previously skipped provider gene loading
+without consuming available canonical local gene tracks. Initial repair review
+found label keys name+start collide across valid distinct tracks, and horizontal
+geometry showed only capped individual records despite full aggregate bins.
+The custom opened-locus marker also covered the whole rod: width22, height1.4,
+front depth .58, in front of named bands (~.505) and density (.56). Callable
+handlers alone did not establish that those records could be seen or picked.
+Required: use canonical imported/working projection and separate mapped pieces;
+never color replacement gaps or fabricate a second reverse mapper. Preserve
+track/source/fragment identities, absolute intervals and provenance on picks.
+Respect hidden tracks and diagnose unavailable/foreign/unmapped evidence.
+Compute full eligible evidence before individual geometry caps; show separate
+coverage-bin summaries in both broad surfaces so omitted named records do not
+silently disappear. Summaries are not individual gene intervals. Custom counts
+say gene/transcript source records, not deduplicated biological genes, ancestry
+or expression. Distinct sources require distinct label keys and stable color
+assignment keyed by source identity. Colors may repeat and are not unique source
+identifiers; picks must expose actual identity. A locus indicator must not
+occlude the evidence or its ordinary picking surface.
+
+UI19: stale connection callbacks must not impersonate current session status.
+Source evidence: useWorkspaceSocket previously accepted delayed revision-gap
+GETs via .then(accept) without post-response actor/workspace/connection checks;
+old open/close callbacks could publish status, and cleanup closed whichever
+socket occupied the shared ref instead of its captured connection.
+Required: current actor/workspace and captured connection own callbacks,
+deferred member updates, gap results/errors and reconnect. Verify response
+workspace identity. New connections begin offline until their own handshake;
+cleanup cannot close a newer socket. Preserve already accepted durable events
+and existing transport reconciliation rather than adding a competing owner.
+This extends revision12's intent principle to session callbacks, not a claim
+that every asynchronous completion in the application has now been repaired.
+
+Supplementary acceptance (all execution pending under root scheduling)
+Both layouts: nonzero-origin custom load/import; ordinary horizontal/atlas
+hover/pick reports actual source interval without zoom or DNA/track mutation;
+explicit Ctrl frames locally and replay framing emits no live browse/load.
+Check endpoint, empty source, actual touch pinch and stale history callback.
+Use actual model edits/imports to test split pieces, hidden/foreign/unavailable
+records and same-name/same-position distinct sources. Exceed individual cap and
+assert both surfaces retain truthful full-evidence bins/omission disclosure.
+Assert actual geometry/depth/raycast accessibility, then native visibility and
+pointer behavior; direct callback tests alone are insufficient. Preserve all
+reference-view assertions and existing deadlines. Profile representative dense
+evidence separately: bounded scalar output does not prove latency or memory.
+For sockets hold real or faithful controlled gap responses across actor/workspace
+and connection replacement; assert no obsolete acceptance, notice/status takeover
+or newer-socket closure, while current success/error/reconnect still works.
+
+Current scope limits
+Forward-map custom evidence and authored tests are not reverse imported-map
+support, biological gene deduplication, successful browser evidence, scientific
+validation or performance approval. Original license/permission, QC/KING/seal,
+scientific inference and real human usability gates remain independently open
+where not previously satisfied by their own accepted evidence.
