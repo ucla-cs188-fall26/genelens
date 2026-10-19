@@ -1,0 +1,30 @@
+Prospective terminal audit; NOT EXECUTED. 2026-10-19
+
+Only after original live orchestrator39009 is authoritatively terminal and all
+26 original partitions have been attempted, run the immutable snapshot auditor:
+
+.venv/Scripts/python.exe -I -S -B D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1/snapshot/problems/v4/audit-full-census.py --capture-name full-D8TruVUA-e5e2fb3-v1 --runtime-commit e5e2fb373002d4e82514a6d5feb4ca8fe1f4a66d --plan-sha a957e1d561f7001b39091b9758ee02cba3df2ebe67557e1f17a0eb75981a6d36 --expected-cases 572 --expected-files 140
+
+Auditor raw SHA256 independently read:
+6646C2530C8D7275BE0ED7FF40C0EBA59934A86F4A6AC4BF9FE09B1550EA638F
+Do not substitute or rewrite archived bytes. Working auditor is NOT raw-equal:
+commit5a5fee4 added mutually exclusive preflight-only CLI/branch and preparation
+cleanup validation. Read-only diff confirms terminal path/caps unchanged. The
+immutable snapshot already contains the full terminal integrity/CRC checker.
+
+No diagnostic override on first audit; no omitted cases or retried partitions.
+Fixed caps remain 2GiB per-partition accounted/expanded, 8GiB global accounted,
+4GiB global expanded, 100000 filesystem+ZIP entries, 256MiB compressed trace,
+64MiB JSON/depth64/100000nodes. Do not raise caps after seeing an outcome.
+Check exact572 identities/attempts,140 files,26 launches,unique572 trace ZIPs and
+all member CRCs,1805 source+17 dist pins, plan/launcher/discovery/grouping and
+recorded per-partition/final ownership cleanup. Periodic ancestry receipts do
+not prove absence of every short-lived orphan; auditor never kills processes.
+
+Preserve terminal exit status and full audit JSON, including functional failures
+and any integrity error. Exit0 means every checked gate passed; exit1 retains
+functional/launcher/cleanup failure despite possibly passing integrity; exit2
+is integrity failure. Many original functional failures already exist, so no
+green outcome is presumed. Newer source192576c is not this runtime's evidence.
+Only after terminal audit may current focused/full Node/build/browser work take
+the serialized runtime lane. Scientific/hardware/human acceptance stays separate.
