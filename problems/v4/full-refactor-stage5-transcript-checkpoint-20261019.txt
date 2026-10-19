@@ -1,0 +1,30 @@
+Stage5 transcript renderer family source checkpoint (not runtime acceptance)
+
+Extracted unchanged TranscriptInstances, TranscriptParts, GeneSpanMarker,
+memoized GeneSpanMarkerContent into SceneTranscriptRenderers.jsx. Extracted
+shared OverflowChoice unchanged into SceneOverflowChoice.jsx to avoid a scene
+import cycle or duplicate picker implementation. GenomeScene imports both.
+
+Ownership: canonical Html context stays ScenePresentationContext; provider,
+Canvas, camera, governor and scene assembly remain GenomeScene-owned. Instance
+refs/layout effects and declarative geometry/material disposal remain mounted
+component-owned. Existing committed callback hooks, memo identity, keys, limits,
+coordinates, appearances, pointer semantics and ctrl navigation are unchanged.
+No new singleton resources, contexts, timers, state bags or disposal overrides.
+
+Migrated source boundaries only in evidence-render-isolation and
+track-instances-selection tests; existing assertions retained. New
+scene-transcript-boundary.test.js adds four production boundary cases:
+mounted matrices/appearance/record events; mounted overflow paging and ctrl
+navigation; canonical context/assembly import seam; canonical segment geometry
+cap with complete overflow and immutable inputs. Tests authored, NOT run.
+
+Root suggested focused verification after exclusive browser lane ends:
+node --test tests/scene-transcript-boundary.test.js tests/evidence-render-isolation.test.js tests/track-instances-selection.test.js
+Then root full Node/build and proportionate frozen browser verification.
+
+Full refactor NOT complete. Stage3 remaining scene/dock/lens presentation;
+Stage4 controller/effect ownership; Stage5 remaining evidence lanes, molecular
+resources, broad chromosome renderers and scene assembly; Stage6 remaining
+server route/middleware/lifecycle families; Stage7 compatibility cleanup and
+full regression gates remain. Existing source-only batches await root testing.

@@ -1,0 +1,32 @@
+Screenshot output isolation - source checkpoint, 2026-10-19
+
+Root reported full census86707 terminal1 and raw-input audit integrity FAIL:
+23 pinned artifacts/*.png changed; zero code/dist changes. The existing
+full-D02Xevgs-4584d24-v2 capture, plan, screenshots and failure reports remain
+untouched by this change. Do not normalize/rebaseline that failed capture.
+
+Implemented source only, not executed or committed by this agent:
+- All28 explicit screenshot path callsites across9 e2e specs now use the
+  owning testInfo.outputPath with their original basename. Added testInfo only
+  to owning test callbacks. fullPage and all other options unchanged.
+- The atlas density screenshot stays in memory for its existing pixel check.
+- No action, pixel, timing, readiness or other test assertion was removed or
+  changed. No user PNG or existing source artifact was written by this agent.
+- Static source regression authored in tests/e2e-screenshot-output-policy.test.js
+  requires current direct object-literal screenshot writers to use per-test
+  outputPath and fails on an unreviewed calling shape. It is not an immutable
+  capture security boundary or a substitute for full raw identity audits.
+
+Edited specs: chromosome-popup, genomic-context, performance, research,
+scene-workspace, spec2-immersive, spec2-recovery-import, v4-layout, workspace.
+Read-only source search found no other e2e artifact path/file writers. Original
+23 changed PNGs and actual runtime count need not equal28 source callsites:
+some cases fail before a screenshot and research has a dynamic loop filename.
+
+Future captures must bind the changed test sources, keep pinned inputs immutable
+and place Playwright output outside the snapshot via the launcher's existing
+explicit output-dir. Per-test output paths naturally distinguish test/project/
+retry attempts. Source policy alone cannot prevent a caller configuring that
+output directory inside pinned inputs; launcher/audit must retain that boundary.
+Root owns independent diff review and subsequent serialized execution. No test,
+browser, build, full audit, old capture rewrite or commit was launched here.

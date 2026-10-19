@@ -1,0 +1,14 @@
+Original part25 workspace journey - explicit independent tracks prerequisite
+
+Original closed part25:1PASS1FAIL. Long workspace journey fails initial line17
+.sequence-svg HBB check: no graph element after Toggle sequence dock. Sequence
+editor and tracks have independent visibility, so editor activation no longer
+implies graph activation. Earlier pairing/region/canvas checks passed; later
+molecular/annotation/replay/collaboration/optimization steps were not reached.
+In particular this attempt does not certify the older collaboration ACK problem.
+
+Root adds explicit 2D tracks activation only if not already pressed and asserts
+aria-pressedtrue before original graph HBB requirement. All original journey
+checks,20s default timeout and server/durability expectations remain unchanged.
+No implicit graph/editor recoupling in production. Original evidence retained.
+Corrected journey remains unexecuted pending new source build/browser verification.

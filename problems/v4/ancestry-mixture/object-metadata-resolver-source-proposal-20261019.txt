@@ -56,3 +56,9 @@ launched dispatcher. None of these newly authored tests has been executed.
 
 Scientific permissions/aliases/build/QC/newseal remain separate gates described
 in expanded-intake-range-contract-review-20261019.txt. No TRAIN/CAL/TEST approval.
+
+Subsequent root execution supersedes the source-only status for this resolver:
+fourteen fake tests passed, then explicit root GO authorized exactly one bounded
+metadata-only invocation, terminal0. See object-metadata-root-go-20261019.txt and
+object-metadata-actual-result-20261019.txt for exact hashes,97object inventory and
+limits. This does not approve genotype/media intake or scientific acceptance.
