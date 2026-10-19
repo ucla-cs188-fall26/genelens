@@ -1,0 +1,58 @@
+Closed UI34 Studio filter trace diagnosis — 2026-10-19
+Read-only, authorized bounded trace reads; no production edits or rerun.
+
+Source artifact (original frozen runtime080e92f):
+D:/BioLens-Verification-Archive/captures/focused-RvlwdBPp-080e92f-ui34-v1/
+part1/v4-annotation-filter-focus-ccce9-s-until-deliberate-row-exit/trace.zip
+Inspected test.trace52856B,1-trace.trace135693B and three retained JPEG frames;
+no broad trace/profile scans or archive modifications. Terminal full run/audit
+status is root-owned; this is the already-closed failure artifact only.
+
+Original test line27 flow: search.click -> expect row count0 -> expect search
+focused. Original request/no retries/assertions unchanged.
+Click call tvok@1934:
+- start39241.42, target search input Old unique, visible/enabled/stable.
+- input point x720 y357.42, box x478 y340.625 width484 height33.59375.
+- click action39269.865..39284.95; call complete39285.693.
+- before/action DOM snapshots contain Project annotations modal; AFTER snapshot
+  no longer contains modal. Row count assertion passes because dialog disappeared,
+  not sufficient proof deliberate filtering completed correctly.
+- subsequent search-focused assertion fails after original20000ms, elements
+  not found. This is real modal dismissal, not merely delayed focus or selector
+  wording. Original later remote-conflict assertions were not reached.
+
+Likely immediate path, qualified:
+AnnotationManager leaveRow synchronously clears editing on blur; renamed row no
+longer matches and unmounts. CSS modal-backdrop uses centered grid. Losing the
+row shrinks/recenters dialog while the pointer click is in progress. WorkspaceModal
+closes on ANY bubbled backdrop click and has no pointer-down origin ownership.
+Inner section stopPropagation cannot protect a click retargeted to backdrop after
+layout shift. Trace does not record both native pointer-down/up DOM targets, so
+that precise retargeting mechanism is strongly source-consistent, not directly
+instrumented as proven. Do not call a rerun green before actual native evidence.
+
+Minimal repair proposal after root releases current run:
+Backdrop dismissal must require a primary down originating on backdrop and a
+matching outside release/click; down originating inside dialog must never become
+outside-dismiss solely because layout moves. Keep genuine backdrop dismissal,
+Close and Escape intact. Cancel ownership on pointercancel/lost capture/new
+contact. Do not turn keyboard child activation into outside dismissal. Add pure
+event-body/pointer origin regression and retain EXACT original browser flow.
+If layout movement still interrupts pointer completion without dismissal, defer
+row removal until destination activation completes or preserve outer geometry
+through the gesture; do not weaken search-focused assertion into 'modal gone'.
+
+Additional native-confirmed presentation bug:
+Three trace JPEG frames were viewed directly (3355,3509,3682 suffixes). Before
+the click, the compact Rename field is visibly positioned outside centered modal
+at upper-left workspace. Source: AnchoredNoteEditor compact return still uses
+class anchored-note-editor; spec2.css44 unconditionally sets position:absolute,
+top180px,left64px,width280px for that class. Reusing note recovery logic without
+a compact presentation modifier inherited the floating full-editor positioning.
+The HTML element remains a DOM descendant of modal; this is visual escape, not
+a claim focus-owner contains() fails. Repair a compact class with normal static
+flow/appropriate bounds, leaving floating full editor CSS and draft machinery
+unchanged. Native check should assert compact input rectangle lies inside modal,
+in both layouts, alongside original caret/filter continuity assertions.
+
+No production changes or runtime jobs launched by reviewer.

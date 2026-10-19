@@ -62,3 +62,8 @@ including this tested tracks repair, to restore exact worktree/index equality.
 No build/browser ran on either incorrect index state. Earlier commit retained
 for transparent attribution; subsequent source/build verification must use the
 corrected full App, not claim e5c3cc5 was independently verified as committed.
+
+After corrected commit483114e, root reran all17 Stage3E+tracks focused files:
+TERMINAL0,82PASS,zero fail/skip/cancel,425.7531ms. App diff againstHEAD zero.
+This verifies the corrected committed App scopes, not the earlier bad index.
+No fresh build/browser or complete suite yet; native tracks2 remain unexecuted.

@@ -1,0 +1,60 @@
+Independent transition bug: cached working target restores stale coordinates
+2026-10-19. SOURCE ONLY; no runtime reproduction or production edits.
+
+HIGH: App workingTargets caches selected/range without authoring revision and
+later restores them without mapping across accepted construct changes.
+
+Exact current control flow:
+- previewNavigation~689: when leaving working A for reference browsing B, stores
+  {selected,range} in workingTargets.current under workspace id.
+- accept~487-496: accepted remote edit/batch remaps CURRENT range using
+  mapSelectionAfterEdit through the sequence history.
+- workingTargets is only written by that initial previewNavigation call; no
+  accept/edit/undo handler updates its saved range or records a baseline revision.
+- Returning A through finishNavigation~709-710 blindly setRange(priorTarget.range)
+  and setSelected(priorTarget.selected) once browsingState becomes working again.
+- focusAnalysisResult local-frame~1334 also restores that same stale snapshot.
+
+Minimal reachable scenario:
+1. Working sequence A, local selected range[2,4). Browse nonoverlapping B in same
+   workspace; cache holds[2,4) and corresponding generic selected snapshot.
+2. Collaborator inserts three bases at project offset0 in A while B is displayed.
+   Underlying workspace still contains A DNA; accept correctly maps CURRENT range
+   to[5,7). Browser projection changes display only, not this construct identity.
+3. Navigate back to A (or local-frame an analysis result). Cached[2,4) overwrites
+   mapped[5,7), and generic selected coordinates are stale too.
+4. A subsequent edit using range can affect different bases than the original
+   chosen target. Saved annotation inspector identity may resolve correctly now;
+   that does not repair the independent generic range used by the editor.
+
+Suggested bounded repair:
+Canonical selection/range should remain owned by its authoring construct/revision.
+Either map cached target through each accepted edit using existing coordinate-
+model semantics, or record cache baseline identity/revision and resolve once
+against accepted history at restore. Include local/remote edit and batch, undo/
+redo, load/restore identity changes; never double-transform own operations.
+Invalid/deleted target requires explicit reset/unavailable, not coordinate guess.
+Do not fix only finishNavigation while leaving focusAnalysisResult stale restore.
+Reference browsing/current state projection must not replace the authoring A
+sequence needed for mapping. Generic selected feature and saved annotation marker
+need distinct handling; don't convert every feature id into an annotation.
+
+Required regression: actual production capture/restore handler bodies with real
+model load/selection/browse/remote insert/return; expect mapped[5,7), correct exact
+DNA target and unchanged sequence from navigation. Repeat analysis local-frame,
+batch/deletion, undo/redo and construct replacement. Native both-layout sequence
+editor/selection overlay should agree. Source review is not runtime proof.
+
+Separate MEDIUM modal lifetime finding (not cause of native filter failure):
+App Rename workspace Save name callback awaits action('rename') then calls
+setModal(null) unconditionally. Close remains available while action is pending.
+User can close rename, open a different modal (or reopen rename), then delayed
+original acknowledgement closes the new modal and triggers unrelated focus
+return. A string-only modal==='rename' check would not distinguish a newly
+reopened rename session. Use a canonical modal session identity/token captured
+at request submission and close only that still-current instance; preserve the
+accepted rename and its durability. Test actual deferred Save callback, dismiss,
+new modal/reopened same type, resolve old save; new dialog/draft/focus remains.
+Import/new-document/sign-in also contain asynchronous modal closes, but this
+review's concrete minimal reproduction is the simple rename path. Broader
+mutation ownership needs separate scope rather than an unreviewed blanket fix.
