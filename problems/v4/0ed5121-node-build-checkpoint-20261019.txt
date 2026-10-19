@@ -178,3 +178,19 @@ bounded note editor when note exists, bottom recovery card only otherwise.
 Canonical normalized note position/viewport anchor remain unchanged.
 Existing modal Resume/Retry callbacks also require event-time verified session,
 current live editable owner and non-active retry state; no new controller/sender.
+
+Partition18 TERMINALexit0 confirmed from original27717; first18 total406PASS0FAIL.
+Partition19 launched pid50984,24cases8files. Same original capture, no retry.
+
+Root separately read actual acquired sequence.index.tsv lines1..23 and preserved
+UNREVIEWED proposal. Authored technical-crosswalk-root-reviewed-authority-v1.json
+outside immutable capture: exact22 literal preamble lines, table headerline23,
+21columns, original426432B/SHA and immutable repository commit. This only enables
+subsequent bounded metadata inspection after seven offline parser tests; inspector
+execution/source-row acceptance explicitly NOT_EXECUTED/false. No acquisition
+rewrite/reGET, donor identity/eligibility/rights/cohort/model/seal claim.
+
+New original-operation modal source read found duplicate ACK ambiguity and nested
+claim-by-fullhistory scans; root requested exact-one indexed evidence checks to
+match canonical adapter semantics and keep history scanning once per inventory.
+That successor remains under source-only repair, all its tests UNRUN.
