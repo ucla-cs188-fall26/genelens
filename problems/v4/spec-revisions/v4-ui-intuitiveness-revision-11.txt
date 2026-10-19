@@ -1,0 +1,58 @@
+BioLens v4 UI intuitiveness addendum, revision 11
+Date: 2026-10-19
+Scope: restoration preview must identify its actual workspace and reviewed state.
+Status: source-confirmed reachable ownership gap; native reproduction pending.
+
+All original v4 requirements and acceptance gates remain unchanged. No production
+or e2e changes, execution or commits were performed for this review. This is not
+an observed native restoration or a claim about current census outcomes.
+
+UI15: restoration confirmation validates only a numeric head revision, not the
+workspace/account/modal session whose history the user actually reviewed.
+
+Current App previewRestore stores {revision:historyIndex,
+parentRevision:workRef.current.revision,target:state}, then opens restore-preview.
+It does not record workspace/user identity. Confirm restoration only compares
+workRef.current.revision with restorePreview.parentRevision before invoking
+action('restore',{revision:restorePreview.revision}). The action uses the current
+workspace id and restores that workspace's history. The target preview object
+is not the restoration payload.
+
+Reachable source sequence:
+1. While A is current, request workspace B through the selector and delay its GET.
+   The old A interface remains usable while the request is pending.
+2. On still-current A, enter history and open Restore this version. This is not
+   navigation-generation-changing: history selection/preview merely sets local
+   history/preview/modal state. Thus B remains the latest outstanding destination.
+3. B's response accepts. accept's different-workspace branch invalidates modal
+   ownership but does not clear modal or restorePreview. The existing preview
+   continues to contain A's target while its current-document labels read B.
+4. Choose B with the same head revision number as A (a legal ordinary workspace).
+   Confirm's numeric equality check passes. Its fresh-render action closure now
+   submits restore to B, using A's selected revision number to select B's history.
+   The reviewed A target is therefore not the data being restored into B.
+
+This is a pre-existing controller ownership bug, not a dialog/presenter extraction
+regression. It differs from delayed Rename completion closing a newer modal and
+from latest-selector ordering: B is legitimately the latest destination here.
+Even with perfect selector ordering, the old destructive preview needs binding.
+
+Required bounded contract:
+- Bind the preview to reviewed workspace/account, head revision and selected
+  historical revision (and canonical modal lifetime where appropriate).
+- Before dispatch, synchronously validate current owner/context and reviewed
+  state. A different workspace with the same revision must never satisfy it.
+- If navigation invalidates the preview, disable/invalidate or close it with a
+  clear explanation; never silently retarget confirmation to the new workspace.
+- Preserve the existing revision-change protection, read-only permissions,
+  retained history and pending draft safeguards. Late completion must not close
+  an unrelated newly opened modal or reset its current history state.
+
+Supplementary regression acceptance (not executed): defer a real workspace GET,
+open A's preview, accept B with identical head number but distinct history/DNA,
+and activate confirmation. Assert no B restore event, no A restore event from
+the invalidated review, preserved working DNA and explicit stale-review handling.
+Also cover account change, newer modal lifetime and same-workspace head advance;
+fresh valid A preview must still restore exactly its reviewed historical version
+as a new revision. Native tests should use actual selector/history/preview/confirm
+controls in both layouts. Original v4 gates remain independently required.

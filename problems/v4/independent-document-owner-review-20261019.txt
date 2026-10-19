@@ -1,0 +1,88 @@
+Independent source-only document/owner review, 2026-10-19
+Implementation remains frozen. No test/browser/build/process/network jobs, no
+production edits, no commits. Findings are reachable source control flow, not
+newly executed native reproduction. Prior authored delta stays22 Node/4 native.
+
+UI15 version restoration review (root implementation):
+previewRestore captures raw historical state (state uses inspectionDocument in
+replay), source summary, workspace, actor, parent revision and canonical modal
+session. restorePreviewCurrent validates all four plus permission. Confirmation
+consumes session synchronously before action so an old double click cannot enqueue
+again. Completed restore can close/reset only the captured current modal/owner.
+No additional defect confirmed in that bounded implementation by this review.
+Queued restore still uses ordinary server parent revision conflict protection.
+This source review is not runtime proof of the new restore tests.
+
+HIGH 1: Undo/Redo bypass guarded action owner reconciliation.
+App undo (~1224) awaits queue.current, then sends /workspaces/${work.id}/undo,
+then unconditionally accept(result.workspace). Catch also unconditionally accepts
+error.workspace. Repro: start Undo on A, choose B before request/response ends,
+let A result arrive. accept allows different workspace IDs; UI jumps from B to A.
+If queue was pending, even the undo request is sent after original intent lost.
+Account replacement can likewise expose old-owner result while same A remains.
+Server undo on A is an issued operation, not permission to steal current focus.
+Small repair: capture actor/workspace and existing navigation intent before
+queue wait; check after queue before dispatch and after response before visible
+accept/notice/error; reconcile durable A operation without rolling it back. Same
+guards for error.workspace. Actual handler deferred queue and deferred endpoint
+cases, newer B/account intent and A-B-A navigation, current valid undo retained.
+Generic action tests do not cover this separate endpoint controller.
+
+HIGH 2: document creators/importers have the same accepted-copy takeover class.
+App newDocument (~1458): for each record await POST /workspaces, unconditional
+accept(w), action(load), action(view), then unconditionally closes modal. Starting
+Create then dismissing/opening another modal or selecting B allows late created W
+to replace B and close the new modal. Multi-FASTA loops repeat this per record.
+App importData (~1309): project archive verify await + import await then accept;
+FASTA each POST then accept/load; all final refresh + setModal(null) unowned.
+Track import has a workspace-id check but not account/intent/modal lineage; its
+late completion may close a newly opened modal on the same workspace. Do not
+erase successfully created/imported documents just because their UI owner left.
+App onCopy (~1652) similarly accept(await POST /workspaces/A/copy) unconditionally.
+ScientificToolDrawer onPublishSimulation (~1733) awaits creation then accept and
+live action(load), focus and activatePanel without origin/latest-intent checks.
+These are source-equivalent old behavior, not presenter extraction regressions.
+Root-authorized loadRegion now has a bounded own-copy owner/intention pattern;
+reuse its canonical navigation generation/modal ownership, not a new global map.
+For bulk imports capture intended records once, preserve created IDs/progress,
+continue only with authorized original actor and do not focus/close newer UI.
+Actual endpoint writes already sent are not undone. Tests should defer creation,
+import verification/result, between bulk records and final acknowledgement.
+
+HIGH 3: proposal copy uses only workspace equality, vulnerable to ABA/account.
+openSequenceProposal (~1286) captures originWorkspace only. Explicit ID-targeted
+creation/load/analysis do protect original DNA, which should be retained. But
+its final workRef.id check considers A->B->A to still own the old request, so an
+old candidate overwrites the user's later restored A view; same-id account
+replacement is unguarded. Its final fallback await GET also occurs after the
+single owner check, then unconditional accept. Add actor+existing latest intent
+and recheck after final awaited GET; preserve already-created candidate as saved,
+do not delete. Original applicability/difference validation stays unchanged.
+applySequenceProposal's actual edit preconditions are sound by source (source,
+DNA equality, pending draft/jobs, workspace, reconstructible difference); only
+its post-await success notice is unowned. Prefer a bounded notice guard there.
+
+HIGH 4: auth bootstrap is not owned after session-changing responses.
+signIn (~1472) awaits auth, unconditionally setUser and closes modal, clears auth
+input, then awaits /workspaces list and first workspace GET, unconditionally
+accepting and setting list/notice. User can choose a workspace while that GET
+is pending, then get forced to the first account workspace. AccountDialog has
+no synchronous busy/atomic submit guard; duplicate auth requests can complete
+out of order. A stale response handler can also close a newer modal.
+Important: auth endpoints change browser cookie/session; merely ignoring a stale
+response does NOT roll back cookie side effects. Use a canonical single-flight
+auth mutation/session lifetime (including sign-out), reconcile actual current
+session before publishing owner data, and gate subsequent workspace list/focus
+with existing navigation and modal intent. Do not invent client token semantics
+that pretend to cancel an already-issued server login/logout.
+Actual auth handlers with deferred endpoint/list/get and duplicate submit proof
+needed; source-only review cannot prove real Set-Cookie ordering.
+
+Parallelizable bounded follow-up ownership, after root release:
+A Undo/Redo endpoint controller + actual handler tests.
+B Creator/import/copy/simulation workflow lifetime + bulk import preservation.
+C Proposal post-create focus/notice lifetime (can share B ownership primitive).
+D Auth single-flight/session reconciliation, isolated from navigation focus gate.
+Root owns UI15 restore functions/modal; no changes proposed to its finished
+bounded restoration implementation here. All these tasks require coordination
+before production edits because App domain extractions are active.

@@ -1,0 +1,26 @@
+Stage3I share +source catalog domain dialogs — SOURCE FREEZE, unexecuted
+
+WorkspaceShareDialog preserves canonical Modal/title/copy/role/invitation fields,
+owner-only replacement presentation and original disclosures with explicit props.
+App retains original guarded share(true) controller and copy/role callbacks;
+latest modal/account/workspace/session guards are not moved or replaced by UI
+disabled flags. SourceCatalogDialog retains canonical Modal/TrackCatalog and its
+workspace:assembly key/track source/onAdd promise. App onAdd still checks latest
+workRef and browsed assembly against captured intended context before action.
+No opaque state bag/new key/state/effect/wrapper or altered permissions.
+
+App changes restricted to two conditional dialog JSX/imports; restoration preview
+and inspector semantic fixes remain root/reviewer-owned. Removed unused Share2
+and direct TrackCatalog imports. No async/session/navigation handlers moved.
+New tests/workspace-share-catalog-boundaries.test.js4 cases transform real modules
+with leaf Modal/catalog/icon substitutes, checking controlled props/keys/disabled/
+callback identity plus actual App catalog guard/write and clipboard fallback.
+Not run; not native focus/lifecycle evidence. Existing transition-intent-handlers
+tests exercise canonical guarded share controller unchanged.
+
+Root focused suggestion:new4tests +transition-intent-handlers.test.js +existing
+catalog/evidence/provider/permission coverage, followed by current-source full
+Node/build and both-layout source/role/copy/late-result/modal session browser
+checks after exclusive frozen census. No tests/runtime/build/browser/commits by
+agent. All earlier extraction stages remain pending batch verification; Stage3
+still remaining workflow dialogs and viewport/dock/lens, stages4-7 incomplete.

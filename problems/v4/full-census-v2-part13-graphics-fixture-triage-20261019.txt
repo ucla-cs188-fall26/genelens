@@ -1,0 +1,25 @@
+Original part13 graphics recovery failures - fixture setup correction only
+
+Original full census part13 closed6PASS2FAIL (8cases/3files), both failures in
+v4-graphics-draft-recovery before actual graphics loss. Independent UI reviewer
+read bounded closed report + diagnostic chronology: collapse dock expectation
+.studio-bottom-dock hidden timed out20seconds. No context-loss/fallback/retry
+steps were reached. Original native editing/compact draft checks passed before
+failure; finally released held request afterward. Do not infer graphics outcome
+from post-finally state or call later original recovery assertions verified.
+
+Frozen tracks migration deliberately interprets legacy saved dockOpen:true and
+legacy sequence2d:true as tracksOpen:true. Fixture supplied dockOpen:true with no
+explicit tracksOpen. Editor toggle now closes only editor; independent tracks
+correctly keep the physical container visible. This is not evidence of a broken
+graphics/draft recovery implementation, nor proof that later recovery succeeds.
+
+Root source-only fixture correction explicitly seeds tracksOpen:false in BOTH
+saved layout arrangements, preserving the intended editor-only collapsed-draft
+workload. Adds actual toolbar aria-pressed:false precondition. Keeps all original
+hidden-container assertions, original edit/held503/retry/idempotency, real WebGL
+extension loss, fallback, unchanged saved preferences, new canvas, final reopen,
+exact server DNA/events/draft and no scientific submission checks/deadlines.
+No production behavior/threshold/timeouts/retries changed. Original two failed
+reports/traces/chronology retained unchanged; no rerun/execution for correction.
+Must execute both complete original cases on the next matching source/build.

@@ -1,0 +1,25 @@
+Stage3J command palette/features/layout arrangement — SOURCE FREEZE
+
+Extracted three controlled domain presenters, not an opaque all-App dialog bag.
+All render canonical Modal at same parent conditions and no added keys/wrappers/
+state/effects. CommandPalette retains labels/choice order/layout keys and explicit
+App callbacks:close→tutorial,layout→close,close→search focus,dock-open→close and
+annotations modal switch. App still owns native focus destination, current state
+and local command effects. FeatureListDialog delegates canonical actual FeatureList
+data/view and App selected-record→close ordering; LayoutArrangementDialog passes
+current layout/presentation/canonical local setter through existing context.
+
+App changes restricted to three utility dialog JSX/imports; restore-preview UI15
+and ordinary feature UI14 semantic scopes untouched. Existing actual FeatureList
+implementation remains unchanged; App no longer imports unused facade FeatureList.
+New tests/workspace-utility-dialog-boundaries.test.js4 actual production-boundary
+cases cover Modal/choice/keys/callback identity/data/local presentation and actual
+App command-focus/order/feature callback bodies/conditional wiring. Not executed,
+not native focus/lifecycle proof. No runtime/tests/build/browser/commit by agent.
+
+Root focused suggestion:new4tests, existing layout/keyboard/modal/tutorial/focus
+and feature selection cases; full current-source Node/build and both-layout
+commands/personalization/layout/feature navigation checks remain after exclusive
+frozen census. Previous source batches remain pending verification, not implicitly
+accepted. Stage3 still import/annotation/conflict/restoration domain dialogs and
+viewport/dock/lens; stages4-7 not completed by presenter extraction.

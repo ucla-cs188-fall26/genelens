@@ -1,0 +1,60 @@
+BioLens v4 UI intuitiveness addendum, revision 10
+Date: 2026-10-19
+Scope: ordinary feature inspector source identity and explicit sequence opening.
+Status: source-confirmed reachable mismatch; native reproduction pending.
+
+All original v4 acceptance gates remain intact, including scientific validity,
+performance, accessibility and real human usability requirements. No production
+or e2e edits, execution or commits were made for this source review.
+
+UI14: ordinary inspector combines a selected B record's coordinates with the
+currently displayed A identity, and its explicit opening action requests A.
+
+Evidence:
+1. AtlasGeneBands.jsx ordinary onClick emits the chosen gene with kind='genes',
+   chrom=overview.chrom and genome=overview.genome. Ctrl-click intentionally has
+   a separate chromosome-navigation action. GenomeScene's selectFeature wrapper
+   forwards the full ordinary record unchanged to App sceneSelectFeature, then
+   App selectFeature stores it. Off-chromosome inspection intentionally leaves
+   the current display on A. Opening the inspector via Properties remains
+   available after the ordinary click.
+2. App's WorkspaceInspector call passes assembly=state.genome and chrom=state.chrom
+   irrespective of selected.genome/chrom. WorkspaceInspector's ordinary branch
+   displays those A props next to selected.start/end from B. Its fallback UCSC
+   link also uses A props and B endpoints whenever selected.url is absent.
+3. App onOpenFeature uses loadRegion(state.genome,state.chrom,selected.start,
+   selected.end,...). For a B gene <=100000 bases, this requests A's DNA at B's
+   numbers. loadRegion creates a new construct when working DNA already exists;
+   this finding is wrong-source opening, not proven overwrite of existing DNA.
+4. Existing e2e/v4-atlas-gene-regions.spec.js explicitly picks a chr2 gene while
+   retaining chr1 and checks no browse/load on ordinary pick. It does not assert
+   this sidebar's source identity or the explicit Open feature sequence action.
+
+This bug predates WorkspaceInspector extraction, which preserved the original
+markup and callback. Revision08's explicit Gene framing repair does not fix the
+separate sidebar readout, link or Open feature sequence callback.
+
+Required bounded repair contract:
+- Resolve ordinary selected-record identity once from actual explicit record
+  provenance (including typed reference anchor where applicable), with current
+  display fallback only when identity is genuinely absent. Explicit malformed
+  or incompatible identity must not silently become A.
+- Use that same resolved identity for inspector assembly/contig, external link
+  capability and the deliberate opening destination. Keep open-document stats
+  clearly about the open document, not falsely about the selected record.
+- Do not create a UCSC reference link for custom/project-local/unmapped records.
+  Do not confuse ordinary feature id with a saved annotation identity; preserve
+  the existing canonical AnnotationInspection branch and its mapping semantics.
+- Ordinary picking remains non-navigating. Explicit opening must honor current
+  replay/read-only/draft and owner/latest-intent protections; do not silently
+  leave replay or replace a construct to make this destination work.
+
+Focused supplementary acceptance (not executed): actual off-chromosome atlas
+  pick A->B retains A and working selection, then sidebar reports B and links to
+  B when a real reference identity exists. Explicit sequence opening requests
+  B's assembly/contig/interval and preserves existing construct DNA. Cover
+  differing assembly, malformed identity, custom/project-local record, replay,
+  pending draft and owner/navigation change while opening. Retain ordinary
+  same-locus behavior and saved-annotation inspector contracts. Native checks
+  should use actual cards/Properties/Open controls in both layouts. None of
+  these source assertions substitutes for the original gates or browser runs.

@@ -1,0 +1,30 @@
+Stage3H creation/rename/account dialogs — SOURCE FREEZE, not executed
+
+WorkspaceCreationDialogs exports controlled NewWorkspaceDialog and
+RenameWorkspaceDialog; AccountDialog owns register/login presentation only.
+All render canonical WorkspaceModal at identical parent mount conditions, with
+unchanged title/DOM/field/native validation/controlled values and no extra DOM,
+key/state/effect/portal. New-sequence preview remains App's canonical parsed
+model; no parser/freshness/session implementation duplicated in presentation.
+
+App retains newDocument/signIn/signout/field callbacks. Rename App onSave retains
+captureModalSession→await action→isCurrentModalSession close guard→refresh order,
+so delayed ACK cannot close a newer/reopened dialog/account/workspace session.
+Existing rename-modal-session-handler test now extracts App onSave instead of
+removed direct button onClick; every original session assertion unchanged.
+Inspector semantic callbacks belong to reviewer and are not edited by this scope.
+Unused App FilePlus/LogIn imports removed after migration.
+
+New tests/workspace-creation-account-boundaries.test.js4 real production-boundary
+cases cover canonical Modal/delegated callback identity, preview/invalid DNA,
+controlled drafts and exact Unicode, both guest/account and register/login/native
+validation, plus App conditional/session/field wiring. Tests not executed by agent,
+not mounted/native focus evidence. Root should run this file plus existing
+rename-modal-session-handler.test.js,modal-session.test.js,transition-intent-
+handlers.test.js and modal-focus/ownership regressions after exclusive census.
+Source-pinned full Node/build and both-layout creation/auth/rename/focus/draft
+transition cases remain pending. No runtime/build/browser/tests/commit by agent.
+
+Stage3 still needs remaining domain dialogs and viewport/dock/lens, then full
+cross-boundary verification. Stages4-7 remain incomplete despite separate root
+initial scene-context/public-route seams. No full-refactor completion claim.

@@ -1,0 +1,36 @@
+UI15 restoration ownership repair - source only, no runtime acceptance
+
+Root independently read the source-confirmed wrong-workspace restore path and
+revision11. A historical preview could remain after delayed B GET acceptance;
+equal numeric heads let Confirm restore B's revision instead of reviewed A.
+
+App previewRestore now captures workspace ID, user ID, parent/target revisions,
+workspace name and canonical modal-session token. Its source summary contains
+only locus/counts/sequence-equality boolean; target retains the original raw
+historical state. No duplicate working DNA store introduced. Readouts never mix
+A's target with B's live source. Stale review gets a visible reason and disabled
+confirmation; no silent retargeting. Current workspace/actor/revision/permission
+and dialog lifetime are checked synchronously at confirmation.
+
+Confirmation consumes canonical modal intent synchronously before awaiting the
+original restore action. Old-render double activation cannot dispatch twice.
+Only its still-current workspace/actor/modal completion may reset playback,
+close the dialog, clear preview or announce success. Current rejection restores
+a retryable preview; stale rejection cannot overwrite newer dialog/preview.
+Original action/server history and revision handling remain canonical.
+
+Seven new actual App-body tests authored: bound source summary, same-head B
+rejection, account/head/permission/session rejection, consumed-old-render one
+dispatch + valid success, stale completion, current/stale failure, dialog wiring.
+Two new native cases (one/layout) authored with real server workspaces and
+ordinary selector/history/preview controls. Delay B GET, open A preview, advance
+B using its own real events to equal parent head (bounded <=16 fixture head),
+accept B, assert stale disabled/reason and zero restore events/DNA changes for
+either. No direct App state injection or simulated successful restore response.
+Custom sequence fixture is explicitly SIMULATED; no scientific execution.
+
+Independent UI reviewer and bug reviewer found no blocking source issue in
+token consumption, retry, immutable readouts and owner completion gates. Neither
+review nor authored tests are runtime proof. No Node/build/browser runs for this
+delta; exclusive census86707 tests earlier frozen4584d24. Existing normal native
+restoration plus all new cases must run on the next matching source/build.
