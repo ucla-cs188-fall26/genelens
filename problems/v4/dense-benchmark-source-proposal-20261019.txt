@@ -1,0 +1,156 @@
+Separate inherited-v2 dense performance fixture: SOURCE-ONLY proposal
+
+Read exact specs/spec2.txt section13.1 and inherited-v2-research-dense-audit.
+No browser, benchmark, build, process, full fixture generation, test execution,
+network or profile scan occurred. Root's Node/build lane remains exclusive.
+New files dense-benchmark-fixture.js and dense-benchmark-fixture.test.js are
+unexecuted source/helpers/tests, not accepted performance evidence. Existing
+native40/schema100 cases, fixture hashes, order and thresholds are untouched.
+
+Fixed new workload
+------------------
+Named spec2-dense-simulated-v1, seed20261019,100kb working sequence, exactly
+100000 original source features across three source layers33334/33333/33333:
+simulated acetylation wig, simulated accessibility bigWig-style signal, simulated
+interval BED-style records. Every original row has distinct stable ID/source
+record ID, source track and source version, including deliberately coincident
+coordinates. Values/intervals are deterministic numerical simulations, NOT
+biological observations or validated predictions. Missing signals remain null.
+No seeded visibleCount, pre-truncated record arrays or fake complete status.
+
+Generator is lazy/O(1) per row and does nothing on import. Only a later explicit
+source-author operation may stream all original rows to source/layer SHA256 and
+counts using declared UTF-8 JSON/property order/LF serialization; sequence and
+all1000 annotation hashes are also recorded. Those ACTUAL hashes are not guessed
+in this proposal. Fixture author/compiler source and runtime/build/budget/config
+hashes must be added to the frozen manifest before benchmark execution.
+
+1000 ordinary project highlight annotations are kept, not hidden/dropped. At the
+declared base view center50000/span200, exact overlap computation gives TWO
+visible source annotations (<=50). At the100kb locus all1000 overlap; helper
+explicitly reports1000 rather than fabricating a global50cap. Spec13.1's <=50
+condition is for its declared base-editor view. If product requirements demand
+a universal annotation lane cap at broad scales, current GenomeScene annotation
+mesh map has only viewport clipping and no explicit50cap; this is a separate
+production aggregation gap, not something this fixture may hide by deleting rows.
+
+Production aggregation seam, not100000 DOM elements
+--------------------------------------------------
+Actual source path: src/evidence-projection-cache.js createViewportEvidenceReader
+and projectViewportEvidence -> visibleEvidenceFragments -> projectSignal or
+projectIntervals in src/track-projection.js -> selectViewportEvidence ->
+shared/evidence-lane-pages.js evidenceLanePage (three expanded lanes) ->
+GenomeScene EvidenceLanes/TrackInstancesContent with actual PresentationBudget
+evidenceBins and instance geometry. Summary rows retain aggregation.originalFeatures
+and genuine source counts. sourceRecordId remains stable through retrieval,
+viewport clipping and selection. Repeated retrieval deduplicates exact identity,
+never distinct same-coordinate records. Selected exact records remain inspectable
+through overflow/inspector; aggregation is labeled and no loss of scientific rows
+may be called complete. The tiny authored test imports these actual projectors,
+not a new mock aggregator, and verifies original references survive summaries.
+
+IMPORTANT runtime prerequisites/gaps:
+- Existing projectors scan raw source arrays and aggregate on main thread. This
+  proposal does not claim a worker aggregation route already exists for100k.
+  Measure actual parsing/aggregation/React host costs; move work via a separately
+  reviewed production implementation if needed, preserving exact identities,
+  missingness, overlap counts, cancellation and source/revision freshness.
+- Raw fixture cannot simply be injected as100000 workspace/DOM features and
+  treated as passed. Verify actual workspace import/load normalization limits;
+  prefer real typed source/evidence tile delivery and the existing production
+  projection seam. Any importer cap must be visible, not bypassed silently.
+- For tile/geometry eviction, custom in-memory workspace tracks alone are NOT
+  valid: they do not exercise provider tile requests/caches. A separately reviewed
+  deterministic simulated provider must use actual reference/evidence delivery,
+  identity/version/cache/cancellation paths with all source records inspectable.
+  Mock assembly/contig metadata and explicit SIMULATED status must prevent any
+  real-genome or assay claim. If real assembly labels are needed by adapters,
+  retain explicit simulated provider/release metadata at every response.
+
+Scenarios to implement in a SEPARATE browser benchmark after root review
+---------------------------------------------------------------------
+1. Initial loading: source manifest verification and actual source/tile status,
+   chromosome overview,100kb dense locus, three expanded lanes, then base view.
+   Capture original vs displayed counts, aggregation method, summary/overflow
+   provenance, actual geometry/instance/label budgets and selected-source lookup.
+2. Dragging: trusted camera pan/zoom and snapped annotation/base-range drag with
+   exact locus/strand bounds; input path cannot wait for remote retrieval. Include
+   pending/stale tile delivery and previous-verified-scene behavior, not a blank
+   canvas or directly assigned fake ready state.
+3. Editing/diff/history: trusted bounded base replacement with synchronous draft
+   retention, immediate stale-result invalidation and exact canonical save;
+   verify local edit+diff p95<100ms with original interval/reference mapping;
+   view historical revision and return live, preserving1000 annotations and raw
+   source inventory. Local pointer/key p95<50ms remains a separate dense profile
+   observation, not a replacement for original native40 strict gate.
+4. Sustained pan AND zoom: exactly600000ms minimum measured active interval,
+  600 nominal one-second steps, no skipped late steps or shortened tail. Helper
+   provides deterministic views over the same populated100kb locus, cycling
+   spans200..100000 and panning across it; execute trusted camera inputs, verify
+   actual achieved bounds and retain scheduling lateness. Initial target at0ms,
+   last at599000ms still requires observation through600000ms. Loading/edit/
+   history setup and cleanup do not count as ten minutes of pan+zoom.
+
+Resource schedule/proof requirements
+-----------------------------------
+Before execution freeze actual reference/evidence tile dimensions/capacities,
+renderer detail/geometry/evidence-bin/label budgets, worker limits and pixel ratio.
+Use the helper's600 target schedule with actual production evidenceTiles/cache
+keys; independently compute/request-log unique tile/resolution identities and
+prove traversal exceeds relevant cache capacity. If it doesn't, reject this
+eviction-proof configuration and review a new SOURCE schedule before running,
+not call lack of eviction success. Do not change cache capacities to make a test
+pass. Whole source100k remains authoritative across every target; nearby data
+and viewport summaries must come from the deterministic provider, not fabricated
+instantaneous values. All600 targets must retain nonblank source context.
+
+At baseline, each nominal step and a declared final quiescence window capture
+actual tile-cache entry identities/bytes/hit/miss/cancel/eviction counts, worker
+queue/cancellation, gl.info memory.geometries/textures/programs/draw/triangles and
+actual label/instance/annotation objects. Tie geometry ownership/disposal to
+actual evicted tile IDs; global heap alone cannot prove release. Sample JS heap
+and renderer counters without forced-GC/prewarming. Report plateau/end deltas
+against declared live-resource bounds; retained current tiles must not be
+mistaken for leaks or silently excluded from totals. If ownership/disposal
+instrumentation isn't exposed, that is a missing runtime prerequisite, not a
+fake zero. Freeze resource acceptance limits from real presentation/cache bounds
+before the run, not an outcome-selected numeric plateau tolerance.
+
+Controlled demo loading is ANOTHER distinct gate
+-----------------------------------------------
+Helper declares50Mbps =6250000bytes/s each direction and40ms latency, with2s
+warm/4s cold targets. It does not apply or certify a network emulator. Driver
+must validate supported browser protocol and actual resource request/response
+timings, transferred sizes and cache status. Playwright route.fulfill may bypass
+normal network transport; do NOT assume such mocks inherit network shaping.
+Use the existing isolated production HTTP server plus reviewed deterministic
+provider/fixture transport, and corroborate the actual profile. No network
+request or provider implementation was exercised in this source work.
+
+Define initial usable as verified locus/sequence, requested three expanded
+layers' genuine complete/partial status, active camera and exact editing/selection
+targets, not first canvas pixels. Freeze browser/cache/provider/startup semantics
+and start/end marks before observing results. Warm and cold use separate explicit
+fresh output records and source-equivalent data; browser cache controls must not
+silently prime computation or delay measurement start. Distinguish browser cold
+cache from cold server/provider/cache; spec says cached demonstration, so report
+which caches are warm rather than implying all systems are cold. Loading targets
+cannot be met by dropping100k source records or serving invented ready summaries.
+
+Reporting and scope
+-------------------
+Record actual browser/OS/CPU/GPU/RAM/viewport/dpr, full fixture/source hashes,
+cache/network state and per-view geometry/label budgets. Retain strict quantized
+EventTiming bounds, local edit/diff completion identities, normal RAF context and
+95%frames<=33ms minimum-profile observation separately; RAF is not physical
+presented-frame proof. Identify minimum supported tier only from actual measured
+devices (spec suggests M1/8GB and i5-1235U/IrisXe/16GB), not arbitrary SwiftShader
+or assumed RTX equivalence. If targets miss, preserve workload/degraded state
+and errors; do not lower thresholds, drop first samples/layers/annotations or
+promote this separate dense gate to proof of all-day/clinical acceptance.
+
+Authored five small fixture tests cover declared counts/base visibility,
+coincident record identities, actual tiny production aggregation provenance,
+ten-minute schedule contract and controlled network payload units. They have NOT
+been run during the root Node/build lane. No actual100k source hashes, density
+timings, resource releases, loading targets or minimum-device evidence exist yet.

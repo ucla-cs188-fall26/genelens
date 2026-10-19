@@ -1,0 +1,39 @@
+Dense fixture integrity checkpoint - root, 2026-10-19
+
+Read specs/spec2.txt13.1, full source proposal, fixture/tests and actual production
+projectors, tile merge and viewport evidence selection before execution.
+The preceding source-only proposal remains historical; this checkpoint records
+subsequent execution and does not retroactively claim it was verified then.
+
+First original five fixture tests: TERMINAL0, five PASS, 71.4648ms.
+Root added deterministic SIMULATED tile-payload helper using original source
+coordinates/IDs/version, including left-overlap records and truthful complete
+source inventory counts. This is NOT an HTTP provider or production route.
+Root added boundary payload comparison against brute-force original source rows,
+and actual100000-row production tile merge/projection/overflow/exact-selection
+checks. Seven-case run TERMINAL0, seven PASS, 315.7141ms.
+
+Actual denseSourceManifest generation TERMINAL0 produced fixed source hashes:
+source100000 cb7448815df997f9a06e21be3ef769ed4cd510aa8f5062d4b9776d83ce5c61b2
+layer33334 aa3d58cce603e68027eb449d8bb3031b66435fd7b45f2226f043ff737254c049
+layer33333 b3198c2f329f853741d7be1e3b68199c5b4e47540351e3d5ca861673f5f529f8
+layer33333 f018a25bfaae9a1bd09dd6f4dfd2c56943c5f7ea12253f2f0a4691aabdb191c3
+annotations1000 4140896db7fc17e127397fba3abccda1928328d5339c967f2e7b53fdc01ad442
+sequence100000 0db487d2a8aaab361e57960c2cc612bd84b7288167c3314331ba2f29585db0ff
+Those observed hashes are pinned by the eighth integrity test. Fixture source,
+runtime/build/budgets/provider hashes still need a frozen benchmark manifest.
+Final exact command node --test problems/v4/dense-benchmark-fixture.test.js:
+TERMINAL0, eight PASS, zero fail/skip/cancel, 491.2002ms.
+
+All100000 unique source IDs survive actual merge. Every original visible ID
+appears in actual projection provenance. Render selection remains bounded140
+per lane, full overflow remains available/truncated status truthful, and an exact
+selected original interval is promoted without dropping the raw source inventory.
+Existing source identity, scientific missingness and aggregation code unchanged.
+
+Not acceptance evidence: no browser timing, native GPU, input latency, loading,
+edit/diff/history, HTTP provider/cache cancellation, geometry/resource disposal,
+controlled network, minimum-device or ten-minute sustained pan/zoom was run here.
+Node test durations are not browser performance measurements. Original native40
+strict gate failure remains separate and unresolved. Proposed missing benchmark
+prerequisites in source proposal remain required, not waived by fixture integrity.
