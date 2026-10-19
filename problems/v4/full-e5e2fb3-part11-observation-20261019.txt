@@ -1,0 +1,15 @@
+Original frozen e5e2fb3 census partition11, 2026-10-19
+
+Original browser output:10 passed. Original exec39009 observed partition11
+TERMINAL exit1 then partition12 LAUNCHED pid11796,cases4/files1.
+Original report/failure artifacts retained; no retries/assertion/deadline changes.
+Event Timing test failure must not be treated as measured runtime latency unless
+its intended timing workload actually ran; inspect its recorded failure barrier.
+All newer production/source-test deltas remain outside this immutable snapshot.
+Full census and independent integrity/trace/source-pin audit remain required.
+
+Direct report: expected10, unexpected12, skipped0, flaky0,
+duration488099.858ms. Exact-text scan found all12 failure error-context.md
+artifacts contain "The browser session response is unavailable or malformed."
+These cases stopped before their intended post-session feature/timing workload.
+Corrected mock source3eedc50 remains unverified by this original frozen run.
