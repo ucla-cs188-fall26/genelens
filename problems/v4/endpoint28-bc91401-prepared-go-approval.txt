@@ -1,0 +1,40 @@
+Root prospective browser GO after separately verified preparation, 2026-10-19
+
+Original preparation20701 TERMINAL1 retained, not a clean preparation pass.
+Before failure it created plan and verified source1606/assets17/full544/130/
+selected28. Same NetTCPIP CIM progress host exception occurred at final listener
+check despite ProgressPreference. cleanup-error.json retained; no browser ran.
+Root did NOT repeat/overwrite preparation or mutate its immutable plan/evidence.
+
+Root independently rehashed ALL1606 frozen source paths/ALL17 compiled paths
+against plan rawSHA/bytes and both discovery hashes: PASS. Inspected all28unique
+case identities, per-file4/4/2/4/2/2/4/6 counts, full544/130, settings. Python
+probe stdlib-only version recorded, not scientific inference certification.
+PlanSHA d92120ba903572098babe161f812b1e72b11682060734cb3f078bf6786f31f4e.
+
+Corrected launcher all3listener checks use OS-backed .NET GetActiveTcpListeners,
+not NetTCPIP progress-host cmdlet. Root invoked actual extracted query:0listeners;
+also observed no matching capture process. No broad process kill. Browser phase
+records launcherExitCode/phase and separate browser-cleanup-error.json so original
+preparation failure cannot be overwritten. Source reviewed by root and Sol;23pure
+profile checks PASS after correction. Raw launcherSHA
+0149436a04414716897ebf0d5f3d6e6b4e7be7b90630ae9f62ccd1f149fcb0ff.
+This is a new verification helper version, not mutation of frozen bc91401 source.
+
+Approve ONE separate Prepared execution after this approval commit:
+RuntimeCommit bc914012299fa5a5ab45937fbf23df5ef8e56070
+IndexAsset index-CqJF3H5E.js; SceneAsset GenomeScene-DSFlLAX0.js;
+ImportWorkerAsset import-worker-CXdI3Ih_.js
+CaptureName focused-CqJF3H5E-bc91401-v1; SelectionProfile endpoint28-v1; Prepared.
+All immutable source/assets/discovery/profile/ID checks revalidate before GO.
+Original ACK/SwiftShader/all8OFF/retries0/traceON/1440x1000/3114 and unchanged
+original test/expect/worker deadlines/assertions. No automatic retry/overwrite.
+
+Audit-focused-endpoint28.py is read-only, requires this explicit planSHA, uses
+validated reparse-safe traversal and full28ZIP CRC with2GiBexpanded cap. It audits
+ALL attempts including failures and emits original reasons; requires functional
+pass, recorded cleanup and launcherExitCode0 for browser-phase success. It also
+discloses retained preparation failure; cannot retroactively certify that phase.
+Python optimization rejected. No audit execution yet; run only after terminal.
+No competing heavy jobs. Root must inspect actual report and terminal cleanup.
+Only after actual LAUNCH may production refactor/inspector source work resume.

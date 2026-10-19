@@ -63,6 +63,11 @@ function Assert-RootSource{
  $untracked=@(& git -C $repo ls-files --others --exclude-standard -- @runtimeScope)
  if($LASTEXITCODE -or $untracked.Count){throw 'Untracked runtime/test files are outside the verified source closure.'}
 }
+function Get-FocusedPortListeners{
+ # Avoid the NetTCPIP CIM cmdlet's progress host under redirected consoles.
+ # This OS-backed API reports both IPv4 and IPv6 listening endpoints.
+ [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()|Where-Object {$_.Port -eq 3114}
+}
 function Assert-SafeAncestors([string]$path){
  $cursor=[IO.Path]::GetFullPath($path)
  while($cursor){
@@ -90,7 +95,7 @@ function Safe-Files([string]$directory){
 Assert-RootSource
 Assert-SafeAncestors $capture
 Assert-SafeAncestors (Join-Path $repo 'dist')
-if(Get-NetTCPConnection -LocalPort 3114 -State Listen -ErrorAction SilentlyContinue){throw 'Isolated port occupied.'}
+if(Get-FocusedPortListeners){throw 'Isolated port occupied.'}
 if($PrepareOnly){
  if(Test-Path -LiteralPath $capture){throw 'Capture exists; never overwrite.'}
  New-Item -ItemType Directory -Path $capture,$snapshot,(Join-Path $capture 'temp'),(Join-Path $capture 'data')|Out-Null
@@ -241,7 +246,7 @@ try{
  foreach($key in $manifestHashes.Keys){if($plan.manifests.$key -ne $manifestHashes[$key]){throw 'Prepared actual discovery changed.'}}
  if(@(Compare-Object @($plan.selected|ForEach-Object id) @($selected|ForEach-Object id)).Count){throw 'Prepared selected IDs changed.'}
  Assert-RootSource
- if(Get-NetTCPConnection -LocalPort 3114 -State Listen -ErrorAction SilentlyContinue){throw 'Isolated port occupied before launch.'}
+ if(Get-FocusedPortListeners){throw 'Isolated port occupied before launch.'}
  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=Join-Path $capture 'report.json'
  if((Test-Path -LiteralPath $env:PLAYWRIGHT_JSON_OUTPUT_FILE)-or(Test-Path -LiteralPath (Join-Path $capture 'part1'))){throw 'Original attempt evidence exists; no overwrite/retry.'}
  Write-Output "LAUNCH profile=$($profile.name) selected=$($selected.Count) runtime=$RuntimeCommit capture=$capture"
@@ -273,19 +278,22 @@ try{
    if(Same-Process $current $record){Stop-Process -Id $record.id -ErrorAction SilentlyContinue}
    elseif($current){Write-Warning "Skipped process $($record.id): creation/parent/command identity no longer matches."}
   }
-  $remainingListeners=@(Get-NetTCPConnection -LocalPort 3114 -State Listen -ErrorAction SilentlyContinue).Count
+  $remainingListeners=@(Get-FocusedPortListeners).Count
   Write-Output "CLEANUP remainingPortListeners=$remainingListeners"
   if($remainingListeners){$result=1;Write-Warning 'A listener remains; no unproven/reused process will be killed.'}
   if($Prepared){
-   @{samples=$ownershipSamples;tracked=@($ownedProcesses.Values);remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $capture 'owned-process-observations.json') -Encoding UTF8
+   @{phase='browser';launcherExitCode=$result;samples=$ownershipSamples;tracked=@($ownedProcesses.Values);remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $capture 'owned-process-observations.json') -Encoding UTF8
   }
  }catch{
   $result=1
   # Retain the original cleanup exception before reporting it. Windows
   # PowerShell's warning host can itself throw when the output pipe closes.
   $cleanupError=@{message=$_.Exception.ToString();position=$_.InvocationInfo.PositionMessage;stack=$_.ScriptStackTrace;noBroadKill=$true}
-  $cleanupError|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $capture 'cleanup-error.json') -Encoding UTF8
-  [Console]::Error.WriteLine('Owned cleanup could not be fully proven; see cleanup-error.json. No broad process kill will be attempted.')
+  $cleanupName=if($Prepared){'browser-cleanup-error.json'}else{'cleanup-error.json'}
+  $cleanupPath=Join-Path $capture $cleanupName
+  if(Test-Path -LiteralPath $cleanupPath){throw 'Cleanup failure evidence already exists; never overwrite it.'}
+  $cleanupError|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $cleanupPath -Encoding UTF8
+  [Console]::Error.WriteLine("Owned cleanup could not be fully proven; see $cleanupName. No broad process kill will be attempted.")
  }
  finally{
   if($browser){$browser.Dispose()}
