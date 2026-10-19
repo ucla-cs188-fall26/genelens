@@ -21,8 +21,13 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
   }
   function finishNavigation(generation, failed = false, localState=null,preserveSelection=false) {
     if (generation !== loadGeneration.current) return;
+    if(statusIdentity.current?.userId!==user?.id)return;
+    const preview=navigationPreviewRef.current;
+    if(!preview||preview.generation!==generation||preview.workspaceId!==workRef.current?.id)return;
     navigationPreviewRef.current = null;
     setNavigationPreview(null);
+    setBusy("");
+    if(readCommittedDraftAcceptance()?.historyIndex!==historyIndex)return;
     if (failed) viewDirty.current = false;
     const destination=localState||workRef.current.state;
     if(!failed)setLocalBrowse({workspaceId:workRef.current.id,location:destination.browseLocation||null});
@@ -105,6 +110,8 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     }
   }
   async function navigate(m,{preserveSelection=false,viewPatch={}}={}) {
+    if(readCommittedDraftAcceptance()?.historyIndex!==historyIndex||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
+    const ownsNavigation=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===user?.id;
     if(historyIndex!==null){setNotice('Return to the current revision before navigating.');return;}
     let destinationState=null;
     setMatches([]);
@@ -121,12 +128,14 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
       previewNavigation(generation, payload,'browse',preserveSelection);
       try {
         await action("browse", payload, false, generation);
-        if (generation !== loadGeneration.current) return;
+        if (generation !== loadGeneration.current||!ownsNavigation()) return;
+        if(readCommittedDraftAcceptance()?.historyIndex!==historyIndex){finishNavigation(generation);return;}
         const current=workRef.current,viewer=!!user&&current.owner!==user.id&&current.roles?.[user.id]==='viewer';
         destinationState=viewer?applyAction(current.state,{type:'browse',payload}):current.state;
         finishNavigation(generation,false,viewer?destinationState:null,preserveSelection);
       } catch (error) {
         finishNavigation(generation, true,null,preserveSelection);
+        if(!ownsNavigation()||generation!==loadGeneration.current||readCommittedDraftAcceptance()?.historyIndex!==historyIndex)return;
         throw error;
       }
     }
@@ -139,14 +148,14 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
   }
   function frameWorkingDNA(patch,{restoreTarget=true}={}){
     const current=workRef.current;
-    if(historyIndex!==null||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
+    if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==historyIndex||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
     const generation=++loadGeneration.current,actor=user?.id;clearTimeout(viewTimer.current);gestureSamples.current=[];
     navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
     if(restoreTarget&&state.browsingReference)restoreWorkingTarget();
     setLocalBrowse({workspaceId:current.id,location:null});
     const next={...current.state.view,...patch};
     viewRef.current=next;viewDirty.current=true;setView(next);
-    action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor)fail(error.message);});
+    action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===historyIndex)fail(error.message);});
   }
   function frameOpenedDNA() {
     const working=historyIndex===null?workRef.current.state:inspectionDocument;

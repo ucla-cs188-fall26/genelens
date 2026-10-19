@@ -3,7 +3,7 @@ import {proposalApplicability} from '../shared/analysis-binding.js';
 import {resolveResultNavigation} from '../shared/result-navigation.js';
 import {createRunSnapshotInspection} from '../shared/run-snapshot-inspection.js';
 
-export function createWorkspaceScience({work,user,state,historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail}){
+export function createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory=()=>historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail}){
   async function recordAnalysis(type,payload,originId=work.id) {
     if(!user?.id||statusIdentity.current?.userId!==user.id)throw new Error('The account changed. The completed result remains available for inspection.');
     if(historyIndex!==null)throw new Error('Replay cannot submit or record scientific computation.');
@@ -29,6 +29,9 @@ export function createWorkspaceScience({work,user,state,historyIndex,readOnlyPro
     if(statusIdentity.current?.userId===user?.id&&workRef.current?.id===work?.id&&(!session||isCurrentModalSession(session)))fail(message);
   }
   async function focusAnalysisResult(target,run,result){
+    const actor=user?.id;
+    const ownsContext=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===actor&&readCommittedHistory()===historyIndex;
+    if(!ownsContext())return;
     const plan=resolveResultNavigation({target,run,state:historyIndex===null?work.state:state,workspaceId:work.id,historyIndex,draftPending});
     if(plan.kind==='unavailable')return fail(plan.reason);
     if(plan.kind==='source-snapshot'){
@@ -43,8 +46,8 @@ export function createWorkspaceScience({work,user,state,historyIndex,readOnlyPro
       }
     }else{
       const originWorkspace=work.id,navigationGeneration=loadGeneration.current+1;
-      try{await navigate({genome:plan.assembly,chrom:plan.contig,start:plan.start,end:plan.end,name:'Result source context',details:{runId:run?.id,intervals:plan.intervals,unmappedBases:plan.unmappedBases,interpretation:plan.reason||'Explicit supplied reference anchor'}});}catch(error){return fail(error.message);}
-      if(workRef.current?.id!==originWorkspace||loadGeneration.current!==navigationGeneration)return;
+      try{await navigate({genome:plan.assembly,chrom:plan.contig,start:plan.start,end:plan.end,name:'Result source context',details:{runId:run?.id,intervals:plan.intervals,unmappedBases:plan.unmappedBases,interpretation:plan.reason||'Explicit supplied reference anchor'}});}catch(error){if(ownsContext()&&loadGeneration.current===navigationGeneration)fail(error.message);return;}
+      if(!ownsContext()||workRef.current?.id!==originWorkspace||loadGeneration.current!==navigationGeneration)return;
       if(plan.reason)setNotice(`${plan.reason} ${plan.intervals.length} mapped intervals; ${plan.unmappedBases} unmapped bases omitted.`);
     }
     if(historyIndex===null)activatePanel('explore');

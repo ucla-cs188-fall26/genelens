@@ -36,7 +36,7 @@ test('real restore working target requires committed live actor and frame return
 });
 
 test('real replay framing is local only and organism navigation preserves original render source defaults',async()=>{
- const f=fixture(),navigation=f.create({historyIndex:3});navigation.frameOpenedDNA();assert.equal(f.calls.filter(c=>c[0]==='setReplayView').length,1);assert.equal(f.calls.some(c=>c[0]==='action'),false);assert.equal(f.requests.length,0);await navigation.navigate({chrom:'chr9',start:0,end:100});assert.equal(f.calls.at(-1)[0],'setNotice');const live=f.create();await live.organismChange('hg19');const browse=f.calls.find(c=>c[0]==='action'&&c[1]==='browse');assert.equal(browse[2].genome,'hg19');assert.equal(browse[2].chrom,'chr2');assert.equal(browse[2].start,500);assert.equal(browse[2].end,800);assert.equal(f.requests.length,0);
+ const f=fixture();f.committed.current.historyIndex=3;const navigation=f.create({historyIndex:3});navigation.frameOpenedDNA();assert.equal(f.calls.filter(c=>c[0]==='setReplayView').length,1);assert.equal(f.calls.some(c=>c[0]==='action'),false);assert.equal(f.requests.length,0);await navigation.navigate({chrom:'chr9',start:0,end:100});assert.equal(f.calls.at(-1)[0],'setNotice');f.committed.current.historyIndex=null;const live=f.create();await live.organismChange('hg19');const browse=f.calls.find(c=>c[0]==='action'&&c[1]==='browse');assert.equal(browse[2].genome,'hg19');assert.equal(browse[2].chrom,'chr2');assert.equal(browse[2].start,500);assert.equal(browse[2].end,800);assert.equal(f.requests.length,0);
 });
 
 test('App keeps navigation factory after transport with lazy committed ref and no effect/resource migration',async()=>{

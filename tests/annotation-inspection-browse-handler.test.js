@@ -10,9 +10,9 @@ const extract=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end
 const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
 const navExtract=(start,end)=>navigation.slice(navigation.indexOf(start),navigation.indexOf(end,navigation.indexOf(start)));
 const bodies=navExtract('  function previewNavigation(','  async function loadRegion(')+extract('  async function browseInspectedReference(){','  function openLens(')+navExtract('  async function navigate(','  async function organismChange(');
-const names=['historyIndex','annotationInspection','state','work','workRef','user','selected','range','workingTargets','setMatches','setSearch','loadGeneration','navigationPreviewRef','setNavigationPreview','viewRef','setView','setStream','setSelected','setHover','setLensOpen','setRange','viewDirty','setLocalBrowse','setBusy','viewTimer','gestureSamples','action','applyAction','browsingState','fail'];
+const names=['historyIndex','statusIdentity','readCommittedDraftAcceptance','annotationInspection','state','work','workRef','user','selected','range','workingTargets','setMatches','setSearch','loadGeneration','navigationPreviewRef','setNavigationPreview','viewRef','setView','setStream','setSelected','setHover','setLensOpen','setRange','viewDirty','setLocalBrowse','setBusy','viewTimer','gestureSamples','action','applyAction','browsingState','fail'];
 const compile=new Function('captureWorkingTarget',...names,bodies+';return browseInspectedReference;');
-const make=(...args)=>compile(captureWorkingTarget,...args);
+const make=(...args)=>{const env=Object.fromEntries(names.map((name,index)=>[name,args[index]]));env.statusIdentity={current:{userId:env.user.id,workspaceId:env.work.id}};env.readCommittedDraftAcceptance=()=>({historyIndex:env.historyIndex});return compile(captureWorkingTarget,...names.map(name=>env[name]));};
 test('actual inspector browse/navigation handlers preserve newer ordinary selection or dismissal while awaiting durable browse',async()=>{
  for(const replacement of [{id:'ordinary',kind:'Gene'},null]){
   const state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'construct',start:100,sequence:'ACGT',source:'SIMULATED'}}),work={id:'work',owner:'u',state,events:[],revision:0};

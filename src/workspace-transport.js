@@ -10,10 +10,11 @@ import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 
 // Pure per-render closure construction. All mutable owners are supplied by App.
-export function createWorkspaceTransport({user,historyIndex,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace}){
+export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace}){
   function accept(w) {
     const readOnlyRefresh=arguments[1]?.readOnlyRefresh===true;
     const sameWorkspace = workRef.current?.id === w.id;
+    const livePresentation=!sameWorkspace||(typeof readCommittedHistory==='function'?readCommittedHistory()===null:historyIndex===null);
     if (
       !workRef.current ||
       w.id !== workRef.current.id ||
@@ -21,7 +22,7 @@ export function createWorkspaceTransport({user,historyIndex,browsingReference,wo
     ) {
       const cachedTarget=workingTargets.current.get(w.id);
       if(cachedTarget)workingTargets.current.set(w.id,advanceWorkingTarget(cachedTarget,sameWorkspace?workRef.current:null,w));
-      if (sameWorkspace && user && w.revision > workRef.current.revision) {
+      if (livePresentation && sameWorkspace && user && w.revision > workRef.current.revision) {
         const previous = workRef.current;
         const changes = w.events.slice(previous.revision);
         if (changes.some(event => ["load", "restore"].includes(event.type))) {
@@ -66,10 +67,10 @@ export function createWorkspaceTransport({user,historyIndex,browsingReference,wo
       workRef.current = w;
       setLocalDraft(previous=>acknowledgedLocalDraft(previous,w));
       setWork(w);
-      if (viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
+      if (livePresentation && viewDirty.current && viewAcknowledged(viewRef.current, w.state.view)) viewDirty.current = false;
       const remotePresentation = sameWorkspace && user && w.events.at(-1)?.userId && w.events.at(-1).userId !== user.id;
       const appliesPresentation = !sameWorkspace || ["view", "browse", "load", "restore"].includes(w.events.at(-1)?.type);
-      if (appliesPresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
+      if (livePresentation && appliesPresentation && !navigationPreviewRef.current && !remotePresentation && !viewDirty.current && !gestureSamples.current.length) {
         viewRef.current = w.state.view;
         setView(w.state.view);
       }
@@ -77,6 +78,7 @@ export function createWorkspaceTransport({user,historyIndex,browsingReference,wo
   }
   function action(type, payload, allowHistorical = false, navigationGeneration = null, operationId = null) {
     const originatingActor=user?.id;
+    if(['view','browse'].includes(type)&&typeof readCommittedHistory==='function'&&readCommittedHistory()!==historyIndex)return Promise.resolve();
     if(!originatingActor||statusIdentity.current?.userId!==originatingActor)return Promise.reject(new Error('Verify the current browser session before changing a workspace.'));
     if (historyIndex !== null && type !== "restore" && !allowHistorical) {
       const message = "Return to live before changing this workspace.";
@@ -123,6 +125,7 @@ export function createWorkspaceTransport({user,historyIndex,browsingReference,wo
       .then(async () => {
         if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-dispatch');
         if(statusIdentity.current?.userId!==originatingActor)throw new Error('Account switched. Retry the action from its original account.');
+        if(['view','browse'].includes(type)&&typeof readCommittedHistory==='function'&&readCommittedHistory()!==historyIndex)return;
         if (navigationGeneration !== null && navigationGeneration !== loadGeneration.current ||
             presentationGeneration !== null && presentationGeneration !== loadGeneration.current) return;
         if (!workRef.current || workspaceId !== workRef.current.id)
@@ -212,7 +215,8 @@ export function createWorkspaceTransport({user,historyIndex,browsingReference,wo
             else if (e.status && e.status < 500 && !retryableRecoveryError(e)) recoveryJournal.update(recoveryRequest,{status:'rejected',error:e.message});
           }
           const currentOwner=workRef.current?.id===workspaceId&&statusIdentity.current?.userId===originatingActor;
-          const currentPresentation=(type!=='view'||presentationGeneration===loadGeneration.current)&&(type!=='browse'||navigationGeneration===null||navigationGeneration===loadGeneration.current);
+          const currentHistory=typeof readCommittedHistory==='function'?readCommittedHistory():historyIndex;
+          const currentPresentation=(!['view','browse'].includes(type)||currentHistory===historyIndex)&&(type!=='view'||presentationGeneration===loadGeneration.current)&&(type!=='browse'||navigationGeneration===null||navigationGeneration===loadGeneration.current);
           if (e.workspace && currentOwner) accept(e.workspace);
           if (e.conflict && currentOwner && currentPresentation) setModal("conflicts");
           const retryOwner=recoveryRetry.current;

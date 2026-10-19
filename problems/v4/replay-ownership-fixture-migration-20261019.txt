@@ -1,0 +1,13 @@
+Original full Node replay-gene-integrated1:1835 cases,1824 PASS,11 FAIL,
+31796.3836ms. Original retained report preserved. Failure evidence identifies
+old actual-body harnesses missing new canonical committed-history readers and
+actor identity; navigation factory replay fixture incorrectly left canonical
+history null while constructing a revision3 render closure.
+
+Source-only migration supplies canonical reader/actor refs to inspector browse,
+inspector frame, transition-intent and working-target extracted-body harnesses.
+Transition ref reads the fixture's current history, not a permanently live
+constant. The real navigation factory fixture now commits replay3 before its
+replay invocation, then commits live before exercising organism navigation.
+All original assertions, cases and deadlines preserved; no production changes.
+These five files require root execution; no runtime or commit by this agent.

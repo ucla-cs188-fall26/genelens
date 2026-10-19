@@ -1,0 +1,10 @@
+Replay ownership repair focused root verification, 2026-10-19
+
+Root command ran all five migrated original handler/factory suites plus the two
+new replay regression files. 35PASS0FAIL0skip/cancel/todo,163.4675ms, terminal0.
+Report D:/BioLens-Verification-Archive/node/replay-harness-migration-focused1.spec.txt.
+Original assertions and deadlines retained; tests now supply the actual lazy
+canonical ownership readers rather than leaving newly used dependencies unbound.
+This supersedes UNRUN for these focused cases only. The1835-case integrated
+failure report remains retained, and a fresh full run/build/native successor is
+still required. No broad browser acceptance is inferred from extracted handlers.

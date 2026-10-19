@@ -1,0 +1,57 @@
+Independent source review after27a8461 / Node1821PASS — 2026-10-19
+No tests/build/browser/server/network execution or commits. Production/e2e edits
+held for root PrepareOnly snapshot. Only new test/report source authored so far.
+
+HIGH: pending live navigation can overwrite historical inspection after replay.
+Separate from already-repaired UI13 navigation initiated while already replaying.
+Reproduction from actual control flow:
+1. Live A, select off-chromosome geneB and explicit Gene (or normal search browse).
+2. Hold browse ACK, enter replay/select saved historical annotation. Replay entry
+   does not advance canonical loadGeneration (established original behavior).
+3. workspace-navigation.navigate post-await only compares generation, then calls
+   finishNavigation and setSelected({...destination,kind:'Search result'}).
+   finishNavigation changes localBrowse/viewRef/setView regardless committed replay.
+   New historical selection is replaced by live destination despite historical DNA.
+4. On rejection, finishNavigation also changes presentation; App frameGene catch
+   and transport view/browse error UI lack exact committed-history ownership, so
+   stale live errors can surface in newer historical context.
+
+Evidence locations before repair: src/workspace-navigation.js finishNavigation
+lines22–37 and navigate post-await lines127–143; App frameGene catch near475;
+workspace-transport.js currentPresentation/error gates near215–220. All use live
+render closure +generation but not exact current committed history. Existing
+readCommittedDraftAcceptance reader is already canonical/lazy in navigation.
+
+Proposed bounded repair: retire only owned obsolete navigation preview, not newer
+historical selection/localBrowse/view. Guard presentation success/failure by exact
+canonical history as well as existing actor/workspace/generation. Add lazy existing
+committed-history reader for transient view/browse transport UI; do not discard
+legitimate canonical durable ACK/error workspace or recovery journal reconciliation.
+No new document/selection store or undo/cookie/persistence changes.
+
+tests/pending-navigation-replay-ownership.test.js three new UNRUN actual factory/
+App handler cases: held browse success preserves historical selection/view while
+canonical event/DNA retained; rejected browse only retires owned preview; Gene
+outer error visible live but suppressed after replay. Existing payloads/current
+navigation success and failure behavior remain required. Parent approval pending
+production edit release after frozen snapshot; no repair/acceptance claim yet.
+IMPLEMENTATION FREEZE ADDENDUM (2026-10-19)
+Root released production edits only after interaction30 frozen browser LAUNCH.
+Scoped source repair now implemented in src/App.jsx, src/workspace-navigation.js,
+src/workspace-transport.js and src/workspace-science.js. Canonical ACKs, draft
+reconciliation, journal removal/error retention and workRef/setWork publication
+remain authoritative. Same-workspace presentation updates consult current
+committed history; obsolete live navigation cannot reset historical selection,
+range or view. Exact owned preview may retire and clear its busy indication,
+but a newer preview is not retired. Only history-obsolete navigation rejection
+resolves undefined; current live rejection still reaches its existing handler.
+Scientific result continuation and Gene/view error presentation consult exact
+history plus existing actor/workspace/navigation owners.
+
+Authored UNRUN coverage: tests/pending-navigation-replay-ownership.test.js (6)
+and tests/transport-replay-error-ownership.test.js (1 matrix case).
+Includes actual coupled navigation + transport + compact ACK + accept/model,
+not only a stub action; retained invocation, newer preview, scientific success
+and rejection, and durable annotation error/journal semantics remain asserted.
+No runtime, e2e or commit executed by this agent.
+
