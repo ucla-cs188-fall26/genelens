@@ -1,0 +1,13 @@
+Custom observed gene native regression source — 2026-10-19
+
+SOURCE ONLY: two authored native cases, zero execution/discovery/browser/build/network by this agent. Production remains frozen at44fa82d. New file e2e/v4-custom-observed-gene-regions.spec.js; this report.
+
+Each Studio/Immersive case creates a real guest/workspace, real nonzero-origin custom load, then uses actual customImportBaseline/createImportContext and real POST import-tracks to import one explicitly SIMULATED GFF gene. No arbitrary new-track endpoint injection, no fake provider response. Retained actual imported track ID, User import provenance, original custom contig, source coordinate1040..1160, reverse strand asserted. Provider/reference requests forbidden for this custom workflow.
+
+Actual UI flows: horizontal chromosome then atlas, wait real layout/renderer-ready/LOD/accepted view ACK, demand-only camera snapshot+actual THREE raycast first-hit identity at projected gene world position, ordinary hover/selection opens actual card with source track and absolute displayed coordinates, no ordinary zoom/DNA/track mutation. Explicit Ctrl-click then waits actual real server view sceneLevel sequence and UI Sequence. No direct App state/camera injection or invoked application handlers. First THREE instanced object reports type Mesh plus instanceId, matching existing snapshot diagnostic contract.
+
+Screenshots use testInfo.outputPath exclusively; no hardcoded user/source PNG writes. Raycast first-hit + actual DOM pick proves intended geometry target in authored expectations; screenshots are future inspection artifacts, not asserted pixel-color proof or successful execution. Projected-point existence alone is not sufficient; helper requires first-raycast instanced hit, atlas role, and actual tooltip/card biological/source identity after native click.
+
+Root readiness refinement: pick helper also requires projected pixel strictly inside nonempty canvas and viewport, projected depth in clip range, and elementFromPoint resolves to canvas/its descendant (not an overlay). Three consecutive valid raycast/projection samples must settle within1pixel before using the final native pointer coordinates. Invalid/offscreen/obstructed samples reset settling; no camera or App mutation and no weakened target/biology assertion.
+
+Large cap4001 aggregate evidence is covered by authored Node actual presenter and mounted summary tests in prior batch, not multiplied into native setup. Native full100k performance/memory benchmark remains OPEN after runtime lane release. Reverse imported map support still explicitly unavailable/open, not claimed completed by this forward-map custom GFF case.
