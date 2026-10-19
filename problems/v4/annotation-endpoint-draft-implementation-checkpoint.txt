@@ -1,0 +1,90 @@
+Endpoint draft implementation checkpoint — 2026-10-19
+
+Source authored after root confirmed actual frozen browser launch87238. No
+runtime/test/build/browser execution by implementation agent; no commit.
+
+Files:
+shared/annotation-endpoint-draft.js — numeric versioned envelope validation and
+baseline helpers; reference identity distinct from working sequence revision.
+src/AnnotationIntervalFields.jsx — canonical scoped field store, controlled raw
+strings, dirty baseline conflict review/discard, no numeric autosave, synchronous
+pending guard, owner/mount/latest permission guards, live-only acknowledgement
+reconciliation, unknown raw JSON recovery with explicit discard.
+src/AnnotationManager.jsx — after mechanical44d7069, pass user/workspace/isLive
+and stable scoped key to interval control; no other manager behavior changes.
+src/App.jsx — ONLY adds isLive={historyIndex===null} to manager invocation.
+
+Authored test delta: SIX mounted tests + TWO pure helper tests = eight Node
+cases. New e2e/v4-annotation-endpoint-drafts.spec.js declares TWO layout cases.
+None executed. Browser cases cover actual numeric strings, remote reanchor,
+disabled unreviewed save, close/reopen recovery and exact reviewed endpoints;
+count only updateAnnotation operations for that annotation, distinguishing
+legitimate unrelated presentation history from unwanted scientific mutations.
+
+Mounted tests cover clean/dirty remote updates, discard, explicit review and
+duplicate submit, invalid blank, failure/retry, historical matching value not
+acknowledging live draft, stale callback permissions, foreign-owner late failure,
+and malformed persisted envelope recovery. They use the actual canonical field
+hook/store with synthetic storage, not browser DOM. Full/native/browser results
+remain unverified. Existing coordinate helper rules unchanged.
+
+Root review requested before execution/commit. Existing frozen capture source
+is immutable and does not include these working-tree edits.
+
+Root-requested source hardening (still no execution):
+Accepted save token now includes expected coordinate domain, assembly, contig,
+project sequence revision and exact endpoints. Both immediate and effect-based
+reconciliation require the entire baseline, not merely matching numeric start/end.
+Thus matching coordinates in unrelated sequence revision/reference domain cannot
+clear the draft. Three more mounted regressions authored: unrelated project
+revision, changed reference domain, and both field changes in one React act.
+Field change updates latest.current.stored synchronously before notifying the
+canonical store, so a second same-turn change retains the first numeric string.
+Current authored delta: NINE mounted + TWO pure = eleven Node cases, TWO browser
+cases. No runtime/verification/commit by implementation agent after these edits.
+
+Final integration follow-up, source only:
+- App live GenomeScene now receives actual authenticated userId and explicit
+  isLive. GenomeScene already forwards its props directly to interval handles.
+- Handles forward actual owner/live/readOnly and matching stable scoped key to
+  numeric fields; no fields mount without an actual user/workspace identity.
+  Historical/nonlive handles return null. RunSnapshotInspection already passes
+  readOnly and no onUpdateAnnotation, so snapshots short-circuit without a field
+  hook or invented author identity.
+- Existing handles mounted test now captures the actual interval leaf and checks
+  owner/live/readOnly/key wiring plus historical/readOnly/no-author exclusion.
+- Manager permission harness adds ONE real interval-fixture invocation case
+  checking owner/key and three independent live/readOnly combinations.
+- Added ONE two-surface mounted test: same owner manager/scene edits in a single
+  act merge via canonical functional store updater, not stale local snapshots.
+  Unknown-record guard runs inside that updater too. Latest own ref is updated
+  synchronously within it. Success copy distinguishes changed context requiring
+  review from an actual matching saved endpoint baseline.
+- JSX closing token normalized. No tests executed by implementation agent.
+Final authored new Node delta: ten endpoint mounted + two pure + one manager
+integration case = thirteen. Existing handles case strengthened, not duplicated.
+
+Final shared-submit hardening (source only, no execution):
+Canonical nonpersisted 'busy' field in the same scoped panel now serializes
+manager/scene submits with a synchronous functional atomic claim. All numeric
+fields and mutation buttons use shared busy; change/discard callbacks check the
+latest shared busy. Finally releases only the captured owner's setter, including
+failure/unmount. No module-global submission ledger or new persistence layer.
+Success copy explicitly retains a newer shared draft instead of saying it saved.
+Two additional twin-surface regressions cover same-act duplicate submit and old
+owner completion not releasing a distinct new owner's pending busy scope.
+Current new Node delta: twelve endpoint mounted + two pure + one manager =15.
+Browser delta remains two; existing handles test strengthened. Not executed by
+this agent; root owns all validation jobs.
+
+Root validation retained failure: original 21 focused cases TERMINAL1,
+20 PASS / 1 FAIL, 311.2169ms. New late-owner test expected two requests but
+observed one: old component-local pending ref blocked a different owner's
+submission after a reused-instance owner switch. Assertions/test unchanged.
+Repair: change/discard/save now gate pending ref only for matching identity.
+Canonical owner-scoped busy remains the decisive cross-surface lock. Old finally
+only clears pending pointer if its token still owns it, and releases its captured
+owner's busy setter. On owner switch saving resets via identity effect; returning
+to a still-pending owner is protected by that owner's canonical busy value.
+No runtime launched by implementation agent; updated source frozen for root's
+same original 21-case rerun. Original failed result not overwritten by this note.

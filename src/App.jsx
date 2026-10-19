@@ -2137,6 +2137,8 @@ export default function App() {
                         <GenomeScene
                           onKeepConventional={()=>setDockOpen(true)}
                           workspaceId={work.id}
+                          userId={user.id}
+                          isLive={historyIndex===null}
                           onCardPlacementChange={(key,position)=>setPresentation(old=>{const cardPositions={...old.cardPositions};if(position)cardPositions[key]=position;else delete cardPositions[key];return {cardPositions};})}
                           state={sceneState}
                           view={{ ...shownView, dockOpen }}
@@ -3097,7 +3099,7 @@ export default function App() {
       </Modal>}
       {modal === "import" && <Modal title="Import into BioLens" onClose={() => setModal(null)}><ImportPreview state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} onImport={importData} onError={fail}/></Modal>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
-      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager workspaceId={work.id} userId={user.id} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
+      {modal === "annotations" && <Modal title="Project annotations" onClose={() => setModal(null)}><AnnotationManager workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
         const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
         setSelected({...a,start,end,kind:"Annotation"});setPropertiesOpen(true);
         if(!reference)setRange({start:a.start,end:a.end});

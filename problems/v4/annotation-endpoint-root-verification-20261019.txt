@@ -1,0 +1,33 @@
+Root endpoint draft repair verification, 2026-10-19
+
+Root read complete implementation/helpers, callers, new mounted/pure/browser
+sources and existing coordinate/handles/manager tests. Independent Sol review
+caught missing scene identity and cross-surface duplicate submits before commit.
+Scene and manager now use identical account/workspace/annotation field scope;
+App forwards actual identity/live provenance through GenomeScene props. Snapshot
+handles short-circuit read-only/no-updater and never acquire a numeric journal.
+Canonical nonpersisted busy field atomically claims submissions and captured
+owner finally releases it. No new job ledger/storage implementation introduced.
+
+Root requested full-baseline ACK compatibility (domain/assembly/contig/project
+sequence revision/endpoints) and canonical functional merging across surfaces.
+Dirty drafts require reviewed application; malformed records remain visible for
+copy/discard. Hidden/resolved/removed interval eligibility unchanged. No numeric
+autosave introduced and no coordinate bounds/revision rules relaxed.
+
+Initial root endpoint run before final integration:16PASS,total297.9209ms.
+Expanded21case run: TERMINAL1,20PASS/1FAIL,total311.2169ms; new late-owner case
+expected2dispatches but got1 because pending ref blocked a different owner.
+Original assertion retained. Production guards now compare pending identity;
+canonical owner-scoped atomic busy remains decisive. Same exact21case rerun:
+TERMINAL0,21PASS/0fail/skip/cancel,total307.4346ms. The earlier failure is not
+erased or relabelled as a green attempt.
+
+Command: node --test tests/annotation-endpoint-draft.test.js
+ tests/annotation-endpoint-draft-mounted.test.js tests/annotation-interval-edit.test.js
+ tests/annotation-interval-handles-mounted.test.js tests/annotation-manager-permission.test.js
+Includes12new mounted endpoint,2pure,2manager (one new),4coordinate and1handles.
+Mounted tests use real hooks/store and production bodies with captured element
+trees. They do not certify native DOM/caret/IME/browser interaction or graphics.
+Two new both-layout browser cases authored but not executed. Existing16browser
+capture predates this repair; full Node/build/new-build browser proof pending.

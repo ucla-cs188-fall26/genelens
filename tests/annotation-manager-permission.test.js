@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/AnnotationManager.jsx',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('export function AnnotationManager(')).replace('return <section className="annotation-manager"','capture(<section className="annotation-manager"').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
-const {code}=await transform(`import React,{useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields=()=>null;const AnchoredNoteEditor='test-anchored-note-editor';${body}`,{loader:'jsx',format:'esm'});
+const {code}=await transform(`import React,{useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields='test-annotation-interval-fields';const AnchoredNoteEditor='test-anchored-note-editor';${body}`,{loader:'jsx',format:'esm'});
 const production=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 test('mounted read-only manager blocks all mutation callbacks while retaining inspection and deleted-target search',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -29,5 +29,23 @@ test('mounted read-only manager blocks all mutation callbacks while retaining in
    if(node.props?.type==='color'){assert.equal(node.props.disabled,true);await act(async()=>node.props.onChange({target:{value:'#ffffff'}}));}
   }
   assert.deepEqual(calls,[]);assert.deepEqual(notes,[]);assert.equal(focus.length,2);
+ }finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
+test('real manager forwards endpoint draft ownership, independent live provenance and permissions to interval controls',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ let tree;production.setup(value=>tree=value);const canvas={width:20,height:20},root=createRoot(canvas);
+ function interval(node){if(!node||typeof node!=='object')return null;if(node.type==='test-annotation-interval-fields')return node;for(const child of [node.props?.children].flat(Infinity)){const found=interval(child);if(found)return found;}return null;}
+ const annotation={id:'interval-a',kind:'highlight',label:'Interval',start:20,end:30};
+ const props={workspaceId:'workspace-A',userId:'user-A',state:{annotations:[annotation],deletedAnnotations:[],view:{}},range:{start:0,end:1},onAction(){},onFocus(){},onError(){}};
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  for(const flags of [{readOnly:false,isLive:true},{readOnly:true,isLive:true},{readOnly:true,isLive:false}]){
+   await act(async()=>root.render(React.createElement(production.AnnotationManager,{...props,...flags})));
+   const child=interval(tree);assert.ok(child,'Interval fixture must instantiate the actual manager interval leaf');
+   assert.equal(child.props.workspaceId,'workspace-A');assert.equal(child.props.userId,'user-A');
+   assert.equal(child.props.annotation,annotation);assert.equal(child.props.readOnly,flags.readOnly);assert.equal(child.props.isLive,flags.isLive);
+   assert.equal(child.key,JSON.stringify(['user-A','workspace-A','interval-a']));
+  }
  }finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
