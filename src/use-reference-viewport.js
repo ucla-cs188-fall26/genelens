@@ -7,7 +7,7 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     if (!state.genome || state.genome === "custom") {
       setChromosomeAssembly(state.genome);
       setChromosomes([
-        { name: "sequence", size: Math.max(1, state.sequence.length) },
+        { name: state.chrom, size: state.sequence.length },
       ]);
       return;
     }
@@ -23,7 +23,7 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     return () => {
       dead = true;
     };
-  }, [state.genome]);
+  }, [state.genome,state.genome==='custom'?state.chrom:null,state.genome==='custom'?state.sequence.length:null]);
   const tilePlan = useMemo(() => {
     if (view.span > 100000 || sceneLevel !== "sequence") return null;
     const chr = chromosomes.find(c => c.name === state.chrom);

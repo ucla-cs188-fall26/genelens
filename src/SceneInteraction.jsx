@@ -113,8 +113,9 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         ray(pair);const hit=raycaster.current.intersectObjects(scene.children,true).find(hit=>hit.object.userData.pinchChromosome&&hit.object.visible);
         if(hit){const chromosome=hit.object.userData.pinchChromosome,localRay=raycaster.current.ray.clone().applyMatrix4(new THREE.Matrix4().copy(hit.object.parent.matrixWorld).invert()),anchor=chromosomePinchRayCoordinate(chromosome,localRay.origin.toArray(),localRay.direction.toArray());if(anchor!==null)pinch={...pair,plane,chromosome,anchor,opened:false};}
       }else{
-        const size=data.chromosomes.find(c=>c.name===data.state.chrom)?.size||Math.max(data.state.start+data.state.sequence.length,1);
-        const capture=data.sceneLevel==='chromosome'?{center:size/2,span:size}:data.view;
+        const project=data.state.genome==='custom';
+        const size=project?data.state.sequence.length:data.chromosomes.find(c=>c.name===data.state.chrom)?.size||Math.max(data.state.start+data.state.sequence.length,1);
+        const capture=data.sceneLevel==='chromosome'?{center:(project?data.state.start:0)+size/2,span:size}:data.view;
         const strand=data.sceneLevel==='chromosome'?'+':data.strand;
         pinch={...pair,plane,span:capture.span,anchor:coordinateAtLocalX(point.x*(strand==='-'?-1:1),capture),strand};
       }

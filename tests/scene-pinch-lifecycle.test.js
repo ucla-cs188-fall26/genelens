@@ -38,6 +38,14 @@ test('mounted production pinch cancels unfinished selection, drains contacts and
  }finally{await act(async()=>root.unmount());if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;if(oldPointer===undefined)delete globalThis.PointerEvent;else globalThis.PointerEvent=oldPointer;if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
 });
 
+test('mounted custom chromosome pinch emits absolute source anchor despite stale metadata',async()=>{
+ const oldWindow=globalThis.window,oldPointer=globalThis.PointerEvent,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();globalThis.PointerEvent=Pointer;const canvas=new EventTarget();Object.assign(canvas,{width:1000,height:800,style:{},dataset:{},getBoundingClientRect:()=>({left:0,top:0,width:1000,height:800}),setPointerCapture(){},hasPointerCapture:()=>false});const root=createRoot(canvas),views=[],controls={current:{enabled:true,target:new THREE.Vector3()}};
+ const send=(type,id,x)=>act(async()=>canvas.dispatchEvent(new Pointer(type,{pointerId:id,clientX:x,clientY:400})));
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},camera:{position:[0,0,28]},size:{width:1000,height:800,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(SceneInteraction,{state:{genome:'custom',chrom:'local',start:1000,sequence:'A'.repeat(200)},chromosomes:[{name:'local',size:99999}],view:{center:1100,span:200},workspaceId:'owner',sceneLevel:'chromosome',controls,onPinchView:value=>views.push(value),Html:()=>null})));
+ await send('pointerdown',1,470);await send('pointerdown',2,530);await send('pointermove',1,440);await send('pointermove',2,560);assert.ok(views.length);assert.ok(Math.abs(views.at(-1).center-1100)<1e-6);assert.ok(Math.abs(views.at(-1).span-100)<1e-6);await send('pointerup',1,440);await send('pointerup',2,560);
+ }finally{await act(async()=>root.unmount());if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;if(oldPointer===undefined)delete globalThis.PointerEvent;else globalThis.PointerEvent=oldPointer;if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
+});
+
 test('mounted locus strokes retain start style across color changes and later strokes reuse the new color',async()=>{
  const oldWindow=globalThis.window,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();
  const canvas=new EventTarget();Object.assign(canvas,{width:1000,height:800,style:{},dataset:{},getBoundingClientRect:()=>({left:0,top:0,width:1000,height:800}),setPointerCapture(){},hasPointerCapture:()=>false});

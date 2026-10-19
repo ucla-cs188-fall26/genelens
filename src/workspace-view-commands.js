@@ -4,6 +4,10 @@ import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
 
 // Fresh snapshots, existing refs and scheduling owners; no hooks or resources.
 export function createWorkspaceViewCommands({historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail}){
+  const customBounds=view=>{
+    const span=Math.max(12,Math.min(4e9,view.span)),padding=Math.min(span,state.sequence.length)/2;
+    return {span,center:Math.max(state.start+padding,Math.min(state.start+state.sequence.length-padding,view.center))};
+  };
   function updateView(p) {
     if (historyIndex !== null) return;
     const [local,shared] = splitPresentation(p);
@@ -11,6 +15,7 @@ export function createWorkspaceViewCommands({historyIndex,readOnlyProject,chromo
     p = shared;
     if (!Object.keys(p).length) return;
     const v = { ...viewRef.current, ...p };
+    if(state.genome==='custom')Object.assign(v,customBounds(v));
     if (readOnlyProject) {
       if (navigationPreviewRef.current) viewDirty.current = true;
       viewRef.current = v; setView(v); return;
@@ -18,7 +23,7 @@ export function createWorkspaceViewCommands({historyIndex,readOnlyProject,chromo
     if (p.sceneLevel && p.sceneLevel !== viewRef.current.sceneLevel) v.camera = null;
     const chr = chromosomes.find((c) => c.name === state.chrom);
     v.span = Math.max(12, Math.min(4e9, v.span));
-    v.center = Math.max(
+    v.center = state.genome==='custom'?customBounds(v).center:Math.max(
       v.span / 2,
       Math.min(
         chr?.size ? Math.max(v.span / 2, chr.size - v.span / 2) : 1e12,
@@ -47,7 +52,7 @@ export function createWorkspaceViewCommands({historyIndex,readOnlyProject,chromo
     const center = Number.isFinite(anchorCoordinate)
       ? anchorCoordinate + (viewRef.current.center - anchorCoordinate) * factor
       : viewRef.current.center;
-    const size = chromosomes.find(c => c.name === state.chrom)?.size;
+    const size = state.genome==='custom'?state.sequence.length:chromosomes.find(c => c.name === state.chrom)?.size;
     updateView({ span, center, sceneLevel: span >= 5e6 ? size && span > size * 1.05 ? "genome" : "chromosome" : "sequence" });
   }
   function resetHeadOn() {
@@ -62,12 +67,18 @@ export function createWorkspaceViewCommands({historyIndex,readOnlyProject,chromo
                             updateView({ center, camera });
                           }
   function pinchView({span,center}){
-                            const size=chromosomes.find(c=>c.name===state.chrom)?.size;
-                            const bounded=boundGenomicPinchView({span,center},{start:state.genome==='custom'?state.start:0,end:size||(state.genome==='custom'?state.start+state.sequence.length:1e12)});if(!bounded)return;
+                            const size=state.genome==='custom'?state.sequence.length:chromosomes.find(c=>c.name===state.chrom)?.size;
+                            const bounded=state.genome==='custom'?([span,center].every(Number.isFinite)?customBounds({span,center}):null):boundGenomicPinchView({span,center},{start:0,end:size||1e12});if(!bounded)return;
                             const next={...bounded,sceneLevel:bounded.span>=5e6?size&&bounded.span>size*1.05?'genome':'chromosome':'sequence'};
                             if(historyIndex!==null)setReplayView({...shownView,...next});else updateView(next);
                           }
   async function pinchChromosome(c,center){
+                            if(state.genome==='custom'){
+                              if(c.name!==state.chrom||!Number.isFinite(center))return;
+                              const next={...customBounds({span:Math.max(12,Math.min(state.sequence.length,100000)),center:state.start+center}),sceneLevel:'sequence'};
+                              if(historyIndex!==null)setReplayView({...shownView,...next});else updateView(next);
+                              return;
+                            }
                             const span=Math.min(c.size,100000),start=Math.max(0,Math.min(c.size-span,Math.floor(center-span/2)));
                             if(historyIndex!==null){if(c.name===state.chrom)setReplayView({...shownView,center:start+span/2,span,sceneLevel:'sequence'});return;}
                             try{await navigate({chrom:c.name,start,end:start+span});}catch(error){fail(error.message);}
