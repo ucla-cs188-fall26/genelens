@@ -1,0 +1,21 @@
+Original immutable e5e2fb3 census partition22, 2026-10-19
+Capture D:/BioLens-Verification-Archive/captures/full-D8TruVUA-e5e2fb3-v1
+Original orchestrator39009; no retry/restart or frozen input modification.
+
+partition22/report.json
+SHA256 F98DA757A19FB63324035265EC914859D12E5B2F24E8C0C732CF4236397D5A86
+startTime2026-10-19T12:24:02.491Z duration365518.384ms
+expected6 unexpected16 skipped0 flaky0; launcher terminal exit1 observed.
+All16 retained error-context.md files contain the exact boot barrier:
+The browser session response is unavailable or malformed.
+These failures do not execute downstream structure consent/policy/export/origin
+assertions. Current fixture corrections remain separate unexecuted source.
+
+Recorded ownership receipt: phase browser, partition22, launched true,
+launcherExitCode1, remainingOwned empty, remainingPortListeners0. This is a
+recorded receipt, not the outstanding independent full integrity/cleanup audit.
+
+Same live handle39009 subsequently reports partition23 pid33564, most recent
+ownershipSamples42. Partitions23-26 and final exact572-case/traceCRC/pin/cleanup
+audit remain outstanding. Newer production source including192576c is not
+verified by this immutable older-runtime census.
