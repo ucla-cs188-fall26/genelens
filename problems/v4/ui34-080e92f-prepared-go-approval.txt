@@ -1,0 +1,24 @@
+Root separate browser GO - 2026-10-19
+
+Preparation session14400 actual TERMINAL0. No browser/server launched in that
+phase. Runtime080e92f050bb9e1604f5f97888bab90e8738c6d5; capture:
+D:/BioLens-Verification-Archive/captures/focused-RvlwdBPp-080e92f-ui34-v1
+Actual profileui34-v1 full550/133 selected34/11wholefiles,1652committedpaths,
+17compiledpaths. Original fullNode1295PASS and build2417modules9.61s checkpoint
+remains distinct from forthcoming browser results. SwiftShader functional scope.
+
+Actual immutable plan SHA256:
+28902645be4e710238def10e0c8db00d9b2745eef6a30038ebf168e8e94e406e
+Root independently read plan and ALL34 title/file/line selections and settings;
+recomputed all1669 source/dist rawSHA+byte pins and both manifestSHA:PASS.
+Root independently matched each selected ID/title/file/line in actual selected
+and full discovery exactly once:PASS(full550,selected34). OS.NET3114listeners0;
+no preparation cleanup-error.json. Launcher reported cleanup0/envrestored.
+No rerun/reprepare/retry/overwrite of old or current evidence authorized.
+
+Root NOW approves one separate -Prepared GO using same exact runtime/assets,
+capture/profile. Retain all34 attempts/traces and any errors; retries0, original
+deadlines/ACK/settings, diagnosticsOFF. Do not call a passing subset whole-v4
+acceptance. Await actual terminal handle; independent read-onlyui34 audit only
+after terminal report and cleanup. No source edits until launcher LAUNCH barrier
+has actually passed its final source recheck. Old26PASS/2FAIL frozen28 retained.
