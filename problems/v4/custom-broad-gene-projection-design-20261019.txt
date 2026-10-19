@@ -1,0 +1,25 @@
+Custom broad gene projection design — source-only, 2026-10-19
+
+Not implemented. No runtime, tests, browser, network or provider requests. Requires root approval before broad gene work.
+
+Canonical input and scope:
+Use the displayed raw live/replay document state.tracks, never transient automatic ORF/motif/prediction layers or a provider response from another assembly. Reuse projectImportedTracks(state.tracks,state) for immutable imported-record source validation and existing mapped projection. Honor state.overlays track ID/kind switches. Select explicit gene tracks and recognized imported gene/transcript models (track.kind genes; imported GFF/GTF details.featureType gene/mRNA/transcript or retained assembled transcript model). BED without declared gene semantics remains an interval, not an inferred gene. Read precise assembled-model discriminator before code.
+
+Coordinate contract:
+Pure customGeneOverview(state) returns {genome:'custom',chrom:actualcontig,size:sequence.length,coordinateOrigin:state.start,coordinateDomain:'project',genes,bins,...}. Every gene record and density bin keeps ABSOLUTE working-display start/end in [origin,origin+size), never local0..len disguised as a source record. Each gene retains original track/source/sourceVersion/sourceRecordId/anchor/details/referenceStart/referenceEnd, original strand and any mapped orientation. Geometry consumers subtract overview.coordinateOrigin||0 exactly once; callbacks, popup, navigation, provenance and inspector consume unchanged absolute records.
+
+Fragments and bounds:
+Use transcriptSpanSegments after canonical projection: mappedSegments authoritative, unmapped absent, clip each surviving segment to working extent, preserve disjoint gaps rather than one bounding band. Each displayed fragment points to immutable source identity and carries fragment index/count; color uses shared biological source key, not fragment index. Never overwrite original saved tracks. Existing projectImportedTracks rejects reverse-oriented maps; first release must faithfully expose unavailable/omitted diagnostics for these imports rather than invent reverse mapping or silently appear complete. Supporting reverse imports requires separate approved canonical projector change and tests; do not add a second reverse mapper inside scene rendering.
+
+Counts and density:
+Gene record count means unique source identities, not fragment count and not named-text dedup. Density union coverage uses actual clipped fragments from ALL eligible observed records, per-bin distinct source identity counts. Capped individual geometry must not define density evidence; bins aggregate the full eligible set before display cap. Explicit counts totalObserved/sourceMapped/displayedFragments/omitted/invalid and partial source flags. Cap per-track or total individual instances at existing renderer limits; preserve deterministic ordering. No missing-data inference, expression, activity, acetylation or ancestry claims.
+
+Consumer changes (separate semantic batch):
+- Renderer custom overview computed once from canonical state; use it only for custom genome. Keep provider useAtlasGenes and reference overview unchanged.
+- AtlasGeneBands individual/density Y positions subtract coordinateOrigin; ChromosomeGeneBands X and overview label X likewise. Existing reference zero-origin output must match.
+- atlasGeneDensity accepts origin; validates bins in origin..origin+size, bins evenly across absolute range, groups source identities for counts while unioning fragment coverage; provenance summaries say local imported/observed records, never UCSC/provider.
+- Preserve actual per-record track in callback instead of overwriting all genes with one track. Multi-track summary includes all sources and count semantics.
+- No App scientific/model mutations or fake provider route. Custom missing data says no displayed gene annotation, not loading provider forever.
+
+Required authored tests:
+Real model load custom nonzero-origin + explicit gene track, imported GFF transcript with context identity and clipping; unequal replacement creates disjoint fragments with gap neutral; deletion/insert affinity follows existing model; foreign/unresolved/hidden tracks omitted with diagnostics; reverse import explicitly unavailable; duplicate gene names across tracks retain distinct identity, fragments count once; full-count density independent of individual cap; actual mounted atlas/horizontal matrices local while hover/select retain absolute source, track, strand; custom callbacks no provider requests. Existing reference atlas/overview/density cases unchanged. Both-layout native fixture only after real import/setup routes reviewed; no execution while census owns runtime.

@@ -10,7 +10,9 @@ import {geneColor} from '../src/scene-gene-color.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const source=await readFile(new URL('../src/SceneChromosomeRenderers.jsx',import.meta.url),'utf8');
 const isolated=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace("from '@react-three/fiber'",`from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)}`).replace("import * as THREE from 'three';",`import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};`).replace("import {Html} from './ScenePresentationContext.jsx';",'const Html="test-html";').replace("import Line from './StableLine.jsx';",'const Line="test-line";').replace("import AtlasGeneBands from './AtlasGeneBands.jsx';",'const AtlasGeneBands="test-atlas-bands";').replace("import {useAtlasGenes} from './use-atlas-genes.js';",'const useAtlasGenes=()=>({});').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`);
-const {code}=await transform(isolated,{loader:'jsx',format:'esm'}),{Chromosomes,ChromosomeOverview,ChromosomeGeneBands}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+// Direct presenter invocations below isolate memoization only; matrix effects remain mounted with real hooks.
+const presenterSource=isolated.replace('useLayoutEffect,useMemo','useLayoutEffect').replace('export function Chromosomes(','const useMemo=callback=>callback();\nexport function Chromosomes(');
+const {code}=await transform(presenterSource,{loader:'jsx',format:'esm'}),{Chromosomes,ChromosomeOverview,ChromosomeGeneBands}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 const state=()=>({genome:'hg38',chrom:'chr2',start:100,sequence:'ACGT',annotations:[]});
 
@@ -29,7 +31,7 @@ test('production custom atlas uses actual construct contig/length and renders pr
 });
 
 test('production custom overview ignores reference-size metadata and protects empty construct from invalid geometry',()=>{
- const current={genome:'custom',chrom:'local',start:100,sequence:'A'.repeat(20),annotations:[]},tree=ChromosomeOverview({chromosomes:[{name:'local',size:99999}],state:current,workspaceId:'w',view:{center:110},interactionMode:'highlight'}),all=nodes(tree),surface=all.find(n=>typeof n.type==='function'&&n.type.name==='ReferenceHighlightSurface');assert.equal(surface.props.size,20);assert.equal(surface.props.chrom,'local');assert.equal(all.find(n=>n.type==='boxGeometry'&&n.props.args[1]===1.4).props.args[0],22);
+ const current={genome:'custom',chrom:'local',start:100,sequence:'A'.repeat(20),annotations:[]},tree=ChromosomeOverview({chromosomes:[{name:'local',size:99999}],state:current,workspaceId:'w',view:{center:110},interactionMode:'highlight'}),all=nodes(tree),surface=all.find(n=>typeof n.type==='function'&&n.type.name==='ReferenceHighlightSurface');assert.equal(surface.props.size,20);assert.equal(surface.props.chrom,'local');assert.equal(all.some(n=>n.type==='boxGeometry'&&n.props.args[1]===1.4),false);assert.ok(all.some(n=>n.type==='test-line'&&n.props.color==='#f3b776'&&n.props.points.every(point=>point[1]<-.7)));
  const empty=nodes(ChromosomeOverview({chromosomes:[],state:{...current,sequence:''},view:{center:100}}));assert.equal(empty.some(n=>n.type==='capsuleGeometry'),false);assert.equal(empty.some(n=>typeof n.type==='function'&&n.type.name==='ReferenceHighlightSurface'),false);
 });
 
@@ -44,6 +46,14 @@ test('overview ruler agrees with absolute custom picks and right endpoint select
  for(const project of [true,false]){const selected=[],current={genome:project?'custom':'hg38',chrom:'local',start:1000,sequence:'A'.repeat(200),annotations:[]},tree=ChromosomeOverview({chromosomes:[{name:'local',size:200}],state:current,view:{center:1100},onHover(){},onSelect:record=>selected.push(record)}),all=nodes(tree),rod=all.find(n=>n.type==='mesh'&&n.props.onClick),label=x=>all.find(n=>n.type==='test-html'&&n.props.position?.[0]===x&&n.props.position?.[1]===-1.6);
  assert.equal(text(label(-11)),project?'1,000':'0');assert.equal(text(label(11)),project?'1,200 bp · working coordinates':'200 bp');if(project)assert.ok(all.some(n=>n.type==='test-html'&&text(n)==='1,020 bp'));
  rod.props.onClick({ctrlKey:false,point:new THREE.Vector3(),object:{worldToLocal:()=>new THREE.Vector3(0,11,0)},stopPropagation(){}});assert.deepEqual([selected[0].start,selected[0].end],project?[1199,1200]:[199,200]);}
+});
+
+test('custom same-name same-position labels retain distinct track keys and actual absolute gene selection',()=>{
+ const feature={id:'same-id',name:'Same',start:102,end:108,strand:'-'},current={genome:'custom',chrom:'local',start:100,sequence:'A'.repeat(20),annotations:[],tracks:[{id:'first',kind:'genes',features:[feature]},{id:'second',kind:'genes',features:[feature]}]},selected=[],tree=ChromosomeOverview({state:current,chromosomes:[],view:{center:110},onSelect:record=>selected.push(record)}),labels=nodes(tree).filter(n=>n.type==='group'&&n.props.position&&nodes(n).some(item=>item.type==='button'&&item.props.children==='Same'));assert.equal(labels.length,2);assert.notEqual(labels[0].key,labels[1].key);for(const group of labels)nodes(group).find(n=>n.type==='button').props.onClick({ctrlKey:false});assert.deepEqual(selected.map(record=>record.track),['first','second']);assert.ok(selected.every(record=>record.start===102&&record.end===108));
+});
+
+test('horizontal custom overview attaches full evidence summary even beyond exact named fragment budget',()=>{
+ const features=Array.from({length:4001},(_,index)=>({id:`gene-${index}`,name:`Source ${index}`,start:index===4000?115:102,end:index===4000?119:104})),current={genome:'custom',chrom:'local',start:100,sequence:'A'.repeat(20),tracks:[{id:'observed',kind:'genes',features}]},tree=ChromosomeOverview({state:current,chromosomes:[],view:{center:110}}),all=nodes(tree),summary=all.find(node=>typeof node.type==='function'&&node.type.name==='WorkingGeneDensityBands');assert.ok(summary);assert.equal(summary.props.overview.genes.length,4000);assert.equal(summary.props.overview.counts.omittedFragments,1);assert.ok(summary.props.overview.bins.some(bin=>bin.start>=115&&bin.geneCount===1));assert.ok(all.some(node=>node.type==='span'&&String(node.props.children).includes('Lower strip: full observed gene/transcript')));
 });
 
 test('mounted production gene bands preserve matrices, identity colors, ordinary selection and ctrl-only navigation',async()=>{

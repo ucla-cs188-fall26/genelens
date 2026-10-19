@@ -14,7 +14,7 @@ function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,ch
     if(densitySignature.current===signature)return;densitySignature.current=signature;
     const transform=new THREE.Object3D(),color=new THREE.Color(),world=new THREE.Vector3();
     summaries.forEach((summary,index)=>{
-      const y=height/2-(summary.start+summary.end)/2/overview.size*height;
+      const y=height/2-((summary.start+summary.end)/2-(overview.coordinateOrigin||0))/overview.size*height;
       world.set(radius+.13,y,radius+.015).applyMatrix4(density.current.parent.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
       const pixelWorld=2*Math.abs(world.z)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,size.height);
       transform.position.set(radius+.13,y,radius+.015);
@@ -25,16 +25,16 @@ function AtlasGeneBands({overview,height,radius,onHover,onSelect,onChromosome,ch
       density.current.setColorAt(index,color.setHSL(.43,.65,.36+.25*summary.coverage));
     });
     density.current.instanceMatrix.needsUpdate=true;if(density.current.instanceColor)density.current.instanceColor.needsUpdate=true;density.current.computeBoundingSphere();
-  },[summaries,overview.size,height,radius,camera,size.height]);
+  },[summaries,overview.size,overview.coordinateOrigin,height,radius,camera,size.height]);
   useLayoutEffect(()=>{densitySignature.current=null;updateDensity();},[updateDensity]);
   useFrame(updateDensity);
   useLayoutEffect(()=>{
     const transform=new THREE.Object3D(),color=new THREE.Color();
     overview.genes.forEach((gene,index)=>{
-      transform.position.set(0,height/2-(gene.start+gene.end)/2/overview.size*height,radius+.015+index*.0000001);
+      transform.position.set(0,height/2-((gene.start+gene.end)/2-(overview.coordinateOrigin||0))/overview.size*height,radius+.015+index*.0000001);
       transform.scale.set(radius*1.8,(gene.end-gene.start)/overview.size*height,.025);transform.updateMatrix();
       mesh.current.setMatrixAt(index,transform.matrix);
-      let hash=2166136261;for(const letter of String(gene.name))hash=Math.imul(hash^letter.charCodeAt(0),16777619);
+      let hash=2166136261;for(const letter of String(gene.sourceIdentity||gene.name))hash=Math.imul(hash^letter.charCodeAt(0),16777619);
       mesh.current.setColorAt(index,color.setHSL((hash>>>0)%360/360,.58,.58));
     });
     mesh.current.instanceMatrix.needsUpdate=true;if(mesh.current.instanceColor)mesh.current.instanceColor.needsUpdate=true;
