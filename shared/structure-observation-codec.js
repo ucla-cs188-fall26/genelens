@@ -1,5 +1,6 @@
 import {inputHash,canonicalInput} from './analysis-run.js';
 import {assertArchiveBounds} from './archive-format.js';
+import {jsonUtf8Size} from './archive-json-size.js';
 const residueKeys=['index','aminoAcid','codon','bases'];
 const residueList='biolens-structure-residue-list-ref/1',positionList='biolens-structure-position-list-ref/1',positionRef='biolens-structure-position-ref/1',residueRef='biolens-structure-residue-ref/1';
 export async function encodeStructureObservation(observation){
@@ -37,8 +38,8 @@ export function preflightStructureObservation(record){
  const patches=decodePlan(record);let nodes=0,bytes=0;
  function visit(item,depth){
   if(++nodes>4_000_000||depth>48)throw Error('Expanded structure observation exceeds object budget.');const value=patches.get(item)||item;
-  if(value&&typeof value==='object'){bytes+=2;let count=0;for(const [key,child] of Object.entries(value)){if(value===record&&['snapshots','encoding'].includes(key))continue;if(count++)bytes++;if(!Array.isArray(value))bytes+=new TextEncoder().encode(JSON.stringify(key)).length+1;visit(child,depth+1);}}
-  else bytes+=new TextEncoder().encode(JSON.stringify(value)).length;
+  if(value&&typeof value==='object'){bytes+=2;let count=0;for(const [key,child] of Object.entries(value)){if(value===record&&['snapshots','encoding'].includes(key))continue;if(count++)bytes++;if(!Array.isArray(value))bytes+=jsonUtf8Size(key)+1;visit(child,depth+1);}}
+  else bytes+=jsonUtf8Size(value);
   if(bytes>32_000_000)throw Error('Expanded structure observation exceeds 32 MB UTF8 budget.');
  }
  visit(record,0);return {nodes,bytes,patches};

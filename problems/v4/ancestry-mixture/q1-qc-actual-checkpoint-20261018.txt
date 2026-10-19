@@ -1,0 +1,30 @@
+Full Q1 QC actual execution checkpoint, 2026-10-18
+
+Frozen authority/source: 86c6114. One invocation of run-q1-qc-only.py
+--run-qc-only, actual session 62227, terminal exit 0. Observation expiry
+was followed by polling that same handle, not restarting the stage.
+
+Exact output directory: D:/BioLens-Verification-Archive/ancestry-mixture-q1-qc-v1
+Root inspected the exact four-file tree and independently SHA256-hashed all
+four files after completion:
+complete.json d24a46aa85cb5eef64b66e82e367e1adb5e535c00c0a15e8469e22c9b46ef6cb
+pairs.bin 4262ce6bd749f5465b2f3b42888b11c8578f54031d6676064150b231cef19d53
+qc-acceptance.json 8c43885ea0a714007bfe31fc89b3e1cc2da47c5bb7a1d41252f94431c2e7220b
+qc-report.json e5129268b275f184f6bad3d3e65fce46322e31ca4ab3095c38f0684c031f514a
+
+Report: 2782 samples, 23770 markers, all 3868371 expected pairs processed,
+5845 unknown pairs retained as unknown. Binary is 92882744 bytes. Footer
+reports combined budget 167055258 bytes. Final acceptance reports
+75.68099550000625 seconds through final validation, within original 300s.
+Root plan SHA remains 2339529dc5962a60ce405187b4e718416adad04db641057dbf9bdf91a160aa51.
+
+Initial execution overlapped an already-running archive Node test session
+42314 before its terminal 0 result (19 tests, 28.71s) was communicated.
+This was not a controlled performance measurement. No stage was rerun to
+improve timing, thresholds or outcomes. The resource hold was released only
+after QC terminal state was observed.
+
+QC artifact acceptance is NOT independent reconstruction of the graph,
+genotype truth, ancestry accuracy or fit approval. Independent closure proof
+remains a separate unapproved stage. fitApproved, partitioned,
+frequenciesFitted, calibrationEvaluated and finalTestEvaluated remain false.

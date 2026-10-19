@@ -3,6 +3,7 @@ import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
 import {vcfSourceText,verifyVcfSourceDataset} from './vcf-source-dataset.js';
 import {assertArchiveBounds} from './archive-format.js';
+import {jsonUtf8Size} from './archive-json-size.js';
 
 export const CATALOG_ARCHIVE_SCHEMA='biolens-coherent-archive/3';
 const REF='biolens-archive-vcf-source-ref/1',KIND='vcf-source-dataset';
@@ -11,7 +12,7 @@ export const isArchiveVcfReference=value=>value?.schema===REF;
 /** Count logical serialized cost before any scientific deep clone/parse.
  * Memoization saves traversal, never discounts repeated reference expansion. */
 export function assertArchiveLogicalBounds(value){
- const memo=new WeakMap(),active=new Set(),size=v=>new TextEncoder().encode(JSON.stringify(v)).length;
+ const memo=new WeakMap(),active=new Set(),size=jsonUtf8Size;
  function cost(v){
   if(v===null||typeof v==='boolean')return {bytes:size(v),nodes:1,height:0};
   if(typeof v==='number'){if(!Number.isFinite(v))throw Error('Archive numbers must be finite.');return {bytes:size(v),nodes:1,height:0};}

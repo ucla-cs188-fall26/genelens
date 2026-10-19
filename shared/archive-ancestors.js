@@ -1,6 +1,7 @@
 import {inputHash,canonicalInput} from './analysis-run.js';
 import {ARCHIVE_SCHEMA,LEGACY_POOLED_ARCHIVE_SCHEMA,ARCHIVE_SUPPLEMENTS,assertArchiveBounds} from './archive-format.js';
 import {archiveAncestorBodyProjection} from './archive-catalog.js';
+import {jsonUtf8Size} from './archive-json-size.js';
 const clone=value=>structuredClone(value);
 const fields=Object.keys(ARCHIVE_SUPPLEMENTS);
 function slots(body){
@@ -20,7 +21,7 @@ function location(body,slot){
 export function preflightArchiveAncestor(archive,id){
  assertArchiveBounds(archive);
  const snapshots=new Map((archive.snapshotPool||[]).map(item=>[item.id,item])),ancestors=new Map((archive.ancestorPool||[]).map(item=>[item.id,item])),active=new Set(),tag=Symbol('logical-ancestor');let nodes=0,bytes=0;
- const textSize=value=>new TextEncoder().encode(JSON.stringify(value)).length;
+ const textSize=jsonUtf8Size;
  function visit(value,depth,patches=new Map()){
   if(value?.[tag]){const identity=value[tag],stored=ancestors.get(identity),entry=stored?{...stored,body:archiveAncestorBodyProjection(archive,stored.body)}:null;if(!entry||active.has(identity))throw Error('Missing or cyclic archive ancestor.');
    if(!entry.hasInherited&&entry.inheritedId!==null||Array.isArray(entry.body?.sections?.document)||Array.isArray(entry.body?.sections?.results))throw Error('Malformed archive ancestor body or inheritance flag.');
@@ -81,5 +82,9 @@ export async function verifyArchivePools(archive){
  if(!Array.isArray(archive.snapshotPool)||!Array.isArray(archive.ancestorPool)||!Array.isArray(archive.ancestorIds)||archive.snapshotPool.length>256||archive.ancestorPool.length>64||new Set(archive.snapshotPool.map(item=>item.id)).size!==archive.snapshotPool.length||new Set(archive.ancestorPool.map(item=>item.id)).size!==archive.ancestorPool.length||new Set(archive.ancestorIds).size!==archive.ancestorIds.length)throw Error('Invalid or duplicate archive pools.');
  for(const entry of archive.snapshotPool)if(!fields.includes(entry.field)||Object.keys(entry).sort().join(',')!=='field,id,value'||await inputHash({field:entry.field,value:entry.value})!==entry.id)throw Error('Archive snapshot checksum mismatch.');
  for(const entry of archive.ancestorPool){const original=reconstructArchiveAncestor(archive,entry.id);if(await inputHash(original)!==entry.id)throw Error('Archive ancestor checksum mismatch.');for(const [key,value] of Object.entries(original.sections))if(await inputHash(value)!==original.checksums?.[key])throw Error('Original ancestor section checksum mismatch.');}
- for(const id of archive.ancestorIds)reconstructArchiveAncestor(archive,id);
+ // Every pool entry above has already been reconstructed and independently
+ // checksum-verified, including its complete inherited chain. Root references
+ // still must exist, but need not allocate and traverse that same tree again.
+ const verifiedAncestors=new Set(archive.ancestorPool.map(entry=>entry.id));
+ for(const id of archive.ancestorIds)if(!verifiedAncestors.has(id))throw Error('Missing archive ancestor.');
 }

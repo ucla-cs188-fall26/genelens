@@ -1,0 +1,53 @@
+Large physical archive import: diagnosis and first optimization
+
+Original evidence is the failed large Studio archive case in captures/
+v4-full-K3LppCt-ebed5ed/part19/v4-structure-observation-a-38702-d-all-public-genotype-calls.
+Its trace contains the physical imported textarea string twice in a DOM snapshot.
+Recovered unchanged text is 17,876,951 UTF-8 bytes, SHA-256
+c067f3fe3494a9671aa0067029cfcf7ee43a12937e540b63d671be0e0ad92794.
+Recovered file, original extracted trace and CPU profile are retained in
+D:/BioLens-Verification-Archive/archive-import-diagnosis-86c6114-v1.
+The recovery/first profiling script archive-import-diagnosis.mjs uses exclusive
+output creation and cannot silently overwrite that physical archive.
+
+ONE original Node CPU-profile diagnostic terminated exit 0 in 8.25 seconds.
+parseImport: 1846.1884 ms; verifyProjectArchive: 5688.4324 ms.
+This is evidence that the unchanged archive is valid, not evidence that browser
+worker import meets its original 30-second timeout. No browser timing is inferred.
+Sampling identifies repeated logical expansion preflights (catalog, inherited
+ancestors and typed structural observations), allocation of UTF-8 arrays per
+primitive/key, full VCF normalization, and duplicate ancestor reconstruction.
+Nested sampled totals must not be summed as independent time intervals.
+
+First production optimization:
+- Exact UTF-8 JSON primitive/key byte counting avoids TextEncoder output-array
+  allocation at each leaf. It preserves JSON escaping and surrogate pair cost.
+- Every ancestor pool entry still reconstructs and verifies its own hash and
+  each original section hash, including unreferenced entries and inherited chains.
+  Root ancestor IDs are checked against that fully verified pool instead of
+  reconstructing those same already-verified entries again.
+- No schema, size/node/depth budgets, scientific fields, hashes, VCF validation,
+  worker timeout, browser assertion or test deadline was weakened or changed.
+
+Focused original archive suite: 19/19 pass, terminal exit 0, 28.7116 seconds.
+Includes original full 23,770 public HG00096 calls, two coordinate maps and two
+correspondences, physical JSON 15,597,208 bytes and reexport 17,754,922 bytes,
+with lossless genotype, structure and correspondence assertions.
+Byte helper equivalence covers all 65,536 individual UTF-16 code units, explicit
+surrogate pairs/lone surrogates/escaping, and 1,000 seeded multi-character strings.
+Additional root-reference regression passes: missing roots, duplicate roots and
+corruption of an unreferenced ancestor all still reject (136 ms process).
+
+After root QC terminated, ONE post-change CPU-profile successor ran on exactly
+the same recovered 17,876,951-byte file, terminal exit 0 in 5.72 seconds.
+parseImport: 1294.5356 ms; verifyProjectArchive: 4053.6607 ms.
+Combined measured stages were approximately 28% lower in this sequential pair;
+these are not repeated/controlled browser timings or a causal acceptance proof.
+The serialized returned project is byte-for-byte identical to the physical input,
+with the same 17,876,951-byte length and c067f3fe...92794 SHA-256.
+successor-timing-v1.json in the D diagnosis folder pins six production source
+hashes, input/output identities and exact measured stages. Both original and
+successor CPU profiles are retained. No test assertion or timeout was changed.
+
+Unfinished acceptance: original full browser archive import/reload/reexport cases
+must still run. These changes alone do not prove the browser timeout is fixed.

@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {initialState} from '../shared/model.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
 import {archiveSupplement,assertArchiveBounds} from '../shared/archive-format.js';
-import {reconstructArchiveAncestor,preflightArchiveAncestor} from '../shared/archive-ancestors.js';
+import {reconstructArchiveAncestor,preflightArchiveAncestor,verifyArchivePools} from '../shared/archive-ancestors.js';
 import {inputHash} from '../shared/analysis-run.js';
 import {parseImport,validateProjectBundle} from '../shared/import-format.js';
 test('schema3 scientific supplements store once and repeated exports preserve exact original ancestors',async()=>{
@@ -22,6 +22,17 @@ test('canonical key reordering preserves archive reexport while conflicting pool
  assert.deepEqual(archiveSupplement(next,'structureEvidence'),[]);
  const conflicting=structuredClone(original.archive);conflicting.snapshotPool.find(entry=>entry.field==='structureEvidence').value.push({invented:true});
  await assert.rejects(()=>createProjectArchive({...work,archivedSnapshots:conflicting}),/Archive snapshot checksum mismatch/);
+});
+test('pool verification still rejects missing root references and corruption in unreferenced ancestors',async()=>{
+ const state=initialState(),work={id:'verified-pool-roots',state,initial:state,events:[],revision:0};
+ const first=await createProjectArchive(work),second=await createProjectArchive({...work,archivedSnapshots:first.archive});
+ assert.equal(second.archive.ancestorPool.length,1);
+ const missing=structuredClone(second.archive);missing.ancestorIds=['0'.repeat(64)];
+ await assert.rejects(()=>verifyArchivePools(missing),/Missing archive ancestor/);
+ const duplicate=structuredClone(second.archive);duplicate.ancestorIds.push(duplicate.ancestorIds[0]);
+ await assert.rejects(()=>verifyArchivePools(duplicate),/duplicate archive pools/);
+ const unreferenced=structuredClone(second.archive);unreferenced.ancestorIds=[];unreferenced.ancestorPool[0].body.sections.document.state.name='tampered';
+ await assert.rejects(()=>verifyArchivePools(unreferenced),/checksum mismatch/);
 });
 
 test('unknown/duplicate references, altered scientific values, cycles and generic UTF8 oversize reject',async()=>{
