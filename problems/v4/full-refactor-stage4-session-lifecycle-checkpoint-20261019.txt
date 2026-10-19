@@ -1,0 +1,49 @@
+Stage 4 bootstrap/collaboration lifecycle — SOURCE FREEZE, not runtime acceptance
+
+Production
+src/use-workspace-session-lifecycle.js owns two original effects, called in the
+same adjacent App positions after createWorkspaceAuthTransitions and before
+useReferenceViewport. No lifecycle is combined, reordered or re-keyed.
+
+useWorkspaceBootstrap retains the empty dependency array, original render's
+callback captures, controller bootstrap/retirement/finish order, independent
+organism request and dead-subscriber cleanup. It neither creates another auth
+controller nor changes cookie verification/session publication authority.
+
+useWorkspaceSocket retains only [work?.id,user?.id], canonical App socket/work/
+following/view refs, captured render work/user/accept/fail, original browser
+WebSocket/location globals, all message branches, applyAction/event sequencing,
+gap fetch, followed-camera allowlist, 1500ms reconnect and shutdown ordering.
+Canonical api and applyAction are imported, not duplicated/injected replicas.
+No new state/ref/cache, callback dependencies or lifecycle registration exists.
+Cursor producers remain App users of the same socket ref.
+
+Authored tests, NOT EXECUTED
+tests/workspace-session-lifecycle.test.js: six actual mounted/source cases:
+bootstrap one-shot and stale alive subscriber; late organisms; no socket churn
+under presentation/revision/name rerenders; reconnect and timeout cleanup;
+sync/presence/member updater/sequential event/followed view/revision gap; stopped
+and current-work message guards; exact App ordering/ref/dependency ownership.
+Existing source guards migrated without dropping assertions:
+tests/reference-viewport-hook.test.js
+tests/workspace-auth-transition-factory.test.js
+
+Suggested root verification when runtime authority permits: those three files,
+auth-app-handlers/auth-session-controller/auth-http-cookie-controller,
+workspace-transport-factory, then integrated full Node/build/browser gates.
+No execution, builds, servers, browser, network, scientific runs or commits by
+implementation agent. User PNGs and other agent changes remain untouched.
+
+Separate existing weak-guard observations (NOT changed by mechanical slice)
+The original socket onopen/onclose callbacks publish online without stopped or
+socket-identity checks. An obsolete native callback could alter online status.
+The revision-gap request then(accept)/catch(fail) has no local stopped check.
+Whether canonical downstream acceptance fully covers actor/work ownership is a
+separate semantic review; this extraction preserves those bodies verbatim.
+
+Full refactor remains incomplete
+Annotation/selection/version/conflict command ownership; remaining App dock/lens/
+scene assembly lifecycle review; server workspace/event/import domains and
+persistence/broadcast/socket/shutdown owners; consumer/facade migration; current
+architecture inventory and integrated Node/build/frozen-browser/artifact,
+resource/scientific/usability verification remain independent required work.
