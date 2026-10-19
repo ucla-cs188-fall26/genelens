@@ -152,3 +152,16 @@ hg19 default chr1 and broad metadata-only navigation: preserve actual baseline
 browse location across stale-point wheel, then exact current chr2 bounds; do not
 forbid legitimate startup fetches or demand DNA retrieval at chromosome zoom.
 These native2 remain UNRUN and outside current610. No original result altered.
+
+Same93926 original later terminals: partition20:24PASS0FAIL1.5min exit0;
+partition21:23PASS0FAIL1.7min exit0; partition22:24PASS0FAIL3.5min exit0;
+partition23:6PASS0FAIL22.3s exit0. First23 aggregate506PASS1FAIL.
+Partition24 launched pid32840,46cases/1file; originalhandle confirmed live.
+
+Successor61e07c4 bounds metadata fetch+JSON observation to20s, exact GET-only
+allowlist, immediate retirement observation/Abort request and cleanup; no save
+ACK deadline or automatic retry changed. Six helper cases+one new mounted-hook
+case UNRUN; root additionally source-authored same-case pre-dispatch microtask
+retirement0GET/0timers. Current application source is frozen for verification,
+not proven green by the old610 run. Scientific zero-based VCF provenance and
+additive UI revision18 clarified separately531a947; no actual technical join.
