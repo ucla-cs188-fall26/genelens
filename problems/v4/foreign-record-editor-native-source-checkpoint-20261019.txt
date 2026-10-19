@@ -1,0 +1,34 @@
+SOURCE AUTHORED ONLY — TWO NATIVE CASES UNRUN
+
+New e2e/v4-foreign-record-editor-ownership.spec.js covers studio/immersive using
+real guest/workspace/load/overlay/view/event APIs. Each compact ACK is checked
+then the real saved workspace/event is GET-verified. Fixture is clearly
+SIMULATED custom A with a retained track-only hg19/chr1 source B whose numeric
+interval overlaps A. Hidden overlay stays false; no false foreign scene
+placement, hook/state injection, forced click, server response fabrication or
+external DNA acquisition is used.
+
+Actual reachable route is View > Accessible feature list > retained loaded
+record (Layer hidden). FeatureList intentionally exposes hidden loaded records;
+custom evidence returns saved tracks, while custom broad gene projection does
+not claim this foreign record is placed on A. The actual ordinary record button
+closes the canonical modal and opens Inspector. Test asserts B identity/UCSC
+link, exact A editor start/end/replacement draft and same mounted input, no
+ordinary zoom/edit, unchanged DNA, and persisted inspection-only B context.
+
+Then explicit real Advanced range editor Replace edits only A's reviewed range.
+Actual applyEdit emits edit+notice, not a new selection command, so model B
+inspection provenance must remain unchanged through this edit. The test also
+requires the retained foreign source track itself to remain unchanged;
+the separate model repair owns foreign-track mapping eligibility, not this test.
+It does not demand that an explicitly different navigation action retain presentation.
+
+This is not a second browse-B test: native covers retained source-B inspection
+while editing A. Current displayed-browse-B with canonical work-A is separately
+covered by actual command/model source tests, native pending. No impossible
+foreign placement or synthetic trusted-reference load is introduced to reach it.
+
+No execution/discovery/build/network/commit by author. Adds two prospective
+cases only; exact full discovery must be root-run later. Original full census
+snapshot/manifests/evidence remain immutable; full v4/human/hardware/science/
+performance/native gates remain OPEN.

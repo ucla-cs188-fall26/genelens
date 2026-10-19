@@ -3,6 +3,7 @@ import { normalizeAnnotationProvenance } from './annotation-provenance.js';
 import { browseLocation } from './browsing.js';
 import { isImportedTrack } from './import-source-context.js';
 import { inspectionSelectionContext } from './selection-source-context.js';
+import {workingEvidenceSource} from './evidence-source-context.js';
 export { displayedEdit, createAnchor, projectReferenceInterval } from './coordinate-model.js';
 export const BASE_COLORS = {
   A: "#66dfb1",
@@ -176,15 +177,22 @@ export function applyAction(state, action) {
       s.sequenceRevision = revision;
       s.sequence =
         s.sequence.slice(0, start) + sequence + s.sequence.slice(end);
-      s.tracks = s.tracks.map((t) => isImportedTrack(t)?t:({
-        ...t,
-        mappingStatus: 'source-evidence-mapped-to-draft',
-        features: (t.features || []).map(f => {
+      s.tracks = s.tracks.map(t=>{
+        if(isImportedTrack(t))return t;
+        let eligible=0;
+        const features=(t.features||[]).map(f=>{
+          if(!workingEvidenceSource(t,f,s,revision))return f;
+          eligible++;
           const referenceStart = f.referenceStart ?? f.start, referenceEnd = f.referenceEnd ?? f.end;
           const segments = projectReferenceInterval(revision, referenceStart, referenceEnd).map(segment => ({ ...segment, start: segment.start + s.start, end: segment.end + s.start }));
           return { ...f, referenceStart, referenceEnd, mappedSegments: segments, start: segments[0]?.start ?? f.start, end: segments.at(-1)?.end ?? f.end, mappingStatus: segments.length ? 'source-evidence-mapped-to-draft' : 'unmapped' };
-        }),
-      }));
+        });
+        if(!eligible)return t;
+        const next={...t,features};
+        if(eligible===features.length)next.mappingStatus='source-evidence-mapped-to-draft';
+        else if(next.mappingStatus==='source-evidence-mapped-to-draft')delete next.mappingStatus;
+        return next;
+      });
       s.end = s.start + s.sequence.length;
       if (p.restoreAnnotations) {
         const ids = new Set(p.restoreAnnotations.map(annotation => annotation.id));

@@ -1,0 +1,36 @@
+Nonimport evidence edit source fidelity, 2026-10-19
+
+Confirmed source defect: model edit loop projected every nonimport track record
+through the working sequenceRevision, regardless of declared assembly/contig.
+Foreign same-number evidence could gain A-derived coordinates/mappedSegments.
+
+Approved scoped files: shared/evidence-source-context.js (new pure eligibility),
+shared/model.js edit track loop, tests/track-edit-source-context.test.js (4
+authored cases), this checkpoint. No UI or imported-projection changes.
+
+Eligibility validates canonical revision reference identity against the working
+document, all declared record/track assembly/genome/contig/chrom in scopes,
+anchors and transcript metadata; variant declarations must be valid and current.
+Explicit null/foreign/contradictory identity, unresolved coordinate policy and
+unknown domain cannot acquire a working projection. Absent legacy declarations
+retain existing contextual behavior. Each mixed track record considered alone;
+ineligible record/source metadata preserved unchanged. Wholly ineligible track
+returned unchanged. Imported tracks retain previous full exemption.
+
+Actual model/replay authored cases use nonzero origin and unequal replacement,
+same-coordinate foreign vs current evidence, mixed records, null/unresolved/
+conflicting declarations, transcript/variant identities, original source
+immutability/provenance, repeated local mapping and imported-source preservation.
+No runtime/test execution; all cases UNRUN. Focused root command:
+node --test tests/track-edit-source-context.test.js
+
+Pending final review nuance: remove preexisting blanket mapped-to-draft track
+label on mixed-source track rather than retaining an inaccurate whole-track
+mapping claim. Wholly foreign track remains unchanged, including original label.
+
+Root-approved final refinement applied: on mixed eligibility, delete only the
+misleading blanket mappingStatus==='source-evidence-mapped-to-draft', preserving
+all other track metadata/status and record provenance. All-current track keeps
+known mapped status; wholly foreign track unchanged. Mixed regression starts
+with old blanket label and asserts removal plus retained ready/sourceVersion.
+Final SOURCE FREEZE, four cases UNRUN.
