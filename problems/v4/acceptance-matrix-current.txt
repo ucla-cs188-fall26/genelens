@@ -5,6 +5,20 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Original full695 now part30LIVE; parts23 through27 and29 exited0, part28
+18PASS1FAIL. Observed functional failures12: prior8 plus mixed recovery1,
+invocation race2, touch continuity1. Final exact trace/source/cleanup audit
+pending. Independent retained part08 DOM/RAF gate EXIT1 confirms five conditions;
+native17018ba strictFAIL unchanged. No full acceptance or gate weakening.
+Combined isolated app full2574PASS0FAIL118837.5671ms with2worker concurrency,
+buildPASS32.35s; later changes only reviewed E2E fixtures. Latest2b1313d matching
+cleanbuildPASS18.23s/envrestored. Native focused browser not yet executed.
+New whole-file visible69 profile69cases16files/full695173 source reviewed and
+purePS394/Python24PASS; candidate not integrated, no latency improvement proved.
+Touch native input-only probe establishes old fixture ended owner1 instead of
+ignored2; corrected fixture verifies exact trusted identities and preserves
+zero/one annotation and reused-ID pinch assertions. See retained original-run
+note and existing visible-contact34-profile-source-20261020.txt successors.
 Original full-acd7268-695-v1 remains LIVE: partitions15/16 terminal1/0,
 partition17 launched. Eight observed functional failures: helix-highlights1,
 spec2-immersive3, gesture-matrix4 (selection release/lostcapture both layouts).
