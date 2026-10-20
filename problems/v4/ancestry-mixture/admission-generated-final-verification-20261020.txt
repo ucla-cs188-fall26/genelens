@@ -1,0 +1,34 @@
+Actual root generated supervisor verification — 2026-10-20
+
+Serialized opt-in generated integration suite6testsPASS67.735s, terminal0:
+D:/BioLens-Verification-Archive/python/admission-generated-final-647e035857d542768605c96cc36d3267/test.log
+Fresh archived TEMP/TMP and explicit BIOLENS_RUN_GENERATED_SUPERVISOR=1;
+previous environment restored. All six generated fixtures retained under temp/.
+No actual genotype/metadata execution authority, fitting or percentages granted.
+
+Covered existing normal pipeline plus duplicate GO refusal, synthetic owned
+timeout, extra prepared entry, wrong prepared digest, alternate source-root
+refusal and new PWrongNonce admission refusal after both descendants bind.
+Synthetic timeout remains deliberately failed/uncertain product evidence, not
+clean completion. Passing this rejection test does not turn it into success.
+
+Root independently inspected actual normal owner receipt:
+temp/biolens-supervisor-probe-6xzdrfst/probe-owner-35b18061a47b400c95290ef46ec4a0d7.json
+product0/SUPERVISION_COMPLETE_ONLY; bound80/admitted80; PS/Node/Python original
+retained handles all terminal; cleanupUncertain=false/intervened=false;
+scientificAcceptance=false.
+
+Wrong nonce actual retained owner receipt:
+temp/biolens-supervisor-probe-h053j1sz/probe-owner-531b0439e2ec435ba401de45a4b40327.json
+PWrongNonce injected; product1/no success signal; bound80/admitted78;
+PS/Node/Python original retained handles terminal; cleanupUncertain=false,
+intervened=false,scientificAcceptance=false. Native test also requires actual
+failed.json PROTOCOL_NONCE and no complete receipt. Missing output is NOT a
+zero-DATA proof; separate actual caller oracle checks zero frame enqueue.
+
+Actual offline helper test terminal0/ADMISSION_HELPERS_OFFLINE_PASS:
+D:/BioLens-Verification-Archive/powershell/admission-offline-948775c0c56e4579ade2d36aa062b11e/test.log
+Includes late completed I/O cannot promote failed attempt and quota18 refuses
+before new management work, along with existing fixed token/EOF/flush guards.
+Does not certify hard kernel cancellation, universal descendant absence, actual
+scientific bootstrap acceptance or any released ancestry calibration.

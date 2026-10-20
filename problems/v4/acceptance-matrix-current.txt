@@ -5,6 +5,28 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Merged/pushed a9355a9 (integration followthrough), then df37d4c metadata capture.
+Actual integration standard npm2385PASS0FAIL29710.8099ms; focused136PASS and
+repair33PASS. Actual production UI16PASS62179.143ms and AF3/workflow27PASS
+79909.479ms, both retries0/0skip/unexpected/flaky; clean application source
+44a4484 retained throughout, isolated3115 closed and environment restored.
+These are43focused clean-worktree native cases, NOT a full frozen successor run.
+All six original failed scenarios pass in the focused successor. Original frozen
+f916984 full is now TERMINAL1:668PASS6FAIL/674cases166files. Independent archived
+audit integrity/source2463/asset17/exactcaseattempts/alltraceCRCsPASS; functional
+and launcherfalse, cleanupRecordedtrue. See full-f916984-terminal-audit-20261020.
+Fresh merged a9355a9 production build PASS9.58s: index-Bix04ou0.js and
+GenomeScene-BX5iI5sw.js. Different build assets are not relabelled as those tested
+in the separate integration checkout; merged full successor still pending.
+See provider-integration-standard-verification and native16/native27 receipts.
+Actual exact IGSR metadata GETs for HGDP00855 and HGDP01012 both200/complete;
+raw SHA checked, aliases S_Mayan-1/S_Karitiana-1 resolve to existing cohort rows,
+NOT new independent donors. Reader/capture17generatedtestsPASS. See
+ancestry-mixture/igsr-exact-metadata-observation-20261020.txt. No genotype/fit/
+cohort/rights acceptance. TRAIN authority remains None. Strict quiet latency,
+scientific calibration, physical/human and real-provider inference remain OPEN.
+Earlier live/unrun statements below are historical checkpoints superseded here.
+
 2026-10-20 integration branch feature/v4-provider-contract-followthrough:
 2fb844f implements actual AF3 declarations, server-owned provider contracts,
 manual/automatic exact-input authorization and original-job reconciliation;
