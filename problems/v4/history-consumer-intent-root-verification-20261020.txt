@@ -1,0 +1,31 @@
+All remaining history consumers, ROOT verification 2026-10-20
+
+Separate feature/v4-history-consumer-intent fromb17e656. Actual initialGET intent
+now spans pretrained/optimization/research; older inspections cannot overwrite
+new run/input/clear/mode or committedABA contexts. Scientific source provenance,
+actor/replay/owner guards and independent immutableexports retained. Sharedhook
+uses primitive dependencies, not fullDNA JSONcontext allocation. Real document
+input notifier preserved once per deliberate click, never freshintent afterGET.
+Pretrained oldflight completion releases busy without publishing retired result.
+
+Root reviewed allproduction/helper/newtests and original callbacklegacytest.
+Firstfocused19PASS3FAIL/22 retained634.5598ms: two missingwindow fixture failures,
+optimizationfixture missing original revision/head rejected before submission.
+D:/BioLens-Verification-Archive/node/history-consumer-intent-focused-60c03e641fbd4fd39b566f99e6335600/test.log
+Harness-only repairs EventTarget/storage/serializedlocks plus actualrevision1/
+eventCount1/headsource; original newresultassertion strengthened, not removed.
+Successorfocused22PASS701.9069ms; six newcoupled actualchildbutton/GET/consumer
+cases exercise real newcomputations/manifestrestoration/currentexports and ABA.
+D:/BioLens-Verification-Archive/node/history-consumer-intent-focused-successor-b53e07c592f2444b9a4ad4b3994ba5e7/test.log
+
+Firstfull2544PASS1FAIL/2545,30501.9261ms retained: oldextractedcallback regex
+expected async record=>; source signature changed, nullmatch before invocation.
+D:/BioLens-Verification-Archive/node/history-consumer-intent-standard-21933899a3e3467a8dbac24986918a85/test.log
+Testonly extraction/env migration preserves originalA/mapA vsdispatchB assertions,
+notificationexactonce and adds before/afterrestoreguard+retiredsuppliedguard.
+Successor81814TERMINAL0:2545PASS0FAIL30202.5101ms, skipped/cancelled/todo0,
+productionbuildPASS9.54s. FreshDtemp/callerenvrestored; serializedverification.
+D:/BioLens-Verification-Archive/node/history-consumer-intent-standard-successor-107280638b14464a9a66df6ada4b4d6e/test.log
+Same directory build.log. Cleancommittedbuild/integration/browser still pending.
+Originalb17 generationbrowser17PASS does not cover these additional consumers.
+Strict native/scientific/external/human gates remain OPEN; no fullv4claim.

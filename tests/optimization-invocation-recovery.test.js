@@ -49,8 +49,14 @@ test('production restored-run callback derives result action source from invocat
  const run=await createAnalysisRun({module:'motif',input:data,state,workspaceId:'w',invocation});
  const saved={...record(run),dispatchContext:dispatch(),invocation:{...invocation,verification:'authoritative-workspace-history'}};
  const sourceText=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8');
- const callback=sourceText.match(/onRestore=\{(async record=>.*?)\}\s*\/>/s)[1];let fields,inputIntents=0;
- const env={workspaceId:'w',kind:'motif',panelScope:'optimization',onInputIntent:()=>{inputIntents++;},classifierChoice:{current:0},restoreComputationManifest,analysisResultSource,activeTool:{current:{matches:()=>true}},importJson:{invalidate(){}},importAncestryPanel:{invalidate(){}},setWorkspaceToolFields:(_id,_scope,_kind,value)=>{fields=value;},setKind(){},onInspectRun(){}};
+ const match=sourceText.match(/onRestore=\{(async\(record,\{inspectionCurrent\}=\{\}\)=>\{[\s\S]*?)\}\s*\/>/);assert.ok(match,'Extract the actual guarded restored-run callback');const callback=match[1];let fields,inputIntents=0,current=true,guardReads=0;
+ // This existing extracted-callback case isolates scientific source derivation.
+ // Actual initial-click/GET/hook coupling is covered separately by the mounted
+ // consumer tests; do not bypass either callback guard here.
+ const begin=()=>{inputIntents++;return()=>{guardReads++;return current;};};
+ const env={workspaceId:'w',kind:'motif',panelScope:'optimization',historyIntent:{begin},classifierChoice:{current:0},restoreComputationManifest,analysisResultSource,activeTool:{current:{matches:()=>true}},importJson:{invalidate(){}},importAncestryPanel:{invalidate(){}},setWorkspaceToolFields:(_id,_scope,_kind,value)=>{fields=value;},setKind(){},onInspectRun(){}};
  await Function(...Object.keys(env),'return ('+callback+');')(...Object.values(env))(saved);
  assert.equal(fields.resultSource.chrom,'A');assert.equal(fields.resultSource.start,10);assert.equal(fields.resultSource.sequenceRevision.id,'map-A');assert.equal(fields.runManifest.dispatchContext.chrom,'B');assert.equal(inputIntents,1);
+ assert.equal(guardReads,2,'Guard is checked before and after actual manifest restoration');
+ const originalFields=fields;current=false;await Function(...Object.keys(env),'return ('+callback+');')(...Object.values(env))(saved,{inspectionCurrent:()=>current});assert.equal(fields,originalFields,'Retired supplied click authority cannot publish');assert.equal(inputIntents,1,'Supplied original click authority is not notified or minted again after GET');
 });
