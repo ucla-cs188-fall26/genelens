@@ -15,3 +15,5 @@ problems/v4/ancestry-mixture/sgdp-stream.py -text
 problems/v4/ancestry-mixture/bcf-marker.py -text
 problems/v4/ancestry-mixture/probe-sgdp-coverage20.py -text
 problems/v4/ancestry-mixture/audit-sgdp-header.py -text
+# Preserve the reviewed parser's existing raw SHA on Windows checkouts.
+problems/v4/ancestry-mixture/parse-gnomad-nested-metadata.mjs -text

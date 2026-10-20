@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {nativeSelectionSource} from '../src/workspace-selection-focus.js';
 import {createSceneTypingHandoff,sceneTypingTarget,sceneOwnsTypingEvent} from '../src/scene-typing-handoff.js';
-const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=app.indexOf('  function typeFromScene(event){'),end=app.indexOf('\n  const ',start+1);
+const app=(await readFile(new URL('../src/App.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n'),start=app.indexOf('  function typeFromScene(event){'),end=app.indexOf('\n  const ',start+1);
 assert.ok(start>0&&end>start);
 const body=app.slice(start,end);
 test('scene typing hooks initialize before the workspace-loading early return',()=>{

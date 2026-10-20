@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
 import {createSceneTypingHandoff} from '../src/scene-typing-handoff.js';
-const require=createRequire(import.meta.url);let source=await readFile(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8');
+const require=createRequire(import.meta.url);let source=(await readFile(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
 const keyStart=source.indexOf('onKeyDown={event => {'),keyEnd=source.indexOf('\n      }}\n      onChange={edit}',keyStart),keyHandler=source.slice(keyStart+'onKeyDown={'.length,keyEnd)+'\n      }',render=source.indexOf('  return endPhaseRender(phaseRender,<section');
 assert.ok(render>0&&render<keyStart&&keyEnd>keyStart);
 source=source.slice(0,render)+` inspection={edit,commit,keyDown:(${keyHandler}),visible,windowStart,sequence,bulk,failed,drain:()=>queue.current};return null;\n}\nexport let inspection;`;
