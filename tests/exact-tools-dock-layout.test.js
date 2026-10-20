@@ -14,7 +14,7 @@ test('visible dock reserves geometry not stacking and short narrow inspector com
  assert.match(css,/--sequence-dock-reserved-height:min\(var\(--sequence-dock-height,28%\),max\(64px/);
  assert.match(css,/max-height:var\(--sequence-dock-reserved-height\)!important/);
  assert.match(css,/top:calc\(var\(--above-dock-midpoint\) \+ 8px\); bottom:calc\(var\(--sequence-dock-reserved-height\)/);
- const start=css.indexOf('/* Exact tools and the conventional dock');assert.ok(start>=0);assert.equal(css.slice(start).includes('z-index:'),false);
+ const start=css.indexOf('/* Exact tools and the conventional dock'),end=css.indexOf('\n.studio-app > .highlight-status-host',start);assert.ok(start>=0&&end>start);const dockGeometryRules=css.slice(start,end).replace(/\/\*[\s\S]*?\*\//g,'');assert.equal(dockGeometryRules.includes('z-index:'),false);
 });
 test('shared midpoint subtracts dock gap before splitting, leaving both minimum scrollports',()=>{
  const declaration=css.match(/--above-dock-midpoint:calc\(\(([^;]+)\) \/ 2\);/);assert.ok(declaration);

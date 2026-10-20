@@ -24,6 +24,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: streamed reference B
     }await route.fulfill({json:data});
   });
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());
+  const retainedEditor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});await expect(retainedEditor).toBeEditable();
+  const retainedNode=await retainedEditor.elementHandle(),retainedText=await retainedEditor.inputValue();
   await page.getByRole('combobox',{name:'Search genome',exact:true}).fill('locusB');await page.getByRole('option').filter({hasText:'Reference locus B'}).click();await expect.poll(()=>work.state.browseLocation?.chrom).toBe('chr2');
   await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();await page.getByRole('button',{name:'Automatic local context',exact:true}).click();const panel=page.getByRole('region',{name:'Automatic local analysis'});
   await expect(panel.locator('[role=status]').first()).toContainText('ready · Reference tile hg38/chr2');await expect(panel).toContainText('loaded reference tile');
@@ -33,8 +35,11 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: streamed reference B
   const screen=point=>({x:box.x+(point[0]+1)*box.width/2,y:box.y+(1-point[1])*box.height/2}),start=screen(projected[0]),end=screen(projected[1]);await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:10});await page.mouse.up();
   await expect(page.getByRole('article',{name:'Anchored feature details'})).toContainText('Selected reference region');await expect(page.getByRole('region',{name:'Local sequence lens'})).toBeHidden();
   const preview=page.getByRole('textbox',{name:'Visible reference DNA',exact:true});await expect(preview).toBeVisible();await expect(preview).toHaveAttribute('readonly','');const previewText=await preview.inputValue();await preview.focus();await preview.press('T');await expect(preview).toHaveValue(previewText);
-  await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeHidden();await expect(page.getByRole('region',{name:'Visible reference preview'})).toContainText('Open this region as a new construct');
+  await expect(retainedEditor).toBeVisible();await expect(retainedEditor).toHaveAttribute('readonly','');await expect(retainedEditor).not.toBeEditable();await expect(retainedEditor).toHaveValue(retainedText);
+  expect(await retainedEditor.evaluate((node,original)=>node===original,retainedNode)).toBe(true);
+  await retainedEditor.focus();await retainedEditor.press('T');await expect(retainedEditor).toHaveValue(retainedText);
+  await expect(page.getByRole('region',{name:'Visible reference preview'})).toContainText('Open this region as a new construct');
   expect(work.state.sequence).toBe(original.sequence);expect(work.state.reference).toBe(original.reference);expect(work.state.sequenceRevision).toEqual(original.sequenceRevision);expect(work.state.annotations).toEqual(original.annotations);expect(work.events.filter(event=>['edit','load','selection'].includes(event.type))).toEqual([]);
-  await page.getByRole('button',{name:'Open this region for editing',exact:true}).click();await expect.poll(()=>works.length).toBe(2);await expect.poll(()=>works[1].state.chrom).toBe('chr2');await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Open this region for editing',exact:true}).click();await expect.poll(()=>works.length).toBe(2);await expect.poll(()=>works[1].state.chrom).toBe('chr2');await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeEditable();
   expect(works[1].state.sequence).toMatch(/^C+$/);expect(work.state.sequence).toBe(original.sequence);expect(work.state.annotations).toEqual(original.annotations);expect(scientific).toEqual([]);expect(unexpected).toEqual([]);expect(errors).toEqual([]);
 });

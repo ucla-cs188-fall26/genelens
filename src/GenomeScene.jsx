@@ -145,7 +145,7 @@ export default function GenomeScene(props) {
       recordProjectionContext.current=projectionContext;
     }
   },[props.selectedFeature]);
-  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||(level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0]);recordAnchorCoordinate.current=anchor?.world&&level==='sequence'?props.view.center+anchor.world[0]*(props.strand==='-'?-1:1)*props.view.span/22:(feature.start+feature.end)/2;recordProjectionContext.current=projectionContext;props.onSelect?.(feature);};
+  const selectFeature=(feature,anchor)=>{setRecord(feature);setCandidates(anchor?.candidates||[]);recordPosition.current=anchor?.world||(level!=="sequence"?broadFeaturePosition(feature):[localXAtCoordinate((feature.start+feature.end)/2,props.view),0,0]);recordAnchorCoordinate.current=anchor?.world&&level==='sequence'?props.view.center+anchor.world[0]*(props.strand==='-'?-1:1)*props.view.span/22:(feature.start+feature.end)/2;recordProjectionContext.current=projectionContext;props.onSelect?.(feature,{zoom:anchor?.zoom===true});};
   const changeComparisons=next=>{if(!ownsCardAction())return;setComparisons(next);props.onPinnedCardsChange?.(next);};
   const pinRecord=feature=>{
     if(!ownsCardAction())return;

@@ -1,0 +1,113 @@
+SOURCE-ONLY REVIEW / PROPOSED PATCH CONTRACT. NOT APPLIED OR EXECUTED.
+
+Runtime files proposed: src/AutomaticAnalysis.jsx, src/App.jsx, and a pure
+src/workspace-automatic-result-commands.js adapter if root prefers testable
+per-render composition rather than an inline App callback. No new store.
+
+Draft mapping determination
+The scene renders canonical state (App sceneState), not the localDraft.sequence.
+AutomaticAnalysis automaticSource can intentionally scan localDraft.sequence with
+its own sequenceRevision. Its result offsets are consequently draft offsets.
+An insertion before a hit shifts those offsets relative to canonical DNA.
+Neither result.source nor feature.workingRange carries a proven draft-to-current
+canonical interval map; featureWorkingRange does not establish that map simply
+because coordinates fit. Thus Ctrl must not apply those raw offsets to canonical
+frameWorkingDNA. Preserve ordinary draft-result inspection and provenance, but
+explicitly refuse framing until the original draft is saved/acknowledged and a
+compatible result refreshes. Message: "This result uses an unsaved sequence
+draft. Save or reconcile the original draft and refresh before framing its bases."
+Do not discard/apply the draft, replace DNA, infer reference coordinates, or frame
+an approximate nearby canonical interval. This is a navigation limitation with an
+explicit recovery route, not proof that the biological prediction is invalid.
+
+Proposed pure per-render command contract
+Inputs: rendered work/user/historyIndex; canonical workRef/statusIdentity;
+loadGeneration; committed history; isCurrentInteraction bound to existing
+committedSceneCardLifetime and verified auth; readAutomaticContext reading the
+existing automaticPublicationContext; displayed state; workingStrand using
+dockEditorStrand; setSelected/setPropertiesOpen/frameWorkingDNA/updateView/
+navigate/fail. Capture original generation and canonical working source primitives
+(genome/chrom/start/sequence/sequenceRevision/sourceVersion) at construction.
+
+Admission before ANY setter:
+- Rendered workspace/user must equal current canonical refs.
+- Current committed history must equal rendered history (automatic results only
+  exist live); opaque interaction lifetime and generation must remain current.
+- Current canonical source must match captured source primitives.
+- feature.localAnalysis must be true and feature.provenance.source must match
+  existing automaticPublicationContext: owner/workspace, domain, sequence,
+  genome/chrom/start/revision/sourceVersion. Owner is supplied separately by the
+  producing result/options; result.source itself does not contain owner.
+- Validate declared interval integers and domain. Never treat numerical fit as
+  source identity. Preserve feature/provenance exactly for selected inspection.
+
+Ordinary invocation:
+setSelected(feature); setPropertiesOpen(true). NO setLocalBrowse, setRange,
+updateView, frameWorkingDNA, navigate, action, or shared selection writes.
+This preserves B while inspecting a retained A result and avoids consuming undo.
+
+Ctrl project invocation, after inspection:
+- Require result source matches the current canonical working sequence, source
+  revision, start, assembly/contig/version (the draft refusal above otherwise).
+- Require feature.workingRange is a valid nonempty canonical local interval and
+  feature.start/end equal canonical start + that interval's endpoints.
+- frameWorkingDNA({center:(start+end)/2,span:Math.max(36,end-start),
+  sceneLevel:'sequence',geneView:false,camera:null,strand:workingStrand},
+  {restoreTarget:false}). workingStrand is App's owned original dockEditorStrand,
+  not motif/guide hit.strand and not B's active display strand.
+
+Ctrl reference invocation, after inspection:
+- Require feature.anchor domain reference and exact agreement between declared
+  assembly/contig/start/end, feature locus, and verified original result source.
+- Same displayed assembly/contig: updateView with exact frame patch.
+- Same assembly/different contig: navigate exact {chrom,start,end}.
+- Different assembly: visible explicit assembly-switch error; never silently
+  rewrite assembly or reuse current chromosome. Guard async navigation failures
+  with original workspace/actor/history/lifetime and admitted navigation generation.
+
+Producer propagation (biological payload unchanged)
+select(item,kind,{zoom=false}={}) invokes onSelect(feature,{zoom,owner}) using
+existing absolute endpoints, workingRange, reference anchor and provenance.
+MotifGroupHits and ordinary ResultList buttons forward {zoom:event.ctrlKey};
+motif/ORF/guide parent wrappers forward options. TranscriptPrimerResults segment
+buttons and their coordinate-normalizing wrapper forward options too.
+Dedicated Select primer pair and genomic primer ResultList callbacks keep their
+existing intentional pair-selection behavior; do not turn them into generic frames.
+No default event means zoom=false for programmatic/keyboard button activation.
+
+Save-hit patch (exact payload preserved)
+App onAnnotate: replace action('annotation', payload).catch(()=>{}) with
+submitPreparedAnnotation('annotation', payload), retaining all existing
+kind/start/end/label/color/provenance and explicit reference anchor expressions.
+Existing prepared submitter verifies original owner/source/generation/history/
+lifetime and fails before raw action; do not duplicate transport or issue identity.
+AutomaticAnalysis annotateMotif still hashes the exact original source and checks
+latestResult; retain that check. Add separate annotation-specific error state and
+visible role=alert beside motif save controls, not inside profile-import details.
+Clear on deliberate save start. Preserve rejection text without claiming "never
+saved" for ambiguous/issued failures. Scope late error publication to the original
+result/owner so old errors cannot overwrite another project's UI. No false success
+label currently exists; the actual defect is swallowed/hidden failure.
+
+Tests proposed (root serialized execution only)
+1. Actual mounted child callbacks: motif, ORF/guide generic list, transcript primer
+   segments propagate ordinary=false/Ctrl=true; dedicated primer pair unchanged.
+2. Actual App adapter with real canonical model/working target: ordinary selected
+   provenance retained and zero source/view/action writes while browsing B.
+3. Ctrl canonical A uses original A display strand despite B opposite strand;
+   same-assembly B reference frame and cross-contig navigate preserve declaration;
+   cross-assembly refuses with visible reason.
+4. Draft insertion before motif: ordinary inspection allowed; Ctrl yields explicit
+   draft message and zero frame/navigation/action. After real canonical edit ACK
+   and refreshed compatible result, Ctrl frames the correct new interval.
+5. Retained callback before rerender: workspace B, same-ID load, source-ABA,
+   actor, history-ABA, generation changes issue no selection/source/view commands.
+6. Hold actual asynchronous provenance preparation; replace canonical refs before
+   rerender; old Save hit produces zero new action/journal request. Positive current
+   Save retains exact original provenance and coordinates (project/reference).
+7. Rejected save displays annotation-specific alert with profile-import details
+   closed; no success claim or fabricated never-issued assurance. Existing recovery
+   journal reconciliation remains authoritative.
+
+No spec/acceptance changes. Frozen runtime must reach LAUNCH before applying any
+runtime/source/test successor. Full original native/science/human gates remain open.

@@ -220,8 +220,11 @@ function SequenceTracks({
                   })
                 }
                 onPointerOut={() => onHover(null)}
-                onClick={() =>
-                  onSelect({ name: b, kind: "Base pair", start: p, end: p + 1 })
+                onClick={event =>
+                  onSelect({ name: b, kind: "Base pair", start: p, end: p + 1,
+                    domain:sourceAt(p)||'unresolved',genome:workingAt(p)?state.genome:data.genome,chrom:workingAt(p)?state.chrom:data.chrom,
+                    ...(sourceAt(p)==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:data.genome,contig:data.chrom,start:p,end:p+1}}:{})
+                  },{zoom:event.ctrlKey===true})
                 }
               >
                 {b}
@@ -243,8 +246,8 @@ function SequenceTracks({
             const description=t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description;
             return {feature:f,fx,fw,geneHitWidth:Math.min(right-fx,Math.max(fw,fw>65?240:fw)),
               title:`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${f.start+1}–${f.end}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${t.kind==='genes'?` · ${f.name} · ${geneWindowContext(f,min,max)}`:''}`,
-              select:()=>onSelect({...f,kind:t.kind,track:t.id,url:t.url,description}),
-              keyboardSelect:()=>onSelect({...f,kind:t.kind,track:t.id,url:t.url}),
+              select:event=>onSelect({...f,kind:t.kind,track:t.id,url:t.url,description},{zoom:event?.ctrlKey===true}),
+              keyboardSelect:event=>onSelect({...f,kind:t.kind,track:t.id,url:t.url},{zoom:event?.ctrlKey===true}),
               hover:()=>onHover({...f,kind:t.kind,track:t.id,description}),
               unhover:()=>onHover(null)};
           });
@@ -261,7 +264,7 @@ function SequenceTracks({
               y2={top + row * rowHeight + (signal?12:18)}
               stroke="#22323c"
             />
-            {t.kind==='genes'&&featureViews.filter(({feature})=>feature.geometry!=='summary').map(({feature:f,fx,geneHitWidth,select,keyboardSelect,hover,unhover,title},i)=><rect key={`gene-hit:${f.id||i}`} className="track-feature gene-hit-target" role="button" tabIndex="0" aria-label={`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}`} data-kind={t.kind} data-gene-hit-target="true" data-feature-id={f.id} x={fx} y={top+row*rowHeight+3} width={geneHitWidth} height={24} fill="transparent" pointerEvents="all" onClick={select} onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect();}}} onPointerOver={hover} onPointerOut={unhover}><title>{title}</title></rect>)}
+            {t.kind==='genes'&&featureViews.filter(({feature})=>feature.geometry!=='summary').map(({feature:f,fx,geneHitWidth,select,keyboardSelect,hover,unhover,title},i)=><rect key={`gene-hit:${f.id||i}`} className="track-feature gene-hit-target" role="button" tabIndex="0" aria-label={`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}`} data-kind={t.kind} data-gene-hit-target="true" data-feature-id={f.id} x={fx} y={top+row*rowHeight+3} width={geneHitWidth} height={24} fill="transparent" pointerEvents="all" onClick={select} onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect(event);}}} onPointerOver={hover} onPointerOut={unhover}><title>{title}</title></rect>)}
             {featureViews
               .map(({feature:f,fx,fw,geneHitWidth,select,keyboardSelect,hover,unhover,title}, i) => {
                 const value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
@@ -274,7 +277,7 @@ function SequenceTracks({
                     key={f.id||i}
                     className="track-feature"
                     role={exactGene?undefined:'button'} tabIndex={exactGene?undefined:'0'} aria-label={exactGene?undefined:`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}${signal?`, value ${f.value??'unavailable'}`:''}`}
-                    onKeyDown={exactGene?undefined:event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect();}}}
+                    onKeyDown={exactGene?undefined:event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect(event);}}}
                     data-kind={t.kind}
                     onPointerOver={hover}
                     onPointerOut={unhover}
@@ -287,7 +290,7 @@ function SequenceTracks({
                         const start=Math.max(min,exon.start),end=Math.min(max,exon.end);
                         const feature={...f,kind:"Exon",name:`${f.name} · exon ${exon.start+1}–${exon.end}`,start:exon.start,end:exon.end,track:t.id,description:"Reference exon interval; representative annotated transcript. DNA edits do not recompute this model."};
                         return <rect key={exon.start} data-exon="true" x={x(start)} y={y+4} width={Math.max(.8,x(end)-x(start))} height="10" fill={TRACK_COLORS.genes}
-                          onPointerOver={event=>{event.stopPropagation();onHover(feature);}} onClick={event=>{event.stopPropagation();onSelect({...feature,url:t.url});}}/>;
+                          onPointerOver={event=>{event.stopPropagation();onHover(feature);}} onClick={event=>{event.stopPropagation();onSelect({...feature,url:t.url},{zoom:event.ctrlKey});}}/>;
                       })}
                       {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
                       {fw>65&&<foreignObject data-gene-label-viewport="true" x={fx+3} y={y+14} width={Math.max(0,geneHitWidth-3)} height={12} pointerEvents="none"><div xmlns="http://www.w3.org/1999/xhtml" style={{color:'#a4dbbe',fontSize:10,lineHeight:'12px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'}}>{geneLabel}</div></foreignObject>}
@@ -340,7 +343,7 @@ function SequenceTracks({
           .map((a) => (
             <g
               key={`${a.id}:${a.fragmentIndex}`}
-              onClick={() =>
+              onClick={event =>
                 onSelect({
                   ...markAnnotationInspection(a,workspaceId),
                   name: a.label,
@@ -348,7 +351,7 @@ function SequenceTracks({
                   start: a.start + state.start,
                   end: a.end + state.start,
                   ...(a.anchor?.domain === 'reference' ? { referenceStart:a.anchor.start,referenceEnd:a.anchor.end,assembly:a.anchor.assembly,chrom:a.anchor.contig } : {}),
-                })
+                },{zoom:event.ctrlKey===true})
               }
             >
               <rect

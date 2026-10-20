@@ -67,6 +67,8 @@ for (const layout of ['studio','immersive']) test(`${layout} ambiguous suggestio
 
 test('edited and annotated construct survives browsing another chromosome and returning', async ({ page }) => {
   const { work, expected, errors } = await continuityFixture(page);
+  const editor=page.getByRole('textbox', { name: 'Edit DNA bases directly', exact: true });
+  await expect(editor).toBeVisible();const originalEditor=await editor.elementHandle(),originalValue=await editor.inputValue();
   async function browse(query, name) {
     await page.getByRole('combobox', { name: 'Search genome', exact: true }).fill(query);
     await page.getByRole('option').filter({ hasText: name }).click();
@@ -76,7 +78,7 @@ test('edited and annotated construct survives browsing another chromosome and re
   await expect.poll(() => work.state.browseLocation?.chrom).toBe('chr2');
   expect(work.state.sequence).toBe(expected.sequence);
   expect(work.state.annotations).toEqual(expected.annotations);
-  await expect(page.getByRole('textbox', { name: 'Edit DNA bases directly', exact: true })).toBeHidden();
+  await expect(editor).toBeVisible();await expect(editor).toHaveAttribute('readonly','');await expect(editor).not.toBeEditable();await expect(editor).toHaveValue(originalValue);expect(await editor.evaluate((node,original)=>node===original,originalEditor)).toBe(true);
   await browse('locusA', 'Locus A');
   await expect.poll(() => work.state.browseLocation?.chrom).toBe('chr1');
   expect(work.state.sequence).toBe(expected.sequence);
@@ -85,7 +87,7 @@ test('edited and annotated construct survives browsing another chromosome and re
   expect(work.state.annotations).toEqual(expected.annotations);
   expect(work.events.filter(event => ['load', 'edit'].includes(event.type))).toEqual([]);
   expect(work.events.filter(event => event.type === 'browse')).toHaveLength(2);
-  await expect(page.getByRole('textbox', { name: 'Edit DNA bases directly', exact: true })).toBeVisible();
+  await expect(editor).toBeVisible();await expect(editor).toBeEditable();expect(await editor.evaluate((node,original)=>node===original,originalEditor)).toBe(true);
   expect(errors).toEqual([]);
 });
 

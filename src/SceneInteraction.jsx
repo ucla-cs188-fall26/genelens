@@ -18,7 +18,7 @@ function SelectionLine({start,end,bottom=-1.9,top=bottom,lineWidth=3}){
 }
 
 /** A single DOM capture owner prevents OrbitControls and selection sharing a drag. */
-export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange,chromosomes=[],highlightChromosomeAssembly=state.genome, previewBoundary=null, Html, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
+export default function SceneInteraction({ state, view, controls, interactionMode, selectedRange, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView, onPinchChromosome, sceneLevel='sequence', readOnly=false, workspaceId, userId, layout, onReferenceHighlight, onReferenceRange, readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange,chromosomes=[],highlightChromosomeAssembly=state.genome, previewBoundary=null, Html, highlightStatusPortal, enabled = true, strand = "+", sketchShape = "pen", annotationColor = "#66dfb1" }) {
   const { camera, gl, size, scene } = useThree();
   const latest = useRef(null), gesture = useRef(null), suppressClick = useRef(0), cancelGesture = useRef(()=>{});
   const [preview, setPreviewState] = useState(null), [stroke, setStroke] = useState(null);
@@ -585,12 +585,16 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const end=visibleRange?localXAtCoordinate(state.start+visibleRange.end,view)*(strand==="-"?-1:1):null;
   return <group>
     {highlightVisual&&<Line points={highlightVisual} color="#ffe58a" lineWidth={5} depthTest={false} raycast={()=>null}/>}
-    {highlightUI&&<Html fullscreen style={{pointerEvents:'none'}}><section aria-label="Highlight status" style={{position:'absolute',left:12,top:12,maxWidth:360,padding:10,background:'#252a30',color:'#ffe58a',pointerEvents:'auto',border:'1px solid #786947',borderRadius:4}}>
+    {highlightUI&&<Html portal={highlightStatusPortal} wrapperClass="highlight-status-portal" style={{position:'static',pointerEvents:'none',width:'100%'}}><section aria-label="Highlight status" className="highlight-status-tray">
+      <div className="highlight-status-body">
       <div role="status">{highlightUI.reason}</div>
       {highlightUI.snapshot&&<div>{highlightUI.snapshot.context.genome} · {highlightUI.snapshot.context.chrom}:{((highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.start+1).toLocaleString()}–{((highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.end).toLocaleString()} · {highlightUI.end-highlightUI.start} bp · {highlightUI.snapshot.context.domain==='project'?'Working construct':'Reference interval'}</div>}
+      </div>
+      <div className="highlight-status-actions">
       {pendingHighlight.current&&!highlightUI.snapshot?.submissionUnconfirmed&&(highlightUI.status==='ready'||highlightUI.snapshot?.saveError)&&<button disabled={highlightUI.status==='saving'} onClick={()=>commitPendingHighlight.current()}>Save highlight</button>}
       {pendingHighlight.current&&<button disabled={highlightUI.status==='saving'} onClick={()=>retireHighlight.current('Highlight cancelled — nothing saved.')}>{highlightUI.snapshot?.submissionUnconfirmed?'Dismiss highlight preview':'Cancel highlight'}</button>}
       {!pendingHighlight.current&&['saved','cancelled','failed'].includes(highlightUI.status)&&<button onClick={()=>setHighlightUI(null)}>Dismiss highlight status</button>}
+      </div>
     </section></Html>}
     {enabled&&state.selection?.kind==="interval-set"&&state.selection.intervals.map((range,index)=>{
       const left=localXAtCoordinate(state.start+range.start,view)*(strand==="-"?-1:1),right=localXAtCoordinate(state.start+range.end,view)*(strand==="-"?-1:1);

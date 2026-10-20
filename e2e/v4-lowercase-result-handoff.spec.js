@@ -36,7 +36,13 @@ for(const layout of ['studio','immersive'])test(`${layout}: lowercase scientific
   expect(hit.sequence).toBe(hit.strand==='-'?'ACG':sequence.slice(hit.start,hit.end));
   await expect(row.getByRole('button',{name:`ACG: ${hit.start+1}–${hit.end}`,exact:true})).toHaveCount(1);
  }
- await expect(page.locator('.scene span').filter({hasText:`${label} · ${actual.hits.length} observed records / ${actual.hits.length} displayed records or summaries`})).toHaveCount(1);
+ // Scientific counts now live in the readable, collapsible layer legend,
+ // not an obsolete spatial span. Opening details changes presentation only.
+ const layerBrowser=page.getByRole('group',{name:'3D evidence layer browser',exact:true});
+ await layerBrowser.locator('summary').filter({hasText:'Evidence legend details'}).click();
+ const legend=layerBrowser.getByRole('region',{name:/^Evidence legend /}).filter({has:page.getByText(label,{exact:true})});
+ await expect(legend).toHaveCount(1);await expect(legend).toBeVisible();
+ await expect(legend.locator('p')).toContainText(`${label} · ${actual.hits.length} observed records / ${actual.hits.length} displayed records or summaries`);
  await expect(page.getByRole('button',{name:'Annotate matches (up to 100)',exact:true})).toBeEnabled();
  await expect.poll(async()=>{const saved=await(await page.request.get(`/api/workspaces/${work.id}`)).json();return saved.events.some(event=>event.type==='analysis'&&event.payload.manifest?.id===exported.manifest.id);}).toBe(true);
  const stored=await(await page.request.get(`/api/workspaces/${work.id}`)).json();

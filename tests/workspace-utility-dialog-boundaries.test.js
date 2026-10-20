@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
+import {initialState,applyAction} from '../shared/model.js';
 const require=createRequire(import.meta.url);
 async function production(name){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
@@ -37,6 +39,8 @@ test('App retains command destination focus/order, feature-select-before-close a
  function expression(component,name){const scope=app.indexOf('<'+component+' '),token=name+'={',position=app.indexOf(token,scope);assert.ok(scope>=0&&position>scope);let depth=1,quote=null,index=position+token.length;for(;index<app.length;index++){const char=app[index];if(quote){if(char==='\\'){index++;continue;}if(char===quote)quote=null;continue;}if(['"',"'",'`'].includes(char)){quote=char;continue;}if(char==='{')depth++;if(char==='}'&&!--depth)break;}return app.slice(position+token.length,index);}
  const calls=[],environment={setModal:value=>calls.push(['modal',value]),openTutorial:()=>calls.push(['tutorial']),requestLayout:name=>calls.push(['layout',name]),setDockOpen:value=>calls.push(['dock',value]),document:{querySelector:selector=>{calls.push(['selector',selector]);return {focus:()=>calls.push(['focus'])};}}},command=name=>Function(...Object.keys(environment),'return ('+expression('CommandPaletteDialog',name)+');')(...Object.values(environment));
  command('onTutorial')();assert.deepEqual(calls,[['modal',null],['tutorial']]);calls.length=0;command('onLayout')('immersive');assert.deepEqual(calls,[['layout','immersive'],['modal',null]]);calls.length=0;command('onSearch')();assert.deepEqual(calls,[['modal',null],['selector','[aria-label="Search genome"]'],['focus']]);calls.length=0;command('onBrowser')();assert.deepEqual(calls,[['dock',true],['modal',null]]);calls.length=0;command('onAnnotations')();assert.deepEqual(calls,[['modal','annotations']]);calls.length=0;
- const selected={id:'feature'},select=Function('selectFeature','setModal','return ('+expression('FeatureListDialog','onSelect')+');')(feature=>calls.push(['select',feature]),value=>calls.push(['modal',value]));select(selected);assert.deepEqual(calls,[['select',selected],['modal',null]]);
+ const selected={id:'feature'},state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'A',start:0,sequence:'ACGT'}}),work={id:'A',state,revision:0,events:[]},workRef={current:work};
+ const evidenceRecordCommands=createEvidenceRecordCommands({work,user:{id:'u'},historyIndex:null,documentState:state,displayState:state,workRef,statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},readCommittedHistory:()=>null,readSceneCardContext:()=>({}),isCurrentInteraction:()=>true,selectFeature:feature=>{calls.push(['select',feature]);return true;}});
+ const select=Function('evidenceRecordCommands','setModal','return ('+expression('FeatureListDialog','onSelect')+');')(evidenceRecordCommands,value=>calls.push(['modal',value]));select(selected);assert.deepEqual(calls,[['select',selected],['modal',null]]);calls.length=0;workRef.current={...work,id:'B'};select(selected);assert.deepEqual(calls,[],'a retired selection cannot close another owner modal');
  assert.match(app,/modal === 'commands' && <CommandPaletteDialog/);assert.match(app,/modal === "features" && <FeatureListDialog data=\{\{\.\.\.trackData,overlays:state\.overlays\}\} view=\{shownView\}/);assert.match(app,/modal === 'layout-arrangement' && <LayoutArrangementDialog layout=\{layout\} presentation=\{presentation\} onChange=\{setPresentation\}/);
 });

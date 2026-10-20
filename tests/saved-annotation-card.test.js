@@ -4,6 +4,17 @@ import {readFile} from 'node:fs/promises';
 import {savedAnnotationCard} from '../src/saved-annotation-card.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {initialState,applyAction} from '../shared/model.js';
+import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
+
+function bindFocus(source,env){
+ const readBody=source.slice(source.indexOf('  function readSceneCardContext(){'),source.indexOf('  async function focusSceneRecord('));
+ const readNames=Object.keys(env),readSceneCardContext=Function(...readNames,readBody+';return readSceneCardContext;')(...readNames.map(name=>env[name]));
+ const current=env.workRef.current;
+ if(!Number.isInteger(current.revision))current.revision=0;if(!Array.isArray(current.events))current.events=[];
+ const evidenceRecordCommands=createEvidenceRecordCommands({work:current,user:{id:'u'},historyIndex:env.sceneCardContext.historyIndex,documentState:env.inspectionDocument,displayState:env.state,workingStrand:'+',workRef:env.workRef,statusIdentity:env.statusIdentity,loadGeneration:env.loadGeneration,readCommittedHistory:()=>env.committedDraftAcceptance.current.historyIndex,readSceneCardContext,isCurrentInteraction:()=>env.authIdentity.current.phase==='verified'&&env.committedSceneCardLifetime.current===env.sceneCardLifetime,frameWorkingDNA:env.updateView,updateView:env.updateView,navigate:env.navigate,fail:env.fail});
+ const body=source.slice(source.indexOf('  async function focusSceneRecord('),source.indexOf('  function showInspectedProject(')),values={...env,readSceneCardContext,evidenceRecordCommands},names=Object.keys(values);
+ return {readSceneCardContext,focusSceneRecord:Function(...names,body+';return focusSceneRecord;')(...names.map(name=>values[name]))};
+}
 
 function fixture(){
  let state=applyAction(initialState(),{id:'load',userId:'u',type:'load',payload:{genome:'custom',chrom:'source',start:100,sequence:'ACGTACGTAA',source:'SIMULATED'}});
@@ -32,16 +43,15 @@ test('deleted and foreign-workspace targets cannot be focused or replaced by an 
 });
 test('actual App Focus resolves canonical current coordinates while generic and pinned snapshot defaults stay unchanged',async()=>{
  const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
- const body=source.slice(source.indexOf('  async function focusSceneRecord('),source.indexOf('  function showInspectedProject('));
- const names=['savedAnnotationCard','workRef','committedDraftAcceptance','inspectionDocument','state','fail','navigate','updateView','readSceneCardContext','sceneCardContext','authIdentity','statusIdentity','loadGeneration','sceneCardLifetime','committedSceneCardLifetime'];
- const make=new Function(...names,body+';return focusSceneRecord;');
  const f=fixture(),current={...f.state,annotations:f.state.annotations.map(a=>({...a,start:5,end:5,boundary:5,anchor:{...a.anchor,boundary:5}}))};
- const calls=[],errors=[];const env={savedAnnotationCard,workRef:{current:{id:'work',state:current}},committedDraftAcceptance:{current:{historyIndex:null}},inspectionDocument:f.state,state:f.state,fail:m=>errors.push(m),navigate:async value=>calls.push(value),updateView:value=>calls.push(value),sceneCardContext:{workspaceId:'work',userId:'u',historyIndex:null,headState:current},authIdentity:{current:{phase:'verified'}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},readSceneCardContext:()=>true,sceneCardLifetime:null,committedSceneCardLifetime:{current:null}};
- const focus=make(...names.map(name=>env[name]));
+ const context={workspaceId:'work',userId:'u',historyIndex:null,generation:0,documentState:current,headState:current};
+ const calls=[],errors=[];const env={savedAnnotationCard,workRef:{current:{id:'work',state:current}},committedDraftAcceptance:{current:{historyIndex:null}},inspectionDocument:current,state:f.state,fail:m=>errors.push(m),navigate:async value=>calls.push(value),updateView:value=>calls.push(value),sceneCardContext:context,committedSceneCardContext:{current:context},authIdentity:{current:{phase:'verified'}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},sceneCardLifetime:null,committedSceneCardLifetime:{current:null}};
+ const focus=bindFocus(source,env).focusSceneRecord;
  await focus(f.record,{resolveSaved:true});assert.equal(calls.at(-1).center,105);
  await focus(f.record);assert.equal(calls.at(-1).center,102,'Pinned/generic default remains snapshot-based');
- env.workRef.current.state={...current,annotations:[],deletedAnnotations:current.annotations};const count=calls.length;
- await focus(f.record,{resolveSaved:true});assert.equal(calls.length,count);assert.match(errors.at(-1),/Deleted/);
+ env.workRef.current.state={...current,annotations:[],deletedAnnotations:current.annotations};env.inspectionDocument=env.workRef.current.state;context.documentState=env.inspectionDocument;context.headState=env.inspectionDocument;const count=calls.length;
+ await bindFocus(source,env).focusSceneRecord(f.record,{resolveSaved:true});assert.equal(calls.length,count);assert.match(errors.at(-1),/Deleted/);
+ for(const patch of [{inspectionTarget:{...f.record.inspectionTarget,workspaceId:'other'}},{anchor:{...f.record.anchor,contig:'other'}},{start:999,end:999}]){const before=calls.length;await bindFocus(source,env).focusSceneRecord({...f.record,...patch});assert.equal(calls.length,before,'invalid original recorded source must not frame');}
  const scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
  assert.match(source,/annotationDocument=\{inspectionDocument\}/);assert.match(scene,/resolveSaved:true/);
  assert.match(scene,/comparisons\.slice\(0,2\)[\s\S]*record=\{item.record\}/);
@@ -65,12 +75,9 @@ test('actual GenomeScene Pin captures accepted canonical fields once, preserving
 
 test('actual App canonical reader fences workspace, actor, replay and document ABA before Focus',async()=>{
  const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
- const body=source.slice(source.indexOf('  function readSceneCardContext(){'),source.indexOf('  function showInspectedProject('));
- const names=['savedAnnotationCard','workRef','committedDraftAcceptance','inspectionDocument','state','fail','navigate','updateView','sceneCardContext','committedSceneCardContext','authIdentity','statusIdentity','loadGeneration','sceneCardLifetime','committedSceneCardLifetime'];
- const make=new Function(...names,body+';return {focusSceneRecord,readSceneCardContext};');
  const f=fixture(),context={workspaceId:'work',userId:'u',historyIndex:null,generation:4,documentState:f.state,headState:f.state};
  const calls=[],errors=[],env={savedAnnotationCard,workRef:{current:{id:'work',state:f.state}},committedDraftAcceptance:{current:{historyIndex:null}},inspectionDocument:f.state,state:f.state,fail:m=>errors.push(m),navigate:async()=>{},updateView:value=>calls.push(value),sceneCardContext:context,committedSceneCardContext:{current:context},authIdentity:{current:{phase:'verified'}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:4},sceneCardLifetime:null,committedSceneCardLifetime:{current:null}};
- const handlers=make(...names.map(name=>env[name]));await handlers.focusSceneRecord(f.record,{resolveSaved:true});assert.equal(calls.length,1);
+ const make=()=>bindFocus(source,env),handlers=make();await handlers.focusSceneRecord(f.record,{resolveSaved:true});assert.equal(calls.length,1);
  for(const change of [()=>{env.workRef.current.id='other';},()=>{env.statusIdentity.current.userId='other';},()=>{env.committedDraftAcceptance.current.historyIndex=2;},()=>{env.workRef.current.state={...f.state};},()=>{env.loadGeneration.current=5;},()=>{env.authIdentity.current.phase='unknown';}]){
   change();await handlers.focusSceneRecord(f.record,{resolveSaved:true});assert.equal(calls.length,1);
   env.workRef.current={id:'work',state:f.state};env.statusIdentity.current.userId='u';env.committedDraftAcceptance.current.historyIndex=null;env.loadGeneration.current=4;env.authIdentity.current.phase='verified';
@@ -78,11 +85,12 @@ test('actual App canonical reader fences workspace, actor, replay and document A
  // Returning to equal values does not revive the earlier committed scope.
  env.committedSceneCardContext.current={...context};await handlers.focusSceneRecord(f.record);assert.equal(calls.length,1);assert.deepEqual(errors,[]);
  env.committedSceneCardContext.current=context;
- const generic={id:'ordinary-source-record',kind:'Gene',genome:f.state.genome,chrom:'other',start:102,end:105},navigations=[];
+ env.state={...f.state,genome:'hg19',chrom:'chr1'};
+ const generic={id:'ordinary-source-record',kind:'Gene',domain:'reference',genome:'hg19',chrom:'other',start:102,end:105},navigations=[];
  let reject;env.navigate=target=>{navigations.push(target);env.loadGeneration.current++;return new Promise((_resolve,failure)=>{reject=failure;});};
- let next=make(...names.map(name=>env[name])),pending=next.focusSceneRecord(generic);assert.equal(navigations.length,1);assert.deepEqual(navigations[0],{chrom:'other',start:102,end:105});assert.equal(typeof reject,'function');env.statusIdentity.current.userId='other';reject(Error('Retired failure'));await pending;assert.deepEqual(errors,[]);
- env.statusIdentity.current.userId='u';env.loadGeneration.current=4;reject=undefined;next=make(...names.map(name=>env[name]));pending=next.focusSceneRecord(generic);assert.equal(navigations.length,2);assert.equal(typeof reject,'function');reject(Error('Current failure'));await pending;assert.deepEqual(errors,['Current failure']);
- env.loadGeneration.current=4;reject=undefined;next=make(...names.map(name=>env[name]));pending=next.focusSceneRecord(generic);assert.equal(navigations.length,3);assert.equal(typeof reject,'function');
+ let next=make(),pending=next.focusSceneRecord(generic);assert.equal(navigations.length,1);assert.deepEqual(navigations[0],{chrom:'other',start:102,end:105});assert.equal(typeof reject,'function');env.statusIdentity.current.userId='other';reject(Error('Retired failure'));await pending;assert.deepEqual(errors,[]);
+ env.statusIdentity.current.userId='u';env.loadGeneration.current=4;reject=undefined;next=make();pending=next.focusSceneRecord(generic);assert.equal(navigations.length,2);assert.equal(typeof reject,'function');reject(Error('Current failure'));await pending;assert.deepEqual(errors,['Current failure']);
+ env.loadGeneration.current=4;reject=undefined;next=make();pending=next.focusSceneRecord(generic);assert.equal(navigations.length,3);assert.equal(typeof reject,'function');
  const issuedGeneration=env.loadGeneration.current,head=env.workRef.current.state;
  env.committedDraftAcceptance.current.historyIndex=2;env.committedSceneCardLifetime.current={};
  env.committedDraftAcceptance.current.historyIndex=null;env.committedSceneCardLifetime.current={};

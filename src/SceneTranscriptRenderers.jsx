@@ -21,7 +21,7 @@ export function TranscriptInstances({parts,min,max,center,span,onSelect,onHover,
     mesh.current.count=parts.length;mesh.current.instanceMatrix.needsUpdate=true;mesh.current.computeBoundingSphere();
   },[parts,min,max,center,span,appearance]);
   return <instancedMesh ref={mesh} args={[undefined,undefined,128]} userData={{genomicTarget:'evidence'}}
-    onPointerOver={event=>{event.stopPropagation();const part=parts[event.instanceId];if(part)onHover(part);}} onPointerOut={()=>onHover(null)} onClick={event=>{event.stopPropagation();const part=parts[event.instanceId];if(part)onSelect(part,{world:event.point.toArray()});}}>
+    onPointerOver={event=>{event.stopPropagation();const part=parts[event.instanceId];if(part)onHover(part);}} onPointerOut={()=>onHover(null)} onClick={event=>{event.stopPropagation();const part=parts[event.instanceId];if(part)onSelect(part,{world:event.point.toArray(),zoom:event.ctrlKey===true});}}>
     <boxGeometry args={[1,1,1]}/><meshStandardMaterial color={appearance==='utr'?'#bdddd4':color} wireframe={appearance==='unknown'} roughness={.4}/>
   </instancedMesh>;
 }
@@ -40,7 +40,7 @@ function GeneSpanMarkerContent({gene,index,min,max,center,span,onSelect,onHover,
   return <group>
     {transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max).map((segment,i)=><Line key={i} points={[[((Math.max(min,segment.start)-center)/span)*22,y,0],[((Math.min(max,segment.end)-center)/span)*22,y,0]]} color="#66dfb1" lineWidth={1}/>)}
     <group position={[0,y,0]}><TranscriptParts gene={gene} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/></group>
-    <Html position={[x,y+.25,.4]} center><button onClick={()=>onSelect({...gene,kind:"genes"})} style={{fontSize:12,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
+    <Html position={[x,y+.25,.4]} center><button onClick={event=>{event?.stopPropagation?.();onSelect({...gene,kind:"genes"},{zoom:event?.ctrlKey===true});}} style={{fontSize:12,fontWeight:700,color:"#a5f3d4",background:"#233b33",border:"1px solid #537e6c",borderRadius:3,padding:"3px 7px",whiteSpace:"nowrap",cursor:"pointer"}}>
       {gene.name} · {transcriptDisplayIdentity(gene)} {["+","-"].includes(gene.strand)?gene.strand===strand?"→":"←":""} · CDS thick / UTR thin · {geneWindowContext(gene,min,max)}
     </button></Html>
   </group>;

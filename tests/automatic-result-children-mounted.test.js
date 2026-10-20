@@ -10,6 +10,25 @@ let jasparSource=await readFile(new URL('../src/JasparCollection.jsx',import.met
 const jasparCode=await transform(jasparSource,{loader:'jsx',format:'esm',jsxFactory:'capture'}),Jaspar=await import('data:text/javascript;base64,'+Buffer.from(jasparCode.code).toString('base64'));
 const walk=(node,predicate)=>{if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of node.children||[]){const found=walk(child,predicate);if(found)return found;}return null;};
 const all=(node,predicate,out=[])=>{if(node&&typeof node==='object'){if(predicate(node))out.push(node);for(const child of node.children||[])all(child,predicate,out);}return out;};
+
+test('actual mounted prediction buttons forward explicit Ctrl while primer pair action remains dedicated',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const priorTree=globalThis.__childTree,canvas={width:20,height:20},root=createRoot(canvas),calls=[],pairs=[];
+ const presentation={value:(_key,fallback)=>fallback,set(){},detail:()=>({open:true})},render=async(kind,props)=>act(async()=>root.render(React.createElement(AutomaticPresentationContext.Provider,{value:presentation},React.createElement(View,{kind,props}))));
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  for(const kind of ['ResultList','MotifGroupHits']){
+   const item={id:'prediction',name:'Prediction',start:2,end:8,strand:'-',type:'exact-iupac'};
+   await render(kind,{slot:'guides',items:[item],hits:[item],onSelect:(...args)=>calls.push(args)});
+   const button=walk(globalThis.__childTree,node=>node.type==='button');assert.ok(button);
+   for(const ctrlKey of [false,true]){await act(async()=>button.props.onClick({ctrlKey}));assert.deepEqual(calls.at(-1),[item,{zoom:ctrlKey}]);}
+  }
+  const source={genome:'custom',chrom:'A',revision:'r'},candidate={id:'pair',coordinateDomain:'transcript',start:0,end:6,forward:{start:0,end:2,sequence:'AC'},reverse:{start:4,end:6,sequence:'GT'},amplicon:{start:0,end:6,sequence:'ACACGT'}},templateContext={status:'ready',strand:'-',source,templateBaseMap:Array.from({length:6},(_,i)=>({working:10-i,source:110-i,exonIndex:i<3?0:1}))};
+  await render('TranscriptPrimerResults',{layer:{candidates:[candidate],templateContext},source,domain:'project',onSelect:(...args)=>calls.push(args),onSelectPair:item=>pairs.push(item)});
+  const buttons=all(globalThis.__childTree,node=>node.type==='button'),pair=buttons.find(node=>node.children.includes('Select primer pair '));assert.ok(pair);await act(async()=>pair.props.onClick({ctrlKey:false}));assert.deepEqual(pairs,[candidate]);
+  const segment=buttons.find(node=>node.children.some(value=>typeof value==='string'&&value.includes('primer segment')));assert.ok(segment);
+  for(const ctrlKey of [false,true]){await act(async()=>segment.props.onClick({ctrlKey}));assert.equal(calls.at(-1)[0].candidateId,'pair');assert.equal(calls.at(-1)[0].coordinateDomain,'project');assert.deepEqual(calls.at(-1)[1],{zoom:ctrlKey});}
+ }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;if(priorTree===undefined)delete globalThis.__childTree;else globalThis.__childTree=priorTree;}
+});
 test('actual list/detail/JASPAR child state survives unmount and isolates workspace/layout',async()=>{
  const priorStorage=globalThis.localStorage,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const storage=new Map();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
  const canvas={width:20,height:20},root=createRoot(canvas);let settings={owner:'child-owner-A',layout:'studio',show:true,kind:'ResultList',props:{slot:'guides',items:Array.from({length:80},(_,i)=>({id:'guide-'+i,start:i,end:i+1,name:'guide',coordinateDomain:'transcript',forward:{sequence:'A'},reverse:{sequence:'T'},amplicon:{sequence:'AT'}}))}};

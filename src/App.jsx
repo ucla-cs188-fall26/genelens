@@ -95,6 +95,8 @@ import AccountDialog from './AccountDialog.jsx';
 import WorkspaceImportDialog from './WorkspaceImportDialog.jsx';
 import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
 import {createAnnotationManagerCommands} from './workspace-annotation-manager-commands.js';
+import {createAutomaticResultCommands} from './workspace-automatic-result-commands.js';
+import {createEvidenceRecordCommands} from './workspace-evidence-record-commands.js';
 import VersionRestoreDialog from './VersionRestoreDialog.jsx';
 import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
@@ -242,6 +244,7 @@ export default function App() {
   });
   const {setRange,setSelected,setEditSequence,setInteractionMode,setNumericPinBoundary}=selectionIntent;
   const statusIdentity=useRef(null);
+  const highlightStatusPortal=useRef(null);
   const automaticPublicationContext=useRef(null);
   // Ready result rendering is interruptible; source invalidation stays urgent.
   // Matched priority comparisons improved frame budgets, not typing latency.
@@ -513,17 +516,7 @@ export default function App() {
     if(!readSceneCardContext())return;
     const saved=resolveSaved?savedAnnotationCard(feature,{workspaceId:workRef.current?.id,documentState:committedDraftAcceptance.current?.historyIndex===null?workRef.current?.state:inspectionDocument}):null;
     if(saved){if(!saved.focusTarget)return fail(saved.status);feature=saved.focusTarget;}
-    const genome=feature.anchor?.assembly||feature.genome||state.genome;
-    const chrom=feature.anchor?.contig||feature.chrom||state.chrom;
-    if(genome!==state.genome)return fail("Switch to the record's assembly before opening its region.");
-    const start=feature.anchor?.domain==='reference'?feature.anchor.start:feature.start;
-    const end=feature.anchor?.domain==='reference'?feature.anchor.end:feature.end;
-    if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return fail("This record has no navigable genomic interval.");
-    let requestedGeneration=loadGeneration.current;
-    try{
-      if(chrom!==state.chrom||feature.kind==='Chromosome'){const pending=navigate({chrom,start,end:Math.max(start+1,end)});requestedGeneration=loadGeneration.current;await pending;}
-      else updateView({center:(start+end)/2,span:Math.max(24,(end-start)*1.2),sceneLevel:end-start>=5e6?'chromosome':'sequence',geneView:false,camera:null});
-    }catch(error){if(committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified'&&workRef.current?.id===sceneCardContext.workspaceId&&statusIdentity.current?.userId===sceneCardContext.userId&&committedDraftAcceptance.current?.historyIndex===sceneCardContext.historyIndex&&loadGeneration.current===requestedGeneration&&workRef.current?.state===sceneCardContext.headState)fail(error.message);}
+    return evidenceRecordCommands.focus(feature,{recordedTarget:!resolveSaved});
   }
   function showInspectedProject(){
     if(historyIndex!==null||annotationInspection?.status!=='active'||!annotationInspection.localTarget)return;
@@ -713,6 +706,8 @@ export default function App() {
     selectRange(next,false);
   }
   const annotationManagerSelectionAvailable=!state.browsingReference&&!navigationPreview&&inspectionDocument.selection?.kind!=='interval-set';
+  const automaticResultCommands=createAutomaticResultCommands({work,user,historyIndex,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',readAutomaticContext:()=>automaticPublicationContext.current,displayState:state,workingStrand:dockEditorStrand,setSelected,setPropertiesOpen,frameWorkingDNA,updateView,navigate,fail});
+  const evidenceRecordCommands=createEvidenceRecordCommands({work,user,historyIndex,documentState:inspectionDocument,displayState:state,sourceTracks:trackData.tracks||[],workingStrand:dockEditorStrand,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readSceneCardContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',selectFeature,sceneSelectFeature,setSelected,setPropertiesOpen,setRange,setReplayView,frameWorkingDNA,updateView,navigate,fail});
   const annotationManagerChromosomes=modal==='annotations'?matchingChromosomeMetadata(inspectionDocument,rawChromosomes,chromosomeAssembly):[];
   const annotationManagerCommands=modal==='annotations'?createAnnotationManagerCommands({workspaceId:work.id,userId:user.id,historyIndex,documentState:inspectionDocument,displayState:state,workingStrand:dockEditorStrand,selectionAvailable:annotationManagerSelectionAvailable,readOnly:historyIndex!==null||readOnlyProject,readContext:readMotifAnnotationContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,action,setSelected,setPropertiesOpen,setRange,setNoteEditor,setModal,frameWorkingDNA,frameOpenedDNA,setReplayView,updateView,navigate,fail}):null;
   const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
@@ -801,14 +796,15 @@ export default function App() {
       </header>
       <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
+      <div className="highlight-status-host" ref={highlightStatusPortal}/>
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
           <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>setAutomationOpen(false)}>×</button></header>
           <AutomaticAnalysis layout={layout} enabled={historyIndex===null} presentationVisible={automationOpen} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
-            onResults={automaticPublisher.publish} onSelect={feature=>{if(feature.genome===work.state.genome&&feature.chrom===work.state.chrom&&feature.domain!=='reference')setLocalBrowse({workspaceId:work.id,location:null});setSelected(feature);updateView({center:(feature.start+feature.end)/2,span:Math.max(36,feature.end-feature.start),sceneLevel:'sequence'});}}
-            onAnnotate={historyIndex===null&&!readOnlyProject?hit=>action('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}).catch(()=>{}):undefined}/>
+            onResults={automaticPublisher.publish} onSelect={automaticResultCommands.onSelect}
+            onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/>
         </section>
         <WorkspaceCollectionSidebar open={menuOpen} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
           onRefreshList={refreshList} onWorkspaceChange={changeWorkspace}
@@ -902,6 +898,7 @@ export default function App() {
                         }
                       >
                         <GenomeScene
+                          highlightStatusPortal={highlightStatusPortal}
                           onKeepConventional={()=>setDockOpen(true)}
                           workspaceId={work.id}
                           userId={user.id}
@@ -974,7 +971,7 @@ export default function App() {
                             setReplayView(previous=>({...shownView,...previous,center,span,sceneLevel:'sequence',geneView:false,camera:null}));
                           }}
                           onFocusRecord={focusSceneRecord}
-                          onSelect={sceneSelectFeature}
+                          onSelect={(feature,options)=>evidenceRecordCommands.select(feature,{...options,scene:true})}
                           onHover={setHover}
                           peers={shownPeers}
                           onChromosome={async c => {
@@ -1051,7 +1048,7 @@ export default function App() {
                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
                     stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
                     trackData={trackData} peers={shownPeers} onDockHeightChange={e=>updateView({dockHeight:Number(e.target.value)})} onToggleAdvanced={()=>{setAdvancedEditing(open=>!open);setPanel("edit");}} onCloseEditor={()=>{setDockOpen(false);setAdvancedEditing(false);}}
-                    onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={selectFeature} onHover={setHover} onRange={selectRange} onZoom={zoom}/>
+                    onHideTracks={()=>setPresentation({tracksOpen:false})} onOpenStream={openStream} onFrameOpenedDNA={frameOpenedDNA} onSelectFeature={evidenceRecordCommands.select} onHover={setHover} onRange={selectRange} onZoom={zoom}/>
                   {stream && !dockOpen && (
                     <div className="stream-note">
                       Browsing a streamed reference region.{" "}
@@ -1179,7 +1176,7 @@ export default function App() {
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
       {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={inspectionDocument} range={range} chromosomes={annotationManagerChromosomes} referenceState={state} referenceChromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} selectionAvailable={annotationManagerSelectionAvailable} browsingReference={!!state.browsingReference} canEditNote={annotationManagerCommands.canEditNote} onReturnWorking={annotationManagerCommands.onReturnWorking} onAction={annotationManagerCommands.onAction} onEditNote={annotationManagerCommands.onEditNote} onError={error => fail(error.message || error)} onFocus={annotationManagerCommands.onFocus}/>}
       {modal === 'layout-arrangement' && <LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>setModal(null)}/>}
-      {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }} onClose={()=>setModal(null)}/>}
+      {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={(feature,options) => { if(evidenceRecordCommands.select(feature,options)!==false)setModal(null); }} onClose={()=>setModal(null)}/>}
       {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}
         events={work.events} syncPaused={syncPause.paused} recoveryRetryStatus={recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus:null}
         onResumeExisting={()=>{if(authIdentity.current.phase!=='verified'||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user.id||!canDispatchWorkspaceRecovery())return;setSyncPaused({workspaceId:work.id,userId:user.id},false);}}

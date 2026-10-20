@@ -12,7 +12,9 @@ test('annotation inspector integration uses raw document provenance and explicit
  assert.match(manager,/resolveAnnotationInspection\(marked,\{workspaceId,documentState:doc\}\)/);
  const surfaces=await read('WorkspaceSequenceSurfaces.jsx');
  assert.match(surfaces,/workspaceId=\{workspaceId\} state=\{state\} view=\{shownView\} data=\{trackData\} onSelect=\{onSelectFeature\}/);
- assert.match(app,/onSelectFeature=\{selectFeature\}/);
+ assert.match(app,/onSelectFeature=\{evidenceRecordCommands\.select\}/);
+ assert.match(app,/createEvidenceRecordCommands\(\{work,user,historyIndex,documentState:inspectionDocument/);
+ const evidenceCommands=await read('workspace-evidence-record-commands.js');assert.match(evidenceCommands,/\(scene\?sceneSelectFeature:selectFeature\)\(feature\)/);
  const dock=app.match(/<WorkspaceSequenceDock\b[^\n]+/)?.[0];assert.ok(dock);
  for(const prop of [/state=\{state\}/,/range=\{range\}/,/workspaceId=\{work.id\}/,/editorState=\{dockEditorState\}/])assert.match(dock,prop);
  assert.match(app,/const dockEditorState=inspectionDocument;/);

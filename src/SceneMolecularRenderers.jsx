@@ -51,7 +51,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
       return <group key={transcriptSourceIdentity(gene)} position={[0,y,0]}>
         {spans.map((segment,i)=><Line key={i} points={[[x(Math.max(min,segment.start)),0,0],[x(Math.min(max,segment.end)),0,0]]} color={color} lineWidth={2}/>)}
         <Html position={[x(Math.max(min,gene.start)),.55,.4]} style={{whiteSpace:"nowrap"}}>
-          <button onClick={()=>onSelect(feature)} style={{color:color.getStyle(),fontSize:13,fontWeight:700,background:"#242b31",border:"1px solid #52616a",padding:"4px 8px",borderRadius:3,cursor:"pointer"}}>
+          <button onClick={event=>{event?.stopPropagation?.();onSelect(feature,{zoom:event?.ctrlKey===true});}} style={{color:color.getStyle(),fontSize:13,fontWeight:700,background:"#242b31",border:"1px solid #52616a",padding:"4px 8px",borderRadius:3,cursor:"pointer"}}>
             {gene.name} · {transcriptDisplayIdentity(gene)} {["+","-"].includes(gene.strand)?gene.strand===strand?"→":"←":""} · {exons.length?`${exons.length} exons`:"gene boundaries only; exon metadata unavailable"}
           </button>
         </Html>
@@ -63,7 +63,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
     {state.annotations.flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`}))).filter(annotation=>!annotation.hidden&&annotation.status!=="resolved"&&(!annotation.kind||annotation.kind==="highlight")&&annotation.start+state.start<max&&annotation.end+state.start>min).map(annotation=>{
       const start=Math.max(min,annotation.start+state.start),end=Math.min(max,annotation.end+state.start);
       return <group key={annotation.renderKey||annotation.id} position={[(x(start)+x(end))/2,3.45,0]}>
-        <mesh onClick={()=>onSelect({...markAnnotationInspection(annotation,workspaceId),start:annotation.start+state.start,end:annotation.end+state.start,kind:"Annotation"})}><boxGeometry args={[Math.max(.05,x(end)-x(start)),.14,.4]}/><meshStandardMaterial color={annotation.color||"#f3b776"}/></mesh>
+        <mesh onClick={event=>{event?.stopPropagation?.();onSelect({...markAnnotationInspection(annotation,workspaceId),start:annotation.start+state.start,end:annotation.end+state.start,kind:"Annotation"},{zoom:event?.ctrlKey===true});}}><boxGeometry args={[Math.max(.05,x(end)-x(start)),.14,.4]}/><meshStandardMaterial color={annotation.color||"#f3b776"}/></mesh>
         <Html position={[0,.3,.5]} center style={{pointerEvents:"none",fontSize:11,color:annotation.color||"#f3b776",whiteSpace:"nowrap"}}>{annotation.label||annotation.name||"Annotation"}</Html>
       </group>;
     })}
@@ -196,7 +196,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     onPointerOut:()=>onHover(null),
     onPointerDown:event=>{
       if(interactionMode!=="select"||!detailed||event.button!==0)return;
-      event.stopPropagation();
+      event?.stopPropagation?.();
       const point=points[Math.floor(event.instanceId/2)];
       const offset=point?Math.floor(point.coord)-editableStart:-1;
       if(offset<0||offset>=editableLength)return;
@@ -205,7 +205,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     },
     onPointerMove:event=>{
       if(!selectionDrag.current){event.stopPropagation();const hovered=feature(event);if(hovered)onHover(hovered);return;}
-      event.stopPropagation();
+      event?.stopPropagation?.();
       const drag=selectionDrag.current;
       if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>3)drag.moved=true;
       if(drag.moved)publishRange(pointerOffset(event));
@@ -347,7 +347,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
                     end: geometry.site.end,
                     description: binding,
                     details: g,
-                  });
+                  },{zoom:e.ctrlKey===true});
                 }}
               >
                 <mesh
@@ -417,14 +417,15 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
               2.8,
               0,
             ]}
-            onClick={() =>
+            onClick={event => {
+              event?.stopPropagation?.();
               onSelect({
                 ...markAnnotationInspection(a,workspaceId),
                 start: a.start + state.start,
                 end: a.end + state.start,
                 kind: "Annotation",
-              })
-            }
+              },{zoom:event?.ctrlKey===true});
+            }}
           >
             <boxGeometry
               args={[Math.max(0.05, ((a.end - a.start) / span) * 22), 0.2, 0.5]}

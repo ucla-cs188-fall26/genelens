@@ -5,6 +5,27 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Frozen520354f full672 TERMINAL27522 exit1:662PASS10FAIL/672originalattempts.
+Seven failures concern older hidden-working-editor expectations; actualreadonlyA
+editor retained. Successororacles authored for retention+identity+readOnly+Return,
+unrun. One actual Immersive highlight Save was covered by Bases toolbar; reserved
+App-flow status tray successor implemented source-only, native reachability still
+unrun. Two lowercase result cases use obsolete spatial-span legend selectors;
+current readable section/p legend oracle corrected source-only, scientific
+assertions retained. Originalcapture retained/no retries. Archived independent
+audit integrity/sourcepins/exact672identities+singleattempts/alltraceCRCs PASS,
+cleanupRecordedtrue/all30launched, reportErrors0; functionalfalse10failures and
+launcherfalse aggregateexit1. Source successor initial focused61/2 and full2266/6
+failures retained. Harness migrations + real pinned-recorded-target focus fix:
+expanded82PASS; fresh standardnpm2272PASS0FAIL29187.1619ms. Current build/native
+verification pending. Fullfunctional acceptance is NOT proved.
+2026-10-20 runtime520354f pushed: readonly/history sequenceCtrl navigation,
+actual standardnpm2233PASS0FAIL28960.1094ms,focused13PASS; build2498modules9.22s.
+Full672/165v1 preparation terminal0 but preflightFAIL launcher rawEOL mismatch;
+no exemptions/GO. Newv2 exactarchivedlauncher preparation+officialpreflightPASS,
+2439source17dist/30partitions. HashpinnedGO27522 LAUNCH observed, firstpartition
+log22PASS56.0s; original full run stillactive, no full acceptance/terminal audit.
+See sequence-ctrl-readonly-root-verification-20261020.txt for exact pins/history.
 Frozen995dce0 editor-manager6 original79284 terminal0:6PASS/6,37916.28ms,
 zero skip/unexpected/flaky; browserexit0/cleanup0listeners/environmentrestored.
 Archived independent official auditexit0: all2437source17distpins/exactcase

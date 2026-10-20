@@ -1,0 +1,91 @@
+Root source review checkpoint, 2026-10-20
+
+Implemented successor files: App.jsx, AutomaticAnalysis.jsx and pure per-render
+workspace-automatic-result-commands.js. Tests authored, not executed:
+automatic-result-command-navigation (7), automatic-result-save-mounted (2),
+one additional automatic-result-children-mounted case. Expected +10 is a test
+inventory, NOT a passing result.
+
+Root read complete adapter and actual producer/context serialization and mounted
+tests. Independent reviewer found no concrete source blocker. Ordinary admitted
+result invocation only selects and opens properties, without source/camera/action
+writes. Explicit Ctrl verifies exact source and interval, original working strand
+and existing canonical framing. Reference uses declared anchor and assembly;
+unsaved draft offsets are inspected but never applied directly to canonical DNA.
+Existing event/head-prefix and lifetime/generation guards reject source/history
+ABA. Async navigation error rechecks complete source owner at admitted generation.
+
+App motif annotation payload is unchanged but uses existing prepared submitter;
+rejection is no longer swallowed. Visible origin-scoped motif-save alert is outside
+profile-import details. Actual provenance hashing remains intact; mounted test
+holds real preparation before dispatch to exercise canonical-ref takeover.
+
+All source changes occurred AFTER observed full520354f frozenLAUNCH. Original
+672browser run remains independent and ongoing; tests/build of this successor
+must wait for its terminal state. Do not transfer prior passes to new source.
+
+Deferred UX proposal: custom DNA needs a nearby explicit missing-collection status;
+tutorial should distinguish classifier confidence/likelihood from percentages and
+name explicit recognition/use-input/Run steps. No new biological default chosen,
+no data authority or acceptance criterion changed by that proposal.
+
+Guidance successor now authored (not executed): adjacent custom-project motif
+status is derived from enabled motifs and actual missing activeCollection, with
+quarantine/loading/replay exclusions. No default collection chosen. Existing
+variants-0/1 and edit-0/1/2 tutorial IDs retain meanings; append variants-2 for
+recognized input/policy/explicit Run and edit-3 for compatible custom collection.
+Version remains1 and tutorial setup changes no scientific input. Root inspected
+actual OptimizationPanel labels and guidance/source tests. Separate +3authored
+guidance tests bring total successor additions to13, allstillunrun. Do not claim
+expected2246 standard tests as actual execution evidence.
+
+Separate snapshot successor authored: Original result records ordinary click
+selects only, explicit Ctrl frames original snapshot. Existing Frame/Zoom/Reset
+controls retained. Two actual mounted tests added, NOT executed. Successor
+inventory now15new tests total, not actual passing count. Main 2D/3D evidence
+ordinary clicks do not implicitly frame; equivalent Ctrl focus consistency is a
+new source-only proposal, not yet implemented or verified.
+
+Shared evidence successor now implemented source-only. Root inspected complete
+workspace-evidence-record-commands.js and six command tests, including actual
+navigation/transport local viewer path and queued selection acknowledgment.
+Equivalent FeatureList/2D/3D/overflow modifiers route one explicit Ctrl framing;
+ordinary selection retains inspection behavior. Four mounted surface tests are
+authored separately. Source/version/owner/history/generation guards remain.
+Inventory25new cases (15previous+10evidence), NOT a passing test count.
+Snapshot overflow modifier compatibility and readonly exact-focus callback are
+being checked by UI agent before acceptance. No runtime authorized while the
+original frozen full browser session27522 remains live.
+
+Snapshot compatibility completed source-only: shared selection options frame only
+on zoom:true; original result buttons delegate exactly once. Missing readonly
+exact callback now updates only local snapshot view for finite original-source
+coordinates in [start,start+length), rejecting other coordinates. Root inspected
+actual SceneInteraction numeric callback producer and complete snapshot diff plus
+two additional mounted callback tests. Inventory27new cases, all UNRUN.
+
+Reserved highlight status tray adds four Node cases (three new tray cases and
+one presentation-context case); independent actual-Drei hide-path review adds
+one further scoped visibility case. Combined current successor inventory32new
+Node cases. This is authored inventory only, NOT2265passing tests.
+Existing cross-level released-reference native cases retain their case identities
+but now require frozen pending interval and zero annotations across1440x900,
+390x844,844x390,390x360; native Save/Cancel each>=44px, fully withinviewport,
+and centerpoint hit-owned. Save nativeclicked at finalmobile-short size before
+restoring viewport for original cancellation case. No forceclick, timeoutraise,
+retry, synthetic camera setter, biological payload change, or new E2E census.
+Actual behind-origin visibility regression has source-coupled CSS/Drei proof
+only; native camera-pose coverage not inferred. All successor execution pending.
+
+Final bounded modifier batches now authored and root source-reviewed: committed
+overflow intent/owner (not render-side retirement), invalid placeholder/index
+refusal, pin/sketch labels+geometry, gene labels, transcript label/part geometry,
+guide geometry and both saved-highlight geometry paths. Existing feature payload,
+saved inspection identity, pickedworld, guide details and source/gate semantics
+retained. SceneInteraction exact-plane capture remains unchanged: consumed
+Ctrl pointer suppresses downstream click, offplane event may reach record once.
+No direct callback test is claimed as physical/native picker or end-to-end ray
+precedence proof. Node authored additions now39total: automatic13, evidence17,
+snapshot4, highlighttray4, presentationcontext1. ALL UNRUN; no2272pass claim.
+No further source expansion planned before focused/full verification unless the
+ongoing original browser run supplies a new concrete defect.

@@ -38,9 +38,9 @@ test('new optional motif provenance rejects malformed probabilities, strands and
 });
 
 test('production save-hit callback captures profile and statistical metadata without stale adoption',async()=>{
- const sourceText=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),callback=sourceText.slice(sourceText.indexOf('  async function annotateMotif(item)'),sourceText.indexOf('  const select=(item,kind)'));
+ const sourceText=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),begin=sourceText.indexOf('  async function annotateMotif(item)'),end=sourceText.indexOf('  const select=',begin);assert.ok(begin>=0&&end>begin,'Compile only the actual save-hit callback, not the JSX result tree');const callback=sourceText.slice(begin,end);
  const sequence='ACGT',scan=scanMotifs(sequence,{motifs:[{id:'profile',version:'3',profile:[{A:.7,C:.1,G:.1,T:.1}],threshold:-10}]}),result={source:{genome:'custom',chrom:'sequence',start:0,sourceVersion:'canonical-source-release-7',sequence},motifs:{...scan,collection:{id:'bank',version:'1'},thresholdPolicy:'Declared test threshold'}},item=scan.hits[0],saved=[],errors=[];
- const latestResult={current:result},env={result,latestResult,createAnnotationProvenance,onAnnotate:async value=>saved.push(value),domain:'project',state:{genome:'custom',chrom:'sequence',start:0},setImportError:message=>errors.push(message)};
+ const latestResult={current:result},env={result,latestResult,createAnnotationProvenance,onAnnotate:async value=>saved.push(value),domain:'project',owner:'provenance-test',state:{genome:'custom',chrom:'sequence',start:0},setAnnotationError:value=>{if(value!==null)errors.push(value);}};
  const invoke=Function(...Object.keys(env),callback+';return annotateMotif;')(...Object.values(env));await invoke(item);
  assert.equal(saved.length,1);assert.equal(saved[0].provenance.source.sourceVersion,'canonical-source-release-7');assert.equal(saved[0].provenance.profileVersion,'3');assert.deepEqual(saved[0].provenance.strandScores,item.strandScores);assert.deepEqual(saved[0].provenance.statisticalScope,scan.statisticalScope);
  latestResult.current=null;await invoke(item);assert.equal(saved.length,1);assert.deepEqual(errors,[]);

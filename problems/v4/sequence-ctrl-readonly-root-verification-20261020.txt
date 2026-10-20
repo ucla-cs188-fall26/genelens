@@ -13,3 +13,280 @@ D:/BioLens-Verification-Archive/node/ctrl-readonly-full-12082f4d24334823acef074e
 
 Prior frozen995dce0 six-browser pass belongs to predecessor source, not this
 successor. Production build and full672browser verification remain pending.
+
+Successor committed and pushed520354f. Postcommit build exited0,2498modules,
+9.22seconds: index-CUDizLFR.js, GenomeScene-CmTJQJNF.js, import-worker-CVr_ISi_.js.
+Full frozen capture full-520354f-672-v1 PrepareOnly started89953 with explicit
+predeclared672cases165files. Same89953 confirmed live on poll; no preparation
+terminal/planSHA/preflight/GO/browser acceptance yet. Do not duplicate it.
+
+Same89953 later terminal0:672/165,30whole-file partitions,2439source17dist,
+cleanup0listeners/0owned/environmentrestored. Independent archived official
+preflight exited1, integrityFAIL before browser execution: launcher rawSHA in
+plan4C0D781CA5B24105FB56FFF01A8943DE61F8021F5E64F399752C1F2A92303328
+differs from archived required launcher1C77DCD226D71C2B09C445C7667EF4FDD0A6FF6EFE802A00D003632D7F3AC6BB.
+All source pin violations empty at failure. Root proved both launcher texts
+equal after CRLF normalization; no digest exemption accepted. Originalv1
+capture unchanged; plan296057d0184157450c2f4ed510a213dcd6709e0a075e5efa0348b3740a23af69
+never received browserGO.
+
+Fresh full-520354f-672-v2 PrepareOnly89759 started using exact archived launcher
+fromv1 (not editing archived bytes) so executing bytes match new archived source.
+Still active on poll, no preparation terminal/GO/native result at this entry.
+
+Same89759 later terminal0:672/165,30partitions,2439source17dist,
+cleanup0listeners/0owned/environmentrestored. Archived independent official
+preflightexit0: preparationIntegrityPASS, allDiscoveryAndPartitionsPASS,
+sourcePinViolationsempty,51347636accountedbytes. Browser NOT_EXECUTED atpreflight.
+Newv2planSHA:
+6dc6ee5fdf35aaf82c72861ac6281d948874bd6f822f289c004e26bcf03110b7
+Separate PreparedGO27522 started using exact archivedv2 launcher and expected
+planSHA. Revalidation active, no LAUNCH/native result at this entry.
+
+Same27522 later emitted LAUNCH original672/165,30partitions,runtime520354f.
+Partition1 originalhelper2836 observed live; log reports22passed56.0seconds.
+This is partial progress, NOT full672 acceptance or terminal cleanup proof.
+Source-only automatic-result/navigation/save successor authorized only after
+observed frozenLAUNCH. No result may transfer from520354f to that newer source.
+
+Further same27522 observations: partition1 terminal0/22PASS56.0s;
+partition2 terminal0/23PASS44.2s; partition3 terminal0/19PASS1.8min.
+64original cases passed across first3partitions. Remaining27partitions and
+full terminal integrity/trace audit remain pending. No failed case retried.
+
+Same27522 partition4terminal0/24PASS1.5min.88originalcases passed across4
+partitions; partition5originalhelper32728 observedlive. Full672acceptance still
+unproven. Pending successor automatic-result source has10authored regressions,
+not executed during this frozen full-run slot. No newer Node/build/browser pass
+is inferred from520354f results.
+
+Same27522 partition5terminal0/23PASS2.1min and partition6terminal0/24PASS1.4min.
+135originalcases passed acrossfirst6partitions; partition7originalhelper17300
+observedlive. Full672/30partitions remainsunfinished; no terminalaudit yet.
+
+Same27522 partition7terminal0/24PASS1.6min, partition8terminal0/20PASS2.1min.
+179originalcases passed acrossfirst8partitions. Partition9originalhelper28020
+observedlaunched. Benchmark output insidepartition8 is not independent physical
+GPU/minimumhardware certification. Fullterminal/audit and22remainingpartitions
+stillpending. No successor test pass inferred.
+
+Same27522 partition9terminal0/22PASS54.1s. Partition10terminal1/18PASS3FAIL,
+2.2min: construct-browse-return bothlayouts and continuity browsereturn. All3
+failed obsolete hidden-working-editor assertion; actual readonly originalA
+editor visible as newer retention behavior requires. Later Return assertions
+were NOT reached, so do not infer wholecase acceptance. First10partitions:
+219PASS3FAIL/222originalattempts. Partition11originalhelper38396observedlive.
+
+Root successor updated those two e2e files only: require retained visible readonly
+editor, sameoriginalnode/value whileB, explicit separate referencepreview and
+editable same-node Return. Original DNA/annotation/history/no-science assertions
+preserved. No original attempt repeated/edited; successor tests UNRUN. Full672
+cannot be declared passed even if remaining originalpartitions all pass.
+
+Same27522 partition11 terminal1:21PASS1FAIL,3.4min. Actual Immersive highlight
+Save was covered by the Bases footer button; native click timed out. This is a
+layout defect, not a timeout/force-click exemption. Original screenshot retained
+in partition11/attempt1/v4-cross-level-highlight-i-0f728-ve-and-Cancel-never-submits.
+Reserved nonmodal App-flow status tray successor approved source-only; no pass
+inferred before its own execution.
+Partition12 terminal0/24PASS1.3min; partition13 terminal0/24PASS58.6s;
+partition14 terminal0/4PASS8.5s; partition15 terminal0/30PASS56.2s;
+partition16 terminal0/8PASS16.6s; partition17 terminal0/42PASS1.5min.
+Through17:372PASS4FAIL/376originalattempts. Partition18 originalhelper36648
+observed LAUNCHED; same session27522 remains live. No retries, no terminal full
+audit, and no successor acceptance claimed.
+
+While partition18 remained live, retained actual indel-domain-pan Studio failure
+error-context showed obsolete toBeHidden expectation (visible readonly original
+editor); Immersive counterpart also has retained failure artifacts, final report
+not yet observed. Root successor updated only that spec's visibility contract:
+same original DOM node/value remains visible readonly while separate reference
+preview is shown, and becomes editable on return. All actual inserted-coordinate
+drag/edit/reference/history/no-extra-load assertions retained. UNRUN; original
+frozen capture unchanged. Do not count partition18 outcomes before terminal.
+
+Same27522 subsequently partition18 terminal1:20PASS2FAIL2.1min, both actual
+indel-domain-pan cases. Through18:392PASS6FAIL/398originalattempts. Partition19
+originalhelper19004 launched and observed live. Remaining12groups/fullterminal
+audit still pending; source successors remain untested.
+
+Reserved highlight tray successor implemented by supervisor source-only. Root
+reviewed actual App ref/empty host before app-body, SceneInteraction local status
+and unchanged action handlers, explicit Html portal fallback, and scoped v4 CSS
+normal-flow/scrollbody/44px-action rules. Four authored regression cases (three
+new tray tests, one existing presentation test addition) UNRUN. No actual native
+occlusion/short-viewport pass yet; original failing capture retained untouched.
+
+Same27522 partition19 terminal0:24PASS2.2min. Through19:416PASS6FAIL out of
+422original attempts. Partition20 originalhelper25920 launched. No fresh full
+run/retry; original remaining11partitions and terminalaudit still required.
+Independent tray source review found Drei's behind-camera display:none could
+hide the App-flow status despite transform override. Scoped status-only display
+repair and responsive native action checks approved, not yet executed. No
+canvas-wide CSS projection/visibility or force-click exemption authorized.
+
+Partition20 originalhelper25920 stilllive. Actual lowercase-result-handoff both
+retained errors show obsolete .scene span legend lookup. Source inspection:
+EvidenceLegendDetails now renders the unchanged scientific count string in p
+inside labelled section, under readable native details in 3D evidence browser;
+actual error snapshot includes that browser and three expected2D recordbuttons.
+Successor oracle opens normal legend details, requires exactly one matching
+visible labelled section and unchanged observed/displayed count string in p.
+Original both-strand solver/export/rawinput/persistence/noannotations assertions
+preserved. UNRUN; no runtime change or acceptance inferred; originalcapture
+unchanged, remaining original cases continue without retry.
+
+Same27522 partition20 subsequently terminal1:22PASS2FAIL2.7min, exactly the two
+lowercase legend cases. Through20:438PASS8FAIL/446originalattempts. Partition21
+originalhelper19044 launched; fullrun stilllive. Ten remaining groups, terminal
+cleanup and independent full audit pending.32new authored successor Node cases
+and strengthened/corrected native oracles remain UNRUN; no actual2265pass claim.
+
+Same27522 partition21 terminal0:20PASS52.7s. Through21:458PASS8FAIL/466original
+attempts. Partition22 originalhelper17924 launched and observed live. Frozen
+run still continues unchanged, no terminalaudit or successor runtime results.
+
+Additional source review identified SceneAnnotations pin/sketch/label handlers
+discard Ctrl event, and OverflowChoice reads ctrlKey from native change events
+that normally lack modifier fields. Existing direct callback test supplying that
+field does NOT prove native Ctrl capture. Source-only fixes approved: forward
+actual annotation event through unchanged markAnnotationInspection; capture
+one-use overflow intent from pointer/key initiation, clear on cancellation and
+records/owner lifetime change, keep ordinary changes inspect-only. No scientific
+source ownership rewrite/default guessing or runtime authorization added.
+
+Same27522 partition22 terminal0:22PASS1.2min. Through22:480PASS8FAIL/488original
+attempts. Partition23 originalhelper27320 observed live. Eight original groups
+and fullterminalaudit remain. Root tracked-file git diff --check terminal0;
+this static whitespace check is NOT Node/build/browser/scientific acceptance.
+
+Same27522 partition23 terminal1:22PASS2FAIL2.4min. Both reference-ownership
+retained errors are obsolete hidden-original-editor assertions; actual editor
+readonly and visible. Through23:502PASS10FAIL/512originalattempts. Partition24
+originalhelper21852 launched/observed live. Originalcapture unchanged/no retries.
+Root successor spec now captures original editor node/value before B, requires
+same visible readonly node/value while B, attempts native typing there and in
+separate Bpreview with unchanged values/noeditingownership, and requires actual
+editable editor only after deliberate creation of Bconstruct. Original source,
+reference, annotations, sequenceRevision, no implicit edit/load/selection and
+analysis/export/scientific assertions retained. UNRUN.
+
+Source modifier batch authored: annotation pin/sketch/labels forward actualevent
+Ctrl through unchanged saved inspection identity. Overflow now uses committed
+useMemo/layout-effect owner token, one-use pointer/key intent, lifecycle/cancel
+clearing and literal valid nonempty decimal index; placeholder never becomes0.
+Root rejected initial render-side ref retirement because speculative render
+could disable the still-committed select; repaired before runtime. Four added
+Node cases bring current successor inventory36authored newcases, all UNRUN.
+Remaining gene/transcript label and saved-highlight/guide modifier parity approved
+as bounded final source batch, without changing SceneInteraction capture math.
+
+Same27522 partition24 terminal0:23PASS1.8min. Through24:525PASS10FAIL/535original
+attempts. Partition25 originalhelper35576 launched and observed live. Six
+original groups, terminalcleanup and independent audit remain; all newly authored
+source fixes and tests remain outside this frozen runtime and UNRUN.
+
+Same27522 partition25 terminal0:24PASS3.6min (including actual structure
+observation/export and consented-policy scenarios). Through25:549PASS10FAIL/
+559originalattempts. Partition26 originalhelper14116 launched. Five original
+groups/terminalcleanup/independent audit remain. No broader realAF3provider or
+physical scientific acceptance is inferred from synthetic-provider browsercases.
+Bounded modifier source batch completed/rootreviewed; successor inventory now
+39authored Node additions, all UNRUN, native census unchanged.
+
+Same27522 partition26 terminal0:8PASS29.8s. Through26:557PASS10FAIL/567original
+attempts. Partition27 originalhelper9460 launched for46cases and remains pending.
+Root source review caught existing renderer boundary test expectations requiring
+migration to the approved command contract (additive zoom:false, single shared
+focus rather than duplicate numeric onNavigate, real-shaped label click event).
+Source-only corrections authorized preserving matrix/paging/source/immutability
+assertions and original casecount; no execution or acceptance claim yet.
+
+Same27522 partition27 terminal0:46PASS2.0min (tool-parity, not tutorial).
+Through27:603PASS10FAIL/613originalattempts. Partition28 originalhelper36804
+launched for19cases. Three original groups/terminalaudit still required.
+Boundary oracle migrations source-only complete, no added/deleted cases and no
+solver/source/data-identity assertion removed. All successor tests remain UNRUN.
+
+Same27522 partition28 terminal0:19PASS50.4s. Through28:622PASS10FAIL/632original
+attempts. Partition29 originalhelper32480 launched for24cases. Two original
+groups and terminalaudit remain; emulated touch cases do NOT prove physical
+touch/stylus/assistive-device acceptance.
+
+Same27522 partition29 terminal0:24PASS1.5min. Through29:646PASS10FAIL/656original
+attempts. Partition30 originalhelper37184 launched for16cases and observedlive.
+Finalgroup, cleanup and independent audit remain; no terminal672result yet.
+
+Original same27522 now TERMINAL exit1. Partition30 terminal0:16PASS1.4min.
+All672original attempts completed exactly once:662PASS10FAIL; launcher reports
+cleanup0portlisteners/0owned and ENVIRONMENT RESTORED. No fullfunctionalPASS.
+Ten originalfails comprise seven obsolete hidden-editor assertions, two obsolete
+spatial-span legend assertions and one actual Immersive Save-highlight occlusion.
+All retained with original report/traces/screenshots. Successors UNRUN.
+
+First independent audit invocation mistyped the plan hash and failed immediately
+exit2 Invalid plan hash before any acceptance; retained audit log:
+D:/BioLens-Verification-Archive/audits/full-520354f-672-v2-5e992786946f4846892412caf9a1eba4/audit.log
+Fresh separate invocation uses exact original64hex plan and archived audit source,
+--exact-metered-traces with all original budgets unchanged. Session2302 active;
+no independent terminal integrity result yet. No original browser attempt rerun.
+
+Same2302 archived independent audit TERMINAL exit1 as expected functionalFAIL:
+integrityPASS,2439source17distpinsPASS/no violations, all30discovery/partitions
+PASS, exact672identities+singleattemptsPASS, all672traceCRCsPASS, reportErrors0,
+allPartitionsLaunchedtrue, cleanupRecordedtrue, functionalPassedfalse(10fails),
+launcherPassedfalse(original aggregateexit1). Accounted7542009065readbytes,
+3709502109expandedbytes,56476zipentries; original caps unchanged.
+Audit log D:/BioLens-Verification-Archive/audits/full-520354f-672-v2-64dde603642b46bea247608f14a59a49/audit.log
+SHA256 C453A3F17C0B67EE143D34F0CD4D1DCE71F9799FB788A8CB888A0041112D54BE.
+Recorded periodic process sampling is not proof of every short-lived orphan's
+absence. No integrity success is substituted for functional acceptance.
+
+Root next focused11files actual63cases terminal1:61PASS2FAIL2092.6473ms,
+zero skip/cancel/todo. Retained log:
+D:/BioLens-Verification-Archive/node/ui-parity-focused-b633de31b4ad4cbf9dcb7105bb414b7d/test.log
+Actual failures: new real-selection-transport fixture omits localStorage so real
+recoveryJournal rejects and emits post-test activity; new CSSselector parser
+includes adjacent comment in exact selector. Source-only fixture corrections
+authorized, runtime storage/visibility behavior unchanged. No fullNode/build or
+successor native pass inferred; next rerun must await stable corrected source.
+
+Two harness corrections source-reviewed: realistic bounded in-memory Storage
+restored after actual queue settles; real recovery-journal path retained (zero
+DNA-operation journal writes for selection/view); CSScomments removed only from
+test selector parsing, exact reserved selector/actualDrei hideproducer intact.
+Fresh root focused11files actual63PASS0FAIL520.8617ms, no skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/ui-parity-focused-72c51ba1523f4c6e800adbf2fe299846/test.log
+Original61/2failure log untouched. Next standardnpm test82620 launched in fresh
+D TEMP/TMP, log D:/BioLens-Verification-Archive/node/ui-parity-full-961a0f5e2cf840a8af00913b7742ff7e/test.log
+Stillactive at entry; no fullNode/build/native result inferred.
+
+Same82620 standardnpm TERMINAL1:2272tests/2264top-level,2266PASS6FAIL,
+29667.3334ms,0skip/cancel/todo. Failures retained: annotation inspection old
+callback regex; provenance callback extraction slices into JSX after select
+signature changed; dock-layout global scoped!important exclusion; two saved
+annotation Focus extracted fixtures missing new adapter; utility-dialog extracted
+feature selection fixture missing new adapter. Investigation of saved Focus also
+found real semantic regression: helper canonically re-resolves pinned immutable
+annotation snapshot instead of honoring recorded coordinates. Do NOT merely
+change canonical105/pinned102 expected values to make tests pass. Minimal typed,
+bounded recorded-target option approved with actualhelper/owner tests preserved.
+Root repaired provenance extraction only (validated actualfunction boundaries,
+current result-scoped error callback). Remaining repairs source-only inprogress.
+No full2272PASS/build/native successor acceptance yet.
+
+Recorded-target runtime repair source-reviewed: App generic/pinned Focus passes
+recordedTarget only; shared selector stays canonical. Recorded path validates
+saved marker/workspace/annotationId, typed domain/source anchor and exact bounded
+coordinates; zero-length boundary remains boundary. No re-resolution of that
+immutable snapshot. Actual helpers wired into retained canonical105/pinned102,
+foreign-source/outofbounds/refusal and all actor/history/document/async ABA cases.
+Other test migrations preserve original source/paging/no-stacking/no-extra-focus
+assertions; source-only fixture repairs do not suppress runtime errors.
+Expanded16files actual82PASS0FAIL580.3528ms,0skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/ui-parity-expanded-66c7abe2ca3548cfb1e95b8da21c52bc/test.log
+Fresh standardnpm26978 TERMINAL0:2272PASS0FAIL/2264top-level29187.1619ms,
+0skip/cancel/todo; log:
+D:/BioLens-Verification-Archive/node/ui-parity-full-c71c2f9f335c4be890d1d1cbd89f366a/test.log
+Original fullNode2266/6 and focused61/2 logs retained unchanged. Source successor
+Node gates now pass; committed build and native verification still required.

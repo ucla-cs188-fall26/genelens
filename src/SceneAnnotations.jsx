@@ -19,15 +19,15 @@ export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+
   }).slice(0,50).map(annotation=>{
     const offset=annotation.boundary??((annotation.start??annotation.anchor?.start??0)+(annotation.end??annotation.anchor?.end??annotation.start??0))/2;
     const x=localXAtCoordinate(state.start+offset,view)*(strand==="-"?-1:1),color=annotation.color||annotation.style?.color||"#f6bd60";
-    const select=()=>onSelect({...markAnnotationInspection(annotation,workspaceId),kind:annotation.kind==="pin"?"Boundary pin":"Locus annotation",name:annotation.label||annotation.kind,start:state.start+(annotation.start??annotation.boundary??offset),end:state.start+(annotation.end??annotation.boundary??offset)});
+    const select=event=>onSelect({...markAnnotationInspection(annotation,workspaceId),kind:annotation.kind==="pin"?"Boundary pin":"Locus annotation",name:annotation.label||annotation.kind,start:state.start+(annotation.start??annotation.boundary??offset),end:state.start+(annotation.end??annotation.boundary??offset)},{zoom:event?.ctrlKey===true});
     if(annotation.kind==="locus-sketch")return <group key={annotation.id} position={[x,annotation.plane?.origin?.[1]||0,annotation.plane?.origin?.[2]||0]} quaternion={annotation.presentation?.quaternion||annotation.plane?.quaternion||[0,0,0,1]}>
-      {annotation.points?.length>1&&<Line points={annotation.points.map(p=>[p[0],p[1],.02])} color={color} lineWidth={annotation.style?.width||2} onClick={event=>{event.stopPropagation();select();}}/>}
+      {annotation.points?.length>1&&<Line points={annotation.points.map(p=>[p[0],p[1],.02])} color={color} lineWidth={annotation.style?.width||2} onClick={event=>{event.stopPropagation();select(event);}}/>}
       <Line points={[[0,0,0],[0,-.5,0]]} color={color} dashed dashSize={.1} gapSize={.07}/>
       <Html position={[0,-.6,0]} center><div className="scene-sketch-actions"><button className="scene-annotation-label" onClick={select}>{annotation.label||"Locus sketch"}</button>{onAnnotationPresentation&&!readOnly&&<button aria-label={`Face sketch to view ${annotation.id}`} onClick={()=>{if(ownsAction())return onAnnotationPresentation(annotation.id,{...annotation.presentation,quaternion:camera.quaternion.toArray()});}}>Face sketch to view</button>}{onRemoveAnnotation&&!readOnly&&<button aria-label={`Erase sketch ${annotation.id}`} onClick={()=>{if(ownsAction())return onRemoveAnnotation(annotation.id);}}>Erase sketch</button>}</div></Html>
     </group>;
     return <group key={annotation.id} position={[x,0,2.4]}>
       <Line points={[[0,0,0],[0,2.3,0]]} color={color} lineWidth={2}/>
-      <mesh position={[0,2.3,0]} onClick={event=>{event.stopPropagation();select();}}><sphereGeometry args={[.12,10,8]}/><meshBasicMaterial color={color}/></mesh>
+      <mesh position={[0,2.3,0]} onClick={event=>{event.stopPropagation();select(event);}}><sphereGeometry args={[.12,10,8]}/><meshBasicMaterial color={color}/></mesh>
       <Html position={[0,2.65,0]} center><button className="scene-annotation-label" onClick={select}>{annotation.label||"Untitled pin"}{annotation.mappingStatus==="sequence-changed"?" · sequence changed":""}</button></Html>
     </group>;
   })}</group>;

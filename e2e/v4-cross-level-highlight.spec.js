@@ -25,6 +25,10 @@ async function fixture(page,layout,reference=false){
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');if(reference)await expect(page.getByRole('button',{name:'Select chr2',exact:true})).toBeVisible();await page.getByRole('button',{name:'Highlight interval',exact:true}).click();return {work,sequence,origin,chrom,read,canvas,status:page.getByRole('region',{name:'Highlight status'})};
 }
 async function shownInterval(status){const text=await status.innerText(),match=text.match(/:([\d,]+)–([\d,]+) ·/);expect(match,text).not.toBeNull();return [Number(match[1].replaceAll(',',''))-1,Number(match[2].replaceAll(',',''))];}
+async function trayActionReachable(button){
+ await expect(button).toBeVisible();await expect(button).toBeEnabled();
+ await expect.poll(()=>button.evaluate(node=>{const rect=node.getBoundingClientRect(),hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);return rect.width>=44&&rect.height>=44&&rect.left>=0&&rect.top>=0&&rect.right<=innerWidth&&rect.bottom<=innerHeight&&(hit===node||node.contains(hit));})).toBe(true);
+}
 for(const layout of ['studio','immersive']){
  test(`${layout}: native left highlight plus right camera and wheel retains project anchor through chromosome atlas sequence`,async({page},testInfo)=>{
   const f=await fixture(page,layout),from=await projected(f.canvas,[-6,0,.9]),to=await projected(f.canvas,[2,0,.9]);let primary=false,secondary=false;
@@ -37,14 +41,18 @@ for(const layout of ['studio','immersive']){
   }finally{if(secondary)await page.mouse.up({button:'right'});if(primary)await page.mouse.up();}
  });
  test(`${layout}: real browse ACK during released reference highlight requires explicit Save and Cancel never submits`,async({page},testInfo)=>{
-  const f=await fixture(page,layout,true);let release;const gate=new Promise(resolve=>{release=resolve;});let browseIssued=false;
+  const f=await fixture(page,layout,true),originalViewport=page.viewportSize();expect(originalViewport).not.toBeNull();let release;const gate=new Promise(resolve=>{release=resolve;});let browseIssued=false;
   await page.route(`**/api/workspaces/${f.work.id}/events`,async route=>{if(route.request().method()==='POST'&&route.request().postDataJSON().type==='browse'){browseIssued=true;const response=await route.fetch();await gate;await route.fulfill({response});}else await route.continue();});
   const from=await projected(f.canvas,[-9.8,.75,1]),to=await projected(f.canvas,[-9.8,-.65,1]);let primary=false;
   try{await page.mouse.move(from.x,from.y);await page.mouse.down();primary=true;await expect(f.status).toContainText('chr2:');const originalAnchor=(await shownInterval(f.status))[0];await page.mouse.move(to.x,to.y,{steps:8});await page.mouse.wheel(0,-1200);await expect.poll(()=>browseIssued).toBe(true);await page.mouse.up();primary=false;
    await expect(f.status).toContainText('Waiting for chr2 navigation');const frozen=await shownInterval(f.status);expect((await f.read()).state.annotations).toHaveLength(0);
    const acknowledged=page.waitForResponse(response=>response.request().method()==='POST'&&response.url().endsWith(`/workspaces/${f.work.id}/events`)&&response.request().postDataJSON().type==='browse');release();await(await acknowledged).finished();await expect(f.status.getByRole('button',{name:'Save highlight',exact:true})).toBeVisible();expect((await f.read()).state.annotations).toHaveLength(0);expect(await shownInterval(f.status)).toEqual(frozen);
+   for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390},{width:390,height:360}]){
+    await page.setViewportSize(viewport);await trayActionReachable(f.status.getByRole('button',{name:'Save highlight',exact:true}));await trayActionReachable(f.status.getByRole('button',{name:'Cancel highlight',exact:true}));expect(await shownInterval(f.status)).toEqual(frozen);expect((await f.read()).state.annotations).toHaveLength(0);
+   }
    await f.status.getByRole('button',{name:'Save highlight',exact:true}).click();await expect.poll(async()=>(await f.read()).state.annotations.length).toBe(1);let saved=await f.read();expect(saved.state.annotations[0].anchor).toMatchObject({domain:'reference',assembly:'hg38',contig:'chr2',start:frozen[0],end:frozen[1]});expect([frozen[0],frozen[1]-1]).toContain(originalAnchor);expect(saved.state.sequence).toBe(f.sequence);expect(saved.state.chrom).toBe(f.chrom);
+   await page.setViewportSize(originalViewport);
    const start=await projected(f.canvas,[-4,0,0]),end=await projected(f.canvas,[4,0,0]);await page.mouse.move(start.x,start.y);await page.mouse.down();primary=true;await page.mouse.move(end.x,end.y);await page.keyboard.press('Escape');await page.mouse.up();primary=false;await expect(f.status).toContainText('cancelled');saved=await f.read();expect(saved.events.filter(event=>event.type==='annotation')).toHaveLength(1);expect(saved.state.sequence).toBe(f.sequence);await f.canvas.screenshot({path:testInfo.outputPath('released-reference-highlight.png')});
-  }finally{release();if(primary)await page.mouse.up();}
+  }finally{release();if(primary)await page.mouse.up();if(originalViewport)await page.setViewportSize(originalViewport);}
  });
 }

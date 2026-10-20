@@ -89,3 +89,17 @@ test('retained target guidance matches actual viewport and locus preparation con
  for(const label of ['Save for original viewport','Save original stroke']){assert.ok(overlay.includes(label));assert.ok(body.includes(label));}
  assert.ok(numeric.includes('Use these points at the current target'));assert.match(body,/Use these points at the current target/);assert.match(body,/view-bound ink, not genomic intervals/);assert.match(body,/original assembly, chromosome, view, center and span/);assert.match(body,/working-sequence coordinates and strand/);assert.match(body,/does not relocate ink/);
 });
+
+test('ancestry and custom motif guidance remains append-only and uses actual explicit tool actions',async()=>{
+ const examples=await readFile(new URL('../shared/examples.js',import.meta.url),'utf8'),optimization=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8'),automatic=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8');
+ for(const level of ['beginner','intermediate','advanced']){
+  const variants=tutorialSteps({level,goals:['variants']}).filter(step=>step.goal==='variants');
+  assert.deepEqual(variants.map(step=>[step.id,step.title]),[['variants-0','Import declared variant data'],['variants-1','Choose the interpretation'],['variants-2','Prepare and run deliberately']]);
+  for(const label of ['Genetic ancestry classifier','Ancestry estimation']){assert.ok(examples.includes(label));assert.ok(variants[1].body.includes(label));}
+  for(const label of ['Use recognized classifier genotypes','Use recognized genotypes and panel','Run optimization']){assert.ok(optimization.includes(label));assert.ok(variants[2].body.includes(label));}
+  assert.match(variants[1].body,/not ancestry percentages/);assert.match(variants[2].body,/does not run the analysis/);assert.match(variants[2].body,/Missing calls remain unknown/);
+  const edits=tutorialSteps({level,goals:['edit']}).filter(step=>step.goal==='edit');assert.deepEqual(edits.slice(0,3).map(step=>[step.id,step.title]),[['edit-0','Resolve the editing target'],['edit-1','Edit and inspect'],['edit-2','Check saving and history']]);assert.equal(edits[3].id,'edit-3');assert.equal(edits[3].title,'Choose a motif model for custom DNA');
+  assert.ok(automatic.includes('Motif collection'));assert.match(edits[3].body,/compatible Motif collection/);assert.match(edits[3].body,/not measured binding/);assert.match(edits[3].body,/not evidence of zero sites/);
+  assert.equal(normalizeTutorialProfile({version:1,level,goals:['variants','edit'],status:'completed'}).version,1);assert.equal('collection'in tutorialSetup({level,goals:['variants','edit']}),false);
+ }
+});

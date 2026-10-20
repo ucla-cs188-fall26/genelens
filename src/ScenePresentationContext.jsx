@@ -7,7 +7,7 @@ import {presentationBudgets} from '../shared/adaptive-presentation.js';
 export const PresentationBudgetContext=createContext(presentationBudgets.full);
 export const HtmlPortalContext=createContext(null);
 
-export function Html({style,...props}){
+export function Html({style,portal:explicitPortal,...props}){
   const portal=useContext(HtmlPortalContext);
-  return <DreiHtml zIndexRange={[8,0]} {...props} portal={portal} style={{pointerEvents:"auto",...style,fontSize:Math.max(12,typeof style?.fontSize==="number"?style.fontSize:12)}}/>;
+  return <DreiHtml zIndexRange={[8,0]} {...props} portal={explicitPortal??portal} style={{pointerEvents:"auto",...style,fontSize:Math.max(12,typeof style?.fontSize==="number"?style.fontSize:12)}}/>;
 }

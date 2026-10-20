@@ -47,12 +47,16 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: pan across an insert
   await editor.press('T');
   const expected=edited.slice(0,124)+'T'+edited.slice(126);
   await expect.poll(async()=>(await getWork()).state.sequence).toBe(expected);
+  const retainedEditor=await editor.elementHandle(),retainedText=await editor.inputValue();
   let after=await getWork();const changes=after.events.filter(item=>item.type==='edit'&&item.revision>baselineRevision);expect(changes).toHaveLength(1);expect(changes[0].payload).toMatchObject({start:124,end:126,sequence:'T'});expect(after.state.reference).toBe(original);
   await page.keyboard.press('Escape');
   // Actual user navigation controls pan the viewport; no direct view event.
   for(let i=0;i<3;i++)await page.getByRole('button',{name:'Pan right',exact:true}).click();
   const preview=page.getByRole('textbox',{name:'Visible reference DNA',exact:true});await expect(preview).toBeVisible();await expect(preview).toHaveAttribute('readonly','');await expect(preview).toHaveValue(/^C+$/);
-  await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeHidden();
+  // Browsing retains the original editor, visibly read-only, beside the
+  // separately labelled reference preview. It must never become reference DNA.
+  await expect(editor).toBeVisible();await expect(editor).toHaveAttribute('readonly','');await expect(editor).not.toBeEditable();
+  await expect(editor).toHaveValue(retainedText);expect(await editor.evaluate((node,original)=>node===original,retainedEditor)).toBe(true);
   await dragCoordinates(1156.4,1155.5,1157.5);
   await expect(page.getByRole('article',{name:'Anchored feature details'})).toContainText('Selected reference region');
   const referenceText=await preview.inputValue();await preview.focus();await preview.press('A');await expect(preview).toHaveValue(referenceText);
@@ -60,5 +64,6 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: pan across an insert
   after=await getWork();expect(after.state.sequence).toBe(expected);expect(after.state.reference).toBe(original);expect(after.events.filter(item=>item.type==='edit'&&item.revision>baselineRevision)).toHaveLength(1);expect(after.events.filter(item=>item.type==='load')).toHaveLength(1);
   for(let i=0;i<3;i++)await page.getByRole('button',{name:'Pan left',exact:true}).click();
   await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeVisible();
+  await expect(editor).toBeEditable();expect(await editor.evaluate((node,original)=>node===original,retainedEditor)).toBe(true);
   after=await getWork();expect(after.state.sequence).toBe(expected);expect(after.state.reference).toBe(original);expect(referenceRequests.length).toBeGreaterThan(0);expect(scientific).toEqual([]);expect(errors).toEqual([]);
 });

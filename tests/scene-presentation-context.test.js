@@ -29,7 +29,7 @@ function readLeaf(props,portal){
 
 test('scene Html keeps portal ownership, default stacking, props and minimum font',()=>{
   const portal={current:{id:'actual-scene-portal'}},position=[1,2,3];
-  const props=readLeaf({position,center:true,portal:{current:'ignored'},children:'Label'},portal);
+  const props=readLeaf({position,center:true,children:'Label'},portal);
   assert.equal(props.portal,portal);
   assert.equal(props.position,position);assert.equal(props.center,true);assert.equal(props.children,'Label');
   assert.deepEqual(props.zIndexRange,[8,0]);
@@ -38,6 +38,14 @@ test('scene Html keeps portal ownership, default stacking, props and minimum fon
   assert.equal(readLeaf({style:{fontSize:18}},portal).style.fontSize,18);
   assert.equal(readLeaf({style:{fontSize:'30px'}},portal).style.fontSize,12);
   assert.deepEqual(readLeaf({zIndexRange:[3,1]},portal).zIndexRange,[3,1]);
+});
+
+test('scene Html accepts explicit reserved status portal without changing default context ownership',()=>{
+  const context={current:{id:'scene'}},explicit={current:{id:'status-host'}};
+  const props=readLeaf({portal:explicit,wrapperClass:'highlight-status-portal',style:{position:'static',pointerEvents:'none',width:'100%'}},context);
+  assert.equal(props.portal,explicit);assert.equal(props.wrapperClass,'highlight-status-portal');
+  assert.equal(props.style.position,'static');assert.equal(props.style.pointerEvents,'none');assert.deepEqual(props.zIndexRange,[8,0]);
+  assert.equal(readLeaf({},context).portal,context);assert.equal(readLeaf({portal:null},context).portal,context);
 });
 
 test('scene budget context retains default identity and nearest provider',()=>{
