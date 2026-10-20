@@ -22,3 +22,14 @@ baseline actual native17018ba strict latency FAIL remains unchanged.
 Current original full-acd7268-695-v1 run42805 is live at partition11. Partitions
 3/4 retain four functional failures; part08 separately reports five frame-budget
 conditions despite functional24PASS. Final audits/cleanup pending, no retry.
+
+Prospective visible-contact64-v1 source extension (UNRUN): inherits the entire
+visible-contact34-v1 mapping and adds whole v4-gesture-matrix.spec.js (30), giving
+64 cases in 14 files against unchanged full 695/173. Existing 34/23/ui34 profiles
+remain unchanged. All three exact launcher allowlists include the new name;
+explicit plan SHA, settings, deadlines, zero retries, trace/cleanup and source
+identity gates are unchanged. Authored PS inheritance/nonmutation/scope/pin and
+Python positive preflight/negative identity/source/scope/settings tests require
+root's serialized execution. Candidate gesture fixture is combined2b24e24.
+No tests, discovery, build, browser or audit executed by author. Original full
+42805 retained partition15 failures remain evidence; no retry or acceptance claim.

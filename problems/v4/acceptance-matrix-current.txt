@@ -5,6 +5,17 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Original full-acd7268-695-v1 remains LIVE: partitions15/16 terminal1/0,
+partition17 launched. Eight observed functional failures: helix-highlights1,
+spec2-immersive3, gesture-matrix4 (selection release/lostcapture both layouts).
+Separate part08 reports five DOM/RAF proxy conditions; official budget and
+final source/trace/cleanup audits await full terminal. No full-suite PASS.
+Combined isolated successor2b24e24 includes classification reuse, stable evidence
+array, coarse backbone target tag and exact-contact/native gesture test repairs.
+Root and independent reviewers accepted source; whole candidate UNRUN and not
+integrated. Existing classifier-only success does not cover the combined app.
+Focused coverage expansion64cases14files is source work, not browser evidence.
+See full-acd7268-695-preparation-20261020.txt and isolated source checkpoints.
 Actual retained metadata localreplayPASS:4151fullrows,2488directed relationship
 observations incl1218related=false,0missing referenced endpoints. Exact raw,
 inflated and graph pins verified with existing4helperclosure; no network or

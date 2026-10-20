@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -267,4 +267,19 @@ Assert-FocusedPlanHash 'visible-contact34-v1' ('a'*64) ('A'*64);$checks++
 Reject {Assert-FocusedPlanHash 'visible-contact34-v1' ('a'*64) ('a'*63)} 'Malformed actual contact pin accepted.'
 foreach($file in @('helix-highlights.spec.js','spec2-immersive.spec.js')){$changed=New-Plan $contact;$changed.expectedDiscovery.caseCounts.$file--;Reject {Assert-FocusedPreparedProfile $changed $contact} 'Reduced contact whole-file scope accepted.'}
 $changed=New-Plan $contact;$changed.fullFiles=172;Reject {Assert-FocusedPreparedProfile $changed $contact} 'Wrong full contact file census accepted.'
+$matrix=Get-FocusedSelectionProfile 'visible-contact64-v1'
+Check ($matrix.fullCases -eq 695 -and $matrix.fullFiles -eq 173 -and $matrix.selectedCases -eq 64 -and $matrix.caseCounts.Count -eq 14) 'Visible matrix census changed.'
+Check ($matrix.caseCounts['v4-gesture-matrix.spec.js'] -eq 30 -and (($matrix.caseCounts.Values|Measure-Object -Sum).Sum) -eq 64) 'Visible matrix whole-file count changed.'
+foreach($file in $contact.caseCounts.Keys){Check ($matrix.caseCounts[$file] -eq $contact.caseCounts[$file]) "Visible matrix lost inherited scope: $file"}
+Check ((Get-FocusedSelectionProfile 'visible-contact34-v1').caseCounts.Count -eq 13 -and (Get-FocusedSelectionProfile 'visible-contact34-v1').selectedCases -eq 34) 'Visible matrix mutated historical contact profile.'
+Assert-FocusedPreparedProfile (New-Plan $matrix) $matrix;$checks++
+Reject {Get-FocusedSelectionProfile 'VISIBLE-CONTACT64-V1'} 'Nonexact matrix profile accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $matrix $true) $matrix} 'Unprofiled matrix plan accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $contact) $matrix} 'Contact34 plan accepted as matrix64.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $matrix) $contact} 'Matrix64 plan accepted as contact34.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'visible-contact64-v1' $hash ('a'*64)} 'Missing, malformed or wrong matrix pin accepted.'}
+Assert-FocusedPlanHash 'visible-contact64-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'visible-contact64-v1' ('a'*64) ('a'*63)} 'Malformed actual matrix pin accepted.'
+$changed=New-Plan $matrix;$changed.expectedDiscovery.caseCounts.'v4-gesture-matrix.spec.js'=29;Reject {Assert-FocusedPreparedProfile $changed $matrix} 'Reduced matrix whole-file scope accepted.'
+$changed=New-Plan $matrix;$changed.fullFiles=172;Reject {Assert-FocusedPreparedProfile $changed $matrix} 'Wrong full matrix file census accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
