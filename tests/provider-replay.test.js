@@ -6,7 +6,26 @@ import {createProjectArchive,verifyProjectArchive} from '../shared/project-archi
 import {validateProjectBundle} from '../shared/import-format.js';
 import {archiveSupplement} from '../shared/archive-format.js';
 import {initialState} from '../shared/model.js';
+import {testAF3ProviderConfiguration} from './helpers/alphafold-provider-fixture.js';
+import {prepareAF3ProviderSubmission} from '../server/alphafold-submission-preparation.js';
 const fixture=()=>({workspace:{id:'w',revision:2},job:{id:'job',input:{name:'original',sequences:[{protein:{sequence:'MPEPTIDE'}}]},inputHash:'immutable-hash',createdAt:10,status:'submitting'}});
+
+test('historical jobs and inert archive roundtrip retain the original provider declaration, never a later replacement',async()=>{
+ const {job}=fixture(),state=initialState(),workspace={id:'contract-archive',revision:0,initial:state,state:structuredClone(state),events:[],alphafoldJobs:[job],proteinSearchJobs:[]},config=testAF3ProviderConfiguration();
+ const prepared=prepareAF3ProviderSubmission({sequence:'ACGT'},config,config.providerContract,1);
+ job.input=prepared.input;job.providerContract=prepared.providerContract;observeProviderReplay(workspace,job,{at:10});
+ const recorded=structuredClone(job.providerContract);
+ job.providerContract=structuredClone(recorded);job.providerContract.manifest.model.name='A later declaration is not historical evidence';job.status='running';observeProviderReplay(workspace,job,{at:20});
+ assert.deepEqual(historicalProviderJobs([job],{revision:0,at:21})[0].providerContract,recorded);
+ const bundle=JSON.parse(JSON.stringify(await createProjectArchive(workspace)));assert.equal(await verifyProjectArchive(bundle),true);validateProjectBundle(bundle);
+ const archived=archiveSupplement(bundle.archive,'alphafoldJobs');assert.deepEqual(historicalProviderJobs(archived,{revision:0,at:21})[0].providerContract,recorded);assert.equal(bundle.archive.replay.executeScientificRequests,false);
+});
+
+test('legacy provider replay never gains a later declaration added after its original input observation',()=>{
+ const {workspace,job}=fixture();observeProviderReplay(workspace,job,{at:10});
+ const config=testAF3ProviderConfiguration();job.providerContract=prepareAF3ProviderSubmission({sequence:'ACGT'},config,config.providerContract,1).providerContract;job.status='running';observeProviderReplay(workspace,job,{at:20});
+ assert.equal(historicalProviderJobs([job],{revision:2,at:21})[0].providerContract,undefined);
+});
 test('historical provider state requires both revision and observation time; never spreads later output',()=>{
   const {workspace,job}=fixture();observeProviderReplay(workspace,job,{at:10});job.remoteId='provider1';job.status='running';observeProviderReplay(workspace,job,{at:20});job.status='completed';job.results={value:'completed later'};observeProviderReplay(workspace,job,{at:30});
   assert.equal(historicalProviderJobs([job],{revision:2,at:25})[0].status,'running');assert.equal(historicalProviderJobs([job],{revision:2,at:25})[0].results,undefined);

@@ -1,0 +1,33 @@
+SOURCE-ONLY CHECKPOINT — NOT EXECUTED
+
+Retained original full-f916984 partition11 trace evidence:
+studio a7401: mouseDown bzhu@1964, move bzhu@1966;
+immersive acf5f: mouseDown jbkn@324, move jbkn@326.
+Both drag from (296.671871434,486.900940345) to
+(296.975739450,548.426219098), computed before contact.
+Tray appearance moves canvas top82 ->142.390625 and changes height870
+->809.609375. Both held previews already end1,021 (11bp) before release.
+The source surface maps continuously; no centromere split is involved.
+
+Bounded repair in this separate worktree only:
+App declares whether Highlight tool is active on the existing empty portal host.
+Host reserves a fixed responsive budget on tool selection, before pointerdown.
+The identical budget remains while populated, including after leaving the tool.
+Only an empty inactive host disappears. Empty active host offers a minimal CSS
+instruction, not another placement control. Portal ownership and existing
+scrollbody/44px actions remain unchanged. No controller/camera/pick math changes.
+
+Authored regression declarations (UNRUN):
+- Existing focused App/CSS checks cover tool-active attribute, fixed budget,
+  empty inactive hiding, active empty instruction and populated inactive retention.
+- Existing mounted real-controller and Save/Cancel coverage remains unchanged.
+- Four custom broad native cases keep original precomputed world endpoints and
+  exact expected intervals [10,30] / [7,28]. Camera/aspect and backing canvas
+  coherence are awaited only before contact. Canvas rect, projection and pose
+  are compared before contact, after down, held preview, release and tool exit
+  with retained saved status. Endpoints are not recomputed during contact.
+
+No tests, runtime, build, browser, network or commit performed. Root must review
+and run the real responsive/cross-level and four broad native regressions later.
+Pending-status retention follows the same unconditional fixed populated-host
+rule; no new mounted App/browser pending-save gate was added in this checkpoint.

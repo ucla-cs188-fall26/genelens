@@ -64,7 +64,7 @@ test('mounted highlight keeps explicit reserved portal and native Save/Cancel ow
 test('App reserves only one empty local-status host outside all scene chrome',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
  assert.equal((app.match(/const highlightStatusPortal=useRef\(null\)/g)||[]).length,1);
- const host='<div className="highlight-status-host" ref={highlightStatusPortal}/>';
+ const host='<div className="highlight-status-host" data-highlight-tool-active={interactionMode===\'highlight\'} ref={highlightStatusPortal}/>';
  assert.equal(app.split(host).length-1,1,'Exactly one empty host remains outside scene chrome');
  const savedStatus=app.indexOf('<SavedWorkspaceReadStatus '),hostPosition=app.indexOf(host),body=app.indexOf('<div className="app-body">');
  assert.ok(savedStatus>=0&&savedStatus<hostPosition&&hostPosition<body,'Saved-read status precedes the reserved host; all scene chrome remains inside the later app body');
@@ -75,8 +75,13 @@ test('App reserves only one empty local-status host outside all scene chrome',as
 test('reserved tray CSS restores normal portal flow and keeps scrollbody separate from 44px actions',async()=>{
  const css=await readFile(new URL('../src/v4.css',import.meta.url),'utf8');
  const rule=selector=>{const start=css.indexOf(selector+' {');assert.ok(start>=0,selector);return css.slice(start,css.indexOf('}',start)+1);};
- assert.match(rule('.studio-app > .highlight-status-host:empty'),/display:none/);
- assert.match(rule('.studio-app > .highlight-status-host'),/flex:0 0 auto/);
+ assert.match(rule('.studio-app > .highlight-status-host:empty:not([data-highlight-tool-active="true"])'),/display:none/);
+ const host=rule('.studio-app > .highlight-status-host');
+ assert.match(host,/--highlight-status-budget:max\(60px,min\(180px,30dvh\)\)/);
+ assert.match(host,/flex:0 0 var\(--highlight-status-budget\)/);
+ assert.match(host,/height:var\(--highlight-status-budget\)/);
+ assert.match(rule('.studio-app > .highlight-status-host:empty[data-highlight-tool-active="true"]::before'),/content:"Highlight interval:/);
+ assert.doesNotMatch(css,/\.highlight-status-host\[data-highlight-tool-active="false"\]\s*\{/,'Leaving the tool must not hide a populated retained status');
  const outer=rule('.highlight-status-host > .highlight-status-portal');assert.match(outer,/position:static!important/);assert.match(outer,/transform:none!important/);assert.match(outer,/z-index:auto!important/);
  assert.match(rule('.highlight-status-host .highlight-status-tray'),/max-height:max\(60px,min\(180px,30dvh\)\)/);
  assert.match(rule('.highlight-status-tray .highlight-status-body'),/overflow:auto/);

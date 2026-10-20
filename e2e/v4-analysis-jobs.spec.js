@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {verifyProjectArchive} from '../shared/project-archive.js';
+import {testAF3ProviderConfiguration} from '../tests/helpers/alphafold-provider-fixture.js';
 
 async function fixture(page,{submissionStatuses=[],activeJob=false}={}){
   const user={guest:false,id:'analysis-user',name:'Analysis tester'};
@@ -18,7 +19,7 @@ async function fixture(page,{submissionStatuses=[],activeJob=false}={}){
     if(path==='/api/auth/me')data={user};
     else if(path==='/api/organisms')data=[];
     else if(path==='/api/workspaces')data=[work];
-    else if(path==='/api/alphafold/config')data={configured:true,providerIdentity:'fixture-backend'};
+    else if(path==='/api/alphafold/config')data={...testAF3ProviderConfiguration('fixture-backend'),cancellationSupported:false,legacyCancellationSupported:false};
     else if(post&&path.endsWith('/alphafold/jobs')){const status=submissionStatuses.shift()||202;if(status!==202){await route.fulfill({status,json:{error:status===503?'Backend unavailable before dispatch':'Ambiguous provider response; reconcile the original job'}});return;}data={id:'fixture-job',status:'queued'};}
     else if(path.endsWith('/computation-policies'))data={policies:[],runs:[]};
     else if(activeJob&&path.endsWith('/alphafold/jobs'))data=[{id:'existing-job',status:'running',provider:'fixture'}];

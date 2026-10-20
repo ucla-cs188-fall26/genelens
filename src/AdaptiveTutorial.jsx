@@ -10,7 +10,7 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
   const [profile,setProfile]=useState(()=>normalizeTutorialProfile(restored.profile||{}));
   const [phase,setPhase]=useState('configure'),[step,setStep]=useState(0),[error,setError]=useState(restored.error||''),[pending,setPending]=useState(false);
   const inFlight=useRef(false);
-  const steps=tutorialSteps(profile),setup=tutorialSetup(profile);
+  const steps=tutorialSteps(profile),setup=tutorialSetup(profile),currentStep=steps[step];
   function change(patch){setProfile(previous=>normalizeTutorialProfile({...previous,...patch}));setPhase('configure');setStep(0);}
   function remember(status){const result=saveTutorialProfile(storage,userId,{...profile,status});setError(result.error||'');return result;}
   async function apply(){
@@ -41,7 +41,8 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
       <button disabled={pending} onClick={()=>{remember('started');setStep(0);setPhase('guide');}}>Read guide without applying setup</button>
     </>}
     {phase==='guide'&&<>
-      <div role="status" aria-live="polite"><p>Step {step+1} of {steps.length}</p><h3>{steps[step]?.title}</h3><p>{steps[step]?.body}</p></div>
+      <div role="status" aria-live="polite"><p>Step {step+1} of {steps.length}</p><h3>{currentStep?.title}</h3><p>{currentStep?.guidance?.lead??currentStep?.body}</p></div>
+      {currentStep?.guidance&&<details key={`${profile.level}:${currentStep.id}`} open={currentStep.guidance.detailsOpen}><summary>Detailed explanation and safeguards (optional)</summary><p>{currentStep.body}</p></details>}
       <p>You perform each task in the workspace. Advancing this guide marks reading progress only.</p>
       <button disabled={pending||step===0} onClick={()=>setStep(value=>Math.max(0,value-1))}>Previous step</button>
       {step<steps.length-1?<button onClick={()=>setStep(value=>value+1)}>Next step</button>:<button onClick={()=>{remember('completed');setPhase('complete');}}>Finish guide</button>}

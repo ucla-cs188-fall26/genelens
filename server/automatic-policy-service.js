@@ -1,5 +1,7 @@
 import {armAutomaticPolicy,dispatchAutomaticActivation,recoverAutomaticPolicies} from './automatic-computation-policy.js';
-import {buildAlphaFold3,normalizeSequence} from '../shared/alphafold.js';
+import {normalizeSequence} from '../shared/alphafold.js';
+import {prepareAF3ProviderSubmission} from './alphafold-submission-preparation.js';
+import {af3ProviderContract} from './alphafold-provider-capabilities.js';
 import {tools} from '../shared/examples.js';
 import {computationInputHash} from './computation-policy.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
@@ -14,8 +16,8 @@ export function createAutomaticPolicyService({isStopping=()=>false,getUser,confi
     if(!getUser(userId)||!workspace.members.includes(userId)||(workspace.owner!==userId&&workspace.roles?.[userId]==='viewer'))reject('Automatic policy owner is no longer authorized to compute in this workspace.');
     if(action==='alphafold3'){
       const current=config();
-      if(provider!=='configured-af3'||!current.configured||input?.providerIdentity!==current.providerIdentity)reject('The explicitly authorized AlphaFold backend is unavailable or has changed.',503);
-      try{buildAlphaFold3(input.input);}catch(error){reject(error.message,400);}
+      if(provider!=='configured-af3')reject('Automatic AlphaFold requires the configured-af3 provider.',400);
+      prepareAF3ProviderSubmission(input?.input,current,input,Date.now());
     }else if(action==='training'){
       if(provider!=='local-training')reject('Automatic training requires the local-training provider.',400);
       try{validateTraining(input);}catch(error){reject(error.message,400);}
@@ -41,10 +43,18 @@ export function createAutomaticPolicyService({isStopping=()=>false,getUser,confi
     try {
       if(isStopping())reject('Server shutdown prevents a new automatic dispatch.',503);
       if(policy.action==='generation'&&!context?.automaticModelIdentity)reject('Prepared generation model provenance is missing.');
+      if(policy.action==='alphafold3'){
+        const recorded=context?.automaticProviderContract;
+        if(!recorded||recorded.providerIdentity!==input?.providerIdentity||recorded.providerContractHash!==input?.providerContractHash)reject('Prepared AlphaFold provider provenance is missing or does not match the original input.');
+        try{
+          const verified=af3ProviderContract(recorded.providerIdentity,recorded.manifest);
+          if(verified.providerContractHash!==recorded.providerContractHash||verified.capabilityHash!==recorded.capabilityHash)reject('Recorded AlphaFold provider declaration is inconsistent.');
+        }catch{reject('Recorded AlphaFold provider declaration cannot be verified.');}
+      }
       validate(workspace,userId,policy.action,policy.provider,input,context);
       if(consent!==true)reject('Automatic execution consent is absent.',400);
     } catch(error) { throw markPreDispatchRejection(error); }
-    if(policy.action==='alphafold3')return submitAlphaFold(workspace,{input:input.input,consent:true},userId,()=>persist(workspace.id));
+    if(policy.action==='alphafold3')return submitAlphaFold(workspace,{input:input.input,providerIdentity:input.providerIdentity,providerContractHash:input.providerContractHash,consent:true},userId,()=>persist(workspace.id));
     if(policy.action==='protein-similarity')return submitProtein(workspace,{...input,consent:true},userId,()=>persist(workspace.id));
     if(policy.action==='optimization')return solve(input.kind,input.input);
     if(policy.action==='research')return research(input.kind,input.input,{workspaceId:workspace.id,runId:policy.activation.requestId});
@@ -53,6 +63,10 @@ export function createAutomaticPolicyService({isStopping=()=>false,getUser,confi
   }
   const pending=new Map();
   function preparedBody(workspace,body){
+    if(body.action==='alphafold3'){
+      const prepared=prepareAF3ProviderSubmission(body.input?.input,config(),body.input,Date.now());
+      return {body:{...body,context:{...body.context,automaticProviderContract:prepared.providerContract}}};
+    }
     if(body.action==='generation')return {body:{...body,context:{...body.context,automaticModelIdentity:modelIdentity(workspace.state.models.find(model=>model.id===body.input.modelId))}}};
     const source=body.context?.source;
     if(body.action!=='optimization')return {body};

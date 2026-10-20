@@ -6,6 +6,7 @@ import { once } from "node:events";
 import { mkdtemp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import {testAF3Capabilities} from './helpers/alphafold-provider-fixture.js';
 
 test("AlphaFold routes enforce workspace membership and retain jobs after restart", {timeout:30000}, async () => {
   let submissions = 0;
@@ -33,7 +34,7 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
     return { status: response.status, body: await response.json() };
   };
   const start = async () => {
-    child = spawn(process.execPath, ["server/index.js"], { env: { ...process.env, PORT: String(port), BIOLENS_DATA: dir, BIOLENS_AF3_URL: `http://127.0.0.1:${adapter.address().port}`, BIOLENS_AF3_TOKEN: "adapter-test-secret" }, stdio: "pipe" });
+    child = spawn(process.execPath, ["server/index.js"], { env: { ...process.env, PORT: String(port), BIOLENS_DATA: dir, BIOLENS_AF3_URL: `http://127.0.0.1:${adapter.address().port}`, BIOLENS_AF3_TOKEN: "adapter-test-secret", BIOLENS_AF3_CAPABILITIES:JSON.stringify(testAF3Capabilities()) }, stdio: "pipe" });
     let logs = "";
     child.stderr.on("data", chunk => logs += chunk);
     for (let n = 0; n < 100; n++) {
@@ -56,7 +57,9 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
     assert.equal((await request("a", "/alphafold/config")).status, 401);
     await request("a", "/auth/guest", {});
     await request("b", "/auth/guest", {});
-    assert.equal((await request("a", "/alphafold/config")).body.configured, true);
+    const config=(await request("a", "/alphafold/config")).body;
+    assert.equal(config.configured, true);assert.equal(config.submissionReady,true);
+    const expectedContract={providerIdentity:config.providerIdentity,providerContractHash:config.providerContractHash};
     const workspace = (await request("a", "/workspaces", { name: "AF3 permission test" })).body;
     const route = "/workspaces/" + workspace.id + "/alphafold/jobs";
     assert.equal((await request("b", route)).status, 404);
@@ -67,9 +70,9 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
     assert.equal((await request("b", similarity, { sequence: "MPEPTIDE", email: "test@example.test", consent: true })).status, 404);
     assert.equal((await request("b", similarity + "/missing")).status, 404);
     const input = { name: "DNA structure", type: "dna", sequence: "ACGT", seed: 1, partners: [] };
-    assert.equal((await request("a", route, { input })).status, 400);
-    assert.equal((await request("b", route, { input, consent: true })).status, 404);
-    const submitted = await request("a", route, { input, consent: true });
+    assert.equal((await request("a", route, { input,...expectedContract })).status, 400);
+    assert.equal((await request("b", route, { input, consent: true,...expectedContract })).status, 404);
+    const submitted = await request("a", route, { input, consent: true,...expectedContract });
     assert.equal(submitted.status, 202);
     assert.equal(submitted.body.status, "queued");
     const jobId = submitted.body.id;
@@ -83,6 +86,7 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
     const saved = (await request("a", route)).body;
     assert.equal(saved.length, 1);
     assert.equal(saved[0].id, jobId);
+    assert.equal(saved[0].providerContract.providerContractHash,expectedContract.providerContractHash);
     const polled = (await request("a", route + "/" + jobId)).body;
     assert.equal(polled.status, "completed");
     assert.equal(polled.results.score, 0.7);

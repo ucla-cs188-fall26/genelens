@@ -1,3 +1,5 @@
+import {selectAF3SubmissionEnvelope} from './alphafold-submission-envelope.js';
+import {prepareAF3ProviderSubmission} from './alphafold-submission-preparation.js';
 // Registration is inert until installed; lifecycle and canonical services stay owned by index.
 export function installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAlphaFold,lookupAlphaFoldCoordinates,recordStructureCorrespondence,retrieveStructureEvidence,dispatchComputation,submitAlphaFoldJob,pollAlphaFoldJob,reconcileComputationJob,save,cancelAlphaFoldJob,submitProteinSearch,pollProteinSearch,getDatabase}){
 app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConfig()));
@@ -16,8 +18,19 @@ app.get("/api/workspaces/:id/alphafold/jobs", authorize, (req, res) =>
 );
 app.post("/api/workspaces/:id/alphafold/jobs", authorize, limited, async (req, res) => {
   const w = workspace(req), persist = () => save({workspaceIds:[w.id]});
-  res.status(202).json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'alphafold3',provider:'configured-af3',input:{input:req.body.input,providerIdentity:alphaFoldConfig().providerIdentity},authorization:req.body.computation,persist,
-    execute:()=>submitAlphaFoldJob(w,req.body,req.auth.userId,persist)}));
+  const body=req.body??{},selected=selectAF3SubmissionEnvelope({workspace:w,userId:req.auth.userId,input:body.input,providerIdentity:body.providerIdentity,providerContractHash:body.providerContractHash,requestId:body.computation?.requestId});
+  const submissionBody=selected.existing?body:Object.freeze({...body,input:structuredClone(selected.envelope.input),providerIdentity:selected.envelope.providerIdentity,providerContractHash:selected.envelope.providerContractHash});
+  let context;
+  if(!selected.existing){
+    if(body.consent!==true)throw Object.assign(new Error('Explicit consent is required before sending sequences to the configured AlphaFold3 backend.'),{status:400});
+    const prepared=prepareAF3ProviderSubmission(body.input,alphaFoldConfig(),selected.envelope,Date.now());
+    context={providerContract:prepared.providerContract};
+  }
+  // Original requests use their recorded envelope before current readiness is
+  // consulted. The reservation owner alone returns output or reconciliation-only
+  // refusal; changing configuration can never manufacture a replacement request.
+  res.status(202).json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'alphafold3',provider:'configured-af3',input:selected.envelope,context,authorization:body.computation,persist,
+    execute:()=>submitAlphaFoldJob(w,submissionBody,req.auth.userId,persist)}));
 });
 app.get("/api/workspaces/:id/alphafold/jobs/:jobId", authorize, limited, async (req, res) => {
   const w=workspace(req), job=await pollAlphaFoldJob(w,req.params.jobId,()=>save({workspaceIds:[w.id]}));
