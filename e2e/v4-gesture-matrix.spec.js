@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import * as THREE from 'three';
+import {findVisibleSequenceContact,refreshVisibleSequenceContact} from './helpers/visible-sequence-contact.js';
 // Mouse input is Playwright trusted input. Failure/cancellation notifications
 // are explicitly synthetic; this is not OS-touch or hardware-GPU-loss coverage.
 for(const layout of ['Studio','Immersive'])for(const tool of ['selection','pin','freehand'])for(const ending of ['release','pointercancel','lostcapture','blur','rendererloss']){
@@ -16,13 +18,21 @@ test(`${layout} ${tool}: ${ending} with latest queued layout`,async({page})=>{
   if(tool==='selection')await page.getByRole('button',{name:'Orbit molecule',exact:true}).first().click();
   await canvas.evaluate(node=>window.addEventListener('pointerdown',event=>{node.dataset.matrixPointer=String(event.pointerId);},{capture:true,once:true}));
   const box=await canvas.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
-  await page.mouse.move(x-65,y+(tool==='freehand'?-80:0));await page.mouse.down();await page.mouse.move(x+65,y+(tool==='freehand'?-110:0),{steps:10});
+  let start={x:x-65,y:y+(tool==='freehand'?-80:0)},end={x:x+65,y:y+(tool==='freehand'?-110:0)},expectedRange;
+  if(tool==='selection'){
+    const state=(await read()).state,first=await findVisibleSequenceContact(page,state,state.view.center-state.view.span*.15),last=await findVisibleSequenceContact(page,state,state.view.center+state.view.span*.15),a=await refreshVisibleSequenceContact(page,state,first),b=await refreshVisibleSequenceContact(page,state,last);
+    const hit=a.snapshot.geometry.hits.find(hit=>hit.genomicTarget),normal=new THREE.Vector3(0,0,-1).applyQuaternion(new THREE.Quaternion(...a.snapshot.quaternion));normal.x=0;normal.normalize();const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,new THREE.Vector3(...hit.point)),origin=new THREE.Vector3(...b.snapshot.position),endpoint=new THREE.Ray(origin,new THREE.Vector3(...b.worldPoint).sub(origin).normalize()).intersectPlane(plane,new THREE.Vector3());
+    expect(endpoint).toBeTruthy();expect(Math.floor(state.view.center+endpoint.x/22*state.view.span-state.start)).toBe(last.expectedOffset);
+    start=a.point;end=b.point;expectedRange=[Math.min(first.expectedOffset,last.expectedOffset),Math.max(first.expectedOffset,last.expectedOffset)+1];
+  }
+  await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:10});
+  if(tool==='selection')await expect(page.locator('.scene-user[role="status"]')).toHaveText(`Region: gesture-matrix:${expectedRange[0]+1}\u2013${expectedRange[1]} \u00b7 Wheel zoom \u00b7 Hold right button to pan`);
   const before=await read(),latest=layout==='Studio'?'Immersive':'Studio';
   // Three programmatic requests do not release the active trusted mouse.
   for(const requested of [latest,layout,latest])await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:requested,exact:true}).evaluate(node=>node.click());
   await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());await expect(page.getByText(/Finish the active gesture or composition/)).toBeVisible();
   if(ending==='pointercancel')await canvas.evaluate(node=>node.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:Number(node.dataset.matrixPointer),buttons:0})));
-  if(ending==='lostcapture'){await canvas.evaluate(node=>{const id=Number(node.dataset.matrixPointer);if(node.hasPointerCapture(id))node.releasePointerCapture(id);});await page.mouse.move(x+66,y+(tool==='freehand'?-110:0));}
+  if(ending==='lostcapture'){await canvas.evaluate(node=>{const id=Number(node.dataset.matrixPointer);if(node.hasPointerCapture(id))node.releasePointerCapture(id);});await page.mouse.move(tool==='selection'?end.x:x+66,end.y);}
   if(ending==='blur')await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
   if(ending==='rendererloss')await canvas.dispatchEvent('webglcontextlost',{cancelable:true});
   if(ending==='lostcapture'){
@@ -38,6 +48,6 @@ test(`${layout} ${tool}: ${ending} with latest queued layout`,async({page})=>{
   expect(after.state.annotations.length-before.state.annotations.length).toBe(successful&&tool!=='selection'?1:0);
   if(successful&&tool==='freehand'){const annotation=after.state.annotations.at(-1);expect(annotation.kind).toBe('locus-sketch');expect(annotation.points.length).toBeGreaterThan(1);}
   if(successful&&tool==='pin')expect(after.state.annotations.at(-1).anchor.kind).toBe('boundary');
-  if(successful&&tool==='selection')expect(after.state.selection.end-after.state.selection.start).toBeGreaterThan(1);
+  if(successful&&tool==='selection'){expect(after.state.selection.end-after.state.selection.start).toBeGreaterThan(1);expect([after.state.selection.start,after.state.selection.end]).toEqual(expectedRange);}
   expect(errors).toEqual([]);
 });}
