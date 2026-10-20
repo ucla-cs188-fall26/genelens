@@ -5,6 +5,18 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Merged followthrough at 1098ad1617d5ae20e8f71f739548e04deb9d228a.
+Actual merged standard suite: 2408PASS0FAIL, zero skipped/cancelled/todo,
+31235.3803ms, terminal0. Application tree exactly matches integration1a3154f,
+whose production build passed and focused four browser cases passed in both
+layouts (annotation Delete/Undo/Redo/reload and historical AF exports).
+See merged-followthrough-verification-20261020.txt. Original full-census
+failures are retained, not relabelled green. Successor full census, strict
+latency, scientific calibration, physical/human and real-provider gates OPEN.
+Draft-local comparator experiment was removed; no measured speedup claimed.
+Later native phase capture is terminal rejected for 23 dropped render rows;
+all authority values reset None. Earlier LIVE/approval statements below are
+historical, not current runtime state. See native-phase-c2f9dd5-rejected note.
 Original a9355a9 full census now TERMINAL1:672PASS2FAIL/674/166/30. Archived
 independent exact-metered audit integrity/source2509/asset17/exactsingleattempts/
 alltraceCRCs PASS; cleanupRecordedtrue/allpartitionslaunched; functionalfalse2.

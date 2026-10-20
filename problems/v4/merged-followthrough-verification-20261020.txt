@@ -1,0 +1,28 @@
+Merged followthrough verification, 2026-10-20
+
+Merge commit: 1098ad1617d5ae20e8f71f739548e04deb9d228a.
+Application tree comparison against feature/v4-provider-contract-followthrough
+(1a3154f) returned exit 0 for src/shared/server/public/e2e, package files and
+Vite/Playwright configuration. Existing user screenshots and unrelated working
+files preserved. Integration comparator experiment was removed before merge.
+
+Actual merged command: npm test
+2408 tests PASS, 0 failures/cancelled/skipped/todo, duration 31235.3803ms,
+terminal exit 0. Fresh D: TEMP/TMP restored in finally.
+Retained raw log:
+D:/BioLens-Verification-Archive/node/merged-followthrough-6b3373c2aa964b9d88d9b77775de3866/test.log
+
+Same application tree previously built successfully in integration (11.59s)
+and passed four focused production browser cases (22577.109ms, retries0,
+zero unexpected/skipped/flaky). See followthrough-build-verification and
+followthrough-four-browser-verification documents for retained provenance.
+These are not a newly executed merged build or full merged browser census.
+
+Included fixes: resolved annotation status preserved across delete undo,
+legacy inverse restoration, source-generic metadata labels, reference-motif
+comparison disclosure, AF3 post-reservation dispatch fence, shutdown protection,
+poll identity validation, historical provider export fixture expectations, and
+additional codec/real-route annotation browser regression coverage.
+
+Strict latency, expanded ancestry validation, real-provider inference,
+physical/human acceptance and successor full census remain OPEN.
