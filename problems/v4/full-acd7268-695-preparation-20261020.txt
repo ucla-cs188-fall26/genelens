@@ -142,3 +142,16 @@ Test-only correction assigned: releaseoutside id2, assert trusted native contact
 identity/order and still-heldowner before0annotation, thenownerup before1pin;
 retain reused-ID pinch18/noDNA/all3cases/deadlines. No production change.
 Full source/trace/cleanup and corrected native browser proof remain pending.
+
+OriginalGO42805 TERMINAL: all30 partitions launched, lastpart30 all16PASS3.2m;
+loggedGO_EXIT1, outer wrappertoolhost0. Launcher reports remainingOwned0,
+remainingPortListeners0 and environment restored. Do not confuse wrapper exit
+with failed functional run. Exact finalaudit58358 TERMINAL2 (caps unchanged):
+source2722/dist17/allDiscoveryAndPartitionsPASS,26complete partition receipts,
+then Global8GiB accounted-read cap exceeded. Partial failures11 excludes later
+part28 failure; full observed12 is not a final-auditor total. All-trace integrity
+and aggregate cleanup remain UNPROVEN by this incomplete audit. Log retained:
+D:/BioLens-Verification-Archive/audits/full695-final-audit-c2d4f8e30d0642c69a7b89704d7c98a0/run.log
+Independent reviewer assigned bounded source review, no cap increase or skipped
+byte accounting. New69 preparation99798 runs in parallel after original cleanup;
+no browser GO before its source/asset/discovery/plan preflight has passed.
