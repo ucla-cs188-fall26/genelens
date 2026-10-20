@@ -78,3 +78,19 @@ still UNRUN; source change invalidates v1 launcher hash, requiring new metadata.
 Independent reviewer subsequently read final source/10tests/actual3records and
 found no blocking defect within retrospective root-adjudicated scope. It remains
 distinct from contemporaneous launch receipts and grants no latency acceptance.
+
+Repair/records/tests committed8e2d4cf. Fresh metadata-v2 publisher44866 CLOSED0;
+v1 remains unchanged and must not be reused with the revised launcher.
+Root fully read v2 plan and matched actual launcher/attribution raw hashes.
+NewplanSHA72241d62021bb17f9e8c97f83ce49c372db96e0796ae6d7431e374a837383000
+RunnerSHAce8c514bd7ece89d73158e86c962788aebe420015c0bf33483ba144c012d7a3b
+Inventory unchanged0a3e5bf32e78537926b6d1b2139b02f047a229a1cb9299c7b354cf6088277a5c.
+D:/BioLens-Verification-Archive/audits/quiet-1cdb74f-metadata-v2-37469bcc3ee84575872c9e1090a683b5/publisher.log
+
+Generic prepare14021 started with v2 exactplan and explicit historical-attribution
+path/rawSHA57f3ce69f6bd8aab06b78ce38a789922d742dae4e9d427f7883bc7beb77abf56.
+Current status pending; no capture-once/quiet measurement authorized or run yet.
+D:/BioLens-Verification-Archive/audits/quiet-1cdb74f-prepare-v2-375625de7fa7468bb9445b2fd6c8752c/prepare.log
+Independent prepared-receipt review and separate exactSHA GO remain required.
+Both reviewers remain active; root will signal wait/message-only hold before
+actual native capture so reviewer shell/source IO cannot compete with it.
