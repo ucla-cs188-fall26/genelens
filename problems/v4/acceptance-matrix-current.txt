@@ -5,6 +5,16 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Original full695 completed all30, observed12functional failures, loggedGO_EXIT1;
+launcherowned0/ports0/envrestored. Finalaudit EXIT2 after26complete partitions:
+pins/discoveryPASS, unchanged8GiB readcap exceeded; full declared expansion
+4,421,602,464bytes also exceeds unchanged4GiB cap. All-trace integrity remains
+UNPROVEN. General newfile-reader27purePASS does not close this corpus limit.
+Latestcandidate2b1313d cleanbuildPASS18.23s; selected69/16wholefiles preparation
+and independentpreflightPASS, full695173/source2733dist17. Exactreviewedplan
+29475c3b23d97b2d2dfbb42e530bc20f641bc886de8824c3bc95bfb4d4ad81b3.
+Original focusedGO41898 LIVE, no browser acceptance yet. Candidate not merged.
+See existing full695 and visible-contact34-profile-source successor notes.
 Original full695 now part30LIVE; parts23 through27 and29 exited0, part28
 18PASS1FAIL. Observed functional failures12: prior8 plus mixed recovery1,
 invocation race2, touch continuity1. Final exact trace/source/cleanup audit
