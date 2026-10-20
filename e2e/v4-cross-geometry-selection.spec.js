@@ -69,7 +69,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
   await expect(page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.lod-switch button.active')).toHaveText('Sequence overview');
   const coarseBefore=await read(),coarseBox=await canvas.boundingBox();expect(coarseBefore.state.view.span).toBe(4000);
   const coarseStart=await inspect([(50.5-60)/4000*22,.025,0]),coarseEnd=await inspect([(80.5-60)/4000*22,1,0]),coarseBlank=await inspect([(50.5-60)/4000*22,.8,0]);
-  for(const shot of [coarseStart,coarseEnd,coarseBlank]){expect(shot.geometry.truncated).toBe(false);expect(shot.geometry.hits).toHaveLength(shot.geometry.total);expect(shot.geometry.hits.some(hit=>hit.genomicTarget==='sequence'&&hit.type==='InstancedMesh')).toBe(false);}
+  for(const shot of [coarseStart,coarseEnd,coarseBlank]){expect(shot.geometry.truncated).toBe(false);expect(shot.geometry.hits).toHaveLength(shot.geometry.total);expect(shot.geometry.hits.some(hit=>hit.genomicTarget==='sequence'&&Number.isInteger(hit.instanceId))).toBe(false);}
   const lineHit=coarseStart.geometry.hits.find(hit=>hit.genomicTarget);expect(lineHit?.genomicTarget).toBe('sequence');expect(lineHit?.type).toBe('Line2');expect(Math.floor(60+lineHit.point[0]/22*4000)).toBe(50);
   for(const shot of [coarseBlank,coarseEnd])for(const hit of shot.geometry.hits)expect(hit.diagnosticRole).toBe('decorative-grid');
   const coarseScreen=shot=>({x:coarseBox.x+(shot.projected[0]+1)*coarseBox.width/2,y:coarseBox.y+(1-shot.projected[1])*coarseBox.height/2});
@@ -79,7 +79,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
   // Revalidate the SAME declared world points immediately before capture. A
   // blank click must not move the view or make old projected coordinates stale.
   for(const [index,previous] of [coarseStart,coarseEnd,coarseBlank].entries()){
-    const fresh=await inspect(previous.point);expect(fresh.position).toEqual(previous.position);expect(fresh.quaternion).toEqual(previous.quaternion);expect(fresh.projected).toEqual(previous.projected);expect(fresh.geometry.truncated).toBe(false);expect(fresh.geometry.hits).toHaveLength(fresh.geometry.total);expect(fresh.geometry.hits.some(hit=>hit.genomicTarget==='sequence'&&hit.type==='InstancedMesh')).toBe(false);
+    const fresh=await inspect(previous.point);expect(fresh.position).toEqual(previous.position);expect(fresh.quaternion).toEqual(previous.quaternion);expect(fresh.projected).toEqual(previous.projected);expect(fresh.geometry.truncated).toBe(false);expect(fresh.geometry.hits).toHaveLength(fresh.geometry.total);expect(fresh.geometry.hits.some(hit=>hit.genomicTarget==='sequence'&&Number.isInteger(hit.instanceId))).toBe(false);
     if(index===0){const hit=fresh.geometry.hits.find(hit=>hit.genomicTarget);expect(hit?.genomicTarget).toBe('sequence');expect(hit?.type).toBe('Line2');expect(hit?.uuid).toBe(lineHit.uuid);expect(hit?.point).toEqual(lineHit.point);expect(Math.floor(60+hit.point[0]/22*4000)).toBe(50);}else for(const hit of fresh.geometry.hits)expect(hit.diagnosticRole).toBe('decorative-grid');
   }
   expect(await canvas.boundingBox()).toEqual(coarseBox);

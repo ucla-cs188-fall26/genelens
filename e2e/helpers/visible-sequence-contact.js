@@ -22,7 +22,7 @@ function declaredSequenceHit(snapshot,state,expectedOffset,expectedInstanceId){
  // Ordinary inspection gives a nearer evidence target priority. Never replace
  // the intended DNA contact with a convenient evidence/annotation hit.
  const hit=geometry.hits.find(hit=>hit.genomicTarget);
- if(hit?.genomicTarget!=='sequence'||hit.type!=='InstancedMesh'||hit.instanceId!==expectedInstanceId)return null;
+ if(hit?.genomicTarget!=='sequence'||hit.type!=='Mesh'||!Number.isInteger(hit.instanceId)||hit.instanceId!==expectedInstanceId)return null;
  const coordinate=state.view.center+hit.point[0]/22*state.view.span;
  return Math.floor(coordinate-state.start)===expectedOffset?hit:null;
 }
