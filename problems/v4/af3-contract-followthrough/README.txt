@@ -26,10 +26,18 @@ before canonical serialization, native-name compatibility and strict digest/
 request-identity string ends. Descriptor tests cover no getter/toJSON evaluation.
 These are source-review observations, NOT successful execution claims.
 
-ALL SIXTEEN AUTHORED TEST CASES ARE UNRUN.
+provider-readiness.js adds a pure configuration adapter: missing/invalid/unverified
+declarations qualify new-submission readiness without throwing during inspection.
+No endpoint still permits a validated declaration to be inspected, but cannot
+be submission-ready. Exact caller consent and post-persistence contract checks
+refuse stale or removed configuration. These checks are NOT used for original
+duplicates, GET reconciliation or old-job cancellation. Errors never echo raw
+operator declaration text. Six further authored tests exercise these seams.
+
+ALL TWENTY-TWO AUTHORED TEST CASES ARE UNRUN.
 After browser session22889 TERMINAL and recorded cleanup, root may execute in
 fresh D: TEMP/TMP, preserving logs and restoring environment:
- node --test problems/v4/af3-contract-followthrough/provider-capabilities.test.js problems/v4/af3-contract-followthrough/submission-envelope.test.js
+ node --test problems/v4/af3-contract-followthrough/provider-capabilities.test.js problems/v4/af3-contract-followthrough/submission-envelope.test.js problems/v4/af3-contract-followthrough/provider-readiness.test.js
 
 Next integration follows the reviewed design under problems/v4:
  - Configured endpoint and submission readiness are distinct.

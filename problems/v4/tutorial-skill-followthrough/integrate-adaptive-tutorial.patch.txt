@@ -1,0 +1,44 @@
+INERT INTEGRATION ARTIFACT -- UNAPPLIED
+
+After the frozen production browser census is terminal, copy the reviewed
+tutorial-skill-guidance.js module unchanged from this folder to
+shared/tutorial-skill-guidance.js using apply_patch. Then apply the following
+patch. The frozen runtime is NOT modified by this artifact.
+
+*** Begin Patch
+*** Update File: shared/adaptive-tutorial.js
+@@
++import {selectTutorialGuidance} from './tutorial-skill-guidance.js';
++
+ export const TUTORIAL_VERSION = 1;
+@@
+-  for(const goal of profile.goals)GOAL_STEPS[goal].forEach(([title,body],index)=>steps.push({id:`${goal}-${index}`,goal,title,body}));
++  for(const goal of profile.goals)GOAL_STEPS[goal].forEach(([title,body],index)=>{const id=`${goal}-${index}`,guidance=selectTutorialGuidance(id,profile.level);steps.push({id,goal,title,body,...(guidance?{guidance}:{})});});
+*** Update File: src/AdaptiveTutorial.jsx
+@@
+-  const steps=tutorialSteps(profile),setup=tutorialSetup(profile);
++  const steps=tutorialSteps(profile),setup=tutorialSetup(profile),currentStep=steps[step];
+@@
+-      <div role="status" aria-live="polite"><p>Step {step+1} of {steps.length}</p><h3>{steps[step]?.title}</h3><p>{steps[step]?.body}</p></div>
++      <div role="status" aria-live="polite"><p>Step {step+1} of {steps.length}</p><h3>{currentStep?.title}</h3><p>{currentStep?.guidance?.lead??currentStep?.body}</p></div>
++      {currentStep?.guidance&&<details key={`${profile.level}:${currentStep.id}`} open={currentStep.guidance.detailsOpen}><summary>Detailed explanation and safeguards (optional)</summary><p>{currentStep.body}</p></details>}
+*** End Patch
+
+No TUTORIAL_VERSION, setup, goal, step ID/order, storage or scientific default
+changes. Every existing body remains verbatim. Beginner and unknown IDs/levels
+retain the original presentation. Intermediate shows its tailored explanation
+and initially-open original details; advanced shows a concise safety-bearing
+checklist with the original explanation in a clearly optional closed disclosure.
+Unmodified recovery steps stay fully visible. The native details element is
+keyed by level+stable step ID, so expansion does not leak to another step.
+
+Only step number/title/lead (or unmodified original body) sits in the polite
+live region. The detailed explanation is outside it, avoiding automatic long
+announcements while keeping keyboard-native summary access and all original
+facts available. TutorialWindow and CSS geometry do not need changes. Existing
+reading-progress disclaimer, controls and execution/ownership behavior remain.
+
+Authored verification, ALL UNRUN:
+node --test problems/v4/tutorial-skill-followthrough/tutorial-skill-guidance.test.js
+After integration, root should also run existing tutorial pure/mounted/native
+coverage and the standard suite under its serialized verification workflow.
