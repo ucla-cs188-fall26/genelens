@@ -1,0 +1,43 @@
+SOURCE ONLY; all new tests UNRUN. No applicable AGENTS.md was found in repository,
+ancestor, problems/v4 or ancestry-mixture directories.
+
+Existing gap: identifier-evidence-graph-v2.py retains all source metadata,
+metadata-only rows and SGDP/background bridges, but does not normalize reported
+relatedSamples at all. Its identity-evidence components must not be silently
+reclassified as certified donor or kinship components.
+
+Minimal opt-in extension with_related_sample_evidence(result, metadata_raw)
+is implemented in that existing tool; worker/default graph output is unchanged.
+It binds supplied raw metadata bytes to the existing inputPins.metadata SHA,
+preserves every s/kin/ibd0/ibd1/ibd2 observation with original row/entry pointers,
+and does NOT filter on related, highQuality, population, candidate or sign.
+ROOT confirmed the actual retained entry shape; no schema guessed from first-row
+empty arrays. Negative raw IBD values remain unchanged; no cutoff is adopted.
+
+Identity nodes/edges/components remain unchanged. A SEPARATE evidence section
+computes conservative connectivity across all existing unadjudicated identifier
+edges and all reported relationship edges. Referenced endpoints absent from the
+full inventory remain explicit unresolved nodes. Reciprocal/repeated reports
+retain each original provenance pointer. Empty/null reports prove no absence.
+
+This is only a bounded normalization tool, not a complete scientific closure.
+Raw digest verification binds bytes, not remote origin or the provenance of
+parsed rows: those remain explicitly unverified here. Reuse requires ROOT's
+retained source/derivation verification; no data reads or automatic invocation
+were added. Genotype/duplicate adjudication, source rights, full coverage and
+unknown pair status, validated cross-source identity, original fixed split and
+TEST minimum remain separate gates. No eligibility, fit or split changes.
+
+Eight focused synthetic unittest cases are authored in
+test-related-metadata-evidence.py. No tests, datasets, acquisition, builds,
+browser, scientific runtime or commits were executed by the author.
+
+ROOT verification addendum: independent reviewer read implementation and all
+eight cases, found no blocking normalization defect. ROOT then executed serial
+fresh D: TEMP/TMP checks with finally restoration, after browser GO terminated:
+new tests8PASS0FAIL0.002s, actual exit0:
+D:/BioLens-Verification-Archive/audits/related-evidence-pure-76296064bb2b4a3ab338cced4a28d17d/test.log
+existing graph regression20PASS0FAIL1.173s, actual exit0:
+D:/BioLens-Verification-Archive/audits/identifier-graph-regression-d604067987f24fd68f90ebe61af77c77/test.log
+No scientific dataset execution, fresh parsed-row derivation, actual empirical
+relationship closure, donor eligibility or calibration acceptance established.

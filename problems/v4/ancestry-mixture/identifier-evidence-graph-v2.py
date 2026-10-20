@@ -251,6 +251,90 @@ def graph(diagnostic,edge_limit=EDGE_LIMIT):
             'canonicalDonorsChosen':False,'relatednessClosureProved':False,'sealApproved':False,'fitApproved':False}
 
 
+def with_related_sample_evidence(result,metadata_raw):
+    """Opt-in label-blind evidence connectivity, NOT donor/kinship adjudication.
+
+    The original identity graph is unchanged. Every reported pair is retained,
+    regardless of source related/drop flags or numeric sign. Raw source bytes
+    are content-bound only; callers still must establish parsed-row derivation
+    and remote provenance independently before any scientific use.
+    """
+    import math,re
+    if type(metadata_raw)is not bytes or not 0<len(metadata_raw)<=RAW_LIMIT:
+        raise ValueError('Bounded exact raw metadata bytes required.')
+    diagnostic=result['sourceInventories']
+    pin=diagnostic.get('inputPins',{}).get('metadata')
+    expected=pin.get('sha256')if type(pin)is dict else pin
+    if type(expected)is not str or not re.fullmatch('[0-9a-f]{64}',expected)or hashlib.sha256(metadata_raw).hexdigest()!=expected:
+        raise ValueError('Exact original metadata raw digest required.')
+    if type(pin)is dict and (set(pin)!={'bytes','sha256'}or type(pin['bytes'])is not int or pin['bytes']!=len(metadata_raw)):
+        raise ValueError('Original metadata raw byte count mismatch.')
+    nodes=result['nodes'];edges=result['edges']
+    if len(nodes)>EDGE_LIMIT or len(edges)>EDGE_LIMIT:raise ValueError('Original graph exceeds evidence bounds.')
+    metadata={};vcf={}
+    for index,node in enumerate(nodes):
+        if node[0]in ('metadata','vcf'):
+            lookup=metadata if node[0]=='metadata'else vcf
+            if node[2]in lookup:raise ValueError('Duplicate literal source record ID.')
+            lookup[node[2]]=index
+    rows=[]
+    for index,item in enumerate(diagnostic['inventory']):
+        if item.get('metadata')is not None:rows.append((item['metadata'],['inventory',index,'metadata']))
+    rows.extend((row,['metadataOnlyRows',index])for index,row in enumerate(diagnostic['metadataOnlyRows']))
+    if len(rows)>10000:raise ValueError('Full metadata row bound exceeded; no truncation.')
+    external=[];external_ids={};observations=[];row_status=[];seen=set()
+    def endpoint(identifier):
+        if identifier in metadata:return metadata[identifier]
+        if identifier in vcf:return vcf[identifier]
+        if identifier not in external_ids:
+            if len(nodes)+len(external)>=EDGE_LIMIT:raise ValueError('Referenced endpoint node cap; no omission.')
+            external_ids[identifier]=len(nodes)+len(external)
+            external.append({'sourceSampleId':identifier,'namespace':'gnomad-v3.1.2',
+                             'status':'referenced-without-source-record-not-an-independent-donor'})
+        return external_ids[identifier]
+    for row,pointer in rows:
+        identifier=row['sourceSampleId'];flag=row.get('related');pairs=row.get('relatedSamples')
+        if identifier in seen or identifier not in metadata:raise ValueError('Full unique metadata source records required.')
+        seen.add(identifier)
+        if flag is not None and type(flag)is not bool:raise ValueError('Source related flag must be boolean/null.')
+        if pairs is not None and type(pairs)is not list:raise ValueError('Source related_samples must be array/null.')
+        row_status.append({'sourceSampleId':identifier,'pointer':pointer,'metadataLine':row['metadataLine'],
+                           'sourceRelatedFlag':flag,'status':'not-recorded'if pairs is None else 'reported-empty-not-independence'if not pairs else 'reported-pairs',
+                           'reportedPairs':None if pairs is None else len(pairs)})
+        for offset,pair in enumerate(pairs or []):
+            if type(pair)is not dict or set(pair)!={'s','kin','ibd0','ibd1','ibd2'}or type(pair['s'])is not str or not 0<len(pair['s'])<=256:
+                raise ValueError('Exact observed related_samples partner s and kin/ibd fields required.')
+            if any(type(pair[key])not in (int,float)or not math.isfinite(pair[key])for key in ('kin','ibd0','ibd1','ibd2')):
+                raise ValueError('Finite raw kin/IBD observations required; negative values remain unchanged.')
+            if len(edges)+len(observations)>=EDGE_LIMIT:raise ValueError('Relationship edge cap; no truncation.')
+            observations.append({'from':metadata[identifier],'to':endpoint(pair['s']),
+                'kind':'source-reported-relationship-not-identity','pointer':pointer+['relatedSamples',offset],
+                'metadataLine':row['metadataLine'],'sourceRelatedFlag':flag,'raw':dict(pair)})
+    if seen!=set(metadata):raise ValueError('All metadata nodes, including excluded/background records, must be covered.')
+    parent=list(range(len(nodes)+len(external)))
+    def find(node):
+        if type(node)is not int or not 0<=node<len(parent):raise ValueError('Literal evidence endpoint out of bounds.')
+        while parent[node]!=node:parent[node]=parent[parent[node]];node=parent[node]
+        return node
+    def union(a,b):
+        a,b=find(a),find(b)
+        if a!=b:parent[max(a,b)]=min(a,b)
+    for a,b,_,_ in edges:union(a,b)
+    for observation in observations:union(observation['from'],observation['to'])
+    components={}
+    for node in range(len(parent)):components.setdefault(find(node),[]).append(node)
+    evidence={'schema':'biolens-source-reported-relationship-evidence/1',
+        'source':{'sha256':expected,'bytes':len(metadata_raw),'sourceOriginVerified':False,
+                  'parsedRowDerivationIndependentlyVerified':False,
+                  'meaning':'Raw digest verifies content binding only; remote origin and parsed-row derivation require separate retained authority.'},
+        'endpointField':'s','numericThresholdApplied':False,'rows':row_status,'observations':observations,
+        'externalNodes':external,'externalNodeIndexStart':len(nodes),
+        'conservativeEvidenceComponents':list(components.values()),
+        'existingIdentifierEdgesIncluded':True,'existingIdentifierEdgesAreUnadjudicated':True,
+        'canonicalDonorsChosen':False,'relatednessClosureProved':False,'eligibilityGranted':False,'sealApproved':False,'fitApproved':False}
+    return {**result,'relationshipEvidence':evidence}
+
+
 def encode(result,helper):
     # Compact JSON is lossless; source pointers, every record/edge/flag retained.
     raw=(json.dumps(result,separators=(',',':'),ensure_ascii=True)+'\n').encode('utf-8')

@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Exactgesture23 original62158 TERMINAL0:23PASS0FAIL168180.4ms, skips/flaky0.
+Independent final source2717/dist17/identity/attempts/alltraceCRCs/functional/
+launcher/recordedcleanupPASS; failures[]/reportErrors[]. Actual0owned/0ports/
+reporterrors0/envrestored. Mergednormaldea70e2, appclosure identical17018ba.
+Normal unit/build6038 LIVE. Full695browser/nativeperformance/science/external/
+human gates remain OPEN. See exact-blank-navigation-verification-20261020.txt.
 Isolated exact-blank-navigation17018ba: full2562PASS0FAIL30182.0796ms,
 build18.44s; clean committed rebuild9.81s PASS. Initial ordinary-mode DNA
 picks require actual visible geometry; captured extension and annotation tools
