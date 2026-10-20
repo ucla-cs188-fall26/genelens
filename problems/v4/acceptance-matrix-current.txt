@@ -5,6 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Historyb17 original49896TERMINAL0:17PASS0FAIL129177.185ms, retries0/skip0/flaky0.
+Independent source2657/dist17/identity/attempts/alltraceCRCs/functional/cleanup/
+launcherPASS; actualreceipt0owned/0ports/106samples/reportingfailures0/envrestored.
+Both strengthened native cases prove oldinitialGET cannot replace newerB.
+See history-intent17-terminal-20261020.txt. Separate executionkey7cde1be committed/
+pushed:focused14PASS/standard2537PASS/build9.40s; no timingbenefit claim.
+Broader historyconsumer firstfocused19PASS3FAIL/22 (2missingwindowfixtures and
+optimizationnewrunpublication expectation underreview), not yet accepted.
 InitialhistoryGET repair b17e656 committed/pushed isolatedbranch, focused10PASS/
 standard2539PASS0FAIL, cleancommittedbuildPASS9.44s. Browserpreparation55454PASS,
 independentpreflightPASS2657source/17dist/identities,0owned/0ports/envrestored.

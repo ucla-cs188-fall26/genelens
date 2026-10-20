@@ -1,0 +1,28 @@
+InitialGET generation intent browser verification, 2026-10-20
+
+Exactb17e656037dc89e48236e69aa7e8cb2c03f0d8e1, capturehistory-intent17-b17e656-v1.
+Original49896TERMINAL0:17PASS0FAIL129177.185ms, skipped0/flaky0/retries0.
+Generation-recovery17-v1 original17cases/9wholefiles/full691/172; strengthened
+both layout archivecases hold actualinitialA GET, complete existingB generation,
+releaseA, then export exact currentBmanifest. No newcases/providerdispatches,
+manualrefresh workaround, changed originaltimeouts or weakened priorassertions.
+SwiftShader1440x1000dpr1/traceON/all8diagnosticsOFF/originalACK preserved.
+D:/BioLens-Verification-Archive/audits/history-intent17-go-e0e5bc8e60fc4e6485fe811d302c35ec/go.log
+
+Independentrootauditterminal0: integrity/source2657/dist17/exactcaseidentity/
+oneattempt/alltraceCRCs/functional/launcher/cleanupPASS, no reporterrors.
+2642entries140591097expandedbytes511030718accountedreadbytes, unchangedcaps.
+D:/BioLens-Verification-Archive/audits/history-intent17-final-5af4542cae304b7c9160a91bdced5690/audit.log
+ReportSHA38eadb6f132f289c4024b2d2f7734fa91ec0937a7c64d1c8f6149df535f25c04.
+Actualreceipt separatelyinspected:browser/exit0/noexecutionfailure/106samples/
+remainingOwned[]/remainingPortListeners0/reportingFailureCount0. CallerTEMP/TMP
+restored; periodic observations not proof against every possibleshortlivedorphan.
+
+Execution-only keybranch7cde1be actualfocused14PASS387.3057ms/full2537PASS
+31379.0466ms/build9.40s, separatelyverified after browsercleanup. Newcommitted
+build32718LIVE at checkpoint, not native latency acceptance. Latest quiet44
+typing failure64/72ms staysOPEN; no samebuildreroll. Broader3historyconsumers
+sourcefix firstfocused19PASS3FAIL/22,634.5598ms retained:
+D:/BioLens-Verification-Archive/node/history-consumer-intent-focused-60c03e641fbd4fd39b566f99e6335600/test.log
+Two pretrainedcases missingwindow fixture; optimization successfulrunpublication
+expectation under actualsource review. No productionguard weakened or fullPASS.
