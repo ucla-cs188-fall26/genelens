@@ -1,0 +1,29 @@
+Completion15 original terminal and independent audit — 2026-10-20
+
+Runtime0a926d54d59a357e9ce5bd7c3c96d47c9d4640a6
+Capture D:/BioLens-Verification-Archive/captures/completion15-0a926d5-v1
+Plan c2caaf7f1b4bd8f68413cecc02e6dd34bb3669a2d7a35280d1d795dfd11fa8c3
+Original session17491 TERMINAL1. Actual13PASS2FAIL/15, duration156911.922ms,
+no retries. Two generation-lost-ACK cases fail before POST on partial-metrics
+render crash; see completion15-partial-metrics-failure-20261020.txt.
+
+Original log:
+D:/BioLens-Verification-Archive/audits/completion15-0a926d5-go-82a084a467a94afaa7d760da908d583a/go.log
+Independent root audit TERMINAL1 (functional failure, NOT integrity failure):
+D:/BioLens-Verification-Archive/audits/completion15-0a926d5-final-8ddf8f23945a45c1a946bc14a6d5e428/audit.log
+Integrity/source2603/dist17/identity-and-attempts/alltraceCRCs PASS.
+2186ZIPentries,107558272expandedB,406919143accountedreadB, originalcaps unchanged.
+functionalPassed=false; launcherPassed=false; cleanupRecorded=true.
+Root separately inspected owned-process receipt: phasebrowser,128samples,
+remainingOwned0, remainingPortListeners0, reportingFailureCount0. Caller restored
+TEMP/TMP. Sampling limitation remains; no broad process killing performed.
+
+Passing cases: annotation tombstone native/reload2, evidence retrieval controls2,
+mixed recovery40cycles1, ORF disclosure2, project manager browsing2, resolved
+annotation undo2, training history2. These are scoped functional assertions, not
+complete v4/scientific/performance acceptance. Original full683 failure retained.
+
+Separate unchanged-workload performance capture preparation launched34201:
+completion-performance1-0a926d5-v1, profilecompletion-performance1-v1. LIVE only,
+no plan/preflight/browser/performance result yet. Future recovery/metrics changes
+are confined to generation-recovery-archive checkout and remain unverified.
