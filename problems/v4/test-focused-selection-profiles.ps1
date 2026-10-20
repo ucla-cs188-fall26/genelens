@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -234,4 +234,21 @@ $changed=New-Plan $intent;$changed.expectedDiscovery.caseCounts.'v4-computation-
 Reject {Assert-FocusedPreparedProfile $changed $intent} 'Reduced computation intent whole-file scope accepted.'
 $changed=New-Plan $intent;$changed.fullFiles=172
 Reject {Assert-FocusedPreparedProfile $changed $intent} 'Old full file census accepted for computation intent.'
+$gesture=Get-FocusedSelectionProfile 'exact-gesture23-v1'
+Check ($gesture.fullCases -eq 695 -and $gesture.fullFiles -eq 173 -and $gesture.selectedCases -eq 23 -and $gesture.caseCounts.Count -eq 11) 'Exact gesture census changed.'
+Check ($gesture.caseCounts['v4-cross-geometry-selection.spec.js'] -eq 2 -and (($gesture.caseCounts.Values|Measure-Object -Sum).Sum) -eq 23) 'Exact gesture whole-file count changed.'
+foreach($file in $intent.caseCounts.Keys){Check ($gesture.caseCounts[$file] -eq $intent.caseCounts[$file]) "Exact gesture lost inherited scope: $file"}
+Check ((Get-FocusedSelectionProfile 'computation-intent21-v1').caseCounts.Count -eq 10) 'Exact gesture mutated historical computation profile.'
+Assert-FocusedPreparedProfile (New-Plan $gesture) $gesture;$checks++
+Reject {Get-FocusedSelectionProfile 'EXACT-GESTURE23-V1'} 'Nonexact gesture profile accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $gesture $true) $gesture} 'Unprofiled gesture plan accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $intent) $gesture} 'Old computation plan accepted as exact gesture.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $gesture) $intent} 'Gesture plan accepted as old computation.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'exact-gesture23-v1' $hash ('a'*64)} 'Missing, malformed or wrong gesture pin accepted.'}
+Assert-FocusedPlanHash 'exact-gesture23-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'exact-gesture23-v1' ('a'*64) ('a'*63)} 'Malformed actual gesture pin accepted.'
+$changed=New-Plan $gesture;$changed.expectedDiscovery.caseCounts.'v4-cross-geometry-selection.spec.js'=1
+Reject {Assert-FocusedPreparedProfile $changed $gesture} 'Reduced exact gesture whole-file scope accepted.'
+$changed=New-Plan $gesture;$changed.fullFiles=172
+Reject {Assert-FocusedPreparedProfile $changed $gesture} 'Wrong full file census accepted for exact gesture.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."

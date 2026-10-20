@@ -96,6 +96,10 @@ PROFILES['computation-intent21-v1'] = (695, 173, {
     **PROFILES['generation-recovery17-v1'][2],
     'v4-computation-completion-intent.spec.js': 4,
 })
+PROFILES['exact-gesture23-v1'] = (695, 173, {
+    **PROFILES['computation-intent21-v1'][2],
+    'v4-cross-geometry-selection.spec.js': 2,
+})
 
 
 def require(condition, message):

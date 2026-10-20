@@ -1,0 +1,36 @@
+Exact blank navigation repair — root verification checkpoint, 2026-10-20
+
+Candidate worktree: problems/v4/exact-blank-navigation
+Base: 5de6769. Production change requires actual visible sequence geometry for
+an initial ordinary-mode pick; captured ranges retain extensible-plane dragging.
+Explicit annotation placement remains unchanged. Tutorial distinguishes these.
+Independent UI source review accepted all nine changed files including real
+geometry fixtures and same-point fresh native ray/bounds verification.
+
+Retained first full run: 2560 pass, 2 fail; no build. Fixture failures concerned
+absent actual sequence geometry and readonly synthetic Event fields. No production
+fallback or assertion relaxation was used to repair those fixtures.
+D:/BioLens-Verification-Archive/node/exact-blank-standard-99fcaf8427424600844b3bccf004bd80/test.log
+
+Successor focused run: 31 pass, 0 fail, 681.6335 ms.
+D:/BioLens-Verification-Archive/node/exact-blank-focused-successor-6128d75a4e2b4b39979960e4b51b42d9/test.log
+Successor full run: 2562 pass, 0 fail, 0 skipped, 30182.0796 ms.
+Production build: exit 0, 18.44 s. Test exit 0. Original process terminal.
+D:/BioLens-Verification-Archive/node/exact-blank-standard-successor-fa27daf2e0de4a6dbf7518a90ea207aa/test.log
+D:/BioLens-Verification-Archive/node/exact-blank-standard-successor-fa27daf2e0de4a6dbf7518a90ea207aa/build.log
+
+New exact-gesture23-v1 profile retains prior 21 cases plus the two existing
+cross-geometry cases. Expected full discovery stays 695 cases / 173 files;
+selected 23 cases / 11 whole files. Discovery and execution NOT yet performed.
+Pure PowerShell profile checks: 269 pass.
+D:/BioLens-Verification-Archive/audits/profile23-pure-b4524e89cf3b4770bbef78a4f90df85e/test.log
+First Python audit run: 20 tests, 1 failure (stale exact profile-list literal).
+D:/BioLens-Verification-Archive/audits/profile23-audit-pure-952913b1e9604412b0a2b20ba276d429/test.log
+Successor: all 20 pass, 0.034 s, exit 0. All three exact guard expectations
+updated, not weakened.
+D:/BioLens-Verification-Archive/audits/profile23-audit-pure-successor-430d492dc18c4a9a9a244fe9efe2b56a/test.log
+
+Each actual invocation used fresh D: TEMP/TMP with finally restoration.
+No browser or native latency acceptance is claimed. Prepared native1cdb remains
+unmeasured and withheld. Last actual native latency gate remains failed.
+No scientific ancestry, licensing, live-provider, hardware or human gate closed.
