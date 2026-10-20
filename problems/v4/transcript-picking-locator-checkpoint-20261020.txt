@@ -1,0 +1,26 @@
+SOURCE-ONLY FAILURE DIAGNOSIS; SUCCESSOR UNRUN
+
+Original full-f916984-674-v1 partition28 retained four failures at
+e2e/v4-transcript-picking.spec.js15 before trusted scientific picks.
+All error-context.md files under partition28/attempt1 show the actual chooser:
+- v4-transcript-picking-A12--4ba1e-rve-transcript-source-phase: Inspect 3
+  transcripts · up to 2 displayed; tx-0/1/2 retained.
+- v4-transcript-picking-A12--eef92-rve-transcript-source-phase: same2-display
+  chooser and three source-specific options.
+- v4-transcript-picking-A12--79f5f-rve-transcript-source-phase: Inspect 3
+  transcripts · up to 6 displayed; tx-0/1/2 retained.
+- v4-transcript-picking-A12--b08ce-rve-transcript-source-phase: same6-display
+  chooser and three source-specific options.
+All list SAME_GENE, synthetic-transcripts, fixture-v1 and correct transcript
+intervals81–150,21–90,141–210. This is not absent data or collapsed isoforms.
+
+SceneOverflowChoice.jsx11 intentionally labels ordinary choice Inspect, with
+Ctrl opt-in framing; onChange passes zoom only from its current owned initiating
+Ctrl interaction. SceneMolecularRenderers.jsx46/406 supplies display limits2/6.
+Old native /^Focus 3 transcripts/ prefix is stale after inspection semantics.
+
+Only successor change: exact accessible label Inspect 3 transcripts · up to
+${mode==='Gene'?2:6} displayed. All three option checks and actual trusted
+CDS/UTR pointer geometry, source segment, oriented UTR, strand, declared phase,
+source-record identity and unchanged DNA/tracks/no annotation assertions remain.
+No production edits, timeouts, runtime, tests, network, build or commit.

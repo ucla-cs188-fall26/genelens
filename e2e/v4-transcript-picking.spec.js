@@ -12,7 +12,7 @@ for(const layout of ['studio','immersive'])for(const mode of ['Gene','Helix'])te
   page.on('pageerror',error=>errors.push(error.message));await page.addInitScript(({id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:layout:${id}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{id:user.id,layout});
   await page.goto('/');const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
   // Same gene name does not erase isoforms; the explicit chooser retains each.
-  const chooser=page.getByRole('combobox',{name:/^Focus 3 transcripts/});await expect(chooser).toBeVisible();
+  const chooser=page.getByRole('combobox',{name:`Inspect 3 transcripts · up to ${mode==='Gene'?2:6} displayed`,exact:true});await expect(chooser).toBeVisible();
   for(const id of ['tx-0','tx-1','tx-2'])await expect(chooser.locator('option').filter({hasText:id})).toHaveCount(1);
   for(const [start,end,kind,phase] of [[120,140,'CDS',0],[80,90,'3′ UTR',null],[140,150,'5′ UTR',null]]){
     const y=(mode==='Gene'?2:2.65)-(kind==='CDS'?.15:.05),world=[((start+end)/2-115)/160*22,y,.21];let point;
