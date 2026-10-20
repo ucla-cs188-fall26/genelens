@@ -89,3 +89,18 @@ release/lostcapture/cancel, exact event ownership and unchanged DNA assertions.
 No production fallback or retry of this original partition is authorized.
 Current visible34 excludes this whole30-case file; focused scope must be
 reviewed prospectively before successor preparation. All new changes UNRUN.
+
+Part20 original23PASS1FAIL: mixed-resource-recovery line90 observed requestdelta7
+against unchanged<=6. Root bounded read of retained trace.zip/1-trace.network
+(345829bytes) shows periodic outage tile0 three503 responses at21:58:28.518,
+29.087,30.104UTC, margin1024 response200 at30.115. Manual recovery tile0 still
+received503 at30.852, then200 at31.463, margin200 at31.471: seven requests.
+The fixture clears sourceFailed only after its real click promise resolves;
+the first recovery request can arrive before that assignment. This is evidence
+for a response-handoff race, not duplicate or unbounded product transport.
+Source-only test repair assigned: arm success at the exact intended recovery
+request boundary before deliberate click, retain<=6/baselines/allcycles and
+record bounded request attribution. No production or retry-limit change.
+Observed full failures now9; part21 exited0 and part22 remainsLIVE. Independent
+review and actual successor execution still required. User now authorizes
+parallel tests; isolated pure/focused PASS recorded in existing profile note.
