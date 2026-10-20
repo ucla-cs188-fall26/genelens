@@ -1,0 +1,47 @@
+Exclusive output prerequisite source; tests UNRUN, no actual metadata entry GO
+
+Root implements standard-json-v2-exclusive-output.py plus nine synthetic test
+methods. No CLI/default authority/source loading/network/subprocess/import-time
+output. Canonical publication module must already be installed by a separately
+pinned bootstrap; same codec/cumulative ledger and4MiB publication counter used.
+One explicitly chosen fresh absolute leaf, os.mkdir exclusive, regular/nonreparse
+ancestor/leaf identities, fixed success filenames and failed.json only. Existing
+evidence is never removed or overwritten. One attempt per file, even failed open.
+
+Before work/poison, constructor reserves an ADDITIONAL16KiB+1 readback request
+and128digest text bytes for failure verification. This does NOT enlarge4MiB
+output or16KiB failure headroom: existing catalog already reserves failure-write
+allowance INSIDE that cap. Both cumulative requested buffers and secondary
+digest outputs count under the SAME128/36MiB lower-only ledger. Success calls
+additionally precharge requested N+1 readback and128hexbytes before any file open;
+catalog separately charges full write request, including partial failure.
+No refund/reset, hidden serializer, extra failure budget or cap increase.
+
+Single bounded os.write(memoryview), fsync, single N+1 readback, exact length/
+SHA check, stable fd/path own-method size/mtime/ctime, common cross-method file
+identity without Windows ctime conflation, ancestor/leaf recheck, finallyclose.
+Partial writes retained and reported false, never retried into apparent success.
+Failure publication uses only exact immutable preencoded catalog byte identity
+through its single-use permit; no post-poison reserve/guard/JSON/new bytes copy.
+Its verification is covered by pre-work reserved allowance. Before ownership/
+catalog readiness no inner failure receipt is manufactured. Close errors cannot
+turn a failed write into accepted output. No claim of hardware/directory fsync
+durability, hostile filesystem sandbox or physical I/O cancellation.
+
+Directory identity ignores own mtime/ctime changes caused by legitimate creates;
+structural dev/inode/mode/birth identity remains checked. File verification uses
+separate post-write own-method baselines and checks them after readback.
+The entry must still validate all scientific/count/pin contracts before calling
+completed.json publication: this filesystem seam alone is NOT that entry/gate.
+
+Nine synthetic methods authored: exact write/accounting/overwrite refusal;
+existing leaf/pre-mkdir budget exhaustion; poisoned catalog output without new
+reservation; partial success with retained file/full charges; partial failure
+never completed; changed readback/fsync failure closes; invalid filename/replaced
+leaf never opens; reparse ancestor before mkdir; Windows cross-method ctime
+difference allowed but own-method change rejected. Tests use generated tempfiles
+ONLY when root later runs them; no actual data/evidence operation yet.
+
+Future source-bootstrap/entry/supervisor/source-closure authority and every
+all11428-record/780-row/five-pair/pin/cap invariant remain required. No donor,
+rights, eligibility, genotypes, fitted ancestry, model/seal or V4 acceptance.
