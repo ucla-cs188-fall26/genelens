@@ -85,3 +85,12 @@ same-owner conservative unfinished-response counter; original source failure
 retained in node/post-repairs66-disconnect-focus1. No green shutdown claim for
 this successor until fresh execution. No route monkeypatch or handler-completion
 inference approved. An aborted response must not establish retired async work.
+
+Disconnect focus2 successor terminal0:52PASS0FAIL/0skip/cancel/todo773.2868ms,
+same52 cases/assertions/deadlines. Same-owner idempotent finish/close retirement
+counter now conservatively blocks finalcapture if any response still unfinished
+OR premature closure was observed; the latter is set before decrement. This
+closes the observed event-order race without claiming response completion proves
+handler completion. Prior aborted request can conservatively force exit1 even if
+its handler later finished; no parallel mutation store or routing monkeypatch.
+Evidence node/post-repairs66-disconnect-focus2/stdout.tap.txt. Original51/1 retained.

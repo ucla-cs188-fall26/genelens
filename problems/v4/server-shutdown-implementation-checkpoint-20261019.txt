@@ -95,3 +95,28 @@ completion remains observed and rejects drain; newly registered pending completi
 is included while drain awaits. No child/stdio or real worker execution in these
 new cases. All3 UNRUN. Stronger Python successor5cases and existing realWindows
 test remain separate required verification. No runtime executed by this agent.
+
+Premature response closure successor (source only UNRUN)
+server.close observes connections, NOT detached async handler completion after a
+client disconnect. Same shutdown owner now exposes admission middleware (installed
+before parsers) which records a process-lifetime conservative uncertainty bit when
+an admitted response closes without writableFinished. This observes loss of proof,
+not handler completion. After cleanup/drain, any such uncertainty skips final save
+and exits1 with explicit diagnostics. An old aborted handler that actually finished
+later still causes nonzero: no implicit clearing or guessed completion. Durable
+ACK prefixes remain unchanged. Explicit handler-promise tracking could eventually
+recover graceful success but is not introduced by a routing monkeypatch here.
+Installed positive keepalive case now uses actual owner middleware, retaining
+completed-response finalsave proof. Added2 real loopback cases disconnecting an
+admitted held mutation during/before shutdown: no capture, exit1 before release,
+then late mutation demonstrably completes without retroactive success. UNRUN.
+This corrects earlier prose that HTTP connection drain necessarily retires all
+admitted route promises; it does not.
+
+Actual root focused run51PASS1FAIL/52 retained: server.close callback can precede
+res.close notification, so close-only uncertainty publication missed the during-
+shutdown race. Same owner now increments unfinished response count at admission,
+retiring exactly once on finish/close. Premature closure marks sticky uncertainty
+BEFORE decrement; final gate rejects sticky uncertainty OR unfinished responses.
+Count represents unresolved RESPONSE observations, never handler completion.
+Original52 cases/deadlines/assertions preserved; source-only successor UNRUN.

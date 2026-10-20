@@ -1,8 +1,22 @@
 /** One process owner; a deadline is an uncertainty exit, not a durability proof. */
 export function createServerShutdown({server,peers,save,stopWorkers,drainBackground=async()=>{},clearHeartbeat=()=>{},schedule=setTimeout,cancel=clearTimeout,exit=code=>process.exit(code),report=error=>console.error('Shutdown incomplete:',error),deadlineMs=10000}){
- let stopping=false,flight;
+ let stopping=false,flight,unretiredHandlerUncertainty=false,unfinishedResponses=0;
  const diagnostic=error=>{try{report(error);}catch{/* Diagnostics cannot prevent owned cleanup. */}};
  const isStopping=()=>stopping;
+ function admission(req,res,next){
+  if(stopping){res.statusCode=503;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({error:'Server is shutting down. Unsaved requests must be retried after restart.'}));return;}
+  unfinishedResponses++;
+  let retired=false;
+  const retire=()=>{
+   if(retired)return;
+   retired=true;
+   if(!res.writableFinished)unretiredHandlerUncertainty=true;
+   unfinishedResponses--;
+   res.off('finish',retire);res.off('close',retire);
+  };
+  res.once('finish',retire);res.once('close',retire);
+  next();
+ }
  function start(){
   if(flight)return flight;
   stopping=true;
@@ -32,6 +46,10 @@ export function createServerShutdown({server,peers,save,stopWorkers,drainBackgro
    // In-flight HTTP work may have registered a worker after the first sweep.
    const finalWorkers=await attempt(stopWorkers);
    if(completed)return;
+   if(unretiredHandlerUncertainty||unfinishedResponses>0){
+    diagnostic(new Error('An admitted response closed prematurely; async handler completion and durability remain uncertain. Final capture skipped.'));
+    cancel(timer);done(1);return;
+   }
    const persisted=await attempt(()=>save({}));
    if(completed)return;
    cancel(timer);
@@ -39,5 +57,5 @@ export function createServerShutdown({server,peers,save,stopWorkers,drainBackgro
   })().catch(error=>{diagnostic(error);if(!completed){cancel(timer);done(1);}});
   return flight;
  }
- return {start,isStopping};
+ return {start,isStopping,admission};
 }

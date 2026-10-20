@@ -81,7 +81,7 @@ const port = Number(process.env.PORT || 3001),
   host = process.env.HOST || "127.0.0.1";
 const startupRecoveries=new Set();
 const shutdown=createServerShutdown({server,peers,save,stopWorkers:stopAllPythonAndWait,clearHeartbeat:()=>clearInterval(heartbeat),drainBackground:async()=>{await Promise.all([...startupRecoveries]);await automaticPolicyService.wait();await waitForTrainingCompletion();}});
-app.use((req,res,next)=>shutdown.isStopping()?res.status(503).json({error:'Server is shutting down. Unsaved requests must be retried after restart.'}):next());
+app.use(shutdown.admission);
 const {session,authorize,workspace}=createWorkspaceRequestAccess({getDatabase:()=>db});
 app.disable("x-powered-by");
 // Larger bodies are authorized and parsed only on the project-import endpoint.
