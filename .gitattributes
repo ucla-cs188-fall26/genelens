@@ -18,6 +18,12 @@ problems/v4/ancestry-mixture/audit-sgdp-header.py -text
 # This reviewed, byte-pinned source has a fixed 32 KiB input allowance.
 # Preserve exact bytes; CRLF expansion must not consume an unreviewed allowance.
 problems/v4/ancestry-mixture/supervise-standard-json-v2.ps1 -text
+# These admission components are also bound by raw-byte source digests.
+# Preserve their verified bytes when committing/checking out on Windows.
+problems/v4/ancestry-mixture/standard-json-v2-bootstrap.py -text
+problems/v4/ancestry-mixture/standard-json-v2-owned-caller.mjs -text
+problems/v4/ancestry-mixture/standard-json-v2-prefix.py -text
+problems/v4/ancestry-mixture/standard-json-v2-supervised-driver.mjs -text
 problems/v4/ancestry-mixture/supervisor-trivia-refactor-before-20261020.ps1.txt -text
 problems/v4/ancestry-mixture/supervisor-trivia-refactor-after-20261020.ps1.txt -text
 problems/v4/ancestry-mixture/supervisor-internal-refactor-before-admission-20261020.ps1.txt -text

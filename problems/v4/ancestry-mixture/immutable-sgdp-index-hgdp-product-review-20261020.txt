@@ -1,0 +1,115 @@
+Immutable SGDP technical-index and HGDP product/rights research
+2026-10-20. Primary-web research only; source documentation checkpoint.
+No local acquisition, genotype/FASTQ access, test/build/runner, agreement,
+login, contact, cohort modification or scientific authority promotion.
+Root full browser census session2864 retains application runtime ownership.
+
+Immutable metadata source resolved
+-----------------------------------
+Official file history successfully rendered through this route:
+https://github.com/igsr/1000Genomes_data_indexes/commits?path=data_collections/simons_diversity_data/simons_diversity_wgs.sequence.index
+It identifies the August11,2016 file commit:
+c61334fead2ed63e77aaa0a9855c04a21ea4ee3f
+https://github.com/igsr/1000Genomes_data_indexes/commit/c61334fead2ed63e77aaa0a9855c04a21ea4ee3f
+The commit describes a FIRST DRAFT whose sample IDs/names may change. Retain
+that caveat rather than turning immutable bytes into proof of biological identity.
+
+Exact immutable file URL successfully read by the web tool:
+https://raw.githubusercontent.com/igsr/1000Genomes_data_indexes/c61334fead2ed63e77aaa0a9855c04a21ea4ee3f/data_collections/simons_diversity_data/simons_diversity_wgs.sequence.index
+Remote text declares FileDate20160811,803 displayed lines and21columns:
+ENA_FILE_PATH MD5SUM RUN_ID STUDY_ID STUDY_NAME CENTER_NAME SUBMISSION_ID
+SUBMISSION_DATE SAMPLE_ID SAMPLE_NAME POPULATION EXPERIMENT_ID
+INSTRUMENT_PLATFORM INSTRUMENT_MODEL LIBRARY_NAME RUN_NAME LIBRARY_LAYOUT
+PAIRED_FASTQ READ_COUNT BASE_COUNT ANALYSIS_GROUP
+SAMPLE_ID denotes an SRA/ERA accession; observed SAMPLE_NAME values are
+BioSamples. LIBRARY_NAME is a technical library, not an independent donor.
+No FASTQ URL from the index was followed. No local body bytecount/SHA256 pin
+was acquired here; web rendering is not a retained-byte verification receipt.
+
+Literal candidate bridge scope
+------------------------------
+The retained62-row candidate inventory has51canonical HGDP IDs plus11technical
+source IDs, not62canonical HGDP donors. Requesting the11literal IDs yielded
+retained404 evidence, not permission to invent replacement canonical IDs.
+Their exact library names for prospective metadata matching are:
+LP6005441-DNA_A04, LP6005441-DNA_A12, LP6005441-DNA_B04,
+LP6005441-DNA_B12, LP6005441-DNA_E10, LP6005441-DNA_F10,
+LP6005441-DNA_G06, LP6005441-DNA_G07, LP6005441-DNA_H06,
+LP6005441-DNA_H07, SS6004476.
+
+Prior primary-index research supplies specific positive-control leads:
+G07 -> SAMEA3302866 / ERS1042268 / ERX1104512;
+G06 -> SAMEA3302790 / ERS1042261 / ERX1104505.
+The separately retained exact IGSR HGDP00855/HGDP01012 records provide their
+SGDP aliases. Accepted literal joins still require local pinned index bytes,
+full column/row validation and all11libraries' complete match cardinalities.
+Do not infer missing bridges from population, neighboring library IDs or sex.
+Retain all matched runs, paired files and ambiguity/conflict/missing outcomes.
+Multiple sequencing records for one sample never create additional donors.
+
+Original2782 matrix rowmetadata contains2504 1KG and278 SGDP names. Prior
+bounded metadata review found no literal51canonical candidate matches. This
+does NOT establish51new independent donors or exclude cross-study overlap.
+The original Native TRAIN10/CAL9/TEST1 rejection remains unchanged.
+
+HGDP source products and rights: observed scope, not acceptance
+--------------------------------------------------------------
+Official HGDP collection README acknowledges SGDP sample overlap:
+https://raw.githubusercontent.com/igsr/1000Genomes_data_indexes/master/data_collections/HGDP/README_HGDP.md
+Official reuse statement invokes Fort Lauderdale principles and points to
+CEPH panel access/use and WTSI sequence-data sharing policy:
+https://raw.githubusercontent.com/igsr/1000Genomes_data_indexes/master/data_collections/HGDP/README_HGDP_datareuse_statement.md
+These mutable README bodies were remotely inspected, not locally pinned by
+this note. Neither links nor repository software license establish unrestricted
+commercial redistribution, individual permissions or biological independence.
+
+Primary HGDP supplementary methods for Bergstrom etal2020:
+https://reich.hms.harvard.edu/sites/reich.hms.harvard.edu/files/inline-files/aay5012-Bergstrom-SM.pdf
+Methods specify GRCh38 mapping and GATK HaplotypeCaller3.5.0 with monomorphic
+sites included during calling. Compact per-sample gVCFs group reference calls
+and retain DP/GQ minima in those blocks. This is not an interchangeable source
+implementation of the existing frozen SGDP caller PL/AD policy. Published
+array liftover references do not establish a B37 whole-genome caller product.
+
+Official combined HGDP+1kGP repository distinguishes the pre-QC callset from
+phased haplotypes and points to metadata/downloads:
+https://raw.githubusercontent.com/atgu/hgdp_tgp/master/README.md
+Provider documentation supplies separate GQ/DP/heterozygous-allele-balance
+filtering guidance and warns that low-quality called genotypes are included:
+https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/
+Those declarations require original product/header/schema/pin verification;
+phasing or public metadata is not caller-quality or fixed-panel coverage proof.
+
+SGDP publisher page documents hs37d5/hg19 alignment and public/restricted
+sample categories; variant-only exports omit reference-only sites:
+https://reichdata.hms.harvard.edu/pub/datasets/sgdp/
+That source overlaps current SGDP intake. Absence of a variant is missing
+callability, not a newly inferred homozygous reference genotype or new donor.
+
+No public B37 caller-quality HGDP product covering all original23770fixedsites
+was verified. Inaccessible official FTP/portal directory pages are not evidence
+that such a product does not exist. GRCh38 products require prospective audited
+allele-aware conversion, exact reference/strand checks and missingness policy.
+No marker narrowing, changed denominator, source-QC substitution or coverage
+threshold relaxation follows from this research.
+
+Concrete next METADATA-ONLY step: proposal, not invocation authority
+------------------------------------------------------------------
+Separately review/authorize ONE immutable SGDP-index acquisition at the exact
+commit URL above, with explicit fresh metadata output, raw original body,
+status/finalURL/selectedheaders/time/SHA256, no redirects/retries/linked URLs,
+identity encoding, <=1MiB response and20s soft JS deadline (no hard-kernel or
+cancellation certification). Remote ~416KB display is not a local byte pin.
+Then a separately bounded local metadata interpretation should validate the
+declared21-column schema and enumerate every literal match for all11libraries,
+grouping accession/library/run relationships without donor acceptance. Preserve
+entire source-index background rows and explicit missing/ambiguous outcomes.
+Only afterward consider separately approved exact BioSample/IGSR metadata GETs
+for newly observed identifiers. No automatic alias or sequence-file traversal.
+
+Independently archive applicable exact reuse declarations and assess their
+scope before prospective source redistribution/intake. Any later genotype
+pilot requires its own pinned products/index/header, range/budget authority,
+callability/allele policy and full cross-source duplicate/kinship closure.
+No accepted expanded seal, TRAIN row authority, fitting, CAL/TEST evaluation,
+validated ancestry percentages or accuracy claim is established here.
