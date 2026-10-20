@@ -5,6 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+AUT01 per-user resume guard now includes actor+workspace, with retired debounce
+callback rejection. Actual mounted8PASS,standard2419PASS0FAIL29968.3804ms,
+productionbuild9.28sPASS,auth/resume productionbrowser10PASS28.5s/retries0.
+Includes real account switching into the same shared workspace in both layouts.
+See resume-account-ownership-verification-20261020.txt. Prior Follow fixes at
+34dac9c also actualstandard2417PASS/buildPASS/browser4PASS; original harness
+binding failure retained in follow-direct-boundaries-verification note.
+New pending-layout cross-account source issue remains unverified/unrepaired.
 Follow presentation fixes26aa03a: actual standard2411PASS0FAIL30395.3493ms,
 productionbuild9.58sPASS, expanded two-user browser1PASS8428.956ms/retries0.
 Layout switches/Tab/command palette/chrome wheel preserve following; subsequent

@@ -1,0 +1,40 @@
+AUT01 per-user resume ownership repair and verification, 2026-10-20
+
+Defect: restore guard retained only workspace ID, although saved resume keys
+are user-scoped. Account B opening the same shared workspace previously opened
+by A could skip B's saved target and overwrite B's snapshot after debounce.
+Repair: composite userId/workspaceId restoration identity; same-account/session
+revalidation does not re-restore over ongoing local work. Debounce cleanup now
+also marks the captured callback inactive, preventing a queued retired writer
+from persisting after identity change, replay or unmount.
+
+Actual focused mounted production-hook tests8PASS,185.8491ms,terminal0:
+D:/BioLens-Verification-Archive/node/resume-owner-9c65637ac5134d8798331bd2d6ea2ced/test.log
+Adds actor transitions with and without an empty intermediate session, distinct
+saved positions in one workspace, restoration before persistence, stale queued
+callback rejection and same-account transient continuity. Existing restoration,
+unresolved-target, storage error and debounce checks retained.
+
+Actual standard npm test2419PASS0FAIL,zero skipped/cancelled/todo,
+29968.3804ms,terminal0; productionbuildPASS9.28s:
+D:/BioLens-Verification-Archive/node/resume-owner-standard-7a4837ee7c6444dab539a5d18095fd9d/test.log
+D:/BioLens-Verification-Archive/node/resume-owner-standard-7a4837ee7c6444dab539a5d18095fd9d/build.log
+index-fbQCQfvP.js / GenomeScene-ZJcHZRqV.js.
+
+Actual production browser10PASS28.5s,retries0,zero skipped/unexpected/flaky:
+D:/BioLens-Verification-Archive/captures/resume-owner-eabb763da6cc49ac819ba29aa0f5c874
+Files: v4-auth-session-ownership.spec.js and v4-resume-target.spec.js.
+New two cases use real registration/invite/join/login, shared workspace and
+distinct private resume storage in Studio/Immersive. Assert the incoming actor's
+camera/selection after the application actually writes its debounced snapshot,
+not only the seeded value. Existing auth ownership, retained registration draft,
+reload and exact target recovery through indels also pass.
+One worker,1440x1000,SwiftShader,traceON,isolated3115,fresh D:data/TEMP/TMP,
+explicitoriginalPython; environment restored; subsequent port check0listeners.
+Production source unchanged through verification. Browser fixtures seed storage
+only, not live React/model state. No frozen-source/trace-CRC audit claimed.
+
+Next source-supported issue: deferred layout intent can outlive its actor and
+apply to an incoming account. Not yet reproduced by mounted test or repaired.
+Full successor browser census, strict latency, scientific/ancestry validation,
+human/physical and real-provider acceptance remain OPEN.

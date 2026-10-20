@@ -9,6 +9,34 @@ async function setup(page,layout){
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
  return {user,command,get work(){return work;},async read(){return (await page.request.get(`/api/workspaces/${work.id}`)).json();},async open(){await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');}};
 }
+for(const layout of ['studio','immersive'])test(`${layout}: switching accounts restores private resume position in the same shared workspace`,async({page,request})=>{
+ const f=await setup(page,layout),email=`shared-resume-${crypto.randomUUID()}@example.test`,password='Private resume password 123';
+ const registration=await request.post('/api/auth/register',{data:{name:'Second shared researcher',email,password}});expect(registration.ok()).toBeTruthy();const {user:other}=await registration.json();
+ const invitation=await page.request.post(`/api/workspaces/${f.work.id}/invite`,{data:{role:'editor'}});expect(invitation.ok()).toBeTruthy();const {invite}=await invitation.json();
+ expect((await request.post('/api/join',{data:{invite}})).ok()).toBeTruthy();
+ await f.open();
+ const snapshot={revision:f.work.revision,sequenceRevision:f.work.state.sequenceRevision.id,genome:'custom',chrom:'auth-sequence',start:0,browseLocation:null,range:{start:50,end:55},selected:null,view:{center:60,span:24,sceneLevel:'sequence'}};
+ await page.evaluate(({userId,workspaceId,layout,snapshot})=>{
+  localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId}));
+  localStorage.setItem(`biolens:resume:${userId}:${workspaceId}`,JSON.stringify(snapshot));
+  localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout}));
+ },{userId:other.id,workspaceId:f.work.id,layout,snapshot});
+ await page.getByRole('button',{name:'Account',exact:true}).click();const dialog=page.getByRole('dialog');
+ await dialog.locator('.auth-tabs').getByRole('button',{name:'Sign in',exact:true}).click();
+ await dialog.getByLabel('Email',{exact:true}).fill(email);await dialog.getByLabel('Password',{exact:true}).fill(password);
+ await dialog.locator('button[type="submit"]').click();
+ await expect.poll(async()=>(await(await page.request.get('/api/auth/me')).json()).user?.id).toBe(other.id);
+ await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+ await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);
+ await expect.poll(()=>page.evaluate(({userId,workspaceId})=>{
+  const saved=JSON.parse(localStorage.getItem(`biolens:resume:${userId}:${workspaceId}`));return {center:saved.view.center,span:saved.view.span,range:saved.range};
+ },{userId:other.id,workspaceId:f.work.id})).toEqual({center:60,span:24,range:{start:50,end:55}});
+ // Wait for the application's debounced write, not merely the seeded value.
+ await expect.poll(()=>page.evaluate(({userId,workspaceId})=>JSON.parse(localStorage.getItem(`biolens:resume:${userId}:${workspaceId}`)).unresolvedTarget,{userId:other.id,workspaceId:f.work.id})).toBe(null);
+ const persisted=await page.evaluate(({userId,workspaceId})=>JSON.parse(localStorage.getItem(`biolens:resume:${userId}:${workspaceId}`)),{userId:other.id,workspaceId:f.work.id});
+ expect(persisted.view.center).toBe(60);expect(persisted.view.span).toBe(24);expect(persisted.range).toEqual({start:50,end:55});
+ const current=await f.read();expect(current.id).toBe(f.work.id);expect(current.state.sequence).toBe(f.work.state.sequence);
+});
 async function manager(page){await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name:'Search and manage annotations',exact:true}).click();return page.getByRole('dialog',{name:'Project annotations',exact:true});}
 for(const layout of ['studio','immersive']){
  test(`${layout}: real login cookie is reconciled after close/reopen without clearing newer credentials or reopening the old workspace`,async({page,request})=>{

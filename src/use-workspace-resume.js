@@ -14,8 +14,8 @@ export function useWorkspaceResume({userId,work,historyIndex,view,range,selected
   useEffect(() => {
     if (!userId || !work?.id || historyIndex !== null) return;
     const key=`biolens:resume:${userId}`;
-    if(resumedWorkspace.current!==work.id){
-      resumedWorkspace.current=work.id;
+    if(resumedWorkspace.current?.userId!==userId||resumedWorkspace.current?.workspaceId!==work.id){
+      resumedWorkspace.current={userId,workspaceId:work.id};
       const saved=readLocal(`${key}:${work.id}`);
       setUnresolvedResume(null);
       if(saved){
@@ -27,12 +27,14 @@ export function useWorkspaceResume({userId,work,historyIndex,view,range,selected
         else if(recovered.status==='unresolved'&&(saved.selected||saved.range||saved.unresolvedTarget))setUnresolvedResume({workspaceId:work.id,...recovered});
       }
     }
+    let active=true;
     const timer=setTimeout(()=>{
+      if(!active)return;
       try{
         localStorage.setItem(key,JSON.stringify({workspaceId:work.id}));
         localStorage.setItem(`${key}:${work.id}`,JSON.stringify({revision:work.revision,sequenceRevision:work.state.sequenceRevision?.id||'initial',genome:work.state.genome,chrom:work.state.chrom,start:work.state.start,browseLocation:localBrowse?.workspaceId===work.id?localBrowse.location:work.state.browseLocation,view:splitPresentation(viewRef.current)[1],range,selected,unresolvedTarget:unresolvedResume?.workspaceId===work.id?unresolvedResume:null}));
       }catch{setNotice('Session position cannot be saved locally on this device.');}
     },250);
-    return()=>clearTimeout(timer);
+    return()=>{active=false;clearTimeout(timer);};
   },[userId,work?.id,work?.revision,view,range,selected,historyIndex,localBrowse,unresolvedResume]);
 }

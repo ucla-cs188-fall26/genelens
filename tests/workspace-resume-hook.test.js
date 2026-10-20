@@ -22,7 +22,7 @@ test('production resume hook publishes workspace immediately then debounces posi
 });
 
 test('production resume hook restores resolved canonical view/range/feature and browsing context once per workspace',async()=>{
- const saved={revision:0,sequenceRevision:'seed',genome:'hg38',chrom:'chr1',start:100,range:{start:4,end:8},selected:{kind:'Gene',name:'Prior',start:104,end:108},view:{center:106.5,span:12},browseLocation:null},f=await fixture(saved);try{await f.render();assert.deepEqual(f.calls[0],['unresolved',null]);assert.deepEqual(f.calls.find(c=>c[0]==='range'),['range',{start:4,end:8}]);assert.equal(f.calls.find(c=>c[0]==='selected')[1].name,'Prior');assert.equal(f.calls.find(c=>c[0]==='view')[1].center,106.5);assert.equal(f.props.viewRef.current.span,12);assert.deepEqual(f.calls.find(c=>c[0]==='browse'),['browse',{workspaceId:'A',location:null}]);const count=f.calls.length;await f.render({view:{center:107,span:12}});assert.equal(f.calls.length,count);assert.equal(f.reads.length,1);await f.render({work:workspace('B')});assert.deepEqual(f.reads,['biolens:resume:u:A','biolens:resume:u:B']);assert.equal(f.props.resumedWorkspace.current,'B');assert.equal(f.writes.at(-1).value.workspaceId,'B');
+ const saved={revision:0,sequenceRevision:'seed',genome:'hg38',chrom:'chr1',start:100,range:{start:4,end:8},selected:{kind:'Gene',name:'Prior',start:104,end:108},view:{center:106.5,span:12},browseLocation:null},f=await fixture(saved);try{await f.render();assert.deepEqual(f.calls[0],['unresolved',null]);assert.deepEqual(f.calls.find(c=>c[0]==='range'),['range',{start:4,end:8}]);assert.equal(f.calls.find(c=>c[0]==='selected')[1].name,'Prior');assert.equal(f.calls.find(c=>c[0]==='view')[1].center,106.5);assert.equal(f.props.viewRef.current.span,12);assert.deepEqual(f.calls.find(c=>c[0]==='browse'),['browse',{workspaceId:'A',location:null}]);const count=f.calls.length;await f.render({view:{center:107,span:12}});assert.equal(f.calls.length,count);assert.equal(f.reads.length,1);await f.render({work:workspace('B')});assert.deepEqual(f.reads,['biolens:resume:u:A','biolens:resume:u:B']);assert.deepEqual(f.props.resumedWorkspace.current,{userId:'u',workspaceId:'B'});assert.equal(f.writes.at(-1).value.workspaceId,'B');
  }finally{await f.close();}
 });
 
@@ -38,6 +38,37 @@ test('production resume hook cancels debounce for replay, missing identity and u
 
 test('production resume hook saves only current workspace local browse and unresolved ownership, with original error notice',async()=>{
  const f=await fixture();try{await f.render({localBrowse:{workspaceId:'other',location:{chrom:'wrong'}},unresolvedResume:{workspaceId:'other',reason:'wrong'}});await f.tick();const saved=f.storage.get('biolens:resume:u:A');assert.equal(saved.unresolvedTarget,null);assert.notEqual(saved.browseLocation?.chrom,'wrong');await f.render({localBrowse:{workspaceId:'A',location:{chrom:'chr9'}},unresolvedResume:{workspaceId:'A',reason:'retained'}});await f.tick();assert.deepEqual(f.storage.get('biolens:resume:u:A').browseLocation,{chrom:'chr9'});assert.deepEqual(f.storage.get('biolens:resume:u:A').unresolvedTarget,{workspaceId:'A',reason:'retained'});f.throws=true;await f.render({work:workspace('B')});assert.equal(f.notices.at(-1),'Session position cannot be saved locally on this device.');
+ }finally{await f.close();}
+});
+
+test('account changes restore the incoming user snapshot for the same shared workspace before persistence',async()=>{
+ const saved={revision:0,sequenceRevision:'seed',genome:'hg38',chrom:'chr1',start:100,range:{start:1,end:3},selected:null,view:{center:103,span:12},browseLocation:null};
+ const second={...saved,range:{start:5,end:9},view:{center:108,span:24}},f=await fixture(saved);
+ try{
+  f.storage.set('biolens:resume:other:A',second);await f.render();
+  const retired=[...f.timers.values()][0].callback;
+  await f.render({userId:null,work:null});assert.equal(f.timers.size,0);
+  await f.render({userId:'other',work:workspace()});
+  assert.deepEqual(f.reads,['biolens:resume:u:A','biolens:resume:other:A']);
+  assert.deepEqual(f.calls.filter(([name])=>name==='range').at(-1),['range',second.range]);
+  assert.equal(f.props.viewRef.current.center,108);assert.equal(f.props.viewRef.current.span,24);
+  const writes=f.writes.length;await act(async()=>retired());assert.equal(f.writes.length,writes,'queued retired account callback cannot write');
+  // Model the parent's commit of restored hook setters before the debounce.
+  await f.render({range:second.range,view:second.view});await f.tick();
+  assert.deepEqual(f.storage.get('biolens:resume:other:A').range,second.range);
+  assert.deepEqual(f.storage.get('biolens:resume:other:A').view,second.view);
+  const reads=f.reads.length;f.props.viewRef.current={center:110,span:18};
+  await f.render({view:{center:110,span:18},range:{start:6,end:8}});
+  await f.render({userId:null,work:null});await f.render({userId:'other',work:workspace()});
+  assert.equal(f.reads.length,reads,'same-account transient verification does not restore over local work');
+  assert.equal(f.props.viewRef.current.center,110);
+ }finally{await f.close();}
+});
+
+test('resume identity distinguishes users even without an intervening empty workspace',async()=>{
+ const f=await fixture();try{await f.render();await f.render({userId:'other'});await f.render({userId:'u'});
+  assert.deepEqual(f.reads,['biolens:resume:u:A','biolens:resume:other:A','biolens:resume:u:A']);
+  assert.deepEqual(f.props.resumedWorkspace.current,{userId:'u',workspaceId:'A'});
  }finally{await f.close();}
 });
 
