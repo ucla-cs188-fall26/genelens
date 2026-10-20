@@ -10,6 +10,7 @@ import React, {
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
+import {followInputTakesControl} from '../shared/follow-input-intent.js';
 import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
 import {useWorkspaceResume} from './use-workspace-resume.js';
@@ -284,7 +285,7 @@ export default function App() {
       if(setup.layout)requestLayout(setup.layout);
     });
   }
-  function pauseFollow(event){if(followingRef.current&&!event.target.closest('[data-follow-command], [data-follow-presentation]')){followingRef.current=null;setFollowing(null);}}
+  function pauseFollow(event){if(followingRef.current&&followInputTakesControl(event)){followingRef.current=null;setFollowing(null);}}
   const scenePointer = useRef(null);
   const searchEpoch = useRef(0), resumedWorkspace = useRef(null), workingTargets = useRef(new Map());
   const searchComposition = useRef(false);

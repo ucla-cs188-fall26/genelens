@@ -1,0 +1,19 @@
+Follow input intent refinement, 2026-10-20
+
+Production App capture now delegates to shared/follow-input-intent.js.
+Wheel interruption is restricted to canvas and .track-scroll genomic surfaces;
+read-only panel scrolling no longer relinquishes the selected collaborator.
+Tab/Escape/modifier keys, Ctrl/Meta K and non-text N/F3 preserve following.
+Text-owner typing and genomic navigation keys still interrupt synchronously.
+The existing explicit follow/presentation markers retain precedence.
+
+Actual node --test tests/follow-input-intent.test.js: 3 PASS, 0 failures,
+skips/cancellations/todo, 67.6122ms, terminal0. Fresh D: TEMP/TMP restored.
+D:/BioLens-Verification-Archive/node/follow-intent-47047f18dbc645999828bdec2a3737ee/test.log
+
+These are pure classifier tests, not mounted App/native UI verification.
+Production rebuild and browser regression on this successor remain pending.
+Prior layout-specific native pass applies to 391e75c, not this new source.
+Pointer capture still conservatively interrupts ordinary unmarked UI actions;
+full semantic pointer-command classification remains incomplete. No full AUT25
+or v4 acceptance is claimed.
