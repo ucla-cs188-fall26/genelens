@@ -222,6 +222,10 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
 
   useLayoutEffect(() => {
     if (composition.current||!input.current || !caret.current) return;
+    // A scene handoff commits inside an earlier layout effect. Its new text
+    // and window have not rendered yet; applying the caret to the old window
+    // lets the browser clamp it, losing the insertion point for the next key.
+    if (sequence !== shadow.current) return;
     const { start, end } = caret.current;
     const clipped=clippedEditorTarget({start,end},windowStart,visible.length);
     logicalTarget.current=clipped?{...clipped,...targetContext()}:null;

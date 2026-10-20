@@ -673,6 +673,8 @@ export default function App() {
     pending={authPhase==='pending'} sessionUnknown={authPhase==='unknown'} sessionMessage={authPhase==='pending'?'Verifying browser session. Other account changes are paused.':authPhase==='unknown'?`Browser session unknown. Editing is paused. ${authSessionError}`:authSessionError}
     onRetrySession={retrySessionCheck} onClose={()=>setModal(null)} onSignOut={signOut} onModeChange={changeAuthMode} onSubmit={signIn}
     onNameChange={e=>changeAuthField('name',e.target.value)} onEmailChange={e=>changeAuthField('email',e.target.value)} onPasswordChange={e=>changeAuthField('password',e.target.value)}/>;
+  const [sceneTyping,setSceneTyping]=useState(null),[sceneTypingController]=useState(()=>createSceneTypingHandoff(setSceneTyping));
+  useLayoutEffect(()=>{sceneTypingController.reconcile();});
   if (!work)
     return endPhaseRender(phaseRender,(
       <div className="boot">
@@ -711,8 +713,6 @@ export default function App() {
   const automaticResultCommands=createAutomaticResultCommands({work,user,historyIndex,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',readAutomaticContext:()=>automaticPublicationContext.current,displayState:state,workingStrand:dockEditorStrand,setSelected,setPropertiesOpen,frameWorkingDNA,updateView,navigate,fail});
   const evidenceRecordCommands=createEvidenceRecordCommands({work,user,historyIndex,documentState:inspectionDocument,displayState:state,sourceTracks:trackData.tracks||[],workingStrand:dockEditorStrand,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readSceneCardContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',selectFeature,sceneSelectFeature,setSelected,setPropertiesOpen,setRange,setReplayView,frameWorkingDNA,updateView,navigate,fail});
   const frameSelection=createSelectionFocusCommand({selected,range,work,user,displayState:state,workingStrand:dockEditorStrand,workingTargets,readSceneCardContext,evidenceRecordCommands,automaticResultCommands,focusSceneRecord,frameWorkingDNA,fail});
-  const [sceneTyping,setSceneTyping]=useState(null),[sceneTypingController]=useState(()=>createSceneTypingHandoff(setSceneTyping));
-  useLayoutEffect(()=>{sceneTypingController.reconcile();});
   function typeFromScene(event){
     if(!sceneOwnsTypingEvent(event)||modal||historyIndex!==null||readOnlyProject||busy||draftPending||bulkEditPreview||state.browsingReference||state.selection?.kind==='interval-set'||navigationPreviewRef.current||!['orbit','select'].includes(interactionMode))return;
     const context=readSceneCardContext(),current=workRef.current,actor=statusIdentity.current?.userId;

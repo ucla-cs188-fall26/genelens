@@ -40,6 +40,19 @@ test('mounted handoff replaces the full declared interval and routes clipped lon
  await mounted(async f=>{await f.render({sceneTypingRequest:f.offer('N')});await f.drain();assert.equal(f.calls.length,1);assert.deepEqual([f.calls[0].payload.start,f.calls[0].payload.end,f.calls[0].payload.sequence],[4,8,'N']);},{range:{start:4,end:8}});
  await mounted(async f=>{await f.render({sceneTypingRequest:f.offer('C')});assert.equal(f.request.status,'preview');assert.equal(f.calls.length,0);assert.deepEqual(f.current.bulk.canonicalRange,{start:10,end:410});assert.equal(f.current.bulk.payload.sequence,'C');assert.equal(f.current.sequence,f.state.sequence);},{length:500,range:{start:10,end:410}});
 });
+
+test('handoff waits for its new text window before positioning the next native character',()=>mounted(async f=>{
+ await f.render({viewport:{center:350}});
+ assert.ok(f.current.windowStart>8,'the camera-followed window must initially exclude the target');
+ await f.render({sceneTypingRequest:f.offer('N')});
+ await f.drain();
+ assert.equal(f.current.windowStart,0);
+ assert.equal(f.node.selectionStart,5);
+ assert.equal(f.node.selectionEnd,5);
+ await f.render({sceneTypingRequest:null});
+ await f.type('C');await f.drain();
+ assert.deepEqual(f.calls.map(({payload})=>[payload.start,payload.end,payload.sequence]),[[4,8,'N'],[5,5,'C']]);
+},{length:500,range:{start:4,end:8}}));
 test('hidden editors cannot claim or focus, and the sole visible editor claims a buffered request only once',()=>mounted(async f=>{
  f.offer('C');f.offer('G');await f.render({focusEnabled:false,sceneTypingRequest:f.request,focusToken:1});assert.equal(f.calls.length,0);assert.equal(document.activeElement,null);assert.equal(f.request.status,'pending');
  await f.render({focusEnabled:true});await f.drain();assert.equal(f.calls.length,1);assert.equal(f.calls[0].payload.sequence,'CG');assert.equal(f.request.status,'queued');await f.render({sceneTypingRequest:f.request});await f.drain();assert.equal(f.calls.length,1);

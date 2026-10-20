@@ -7,6 +7,14 @@ import {createSceneTypingHandoff,sceneTypingTarget,sceneOwnsTypingEvent} from '.
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),start=app.indexOf('  function typeFromScene(event){'),end=app.indexOf('\n  const ',start+1);
 assert.ok(start>0&&end>start);
 const body=app.slice(start,end);
+test('scene typing hooks initialize before the workspace-loading early return',()=>{
+ const loadingReturn=app.indexOf('  if (!work)\n');
+ assert.ok(loadingReturn>0);
+ for(const declaration of ['const [sceneTyping,setSceneTyping]=useState(null)','useLayoutEffect(()=>{sceneTypingController.reconcile();});']){
+  const position=app.indexOf(declaration);
+  assert.ok(position>0&&position<loadingReturn,`${declaration} must run on boot and loaded renders`);
+ }
+});
 function fixture(){
  const event={id:'load',type:'load',payload:{genome:'custom',chrom:'A',start:100,sequence:'ACGT'.repeat(60),source:'SIMULATED'}},initial=initialState(),state=applyAction(initial,event),work={id:'w',owner:'u',roles:{},initial,state,revision:1,events:[event]},calls=[];
  let published=null,live=true;const controller=createSceneTypingHandoff(value=>{published=value;}),viewport={contains:node=>node.tagName==='CANVAS'};

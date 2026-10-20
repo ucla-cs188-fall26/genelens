@@ -1,0 +1,43 @@
+Scene typing production-browser repair, 2026-10-20
+
+Scope: AUT09 first-character handoff, not full v4 acceptance.
+
+The initial targeted 51a028a production check failed both layouts before
+interaction. Archived pageError: React #310 (changed hook order). The typing
+controller's useState/useLayoutEffect declarations were below App's !work
+early return. Both hooks now initialize on boot and loaded renders.
+Original capture retained:
+D:/BioLens-Verification-Archive/captures/scene-typing-51a028a-targeted-68bdd8a79eee4e7fb63b6b6cf8bd2bf1
+
+The next production check reached typing and failed both layouts: first N
+correctly replaced [4,8), but immediate C was inserted in the old camera-followed
+editor window. The handoff commits in a layout effect; the later caret layout
+effect consumed its insertion point against the previous render's window.
+Caret placement now waits until rendered sequence equals the optimistic shadow.
+This uses the existing native editor and commit path; no parallel DNA writer.
+Intermediate failed capture retained:
+D:/BioLens-Verification-Archive/captures/typing-hook-order-60d5540cacb64c77a0db22fc68322210
+
+Corrected production browser check: 2 PASS, 0 FAIL, retries=0, 5.4 seconds.
+Studio and Immersive both verify the actual focused viewport receives native
+keyboard NC, first-character replacement and next-character insertion are
+exactly [4,8,N] then [5,5,C], same transaction, correct saved DNA, no annotation,
+no inspector opening, no camera/LOD changes and no page errors.
+Capture/report/traces:
+D:/BioLens-Verification-Archive/captures/typing-caret-1d44a6d68dfc4c27a84446b165c04305
+Production build PASS, 9.34 seconds:
+D:/BioLens-Verification-Archive/build/typing-caret-ab2725d6eb394e65bab1a42e23a32994/build.log
+Assets: index-CVE9YExr.js, GenomeScene-DdiCx8Jl.js.
+Port 3114 had no remaining listener on completion; environment restored.
+All captures used isolated D: temporary/data directories, production server,
+single worker, SwiftShader, diagnostics off, original ACK and retained traces.
+
+Added regression checks cover boot hook placement and a mounted editor whose
+camera-followed window initially excludes the selected target. Browser evidence
+above is stronger than the mounted fixture for actual browser caret behavior.
+Full standard suite: 2,310 PASS, 0 FAIL, 2,302 top-level tests, no skip/cancel/todo,
+29,520.6707 ms. Includes both new regression checks.
+D:/BioLens-Verification-Archive/node/typing-caret-full-dc7facc554d343f09351a735e701dea1/test.log
+
+No claim of full native census, physical keyboard/IME, AC42 performance,
+ancestry scientific calibration or real AF3 provider acceptance is made here.
