@@ -1,0 +1,25 @@
+Corrected busy-control focused21 successor, 2026-10-20
+
+Runtime 1cdb74f907eb389c100fff9b3717e5253b514500, clean committedbuildPASS10.65s.
+Production source unchanged from tested f2e69ae; TESTONLY stablebuttonlocator
+adds exactidle/busy-name assertions without dropping disabled/ACK/ownership/
+once-only/durable assertions, deadlines or cases. Both reviewers read diff.
+
+Original PREP13914 CLOSED0: actual695cases/173files, selected21, source2688/
+compiled17pins. Receipt exit0/remainingOwned[]/remainingPortListeners0/
+reportingFailureCount0; environment restored. No browser/server launched.
+D:/BioLens-Verification-Archive/audits/1cdb74f-focused21-prepare-c2de6dbf41874e9c85b0babee331b5d0/prepare.log
+Capture computation-intent21-1cdb74f-v1
+PlanSHA48b4bf80d4c7d8bcf8c31195c34a7280019e365b4364ee09cd87f88a15cf17a2
+
+Independent preflight42050 CLOSED0 integrityPASS/source2688dist17/
+identityAndDiscoveryPASS/accountedread51117334bytes. No runtime acceptance.
+D:/BioLens-Verification-Archive/audits/1cdb74f-focused21-preflight-b67e034e060a47ab842cfe163d21b73c/audit.log
+
+Original GO31623 started with exactreviewedplanSHA, currently pending.
+D:/BioLens-Verification-Archive/audits/1cdb74f-focused21-go-8fdff5d9e36a4a3d97464a73bd6b6a67/go.log
+Same computation-intent21-v1 settings: originalACK/SwiftShader/traceON/retries0/
+all8diagnosticsOFF/1440x1000/originaldeadlines. No native latency acceptance.
+Original1f0cd5e and f2e69ae17PASS4FAIL results remain retained, not relabeled.
+Final independent attempt/traceCRC/functional/recordedcleanup audit required.
+Production candidate not integrated normalcheckout pending nativebrowserchecks.
