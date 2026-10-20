@@ -337,19 +337,25 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       // Broad Ctrl picks belong to the actual chromosome/evidence renderer.
       // Highlight is enabled at every LOD, but sequence-plane mathematics is not.
       if(event.ctrlKey&&data.sceneLevel!=='sequence')return;
-      if (!data.enabled || event.button !== 0) return;
-      const origin=gestureOrigin();if(!origin)return;
+      if (event.button !== 0 || event.target !== canvas) return;
       if (gesture.current) { release(undefined,true); return; }
-      if (event.target !== canvas) return;
-      setReferenceRange(null);
       if(event.ctrlKey){
+        // Exact framing is navigation, including readonly/history inspection.
+        // The production sequence layer disables authoring in those contexts.
+        if(!data.enabled&&!data.readOnly)return;
         const point=ray(event).intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),new THREE.Vector3());
         if(point&&Math.abs(point.x)<=11&&Math.abs(point.y)<=2.1){
+          setReferenceRange(null);
           data.onRequestExact?.(coordinateAtLocalX(point.x*direction(),data.view));
           suppressClick.current=performance.now()+300;
-          event.preventDefault();event.stopImmediatePropagation();return;
+          event.preventDefault();event.stopImmediatePropagation();
         }
+        // A missed navigation pick must never become an authoring gesture.
+        return;
       }
+      if(!data.enabled)return;
+      const origin=gestureOrigin();if(!origin)return;
+      setReferenceRange(null);
       // Visible evidence owns its hit before the broad mathematical sequence
       // plane. Real base geometry still wins when it is the nearer target.
       if(["orbit","inspect",undefined].includes(data.interactionMode)){

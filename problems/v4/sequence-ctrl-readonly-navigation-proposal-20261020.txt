@@ -1,0 +1,50 @@
+SOURCE-ONLY PROPOSAL; NOT APPLIED OR EXECUTED
+
+Finding
+SceneInteraction.down calls gestureOrigin before its sequence Ctrl exact-zoom
+branch. gestureOrigin appropriately requires a live editable owner for mutable
+gestures, but this also excludes readonly/history navigation. Independently,
+GenomeScene passes enabled=false for readonly sequence except Highlight mode.
+Thus moving the origin check alone does not repair the production path. This
+limitation predates the successor's origin gate; it is not a new regression.
+
+Minimal Ctrl-only source change after root authorizes successor application
+1. Retain touchDown, beginHighlight, non-Ctrl Highlight, and broad Ctrl fallthrough.
+2. Validate primary button and event.target===canvas before sequence Ctrl picking.
+3. If a gesture is already captured, retain its existing cancel-and-return behavior.
+4. Handle Ctrl before requiring an editable gesture origin. Permit the branch when
+   data.enabled OR data.readOnly; broad Ctrl already returned, so this exception
+   is sequence-only. Never admit a generally disabled, non-readonly interaction.
+5. Reuse the existing plane/hit bounds and exact callback/300ms click suppression.
+6. Return unconditionally after the Ctrl branch, including an off-plane miss.
+   A Ctrl miss must never fall through to selection, pin, drawing or annotation.
+7. After Ctrl handling, retain !data.enabled and gestureOrigin null guards for
+   every mutable path. Keep preview/keyboard/release/source-ABA guards unchanged.
+8. Keep setReferenceRange(null) only on the admitted navigation hit or mutable
+   path, so an off-plane Ctrl does not alter a reference selection preview.
+
+Mounted regression plan (actual SceneInteraction/native listeners, no outcome stub)
+Extend mountedHighlight fixture with optional interactionMode and enabled props,
+defaulting to existing highlight/true so all prior tests remain unchanged.
+Use existing actionFactory onRequestExact recording, f.transition({canEdit:false})
+for readonly and f.transition({isLive:false}) for history. Test inspect and highlight
+tools, enabled=false (production inspect) and enabled=true (production highlight).
+For a central primary Ctrl pointerdown require one exact callback at 110, consumed
+event, zero pointer capture, and zero annotation requests; pointerup must add none.
+Repeat off-plane Ctrl with x beyond sequence plane; require zero exact callbacks,
+zero capture, zero requests, and no selection/pin/drawing callback. Include editable
+off-plane Ctrl in the same negative matrix to catch accidental mutable fallback.
+Keep existing broad renderer-delivery and editable exact110 positive tests intact.
+Also assert ordinary non-Ctrl readonly primary clicks still create no mutations.
+
+Separate readonly selection scope
+Do not grant ordinary selection/pin/draw permissions in this patch. Current App
+selectRange includes authoring/annotation side effects, so reusing it for readonly
+inspection would require a separately designed nonmutating inspection contract.
+Wheel, OrbitControls and manager inspection remain distinct existing controls.
+
+Other review outcome
+No new concrete stale-ownership hole found in canonical manager commands or the
+successor's held mutable gesture retirement. Actual native six-case execution and
+full original v4 acceptance remain required. No source edits/tests/runtime/network
+or commits were performed by this review.

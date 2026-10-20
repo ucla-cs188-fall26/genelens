@@ -1,10 +1,30 @@
-V4 current acceptance matrix — 2026-10-19
+V4 current acceptance matrix — 2026-10-20
 Authority: specs/v4/biolens-automation-and-layout-spec-v4.txt, sections 4–12.
 This is a requirement/evidence map, NOT a declaration of complete acceptance.
 Original chronological content is preserved in acceptance-matrix-history-20261009.txt.
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Frozen995dce0 editor-manager6 original79284 terminal0:6PASS/6,37916.28ms,
+zero skip/unexpected/flaky; browserexit0/cleanup0listeners/environmentrestored.
+Archived independent official auditexit0: all2437source17distpins/exactcase
+identities+singleattempts/all6traceCRCs PASS, functional+launchertrue and
+cleanupRecordedtrue. This closes those six editor/manager scenarios on995dce0,
+not full672regression or later source successors. Historical failures retained.
+Runtime995dce0 committed/pushed: canonical annotation management while browsing
+another source and immutable nonhighlight gesture ownership implemented. Actual
+standard npm test2230PASS0FAIL/0skip/cancel/todo,28750.0636ms; focused42PASS.
+Postcommit build2498modules9.18s PASS. Actual discovery672cases165files;
+focused editor/manager6cases2files. Frozen editor-manager6-995dce0-v1 preparation
+terminal0,2437source17dist pins, cleanup0listeners/environmentrestored;
+independent preflight PASS. Separate pinnedGO79284 currently revalidating;
+no LAUNCH or browser acceptance observed at this entry. See annotation-manager-
+root-verification-20261020.txt for exact planSHA and retained fullNode logs.
+Historical76c6c58 browser2PASS2FAIL retained: both browse cases passed preserved
+window/value checks but failed exact save-status fixture including adjacent
+Pause syncing button. Current fixture correction is NOT a native pass.
+Complete672browser, actualmetadata/scientific ancestry, realAF3provider,
+physical performance/device/accessibility and participant gates remain OPEN.
 Camera-follow intent successor npm67482 terminal0:2207PASS0FAIL38497.9812ms,
 focused11PASS. Three new mounted camera tests; same4native strengthened with
 exact coordinate-window oracle. Current browser/build UNRUN; original69ef2/2

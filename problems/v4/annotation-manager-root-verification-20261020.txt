@@ -27,3 +27,33 @@ Discovery is not browser execution.
 Actual production build exited 0: 2,498 modules transformed, 24.41 seconds.
 Current dirty-tree output: index-cwNsRyg1.js, GenomeScene-XfZ2YHvg.js,
 import-worker-CVr_ISi_.js. This is not a clean-commit frozen native snapshot.
+
+Successor checkpoint: committed and pushed runtime
+995dce0f1339be763bab0fd6cfddfc2da524c21e. Post-commit production build exited 0,
+2,498 modules, 9.18 seconds; index-BAogGlbX.js, GenomeScene-Rsu4-AEH.js,
+import-worker-CVr_ISi_.js.
+
+Frozen capture editor-manager6-995dce0-v1 preparation exited 0, no browser
+launched, cleanup zero port listeners, environment restored. Census 672/165,
+selected 6/2, committed paths 2,437, compiled paths 17. Plan SHA256:
+ceafc0af6541d21fc538abe7ceeedcb9bd7e89ba85293872f0b0ad7c399557ce
+Independent read-only preflight used the exact archived auditor validation
+body before report loading: PASS, 2,437 source / 17 dist pins, 49,025,305
+accounted bytes. Initial Python -c invocation failed shell quoting with syntax
+error before execution; stdin invocation succeeded. No capture edits.
+
+Separate hash-pinned Prepared GO started in session 79284. As of this checkpoint
+it is still revalidating; LAUNCH and browser outcome have not been observed.
+Never start a duplicate attempt merely because this operation has no output.
+
+Same79284 subsequently LAUNCH observed, original browser36368 observed live,
+then terminal0: six passed,37916.28ms, zero skip/unexpected/flaky. Browser
+terminalexit0, cleanup0listeners, environment restored. Exact archived official
+auditor exited0: integrity/source+assetpins/identities+singleattempts/all6trace
+CRCs PASS, functionalPassedtrue, cleanupRecordedtrue, launcherPassedtrue.
+Report SHA256:
+577b88f36470588167d1cf52b723be6064ff290e8712e0958c0507f848cfa946
+Original capture and all historical failures retained unchanged.
+Full672browser acceptance and remaining scientific/physical/human/provider
+gates remain open. Source-only readonly sequence Ctrl navigation successor
+may now be applied independently; no acceptance transfers to changed runtime.

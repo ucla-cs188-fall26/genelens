@@ -1,0 +1,15 @@
+Readonly/history sequence Ctrl navigation — root verification, 2026-10-20
+
+Source reviewed: exact framing is handled before authoring admission, accepting
+readonly sequence Ctrl but not generally disabled editable input. Off-plane Ctrl
+returns without selection/pin/draw/highlight fallback. Non-Ctrl mutation retains
+enabled/live/editable source-origin checks. No ordinary readonly authoring granted.
+App exact callback retains existing updateView/lens behavior, not annotation writes.
+
+Actual focused Node13PASS0FAIL,403.7196ms, zero skip/cancel/todo, exit0.
+Actual full standard npm2233PASS0FAIL,2225top-level,28960.1094ms, exit0,
+zero skip/cancel/todo; fresh D TEMP/TMP restored. Retained logs:
+D:/BioLens-Verification-Archive/node/ctrl-readonly-full-12082f4d24334823acef074ebdd70ff2/
+
+Prior frozen995dce0 six-browser pass belongs to predecessor source, not this
+successor. Production build and full672browser verification remain pending.

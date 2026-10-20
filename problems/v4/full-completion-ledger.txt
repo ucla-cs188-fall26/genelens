@@ -2,6 +2,16 @@ V4 full-scope completion ledger
 Specification: specs/v4/biolens-automation-and-layout-spec-v4.txt (4.0)
 Branch: feature/v4-automation-layouts
 Full completion is NOT established. This ledger supplements, not replaces, the spec.
+2026-10-20 superseding browser checkpoint: frozen995dce0 editor-manager6
+terminal6PASS/6,37916.28ms; exact archived independent auditexit0 allpins/
+identities/singleattempts/traceCRCs PASS, recordedcleanup and launcher PASS.
+Complete672browser and scientific/physical/human/provider gates remain open.
+2026-10-20 latest checkpoint: runtime995dce0 pushed. Full standard npm2230PASS,
+focused42PASS, postcommit build2498modules9.18s PASS. Actual browser discovery
+672/165, selected6/2. Frozen editor-manager6-995dce0-v1 preparation/preflight
+PASS; hash-pinnedGO79284 still revalidating, no browser result at this entry.
+See annotation-manager-root-verification-20261020.txt and current matrix.
+Older live statements below are historical and must not authorize restarts.
 2026-10-19 latest live checkpoint: original39009 partition23 pid33564 confirmed
 live; all26 original attempts and terminal integrity audit not yet complete.
 Source192576c pushed: planned refactor boundaries authored; conservative ACK
