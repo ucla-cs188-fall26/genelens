@@ -1,0 +1,23 @@
+Root synthetic verification only; actual metadata authority/GO absent.
+Source-contract closure is9fixedroles including inventory,8 after bootstrap.
+No actual corpus/directory access, no prefix/supervisor/sourceexecution proof.
+
+Root serialized Python with freshD TEMP/TMP restored finally:
+python/post-repairs66-bootstrap-inventory-focus1
+bootstrap8PASS1.382s/nativeexit0, stderrSHA256
+B7B62F10A9868785B1779C924895878FF88644FEA5AE8F59D9AA3943636E40C6.
+inventory5PASS3ERROR/8,.071s/nativeexit1, originalstderrSHA256
+3DB86FD6AC4B9375B355AA50C6908BA001B1B99C3881520432853EC411365433.
+
+Concrete Windows DirEntry.stat versus Path.lstat identity mismatch repaired by
+using Path.lstat as baseline and recheck. Original nofollow DirEntry nonreparse
+validation retained, allownidentityfields retained, no tolerances or cap changes.
+Independent reviewer found no new sourceblocker. New differing-ctime proxytest.
+python/post-repairs66-inventory-focus2:9PASS.073s/nativeexit0.
+
+These tests cover generated source closure and generated temporary directories,
+not retained metadata corpus fit, trustedprefix executingbyte/prepayment proof,
+owned supervisor, integrated publication authority or ancestry model acceptance.
+Separate additive inventory-inner integration is still source work, not part of
+these helper test outcomes. Old author UNRUN checkpoints describe author scope;
+this root receipt supplies subsequent actual focused execution provenance.

@@ -1,0 +1,88 @@
+FIXED SOURCE BOOTSTRAP SOURCE FREEZE —8 synthetic methods UNRUN
+No author execution/tests/build/network/corpus/capture reads or commits.
+Only new standard-json-v2-bootstrap.py +test-standard-json-v2-bootstrap.py.
+Existing ledger/inner/adapters/readers/writer unchanged. No CLI/actual entry GO.
+
+ROOT DECISIONS IMPLEMENTED
+Entire source closure is externally prepaid UPFRONT, before bootstrap/accounting
+execution, resolving the existing class-availability circular ordering. Trusted
+outer prefix must later execute EXACT retained pinned bootstrap bytes, e.g a
+reviewed base64/-c prefix. No arbitrary pathname/PYC loader is provided here.
+Prepayment input is a validated accounting assertion, NOT proof execution or
+prepayment occurred. Actual prefix/interpreter/owned supervisor remains OPEN.
+
+Root expanded closure8->9 to include new independently authored inventory seam.
+Fixed names only, all siblings of the prefix-controlled bootstrap __file__:
+bootstrap, accounting, resource, reader, output, inventory, projector, join, inner.
+Exact immutable basename/cache map, no source-selected role/path. Eight remaining
+files have one read grant and one execution grant each. Bootstrap itself comes
+from supplied immutable bytes and is never reread/reexecuted. Unknown fixed-name
+cache entries are rejected before source I/O; no fallback loader or retry.
+
+EXACT PROSPECTIVE ALLOCATION FORMULA (all requested allowances, no refunds)
+Each source of reviewed N bytes (1..65536): N+1 bounded read request, N retained
+copy, N logical UTF8 text allowance, N logical compile allowance,64 hashhex.
+The latter decode+compile+hash are also secondary subset charges.
+Bootstrap additionally prepays TWO base64 ASCII buffers B=4*ceil(N/3), N decoded
+base64 output, and TWO more64hashhex allowances: root raw-source pin, childprefix
+decoded pin and this bootstrap selfcheck total3hash outputs. Extra base64/hash
+allowances are secondary too. Unused slots remain charged; no discounts.
+Thus remaining-role total4N+65, secondary2N+64;
+self total5N+1+192+2B, secondary3N+192+2B.
+Exact perrole/class keys/integer types (no bool), aggregate128MiB/secondary36MiB
+lower-only limits validated BEFORE I/O; any mismatched receipt/cap/role rejects.
+Future prefix must be reviewed against this actual formula; extra allocations
+cannot be assumed covered. Interpreter/parser/code objects/Unicode backing/OS
+scratch/RSS are excluded, not claimed within these logical requested buffers.
+
+ORDER/LIFETIME
+Canonical module permits only one pool construction/attempt, even failed. Pool
+role grants are consumption flags, NOT another usable reservation ledger.
+Private primitive pin/cost snapshots resist later caller-record mutation.
+Read verified accounting source under prepaid allowance, compile/exec only exact
+retained verified object, instantiate its ACTUAL BootstrapPreledger class then
+seed full prepaid aggregate once. No duplicated ledger class. Read/execute fixed
+remaining sources (including inventory), check all loaded module/cache origins,
+then actual BootstrapPreledger.handoff ONCE creates canonical ResourceCodec.
+Exact counters/types/lowerceilings checked, preledger retired permanently.
+Failure consumes pool, poisons existing startup ledger/canonical codec if any,
+retains seeded full costs, no new attempt/budget/refund/partial fallback.
+
+SOURCE I/O
+Root-to-leaf ordinary/nonreparse ancestor and exactlen regular file observations;
+one os.read(N+1), explicit precharged retained bytes copy, exact SHA. Separate
+own-path/own-FD ctime identities, common cross-method dev/ino/size/mtime/birthtime
+avoid Windows ctime conflation. Recheck own/ancestor observations, closeattempt
+in finally preserving causal error with cleanup uncertainty note. No read retry.
+Compile accepts only identity-equal verified retained source; UTF8 check and
+logical compile allowances precharged; no importlib sourcefileloader/PYC path.
+All loaded modules installed under fixed cache names with fixed sibling __file__
+before execution; canonical resource/accounting are available for real handoff.
+
+RESULT
+Same codec,6dep inner bundle, inventory module separately, inner module, all9
+retainedsourcebytes/pins, exact7-source inner subset (excludes bootstrap+inventory)
+sharing original bytes, and prepaid counters. No new payload/retry ledger.
+externalExecutionAndPrepaymentProved:false and actualEntryGO:false explicit.
+Caller cannot treat a supplied receipt or source hash as executing-byte proof.
+
+TESTS8 UNRUN
+Generated temp source closure, actual source compile/exec/canonical handoff,
+exact costs and role order/no self read, retired preledger/pool refusal;
+wrong caps/formula/bool/roles/path before IO; selfpin/unknowncache denial;
+reparse beforeopen; substituted/growing/short source plus FDclose/no reuse;
+verified source execution failure retains full seeded costs/no handoff;
+caller receipt/pin mutation cannot alter seeded aggregate; latecache replacement
+beforehandoff poisons preledger. Synthetic trusted prefix is explicitly NOT
+reviewed external prefix/interpreter identity or actual prepayment proof.
+No corpus/inspection inputs, network, subprocess or actual inner call in tests.
+
+OPEN: root source review +synthetic execution; exact external prefix/source/
+interpreter pins;9-file physical closure inventory; newly authored graph
+inventory seam integration; prepublication inventory checks; owned30s supervisor/
+bounded diagnostics/cleanup; new exact authority and separate metadata-only GO.
+Pure inner continues declaring bootstrap/inventory gates false; no full-entry
+or scientific acceptance, no donor/eligibility/cohort/model/seal claims.
+
+Root-only proposed check, UNRUN:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-standard-json-v2-bootstrap.py

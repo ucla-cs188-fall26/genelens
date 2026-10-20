@@ -1,0 +1,45 @@
+Graph-directory inventory source seam:9 synthetic methods; successor UNRUN
+
+New standard-json-v2-graph-inventory.py and synthetic test only; inner unchanged.
+No actual payload/directory reads, execution, network or authority granted.
+Explicit ROOT_REVIEWED_METADATA authority accepts only fixed approved absolute
+graph directory; SIMULATED permits bounded absolute tempdirs. Exact three names:
+completed.json/evidence-graph.json.gz/failure-or-incomplete.json. Missing, failed,
+unknown, fourth entry, nonregular/reparse file or ancestor fails closed.
+
+Same preinstalled canonical128/36 codec; no loader/new ledger. Precharge bounded
+lexical path allowance before Path creation; separator bound caps ancestor count.
+Charge4*(directory character length+1)*(128+3) for up to128 full-length ancestor
+paths plus target/working copies, PLUS128*2048 identity snapshot allowance BEFORE
+Path/ancestor construction. Unused allowance remains charged (lower36MiB ceiling).
+Before each of at most4 scandir next calls charge4096+1024 scalar name/path buffers
+at4 bytes per character plus2048 identity allowance. Excess fourth item is rejected,
+not ignored. All charges cumulative and secondary; fixed name-set hash buffer1024
+and64 hex bytes charged before hash. OS stat/scandir internals and Python object
+heap are NOT RSS-bounded by this logical policy. No input file content read.
+
+Own-method lstat ancestor/directory identities and entry nofollow-stat identities
+are compared after enumeration; files re-lstat to detect observation changes.
+Private weakly retained snapshot identity bound to original codec required for
+post-input recheck; complete new scan charged again, comparing original identities.
+Names hash represents filenames only, never file content pins. Reader retains
+all content-pin/path/fd obligations. Observational checks not hostile-FS sandbox,
+atomic directory snapshot or physical cancellation certificate.
+
+Integration proposal: future bootstrap pins this new source and supplies one exact
+authority; inspect before reading graph markers/data, retain capability, recheck
+after all input work and immediately before publication. Existing inner must gain
+separately reviewed capability injection/recheck before its inventoryGate flag may
+become true; current INNER_ONLY behavior remains unchanged. No actual entry GO.
+Long4001-character lexical-path fault test proves this dynamic reservation fails
+before Path construction or filesystem enumeration, without creating long paths.
+Root should serialize synthetic test; all9 methods UNRUN by author.
+
+Root original actual synthetic run5PASS3ERROR retained at python/post-repairs66-
+bootstrap-inventory-focus1. Windows DirEntry.stat and Path.lstat identities differ;
+positive scans failed before any actual corpus work. Repair keeps ordinary and
+nonreparse DirEntry checks but records authoritative baseline via Path.lstat, then
+compares every existing field to later Path.lstat (same method). No identity field
+dropped, no timestamp tolerance, no budget or filename relaxation. Added generated
+DirEntry ctime discrepancy regression while true Path baseline stays unchanged.
+Original mutation/reparse/budget/authority assertions preserved. Successor UNRUN.
