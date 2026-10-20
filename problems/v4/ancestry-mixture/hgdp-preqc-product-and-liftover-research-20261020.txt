@@ -2,6 +2,22 @@ HGDP+1kGP pre-QC product and allele-aware liftover: concrete primary details
 2026-10-20. Primary-web source inspection only; no dataset/header/genotype
 fetches, local downloads, tests, runtime, terms acceptance or authority change.
 
+SUPERSEDING RETAINED LOCAL EVIDENCE, located and independently checked later:
+The web-only public-VCF uncertainty below is NOT the current acquisition state.
+object-metadata-actual-result-20261019.txt already records complete public
+24VCF/24TBI object metadata; root rehashed original responses and manifest now.
+chr22-stored-range-v2-actual-result-20261019.txt records actual pinned206 bodies.
+local-header-index-actual-result-20261019.txt records completed bounded local
+inspection:187500byte/1217line header,4151unique source IDs, actual GT/GQ/DP/AD/
+MIN_DP/PGT/PID/PL/SB declarations, gnomAD_GRCh38 contigs. Root rehashed retained
+inspection.json a3acd6322404a97784dc5f2c4e457ac719e94e9b9e0d40ead035075025dfed26
+and checked all62predeclared candidate IDs literally occur in its source IDs.
+No new genotype/header/index payload was read for this metadata reinspection.
+Do not reacquire these resources or substitute Hail merely because web rendering
+was unavailable. Existing inspector and reciprocal harmonization/cost helpers
+are implemented; actual mapping/reference evidence and its permission remain
+the next unresolved prerequisites, not discovery of a public VCF/header.
+
 NEW: exact public MatrixTable product declared by publisher code
 ---------------------------------------------------------------
 https://raw.githubusercontent.com/broadinstitute/gnomad_qc/main/gnomad_qc/v3/resources/constants.py
