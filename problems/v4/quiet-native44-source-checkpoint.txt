@@ -1,0 +1,26 @@
+SOURCE ONLY / UNRUN — prospective exact44d2 quiet native40
+
+New run-quiet-native44-frozen.py and test-quiet-native44-frozen.py only, plus
+this checkpoint. Existing phase launcher/policy/authority files unchanged.
+Reuses private imported phase snapshot/git/dist/path/dependency helpers and
+the unchanged Windows Job supervisor, not phase capture mode/authority.
+Exact CLI root-plan SHA authorizes preparation; separate prepared-receipt SHA
+required for GO. No default authority, scientific imports or automatic schema100.
+
+Exact44d2 worktree/build receipt,17file inventory and complete691/172 manifest
+are required, original guest:false fixture blob, original helper/config guards,
+full runtime/public/budget-gate source pins, complete dist bytes/hash closure,
+physical dependencies and owned junction, fresh exclusive capture once only.
+All8 diagnostics off, compactACK/forward/nativeGPU/1440x1000dpr1, traceoff,
+retries0, original40 order/first key/calibrations and unchanged budget gate.
+Every owned discovery/browser/gate command gets a cleanup/exit/TEMP-TMP receipt.
+Child-only environment never changes caller process environment. Exact owned
+cleanup0 and port0 required; failure receipts retained and no retry permitted.
+Functional browser success does not hide strict gate exit1. Actual runtime GPU,
+assets and all40 uncensored trusted observations are checked before original
+check-event-timing-budget.mjs; instrumented data cannot pass. Physical display
+or minimum-hardware certification is not inferred from a quiet discrete PASS.
+
+Root must independently review, run pure tests, generate/pin fresh metadata and
+approve exact prepared receipt before one launch. No test/build/discovery/GPU/
+browser/workload or new metadata publication was executed by author.
