@@ -1,0 +1,40 @@
+Actual exact IGSR metadata observation — 2026-10-20
+
+Explicit two GETs, no redirects/retries, completed HTTP200 with complete bounded
+UTF8 JSON. Headers identify application/json, exact Content-Length, x-igsr-api
+Python FastAPI and x-igsr-api-version2025. Those headers are observed provenance,
+not independent proof of deployed server source or a scientific model version.
+Capture:
+D:/BioLens-Verification-Archive/metadata/igsr-exact-20261020-02159d813b4844ac8afa130c95b2315a
+Retains exact .raw bytes, per-sample .json observations and summary.json.
+Root independently rehashed both retained raw files and inspected complete JSON.
+
+https://www.internationalgenome.org/api/beta/sample/HGDP00855
+822bytes SHA2562c9193e589dc9ecb27f21294e6bcda6b3c0fe3119eca29efd5a539d1e3ca5a50
+_source.name HGDP00855; biosampleId SAMEA3302866; explicit synonyms
+SAMEA3302866,simons_data_sample_189,S_Mayan-1. Populations include MayanSGDP and
+MayaHGDP. Simons Genome Diversity Project collection; source=[]/relatedSample=[].
+
+https://www.internationalgenome.org/api/beta/sample/HGDP01012
+683bytes SHA256f68bdeb9a8108c371cc1e340d5deb46d1ba761d3bf577f4e7712d7e4fa891449
+_source.name HGDP01012; biosampleId SAMEA3302790; explicit synonyms
+SAMEA3302790,simons_data_sample_190,S_Karitiana-1. Population KaritianaSGDP;
+Simons Genome Diversity Project collection; source=[]/relatedSample=[].
+
+These exact primary records resolve previously unpinned literal alias leads.
+They do not establish donor independence, absence of relatives, genotype identity,
+individual consent or reuse authorization. A collection dataReusePolicy link
+is present but was NOT followed or adjudicated by this two-request capture.
+Treat HGDP/SGDP aliases as possible same-donor reuse, not additional independent
+samples. No existing rejected cohort was rewritten or quotas/partitions changed.
+TRAIN_PANEL_PLAN_SHA256 remains None; fitApproved/scientificAcceptance/rights/
+eligibility remain false. No dosage bytes, CAL/TEST rows or fitting were read/run.
+
+Reader+capture denial tests17PASS88.5187ms, no skips:
+D:/BioLens-Verification-Archive/node/igsr-capture-24c7044abf864a9c84a324d82e1c1dab/test.log
+Actual serial observation process terminal0:
+D:/BioLens-Verification-Archive/node/igsr-live-ac92c3a089ee4e9795f527f119a4c366/observation.log
+Fresh archived TEMP/TMP restored. New capture writer publishes exclusive files
+with file fsync into one fresh named metadata leaf; it does not assert trusted
+execution provenance or hard native I/O cancellation. Reader's20s clock remains
+a soft JavaScript abort/race, not a hard kernel deadline.
