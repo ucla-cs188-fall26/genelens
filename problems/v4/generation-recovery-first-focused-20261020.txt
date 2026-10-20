@@ -1,5 +1,21 @@
 Generation recovery successor first root verification — 2026-10-20
 
+LATEST SUCCESSOR: focused51PASS0FAIL,746.5488ms, including helper consumers and
+actual partialmetrics mounted test after harness-only module/whitespace repair:
+D:/BioLens-Verification-Archive/node/generation-recovery-focused-successor-43ec6fd4984947fa8517cbaeeee6e7a4/test.log
+First complete standard TERMINAL1:2511PASS7FAIL/2518,30201.9971ms:
+D:/BioLens-Verification-Archive/node/generation-recovery-standard-8eaabf03af1e4bc98ee04e60aab8155e/test.log
+Missing isolated dependency paths2 corrected with explicit rootnode_modules
+junction; stale extraction/import/launcher assertions4 updated to actual added
+dependencies/guarded error receipt (existing invariants retained); newbrowser
+authfixture1 adapted to existing reviewed shape without modifying validator.
+Second complete standard TERMINAL0:2519PASS0FAIL,29881.8357ms, skipped/cancelled/
+todo0; followed serially by production buildPASS9.48s:
+D:/BioLens-Verification-Archive/node/generation-recovery-standard-successor-b4a832ac52bd422aa48d71054d636772/test.log
+Same directory build.log. Fresh Dtemp/callerenvrestored. Source remains dirty
+candidate; cleancommitbuild and newbrowser17 require separate verification.
+Original failure and firstfull log retained, not relabelled or overwritten.
+
 Checkout problems/v4/generation-recovery-archive, based0a926d5, uncommitted source.
 No browser/build/full-standard acceptance yet. Agents did not execute tests.
 

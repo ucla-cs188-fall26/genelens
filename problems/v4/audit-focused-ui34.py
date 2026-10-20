@@ -88,6 +88,10 @@ PROFILES['repairs66-v1'] = (666, 163, {
     'chromosome-popup.spec.js': 15,
     'v4-saved-annotation-card-presentation.spec.js': 2,
 })
+PROFILES['generation-recovery17-v1'] = (691, 172, {
+    **PROFILES['completion15-v1'][2],
+    'v4-generation-recovery-archive.spec.js': 2,
+})
 
 
 def require(condition, message):

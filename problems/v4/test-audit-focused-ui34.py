@@ -44,12 +44,15 @@ class AuditHelpers(unittest.TestCase):
             'v4-training-history.spec.js': 2, 'v4-evidence-retrieval-controls.spec.js': 2}
         self.assertEqual(audit.PROFILES['completion15-v1'], (689, 171, expected))
         self.assertEqual(sum(expected.values()), 15)
+        self.assertEqual(audit.PROFILES['generation-recovery17-v1'], (691, 172, {
+            **expected, 'v4-generation-recovery-archive.spec.js': 2}))
+        self.assertEqual(sum(audit.PROFILES['generation-recovery17-v1'][2].values()), 17)
         self.assertEqual(audit.PROFILES['completion-performance1-v1'], (689, 171, {'v4-browser-benchmark.spec.js': 1}))
         self.assertEqual(audit.PROFILES['ui34-v1'], (550, 133, audit.CASE_COUNTS))
         self.assertEqual((audit.BYTE_CAP, audit.JSON_CAP, audit.ENTRY_CAP), (2 * 1024**3, 64 * 1024**2, 100000))
 
     def test_preflight_validates_all_prepared_pins_and_discovery_without_reading_runtime_results(self):
-        for profile in ['completion15-v1', 'completion-performance1-v1']:
+        for profile in ['completion15-v1', 'completion-performance1-v1', 'generation-recovery17-v1']:
             documents, loads, digests = self.completion_fixture(profile), [], []
             def load(reader, name):
                 loads.append(name)
