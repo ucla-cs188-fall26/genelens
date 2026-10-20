@@ -1,0 +1,24 @@
+SOURCE REVIEW ONLY — all new profile tests UNRUN while full695 run42805 live.
+
+New visible-contact34-v1 inherits entire exact-gesture23-v1 and adds whole
+helix-highlights.spec.js3/spec2-immersive.spec.js8:34cases/13files, full695/173.
+Historical ui34-v1 remains550/133, exactgesture23 remains23/11, no mutation.
+All three exact profile allowlists/reviewed-plan SHA guards and matching test
+literals updated; no timeout/retry/settings/caps/ownership changes.
+
+ROOT read complete four-file diff; independent parallel reviewer accepted
+source scope, inheritance, guard and negative test declarations. Verification
+must still execute PS/Python pure tests serially after current full run ends.
+Preparation/discovery/source pins, independent preflight, separate exact-SHA
+GO and final all-attempt/trace/cleanup audit remain required for this profile.
+
+Intended app candidate is isolated feature/v4-evidence-projection-optimizations
+HEAD7f2ebb6 (not integrated): classification loop reuse, stable final evidence
+array, genuine coarse visible-backbone picking fix, exact native contact test
+repairs and coarse two-layout proof. Whole combined candidate UNRUN. Earlier
+classification-only2568unit/build success cannot cover later changes. Existing
+baseline actual native17018ba strict latency FAIL remains unchanged.
+
+Current original full-acd7268-695-v1 run42805 is live at partition11. Partitions
+3/4 retain four functional failures; part08 separately reports five frame-budget
+conditions despite functional24PASS. Final audits/cleanup pending, no retry.

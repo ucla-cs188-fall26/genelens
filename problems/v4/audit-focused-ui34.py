@@ -100,6 +100,11 @@ PROFILES['exact-gesture23-v1'] = (695, 173, {
     **PROFILES['computation-intent21-v1'][2],
     'v4-cross-geometry-selection.spec.js': 2,
 })
+PROFILES['visible-contact34-v1'] = (695, 173, {
+    **PROFILES['exact-gesture23-v1'][2],
+    'helix-highlights.spec.js': 3,
+    'spec2-immersive.spec.js': 8,
+})
 
 
 def require(condition, message):
