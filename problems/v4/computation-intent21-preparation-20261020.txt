@@ -1,0 +1,28 @@
+Computation intent successor preparation and GO, ROOT2026-10-20.
+Candidate1f0cd5ef79bf7d0274009706937807bab016642e, isolated checkout
+problems/v4/computation-completion-intent. Source repair467000a unit2553PASS;
+four native cases added1f0cd5e (source-reviewed, not previously executed).
+Clean committedbuild40556TERMINAL0/9.59s, index-DmfomICC.js,
+GenomeScene-FygPetyW.js/import-worker-DPtXKm3G.js. Actual full dist17, not18.
+
+Original preparation1412TERMINAL0: full695/173 selected21/10wholefiles,
+2680committedsource/17compiledfilepins. Actual preparation receipt phasepreparation,
+launcherExitCode0/executionFailedfalse/reportingFailureCount0/remainingOwned0/
+remainingPortListeners0; callerTEMP-TMPrestored.
+Log D:/BioLens-Verification-Archive/audits/computation-intent21-prepare-d209033355ed4b26a9520b00d2d5e79f/prepare.log
+Capture D:/BioLens-Verification-Archive/captures/computation-intent21-1f0cd5e-v1
+PlanSHA1c66eacb8012316b121a3fa01a8084acfbb4501d0b5b9ac72ee03c4f196df0c1
+
+Independent root preflightTERMINAL0: source2680/dist17/plan/discoveryPASS,
+51,080,122accountedreadbytes; browser/attempt/CRC/functional NOT evaluated.
+Log D:/BioLens-Verification-Archive/audits/computation-intent21-preflight-72e56d0d641f47d5899cec12f77e3a23/audit.log
+Reviewed runnerSHA132a9ebfa2cd8491055997cec3ffac31d3e62aaf82c8fb260e1a552f34a1f4cd
+AuditorSHAcd71ea211fe9bcbf91abb51a9af0be45429780c78ca5fb1520201cb27a84eae8
+
+Original GO55726 LIVE, exactpreparedplanSHA, unchanged deadlines/ACK/renderer,
+all8diagnosticsOFF/traceON/retries0. Root serializes ALL actual verification.
+Log D:/BioLens-Verification-Archive/audits/computation-intent21-go-e67bdf18dacf42b1b84e6e3859e9f1d3/go.log
+Poll same handle; do not restart for observation timeout. No browser result yet.
+Future final audit uses audit-focused-ui34.py --profile computation-intent21-v1,
+same capture/runtime/planSHA, without --preflight-only. Separate performance,
+scientific, external and human acceptance remains OPEN.
