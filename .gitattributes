@@ -30,3 +30,5 @@ problems/v4/ancestry-mixture/supervisor-trivia-refactor-after-20261020.ps1.txt -
 problems/v4/ancestry-mixture/supervisor-internal-refactor-before-admission-20261020.ps1.txt -text
 # Preserve the reviewed parser's existing raw SHA on Windows checkouts.
 problems/v4/ancestry-mixture/parse-gnomad-nested-metadata.mjs -text
+# Census approval binds the executing launcher's exact raw bytes.
+problems/v4/run-full-census-frozen.ps1 -text

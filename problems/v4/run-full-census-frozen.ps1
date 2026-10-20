@@ -223,6 +223,23 @@ function Write-NewJson([string]$path,$value){
  if(Test-Path -LiteralPath $path){throw "Evidence already exists; never overwrite: $path"}
  $value|ConvertTo-Json -Depth 12|Set-Content -LiteralPath $path -Encoding UTF8
 }
+function Invoke-FullDiscovery([string[]]$CaseFiles,[string]$ManifestPath){
+ # Capture native stderr independently: benign Node warnings must not become
+ # terminating NativeCommandError records under PowerShell ErrorAction Stop.
+ # Keep the warning bytes and still require the real process exit and manifest.
+ $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$ManifestPath
+ $stdout=$ManifestPath+'.stdout.log';$stderr=$ManifestPath+'.stderr.log'
+ foreach($path in @($stdout,$stderr)){Assert-SafeAncestors $path;if(Test-Path -LiteralPath $path){throw 'Discovery log already exists; never overwrite.'}}
+ $arguments=@('node_modules/@playwright/test/cli.js','test')+@($CaseFiles)+@('--list','--reporter=json')
+ $process=Start-Process -FilePath (Get-Command node.exe -ErrorAction Stop).Source -ArgumentList $arguments -WorkingDirectory $snapshot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+ try{
+  $processHandle=$process.Handle;Remember-OwnedProcesses
+  while(!$process.WaitForExit(1000)){Remember-OwnedProcesses}
+  $process.WaitForExit();Remember-OwnedProcesses
+  if($null -eq $process.ExitCode -or $process.ExitCode -ne 0){throw 'Actual discovery process failed; inspect retained stderr/stdout.'}
+  if(!(Test-Path -LiteralPath $ManifestPath)){throw 'Actual discovery manifest missing.'}
+ }finally{$process.Dispose()}
+}
 $result=0
 $browser=$null
 $executionStarted=$false
@@ -278,8 +295,7 @@ try{
  $fullPath=Join-Path $capture 'full-discovery.json'
  if($PrepareOnly){
   if(Test-Path -LiteralPath $fullPath){throw 'Full discovery evidence exists.'}
-  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$fullPath;& npx playwright test --list --reporter=json|Out-Null
-  if($LASTEXITCODE){throw 'Full actual discovery failed.'}
+  Invoke-FullDiscovery @() $fullPath
  }
  Assert-SafeAncestors $fullPath
  $full=@(Collect-Specs (Get-Content -LiteralPath $fullPath -Raw|ConvertFrom-Json))
@@ -291,8 +307,7 @@ try{
   $caseFiles=@($partition.files|ForEach-Object {'e2e/'+$_})
   if($PrepareOnly){
    if(Test-Path -LiteralPath $manifestPath){throw 'Partition discovery evidence exists.'}
-   $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$manifestPath;& npx playwright test @caseFiles --list --reporter=json|Out-Null
-   if($LASTEXITCODE){throw 'Whole-file partition discovery failed.'}
+   Invoke-FullDiscovery $caseFiles $manifestPath
   }
   Assert-SafeAncestors $manifestPath
   $actual=@(Collect-Specs (Get-Content -LiteralPath $manifestPath -Raw|ConvertFrom-Json))
@@ -389,6 +404,9 @@ try{
  }
  if($partitionResults.Count -ne $partitionPins.Count){$result=1}
  Write-NewJson (Join-Path $capture 'partition-results.json') @{profile='full-census-v1';runtimeCommit=$RuntimeCommit;launcherExitCode=$result;allPartitionsAttempted=($partitionResults.Count -eq $partitionPins.Count);partitions=@($partitionResults.ToArray());functionalAcceptance='Separate exact-case/report/trace audit required; helper exit0 is not scientific/native acceptance.'}
+}catch{
+ $result=1
+ throw
 }finally{
  try{
   $cleanup=Clear-OwnedProcesses

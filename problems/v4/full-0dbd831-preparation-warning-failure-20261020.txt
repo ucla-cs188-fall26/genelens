@@ -1,0 +1,40 @@
+Full683 preparation failure and discovery process repair, 2026-10-20
+
+Actual discovery before preparation:683unique cases/168files,duplicateIDs0.
+D:/BioLens-Verification-Archive/audits/full-current-discovery-bdd106a74ed448a8afb2ce3f2fab2fd0/discovery.json
+
+Original capture:
+D:/BioLens-Verification-Archive/captures/full-0dbd831-683-v1
+Runtime0dbd83126598af8c37d08d5a102b44b8cd0706c0.
+Preparation session48346 TERMINAL1. No browser/server launched; no plan or
+browser GO produced. Python stdlib metadata recorded, not scientific acceptance.
+During npx.ps1 discovery, Node's ExperimentalWarning for imported JSON was
+promoted to terminating PowerShell NativeCommandError under ErrorAction Stop.
+full-discovery.json was produced but preparation did not complete. Preserve
+this capture as FAILED; never resume/overwrite or relabel it accepted.
+Cleanup recorded0remainingOwned/0portlisteners,environment restored. Historical
+cleanup record says launcherExitCode0 despite propagated exception: it is not
+proof of preparation success. Outer launcher catch now sets result1 before
+finally so subsequent exception cleanup records cannot claim exit0.
+
+Infrastructure-only repair: Invoke-FullDiscovery starts direct local Node CLI
+hidden with separate retained stdout/stderr files. Real child exit0 and actual
+manifest remain mandatory. No suppression of warnings, altered discovery flags,
+changed case identity/source/dist pins, deadline relaxation, retry, or browser
+workload change. Browser command itself remains unchanged. Exact executing
+launcher bytes now preserved with a targeted .gitattributes -text entry.
+
+Actual17purepartition checks PASS:
+D:/BioLens-Verification-Archive/audits/census-discovery-launcher-tests-c768945e2471468fa9585dcd5378c4d8/partitions.log
+Actual extracted discovery-process helper tests PASS: generated stderr warning
+with exit0 accepted and retained,exit7 rejected,missing manifest rejected,
+hidden process contract and ownership sampling hooks checked.
+D:/BioLens-Verification-Archive/audits/census-discovery-process-6fcbc0a4ef5240f98bc6e9cac61fde37/test.log
+These controlled process tests do NOT certify real discovery or full census.
+Fresh D:TEMP/TMP restored. Independent source-only review found no defect or
+weakened workload. Application source remains exactly0dbd831 and its successful
+production build; no app/dependency changes in this infrastructure repair.
+
+Next: fresh committed-source snapshot/capture,exact full discovery/partition
+preparation,independent archived preflight,root-reviewed planSHA,then original
+browser GO. All full-census/scientific/performance acceptance remains OPEN.
