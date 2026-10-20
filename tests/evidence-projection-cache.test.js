@@ -114,3 +114,88 @@ test('selection exact injection and deselection remain correct across reordered 
   const same=select([...p],null,3);assert.equal(same,back);
   assert.notEqual(select(p,null,4),same);assert.notEqual(createEvidenceSelectionReader()(p,null,3)[0],same[0]);
 });
+
+test('effective unmatched selection skips actual oracle reconstruction and evicts disappeared projections',()=>{
+ const a={track:{id:'a',sourceVersion:'one'},visible:[{id:'a',name:'Alpha',start:1,end:2}],projected:[],signal:false,maximum:1};
+ const b={track:{id:'b'},visible:[],projected:[],signal:false,maximum:0};
+ let calls=0;const read=createEvidenceSelectionReader((...args)=>{calls++;return selectViewportEvidence(...args);});
+ const first=read([a,b],null,2);assert.equal(calls,2);
+ for(let start=0;start<50;start++)assert.equal(read([a,b],{kind:'Selection',name:'Selected sequence',start,end:start+1},2),first);
+ assert.equal(calls,2,'Native ranges with no effective record match do not rebuild either selected track');
+ const picked=read([a,b],{id:'a'},2);assert.equal(calls,3);assert.equal(picked[1],first[1]);
+ assert.equal(read([a,b],{id:'a',name:'Changed irrelevant label',start:999},2),picked);assert.equal(calls,3);
+ read([b,a],{id:'a'},2);assert.equal(calls,3,'Reordering retained projections does not reconstruct matching outputs');
+ read([b],null,2);assert.equal(calls,3);const back=read([a,b],null,2);assert.equal(calls,4);assert.notEqual(back[0],first[0]);
+ read([a,b],null,3);assert.equal(calls,6,'Limit changes reconstruct both outputs');
+ read([a,b],null,3,{fullOverflow:true});assert.equal(calls,8,'Overflow mode changes reconstruct both outputs');
+ read([],null,3);read([a,b],null,3);assert.equal(calls,10,'Empty projection releases both matching indexes');
+ const separate=createEvidenceSelectionReader((...args)=>{calls++;return selectViewportEvidence(...args);});separate([a,b],null,3);assert.equal(calls,12,'No cross-reader index/output retention');
+});
+
+test('indexed effective selection remains oracle-equivalent for strict IDs, fallback keys, duplicates and fragments',()=>{
+ const sharedId={},sharedName={},sharedStart={};
+ const records=[
+  {id:'dup',name:'first',start:1,end:2},{id:'dup',name:'second',start:2,end:3},
+  {name:'fallback',start:4,end:5},{id:'other',name:'fallback',start:4,end:6},
+  {id:0,name:'zero',start:0,end:1},{id:false,name:'zero',start:-0,end:2},
+  {id:NaN,name:'nan-id',start:7,end:8},{id:'n',name:NaN,start:8,end:9},
+  {id:'s',name:'nan-start',start:NaN,end:10},{end:11},
+  {id:'fragment',name:'fragment',recordStart:12,start:99,end:100},
+  {id:sharedId,name:sharedName,start:sharedStart,end:13},
+  {id:'named',name:'fallback',start:4,end:7},
+ ];
+ const selections=[null,undefined,false,{},...records.map(record=>({...record})),
+  {id:'absent',name:'fallback',start:4},{id:'other',name:'fallback',start:4},
+  {id:'different',name:'first',start:1},{name:'first',start:1},
+  {id:0,name:'zero',start:0},{id:NaN,name:'nan-id',start:7},
+  {name:NaN,start:8},{name:'nan-start',start:NaN},
+  {id:'absent'},{id:sharedId},{name:sharedName,start:sharedStart},
+  {name:'fragment',start:12},{name:'fragment',recordStart:12,start:101},
+ ];
+ for(const projected of [records,records.slice(0,2),records.slice(2).reverse(),[]]){
+  const item={track:{id:'pathological',sourceVersion:'v1',custom:{retained:true}},visible:records,projected,signal:false,maximum:NaN};
+  const before=structuredClone(item),read=createEvidenceSelectionReader();
+  for(const fullOverflow of [false,true])for(const limit of [0,1,3,20])for(const selected of [...selections,...selections].reverse()){
+   const actual=read([item],selected,limit,{fullOverflow}),expected=selectViewportEvidence([item],selected,limit,{fullOverflow});
+   assert.deepEqual(actual,expected);
+   for(const key of ['features','overflow'])for(let i=0;i<expected[0][key].length;i++)assert.equal(actual[0][key][i],expected[0][key][i],'Exact original record identity/order, not just equal IDs');
+  }
+  assert.deepEqual(item,before,'Indexing does not alter immutable metadata, fragments or record arrays');
+ }
+});
+
+test('nontransitive ID fallback retains first exact match and separately checks projected injection',()=>{
+ const idless={name:'shared',start:4,end:5},a={id:'a',name:'shared',start:4,end:6},b={id:'b',name:'shared',start:4,end:7};
+ const cases=[
+  // selected matches both by fallback, but a and b have unequal truthy IDs:
+  // the exact visible a must be injected even though b already matches selected.
+  {visible:[a],projected:[b],selected:{name:'shared',start:4},first:a},
+  // An earlier ID-less fallback outranks the later exact truthy-ID match.
+  {visible:[idless,a],projected:[],selected:{id:'a',name:'shared',start:4},first:idless},
+  // Exact visible a need not be injected when projected ID-less matches a;
+  // the original projected record, not a, must remain the displayed identity.
+  {visible:[a],projected:[idless,b],selected:{id:'a',name:'shared',start:4},first:idless},
+ ];
+ for(const entry of cases){
+  const item={track:{id:'nontransitive'},visible:entry.visible,projected:entry.projected,signal:false,maximum:1},read=createEvidenceSelectionReader();
+  for(const fullOverflow of [false,true])for(const selected of [entry.selected,{...entry.selected},null,entry.selected]){
+   const actual=read([item],selected,1,{fullOverflow});assert.deepEqual(actual,selectViewportEvidence([item],selected,1,{fullOverflow}));
+   if(selected)assert.equal(actual[0].features[0],entry.first);
+  }
+ }
+});
+
+test('new projection/source identities invalidate indexes even for identical matching keys',()=>{
+ const record={id:'same',name:'same',start:2,end:4},base={track:{id:'a',domain:'project',sourceVersion:'one'},visible:[record],projected:[record],signal:false,maximum:0};
+ let calls=0;const read=createEvidenceSelectionReader((...args)=>{calls++;return selectViewportEvidence(...args);});
+ let projection=[base],output=read(projection,{id:'same'},1);assert.equal(calls,1);
+ for(const patch of [
+  {track:{...base.track,domain:'reference',sourceVersion:'two'}},
+  {visible:[{...record}],projected:[{...record}]},
+  {maximum:7},{signal:true},{track:{...base.track,scaleLock:[-2,5]}},
+ ]){
+  const next=[{...base,...patch}],actual=read(next,{id:'same'},1);
+  assert.deepEqual(actual,selectViewportEvidence(next,{id:'same'},1));assert.notEqual(actual,output);assert.notEqual(actual[0],output[0]);
+  assert.equal(calls,2);projection=[base];output=read(projection,{id:'same'},1);calls=1;
+ }
+});

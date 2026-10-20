@@ -4,10 +4,12 @@ param(
  [Parameter(Mandatory=$true)][string]$SceneAsset,
  [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
  [Parameter(Mandatory=$true)][string]$CaptureName,
- [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1')][string]$SelectionProfile='original16-v1',
+ [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1')][string]$SelectionProfile='original16-v1',
  [string]$ExpectedPlanSha256,
  [switch]$PrepareOnly,
- [switch]$Prepared
+ [switch]$Prepared,
+ [string]$RepositoryPath='C:\Safe Room\Code\BioLens Example',
+ [string]$PythonExecutable='C:\Safe Room\Code\BioLens Example\.venv\Scripts\python.exe'
 )
 $ErrorActionPreference='Stop'
 # Script-local only: CIM cmdlet progress tries to query a console buffer even
@@ -35,11 +37,27 @@ function Save-LauncherReportingErrors{
  }
 }
 if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
-if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs/editor/regression profiles require the reviewed exact plan SHA256.'}
+if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs/editor/regression/completion profiles require the reviewed exact plan SHA256.'}
 if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
 if($CaptureName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$' -or $CaptureName.Contains('..')){throw 'CaptureName must be a new single directory name.'}
 foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if($asset -notmatch '^[a-zA-Z0-9_-]+\.js$'){throw 'Exact compiled asset basenames are required.'}}
-$repo='C:\Safe Room\Code\BioLens Example'
+function Assert-FocusedRepositoryRoot([string]$requested,[string]$gitRoot){
+ if([string]::IsNullOrWhiteSpace($requested) -or [string]::IsNullOrWhiteSpace($gitRoot)){throw 'Repository root identity is missing.'}
+ $requestedFull=[IO.Path]::GetFullPath($requested).TrimEnd('\','/')
+ $gitFull=[IO.Path]::GetFullPath($gitRoot).TrimEnd('\','/')
+ if(![string]::Equals($requestedFull,$gitFull,[StringComparison]::OrdinalIgnoreCase)){throw 'RepositoryPath must equal its canonical git --show-toplevel root, not a nested directory.'}
+}
+$repositoryItem=Get-Item -LiteralPath $RepositoryPath -ErrorAction Stop
+if(!$repositoryItem.PSIsContainer){throw 'RepositoryPath must be an existing checkout directory.'}
+$repo=$repositoryItem.FullName
+$gitRoots=@(& git -C $repo rev-parse --show-toplevel)
+if($LASTEXITCODE -ne 0 -or $gitRoots.Count -ne 1){throw 'Cannot establish the requested checkout git root.'}
+Assert-FocusedRepositoryRoot $repo $gitRoots[0]
+# Resolve prerequisites before creating or pinning any capture artifacts. The
+# isolated checkout need not own a duplicate scientific Python environment.
+$pythonItem=Get-Item -LiteralPath $PythonExecutable -ErrorAction Stop
+if($pythonItem.PSIsContainer -or $pythonItem.Extension -ine '.exe'){throw 'PythonExecutable must resolve to an existing executable file.'}
+$validatedPython=$pythonItem.FullName
 $capture=Join-Path 'D:\BioLens-Verification-Archive\captures' $CaptureName
 $snapshot=Join-Path $capture 'snapshot'
 function Get-FocusedSelectionProfile([string]$name){
@@ -51,6 +69,18 @@ function Get-FocusedSelectionProfile([string]$name){
  'v4-annotation-rename-conflict.spec.js'=2
  }
  switch -CaseSensitive ($name){
+  'generation-recovery17-v1' {
+   $successor=Get-FocusedSelectionProfile 'completion15-v1'
+   $successor.name=$name;$successor.fullCases=691;$successor.fullFiles=172;$successor.selectedCases=17
+   $successor.caseCounts['v4-generation-recovery-archive.spec.js']=2
+   return $successor
+  }
+  'completion15-v1' {
+   return @{name=$name;fullCases=689;fullFiles=171;selectedCases=15;caseCounts=[ordered]@{'v4-annotation-tombstone-restore.spec.js'=2;'v4-generation-lost-ack.spec.js'=2;'v4-orf-candidate-disclosure.spec.js'=2;'v4-mixed-resource-recovery.spec.js'=1;'v4-resolved-annotation-undo.spec.js'=2;'v4-project-annotation-manager-browse.spec.js'=2;'v4-training-history.spec.js'=2;'v4-evidence-retrieval-controls.spec.js'=2}}
+  }
+  'completion-performance1-v1' {
+   return @{name=$name;fullCases=689;fullFiles=171;selectedCases=1;caseCounts=[ordered]@{'v4-browser-benchmark.spec.js'=1}}
+  }
   'regression18-v1' {
    return @{name=$name;fullCases=672;fullFiles=165;selectedCases=18;caseCounts=[ordered]@{'v4-construct-browse-return.spec.js'=2;'v4-continuity.spec.js'=6;'v4-cross-level-highlight.spec.js'=4;'v4-indel-domain-pan.spec.js'=2;'v4-lowercase-result-handoff.spec.js'=2;'v4-reference-ownership.spec.js'=2}}
   }
@@ -124,7 +154,7 @@ function Get-FocusedSelectionProfile([string]$name){
  }
 }
 function Assert-FocusedPlanHash([string]$profileName,[string]$expected,[string]$actual){
- if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1') -or $expected){
+ if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1') -or $expected){
   if($expected -notmatch '^[a-fA-F0-9]{64}$' -or $actual -notmatch '^[a-fA-F0-9]{64}$' -or $expected.ToLowerInvariant() -cne $actual.ToLowerInvariant()){throw 'Prepared reviewed plan SHA256 mismatch or missing pin.'}
  }
 }
@@ -259,12 +289,29 @@ function Remember-OwnedProcesses{
   }
  }
 }
+function Invoke-FocusedDiscovery([string[]]$CaseFiles,[string]$ManifestPath){
+ # Retain native stderr without promoting benign Node warnings to terminating
+ # PowerShell NativeCommandError records. Require the actual exit and manifest.
+ $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$ManifestPath
+ $stdout=$ManifestPath+'.stdout.log';$stderr=$ManifestPath+'.stderr.log'
+ foreach($path in @($stdout,$stderr)){Assert-SafeAncestors $path;if(Test-Path -LiteralPath $path){throw 'Discovery log already exists; never overwrite.'}}
+ $arguments=@('node_modules/@playwright/test/cli.js','test')+@($CaseFiles)+@('--list','--reporter=json')
+ $process=Start-Process -FilePath (Get-Command node.exe -ErrorAction Stop).Source -ArgumentList $arguments -WorkingDirectory $snapshot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+ try{
+  $processHandle=$process.Handle;Remember-OwnedProcesses
+  while(!$process.WaitForExit(1000)){Remember-OwnedProcesses}
+  $process.WaitForExit();Remember-OwnedProcesses
+  if($null -eq $process.ExitCode -or $process.ExitCode -ne 0){throw 'Actual discovery process failed; inspect retained stderr/stdout.'}
+  if(!(Test-Path -LiteralPath $ManifestPath)){throw 'Actual discovery manifest missing.'}
+ }finally{$process.Dispose()}
+}
 $result=0
+$executionFailed=$false
 $browser=$null
 Push-Location $snapshot
 try{
  foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$null,'Process')}
- $env:TEMP=Join-Path $capture 'temp';$env:TMP=$env:TEMP;$env:BIOLENS_DATA=Join-Path $capture 'data';$env:BIOLENS_PYTHON=Join-Path $repo '.venv/Scripts/python.exe';$env:BIOLENS_E2E_PRODUCTION='1';$env:BIOLENS_E2E_PORT='3114'
+ $env:TEMP=Join-Path $capture 'temp';$env:TMP=$env:TEMP;$env:BIOLENS_DATA=Join-Path $capture 'data';$env:BIOLENS_PYTHON=$validatedPython;$env:BIOLENS_E2E_PRODUCTION='1';$env:BIOLENS_E2E_PORT='3114'
  $rootDist=Dist-Inventory (Join-Path $repo 'dist');$frozenDist=Dist-Inventory (Join-Path $snapshot 'dist')
  $frozenDistObject=$frozenDist|ConvertTo-Json -Depth 5|ConvertFrom-Json
  Assert-Inventory $rootDist $frozenDistObject
@@ -309,10 +356,8 @@ try{
  $fullPath=Join-Path $capture 'full-discovery.json';$selectedPath=Join-Path $capture 'selected-discovery.json'
  if($PrepareOnly){
   foreach($path in @($fullPath,$selectedPath)){if(Test-Path -LiteralPath $path){throw 'Discovery evidence already exists.'}}
-  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$fullPath;& npx playwright test --list --reporter=json|Out-Null
-  if($LASTEXITCODE){throw 'Full actual discovery failed.'}
-  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$selectedPath;& npx playwright test @caseFiles --list --reporter=json|Out-Null
-  if($LASTEXITCODE){throw 'Selected actual discovery failed.'}
+  Invoke-FocusedDiscovery -CaseFiles @() -ManifestPath $fullPath
+  Invoke-FocusedDiscovery -CaseFiles $caseFiles -ManifestPath $selectedPath
  }
  $full=@(Collect-Specs (Get-Content -LiteralPath $fullPath -Raw|ConvertFrom-Json))
  $selected=@(Collect-Specs (Get-Content -LiteralPath $selectedPath -Raw|ConvertFrom-Json))
@@ -362,21 +407,36 @@ try{
  Get-Content -LiteralPath $stdoutPath -Tail 60|ForEach-Object {Write-LauncherDiagnostic $_}
  Get-Content -LiteralPath $stderrPath -Tail 60|ForEach-Object {Write-LauncherDiagnostic $_}
  Write-LauncherDiagnostic "BROWSER TERMINAL exit=$result"
+}catch{
+ $result=1
+ $executionFailed=$true
+ $executionError=$_
+ try{
+  $errorName=if($PrepareOnly){'preparation-error.json'}else{'browser-execution-error.json'}
+  $errorPath=Join-Path $capture $errorName
+  Assert-SafeAncestors $errorPath
+  if(Test-Path -LiteralPath $errorPath){throw 'Original execution error evidence already exists; never overwrite.'}
+  @{message=$executionError.Exception.ToString();position=$executionError.InvocationInfo.PositionMessage;stack=$executionError.ScriptStackTrace}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $errorPath -Encoding UTF8
+ }catch{Write-LauncherDiagnostic -Warning ('Could not retain execution exception: '+$_.Exception.Message)}
+ throw
 }finally{
+ $skippedIdentity=[Collections.Generic.List[object]]::new()
+ $remainingOwned=$null;$remainingListeners=$null
  try{
   Remember-OwnedProcesses
-  $skippedIdentity=[Collections.Generic.List[object]]::new()
   foreach($record in $ownedProcesses.Values){
    $current=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.id)" -ErrorAction SilentlyContinue
    if(Same-Process $current $record){Stop-Process -Id $record.id -ErrorAction SilentlyContinue}
    elseif($current){$skippedIdentity.Add($record);Write-LauncherDiagnostic -Warning "Skipped process $($record.id): creation/parent/command identity no longer matches."}
   }
+  $remainingOwned=@(foreach($record in $ownedProcesses.Values){
+   $current=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.id)" -ErrorAction SilentlyContinue
+   if(Same-Process $current $record){$record}
+  })
+  if($remainingOwned.Count){$result=1;Write-LauncherDiagnostic -Warning 'Exactly identified owned processes remain after cleanup.'}
   $remainingListeners=@(Get-FocusedPortListeners).Count
   Write-LauncherDiagnostic "CLEANUP remainingPortListeners=$remainingListeners"
   if($remainingListeners){$result=1;Write-LauncherDiagnostic -Warning 'A listener remains; no unproven/reused process will be killed.'}
-  if($Prepared){
-   @{phase='browser';launcherExitCode=$result;samples=$ownershipSamples;tracked=@($ownedProcesses.Values);skippedIdentity=@($skippedIdentity.ToArray());reportingFailureCount=$script:launcherReportingFailureCount;remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $capture 'owned-process-observations.json') -Encoding UTF8
-  }
  }catch{
   $result=1
   # Retain the original cleanup exception before reporting it. Windows
@@ -384,18 +444,32 @@ try{
   $cleanupError=@{message=$_.Exception.ToString();position=$_.InvocationInfo.PositionMessage;stack=$_.ScriptStackTrace;noBroadKill=$true}
   $cleanupName=if($Prepared){'browser-cleanup-error.json'}else{'cleanup-error.json'}
   $cleanupPath=Join-Path $capture $cleanupName
-  if(Test-Path -LiteralPath $cleanupPath){throw 'Cleanup failure evidence already exists; never overwrite it.'}
-  $cleanupError|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $cleanupPath -Encoding UTF8
+  try{
+   Assert-SafeAncestors $cleanupPath
+   if(Test-Path -LiteralPath $cleanupPath){throw 'Cleanup failure evidence already exists; never overwrite it.'}
+   $cleanupError|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $cleanupPath -Encoding UTF8
+  }catch{Write-LauncherDiagnostic -Warning ('Could not retain cleanup exception: '+$_.Exception.Message)}
   Write-LauncherDiagnostic -Warning "Owned cleanup could not be fully proven; see $cleanupName. No broad process kill will be attempted."
  }
  finally{
-  if($browser){$browser.Dispose()}
-  Pop-Location;foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}
+  try{if($browser){$browser.Dispose()}}catch{$result=1;Write-LauncherDiagnostic -Warning ('Process disposal failed: '+$_.Exception.Message)}
+  try{Pop-Location}catch{$result=1;Write-LauncherDiagnostic -Warning ('Location restoration failed: '+$_.Exception.Message)}
+  foreach($name in $names){
+   try{[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}catch{$result=1;Write-LauncherDiagnostic -Warning ('Environment restoration failed for '+$name+': '+$_.Exception.Message)}
+  }
   Write-LauncherDiagnostic 'ENVIRONMENT RESTORED'
-  Save-LauncherReportingErrors
+  try{Save-LauncherReportingErrors}catch{$result=1;Write-LauncherDiagnostic -Warning ('Could not retain reporting errors: '+$_.Exception.Message)}
+  try{
+   $receiptName=if($PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}
+   $receiptPath=Join-Path $capture $receiptName
+   Assert-SafeAncestors $receiptPath
+   if(Test-Path -LiteralPath $receiptPath){throw 'Ownership receipt already exists; never overwrite.'}
+   $phase=if($PrepareOnly){'preparation'}else{'browser'}
+   @{phase=$phase;launcherExitCode=$result;executionFailed=$executionFailed;samples=$ownershipSamples;tracked=@($ownedProcesses.Values);skippedIdentity=@($skippedIdentity.ToArray());remainingOwned=$remainingOwned;reportingFailureCount=$script:launcherReportingFailureCount;remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Null remaining counts mean cleanup observation failed, not absence. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $receiptPath -Encoding UTF8
+  }catch{$result=1;Write-LauncherDiagnostic -Warning ('Could not retain ownership receipt: '+$_.Exception.Message)}
  }
  # PrepareOnly returns from the try body, so the final exit below is skipped.
  # A retained plan is not a successful preparation when cleanup failed.
- if($PrepareOnly -and $result -ne 0){throw 'Preparation cleanup failed; inspect retained evidence before any separate GO.'}
+ if($PrepareOnly -and $result -ne 0 -and !$executionFailed){throw 'Preparation cleanup failed; inspect retained evidence before any separate GO.'}
 }
 exit $result

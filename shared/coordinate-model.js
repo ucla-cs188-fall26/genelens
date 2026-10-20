@@ -52,7 +52,7 @@ export function createReferenceAnchor(target = {}) {
     start: target.start, end: target.end, strand: target.strand || '+' };
 }
 /** Intersect stable base identities, rather than filling a possibly discontinuous bounding interval. */
-function anchoredPieces(segments, revision) {
+export function anchoredPieces(segments, revision) {
   const byId = new Map();
   for (const segment of segments) {
     if (!byId.has(segment.id)) byId.set(segment.id, []);

@@ -14,6 +14,13 @@ for(const name of ['run-focused-regressions-frozen.ps1','run-full-census-frozen.
   assert.match(source,/return \$current\.id -eq \$record\.id -and \$current\.parent -eq \$record\.parent -and \$current\.created -eq \$record\.created -and \$current\.command -ceq \$record\.command -and \$current\.executable -ceq \$record\.executable/);
   assert.match(source,/if\(Same-Process \$current \$record\)\{\s*Stop-Process -Id \$record\.id -ErrorAction SilentlyContinue/);assert.match(source,/elseif\(\$current\)\{\$skippedIdentity\.Add\(\$record\);Write-LauncherDiagnostic -Warning/);
   assert.match(source,/skippedIdentity=@\(\$skippedIdentity\.ToArray\(\)\)/);assert.match(source,/reportingFailureCount=\$script:launcherReportingFailureCount/);assert.match(source,/launcher-reporting-errors\.json/);assert.match(source,/Reporting failure evidence already exists; never overwrite/);assert.match(source,/hostReportingOnly=\$true;doesNotCertifyCleanup=\$true/);
-  assert.match(source,/SetEnvironmentVariable\(\$name,\$prior\[\$name\],'Process'\)[\s\S]*Write-LauncherDiagnostic 'ENVIRONMENT RESTORED'\s+Save-LauncherReportingErrors/);assert.match(source,/exit \$result/);assert.match(source,/\$result=1/);
+  if(name==='run-focused-regressions-frozen.ps1'){
+   assert.match(source,/SetEnvironmentVariable\(\$name,\$prior\[\$name\],'Process'\)[\s\S]*Write-LauncherDiagnostic 'ENVIRONMENT RESTORED'\s+try\{Save-LauncherReportingErrors\}catch\{\$result=1;Write-LauncherDiagnostic -Warning/);
+   assert.match(source,/\$receiptName=if\(\$PrepareOnly\)\{'preparation-process-observations\.json'\}else\{'owned-process-observations\.json'\}/);
+   assert.match(source,/Ownership receipt already exists; never overwrite/);
+  }else{
+   assert.match(source,/SetEnvironmentVariable\(\$name,\$prior\[\$name\],'Process'\)[\s\S]*Write-LauncherDiagnostic 'ENVIRONMENT RESTORED'\s+Save-LauncherReportingErrors/);
+  }
+  assert.match(source,/exit \$result/);assert.match(source,/\$result=1/);
  });
 }

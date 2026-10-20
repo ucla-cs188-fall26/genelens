@@ -14,6 +14,14 @@ function fixture(overrides={}){
 }
 const request=(patch={})=>({revision:0,type:'edit',payload:{start:1,end:2,sequence:'T'},id:'op',...patch});
 
+test('installed event route maps an ordinary deleted interval before original-target restoration',async()=>{
+ const f=fixture();let serial=0;
+ const issue=async(type,payload)=>{const h=f.invoke('/events',request({revision:f.w.revision,id:`tombstone-${serial++}`,type,payload}));await h.run();assert.equal(h.res.statusCode,200);return f.w.events.at(-1);};
+ const creation=await issue('annotation',{start:1,end:3,label:'Original deleted interval',strand:'-',color:'#123456'}),id=creation.id,original=structuredClone(f.w.state.annotations[0]);
+ await issue('removeAnnotation',{id});await issue('edit',{start:0,end:0,sequence:'AA'});await issue('restoreAnnotation',{id});
+ const restored=f.w.state.annotations[0];assert.deepEqual([restored.start,restored.end],[3,5]);assert.deepEqual(restored.anchor.segments.map(segment=>[segment.id,segment.offset,segment.length]),original.anchor.segments.map(segment=>[segment.id,segment.offset,segment.length]));assert.deepEqual(restored.anchor.sourceAnchor,original.anchor);assert.equal(restored.color,original.color);assert.equal(f.w.state.sequence,'AAACGT');assert.deepEqual(replay(f.w.initial,f.w.events),f.w.state);
+});
+
 test('installed mutation routes retain exact order and canonical authorization middleware',()=>{
  const f=fixture();assert.deepEqual(f.routes.map(r=>r.path),['/api/workspaces/:id/events','/api/workspaces/:id/undo','/api/workspaces/:id/conflicts/:conflictId/resolve']);for(const r of f.routes)assert.equal(r.handlers[0],f.authorize);assert.deepEqual(f.calls,[]);
 });
@@ -73,5 +81,5 @@ test('actual reviewed conflict resolution awaits durability before original edit
 });
 
 test('index retains mutation/conflict installer positions and canonical persistence/broadcast assembly',async()=>{
- const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),presence=source.indexOf('function presence('),mutations=source.indexOf('installWorkspaceMutationRoutes(app,'),imports=source.indexOf('installWorkspaceImportRoutes(app,'),research=source.indexOf('installWorkspaceResearchRoutes(app,'),conflicts=source.indexOf('installWorkspaceConflictRoutes(app,'),organisms=source.indexOf('app.get("/api/organisms"');assert.ok(presence<mutations&&mutations<imports&&imports<research&&research<conflicts&&conflicts<organisms);assert.match(source,/function broadcast\(/);assert.match(source,/import \{ db, init, save, transactAuth, indexWorkspaceHistory,getCommittedDescriptor,listCommittedDescriptors,readCommittedWorkspace \}/);for(const name of ['installWorkspaceMutationRoutes','installWorkspaceConflictRoutes'])assert.equal((source.match(new RegExp(name+'\\(app,','g'))||[]).length,1);assert.doesNotMatch(source,/app\.post\("\/api\/workspaces\/:id\/(events|undo|conflicts)/);
+ const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8'),presence=source.indexOf('function presence('),mutations=source.indexOf('installWorkspaceMutationRoutes(app,'),imports=source.indexOf('installWorkspaceImportRoutes(app,'),research=source.indexOf('installWorkspaceResearchRoutes(app,'),conflicts=source.indexOf('installWorkspaceConflictRoutes(app,'),organisms=source.indexOf('app.get("/api/organisms"');assert.ok(presence<mutations&&mutations<imports&&imports<research&&research<conflicts&&conflicts<organisms);assert.match(source,/function broadcast\(/);assert.match(source,/import \{ db, init, save, transactAuth,transactRecoveryMetadata, indexWorkspaceHistory,getCommittedDescriptor,listCommittedDescriptors,readCommittedWorkspace \}/);for(const name of ['installWorkspaceMutationRoutes','installWorkspaceConflictRoutes'])assert.equal((source.match(new RegExp(name+'\\(app,','g'))||[]).length,1);assert.doesNotMatch(source,/app\.post\("\/api\/workspaces\/:id\/(events|undo|conflicts)/);
 });

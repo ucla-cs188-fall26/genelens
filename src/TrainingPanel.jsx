@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import {
   BrainCircuit,
   Play,
@@ -21,9 +21,19 @@ import {trainingHistory} from '../shared/training-history.js';
 import {validatePretrained,pretrainedHistory} from '../shared/pretrained-input.js';
 import {applicationLineage} from '../shared/application-lineage.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
+import GenerationRecoveryQuarantines from './GenerationRecoveryQuarantines.jsx';
+import {refreshGenerationHistory} from '../shared/generation-history-monitor.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
-export default function TrainingPanel({ work, onError, onCreate, readOnly = false, mutationsAllowed = true, replaySnapshot = null }) {
+import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration,archiveGenerationSubmission,quarantineGenerationRecovery,inspectGenerationRun} from '../shared/generation-submission.js';
+const metricText=(value,digits)=>Number.isFinite(value)?value.toFixed(digits):'Unavailable';
+const countText=value=>Number.isSafeInteger(value)&&value>=0?value.toLocaleString():'Unavailable';
+function trainingLossPoints(losses){
+  if(!Array.isArray(losses)||!losses.length||losses.length>10000||!losses.every(value=>Number.isFinite(value)&&value>=0))return null;
+  const maximum=losses.reduce((max,value)=>Math.max(max,value),1);
+  return losses.map((loss,index)=>`${10+(index/Math.max(1,losses.length-1))*340},${80-(loss/maximum)*70}`).join(' ');
+}
+export default function TrainingPanel({ work, userId, onError, onCreate, readOnly = false, mutationsAllowed = true, replaySnapshot = null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay:'+replaySnapshot?.key:''), key, value);
@@ -47,6 +57,57 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   const monitored = useWorkspaceJobs(work.id);
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
   const [generationAuthorization,setGenerationAuthorization]=useState({trigger:'user'});
+  const [generationRecovery,setGenerationRecovery]=useState(null),[generationMessage,setGenerationMessage]=useState(''),[generationInventory,setGenerationInventory]=useState([]);
+  const [unreadableGeneration,setUnreadableGeneration]=useState(null);
+  const [generationLedgerInspection,setGenerationLedgerInspection]=useState(null);
+  const [generationMonitorMessage,setGenerationMonitorMessage]=useState(null);
+  const generationContext=useRef(null),generationFlight=useRef(null),generationIntent=useRef(0);
+  const generationInput={modelId,function:functionText,maxTokens:100,temperature};
+  const generationKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']);
+  function refreshGenerationJobs(scope=generationKey){return refreshGenerationHistory({workspaceId:work.id,scope,readContext:()=>generationContext.current,service:workspaceJobs,onStatus:message=>setGenerationMonitorMessage(message?{key:scope,message}:null)});}
+  useLayoutEffect(()=>{generationIntent.current++;const context={key:generationKey,input:canonicalInput(generationInput),allowed:!mutationBlocked};generationContext.current=context;return()=>{if(generationContext.current===context)generationContext.current=null;};},[generationKey,mutationBlocked,modelId,functionText,temperature,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.sequenceRevision?.id]);
+  useEffect(()=>{
+    if(readOnly||!userId)return;
+    let active=true;const initialInput=canonicalInput(generationInput),intent=generationIntent.current;
+    try{
+      const records=readGenerationSubmissions({userId,workspaceId:work.id}),record=records.at(-1)||null;setUnreadableGeneration(null);setGenerationInventory(records);setGenerationRecovery(record);
+      if(record&&record.status!=='prepared')executeGenerationSubmission(record,{request:api}).then(outcome=>{if(active&&outcome&&intent===generationIntent.current){setGenerationRecovery(outcome.record);if(generationContext.current?.key===generationKey&&generationContext.current.allowed&&generationContext.current.input===initialInput&&!generationFlight.current)setResult(outcome.result);setGenerationMessage('Original generation reconciled from its durable identity; no new computation submitted.');}}).catch(error=>{if(active&&intent===generationIntent.current)setGenerationMessage(error.message);}).finally(()=>{if(active)return refreshGenerationJobs(generationKey);});
+    }catch(error){setUnreadableGeneration({key:generationKey});setGenerationInventory([]);setGenerationRecovery(null);setGenerationMessage(`Generation recovery unavailable: ${error.message}`);}
+    return()=>{active=false;};
+  },[generationKey]);
+  useEffect(()=>{if(!readOnly&&userId)try{setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}catch{/* The recovery effect preserves and reports unrecognized raw storage. */}},[generationRecovery,generationKey]);
+  useEffect(()=>{
+    if(readOnly||!userId)return;
+    const changed=event=>{
+      if(event.key!==`biolens:generation-submission:v1:${JSON.stringify([userId,work.id])}`)return;
+      generationIntent.current++;
+      try{const records=readGenerationSubmissions({userId,workspaceId:work.id});setGenerationInventory(records);setGenerationRecovery(previous=>records.find(record=>record.manifest.id===previous?.manifest.id)||null);setUnreadableGeneration(null);setGenerationMessage('Generation recovery changed in another tab. Original identities were reread; no computation submitted.');}
+      catch(error){setGenerationInventory([]);setGenerationRecovery(null);setUnreadableGeneration({key:generationKey});setGenerationMessage(error.message);}
+    };
+    window.addEventListener('storage',changed);return()=>window.removeEventListener('storage',changed);
+  },[generationKey,readOnly,userId,work.id]);
+  async function archiveOriginalGeneration(record){
+    if(mutationBlocked||busy||generationFlight.current)return;
+    const context=generationContext.current,permission=capturePermission(),intent=++generationIntent.current,flight={};
+    const owns=()=>intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&permission();
+    if(!owns())return;generationFlight.current=flight;setBusy(true);
+    try{
+      const outcome=await archiveGenerationSubmission(record,{request:api,isCurrent:owns});
+      if(owns()){setGenerationInventory(outcome.records);setGenerationRecovery(previous=>outcome.records.find(item=>item.manifest.id===previous?.manifest.id)||null);setGenerationMessage('Original preparation and source verified in durable computation history; only this acknowledged local entry was archived. Unresolved identities remain local.');await workspaceJobs.refresh(work.id);}
+    }catch(error){if(owns())setGenerationMessage(error.message);}
+    finally{if(generationFlight.current===flight){generationFlight.current=null;setBusy(false);}}
+  }
+  async function preserveUnreadableGeneration(){
+    if(mutationBlocked||busy||generationFlight.current)return;
+    const context=generationContext.current,permission=capturePermission(),intent=++generationIntent.current,flight={};
+    const owns=()=>intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&permission();
+    if(!owns())return;generationFlight.current=flight;setBusy(true);
+    try{
+      await quarantineGenerationRecovery({userId,workspaceId:work.id},{request:api,isCurrent:owns});
+      if(owns()){setGenerationInventory([]);setGenerationRecovery(null);setUnreadableGeneration(null);setGenerationMessage('Unreadable original content verified in durable quarantine; the authenticated ledger was reconciled before resetting local recovery. Original client provenance cannot be reconstructed from unreadable content. Later remote work can still appear; server duplicate protections remain active.');await workspaceJobs.refresh(work.id);}
+    }catch(error){if(owns())setGenerationMessage(error.message);}
+    finally{if(generationFlight.current===flight){generationFlight.current=null;setBusy(false);}}
+  }
   const trainingSubmission=useSubmissionIdentity(work.id,'training');
   const models = readOnly ? work.state.models || [] : monitored.models;
   const [cancellingModel,setCancellingModel]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
@@ -102,23 +163,27 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     if (mutationBlocked || pretrainedBusy || busy) return;
     const canSubmit=capturePermission();
     if(!canSubmit())return;
-    setBusy(true);
-    setResult(null);
+    if(generationFlight.current)return;
+    const capturedKey=generationKey,capturedInput=canonicalInput(generationInput),flight={},intent=++generationIntent.current;generationFlight.current=flight;
+    const owns=()=>intent===generationIntent.current&&generationContext.current?.key===capturedKey&&generationContext.current.allowed&&generationContext.current.input===capturedInput;
+    let refreshNeeded=false;
+    setBusy(true);setGenerationMessage('');
     try {
-      const input={
-          modelId,
-          function: functionText,
-          maxTokens: 100,
-          temperature,
-        };
-      const manifest=await createAnalysisRun({module:'function-to-DNA',input,state:work.state,modelVersion:modelId,outputType:'proposed-sequence'});
-      if(!canSubmit())return;
-      const generated=await api("/workspaces/" + work.id + "/generate",{...input,computation:{...generationAuthorization,requestId:manifest.id}});
-      setResult({...generated,manifest:finishRemoteAnalysisRun(manifest,'completed',generated)});
+      let record=readGenerationSubmission({userId,workspaceId:work.id},undefined,capturedInput);
+      if(!record||record.status==='acknowledged'){
+        record=await prepareGenerationSubmission({userId,workspaceId:work.id,input:generationInput,state:work.state,authorization:generationAuthorization});
+        if(!owns()||!canSubmit())return;
+        await saveGenerationSubmission(record);
+      }
+      if(owns()){setGenerationRecovery(record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}
+      refreshNeeded=true;
+      const outcome=await executeGenerationSubmission(record,{request:api,allowSubmit:true,isCurrent:()=>owns()&&canSubmit()});
+      if(owns()&&outcome){setGenerationLedgerInspection(null);setGenerationRecovery(outcome.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));setResult(outcome.result);setGenerationMessage('Generation acknowledged; the next explicit run can use a new identity.');}
     } catch (e) {
-      onError(e.message);
+      if(owns()){setGenerationMessage(e.message);onError(e.message);try{setGenerationRecovery(readGenerationSubmission({userId,workspaceId:work.id}));}catch{/* Original raw recovery remains untouched. */}}
     } finally {
-      setBusy(false);
+      if(generationFlight.current===flight){generationFlight.current=null;setBusy(false);}
+      if(refreshNeeded)await refreshGenerationJobs(capturedKey);
     }
   }
   const active = models.some((m) => ["training", "loading", "cancelling"].includes(m.status));
@@ -252,18 +317,18 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
                     <strong>{m.status}</strong>
                     <span>
                       {m.baseModel} ·{" "}
-                      {m.metrics?.device || m.device || "Preparing runtime"}
+                      {typeof m.metrics?.device==='string'&&m.metrics.device?m.metrics.device:typeof m.device==='string'&&m.device?m.device:'Runtime device unavailable'}
                     </span>
                   </div>
                 </div>
                 {m.status === "failed" || m.status === "interrupted" ? (
                   <p>{m.error}</p>
                 ) : null}
-                {m.step && (
+                {Number.isFinite(m.step)&&m.step>0&&Number.isFinite(m.steps)&&m.steps>0 && (
                   <div className="training-progress">
                     <progress max={m.steps} value={m.step} />
                     <span>
-                      Step {m.step} / {m.steps} · loss {m.loss.toFixed(4)}
+                      Step {m.step} / {m.steps} · loss {metricText(m.loss,4)}
                     </span>
                   </div>
                 )}
@@ -272,19 +337,19 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
                     <div className="result-metric">
                       <span>
                         TRAINING LOSS ·{" "}
-                        {m.metrics.trainableParameters.toLocaleString()}{" "}
+                        {countText(m.metrics.trainableParameters)}{" "}
                         TRAINABLE PARAMETERS
                       </span>
-                      <strong>{m.metrics.trainLoss.toFixed(4)}</strong>
+                      <strong>{metricText(m.metrics.trainLoss,4)}</strong>
                     </div>
-                    {m.metrics.validationLoss !== null && (
+                    {(
                       <p>
-                        Held-out loss {m.metrics.validationLoss.toFixed(4)} ·
-                        perplexity {m.metrics.validationPerplexity.toFixed(2)} ·{" "}
-                        {m.metrics.validationPairs} pairs
+                        Held-out loss {metricText(m.metrics.validationLoss,4)} ·
+                        perplexity {metricText(m.metrics.validationPerplexity,2)} ·{" "}
+                        {countText(m.metrics.validationPairs)} pairs
                       </p>
                     )}
-                    <svg
+                    {trainingLossPoints(m.metrics.losses)!==null?<svg
                       className="loss-chart"
                       viewBox="0 0 360 90"
                       role="img"
@@ -294,14 +359,9 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
                         fill="none"
                         stroke="#66dfb1"
                         strokeWidth="2"
-                        points={m.metrics.losses
-                          .map(
-                            (loss, i) =>
-                              `${10 + (i / Math.max(1, m.metrics.losses.length - 1)) * 340},${80 - (loss / Math.max(...m.metrics.losses, 1)) * 70}`,
-                          )
-                          .join(" ")}
+                        points={trainingLossPoints(m.metrics.losses)}
                       />
-                    </svg>
+                    </svg>:<p>Training loss curve unavailable: no complete finite nonnegative series within the 10,000-point display limit was recorded.</p>}
                     <div className="inline-actions">
                       {[
                         "adapter_model.safetensors",
@@ -334,6 +394,55 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         </div>
       </div>
       <div className="generation-panel">
+        {!readOnly&&<button onClick={()=>{try{const raw=generationSubmissionRaw({userId,workspaceId:work.id});if(raw!==null)download('generation-original-recovery.json',raw);else setGenerationMessage('No local generation recovery record exists.');}catch(error){setGenerationMessage(error.message);}}}>Export original generation recovery</button>}
+        {!readOnly&&unreadableGeneration?.key===generationKey&&<section aria-label="Unreadable generation recovery review">
+          <p>Original local content is unreadable and has not been discarded. Export is optional and does not prove a file was saved. Preserve it in durable quarantine and reconcile the authenticated ledger before resetting. Any unresolved remote generation blocks this reset; unknown identities are never cleared. Oversized content or unavailable durable storage stays local for reviewed recovery.</p>
+          <button disabled={mutationBlocked||busy} onClick={preserveUnreadableGeneration}>Preserve unreadable recovery and reconcile before reset</button>
+        </section>}
+        {generationMessage&&<p role="status">{generationMessage}</p>}
+        {generationMonitorMessage?.key===generationKey&&<p role="status" aria-label="Generation history monitoring">{generationMonitorMessage.message}</p>}
+        {generationRecovery&&<p role="status">Generation identity {generationRecovery.manifest.id} · {generationRecovery.status}. Unconfirmed retries reuse this original immutable input; reload only reconciles stored status.</p>}
+        {!readOnly&&generationInventory.length>0&&<details><summary>Original generation requests ({generationInventory.length}/32)</summary>
+          <p>Different inputs may prepare a separate request. Unresolved original identities are never discarded; the local inventory is limited to 32 requests / 1 MB. Export preserves the raw inventory, but does not silently free capacity or authorize another unresolved submission.</p>
+          {generationInventory.map(record=><div key={record.manifest.id}>
+            <span>{record.manifest.id} · {record.status} · {record.input.function}</span>
+            <button disabled={busy} onClick={()=>{generationIntent.current++;setGenerationRecovery(record);}}>Choose original request</button>
+            <button disabled={mutationBlocked||busy} onClick={()=>{generationIntent.current++;setModelId(record.input.modelId);setFunctionText(record.input.function);setTemperature(record.input.temperature);setGenerationRecovery(record);setGenerationMessage('Original inputs restored; no computation submitted.');}}>Restore original generation inputs</button>
+            {record.status==='acknowledged'&&<button disabled={mutationBlocked||busy} onClick={()=>archiveOriginalGeneration(record)}>Archive acknowledged original request</button>}
+          </div>)}
+        </details>}
+        {generationRecovery?.status==='prepared'&&canonicalInput(generationRecovery.input)!==canonicalInput(generationInput)&&<p role="status">Restore original generation inputs before reauthorizing this prepared request. Current policy controls belong to the current editor input, not another request.</p>}
+        {generationRecovery?.status==='prepared'&&<button disabled={mutationBlocked||busy||canonicalInput(generationRecovery.input)!==canonicalInput(generationInput)} onClick={async()=>{
+          if(generationFlight.current)return;const context=generationContext.current;
+          if(!context?.allowed||context.input!==canonicalInput(generationRecovery.input)||context.input!==canonicalInput(generationInput)){setGenerationMessage('Restore original generation inputs before reauthorizing this prepared request.');return;}
+          const intent=++generationIntent.current,flight={};generationFlight.current=flight;setBusy(true);
+          try{const next=await reauthorizePreparedGeneration(generationRecovery,generationAuthorization,{request:api,isCurrent:()=>intent===generationIntent.current&&generationContext.current===context&&context?.allowed});if(intent===generationIntent.current){setGenerationRecovery(next);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));setGenerationMessage('Prepared request reauthorized after original ledger absence was checked. Its original identity is unchanged.');}}
+          catch(error){if(intent===generationIntent.current)setGenerationMessage(error.message);}finally{if(generationFlight.current===flight){generationFlight.current=null;setBusy(false);}}
+        }}>Reauthorize prepared generation with current policy</button>}
+        {generationRecovery&&<button disabled={mutationBlocked||busy} onClick={async()=>{
+          if(generationRecovery.status==='prepared'){setGenerationMessage('Prepared locally; this request has not been marked dispatched. No status request or computation was submitted. Restore its original inputs to review authorization or deliberately Generate.');return;}
+          const context=generationContext.current,intent=++generationIntent.current;try{const outcome=await executeGenerationSubmission(generationRecovery,{request:api});if(intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&outcome){setGenerationLedgerInspection(null);setGenerationRecovery(outcome.record);setResult(outcome.result);setGenerationMessage('Original recorded generation inspected; no computation submitted.');}}catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}finally{await refreshGenerationJobs(generationKey);}
+        }}>Inspect original generation status</button>}
+        <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="generation" readOnly={readOnly} onError={onError} onRestore={async(snapshot,{runId}={})=>{
+          const context=generationContext.current,intent=++generationIntent.current;
+          const owns=()=>intent===generationIntent.current&&generationContext.current===context&&context?.allowed;
+          try{
+            const inspection=await inspectGenerationRun(snapshot,{userId,workspaceId:work.id},{runId,request:api,isCurrent:owns});
+            if(owns()){
+              if(inspection.kind==='ledger-only'){setResult(null);setGenerationLedgerInspection({key:generationKey,...inspection});setGenerationMessage('Recorded ledger inspected separately. Original client source is unavailable; no applicability or DNA candidate was inferred.');}
+              else{setGenerationLedgerInspection(null);if(inspection.record){setGenerationRecovery(inspection.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}setResult(inspection.result);setGenerationMessage('Original generation preparation and recorded output inspected; no new computation submitted.');}
+            }
+          }
+          catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}finally{await refreshGenerationJobs(generationKey);}
+        }}/>
+        {!readOnly&&generationLedgerInspection?.key===generationKey&&<section aria-label="Generation ledger inspection without client source">
+          <h3>Recorded generation · source unavailable</h3>
+          <p>{generationLedgerInspection.reason} Original client source and coordinate provenance are unavailable. This is ledger inspection only, not an applicable DNA candidate.</p>
+          <p>Request {generationLedgerInspection.snapshot.id} · status {generationLedgerInspection.snapshot.status} · immutable input SHA-256 {generationLedgerInspection.snapshot.inputHash}.</p>
+          <details open><summary>Original recorded input, output and status</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(generationLedgerInspection.snapshot,null,2)}</pre></details>
+          <button onClick={()=>download(`generation-ledger-${generationLedgerInspection.snapshot.id}.json`,JSON.stringify(generationLedgerInspection.snapshot,null,2))}>Export original generation ledger without client source</button>
+        </section>}
+        <GenerationRecoveryQuarantines workspaceId={work.id} userId={userId} readOnly={readOnly}/>
         <div className="panel-header">
           <h2>Generate a DNA candidate</h2>
           <Dna size={20} />
@@ -350,7 +459,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
             .filter((m) => m.status === "complete")
             .map((m) => (
               <option key={m.id} value={m.id}>
-                {new Date(m.createdAt).toLocaleString()} · {m.metrics?.steps}{" "}
+                {new Date(m.createdAt).toLocaleString()} · {countText(m.metrics?.steps)}{" "}
                 steps
               </option>
             ))}
@@ -393,7 +502,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         {result && (
           <>
             <pre className="sequence-result">
-              {result.sequence ||
+              {result.sequence || result.error ||
                 "The model generated an end-of-sequence token."}
             </pre>
             <p className="assumption">{result.limitations}</p>

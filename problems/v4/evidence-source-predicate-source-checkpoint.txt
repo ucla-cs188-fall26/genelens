@@ -1,0 +1,29 @@
+SOURCE-ONLY CANDIDATE / ALL TESTS UNRUN — 2026-10-20
+
+Isolated branch feature/v4-evidence-source-predicate, base b72434e.
+Files: shared/evidence-source-context.js and new
+tests/evidence-source-predicate-differential.test.js, plus this checkpoint.
+No existing checkout/app/runtime evidence modified, no commit/test/build/browser.
+
+Candidate replaces three flatMap callbacks' per-source two-element temporary
+arrays with ordered push loops and avoids filtered-domain/per-domain literal
+arrays. It deliberately retains source/assembly/contig/domain collections and
+all eager property-read ordering, variant validation and subsequent guards.
+It is NOT an allocation-free rewrite, skips no eligibility/source check, changes
+no projection/anchor/coordinate policy, and claims no measured speedup.
+
+Verbatim original oracle is retained in tests. Differential matrices cover all
+eight nested source positions, all identity/domain/policy fields, explicit
+undefined/null/falsy/conflicting values, malformed/sparse variant collections,
+deterministic mixed scopes, getter access order/throws, and input immutability.
+An actual model load/edit fixture checks exact eligible mapping while foreign
+and unresolved records retain their original identity and coordinates.
+
+Motivation only: rejected3670 phase capture's retained first-key prefix has
+ack-apply wall span approximately7.6ms and full trace has1.346ms MinorGC in the
+same task window. This does NOT attribute exclusive CPU to this predicate or
+prove allocation caused the timing. Entire phase collection remains partial
+(47 render records dropped beyond unchanged1000 cap). Timeline metadata reports
+complete trace; no diagnostic is relabeled acceptance. Existing40 first-key,
+all gates/caps/markers remain unchanged. Root must review and serially verify
+semantic tests, then measure original quiet workload before any benefit claim.

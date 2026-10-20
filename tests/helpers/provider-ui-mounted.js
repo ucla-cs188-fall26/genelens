@@ -1,27 +1,30 @@
-import React,{act,useState,useEffect,useLayoutEffect,useRef} from 'react';
+import React,{act,useState,useEffect,useLayoutEffect,useRef,useMemo} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {transform} from 'esbuild';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
 import {useSubmissionIdentity} from '../../src/use-submission-identity.js';
 export const nodes=(node,predicate)=>!node||typeof node!=='object'?[]:[...(predicate(node)?[node]:[]),...(node.children||[]).flatMap(child=>nodes(child,predicate))];
 export const text=node=>typeof node==='string'||typeof node==='number'?String(node):!node||typeof node!=='object'?'':(node.children||[]).map(text).join(' ');
 let mountSerial=0;
+const require=createRequire(import.meta.url);
 export async function mountedProviderUI(file,props,services,run){
  const url=new URL('../../src/'+file,import.meta.url);let source=await readFile(url,'utf8');
- const state={React,useState,useEffect,useLayoutEffect,useRef,...services};
+ const state={React,useState,useEffect,useLayoutEffect,useRef,useMemo,...services};
  state.field=(_id,_panel,_key,initial)=>useState(initial);
  state.useSubmissionIdentity=(...args)=>{
   const real=useSubmissionIdentity(...args);
   return {...real,begin:(input,auth)=>{services.begins?.push({input,auth});return real.begin(input,auth);}};
  };
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
-  if(path==='react')return 'const {React,useState,useEffect,useLayoutEffect,useRef}=globalThis.__providerUI;';
+  if(path==='react')return 'const {React,useState,useEffect,useLayoutEffect,useRef,useMemo}=globalThis.__providerUI;';
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
   if(path==='./use-workspace-field.js')return 'const useWorkspaceField=globalThis.__providerUI.field;';
   if(path==='./use-workspace-jobs.js')return 'const {useWorkspaceJobs,workspaceJobs}=globalThis.__providerUI;';
   if(path==='./use-submission-identity.js')return 'const {useSubmissionIdentity}=globalThis.__providerUI;';
-  return `import ${binding} from ${JSON.stringify(new URL(path,url).href)};`;
+  return `import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`;
  });
  source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){globalThis.__providerUI.tree='+file.replace('.jsx','')+'(props);return null;}';
  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});

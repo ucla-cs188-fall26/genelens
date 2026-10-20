@@ -1,0 +1,43 @@
+Generation request recovery candidate — source-only, 2026-10-20
+
+All changes and new tests are UNRUN while the root original683-case census is
+active. No runtime, provider, browser, build or scientific execution is claimed.
+
+The actor/workspace journal now uses schema2 under the original storage key:
+up to32 immutable request records and1MB serialized inventory, with no eviction.
+Different-input requests coexist; the exact same unresolved input reuses its
+original request identity. A valid legacy schema1 record is migrated on write,
+retaining its original raw text verbatim and its original request record.
+
+Browser writes require navigator.locks, re-read the inventory under that lock,
+and compare exact immutable record/input/authorization before status changes.
+An in-process queue is used only by Node callers, not advertised as cross-tab
+browser locking. Unsupported browser locking or failed local persistence blocks
+new dispatch visibly rather than claiming durable recovery. Network requests are
+outside journal-write locks. Capacity refusal preserves every existing identity.
+
+Prepared-only explicit reauthorization first checks the original server ledger
+for404, then rechecks actor/intent and exact prepared record under lock. It keeps
+the original requestID/input/source and replaces only the reviewed authorization.
+If dispatch wins, reauthorization refuses; if reauthorization wins, an old-auth
+dispatch save refuses beforePOST. An unseen cross-tab request still uses the same
+server-deduplicated identity; no original request is deleted or re-IDed.
+
+The UI exposes an original-request inventory, deliberate choice, original-input
+restoration, status inspection and prepared reauthorization. Choosing/restoring
+or generating invalidates late inspection presentation. Background reload only
+GETs recorded status; explicit retry after404 can POST the same immutable ID.
+
+Authored tests cover real dispatchComputation lost-ACK completion/reload with one
+provider execution; original404 retry; unknown/reserved refusal; actor isolation;
+corrupt raw export retention; source/manifest preservation; lateinspect versus
+newer generation/choice; concurrent appends; legacy migration; count/byte caps;
+and both prepared-reauthorization/dispatch race orders. Browser declarations use
+the actual route/ledger/event recorder with controlled inference and in-memory
+persist snapshots, not real model execution or disk-server restart certification.
+
+Remaining limitations: corrupt/unsupported inventory can be exported but no
+automatic quarantine/discard path safely unblocks it. Full inventory has no
+archive-and-clear workflow. Unknown/dispatched requests deliberately cannot be
+discarded or re-IDed. These are explicit remaining UX/recovery limitations, not
+full acceptance claims. Runtime/build/native verification remains pending.

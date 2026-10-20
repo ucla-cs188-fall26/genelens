@@ -1,0 +1,43 @@
+Mixed resource recovery — isolated TEST-ONLY successor, UNRUN
+
+Original failed full-81de536-683-v1 partition20 retained evidence:
+attempt1/v4-mixed-resource-recovery-0af35-e-and-bounds-live-resources/trace.zip
+1-trace.network: relevant-tile503 at monotonic50049.461 (before reload),
+50868.325 (new document),51517.706; scheduled automatic recovery200 at
+52531.243; margin-tile200 at52534.731.
+1-trace.trace: Retry click invocation htzm@3375 starts51531.201; its before
+snapshot51570.26 already records trackstatus retrying. No actual manual click
+was delivered before the button disappeared; timeout retained. Earlier partial
+summary observation did not prove all automatic retry lifetimes had ended.
+
+AUT06 now performs3total attempts per source/tile, with500/1000ms backoff.
+The old fixture released its outage before click delivery. Automatic success
+could then correctly remove Retry. Waiting for visible before releasing alone
+does not eliminate that race. Both initial recovery and repeated-cycle recovery
+now await the actual native Retry click before setting sourceFailed=false.
+No forceclick, replacement command or skipped manual path.
+
+The track fixture also returned record[8,16) for tile[1024,2048), despite its
+declared chrFixture length96. Out-of-contig margin now completes EMPTY. Only
+relevant tile(start<96) receives the injected503; successful records are returned
+only when requested interval overlaps[8,16). Original observed value0 remains0.
+
+Request accounting with one relevant tile and one empty margin:
+failed relevant lifetime <=3 + successful empty margin1 + released manual
+relevant1 + manual empty margin1 =6, matching the unchanged per-cycle ceiling.
+Initial pre-reload lifetime can add up to the existing initial ceiling8 when
+the retained initial timing cancels it after its early attempts (original trace
+had1). This is not a universal physical scheduling proof: a click delayed long
+enough for its newly scheduled100ms-debounced request to reach the test route
+before click() returns can consume an extra503 attempt. The unchanged request
+assertions remain authoritative and must catch such a successor failure; no
+claim that unrun source proves all timing/resource bounds. Original trace's
+outage for BOTH tiles could instead consume6 failures plus2 successes per
+cycle, exceeding6 independently of product resource leakage.
+
+Only e2e/v4-mixed-resource-recovery.spec.js changed. Existing deadlines, duration,
+cycle counts, request ceilings8/6, exactly-once save checks, zero-value source,
+scientific-submission absence, timer/socket/geometry/heap and fallback assertions
+are unchanged. No source implementation edits, tests/discovery, runtime/build,
+browser/network, data/process work or commit performed. Original failure remains
+retained; a future real successor must execute the complete original workload.

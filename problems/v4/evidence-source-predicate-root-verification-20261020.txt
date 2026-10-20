@@ -1,0 +1,22 @@
+Evidence-source temporary allocation reduction, ROOT verification 2026-10-20
+
+Isolated branch feature/v4-evidence-source-predicate based on b72434e.
+Root reviewed actual diff and verbatim eligibility oracle. New implementation
+preserves ordered eager source/assembly/contig/domain getter reads, conflicts,
+variant validation and unresolved-coordinate rejection; does not skip evidence.
+Retains collection arrays; reduces temporary allocations, not allocation-free.
+
+Root focused22PASS0FAIL300.5006ms: five new differential/model tests plus existing
+source identity/coordinate tests. Exact log:
+D:/BioLens-Verification-Archive/node/evidence-source-predicate-focused-71c8cafaa46c4d7ea8ada8a8d13760d8/test.log
+Complete standard2536PASS0FAIL31508.9389ms, skipped/cancelled/todo0; production
+buildPASS9.37s. Exact logs:
+D:/BioLens-Verification-Archive/node/evidence-source-predicate-standard-b246b17a975a4abc8cc1de7211333505/test.log
+Same directory build.log. FreshDtemp and callerTEMP/TMPrestored. No concurrent
+verification: browser89796 had terminal0 and auditedcleanup0owned/0ports first.
+
+Hypothesis from baseline3670 first-key retained prefix only: ACK apply~7.6ms,
+GC nested in later task; many per-feature eligibility temporary arrays. No
+exclusive timing cause established, no benchmark or instrumentation changed.
+Original native40 workload/strict<50ms must still be measured on this candidate
+after clean committed build/source audit. Current native gate remains OPEN.

@@ -1,10 +1,13 @@
+param([ValidateSet('full','focused')][string]$Launcher='full')
 # Exercise only the extracted process helper with harmless generated Node output.
 # No Playwright, server, browser, dataset, snapshot or census acceptance involved.
 $ErrorActionPreference='Stop'
 $tokens=$null;$parseErrors=$null
-$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'run-full-census-frozen.ps1'),[ref]$tokens,[ref]$parseErrors)
+$launcherFile=if($Launcher -eq 'focused'){'run-focused-regressions-frozen.ps1'}else{'run-full-census-frozen.ps1'}
+$helperName=if($Launcher -eq 'focused'){'Invoke-FocusedDiscovery'}else{'Invoke-FullDiscovery'}
+$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $launcherFile),[ref]$tokens,[ref]$parseErrors)
 if($parseErrors.Count){throw 'Launcher parse failed.'}
-$definitions=@($ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Invoke-FullDiscovery'},$true))
+$definitions=@($ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $helperName},$true))
 if($definitions.Count -ne 1){throw 'Expected exact discovery helper.'}
 Invoke-Expression $definitions[0].Extent.Text
 $snapshot=Join-Path $env:TEMP ('discovery-helper-'+[guid]::NewGuid().ToString('N'))
@@ -22,14 +25,14 @@ function Start-Process{
 $priorManifest=$env:PLAYWRIGHT_JSON_OUTPUT_FILE
 try{
  $manifest=Join-Path $snapshot 'success.json';'{}'|Set-Content -LiteralPath $manifest
- Invoke-FullDiscovery @() $manifest
+ & $helperName @() $manifest
  if((Get-Content -LiteralPath ($manifest+'.stderr.log') -Raw).Trim() -ne 'CONTROLLED_WARNING'){throw 'Warning bytes not retained.'}
  if((Get-Content -LiteralPath ($manifest+'.stdout.log') -Raw).Trim() -ne 'CONTROLLED_STDOUT'){throw 'Stdout bytes not retained.'}
  $script:exitCode=7;$manifest=Join-Path $snapshot 'failure.json';'{}'|Set-Content -LiteralPath $manifest
- $rejected=$false;try{Invoke-FullDiscovery @('fixture.spec.js') $manifest}catch{$rejected=$true}
+ $rejected=$false;try{& $helperName @('fixture.spec.js') $manifest}catch{$rejected=$true}
  if(!$rejected){throw 'Nonzero child exit accepted.'}
  $script:exitCode=0;$manifest=Join-Path $snapshot 'missing.json';$rejected=$false
- try{Invoke-FullDiscovery @() $manifest}catch{$rejected=$true}
+ try{& $helperName @() $manifest}catch{$rejected=$true}
  if(!$rejected){throw 'Missing manifest accepted.'}
  if($script:samples -lt 6){throw 'Ownership observation hooks not called.'}
  Write-Output "DISCOVERY PROCESS CHECKS PASSED: warning/exit0, exit7 rejection, missing manifest rejection, hidden process and ownership hooks. Retained fixtures: $snapshot"

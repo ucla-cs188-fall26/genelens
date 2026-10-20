@@ -9,6 +9,7 @@ import {isLargeProjectArchive,assertArchiveBounds,validateArchiveSupplements,ARC
 import {archiveWorkspaceProjection,archiveCurrentSectionsProjection,CATALOG_ARCHIVE_SCHEMA} from './archive-catalog.js';
 import {preflightArchiveAncestor} from './archive-ancestors.js';
 import {inspectionSelectionContext} from './selection-source-context.js';
+import {validateAnnotationTombstone} from './annotation-restoration.js';
 export const IMPORT_FORMATS = ['fasta','bed','gff3','gtf','vcf','project'];
 export const PROJECT_EVENT_TYPES = new Set(['browse','bookmark','removeBookmark','conflictResolution','batch','edit','annotation','updateAnnotation','removeAnnotation','restoreAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','track','removeTrack','selection','view','load','rename','analysis','training','generation','research','restore']);
 const fail=(message,line)=>{throw new Error(`${line?`Line ${line}: `:''}${message}`);};
@@ -74,6 +75,9 @@ export function validateProjectBundle(bundle){
     if(annotation.kind==='locus-sketch'&&(!Array.isArray(annotation.points)||annotation.points.length<2||annotation.points.length>4096||!annotation.points.every(point=>Array.isArray(point)&&point.length>=2&&point.length<=3&&point.every(Number.isFinite))||!annotation.plane||!Array.isArray(annotation.plane.origin)||annotation.plane.origin.length!==3||!Array.isArray(annotation.plane.quaternion)||annotation.plane.quaternion.length!==4))fail('Invalid project locus sketch.');
   }
   for(const track of state.tracks||[]){if(!track||typeof track.id!=='string'||!Array.isArray(track.features)||track.features.length>100000)fail('Invalid project track.');for(const record of track.features){if(!record||!Number.isSafeInteger(record.start)||!Number.isSafeInteger(record.end)||record.start<0||record.end<record.start)fail('Invalid project evidence interval.');}}
+  const annotationIds=new Set();
+  for(const annotation of [...state.annotations,...(state.deletedAnnotations||[])]){if(annotationIds.has(annotation?.id))fail('Duplicate active or deleted annotation identity.');annotationIds.add(annotation?.id);}
+  for(const annotation of state.deletedAnnotations||[])validateAnnotationTombstone(annotation);
   const events=projected.events||[];
   if(!Array.isArray(events)||events.length>10000)fail('Project history exceeds 10,000 operations.');
   if((state.versionBookmarks||[]).some(bookmark=>bookmark.revision>events.length))fail('Version bookmark targets unavailable project history.');

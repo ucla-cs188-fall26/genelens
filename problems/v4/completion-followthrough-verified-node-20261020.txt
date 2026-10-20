@@ -1,0 +1,30 @@
+Actual isolated verification checkpoint, supersedes earlier UNRUN source notes
+
+Root original full81de536 is terminal682PASS1FAIL/683. Archived integrity,
+source/assets, exact identities/attempts and traceCRCsPASS; cleanup0owned/0ports.
+Original functional failure and separate Studio-selection proxy failure remain.
+
+Candidate firstfocused118PASS3FAIL retained, test-harness-only repairs followed:
+D:/BioLens-Verification-Archive/node/completion-followthrough-focused-5268b20547b848a8a6690967009879bc/test.log
+Successor focused121PASS0FAIL410.761ms, zero skipped/cancelled/todo:
+D:/BioLens-Verification-Archive/node/completion-followthrough-focused-7bb1ea4c4f294530acb83ba23764752d/test.log
+Complete npm test2496PASS0FAIL30440.6271ms, zero skipped/cancelled/todo:
+D:/BioLens-Verification-Archive/node/completion-followthrough-standard-59b18e240c834c88a793b7f589a17384/test.log
+Production compilePASS11.97s, same directory build.log. This preceded the new
+source commit; clean-source assets will be rebuilt before frozen browser tests.
+
+Node-only selector comparison: both full-output/record-reference parity checks
+PASS. Seven measured independent repetitions, two separately reported warmups,
+2500reads per sample, alternating baseline/candidate order, cold firstread separate.
+D:/BioLens-Verification-Archive/node/selection-matching-comparison-f057016903414fedb39bb5e20f17da14/comparison.json
+span200 median firstread0.0010->0.0058ms, warmreads1.8435->0.5909ms;
+span100000 firstread0.0279->0.4150ms, warmreads73.1061->3.7499ms.
+This demonstrates warm synthetic Node matching benefit with higher cold cost,
+not browser/native/RAF performance acceptance. Retained index memory unmeasured.
+
+All actual invocations serialized with fresh D: TEMP/TMP and restored afterward.
+New browser cases and corrected mixed fixture remain UNRUN. Browser verification
+infrastructure changes require their own pure/process tests. Cross-tab browser
+locking, corrupt-inventory recovery and full-inventory archival remain unverified
+or open as described in generation-recovery-source-checkpoint.txt. Scientific,
+physical/human/minimum-hardware/live-provider gates remain open; v4 not complete.

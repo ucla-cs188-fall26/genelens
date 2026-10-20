@@ -5,6 +5,8 @@ import {byteDigest,strictJSONText,indexLegacyWorkspaceRanges} from './workspace-
 import {committedWorkspaceMetadata} from './workspace-summary.js';
 import {createCommittedWorkspaceReader} from './workspace-committed-reader.js';
 import {createWorkspaceReadLeases} from './workspace-read-leases.js';
+import {canonicalInput} from '../shared/analysis-run.js';
+import {generationRecoveryLedger,generationRecoveryHash} from './generation-recovery-contract.js';
 
 const filename = id => `${createHash('sha256').update(id).digest('hex')}.json`;
 function freezeDetached(value,seen=new WeakSet()){
@@ -72,6 +74,36 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
 
   async function drain() {
     while (pending.length) {
+      if(pending[0].kind==='recovery-metadata'){
+        const entry=pending.shift();
+        try{
+          const live=getDatabase().workspaces[entry.id];if(!live)throw Error('Recovery workspace no longer exists.');
+          const detached=structuredClone(live),staged=entry.stage(freezeDetached(structuredClone(live)));
+          if(staged&&typeof staged.then==='function'){Promise.resolve(staged).catch(()=>{});throw Error('Recovery metadata staging must be synchronous.');}
+          if(!staged||!staged.patch||Object.keys(staged.patch).some(key=>!['archives','quarantine','ledgerGuard'].includes(key)))throw Error('Invalid recovery metadata patch.');
+          const patch=structuredClone(staged.patch),value=structuredClone(staged.value),guards=[];
+          for(const item of patch.archives||[]){
+            const original=live.computationRuns?.find(run=>run.id===item.runId),target=detached.computationRuns?.find(run=>run.id===item.runId);
+            if(!original||!target||original.userId!==item.userId||!['completed','failed','cancelled'].includes(original.status))throw Error('Recovery archive target is no longer terminal or owned.');
+            guards.push({original,id:item.runId,identity:canonicalInput(original)});target.recoveryArchive=item.archive;
+          }
+          if(patch.quarantine){detached.generationRecoveryQuarantines=[...(detached.generationRecoveryQuarantines||[]),patch.quarantine];}
+          beforeWorkspaceSave(detached);
+          const text=JSON.stringify(detached),file=path.join(shards,filename(entry.id));
+          const descriptor=Object.freeze({kind:'shard',path:path.join(physicalDirectory,'workspace-shards',filename(entry.id)),offset:0,length:Buffer.byteLength(text),digest:byteDigest(text),...committedWorkspaceMetadata(detached)});
+          const intent=leases.beginWrite(descriptor.path);
+          try{await atomicWrite(file,text,intent);committed.set(entry.id,Object.freeze({...descriptor,generation:++generation}));}finally{intent.release();}
+          // Only publish recovery fields, never replace live DNA/history/runs.
+          // If the target was replaced during I/O, the committed descriptor still
+          // identifies the exact disk snapshot, but no stale receipt is returned.
+          if(getDatabase().workspaces[entry.id]!==live||guards.some(guard=>live.computationRuns?.find(run=>run.id===guard.id)!==guard.original||canonicalInput(guard.original)!==guard.identity)||patch.ledgerGuard&&generationRecoveryHash(generationRecoveryLedger(live,patch.ledgerGuard.userId))!==patch.ledgerGuard.sha256)throw Object.assign(Error('Recovery metadata committed but live target changed; reread the durable workspace before retrying.'),{status:409});
+          for(const item of patch.archives||[])live.computationRuns.find(run=>run.id===item.runId).recoveryArchive=item.archive;
+          if(patch.quarantine)live.generationRecoveryQuarantines=[...(live.generationRecoveryQuarantines||[]),patch.quarantine];
+          entry.resolve(value);
+        }catch(error){entry.reject(error);}
+        // A failed detached stage is never exposed or enrolled in retryScopes.
+        continue;
+      }
       if(pending[0].kind==='auth'){
         const entry=pending.shift();
         try{
@@ -91,7 +123,7 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
         // Failed staged payloads never enter retryScopes or later auto-commit.
         continue;
       }
-      const boundary=pending.findIndex(entry=>entry.kind==='auth');
+      const boundary=pending.findIndex(entry=>entry.kind!=='save');
       const captured=pending.splice(0,boundary<0?pending.length:boundary);
       const scopes = new Set([...retryScopes, ...captured.flatMap(entry => entry.scopes)]);
       retryScopes.clear();
@@ -135,5 +167,10 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
     const promise=new Promise((resolve,reject)=>pending.push({kind:'auth',stage,resolve,reject}));
     if(!writing){writing=true;setImmediate(drain);}return promise;
   }
-  return {load,save,transactAuth,getCommittedDescriptor:id=>committed.get(id),listCommittedDescriptors:()=>[...committed.values()],readCommittedWorkspace:reader.read,committedReadStats:reader.stats};
+  function transactRecoveryMetadata(id,stage){
+    if(typeof id!=='string'||!id||typeof stage!=='function')throw TypeError('Recovery transaction requires workspace identity and synchronous stage.');
+    const promise=new Promise((resolve,reject)=>pending.push({kind:'recovery-metadata',id,stage,resolve,reject}));
+    if(!writing){writing=true;setImmediate(drain);}return promise;
+  }
+  return {load,save,transactAuth,transactRecoveryMetadata,getCommittedDescriptor:id=>committed.get(id),listCommittedDescriptors:()=>[...committed.values()],readCommittedWorkspace:reader.read,committedReadStats:reader.stats};
 }

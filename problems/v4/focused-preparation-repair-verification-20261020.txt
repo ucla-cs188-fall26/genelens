@@ -1,0 +1,23 @@
+Focused preparation infrastructure repair: actual checks, browser still pending
+
+Original completion15-e3186ad-v1 preparation terminal1, never discovered/launched.
+Shared original-root Python exists; isolated checkout Python does not. The old
+runner's unconditional isolated stdlib probe is invalid, but its finally throw
+masked the exact FIRST original exception. Retained capture/log are untouched.
+
+Runner now validates explicit PythonExecutable before capture setup, records
+original execution exception JSON, preserves it across cleanup, and records
+exact-identity survivor/port observations for preparation and browser execution.
+Separate preparation-process-observations.json / owned-process-observations.json
+prevent the subsequent browser receipt from colliding with preparation evidence.
+
+Actual repair checks terminal0:191pure profile/source checks plus controlled
+discovery warning/exit0, exit7 and missing-manifest rejection, hidden/owner hooks:
+D:/BioLens-Verification-Archive/node/completion-launcher-repair-checks-0eed0d7e1c064ccdb1e4737d532b4e18
+Root then corrected receipt filename separation; actual pure successor192PASS:
+D:/BioLens-Verification-Archive/node/completion-receipt-separation-check-f24acb79e16a4286ab614daa7fa3a0df/test.log
+Actual missing-Python invocation rejected with exit1 BEFORE any capture existed:
+D:/BioLens-Verification-Archive/audits/completion-python-prerequisite-check-dc130aaba82b46498349957fad9a697c/check.log
+Fresh D: TEMP/TMP restored in every invocation. Application/e2e code unchanged
+from e3186ad, whose full Node2496 tests passed. New committed clean build,
+preparation/discovery, independent preflight and browser execution still required.

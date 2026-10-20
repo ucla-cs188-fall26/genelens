@@ -1,0 +1,58 @@
+Generation archival/quarantine server candidate — SOURCE ONLY, 2026-10-20
+
+Checkout: problems/v4/generation-recovery-archive. Frozen integration checkout
+and root runtime files were not changed. No tests/build/browser/network/provider
+or scientific commands executed by this author. All authored tests remain UNRUN.
+
+Four authenticated routes install after the existing computation routes:
+GET generation-recovery-state, POST computation-runs/:runId/generation-recovery-
+archive, POST generation-recovery-quarantines, GET generation-recovery-
+quarantines/:quarantineId. Existing workspace membership/viewer checks apply.
+
+Terminal adoption accepts only exact acknowledged actor/workspace/run preparation
+and matching immutable ledger inputs/inputHash, with canonical UTF8 SHA256 digest.
+Authorization is restricted to existing trigger:user or trigger:policy plus
+policyId/activationId/requestId string metadata; ComputationPolicyControls source
+was checked and emits exactly user or policy/policyId. Unknown authorization,
+record/manifest/source fields are refused; source sequence hash/length must agree.
+The receipt labels source as client-preparation-recorded-not-reference-certified.
+This is exact archival preservation, not validation of biological/source truth.
+Nested preparation/receipt are retained in computationRuns' existing archive pool.
+Import keeps that provenance inert under original identities, not executable runs.
+
+Opaque quarantine requires exact UTF8 raw digest, actor-owned current ledger digest
+and no nonterminal generation identities (reserved/running/unknown etc all block).
+Limits:1,000,000 UTF8 bytes per raw,8 records/8,000,000 raw bytes per workspace;
+no eviction. Oversized or corrupt local material stays local if admission fails.
+Receipt declares missingProvenance:true; raw is never interpreted as science.
+The private workspace field is omitted from ordinary workspace serialization,
+committed detail/socket observations and resulting project exports. Copy/import
+do not install private quarantine. Only actor-owned explicit GET exposes raw;
+GETstate includes bounded actor-only summaries for rediscovery/export.
+
+Durability reuses the actual workspace persistence pending queue, not a competing
+module mutex. Detached metadata stages cannot be captured by ordinary saves before
+commit. AtomicWrite uses existing flush/rename/read leases and exact descriptor
+bytes/digest/generation; publish touches only named recovery fields, never replaces
+live workspace/DNA/history/computationRuns. Queue-head validation rechecks ownership
+and immutable targets. Stage/write failure leaves no apparent live receipt and is
+not enrolled for generic auto-retry.
+
+IMPORTANT LIMITATION: if disk write succeeds but live target/ledger guard then
+fails, the exact staged receipt may exist on disk while the response is409 and no
+receipt is published in memory. A later generic save can replace that snapshot.
+Therefore no local prune/reset is authorized by that failed response. Clients
+must retain local original and retry/reconcile current durable evidence; this
+candidate does not promise indefinite archival survival for an unacknowledged,
+postcommit-guard-failed transaction. Old quarantine receipt retries are historical
+receipts, never sufficient alone for reset after ledger changes; client rechecks
+current ledger and exact local raw under lock.
+
+Authored tests: actual persistence atomic boundary/lost-response retry/disk restart,
+failure rollback/no auto-commit, concurrent dispatch and target replacement guard,
+actor/input/digest/access checks, opaque raw privacy through actual committed read
+and copy/export paths, actual import inert provenance, nonterminal ledger refusal,
+raw cap and changing-ledger quarantine guard. Suggested root serialized command:
+node --test tests/generation-recovery-routes.test.js
+Then existing workspace persistence/durable-read/auth/queue and full standard suites.
+No runtime pass or full UX/scientific acceptance is claimed.

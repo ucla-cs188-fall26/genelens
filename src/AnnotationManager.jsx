@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import AnnotationIntervalFields from './AnnotationIntervalFields.jsx';
 import { AnchoredNoteEditor } from './AnchoredNoteEditor.jsx';
 import { annotationCoordinates } from './annotation-coordinates.js';
+import {restoredAnnotationTarget} from '../shared/annotation-restoration.js';
 
 export function AnnotationManager({ state, range, onAction, onFocus, onError,chromosomes=[],referenceState=state,referenceChromosomes=chromosomes,readOnly=false,isLive=true,onEditNote,workspaceId='legacy',userId='legacy',readContext,selectionAvailable=true,browsingReference=false,canEditNote=()=>true,onReturnWorking }) {
   const [query, setQuery] = useState(""), [includeDeleted, setIncludeDeleted] = useState(false);
@@ -21,6 +22,11 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
   };
   const reportError=error=>{if(owns())onError?.(error);};
   const allItems=[...state.annotations, ...(includeDeleted ? state.deletedAnnotations || [] : [])];
+  const restoration=useMemo(()=>new Map((includeDeleted?state.deletedAnnotations||[]:[]).map(annotation=>{
+    try{restoredAnnotationTarget(annotation,state);return [annotation.id,{mode:'original'}];}
+    catch(error){return [annotation.id,{mode:annotation.anchor?.domain==='reference'?'unavailable':'selection',reason:error.message}];}
+  })),[includeDeleted,state]);
+  const needsRestoreSelection=annotation=>restoration.get(annotation.id)?.mode==='selection';
   const matches=a=>`${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${annotationCoordinates(a)} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase());
   const activeId=editing?.owner===owner?editing.id:null;
   const items=allItems.filter(a=>matches(a)||a.id===activeId);
@@ -72,7 +78,10 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
       {onEditNote&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<button disabled={readOnly||!canEditNote(a)} onClick={()=>{if(!readOnly&&canEditNote(a))onEditNote(a.id);}}>Edit annotation text</button>}
       {onEditNote&&!readOnly&&!canEditNote(a)&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<small>The text editor cannot show this working annotation while browsing elsewhere. Edit text inline, or Return to opened DNA first.</small>}
       {['highlight','text'].includes(a.kind)&&a.end>a.start&&a.anchor?.kind!=='boundary'&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<AnnotationIntervalFields key={'endpoints:'+JSON.stringify([userId,workspaceId,a.id])} workspaceId={workspaceId} userId={userId} isLive={isLive} annotation={a} state={a.anchor?.domain==='reference'?referenceState:state} chromosomes={a.anchor?.domain==='reference'?referenceChromosomes:chromosomes} readOnly={readOnly} onSave={payload=>onAction('updateAnnotation',payload)} onError={reportError}/>}
-      <div>{(state.deletedAnnotations || []).some(item => item.id === a.id) ? <button disabled={readOnly||(a.mappingStatus==='deleted-target'&&!canReanchor)} onClick={() => {if(a.mappingStatus==='deleted-target'&&!canReanchor)return;return call("restoreAnnotation", { id: a.id, ...(a.mappingStatus === "deleted-target" ? { anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } } : {}) },a.mappingStatus==='deleted-target');}}>{a.mappingStatus === "deleted-target" ? "Restore at current selection" : "Restore"}</button> : <>
+      <div>{(state.deletedAnnotations || []).some(item => item.id === a.id) ? <>
+        {restoration.get(a.id)?.reason&&<p role="status">{restoration.get(a.id).reason}{needsRestoreSelection(a)&&!canReanchor?' Return to opened DNA and choose a single current working target before restoring.':''}</p>}
+        <button disabled={readOnly||!isLive||restoration.get(a.id)?.mode==='unavailable'||needsRestoreSelection(a)&&!canReanchor} onClick={() => {if(restoration.get(a.id)?.mode==='unavailable'||needsRestoreSelection(a)&&!canReanchor)return;return call("restoreAnnotation", { id: a.id, ...(needsRestoreSelection(a) ? { anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } } : {}) },needsRestoreSelection(a));}}>{needsRestoreSelection(a) ? "Restore at current selection" : "Restore"}</button>
+      </> : <>
         <button disabled={readOnly} onClick={() => call("updateAnnotation", { id: a.id, status: a.status === "resolved" ? "open" : "resolved" })}>{a.status === "resolved" ? "Reopen" : "Resolve"}</button>
         <button disabled={readOnly} onClick={() => call("updateAnnotation", { id: a.id, hidden: !a.hidden })}>{a.hidden ? "Show" : "Hide"}</button>
         <button disabled={readOnly} onClick={() => call("removeAnnotation", { id: a.id })}>Delete</button>
