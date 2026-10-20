@@ -214,3 +214,14 @@ originaldefaultACK/SwiftShader/all8OFF/traceON/retry0/originaldeadlines/
 verification phase, no browser outcome. Runtime and launcher frozen.
 D:/BioLens-Verification-Archive/audits/c571c57-visible69-go-b5fef5ce16b645e29ed1b14cc859c23b/go.log
 
+c571c57 original69 GO38378 TERMINAL0:69PASS0FAIL648909.985ms, skipped0/
+unexpected0/flaky0, original retry0 single attempts. Independent root FINAL
+audit EXIT0:integrityPASS/source2736dist17/identity+attempts/all69traceCRCs/
+functional/launcher/recordedcleanupPASS, failures[]/reportErrors[]. Actual
+367ownershipsamples/remainingOwned[]/remainingPortListeners0, envrestored.
+Expanded427068086/accountedreads1514177460bytes; original audit caps unchanged.
+D:/BioLens-Verification-Archive/audits/c571c57-visible69-final-ebd2dc07c97c46818aec743fcf9da41f/audit.log
+This closes ONLY selected69 functional regression evidence for this immutable
+candidate. No full695/nativeperformance/proxy/scientific/provider/physical/
+human acceptance inferred. Original2b and57a failures retained unchanged.
+
