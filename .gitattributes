@@ -24,6 +24,7 @@ problems/v4/ancestry-mixture/standard-json-v2-bootstrap.py -text
 problems/v4/ancestry-mixture/standard-json-v2-owned-caller.mjs -text
 problems/v4/ancestry-mixture/standard-json-v2-prefix.py -text
 problems/v4/ancestry-mixture/standard-json-v2-supervised-driver.mjs -text
+problems/v4/ancestry-mixture/test-standard-json-v2-supervisor-owned-probe.ps1 -text
 problems/v4/ancestry-mixture/supervisor-trivia-refactor-before-20261020.ps1.txt -text
 problems/v4/ancestry-mixture/supervisor-trivia-refactor-after-20261020.ps1.txt -text
 problems/v4/ancestry-mixture/supervisor-internal-refactor-before-admission-20261020.ps1.txt -text

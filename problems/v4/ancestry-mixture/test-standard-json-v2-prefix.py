@@ -54,6 +54,21 @@ class PrefixTests(unittest.TestCase):
         for bad in (b'',(16385).to_bytes(4,'big'),frame(raw)[:-1],frame(raw)+b'extra',len(raw).to_bytes(4,'big')+raw+b'0'*32,frame(encoded({'schema':'unknown'}))):
             with self.assertRaises(ValueError):prefix.read_frame(io.BytesIO(bad).read)
 
+    def test_supervised_contract_adds_exact_named_host_classes_without_v1_change(self):
+        pins={role:{'bytes':1,'sha256':'0'*64} for role in bootstrap.FILES}
+        contract={'schema':'biolens-trusted-prefix-contract/1','prefixPin':{'bytes':1,'sha256':'1'*64},'interpreterPin':{'bytes':1,'sha256':'2'*64}}
+        original=bootstrap.source_prepayment(pins,trusted_prefix_contract=contract)
+        contract['schema']='biolens-trusted-prefix-contract/2'
+        supervised=bootstrap.source_prepayment(pins,trusted_prefix_contract=contract)
+        self.assertEqual((original['used'],original['secondaryUsed']),(5831651,3603417))
+        self.assertEqual((supervised['used'],supervised['secondaryUsed']),(17209238,13125481))
+        self.assertEqual(bootstrap.HOST_CLASSES['hostMetadataPlans'],(148323,99168))
+        self.assertEqual(supervised['used'],original['used']+sum(x[0] for x in bootstrap.HOST_CLASSES.values()))
+        self.assertEqual(supervised['secondaryUsed'],original['secondaryUsed']+sum(x[1] for x in bootstrap.HOST_CLASSES.values()))
+        self.assertEqual((prefix.SUPERVISED_TOTAL,prefix.SUPERVISED_SECONDARY),(supervised['used'],supervised['secondaryUsed']))
+        for changes in ({'limit':supervised['used']-1},{'secondary_limit':supervised['secondaryUsed']-1}):
+            with self.assertRaises(ValueError):bootstrap.source_prepayment(pins,trusted_prefix_contract=contract,**changes)
+
     def test_duplicate_nonfinite_float_and_oversized_integer_rejected(self):
         for raw in (b'{"schema":1,"schema":2}',b'{"x":NaN}',b'{"x":1.2}',b'{"x":123456789012345678901}'):
             with self.assertRaises(ValueError):prefix.read_frame(io.BytesIO(frame(raw)).read)

@@ -41,10 +41,23 @@ PREFIX_CLASSES = MappingProxyType({
     'callerQuotingTemporaries': (96000,96000),
     'fragmentedStdin': (16420,16420),
 })
+HOST_CLASSES=MappingProxyType({
+    'hostMetadataPlans':(148323,99168),
+    'hostSourceVerification':(1322330,15680),
+    'hostControllerStartup':(212992,106496),
+    'hostExecutableStreams':(263296,1152),
+    'hostPathSnapshots':(3731312,3731312),
+    'identityRawCommands':(3544128,3544128),
+    'identityExecutablePaths':(1216512,1216512),
+    'identityMetadata':(9216,9216),
+    'identityQueries':(18432,18432),
+    'driverArgumentsAndExpectedCommands':(581632,581632),
+    'outerPublication':(329414,198336),
+})
 
 def _prefix_contract(value):
     _keys(value,('schema','prefixPin','interpreterPin'),'Exact trusted caller prefix contract')
-    if value['schema']!='biolens-trusted-prefix-contract/1': raise ValueError('Unknown trusted prefix contract')
+    if value['schema'] not in ('biolens-trusted-prefix-contract/1','biolens-trusted-prefix-contract/2'): raise ValueError('Unknown trusted prefix contract')
     for key,maximum in (('prefixPin',8192),('interpreterPin',1048576)):
         pin=value[key];_keys(pin,('bytes','sha256'),'Exact trusted caller pin')
         if type(pin['bytes']) is not int or not 0<pin['bytes']<=maximum or type(pin['sha256']) is not str or not re.fullmatch('[a-f0-9]{64}',pin['sha256']): raise ValueError('Bounded trusted caller pin')
@@ -95,10 +108,11 @@ def source_prepayment(source_pins, *, limit=TOTAL_LIMIT, secondary_limit=SECONDA
     result={'profile': PROFILE, 'limit': limit, 'secondaryLimit': secondary_limit, 'roles': roles, 'used': total, 'secondaryUsed': secondary}
     if trusted_prefix_contract is not None:
         _prefix_contract(trusted_prefix_contract)
+        classes={**PREFIX_CLASSES,**(HOST_CLASSES if trusted_prefix_contract['schema'].endswith('/2') else {})}
         maximum,secondary_maximum=PREFIX_CLASSES['nineSources']
         if total>maximum or secondary>secondary_maximum: raise ValueError('Actual source grants exceed maximum source pool')
-        result['fixedMaximum']={'classes':{name:{'total':pair[0],'secondary':pair[1]} for name,pair in PREFIX_CLASSES.items()},'unusedSourceHeadroom':{'total':maximum-total,'secondary':secondary_maximum-secondary},'trustedPrefixContract':{'schema':trusted_prefix_contract['schema'],**{key:dict(trusted_prefix_contract[key]) for key in ('prefixPin','interpreterPin')}}}
-        total=sum(pair[0] for pair in PREFIX_CLASSES.values());secondary=sum(pair[1] for pair in PREFIX_CLASSES.values())
+        result['fixedMaximum']={'classes':{name:{'total':pair[0],'secondary':pair[1]} for name,pair in classes.items()},'unusedSourceHeadroom':{'total':maximum-total,'secondary':secondary_maximum-secondary},'trustedPrefixContract':{'schema':trusted_prefix_contract['schema'],**{key:dict(trusted_prefix_contract[key]) for key in ('prefixPin','interpreterPin')}}}
+        total=sum(pair[0] for pair in classes.values());secondary=sum(pair[1] for pair in classes.values())
         result.update(used=total,secondaryUsed=secondary)
     if total > limit or secondary > secondary_limit: raise ValueError('Prepaid source closure exceeds lower-only ceilings')
     return result

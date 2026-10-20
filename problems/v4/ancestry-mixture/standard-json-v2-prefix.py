@@ -9,6 +9,8 @@ from types import ModuleType
 
 UPFRONT_TOTAL=5831651
 UPFRONT_SECONDARY=3603417
+SUPERVISED_TOTAL=17209238
+SUPERVISED_SECONDARY=13125481
 BOOTSTRAP='_biolens_standard_json_v2_bootstrap'
 
 def _keys(value,names):
@@ -110,7 +112,8 @@ def execute(plan,plan_sha):
     module=ModuleType(BOOTSTRAP);module.__file__=path;module.__package__='';sys.modules[BOOTSTRAP]=module
     exec(compile(raw,path,'exec'),module.__dict__)
     expected=module.source_prepayment(plan['sourcePins'],limit=plan['lowerLimits']['limit'],secondary_limit=plan['lowerLimits']['secondaryLimit'],trusted_prefix_contract=plan['contract'])
-    if expected!=plan['prepayment'] or expected['used']!=UPFRONT_TOTAL or expected['secondaryUsed']!=UPFRONT_SECONDARY:raise ValueError('Exact upfront formula')
+    totals=(SUPERVISED_TOTAL,SUPERVISED_SECONDARY) if plan['contract']['schema'].endswith('/2') else (UPFRONT_TOTAL,UPFRONT_SECONDARY)
+    if expected!=plan['prepayment'] or (expected['used'],expected['secondaryUsed'])!=totals:raise ValueError('Exact upfront formula')
     result=module.FixedSourceBootstrap(source_pins=plan['sourcePins'],bootstrap_raw=raw,prepayment=expected,trusted_prefix_contract=plan['contract']).start()
     codec=result['codec'];mods=result['modules'];catalog=mods['accounting'].PrechargedFailureOutput(codec,output_limit=4*1024*1024-65536)
     output=mods['output'].ExclusiveOutput(plan['outputLeaf'],catalog)

@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import {spawn} from 'node:child_process';
 let claimed=false;
 export const UPFRONT=Object.freeze({total:5831651,secondary:3603417});
+export const SUPERVISED_UPFRONT=Object.freeze({total:17209238,secondary:13125481});
 const hash=raw=>crypto.createHash('sha256').update(raw).digest('hex');
 const own=s=>['dev','ino','mode','size','mtimeNs','ctimeNs','birthtimeNs'].map(k=>s[k]);
 const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
@@ -68,7 +69,8 @@ async function runAttempt({pythonExecutable,interpreterPin,prefixPath,prefixPin,
  const planText=rawPlan.toString('ascii'),plan=JSON.parse(planText);
  if(JSON.stringify(plan)!==planText)throw Error('Exact compact unique-key plan');
  pin(plan.contract?.prefixPin,8192);pin(plan.contract?.interpreterPin,1048576);
- if(plan.schema!=='biolens-trusted-prefix-plan/1'||plan.contract.prefixPin.bytes!==prefixPin.bytes||plan.contract.prefixPin.sha256!==prefixPin.sha256||plan.contract.interpreterPin.bytes!==interpreterPin.bytes||plan.contract.interpreterPin.sha256!==interpreterPin.sha256||plan.prepayment?.used!==UPFRONT.total||plan.prepayment?.secondaryUsed!==UPFRONT.secondary)throw Error('Trusted plan contract mismatch');
+ const maximum=plan.contract.schema==='biolens-trusted-prefix-contract/2'?SUPERVISED_UPFRONT:UPFRONT;
+ if(plan.schema!=='biolens-trusted-prefix-plan/1'||plan.contract.prefixPin.bytes!==prefixPin.bytes||plan.contract.prefixPin.sha256!==prefixPin.sha256||plan.contract.interpreterPin.bytes!==interpreterPin.bytes||plan.contract.interpreterPin.sha256!==interpreterPin.sha256||plan.prepayment?.used!==maximum.total||plan.prepayment?.secondaryUsed!==maximum.secondary)throw Error('Trusted plan contract mismatch');
  fixedPath(plan.sourceRoot);await readPinned(pythonExecutable,interpreterPin,1048576,{retain:false,check});check();
  const code=prefix.toString('ascii'),quoted=quoteArgument(code);
  if(quoted.length+pythonExecutable.length+32>24000)throw Error('Bounded quoted command');
@@ -84,11 +86,11 @@ async function runAttempt({pythonExecutable,interpreterPin,prefixPath,prefixPin,
   let stdout,stderr;
   control.onTimeout=()=>{fail('DEADLINE');child?.stdin.destroy();child?.stdout.destroy();child?.stderr.destroy();child?.unref();return finish(null,false);};
   check();
-  try{child=spawn(pythonExecutable,['-I','-B','-c',process.platform==='win32'?quoted:code],{cwd:plan.sourceRoot,env:environment,windowsHide:true,windowsVerbatimArguments:process.platform==='win32',stdio:['pipe','pipe','pipe']});}
+  try{child=spawn(pythonExecutable,['-I','-B','-c',process.platform==='win32'?quoted:code],{argv0:process.platform==='win32'?'"'+pythonExecutable+'"':pythonExecutable,cwd:plan.sourceRoot,env:environment,windowsHide:true,windowsVerbatimArguments:process.platform==='win32',stdio:['pipe','pipe','pipe']});}
   catch(error){reject(error);return;}
   stdout=captureBoundedStream(child.stdout,4096,fail);stderr=captureBoundedStream(child.stderr,8192,fail);
-  child.once('spawn',()=>{try{externalOwner.onSpawn(child.pid);}catch{fail('OWNER_OBSERVATION_ERROR');}});
+  child.once('spawn',()=>{Promise.resolve().then(()=>{check();return externalOwner.onSpawn(child.pid);}).then(()=>{check();if(!settled&&!failure)child.stdin.end(frameCopy);}).catch(()=>{fail('OWNER_OBSERVATION_ERROR');child.stdin.destroy();});});
   child.once('error',()=>{fail('SPAWN_ERROR');finish(null,false);});child.once('close',code=>finish(code));
-  child.stdin.on('error',()=>fail('STDIN_ERROR'));child.stdin.end(frameCopy);
+  child.stdin.on('error',()=>fail('STDIN_ERROR'));
  });
 }
