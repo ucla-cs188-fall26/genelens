@@ -1,0 +1,28 @@
+IGSR exact metadata reader — source checkpoint, 2026-10-20
+
+Status: authored and source-reviewed, NOT runtime-verified at this checkpoint.
+read-igsr-exact-sample.mjs is inert on import and requires an explicit injected
+fetch. Its only allowed sample identifiers are HGDP00855 and HGDP01012.
+No live request, accepted donor crosswalk, rights decision, cohort admission,
+TRAIN/CAL/TEST construction, model fitting or ancestry percentage is established
+by this source commit.
+
+The reader retains exact bounded response bytes and their SHA256 separately
+from parsing success. It preserves selected response provenance without cookies
+or credentials. A complete transport body can still be invalid JSON or invalid
+sample metadata; an interrupted transport is never labelled a complete body.
+Both outcomes remain scientificAcceptance=false. Null/empty fields do not prove
+biological independence or absence of aliases/relationships.
+
+Fifteen authored node:test cases include allowlist and no-default-fetch checks,
+exact bytes/hash, literal alias preservation, bounded provenance, HTTP/redirect/
+encoding/content-type refusal, declared/observed byte bounds, malformed metadata,
+stream interruptions, truncated JSON, and soft I/O timeout behavior. These tests
+are UNRUN here. The 20-second JavaScript abort/race is not a hard kernel deadline
+or proof that native cancellation completed.
+
+Verification is deliberately serialized behind the live original frozen browser
+run full-f916984-674-v1. Next: run the fifteen tests with fresh archived TEMP/TMP,
+then (if passing) capture the two exact public metadata GET observations with
+raw bytes/hash and failure evidence retained. Independently inspect actual
+responses; never promote fetched metadata automatically into scientific authority.
