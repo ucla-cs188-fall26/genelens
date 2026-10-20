@@ -5,6 +5,13 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Latest quiet44native original83327 TERMINAL1:actual40functional1PASS15089.401ms,
+all40observed/noerrors/fallbackGET0, nativeIrisXeD3D11. Strict budget FAIL keys
+Studio64ms/Immersive72ms (upper68/76); dock24/16. Browser and gateownedcleanup0,
+callerTEMP-TMPunchanged/portclear. No samebuildreroll or latencybenefit claim.
+See quiet-native44-rejected-20261020.txt. Separate initialhistoryGET intent fix
+focused10PASS, fullstandard48051TERMINAL0:2539PASS0FAIL31182.4301ms,
+buildPASS9.54s; strengthened browser cases remain UNRUN.
 Integrated44d2 into normalfeature/v4-automation-layouts as mergea30e1c1,
 committed/pushed. Exact src/shared/server/e2e/package/config closure equals44d2.
 Normalcheckout original95085 TERMINAL0:standard2536PASS0FAIL31774.8232ms,

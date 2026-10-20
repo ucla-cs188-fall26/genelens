@@ -1,0 +1,40 @@
+Quiet original native40 candidate44d2: strict budget FAILED, 2026-10-20
+
+Original83327 TERMINAL1. One-shotcapture:
+D:/BioLens-Verification-Archive/captures/v4-quiet-native44-44d2f3e-v1
+Candidate44d2f3ee0073211563e137cd8011843c822724b5, exact independentlyaudited
+preparedSHA1da97d591e5f17742d9f8f2c4e61f4fdaf4d64ed31b87bc65533a6e10455e015.
+Native browser functional1PASS15089.401ms, retries0/skip0/flaky0. All40original
+ordered trusted interactions observed/completed; censor/missing/unsupported0.
+Protocol/scientific/unexpected/errors0; compactACK mock/no fallbackGET/forward.
+All8diagnosticsOFF/traceOFF; Chrome156.0.8078.4 IntelIrisXe ANGLED3D11,
+1440x1000dpr1,20cores16GB. This is not minimumhardware/real-server certification.
+
+Four observedp95: Studio keys64/dock24; Immersive keys72/dock16ms.
+Strict<50 upperquantizationbound gate FAILS both typing groups: upper68/76ms.
+FirstStudio-key-0 retained64ms, bounds60..68. No omitted firstsample, prewarm,
+relaxed threshold, instrumentationcap change, subsequent samebuild reroll or
+allocation-change latency benefit claim. Historical56ms failure also retained;
+different runs do not establish this sourcechange as the sole cause of worse
+typing latency. Source allocation reduction is not proven timing acceptance.
+
+Actual browser ownedjob exit0/notimedout/15.7599803s/activeowned0,
+cleanup0.0050249s. Original strictgate separate ownedjob exit1/notimedout/
+activeowned0/cleanup0.0068238s. Both receipts callerTEMP-TMPunchanged, port0
+checked in launcher after each job. Root outercaller env restored finally.
+Root independently invoked unchanged check-event-timing-budget.mjs on actual
+native-report.json: terminal1, same two strictfailures. Not orchestration crash.
+Actual native-report SHA256:
+b77eec636b5373a4edc82c4d188dfef4e691aea6ba2ff79eed92546177511155
+D:/BioLens-Verification-Archive/audits/quiet-native44-go-ab2c822ce58a4b53ae44b842e19169d0/go.log
+
+Separate source-only UI review found initialhistoryGET intent captured too late;
+isolated problems/v4/history-inspection-intent fixes originalclick boundary and
+reversevisualinspection retirement while retaining independent immutableexports.
+Root reviewed actualprod/helper/native diffs. Focused10PASS458.139ms, including
+3new coupled actualchildbutton->GET->Training/actualnewdispatch cases. Existing
+refresh tests emit Reactact warnings; no testfailures, not warning-free claim.
+D:/BioLens-Verification-Archive/node/history-inspection-intent-focused-07510f213cc14ad3b7deabb46a3e3578/test.log
+Fullstandard original48051LIVE at checkpoint, no competing verification; native
+capture terminal/cleanup inspected before starting it. New browser assertions
+are authored but UNRUN. Overall v4/native/scientific/external gates remain OPEN.
