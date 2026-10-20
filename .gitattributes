@@ -15,3 +15,9 @@ problems/v4/ancestry-mixture/sgdp-stream.py -text
 problems/v4/ancestry-mixture/bcf-marker.py -text
 problems/v4/ancestry-mixture/probe-sgdp-coverage20.py -text
 problems/v4/ancestry-mixture/audit-sgdp-header.py -text
+# This reviewed, byte-pinned source has a fixed 32 KiB input allowance.
+# Preserve exact bytes; CRLF expansion must not consume an unreviewed allowance.
+problems/v4/ancestry-mixture/supervise-standard-json-v2.ps1 -text
+problems/v4/ancestry-mixture/supervisor-trivia-refactor-before-20261020.ps1.txt -text
+problems/v4/ancestry-mixture/supervisor-trivia-refactor-after-20261020.ps1.txt -text
+problems/v4/ancestry-mixture/supervisor-internal-refactor-before-admission-20261020.ps1.txt -text
