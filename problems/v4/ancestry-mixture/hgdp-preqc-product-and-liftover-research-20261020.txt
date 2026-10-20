@@ -1,0 +1,106 @@
+HGDP+1kGP pre-QC product and allele-aware liftover: concrete primary details
+2026-10-20. Primary-web source inspection only; no dataset/header/genotype
+fetches, local downloads, tests, runtime, terms acceptance or authority change.
+
+NEW: exact public MatrixTable product declared by publisher code
+---------------------------------------------------------------
+https://raw.githubusercontent.com/broadinstitute/gnomad_qc/main/gnomad_qc/v3/resources/constants.py
+CURRENT_HGDP_TGP_RELEASE is3.1.2; declared subset releases are3.1 and3.1.2,
+not3.1.1. This is a separately named product, not phased_haplotypes_v2.
+
+https://raw.githubusercontent.com/broadinstitute/gnomad_qc/main/gnomad_qc/v3/resources/release.py
+hgdp_tgp_subset(public=True,dense=True/False), lines172-195, EXPLICITLY chooses
+gcp-public-data--gnomad as its public bucket. Substituting release3.1.2 yields:
+gs://gcp-public-data--gnomad/release/3.1.2/mt/genomes/gnomad.genomes.v3.1.2.hgdp_1kg_subset_dense.mt
+gs://gcp-public-data--gnomad/release/3.1.2/mt/genomes/gnomad.genomes.v3.1.2.hgdp_1kg_subset_sparse.mt
+These are Hail MatrixTable directory resources, not individual indexed VCF
+files. Code-declared paths are not an independently retained object listing,
+generation/hash pin, current availability test or bounded desktop access plan.
+
+https://raw.githubusercontent.com/atgu/hgdp_tgp/master/README.md
+Labels its callset link pre-QC mt and separately links phased haplotype BCFs.
+Its older combined-callset constructor initializes GRCh38, combines gVCFs,
+densifies reference blocks, and retains multiallelic/nonreference site rows:
+https://raw.githubusercontent.com/atgu/hgdp_tgp/master/create_callset.py
+That constructor's gs://hgdp_tgp/output paths are internal construction paths,
+not an asserted public release mirror.
+
+VCF product: preserve the remaining public-URI uncertainty
+--------------------------------------------------------
+The official release_vcf_path(hgdp_tgp_subset=True,contig='chr22') function
+declares this PRIVATE production prefix:
+gs://gnomad/release/3.1.2/vcf/genomes/gnomad.genomes.v3.1.2.hgdp_tgp.chr22.vcf.bgz
+It does not expose the public-bucket option used by the MT function. Do NOT
+mechanically replace gs://gnomad with a public bucket as existence proof.
+https://gnomad.broadinstitute.org/downloads#v3-hgdp-1kg
+still rendered no readable file manifest in the web tool. No exact PUBLIC VCF
+URI/index pair was established from the reviewed primary sources. Third-party
+example paths are not substituted for publisher manifest authority here.
+
+NEW: native called-genotype fields and important product transformations
+----------------------------------------------------------------------
+https://raw.githubusercontent.com/broadinstitute/gnomad_qc/main/gnomad_qc/v3/create_release/prepare_vcf_data_release.py
+Export selects entry fields from the dense subset MT (lines887-898), initializes
+GRCh38 and exports chromosomes. It is not the sites-only aggregate VCF branch.
+https://raw.githubusercontent.com/broadinstitute/gnomad_methods/main/gnomad/utils/vcf.py
+ENTRIES includes GT,GQ,DP,AD,MIN_DP,PGT,PID,PL,SB; FORMAT_DICT supplies their
+genotype/depth/confidence/allelic-depth definitions. Actual release headers,
+nonmissing values and per-source field semantics were not inspected.
+
+https://raw.githubusercontent.com/broadinstitute/gnomad_qc/main/gnomad_qc/v3/create_release/create_hgdp_tgp_subset.py
+Current publisher implementation distinguishes the RAW SPARSE subset from
+DENSE output. Sparse preserves reference-block END and lacks later sex-ploidy
+and older-GATK homozygous-alternate-depletion corrections. Dense applies those
+corrections, densifies, excludes LowQual/centromeric/telomeric rows and retains
+rows with alternate alleles. This is a concrete source-policy choice: dense GT
+is not automatically identical to unadjusted caller GT, and sparse requires
+correct block interpretation. Neither product guarantees every genomic locus.
+
+Thus there is a plausible called-genotype route for COMMON SNPs: at an existing
+dense variant row, inspect each sample's real GT and required quality fields,
+including observed0/0 or missing calls. An absent row is NEVER evidence of0/0.
+Reference blocks in sparse data require explicit coverage/END/QC interpretation.
+Nothing reviewed measures overlap/callability at the fixed23770original sites.
+https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/
+Publisher distinguishes included low-quality calls from filtered frequencies
+and provides GQ/DP/heterozygous-allele-balance filtering guidance. It is not
+permission to replace the frozen SGDP PL/AD policy with a guessed equivalent.
+
+NEW: gnomAD-declared chain and reference resources
+-------------------------------------------------
+https://raw.githubusercontent.com/broadinstitute/gnomad_methods/main/gnomad/utils/liftover.py
+Declares forward and reverse chains:
+gs://hail-common/references/grch37_to_grch38.over.chain.gz
+gs://hail-common/references/grch38_to_grch37.over.chain.gz
+liftover_expr() requests strand information, reverse-complements negative-
+strand alleles, records original coordinates/alleles and annotates mismatch
+against destination reference sequence. Its generic helper does NOT itself
+prove reciprocal one-to-one mapping, uniqueness, allele swaps or fixed-panel
+denominator preservation; those still need explicit prospective checks.
+
+https://raw.githubusercontent.com/broadinstitute/gnomad_methods/main/gnomad/utils/reference_genome.py
+add_reference_sequence() declares reference FASTA/index resources:
+gs://hail-common/references/human_g1k_v37.fasta.gz
+gs://hail-common/references/human_g1k_v37.fasta.fai
+gs://hail-common/references/Homo_sapiens_assembly38.fasta.gz
+gs://hail-common/references/Homo_sapiens_assembly38.fasta.fai
+These are official gnomAD-code-declared GRCh37/GRCh38 resources, not a newly
+verified UCSC hg19ToHg38 chain identity or accepted assembly/reference byte pin.
+Original B37 marker/reference identity and exact contig naming must be checked;
+hg19,hs37d5 and human_g1k_v37 must not silently become interchangeable artifacts.
+
+Existing chain-license-hold-and-official-alternatives-20261019.txt remains
+applicable. Hail-common mirror locations and gnomAD code declarations do NOT
+establish independent chain origin/rights or lift the existing UCSC licensing
+hold. No chain acquisition is approved by this note; no new legal conclusion
+or authority change follows. Reuse the existing pure parser proposal
+reciprocal-marker-harmonization-v1.py and its generated cases in
+test-marker-harmonization-and-cost.py; no duplicate chain parser is needed.
+
+Concrete next evidence: separately bounded PUBLIC MT object-metadata discovery
+or an authoritative PUBLIC chromosome-VCF/index manifest, followed by reviewed
+exact product/header/schema pins and a small authorized access pilot. Separately
+pin forward/reverse chain and both reference resources/contig dictionaries before
+allele-aware mapping; preserve all23770slots and every failure/missing outcome.
+No full MT download, Hail job, VCF header/range, chain/reference download, matrix
+expansion, cohort acceptance, TRAIN/CAL/TEST or fit authority is granted here.
