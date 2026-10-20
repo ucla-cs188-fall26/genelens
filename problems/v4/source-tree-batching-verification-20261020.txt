@@ -1,0 +1,25 @@
+Frozen source-tree inventory batching verification, 2026-10-20
+
+Isolated branch feature/v4-source-inventory-batching, commit2941220.
+Four files: common committed-tree-inventory.ps1, its generated-Git tests,
+and focused/full frozen launchers. No production application changes.
+One bounded raw NUL ls-tree replaces per-file expected rev-parse processes.
+Every actual per-file hash-object --path, safe ancestor, raw SHA and byte check
+remains. Archived helper must match running helper; no compatibility fallback.
+Exclusive receipts use CreateNew, immediate caller ancestor recheck, bounded
+stdout/stderr/deadline, exact started-process cleanup and primary-error retention.
+Independent parallel reviewer accepted original mapping and hardened delta.
+
+Root actual first version:60 checks PASS, generated isolated Git fixture enabled.
+D:/BioLens-Verification-Archive/audits/tree-inventory-tests-648baa745f724835b2a3b6d1a31cc072/test.log
+Root actual final hardened version:68 checks PASS, exit0, generated Git fixture
+enabled, fresh D: TEMP/TMP restored. Includes actual Git/filter oracle, Unicode,
+spaces, executable mode, malformed/path/cap rejection, nonzero stderr, observer
+throw cleanup, primary versus receipt secondary, deadline expiration through
+existing observer callback, and exclusive receipt collision byte preservation.
+D:/BioLens-Verification-Archive/audits/tree-inventory-hardened-tests-83424ad5c0324ecba5b91d37e83a3e7a/test.log
+The deadline test crosses wall deadline via callback; it is not proof of killing
+a deliberately stalled Git child. No native/browser/scientific performance
+claim follows from these tests. Complete real frozen preparation/GO execution
+with the new helper is still UNVERIFIED. Not integrated into normal launcher
+while original57a5651 focused69 session47171 remains active and unchanged.
