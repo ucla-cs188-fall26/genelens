@@ -36,3 +36,39 @@ remains retained unlaunched, not a cancellation/failure or a native pass.
 Source implementation and new both-layout browser cases approved after that
 terminal evidence. New census may grow; derive actual count at discovery rather
 than withholding missing feature tests merely to retain an old672 inventory.
+
+Successor source reviewed: one visible editor consumes scene handoff through
+existing native commit/retention/preview/queue; Immersive closed dock uses existing
+broad lens, Studio/open dock uses conventional editor. Hidden dock cannot focus
+or claim. Native source resolver shared with F; intervals/boundaries/strand and
+non-DNA event suffix semantics preserved. Actor/source/selection-scoped refused
+text list has explicit128-request/8192-character limits and per-actor display.
+Blocked or interrupted retention never silently retries through another writer.
+Display or canonical interval-set selection refuses before consuming a key.
+
+Initial focused48records:47PASS1file-loadFAIL (mounted fixture incorrectly
+required JSX return after embedded key handler). Four mounted cases did not run.
+Root fixed delimiter ordering assertion, not production behavior. Failure log:
+D:/BioLens-Verification-Archive/node/scene-typing-focused-4769eb9ae97147be8f708574ea0cfc6e/test.log
+Corrected focused51PASS315.9461ms; after interval-set guards, fresh final
+focused51PASS0FAIL311.2505ms,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/scene-typing-focused-c92cf44714544910a421039ea4743e2d/test.log
+Original first full31591:2305PASS3FAIL/2308,29282.628ms,0skip/cancel/todo.
+Two older test fixtures assumed status-host adjacency / omitted real AlphaFold
+useLayoutEffect. Third test's random port5938 collided with actual existing IPv4
+and IPv6 listeners; root read-only OS audit confirmed listeners (not excluded
+port), no service was stopped. Route test now asks PORT0 and reads actual server
+listen address; original route assertions/deadlines preserved. Corrected focused
+three-file12PASS0FAIL755.7249ms:
+D:/BioLens-Verification-Archive/node/v4-handoff-regressions-e1611b186e1b4e5b897c871f4ea1e929/test.log
+Original full log retained:
+D:/BioLens-Verification-Archive/node/v4-handoff-linked-full-703d9086b31f4ae789545da23df1db73/test.log
+Fresh full4772 started; no full/build/native acceptance at this checkpoint.
+Two new native layout cases authored, not executed. Actual native census must
+be discovered; expected growth to674/166 remains inventory prediction only.
+
+Same fresh full4772 TERMINAL0:2308PASS0FAIL/2300top-level,29554.2985ms,
+zero skip/cancel/todo. Log:
+D:/BioLens-Verification-Archive/node/v4-handoff-linked-full-c8858b8391154545bb94180cdf0af72d/test.log
+This covers combined typing/resume/linked-structure successor standard tests,
+not native browser behavior, physical device performance or scientific ancestry.

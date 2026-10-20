@@ -64,8 +64,10 @@ test('mounted highlight keeps explicit reserved portal and native Save/Cancel ow
 test('App reserves only one empty local-status host outside all scene chrome',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
  assert.equal((app.match(/const highlightStatusPortal=useRef\(null\)/g)||[]).length,1);
- assert.match(app,/<SavedWorkspaceReadStatus[^\n]*\/>\s*<div className="highlight-status-host" ref=\{highlightStatusPortal\}\/>/);
- assert.ok(app.indexOf('<div className="highlight-status-host"')<app.indexOf('<div className="app-body">'));
+ const host='<div className="highlight-status-host" ref={highlightStatusPortal}/>';
+ assert.equal(app.split(host).length-1,1,'Exactly one empty host remains outside scene chrome');
+ const savedStatus=app.indexOf('<SavedWorkspaceReadStatus '),hostPosition=app.indexOf(host),body=app.indexOf('<div className="app-body">');
+ assert.ok(savedStatus>=0&&savedStatus<hostPosition&&hostPosition<body,'Saved-read status precedes the reserved host; all scene chrome remains inside the later app body');
  assert.match(app,/<GenomeScene\s+highlightStatusPortal=\{highlightStatusPortal\}/);
  assert.match(scene,/<SceneInteraction \{\.\.\.props\}/);
 });

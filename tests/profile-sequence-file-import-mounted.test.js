@@ -14,7 +14,7 @@ const walk=(node,predicate)=>{if(!node||typeof node!=='object')return null;if(pr
 async function mountedAlpha(run){
  const url=new URL('../src/AlphaFoldPanel.jsx',import.meta.url);let source=await readFile(url,'utf8');
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
-  if(path==='react')return 'const {React,useState,useRef,useEffect}=globalThis.__filePanel;';
+  if(path==='react')return 'const {React,useState,useRef,useEffect,useLayoutEffect}=globalThis.__filePanel;';
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__filePanel;';
   if(path==='./use-workspace-field.js')return 'const useWorkspaceField=globalThis.__filePanel.field;';
@@ -25,7 +25,7 @@ async function mountedAlpha(run){
  source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){globalThis.__filePanel.tree=AlphaFoldPanel(props);return null;}';
  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
  const field=(_id,_panel,_key,initial)=>useState(initial),errors=[];
- globalThis.__filePanel={React,useState,useRef,useEffect,field,api:async()=>[],download(){},workspaceJobs:{ensure(){},refresh(){}},useWorkspaceJobs:()=>({jobs:[],similarity:[]})};
+ globalThis.__filePanel={React,useState,useRef,useEffect,useLayoutEffect,field,api:async()=>[],download(){},workspaceJobs:{ensure(){},refresh(){}},useWorkspaceJobs:()=>({jobs:[],similarity:[]})};
  const production=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
  const canvas={width:20,height:20},root=createRoot(canvas),prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let props={work:{id:'w',state:{name:'Test',sequence:'CURRENTDNA'},structureEvidence:[]},readOnly:false,mutationsAllowed:false,onError:message=>errors.push(message)};

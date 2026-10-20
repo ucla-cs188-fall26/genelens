@@ -16,9 +16,12 @@ test('real import route honors preview assembly/all contigs, rejects stale conte
  // access; neither this DNA nor these small contig sizes are biological data.
  const sequenceUrl='https://api.genome.ucsc.edu/getData/sequence?genome=hg38;chrom=chr1;start=0;end=96';
  await writeFile(path.join(directory,'cache',crypto.createHash('sha256').update(sequenceUrl).digest('hex')+'.json'),JSON.stringify({time:Date.now(),value:{dna:'ACGT'.repeat(24)}}));
- const port=5400+Math.floor(Math.random()*700),base=`http://127.0.0.1:${port}/api`,child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:String(port),BIOLENS_DATA:directory},stdio:'pipe'});let logs='';child.stderr.on('data',c=>logs+=c);
+ // Let the OS allocate a free port; random fixed ranges can collide with
+ // unrelated local services. Read the real listener address from server output.
+ const child=spawn(process.execPath,['server/index.js'],{env:{...process.env,HOST:'127.0.0.1',PORT:'0',BIOLENS_DATA:directory},stdio:'pipe'});let logs='',stdout='',base=null;child.stderr.on('data',c=>logs+=c);
+ child.stdout.on('data',chunk=>{stdout=(stdout+chunk).slice(-8192);const match=stdout.match(/BioLens server listening on http:\/\/127\.0\.0\.1:(\d+)/);if(match)base=`http://127.0.0.1:${match[1]}/api`;});
  try{
-  let ready=false;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error(logs);try{if((await fetch(base+'/health',{signal:AbortSignal.timeout(300)})).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,logs);
+  let ready=false;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error(logs);try{if(base&&(await fetch(base+'/health',{signal:AbortSignal.timeout(300)})).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,logs||stdout);
   const auth=await fetch(base+'/auth/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),headers={'Content-Type':'application/json',Cookie:auth.headers.get('set-cookie').split(';')[0]};
   const post=(url,body)=>fetch(base+url,{method:'POST',headers,body:JSON.stringify(body)});
   let work=await (await post('/workspaces',{name:'Explicit import source'})).json();

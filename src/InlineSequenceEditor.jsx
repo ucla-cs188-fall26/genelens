@@ -20,7 +20,7 @@ import {sequenceRevision} from '../shared/coordinate-model.js';
 import {createNeverIssuedFailure,isNeverIssuedFailure} from '../shared/never-issued-operation.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -192,13 +192,33 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }, [viewport?.center, state.start, identity, sequence.length, isFocused, saving, failed, bulk]);
 
   useEffect(() => {
-    if (!focusToken || readOnly || bulk) return;
+    if (!focusToken || !focusEnabled || readOnly || bulk || sceneTypingRequest) return;
     const next = toCanonical(range?.start || 0, range?.end ?? range?.start ?? 0, sequence.length);
     const nextWindow=Math.max(0,next.start-40),clipped=clippedEditorTarget(next,nextWindow,Math.min(200,sequence.length-nextWindow));
     logicalTarget.current=clipped?{...clipped,...targetContext()}:null;
     setWindowStart(nextWindow); caret.current = next;
     input.current?.focus({ preventScroll: true });
   }, [focusToken]);
+
+  useLayoutEffect(()=>{
+    const request=sceneTypingRequest;
+    if(!request||request.status!=='pending'||!focusEnabled)return;
+    if(readOnly||!isLive||bulk||failed||pending.current||compositionBlocked()||draftStorage.status().blocked||draftStorage.status().draft||shadow.current!==displayedAuthoritative){request.refuse('Scene typing is retained. Resolve the existing draft, edit preview, composition or recovery warning before typing at this target.');return;}
+    const admitted=request.claim({workspaceId:recoveryKey,userId,genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),sequence:canonicalAuthoritative,range,strand,surface:compact?'lens':'dock'});
+    if(!admitted)return;
+    const target=toCanonical(admitted.range.start,admitted.range.end,shadow.current.length),position=target.start+admitted.text.length,nextWindow=Math.max(0,target.start-40),fullTarget=!!clippedEditorTarget(target,nextWindow,Math.min(200,shadow.current.length-nextWindow));
+    setWindowStart(nextWindow);
+    try{
+      const outcome=commit({start:target.start,end:target.end,sequence:admitted.text},position,false,false,fullTarget);
+      request.finish(outcome,'Scene typing is retained; the existing editor could not retain or preview this change safely.');
+      if(outcome){input.current?.focus({preventScroll:true});}
+    }catch(error){
+      request.finish(false,'Scene typing was interrupted. Review the existing editor recovery and retained text before any deliberate retry; no replacement was submitted.');
+      epoch.current++;pending.current=0;setSaving(0);deferred.current=true;
+      setFailed({sequence:shadow.current,parentSequence:displayedAuthoritative,journal:recoveryJournal.current,message:error.message||'Scene typing could not complete safely.'});
+      report(error);
+    }
+  },[sceneTypingRequest,focusEnabled]);
 
   useLayoutEffect(() => {
     if (composition.current||!input.current || !caret.current) return;
@@ -245,13 +265,13 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
 
   function commit(payload, position, confirmed = false, atomic=false, fullTarget=false, onApplied=null) {
-    if (readOnly || failed&&!canEditRetained() || draftStorage.status().blocked || compositionBlocked()) return;
-    if (!confirmed && (fullTarget||Math.max(payload.end - payload.start, payload.sequence.length) > 1000)) { setBulk({schema:'biolens-native-edit-preview/1', payload, position,context:targetContext(),canonicalRange:toCanonical(payload.start,payload.end,shadow.current.length),strand }); return; }
+    if (readOnly || failed&&!canEditRetained() || draftStorage.status().blocked || compositionBlocked()) return false;
+    if (!confirmed && (fullTarget||Math.max(payload.end - payload.start, payload.sequence.length) > 1000)) { setBulk({schema:'biolens-native-edit-preview/1', payload, position,context:targetContext(),canonicalRange:toCanonical(payload.start,payload.end,shadow.current.length),strand }); return 'preview'; }
     const expectedSequence = shadow.current;
     const nextFull = shadow.current.slice(0, payload.start) + payload.sequence + shadow.current.slice(payload.end);
     if (nextFull.length > 100000) {
       report(new Error("Sequence limit is 100,000 bases."));
-      return;
+      return false;
     }
     shadow.current = nextFull;
     setSequence(nextFull);
@@ -275,7 +295,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       epoch.current++;pending.current=0;setSaving(0);
       setFailed({...retention.draft,message:retention.message||'Recovery ownership changed; submission was stopped.'});
       report(retention.message||'Recovery ownership changed; submission was stopped.');
-      return;
+      return false;
     }
     recordDiagnosticTrigger(globalThis.window,'editor-prepare-begin');
     // Recovered journals retain exact DNA, but may not retain a verified mapping.
@@ -291,7 +311,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       deferred.current=true;
       setFailed({...retention.draft,message:'Local draft retained. Resume sync, then retry to save these edits.'});
       onApplied?.();
-      return;
+      return 'retained';
     }
     pending.current++;
     recordDiagnosticTrigger(globalThis.window,'editor-saving');
@@ -325,6 +345,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         report(error);
       }
     });
+    return 'queued';
   }
 
   async function retry() {

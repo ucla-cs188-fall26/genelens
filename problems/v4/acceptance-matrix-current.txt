@@ -5,6 +5,19 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Combined successor actual standardnpm2308PASS0FAIL29554.2985ms,0skip/cancel/todo.
+AUT01 canonical annotation resume2654505 pushed,focused26PASS. AUT09 scene-first-
+character implemented through sole existing native writer,focused51PASS; new2
+native cases authored/unrun. AUT19/21 linked-structure context invalidation and
+recorded-evidence disclosure,focused7PASS. Initial full2305/3 retained; faithful
+test-fixture migrations and OS-assigned route-test port fix,focused12PASS.
+See scene-first-character-gap-20261020.txt and alphafold-linked-context-root-
+verification-20261020.txt. Successor build/native/full acceptance still pending.
+AUT01 annotation resume identity gap confirmed in shared/session-resume.js:
+saved inspectionTarget identity is not resolved against current annotations;
+update/removal can leave stale resumed selection endpoints/status. Later canonical
+inspector/focus guards remain intact, not a stale mutation claim. Bounded shared
+resolver repair/test scope in annotation-resume-identity-gap-20261020.txt.
 AUT09/AC09 newly confirmed incomplete on ebd4b1e: exact editable selection at
 broad span with closed editor has no scene-owned first-character handoff.
 Existing native textarea typing cases do not cover it. See scene-first-character-

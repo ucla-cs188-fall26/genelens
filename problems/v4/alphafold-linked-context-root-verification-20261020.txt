@@ -1,0 +1,21 @@
+AUT19/21 linked accession source gap repaired; root source review completed.
+Unverified/missing derived context clears linked accession/records/alignment and
+retires prior lookup at commit; manual fields and historical snapshots remain.
+Valid A-to-B changes also retire old derived records when lookup disabled, while
+initial valid generation0 preserves saved-evidence hydration. Canonical evidence
+and correspondences are not removed or reinterpreted against another protein.
+Live recorded-evidence disclosure uses existing pure stored renderer/export,
+canonical ID deduplication,20-entry pagination, explicit not-current-context
+labeling. Opening it performs no API lookup or field mutation.
+Root actual targeted mounted effect/render suite7PASS0FAIL328.0638ms,
+zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/alphafold-linked-446726f34a124661acf3d6573504393c/test.log
+Later full2308 initially2305PASS3FAIL, including older upload fixture omitting new
+real useLayoutEffect; corrected hook wiring preserves original ownership tests.
+Fresh whole-suite result/build/browser not established here. No live AF3/provider
+or biological correspondence claim follows from mocked transport/effect tests.
+
+Subsequent actual complete standard suite:2308PASS0FAIL29554.2985ms,
+0skip/cancel/todo. Full log:
+D:/BioLens-Verification-Archive/node/v4-handoff-linked-full-c8858b8391154545bb94180cdf0af72d/test.log
+No successor production build/browser evidence at this entry.

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, download } from "./api.js";
 import { buildAlphaFold3, safeStructureUrl } from "../shared/alphafold.js";
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
@@ -39,6 +39,18 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   if(lookupRequests.current.owner!==lookupOwner)lookupRequests.current={owner:lookupOwner,generation:0};
   useEffect(()=>()=>{lookupRequests.current.generation++;},[]);
   function beginLookup(){const owner=lookupRequests.current,generation=++owner.generation;return()=>lookupRequests.current===owner&&owner.generation===generation;}
+  const committedLinkedAccession=useRef(null);
+  useLayoutEffect(()=>{
+    if(readOnly||!accessionLinked)return;
+    // Retire the previous derived lookup at commit, before a late response can
+    // publish during the gap preceding passive effect cleanup.
+    const missing=proteinContext?.verifiedAccession!==true||!proteinContext.accession;
+    const identity=JSON.stringify([lookupOwner,missing?null:proteinContext.accession]),changed=committedLinkedAccession.current!==null&&committedLinkedAccession.current!==identity;
+    committedLinkedAccession.current=identity;
+    if(missing||changed||lookupRequests.current.generation)lookupRequests.current.generation++;
+    if(missing)setAccession('');
+    if(missing||changed){setRecords(null);setSelectedAlignment(null);}
+  },[lookupOwner,readOnly,accessionLinked,proteinContext?.verifiedAccession,proteinContext?.accession]);
   useEffect(()=>{if(!lookupRequests.current.generation&&!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId&&(!accession||[item.record.uniprotAccession,item.record.accession].includes(accession))).map(item=>[item.record.entryId,item.record])).values()]);},[structureEvidence]);
   useEffect(()=>{if(readOnly)return;let active=true;setStructureEvidence(work.structureEvidence||[]);api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active)onError(error.message);});return()=>{active=false;};},[work.id,readOnly]);
   const [authorization,setAuthorization]=useState({trigger:'user'});
@@ -82,7 +94,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     catch(error){if(isCurrent())throw error;}
   }
   useEffect(() => {
-    if (!accessionLinked || proteinContext?.verifiedAccession !== true || !proteinContext.accession) return;
+    if (readOnly || !accessionLinked || proteinContext?.verifiedAccession !== true || !proteinContext.accession) return;
     setAccession(proteinContext.accession);
     if (!structureEnabled || readOnly) return;
     let cancelled=false;const isCurrent=beginLookup();setRecords(null);setSelectedAlignment(null);
@@ -114,6 +126,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         {[['mmCIF', record.cifUrl], ['PDB', record.pdbUrl], ['Confidence JSON', record.paeDocUrl]].map(([label, url]) => safeStructureUrl(url) && <a key={label} href={safeStructureUrl(url)} target="_blank" rel="noreferrer">{label} ↗ </a>)}
         {record.uniprotSequence && <button onClick={() => { setProtein(record.uniprotSequence); }}>Use protein for similarity search</button>}
       </article>) : <p>{readOnly?'No eligible historical structure observation.':'No database prediction found for this accession.'}</p>)}
+      {!readOnly&&<SavedStructureEvidence evidence={evidence} correspondences={correspondences}/>}
       <h3>Protein similarity search</h3>
       <p>BLASTP against UniProtKB/Swiss-Prot. A similar protein is not necessarily an identical structure or function, and may not have an AlphaFold entry.</p>
       <label className="field-label" htmlFor="af-protein">Protein sequence / single-record FASTA</label>
@@ -184,7 +197,13 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   </section>;
 }
 function HistoricalJobNotice({job}){return <p role="status">Stored observation at {new Date(job.historicalObservation.observedAt).toISOString()}, workspace revision {job.historicalObservation.workspaceRevision}. This is the last recorded observation before the cutoff, not an inferred provider transition. {job.historicalObservation.omittedSnapshots>0&&`${job.historicalObservation.omittedSnapshots} intermediate snapshots omitted by retention bounds.`} {job.inputUnavailable} {job.outputUnavailable?.reason} {job.observationUnavailable?.reason} {job.pollError}</p>;}
-function HistoricalStructure({evidence,correspondence}){return <div><p>Stored structure evidence recorded {evidence.recordedAt}, original revision {evidence.origin?.revision}. {evidence.content}. {correspondence?'Stored residue correspondence is shown verbatim, not recomputed against current DNA.':'Historical residue correspondence is unavailable; it is not recomputed in replay.'} {evidence.omissionReason}</p>{correspondence&&<section aria-label="Stored structure correspondence"><p>Original query revision {correspondence.queryOrigin.revision}; applicability {correspondence.mapping.status}. {correspondence.mapping.reason}</p><p>{correspondence.validationScope?.transcript} {correspondence.validationScope?.referenceFlanks}</p><p>{correspondence.mapping.mapped.length} mapped residues; unavailable ranges: {correspondence.mapping.unavailable.map(range=>`${range.start}–${range.end}: ${range.reason}`).join('; ')||'none reported'}.</p><button onClick={()=>download(`${evidence.record.entryId}-historical-correspondence.json`,JSON.stringify(correspondence,null,2),'application/json')}>Export stored structure correspondence</button></section>}<button onClick={()=>download(`${evidence.record.entryId}-historical-evidence.json`,JSON.stringify(evidence,null,2),'application/json')}>Export stored structure evidence</button></div>;}
+export function SavedStructureEvidence({evidence,correspondences}){
+  const [limit,setLimit]=useState(20);
+  const entryIds=[...new Set([...evidence.map(item=>item.record?.entryId),...correspondences.map(item=>item.entryId)].filter(id=>typeof id==='string'&&id.length))];
+  if(!entryIds.length)return null;
+  return <details aria-label="Saved structure evidence"><summary>Saved structure evidence ({entryIds.length})</summary><p>Recorded snapshots, not the current protein context. Stored correspondence is shown as recorded; opening this view does not look up a protein or reinterpret its residues.</p>{entryIds.slice(0,limit).map(entryId=><article key={entryId}><h4>{entryId}</h4><HistoricalStructure {...selectHistoricalStructure(entryId,evidence,correspondences)}/></article>)}{entryIds.length>limit&&<button onClick={()=>setLimit(value=>value+20)}>Show 20 more saved structures ({entryIds.length-limit} remaining)</button>}</details>;
+}
+function HistoricalStructure({evidence,correspondence}){return <div><p>Stored structure evidence recorded {evidence.recordedAt}, original revision {evidence.origin?.revision}. {evidence.content}. {correspondence?'Stored residue correspondence is shown verbatim, not recomputed against current DNA.':'Stored residue correspondence is unavailable; it is not recomputed in this recorded view.'} {evidence.omissionReason}</p>{correspondence&&<section aria-label="Stored structure correspondence"><p>Original query revision {correspondence.queryOrigin.revision}; applicability {correspondence.mapping.status}. {correspondence.mapping.reason}</p><p>{correspondence.validationScope?.transcript} {correspondence.validationScope?.referenceFlanks}</p><p>{correspondence.mapping.mapped.length} mapped residues; unavailable ranges: {correspondence.mapping.unavailable.map(range=>`${range.start}–${range.end}: ${range.reason}`).join('; ')||'none reported'}.</p><button onClick={()=>download(`${evidence.record.entryId}-historical-correspondence.json`,JSON.stringify(correspondence,null,2),'application/json')}>Export stored structure correspondence</button></section>}<button onClick={()=>download(`${evidence.record.entryId}-historical-evidence.json`,JSON.stringify(evidence,null,2),'application/json')}>Export stored structure evidence</button></div>;}
 
 function StructureMapping({record,context,alignment,readOnly,mutationsAllowed=true,onError,work,workspaceId,savedEvidence,onEvidence,onCorrespondence}) {
   const [coordinateMap,setCoordinateMap]=useState(null),[loading,setLoading]=useState(false),epoch=useRef(0);

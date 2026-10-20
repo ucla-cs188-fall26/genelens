@@ -98,6 +98,7 @@ import {createAnnotationManagerCommands} from './workspace-annotation-manager-co
 import {createAutomaticResultCommands} from './workspace-automatic-result-commands.js';
 import {createEvidenceRecordCommands} from './workspace-evidence-record-commands.js';
 import {createSelectionFocusCommand} from './workspace-selection-focus.js';
+import {createSceneTypingHandoff,sceneTypingTarget,sceneOwnsTypingEvent} from './scene-typing-handoff.js';
 import VersionRestoreDialog from './VersionRestoreDialog.jsx';
 import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
@@ -710,6 +711,21 @@ export default function App() {
   const automaticResultCommands=createAutomaticResultCommands({work,user,historyIndex,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',readAutomaticContext:()=>automaticPublicationContext.current,displayState:state,workingStrand:dockEditorStrand,setSelected,setPropertiesOpen,frameWorkingDNA,updateView,navigate,fail});
   const evidenceRecordCommands=createEvidenceRecordCommands({work,user,historyIndex,documentState:inspectionDocument,displayState:state,sourceTracks:trackData.tracks||[],workingStrand:dockEditorStrand,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readSceneCardContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',selectFeature,sceneSelectFeature,setSelected,setPropertiesOpen,setRange,setReplayView,frameWorkingDNA,updateView,navigate,fail});
   const frameSelection=createSelectionFocusCommand({selected,range,work,user,displayState:state,workingStrand:dockEditorStrand,workingTargets,readSceneCardContext,evidenceRecordCommands,automaticResultCommands,focusSceneRecord,frameWorkingDNA,fail});
+  const [sceneTyping,setSceneTyping]=useState(null),[sceneTypingController]=useState(()=>createSceneTypingHandoff(setSceneTyping));
+  useLayoutEffect(()=>{sceneTypingController.reconcile();});
+  function typeFromScene(event){
+    if(!sceneOwnsTypingEvent(event)||modal||historyIndex!==null||readOnlyProject||busy||draftPending||bulkEditPreview||state.browsingReference||state.selection?.kind==='interval-set'||navigationPreviewRef.current||!['orbit','select'].includes(interactionMode))return;
+    const context=readSceneCardContext(),current=workRef.current,actor=statusIdentity.current?.userId;
+    if(!context||actor!==user.id||current?.id!==work.id||current.state.selection?.kind==='interval-set'||state.genome!==current.state.genome||state.chrom!==current.state.chrom||state.start!==current.state.start||state.sequence!==current.state.sequence)return;
+    const target=sceneTypingTarget({work:current,userId:actor,selected,range,strand:activeStrand});if(!target)return;
+    const selection=selectionIntent.capture(),session=captureModalSession(),surface=editorDockOpen||layout==='studio'?'dock':'lens';
+    const isCurrent=()=>{
+      const live=workRef.current;
+      if(!readSceneCardContext()||!selectionIntent.isCurrent(selection)||!isCurrentModalSession(session)||live?.id!==current.id||statusIdentity.current?.userId!==actor||live.state!==current.state||live.owner!==actor&&live.roles?.[actor]==='viewer')return false;
+      try{return runLocalPresentation(()=>true);}catch{return false;}
+    };
+    try{runLocalPresentation(()=>{if(sceneTypingController.offer(event,{work:current,userId:actor,range:target,strand:activeStrand,surface,isCurrent})){if(surface==='dock')setDockOpen(true);else setLensOpen(true);setFocusToken(value=>value+1);}});}catch{/* An active gesture or composition retains keyboard ownership. */}
+  }
   const annotationManagerChromosomes=modal==='annotations'?matchingChromosomeMetadata(inspectionDocument,rawChromosomes,chromosomeAssembly):[];
   const annotationManagerCommands=modal==='annotations'?createAnnotationManagerCommands({workspaceId:work.id,userId:user.id,historyIndex,documentState:inspectionDocument,displayState:state,workingStrand:dockEditorStrand,selectionAvailable:annotationManagerSelectionAvailable,readOnly:historyIndex!==null||readOnlyProject,readContext:readMotifAnnotationContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,action,setSelected,setPropertiesOpen,setRange,setNoteEditor,setModal,frameWorkingDNA,frameOpenedDNA,setReplayView,updateView,navigate,fail}):null;
   const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
@@ -798,6 +814,8 @@ export default function App() {
       </header>
       <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
+      {sceneTyping?.capacity?.userId===user.id&&<div role="alert" className="notice">{sceneTyping.capacity.reason}</div>}
+      {(sceneTyping?.retained||[]).filter(item=>item.userId===user.id).map(item=><div key={item.id} role="alert" className="notice">{item.reason} Retained scene text: <code>{item.text}</code> · workspace {item.workspaceId}, {item.genome} {item.chrom}. Copy this text before discarding it. <button onClick={()=>{const actor=statusIdentity.current?.userId;if(actor===user.id)sceneTypingController.discard(item.id,actor);}}>Discard retained scene typing</button></div>)}
       <div className="highlight-status-host" ref={highlightStatusPortal}/>
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
@@ -860,6 +878,7 @@ export default function App() {
                       contextGesture.current = null;
                     }}
                     onKeyDown={event => {
+                      typeFromScene(event);
                       if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
                         event.preventDefault();
                         const bounds = event.currentTarget.getBoundingClientRect();
@@ -997,7 +1016,8 @@ export default function App() {
                       onCreate={(payload,{operationId,issueTicket}={}) => {
                         return submitPreparedAnnotation("freeformAnnotation",payload,operationId,issueTicket);
                       }} onRemove={id => action("removeFreeformAnnotation", { id })} onError={fail} />
-                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !editorDockOpen && sceneLevel === "sequence") && <WorkspaceSequenceLens state={state} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+                    {(historyIndex===null&&bulkEditPreview||lensOpen && state.selection?.kind !== "interval-set" && !editorDockOpen) && <WorkspaceSequenceLens state={state} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+                      sceneTypingRequest={sceneTyping?.status==='pending'&&sceneTyping.userId===user.id&&sceneTyping.workspaceId===work.id&&sceneTyping.surface==='lens'?sceneTyping:null}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
                       onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
@@ -1044,6 +1064,7 @@ export default function App() {
                   </div>}
                   {modal!=='scene-controls'&&sceneControlFooter}
                   <WorkspaceSequenceDock state={state} editorStrand={dockEditorStrand} editorState={dockEditorState} editorRange={dockEditorRange} editorViewport={dockEditorViewport} editorReadOnly={dockEditorReadOnly} editorReadOnlyDescription={dockEditorReadOnlyDescription} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+                      sceneTypingRequest={sceneTyping?.status==='pending'&&sceneTyping.userId===user.id&&sceneTyping.workspaceId===work.id&&sceneTyping.surface==='dock'?sceneTyping:null}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
                       onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={dockEditorReadOnly?undefined:onDockEditorRange} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
