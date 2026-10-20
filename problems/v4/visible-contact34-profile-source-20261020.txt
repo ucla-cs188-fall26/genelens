@@ -33,3 +33,18 @@ Python positive preflight/negative identity/source/scope/settings tests require
 root's serialized execution. Candidate gesture fixture is combined2b24e24.
 No tests, discovery, build, browser or audit executed by author. Original full
 42805 retained partition15 failures remain evidence; no retry or acceptance claim.
+
+Root verification after explicit user authorization to parallelize tests:
+independent pure suites ran concurrently with original full695, each using
+distinct fresh D: TEMP/TMP and finally restoring environment. PS329 checks PASS;
+Python22 tests PASS0.063s. Logs:
+D:/BioLens-Verification-Archive/audits/profile64-ps-7619ee8177c14f27b0f559d607826b60/test.log
+D:/BioLens-Verification-Archive/audits/profile64-python-187c155021a84634a1b7d39db9f69fb1/test.log
+Combined2b24e24 focused Node groups concurrently PASS12/624.6755ms and6/936.6989ms:
+D:/BioLens-Verification-Archive/node/combined-classification-86cda8590fd5420ab90e6be6e10dd3bb/test.log
+D:/BioLens-Verification-Archive/node/combined-evidence-backbone-ca9cbde2ee2f4d03b03e0f43b423fce0/test.log
+These18 tests do not establish full-unit/build/browser/native acceptance.
+Original full part20 reports23PASS1FAIL: AC43 recovery requestdelta7 exceeds6.
+Cause not established by total-only attachment; no cap change or speculative fix.
+Observed functional failures now9; original full execution/audits remain pending.
+Parallel non-performance checks are authorized; quiet native stays isolated.
