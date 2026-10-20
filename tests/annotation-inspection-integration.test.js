@@ -5,7 +5,11 @@ test('annotation inspector integration uses raw document provenance and explicit
  const read=name=>readFile(new URL('../src/'+name,import.meta.url),'utf8');
  const app=await read('App.jsx');
  assert.match(app,/inspectionDocument=useMemo\(\(\)=>work\?\(historyIndex===null\?work.state:replay\(work.initial,work.events,historyIndex\)\)/);
- assert.match(app,/documentState:inspectionDocument/);assert.match(app,/markAnnotationInspection\(a,work.id\)/);
+ assert.match(app,/documentState:inspectionDocument/);
+ const manager=await read('workspace-annotation-manager-commands.js');
+ assert.match(app,/createAnnotationManagerCommands\(\{workspaceId:work.id,userId:user.id,historyIndex,documentState:inspectionDocument/);
+ assert.match(manager,/markAnnotationInspection\(annotation,workspaceId\)/);
+ assert.match(manager,/resolveAnnotationInspection\(marked,\{workspaceId,documentState:doc\}\)/);
  const surfaces=await read('WorkspaceSequenceSurfaces.jsx');
  assert.match(surfaces,/workspaceId=\{workspaceId\} state=\{state\} view=\{shownView\} data=\{trackData\} onSelect=\{onSelectFeature\}/);
  assert.match(app,/onSelectFeature=\{selectFeature\}/);

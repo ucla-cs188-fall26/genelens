@@ -1,0 +1,63 @@
+Root ongoing bug review; proposals remain UNAPPLIED/UNRUN unless stated.
+
+Canonical manager
+Confirmed App Project annotations passes browsingState B, which intentionally
+filters out project A annotations/deleted records. Fix must use canonical live/
+replay list/project origin, current owner/source/lifetime guards for ALL child
+saves, and explicit scope for selection rebinding vs independent metadata edits.
+Current proposal adds pure existing-authority adapters, not another state store.
+Historical inspection stays allowed; explicit Ctrl camera is replay-only.
+
+Important root review corrections before application:
+- Reference text editor is App's GLOBAL AnchoredNoteEditor at App1020, not the
+  spatial marker. browsingState retains ALL reference anchors, so offscreen or
+  other-assembly reference text remains editable. Do not gate this on visibility.
+  Original project A notes absent in displayed B need explicit Return or inline
+  manager editor. Check actual displayed/canonical ID membership before handoff.
+- annotationIntervalBounds requires reference anchor assembly===field state.genome.
+  A blind canonical-A prop for all endpoint fields would disable legitimate B
+  reference editing (A custom construct with hg19 notes, B hg19 metadata known).
+  Project endpoints must use canonical A; reference endpoints need the applicable
+  existing displayed reference frame and matching-assembly metadata. Other-
+  assembly sizes must never validate an anchor; no fabricated bounds/new resolver.
+Author is correcting proposal and authoring actual2-layout native case proposal.
+Any future2new native cases require new census/profile (672/165), not alteration
+of old immutable editor4-v1/full670 evidence. No new native case executed here.
+
+Gesture/controller origin
+Independent review confirmed held A stroke can finish after B render before
+passive cleanup: release uses latest B callback with old A payload. Source/mode/
+actor/history/generation/canonical owner and opaque lifetime must be checked at
+handoff, not just callback creation. Preserve same-A camera pan/zoom while held.
+Retained sketch Erase/Face buttons can likewise mutate copied B shared IDs.
+Proposal uses existing canonical reader/prepared submitter, no new global store.
+Hover/numeric Enter pin preview needs the same origin binding, not newest B callback.
+Source patch and mounted regressions pending review; not applied or run.
+
+Reference-marker reachability review (CORRECTION, NOT a confirmed release bug)
+App passes sceneState annotations without projection. SceneAnnotations is
+domain-blind, but independent reachability review found model annotationAnchor
+and import validation allow reference anchors ONLY for interval highlights.
+SceneAnnotations explicitly excludes highlights, so supported reference text/
+pin records do not reach that renderer. Root's earlier product-bug inference
+was not supported; do NOT manufacture invalid-model fixtures as proof or expand
+allowed annotation kinds to make that scenario reachable. No defensive rewrite
+authorized. Review now follows actual supported reference-highlight renderers.
+This does NOT invalidate the global reference-highlight label editor workflow.
+
+Scientific verification state
+Actual root45generated checks + offline PS helper fixture PASS, recorded in
+camera-follow-intent-root-verification-20261019.txt. No actual metadata entry.
+New integrated generated harness remains unrun until reviewed test-only outer
+owner is implemented: max18 observation permits, retained original process handles,
+fixed expected raw commands, deepest-first identity-rechecked cleanup, <=60s
+test outer deadline and unchanged production30s. Python must not autokill only
+the PS parent or automatically delete fixtures with uncertain child state.
+Fast Python may have DISTINCT delegated immediate-owner observed terminal proof
+from exact reviewed driver/caller/prefix, nonce/plan/PID/complete exit0/close flags
+and observed original outer-known Node/PS terminal handles. Do not label this an
+independently retained Python handle or infer exit merely from later CIM absence.
+Unknown child state retains fixture/fails clean claim. Synthetic timer source
+remains an explicit fault fixture, never borrowed real scientific evidence.
+
+Goal remains active. No full current browser, scientific/human/hardware acceptance.

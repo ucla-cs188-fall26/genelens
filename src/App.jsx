@@ -94,6 +94,7 @@ import {NewWorkspaceDialog,RenameWorkspaceDialog} from './WorkspaceCreationDialo
 import AccountDialog from './AccountDialog.jsx';
 import WorkspaceImportDialog from './WorkspaceImportDialog.jsx';
 import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
+import {createAnnotationManagerCommands} from './workspace-annotation-manager-commands.js';
 import VersionRestoreDialog from './VersionRestoreDialog.jsx';
 import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
@@ -658,7 +659,7 @@ export default function App() {
   function openSketchRecovery(){
     if(workRef.current?.id===work?.id&&statusIdentity.current?.userId===user?.id)setModal('conflicts');
   }
-  const submitPreparedAnnotation=createPreparedAnnotationSubmitter({work,user,historyIndex,workRef,statusIdentity,loadGeneration,navigationPreviewRef,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readJournalEntries:identity=>recoveryJournal.list(identity),action});
+  const submitPreparedAnnotation=createPreparedAnnotationSubmitter({work,user,historyIndex,workRef,statusIdentity,loadGeneration,navigationPreviewRef,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readJournalEntries:identity=>recoveryJournal.list(identity),isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',action});
   useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,updateView});
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
@@ -711,6 +712,9 @@ export default function App() {
     if(dockEditorReadOnly||committedSceneCardLifetime.current!==sceneCardLifetime||loadGeneration.current!==dockEditorGeneration||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user.id||committedDraftAcceptance.current?.historyIndex!==historyIndex||!canDispatchWorkspaceRecovery())return;
     selectRange(next,false);
   }
+  const annotationManagerSelectionAvailable=!state.browsingReference&&!navigationPreview&&inspectionDocument.selection?.kind!=='interval-set';
+  const annotationManagerChromosomes=modal==='annotations'?matchingChromosomeMetadata(inspectionDocument,rawChromosomes,chromosomeAssembly):[];
+  const annotationManagerCommands=modal==='annotations'?createAnnotationManagerCommands({workspaceId:work.id,userId:user.id,historyIndex,documentState:inspectionDocument,displayState:state,workingStrand:dockEditorStrand,selectionAvailable:annotationManagerSelectionAvailable,readOnly:historyIndex!==null||readOnlyProject,readContext:readMotifAnnotationContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,action,setSelected,setPropertiesOpen,setRange,setNoteEditor,setModal,frameWorkingDNA,frameOpenedDNA,setReplayView,updateView,navigate,fail}):null;
   const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
   function handoffSceneControl(callback){
     if(sceneControlSession&&!isCurrentModalSession(sceneControlSession))return;
@@ -928,12 +932,12 @@ export default function App() {
                           onPinPreview={preview => setPinPreview(preview ? { ...preview, observedAt: performance.now() } : null)}
                           previewBoundary={numericPinBoundary}
                           onPinnedCardsChange={cards => updateView({ pinnedCards: JSON.parse(JSON.stringify(cards)) })}
-                          onAnnotationPresentation={(id, presentation) => action("updateAnnotation", { id, presentation }).catch(() => {})}
-                          onUpdateAnnotation={payload=>action('updateAnnotation',payload)}
+                          onAnnotationPresentation={(id, presentation) => submitPreparedAnnotation("updateAnnotation", { id, presentation }).catch(() => {})}
+                          onUpdateAnnotation={payload=>submitPreparedAnnotation('updateAnnotation',payload)}
                           onAnnotationError={fail}
-                          onRemoveAnnotation={id => action("removeAnnotation", { id }).catch(() => {})}
+                          onRemoveAnnotation={id => submitPreparedAnnotation("removeAnnotation", { id }).catch(() => {})}
                           onPinPlace={payload => placePin(payload).catch(error => fail(error.message))}
-                          onSketchCreate={payload => action("annotation", { kind: "locus-sketch", start: payload.anchor.start, end: payload.anchor.end,
+                          onSketchCreate={payload => submitPreparedAnnotation("annotation", { kind: "locus-sketch", start: payload.anchor.start, end: payload.anchor.end,
                             label: "Locus sketch", strand: activeStrand, color: payload.style.color, points: payload.points, plane: payload.plane,
                             style: payload.style, shape: payload.shape }).catch(() => {})}
                           sketchShape={sketchShape}
@@ -945,7 +949,7 @@ export default function App() {
                             try{return action("annotation",prepareBroadHighlight(target,workRef.current?.state,workRef.current?.id,{color,strand:activeStrand})).catch(() => {});}
                             catch(error){fail(error.message);}
                           }}
-                          readHighlightOwner={()=>{const current=workRef.current,actor=statusIdentity.current?.userId,preview=navigationPreviewRef.current;return {workspaceId:current?.id,userId:actor,isLive:committedDraftAcceptance.current?.historyIndex===null,canEdit:!!actor&&!!current&&(current.owner===actor||current.roles?.[actor]!=='viewer'),state:current?.state,generation:loadGeneration.current,navigation:preview?.workspaceId===current?.id?browsingState(preview.state):null};}}
+                          readHighlightOwner={()=>{const current=workRef.current,actor=statusIdentity.current?.userId,preview=navigationPreviewRef.current;return {workspaceId:current?.id,userId:actor,isLive:committedDraftAcceptance.current?.historyIndex===null,canEdit:authIdentity.current.phase==='verified'&&!!actor&&!!current&&(current.owner===actor||current.roles?.[actor]!=='viewer'),state:current?.state,revision:current?.revision,events:current?.events,generation:loadGeneration.current,interactionLifetime:committedSceneCardLifetime.current,navigation:preview?.workspaceId===current?.id?browsingState(preview.state):null};}}
                           onCommitHighlight={target=>{let payload;try{payload=prepareBroadHighlight(target,workRef.current?.state,workRef.current?.id,{color:target.color||color,strand:target.strand||activeStrand});}catch(error){error.highlightNotSubmitted=true;throw error;}return action('annotation',payload);}}
                           onHighlightNavigate={({context,anchor})=>{
                             if(workRef.current?.id!==context.workspaceId||statusIdentity.current?.userId!==user?.id||committedDraftAcceptance.current?.historyIndex!==null)throw Error('The highlight owner changed.');
@@ -1017,7 +1021,7 @@ export default function App() {
                       <span>Wheel: zoom · Ctrl-click: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span>
                     </div>
                   </div>
-                  {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
+                  {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => submitPreparedAnnotation("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
                   {modal!=='scene-controls'&&sceneControlContext}
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
@@ -1173,18 +1177,7 @@ export default function App() {
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
       {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
-      {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
-        const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
-        setSelected({...markAnnotationInspection(a,work.id),start,end,kind:"Annotation"});setPropertiesOpen(true);
-        if(!reference){const target=resolveAnnotationInspection(markAnnotationInspection(a,work.id),{workspaceId:work.id,documentState:inspectionDocument});if(target?.status==='active'&&(target.boundary||target.fragments.length===1))setRange(target.boundary?{start:target.start,end:target.end}:target.fragments[0]);}
-        if(zoom){
-          if(reference&&(a.anchor.assembly!==state.genome||a.anchor.contig!==state.chrom)){
-            if(a.anchor.assembly!==state.genome)fail("Switch to the annotation's assembly before focusing it.");
-            else navigate({chrom:a.anchor.contig,start,end});
-          }else updateView({center:(start+end)/2,span:Math.max(36,(end-start)*1.3),sceneLevel:end-start>=5e6?"chromosome":"sequence"});
-        }
-        setModal(null);
-      }}/>}
+      {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={inspectionDocument} range={range} chromosomes={annotationManagerChromosomes} referenceState={state} referenceChromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} selectionAvailable={annotationManagerSelectionAvailable} browsingReference={!!state.browsingReference} canEditNote={annotationManagerCommands.canEditNote} onReturnWorking={annotationManagerCommands.onReturnWorking} onAction={annotationManagerCommands.onAction} onEditNote={annotationManagerCommands.onEditNote} onError={error => fail(error.message || error)} onFocus={annotationManagerCommands.onFocus}/>}
       {modal === 'layout-arrangement' && <LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>setModal(null)}/>}
       {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={feature => { selectFeature(feature); setModal(null); }} onClose={()=>setModal(null)}/>}
       {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}

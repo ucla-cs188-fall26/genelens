@@ -1,0 +1,65 @@
+Scene durable producers — independent SOURCE review,2026-10-19
+No production/test edits or runtime/network by reviewer. Frozen native69ef
+acceptance cannot validate newer successor ownership changes.
+
+HIGH: nonhighlight gesture finalization can transfer A targets into B.
+SceneInteraction.jsx release around302–307 invokes latest.current.onSketchCreate
+using active.anchor/points/plane from pointerdown A. gesture.ownerKey is stored
+around365 but checked only in cancellation/reference-selection branches around
+282/287, NOT ordinary draw/pin/handle/local-selection completion. Retirement
+across source/workspace/readOnly is passive useEffect around513. Canvas and
+SceneInteraction are not workspace-keyed in GenomeScene.jsx182/212.
+Actual path: begin A locus stroke -> B commit updates latest.current before
+passive cancellation -> pointerup fires in layout/prepassive window -> fresh B
+App onSketchCreate around936–938 uses action('annotation', A numeric anchor).
+Transport captures B at invocation. B can accept valid A numeric offsets with
+no original source context. New guarded annotation commands do not intercept
+this direct producer. Simply wrapping a fresh B callback in the B prepared
+submitter would still not prove the old A payload belongs to B.
+Ordinary selection/handle release also invokes fresh B onRange, which passes
+fresh B command guards; original gesture owner must be checked before handoff.
+
+Minimal proposed controller correction, NOT APPLIED:
+capture original biological owner/source/actor/live context at pointerdown;
+validate before move/finalization against existing canonical reader as well as
+committed opaque lifetime. Reuse existing readHighlightOwner/current refs rather
+than a second source store. Reject only retired biological gesture; retain same
+source anchor across ordinary view pan/zoom/layout where policy allows. Cancel,
+wrong pointer, touch drain and current owned release semantics remain intact.
+The final target/payload stays original; do not silently recompute A offsets as B.
+Actual mounted test should fire pointerup from child/layout after B commit but
+before passive cleanup, and also switch canonical ref before rerender. Assert
+zero B annotation/selection/cursor, plus current same-source pan/zoom positive.
+Include same-ID load, account switch, role/replay and history/source ABA.
+
+MEDIUM/HIGH: separate locus-sketch buttons lack action lifetime guard.
+SceneAnnotations.jsx25 Html 'Erase sketch' / 'Face sketch to view' handlers pass
+captured annotation.id into App's direct action callbacks931/934. They are not
+SceneRecordCard and do not inherit its actionOwner/isCurrentAction protection.
+Same-actor A->copied B may retain annotation IDs. Old A button during transition
+can invoke transport against current B, removing or reorienting B's copy. This
+is a real mutation if IDs coincide; if absent, server rejects instead.
+Proposed narrow App canonical mutation seam for workspace/actor/committedhistory
+lifetime + expected current canonical source/target membership, with button-side
+owner guard as useful. Preserve original issued journal reconciliation; never
+reinterpret a returned ACK as speculative UI ownership. Actual retained button
+test should use same annotation ID in A/B, not rely on missing-ID rejection.
+
+Reviewed positive boundaries (source only):
+- onCommitHighlight prepares against actual workRef.current; project context
+  validates source revision/start/version and workspace, reference context keeps
+  explicit immutable assembly/contig. Controller submitHighlight checks actual
+  readHighlightOwner before choosing latest callback, then calls synchronously;
+  no await lies between owner check and action invocation. Workspace mismatch
+  fails preparation; actor mismatch fails controller/transport. No additional
+  concrete wrong-workspace broad highlight defect established by this trace.
+- AnnotationOverlay uses per-render actor/workspace/source/history token and
+  retained preparation metadata, with current/private issue-ticket checks before
+  onCreate; App freeform and numeric/inline producers share prepared submitter.
+  Its guard uses canonical working DNA, not browse B as a replacement source.
+  This review does not upgrade these source checks to hardware/native proof.
+- Pin numeric invocation now guarded by annotation command seam; that does not
+  prove a fresh callback can safely consume a stale old-controller payload.
+
+These are proposed successor repairs pending root scope/source review, not
+automatic authorization or a blanket cross-level interaction acceptance claim.

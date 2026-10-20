@@ -25,6 +25,18 @@ $interaction=Get-FocusedSelectionProfile 'interaction30-v1'
 $repairs=Get-FocusedSelectionProfile 'repairs60-v1'
 $successor=Get-FocusedSelectionProfile 'repairs66-v1'
 $editor=Get-FocusedSelectionProfile 'editor4-v1'
+$manager=Get-FocusedSelectionProfile 'editor-manager6-v1'
+Check ($manager.fullCases -eq 672 -and $manager.fullFiles -eq 165 -and $manager.selectedCases -eq 6 -and $manager.caseCounts.Count -eq 2) 'Editor/manager profile census changed.'
+Check ($manager.caseCounts['v4-broad-lod-working-editor.spec.js'] -eq 4 -and $manager.caseCounts['v4-project-annotation-manager-browse.spec.js'] -eq 2) 'Editor/manager whole-file scope changed.'
+Assert-FocusedPreparedProfile (New-Plan $manager) $manager;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $editor) $manager} 'Historical editor plan accepted as manager scope.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $manager) $editor} 'Manager scope accepted as historical editor.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $manager $true) $manager} 'Unprofiled manager plan accepted.'
+foreach($expectedHash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'editor-manager6-v1' $expectedHash ('a'*64)} 'Missing, malformed or wrong manager hash accepted.'}
+Assert-FocusedPlanHash 'editor-manager6-v1' ('a'*64) ('A'*64);$checks++
+$managerPlan=New-Plan $manager;$managerPlan.expectedDiscovery.caseCounts.'v4-project-annotation-manager-browse.spec.js'=1
+Reject {Assert-FocusedPreparedProfile $managerPlan $manager} 'Reduced manager whole-file selection accepted.'
+Reject {Get-FocusedSelectionProfile 'EDITOR-MANAGER6-V1'} 'Nonexact manager profile accepted.'
 Check ($editor.fullCases -eq 670 -and $editor.fullFiles -eq 164 -and $editor.selectedCases -eq 4 -and $editor.caseCounts.Count -eq 1) 'Editor profile census changed.'
 Check ($editor.caseCounts['v4-broad-lod-working-editor.spec.js'] -eq 4 -and (($editor.caseCounts.Values|Measure-Object -Sum).Sum) -eq 4) 'Editor whole-file scope changed.'
 Assert-FocusedPreparedProfile (New-Plan $editor) $editor;$checks++

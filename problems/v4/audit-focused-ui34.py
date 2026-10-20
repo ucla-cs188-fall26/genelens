@@ -41,6 +41,7 @@ OWNERSHIP_COUNTS = {
     'v4-pin-placement-ownership.spec.js': 4,
 }
 PROFILES = {
+    'editor-manager6-v1': (672, 165, {'v4-broad-lod-working-editor.spec.js': 4, 'v4-project-annotation-manager-browse.spec.js': 2}),
     'editor4-v1': (670, 164, {'v4-broad-lod-working-editor.spec.js': 4}),
     'repairs60-v1': (660, 162, {
         'chromosome-popup.spec.js': 11,

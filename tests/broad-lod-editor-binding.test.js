@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initialState,applyAction} from '../shared/model.js';
 import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
-const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),body=app.slice(app.indexOf('  const dockEditorState='),app.indexOf('  const sceneControlSession='));
+const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),body=app.slice(app.indexOf('  const dockEditorState='),app.indexOf('  const annotationManagerSelectionAvailable='));
 assert.ok(body.includes('function onDockEditorRange'));
 const dock=app.slice(app.indexOf('<WorkspaceSequenceDock '),app.indexOf('{stream && !dockOpen && ('));
 const lens=app.slice(app.indexOf('<WorkspaceSequenceLens '),app.indexOf('{hover && <SceneTooltip'));

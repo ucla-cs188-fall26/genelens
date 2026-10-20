@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent,KEYBOARD_CONTROL_SELECTOR} from '../shared/keyboard-ownership.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {initialState,applyAction} from '../shared/model.js';
 
 // Compile the actual production event handler bodies, keeping dispatch/callback
 // branches intact. These are event-body regressions, NOT mounted React/real DOM
@@ -10,11 +12,16 @@ const scene=(await readFile(new URL('../src/SceneInteraction.jsx',import.meta.ur
 const app=(await readFile(new URL('../src/use-workspace-keyboard.js',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
 function bodyBetween(source,start,end){const at=source.indexOf(start);assert.ok(at>=0,start);const stop=source.indexOf(end,at);assert.ok(stop>at,end);return source.slice(at+start.length,stop);}
 const sceneBody=bodyBetween(scene,'    const key=event=>{','    };\n    canvas.addEventListener');
+const gestureHelpers=bodyBetween(scene,'  function highlightOwner(){','  function surfacePick(');
 const appBody=bodyBetween(app,'    const shortcuts = event => {','    };\n    window.addEventListener("pointerdown", closePopups)');
 function harness(modal=null){
-  const calls=[];const latest={current:{interactionMode:'pin',state:{sequence:'ACGTACGT',start:100},view:{},strand:'+',onPinPlace:payload=>calls.push(['pin',payload]),onPinPreview:value=>calls.push(['pin-preview',value])}};
-  const previewRef={current:{offset:3,point:[0,0,0]}};
-  const sceneHandler=Function('keyboardControlOwnsEvent','latest','previewRef','direction','localXAtCoordinate','setPreview','cancel',`return event=>{${sceneBody}}`)(keyboardControlOwnsEvent,latest,previewRef,()=>1,coordinate=>coordinate,value=>{previewRef.current=value;calls.push(['preview',value]);},()=>calls.push(['cancel']));
+  const state=applyAction(initialState(),{id:'keyboard-source',type:'load',payload:{genome:'custom',chrom:'A',start:100,sequence:'ACGTACGT',source:'SIMULATED'}});
+  const calls=[];const latest={current:{interactionMode:'pin',state,view:{},strand:'+',enabled:true,readOnly:false,workspaceId:'workspace',userId:'user',onPinPlace:payload=>calls.push(['pin',payload]),onPinPreview:value=>calls.push(['pin-preview',value])}};
+  // Compile the real ownership helpers, not an always-true ownership substitute.
+  const {gestureOrigin,ownsGesture}=Function('latest','declaredSourceVersion',`function highlightOwner(){${gestureHelpers}\nreturn {gestureOrigin,ownsGesture};`)(latest,declaredSourceVersion);
+  const previewRef={current:{offset:3,point:[0,0,0],origin:gestureOrigin()}};
+  assert.ok(previewRef.current.origin);assert.equal(ownsGesture(previewRef.current.origin),true);
+  const sceneHandler=Function('keyboardControlOwnsEvent','latest','previewRef','direction','localXAtCoordinate','setPreview','cancel','ownsGesture',`return event=>{${sceneBody}}`)(keyboardControlOwnsEvent,latest,previewRef,()=>1,coordinate=>coordinate,value=>{previewRef.current=value;calls.push(['preview',value]);},()=>calls.push(['cancel']),ownsGesture);
   const noop=()=>{};
   const appHandler=Function('authIdentity','modal','keyboardControlOwnsEvent','keyboardTextOwnsEvent','runSnapshotInspection','work','setModal','setAutomationOpen','setContextMenu','setMenuOpen','setPropertiesOpen','setAdvancedEditing','setLensOpen','setInteractionMode','setNoteEditor','document','toolOpen','activatePanel','historyIndex','readOnlyProject','undo','frameOpenedDNA','updateView','state','range',`return event=>{${appBody}}`)({current:{phase:'verified'}},modal,keyboardControlOwnsEvent,keyboardTextOwnsEvent,null,{id:'workspace'},value=>calls.push(['modal',value]),noop,noop,noop,value=>calls.push(['properties',value]),noop,noop,noop,noop,{querySelectorAll:()=>[],querySelector:()=>({focus:()=>calls.push(['focus-search'])})},false,noop,null,false,value=>calls.push(['undo',value]),()=>calls.push(['frame']),value=>calls.push(['navigate',value]),{start:100},{start:2,end:5});
   return {calls,latest,previewRef,dispatchApp:appHandler,dispatch(event){sceneHandler(event);appHandler(event);}};

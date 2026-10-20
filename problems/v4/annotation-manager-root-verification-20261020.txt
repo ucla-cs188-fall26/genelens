@@ -1,0 +1,29 @@
+Root verification checkpoint — 2026-10-20
+
+Current uncommitted annotation-manager and gesture-origin successor changes.
+No claim of full v4 completion or native-browser acceptance.
+
+Focused actual Node run: 42 tests passed; zero failed, skipped, cancelled,
+or todo; exit 0; duration 498.4389 ms. Covered inspector integration,
+broad-LOD editor binding, custom chromosome layout, keyboard ownership,
+workspace/import/dialog boundaries, mounted canonical manager, manager
+commands, and scene gesture ownership.
+
+Full actual npm test run: exit 0; 2,230 tests passed across 2,222 top-level
+entries; zero failures, skipped, cancelled, or todo; 28,750.0636 ms.
+Retained stdout/stderr:
+D:/BioLens-Verification-Archive/node/ui-full-d03c348b917440049ddb327b6ecc4bbe/
+Fresh D-volume TEMP/TMP used and prior environment restored in finally.
+
+These results supersede the prior eight failing test bindings, not historical
+native-browser failures. Native six-case successor, full browser suite,
+performance/human-accessibility gates, provider integration, and scientific
+ancestry validation remain unproven. Do not infer those from Node passes.
+
+Actual Playwright discovery exited 0: 672 tests in 165 files. Actual selected
+editor/manager discovery exited 0: six tests in two files, both layouts covered.
+Discovery is not browser execution.
+
+Actual production build exited 0: 2,498 modules transformed, 24.41 seconds.
+Current dirty-tree output: index-cwNsRyg1.js, GenomeScene-XfZ2YHvg.js,
+import-worker-CVr_ISi_.js. This is not a clean-commit frozen native snapshot.

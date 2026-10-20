@@ -7,6 +7,7 @@ import {refreshLensProjectionRecipient} from '../shared/lens-anchor-store.js';
 import {pinchContacts,genomicPinchView,chromosomePinchRayCoordinate,withPinchControlCleanup} from '../shared/genomic-pinch.js';
 import {keyboardControlOwnsEvent} from '../shared/keyboard-ownership.js';
 import {sequenceHighlightContext} from '../shared/broad-highlight.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {workingHighlightContext,highlightInterval,highlightOwnerStatus,highlightFocusFromReference,highlightReferenceCoordinate,HIGHLIGHT_NAVIGATION_CONFIRMATION_MS} from '../shared/highlight-gesture.js';
 
 // Scalar projected endpoints keep unchanged selection geometry stable across
@@ -28,7 +29,8 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const updateHighlight=useRef(()=>{}),retireHighlight=useRef(()=>{}),commitPendingHighlight=useRef(()=>{});
   const refreshSelection=useRef(()=>{});
   const previewRef=useRef(null);
-  const setPreview=value=>{previewRef.current=value;setPreviewState(value);};
+  const numericPreviewOrigin=useRef(null);
+  const setPreview=value=>{const next=value?{...value,origin:value.origin??gestureOrigin()}:null;previewRef.current=next;setPreviewState(next);};
   latest.current = { state, view, selectedRange, referenceRange, interactionMode, enabled, strand, sketchShape, annotationColor, onRange, onBoundary, onEditAnchor, onPinPlace, onPinPreview, onSketchCreate, onGestureState, onRequestExact, onGenomicPan, onPinchView,onPinchChromosome,sceneLevel,readOnly,workspaceId,userId,onReferenceHighlight, onReferenceRange,readHighlightOwner,onCommitHighlight,onHighlightNavigate,onCameraChange, chromosomes,highlightChromosomeAssembly };
   const raycaster = useRef(new THREE.Raycaster());
   const projected = useRef("");
@@ -47,6 +49,25 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const data=latest.current;
     if(data.readHighlightOwner)return data.readHighlightOwner();
     return {workspaceId:data.workspaceId,userId:data.userId,isLive:true,canEdit:!data.readOnly,state:data.state,generation:0,location:data.state,navigation:null};
+  }
+  // One active gesture retains immutable biological primitives, not new state.
+  // Camera center/span/matrices are intentionally excluded: navigation may move
+  // the endpoint while its original biological anchor stays fixed.
+  function gestureOrigin(){
+    const data=latest.current,owner=highlightOwner();
+    if(!owner?.isLive||!owner.canEdit||data.readOnly||!data.enabled||owner.workspaceId!==data.workspaceId||owner.userId!==data.userId)return null;
+    const source=value=>value&&[value.genome,value.chrom,value.start,value.sequence,value.sequenceRevision?.id,declaredSourceVersion(value)];
+    return {workspaceId:owner.workspaceId,userId:owner.userId,generation:owner.generation,lifetime:owner.interactionLifetime,revision:Number.isInteger(owner.revision)?owner.revision:null,headId:owner.events?.[owner.revision-1]?.id??null,working:source(owner.state),display:source(data.state),strand:data.strand,mode:data.interactionMode};
+  }
+  function ownsGesture(origin){
+    const current=gestureOrigin(),same=(left,right)=>!!left&&!!right&&left.length===right.length&&left.every((value,index)=>Object.is(value,right[index]));
+    if(!origin||!current||!['workspaceId','userId','generation','lifetime','strand','mode'].every(key=>Object.is(origin[key],current[key]))||!same(origin.working,current.working)||!same(origin.display,current.display))return false;
+    if(origin.revision!==null){
+      const owner=highlightOwner(),events=owner.events;
+      if(!Array.isArray(events)||!Number.isInteger(owner.revision)||owner.revision<origin.revision||(events[origin.revision-1]?.id??null)!==origin.headId)return false;
+      for(let index=origin.revision;index<events.length;index++)if(['edit','batch','load','restore'].includes(events[index].type))return false;
+    }
+    return true;
   }
   function surfacePick(event,snapshot=null){
     ray(event);
@@ -279,10 +300,11 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         return;
       }
       if (cancel) {
-        if(!active.target?.reference&&active.initialRange&&active.ownerKey===ownerKey()&&active.revision===latest.current.state.sequenceRevision?.id&&["selection","handle"].includes(active.owner))latest.current.onRange?.(active.initialRange,false);
+        if(ownsGesture(active.origin)&&!active.target?.reference&&active.initialRange&&active.ownerKey===ownerKey()&&active.revision===latest.current.state.sequenceRevision?.id&&["selection","handle"].includes(active.owner))latest.current.onRange?.(active.initialRange,false);
         setStroke(null); setPreview(null); latest.current.onPinPreview?.(null); return;
       }
       const data = latest.current;
+      if(!ownsGesture(active.origin)){setStroke(null);setPreview(null);data.onPinPreview?.(null);return;}
       if(active.owner==='selection'&&(active.target.reference||(data.interactionMode==='highlight'&&(active.range.start<0||active.range.end>data.state.sequence.length)))){
         if(active.ownerKey!==ownerKey())return;
         setReferenceRange(active.range);
@@ -316,6 +338,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       // Highlight is enabled at every LOD, but sequence-plane mathematics is not.
       if(event.ctrlKey&&data.sceneLevel!=='sequence')return;
       if (!data.enabled || event.button !== 0) return;
+      const origin=gestureOrigin();if(!origin)return;
       if (gesture.current) { release(undefined,true); return; }
       if (event.target !== canvas) return;
       setReferenceRange(null);
@@ -363,6 +386,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       }
       if(controls.current)controls.current.enabled=false;
       gesture.current.ownerKey=ownerKey();
+      gesture.current.origin=origin;
       gesture.current.lastPointer={clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType};
       canvas.setPointerCapture(event.pointerId);
       data.onGestureState?.(gesture.current.owner);
@@ -378,6 +402,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         return;
       }
       if(active.pointerId!==event.pointerId)return;
+      if(active.owner!=='highlight'&&!ownsGesture(active.origin)){release(undefined,true);return;}
       event.preventDefault();event.stopImmediatePropagation();
       if(active.owner==='highlight'){
         if(!(event.buttons&1)){focusHighlight(active,event);release(event);return;}
@@ -486,6 +511,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       if(event.isComposing||event.keyCode===229||event.defaultPrevented)return;
       if(event.key==="Escape"){cancel();return;}
       if(!["pin","text"].includes(latest.current.interactionMode)||!previewRef.current||keyboardControlOwnsEvent(event.target))return;
+      if(!ownsGesture(previewRef.current.origin)){setPreview(null);latest.current.onPinPreview?.(null);return;}
       const delta=({ArrowLeft:-1,ArrowRight:1,PageUp:-10,PageDown:10})[event.key];
       if(delta){
         event.preventDefault();
@@ -513,8 +539,11 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   useEffect(()=>{const highlight=gesture.current?.owner==='highlight'?gesture.current:pendingHighlight.current;if(highlight){if(interactionMode!=='highlight'||strand!==highlight.strand)retireHighlight.current('Tool or strand changed — highlight not saved.');else updateHighlight.current();return;}cancelGesture.current();setReferenceRange(null);},[interactionMode,enabled,sceneLevel,readOnly,workspaceId,userId,layout,strand,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);
   useEffect(()=>{
     if(!["pin","text"].includes(interactionMode))return;
-    if(!Number.isInteger(previewBoundary)||previewBoundary<0||previewBoundary>state.sequence.length){if(previewRef.current?.source==="numeric")setPreview(null);return;}
-    setPreview({kind:"boundary",offset:previewBoundary,start:previewBoundary,end:previewBoundary,strand,source:"numeric",point:[localXAtCoordinate(state.start+previewBoundary,view)*(strand==="-"?-1:1),0,0]});
+    if(!Number.isInteger(previewBoundary)||previewBoundary<0||previewBoundary>state.sequence.length){numericPreviewOrigin.current=null;if(previewRef.current?.source==="numeric")setPreview(null);return;}
+    if(!numericPreviewOrigin.current||numericPreviewOrigin.current.boundary!==previewBoundary)numericPreviewOrigin.current={boundary:previewBoundary,origin:gestureOrigin()};
+    const origin=numericPreviewOrigin.current.origin;
+    if(!ownsGesture(origin)){if(previewRef.current?.source==="numeric")setPreview(null);return;}
+    setPreview({kind:"boundary",offset:previewBoundary,start:previewBoundary,end:previewBoundary,strand,source:"numeric",origin,point:[localXAtCoordinate(state.start+previewBoundary,view)*(strand==="-"?-1:1),0,0]});
   },[previewBoundary,interactionMode,state.start,state.sequence.length,view.center,view.span,strand]);
   useFrame(()=>{
     const data=latest.current;

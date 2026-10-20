@@ -36,3 +36,81 @@ on feature/v4-automation-layouts. Scientific supervisor edits remain independent
 dirty/unreviewed for execution; no actual corpus entry or scientific GO granted.
 Full670 browser/currentcleanbuild, physical/human/hardware/provider/data gates
 remain open. Historical passes do not transfer to this successor.
+
+Subsequent clean-build/preparation state:
+Camera/strengthened-native source committed76c6c5890d2cb24b9b162d1eb540d7cce76a0236.
+Production build52246 terminal0,2497modules,14.48s. Actual embedded lineage:
+revision76c6c5890d2cb24b9b162d1eb540d7cce76a0236, sourceDirtyfalse,
+418sourcefiles, sourceTreeSha256
+b47f1f49451cfada1eeaa0d6c095a672d99938c9a7b5edbe991c4154d08c1ce8.
+Entry assets and actual SHA256:
+index-f5HalmZD.js
+5880018578F30BFD5912B346FDB95E45117964F1CD6976FB67738B60843E481E
+GenomeScene-DzvTZS1c.js
+120310464600EA4914C00810A38050FEAF2664C29CE4FEC11C5120758274C097
+import-worker-CVr_ISi_.js
+31A3CCE0F88F34BF839AC173DD22084B55F503BCD58F451CB3F8CE761AE190BB
+Build logs:node/camera-follow-build-76c6c58. TEMP/TMP restored finally.
+
+Fresh launcher staged from exactcommit with git archive; normalized Git blob
+equal to exact reviewed unchanged launcher. Staged raw SHA256
+2BBD8AC4983D60358E8A3F9BB6E0A8364CA9BC3BB21E528CDFA2C4C459054957.
+Capture editor4-76c6c58-v1, same editor4-v1 full670/164 selected4/1 profile.
+PrepareOnly62567 started; must observe SAME handle to terminal and cleanup,
+then independently validate exact plan/pins/identities/settings before separate
+ExpectedPlanSha256-pinned Prepared GO. No new browser launched by this step.
+Do not alter runtime source before observed LAUNCH. Scientific-source-only
+edits remain outside this frozen application source scope; no tests in parallel.
+
+PrepareOnly62567 subsequently terminal0:2427committed paths/17compiled paths,
+full670/164 selected4/1, cleanup0listeners, ENVIRONMENT RESTORED.
+Independent bounded preflight used exact archived focused auditor validation
+through source/dist/manifests/identities/settings before report.json:
+PASS2427source17distpins,48848390accounted read bytes.
+Plan SHA256 afec5b99b264d14f79e4107a7d582e1e8f520b9a1409697a16205544edd0e33d.
+Separate pinned Prepared GO33721 started using exact archived launcher and that
+ExpectedPlanSha256. Must observe same handle; no browser outcome claimed here.
+Current runtime still frozen76c until observed LAUNCH. Do not reuse original
+69ef2/2 as current acceptance or overwrite either capture.
+
+Root source-only supervisor review read complete main/helper source, full v2
+diffs/tests/checkpoint/mapping. Independent review confirmed3specific repairs:
+retainedhandle binding (no late PID-reacquired kill), exact verified sourceRoot/
+nine-role pins bound to executed plan, capture/ancestor ordinary identity guards.
+Fixed combined17209238/13125481 and oldv1/default unchanged. Helper test cleanup
+now deletes only exact known files/nonrecursive generated leaf with target checks.
+This is source review only; no supervisor/helper execution, actualmetadata GO or
+scientific acceptance. Exactpreparedinventory/latehint paths/integrated generated
+Windows probes remain open. Review does not authorize real scientific payloads.
+
+Pinned33721 subsequently LAUNCH observed then terminal1:2PASS2FAIL/4,
+61592.59ms,0skips/retries/flaky, cleanup0listeners/ENVIRONMENT RESTORED.
+Both pending-edit broadLOD cases pass. Both foreign-B cases now pass exact
+original window/value through Search blur/B adoption/B+ (prior product defect),
+but stop at later root-authored status assertion: .save-state includes its
+Pause syncing button, giving 'Live · all changes savedPause syncing'. This is
+a fixture scope failure, not a new demonstrated product failure. ReadonlyUndo/
+Return steps are NOT reached and remain unverified. Root read actual statusbar
+and ActionStatusText source and amended exact regex with literal Pause syncing;
+no pending/failure/retry strings admitted, all mutation/window checks unchanged.
+
+Exact archived official audit retained audits/editor4-76c6c58-v1/audit-v1.json:
+nativeexit1, integrity/2427source17assetpins/exactidentities/all4traceCRCsPASS,
+functionalfalse, cleanupRecordedtrue. Report SHA256
+ea0104f84a6b2ae741ff3461dfab3604d3e62ad8352a09bd6ac14f6f0a67fbd7.
+No originalcapture mutation/retry. Fixture correction needs new capture.
+
+Root serialized scientific source-only/generated offline verification after
+browser terminal (no actual corpus or integrated supervisor invocation):
+python/supervisor-v2-offline-focus1: PS actual AST/helper fixtureexit0,
+prefix7methodsPASS.829s, Nodecaller6PASS87.9077ms.
+python/supervisor-v2-regressions1: bootstrap8PASS.405s, inventory9PASS.033s,
+inner15PASS2.385s. All nativeexit0; TEMP/TMP restored.45checks+PShelperfixture.
+Author's earlier claim prefix8methods was corrected against actual7methods.
+Nodecaller tests remain helper/fake streams, not Node->Python Windows proof.
+Production supervisor/source classes and pins unchanged during these runs.
+New five-method generated integrated harness remains NOT AUTHORIZED to run:
+its subprocess.run(timeout40) can kill only PS and orphan Node/Python while
+TemporaryDirectory removes source fixtures. Root requested bounded retained-
+handle outer test owner/actualterminal evidence and fixture retention when
+uncertain. It must be reviewed before execution; production30s stays unchanged.

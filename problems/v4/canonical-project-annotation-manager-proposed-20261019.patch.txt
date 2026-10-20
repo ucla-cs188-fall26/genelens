@@ -1,0 +1,305 @@
+CANONICAL PROJECT ANNOTATION MANAGER — PROPOSAL ONLY, NOT APPLIED
+Date: 2026-10-19. Authoring/tests/native scenarios UNRUN.
+
+Confirmed source cause: App passes browsingState B to Project annotations.
+shared/browsing.js intentionally removes A project annotations and deleted notes.
+Simply swapping the prop would expose further wrong-origin focus and unusable
+scene text-editor/reanchor actions. This proposal composes existing authorities.
+
+Contracts:
+- Canonical live/replay inspectionDocument supplies all saved/deleted annotations,
+  endpoint editors and project origin. No new document/selection/request store.
+- Metadata/inline text edits, delete and original-source restore remain available
+  during settled B browsing under existing live/role/owner guards.
+- Endpoint context is domain-specific: project fields use canonical A and its
+  matching metadata; reference fields use the actual displayed frame and that
+  frame's assembly-matching metadata. Thus A custom + B hg19 reference-note
+  editing stays available, but hg19 sizes cannot validate an hg38 note. Existing
+  annotationIntervalBounds remains the sole endpoint bounds authority.
+- Only selection-dependent reanchor/deleted-target restore and project global-text
+  handoff are blocked while browsing B, with explicit Return to opened DNA.
+  Reference-note global text handoff remains available, including offscreen and
+  other-assembly notes: App's global AnchoredNoteEditor requires only a current
+  annotation ID in displayed state.annotations, not a rendered spatial marker.
+  Check that actual ID membership and canonical ownership, not spatial overlap.
+- Ordinary inspect never navigates. A project record uses A origin; no B range is
+  adopted. Ctrl-project focus deliberately frames A with its captured original
+  strand and canonical target. Reference focus retains its existing assembly /
+  contig behavior. Historical inspection stays local and mutation-readonly.
+- Captured modal/context/lifetime/source/generation/history proofs retire old
+  inspect, text and Return callbacks. Child writes also pass the same current
+  canonical command guard. Range-dependent callbacks have a separate committed
+  range token, without retiring unrelated rename/filter state.
+- Return restores the original working target through existing frameOpenedDNA;
+  no automatic Return, camera reset, B-to-A numeric inference or guessed fragment.
+
+*** Begin Patch
+*** Add File: C:/Safe Room/Code/BioLens Example/src/workspace-annotation-manager-commands.js
++import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
++
++/** Pure per-render adapters; canonical refs/modal/context remain owned by App. */
++export function createAnnotationManagerCommands({workspaceId,userId,historyIndex,documentState,displayState,workingStrand,selectionAvailable,readOnly,readContext,isCurrentInteraction,action,setSelected,setPropertiesOpen,setRange,setNoteEditor,setModal,frameWorkingDNA,frameOpenedDNA,setReplayView,updateView,navigate,fail}){
++ const captured=readContext();
++ const current=(requireSession=true)=>{
++  if(!captured||!isCurrentInteraction())return null;
++  const now=readContext(captured);
++  return (!requireSession||now?.currentIntent===true)&&now?.workspaceId===workspaceId&&now.userId===userId&&now.generation===captured.generation&&now.historyIndex===historyIndex&&now.sourceKey===captured.sourceKey?now:null;
++ };
++ const document=now=>historyIndex===null?now.state:documentState;
++ const find=(doc,id)=>{
++  const matches=[...(doc?.annotations||[]),...(doc?.deletedAnnotations||[])].filter(item=>item.id===id);
++  return matches.length===1?matches[0]:null;
++ };
++ function onAction(type,payload){
++  const now=current(),doc=now&&document(now);
++  if(!now||readOnly||historyIndex!==null||!now.canAnnotate) return Promise.reject(new Error('Return to the current editable project before changing its annotations.'));
++  if(!['updateAnnotation','removeAnnotation','restoreAnnotation'].includes(type)||!find(doc,payload?.id))return Promise.reject(new Error('This saved annotation is no longer available in the reviewed project.'));
++  return action(type,payload);
++ }
++ function onFocus(record,{zoom=false}={}){
++  const now=current();if(!now)return;
++  const doc=document(now),annotation=find(doc,record?.id);if(!annotation)return;
++  const marked=markAnnotationInspection(annotation,workspaceId),target=resolveAnnotationInspection(marked,{workspaceId,documentState:doc});
++  const active=target?.status==='active',reference=annotation.anchor?.domain==='reference';
++  const start=active?(reference?target.start:doc.start+target.start):null,end=active?(reference?target.end:doc.start+target.end):null;
++  setSelected({...marked,...(active?{start,end,genome:target.assembly,chrom:target.contig}:{}),kind:'Annotation'});setPropertiesOpen(true);
++  if(active&&!reference&&historyIndex===null&&(selectionAvailable||zoom)&&(target.boundary||target.fragments.length===1))setRange(target.boundary?{start:target.start,end:target.end}:target.fragments[0]);
++  // Close only the already-verified original manager, before a deliberate
++  // destination can create a newer modal or advance navigation generation.
++  setModal(null);
++  if(!zoom||!active)return;
++  const patch={center:(start+end)/2,span:Math.max(36,(end-start)*1.3),sceneLevel:end-start>=5e6?'chromosome':'sequence'};
++  if(historyIndex!==null){
++   if(reference&&(target.assembly!==doc.genome||target.contig!==doc.chrom))return fail('This annotation is outside the displayed historical source; no current project was changed.');
++   setReplayView(previous=>current(false)?{...doc.view,...previous,...patch,camera:null}:previous);return;
++  }
++  if(reference){
++   if(target.assembly!==displayState.genome)fail("Switch to the annotation's assembly before focusing it.");
++   else if(target.contig!==displayState.chrom)navigate({chrom:target.contig,start,end});
++   else updateView(patch);
++  }else frameWorkingDNA({...patch,strand:workingStrand,geneView:false,camera:null},{restoreTarget:false});
++ }
++ function canEditNote(record){
++  const now=current();if(!now||readOnly||historyIndex!==null||!now.canAnnotate)return false;
++  const annotation=document(now)?.annotations?.find(item=>item.id===record?.id);if(!annotation)return false;
++  // This opens App's global text editor, not a spatial scene label. Its
++  // actual rendering prerequisite is membership in displayed annotations.
++  return displayState.annotations?.some(item=>item.id===annotation.id)===true;
++ }
++ function onEditNote(id){if(!canEditNote({id}))return;setNoteEditor(id);setModal(null);}
++ function onReturnWorking(){if(!current()||historyIndex!==null)return;setModal(null);frameOpenedDNA();}
++ return {onAction,onFocus,onEditNote,onReturnWorking,canEditNote};
++}
+*** Update File: C:/Safe Room/Code/BioLens Example/src/AnnotationManagerDialog.jsx
+@@
+-export default function AnnotationManagerDialog({workspaceId,userId,isLive,state,range,chromosomes,readOnly,onAction,onEditNote,onError,onFocus,onClose,readContext}) {
+-  return <Modal title="Project annotations" onClose={onClose}><AnnotationManager workspaceId={workspaceId} userId={userId} isLive={isLive} state={state} range={range} chromosomes={chromosomes} readOnly={readOnly} onAction={onAction} onEditNote={onEditNote} onError={onError} onFocus={onFocus} readContext={readContext}/></Modal>;
++export default function AnnotationManagerDialog({workspaceId,userId,isLive,state,range,chromosomes,referenceState,referenceChromosomes,readOnly,onAction,onEditNote,onError,onFocus,onClose,readContext,selectionAvailable=true,browsingReference=false,canEditNote,onReturnWorking}) {
++  return <Modal title="Project annotations" onClose={onClose}><AnnotationManager workspaceId={workspaceId} userId={userId} isLive={isLive} state={state} range={range} chromosomes={chromosomes} referenceState={referenceState} referenceChromosomes={referenceChromosomes} readOnly={readOnly} onAction={onAction} onEditNote={onEditNote} onError={onError} onFocus={onFocus} readContext={readContext} selectionAvailable={selectionAvailable} browsingReference={browsingReference} canEditNote={canEditNote} onReturnWorking={onReturnWorking}/></Modal>;
+ }
+*** Update File: C:/Safe Room/Code/BioLens Example/src/AnnotationManager.jsx
+@@
+-export function AnnotationManager({ state, range, onAction, onFocus, onError,chromosomes=[],readOnly=false,isLive=true,onEditNote,workspaceId='legacy',userId='legacy',readContext }) {
++export function AnnotationManager({ state, range, onAction, onFocus, onError,chromosomes=[],referenceState=state,referenceChromosomes=chromosomes,readOnly=false,isLive=true,onEditNote,workspaceId='legacy',userId='legacy',readContext,selectionAvailable=true,browsingReference=false,canEditNote=()=>true,onReturnWorking }) {
+@@
+   useLayoutEffect(()=>{committed.current=token;return()=>{if(committed.current===token)committed.current=null;};},[token]);
++  const canReanchor=selectionAvailable&&Number.isSafeInteger(range?.start)&&Number.isSafeInteger(range?.end)&&range.start>=0&&range.end>=range.start&&range.end<=(state.sequence?.length??0);
++  const rangeToken=useMemo(()=>({}),[token,selectionAvailable,range?.start,range?.end,state.view?.strand]),committedRange=useRef(null);
++  useLayoutEffect(()=>{committedRange.current=rangeToken;return()=>{if(committedRange.current===rangeToken)committedRange.current=null;};},[rangeToken]);
+@@
+-  const call = (type, payload) => {
++  const call = (type, payload,usesSelection=false) => {
+     if(!owns())return Promise.resolve(false);
++    if(usesSelection&&(!canReanchor||committedRange.current!==rangeToken))return Promise.resolve(false);
+@@
+   return <section className="annotation-manager" aria-label="Project annotations" onFocusCapture={focusOutsideRow}>
++    {browsingReference&&<p role="status">Showing saved annotations from the opened working construct {state.genome} {state.chrom}, including its retained reference notes. Browsing elsewhere does not change their targets. Inline text, metadata and original-target restore remain available when editable. Return to opened DNA before reanchoring to a working selection or opening a working annotation in the separate text editor. Retained reference notes remain available in that editor regardless of their spatial visibility. {onReturnWorking&&<button type="button" onClick={onReturnWorking}>Return to opened DNA</button>}</p>}
++    {!selectionAvailable&&!browsingReference&&<p role="status">A single current working selection is unavailable; selection-based reanchoring and deleted-target restoration are disabled.</p>}
+@@
+-      {onEditNote&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<button disabled={readOnly} onClick={()=>{if(!readOnly)onEditNote(a.id);}}>Edit annotation text</button>}
++      {onEditNote&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<button disabled={readOnly||!canEditNote(a)} onClick={()=>{if(!readOnly&&canEditNote(a))onEditNote(a.id);}}>Edit annotation text</button>}
++      {onEditNote&&!readOnly&&!canEditNote(a)&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<small>The text editor cannot show this working annotation while browsing elsewhere. Edit text inline, or Return to opened DNA first.</small>}
+@@
+-      {['highlight','text'].includes(a.kind)&&a.end>a.start&&a.anchor?.kind!=='boundary'&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<AnnotationIntervalFields key={'endpoints:'+JSON.stringify([userId,workspaceId,a.id])} workspaceId={workspaceId} userId={userId} isLive={isLive} annotation={a} state={state} chromosomes={chromosomes} readOnly={readOnly} onSave={payload=>onAction('updateAnnotation',payload)} onError={reportError}/>}
++      {['highlight','text'].includes(a.kind)&&a.end>a.start&&a.anchor?.kind!=='boundary'&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<AnnotationIntervalFields key={'endpoints:'+JSON.stringify([userId,workspaceId,a.id])} workspaceId={workspaceId} userId={userId} isLive={isLive} annotation={a} state={a.anchor?.domain==='reference'?referenceState:state} chromosomes={a.anchor?.domain==='reference'?referenceChromosomes:chromosomes} readOnly={readOnly} onSave={payload=>onAction('updateAnnotation',payload)} onError={reportError}/>}
+@@
+-      <div>{(state.deletedAnnotations || []).some(item => item.id === a.id) ? <button disabled={readOnly} onClick={() => call("restoreAnnotation", { id: a.id, ...(a.mappingStatus === "deleted-target" ? { anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } } : {}) })}>{a.mappingStatus === "deleted-target" ? "Restore at current selection" : "Restore"}</button> : <>
++      <div>{(state.deletedAnnotations || []).some(item => item.id === a.id) ? <button disabled={readOnly||(a.mappingStatus==='deleted-target'&&!canReanchor)} onClick={() => {if(a.mappingStatus==='deleted-target'&&!canReanchor)return;return call("restoreAnnotation", { id: a.id, ...(a.mappingStatus === "deleted-target" ? { anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } } : {}) },a.mappingStatus==='deleted-target');}}>{a.mappingStatus === "deleted-target" ? "Restore at current selection" : "Restore"}</button> : <>
+@@
+-        {a.anchor?.domain !== 'reference' && <button disabled={readOnly} onClick={() => call("updateAnnotation", { id: a.id, anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } })}>Reanchor to current selection</button>}
++        {a.anchor?.domain !== 'reference' && <button disabled={readOnly||!canReanchor} onClick={() => {if(!canReanchor)return;return call("updateAnnotation", { id: a.id, anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } },true);}}>Reanchor to current selection</button>}
+*** Update File: C:/Safe Room/Code/BioLens Example/src/App.jsx
+@@
+ import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
++import {createAnnotationManagerCommands} from './workspace-annotation-manager-commands.js';
+@@
+-  const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
++  const annotationManagerSelectionAvailable=!state.browsingReference&&!navigationPreview&&inspectionDocument.selection?.kind!=='interval-set';
++  const annotationManagerChromosomes=modal==='annotations'?matchingChromosomeMetadata(inspectionDocument,rawChromosomes,chromosomeAssembly):[];
++  const annotationManagerCommands=modal==='annotations'?createAnnotationManagerCommands({workspaceId:work.id,userId:user.id,historyIndex,documentState:inspectionDocument,displayState:state,workingStrand:dockEditorStrand,selectionAvailable:annotationManagerSelectionAvailable,readOnly:historyIndex!==null||readOnlyProject,readContext:readMotifAnnotationContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,action,setSelected,setPropertiesOpen,setRange,setNoteEditor,setModal,frameWorkingDNA,frameOpenedDNA,setReplayView,updateView,navigate,fail}):null;
++  const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
+@@
+-      {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={state} range={range} chromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} onAction={action} onEditNote={id=>{setNoteEditor(id);setModal(null);}} onError={error => fail(error.message || error)} onFocus={(a,{zoom=false}={}) => {
+-        const reference=a.anchor?.domain==='reference',start=reference?a.anchor.start:state.start+a.start,end=reference?a.anchor.end:state.start+a.end;
+-        setSelected({...markAnnotationInspection(a,work.id),start,end,kind:"Annotation"});setPropertiesOpen(true);
+-        if(!reference){const target=resolveAnnotationInspection(markAnnotationInspection(a,work.id),{workspaceId:work.id,documentState:inspectionDocument});if(target?.status==='active'&&(target.boundary||target.fragments.length===1))setRange(target.boundary?{start:target.start,end:target.end}:target.fragments[0]);}
+-        if(zoom){
+-          if(reference&&(a.anchor.assembly!==state.genome||a.anchor.contig!==state.chrom)){
+-            if(a.anchor.assembly!==state.genome)fail("Switch to the annotation's assembly before focusing it.");
+-            else navigate({chrom:a.anchor.contig,start,end});
+-          }else updateView({center:(start+end)/2,span:Math.max(36,(end-start)*1.3),sceneLevel:end-start>=5e6?"chromosome":"sequence"});
+-        }
+-        setModal(null);
+-      }}/>}
++      {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={inspectionDocument} range={range} chromosomes={annotationManagerChromosomes} referenceState={state} referenceChromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} selectionAvailable={annotationManagerSelectionAvailable} browsingReference={!!state.browsingReference} canEditNote={annotationManagerCommands.canEditNote} onReturnWorking={annotationManagerCommands.onReturnWorking} onAction={annotationManagerCommands.onAction} onEditNote={annotationManagerCommands.onEditNote} onError={error => fail(error.message || error)} onFocus={annotationManagerCommands.onFocus}/>}
+*** Add File: C:/Safe Room/Code/BioLens Example/tests/annotation-manager-project-commands.test.js
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {initialState,applyAction} from '../shared/model.js';
++import {browsingState} from '../shared/browsing.js';
++import {createAnnotationManagerCommands} from '../src/workspace-annotation-manager-commands.js';
++function fixture(options={}){
++ let document={...initialState(),genome:'custom',chrom:'A',start:1000,sequence:'ACGT'.repeat(30),reference:'ACGT'.repeat(30),view:{...initialState().view,strand:'-'}};
++ document=applyAction(document,{id:'note-A',userId:'u',type:'annotation',payload:{kind:'text',start:2,end:6,strand:'-',label:'A original'}});
++ let context={workspaceId:'w',userId:'u',generation:1,historyIndex:options.historyIndex??null,sourceKey:'A-original',state:document,canAnnotate:true,session:{}};
++ const displayState=browsingState({...document,browseLocation:{genome:'hg19',chrom:'chr1',start:900000,end:900080}}),calls=[],events=[];let live=true;
++ const deps={workspaceId:'w',userId:'u',historyIndex:null,documentState:document,displayState,workingStrand:'-',selectionAvailable:false,readOnly:false,readContext:expected=>({...context,currentIntent:!expected||expected.session===context.session}),isCurrentInteraction:()=>live,action(type,payload){const event={id:'command-'+events.length,userId:'u',type,payload};events.push(event);context={...context,state:applyAction(context.state,event)};return Promise.resolve(event);},...Object.fromEntries(['setSelected','setPropertiesOpen','setRange','setNoteEditor','setModal','frameWorkingDNA','frameOpenedDNA','setReplayView','updateView','navigate','fail'].map(name=>[name,(...args)=>calls.push([name,...args])])),...options};
++ return {commands:createAnnotationManagerCommands(deps),calls,events,document,displayState,get context(){return context;},set context(value){context=value;},retire(){live=false;}};
++}
++test('foreign B ordinary inspect uses canonical A source and preserves prior working selection without navigation',()=>{
++ const f=fixture();assert.equal(f.displayState.annotations.length,0);f.commands.onFocus(f.document.annotations[0]);const picked=f.calls.find(call=>call[0]==='setSelected')[1];assert.equal(picked.genome,'custom');assert.equal(picked.chrom,'A');assert.equal(picked.start,1002);assert.equal(picked.end,1006);assert.deepEqual(f.calls.map(call=>call[0]),['setSelected','setPropertiesOpen','setModal']);assert.deepEqual(f.events,[]);
++});
++test('metadata, inline rename, delete and original-source restore operate on real canonical A model while browsing B',async()=>{
++ const f=fixture();await f.commands.onAction('updateAnnotation',{id:'note-A',label:'Renamed A',color:'#112233'});assert.equal(f.context.state.annotations[0].label,'Renamed A');assert.equal(f.context.state.annotations[0].start,2);await f.commands.onAction('removeAnnotation',{id:'note-A'});assert.equal(f.context.state.annotations.length,0);assert.equal(f.context.state.deletedAnnotations[0].label,'Renamed A');await f.commands.onAction('restoreAnnotation',{id:'note-A'});assert.equal(f.context.state.annotations[0].start,2);assert.equal(f.context.state.annotations[0].anchor.strand,'-');assert.equal(f.context.state.sequence,f.document.sequence);
++});
++test('deliberate project Ctrl focus frames A absolute target with original strand, not B camera/source',()=>{
++ const f=fixture();f.commands.onFocus(f.document.annotations[0],{zoom:true});const call=f.calls.find(call=>call[0]==='frameWorkingDNA');assert.equal(call[1].center,1004);assert.equal(call[1].strand,'-');assert.deepEqual(call[2],{restoreTarget:false});assert.deepEqual(f.calls.find(call=>call[0]==='setRange')[1],{start:2,end:6});assert.equal(f.calls.some(call=>call[0]==='navigate'||call[0]==='updateView'),false);assert.ok(f.calls.findIndex(call=>call[0]==='setModal')<f.calls.indexOf(call));
++});
++test('project global text editor requires explicit Return while original-target Return delegates to existing restoration',()=>{
++ const f=fixture();f.commands.onEditNote('note-A');assert.deepEqual(f.calls,[]);f.commands.onReturnWorking();assert.deepEqual(f.calls,[['setModal',null],['frameOpenedDNA']]);
++});
++test('retained callbacks retire on workspace, actor, generation, source, history/session and committed lifetime',async()=>{
++ for(const patch of [{workspaceId:'B'},{userId:'other'},{generation:2},{sourceKey:'replacement'},{historyIndex:1},{session:{}}]){const f=fixture();f.context={...f.context,...patch};f.commands.onFocus(f.document.annotations[0],{zoom:true});f.commands.onEditNote('note-A');f.commands.onReturnWorking();await assert.rejects(f.commands.onAction('removeAnnotation',{id:'note-A'}));assert.deepEqual(f.calls,[]);assert.deepEqual(f.events,[]);}
++ const f=fixture();f.retire();f.commands.onFocus(f.document.annotations[0]);assert.deepEqual(f.calls,[]);
++});
++test('readonly/history permit inspection but refuse metadata and text mutations',async()=>{
++ const f=fixture({readOnly:true});f.context={...f.context,canAnnotate:false};f.commands.onFocus(f.document.annotations[0]);assert.ok(f.calls.some(call=>call[0]==='setSelected'));const before=f.calls.length;f.commands.onEditNote('note-A');assert.equal(f.calls.length,before);await assert.rejects(f.commands.onAction('removeAnnotation',{id:'note-A'}));assert.deepEqual(f.events,[]);
++});
++test('reference focus retains declared source behavior and no implicit crossassembly switch',()=>{
++ const f=fixture();const reference={id:'ref',kind:'highlight',start:10,end:20,anchor:{domain:'reference',assembly:'hg38',contig:'chr2',kind:'interval',start:10,end:20}};f.context={...f.context,state:{...f.document,annotations:[reference]}};f.commands.onFocus(reference,{zoom:true});assert.deepEqual(f.calls.find(call=>call[0]==='fail'),['fail',"Switch to the annotation's assembly before focusing it."]);assert.equal(f.calls.some(call=>['navigate','frameWorkingDNA','setRange'].includes(call[0])),false);
++});
++test('same-assembly reference Ctrl focus navigates its declared contig and original project text opens only on A',()=>{
++ const f=fixture({displayState:{genome:'hg19',chrom:'chr1',browsingReference:true}}),reference={id:'ref',kind:'highlight',start:10,end:20,anchor:{domain:'reference',assembly:'hg19',contig:'chr2',kind:'interval',start:10,end:20}};f.context={...f.context,state:{...f.document,annotations:[reference]}};f.commands.onFocus(reference,{zoom:true});assert.deepEqual(f.calls.find(call=>call[0]==='navigate'),['navigate',{chrom:'chr2',start:10,end:20}]);assert.equal(f.calls.some(call=>call[0]==='setRange'),false);
++ const original=fixture();const local=fixture({displayState:original.document,selectionAvailable:true});local.commands.onEditNote('note-A');assert.deepEqual(local.calls,[['setNoteEditor','note-A'],['setModal',null]]);
++});
++test('historical Ctrl focus changes only replay camera, and retained updater cannot cross history lifetime',()=>{
++ const f=fixture({historyIndex:4,readOnly:true});f.context={...f.context,canAnnotate:false};f.commands.onFocus(f.document.annotations[0],{zoom:true});const updater=f.calls.find(call=>call[0]==='setReplayView')[1];const previous={span:1000};assert.equal(updater(previous).center,1004);assert.equal(updater(previous).camera,null);assert.equal(f.calls.some(call=>['frameWorkingDNA','navigate','updateView','setRange'].includes(call[0])),false);assert.deepEqual(f.events,[]);f.retire();assert.equal(updater(previous),previous);
++});
++test('global reference text editor preserves offscreen other-assembly notes but requires actual displayed and canonical ID membership',()=>{
++ const reference={id:'ref',kind:'highlight',start:10,end:20,hidden:true,status:'resolved',anchor:{domain:'reference',assembly:'hg38',contig:'chr2',kind:'interval',start:10,end:20}};
++ const displayState={genome:'hg19',chrom:'chr1',start:900000,browsingReference:true,annotations:[reference]},f=fixture({displayState});f.context={...f.context,state:{...f.document,annotations:[reference]}};assert.equal(f.commands.canEditNote(reference),true);f.commands.onEditNote('ref');assert.deepEqual(f.calls,[['setNoteEditor','ref'],['setModal',null]]);
++ f.context={...f.context,state:{...f.document,annotations:[]}};assert.equal(f.commands.canEditNote(reference),false);const count=f.calls.length;f.commands.onEditNote('ref');assert.equal(f.calls.length,count);
++ const missing=fixture({displayState:{...displayState,annotations:[]}});missing.context={...missing.context,state:{...missing.document,annotations:[reference]}};missing.commands.onEditNote('ref');assert.deepEqual(missing.calls,[]);
++});
++test('shared-ID copied workspace and same-source history ABA cannot receive retained child saves',async()=>{
++ const f=fixture(),save=f.commands.onAction,original=f.context;f.context={...original,workspaceId:'copy-B',state:{...original.state,chrom:'copied-B'}};await assert.rejects(save('updateAnnotation',{id:'note-A',label:'Old A draft'}));assert.deepEqual(f.events,[]);f.context=original;f.retire();await assert.rejects(save('updateAnnotation',{id:'note-A',label:'Old A after history ABA'}));assert.equal(f.context.state.annotations[0].label,'A original');assert.deepEqual(f.events,[]);
++});
++test('App uses canonical document and guarded command callbacks rather than old browsing origin handler',async()=>{
++ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),slot=app.slice(app.indexOf('{modal === "annotations" && <AnnotationManagerDialog'),app.indexOf("{modal === 'layout-arrangement'"));assert.match(slot,/state=\{inspectionDocument\}/);assert.match(slot,/chromosomes=\{annotationManagerChromosomes\}/);assert.match(app,/matchingChromosomeMetadata\(inspectionDocument,rawChromosomes,chromosomeAssembly\)/);for(const name of ['onAction','onFocus','onEditNote','onReturnWorking'])assert.ok(slot.includes(`${name}={annotationManagerCommands.${name}}`));assert.doesNotMatch(slot,/state\.start\+a\.start/);
++});
+*** Add File: C:/Safe Room/Code/BioLens Example/tests/annotation-manager-browsing-mounted.test.js
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import React,{act} from 'react';
++import {createRoot} from '@react-three/fiber';
++import {readFile} from 'node:fs/promises';
++import {createRequire} from 'node:module';
++import {pathToFileURL} from 'node:url';
++import {transform} from 'esbuild';
++import {annotationIntervalBounds,annotationIntervalUpdate} from '../shared/annotation-interval-edit.js';
++const require=createRequire(import.meta.url),source=await readFile(new URL('../src/AnnotationManager.jsx',import.meta.url),'utf8');
++const body=source.slice(source.indexOf('export function AnnotationManager(')).replace('return <section className="annotation-manager"','capture(<section className="annotation-manager"').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
++const {code}=await transform(`import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let capture;export function setup(fn){capture=fn;}const annotationCoordinates=()=>'';const AnnotationIntervalFields='interval-editor';const AnchoredNoteEditor='note-editor';${body}`,{loader:'jsx',format:'esm'}),production=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
++const nodes=node=>!node||typeof node!=='object'?[]:[node,...[node.props?.children].flat(Infinity).flatMap(nodes)];
++async function fixture(run){
++ const present=Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT'),prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const canvas={width:20,height:20},root=createRoot(canvas);let tree;production.setup(value=>{tree=value;});const calls=[],returns=[],context={workspaceId:'w',userId:'u',generation:1,historyIndex:null,sourceKey:'A',session:{},canAnnotate:true};
++ let props={workspaceId:'w',userId:'u',state:{genome:'custom',chrom:'A',start:1000,sequence:'ACGTACGT',view:{strand:'-'},annotations:[{id:'a',kind:'text',label:'Original A',start:1,end:3}],deletedAnnotations:[{id:'deleted',kind:'text',label:'Deleted original',start:2,end:4},{id:'lost',kind:'text',label:'Lost target',mappingStatus:'deleted-target',start:2,end:4}]},range:{start:1,end:3},browsingReference:true,selectionAvailable:false,canEditNote:()=>false,onAction:(...args)=>{calls.push(args);return Promise.resolve();},onFocus(){},onEditNote:()=>{throw Error('B cannot hand off A scene text editor');},onReturnWorking:()=>returns.push('return'),readContext:expected=>({...context,currentIntent:!expected||expected.session===context.session})};
++ const update=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(production.AnnotationManager,props)));};const find=label=>nodes(tree).find(node=>node.type==='button'&&node.props.children===label);
++ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await update({});await run({calls,returns,find,update,get nodes(){return nodes(tree);}});}finally{try{await act(async()=>root.unmount());}finally{if(present)globalThis.IS_REACT_ACT_ENVIRONMENT=prior;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}}
++}
++test('mounted canonical manager keeps A notes/deleted entries and endpoint writes while disabling only B selection/overlay controls',()=>fixture(async f=>{
++ await act(async()=>f.nodes.find(node=>node.props?.type==='checkbox').props.onChange({target:{checked:true}}));assert.equal(f.nodes.filter(node=>node.type==='article').length,3);assert.equal(f.find('Delete').props.disabled,false);assert.equal(f.find('Restore').props.disabled,false);assert.equal(f.find('Restore at current selection').props.disabled,true);assert.equal(f.find('Reanchor to current selection').props.disabled,true);assert.equal(f.find('Edit annotation text').props.disabled,true);
++ const interval=f.nodes.find(node=>node.type==='interval-editor');assert.equal(interval.props.state.chrom,'A');assert.equal(interval.props.state.start,1000);assert.equal(interval.props.readOnly,false);await interval.props.onSave({id:'a',anchor:{kind:'interval',start:2,end:5,strand:'-'}});assert.deepEqual(f.calls.at(-1),['updateAnnotation',{id:'a',anchor:{kind:'interval',start:2,end:5,strand:'-'}}]);
++ await act(async()=>f.find('Reanchor to current selection').props.onClick());await act(async()=>f.find('Restore at current selection').props.onClick());assert.equal(f.calls.length,1);await act(async()=>f.find('Restore').props.onClick());assert.deepEqual(f.calls.at(-1),['restoreAnnotation',{id:'deleted'}]);await act(async()=>f.find('Return to opened DNA').props.onClick());assert.deepEqual(f.returns,['return']);
++}));
++test('mounted reanchor range token rejects retained old range but current exact zero boundary remains valid',()=>fixture(async f=>{
++ await f.update({selectionAvailable:true,browsingReference:false,range:{start:1,end:3}});const stale=f.find('Reanchor to current selection').props.onClick;await f.update({range:{start:0,end:0}});await act(async()=>stale());assert.deepEqual(f.calls,[]);await act(async()=>f.find('Reanchor to current selection').props.onClick());assert.deepEqual(f.calls,[['updateAnnotation',{id:'a',anchor:{kind:'boundary',start:0,end:0,boundary:0,strand:'-'}}]]);
++}));
++test('mounted mixed-domain fields use A project bounds and actual B reference bounds without crossassembly guessing',()=>fixture(async f=>{
++ const reference={id:'ref-B',kind:'highlight',label:'B reference',start:10,end:20,anchor:{domain:'reference',assembly:'hg19',contig:'chr1',kind:'interval',start:10,end:20}},referenceState={genome:'hg19',chrom:'chr1',start:900000,sequence:'',reference:''},referenceChromosomes=[{name:'chr1',size:1000000}];
++ const state={genome:'custom',chrom:'A',start:1000,sequence:'ACGTACGT',view:{strand:'-'},annotations:[{id:'a',kind:'text',label:'A original',start:1,end:3},reference],deletedAnnotations:[]};await f.update({state,referenceState,referenceChromosomes,chromosomes:[{name:'A',size:8}]});
++ const fields=f.nodes.filter(node=>node.type==='interval-editor'),project=fields.find(node=>node.props.annotation.id==='a').props,remote=fields.find(node=>node.props.annotation.id==='ref-B').props;
++ assert.equal(project.state,state);assert.deepEqual(annotationIntervalBounds(project.annotation,project.state,project.chromosomes),{min:0,max:8,domain:'project'});assert.equal(remote.state,referenceState);assert.equal(remote.chromosomes,referenceChromosomes);assert.deepEqual(annotationIntervalBounds(remote.annotation,remote.state,remote.chromosomes),{min:0,max:1000000,domain:'reference'});
++ const payload=annotationIntervalUpdate(remote.annotation,remote.state,remote.chromosomes,11,25);await remote.onSave(payload);assert.deepEqual(f.calls,[['updateAnnotation',{id:'ref-B',anchor:{...reference.anchor,kind:'interval',start:11,end:25}}]]);
++ assert.throws(()=>annotationIntervalBounds({...reference,anchor:{...reference.anchor,assembly:'hg38'}},remote.state,remote.chromosomes),/Switch to this annotation assembly/);assert.throws(()=>annotationIntervalBounds(reference,referenceState,[]),/Chromosome bounds are unavailable/);
++}));
+*** Add File: C:/Safe Room/Code/BioLens Example/e2e/v4-project-annotation-manager-browse.spec.js
++import {test,expect} from '@playwright/test';
++
++for(const layout of ['studio','immersive'])test(`${layout}: canonical project manager remains usable while browsing B without rebinding A`,async({page},testInfo)=>{
++ const guest=await page.request.post('/api/auth/guest',{data:{}});expect(guest.ok()).toBeTruthy();const {user}=await guest.json();const created=await page.request.post('/api/workspaces',{data:{name:`Project manager browse ${layout}`}});expect(created.ok()).toBeTruthy();let work=await created.json();
++ const read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok(),await response.text()).toBeTruthy();return response.json();};
++ async function command(type,payload){const current=await read(),id=crypto.randomUUID(),response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id,revision:current.revision,type,payload,compact:true}});expect(response.ok(),await response.text()).toBeTruthy();const ack=await response.json();expect(ack.event).toMatchObject({id,type,userId:user.id,revision:current.revision+1});expect(ack.revision).toBe(current.revision+1);work=await read();expect(work.events.find(event=>event.id===id)).toMatchObject({id,type,revision:ack.revision});return id;}
++ // All data below is explicitly SIMULATED authoring/annotation fixture data,
++ // not an ancestry result, measured biology or public reference evidence.
++ const initialSequence='ACGT'.repeat(30);await command('load',{genome:'custom',chrom:'manager-A',start:1000,sequence:initialSequence,source:'SIMULATED',tracks:[]});
++ const a=await command('annotation',{kind:'text',start:2,end:6,strand:'-',label:'Original A',color:'#66dfb1'});
++ const deleted=await command('annotation',{kind:'text',start:8,end:12,strand:'-',label:'Deleted original',color:'#66dfb1'});await command('removeAnnotation',{id:deleted});
++ const lost=await command('annotation',{kind:'highlight',start:20,end:24,strand:'-',label:'Deleted target',color:'#66dfb1'});await command('edit',{start:20,end:24,sequence:''});
++ const reference=await command('annotation',{kind:'highlight',start:900010,end:900020,label:'B reference',anchor:{domain:'reference',kind:'interval',assembly:'hg19',contig:'chr1',start:900010,end:900020},color:'#66dfb1'});
++ const distant=await command('annotation',{kind:'highlight',start:500000,end:500080,label:'Distant reference note',anchor:{domain:'reference',kind:'interval',assembly:'hg38',contig:'chr2',start:500000,end:500080},color:'#66dfb1'});
++ await command('view',{center:1060,span:160,strand:'-',sceneLevel:'sequence',camera:null});const sequence=initialSequence.slice(0,20)+initialSequence.slice(24);expect(work.state.sequence).toBe(sequence);expect(work.state.deletedAnnotations.find(item=>item.id===lost).mappingStatus).toBe('deleted-target');
++ await page.route('**/api/genome/custom/search?**',route=>route.fulfill({json:[{name:'SIMULATED manager browse B',genome:'hg19',chrom:'chr1',start:900000,end:900080,source:'SIMULATED'}]}));await page.route('**/api/genome/hg19/chromosomes',route=>route.fulfill({json:[{name:'chr1',size:1000000}]}));
++ await page.route('**/api/region?**',route=>{const q=new URL(route.request().url()).searchParams;if(q.get('genome')!=='hg19')return route.fallback();const start=Number(q.get('start')),end=Number(q.get('end'));expect(Number.isSafeInteger(start)&&Number.isSafeInteger(end)).toBe(true);expect(end).toBeGreaterThan(start);expect(end-start).toBeLessThanOrEqual(100000);return route.fulfill({json:{genome:'hg19',chrom:'chr1',start,end,sequence:'A'.repeat(end-start),source:'SIMULATED',tracks:[],warnings:['SIMULATED bounded browsing response, not measured evidence']}});});
++ await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{[layout]:{dockOpen:true,tracksOpen:false}}}));},{user:user.id,id:work.id,layout});
++ const errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
++ const dock=page.locator('.studio-bottom-dock .sequence-editor-surface'),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});await expect(editor).toBeVisible();await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeVisible();const originalEditor=await editor.elementHandle();
++ async function browseB(){await page.getByLabel('Search genome',{exact:true}).fill('');await page.getByLabel('Search genome',{exact:true}).fill('SIMULATED manager browse B');await page.getByRole('option').filter({hasText:'SIMULATED manager browse B'}).click();await expect(page.getByRole('textbox',{name:'Visible reference DNA',exact:true})).toBeVisible();await expect(page.locator('.save-state')).toHaveText(/^Live · all changes saved(?:Pause syncing)?$/);expect((await read()).state.browseLocation).toMatchObject({genome:'hg19',chrom:'chr1'});}
++ async function manager(){await page.locator('.studio-menu > summary').filter({hasText:/^Annotate$/}).click();await page.getByRole('button',{name:'Search and manage annotations',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Project annotations',exact:true});await expect(dialog).toBeVisible();return dialog;}
++ const row=(dialog,id)=>dialog.locator('article').filter({has:page.getByLabel(`Rename annotation ${id}`,{exact:true})});
++ await browseB();const originalValue=await editor.inputValue(),before=await read();let dialog=await manager();await expect(row(dialog,a)).toBeVisible();await expect(dialog).toContainText('opened working construct custom manager-A');await dialog.getByLabel('Include deleted targets and notes',{exact:true}).check();await expect(row(dialog,deleted)).toBeVisible();await expect(row(dialog,lost)).toBeVisible();
++ await expect(row(dialog,a).getByRole('button',{name:'Reanchor to current selection',exact:true})).toBeDisabled();await expect(row(dialog,lost).getByRole('button',{name:'Restore at current selection',exact:true})).toBeDisabled();await expect(row(dialog,a).getByRole('button',{name:'Edit annotation text',exact:true})).toBeDisabled();await expect(row(dialog,a).getByLabel(`Rename annotation ${a}`,{exact:true})).toBeEnabled();
++ await row(dialog,a).getByLabel(`Rename annotation ${a}`,{exact:true}).fill('Renamed A');await expect.poll(async()=>(await read()).state.annotations.find(item=>item.id===a)?.label).toBe('Renamed A');
++ await row(dialog,a).getByLabel(`First base of annotation ${a}`,{exact:true}).fill('4');await row(dialog,a).getByLabel(`Last base of annotation ${a}`,{exact:true}).fill('7');await row(dialog,a).getByRole('button',{name:'Save interval endpoints',exact:true}).click();await expect.poll(async()=>{const saved=(await read()).state.annotations.find(item=>item.id===a);return [saved.start,saved.end,saved.anchor.assembly,saved.anchor.contig,saved.anchor.strand];}).toEqual([3,7,'custom','manager-A','-']);
++ await row(dialog,reference).getByLabel(`First base of annotation ${reference}`,{exact:true}).fill('900012');await row(dialog,reference).getByRole('button',{name:'Save interval endpoints',exact:true}).click();await expect.poll(async()=>{const saved=(await read()).state.annotations.find(item=>item.id===reference);return [saved.start,saved.end,saved.anchor.assembly,saved.anchor.contig];}).toEqual([900011,900020,'hg19','chr1']);await expect(row(dialog,distant).getByLabel(`First base of annotation ${distant}`,{exact:true})).toBeDisabled();await expect(row(dialog,distant)).toContainText('Switch to this annotation assembly');
++ await row(dialog,a).getByRole('button',{name:'Delete',exact:true}).click();await expect(row(dialog,a).getByRole('button',{name:'Restore',exact:true})).toBeEnabled();await row(dialog,a).getByRole('button',{name:'Restore',exact:true}).click();await expect.poll(async()=>{const saved=(await read()).state.annotations.find(item=>item.id===a);return saved&&[saved.label,saved.start,saved.end,saved.anchor.strand];}).toEqual(['Renamed A',3,7,'-']);await row(dialog,deleted).getByRole('button',{name:'Restore',exact:true}).click();await expect.poll(async()=>(await read()).state.annotations.some(item=>item.id===deleted)).toBe(true);
++ const beforeInspect=await read();await row(dialog,a).getByRole('button',{name:'Renamed A',exact:true}).click();await expect(dialog).toHaveCount(0);const inspector=page.getByLabel('Saved annotation inspection',{exact:true});await expect(inspector).toContainText('Working construct (project-local)');await expect(inspector).toContainText('manager-A');await expect(inspector).toContainText('1000 (not a reference mapping)');const afterInspect=await read();expect(afterInspect.state.browseLocation).toEqual(beforeInspect.state.browseLocation);expect(afterInspect.state.view).toEqual(beforeInspect.state.view);await expect(editor).toHaveValue(originalValue);expect(await editor.evaluate((node,original)=>node===original,originalEditor)).toBe(true);
++ // This opens the existing GLOBAL text editor. Spatial visibility and matching
++ // current assembly are intentionally NOT prerequisites for a reference note.
++ dialog=await manager();await row(dialog,distant).getByRole('button',{name:'Edit annotation text',exact:true}).click();await expect(dialog).toHaveCount(0);const text=page.getByRole('textbox',{name:'Edit anchored annotation text',exact:true});await expect(text).toHaveValue('Distant reference note');await text.fill('Distant reference renamed');await expect.poll(async()=>(await read()).state.annotations.find(item=>item.id===distant)?.label).toBe('Distant reference renamed');await page.getByRole('button',{name:'Close annotation editor',exact:true}).click();
++ dialog=await manager();await dialog.getByRole('button',{name:'Return to opened DNA',exact:true}).click();await expect(dialog).toHaveCount(0);await expect(page.getByRole('textbox',{name:'Visible reference DNA',exact:true})).toHaveCount(0);await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeEnabled();dialog=await manager();await expect(row(dialog,a).getByRole('button',{name:'Edit annotation text',exact:true})).toBeEnabled();await row(dialog,a).getByRole('button',{name:'Edit annotation text',exact:true}).click();await expect(text).toHaveValue('Renamed A');await page.getByRole('button',{name:'Close annotation editor',exact:true}).click();
++ await browseB();dialog=await manager();await row(dialog,a).getByRole('button',{name:'Renamed A',exact:true}).click({modifiers:['Control']});await expect(dialog).toHaveCount(0);await expect(page.getByRole('textbox',{name:'Visible reference DNA',exact:true})).toHaveCount(0);await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeEnabled();await expect.poll(async()=>{const saved=await read();return [saved.state.view.center,saved.state.view.span,saved.state.view.strand];}).toEqual([1005,36,'-']);
++ const final=await read();expect(final.state.sequence).toBe(sequence);expect(final.state.genome).toBe('custom');expect(final.state.chrom).toBe('manager-A');expect(final.events.filter(event=>event.type==='edit').map(event=>event.id)).toEqual(before.events.filter(event=>event.type==='edit').map(event=>event.id));expect(final.events.filter(event=>event.type==='annotation')).toHaveLength(5);expect(errors).toEqual([]);await page.screenshot({path:testInfo.outputPath('canonical-manager-A-browse-B.png')});
++});
+*** End Patch
+
+Native coverage AUTHORED inside proposal above, NOT applied or executed:
+Two layouts, real A text/highlight/deleted-original/deleted-target records created
+through supported event/API fixtures. Browse B through ordinary Search; open
+Annotate > Search and manage annotations. Assert A rows and include-deleted rows
+remain accessible; rename/delete/original Restore produce exact A model results,
+unchanged DNA/B location, no guessed reference interval. Reanchor and deleted-
+target Restore are disabled, Return explanation actionable; ordinary Inspect
+uses A caption and leaves B camera unchanged. Reopen manager, Ctrl-inspect A ->
+deliberate A frame with original strand, then current target mutation available.
+Separate ordinary text-overlay button disabled on B with inline rename still
+enabled; Return then Edit annotation text opens existing real editor. Keep
+unknown/retained mutation recovery semantics and original request IDs unchanged.
+
+Root-only future focused command after reviewing/applying proposal:
+node --test tests/annotation-manager-project-commands.test.js tests/annotation-manager-browsing-mounted.test.js tests/annotation-manager-permission.test.js tests/annotation-manager-error-ownership.test.js tests/annotation-manager-filter-focus-mounted.test.js
+Source tests do not prove native focus, narrow layout geometry, AT or human gates.
+Known integration review needs: any existing App source-body harness that slices
+the removed inline manager callback must migrate to the actual command factory,
+retaining all original target/readonly assertions. Do not relax native assertions.

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {sceneChromosomeLayout,broadSceneFeaturePosition} from '../shared/scene-chromosome-layout.js';
 import {ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
-import {markAnnotationInspection,resolveAnnotationInspection} from '../shared/annotation-inspection.js';
 import {initialState,applyAction} from '../shared/model.js';
+import {createAnnotationManagerCommands} from '../src/workspace-annotation-manager-commands.js';
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
 function attribute(source,scope,name){const anchor=source.indexOf(scope),start=source.indexOf(name+'={',anchor);assert.ok(anchor>=0&&start>anchor);let depth=1,quote=null,i=start+name.length+2;const first=i;for(;i<source.length;i++){const c=source[i];if(quote){if(c==='\\'){i++;continue;}if(c===quote)quote=null;continue;}if(['"',"'",'`'].includes(c)){quote=c;continue;}if(c==='{')depth++;if(c==='}'&&!--depth)break;}assert.equal(depth,0);return source.slice(first,i);}
 function compile(expression,env){return Function(...Object.keys(env),`return (${expression});`)(...Object.values(env));}
@@ -22,7 +22,9 @@ test('custom no-world popup projects absolute selected coordinates to local rod,
 
 test('actual manager selection and resumed selection effect place custom annotation card without a pointer world anchor',()=>{
  const current=applyAction(state(),{id:'note',type:'annotation',payload:{kind:'highlight',start:2,end:8,label:'Saved annotation'}});let selected;
- const focus=compile(attribute(app,'<AnnotationManagerDialog ','onFocus'),{state:current,work:{id:'w'},inspectionDocument:current,markAnnotationInspection,resolveAnnotationInspection,setSelected:value=>{selected=value;},setPropertiesOpen(){},setRange(){},setModal(){},updateView:()=>assert.fail('Ordinary manager focus must not frame'),navigate:()=>assert.fail('Local annotation must not browse'),fail:message=>assert.fail(message)});focus(current.annotations[0]);assert.deepEqual([selected.start,selected.end],[102,108]);
+ const context={workspaceId:'w',userId:'u',generation:0,historyIndex:null,sourceKey:'custom-source',state:current,currentIntent:true,canAnnotate:true};
+ const annotationManagerCommands=createAnnotationManagerCommands({workspaceId:'w',userId:'u',historyIndex:null,documentState:current,displayState:current,workingStrand:'+',selectionAvailable:true,readOnly:false,readContext:()=>context,isCurrentInteraction:()=>true,action:()=>assert.fail('Inspection must not mutate'),setSelected:value=>{selected=value;},setPropertiesOpen(){},setRange(){},setModal(){},frameWorkingDNA:()=>assert.fail('Ordinary manager focus must not frame'),updateView:()=>assert.fail('Ordinary manager focus must not frame'),navigate:()=>assert.fail('Local annotation must not browse'),fail:message=>assert.fail(message)});
+ const focus=compile(attribute(app,'<AnnotationManagerDialog ','onFocus'),{annotationManagerCommands});focus(current.annotations[0]);assert.deepEqual([selected.start,selected.end],[102,108]);
  const begin=scene.indexOf('    const feature=props.selectedFeature;'),end=scene.indexOf('  },[props.selectedFeature]);',begin);assert.ok(begin>=0&&end>begin);assert.match(scene,/const broadFeaturePosition=feature=>broadSceneFeaturePosition\(feature,props.state,props.chromosomes,level\)/);
  for(const feature of [selected,JSON.parse(JSON.stringify(selected))])for(const level of ['genome','chromosome']){
   const props={selectedFeature:feature,state:current,chromosomes:[{name:'sequence',size:90000}],data:{tracks:[]},view:{center:110,span:20}},recordPosition={current:null},recordAnchorCoordinate={current:null};
