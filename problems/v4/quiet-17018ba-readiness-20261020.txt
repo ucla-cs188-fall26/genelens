@@ -1,0 +1,27 @@
+Verified UI17018ba quiet native readiness — no measurement acceptance yet.
+App:17018baf710365276afcde50d5e65d3f60922c34, clean build9.81s/exit0;
+browser23PASS independently audited; expected full695cases/173files.
+
+Metadata publisher84508 terminal0 (metadata only):
+D:/BioLens-Verification-Archive/audits/17018ba-quiet-metadata-8372489ffbcd4dccaf402f75d53ea04c/publisher.log
+native-quiet-17018ba-authority-inputs-v1 plan0eb3f2b08b475495c03d2aed2a3f58cc17105c87904372392a514b4f58ef8337
+inventory6f0f8c83bb163283f4ee34b1fa4da1e54e1d85ef4db95bdfe146ac18580ed91f
+
+First actual prepare exit1 BEFORE capture directory creation/measurement:
+D:/BioLens-Verification-Archive/audits/17018ba-quiet-prepare-3838f13f71d1461f8f6a38cd7303ae56/prepare.log
+Earlier modern-prepared history guard rejected legitimate original44 receipt
+schema biolens-quiet-native44-prepared/1. ROOT read original launcher emission
+and retained actual receipt. Narrow compatibility now binds exact directory
+v4-quiet-native44-44d2f3e-v1, full44d2f3ee0073211563e137cd8011843c822724b5,
+raw prepared SHA1da97d591e5f17742d9f8f2c4e61f4fdaf4d64ed31b87bc65533a6e10455e015.
+Schema/quiet/captureStarted checked; fingerprint recomputation, contradictions
+and same-source rejection remain required. No general legacy-schema bypass.
+Independent reviewer accepted source diff and negative tests.
+
+ROOT pure tests serialized, each fresh D: TEMP/TMP and finally restoration:
+18PASS0.015s D:/BioLens-Verification-Archive/audits/quiet44-compat-d26ba29783834ac88e4bc3e3ce5611a4/test.log
+10PASS3.622s D:/BioLens-Verification-Archive/audits/quiet44-compat-2ba17793503941698d4cb5eff85c1b72/test.log
+8PASS0.590s D:/BioLens-Verification-Archive/audits/quiet44-compat-d12bad3e80d8496488b5e430fb9dbf63/test.log
+Metadata-v1 is obsolete after launcher source change; retained, not overwritten.
+Fresh metadata/preparation and exact prepared-SHA review/GO still required.
+Original44 latencyFAIL stays FAIL; prepared1cdb stays UNMEASURED/withheld.

@@ -29,6 +29,9 @@ MEASURED_PATHS=('src','shared','server','public','index.html','package.json','pa
 _measured_identities={}
 HISTORICAL_ATTRIBUTION=None
 LEGACY_QUIET_NAMES=frozenset(('v4-quiet-compact-D7EyCOF3-ea997cb','v4-quiet-D7EyCOF3-ea997cb','v4-quiet-m3ya8PpQ-bf31562'))
+# Retained original44 receipt, independently read against its original launcher.
+# This authenticates only historical content/commit attribution, not acceptance.
+LEGACY_PREPARED44=('v4-quiet-native44-44d2f3e-v1','44d2f3ee0073211563e137cd8011843c822724b5','1da97d591e5f17742d9f8f2c4e61f4fdaf4d64ed31b87bc65533a6e10455e015')
 
 
 def historical_attributions(path,pin):
@@ -212,11 +215,16 @@ def reject_prior_quiet_attempt(exclude=None):
         for name in ('capture-start.json','preflight.json','prepared.json'):
             path=directory/name
             if path.exists():
-                value=json.loads(base.raw(path))
+                receipt_raw=base.raw(path)
+                value=json.loads(receipt_raw)
                 if type(value)is not dict:raise ValueError('Malformed historical quiet metadata requires review')
                 commit=value.get('commit',value.get('runtimeCommit'))
                 if type(commit)is not str or not policy.COMMIT.fullmatch(commit):raise ValueError('Historical quiet metadata requires a full runtime commit')
-                if name=='prepared.json' and (value.get('schema')!='biolens-quiet-native-prepared/1' or 'measuredSourceIdentity'not in value):raise ValueError('Historical prepared evidence requires its exact schema and measured-source identity')
+                if name=='prepared.json':
+                    legacy44=(directory.name,commit,hashlib.sha256(receipt_raw).hexdigest())==LEGACY_PREPARED44
+                    if legacy44:
+                        if value.get('schema')!='biolens-quiet-native44-prepared/1' or value.get('quietNativeOnly')is not True or value.get('captureStarted')is not False:raise ValueError('Original44 prepared receipt contract changed')
+                    elif value.get('schema')!='biolens-quiet-native-prepared/1' or 'measuredSourceIdentity'not in value:raise ValueError('Historical prepared evidence requires its exact schema and measured-source identity')
                 if pinned_commit is not None and pinned_commit!=commit:raise ValueError('Historical quiet runtime pins contradict each other')
                 pinned_commit=commit
                 previous=measured_source_identity(commit)

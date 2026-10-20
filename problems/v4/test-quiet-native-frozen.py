@@ -159,6 +159,22 @@ class Tests(unittest.TestCase):
             # Capture-once separately verifies its current prepared receipt.
             self.assertEqual(runner.reject_prior_quiet_attempt(exclude=directory),candidate)
 
+    def test_original44_prepared_receipt_requires_exact_raw_pin_path_and_commit(self):
+        directory=pathlib.Path('v4-quiet-native44-original-v1')
+        previous={'schema':'biolens-quiet-measured-source/1','sha256':'b'*64,'files':20}
+        candidate={**previous,'sha256':'a'*64}
+        record={'schema':'biolens-quiet-native44-prepared/1','commit':'b'*40,'quietNativeOnly':True,'captureStarted':False}
+        raw=json.dumps(record).encode()
+        descriptor=(directory.name,'b'*40,runner.hashlib.sha256(raw).hexdigest())
+        with patch.object(runner,'LEGACY_PREPARED44',descriptor),patch.object(pathlib.Path,'glob',return_value=[directory]),patch.object(pathlib.Path,'exists',lambda path:path.name=='prepared.json'),patch.object(runner.base,'safe'),patch.object(runner,'measured_source_identity',side_effect=lambda commit:candidate if commit==runner.COMMIT else previous),patch.object(runner.base,'raw',return_value=raw):
+            self.assertEqual(runner.reject_prior_quiet_attempt(),candidate)
+            for altered in (raw+b' ',json.dumps({**record,'commit':'c'*40}).encode(),json.dumps({**record,'captureStarted':True}).encode()):
+                with patch.object(runner.base,'raw',return_value=altered),self.assertRaises(ValueError):runner.reject_prior_quiet_attempt()
+            with patch.object(runner,'LEGACY_PREPARED44',('different-name',*descriptor[1:])),self.assertRaises(ValueError):runner.reject_prior_quiet_attempt()
+            with patch.object(runner,'measured_source_identity',return_value=previous),self.assertRaisesRegex(ValueError,'docs-only reroll'):runner.reject_prior_quiet_attempt()
+            def conflicting(path):return json.dumps({'commit':'c'*40}).encode()if path.name=='capture-start.json'else raw
+            with patch.object(pathlib.Path,'exists',lambda path:path.name!='preflight.json'),patch.object(runner.base,'raw',side_effect=conflicting),self.assertRaisesRegex(ValueError,'contradict'):runner.reject_prior_quiet_attempt()
+
     def test_prepared_history_cannot_contradict_started_runtime(self):
         directory=pathlib.Path('v4-quiet-native-started-v1')
         previous={'schema':'biolens-quiet-measured-source/1','sha256':'b'*64,'files':20}
