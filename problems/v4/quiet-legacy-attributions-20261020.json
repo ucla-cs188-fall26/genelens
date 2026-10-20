@@ -1,0 +1,50 @@
+{
+  "schema": "biolens-quiet-retrospective-attribution/1",
+  "reviewKind": "root-reviewed-retrospective-not-launch-metadata",
+  "records": [
+    {
+      "directory": "v4-quiet-compact-D7EyCOF3-ea997cb",
+      "commit": "ea997cb02ebea83383378f896c53cd165a343217",
+      "reports": {
+        "native-report.json": {"path": "D:/BioLens-Verification-Archive/captures/v4-quiet-compact-D7EyCOF3-ea997cb/native-report.json", "sha256": "466cda92700a4fa3cd694a1aa97a4bc63c36b983eb38d3aa350d1a692b698848"},
+        "schema-report.json": {"path": "D:/BioLens-Verification-Archive/captures/v4-quiet-compact-D7EyCOF3-ea997cb/schema-report.json", "sha256": "b3eb418515ec4c525e6de6658ebe5d1f61793c28e04ccc4d01635647548d5a66"}
+      },
+      "sourceArchive": {"path": "D:/BioLens-Verification-Archive/captures/v4-classifier-D7EyCOF3-ea997cb/runtime.tar", "sha256": "11ac23edf6e8e17b984c4435583030cea6127e6c83a04d147944d3b1b69fb45b"},
+      "mainBundle": {"path": "D:/BioLens-Verification-Archive/captures/v4-classifier-D7EyCOF3-ea997cb/snapshot/dist/assets/index-D7EyCOF3.js", "sha256": "1b83ccf9323b2e92b599041f0976fe6869a36dc09d6ad36f13e40bc99a8861fe"},
+      "nativeAssetURL": "http://127.0.0.1:3111/assets/index-D7EyCOF3.js",
+      "sourceNotes": [
+        {"commit": "954168aef80979aa05bad24c0d5e8554c57b32db", "path": "problems/v4/quiet-ea997cb-legacy-setup-deviation.txt", "blob": "419a5d54c1a7b8973ad2878433d9332834f51755"},
+        {"commit": "954168aef80979aa05bad24c0d5e8554c57b32db", "path": "problems/v4/quiet-ea997cb-checkpoint.txt", "blob": "394af543c9de58cd71b633188727974ce41c6c5d"}
+      ]
+    },
+    {
+      "directory": "v4-quiet-D7EyCOF3-ea997cb",
+      "commit": "ea997cb02ebea83383378f896c53cd165a343217",
+      "reports": {
+        "native-report.json": {"path": "D:/BioLens-Verification-Archive/captures/v4-quiet-D7EyCOF3-ea997cb/native-report.json", "sha256": "38935e58f50beee4e9cb320f0ff481d360f2ea6dd691e3f7787811647cfa6c79"},
+        "schema-report.json": {"path": "D:/BioLens-Verification-Archive/captures/v4-quiet-D7EyCOF3-ea997cb/schema-report.json", "sha256": "8f32d2ab73af05d39284a74d3520c4904220b641b731e917a874873d44e95878"}
+      },
+      "sourceArchive": {"path": "D:/BioLens-Verification-Archive/captures/v4-classifier-D7EyCOF3-ea997cb/runtime.tar", "sha256": "11ac23edf6e8e17b984c4435583030cea6127e6c83a04d147944d3b1b69fb45b"},
+      "mainBundle": {"path": "D:/BioLens-Verification-Archive/captures/v4-classifier-D7EyCOF3-ea997cb/snapshot/dist/assets/index-D7EyCOF3.js", "sha256": "1b83ccf9323b2e92b599041f0976fe6869a36dc09d6ad36f13e40bc99a8861fe"},
+      "nativeAssetURL": "http://127.0.0.1:3111/assets/index-D7EyCOF3.js",
+      "sourceNotes": [
+        {"commit": "954168aef80979aa05bad24c0d5e8554c57b32db", "path": "problems/v4/quiet-ea997cb-legacy-setup-deviation.txt", "blob": "419a5d54c1a7b8973ad2878433d9332834f51755"}
+      ]
+    },
+    {
+      "directory": "v4-quiet-m3ya8PpQ-bf31562",
+      "commit": "bf3156202efc56f61f6c428a29e17eb457eedeaa",
+      "reports": {
+        "native-report.json": {"path": "D:/BioLens-Verification-Archive/captures/v4-quiet-m3ya8PpQ-bf31562/native-report.json", "sha256": "f586b4dd39293446579b50adf90d19fcdc0b001a43783bd3f616eccff3143f1c"},
+        "schema-report.json": {"path": "D:/BioLens-Verification-Archive/captures/v4-quiet-m3ya8PpQ-bf31562/schema-report.json", "sha256": "ed3a141f9f4f748079cfce85f2b7e53a14ac1ae0793965a5ffaf39f4c1e9ecd2"}
+      },
+      "sourceArchive": {"path": "D:/BioLens-Verification-Archive/captures/v4-window-m3ya8PpQ-bf31562/source.tar", "sha256": "c1951cffcb2aa55cf2ff3dcb241a5e173527db2a2d87bdd2794c8bd223ef55d0"},
+      "mainBundle": {"path": "D:/BioLens-Verification-Archive/captures/v4-window-m3ya8PpQ-bf31562/snapshot/dist/assets/index-m3ya8PpQ.js", "sha256": "d30d7db15d52c5e80dedcf030e7f6a770e75e9311e6bb6327c5a73425ee9e3e6"},
+      "nativeAssetURL": "http://127.0.0.1:3111/assets/index-m3ya8PpQ.js",
+      "sourceNotes": [
+        {"commit": "954168aef80979aa05bad24c0d5e8554c57b32db", "path": "problems/v4/quiet-bf31562-checkpoint.txt", "blob": "f7a30f6562f6fe26dbd344eeb87a3d4a7a71aeea"},
+        {"commit": "954168aef80979aa05bad24c0d5e8554c57b32db", "path": "problems/v4/window-size-persistence.txt", "blob": "3438aab0268c430c1966af96d834b98cb2ef292f"}
+      ]
+    }
+  ]
+}

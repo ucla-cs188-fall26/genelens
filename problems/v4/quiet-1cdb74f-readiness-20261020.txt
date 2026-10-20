@@ -46,3 +46,35 @@ Missing/conflicting/unresolved history must still deny; no evidence deletion,
 renaming, fake preflight or threshold/workload change. Root has NOT yet authored
 or approved actual attribution records. No native measurement or quiet hold yet.
 Runner closure changes will require new metadata/pins; v1 retained unchanged.
+
+Subsequent source/actual validation:
+Root authored quiet-legacy-attributions-20261020.json, retrospective schema1,
+rawSHA57f3ce69f6bd8aab06b78ce38a789922d742dae4e9d427f7883bc7beb77abf56.
+Explicit3records pin all6native/schema reports plus linked archives/bundles and
+immutable source-note blobs. Raw10-artifact pins independently retained at:
+D:/BioLens-Verification-Archive/audits/quiet-legacy-raw-pins-264ef3c4ef7543d9bde287e721478427/pins.json
+Default missing-history denial and measured-source no-reroll remain unchanged;
+prepared/GO explicitly bind attribution path+rawSHA. CLI invalid/missing pins
+deny before runtime IO. Lineage requires an actual clean BioLens revision object,
+including reviewed optional sourceFiles/identityScope fields, not an incidental
+commit string. Historical3111 observed URLs do not alter current3114 workload.
+
+Root fully read implementation+tests. Serialized synthetic tests:
+10PASS3.747s:
+D:/BioLens-Verification-Archive/audits/quiet-attribution-pure-d1340366d60b44eda86a1f96a1872306/test.log
+Existing15PASS0.012s:
+D:/BioLens-Verification-Archive/audits/quiet-attribution-pure-181457c09dcf4cdc9fcd60966474d045/test.log
+Publisher8PASS0.509s:
+D:/BioLens-Verification-Archive/audits/quiet-attribution-pure-d9b0583a85c649e8b0d223d114ab2035/test.log
+
+Actual read-only attribution+allprior-attempt exclusion PASS, no browser launched:
+D:/BioLens-Verification-Archive/audits/quiet-legacy-attribution-actual-successor-76f98a648a4842cd9a1eaeb7325a559d/audit.log
+Candidate measured identity436files/SHA
+9c6a0b2cc72cd7607c0f1840e4c90cde854f55f6d45b29fb917f019659b2342b.
+First inline command quoting SyntaxError retained separately, no evidence read:
+D:/BioLens-Verification-Archive/audits/quiet-legacy-attribution-actual-e7df1869047e4b33badeb80022d6bcf6/audit.log
+Independent final source/record review pending at this entry. Native acceptance
+still UNRUN; source change invalidates v1 launcher hash, requiring new metadata.
+Independent reviewer subsequently read final source/10tests/actual3records and
+found no blocking defect within retrospective root-adjudicated scope. It remains
+distinct from contemporaneous launch receipts and grants no latency acceptance.

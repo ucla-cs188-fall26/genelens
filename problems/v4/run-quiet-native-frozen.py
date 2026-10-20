@@ -27,6 +27,85 @@ CLOSURE=('run-quiet-native-frozen.py','run-native-phase-frozen.py','native-phase
 ROLE_NAMES=frozenset(('html','mainScript','sceneScript','importWorker','automaticWorker','embeddedWasm','stylesheet'))
 MEASURED_PATHS=('src','shared','server','public','index.html','package.json','package-lock.json','vite.config.js','playwright.config.js',*base.ORIGINAL_MEASUREMENT,'problems/v4/check-event-timing-budget.mjs')
 _measured_identities={}
+HISTORICAL_ATTRIBUTION=None
+LEGACY_QUIET_NAMES=frozenset(('v4-quiet-compact-D7EyCOF3-ea997cb','v4-quiet-D7EyCOF3-ea997cb','v4-quiet-m3ya8PpQ-bf31562'))
+
+
+def historical_attributions(path,pin):
+    """Validate retrospective evidence; this is NOT historical launch metadata."""
+    import io,re
+    from urllib.parse import urlsplit,unquote
+    policy.authorized(pin,'Root-reviewed retrospective attribution')
+    path=pathlib.Path(path);base.safe(path)
+    if not path.is_absolute():raise ValueError('Absolute retrospective attribution path required')
+    raw=base.raw(path,1024*1024)
+    if hashlib.sha256(raw).hexdigest()!=pin:raise ValueError('Retrospective attribution raw pin changed')
+    def unique(pairs):
+        value={}
+        for key,item in pairs:
+            if key in value:raise ValueError('Duplicate retrospective attribution key')
+            value[key]=item
+        return value
+    value=json.loads(raw,object_pairs_hook=unique)
+    if type(value)is not dict or set(value)!={'schema','reviewKind','records'}or value['schema']!='biolens-quiet-retrospective-attribution/1'or value['reviewKind']!='root-reviewed-retrospective-not-launch-metadata'or type(value['records'])is not list or len(value['records'])!=3:raise ValueError('Exact reviewed three-record retrospective attribution required')
+    found={}
+    def artifact(item,limit):
+        if type(item)is not dict or set(item)!={'path','sha256'}:raise ValueError('Exact retained artifact descriptor required')
+        policy.authorized(item['sha256'],'Retained historical artifact')
+        target=pathlib.Path(item['path']);base.safe(target)
+        if not target.is_absolute():raise ValueError('Absolute historical artifact path required')
+        body=base.raw(target,limit)
+        if hashlib.sha256(body).hexdigest()!=item['sha256']:raise ValueError('Historical retained artifact changed')
+        return target,body
+    for record in value['records']:
+        if type(record)is not dict or set(record)!={'directory','commit','reports','sourceArchive','mainBundle','nativeAssetURL','sourceNotes'}:raise ValueError('Exact retrospective record fields required')
+        name=record['directory'];commit=record['commit']
+        if name not in LEGACY_QUIET_NAMES or name in found or type(commit)is not str or not policy.COMMIT.fullmatch(commit):raise ValueError('Unknown/duplicate historical directory or invalid full commit')
+        directory=base.CAPTURES/name;base.safe(directory)
+        reports=record['reports']
+        if type(reports)is not dict or set(reports)!={'native-report.json','schema-report.json'}:raise ValueError('Both original historical reports required')
+        report_values={}
+        for filename,item in reports.items():
+            target,body=artifact(item,64*1024*1024)
+            if target.resolve(strict=True)!=(directory/filename).resolve(strict=True):raise ValueError('Historical report must be the original exact directory file')
+            report_values[filename]=json.loads(body,object_pairs_hook=unique)
+        _,archive_body=artifact(record['sourceArchive'],256*1024*1024)
+        with tarfile.open(fileobj=io.BytesIO(archive_body),mode='r:')as source:
+            if source.pax_headers.get('comment')!=commit:raise ValueError('Historical Git PAX commit contradicts attribution')
+            for index,member in enumerate(source):
+                if index>=20000 or member.issym()or member.islnk()or member.isdev()or member.name.startswith('/')or '..'in pathlib.PurePosixPath(member.name).parts:raise ValueError('Unsafe/bounded historical source archive required')
+        bundle,bundle_body=artifact(record['mainBundle'],8*1024*1024)
+        text=bundle_body.decode('utf-8')
+        lineage=r'\{\s*name:\s*"BioLens",\s*version:\s*"1\.0\.0",\s*revision:\s*"'+re.escape(commit)+r'",\s*sourceDirty:\s*(?:!1|false),\s*sourceTreeSha256:\s*"[0-9a-f]{64}"(?:,\s*sourceFiles:\s*[1-9][0-9]{0,5},\s*identityScope:\s*"application source and dependency lock; excludes datasets, weights, environment and external providers")?\s*\}'
+        if len(re.findall(lineage,text))!=1:raise ValueError('Retained bundle must embed one exact clean BioLens build-lineage revision')
+        address=urlsplit(record['nativeAssetURL'])
+        if address.scheme!='http'or address.hostname!='127.0.0.1'or address.username is not None or address.password is not None or address.port is None or not 1<=address.port<=65535 or address.query or address.fragment or unquote(address.path)!='/assets/'+bundle.name or not bundle.name.startswith('index-')or not bundle.name.endswith('.js'):raise ValueError('Exact original declared loopback main asset URL required')
+        observations=[]
+        def walk(suite,depth=0):
+            if depth>32 or type(suite)is not dict:raise ValueError('Bounded historical report suites required')
+            for spec in suite.get('specs',[]):
+                for test in spec.get('tests',[]):
+                    for result in test.get('results',[]):
+                        for attachment in result.get('attachments',[]):
+                            if attachment.get('name')=='event-timing-observations':
+                                body=attachment.get('body')
+                                if type(body)is not str or len(body)>8*1024*1024:raise ValueError('Bounded inline original native observation required')
+                                observations.append(json.loads(base64.b64decode(body,validate=True),object_pairs_hook=unique))
+            for child in suite.get('suites',[]):walk(child,depth+1)
+        walk(report_values['native-report.json'])
+        if len(observations)!=1 or record['nativeAssetURL']not in observations[0].get('assets',[]):raise ValueError('Retained native attachment does not observe the declared main asset')
+        notes=record['sourceNotes']
+        if type(notes)is not list or not 1<=len(notes)<=4:raise ValueError('Bounded immutable source-note references required')
+        seen=set()
+        for note in notes:
+            if type(note)is not dict or set(note)!={'commit','path','blob'}or type(note['commit'])is not str or type(note['blob'])is not str or not policy.COMMIT.fullmatch(note['commit'])or not policy.COMMIT.fullmatch(note['blob']):raise ValueError('Exact immutable note commit/path/blob required')
+            policy.relative(note['path'])
+            key=(note['commit'],note['path'])
+            if key in seen or not note['path'].startswith('problems/v4/')or base.git('rev-parse',note['commit']+':'+note['path'])!=note['blob']:raise ValueError('Historical source-note reference changed/duplicated')
+            seen.add(key)
+        found[name]={'commit':commit,'measuredSourceIdentity':measured_source_identity(commit)}
+    if set(found)!=LEGACY_QUIET_NAMES:raise ValueError('Missing historical retrospective record')
+    return found
 
 def measured_source_identity(commit):
     """Committed measured inputs, not docs/tests/commit IDs/build stamps."""
@@ -107,6 +186,11 @@ def verify(plan_sha):
     return plan,capture,inventory,json.loads(base.raw(base.EXPECTED_DISCOVERY))
 
 def configure(args):
+    global HISTORICAL_ATTRIBUTION
+    attribution_path=getattr(args,'historical_attribution',None);attribution_pin=getattr(args,'historical_attribution_sha256',None)
+    if bool(attribution_path)!=bool(attribution_pin):raise ValueError('Retrospective attribution path and explicit raw pin required together')
+    if attribution_pin is not None:policy.authorized(attribution_pin,'Root-reviewed retrospective attribution')
+    HISTORICAL_ATTRIBUTION=None if not attribution_path else {'path':str(attribution_path),'sha256':attribution_pin}
     configure_expectations(args)
     base.configure_runtime(args.repository_path,args.python_executable,args.dependency_root)
     base.configure_metadata({'rootPlan':args.root_plan,'buildInventory':args.build_inventory,'buildReceipt':args.build_receipt,'expectedDiscovery':args.expected_discovery})
@@ -118,6 +202,7 @@ def reject_prior_quiet_attempt(exclude=None):
     # authorize a second measurement of unchanged measured source. Functional
     # full-census captures are intentionally not scanned as quiet attempts.
     candidate=measured_source_identity(COMMIT)
+    retrospective={}if HISTORICAL_ATTRIBUTION is None else historical_attributions(HISTORICAL_ATTRIBUTION['path'],HISTORICAL_ATTRIBUTION['sha256'])
     directories=list(base.CAPTURES.glob('v4-quiet*'))
     if len(directories)>512:raise ValueError('Quiet evidence inventory exceeds bounded review limit')
     for directory in directories:
@@ -135,7 +220,11 @@ def reject_prior_quiet_attempt(exclude=None):
                 previous=measured_source_identity(commit)
                 if 'measuredSourceIdentity'in value and value['measuredSourceIdentity']!=previous:raise ValueError('Historical quiet measured-source receipt contradicts its pinned commit')
                 if previous==candidate:raise ValueError('This measured source already has a quiet attempt; no docs-only reroll')
-        if pinned_commit is None:raise ValueError('Historical quiet directory lacks resolvable runtime metadata; review required')
+        attributed=retrospective.get(directory.name)
+        if attributed and pinned_commit is not None and attributed['commit']!=pinned_commit:raise ValueError('Retrospective attribution contradicts historical runtime metadata')
+        if pinned_commit is None:
+            if not attributed:raise ValueError('Historical quiet directory lacks resolvable runtime metadata; review required')
+            if attributed['measuredSourceIdentity']==candidate:raise ValueError('This measured source already has a historical quiet attempt; no docs-only reroll')
     return candidate
 
 def owned(arguments,snapshot,env,stdout,receipt,seconds):
@@ -176,6 +265,7 @@ def prepare(args):
         if native_job['timedOut']or native_job['exitCode']!=0:raise ValueError('Actual selected discovery failed')
         selected=policy.validate_manifests(json.loads(base.raw(capture/'full-discovery.json')),json.loads(base.raw(capture/'native-discovery.json')),expected,plan)
         receipt={'schema':'biolens-quiet-native-prepared/1','rootPlanSha256':args.plan_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,'source':sources,'dependencies':dependencies,'selectedId':selected,'fullDiscoverySha256':base.sha(capture/'full-discovery.json'),'nativeDiscoverySha256':base.sha(capture/'native-discovery.json'),'repository':str(base.REPO),'pythonExecutable':str(python),'dependencyRoot':str(base.DEPENDENCY_ROOT),'metadataPaths':base.metadata_identity(),'captureStarted':False,'quietNativeOnly':True,'environment':{key:env.get(key)for key in policy.TOUCHED}}
+        receipt['historicalAttribution']=HISTORICAL_ATTRIBUTION
         print('PREPARED ONLY SHA256='+base.publish(capture/'prepared.json',receipt),flush=True)
     except Exception as error:
         base.publish(capture/'prepare-rejected.json',{'error':repr(error),'captureStarted':False});raise
@@ -202,6 +292,7 @@ def capture_once(args):
     configure(args);plan,capture,inventory,expected=verify(args.plan_sha256);snapshot=capture/'snapshot'
     if base.sha(capture/'prepared.json')!=args.prepared_sha256:raise ValueError('Exact reviewed quiet prepared receipt required')
     prepared=json.loads(base.raw(capture/'prepared.json'));base.validate_prepared_runtime(prepared);base.validate_snapshot_dependencies(snapshot)
+    validate_prepared_attribution(prepared)
     measured_identity=reject_prior_quiet_attempt(exclude=capture)
     if prepared.get('measuredSourceIdentity')!=measured_identity:raise ValueError('Prepared measured-source identity changed; fresh review required')
     if prepared.get('schema')!='biolens-quiet-native-prepared/1'or prepared.get('rootPlanSha256')!=args.plan_sha256 or prepared.get('commit')!=COMMIT or (capture/'prepare-rejected.json').exists():raise ValueError('Prepared quiet identity invalid')
@@ -239,6 +330,10 @@ def capture_once(args):
     except Exception as error:
         base.publish(capture/'capture-rejected.json',{'error':repr(error),'quietNativeOnly':True});raise
 
+def validate_prepared_attribution(prepared):
+    if prepared.get('historicalAttribution')!=HISTORICAL_ATTRIBUTION:raise ValueError('Prepared retrospective attribution path/raw pin changed')
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--prepare-only',action='store_true');mode.add_argument('--capture-once',action='store_true')
@@ -246,6 +341,7 @@ if __name__=='__main__':
     parser.add_argument('--repository-path',required=True);parser.add_argument('--python-executable',default=str(base.DEFAULT_PYTHON));parser.add_argument('--dependency-root',default=str(base.DEFAULT_DEPENDENCY_ROOT))
     for name in ('root-plan','build-inventory','expected-discovery'):parser.add_argument('--'+name,required=True)
     parser.add_argument('--build-receipt',required=True)
+    parser.add_argument('--historical-attribution');parser.add_argument('--historical-attribution-sha256')
     parser.add_argument('--expected-commit',required=True);parser.add_argument('--expected-full-cases',required=True,type=int);parser.add_argument('--expected-full-files',required=True,type=int);args=parser.parse_args()
     if args.prepare_only:prepare(args)
     else:capture_once(args)
