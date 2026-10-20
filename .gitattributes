@@ -32,3 +32,5 @@ problems/v4/ancestry-mixture/supervisor-internal-refactor-before-admission-20261
 problems/v4/ancestry-mixture/parse-gnomad-nested-metadata.mjs -text
 # Census approval binds the executing launcher's exact raw bytes.
 problems/v4/run-full-census-frozen.ps1 -text
+problems/v4/audit-focused-ui34.py -text
+problems/v4/test-audit-focused-ui34.py -text

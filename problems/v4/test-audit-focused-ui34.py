@@ -1,5 +1,6 @@
 """Pure audit-helper tests; no capture/data reads or result writes."""
 import importlib.util
+import copy
 from pathlib import Path
 import sys
 import re
@@ -14,6 +15,86 @@ spec.loader.exec_module(audit)
 
 
 class AuditHelpers(unittest.TestCase):
+    def completion_fixture(self, profile):
+        full_cases, full_files, counts = audit.PROFILES[profile]
+        selected = [{'id': f'{name}-{index}', 'title': f'Original {name} {index}', 'file': name, 'line': index + 1}
+                    for name, count in counts.items() for index in range(count)]
+        full = copy.deepcopy(selected)
+        for index in range(full_files - len(counts)):
+            full.append({'id': f'other-{index}', 'title': f'Other {index}', 'file': f'other-{index}.spec.js', 'line': 1})
+        while len(full) < full_cases:
+            index = len(full)
+            full.append({'id': f'additional-{index}', 'title': f'Additional {index}', 'file': 'other-0.spec.js', 'line': index + 1})
+        plan = {'runtimeCommit': '0' * 40, 'selectionProfile': profile, 'fullCases': full_cases, 'fullFiles': full_files,
+                'expectedDiscovery': {'fullCases': full_cases, 'fullFiles': full_files, 'selectedCases': len(selected), 'caseCounts': copy.deepcopy(counts)},
+                'caseFiles': ['e2e/' + name for name in counts], 'selected': selected,
+                'settings': {'ack': 'original default', 'renderer': 'SwiftShader', 'diagnostics': 'all8OFF', 'retries': 0,
+                             'trace': 'on', 'port': 3114, 'viewport': [1440, 1000], 'deadlines': 'original unchanged'},
+                'sources': {'src/example.js': {'sha256': 'a' * 64, 'bytes': 1}},
+                'dist': {'assets/example.js': {'sha256': 'a' * 64, 'bytes': 1}},
+                'manifests': {'full': 'a' * 64, 'selected': 'a' * 64}}
+        documents = {'plan.json': plan, 'full-discovery.json': {'specs': full}, 'selected-discovery.json': {'specs': selected}}
+        return documents
+
+    def test_completion_profiles_are_exact_and_do_not_mutate_historical_scopes(self):
+        expected = {
+            'v4-annotation-tombstone-restore.spec.js': 2, 'v4-generation-lost-ack.spec.js': 2,
+            'v4-orf-candidate-disclosure.spec.js': 2, 'v4-mixed-resource-recovery.spec.js': 1,
+            'v4-resolved-annotation-undo.spec.js': 2, 'v4-project-annotation-manager-browse.spec.js': 2,
+            'v4-training-history.spec.js': 2, 'v4-evidence-retrieval-controls.spec.js': 2}
+        self.assertEqual(audit.PROFILES['completion15-v1'], (689, 171, expected))
+        self.assertEqual(sum(expected.values()), 15)
+        self.assertEqual(audit.PROFILES['completion-performance1-v1'], (689, 171, {'v4-browser-benchmark.spec.js': 1}))
+        self.assertEqual(audit.PROFILES['ui34-v1'], (550, 133, audit.CASE_COUNTS))
+        self.assertEqual((audit.BYTE_CAP, audit.JSON_CAP, audit.ENTRY_CAP), (2 * 1024**3, 64 * 1024**2, 100000))
+
+    def test_preflight_validates_all_prepared_pins_and_discovery_without_reading_runtime_results(self):
+        for profile in ['completion15-v1', 'completion-performance1-v1']:
+            documents, loads, digests = self.completion_fixture(profile), [], []
+            def load(reader, name):
+                loads.append(name)
+                if name not in documents:
+                    self.fail('Preflight attempted runtime/report/cleanup read: ' + name)
+                return copy.deepcopy(documents[name])
+            def digest(reader, path, expected_bytes=None):
+                digests.append((str(path), expected_bytes))
+                return 'a' * 64
+            with self.subTest(profile=profile), patch.object(audit.Audit, 'load', load), patch.object(audit.Audit, 'digest', digest):
+                output, code = audit.audit_capture('unused', '0' * 40, 'a' * 64, profile, preflight_only=True)
+            self.assertEqual(code, 0)
+            self.assertEqual(loads, ['plan.json', 'full-discovery.json', 'selected-discovery.json'])
+            self.assertEqual(len(digests), 5, 'Plan, every source/dist pin and both manifests remain required')
+            self.assertTrue(output['preflightOnly'])
+            self.assertEqual(output['sourceAndAssetPins'], {'sources': 1, 'dist': 1})
+            for field in ['functionalPassed', 'cleanupRecorded', 'launcherPassed']:
+                self.assertIs(output[field], False)
+            for field in ['identityAndAttempts', 'allTraceCRCs', 'browserAcceptance']:
+                self.assertEqual(output[field], 'NOT_EVALUATED')
+
+    def test_preflight_rejects_changed_exact_scope_settings_or_identity(self):
+        for mutation in ['full_count', 'extra_file', 'per_file_count', 'title', 'manifest_pin', 'retry']:
+            documents = self.completion_fixture('completion15-v1')
+            if mutation == 'full_count': documents['plan.json']['fullCases'] -= 1
+            elif mutation == 'extra_file': documents['plan.json']['caseFiles'].append('e2e/unselected.spec.js')
+            elif mutation == 'per_file_count': documents['plan.json']['expectedDiscovery']['caseCounts']['v4-generation-lost-ack.spec.js'] = 1
+            elif mutation == 'title': documents['selected-discovery.json']['specs'][0]['title'] = 'Changed'
+            elif mutation == 'manifest_pin': documents['plan.json']['manifests']['selected'] = 'b' * 64
+            elif mutation == 'retry': documents['plan.json']['settings']['retries'] = 1
+            with self.subTest(mutation=mutation), patch.object(audit.Audit, 'load', side_effect=lambda name: copy.deepcopy(documents[name])), patch.object(audit.Audit, 'digest', return_value='a' * 64), self.assertRaises(ValueError):
+                audit.audit_capture('unused', '0' * 40, 'a' * 64, 'completion15-v1', preflight_only=True)
+        for mode in [1, 'true', None]:
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, 'explicit boolean'):
+                audit.audit_capture('unused', '0' * 40, 'a' * 64, 'completion15-v1', preflight_only=mode)
+
+    def test_legacy_default_still_requires_runtime_report(self):
+        documents = self.completion_fixture('completion-performance1-v1')
+        def load(name):
+            if name == 'report.json':
+                raise RuntimeError('Actual report is still required')
+            return copy.deepcopy(documents[name])
+        with patch.object(audit.Audit, 'load', side_effect=load), patch.object(audit.Audit, 'digest', return_value='a' * 64), self.assertRaisesRegex(RuntimeError, 'Actual report is still required'):
+            audit.audit_capture('unused', '0' * 40, 'a' * 64, 'completion-performance1-v1')
+
     def test_regression_profile_exact_scope_and_required_identity_pins(self):
         counts = {
             'v4-construct-browse-return.spec.js': 2,

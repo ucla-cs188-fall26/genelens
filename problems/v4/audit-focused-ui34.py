@@ -41,6 +41,17 @@ OWNERSHIP_COUNTS = {
     'v4-pin-placement-ownership.spec.js': 4,
 }
 PROFILES = {
+    'completion15-v1': (689, 171, {
+        'v4-annotation-tombstone-restore.spec.js': 2,
+        'v4-generation-lost-ack.spec.js': 2,
+        'v4-orf-candidate-disclosure.spec.js': 2,
+        'v4-mixed-resource-recovery.spec.js': 1,
+        'v4-resolved-annotation-undo.spec.js': 2,
+        'v4-project-annotation-manager-browse.spec.js': 2,
+        'v4-training-history.spec.js': 2,
+        'v4-evidence-retrieval-controls.spec.js': 2,
+    }),
+    'completion-performance1-v1': (689, 171, {'v4-browser-benchmark.spec.js': 1}),
     'regression18-v1': (672, 165, {
         'v4-construct-browse-return.spec.js': 2,
         'v4-continuity.spec.js': 6,
@@ -257,7 +268,8 @@ def same_identities(expected, actual):
     require(expected == actual, 'Case ID/title/file/line identity mismatch')
 
 
-def audit_capture(capture, runtime_commit, plan_sha, profile='ui34-v1'):
+def audit_capture(capture, runtime_commit, plan_sha, profile='ui34-v1', preflight_only=False):
+    require(type(preflight_only) is bool, 'Preflight mode must be an explicit boolean')
     require(profile in PROFILES, 'Unknown exact focused profile')
     full_cases, full_files, case_counts = PROFILES[profile]
     selected_count = sum(case_counts.values())
@@ -291,6 +303,19 @@ def audit_capture(capture, runtime_commit, plan_sha, profile='ui34-v1'):
     selected = identities(specs(audit.load('selected-discovery.json')), selected_count)
     same_identities(selected_expected, selected)
     same_identities(selected, {identity: full[identity] for identity in selected})
+    if preflight_only:
+        return {
+            'integrity': 'PASS', 'preflightOnly': True,
+            'scope': 'prepared-source-dist-plan-and-discovery-only',
+            'sourceAndAssetPins': pin_counts, 'identityAndDiscovery': 'PASS',
+            'identityAndAttempts': 'NOT_EVALUATED', 'allTraceCRCs': 'NOT_EVALUATED',
+            'profile': profile, 'runtimeCommit': runtime_commit, 'planSha256': plan_sha,
+            'cases': selected_count, 'fullCases': full_cases, 'fullFiles': full_files,
+            'functionalPassed': False, 'cleanupRecorded': False, 'launcherPassed': False,
+            'browserAcceptance': 'NOT_EVALUATED',
+            'accountedReadBudgetBytes': audit.read_bytes,
+            'limitation': 'Preparation integrity only. No runtime report, attempts, trace CRCs, browser cleanup or functional/performance acceptance was inspected.',
+        }, 0
     report = audit.load('report.json')
     actual = specs(report)
     same_identities(selected, identities(actual, selected_count))
@@ -343,9 +368,11 @@ def main():
     parser.add_argument('--runtime-commit', required=True)
     parser.add_argument('--plan-sha', required=True)
     parser.add_argument('--profile', choices=tuple(PROFILES), default='ui34-v1')
+    parser.add_argument('--preflight-only', action='store_true', default=False,
+                        help='Validate prepared pins/discovery only; never certifies browser execution or functional acceptance')
     args = parser.parse_args()
     try:
-        output, code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.profile)
+        output, code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.profile, preflight_only=args.preflight_only)
     except Exception as error:
         output, code = {'integrity': 'FAIL', 'errorType': type(error).__name__, 'error': str(error),
                         'functionalPassed': False, 'cleanupRecorded': False, 'launcherPassed': False}, 2

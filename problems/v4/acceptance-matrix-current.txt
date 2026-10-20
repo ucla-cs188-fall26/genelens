@@ -5,6 +5,11 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Candidate e3186ad committed/pushed; clean-source buildPASS9.31s. Focused browser
+preparation27564 FAILED before discovery/launch; missing isolated Python path
+and masked original exception require infrastructure repair, not an app change.
+Failed capture retained. New focused auditor pure18PASS. See
+completion15-e3186ad-preparation-failure-20261020.txt; browser acceptance pending.
 Isolated completion candidate: focused121PASS, complete npm2496PASS0FAIL,
 production compilePASS11.97s. Original firstfocused118PASS3FAIL retained; only
 harness repairs, no weakened assertions. Bounded Node selector comparison shows

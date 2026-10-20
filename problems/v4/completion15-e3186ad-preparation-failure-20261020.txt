@@ -1,0 +1,34 @@
+Focused candidate preparation FAILED before discovery/browser; retained
+
+Source e3186adb7c153570a4eeb2633e32c730dca12a79, isolated checkout clean.
+Actual clean-source production build terminal0,9.31seconds:
+D:/BioLens-Verification-Archive/node/completion-followthrough-clean-build-257935d0db114274817d09da34ec539a/build.log
+Assets index-56M0hd0D.js / GenomeScene-BUV8OijB.js / import-worker-_CY4ygXw.js.
+Candidate branch feature/v4-completion-followthrough is pushed, not merged.
+
+Preparation session27564 TERMINAL1; capture completion15-e3186ad-v1 contains
+snapshot/runtime.tar/data/temp but NO discovery manifests/plan/browser results.
+D:/BioLens-Verification-Archive/audits/completion15-e3186ad-prepare-034bd96a254c4b79b9ce4ec961295c27/prepare.log
+Retained log shows cleanup0portlisteners and environment restored. No preparation
+owned-process receipt was emitted, so absence of every owned child is not proven.
+Do not overwrite/resume this failed capture or relabel it successful.
+
+Confirmed runner defect: RepositoryPath override also changes BIOLENS_PYTHON to
+the checkout's .venv/Scripts/python.exe, which does NOT exist in the isolated
+checkout; its stdlib probe is unconditional. Validate an explicit shared Python
+executable before capture creation in the successor. However, the initial
+exception was masked by finally's generic 'Preparation cleanup failed' throw.
+The exact FIRST throwing operation is therefore NOT established by retained
+diagnostics; missing Python is a definite defect, not a proven sole first cause.
+
+Successor infrastructure must retain original exception JSON before cleanup,
+avoid replacing active failures, and always record exact-identity owned process
+and port cleanup for preparation. Application code remains unchanged.
+
+Independent focused auditor extended for exact15-case and performance1 profiles
+and preflight-only source/dist/plan/discovery checks (no runtime/CRC acceptance).
+Actual pure auditor tests18PASS0FAIL,0.016s,terminal0:
+D:/BioLens-Verification-Archive/audits/completion-auditor-tests-b65f39c268574c8f9d882cf2ded80ca6/test.log
+Python unittest progress uses stderr; PowerShell rendered NativeCommandError
+records around that progress, but process exit0 and final18tests/OK are retained.
+Auditor byte/entry caps and legacy default full-audit behavior unchanged.
