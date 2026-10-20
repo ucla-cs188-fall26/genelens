@@ -8,7 +8,8 @@ param(
  [string]$ExpectedPlanSha256,
  [switch]$PrepareOnly,
  [switch]$Prepared,
- [string]$RepositoryPath='C:\Safe Room\Code\BioLens Example'
+ [string]$RepositoryPath='C:\Safe Room\Code\BioLens Example',
+ [string]$PythonExecutable='C:\Safe Room\Code\BioLens Example\.venv\Scripts\python.exe'
 )
 $ErrorActionPreference='Stop'
 # Script-local only: CIM cmdlet progress tries to query a console buffer even
@@ -52,6 +53,11 @@ $repo=$repositoryItem.FullName
 $gitRoots=@(& git -C $repo rev-parse --show-toplevel)
 if($LASTEXITCODE -ne 0 -or $gitRoots.Count -ne 1){throw 'Cannot establish the requested checkout git root.'}
 Assert-FocusedRepositoryRoot $repo $gitRoots[0]
+# Resolve prerequisites before creating or pinning any capture artifacts. The
+# isolated checkout need not own a duplicate scientific Python environment.
+$pythonItem=Get-Item -LiteralPath $PythonExecutable -ErrorAction Stop
+if($pythonItem.PSIsContainer -or $pythonItem.Extension -ine '.exe'){throw 'PythonExecutable must resolve to an existing executable file.'}
+$validatedPython=$pythonItem.FullName
 $capture=Join-Path 'D:\BioLens-Verification-Archive\captures' $CaptureName
 $snapshot=Join-Path $capture 'snapshot'
 function Get-FocusedSelectionProfile([string]$name){
@@ -294,11 +300,12 @@ function Invoke-FocusedDiscovery([string[]]$CaseFiles,[string]$ManifestPath){
  }finally{$process.Dispose()}
 }
 $result=0
+$executionFailed=$false
 $browser=$null
 Push-Location $snapshot
 try{
  foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$null,'Process')}
- $env:TEMP=Join-Path $capture 'temp';$env:TMP=$env:TEMP;$env:BIOLENS_DATA=Join-Path $capture 'data';$env:BIOLENS_PYTHON=Join-Path $repo '.venv/Scripts/python.exe';$env:BIOLENS_E2E_PRODUCTION='1';$env:BIOLENS_E2E_PORT='3114'
+ $env:TEMP=Join-Path $capture 'temp';$env:TMP=$env:TEMP;$env:BIOLENS_DATA=Join-Path $capture 'data';$env:BIOLENS_PYTHON=$validatedPython;$env:BIOLENS_E2E_PRODUCTION='1';$env:BIOLENS_E2E_PORT='3114'
  $rootDist=Dist-Inventory (Join-Path $repo 'dist');$frozenDist=Dist-Inventory (Join-Path $snapshot 'dist')
  $frozenDistObject=$frozenDist|ConvertTo-Json -Depth 5|ConvertFrom-Json
  Assert-Inventory $rootDist $frozenDistObject
@@ -396,22 +403,34 @@ try{
  Write-LauncherDiagnostic "BROWSER TERMINAL exit=$result"
 }catch{
  $result=1
+ $executionFailed=$true
+ $executionError=$_
+ try{
+  $errorName=if($PrepareOnly){'preparation-error.json'}else{'browser-execution-error.json'}
+  $errorPath=Join-Path $capture $errorName
+  Assert-SafeAncestors $errorPath
+  if(Test-Path -LiteralPath $errorPath){throw 'Original execution error evidence already exists; never overwrite.'}
+  @{message=$executionError.Exception.ToString();position=$executionError.InvocationInfo.PositionMessage;stack=$executionError.ScriptStackTrace}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $errorPath -Encoding UTF8
+ }catch{Write-LauncherDiagnostic -Warning ('Could not retain execution exception: '+$_.Exception.Message)}
  throw
 }finally{
+ $skippedIdentity=[Collections.Generic.List[object]]::new()
+ $remainingOwned=$null;$remainingListeners=$null
  try{
   Remember-OwnedProcesses
-  $skippedIdentity=[Collections.Generic.List[object]]::new()
   foreach($record in $ownedProcesses.Values){
    $current=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.id)" -ErrorAction SilentlyContinue
    if(Same-Process $current $record){Stop-Process -Id $record.id -ErrorAction SilentlyContinue}
    elseif($current){$skippedIdentity.Add($record);Write-LauncherDiagnostic -Warning "Skipped process $($record.id): creation/parent/command identity no longer matches."}
   }
+  $remainingOwned=@(foreach($record in $ownedProcesses.Values){
+   $current=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.id)" -ErrorAction SilentlyContinue
+   if(Same-Process $current $record){$record}
+  })
+  if($remainingOwned.Count){$result=1;Write-LauncherDiagnostic -Warning 'Exactly identified owned processes remain after cleanup.'}
   $remainingListeners=@(Get-FocusedPortListeners).Count
   Write-LauncherDiagnostic "CLEANUP remainingPortListeners=$remainingListeners"
   if($remainingListeners){$result=1;Write-LauncherDiagnostic -Warning 'A listener remains; no unproven/reused process will be killed.'}
-  if($Prepared){
-   @{phase='browser';launcherExitCode=$result;samples=$ownershipSamples;tracked=@($ownedProcesses.Values);skippedIdentity=@($skippedIdentity.ToArray());reportingFailureCount=$script:launcherReportingFailureCount;remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $capture 'owned-process-observations.json') -Encoding UTF8
-  }
  }catch{
   $result=1
   # Retain the original cleanup exception before reporting it. Windows
@@ -419,18 +438,32 @@ try{
   $cleanupError=@{message=$_.Exception.ToString();position=$_.InvocationInfo.PositionMessage;stack=$_.ScriptStackTrace;noBroadKill=$true}
   $cleanupName=if($Prepared){'browser-cleanup-error.json'}else{'cleanup-error.json'}
   $cleanupPath=Join-Path $capture $cleanupName
-  if(Test-Path -LiteralPath $cleanupPath){throw 'Cleanup failure evidence already exists; never overwrite it.'}
-  $cleanupError|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $cleanupPath -Encoding UTF8
+  try{
+   Assert-SafeAncestors $cleanupPath
+   if(Test-Path -LiteralPath $cleanupPath){throw 'Cleanup failure evidence already exists; never overwrite it.'}
+   $cleanupError|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $cleanupPath -Encoding UTF8
+  }catch{Write-LauncherDiagnostic -Warning ('Could not retain cleanup exception: '+$_.Exception.Message)}
   Write-LauncherDiagnostic -Warning "Owned cleanup could not be fully proven; see $cleanupName. No broad process kill will be attempted."
  }
  finally{
-  if($browser){$browser.Dispose()}
-  Pop-Location;foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}
+  try{if($browser){$browser.Dispose()}}catch{$result=1;Write-LauncherDiagnostic -Warning ('Process disposal failed: '+$_.Exception.Message)}
+  try{Pop-Location}catch{$result=1;Write-LauncherDiagnostic -Warning ('Location restoration failed: '+$_.Exception.Message)}
+  foreach($name in $names){
+   try{[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}catch{$result=1;Write-LauncherDiagnostic -Warning ('Environment restoration failed for '+$name+': '+$_.Exception.Message)}
+  }
   Write-LauncherDiagnostic 'ENVIRONMENT RESTORED'
-  Save-LauncherReportingErrors
+  try{Save-LauncherReportingErrors}catch{$result=1;Write-LauncherDiagnostic -Warning ('Could not retain reporting errors: '+$_.Exception.Message)}
+  try{
+   $receiptName=if($PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}
+   $receiptPath=Join-Path $capture $receiptName
+   Assert-SafeAncestors $receiptPath
+   if(Test-Path -LiteralPath $receiptPath){throw 'Ownership receipt already exists; never overwrite.'}
+   $phase=if($PrepareOnly){'preparation'}else{'browser'}
+   @{phase=$phase;launcherExitCode=$result;executionFailed=$executionFailed;samples=$ownershipSamples;tracked=@($ownedProcesses.Values);skippedIdentity=@($skippedIdentity.ToArray());remainingOwned=$remainingOwned;reportingFailureCount=$script:launcherReportingFailureCount;remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Null remaining counts mean cleanup observation failed, not absence. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $receiptPath -Encoding UTF8
+  }catch{$result=1;Write-LauncherDiagnostic -Warning ('Could not retain ownership receipt: '+$_.Exception.Message)}
  }
  # PrepareOnly returns from the try body, so the final exit below is skipped.
  # A retained plan is not a successful preparation when cleanup failed.
- if($PrepareOnly -and $result -ne 0){throw 'Preparation cleanup failed; inspect retained evidence before any separate GO.'}
+ if($PrepareOnly -and $result -ne 0 -and !$executionFailed){throw 'Preparation cleanup failed; inspect retained evidence before any separate GO.'}
 }
 exit $result

@@ -185,6 +185,17 @@ Reject {Assert-FocusedPreparedProfile (New-Plan (Get-FocusedSelectionProfile 'co
 # Inspect the parameter declaration and preflight guard without invoking launcher IO.
 $source=$ast.Extent.Text
 Check ($source.Contains("[string]`$RepositoryPath='C:\Safe Room\Code\BioLens Example'")) 'Default repository changed.'
+Check ($ast.ParamBlock.Extent.Text.Contains("[string]`$PythonExecutable='C:\Safe Room\Code\BioLens Example\.venv\Scripts\python.exe'")) 'Explicit original-root Python default changed.'
+Check ($source.IndexOf('Get-Item -LiteralPath $PythonExecutable') -lt $source.IndexOf("`$capture=Join-Path")) 'Python prerequisite is not checked before capture setup.'
+Check ($source.Contains('$env:BIOLENS_PYTHON=$validatedPython')) 'Runtime Python does not use the validated explicit executable.'
+Check (!$source.Contains("`$env:BIOLENS_PYTHON=Join-Path `$repo '.venv/Scripts/python.exe'")) 'Isolated checkout implicitly requires a duplicate Python environment.'
+Check ($source.Contains("'preparation-error.json'") -and $source.Contains("'browser-execution-error.json'")) 'Original execution exception receipts missing.'
+Check ($source.Contains('message=$executionError.Exception.ToString();position=$executionError.InvocationInfo.PositionMessage;stack=$executionError.ScriptStackTrace')) 'Original exception fields not retained.'
+Check ($source.Contains('if($PrepareOnly -and $result -ne 0 -and !$executionFailed)')) 'Cleanup failure can mask the original execution exception.'
+Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}")) 'Preparation ownership receipt missing.'
+Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
+Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
+Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
 foreach($name in @('completion15-v1','completion-performance1-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
  Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
