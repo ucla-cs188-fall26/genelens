@@ -25,3 +25,23 @@ Profile computation-intent21-v1: originalACK, SwiftShader, traceON, retries0,
 all8diagnosticsOFF,1440x1000, unchangeddeadlines. Not nativeGPU latency evidence.
 Original1f0cd5e17PASS4FAIL and firstP2null-result failures retained unchanged.
 Final runtime/traceCRC/identity/cleanup audit required after originalGO terminal.
+
+Terminal addendum: original65379 CLOSED1,17PASS4FAIL253558.906ms; zero
+skips/flaky/retries. All four new cases passed phase0 exactACK/newer-B guards
+then failed phase1 stale idle accessible-name locator while same actual busy
+button was disabled. Later phase1 guards remain UNPROVEN, not implicitly passed.
+Independent finalaudit integrityPASS/source2687dist17/identityAndAttemptsPASS/
+all21traceCRCsPASS/cleanupRecordedtrue, functionalPassedfalse/launcherPassedfalse.
+Entries3428, expanded187469608bytes, accountedread678186961bytes.
+Actual browser receipt exit1/remainingOwned[]/remainingPortListeners0/
+reportingFailureCount0; environment restored. Original evidence retained.
+D:/BioLens-Verification-Archive/audits/f2e69ae-focused21-final-5b5f18893c834118892bdc95efa742ae/audit.log
+
+TESTONLY successor1cdb74f907eb389c100fff9b3717e5253b514500 committed/pushed:
+stable scoped run button/count1; exact idle and busy names separately asserted;
+disabled check, both phases/layouts/actions, ACK/ownership/once-only/durable
+guards and deadlines unchanged. Independent reviewer accepted source diff.
+Clean committed build PASS10.65s/17files:
+D:/BioLens-Verification-Archive/node/1cdb74f-clean-build-aac4917982964b9990d1826ba6e71e02/build.log
+Fresh preparation13914 started; no successor browser outcome claimed.
+D:/BioLens-Verification-Archive/audits/1cdb74f-focused21-prepare-c2de6dbf41874e9c85b0babee331b5d0/prepare.log
