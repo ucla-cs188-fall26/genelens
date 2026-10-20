@@ -1,0 +1,54 @@
+HGDP first complete VCF GT prefix parser -- SOURCE ONLY, UNRUN2026-10-20
+
+Subsequent ROOT execution: all11 synthetic tests PASS0.244s/exit0 after full691
+browser+audit terminal success. Fresh D: TEMP/TMP restored. No retained-data
+inspection or scientific acceptance follows from synthetic test success.
+Log D:/BioLens-Verification-Archive/audits/hgdp-prefix-pure-46245f9844854619879a8f43f34c2f38/test.log
+
+New isolated feature/v4-hgdp-gt-prefix from7f6faa9. Existing root/untracked science
+unchanged. Adds hgdp-gt-prefix.py, test-hgdp-gt-prefix.py and this checkpoint.
+No tests/data reads/network/genotype execution/fitting/acquisition/approval by
+author. Module has no CLI or data IO. Imports existing committed local inspection
+module definitions only; no worker, supervise, transport or network call is made.
+Reuses actual validated bgzf(prefix=True) and vcf_header; no second BGZF codec.
+
+Function accepts bounded supplied compressed bytes, exact byteSHA256, declared
+literal GRCh38, unique exact requestedHGDP IDs, optional injective source-IDmap
+with separately supplied exact canonical mappingSHA256. Mapping is explicitly
+not donor verification. No donorIDs are inferred and absent IDs are reported.
+Header count fixed4151, duplicate/whitespace IDs rejected. First newline-complete
+VCF row only, strict row/header width, literal chr22/POS1/REF/ALT and FORMAT keys.
+All source GT cells in that row are syntax/allele-index checked (not only requested
+columns). Returns only requested cells; explicit missing/partial calls have
+dosageNone, phased/unphased diploidy preserved. Multiallelic/noGT unsupported
+states explicit; invalid/haploid/polyploid/symbolic-allele inputs rejected, never
+normalized or silently projected into biallelic dosage. No quality/eligibility
+claim follows from a parsed call; literal FILTER retained.
+
+Stored128KiB/inflated2MiB/row512KiB/record1 bounds, plus reusedcodec member bounds.
+Incomplete header, truncated compressed member, unfinished first row and complete
+canonical EOF without variants distinguished. Canonical EOF plus unterminated
+row rejects. A parsedfirstrow does NOT certify all remaining records/tail; scope
+states remainder is not record-validated. SourceGRCh38 POS1 retained unchanged;
+no liftover/GRCh37join or ancestry percentages enabled. LicensingHOLD untouched.
+
+Assembly output explicitly caller-declared/unverified, including absent or
+contradictory header reference cases; manifest/reference verification is separate.
+RequestedIDs and sourcealiases capped256characters before processing; explicit
+map exact ensure_ascii canonicalJSON size checked<=128KiB before serialization.
+No normalization; byte bound counts Unicode escaping without constructing JSON.
+Eleven authored synthetic BGZF/4151columnVCF fixturetests only, allUNRUN.
+Suggested ROOT-only command after serialization allows:
+python -B problems/v4/ancestry-mixture/test-hgdp-gt-prefix.py
+
+Future LOCAL-only bounded inspection would need existing alreadydownloaded:
+D:/BioLens-Verification-Archive/gnomad-chr22-range-pilot-v2/manifest.json
+  expectedSHA2569a0a40c987f375cbcedb66ea035af1e9a415102f5a3019e257da20ec64969506
+D:/BioLens-Verification-Archive/gnomad-chr22-range-pilot-v2/stored-range-0.bin
+  expected65536bytes SHA25654909c744a16b16e56d40bdb5dd737544c95d5d118ac120d268d6b20dfc33c45
+Plus an explicitly reviewed exact HGDPsampleID list and, if not literalheaderIDs,
+an original pinned source-IDmap. This author did not open these paths or assume
+permission to execute. Existing stored-range-1.bin TBI need not be reparsed for
+the firstrecord; it does not supply additional genotype bytes. Whether retained
+prefix contains a complete variant row remains UNOBSERVED here. Later inspection
+must retain honest incomplete result and must not acquire more data automatically.

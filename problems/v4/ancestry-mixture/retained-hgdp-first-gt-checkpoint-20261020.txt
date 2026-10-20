@@ -1,0 +1,24 @@
+Retained HGDP/TGP prefix inspection, ROOT serialized execution2026-10-20.
+
+New local-only driver reads fixed previously downloaded sources, exact original
+manifestSHA9a0a40c987f375cbcedb66ea035af1e9a415102f5a3019e257da20ec64969506
+and65536prefixbytes/SHA54909c744a16b16e56d40bdb5dd737544c95d5d118ac120d268d6b20dfc33c45.
+No network/new acquisition. Source stat/read bounds, literal paths, explicit
+fresh audit output, exclusive bounded JSON receipt. No output overwrite.
+
+Three synthetic driver IO tests PASS0.059s/exit0; parser's11 synthetic tests
+previously PASS0.244s. Fresh D: TEMP/TMP wrappers restored.
+Driver tests D:/BioLens-Verification-Archive/audits/hgdp-retained-driver-pure-fe5fb63978e240358d7371f46760d94a/test.log
+
+Original local inspection TERMINAL0: one complete first variant row parsed,
+4151sampleheader, chr22 POS1=10510061 REF=A ALT=T FILTER=AC0.
+All source GT cells syntax/allele-index checked by parser. Exact requested
+literal HGDP00855 absent; samples output empty. No alias substituted/inferred.
+The observed filter is NOT eligibility or quality acceptance. Source assembly
+remains caller-declared/unverified. Remaining records/tail not record-validated.
+No reference-marker join, donor independence assessment, fitting or inference.
+
+ReceiptSHA9b5e6cf7b98ec2cfa8dc8bc4732612cbd51e0f0bd3c8e3eece60b08d02089b4d
+D:/BioLens-Verification-Archive/audits/hgdp-retained-first-gt-c236b072a1434a1c9d2bf1185f8688fb/inspection.json
+Same directory inspection.log. ScientificAcceptance=false. UCSC licensingHOLD,
+original NativeTEST donor count and scientific approval authority unchanged.
