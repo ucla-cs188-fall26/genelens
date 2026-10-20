@@ -44,9 +44,11 @@ test('whole local setup is rejected before mutation during pointers, composition
   }
   assert.doesNotThrow(()=>assertLocalPresentationIdle());
 });
-test('beginner orientation names the explicit orbit control without automatically selecting a tool',()=>{
+test('beginner orientation distinguishes blank navigation from visible DNA and captured selection without changing tools',()=>{
   const orientation=tutorialSteps({level:'beginner',goals:['annotate']}).find(step=>step.id==='orientation');
-  assert.match(orientation.body,/Choose Orbit molecule before dragging empty space to rotate/);
+  assert.match(orientation.body,/Outside active annotation placement, drag empty space to rotate; drag visible DNA to select bases/);
+  assert.match(orientation.body,/including while Select DNA in 3D is active/);
+  assert.match(orientation.body,/captured DNA selection can continue beyond the visible molecule/);
   assert.equal('interactionMode'in tutorialSetup({level:'beginner',goals:['annotate']}),false);
 });
 test('configuration explains the existing save actions and temporary reset/choice edits',async()=>{
