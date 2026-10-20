@@ -86,7 +86,9 @@ test('reserved tray CSS restores normal portal flow and keeps scrollbody separat
  assert.match(rule('.highlight-status-host .highlight-status-tray'),/max-height:max\(60px,min\(180px,30dvh\)\)/);
  assert.match(rule('.highlight-status-tray .highlight-status-body'),/overflow:auto/);
  assert.match(rule('.highlight-status-tray .highlight-status-actions'),/flex:0 0 auto/);
- assert.match(rule('.highlight-status-tray .highlight-status-actions button'),/min-height:44px/);
+ assert.match(rule('.highlight-status-tray .highlight-status-actions'),/flex-wrap:nowrap/);
+ const actionButton=rule('.highlight-status-tray .highlight-status-actions button');
+ for(const declaration of ['flex:1 1 0','min-width:44px','min-height:44px','white-space:normal','overflow-wrap:anywhere'])assert.ok(actionButton.includes(declaration),declaration);
 });
 
 test('only the reserved status wrapper overrides actual Drei behind-camera display hiding',async()=>{

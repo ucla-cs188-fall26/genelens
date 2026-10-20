@@ -29,5 +29,23 @@ Authored regression declarations (UNRUN):
 
 No tests, runtime, build, browser, network or commit performed. Root must review
 and run the real responsive/cross-level and four broad native regressions later.
-Pending-status retention follows the same unconditional fixed populated-host
-rule; no new mounted App/browser pending-save gate was added in this checkpoint.
+FOLLOW-UP SOURCE-ONLY ADDENDUM
+Existing two reference cross-level native cases now hold the dispatched actual
+annotation request BEFORE route.fetch/server commit, not merely its response.
+No websocket is suppressed. While held, Save shows Saving and a visible disabled
+44px Cancel action. Tool exit keeps identical rect/projection/pose and an honest
+request-may-complete notice with reachable Dismiss; server annotations remain0.
+Release performs the real request, then existing exact frozen range, identity,
+anchor containment, unchanged DNA and single annotation assertions remain. The
+original Escape/cancel gesture runs after explicitly reselecting Highlight.
+Transport source workspace-transport.js awaits api and returns its result; WS
+accept alone does not resolve that promise. Pre-commit gating also removes any
+possible WS publication race from the pending-state fixture.
+
+Actions are now a single row with flexing buttons, min-width/min-height44px,
+normal wrapping and overflow-wrap:anywhere. This removes two44px-row clipping
+inside the unchanged72px budget at viewport height240. Existing responsive loop
+adds320x240; this is a prospective stress case, not an executed guarantee. No
+explicit numeric minimum viewport was found in specs/v4 or inherited v3 spec;
+240x240 was not added as a new release gate. Root must distinguish whole-app
+short-viewport constraints from actual tray geometry in native results.

@@ -167,5 +167,5 @@
 .highlight-status-host > .highlight-status-portal { display:block!important; position:static!important; inset:auto!important; transform:none!important; width:100%!important; height:auto!important; z-index:auto!important; pointer-events:none; }
 .highlight-status-host .highlight-status-tray { display:flex; flex-direction:column; box-sizing:border-box; min-width:0; max-height:max(60px,min(180px,30dvh)); padding:4px 10px; background:#252a30; color:#ffe58a; border:1px solid #786947; pointer-events:auto; overflow:hidden; }
 .highlight-status-tray .highlight-status-body { min-height:0; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
-.highlight-status-tray .highlight-status-actions { display:flex; flex-wrap:wrap; gap:4px; flex:0 0 auto; }
-.highlight-status-tray .highlight-status-actions button { min-height:44px; margin:0; }
+.highlight-status-tray .highlight-status-actions { display:flex; flex-wrap:nowrap; gap:4px; flex:0 0 auto; }
+.highlight-status-tray .highlight-status-actions button { flex:1 1 0; min-width:44px; min-height:44px; margin:0; white-space:normal; overflow-wrap:anywhere; }
