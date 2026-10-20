@@ -92,6 +92,10 @@ PROFILES['generation-recovery17-v1'] = (691, 172, {
     **PROFILES['completion15-v1'][2],
     'v4-generation-recovery-archive.spec.js': 2,
 })
+PROFILES['computation-intent21-v1'] = (695, 173, {
+    **PROFILES['generation-recovery17-v1'][2],
+    'v4-computation-completion-intent.spec.js': 4,
+})
 
 
 def require(condition, message):

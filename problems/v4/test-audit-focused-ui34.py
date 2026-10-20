@@ -47,12 +47,16 @@ class AuditHelpers(unittest.TestCase):
         self.assertEqual(audit.PROFILES['generation-recovery17-v1'], (691, 172, {
             **expected, 'v4-generation-recovery-archive.spec.js': 2}))
         self.assertEqual(sum(audit.PROFILES['generation-recovery17-v1'][2].values()), 17)
+        self.assertEqual(audit.PROFILES['computation-intent21-v1'], (695, 173, {
+            **expected, 'v4-generation-recovery-archive.spec.js': 2, 'v4-computation-completion-intent.spec.js': 4}))
+        self.assertEqual(sum(audit.PROFILES['computation-intent21-v1'][2].values()), 21)
+        self.assertEqual(len(audit.PROFILES['computation-intent21-v1'][2]), 10)
         self.assertEqual(audit.PROFILES['completion-performance1-v1'], (689, 171, {'v4-browser-benchmark.spec.js': 1}))
         self.assertEqual(audit.PROFILES['ui34-v1'], (550, 133, audit.CASE_COUNTS))
         self.assertEqual((audit.BYTE_CAP, audit.JSON_CAP, audit.ENTRY_CAP), (2 * 1024**3, 64 * 1024**2, 100000))
 
     def test_preflight_validates_all_prepared_pins_and_discovery_without_reading_runtime_results(self):
-        for profile in ['completion15-v1', 'completion-performance1-v1', 'generation-recovery17-v1']:
+        for profile in ['completion15-v1', 'completion-performance1-v1', 'generation-recovery17-v1', 'computation-intent21-v1']:
             documents, loads, digests = self.completion_fixture(profile), [], []
             def load(reader, name):
                 loads.append(name)
@@ -88,6 +92,24 @@ class AuditHelpers(unittest.TestCase):
         for mode in [1, 'true', None]:
             with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, 'explicit boolean'):
                 audit.audit_capture('unused', '0' * 40, 'a' * 64, 'completion15-v1', preflight_only=mode)
+
+    def test_computation_intent_profile_checks_all18_prepared_asset_pins(self):
+        documents=self.completion_fixture('computation-intent21-v1')
+        documents['plan.json']['dist']={f'assets/entry-{index}.js':{'sha256':'a'*64,'bytes':index+1}for index in range(18)}
+        digests=[]
+        def digest(reader,path,expected_bytes=None):
+            digests.append((str(path),expected_bytes));return 'a'*64
+        with patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(documents[name])),patch.object(audit.Audit,'digest',digest):
+            output,code=audit.audit_capture('unused','0'*40,'a'*64,'computation-intent21-v1',preflight_only=True)
+        self.assertEqual(code,0);self.assertEqual(output['sourceAndAssetPins'],{'sources':1,'dist':18})
+        self.assertEqual(sorted(size for path,size in digests if 'snapshot/dist/'in path.replace('\\','/')),list(range(1,19)))
+        for mutation in ('old_census','partial_file','asset_hash'):
+            changed=copy.deepcopy(documents)
+            if mutation=='old_census':changed['plan.json']['fullCases']=691
+            elif mutation=='partial_file':changed['plan.json']['expectedDiscovery']['caseCounts']['v4-computation-completion-intent.spec.js']=3
+            else:changed['plan.json']['dist']['assets/entry-17.js']['sha256']='b'*64
+            with self.subTest(mutation=mutation),patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(changed[name])),patch.object(audit.Audit,'digest',return_value='a'*64),self.assertRaises(ValueError):
+                audit.audit_capture('unused','0'*40,'a'*64,'computation-intent21-v1',preflight_only=True)
 
     def test_legacy_default_still_requires_runtime_report(self):
         documents = self.completion_fixture('completion-performance1-v1')
@@ -155,9 +177,9 @@ class AuditHelpers(unittest.TestCase):
         block = re.search(r"'editor4-v1'\s*\{\s*return @\{name=\$name;fullCases=670;fullFiles=164;selectedCases=4;caseCounts=\[ordered\]@\{(.*?)\}\}\s*\}", launcher, re.S)
         self.assertIsNotNone(block)
         self.assertEqual(re.findall(r"'([^']+\.spec\.js)'\s*=\s*(\d+)", block.group(1)), [('v4-broad-lod-working-editor.spec.js', '4')])
-        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1')]", launcher)
-        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
-        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1') -or $expected)", launcher)
+        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1')]", launcher)
+        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
+        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1') -or $expected)", launcher)
         self.assertEqual(audit.PROFILES['repairs66-v1'][:2], (666, 163))
         self.assertEqual(sum(audit.PROFILES['repairs66-v1'][2].values()), 66)
         with self.assertRaises(ValueError):
