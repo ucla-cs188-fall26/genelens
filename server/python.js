@@ -1,11 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import {stopOwnedPythonAndWait} from './python-shutdown.js';
 const children = new Set();
 export function trackPython(child) {
   children.add(child);
   child.once("exit", () => children.delete(child));
-  child.once("error", () => children.delete(child));
+  // A failed kill can emit error while a successfully spawned child is live.
+  // Keep that owned object tracked until exit; only failed spawn has no pid.
+  child.on("error", () => {if(!child.pid||child.exitCode!==null||child.signalCode!==null)children.delete(child);});
   return child;
 }
 export async function stopPython(child) {
@@ -23,6 +26,9 @@ export async function stopPython(child) {
 }
 export async function stopAllPython() {
   await Promise.all([...children].map(stopPython));
+}
+export async function stopAllPythonAndWait(){
+  await stopOwnedPythonAndWait(children,stopPython);
 }
 export async function pythonRuntime() {
   if (process.env.BIOLENS_PYTHON)

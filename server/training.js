@@ -9,11 +9,14 @@ import { pythonRuntime, trackPython, stopPython } from "./python.js";
 import { observeJobStatus, jobInputHash } from './job-history.js';
 import {validatePretrained} from '../shared/pretrained-input.js';
 import {markPreDispatchRejection} from './execution-rejection.js';
+import {createTrainingCompletionOwner} from './training-completion.js';
 export {validatePretrained} from '../shared/pretrained-input.js';
 const root = path.resolve(process.env.BIOLENS_DATA || "data", "models"),
   jobs = new Map();
 const trainingControls=new Map();
 let active = 0;
+const trainingCompletion=createTrainingCompletionOwner();
+export const waitForTrainingCompletion=()=>trainingCompletion.wait();
 export function validateTraining(config) {
   if (
     !Array.isArray(config.pairs) ||
@@ -148,7 +151,7 @@ export async function startTraining(
   job.inputHash=jobInputHash(config); observeJobStatus(job,{source:'training-start'});
   jobs.set(id, job);
   const control={cancelRequested:false,child:null};trainingControls.set(id,control);
-  (dependencies.processJob||processJob)("train", dir, config, (progress) => {
+  const completion=(dependencies.processJob||processJob)("train", dir, config, (progress) => {
     Object.assign(job, {...progress,...(control.cancelRequested?{status:'cancelling'}:{})});
     observeJobStatus(job,{source:'training-progress'});
     onProgress?.(job);
@@ -172,6 +175,7 @@ export async function startTraining(
       active--;
       trainingControls.delete(id);
     });
+  trainingCompletion.track(completion);
   return job;
 }
 export async function cancelTraining(workspaceId,id,persist=async()=>{},stop=stopPython) {

@@ -1,0 +1,66 @@
+Successor verification after original repairs66-c737342-v1 terminal61PASS5FAIL
+
+Root owns all execution; agents authored/reviewed source only. Original browser
+failure and audit receipts remain unchanged. No new browser pass or complete v4
+acceptance follows from the focused tests below. Working source is not frozen
+yet: responsive UI and stronger shutdown-only worker observation still active.
+
+Actual playback focus1 terminal0:12PASS0FAIL0skip/cancel/todo,212.1025ms.
+Includes5 new actual-mounted ownership regressions and7 existing lifecycle/wheel
+cases. Existing test which explicitly expected stale workspaceA callbacks was
+migrated to demand their retirement plus positive workspaceB playback; original
+interpolation, timing/speed, pause/resume and wheel assertions retained. Root
+review also required timer completion to retire a queued RAF before React commit;
+positive test invokes that retained callback without any intervening render.
+Evidence node/post-repairs66-playback-focus1/stdout.tap.txt SHA256
+02D47E3E02469D85351A99C74FFFFFA6C46817ED81DA5E7E35BE7974ECEF58A1.
+
+Actual shutdown focus1 terminal0:36PASS0FAIL0skip/cancel/todo,452.4312ms,
+including8 new injected shutdown cases plus existing automatic/socket/heartbeat
+coverage. Evidence node/post-repairs66-shutdown-focus1/stdout.tap.txt SHA256
+8F6BF63C06EBDDCADEAA981C43E5FD491AB61BA55B599957125A2BBC290E9F65.
+Installed successor focus1 terminal1:40PASS1FAIL/41,343.5314ms. New automatic
+fixture omitted the mandatory computation policy name and failed during arm,
+before shutdown behavior was exercised. Root added only the ordinary policyname;
+no production guard, deadline or assertion removed. Original failure retained in
+node/post-repairs66-shutdown-installed-focus1. Identical41-case focus2 terminal0:
+41PASS0FAIL0skip/cancel/todo,344.828ms, node/post-repairs66-shutdown-installed-focus2.
+Includes real loopback held request/drain/finalsave, subsequent keepalive503,
+queued automatic dispatch fencing and3 real socket-installer lifetime cases.
+
+Existing real Windows launcher/descendant termination case terminal0:1PASS,
+0skip/fail/cancel/todo,663.9174ms. Evidence
+node/post-repairs66-worker-focus1/stdout.tap.txt SHA256
+F230463D97D774F7E57F9262BF2F4B1A2512106DB9E0EC6EAFE010B1E357436A.
+This original case separately awaits parent exit AFTER stopPython; it does NOT
+prove that helper completion itself means observed exit. Strengthening the
+shutdown-only API remains source work, not borrowed proof from this case.
+
+Every root run above used a fresh exclusive D evidence/temp directory and
+restored TEMP/TMP in finally. No browser or scientific runtime was concurrent.
+Full Node, clean production build, fresh66/browser census and complete666
+regression remain required after all successor edits freeze. Physical minimum
+device, real participants/IME/touch/AT, realAF3 and calibrated ancestry gates
+remain independently open; fixture/synthetic tests cannot close those gates.
+
+Later integrated focused receipts (supersede source-only pending for these scopes):
+Actual navigation-error focus1 terminal0:31PASS0FAIL/0skip/cancel/todo138.5248ms,
+5 new held actual-factory lifetime cases plus existing camera/card suites. Root
+wired both App chromosome catches and factory to the already committed opaque
+workspace/actor/exact-history lifetime; actual issued-generation guards retained.
+Evidence node/post-repairs66-navigation-error-focus1/stdout.tap.txt SHA256
+5FF03616564065BC8B3D5A049BFC8A251DD8031A8965029B77DD7268DA15DA28.
+
+Actual shutdown/worker/training focus1 terminal0:50PASS0FAIL/0skip/cancel/todo,
+858.3844ms. Includes shutdown-only immediate-child exit observation5, strengthened
+real Windows launcher/descendant1, actual training-held-publication3, owner8,
+installed2 and original automatic/socket/heartbeat coverage including3 new socket
+races. Root found detached async training onComplete was not part of drain:
+one canonical pending completion owner now waits those existing chains before
+final save, retains publication errors, and owns rejection. No alternative job
+store/durable state. stopAllPythonAndWait leaves legacy stopPython callers intact;
+waits observed immediate child exit instead of equating kill delivery to exit.
+Evidence node/post-repairs66-shutdown-worker-training-focus1/stdout.tap.txt SHA256
+81751DC8FD2027C0D005CFB41A55190CB0DFB5FF5F4A0E4BD61D5B4F9AF4C474.
+Fresh D TEMP/TMP restored. Finite Windows descendant case is not universal tree/
+kernel cancellation proof. New complete Node/build/native evidence still pending.

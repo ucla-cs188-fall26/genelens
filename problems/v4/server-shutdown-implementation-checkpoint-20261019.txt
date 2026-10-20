@@ -1,0 +1,97 @@
+SOURCE ONLY: shutdown owner implementation, tests UNRUN
+
+Root execution update: integrated50-case focus terminal0,50PASS0FAIL/0skip/
+cancel/todo858.3844ms, including installed owner, immediate-child and actual
+training-completion tests. Earlier installed focus40PASS1FAIL was missing required
+fixture policyname; root corrected fixture only, next41PASS. Original retained.
+See repairs66-successor-verification-checkpoint-20261019.txt for exact paths and
+hashes. UNRUN below is authoring chronology, not current covered-test status.
+Full application Node/build/browser acceptance still not established.
+
+Root approved new10s total policy. New server-shutdown.js owns one shared flight,
+referenced deadline installed first, admission state, diagnostics and exit outcome.
+Index gates subsequent HTTP before parsers, closes HTTP acceptance/peer sockets,
+clears heartbeat, tracks startup automatic recover promises. Socket admission is
+checked before cold read, after await and in upgrade callback. Automatic execute
+checks same owner's stopping flag before adapter entry (existing dispatch proof).
+
+Cleanup first attempts worker stopping independently of drain; waits admitted HTTP
+completion before taking automatic pending-work snapshot, then repeats worker
+cleanup for late registrations, finally drains canonical save({}). Deadline or
+any failure exits1; zero only all reported operations succeeded. No alternate
+database, persistence queue, new ACK or mutation serialization is introduced.
+Late completion cannot overwrite deadline result. Existing writer ACK guarantees
+remain unchanged. Ten seconds bounds application waiting, NOT kernel I/O or remote
+jobs. Existing stopAllPython only establishes its current helper completed, not a
+universal descendant-exit proof; remote jobs are not cancelled by this change.
+
+New tests/server-shutdown.test.js contains8 injected-clock cases: single flight/
+ordering, four hung phases, cleanup failure, late save, late rejection/logger.
+UNRUN. Root should run node --test tests/server-shutdown.test.js and existing
+automatic-policy-service/socket/heartbeat coverage plus full Node/build. Existing
+heartbeat source assertion deliberately describes superseded shutdown ordering;
+requires faithful migration to new owner before full suite. Installed real HTTP,
+upgrade/deferred handshake, automatic dispatch and owned-worker cleanup cases are
+still required; new injected tests are not physical-process acceptance.
+
+Broader architecture: original Stage1-7 responsibilities are source-authored; App
+and scene assembly retain their intentional canonical owners. This is a coherent
+lifecycle correctness seam rather than a whole-app rewrite. No full refactor or
+complete v4 behavioral acceptance claim. All native/capture evidence untouched.
+
+Successor installed coverage, source only UNRUN
+tests/server-shutdown-installed.test.js adds2 cases: actual loopback pipelined
+keepalive held mutation, shutdown admission503 and final saved revision ordering;
+actual automatic service setImmediate activation blocked before provider entry,
+durable failed status and unchanged DNA. tests/workspace-socket-handoff.test.js
+adds3 installer cases before read, after held read, and late upgrade callback.
+Total newly authored shutdown cases13 (8 injected +2 installed +3 socket).
+Root should run these three files plus heartbeat and automatic-policy-routes.
+
+Stronger Python cleanup proposal ONLY (python.js unchanged)
+Do not globally change stopPython to reject on a new timeout: research.js has two
+void stopPython callers and a new rejection would risk unhandled rejection. Add
+a separate shutdown-only waitForOwnedPythonExit API, snapshot exact tracked Child
+objects, attach exit/error observers BEFORE signal/taskkill, validate each object
+still denotes its recorded process, and settle only observed child exit or explicit
+bounded uncertainty. Share remaining outer10s deadline rather than adding another
+10s per child. taskkill errors/timeout must not invent exit; POSIX SIGKILL delivery
+is not exit. Existing error removes tracked children before exit and therefore
+needs investigation before asserting Set emptiness proves termination. Any new
+API must preserve existing void callers and explicitly describe launcher-vs-tree
+proof limitations. Root approval and real Windows process tests remain required.
+
+Approved immediate-child exit observation successor (UNRUN source)
+New server/python-shutdown.js snapshots tracked objects and attaches exit/error
+observers before stop. stopAllPythonAndWait in python.js is shutdown-only; legacy
+stopPython/stopAllPython callers retain prior semantics. trackPython no longer
+forgets a livepid on kill error: it retains ownership until actual exit, removing
+on error only when no pid/known exited. Index injects new helper for both cleanup
+sweeps. There is no added per-child deadline: the process owner's total10s governs
+waiting and late rejection is observed. Immediate launcher exit is explicitly NOT
+universal descendant proof. NEW python-shutdown.test.js5 injected cases cover
+noexit, synchronous race, error, snapshot owner and known-exit/no-spawn. Existing
+real Windows descendant test now calls shutdown helper and asserts parent exit
+already observed at resolution, preserves descendant check, adds finite harness
+limits and cleanup fallback. All successor helper tests UNRUN by this agent.
+Root independently repaired automatic fixture policy name and reported41 focused
+PASS; that existing test file was not modified by this successor.
+
+Detached training completion successor (source only UNRUN)
+training.js originally discarded processJob.then(onComplete).catch(onComplete)
+.finally chain. Child exit could precede async model-event/save publication. It
+now registers that unchanged chain with one training-completion owner. The owner
+retains pending promises, observes rejection immediately (bounded first error,
+not a second job store), and wait rejects if publication ever failed. Existing
+result/error/cancel/finally callback order is unchanged, including the original
+error-path onComplete behavior. Index waits training completions after admitted
+HTTP and automatic/startup completions and before final save. Worker stopping
+still starts independently, avoiding await-training-before-stop deadlock. Normal
+progress callbacks enqueue canonical save immediately; final save drains the same
+writer FIFO/retry scopes, not another state copy. Awaited manual research remains
+part of HTTP drain. NEW training-completion-shutdown.test.js3 cases: actual injected
+training process with held async onComplete prevents final capture; rejected
+completion remains observed and rejects drain; newly registered pending completion
+is included while drain awaits. No child/stdio or real worker execution in these
+new cases. All3 UNRUN. Stronger Python successor5cases and existing realWindows
+test remain separate required verification. No runtime executed by this agent.

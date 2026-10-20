@@ -8,7 +8,7 @@ import {captureOptimizationInvocation} from '../shared/optimization-invocation.j
 import {markPreDispatchRejection} from './execution-rejection.js';
 const reject=(message,status=409)=>{throw Object.assign(new Error(message),{status});};
 /** Server-owned execution: no panel lifecycle or mutable draft participates. */
-export function createAutomaticPolicyService({getUser,config,submitAlphaFold,train,validateTraining,submitProtein,solve,research,generate,validateGeneration,persist}) {
+export function createAutomaticPolicyService({isStopping=()=>false,getUser,config,submitAlphaFold,train,validateTraining,submitProtein,solve,research,generate,validateGeneration,persist}) {
   const modelIdentity=model=>computationInputHash({id:model.id,inputHash:model.inputHash??null,manifest:model.manifest??null,baseModel:model.baseModel??null,completedAt:model.completedAt??null});
   function validate(workspace,userId,action,provider,input,context=null){
     if(!getUser(userId)||!workspace.members.includes(userId)||(workspace.owner!==userId&&workspace.roles?.[userId]==='viewer'))reject('Automatic policy owner is no longer authorized to compute in this workspace.');
@@ -39,6 +39,7 @@ export function createAutomaticPolicyService({getUser,config,submitAlphaFold,tra
     // Only synchronous checks before entering any scientific adapter prove no
     // submission occurred. Never include adapter execution in this catch.
     try {
+      if(isStopping())reject('Server shutdown prevents a new automatic dispatch.',503);
       if(policy.action==='generation'&&!context?.automaticModelIdentity)reject('Prepared generation model provenance is missing.');
       validate(workspace,userId,policy.action,policy.provider,input,context);
       if(consent!==true)reject('Automatic execution consent is absent.',400);

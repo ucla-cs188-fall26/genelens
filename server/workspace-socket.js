@@ -1,8 +1,9 @@
 import {SAVED_WORKSPACE_UNAVAILABLE} from './workspace-durable-reads.js';
 
 /** Cold reads precede ws ownership; no peer exists until durable authorization. */
-export function installWorkspaceSocket(server,{wss,session,getDatabase,getDescriptor,durableReads,allowedOrigin,peers,broadcast,presence,randomUUID}){
+export function installWorkspaceSocket(server,{isStopping=()=>false,wss,session,getDatabase,getDescriptor,durableReads,allowedOrigin,peers,broadcast,presence,randomUUID}){
  server.on('upgrade',async(req,socket,head)=>{
+  if(isStopping()){socket.destroy();return;}
   const controller=new AbortController();let handedOff=false;
   const close=()=>{controller.abort();socket.off('error',error);socket.off('close',close);},error=()=>{controller.abort();socket.destroy();};
   socket.on('error',error);socket.on('close',close);
@@ -11,12 +12,13 @@ export function installWorkspaceSocket(server,{wss,session,getDatabase,getDescri
    let url;try{url=new URL(req.url,'http://localhost');}catch{socket.destroy();return;}
    if(url.pathname!=='/socket'||!allowedOrigin(req.headers.origin)){reject(401,'Unauthorized');return;}
    const id=url.searchParams.get('workspace'),result=await durableReads.observe(req,id,{signal:controller.signal});
+   if(isStopping()){socket.destroy();return;}
    if(socket.destroyed||controller.signal.aborted||!socket.readable||!socket.writable)return;
    if(result.status!==200){reject(result.status===503?503:401,result.status===503?SAVED_WORKSPACE_UNAVAILABLE:'Unauthorized');return;}
    if(!allowedOrigin(req.headers.origin)||!durableReads.admitted(req,result.owner,result.descriptor)||getDescriptor(id)!==result.descriptor){reject(401,'Unauthorized');return;}
    wss.handleUpgrade(req,socket,head,ws=>{
     // ws owns the raw socket synchronously on this callback. Recheck before peer.
-    if(controller.signal.aborted||!durableReads.admitted(req,result.owner,result.descriptor)||getDescriptor(id)!==result.descriptor){ws.terminate();return;}
+    if(isStopping()||controller.signal.aborted||!durableReads.admitted(req,result.owner,result.descriptor)||getDescriptor(id)!==result.descriptor){ws.terminate();return;}
     handedOff=true;socket.off('error',error);socket.off('close',close);
     const peer={id:randomUUID(),socket:ws,userId:result.owner.userId,token:result.owner.token,workspaceId:id,cursor:null,alive:true};
     peers.set(peer.id,peer);

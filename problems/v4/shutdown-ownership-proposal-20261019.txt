@@ -1,0 +1,62 @@
+Shutdown ownership: source proposal, NOT implemented or verified
+
+Current evidence
+server/index.js registers independent async SIGTERM/SIGINT callbacks. Each closes
+peer sockets, awaits save({}), awaits stopAllPython(), calls server.close(), then
+installs an unref'ed one-second process.exit(0) fallback. A hung save or worker
+stop therefore prevents both HTTP close and the fallback. Repeated signals start
+parallel shutdowns. Save rejection skips worker cleanup and HTTP close entirely.
+server/python.js Windows stop waits for taskkill exit without a deadline; POSIX
+stop sends SIGKILL but does not certify process exit. Existing heartbeat source
+test intentionally asserts the old order; changing that assertion needs explicit
+policy approval, not a mechanical extraction disguised as unchanged behavior.
+
+Proposed bounded policy for root approval
+Introduce one createServerShutdown owner injected with server, peers, save,
+stopWorkers, clearHeartbeat, schedule/clearTimer, report and exit. Both signals
+invoke its same idempotent start function. Install a REFERENCED total deadline
+before invoking any dependency. Proposed default total deadline: 10 seconds,
+fixed policy pending root approval (not an existing established guarantee).
+Immediately stop new HTTP acceptance with server.close and close owned websocket
+peers; clear the heartbeat. Start worker stopping independently so a failed/hung
+save cannot prevent that cleanup. Track HTTP drain and worker-stop outcomes.
+After both settle successfully, call the canonical save({}) to drain the existing
+writer queue/retry scopes after producers have stopped. Never serialize another
+database, invent a recovery queue, delete temporary files or publish a fake ACK.
+Any cleanup failure still attempts remaining cleanup and final save; preserve all
+failure diagnostics. Exit zero only if HTTP drain, worker stop and final save all
+complete successfully before deadline. Otherwise exit nonzero, including deadline.
+At deadline, best-effort close owned remaining HTTP connections, but never broad
+kill by name, port or unrelated PID. No claim that process exit proves descendant
+termination; taskkill/POSIX physical termination receipt remains a separate gap.
+
+Durability and limitations
+Closing HTTP acceptance is not a mutation fence: current in-flight requests must
+drain before final save. Websocket close handshakes can retain peers temporarily;
+their retirement must prevent further message mutations before final save. Inspect
+socket handler ownership before implementing that fence. Unknown third-party or
+automatic background producers may still save; inventory automatic service timers
+and callbacks first. If those cannot be quiesced, do not claim final save is a
+complete snapshot. Deadline exit may lose unacknowledged/in-memory changes; saved
+ACK prefixes remain governed by the existing canonical writer. Explicit nonzero
+exit and diagnostics must make that uncertainty visible. No deadline can safely
+guarantee arbitrary kernel I/O or descendant cleanup.
+
+Required authored regression coverage before integration
+Injected fake-clock tests: deadline installed before save/worker calls; hung save,
+hung stop and hung HTTP drain each terminate nonzero; rejection still attempts
+other cleanup; simultaneous signals share one shutdown; successful drain precedes
+final save and exits zero; late promise rejections handled; deadline fired during
+save cannot later exit zero; heartbeat cleared once. Installed-handler tests must
+prove new requests rejected, in-flight mutation completes before final capture,
+socket mutation retirement, and no new automatic dispatch during drain. Windows
+owned-worker termination needs a separate bounded real-process test under root.
+
+Full-refactor assessment
+Original stages 1-7 responsibility boundaries are already source-authored. App and
+GenomeScene intentionally retain canonical composition/state and camera/governor
+assembly; moving every remaining line would increase temporal/identity risk.
+Server shutdown is a genuine lifecycle correctness seam, not evidence the whole
+application needs another rewrite. Current native failures and unexecuted newer
+tests remain acceptance gates. No full-refactor completion claim follows from
+this proposal. This file changes no runtime, policy, tests or existing evidence.

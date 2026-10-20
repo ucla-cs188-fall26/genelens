@@ -1,4 +1,5 @@
 import express from "express";
+import {createServerShutdown} from './server-shutdown.js';
 import {createHttpRequestPolicy} from './http-request-policy.js';
 import {startWorkspacePeerHeartbeat} from './workspace-peer-heartbeat.js';
 import {apiNotFound} from './api-not-found.js';
@@ -53,10 +54,11 @@ import {
   progress,
   generate,
   checkpointDirectory,
+  waitForTrainingCompletion,
 } from "./training.js";
 import { runResearch, cancelResearch, researchArtifacts, artifactPath } from "./research.js";
 import {runPretrainedRecorded} from './pretrained-run.js';
-import { stopAllPython } from "./python.js";
+import { stopAllPythonAndWait } from "./python.js";
 import { alphaFoldConfig, lookupAlphaFold, submitAlphaFoldJob, pollAlphaFoldJob, cancelAlphaFoldJob } from "./alphafold.js";
 import { submitProteinSearch, pollProteinSearch } from "./protein-similarity.js";
 import { dispatchComputation, reconcileComputationJob, installComputationPolicyRoutes } from './computation-policy.js';
@@ -77,6 +79,9 @@ const app = express(),
   rates = new Map();
 const port = Number(process.env.PORT || 3001),
   host = process.env.HOST || "127.0.0.1";
+const startupRecoveries=new Set();
+const shutdown=createServerShutdown({server,peers,save,stopWorkers:stopAllPythonAndWait,clearHeartbeat:()=>clearInterval(heartbeat),drainBackground:async()=>{await Promise.all([...startupRecoveries]);await automaticPolicyService.wait();await waitForTrainingCompletion();}});
+app.use((req,res,next)=>shutdown.isStopping()?res.status(503).json({error:'Server is shutting down. Unsaved requests must be retried after restart.'}):next());
 const {session,authorize,workspace}=createWorkspaceRequestAccess({getDatabase:()=>db});
 app.disable("x-powered-by");
 // Larger bodies are authorized and parsed only on the project-import endpoint.
@@ -143,7 +148,7 @@ installWorkspaceImportRoutes(app,{authorize,workspace,save,newWorkspace,data,bro
 installWorkspaceResearchRoutes(app,{authorize,limited,workspace,cancelResearch,dispatchComputation,save,runResearch});
 installWorkspaceConflictRoutes(app,{authorize,workspace,save,data,broadcast,durableReads});
 app.get("/api/organisms", (req, res) => res.json(organisms));
-const automaticPolicyService=createAutomaticPolicyService({getUser:id=>db.users[id],config:alphaFoldConfig,submitAlphaFold:submitAlphaFoldJob,validateTraining,validateGeneration,persist:id=>save({workspaceIds:[id]}),
+const automaticPolicyService=createAutomaticPolicyService({isStopping:shutdown.isStopping,getUser:id=>db.users[id],config:alphaFoldConfig,submitAlphaFold:submitAlphaFoldJob,validateTraining,validateGeneration,persist:id=>save({workspaceIds:[id]}),
   submitProtein:(w,body,userId,persist)=>{
     const activeCount=Object.values(db.workspaces).reduce((count,item)=>count+(item.proteinSearchJobs||[]).filter(job=>!['completed','failed'].includes(job.status)).length,0);
     if(activeCount>=30)throw Object.assign(new Error('Thirty protein searches are already active on this server.'),{status:429});
@@ -166,7 +171,7 @@ app.get('/api/ancestry/classifier', authorize, async (req,res) => {
   try { res.json(await ancestryClassifierMetadata()); }
   catch { res.status(503).json({status:'unavailable',message:'The validated local ancestry classifier bundle is unavailable. No ancestry estimate was made.'}); }
 });
-installWorkspaceSocket(server,{wss,session,getDatabase:()=>db,getDescriptor:getCommittedDescriptor,durableReads,allowedOrigin,peers,broadcast,presence,randomUUID:()=>crypto.randomUUID()});
+installWorkspaceSocket(server,{isStopping:shutdown.isStopping,wss,session,getDatabase:()=>db,getDescriptor:getCommittedDescriptor,durableReads,allowedOrigin,peers,broadcast,presence,randomUUID:()=>crypto.randomUUID()});
 const heartbeat=startWorkspacePeerHeartbeat({peers,rates,getDatabase:()=>db,now:()=>Date.now(),schedule:setInterval});
 app.use(apiNotFound);
 const dist = path.resolve("dist");
@@ -187,14 +192,10 @@ server.listen(port, host, () => {
   console.log(`BioLens server listening on http://${host}:${server.address().port}`);
   // Recover only durable, explicitly armed activations. Unknown prior dispatches
   // retain their request identity and never acquire a fresh reservation.
-  for(const w of Object.values(db.workspaces))automaticPolicyService.recover(w).catch(error=>console.error('Automatic policy recovery failed:',error.message));
+  for(const w of Object.values(db.workspaces)){
+    const task=automaticPolicyService.recover(w).catch(error=>console.error('Automatic policy recovery failed:',error.message));
+    startupRecoveries.add(task);task.finally(()=>startupRecoveries.delete(task));
+  }
 });
 for (const sig of ["SIGTERM", "SIGINT"])
-  process.on(sig, async () => {
-    for (const p of peers.values()) p.socket.close();
-    // Drain captured saves/retry failed scopes without serializing unrelated projects.
-    await save({});
-    await stopAllPython();
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 1000).unref();
-  });
+  process.on(sig, shutdown.start);
