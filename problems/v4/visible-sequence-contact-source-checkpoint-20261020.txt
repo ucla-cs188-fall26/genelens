@@ -1,0 +1,42 @@
+Reviewed source candidate ONLY; all changed browser cases UNRUN.
+Original baseline full695 execution42805 continues unchanged, with its four
+known functional failures and separate reported proxy-budget failures retained.
+
+Legacy fixtures assumed canvas center or +/-65px intersects DNA. Source review
+shows even180 coarse helix sample columns miss exact center and detailed base
+columns are at half-base coordinates, not arbitrary pixel positions. This is
+not permission to restore a mathematical-plane picking fallback. The separate
+production coarse-backbone tag fixes a genuine zero-selectable-target LOD gap.
+
+Four source files reviewed completely by ROOT and independent UI reviewer:
+e2e/helpers/visible-sequence-contact.js
+e2e/helix-highlights.spec.js
+e2e/spec2-immersive.spec.js
+e2e/v4-cross-geometry-selection.spec.js
+
+Readonly helper requires actual visible InstancedMesh sequence intersection,
+exact candidate index*2+strand-half instanceId and independently declared base.
+SAME world point/instance is refreshed against fresh canvas bounds/ownership.
+Precontact endpoint projection on initial actual-hit zero-X camera plane must
+retain declared endpoint base. Native pointer gestures remain real. Explicit
+annotation placement still uses its permitted projection contract. Original
+highlight/Ctrl, lens edit/undo, card dismissal, endpoint/handle/cancel/sketch
+assertions remain; exact selection/source assertions are added, not removed.
+
+Two existing cross-geometry cases append native coarse proof, one per layout:
+deliberate real view event/reload; correct active layout and Sequence overview;
+actual Line2 sequence hit, no sequence InstancedMesh hit on complete test rays;
+adjacent blank native click leaves selection/annotations/camera unchanged.
+Immediately recheck SAME points/pose/projection/Line2 UUID/hit/base/bounds before
+capture. Captured extension ends off stroke. Trusted delivered down/up screen
+coordinates are independently unprojected through retained camera matrices and
+initial plane into fixed base-interior windows50.1..50.9 and80.1..80.9. Only then
+assert saved[50,81], correct anchor/strand/source, one event, unchanged DNA/view/
+camera/annotations. No expected coordinate is derived from the saved selection.
+Ray diagnostics report intersections, not global scene visibility; source LOD
+contract hides all other tagged sequence meshes. No global inventory claim.
+
+Full census unchanged695cases/173files; original deadlines/retries/thresholds
+unchanged. Independent final source verdict accepted for verification, NOT
+browser/physical input/performance acceptance. No execution while baseline
+full run active; frozen candidate waits serialized ROOT verification.

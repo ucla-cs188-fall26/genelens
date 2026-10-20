@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {findVisibleSequenceContact,refreshVisibleSequenceContact,inspectSequencePoint,sequenceScreenPoint} from './helpers/visible-sequence-contact.js';
 
 async function fixture(page,geneView=false){
   await page.request.post('/api/auth/guest',{data:{}});
@@ -14,15 +15,20 @@ async function fixture(page,geneView=false){
   return {box,read:async()=> (await page.request.get(`/api/workspaces/${work.id}`)).json()};
 }
 test('ordinary helix clicks and highlight tool preserve scale; Ctrl-click explicitly zooms',async({page})=>{
-  const f=await fixture(page),x=f.box.x+f.box.width/2,y=f.box.y+f.box.height/2;
-  await page.mouse.click(x,y);
+  const f=await fixture(page),original=(await f.read()).state;
+  const selected=await findVisibleSequenceContact(page,original),first=await refreshVisibleSequenceContact(page,original,selected);
+  await page.mouse.click(first.point.x,first.point.y);
   await expect.poll(async()=> (await f.read()).state.selection?.kind).toBeTruthy();
+  await expect.poll(async()=>{const selection=(await f.read()).state.selection;return [selection?.start,selection?.end];}).toEqual([selected.expectedOffset,selected.expectedOffset+1]);
   expect((await f.read()).state.view.span).toBe(500);
+  expect((await f.read()).state.view.center).toBe(original.view.center);expect((await f.read()).state.sequence).toBe(original.sequence);expect((await f.read()).state.annotations).toHaveLength(0);
   await page.getByRole('button',{name:'Highlight interval',exact:true}).first().click();
+  const canvas=page.locator('.scene canvas'),highlightCenter=await sequenceScreenPoint(canvas,await inspectSequencePoint(canvas,[0,0,0])),x=highlightCenter.x,y=highlightCenter.y;
   await page.mouse.move(x-80,y);await page.mouse.down();await page.mouse.move(x+80,y,{steps:10});await page.mouse.up();
   await expect.poll(async()=> (await f.read()).state.annotations.length).toBe(1);
   expect((await f.read()).state.view.span).toBe(500);
-  await page.keyboard.down('Control');await page.mouse.click(x,y);await page.keyboard.up('Control');
+  const beforeCtrl=await refreshVisibleSequenceContact(page,(await f.read()).state,selected);
+  await page.keyboard.down('Control');await page.mouse.click(beforeCtrl.point.x,beforeCtrl.point.y);await page.keyboard.up('Control');
   await expect.poll(async()=> (await f.read()).state.view.span).toBe(36);
 });
 
