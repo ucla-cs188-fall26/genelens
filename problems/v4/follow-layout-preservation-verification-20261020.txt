@@ -1,0 +1,28 @@
+Follow continuity across layout changes, 2026-10-20
+
+AUT25/LAY09 defect: application capture paused Follow before any layout button
+click or keyboard activation, including opening View to reach layout commands.
+Repair: explicit data-follow-presentation markers on segmented layout switch,
+menu summaries and the two layout menu commands. No whole-menu exemption:
+Frame, Reset, editing and scene gestures still take local control.
+
+Actual production build PASS 9.29s, index-DisrR2mC.js / GenomeScene-DQLA7Tbo.js.
+D:/BioLens-Verification-Archive/build/follow-layout-0718fc1145be4b809e2e3da5f7f433b8/build.log
+
+Actual focused production browser case PASS, 8.2 seconds, retries0, terminal0:
+e2e/v4-compound-recovery.spec.js --grep 'explicit follow tracks'
+D:/BioLens-Verification-Archive/captures/follow-layout-514c5f3532ce43cdac2754a5abff8e10
+The real two-user route/socket test now checks pointer and keyboard switches
+through both segmented controls and View menu, preserved Follow status, and
+subsequent peer camera reception. Existing local sequence selection stops
+following, later remote views do not move the camera, and reconnect rebases
+the exact local selection anchor after a peer insertion.
+One worker, production isolated3115, SwiftShader, traceON, fresh D: data/TEMP,
+explicit original Python; environment restored. Not a full census or physical
+performance measurement. Production and E2E source modified during this run
+only before execution; no concurrent edits during build/browser execution.
+
+Scope limitation: general blanket capture still interrupts other presentation
+actions, including read-only table scrolling and some keyboard focus traversal.
+Full semantic intent classification remains an AUT25 follow-up, not closed by
+the layout-specific repair. Scientific and strict latency gates remain open.

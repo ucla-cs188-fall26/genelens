@@ -3,7 +3,7 @@ import { MousePointer2, Move3d, Scissors, Layers, Settings2, History, Maximize2,
 
 export function StudioMenu({ label, children }) {
   return <details className="studio-menu">
-    <summary>{label}</summary>
+    <summary data-follow-presentation>{label}</summary>
     <div className="studio-popover" role="group" aria-label={`${label} menu`}
       onClick={event => { if (event.target.closest("button")) event.currentTarget.parentElement.open = false; }}>
       {children}

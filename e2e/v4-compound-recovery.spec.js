@@ -95,6 +95,27 @@ test('explicit follow tracks peer camera, local selection pauses it, and reconne
     await expect.poll(async()=> (await saved())?.view.center).toBe(120);
     await expect.poll(async()=> (await saved())?.view.span).toBe(48);
     await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','studio');
+    // Local presentation changes must not relinquish the chosen peer camera.
+    const layouts=page.getByRole('group',{name:'Workspace layout',exact:true});
+    await layouts.getByRole('button',{name:'Immersive',exact:true}).click();
+    await expect(page.locator('.app')).toHaveAttribute('data-layout','immersive');
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    await layouts.getByRole('button',{name:'Studio',exact:true}).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.app')).toHaveAttribute('data-layout','studio');
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
+    await page.getByRole('button',{name:'Immersive layout',exact:true}).click();
+    await expect(page.locator('.app')).toHaveAttribute('data-layout','immersive');
+    await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
+    await page.getByRole('button',{name:'Studio layout',exact:true}).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.app')).toHaveAttribute('data-layout','studio');
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    await work.send(other.peer.request,'view',{center:124,span:48,sceneLevel:'sequence',strand:'+'});
+    await expect.poll(async()=> (await saved())?.view.center).toBe(124);
+    await work.send(other.peer.request,'view',{center:120,span:48,sceneLevel:'sequence',strand:'+'});
+    await expect.poll(async()=> (await saved())?.view.center).toBe(120);
     const input=await editor(page);
     await input.focus();await input.evaluate(node=>node.setSelectionRange(10,14));await input.press('Shift');
     await expect(page.locator('.follow-status')).toHaveCount(0);

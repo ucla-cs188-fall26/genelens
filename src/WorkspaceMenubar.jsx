@@ -25,8 +25,8 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
           </StudioMenu>
           <StudioMenu label="View">
             {peers.filter(peer=>peer.user.id!==userId).map(peer=><button key={peer.connectionId||peer.user.id} data-follow-command onClick={()=>onFollow(peer.user.id)}>Follow {peer.user.name}</button>)}
-            <button onClick={()=>onRequestLayout('studio')}>Studio layout</button>
-            <button onClick={()=>onRequestLayout('immersive')}>Immersive layout</button>
+            <button data-follow-presentation onClick={()=>onRequestLayout('studio')}>Studio layout</button>
+            <button data-follow-presentation onClick={()=>onRequestLayout('immersive')}>Immersive layout</button>
             <button onClick={onCommands}>Command palette <kbd>Ctrl K</kbd></button>
             <button onClick={onArrange}>Arrange this layout</button>
             <button onClick={onFrame}><Maximize2 size={14} />Frame opened DNA</button>
