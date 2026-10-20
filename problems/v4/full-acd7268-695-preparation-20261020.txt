@@ -1,0 +1,29 @@
+Full browser functional census — original acd7268 attempt, 2026-10-20
+Runtime acd7268a3af859d0317c49cb2c030da8e69507b4, normal compiled build9.96s
+with app/test closure identical focused23 verified17018ba. This does not include
+isolated later performance candidates; native17018ba latency remains FAIL.
+
+Preparation original17377 TERMINAL0:actual695cases/173files/30wholefile
+partitions,2722source/17assetpins,68ownershipsamples/remainingOwned[]/ports0/
+reportingfailures0/environment restored. No server/browser launched by prep.
+D:/BioLens-Verification-Archive/audits/acd7268-full695-prepare-af2e523b535945c8adf3a300fc6baf22/prepare.log
+Capture full-acd7268-695-v1, plan SHA256
+4a69496ee9c8b41260c52dae6c66c4c0e2d77f8898e8c14381955ffc2dadd7bf.
+Independent preflight terminal0:source/asset/allDiscoveryAndPartitions/
+preparationIntegrityPASS,preparationCleanupRecordedtrue;read53784293bytes.
+D:/BioLens-Verification-Archive/audits/acd7268-full695-preflight-559e85f88ae64dd8b1f5cab42d9d387d/audit.log
+Original settings: ordinal wholefiles,target24,originaldeadlines,retries0,
+traceON,8diagnosticsOFF,SwiftShader1440x1000dpr1,originalACK,freshpartitiondata.
+Final exact-metered-buffer-v1 trace audit chosen before GO; caps unchanged.
+
+Separate original reviewed-plan GO42805 LIVE, no result yet:
+D:/BioLens-Verification-Archive/audits/acd7268-full695-go-6a961b9920bb4bc894ee831d7d18c424/go.log
+Root owns all serial executions with fresh D: TEMP/TMP and finally restoration.
+Poll same handle; no restart/retry solely on observation timeout. All reports,
+attempts, traces and cleanup need terminal audit before any full-suite PASS.
+
+Separate performance candidate3d3d82e committed/pushed isolatedbranch:
+sixfocusedPASS, combined12PASS after deterministic preexisting test barrier
+repair, full2568PASS37427.4809ms/build11.08s. Failure artifacts retained in its
+own checkpoint. Candidate not integrated, no browser or latency proof for it.
+Native performance/science/provider/hardware/physicalinput/human gates OPEN.
