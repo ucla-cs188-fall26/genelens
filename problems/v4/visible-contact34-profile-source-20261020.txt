@@ -225,3 +225,14 @@ This closes ONLY selected69 functional regression evidence for this immutable
 candidate. No full695/nativeperformance/proxy/scientific/provider/physical/
 human acceptance inferred. Original2b and57a failures retained unchanged.
 
+Integrated/pushednormal772017f1e194bc9ad701a1c68f76ee84430fc317. Git diff
+against immutablec571c57 for src/shared/server/e2e/tests/public/index/package/
+lock/Vite/Playwright closure EXIT0. User dirty artifacts/notes preserved.
+Normal verification85419 TERMINAL0:2577PASS0FAIL101350.8053ms, no skips/
+cancels/todos, bounded2workers; productionbuildPASS21.71s, envrestored.
+D:/BioLens-Verification-Archive/node/normal-contact69-integrated-68cb02cd93634e159d68630f5a63c413/test.log
+D:/BioLens-Verification-Archive/node/normal-contact69-integrated-68cb02cd93634e159d68630f5a63c413/build.log
+Matching immutablec571 candidate remains frozen for prospective quiet native
+measurement; normal build's embedded lineage/assets differ and are not silently
+substituted for candidate's pinned17 assets. No full695/native acceptance yet.
+
