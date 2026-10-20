@@ -51,3 +51,26 @@ IDs/settings, exact archived launcher bytes and reviewed plan hash before GO.
 Current original60 remains48PASS12FAIL; none of these source/build receipts
 retroactively changes it. Next complete666 regression and all inherited gates
 remain required after repairs stabilize.
+
+Preparation24655 subsequently terminal0:actual666/163, selected66/16,
+2348committed source17compiled paths; port0, environment restored, no browser
+launched by preparation. Plan SHA256
+8445366c8eb21d44eafec40e55c6ec7a14415211563b5634272952fb7f860750.
+Root independent preflight via existing bounded Audit primitives actual exit0:
+all rawpins/manifests/exact ID-title-file-line membership/counts/settings PASS,
+48347707accounted read bytes. Receipt audits/repairs66-c737342-v1/preflight-v1.json
+SHAB0C776C0AF0E8957630C8F7C406781B5B7FC18DE2F9D87A9CDF6E177DA72E9F5.
+This is preparation-only, not browser acceptance or trace/report final audit.
+
+Full archived launcher text compared to reviewed worktree: line-ending-only
+normalization equivalent; exact executed archived rawSHA
+4EAEDF348AEE4EA72ED331C67969F54BA7E669C7E26228B0C8661DC2CE471742.
+Separate Prepared GO issued with exact reviewed plan SHA. Session7567 live;
+source revalidation passed and LAUNCH observed. No terminal browser result yet.
+Preserve original attempt and observe same handle; do not restart on timeout.
+
+Root read complete generic full-census launcher in bounded chunks; archived
+rawSHA A97EE88B9D3B952FEEC4948C8F6EF6B4F9D2CF0FDCA593D5B60DA824421609FF,
+line-ending-normalized equal to worktree source. For a later full666/163 run,
+use that reviewed archived source for Prepare to keep actual executing rawSHA
+equal to its archived source pin. No full-census preparation/GO issued yet.
