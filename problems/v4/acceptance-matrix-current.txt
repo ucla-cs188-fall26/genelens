@@ -5,6 +5,10 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Normal integrated exactblank6038 TERMINAL0:2562PASS0FAIL43090.3521ms,
+productionbuildPASS9.96s. Application closure identical verified17018ba.
+Ancestry relationship-evidence normalization acd7268: synthetic8PASS and
+existinggraph20PASS; no actual derivation/eligibility/calibration acceptance.
 Exactgesture23 original62158 TERMINAL0:23PASS0FAIL168180.4ms, skips/flaky0.
 Independent final source2717/dist17/identity/attempts/alltraceCRCs/functional/
 launcher/recordedcleanupPASS; failures[]/reportErrors[]. Actual0owned/0ports/
