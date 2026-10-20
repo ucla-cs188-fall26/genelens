@@ -1,0 +1,48 @@
+Quiet native1cdb74f readiness checkpoint, 2026-10-20
+
+Actual metadata-only publisher89244 CLOSED0. Intended candidate is clean verified
+1cdb74f907eb389c100fff9b3717e5253b514500 (same measured application closure as
+merged3a04411), not a fresh source inferred from later documentation commits.
+Actual cleanbuild43880 CLOSED0/10.65s; focused21 original31623/auditPASS.
+Expected full695/173; default original40 native workload remains unchanged.
+
+Metadata at D:/BioLens-Verification-Archive/native-quiet-1cdb74f-authority-inputs-v1
+PlanSHAd24b348c82aa24543eb9ece986c14241773156f5b3c8b3bf79a8f969135a7c21
+InventorySHA0a3e5bf32e78537926b6d1b2139b02f047a229a1cb9299c7b354cf6088277a5c
+RawbuildreceiptSHAd9477ad21c0bd43f96d8135d127bbd0eee23a6cae762e7399513bc30e8eca371
+FulldiscoverySHAa994be6df5e3bf898ebfd519541570908c3a342f731308329dabed1008a659be
+Root fully read published plan/inventory and independently checked17actualassets
+and5launcherhashes, PASS:
+D:/BioLens-Verification-Archive/audits/quiet-1cdb74f-input-audit-0a4ad06873c54fea9ec84714b6d406c5/audit.log
+Publisher log:
+D:/BioLens-Verification-Archive/audits/quiet-1cdb74f-metadata-5d5c4548fd22493fbfe0d8601902163f/publisher.log
+
+First generic prepare CLOSED1 BEFORE capture creation or any browser/native
+launch: historical quiet directory lacked resolvable runtime metadata.
+D:/BioLens-Verification-Archive/audits/quiet-1cdb74f-prepare-e47f8697d88742a29c9c7ebe1c4c6ceb/prepare.log
+Three legacy quiet captures have only native/schema reports, no preflight/start:
+v4-quiet-compact-D7EyCOF3-ea997cb
+v4-quiet-D7EyCOF3-ea997cb
+v4-quiet-m3ya8PpQ-bf31562
+Root decoded their actual native attachments: expected old asset URLs but no
+embedded commit field in report. Folder name alone is NOT commit proof.
+All failed preparation evidence and original latency failures remain retained.
+
+Root subsequently inspected stronger retained historical artifacts:
+v4-window-m3ya8PpQ-bf31562/source.tar Git archive commit metadata is exactly
+bf3156202efc56f61f6c428a29e17eb457eedeaa; that capture's plan.runtime agrees.
+Its snapshot/dist/assets/index-m3ya8PpQ.js embeds the same full40 commit.
+v4-classifier-D7EyCOF3-ea997cb/runtime.tar Git archive commit metadata is exactly
+ea997cb02ebea83383378f896c53cd165a343217; retained snapshot/dist/assets/
+index-D7EyCOF3.js embeds that same full40 commit. Both actual filenames match
+the main assets recorded by the legacy quiet reports. Contemporaneous source
+notes separately bind builds/attempts; this is retrospective, not an original
+preflight receipt or complete historical launch/cleanup certification.
+
+Approved next source-only work: explicit SHA-pinned retrospective attribution
+records, exact report/archive/bundle/source-note evidence and fail-closed
+validation, retaining original measured-source identity comparison/no-reroll.
+Missing/conflicting/unresolved history must still deny; no evidence deletion,
+renaming, fake preflight or threshold/workload change. Root has NOT yet authored
+or approved actual attribution records. No native measurement or quiet hold yet.
+Runner closure changes will require new metadata/pins; v1 retained unchanged.
