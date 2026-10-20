@@ -1,0 +1,32 @@
+Integrated v4 original full browser census preparation, 2026-10-20
+
+Exactbuildsource7f6faa91bca89bb0b59942a3f0b6503a941e3f4d committed/pushed,
+feature/v4-automation-layouts normalcheckout. Merged generationintentb17,
+executionkey7cde, allremaininghistoryconsumers8ed and inertCALcontractc1d4;
+testonly realmanifestbarrier correction committed after retainedcombinedfail.
+Userdirtyscreenshots/checkpoint/untrackedscientific files preserved.
+
+Normalroot original5272TERMINAL0:2546PASS0FAIL30113.5192ms, skip/cancel/todo0;
+productionbuildPASS9.55s; syntheticCALcontract9PASS1.274s. All serialized with
+freshDtemp/callerTEMP-TMPrestored, no competing verification. Actual logs:
+D:/BioLens-Verification-Archive/node/v4-merged-7f6faa9-standard-3d16dc9ffdc247c89cd6245b32629ba3/test.log
+Same directory build.log and native-calibration-pure.log. Buildentryassets:
+index-DQffQ1Vc.js / GenomeScene-9UGHRCqm.js / import-worker-DPtXKm3G.js.
+Root currentHEAD7f and runtime/public/e2e/package/config paths clean verified.
+
+Root read entire existing run-full-census-frozen.ps1 and auditorCLI; actualgitdiff
+against original81de fullrun confirms launcher/audit source unchanged. Root
+predeclares691cases/172files based on unchanged nativecases since prior exact
+discovery; actual full and eachwholefilepartition discovery still required.
+Ordinalsorted wholefiles/target24/originaldeadlines/retries0/traceON/all8OFF/
+SwiftShader1440x1000dpr1/originalACK and fresh partitiondata retained. No new
+launcher behavior, testthreshold, retry or workload relaxation.
+
+Actual originalprepare86783LIVE for capturefull-7f6faa9-691-v1. No browser/server
+launched yet. Poll originalhandle; observationtimeout is not terminal. After
+terminal0 inspect actualownership/ports/envreceipt, hashplan and run independent
+audit-full-census.py --preflight-only with expected691/172 and exactplanSHA.
+Only then separateGO; all finalreports/attempts/traceCRCs/cleanup/performance
+budget evaluation remain pending. Original failed historicalfull683 and quiet44
+64/72ms typing evidence remain intact. No currentfullbrowser/scientific/native/
+physical/minhardware/humanpilot/liveprovider/fullv4 acceptance inferred.

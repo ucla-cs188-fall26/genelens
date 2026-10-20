@@ -5,6 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Normalmerged7f6faa9 actual5272TERMINAL0:2546PASS0FAIL30113.5192ms,
+productionbuildPASS9.55s and syntheticCALcontract9PASS1.274s, serialized.
+Includes generation/browser17verified initialGETguard, all3remainingconsumer
+intent guards, execution-onlykey and inertCALmetadata adapter. Firstcombined
+2545PASS1fixtureFAIL retained; deterministic realmanifestbarrier focused11PASS.
+Fullbrowserpreparation86783LIVE, predeclared691cases/172files; no fullbrowserGO
+or result yet. See full-7f6faa9-691-preparation-20261020.txt. Native typing and
+scientific/external/human gates remain OPEN; no fullv4completion claim.
 Historyb17 original49896TERMINAL0:17PASS0FAIL129177.185ms, retries0/skip0/flaky0.
 Independent source2657/dist17/identity/attempts/alltraceCRCs/functional/cleanup/
 launcherPASS; actualreceipt0owned/0ports/106samples/reportingfailures0/envrestored.
