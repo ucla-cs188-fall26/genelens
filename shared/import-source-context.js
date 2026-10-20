@@ -32,9 +32,16 @@ export function importedRecordIdentity(track,feature){
 }
 /** Scientific consumers receive original source coordinates, never display maps. */
 export function sourceScopedImportedTracks(tracks,scope){
- const blockedDatasets=new Set((tracks||[]).filter(isImportedTrack).filter(track=>recordsOf(track).some(f=>f.details?.variantRecords&&!importedRecordIdentity(track,f).resolved)).map(track=>track.importDataset?.id||track.id));
- return (tracks||[]).map(track=>{
-  if(!isImportedTrack(track))return track;
+ const input=tracks||[],imported=input.map(isImportedTrack);
+ return sourceScopedClassifiedTracks(input,scope,imported);
+}
+// One invocation's positional snapshot only: no cross-call identity cache.
+// Source filtering can remove the sole imported-provenance record, so callers
+// must classify any CHANGED scoped track again before working-map projection.
+function sourceScopedClassifiedTracks(tracks,scope,imported){
+ const blockedDatasets=new Set(tracks.filter((track,index)=>imported[index]).filter(track=>recordsOf(track).some(f=>f.details?.variantRecords&&!importedRecordIdentity(track,f).resolved)).map(track=>track.importDataset?.id||track.id));
+ return tracks.map((track,index)=>{
+  if(!imported[index])return track;
   if(track.vcfDataset&&!track.features?.length){const compatible=track.assembly===scope.genome&&track.vcfDataset.contigs.includes(scope.chrom);return {...track,features:[],status:compatible?'waiting':'unavailable',error:compatible?undefined:'Compact genotype source belongs to another assembly/contig; original source remains stored.',sourceRecordCount:track.vcfDataset.recordCount};}
   const all=recordsOf(track);
   const features=all.flatMap(feature=>{const id=importedRecordIdentity(track,feature);if(blockedDatasets.has(track.importDataset?.id||track.id)||!id.resolved||id.assembly!==scope.genome||id.contig!==scope.chrom)return [];
@@ -45,8 +52,10 @@ export function sourceScopedImportedTracks(tracks,scope){
 }
 /** Presentation projection only; saved imported records are never rebased. */
 export function projectImportedTracks(tracks,state){
- return sourceScopedImportedTracks(tracks,state).map(track=>{
-  if(!isImportedTrack(track)||state.browsingReference||!track.features.length)return track;
+ const input=tracks||[],imported=input.map(isImportedTrack);
+ return sourceScopedClassifiedTracks(input,state,imported).map((track,index)=>{
+  const remainsImported=track===input[index]?imported[index]:isImportedTrack(track);
+  if(!remainsImported||state.browsingReference||!track.features.length)return track;
   const segments=state.sequenceRevision?.segments;
   const reference=state.sequenceRevision?.reference;
   const validMap=reference?.assembly===state.genome&&reference?.contig===state.chrom&&Array.isArray(segments)&&segments.every(s=>s&&Number.isSafeInteger(s.length)&&s.length>0&&(!s.orientation||s.orientation==='+')&&(s.referenceStart===null||Number.isSafeInteger(s.referenceStart)&&s.referenceStart>=0))&&segments.reduce((n,s)=>n+s.length,0)===state.sequence?.length;

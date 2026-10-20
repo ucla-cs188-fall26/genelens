@@ -1,0 +1,53 @@
+SOURCE CANDIDATE / UNRUN / NO PERFORMANCE CLAIM
+
+Base2adfe62; isolated branch feature/v4-import-projection-classification.
+Original quiet17018ba result remains functionalPASS/strictFAIL, not rerolled.
+Prior CPU/phase sampling and small handler spans do not identify this loop as
+the cause of native latency. No workload, threshold or readiness change.
+
+Actual redundant work: projectEvidenceData calls projectImportedTracks, whose
+sourceScopedImportedTracks classified original tracks twice and whose final
+projection classified unchanged ordinary tracks a third time. Ordinary tracks
+with no dataset/source marker visit feature provenance for each classification.
+
+Candidate shares one positional classification snapshot within ONE invocation
+between original blocked-dataset filtering and source scoping. Projected tracks
+reuse it ONLY when the scoped track is the identical original. Every changed
+scoped clone is classified again: filtering can remove the only imported
+provenance while leaving ordinary valid records, and those must NOT acquire
+working-map projection merely because the original track was imported.
+
+No cross-call/reader cache; repeated references retain each input position.
+Between-call provenance mutations remain visible. Public isImportedTrack and
+all source identity, dataset blocking, coordinate-map validation, projection,
+metadata and error/status algorithms remain unchanged. This is a loop reuse
+over persisted/imported JSON, not a promise to preserve repeated side effects
+of arbitrary accessors/proxies while intentionally eliminating repeated reads.
+
+Six authored Node cases are UNRUN. Frozen original scoping/projection oracle
+checks full values, mutation safety, seeded mixed inputs, sparse/repeated input
+positions, changed provenance between calls, invalid maps, compact VCF and the
+critical filtered-import-provenance edge. Instrumented actual module asserts
+classification counts; pure-valued provenance getters count record visits.
+Expected ordinary400+2000 work is7200→2400 provenance visits, NOT measured CPU
+or browser improvement. No tests, benchmarks, build, browser, network or commit
+were executed by the author. Root owns serialized verification and any timing.
+
+ROOT verification addendum: independent source reviewer accepted classification
+semantics and all six tests, including changed-clone reclassification.
+Focused6PASS287.2298ms:
+D:/BioLens-Verification-Archive/node/import-classification-focused-de5e3cf498404bd5bf31882ab37e304c/test.log
+First full2565PASS2FAIL retained (local node_modules literal-path dependency
+reads absent); created junction to existing root physical node_modules only.
+D:/BioLens-Verification-Archive/node/import-classification-standard-7ddec237aab64715ba555632d1a55526/test.log
+Successor2567PASS1FAIL retained: preexisting concurrent structure persistence
+fixture rejected held promise before first codec setup reached persistence.
+D:/BioLens-Verification-Archive/node/import-classification-standard-successor-0fd33791e78146b0b5f4d7a1b2d4f41d/test.log
+ROOT test-only repair attaches rejection assertion immediately and awaits exact
+first persistence entry before second save/failure. Independent reviewer accepted
+unchanged second-success/only-own-rollback oracle. Combined12PASS195.607ms:
+D:/BioLens-Verification-Archive/node/import-classification-structure-focused-3206c7c8fce84b8291a91fe718a6d1d2/test.log
+Final full2568PASS0FAIL37427.4809ms, no skips/cancels/todos; build11.08s/exit0.
+D:/BioLens-Verification-Archive/node/import-classification-standard-barrier-d12b1286cd5c4ec3a7cca03cd01e8355/test.log
+Same directory build.log. Each invocation serial/fresh D: TEMP/TMP/finally
+restored. No browser/latency acceptance for this candidate; not yet integrated.

@@ -40,8 +40,9 @@ test('source/artifact/alignment tampering and budgets reject without replacing s
  const changed=structuredClone(work);changed.structureEvidence[0].coordinateMap.chains[0].sequence='XX';await assert.rejects(()=>recordStructureCorrespondence(changed,request,async()=>{}),/coordinate/);
 });
 test('failed concurrent observation persistence removes only its own entry',async()=>{
- const {work,request}=await fixture();let fail;const held=new Promise((_resolve,reject)=>fail=reject),first=recordStructureCorrespondence(work,request,()=>held);
- const other=structuredClone(request);other.query.input.codonSourceContext.transcript.id='second-declared-model';const successful=await recordStructureCorrespondence(work,other,async()=>{});fail(Error('first disk failure'));await assert.rejects(first,/first disk/);
+ const {work,request}=await fixture();let fail,entered;const persistenceEntered=new Promise(resolve=>entered=resolve),held=new Promise((_resolve,reject)=>fail=reject),first=recordStructureCorrespondence(work,request,()=>{entered();return held;});
+ const rejected=assert.rejects(first,/first disk/);await persistenceEntered;
+ const other=structuredClone(request);other.query.input.codonSourceContext.transcript.id='second-declared-model';const successful=await recordStructureCorrespondence(work,other,async()=>{});fail(Error('first disk failure'));await rejected;
  assert.deepEqual(work.structureCorrespondences.map(item=>item.id),[successful.id]);
 });
 test('simultaneous codec preparations append both distinct observations without stale-array overwrite',async()=>{
