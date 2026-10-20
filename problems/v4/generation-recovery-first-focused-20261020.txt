@@ -1,0 +1,18 @@
+Generation recovery successor first root verification — 2026-10-20
+
+Checkout problems/v4/generation-recovery-archive, based0a926d5, uncommitted source.
+No browser/build/full-standard acceptance yet. Agents did not execute tests.
+
+Actual root server focused TERMINAL0:10PASS0FAIL,445.3569ms:
+D:/BioLens-Verification-Archive/node/generation-recovery-server-first-b98ea544918047d2a67c97e05e554b88/test.log
+Installed recovery routes + actual atomic persistence/reopen; queue/rollback,
+concurrent jobs/ledger change, actor/privacy, inert archive supplement, bounded
+quarantine, and lightweight status summary assertions. Not realprovider science.
+
+Actual root combined client first TERMINAL1:25PASS1FAIL/26,247.9427ms:
+D:/BioLens-Verification-Archive/node/generation-recovery-client-first-8e117e97dd4b4d0aa3f1237d53cbf758/test.log
+Existing generation15 and new archive client10PASS; mounted partialmetrics1FAIL
+before assertions: ERR_INVALID_URL_SCHEME, Node ESM loading. Harness diagnosis
+pending, not a production pass/failure determination for guardedmetrics yet.
+Original failure retained. Each invocation fresh D:TEMP/TMP, restored in finally.
+No runtime overlapped original benchmark; it was terminal/cleaned/audited first.

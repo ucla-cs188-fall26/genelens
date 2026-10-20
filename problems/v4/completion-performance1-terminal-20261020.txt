@@ -1,0 +1,27 @@
+Original completion performance benchmark terminal — 2026-10-20
+
+Runtime0a926d54d59a357e9ce5bd7c3c96d47c9d4640a6
+Capture D:/BioLens-Verification-Archive/captures/completion-performance1-0a926d5-v1
+Plan47b64591e677412d12a12d4d018100a1111efea701002fbc2c665c7b2ce3e3d5
+Original GO98029 TERMINAL0;1PASS0FAIL,68644.824ms,retries0. Recorded cleanup
+and callerTEMP/TMPrestored. TraceON,8diagnosticsOFF, originalACK/workload retained.
+
+Independent root audit TERMINAL0:source2603/dist17/identity/attempts/alltraceCRCs
+PASS, functionalPassed=true, cleanupRecorded=true, launcherPassed=true.
+1270ZIPentries,274283015expandedB,665044335accountedreadB, originalcaps unchanged.
+D:/BioLens-Verification-Archive/audits/completion-performance1-0a926d5-final-e11cff9154e74714a400c2a9941fafc3/audit.log
+Same directory budget.log: actual standalone original gate TERMINAL0:
+[legacy-full-snapshot; forward] PASS DOM/RAF proxy budgets only.
+
+All100operations recorded, protocolFailures/errors/unexpected/budgetFailures0,
+instrumentedfalse. Studio/Immersive edit DOM-ready p95=35/30.600000001490116ms.
+RAF within33ms fractions all1. Studio edit316/316,selection159/159,layout160/160,
+pan155/155. Immersive edit319/319,selection160/160,layout160/160,pan154/154.
+Chrome156.0.8078.4headless, SwiftShaderVulkan,1440x1000dpr1,20cores16GB.
+Mocked legacy full workspace ACK transport, not real-server/disk performance.
+Five selected JASPARprofiles499900windows on100kb, not full1019collection.
+
+This scoped proxy PASS supersedes current candidate proxy measurement only;
+does not erase original full81 Studio selection143/151 failure, establish causal
+benefit of any single change, or close strict native EventTiming/physicalframes/
+minimumhardware/IME/touch/AT gates. Native typing remains historical FAIL.
