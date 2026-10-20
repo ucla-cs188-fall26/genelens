@@ -13,6 +13,21 @@ spec.loader.exec_module(audit)
 
 
 class AuditHelpers(unittest.TestCase):
+    def test_repairs_successor_scope_and_historical_isolation(self):
+        cases, files, counts = audit.PROFILES['repairs66-v1']
+        self.assertEqual((cases, files, len(counts), sum(counts.values())), (666, 163, 16, 66))
+        expected = {**audit.PROFILES['repairs60-v1'][2], 'chromosome-popup.spec.js': 15,
+                    'v4-saved-annotation-card-presentation.spec.js': 2}
+        self.assertEqual(counts, expected)
+        self.assertEqual(audit.PROFILES['repairs60-v1'][2]['chromosome-popup.spec.js'], 11)
+        self.assertNotIn('v4-saved-annotation-card-presentation.spec.js', audit.PROFILES['repairs60-v1'][2])
+        self.assertEqual(audit.BYTE_CAP, 2*1024**3)
+        launcher = Path(__file__).with_name('run-focused-regressions-frozen.ps1').read_text(encoding='utf-8-sig')
+        self.assertRegex(launcher, r"'repairs66-v1'\s*\{\s*\$successor=Get-FocusedSelectionProfile 'repairs60-v1'")
+        for filename, count in [('chromosome-popup.spec.js', 15), ('v4-saved-annotation-card-presentation.spec.js', 2)]:
+            self.assertIn(f"$successor.caseCounts['{filename}']={count}", launcher)
+        self.assertIn('fullCases=666;fullFiles=163;selectedCases=66;', launcher)
+
     def test_repairs_profile_exact_whole_file_scope_and_historical_caps(self):
         cases, files, counts = audit.PROFILES['repairs60-v1']
         self.assertEqual((cases, files, len(counts), sum(counts.values())), (660, 162, 15, 60))

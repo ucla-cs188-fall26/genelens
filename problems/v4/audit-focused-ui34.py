@@ -62,6 +62,11 @@ PROFILES = {
     'ownership26-v1': (586, 145, OWNERSHIP_COUNTS),
     'interaction30-v1': (590, 146, {**OWNERSHIP_COUNTS, 'v4-cross-level-highlight.spec.js': 4}),
 }
+PROFILES['repairs66-v1'] = (666, 163, {
+    **PROFILES['repairs60-v1'][2],
+    'chromosome-popup.spec.js': 15,
+    'v4-saved-annotation-card-presentation.spec.js': 2,
+})
 
 
 def require(condition, message):

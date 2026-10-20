@@ -23,6 +23,19 @@ $ui=Get-FocusedSelectionProfile 'ui34-v1'
 $ownership=Get-FocusedSelectionProfile 'ownership26-v1'
 $interaction=Get-FocusedSelectionProfile 'interaction30-v1'
 $repairs=Get-FocusedSelectionProfile 'repairs60-v1'
+$successor=Get-FocusedSelectionProfile 'repairs66-v1'
+Check ($successor.fullCases -eq 666 -and $successor.fullFiles -eq 163 -and $successor.selectedCases -eq 66 -and $successor.caseCounts.Count -eq 16) 'Successor repairs profile census changed.'
+Check ((($successor.caseCounts.Values|Measure-Object -Sum).Sum) -eq 66) 'Successor file sum changed.'
+Check ($successor.caseCounts['chromosome-popup.spec.js'] -eq 15 -and $successor.caseCounts['v4-saved-annotation-card-presentation.spec.js'] -eq 2) 'Successor new native coverage missing.'
+Check ($repairs.caseCounts['chromosome-popup.spec.js'] -eq 11 -and !$repairs.caseCounts.Contains('v4-saved-annotation-card-presentation.spec.js')) 'Successor mutated historical repairs profile.'
+Assert-FocusedPreparedProfile (New-Plan $successor) $successor;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $repairs) $successor} 'Old repairs plan accepted as successor.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $successor) $repairs} 'Successor plan accepted as historical repairs.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $successor $true) $successor} 'Legacy successor plan accepted.'
+foreach($expectedHash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'repairs66-v1' $expectedHash ('a'*64)} 'Missing, malformed or wrong successor hash accepted.'}
+Assert-FocusedPlanHash 'repairs66-v1' ('a'*64) ('A'*64);$checks++
+$reduced=New-Plan $successor;$reduced.expectedDiscovery.caseCounts.'v4-saved-annotation-card-presentation.spec.js'=1
+Reject {Assert-FocusedPreparedProfile $reduced $successor} 'Reduced successor card scope accepted.'
 Check ($repairs.fullCases -eq 660 -and $repairs.fullFiles -eq 162 -and $repairs.selectedCases -eq 60 -and $repairs.caseCounts.Count -eq 15) 'Repairs profile census changed.'
 Check ((($repairs.caseCounts.Values|Measure-Object -Sum).Sum) -eq 60) 'Repairs profile file sum changed.'
 Assert-FocusedPreparedProfile (New-Plan $repairs) $repairs;$checks++

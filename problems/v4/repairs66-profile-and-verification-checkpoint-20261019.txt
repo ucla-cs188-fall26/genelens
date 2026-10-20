@@ -1,0 +1,28 @@
+Successor immutable selection profile; browser acceptance NOT established
+
+Actual discovery session62702 terminal0:666cases163files/errors0, source
+75b0562e4eeb73c2b0d7e50aadc61f87cb4991a5. Root independently traversed actual
+manifest and selected66cases16wholefiles: all prior repairs60 files, popup15
+instead of11, plus saved-annotation-card-presentation2. No individual grep or
+failed-case exclusion. Actual manifest retained at
+D:/BioLens-Verification-Archive/node/post-repairs60-discovery-75b0562/full-discovery.json.
+
+New repairs66-v1 profile in existing generic focused launcher/auditor only.
+Old profiles/censuses/defaults/byte caps/settings/deadlines/retries unchanged.
+Exact reviewed plan SHA required twice before Prepared GO, as for repairs60.
+Separate copied dictionary prevents historical selection mutation. Existing
+source closure/dist/manifests/identity/trace CRC/cleanup checks unchanged.
+No new auditor or enlarged2GiB budget. Supplement exact-owned process cleanup
+observation remains separate; port0 alone is not universal process proof.
+
+Root read complete original launcher/auditor and all successor deltas. Serialized
+pure validation:85 PowerShell checks PASS/exit0,11 Python helper methods PASS/
+exit0 (.002s), evidence verification/post-repairs60-repairs66-profile1.
+These tests perform no capture/browser or dataset operation. Actual66 native
+still needs clean pinned build, fresh exclusive preparation, independent plan/
+raw pin preflight and separate exact-hash archived-launcher GO. Current selected
+66 scope is not full666 regression acceptance or any physical/human/science gate.
+
+Application/JS tests remain unchanged from integrated75b0562 suite2127PASS.
+Only verification tooling/docs changed after that verified application source.
+Root must verify build embeds actual committed lineage; do not borrow old assets.

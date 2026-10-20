@@ -67,3 +67,19 @@ real hook and savedAnnotationCard imports/dependencies rather than remove new
 production ownership or any old assertion. Corrected existing six cases pass
 199.9548ms/exit0 in post-repairs60-projection-focus1; original full failure kept
 at node/post-repairs60-full1-30225aa. Integrated rerun still required.
+
+Integrated rerun on75b0562e4eeb73c2b0d7e50aadc61f87cb4991a5 actual session45741
+terminal0:451files,2127PASS0FAIL0skip/cancel/todo,39669.7742ms (2119top-level
+plus nested2127). Fresh D TEMP/TMP restored. Report
+D:/BioLens-Verification-Archive/node/post-repairs60-full2/stdout.tap.txt
+SHA6D41EBF62B1219F9BD2569F682D9A88D6A6502FE3E9F5CBA77F00856D0BAA14E.
+Preserved first full report SHA
+B7E04F57CBF852845C509FC30C0F7CC286BA80620BEBB852CB54753F810B9F60.
+Fresh actual browser discovery session62702 is live; build/native successor
+acceptance remains unestablished by this Node result.
+
+Discovery62702 subsequently terminal0:actual666cases163files/errors0. Root
+independent whole-file selection66/16 includes expanded help and new canonical
+saved-card native cases; new repairs66-v1 profile pure85PS/11Python checks PASS.
+See repairs66-profile-and-verification-checkpoint-20261019.txt. No browser GO
+or successor native result inferred from discovery/profile checks.

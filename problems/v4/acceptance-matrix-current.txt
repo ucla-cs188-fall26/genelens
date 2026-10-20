@@ -5,6 +5,20 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current frozen successor browser result: repairs60-cc2883e-v1 terminal48PASS/
+12FAIL of60, original retries0. Official audit integrity/identity/attempts/CRCs
+PASS, functional false; supplemental OS identity check0known-owned/0listeners,
+reused-or-mismatched PID30008 not killed. No later successor native pass yet.
+Exact receipts: repairs60-cc2883e-terminal-and-successors-20261019.txt.
+Successor UI/canonical annotation/action ownership/help/inspector/legend and
+fixture repairs committed. Root focused34PASS; new pure intake accounting8+
+pinned-reader7 synthetic methods PASS (not actual metadata entry/ancestry proof).
+Full integrated first451-file run2121PASS6FAIL: projection harness omitted real
+new hook/helper dependencies. Corrected without removing assertions, existing
+six focused cases PASS; full rerun session45741 terminal2127PASS0FAIL/
+0skip/cancel/todo on75b0562. Fresh actual discovery session62702 live. All old failed
+browser/Node outcomes remain preserved, not retroactively greened by successors.
+
 Latest successor verification: full Node on2021b14 is terminal2105PASS0FAIL/
 0skip/cancel/todo; original first full2104PASS1FAIL remains preserved. Current
 cc2883e production/application/test sources are byte-identical to2021b14;

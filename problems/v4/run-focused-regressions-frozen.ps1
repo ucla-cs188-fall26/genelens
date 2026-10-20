@@ -4,7 +4,7 @@ param(
  [Parameter(Mandatory=$true)][string]$SceneAsset,
  [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
  [Parameter(Mandatory=$true)][string]$CaptureName,
- [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1')][string]$SelectionProfile='original16-v1',
+ [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1')][string]$SelectionProfile='original16-v1',
  [string]$ExpectedPlanSha256,
  [switch]$PrepareOnly,
  [switch]$Prepared
@@ -14,7 +14,7 @@ $ErrorActionPreference='Stop'
 # under redirected pipes, which can throw after a successful browser process.
 $ProgressPreference='SilentlyContinue'
 if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
-if($Prepared -and $SelectionProfile -ceq 'repairs60-v1' -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs60-v1 requires the reviewed exact plan SHA256.'}
+if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs profiles require the reviewed exact plan SHA256.'}
 if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
 if($CaptureName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$' -or $CaptureName.Contains('..')){throw 'CaptureName must be a new single directory name.'}
 foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if($asset -notmatch '^[a-zA-Z0-9_-]+\.js$'){throw 'Exact compiled asset basenames are required.'}}
@@ -30,6 +30,12 @@ function Get-FocusedSelectionProfile([string]$name){
  'v4-annotation-rename-conflict.spec.js'=2
  }
  switch -CaseSensitive ($name){
+  'repairs66-v1' {
+   $successor=Get-FocusedSelectionProfile 'repairs60-v1'
+   $successor.caseCounts['chromosome-popup.spec.js']=15
+   $successor.caseCounts['v4-saved-annotation-card-presentation.spec.js']=2
+   return @{name=$name;fullCases=666;fullFiles=163;selectedCases=66;caseCounts=$successor.caseCounts}
+  }
   'repairs60-v1' {
    $repairCounts=[ordered]@{
     'chromosome-popup.spec.js'=11
@@ -88,7 +94,7 @@ function Get-FocusedSelectionProfile([string]$name){
  }
 }
 function Assert-FocusedPlanHash([string]$profileName,[string]$expected,[string]$actual){
- if($profileName -ceq 'repairs60-v1' -or $expected){
+ if($profileName -cin @('repairs60-v1','repairs66-v1') -or $expected){
   if($expected -notmatch '^[a-fA-F0-9]{64}$' -or $actual -notmatch '^[a-fA-F0-9]{64}$' -or $expected.ToLowerInvariant() -cne $actual.ToLowerInvariant()){throw 'Prepared reviewed plan SHA256 mismatch or missing pin.'}
  }
 }
