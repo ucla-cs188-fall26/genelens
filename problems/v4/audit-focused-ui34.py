@@ -109,6 +109,10 @@ PROFILES['visible-contact64-v1'] = (695, 173, {
     **PROFILES['visible-contact34-v1'][2],
     'v4-gesture-matrix.spec.js': 30,
 })
+PROFILES['visible-contact66-v1'] = (695, 173, {
+    **PROFILES['visible-contact64-v1'][2],
+    'v4-optimization-invocation-race.spec.js': 2,
+})
 
 
 def require(condition, message):

@@ -34,6 +34,26 @@ root's serialized execution. Candidate gesture fixture is combined2b24e24.
 No tests, discovery, build, browser or audit executed by author. Original full
 42805 retained partition15 failures remain evidence; no retry or acceptance claim.
 
+Prospective visible-contact66-v1 source extension (UNRUN): inherits ALL of
+visible-contact64-v1 and adds whole v4-optimization-invocation-race.spec.js (2),
+giving 66 cases/15 files/full695/173. This is NOT historical repairs66-v1,
+whose full666/163 identity remains unchanged. Existing64/34/23 mappings remain
+unchanged. All three exact launcher allowlists and reviewed-plan-SHA guards
+include the new name; deadlines/settings/caps/whole-file/ownership unchanged.
+Authored strict PS inheritance/nonmutation/pin/scope/profile tests and Python
+positive preflight plus negative source/title/settings/identity/scope/pin tests
+are UNRUN. Invocation fixture source candidate is combined50ce6b0. No execution,
+authority creation, retries or acceptance claims by author.
+
+Root successor verification: independent source review accepted four-file66
+tooling diff. Parallel pure suites PASS362PS checks and23Python tests0.066s,
+each distinct fresh D: TEMP/TMP restored; no browser/capture/discovery launched:
+D:/BioLens-Verification-Archive/audits/profile66-ps-8059923b95b14cc19904ce91e31111c9/test.log
+D:/BioLens-Verification-Archive/audits/profile66-python-53e33f9be5984ce2bd0fe1c8ca6a0bfd/test.log
+Candidate50ce6b0 adds only reviewed explicit original-history inspection to
+invocation-race2; previous2cb299d cleanbuildPASS19.05s, not matching50ceassets.
+Exact candidate build, actual discovery/preflight/GO/final audit remain required.
+
 Root verification after explicit user authorization to parallelize tests:
 independent pure suites ran concurrently with original full695, each using
 distinct fresh D: TEMP/TMP and finally restoring environment. PS329 checks PASS;

@@ -60,12 +60,15 @@ class AuditHelpers(unittest.TestCase):
         self.assertEqual(audit.PROFILES['visible-contact64-v1'], (695, 173, {
             **audit.PROFILES['visible-contact34-v1'][2], 'v4-gesture-matrix.spec.js': 30}))
         self.assertEqual((sum(audit.PROFILES['visible-contact64-v1'][2].values()), len(audit.PROFILES['visible-contact64-v1'][2])), (64, 14))
+        self.assertEqual(audit.PROFILES['visible-contact66-v1'], (695, 173, {
+            **audit.PROFILES['visible-contact64-v1'][2], 'v4-optimization-invocation-race.spec.js': 2}))
+        self.assertEqual((sum(audit.PROFILES['visible-contact66-v1'][2].values()), len(audit.PROFILES['visible-contact66-v1'][2])), (66, 15))
         self.assertEqual(audit.PROFILES['completion-performance1-v1'], (689, 171, {'v4-browser-benchmark.spec.js': 1}))
         self.assertEqual(audit.PROFILES['ui34-v1'], (550, 133, audit.CASE_COUNTS))
         self.assertEqual((audit.BYTE_CAP, audit.JSON_CAP, audit.ENTRY_CAP), (2 * 1024**3, 64 * 1024**2, 100000))
 
     def test_preflight_validates_all_prepared_pins_and_discovery_without_reading_runtime_results(self):
-        for profile in ['completion15-v1', 'completion-performance1-v1', 'generation-recovery17-v1', 'computation-intent21-v1', 'exact-gesture23-v1', 'visible-contact34-v1','visible-contact64-v1']:
+        for profile in ['completion15-v1', 'completion-performance1-v1', 'generation-recovery17-v1', 'computation-intent21-v1', 'exact-gesture23-v1', 'visible-contact34-v1','visible-contact64-v1','visible-contact66-v1']:
             documents, loads, digests = self.completion_fixture(profile), [], []
             def load(reader, name):
                 loads.append(name)
@@ -178,6 +181,26 @@ class AuditHelpers(unittest.TestCase):
             with self.subTest(mutation=mutation),patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(documents[name])),patch.object(audit.Audit,'digest',return_value='a'*64),self.assertRaises(ValueError):
                 audit.audit_capture('unused','0'*40,'a'*64,profile,preflight_only=True)
 
+    def test_visible_invocation_rejects_bad_plan_source_scope_and_identity(self):
+        profile='visible-contact66-v1'
+        for pin in ('','a'*63,'not-a-pin'):
+            with self.subTest(pin=pin),self.assertRaisesRegex(ValueError,'Invalid plan hash'):
+                audit.audit_capture('unused','0'*40,pin,profile,preflight_only=True)
+        with patch.object(audit.Audit,'digest',return_value='b'*64),self.assertRaisesRegex(ValueError,'Plan hash mismatch'):
+            audit.audit_capture('unused','0'*40,'a'*64,profile,preflight_only=True)
+        for mutation in ('runtime','profile','historical_profile','count','whole_file','selected_title','source_pin','settings'):
+            documents=self.completion_fixture(profile);plan=documents['plan.json']
+            if mutation=='runtime':plan['runtimeCommit']='1'*40
+            elif mutation=='profile':plan['selectionProfile']='visible-contact64-v1'
+            elif mutation=='historical_profile':plan['selectionProfile']='repairs66-v1'
+            elif mutation=='count':plan['expectedDiscovery']['caseCounts']['v4-optimization-invocation-race.spec.js']=1
+            elif mutation=='whole_file':plan['caseFiles'].remove('e2e/v4-optimization-invocation-race.spec.js')
+            elif mutation=='selected_title':documents['selected-discovery.json']['specs'][-1]['title']='Changed native case'
+            elif mutation=='source_pin':plan['sources']['src/example.js']['sha256']='b'*64
+            else:plan['settings']['trace']='off'
+            with self.subTest(mutation=mutation),patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(documents[name])),patch.object(audit.Audit,'digest',return_value='a'*64),self.assertRaises(ValueError):
+                audit.audit_capture('unused','0'*40,'a'*64,profile,preflight_only=True)
+
     def test_legacy_default_still_requires_runtime_report(self):
         documents = self.completion_fixture('completion-performance1-v1')
         def load(name):
@@ -244,9 +267,9 @@ class AuditHelpers(unittest.TestCase):
         block = re.search(r"'editor4-v1'\s*\{\s*return @\{name=\$name;fullCases=670;fullFiles=164;selectedCases=4;caseCounts=\[ordered\]@\{(.*?)\}\}\s*\}", launcher, re.S)
         self.assertIsNotNone(block)
         self.assertEqual(re.findall(r"'([^']+\.spec\.js)'\s*=\s*(\d+)", block.group(1)), [('v4-broad-lod-working-editor.spec.js', '4')])
-        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1')]", launcher)
-        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
-        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1') -or $expected)", launcher)
+        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1')]", launcher)
+        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
+        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1') -or $expected)", launcher)
         self.assertEqual(audit.PROFILES['repairs66-v1'][:2], (666, 163))
         self.assertEqual(sum(audit.PROFILES['repairs66-v1'][2].values()), 66)
         with self.assertRaises(ValueError):

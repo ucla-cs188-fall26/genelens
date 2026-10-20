@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -282,4 +282,21 @@ Assert-FocusedPlanHash 'visible-contact64-v1' ('a'*64) ('A'*64);$checks++
 Reject {Assert-FocusedPlanHash 'visible-contact64-v1' ('a'*64) ('a'*63)} 'Malformed actual matrix pin accepted.'
 $changed=New-Plan $matrix;$changed.expectedDiscovery.caseCounts.'v4-gesture-matrix.spec.js'=29;Reject {Assert-FocusedPreparedProfile $changed $matrix} 'Reduced matrix whole-file scope accepted.'
 $changed=New-Plan $matrix;$changed.fullFiles=172;Reject {Assert-FocusedPreparedProfile $changed $matrix} 'Wrong full matrix file census accepted.'
+$invocation=Get-FocusedSelectionProfile 'visible-contact66-v1'
+Check ($invocation.fullCases -eq 695 -and $invocation.fullFiles -eq 173 -and $invocation.selectedCases -eq 66 -and $invocation.caseCounts.Count -eq 15) 'Visible invocation census changed.'
+Check ($invocation.caseCounts['v4-optimization-invocation-race.spec.js'] -eq 2 -and (($invocation.caseCounts.Values|Measure-Object -Sum).Sum) -eq 66) 'Visible invocation whole-file count changed.'
+foreach($file in $matrix.caseCounts.Keys){Check ($invocation.caseCounts[$file] -eq $matrix.caseCounts[$file]) "Visible invocation lost inherited scope: $file"}
+Check ((Get-FocusedSelectionProfile 'visible-contact64-v1').caseCounts.Count -eq 14 -and (Get-FocusedSelectionProfile 'visible-contact64-v1').selectedCases -eq 64) 'Visible invocation mutated contact64.'
+Check ((Get-FocusedSelectionProfile 'repairs66-v1').fullCases -eq 666 -and (Get-FocusedSelectionProfile 'repairs66-v1').fullFiles -eq 163) 'Visible invocation mutated historical repairs66.'
+Assert-FocusedPreparedProfile (New-Plan $invocation) $invocation;$checks++
+Reject {Get-FocusedSelectionProfile 'VISIBLE-CONTACT66-V1'} 'Nonexact invocation profile accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $invocation $true) $invocation} 'Unprofiled invocation plan accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $matrix) $invocation} 'Contact64 accepted as invocation66.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $invocation) $matrix} 'Invocation66 accepted as contact64.'
+Reject {Assert-FocusedPreparedProfile (New-Plan (Get-FocusedSelectionProfile 'repairs66-v1')) $invocation} 'Historical repairs66 accepted as invocation66.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'visible-contact66-v1' $hash ('a'*64)} 'Missing, malformed or wrong invocation pin accepted.'}
+Assert-FocusedPlanHash 'visible-contact66-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'visible-contact66-v1' ('a'*64) ('a'*63)} 'Malformed actual invocation pin accepted.'
+$changed=New-Plan $invocation;$changed.expectedDiscovery.caseCounts.'v4-optimization-invocation-race.spec.js'=1;Reject {Assert-FocusedPreparedProfile $changed $invocation} 'Reduced invocation whole-file scope accepted.'
+$changed=New-Plan $invocation;$changed.fullFiles=172;Reject {Assert-FocusedPreparedProfile $changed $invocation} 'Wrong full invocation file census accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
