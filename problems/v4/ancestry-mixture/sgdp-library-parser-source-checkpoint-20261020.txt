@@ -1,0 +1,20 @@
+SGDP library metadata parser: source implementation only, 2026-10-20
+
+parse-sgdp-library-index.mjs is inert: bytes in, bounded metadata bridge out.
+Exact11 library scope derives from the existing62candidate inventory. Fixed
+repository/commit/path and exact21-column header;1MiB input/output,5000rows,
+16KiB lines and64preamblelines. Reject malformed UTF8/schema/byte hashes.
+Preserve SAMPLE_NAME BioSample versus SAMPLE_ID archival sample namespaces;
+group repeated paired-file/run rows without counting them as donors. Missing
+and incompatible accession evidence remain explicit unresolved/conflict results.
+No network, FASTQ traversal, genotype reads, aliases or admission authority.
+Caller labels/digests are content binding only; sourceOriginVerified=false.
+
+Root read both source files and independently inspected the official immutable
+remote header at commit c61334fead2ed63e77aaa0a9855c04a21ea4ee3f. This was web
+rendering, not local raw-byte acquisition. Six generated tests authored in
+parse-sgdp-library-index.test.mjs are UNRUN while census2864 owns runtime.
+No actual library interpretation, new donor, rights, fit or calibrated ancestry
+percentage is established. Next: run generated tests after census cleanup;
+then separately capture the bounded original index bytes/transport receipt and
+apply the parser to all11libraries, preserving ambiguity and the original body.
