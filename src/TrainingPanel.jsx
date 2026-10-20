@@ -22,6 +22,7 @@ import {validatePretrained,pretrainedHistory} from '../shared/pretrained-input.j
 import {applicationLineage} from '../shared/application-lineage.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import GenerationRecoveryQuarantines from './GenerationRecoveryQuarantines.jsx';
+import {refreshGenerationHistory} from '../shared/generation-history-monitor.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
 import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration,archiveGenerationSubmission,quarantineGenerationRecovery,inspectGenerationRun} from '../shared/generation-submission.js';
@@ -59,16 +60,18 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const [generationRecovery,setGenerationRecovery]=useState(null),[generationMessage,setGenerationMessage]=useState(''),[generationInventory,setGenerationInventory]=useState([]);
   const [unreadableGeneration,setUnreadableGeneration]=useState(null);
   const [generationLedgerInspection,setGenerationLedgerInspection]=useState(null);
+  const [generationMonitorMessage,setGenerationMonitorMessage]=useState(null);
   const generationContext=useRef(null),generationFlight=useRef(null),generationIntent=useRef(0);
   const generationInput={modelId,function:functionText,maxTokens:100,temperature};
   const generationKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']);
+  function refreshGenerationJobs(scope=generationKey){return refreshGenerationHistory({workspaceId:work.id,scope,readContext:()=>generationContext.current,service:workspaceJobs,onStatus:message=>setGenerationMonitorMessage(message?{key:scope,message}:null)});}
   useLayoutEffect(()=>{generationIntent.current++;const context={key:generationKey,input:canonicalInput(generationInput),allowed:!mutationBlocked};generationContext.current=context;return()=>{if(generationContext.current===context)generationContext.current=null;};},[generationKey,mutationBlocked,modelId,functionText,temperature,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.sequenceRevision?.id]);
   useEffect(()=>{
     if(readOnly||!userId)return;
     let active=true;const initialInput=canonicalInput(generationInput),intent=generationIntent.current;
     try{
       const records=readGenerationSubmissions({userId,workspaceId:work.id}),record=records.at(-1)||null;setUnreadableGeneration(null);setGenerationInventory(records);setGenerationRecovery(record);
-      if(record&&record.status!=='prepared')executeGenerationSubmission(record,{request:api}).then(outcome=>{if(active&&outcome&&intent===generationIntent.current){setGenerationRecovery(outcome.record);if(generationContext.current?.key===generationKey&&generationContext.current.allowed&&generationContext.current.input===initialInput&&!generationFlight.current)setResult(outcome.result);setGenerationMessage('Original generation reconciled from its durable identity; no new computation submitted.');}}).catch(error=>{if(active&&intent===generationIntent.current)setGenerationMessage(error.message);});
+      if(record&&record.status!=='prepared')executeGenerationSubmission(record,{request:api}).then(outcome=>{if(active&&outcome&&intent===generationIntent.current){setGenerationRecovery(outcome.record);if(generationContext.current?.key===generationKey&&generationContext.current.allowed&&generationContext.current.input===initialInput&&!generationFlight.current)setResult(outcome.result);setGenerationMessage('Original generation reconciled from its durable identity; no new computation submitted.');}}).catch(error=>{if(active&&intent===generationIntent.current)setGenerationMessage(error.message);}).finally(()=>{if(active)return refreshGenerationJobs(generationKey);});
     }catch(error){setUnreadableGeneration({key:generationKey});setGenerationInventory([]);setGenerationRecovery(null);setGenerationMessage(`Generation recovery unavailable: ${error.message}`);}
     return()=>{active=false;};
   },[generationKey]);
@@ -163,6 +166,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
     if(generationFlight.current)return;
     const capturedKey=generationKey,capturedInput=canonicalInput(generationInput),flight={},intent=++generationIntent.current;generationFlight.current=flight;
     const owns=()=>intent===generationIntent.current&&generationContext.current?.key===capturedKey&&generationContext.current.allowed&&generationContext.current.input===capturedInput;
+    let refreshNeeded=false;
     setBusy(true);setGenerationMessage('');
     try {
       let record=readGenerationSubmission({userId,workspaceId:work.id},undefined,capturedInput);
@@ -172,12 +176,14 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         await saveGenerationSubmission(record);
       }
       if(owns()){setGenerationRecovery(record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}
+      refreshNeeded=true;
       const outcome=await executeGenerationSubmission(record,{request:api,allowSubmit:true,isCurrent:()=>owns()&&canSubmit()});
       if(owns()&&outcome){setGenerationLedgerInspection(null);setGenerationRecovery(outcome.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));setResult(outcome.result);setGenerationMessage('Generation acknowledged; the next explicit run can use a new identity.');}
     } catch (e) {
       if(owns()){setGenerationMessage(e.message);onError(e.message);try{setGenerationRecovery(readGenerationSubmission({userId,workspaceId:work.id}));}catch{/* Original raw recovery remains untouched. */}}
     } finally {
       if(generationFlight.current===flight){generationFlight.current=null;setBusy(false);}
+      if(refreshNeeded)await refreshGenerationJobs(capturedKey);
     }
   }
   const active = models.some((m) => ["training", "loading", "cancelling"].includes(m.status));
@@ -394,6 +400,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           <button disabled={mutationBlocked||busy} onClick={preserveUnreadableGeneration}>Preserve unreadable recovery and reconcile before reset</button>
         </section>}
         {generationMessage&&<p role="status">{generationMessage}</p>}
+        {generationMonitorMessage?.key===generationKey&&<p role="status" aria-label="Generation history monitoring">{generationMonitorMessage.message}</p>}
         {generationRecovery&&<p role="status">Generation identity {generationRecovery.manifest.id} · {generationRecovery.status}. Unconfirmed retries reuse this original immutable input; reload only reconciles stored status.</p>}
         {!readOnly&&generationInventory.length>0&&<details><summary>Original generation requests ({generationInventory.length}/32)</summary>
           <p>Different inputs may prepare a separate request. Unresolved original identities are never discarded; the local inventory is limited to 32 requests / 1 MB. Export preserves the raw inventory, but does not silently free capacity or authorize another unresolved submission.</p>
@@ -414,7 +421,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         }}>Reauthorize prepared generation with current policy</button>}
         {generationRecovery&&<button disabled={mutationBlocked||busy} onClick={async()=>{
           if(generationRecovery.status==='prepared'){setGenerationMessage('Prepared locally; this request has not been marked dispatched. No status request or computation was submitted. Restore its original inputs to review authorization or deliberately Generate.');return;}
-          const context=generationContext.current,intent=++generationIntent.current;try{const outcome=await executeGenerationSubmission(generationRecovery,{request:api});if(intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&outcome){setGenerationLedgerInspection(null);setGenerationRecovery(outcome.record);setResult(outcome.result);setGenerationMessage('Original recorded generation inspected; no computation submitted.');}}catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}
+          const context=generationContext.current,intent=++generationIntent.current;try{const outcome=await executeGenerationSubmission(generationRecovery,{request:api});if(intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&outcome){setGenerationLedgerInspection(null);setGenerationRecovery(outcome.record);setResult(outcome.result);setGenerationMessage('Original recorded generation inspected; no computation submitted.');}}catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}finally{await refreshGenerationJobs(generationKey);}
         }}>Inspect original generation status</button>}
         <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="generation" readOnly={readOnly} onError={onError} onRestore={async(snapshot,{runId}={})=>{
           const context=generationContext.current,intent=++generationIntent.current;
@@ -426,7 +433,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
               else{setGenerationLedgerInspection(null);if(inspection.record){setGenerationRecovery(inspection.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}setResult(inspection.result);setGenerationMessage('Original generation preparation and recorded output inspected; no new computation submitted.');}
             }
           }
-          catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}
+          catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}finally{await refreshGenerationJobs(generationKey);}
         }}/>
         {!readOnly&&generationLedgerInspection?.key===generationKey&&<section aria-label="Generation ledger inspection without client source">
           <h3>Recorded generation · source unavailable</h3>

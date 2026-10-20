@@ -29,6 +29,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
   await saveGenerationSubmission({...preparation,status:'acknowledged'},storage);
  }
  let releaseArchiveResponse;const archiveResponseGate=new Promise(resolve=>releaseArchiveResponse=resolve);let pauseArchiveResponse=true;
+ let sibling=null,releasePending=null,pendingRun=null;
+ try{
  const app={get:(path,...callbacks)=>handlers.set('GET '+path,callbacks.at(-1)),post:(path,...callbacks)=>handlers.set('POST '+path,callbacks.at(-1))};
  const recorder=createWorkspaceModelEventRecorder({applyAction,reconcileComputationJob:()=>false,save,broadcast(){},randomUUID:()=>crypto.randomUUID(),now:()=>Date.now()});
  installModelRoutes(app,{authorize(){},limited(){},workspace:()=>work,progress:value=>value,reconcileComputationJob:()=>false,save,dispatchComputation,recordModelEvent:recorder,generate:async()=>{providers++;return {sequence:'TTAACCGG',limitations:'Controlled inference stub, not biological validation.'};}});
@@ -65,7 +67,15 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  const earlyHistory=panel.locator('details').filter({has:page.locator('summary').filter({hasText:/^Durable computation history/})});await earlyHistory.locator(':scope > summary').click();
  await earlyHistory.locator(':scope > div').filter({hasText:originalId}).getByRole('button',{name:'Inspect recorded output',exact:true}).click();await expect(panel).toContainText('Original generation preparation and recorded output inspected');await expect(page.locator('.sequence-result')).toHaveText('TTAACCGG');await earlyHistory.locator(':scope > summary').click();
  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null')?.records?.length,key)).toBe(32);
- const sibling=await page.context().newPage();sibling.on('pageerror',error=>errors.push(error.message));await sibling.goto('/');await sibling.getByRole('textbox',{name:'Desired function',exact:true}).fill('Stale-tab objective must not dispatch');
+ sibling=await page.context().newPage();sibling.on('pageerror',error=>errors.push(error.message));
+ await sibling.addInitScript(key=>{
+  const locks=navigator.locks,forward=locks.request.bind(locks);
+  locks.request=(...args)=>{const operation=forward(...args);return args[0]===key?operation.finally(()=>{window.__generationFixtureLockCompletions=(window.__generationFixtureLockCompletions||0)+1;}):operation;};
+ },key);
+ await sibling.goto('/');await sibling.getByRole('textbox',{name:'Desired function',exact:true}).fill('Stale-tab objective must not dispatch');
+ // Observe actual mount reconciliation's real lock completion, not merely
+ // textbox visibility, before asserting exact later pending-lock counts.
+ await expect.poll(()=>sibling.evaluate(()=>window.__generationFixtureLockCompletions||0)).toBeGreaterThan(0);
  await originals.locator('summary').click();await originals.locator(':scope > div').filter({hasText:'Original immutable archive objective'}).getByRole('button',{name:'Archive acknowledged original request',exact:true}).click();
  await expect.poll(()=>Boolean(originalRun.recoveryArchive)).toBe(true);
  // Hold the real browser lock after the archival precheck. Queue its prune
@@ -93,8 +103,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  const stream=await(await download).createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);const exported=JSON.parse(Buffer.concat(chunks).toString());expect(exported).toEqual(archived);
  // Explicit malformed-storage fixture, not injected scientific result metadata.
  const raw='Unreadable original generation recovery — preserve verbatim';await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key,raw});await page.reload();
- let releasePending,reachedPending;const pendingStarted=new Promise(resolve=>reachedPending=resolve),pendingResult=new Promise(resolve=>releasePending=resolve);
- const pendingRun=dispatchComputation({workspace:work,userId:user.id,action:'generation',provider:'local-generation',input:{modelId:'controlled-adapter',function:'Controlled prior request still running',maxTokens:100,temperature:0},authorization:{trigger:'user',requestId:crypto.randomUUID()},persist:save,execute:async()=>{reachedPending();return pendingResult;}});await pendingStarted;
+ let reachedPending;const pendingStarted=new Promise(resolve=>reachedPending=resolve),pendingResult=new Promise(resolve=>releasePending=resolve);
+ pendingRun=dispatchComputation({workspace:work,userId:user.id,action:'generation',provider:'local-generation',input:{modelId:'controlled-adapter',function:'Controlled prior request still running',maxTokens:100,temperature:0},authorization:{trigger:'user',requestId:crypto.randomUUID()},persist:save,execute:async()=>{reachedPending();return pendingResult;}});await pendingStarted;
  const reset=page.getByRole('region',{name:'Unreadable generation recovery review'}).getByRole('button',{name:'Preserve unreadable recovery and reconcile before reset',exact:true});await reset.click();
  await expect(panel).toContainText('Original generation identities remain unresolved');expect(await page.evaluate(key=>localStorage.getItem(key),key)).toBe(raw);expect(work.generationRecoveryQuarantines||[]).toHaveLength(0);
  releasePending({status:'failed',error:'Controlled prior request terminal failure; no new inference.'});await pendingRun;
@@ -118,4 +128,12 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  const publicRead=await page.evaluate(async id=>(await fetch(`/api/workspaces/${id}`)).json(),id);expect(JSON.stringify(publicRead)).not.toContain(raw);expect(publicRead).not.toHaveProperty('generationRecoveryQuarantines');
  expect(providers).toBe(2);expect(work.computationRuns).toHaveLength(35);expect(work.state.sequence).toBe(originalSequence);expect(errors).toEqual([]);
  const reopened=await createWorkspacePersistence({directory:testInfo.outputPath('controlled-workspace')}).load();expect(reopened.workspaces[id].computationRuns.find(run=>run.id===originalId).recoveryArchive).toEqual(archived);expect(reopened.workspaces[id].generationRecoveryQuarantines[0].raw).toBe(raw);
+ }finally{
+  // Release fixture-owned waits even after an earlier native assertion fails.
+  releaseArchiveResponse();
+  if(!page.isClosed())await page.evaluate(()=>window.__releaseGenerationArchiveLock?.()).catch(()=>{});
+  releasePending?.({status:'failed',error:'Controlled fixture cleanup released pending result.'});
+  if(pendingRun)await pendingRun.catch(()=>{});
+  if(sibling&&!sibling.isClosed())await sibling.close();
+ }
 });

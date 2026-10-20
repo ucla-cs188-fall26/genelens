@@ -1,0 +1,31 @@
+Generation history automatic discovery repair — 2026-10-20
+
+Basede003a7f in separate checkout. Original e003browser failed both archivecases
+before cross-tab because completed32ndrun absent in dormant31run history. Trace
+shows no statusGET after successfulgeneratePOST. No manualrefresh added to test.
+
+New bounded shared helper discovers original job history after generation ACK,
+unknown outcome and GET-only reconciliation; exact actor/workspace/live scope
+guards late callbacks, input changes alone do not lose original job discovery.
+Existing registry owns pause/coalescing/retries; helper never resumes a paused
+monitor or submits scientific work. Monitorfailure has separate presentation,
+never discards acknowledged original identity/result or replaces it with failure.
+Native fixture additionally observes real forwarded sibling lock completion
+before controlledhold, and releases all intentional gates/sibling in finally.
+Original17 browser selection/census691/172 remains unchanged.
+
+Root firstfocused33PASS3FAIL/36,394.2259ms retained. All3new mountedcases failed
+before callback on exactbuttonlookup iconwhitespace; harness-only normalized
+exactlabel lookup plus enabledassertion repairs it, no productionguard changes.
+D:/BioLens-Verification-Archive/node/generation-history-refresh-focused-3f576c470b7e4003bcbd755c592b77cd/test.log
+Successorfocused36PASS0FAIL433.5125ms incl actualTrainingPanel + actualdormant
+jobregistry31->32, ACK/unknown/monitorerror/pause/lateinput/actor/replay scenarios:
+D:/BioLens-Verification-Archive/node/generation-history-refresh-focused-successor-9a270ddbca014d6791ef338bb3224b00/test.log
+Complete2531PASS0FAIL30591.8077ms, skipped/cancelled/todo0; dirtybuildPASS9.56s:
+D:/BioLens-Verification-Archive/node/generation-history-refresh-standard-938e2d4bec6940f0ad6538ae72d41f24/test.log
+Same directory build.log. Rootserialized freshDtemp/callerenvrestored. No tests
+overlapped actual native diagnostic; it was terminal/cleaned first. Agents did
+source work only. Cleancommitbuild/browser remain pending, not accepted by Node.
+
+Baseline3670 phase diagnostic is rejected47droppedrender records at1000cap;
+no capincrease/replay/reroll, no nativeperformance PASS or fullv4completion claim.
