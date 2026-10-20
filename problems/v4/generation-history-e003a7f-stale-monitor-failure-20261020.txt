@@ -1,0 +1,31 @@
+Original e003 browser stale generation monitor — 2026-10-20
+
+Original GO57239 remainsLIVE, no terminal/full17 verdict yet. Studio archivecase
+FAIL at120000ms waiting line66 earlyHistory originalnewrun Inspectrecordedoutput.
+Retained error-context shows generation identity50ae2cc4-24e4-40b7-b495-02bd552390f3
+acknowledged, but Durable computation history(31), missing justcompleted32ndrun.
+No fixture member rejection now: actual page, generation and journal completed.
+
+Bounded original Studio trace .network read records computation-policies GETs
+monotonic25385.17,25541.314,25542.987, all200, then generatePOST25805.795200;
+no later policies GET in original trace. Bodyrun counts were unavailable through
+this bounded resource lookup, so count31 comes from actual rendered snapshot,
+not invented response parsing. Snapshot/trace preserved in original part1 dir
+v4-generation-recovery-arc-6c622-is-quarantined-before-reset.
+
+Source: TrainingPanel generate acknowledges result without workspaceJobs.refresh;
+workspace-jobs only schedules morepolls for active jobs or failures. Prior31
+terminal runs make monitor dormant. Actualfixture WS broadcast is deliberately
+absent; one successful request must still discover its recordedjob without a
+manualrefresh/socket dependency (AUT23/27). Training/pretrained have explicit
+completionrefresh; generation currently lacks it.
+
+Separate futurecheckout generation-history-refresh basede003 requested to repair
+bounded actor/workspace/replay-safe refresh, preserve successful original result
+on monitoring failure, and add mountedactualregistry regression. Browser must
+retain early inspection without a new manualrefresh action. Also sourceaudit
+identified independent testlockqueue race (unsettled siblingmount reconciliation)
+and missing finally releases; fixture-only barrier/cleanup planned there.
+No frozen source edits, no relaxedtimeouts/gates/retries and no acceptance claim.
+Earlier suspected page-scoped routing defect was disproven: e003 context.route
+already covers both pages. Do not change it based on that rejected hypothesis.
