@@ -145,3 +145,9 @@ Audit log D:/BioLens-Verification-Archive/audits/regression18-04dcf4d-final-27c2
 This accepts those18 scenarios on04dcf4d, NOT full672 successor regression,
 new source changes, physical performance/device gates, or scientific ancestry.
 Periodic ownership sampling limitation remains as reported by original auditor.
+
+Later source-only followthrough added actual camera setViewOffset/clearViewOffset
+mounted coverage (not a new native case). Root focused tray9PASS0FAIL320.8559ms:
+D:/BioLens-Verification-Archive/node/highlight-dock-offset-1134b4fc3f204cdca1c086246bf081d4/test.log
+This later test addition has no new production behavior and is not included in
+the frozen18 capture. F-shortcut successor still being implemented separately.

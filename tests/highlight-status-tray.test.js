@@ -23,6 +23,18 @@ test('layout preserves a dragged endpoint while later real camera zoom still rep
  await f.pointerClient('pointerup',point);assert.equal(f.requests.length,1);const saved=f.requests[0].payload.anchor;assert.ok([saved.start+100,saved.end-1+100].includes(captured.anchor));assert.ok(zoomed);
 }));
 
+test('actual dock view offsets preserve held endpoints through clearing and stationary release while pointer motion still updates focus',{timeout:60000},async()=>{
+ for(const moveAfterLayout of [false,true])await mountedHighlight(async f=>{
+  await f.pointer('pointerdown',-5.05);const captured=origin(f),point=f.clientPoint(3.05);await f.pointerClient('pointermove',point);const dragged=intervalText(f);
+  f.camera.setViewOffset(1000,800,0,112,1000,800);f.camera.updateProjectionMatrix();await f.frame();assert.equal(intervalText(f),dragged);assert.deepEqual(origin(f),captured);await f.pointerClient('pointermove',point);assert.equal(intervalText(f),dragged);
+  f.camera.clearViewOffset();f.camera.updateProjectionMatrix();await f.frame();assert.equal(intervalText(f),dragged);await f.pointerClient('pointermove',point);assert.equal(intervalText(f),dragged);
+  let releasePoint=point;
+  if(moveAfterLayout){releasePoint=f.clientPoint(7.05);await f.pointerClient('pointermove',releasePoint);assert.notEqual(intervalText(f),dragged);assert.deepEqual(origin(f),captured);}
+  const beforeRelease=intervalText(f),match=beforeRelease.match(/:([\d,]+)–([\d,]+) ·/);assert.ok(match);const expected=[Number(match[1].replaceAll(',',''))-1,Number(match[2].replaceAll(',',''))];
+  await f.pointerClient('pointerup',releasePoint);assert.equal(f.requests.length,1);const saved=f.requests[0].payload.anchor;assert.deepEqual([saved.start+100,saved.end+100],expected);assert.ok([saved.start+100,saved.end-1+100].includes(captured.anchor));
+ });
+});
+
 test('actual project controller retains visible captured origin through tray resize, camera and sequence navigation',{timeout:60000},()=>mountedHighlight(async f=>{
  await f.pointer('pointerdown',-5.05);const captured=origin(f);assert.equal(captured.domain,'project');assert.equal(captured.assembly,'custom');assert.equal(captured.contig,'local');assert.equal(captured.text,`Drag origin: project · custom · local:${(captured.anchor+1).toLocaleString()}`);
  await f.resize({top:90,width:1000,height:710});await f.frame();assert.deepEqual(origin(f),captured);
