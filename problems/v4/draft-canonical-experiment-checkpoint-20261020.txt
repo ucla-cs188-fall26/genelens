@@ -1,0 +1,35 @@
+Draft canonicalization experiment: evidence, not a latency fix
+2026-10-20
+
+Integration checkout: problems/v4/provider-contract-integration.
+Base HEAD 679109c, with uncommitted draft-local localeCompare serializer and
+three new codec tests. Scientific canonicalization remains unchanged.
+
+Actual codec verification: 14 passed, zero failures/skips/cancellations,
+438.6948 ms, terminal exit 0. Retained log:
+D:/BioLens-Verification-Archive/node/draft-codec-compatibility-ff688b21e63d4defb86e62407c28990e/test.log
+Checks include original canonicalInput wire-byte equality, Unicode and numeric
+metadata keys, both strands, 100kb DNA, 1000 operations, reusable encoder,
+asynchronous parity, checksum corruption, and bounded-data validation.
+
+Four further fresh-process runs requested en_US, cs_CZ, tr_TR and sv_SE using
+LANG/LC_ALL; each passed all 14 tests. HOWEVER Windows Node resolved en-US in
+every case, confirmed in a separate direct query. These are repeated en-US
+checks, NOT evidence of cross-locale compatibility. Logs:
+D:/BioLens-Verification-Archive/node/draft-codec-locales-97380f8a01104c1eb720f9c0fbc6e2a0/
+TEMP/TMP and locale environment variables restored after execution.
+
+Earlier actual cold microbenchmark, five fresh-process pairs, zero warmups:
+D:/BioLens-Verification-Archive/node/draft-canonical-cold-48c28fbd462a4bdd8c5286228c7175db/samples.jsonl
+Explicit collator ms: 9.3677, 9.8047, 9.0232, 10.0742, 9.7195.
+localeCompare ms:     9.1727, 9.3159, 9.3177, 9.4424, 9.0844.
+Every sample matched both byte oracles, 100359 serialized bytes, SHA-256
+0ef410af5a6289d6122cb8ebec812e9d4985877bd063b9ac804e8a9daed23290.
+Reusable source: benchmark-draft-canonical-cold.mjs. Preparation is outside
+timing; byte oracles run afterward. Node 22.11.0, Windows, en-US.
+
+Conclusion: no substantial cold Node serialization benefit demonstrated.
+No browser latency improvement, physical presentation improvement, or strict
+latency acceptance is claimed. Candidate remains uncommitted in integration;
+do not ship solely on compatibility. Original phase diagnostic remains rejected
+for dropped render rows, and the previous quiet native latency gate remains open.
